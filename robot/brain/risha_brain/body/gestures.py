@@ -1,0 +1,157 @@
+"""The gesture engine: built-in expression states and motion clips from skills.
+
+A gesture is a short list of keyframes for the neck, head and tail. It never commands the hips or
+the wheels. Every frame goes to the controller as one JOINT_MOVE, so the controller's soft ranges
+and speed caps apply whatever a gesture or clip asks for.
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+from ..paths import load_data
+from .body import CORE_JOINTS, JOINTS, Body, MotionResult
+
+EXPRESSIONS: dict = load_data("expressions.json")["expressions"]
+_CFG = load_data("tool_defaults.json")
+EXPRESS_MAX_S = _CFG["express_tool"]["max_seconds"]
+CLIP_MAX_S = _CFG["play_tool"]["max_seconds"]
+
+
+class ClipError(Exception):
+    """A clip that fails the schema check or the kinematic dry run; the message says why."""
+
+
+@dataclass
+class Clip:
+    name: str
+    frames: list            # [(t_ms, {joint: degrees})]
+    duration_s: float
+
+
+def expression_duration_s(name: str) -> float:
+    return sum(f["ms"] for f in EXPRESSIONS[name]["frames"]) / 1000.0
+
+
+class GestureEngine:
+    def __init__(self, body: Body):
+        self.body = body
+
+    # ------------------------------------------------------ expressions
+
+    async def express(self, name: str, intensity: float = 0.7, *, driver: str = "agent") -> tuple[MotionResult, dict]:
+        """Play a built-in expression: eyes, light, sound and motion. Returns (result, what was shown).
+
+        Large joints stay still while a person is speaking (the body enforces it)."""
+        g = EXPRESSIONS[name]
+        body, dev = self.body, self.body.devices
+        shown = {"eyes": g["eyes"], "light": None, "sound": g["sound"], "frozen": []}
+        dev.eyes.express(g["eyes"], intensity)
+        if g["sound"] and not body.person_speaking:
+            dev.speaker.sound(g["sound"])
+        else:
+            shown["sound"] = None
+        if g["light"]:
+            pattern, colour, brightness, ms = g["light"]
+            r = await body.lights(pattern, colour, brightness_pct=int(brightness * max(0.3, intensity) / 0.7),
+                                  duration_ms=ms)
+            shown["light"] = f"{pattern.lower()} {colour.lower()}" if r.ok else None
+        start = body.state.joints_deg
+        result = MotionResult(True, "done", "DONE")
+        for frame in g["frames"]:
+            targets = {}
+            for j, off in frame.get("rel", {}).items():
+                targets[j] = (start.get(j) or 0.0) + off * intensity
+            for j, deg in frame.get("abs", {}).items():
+                targets[j] = deg * intensity
+            if not targets:
+                import asyncio
+                await asyncio.sleep(frame["ms"] / 1000.0)
+                continue
+            if body.person_speaking:
+                shown["frozen"] = sorted(set(shown["frozen"]) | {j for j in targets if j in ("N1", "N2", "T1")})
+            r = await body.move_joints(targets, duration_ms=frame["ms"], driver=driver, name=f"express {name}")
+            if not r.ok and r.code != "SPEAKING":
+                result = r
+                break
+        return result, shown
+
+    # ------------------------------------------------------------ clips
+
+    def load_clip(self, clip: str, skills_dir: str | Path) -> Clip:
+        """Schema check and kinematic dry run of a clip file inside a skill folder.
+
+        The file is JSON: {"version": 1, "name": "...", "frames": [{"t_ms": 0, "joints": {"H1": 0.2}}, ...]}
+        with joint values in normalised units: -1 is the joint's soft minimum, +1 its soft maximum.
+        Raises ClipError with a plain reason."""
+        root = Path(skills_dir).expanduser().resolve()
+        rel = Path(clip)
+        if rel.is_absolute() or ".." in rel.parts:
+            raise ClipError("the clip path must be relative and inside a skill folder")
+        path = (root / rel).resolve()
+        if root not in path.parents:
+            raise ClipError("the clip path must be inside a skill folder")
+        parts = path.relative_to(root).parts
+        if len(parts) != 3 or parts[1] != "moves" or not parts[2].endswith(".json"):
+            raise ClipError("a clip lives at <skill>/moves/<name>.json")
+        if not path.is_file():
+            raise ClipError(f"no such clip: {clip}")
+        if path.stat().st_size > 256 * 1024:
+            raise ClipError("the clip file is larger than 256 kB")
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (ValueError, UnicodeDecodeError) as e:
+            raise ClipError(f"the clip is not valid JSON ({e})") from None
+        return self.check_clip(doc, path.stem)
+
+    def check_clip(self, doc, name: str = "clip") -> Clip:
+        if not isinstance(doc, dict) or doc.get("version") != 1 or not isinstance(doc.get("frames"), list):
+            raise ClipError('a clip needs "version": 1 and a "frames" list')
+        extra = set(doc) - {"version", "name", "frames", "description"}
+        if extra:
+            raise ClipError(f"unknown clip key {sorted(extra)[0]!r}; clips carry joint keyframes only")
+        if not 1 <= len(doc["frames"]) <= 400:
+            raise ClipError("a clip has 1 to 400 frames")
+        limits = self.body.limits["joints"]
+        frames, last_t = [], -1
+        pos = {j: self.body.state.joints_deg.get(j) or 0.0 for j in CORE_JOINTS}
+        for i, fr in enumerate(doc["frames"]):
+            if not isinstance(fr, dict) or set(fr) - {"t_ms", "joints"} or not isinstance(fr.get("joints"), dict):
+                raise ClipError(f'frame {i} must be {{"t_ms": ..., "joints": {{...}}}}')
+            t = fr.get("t_ms")
+            if isinstance(t, bool) or not isinstance(t, (int, float)) or t < 0 or t <= last_t:
+                raise ClipError(f"frame {i}: t_ms must increase")
+            if t > CLIP_MAX_S * 1000:
+                raise ClipError(f"clips last at most {CLIP_MAX_S} s")
+            targets = {}
+            for j, v in fr["joints"].items():
+                if j not in CORE_JOINTS:
+                    raise ClipError(f"frame {i}: {j!r} is not allowed; clips move only {', '.join(CORE_JOINTS)} "
+                                    "(never the hips or the wheels)")
+                if isinstance(v, bool) or not isinstance(v, (int, float)) or not -1.0 <= v <= 1.0:
+                    raise ClipError(f"frame {i}: {j} must be between -1 and 1")
+                lim = limits[JOINTS.index(j)]
+                lo, hi = lim["min_cdeg"] / 100.0, lim["max_cdeg"] / 100.0
+                targets[j] = lo + (v + 1.0) / 2.0 * (hi - lo)
+            # kinematic dry run: the speed each joint needs between keyframes must be under its cap
+            dt = (t - max(last_t, 0)) / 1000.0
+            for j, deg in targets.items():
+                cap = limits[JOINTS.index(j)]["speed_cap_dps"]
+                dist = abs(deg - pos[j])
+                if i > 0 and dist / dt > cap + 1e-6:
+                    raise ClipError(f"frame {i}: {j} would need {dist / dt:.0f} deg/s; its cap is {cap} deg/s")
+                pos[j] = deg
+            frames.append((int(t), targets))
+            last_t = t
+        return Clip(str(doc.get("name") or name), frames, last_t / 1000.0)
+
+    async def play_clip(self, clip: Clip, *, driver: str = "agent") -> MotionResult:
+        prev = 0
+        for i, (t, targets) in enumerate(clip.frames):
+            caps_ms = 0 if i == 0 else t - prev             # the first frame: get there as the caps allow
+            r = await self.body.move_joints(targets, duration_ms=caps_ms, driver=driver, name=f"play {clip.name}")
+            if not r.ok:
+                return r
+            prev = t
+        return MotionResult(True, "done", "DONE")

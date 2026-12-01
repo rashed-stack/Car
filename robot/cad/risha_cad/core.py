@@ -44,7 +44,7 @@ _COLOURS = {c["name"]: c["hex"] for c in SPEC["colours"]}
 
 
 def spec_part(name: str) -> dict:
-    return _PARTS[name]
+    return _PARTS[name] if name in _PARTS else _WADE_PARTS[name]
 
 
 def wade_part(name: str) -> dict:
@@ -167,7 +167,7 @@ def cyl_c(centre, direction, r, h) -> cq.Shape:
 
 
 def sphere(centre, r) -> cq.Shape:
-    return cq.Solid.makeSphere(r, V(*centre))
+    return cq.Solid.makeSphere(r, V(*centre), V(0, 0, 1), -90, 90, 360)
 
 
 def frame_from(xdir, zdir) -> np.ndarray:
@@ -229,7 +229,7 @@ def gscale(shape: cq.Shape, sx, sy, sz, about=(0, 0, 0)) -> cq.Shape:
 
 
 def ellipsoid(centre, rx, ry, rz) -> cq.Shape:
-    s = cq.Solid.makeSphere(1.0, V(0, 0, 0))
+    s = cq.Solid.makeSphere(1.0, V(0, 0, 0), V(0, 0, 1), -90, 90, 360)
     g = gp_GTrsf()
     g.SetVectorialPart(gp_Mat(rx, 0, 0, 0, ry, 0, 0, 0, rz))
     g.SetTranslationPart(gp_XYZ(*centre))
@@ -349,6 +349,15 @@ def biggest_solid(s: cq.Shape) -> cq.Shape:
     return max(sol, key=lambda q: q.Volume())
 
 
+def as_solid(s: cq.Shape) -> cq.Shape:
+    """A compound holding exactly one solid is returned as that solid (fillet and
+    chamfer are only defined on solids); anything else is returned unchanged."""
+    if isinstance(s, cq.Solid):
+        return s
+    sol = solids_of(s)
+    return sol[0] if len(sol) == 1 else s
+
+
 def cut(part: str, a: cq.Shape, *tools: cq.Shape, op="cut") -> cq.Shape:
     """a minus tools.  If the kernel result is invalid the tools are applied one
     at a time and any tool that breaks the solid is skipped and logged."""
@@ -420,6 +429,7 @@ def fillet(part: str, s: cq.Shape, radius: float, edge_filter: Callable[[cq.Edge
            op="fillet", fallbacks=(0.6, 0.35)) -> cq.Shape:
     """Fillet the edges accepted by edge_filter.  Tries the radius, then smaller
     radii, then leaves the edges sharp; every fallback is logged."""
+    s = as_solid(s)
     edges = [e for e in s.Edges() if (edge_filter is None or edge_filter(e))]
     if not edges:
         log(part, op, "skipped", "no edges matched")
@@ -439,6 +449,7 @@ def fillet(part: str, s: cq.Shape, radius: float, edge_filter: Callable[[cq.Edge
 
 
 def chamfer(part: str, s: cq.Shape, d: float, edge_filter=None, op="chamfer") -> cq.Shape:
+    s = as_solid(s)
     edges = [e for e in s.Edges() if (edge_filter is None or edge_filter(e))]
     if not edges:
         return s
@@ -468,3 +479,179 @@ def mirror_y(s: cq.Shape) -> cq.Shape:
 
 def rot_shape(s: cq.Shape, axis, origin, deg) -> cq.Shape:
     return moved(s, rot_about(axis, origin, deg))
+
+
+# ---------------------------------------------------------------------------
+# added shape helpers
+# ---------------------------------------------------------------------------
+def egg(centre, a, b, c, k, exponent=2.0, n=24) -> cq.Shape:
+    """Egg of length 2a (x), width 2b (y), height 2c (z), blunt end toward -x,
+    lofted through elliptical sections.  k sets the asymmetry.  The poles end in
+    flat caps about 5 % of the section size (a scaled surface of revolution was
+    tried first; the kernel booleans failed on it)."""
+    f = lambda t: math.sin(t) * (1 + k * math.cos(t))
+    rmax = max(f(math.pi * i / 2000) for i in range(2001))
+    t0 = 3.0
+    angs = [t0, 7, 13, 22, 34, 48, 63, 78, 93, 108, 123, 137, 149, 159, 167, 173, 180 - t0]
+    wires = []
+    for td in angs:
+        t = td * RAD
+        x = centre[0] - a * math.cos(t) / math.cos(t0 * RAD)
+        r = f(t) / rmax
+        pts = []
+        for i in range(n):
+            u = 2 * math.pi * i / n
+            cu, su = math.cos(u), math.sin(u)
+            pts.append((x, centre[1] + b * r * math.copysign(abs(cu) ** (2 / exponent), cu),
+                        centre[2] + c * r * math.copysign(abs(su) ** (2 / exponent), su)))
+        wires.append(closed_spline_wire(pts))
+    return loft_with_fallback("egg", wires, op="egg loft")
+
+
+def poly_pts(poly, tol=0.05):
+    """Exterior points of a shapely polygon, simplified, without the closing point."""
+    p = poly.simplify(tol) if tol else poly
+    return [(x, y) for x, y in list(p.exterior.coords)[:-1]]
+
+
+def swept_rect_polygon(pivot, angles_deg, half_width, s0, s1, zero_dir_deg=90.0, hub_radius=None):
+    """2D region swept by a rectangle (from s0 to s1 along a direction, half_width
+    either side) turning about pivot.  The direction at angle a is zero_dir_deg - a
+    measured from +x toward +z, so a positive angle leans a vertical bar toward +x
+    (the sense of a right-hand rotation about +y in the x-z plane)."""
+    from shapely.geometry import Polygon, Point
+    from shapely.ops import unary_union
+    polys = []
+    for a in angles_deg:
+        th = (zero_dir_deg - a) * RAD
+        u = np.array([math.cos(th), math.sin(th)])
+        v = np.array([-u[1], u[0]])
+        p = np.array(pivot, float)
+        polys.append(Polygon([p + u * s0 - v * half_width, p + u * s1 - v * half_width,
+                              p + u * s1 + v * half_width, p + u * s0 + v * half_width]))
+    if hub_radius:
+        polys.append(Point(*pivot).buffer(hub_radius, 32))
+    return unary_union(polys)
+
+
+def round_rect_pts(x0, x1, z0, z1, r, n_arc=8):
+    """Rounded rectangle outline (2D)."""
+    r = min(r, (x1 - x0) / 2 - 1e-6, (z1 - z0) / 2 - 1e-6)
+    pts = []
+    for cx, cz, a0 in ((x1 - r, z1 - r, 0), (x0 + r, z1 - r, 90), (x0 + r, z0 + r, 180), (x1 - r, z0 + r, 270)):
+        for i in range(n_arc + 1):
+            a = (a0 + 90.0 * i / n_arc) * RAD
+            pts.append((cx + r * math.cos(a), cz + r * math.sin(a)))
+    return pts
+
+
+def pocket(part: str, shell: cq.Shape, host_outer: cq.Shape, tool: cq.Shape, tool_grown: cq.Shape, op="pocket") -> cq.Shape:
+    """Sink a pocket into a thin shell without opening it: add the grown tool where
+    it lies inside the host's outer solid (the pocket wall), then remove the tool."""
+    liner = common(part, tool_grown, host_outer, op=op + " liner")
+    r = shell
+    if liner is not None:
+        r = fuse(part, r, liner, op=op + " liner fuse")
+    return cut(part, r, tool, op=op + " cut")
+
+
+def compound(shapes) -> cq.Shape:
+    shapes = [s for s in shapes if s is not None]
+    return shapes[0] if len(shapes) == 1 else cq.Compound.makeCompound(shapes)
+
+
+def station_loft(part: str, stations, exponent=3.0, n=32, op="loft") -> cq.Shape:
+    """Loft through superelliptic sections normal to x.  stations: (x, half_width,
+    z_top, z_bottom) tuples in order.  Used for the bill and the tail."""
+    wires = []
+    for x, w, zt, zb in stations:
+        zc, h = (zt + zb) / 2.0, (zt - zb) / 2.0
+        pts = []
+        for i in range(n):
+            t = 2 * math.pi * i / n
+            c, sn = math.cos(t), math.sin(t)
+            pts.append((x, w * math.copysign(abs(c) ** (2 / exponent), c), zc + h * math.copysign(abs(sn) ** (2 / exponent), sn)))
+        wires.append(closed_spline_wire(pts))
+    return loft_with_fallback(part, wires, op=op)
+
+
+def end_round(x, x_end, r, full):
+    """Half-dimension that falls from full to (full - r) on a quarter round of radius r
+    over the last r before x_end (x_end may be smaller or larger than the start)."""
+    d = abs(x_end - x)
+    if d >= r:
+        return full
+    return full - r + math.sqrt(max(r * r - (r - d) ** 2, 0.0))
+
+
+# ---------------------------------------------------------------------------
+# compact STEP writing
+# ---------------------------------------------------------------------------
+_REAL = re.compile(r"(?<![A-Za-z#_'])(-?\d+\.\d*(?:E[-+]?\d+)?)")
+
+
+def compact_step_file(path: str, decimals: int | None = None) -> int:
+    """Round the reals in the DATA section of a STEP file in place; returns the new size."""
+    decimals = PARAMS["step"]["round_decimals"] if decimals is None else decimals
+    fmt = "%%.%df" % decimals
+
+    def rnd(m):
+        r = (fmt % float(m.group(1))).rstrip("0")
+        return "0." if r in ("-0.", "0.") else r
+
+    with open(path) as f:
+        txt = f.read()
+    head, data = txt.split("DATA;", 1)
+    out = []
+    for line in data.split("\n"):
+        out.append(line if "'" in line and ("PRODUCT" in line or "UNCERTAINTY" in line or "NAMED_UNIT" in line or "CONVERSION" in line or "MEASURE" in line) else _REAL.sub(rnd, line))
+    with open(path, "w") as f:
+        f.write(head + "DATA;" + "\n".join(out))
+    return os.path.getsize(path)
+
+
+def export_step(shape: cq.Shape, path: str, slim: bool = True) -> int:
+    (slim_copy(shape) if slim else shape).exportStep(path, write_pcurves=PARAMS["step"]["write_pcurves"])
+    return compact_step_file(path)
+
+
+def slim_copy(shape: cq.Shape, tol: float | None = None, min_poles: int = 16) -> cq.Shape:
+    """Copy of a shape whose long B-spline edge curves (boolean intersection
+    curves carry hundreds of poles) are re-approximated within tol.  Used only for
+    STEP export, to keep the files small; surfaces are untouched."""
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_Copy
+    from OCP.BRepAdaptor import BRepAdaptor_Curve
+    from OCP.BRep import BRep_Builder, BRep_Tool
+    from OCP.GeomAbs import GeomAbs_BSplineCurve, GeomAbs_C1
+    from OCP.GeomConvert import GeomConvert_ApproxCurve
+    from OCP.Geom import Geom_TrimmedCurve
+    tol = PARAMS["step"].get("edge_approx_tol", 0.02) if tol is None else tol
+    cp = cq.Shape.cast(BRepBuilderAPI_Copy(shape.wrapped, True, False).Shape())
+    bld = BRep_Builder()
+    for e in cp.Edges():
+        E = e.wrapped
+        if not E.Location().IsIdentity():
+            continue
+        try:
+            ad = BRepAdaptor_Curve(E)
+            if ad.GetType() != GeomAbs_BSplineCurve:
+                continue
+            bs = ad.BSpline()
+            if bs.NbPoles() < min_poles:
+                continue
+            f, l = ad.FirstParameter(), ad.LastParameter()
+            nc = None
+            for seg, deg in ((100, 5), (200, 3)):
+                ap = GeomConvert_ApproxCurve(Geom_TrimmedCurve(bs, f, l), tol, GeomAbs_C1, seg, deg)
+                if ap.HasResult() and ap.MaxError() <= 1.5 * tol and ap.Curve().NbPoles() < 0.7 * bs.NbPoles():
+                    nc = ap.Curve()
+                    break
+            if nc is None:
+                continue
+            bld.UpdateEdge(E, nc, max(BRep_Tool.Tolerance_s(E), 2 * tol))
+            bld.Range(E, nc.FirstParameter(), nc.LastParameter())
+            bld.SameParameter(E, False)
+            bld.SameRange(E, False)
+        except Exception:  # noqa: BLE001
+            continue
+    return cp

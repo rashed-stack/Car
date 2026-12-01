@@ -144,7 +144,16 @@ def build(spec, prose_path=None):
         "neck_rest_cdeg": [jmap[i]["rest_cdeg"] for i in JOINT_IDS[:6]],
         "tuck_cdeg": [jmap["N1"]["min_cdeg"], jmap["N2"]["min_cdeg"], jmap["H1"]["max_cdeg"], 0, 0, 0],
         "knock_cdeg": [jmap["N1"]["max_cdeg"], 4500, 0, max(jmap["H2"]["min_cdeg"], -4000), 0, 0],
+        "knock_lift_cdeg": 1500,
+        "body_pitch_cdeg": {
+            "sit": 0,
+            "stand": _int(spec["stability"]["stand_pitch_deg"] * 100, "stand pitch"),
+            "tall": _int(spec["stability"]["tall_pitch_deg"] * 100, "tall pitch"),
+        },
     }
+    decide("poses.knock_lift_cdeg", "Not in the spec. Between taps the elbow N2 lifts 15.00 degrees off the knock pose.")
+    decide("poses.body_pitch_cdeg.sit", "Spec gives the chest-up pitch standing and tall (stability.stand_pitch_deg, tall_pitch_deg); "
+           "seated is taken as 0. These are the commanded attitudes the tilt reflex compares against.")
     decide("poses.tuck_cdeg", "Spec section 8.1 says the head yaws 150 degrees and both neck links lean back; "
            "it gives no angles. Provisional: H1 at its soft maximum, N1 and N2 at their soft minimum. Confirm on the neck rig.")
     decide("poses.knock_cdeg", "Spec section 8.1: N1 leans to its limit, the elbow adds about 45 degrees and the head pitches "
@@ -219,7 +228,16 @@ def build(spec, prose_path=None):
         "brain_alive_low_ms": 20,
         "joint_move_max_ms": 10000,
         "lights_max_ms": 60000,
+        "boot_max_ms": 2000,
+        "hello_retry_ms": 250,
+        "dup_window_ms": 500,
+        "log_max_per_s": 10,
     }
+    decide("link.boot_max_ms", "Not in the spec. The spine leaves BOOT within 2000 ms of reset.")
+    decide("link.dup_window_ms", "Not in the spec. A repeated command counts as a retry only within 500 ms of the first copy "
+           "(three attempts 50 ms apart take 100 ms).")
+    decide("link.hello_retry_ms", "Not in the spec. The brain repeats HELLO every 250 ms until it is answered with HELLO_ACK.")
+    decide("link.log_max_per_s", "Not in the spec. The spine sends at most 10 LOG frames per second.")
     decide("link.sensors_period_ms", "Spec fixes 100 Hz state only. Slow sensor telemetry (battery, temperatures, cliff) is sent at 10 Hz.")
     decide("link.ack_deadline_ms", "Not in the spec. The spine answers every command within 20 ms (four control ticks).")
     decide("link.ack_timeout_ms", "Not in the spec. The brain waits 50 ms for a response before retrying.")
@@ -237,10 +255,26 @@ def build(spec, prose_path=None):
         "knock_tap_period_ms": 400,
         "sit_stand_ms": None,
         "motor_enable_off_after_sit_ms": 200,
+        "hip_pose_rate_cdps": None,
+        "hip_reflex_sit_dps": 45,
+        "hip_pose_tolerance_cdeg": 300,
+        "pickup_accel_mg": 500,
+        "neck_soft_torque_permille": 150,
+        "knock_surface_min_mm": 150,
     }
     reflex["sit_stand_ms"] = _int(_num(r"(\d+(?:\.\d+)?) s each way",
                                        _prose_sit_stand(prose_path), "sit to stand time") * 1000, "sit to stand time")
     issues.append("sit-to-stand time (reflex.sit_stand_ms) is given only in MASTER_SPEC.md section 8.1, not in spec.json; read from the prose")
+    # Commanded posture changes move the hips at the rate that takes sit to stand in sit_stand_ms.
+    reflex["hip_pose_rate_cdps"] = _int(round((hip_poses["stand_cdeg"] - hip_poses["sit_cdeg"]) * 1000.0 / reflex["sit_stand_ms"]),
+                                        "hip pose rate")
+    worst_sit_ms = (m_brake_ms(motion) + (hip_poses["tall_cdeg"] - hip_poses["sit_cdeg"]) * 10.0 / reflex["hip_reflex_sit_dps"])
+    if worst_sit_ms > motion["brain_lost_sit_ms"]:
+        raise SpecError("reflex sit from tall at full speed takes %.0f ms, over the %d ms deadline"
+                        % (worst_sit_ms, motion["brain_lost_sit_ms"]))
+    reflex["worst_case_reflex_sit_ms"] = _int(round(worst_sit_ms), "worst-case sit")
+    if reflex["hip_reflex_sit_dps"] > jmap["HL"]["speed_cap_dps"]:
+        raise SpecError("reflex sit rate exceeds the hip speed cap")
     for k, why in (
         ("thermal_hysteresis_C", "Not in the spec. A thermal step is left when the hottest servo is 3 C below the step's threshold."),
         ("battery_persist_ms", "Not in the spec. Battery thresholds must hold for 1000 ms before the spine acts."),
@@ -250,8 +284,28 @@ def build(spec, prose_path=None):
         ("servo_silent_fault_ms", "Not in the spec. A servo silent for five bus cycles (50 ms) raises SERVO_BUS."),
         ("knock_tap_period_ms", "Not in the spec. One tap of the KNOCK sequence takes 400 ms."),
         ("motor_enable_off_after_sit_ms", "Spec: hips and hub motors are off when seated. Decision: MOTOR_ENABLE drops 200 ms after the sit completes."),
+        ("hip_pose_rate_cdps", "Derived, not a free choice: (stand - sit) / sit_stand_ms. Commanded posture changes move the hips at this rate."),
+        ("hip_reflex_sit_dps", "Not in the spec. Reflex sits and STOP retract the hips at 45 deg/s (half the hip speed cap) so that braking from "
+                               "the top speed and sitting from the tall pose fit inside brain_lost_sit_ms; see reflex.worst_case_reflex_sit_ms."),
+        ("hip_pose_tolerance_cdeg", "Not in the spec. The hips count as being at a named pose within 3.00 degrees of it."),
+        ("pickup_accel_mg", "Spec says 'low acceleration' without a figure. Below 0.5 g measured for pickup_persist_ms counts as free fall or pick-up."),
+        ("neck_soft_torque_permille", "Spec says 'neck soft' without a figure. While held, N1 and N2 are limited to 15 percent of stall torque."),
+        ("knock_surface_min_mm", "Spec refuses a knock when the depth sensor shows no surface in reach, without a figure. "
+                                 "KNOCK needs at least 150 mm of surface confirmed ahead."),
     ):
         decide("reflex." + k, why)
+
+    def mode(speed):
+        return {"speed_mm_s": speed, "accel_mm_s2": motion["wheel_accel_mm_s2"], "brake_mm_s2": motion["wheel_brake_mm_s2"],
+                "yaw_rate_dps": motion["yaw_rate_dps"]}
+    wheel_modes = {
+        "forward": mode(motion["wheel_speed_fwd_mm_s"]),
+        "forward_floor_confirmed": mode(motion["wheel_speed_fwd_confirmed_mm_s"]),
+        "reverse": mode(motion["wheel_speed_rev_mm_s"]),
+        "note": "Same numbers as 'motion', grouped per mode. accel is the cap on speeding up and on planned slowing; "
+                "brake is the deceleration of every stop that is not the planned end of a move. At the SLOW thermal step "
+                "speed and yaw_rate are multiplied by motion.thermal_slow_pct / 100.",
+    }
 
     geo = spec["undercarriages"]["glide"]["geometry_mm"]
     glide = {
@@ -304,6 +358,7 @@ def build(spec, prose_path=None):
         "joints": joints,
         "poses": poses,
         "motion": motion,
+        "wheel_modes": wheel_modes,
         "cliff_trigger_order": ["bow_sit", "bow_stand", "bow_tall", "stern_sit", "stern_stand", "stern_tall"],
         "link": link,
         "reflex": reflex,
@@ -311,6 +366,11 @@ def build(spec, prose_path=None):
         "decisions": decisions,
         "spec_inconsistencies": issues,
     }
+
+
+def m_brake_ms(motion):
+    """Time to brake from the highest speed cap at the reflex deceleration, in ms."""
+    return motion["wheel_speed_fwd_confirmed_mm_s"] * 1000.0 / motion["wheel_brake_mm_s2"]
 
 
 def _prose_sit_stand(prose_path):

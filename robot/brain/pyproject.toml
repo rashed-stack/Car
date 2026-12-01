@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "risha-brain"
+version = "0.1.0"
+description = "Risha brain core: spine link, virtual safety controller, body, body tools, policy and local reflexes. No language model in this package."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+agent = ["claude-agent-sdk>=0.2"]
+test = ["pytest>=8", "pytest-asyncio>=0.23"]
+
+[project.scripts]
+risha-virtual-mcu = "risha_brain.virtual_mcu.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["risha_brain*"]
+
+[tool.setuptools.package-data]
+risha_brain = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"

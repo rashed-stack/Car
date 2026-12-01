@@ -72,7 +72,6 @@ def build(lim):
             "SIT": 0, "STAND": 1, "TALL": 2, "TUCK": 3, "TRANSITION": 4, "UNKNOWN": 5,
         },
         "pose": {"SIT": 0, "STAND": 1, "TALL": 2, "TUCK": 3},
-        "crest": {"UNKNOWN": 0, "UP": 1, "HALF": 2, "FLAT": 3},
         "body_type": dict((k.upper(), v) for k, v in lim["body_types"].items()),
         "identity_status": {"OK": 0, "NOT_PRESENT": 1, "READ_ERROR": 2, "BAD_CHECKSUM": 3, "UNKNOWN_TYPE": 4},
         "reset_reason": {"POWER_ON": 0, "WATCHDOG": 1, "BROWN_OUT": 2, "SOFTWARE": 3, "HOST_BUILD": 4},
@@ -94,6 +93,7 @@ def build(lim):
             "ESTOP": 19, "IDLE": 20, "BRAIN_ALIVE_LINE": 21,
         },
         "thermal_step": {"NORMAL": 0, "SLOW": 1, "SIT": 2, "CUT": 3},
+        "battery_step": {"NORMAL": 0, "LOW": 1, "CRITICAL": 2},
         "light_pattern": {
             "OFF": 0, "SOLID": 1, "LEVEL_BAR": 2, "TRAVEL": 3, "FILL": 4, "RIPPLE": 5,
             "FLICKER": 6, "BLINK": 7, "PULSE": 8, "REAR_BAR": 9, "SLOW_PULSE": 10,
@@ -124,7 +124,17 @@ def build(lim):
             "BODY_PRESENT": 14, "DEV_JUMPER": 15,
         },
         "build_flags": {"DEV_BUILD": 0, "DEV_JUMPER": 1, "HOST_BUILD": 2},
-        "clamp_detail_wheels": {"SPEED": 0, "YAW_RATE": 1, "DISTANCE": 2},
+        "clamp_detail_wheels": {"SPEED": 0, "YAW_RATE": 1},
+        "clamp_detail_joints": {"N1": 0, "N2": 1, "H1": 2, "H2": 3, "H3": 4, "T1": 5, "DURATION": 8},
+        "clamp_detail_hips": {"LEFT": 0, "RIGHT": 1, "DURATION": 8},
+        "cliff_sensors": {"BOW_LEFT": 0, "BOW_RIGHT": 1, "STERN_LEFT": 2, "STERN_RIGHT": 3},
+        "bumpers": {"LEFT": 0, "RIGHT": 1},
+        "held_cause": {"LOW_ACCELERATION": 0, "WHEEL_LOAD_GONE": 1, "GRIP_LEFT": 2, "GRIP_RIGHT": 3},
+        "sim_inputs": {
+            "BUMPER_LEFT": 0, "BUMPER_RIGHT": 1, "TOUCH_BACK": 2, "GRIP_LEFT": 3, "GRIP_RIGHT": 4, "HATCH_OPEN": 5,
+            "STOP_BUTTON": 6, "DOCK_POWER": 7, "LOW_ACCELERATION": 8, "WHEEL_LOAD_GONE": 9, "BRAIN_ALIVE_LOW": 10,
+            "BODY_REMOVED": 11, "SERVO_BUS_SILENT": 12, "WHEEL_BUS_SILENT": 13,
+        },
     }
     fault_all = (1 << len(bitfields["faults"])) - 1
     ttl = lambda: F("ttl_ms", "u8", "Intent time-to-live. The motion this command starts stops unless a RENEW (or, for "
@@ -163,9 +173,8 @@ def build(lim):
          F("proto_minor", "u8", "Protocol minor version the brain implements.")],
         response="HELLO_ACK", needs_link=False)
     msg(0x02, "HEARTBEAT", B2S, "heartbeat",
-        "Brain liveness, every %d ms. Not answered. Only this message resets the heartbeat timer." % m["heartbeat_period_ms"],
-        [F("crest", "u8", "Privacy crest detent as last reported by the eye board. Stored and echoed in STATUS; the spine does not act on it.",
-           rng=(0, 3), enum="crest")],
+        "Brain liveness, every %d ms. Not answered. Only this message resets the heartbeat timer. No payload." % m["heartbeat_period_ms"],
+        [],
         response=None, needs_link=True, retry=False)
     msg(0x03, "GET_STATUS", B2S, "command", "Ask for a STATUS snapshot.", [], response="STATUS", needs_link=False)
     msg(0x04, "GET_JOINT_LIMITS", B2S, "command", "Read back the limits in force for one joint.",
@@ -197,7 +206,7 @@ def build(lim):
            "deg", 0.01, (-18000, 18000), count=6)],
         response="ACK")
     msg(0x13, "POSTURE", B2S, "command",
-        "Change the whole-body posture. The spine owns the sequence.",
+        "Change the whole-body posture. The spine owns the sequence. SIT needs no lease.",
         [F("pose", "u8", "Target posture.", rng=(0, 3), enum="pose"), mflags(), ttl()],
         response="ACK")
     msg(0x14, "WHEEL_MOVE", B2S, "command",
@@ -225,7 +234,7 @@ def build(lim):
         [F("mask", "u8", "Resources to halt.", rng=(1, 255), bits="resource_mask")],
         response="ACK")
     msg(0x18, "STOP", B2S, "command",
-        "Stop everything and sit. Accepted in every state except BOOT, with or without a link.", [],
+        "Stop everything and sit. Accepted in every state except BOOT, with or without a link. Needs no lease.", [],
         response="ACK", needs_link=False)
     msg(0x19, "LIGHTS", B2S, "command",
         "Show a pattern on the two speculum strips (the spec routes these through the spine). Eyes are not on this link.",
@@ -249,15 +258,30 @@ def build(lim):
          ttl()],
         response="ACK")
 
+    msg(0x70, "SIM_INPUT", B2S, "command",
+        "Host build only: set every simulated sensor input at once. Real firmware answers ERR_DEV_ONLY.",
+        [F("inputs", "u16", "Simulated switch and sensor conditions; a set bit asserts the condition.", rng=(0, 0x3FFF),
+           bits="sim_inputs"),
+         F("cliff_mm", "u8", "Cliff sensor readings: bow left, bow right, stern left, stern right. 0 = flat floor "
+           "(the distance expected for the current pose), 1 to 254 = this reading, 255 = no reading.", "mm", count=4),
+         F("depth_floor_mm", "u16", "Floor confirmed ahead by the depth sensor; 65535 = not available.", "mm"),
+         F("battery_mV", "u16", "Pack voltage.", "V", 0.001, (0, 20000)),
+         F("battery_pct", "u8", "State of charge.", "%", 1, (0, 100)),
+         F("servo_temp_C", "i8", "Temperature reported by every servo.", "C", 1, (-40, 125)),
+         F("pitch_err_cdeg", "i16", "Added to the simulated torso pitch (tilt off the commanded attitude).", "deg", 0.01, (-9000, 9000)),
+         F("roll_err_cdeg", "i16", "Added to the simulated torso roll.", "deg", 0.01, (-9000, 9000))],
+        response="ACK", needs_link=False)
+
     # ------------------------------------------------- spine to brain: responses
     msg(0x80, "ACK", S2B, "response",
         "Answer to every command that has no dedicated response. The header seq echoes the command's seq.",
         [F("cmd_id", "u8", "Message id of the command being answered."),
          F("result", "u8", "0x00 OK, 0x01 OK_CLAMPED, 0x10 and above refused.", rng=(0, 0x1E), enum="result"),
-         F("detail", "u16", "Depends on result and command; see PROTOCOL.md section 7.")])
+         F("detail", "u16", "Depends on result and command; see PROTOCOL.md section 7.2.")])
     msg(0x81, "HELLO_ACK", S2B, "response",
         "Answer to HELLO: versions, build, and the body read from the keel identity chip.",
-        [F("result", "u8", "OK or ERR_VERSION.", rng=(0, 0x1E), enum="result"),
+        [F("result", "u8", "OK, ERR_VERSION (major versions differ) or ERR_NO_LINK (brain-alive line low). The link is up only after OK.",
+           rng=(0, 0x1E), enum="result"),
          F("proto_major", "u8", "Protocol major version the spine implements."),
          F("proto_minor", "u8", "Protocol minor version the spine implements."),
          F("fw_major", "u8", "Firmware version, major."),
@@ -283,7 +307,6 @@ def build(lim):
          F("battery_mV", "u16", "Pack voltage.", "V", 0.001),
          F("battery_pct", "u8", "State of charge; 255 = not known.", "%"),
          F("io", "u16", "Inputs and outputs.", bits="io"),
-         F("crest", "u8", "Crest detent last reported by the brain in HEARTBEAT.", rng=(0, 3), enum="crest"),
          F("thermal_step", "u8", "Step of the thermal ladder.", rng=(0, 3), enum="thermal_step"),
          F("max_servo_temp_C", "i8", "Hottest servo; -128 = not known.", "C"),
          F("last_fault", "u8", "Bit index of the most recent fault raised since boot; 255 = none."),
@@ -378,6 +401,7 @@ def build(lim):
          F("event", "u8", "Event code.", rng=(1, 8), enum="event"),
          F("reason", "u8", "Reason code.", rng=(0, 21), enum="reason"),
          F("mask", "u8", "Resources concerned.", bits="resource_mask"),
+         F("cmd_id", "u8", "MOTION_END: message id of the command that started the motion; otherwise 0."),
          F("cmd_seq", "u8", "MOTION_END: seq of the command that started the motion; otherwise 0."),
          F("a", "i16", "Event argument A; see PROTOCOL.md section 10.3."),
          F("b", "i16", "Event argument B; see PROTOCOL.md section 10.3.")])
@@ -400,6 +424,14 @@ def build(lim):
         "max_retries": link["max_retries"],
         "brain_alive_low_ms": link["brain_alive_low_ms"],
         "loop_period_ms": link["loop_period_ms"],
+        "boot_max_ms": link["boot_max_ms"],
+        "hello_retry_ms": link["hello_retry_ms"],
+        "dup_window_ms": link["dup_window_ms"],
+        "sim_default_depth_floor_mm": 1000,
+        "sim_default_battery_mV": 11800,
+        "sim_default_battery_pct": 76,
+        "sim_default_servo_temp_C": 30,
+        "log_max_per_s": link["log_max_per_s"],
     }
     return {
         "about": "Message catalogue for the Risha brain-to-spine link, generated by gen_messages.py. Do not edit by hand.",
@@ -444,6 +476,71 @@ def render(cat):
     return json.dumps(cat, indent=1) + "\n"
 
 
+def render_markdown(cat):
+    """MESSAGES.md: the catalogue as tables, for people. messages.json stays the normative form."""
+    o = []
+    w = o.append
+    w("# Message catalogue, protocol %d.%d" % (cat["protocol"]["major"], cat["protocol"]["minor"]))
+    w("")
+    w("Generated by `gen_messages.py` from `messages.json`. Do not edit by hand. `messages.json` is the normative form; "
+      "`PROTOCOL.md` says what each message does.")
+    w("")
+    w("All integers are little-endian. Ranges are in raw wire units and inclusive. Physical value = raw value x scale.")
+    w("")
+    w("| Id | Name | Direction | Kind | Payload bytes | Response | Needs link | Retried |")
+    w("|---|---|---|---|---|---|---|---|")
+    for m in cat["messages"]:
+        size = str(m["payload_size_min"]) if m["payload_size_min"] == m["payload_size_max"] else "%d to %d" % (
+            m["payload_size_min"], m["payload_size_max"])
+        yn = lambda k: "-" if k not in m else ("yes" if m[k] else "no")
+        w("| %s | %s | %s | %s | %s | %s | %s | %s |" % (
+            m["id_hex"], m["name"], m["direction"].replace("_", " "), m["kind"], size, m.get("response") or "-",
+            yn("needs_link"), yn("retry")))
+    for m in cat["messages"]:
+        w("")
+        w("## %s %s" % (m["id_hex"], m["name"]))
+        w("")
+        w(m["summary"])
+        w("")
+        if not m["fields"]:
+            w("No payload.")
+            continue
+        w("| # | Offset | Field | Type | Unit | Scale | Range | Meaning |")
+        w("|---|---|---|---|---|---|---|---|")
+        off = 0
+        for i, f in enumerate(m["fields"], 1):
+            typ = f["type"] + ("[%d]" % f["count"] if "count" in f else "") + ("[0..%d]" % f["max_len"] if f["type"] == "text" else "")
+            rng = "-" if f["range"] is None else "%d to %d" % tuple(f["range"])
+            extra = ""
+            if "enum" in f:
+                extra = " Enum `%s`." % f["enum"]
+            if "bitfield" in f:
+                extra = " Bit field `%s`." % f["bitfield"]
+            w("| %d | %d | %s | %s | %s | %s | %s | %s%s |" % (i, off, f["name"], typ, f["unit"] or "-", f["scale"], rng,
+                                                              f["meaning"], extra))
+            if f["type"] != "text":
+                off += TYPE_SIZE[f["type"]] * f.get("count", 1)
+    w("")
+    w("## Enumerations")
+    for name, table in cat["enums"].items():
+        w("")
+        w("**%s**: " % name + ", ".join("%s = %s" % (k, ("0x%02X" % v) if name == "result" else v)
+                                         for k, v in sorted(table.items(), key=lambda kv: kv[1])))
+    w("")
+    w("## Bit fields (bit 0 is the least significant bit)")
+    for name, table in cat["bitfields"].items():
+        w("")
+        w("**%s**: " % name + ", ".join("%d %s" % (v, k) for k, v in sorted(table.items(), key=lambda kv: kv[1])))
+    w("")
+    w("## Constants")
+    w("")
+    w("| Name | Value |")
+    w("|---|---|")
+    for k, v in cat["constants"].items():
+        w("| %s | %s |" % (k, v))
+    return "\n".join(o) + "\n"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--limits", default=LIMITS)
@@ -452,17 +549,24 @@ def main(argv=None):
     a = ap.parse_args(argv)
     with open(a.limits) as f:
         lim = json.load(f)
-    text = render(build(lim))
+    cat0 = build(lim)
+    text = render(cat0)
+    md = render_markdown(cat0)
+    md_path = os.path.join(os.path.dirname(os.path.abspath(a.out)), "MESSAGES.md")
     if a.check:
         try:
             with open(a.out) as f:
                 same = f.read() == text
+            with open(md_path) as f:
+                same = same and f.read() == md
         except OSError:
             same = False
-        print("messages.json is %s" % ("up to date" if same else "OUT OF DATE"))
+        print("messages.json and MESSAGES.md are %s" % ("up to date" if same else "OUT OF DATE"))
         return 0 if same else 1
     with open(a.out, "w") as f:
         f.write(text)
+    with open(md_path, "w") as f:
+        f.write(md)
     cat = json.loads(text)
     print("wrote %s: %d messages (%d brain to spine, %d spine to brain)" % (
         a.out, len(cat["messages"]),

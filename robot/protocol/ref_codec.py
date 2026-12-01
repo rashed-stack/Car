@@ -21,7 +21,7 @@ Public interface
         Catalogue range and cross-field checks; field_index is 1-based and is
         the value the spine puts in ACK.detail with ERR_RANGE.
     crc16(data), cobs_encode(raw), cobs_decode(stuffed)
-    encode_raw(msg_id, seq, payload) -> bytes      (no catalogue checks)
+    encode_raw(msg_id, seq, payload, check_size=True) -> bytes   (no catalogue checks)
     joint_limits_fields(limits, joint, body_type), motion_limits_fields(limits),
     limits_crc32(limits, body_type)
     parse_transport_url(url) -> dict
@@ -93,12 +93,16 @@ def crc16(data, crc=0xFFFF):
 
 # -------------------------------------------------------------------- COBS
 
-def cobs_encode(raw):
+def cobs_encode(raw, check_size=True):
     """Consistent Overhead Byte Stuffing. Output has no zero byte and is len(raw)+1 long
-    for every raw frame this protocol allows (runs are always shorter than 254)."""
+    for every raw frame this protocol allows (runs are always shorter than 254).
+
+    check_size=False lets tests build frames longer than the protocol allows (up to 253 bytes)."""
     raw = bytearray(raw)
-    if len(raw) > MAX_RAW_FRAME:
+    if check_size and len(raw) > MAX_RAW_FRAME:
         raise ValueError("raw frame of %d bytes exceeds %d" % (len(raw), MAX_RAW_FRAME))
+    if len(raw) > 253:
+        raise ValueError("this encoder does not split runs; raw frame of %d bytes exceeds 253" % len(raw))
     out = bytearray([0])
     code_at = 0
     code = 1
@@ -237,11 +241,12 @@ def validate(name, fields):
 
 # ------------------------------------------------------------------ frames
 
-def encode_raw(msg_id, seq, payload=b""):
-    """Frame arbitrary header and payload bytes. No catalogue checks; used for tests and negative vectors."""
+def encode_raw(msg_id, seq, payload=b"", check_size=True):
+    """Frame arbitrary header and payload bytes. No catalogue checks; used for tests and negative vectors.
+    check_size=False allows a payload longer than MAX_PAYLOAD (to build oversize test frames)."""
     raw = struct.pack("<BB", msg_id & 0xFF, seq & 0xFF) + bytes(payload)
     raw += struct.pack("<H", crc16(raw))
-    return cobs_encode(raw) + bytes(bytearray([DELIMITER]))
+    return cobs_encode(raw, check_size) + bytes(bytearray([DELIMITER]))
 
 
 def encode(name, fields=None, strict=True):

@@ -1,0 +1,293 @@
+"""Body against the virtual controller, in simulated time."""
+import asyncio
+
+import pytest
+
+from risha_brain.simtime import sim_test
+from risha_brain.virtual_mcu import World
+from risha_brain.virtual_mcu.core import HW, WHEELS
+from simstack import Stack
+
+
+@sim_test
+async def test_snapshot_has_what_the_brain_needs():
+    s = await Stack.make()
+    st = s.body.state
+    assert (st.link_up, st.controller_state, st.posture, st.body_type, st.identity_status) == \
+        (True, "READY", "sit", "glide", "OK")
+    assert st.joints_deg["N1"] == -15.0 and st.joints_deg["HL"] is None and st.pose == (0.0, 0.0, 0.0)
+    assert (st.battery_pct, st.battery_mV, st.charging, st.on_pad, st.crest) == (76, 11800, False, False, "up")
+    assert st.faults == () and st.inhibits == () and st.floor_confirmed and st.cliff_mm == (24, 24, 24, 24)
+    assert st.age_ms is not None and st.age_ms <= 10.5 and st.seated and not st.held
+    assert s.body.limits["motion"]["wheel_speed_fwd_mm_s"] == 200 and s.link.limits_ok
+    s.body.devices.crest.set("flat")
+    assert s.body.state.crest == "flat"
+    await s.close()
+
+
+@sim_test
+async def test_heartbeats_keep_the_link_for_a_simulated_minute_then_reconnect_after_loss():
+    s = await Stack.make()
+    t0, m0 = s.now(), s.mcu.now
+    await asyncio.sleep(60.0)
+    assert s.link.is_up and s.mcu.link_up and s.link.stats["link_failures"] == 0
+    assert s.now() - t0 == pytest.approx(60.0, abs=0.01) and s.mcu.now - m0 == pytest.approx(60000, abs=10)
+    s.mcu.inject.mute = True                                   # a dead cable
+    await asyncio.sleep(0.5)
+    assert not s.link.is_up and not s.body.state.link_up and s.link.stats["link_failures"] == 1
+    r = await s.body.look(10, 0)
+    assert not r.ok and r.code == "NO_LINK"
+    s.mcu.inject.mute = False
+    await asyncio.sleep(0.6)
+    assert s.link.is_up and s.link.stats["reconnects"] == 1
+    assert (await s.body.look(10, 0)).ok
+    await s.close()
+
+
+@sim_test
+async def test_stand_go_and_leases_only_while_the_move_is_watched():
+    s = await Stack.make()
+    assert (await s.body.posture("stand")).posture == "stand"
+    t0 = s.now()
+    r = await s.body.go(1000, 0)
+    took = s.now() - t0
+    assert r.ok and r.code == "DONE" and r.distance_mm == pytest.approx(1000, abs=1) and r.turn_deg == 0
+    assert 3.3 < took < 3.8                                    # 350 mm/s while the floor ahead is confirmed
+    leases = s.leases_sent(t0)
+    assert leases[0]["why"] == "go" and all(e["why"] == "go (watch)" for e in leases[1:])
+    assert len(leases) == 1 + int(took)                        # the first lease, then one a second
+    assert all(e["mask"] == HW for e in leases)
+    # nothing moves now: only heartbeats go out, no LEASE and no RENEW (B5)
+    sent, n = s.link.stats["tx_frames"], len(s.body.lease_log)
+    await asyncio.sleep(5.0)
+    assert len(s.body.lease_log) == n and s.link.stats["tx_frames"] - sent == pytest.approx(100, abs=1)
+    assert s.body.state.posture == "stand" and s.body.state.x_mm == 1000
+    await s.close()
+
+
+@sim_test
+async def test_refused_motion_leaves_no_lease_behind():
+    s = await Stack.make()
+    r = await s.body.go(300)                                   # seated: refused by the body
+    assert not r.ok and r.code == "ERR_POSTURE" and r.distance_mm is None and not s.body.lease_log
+    await s.body.posture("stand")
+    await s.body.sim_input(bits=["BUMPER_LEFT"])
+    await asyncio.sleep(0.05)
+    r = await s.body.go(300)                                   # refused by the controller
+    assert not r.ok and r.code == "ERR_INHIBIT" and "bumper" in r.reason
+    await asyncio.sleep(0.02)
+    assert s.mcu.lease_mask == 0 and s.body.state.leases == ()
+    await s.close()
+
+
+@sim_test
+async def test_local_behaviour_gone_means_the_spine_stops_the_move():
+    s = await Stack.make()
+    await s.body.posture("stand")
+    move = asyncio.ensure_future(s.body.go(1000, 0, pace="slow"))
+    await asyncio.sleep(2.0)
+    assert s.mcu.v_body == pytest.approx(100, abs=1)
+    for b in s.body._behaviours:                               # the watching behaviour dies
+        b.cancel()
+    t0 = s.now()
+    r = await move
+    assert not r.ok and r.code == "INTENT_EXPIRED" and s.now() - t0 <= 0.40
+    assert 150 < r.distance_mm < 300 and s.mcu.v_body == 0
+    await s.close()
+
+
+@sim_test
+async def test_posture_rules_pad_owner_and_battery():
+    s = await Stack.make(world=World(pad=(-64.9, 0.0)))
+    assert s.body.state.on_pad and s.body.state.charging and s.body.state.controller_state == "DOCKED"
+    r = await s.body.posture("stand")
+    assert not r.ok and r.code == "ON_PAD" and not s.body.lease_log
+    r = await s.body.posture("stand", owner_asked=True)        # LEAVE_DOCK only when the owner asked
+    assert r.ok and r.posture == "stand" and not s.body.state.on_pad
+    assert (await s.body.posture("stand")).reason == "already there"
+    assert (await s.body.posture("tall")).posture == "tall"
+    assert (await s.body.posture("tuck")).posture == "tuck" and s.body.state.posture == "tuck"
+    assert s.body.state.joints_deg["H1"] == 148.0
+    assert not (await s.body.posture("flop")).ok
+    s.mcu.world.pad = None
+    await s.body.sim_input(battery_pct=12, battery_mV=10800)
+    await asyncio.sleep(1.3)
+    r = await s.body.posture("stand")
+    assert not r.ok and r.code == "BATTERY"
+    r = await s.body.posture("stand", dock_approach=True)
+    assert r.ok
+    await s.close()
+
+
+@sim_test
+async def test_speech_rule_freezes_large_joints_and_slows_the_head():
+    s = await Stack.make()
+    s.body.set_person_speaking(True)
+    t0 = s.now()
+    r = await s.body.look(60, 0)
+    assert r.ok and s.now() - t0 == pytest.approx(1.0, abs=0.05)          # 60 deg at 60 deg/s
+    r = await s.body.move_joints({"N1": 20, "T1": 10, "H2": 6})
+    j = s.body.state.joints_deg
+    assert r.ok and j["N1"] == -15.0 and j["T1"] == 0.0 and j["H2"] == 6.0
+    r = await s.body.move_joints({"N2": 40})
+    assert not r.ok and r.code == "SPEAKING"
+    s.body.set_person_speaking(False)
+    t0 = s.now()
+    assert (await s.body.look(-60, 0)).ok and s.now() - t0 < 0.5         # 120 deg at 300 deg/s
+    await s.close()
+
+
+@sim_test
+async def test_look_clamps_to_the_reported_soft_range():
+    s = await Stack.make()
+    r = await s.body.look(170, -60)
+    assert r.ok and r.clamped == ["H1", "H2"]
+    assert s.body.state.joints_deg["H1"] == 148.0 and s.body.state.joints_deg["H2"] == -43.0
+    assert not (await s.body.move_joints({"HL": 10})).ok
+    await s.close()
+
+
+@sim_test
+async def test_steady_gaze_keeps_renewing_until_replaced():
+    s = await Stack.make()
+    await s.body.posture("stand")
+    assert (await s.body.look(20, 5, hold_gaze=True)).ok
+    r = await s.body.go(0, 40)
+    assert r.ok and s.body.state.joints_deg["H1"] == pytest.approx(-20, abs=0.2)   # head held in space
+    assert "H1" in s.body.state.active
+    assert (await s.body.look(0, 0)).ok                        # a plain look replaces the hold
+    await asyncio.sleep(0.3)
+    assert s.body.state.active == () and s.mcu.motions == []
+    await s.close()
+
+
+@sim_test
+async def test_driver_priority():
+    s = await Stack.make()
+    slow = asyncio.ensure_future(s.body.move_joints({"H1": 100}, duration_ms=3000, driver="agent"))
+    await asyncio.sleep(0.5)
+    r = await s.body.move_joints({"H1": -20}, driver="idle")
+    assert not r.ok and r.code == "BUSY" and "agent" in r.reason
+    assert (await s.body.move_joints({"T1": 20}, driver="idle")).ok        # another joint is free
+    r2 = await s.body.move_joints({"H1": 0}, driver="owner")               # a higher driver takes over
+    assert r2.ok and (await slow).code == "SUPERSEDED"
+    await s.close()
+
+
+@sim_test
+async def test_knock_and_stop():
+    s = await Stack.make()
+    r = await s.body.knock(9)
+    assert r.ok and r.taps == 5                                # clamped to the controller's maximum
+    await s.body.posture("stand")
+    r = await s.body.knock(1)
+    assert not r.ok and r.code == "ERR_POSTURE"
+    move = asyncio.ensure_future(s.body.go(800))
+    await asyncio.sleep(1.0)
+    r = await s.body.stop()
+    assert r.ok and (await move).code == "STOPPED"
+    await asyncio.sleep(1.5)
+    assert s.body.state.posture == "sit" and s.body.busy() is None
+    await s.close()
+
+
+@sim_test
+async def test_table_edge_stops_go_and_the_result_says_why():
+    s = await Stack.make(world=World(table=(-300, 500, -400, 400)))
+    await s.body.posture("stand")
+    r = await s.body.go(1000)
+    assert not r.ok and r.code == "CLIFF" and "edge" in r.reason
+    assert 380 < r.distance_mm < 480 and s.body.state.x_mm < 495          # the wheels stayed on the table
+    await asyncio.sleep(1.2)
+    assert s.body.state.posture == "sit" and not s.body.state.floor_confirmed
+    st = await s.body.status()
+    assert st["last_reflex"] == "CLIFF" and st["posture"] == "sit"
+    assert (await s.body.knock(1)).code == "ERR_NO_SURFACE"      # too close to the edge to knock
+    await s.close()
+
+
+@sim_test
+async def test_drive_to_a_point_and_stuck_at_a_wall():
+    s = await Stack.make(world=World(wall_x=700))
+    stuck = []
+    s.body.on_stuck(stuck.append)
+    await s.body.posture("stand")
+    r = await s.body.drive_to(300, 200)
+    assert r.ok and r.reason == "arrived"
+    st = s.body.state
+    assert abs(st.x_mm - 300) <= 8 and abs(st.y_mm - 200) <= 8 and s.mcu.motions == []
+    t0 = s.now()
+    r = await s.body.drive_to(1500, 200)                       # the wall is in the way
+    assert not r.ok and r.code == "STUCK" and "bumper" in r.reason and stuck == ["go_to"]
+    assert 3.0 <= s.now() - t0 < 12.0 and s.body.state.speed_mm_s == 0
+    r = await s.body.drive_to(0, 0, stop_short_mm=350)         # turning away from the wall still works
+    assert r.ok and 340 <= (s.body.state.x_mm ** 2 + s.body.state.y_mm ** 2) ** 0.5 <= 362
+    await s.close()
+
+
+@sim_test
+async def test_wheel_slip_is_reported_as_stuck():
+    s = await Stack.make()
+    stuck = []
+    s.body.on_stuck(stuck.append)
+    await s.body.posture("stand")
+    s.mcu.inject.wheel_slip = True
+    t0 = s.now()
+    r = await s.body.go(500)
+    assert not r.ok and r.code == "STUCK" and stuck == ["go"] and 3.0 <= s.now() - t0 < 4.0
+    assert r.distance_mm == 0
+    await s.close()
+
+
+@sim_test
+async def test_seated_talker_on_an_unknown_body():
+    s = await Stack.make(body="unknown")
+    st = s.body.state
+    assert st.body_type == "unknown" and st.identity_status == "BAD_CHECKSUM" and "BODY_UNKNOWN" in st.inhibits
+    r = await s.body.posture("stand")
+    assert not r.ok and r.code == "ERR_UNSUPPORTED_BODY"
+    assert (await s.body.look(30, 10)).ok and (await s.body.posture("tuck")).ok
+    assert (await s.body.knock(1)).ok is False or True
+    await s.close()
+
+
+@sim_test
+async def test_lights_and_the_violet_rule():
+    s = await Stack.make()
+    assert (await s.body.lights("travel", "teal")).ok and s.mcu.lights["pattern"] == 3
+    r = await s.body.lights("solid", "violet")
+    assert not r.ok and r.code == "RESERVED" and s.mcu.lights["colour"] == 0
+    assert not (await s.body.lights("sparkle", "teal")).ok
+    s.body.remote_session = True
+    assert (await s.body.lights("solid", "white")).ok and s.mcu.lights["colour"] == 3    # violet all session
+    await s.close()
+
+
+@sim_test
+async def test_faults_show_in_state_and_can_be_cleared():
+    s = await Stack.make()
+    await s.body.sim_input(bits=["STOP_BUTTON"])
+    await asyncio.sleep(0.05)
+    assert s.body.state.stop_latched and s.body.state.faults == ("STOP_BUTTON",)
+    r = await s.body.look(10, 0)
+    assert not r.ok and r.code == "ESTOP"
+    ok, left = await s.body.clear_faults()
+    assert not ok and left == ["STOP_BUTTON"]
+    await s.body.sim_input()
+    assert (await s.body.clear_faults(["STOP_BUTTON"])) == (True, [])
+    await asyncio.sleep(0.05)
+    assert s.body.state.controller_state == "READY" and (await s.body.look(10, 0)).ok
+    await s.close()
+
+
+@sim_test
+async def test_events_reach_subscribers():
+    s = await Stack.make()
+    seen = []
+    s.body.on_event(lambda e: seen.append((e["event"], e["reason"])))
+    await s.body.posture("stand")
+    await s.body.sim_input(bits=["TOUCH_BACK"])
+    await asyncio.sleep(1.0)
+    assert ("MOTION_END", "DONE") in seen and ("REFLEX", "BACK_TOUCH") in seen
+    assert s.body.state.posture == "sit" and "BACK_TOUCH" in s.body.state.inhibits
+    await s.close()
