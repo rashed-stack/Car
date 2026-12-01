@@ -226,6 +226,26 @@ class Reflexes:
             await self.body.lights("SOLID", "WHITE", brightness_pct=60, duration_ms=5000)
         return text
 
+    # ----------------------------------------------------- remote session
+
+    async def remote_session_started(self, policy, owner_label: str = "the owner") -> str:
+        """Make the disclosure a remote session needs, locally and at once: say who it is from, put
+        the violet ring in the eyes and violet on the speculum, then tell the policy it was done.
+        There is no silent variant. Returns the words spoken."""
+        info = policy.start_remote_session(owner_label)
+        self.dev.eyes.set_remote_ring(True)
+        self.dev.speaker.say(info["announce"], "plain")
+        if self.body.link.is_up:
+            await self.body.lights("SOLID", "VIOLET", brightness_pct=60, remote=True)
+        policy.mark_disclosed()
+        return info["announce"]
+
+    async def remote_session_ended(self, policy):
+        policy.end_remote_session()
+        self.dev.eyes.set_remote_ring(False)
+        if self.body.link.is_up:
+            await self.body.lights("OFF")
+
     # ------------------------------------------------------------ offline
 
     async def set_online(self, online: bool) -> str | None:

@@ -15,7 +15,7 @@ import math
 from dataclasses import dataclass, field
 
 from ..link import codec
-from ..link.codec import BITFIELDS, ENUMS, MESSAGES_BY_ID, MESSAGES_BY_NAME, ProtocolError
+from ..link.codec import BITFIELDS, ENUMS, MESSAGES_BY_NAME, ProtocolError
 from ..paths import load_limits, load_spec
 
 FW_VERSION = (0, 1, 0)

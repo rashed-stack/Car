@@ -346,3 +346,17 @@ async def _sdk_server():
         r = await client.call_tool("stop", {})
         assert not r.is_error and r.content[0].text == "Stopped. Sitting down."
     await s.close()
+
+
+@sim_test
+async def test_leaving_the_pad_needs_the_owner_not_just_a_tool_call():
+    """Checklist B6: LEAVE_DOCK is set only when the owner asked."""
+    s = await Stack.make(world=World(pad=(-64.9, 0.0)), policy=True)
+    assert s.body.state.on_pad
+    r = await s.box.call_tool("posture", {"pose": "stand"})
+    assert r.is_error and "on the charging pad; I leave it only when the owner asks" in r.text
+    assert s.mcu.lease_mask == 0 and not s.mcu.motor_enable
+    s.policy.unlock_owner()
+    r = await s.box.call_tool("posture", {"pose": "stand"})
+    assert not r.is_error and s.body.state.posture == "stand" and not s.body.state.on_pad
+    await s.close()

@@ -5,9 +5,10 @@
 
 Builds one GLB per scene (sit, stand, exploded, cutaway) from the mesh cache
 that build.py leaves in out/_tmp, then renders them with three.js in headless
-Chromium (render/render.js).  Scene files go to the scratch directory given by
-RISHA_SCRATCH (default: out/_tmp/scenes).  three.js is looked for in
-RISHA_THREE_ROOT (a directory containing node_modules/three).
+Chromium (render/render.js).  Scene files go to the directory given by
+RISHA_SCRATCH (default: <cache>/scenes).  three.js is looked for in
+RISHA_THREE_ROOT (a directory containing node_modules/three; default
+<cache>/three).  <cache> is out/_tmp unless RISHA_TMP is set.
 """
 from __future__ import annotations
 
@@ -20,16 +21,16 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from risha_cad.core import PARAMS, CAD_DIR  # noqa: E402
+from risha_cad.core import PARAMS, CAD_DIR, TMP_DIR  # noqa: E402
 from risha_cad import export  # noqa: E402
 
 OUT = os.path.join(CAD_DIR, "out")
-TMP = os.path.join(OUT, "_tmp")
+TMP = TMP_DIR
 SCENES = os.environ.get("RISHA_SCRATCH", os.path.join(TMP, "scenes"))
 THREE = os.environ.get("RISHA_THREE_ROOT", os.path.join(TMP, "three"))
 RENDERS = os.path.join(OUT, "renders")
 
-HIDE_CUTAWAY = ["fender_left", "battery_hatch", "speculum_window_left", "eye_dome_left", "hub_motor_left", "swing_arm_left", "front_pad_left"]
+HIDE_CUTAWAY = ["battery_hatch", "speculum_window_left", "eye_dome_left", "hub_motor_left", "swing_arm_left", "front_pad_left"]
 
 
 def load():
@@ -106,22 +107,22 @@ def main():
             scenes[name] = (path, pts)
         return scenes[name]
 
-    W, H = 2000, 1500
+    W, H = 1760, 1320
     views = [
         # name, scene, scene kwargs, az, el, extras
         ("hero_three_quarter_front", "sit", {"exterior_only": True}, 38, 13, {}),
         ("side_left", "sit", {"exterior_only": True}, 90, 3, {}),
         ("front", "sit", {"exterior_only": True}, 0, 5, {}),
-        ("top", "sit", {"exterior_only": True}, 0, 89.9, {"width": 1700, "height": 1700}),
+        ("top", "sit", {"exterior_only": True}, 0, 89.9, {"width": 1600, "height": 1600}),
         ("rear_three_quarter", "sit", {"exterior_only": True}, 142, 16, {}),
         ("standing_three_quarter_front", "stand", {"pose": "stand", "exterior_only": True}, 38, 11, {}),
         ("standing_side_left", "stand", {"pose": "stand", "exterior_only": True}, 90, 3, {}),
-        ("exploded", "exploded", {"explode": True}, 40, 12, {"width": 1700, "height": 2300, "ground": False}),
+        ("exploded", "exploded", {"explode": True}, 40, 12, {"width": 1600, "height": 2160, "ground": False}),
         ("cutaway_left", "cutaway", {"cutaway": True}, 78, 8, {}),
         ("cutaway_three_quarter", "cutaway", {"cutaway": True}, 52, 16, {}),
     ]
     if table.get("wade_parts"):
-        views.append(("wade_ready_three_quarter_front", "wade", {"rows_key": "wade_parts"}, 38, 10, {"width": 1700, "height": 2100}))
+        views.append(("wade_ready_three_quarter_front", "wade", {"rows_key": "wade_parts"}, 38, 10, {"width": 1600, "height": 1980}))
     jobs = []
     for name, sc, kw, az, el, extra in views:
         if want and name not in want:
@@ -145,6 +146,13 @@ def main():
     print(r.stdout.strip())
     if r.returncode != 0 or r.stderr.strip():
         print(r.stderr.strip()[-2000:])
+    try:   # re-save with stronger PNG compression when Pillow is available (lossless)
+        from PIL import Image
+        for job in jobs:
+            if os.path.exists(job["out"]):
+                Image.open(job["out"]).convert("RGB").save(job["out"], optimize=True)
+    except ImportError:
+        pass
 
 
 if __name__ == "__main__":

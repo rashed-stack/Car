@@ -211,3 +211,17 @@ async def test_stop_tool_cancels_local_behaviours():
     assert not (await s.box.call_tool("stop", {})).is_error
     assert not s.reflex._thinking and s.body.busy() is None
     await s.close()
+
+
+@sim_test
+async def test_remote_session_is_disclosed_before_anything_else_is_allowed():
+    s = await Stack.make(reflex=True, policy=True)
+    said = await s.reflex.remote_session_started(s.policy, "the owner")
+    dev = s.body.devices
+    assert said == "Remote session from the owner" and dev.speaker.spoken[-1]["text"] == said
+    assert dev.eyes.remote_ring and s.mcu.lights["colour"] == 3 and s.mcu.lights["pattern"] == 1     # solid violet
+    assert s.policy.remote_disclosed and not (await s.box.call_tool("look", {"yaw_deg": 10})).is_error
+    assert (await s.box.call_tool("see", {})).is_error                  # the camera still needs a person at the robot
+    await s.reflex.remote_session_ended(s.policy)
+    assert not dev.eyes.remote_ring and s.mcu.lights["pattern"] == 0 and not s.body.remote_session
+    await s.close()

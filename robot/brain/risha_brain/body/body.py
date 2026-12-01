@@ -20,7 +20,7 @@ import math
 from collections import deque
 from dataclasses import dataclass, field
 
-from ..link import Ack, Link, LinkError, codec
+from ..link import Ack, Link, LinkError
 from ..link.codec import BITFIELDS, CONSTANTS, ENUMS, MESSAGES_BY_NAME, bit_names, enum_name, mask_of
 from ..paths import load_limits, load_spec
 from .devices import Devices, bearing_to

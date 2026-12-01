@@ -16,7 +16,8 @@ Outputs under out/ :
     parts.json                  part table (files, bounding boxes, volumes, masses, colours)
     poses.json                  link transforms for sit, stand and tall
     build-log.json              every fallback taken by a kernel operation
-    _tmp/                       mesh and BREP caches used by check.py, render.py and views.py (not committed)
+    _tmp/                       mesh and BREP caches used by check.py, render.py and views.py (not committed;
+                                set RISHA_TMP to keep them somewhere else)
 """
 from __future__ import annotations
 
@@ -34,7 +35,7 @@ from risha_cad.core import *  # noqa: E402,F401,F403
 from risha_cad import model, kin, export  # noqa: E402
 
 OUT = os.path.join(CAD_DIR, "out")
-TMP = os.path.join(OUT, "_tmp")
+TMP = TMP_DIR
 
 EXPLODE_GROUP = [  # first match wins: (predicate on part, group)
     (lambda p: p.name == "head_shell_upper", "head_upper"),

@@ -24,6 +24,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CAD_DIR = os.path.dirname(HERE)
 SPEC_PATH = os.environ.get("RISHA_SPEC", os.path.join(CAD_DIR, "..", "design", "spec.json"))
 PARAMS_PATH = os.environ.get("RISHA_PARAMS", os.path.join(CAD_DIR, "params.json"))
+# mesh and BREP caches written by build.py and read by check.py, views.py and render.py
+TMP_DIR = os.environ.get("RISHA_TMP", os.path.join(CAD_DIR, "out", "_tmp"))
 
 with open(SPEC_PATH) as _f:
     SPEC = json.load(_f)

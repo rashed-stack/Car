@@ -19,7 +19,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..body import Body, MicrophonesOff, MotionResult, ShutterClosed
-from ..body.body import JOINTS
 from ..body.devices import bearing_to
 from ..body.gestures import ClipError, GestureEngine
 from ..paths import load_data

@@ -21,14 +21,14 @@ import time
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from risha_cad.core import SPEC, PARAMS, CAD_DIR, joint, spec_part, lm_range  # noqa: E402
+from risha_cad.core import SPEC, PARAMS, CAD_DIR, TMP_DIR, joint, spec_part, lm_range  # noqa: E402
 from risha_cad import export, kin  # noqa: E402
 
 import cadquery as cq  # noqa: E402
 import manifold3d as m3  # noqa: E402
 
 OUT = os.path.join(CAD_DIR, "out")
-TMP = os.path.join(OUT, "_tmp")
+TMP = TMP_DIR
 THRESH = 50.0   # mm3: overlaps below this are not reported
 
 CHECKS: list[dict] = []
@@ -722,7 +722,7 @@ def write_markdown(rep):
         d = by["sweep_neck"]["data"]
         w("### N1 x N2 with the head joints at zero: what the head, bill, crest or neck top hits")
         w("")
-        w("| N1 \\\\ N2 (deg) | " + " | ".join("%+d" % v for v in d["N2_values"]) + " |")
+        w("| N1 down, N2 across (deg) | " + " | ".join("%+d" % v for v in d["N2_values"]) + " |")
         w("|---|" + "---|" * len(d["N2_values"]))
         for n1, line in zip(d["N1_values"], d["table_head_at_zero"]):
             w("| %+d | %s |" % (n1, " | ".join(line)))

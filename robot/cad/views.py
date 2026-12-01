@@ -23,7 +23,7 @@ from shapely.geometry import MultiLineString, LineString
 from shapely.ops import linemerge
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from risha_cad.core import PARAMS, CAD_DIR, to_location, cq  # noqa: E402
+from risha_cad.core import PARAMS, CAD_DIR, TMP_DIR, to_location, cq  # noqa: E402
 
 from OCP.BRepMesh import BRepMesh_IncrementalMesh  # noqa: E402
 from OCP.HLRBRep import HLRBRep_PolyAlgo, HLRBRep_PolyHLRToShape  # noqa: E402
@@ -35,7 +35,7 @@ from OCP.TopoDS import TopoDS  # noqa: E402
 from OCP.BRepAdaptor import BRepAdaptor_Curve  # noqa: E402
 
 OUT = os.path.join(CAD_DIR, "out")
-TMP = os.path.join(OUT, "_tmp")
+TMP = TMP_DIR
 VIEWS = os.path.join(OUT, "views")
 VP = PARAMS["views"]
 
@@ -55,7 +55,7 @@ def shape_of(name):
     if name not in _SHAPES:
         s = cq.Shape.importBrep(os.path.join(TMP, "brep", name + ".brep"))
         from OCP.BRepLib import BRepLib
-        BRepLib.EncodeRegularity_s(s.wrapped, math.radians(4.0))   # tangent edges are then drawn as light 'smooth' lines
+        BRepLib.EncodeRegularity_s(s.wrapped, math.radians(VP["smooth_edge_angle_deg"]))   # tangent and facet edges are then drawn as light 'smooth' lines
         BRepMesh_IncrementalMesh(s.wrapped, VP["mesh_tol"], False, VP["mesh_ang"], True)
         _SHAPES[name] = s
     return _SHAPES[name]
@@ -108,7 +108,7 @@ def svg_text(lines, scale, margin, lo2, hi2, title):
     def path(pl):
         return "M" + " L".join("%.1f %.1f" % (ox + x * scale, oy - y * scale) for x, y in pl)
 
-    style = {"outline": ("#111111", 1.5), "sharp": ("#111111", 0.9), "smooth": ("#555555", 0.5)}
+    style = {"outline": ("#111111", 1.5), "sharp": ("#111111", 0.9), "smooth": ("#9a9a9a", 0.4)}
     parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="%.0f" height="%.0f" viewBox="0 0 %.0f %.0f">' % (w, h, w, h),
              "<title>%s</title>" % title, '<rect width="100%" height="100%" fill="#ffffff"/>']
     for cls in ("smooth", "sharp", "outline"):
@@ -166,7 +166,7 @@ def make_view(fname, direction, pose_name, table, poses, explode=False, rows_key
             "mapping": "px_x = origin_px[0] + scale * dot(p, page_x_right_model_axis); px_y = origin_px[1] - scale * dot(p, page_y_up_model_axis); p in mm in the robot frame",
             "model_bbox_mm": {"min": lo3.round(2).tolist(), "max": hi3.round(2).tolist()},
             "drawn_extent_page_mm": {"min": [round(float(v), 2) for v in lo2], "max": [round(float(v), 2) for v in hi2]},
-            "line_classes": {"outline": "visible silhouette", "sharp": "visible sharp edges", "smooth": "visible tangent edges"},
+            "line_classes": {"outline": "visible silhouette", "sharp": "visible sharp edges", "smooth": "visible tangent edges, and the facet edges of curves that the model approximates with flat faces (edges under %g degrees); drawn thin and grey, safe to hide" % VP["smooth_edge_angle_deg"]},
             "polylines": {k: len(v) for k, v in lines.items()}, "simplify_tolerance_mm": round(tol, 3), "bytes": len(txt),
             "parts_drawn": len(names), "hidden_lines": "removed", "internal_parts": "not drawn"}
     print("  %-34s %5.1f s  %7d bytes  %s" % (fname, time.time() - t0, len(txt), {k: len(v) for k, v in lines.items()}), flush=True)

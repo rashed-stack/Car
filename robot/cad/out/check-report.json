@@ -1,7 +1,7 @@
 {
  "generated_by": "cad/check.py",
  "spec_date": "2026-12-01",
- "seconds": 26.6,
+ "seconds": 31.2,
  "quick": false,
  "threshold_mm3": 50.0,
  "counts": {
@@ -36,12 +36,12 @@
    "id": "assembly_risha_glide_sit.step",
    "title": "Assembly risha_glide_sit.step re-imports",
    "status": "PASS",
-   "detail": "126 solids (expected 126), valid=True, 4.62 MB",
+   "detail": "126 solids (expected 126), valid=True, 4.61 MB",
    "data": {
     "solids": 126,
     "expected_solids": 126,
     "valid": true,
-    "bytes": 4622652,
+    "bytes": 4613636,
     "bbox": [
      [
       -130.0,
@@ -60,12 +60,12 @@
    "id": "assembly_risha_glide_stand_tall.step",
    "title": "Assembly risha_glide_stand_tall.step re-imports",
    "status": "PASS",
-   "detail": "252 solids (expected 252), valid=True, 4.81 MB",
+   "detail": "252 solids (expected 252), valid=True, 4.80 MB",
    "data": {
     "solids": 252,
     "expected_solids": 252,
     "valid": true,
-    "bytes": 4813957,
+    "bytes": 4804935,
     "bbox_stand": [
      [
       -143.15,
@@ -130,19 +130,19 @@
    "detail": "model 306.3 mm (difference -9.7); width 176.0, depth 247.8; highest part crest_blade. The spec figure is the sitting height plus the rise at the collar; the model rotates the whole body about the tail-wheel axle, so the head also moves back and tips with the body",
    "data": {
     "min": [
-     -143.17,
+     -143.19,
      -88.0,
-     -0.0
+     -0.01
     ],
     "max": [
-     104.58,
+     104.59,
      88.0,
      306.29
     ],
     "size_xyz": [
-     247.76,
+     247.78,
      176.0,
-     306.29
+     306.3
     ],
     "spec_height": 316.0,
     "height_difference": -9.71,
@@ -168,7 +168,7 @@
     "size_xyz": [
      253.42,
      176.0,
-     314.77
+     314.78
     ],
     "spec_height": 332.0,
     "height_difference": -17.24,
@@ -195,7 +195,7 @@
      "size_mm": [
       43.5,
       55.14,
-      24.26
+      24.27
      ],
      "fits": true
     },
@@ -204,7 +204,7 @@
      "size_mm": [
       170.0,
       131.98,
-      38.0
+      38.27
      ],
      "fits": true
     },
@@ -212,7 +212,7 @@
      "part": "battery_hatch",
      "size_mm": [
       74.4,
-      26.81,
+      26.83,
       28.8
      ],
      "fits": true
@@ -247,7 +247,7 @@
     {
      "part": "bow_skirt_bumper",
      "size_mm": [
-      17.11,
+      17.12,
       96.21,
       24.0
      ],
@@ -256,7 +256,7 @@
     {
      "part": "head_shell_upper",
      "size_mm": [
-      119.95,
+      119.97,
       118.56,
       41.99
      ],
@@ -265,7 +265,7 @@
     {
      "part": "head_shell_lower",
      "size_mm": [
-      114.64,
+      114.65,
       117.54,
       33.67
      ],
@@ -276,7 +276,7 @@
      "size_mm": [
       41.0,
       44.13,
-      15.97
+      16.1
      ],
      "fits": true
     },
@@ -285,7 +285,7 @@
      "size_mm": [
       13.0,
       41.3,
-      10.48
+      10.51
      ],
      "fits": true
     },
@@ -385,16 +385,16 @@
    "id": "mass",
    "title": "Estimated mass of printed, machined and moulded parts against the spec part masses",
    "status": "WARN",
-   "detail": "23 spec rows compared; sum of estimates 619 g against 830 g in the spec for the same rows. Over 25% off (rows fully modelled): tail -44% (9 g against 16 g); glide_tub -36% (76 g against 120 g); battery_bay_and_hatch +109% (46 g against 22 g); front_pad_left -48% (2 g against 4 g); front_pad_right -48% (2 g against 4 g); bow_skirt_bumper -32% (11 g against 16 g); neck_lower_link -40% (18 g against 30 g); neck_upper_link -66% (13 g against 38 g); torso_frame -46% (43 g against 80 g); swing_arm_left -78% (4 g against 20 g); swing_arm_right -78% (4 g against 20 g)",
+   "detail": "23 spec rows compared; sum of estimates 639 g against 830 g in the spec for the same rows. Over 25% off (rows fully modelled): tail -44% (9 g against 16 g); glide_tub -36% (76 g against 120 g); battery_bay_and_hatch +109% (46 g against 22 g); front_pad_left -48% (2 g against 4 g); front_pad_right -48% (2 g against 4 g); bow_skirt_bumper -32% (11 g against 16 g); neck_upper_link -66% (13 g against 38 g); torso_frame -45% (44 g against 80 g); swing_arm_left -67% (7 g against 20 g); swing_arm_right -67% (7 g against 20 g)",
    "data": [
     {
      "spec_part": "torso_shell",
      "model_parts": [
       "torso_shell"
      ],
-     "estimated_g": 134.8,
+     "estimated_g": 136.7,
      "spec_g": 150,
-     "deviation": -0.101,
+     "deviation": -0.089,
      "complete": true,
      "note": "plain 1.8 mm shell with strakes and grip pockets; bosses and ribs are not modelled"
     },
@@ -552,9 +552,9 @@
       "crest_blade",
       "crest_lever_assembly"
      ],
-     "estimated_g": 3.1,
+     "estimated_g": 4.3,
      "spec_g": 14,
-     "deviation": -0.779,
+     "deviation": -0.693,
      "complete": false,
      "note": "spec row is the whole lever assembly; only the blade is estimated"
     },
@@ -574,9 +574,9 @@
      "model_parts": [
       "neck_lower_link"
      ],
-     "estimated_g": 18.1,
+     "estimated_g": 30.4,
      "spec_g": 30,
-     "deviation": -0.397,
+     "deviation": 0.013,
      "complete": true,
      "note": "spec row includes clutch K1 (steel balls, springs); the model has no clutch detail"
     },
@@ -597,9 +597,9 @@
      "model_parts": [
       "torso_frame"
      ],
-     "estimated_g": 43.0,
+     "estimated_g": 44.0,
      "spec_g": 80,
-     "deviation": -0.463,
+     "deviation": -0.45,
      "complete": true,
      "note": "placeholder frame; a detailed frame will be heavier"
     },
@@ -630,9 +630,9 @@
      "model_parts": [
       "swing_arm_left"
      ],
-     "estimated_g": 4.5,
+     "estimated_g": 6.6,
      "spec_g": 20,
-     "deviation": -0.775,
+     "deviation": -0.67,
      "complete": true,
      "note": "spec row includes the steel shaft and outboard bearing; the estimate is the printed arm only"
     },
@@ -641,9 +641,9 @@
      "model_parts": [
       "swing_arm_right"
      ],
-     "estimated_g": 4.5,
+     "estimated_g": 6.6,
      "spec_g": 20,
-     "deviation": -0.775,
+     "deviation": -0.67,
      "complete": true,
      "note": "spec row includes the steel shaft and outboard bearing; the estimate is the printed arm only"
     }
@@ -653,12 +653,12 @@
    "id": "interference_purchased",
    "title": "Overlap between purchased-part envelopes, sitting pose (over 50 mm3)",
    "status": "WARN",
-   "detail": "5 pair(s): stop_button_power_usbc / servo_T1_tail 2712 mm3; servo_T1_tail / fan_and_duct 1800 mm3; power_board / fan_and_duct 1215 mm3; servo_N2_neck_elbow / servo_H1_head_yaw 323 mm3; crest_lever_assembly / mic_array 210 mm3",
+   "detail": "5 pair(s): stop_button_power_usbc / servo_T1_tail 2715 mm3; servo_T1_tail / fan_and_duct 1800 mm3; power_board / fan_and_duct 1215 mm3; servo_N2_neck_elbow / servo_H1_head_yaw 323 mm3; crest_lever_assembly / mic_array 210 mm3",
    "data": [
     {
      "a": "stop_button_power_usbc",
      "b": "servo_T1_tail",
-     "volume_mm3": 2712.0,
+     "volume_mm3": 2715.0,
      "links": [
       "torso",
       "torso"
@@ -726,12 +726,12 @@
    "id": "interference_links",
    "title": "Overlap between parts on different links, sitting pose (over 50 mm3, intended nestings excluded)",
    "status": "WARN",
-   "detail": "2 pair(s): crest_blade / mic_array 121 mm3; crest_blade / speaker_driver 72 mm3",
+   "detail": "2 pair(s): crest_blade / mic_array 122 mm3; crest_blade / speaker_driver 73 mm3",
    "data": [
     {
      "a": "crest_blade",
      "b": "mic_array",
-     "volume_mm3": 121.0,
+     "volume_mm3": 122.0,
      "links": [
       "crest",
       "head"
@@ -744,7 +744,7 @@
     {
      "a": "crest_blade",
      "b": "speaker_driver",
-     "volume_mm3": 72.0,
+     "volume_mm3": 73.0,
      "links": [
       "crest",
       "head"
@@ -760,7 +760,7 @@
    "id": "interference_nested",
    "title": "Intended nestings found (listed in params.json)",
    "status": "INFO",
-   "detail": "7 pair(s): servo_H3_head_roll / head_cradle 677 mm3; neck_lower_link / servo_N1_neck_base 618 mm3; servo_N2_neck_elbow / neck_upper_link 595 mm3; servo_H1_head_yaw / wrist_bracket 514 mm3; servo_H2_head_pitch / head_cradle 417 mm3; servo_HL_hip_left / swing_arm_left 586 mm3; servo_HR_hip_right / swing_arm_right 586 mm3",
+   "detail": "7 pair(s): servo_H3_head_roll / head_cradle 677 mm3; neck_lower_link / servo_N1_neck_base 619 mm3; servo_N2_neck_elbow / neck_upper_link 595 mm3; servo_H1_head_yaw / wrist_bracket 514 mm3; servo_H2_head_pitch / head_cradle 417 mm3; servo_HL_hip_left / swing_arm_left 587 mm3; servo_HR_hip_right / swing_arm_right 587 mm3",
    "data": [
     {
      "a": "servo_H3_head_roll",
@@ -779,7 +779,7 @@
     {
      "a": "neck_lower_link",
      "b": "servo_N1_neck_base",
-     "volume_mm3": 618.0,
+     "volume_mm3": 619.0,
      "links": [
       "neck_lower",
       "torso"
@@ -835,7 +835,7 @@
     {
      "a": "servo_HL_hip_left",
      "b": "swing_arm_left",
-     "volume_mm3": 586.0,
+     "volume_mm3": 587.0,
      "links": [
       "chassis",
       "swing_arm_left"
@@ -849,7 +849,7 @@
     {
      "a": "servo_HR_hip_right",
      "b": "swing_arm_right",
-     "volume_mm3": 586.0,
+     "volume_mm3": 587.0,
      "links": [
       "chassis",
       "swing_arm_right"
@@ -866,43 +866,43 @@
    "id": "containment",
    "title": "Internal parts that reach outside the outer surface of their shell (over 50 mm3)",
    "status": "WARN",
-   "detail": "8 part(s): camera_module 6155 mm3 outside the head (60%); mic_array 3666 mm3 outside the head (14%); servo_N1_neck_base 1981 mm3 outside the torso (5%); glide_board 1734 mm3 outside the hull (14%); boost_18v_and_motor_switch 960 mm3 outside the hull (8%); servo_T1_tail 621 mm3 outside the torso (4%); battery_bay_liner 366 mm3 outside the hull (1%); depth_sensor 218 mm3 outside the torso (23%)",
+   "detail": "8 part(s): camera_module 6085 mm3 outside the head (59%); mic_array 3420 mm3 outside the head (13%); servo_N1_neck_base 1730 mm3 outside the torso (4%); glide_board 1680 mm3 outside the hull (14%); boost_18v_and_motor_switch 943 mm3 outside the hull (8%); servo_T1_tail 604 mm3 outside the torso (3%); battery_bay_liner 366 mm3 outside the hull (1%); depth_sensor 214 mm3 outside the torso (23%)",
    "data": [
     {
      "part": "camera_module",
      "host": "head",
-     "outside_mm3": 6155.0,
-     "share_of_part": 0.601
+     "outside_mm3": 6085.0,
+     "share_of_part": 0.594
     },
     {
      "part": "mic_array",
      "host": "head",
-     "outside_mm3": 3666.0,
-     "share_of_part": 0.138
+     "outside_mm3": 3420.0,
+     "share_of_part": 0.129
     },
     {
      "part": "servo_N1_neck_base",
      "host": "torso",
-     "outside_mm3": 1981.0,
-     "share_of_part": 0.05
+     "outside_mm3": 1730.0,
+     "share_of_part": 0.044
     },
     {
      "part": "glide_board",
      "host": "hull",
-     "outside_mm3": 1734.0,
-     "share_of_part": 0.144
+     "outside_mm3": 1680.0,
+     "share_of_part": 0.14
     },
     {
      "part": "boost_18v_and_motor_switch",
      "host": "hull",
-     "outside_mm3": 960.0,
-     "share_of_part": 0.081
+     "outside_mm3": 943.0,
+     "share_of_part": 0.079
     },
     {
      "part": "servo_T1_tail",
      "host": "torso",
-     "outside_mm3": 621.0,
-     "share_of_part": 0.035
+     "outside_mm3": 604.0,
+     "share_of_part": 0.034
     },
     {
      "part": "battery_bay_liner",
@@ -913,8 +913,8 @@
     {
      "part": "depth_sensor",
      "host": "torso",
-     "outside_mm3": 218.0,
-     "share_of_part": 0.233
+     "outside_mm3": 214.0,
+     "share_of_part": 0.229
     }
    ]
   },
@@ -933,27 +933,27 @@
    "id": "crest",
    "title": "Crest blade against the head shell and head contents at the 5, 35 and 65 degree detents",
    "status": "WARN",
-   "detail": "5 deg: speaker_driver 864 mm3, mic_array 256 mm3; 35 deg: speaker_driver 339 mm3, mic_array 164 mm3; 65 deg: speaker_driver 72 mm3, mic_array 121 mm3. Crown reference line 31.0 deg below horizontal (see SPEC_ISSUES.md)",
+   "detail": "5 deg: speaker_driver 865 mm3, mic_array 256 mm3; 35 deg: speaker_driver 340 mm3, mic_array 164 mm3; 65 deg: speaker_driver 73 mm3, mic_array 122 mm3. Crown reference line 31.0 deg below horizontal (see SPEC_ISSUES.md)",
    "data": [
     {
      "detent_deg": 5.0,
      "hits": {
-      "speaker_driver": 864.0,
+      "speaker_driver": 865.0,
       "mic_array": 256.0
      }
     },
     {
      "detent_deg": 35.0,
      "hits": {
-      "speaker_driver": 339.0,
+      "speaker_driver": 340.0,
       "mic_array": 164.0
      }
     },
     {
      "detent_deg": 65.0,
      "hits": {
-      "speaker_driver": 72.0,
-      "mic_array": 121.0
+      "speaker_driver": 73.0,
+      "mic_array": 122.0
      }
     }
    ]
@@ -990,7 +990,7 @@
     "under_front_pads_mm": 18.23,
     "front_pad_lowest_edge_mm": 17.01,
     "skeg_mm": 11.36,
-    "drive_wheel_bottom_mm": -0.0,
+    "drive_wheel_bottom_mm": -0.01,
     "tail_wheel_bottom_mm": 0.07,
     "body_pitch_deg": 7.01,
     "collar_rise_mm": 16.12
@@ -1050,7 +1050,7 @@
    "id": "wade",
    "title": "Wade envelope model with the duck fitted, ready stance",
    "status": "PASS",
-   "detail": "height crest up 456.0 mm against 456 in the spec; kit width 146.0 mm against 150; lowest point 0.00 mm; 24 kit parts drawn; file 3.78 MB. Envelope level only: boxes and plates at the spec positions",
+   "detail": "height crest up 456.0 mm against 456 in the spec; kit width 146.0 mm against 150; lowest point 0.00 mm; 24 kit parts drawn; file 3.77 MB. Envelope level only: boxes and plates at the spec positions",
    "data": {
     "height_mm": 456.0,
     "spec_height_mm": 456.0,
@@ -1096,7 +1096,7 @@
        {
         "deg": -45.0,
         "hits": {
-         "head shell": 61.0,
+         "head shell": 62.0,
          "H3 servo": 2619.0
         }
        },
@@ -1304,7 +1304,7 @@
        {
         "deg": 40.0,
         "hits": {
-         "speaker chamber and driver": 1339.0,
+         "speaker chamber and driver": 1341.0,
          "H3 servo": 394.0
         }
        }
@@ -1323,7 +1323,7 @@
        {
         "deg": -30.0,
         "hits": {
-         "head shell": 111.0
+         "head shell": 110.0
         }
        },
        {
@@ -1421,7 +1421,7 @@
        {
         "deg": 30.0,
         "hits": {
-         "head shell": 110.0
+         "head shell": 111.0
         }
        }
       ],
@@ -1586,7 +1586,7 @@
       "H2": -45,
       "H3": -15,
       "hits": {
-       "head shell": 120.0,
+       "head shell": 123.0,
        "H3 servo": 2746.0
       }
      },
@@ -1604,7 +1604,7 @@
       "H2": -45,
       "H3": 15,
       "hits": {
-       "head shell": 110.0,
+       "head shell": 111.0,
        "H3 servo": 2746.0
       }
      },
@@ -1613,7 +1613,7 @@
       "H2": -45,
       "H3": 30,
       "hits": {
-       "head shell": 207.0,
+       "head shell": 211.0,
        "H3 servo": 2961.0
       }
      },
@@ -1622,7 +1622,7 @@
       "H2": -30,
       "H3": -30,
       "hits": {
-       "head shell": 67.0,
+       "head shell": 69.0,
        "H3 servo": 1545.0
       }
      },
@@ -1655,7 +1655,7 @@
       "H2": -30,
       "H3": 30,
       "hits": {
-       "head shell": 67.0,
+       "head shell": 70.0,
        "H3 servo": 1545.0
       }
      },
@@ -1664,7 +1664,7 @@
       "H2": -20,
       "H3": -30,
       "hits": {
-       "head shell": 84.0,
+       "head shell": 81.0,
        "H3 servo": 865.0
       }
      },
@@ -1697,7 +1697,7 @@
       "H2": -20,
       "H3": 30,
       "hits": {
-       "head shell": 73.0,
+       "head shell": 75.0,
        "H3 servo": 865.0
       }
      },
@@ -1706,7 +1706,7 @@
       "H2": -10,
       "H3": -30,
       "hits": {
-       "head shell": 92.0,
+       "head shell": 90.0,
        "H3 servo": 377.0
       }
      },
@@ -1739,7 +1739,7 @@
       "H2": -10,
       "H3": 30,
       "hits": {
-       "head shell": 94.0,
+       "head shell": 92.0,
        "H3 servo": 377.0
       }
      },
@@ -1748,7 +1748,7 @@
       "H2": 0,
       "H3": -30,
       "hits": {
-       "head shell": 83.0
+       "head shell": 82.0
       }
      },
      {
@@ -1774,7 +1774,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {
-       "head shell": 108.0
+       "head shell": 111.0
       }
      },
      {
@@ -1782,7 +1782,7 @@
       "H2": 10,
       "H3": -30,
       "hits": {
-       "head shell": 80.0,
+       "head shell": 81.0,
        "H3 servo": 172.0
       }
      },
@@ -1815,7 +1815,7 @@
       "H2": 10,
       "H3": 30,
       "hits": {
-       "head shell": 93.0,
+       "head shell": 92.0,
        "H3 servo": 172.0
       }
      },
@@ -1898,7 +1898,7 @@
       "H2": 30,
       "H3": 15,
       "hits": {
-       "speaker chamber and driver": 626.0,
+       "speaker chamber and driver": 627.0,
        "H3 servo": 368.0
       }
      },
@@ -1907,8 +1907,8 @@
       "H2": 30,
       "H3": 30,
       "hits": {
-       "head shell": 90.0,
-       "speaker chamber and driver": 856.0,
+       "head shell": 91.0,
+       "speaker chamber and driver": 859.0,
        "H3 servo": 367.0
       }
      },
@@ -1917,8 +1917,8 @@
       "H2": 40,
       "H3": -30,
       "hits": {
-       "head shell": 111.0,
-       "speaker chamber and driver": 1963.0,
+       "head shell": 114.0,
+       "speaker chamber and driver": 1967.0,
        "H3 servo": 394.0
       }
      },
@@ -1927,7 +1927,7 @@
       "H2": 40,
       "H3": -15,
       "hits": {
-       "speaker chamber and driver": 1841.0,
+       "speaker chamber and driver": 1843.0,
        "H3 servo": 394.0
       }
      },
@@ -1936,8 +1936,8 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head shell": 52.0,
-       "speaker chamber and driver": 1792.0,
+       "head shell": 53.0,
+       "speaker chamber and driver": 1794.0,
        "H3 servo": 394.0
       }
      },
@@ -1947,7 +1947,7 @@
       "H3": 15,
       "hits": {
        "head shell": 72.0,
-       "speaker chamber and driver": 1940.0,
+       "speaker chamber and driver": 1947.0,
        "H3 servo": 394.0
       }
      },
@@ -1957,7 +1957,7 @@
       "H3": 30,
       "hits": {
        "head shell": 152.0,
-       "speaker chamber and driver": 1978.0,
+       "speaker chamber and driver": 1982.0,
        "H3 servo": 394.0
       }
      },
@@ -1966,7 +1966,7 @@
       "H2": -45,
       "H3": -30,
       "hits": {
-       "head shell": 225.0,
+       "head shell": 229.0,
        "H3 servo": 3011.0
       }
      },
@@ -1975,7 +1975,7 @@
       "H2": -45,
       "H3": -15,
       "hits": {
-       "head shell": 195.0,
+       "head shell": 198.0,
        "H3 servo": 2746.0
       }
      },
@@ -1993,7 +1993,7 @@
       "H2": -45,
       "H3": 15,
       "hits": {
-       "head shell": 199.0,
+       "head shell": 201.0,
        "H3 servo": 2746.0
       }
      },
@@ -2002,7 +2002,7 @@
       "H2": -45,
       "H3": 30,
       "hits": {
-       "head shell": 234.0,
+       "head shell": 238.0,
        "H3 servo": 2974.0
       }
      },
@@ -2201,7 +2201,7 @@
       "H2": 20,
       "H3": -30,
       "hits": {
-       "speaker chamber and driver": 267.0,
+       "speaker chamber and driver": 268.0,
        "H3 servo": 292.0
       }
      },
@@ -2246,7 +2246,7 @@
       "H3": -30,
       "hits": {
        "head shell": 56.0,
-       "speaker chamber and driver": 1042.0,
+       "speaker chamber and driver": 1043.0,
        "H3 servo": 367.0
       }
      },
@@ -2264,7 +2264,7 @@
       "H2": 30,
       "H3": 0,
       "hits": {
-       "speaker chamber and driver": 802.0,
+       "speaker chamber and driver": 803.0,
        "H3 servo": 368.0
       }
      },
@@ -2283,7 +2283,7 @@
       "H3": 30,
       "hits": {
        "head shell": 57.0,
-       "speaker chamber and driver": 991.0,
+       "speaker chamber and driver": 993.0,
        "H3 servo": 367.0
       }
      },
@@ -2292,8 +2292,8 @@
       "H2": 40,
       "H3": -30,
       "hits": {
-       "head shell": 140.0,
-       "speaker chamber and driver": 2616.0,
+       "head shell": 137.0,
+       "speaker chamber and driver": 2627.0,
        "H3 servo": 394.0
       }
      },
@@ -2302,8 +2302,8 @@
       "H2": 40,
       "H3": -15,
       "hits": {
-       "head shell": 154.0,
-       "speaker chamber and driver": 2422.0,
+       "head shell": 150.0,
+       "speaker chamber and driver": 2436.0,
        "H3 servo": 394.0
       }
      },
@@ -2312,8 +2312,8 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head shell": 158.0,
-       "speaker chamber and driver": 2360.0,
+       "head shell": 154.0,
+       "speaker chamber and driver": 2373.0,
        "H3 servo": 394.0
       }
      },
@@ -2322,8 +2322,8 @@
       "H2": 40,
       "H3": 15,
       "hits": {
-       "head shell": 154.0,
-       "speaker chamber and driver": 2423.0,
+       "head shell": 150.0,
+       "speaker chamber and driver": 2435.0,
        "H3 servo": 394.0
       }
      },
@@ -2332,8 +2332,8 @@
       "H2": 40,
       "H3": 30,
       "hits": {
-       "head shell": 140.0,
-       "speaker chamber and driver": 2600.0,
+       "head shell": 136.0,
+       "speaker chamber and driver": 2609.0,
        "H3 servo": 394.0
       }
      },
@@ -2342,7 +2342,7 @@
       "H2": -45,
       "H3": -30,
       "hits": {
-       "head shell": 236.0,
+       "head shell": 235.0,
        "H3 servo": 2961.0
       }
      },
@@ -2351,7 +2351,7 @@
       "H2": -45,
       "H3": -15,
       "hits": {
-       "head shell": 137.0,
+       "head shell": 136.0,
        "H3 servo": 2746.0
       }
      },
@@ -2360,7 +2360,7 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head shell": 132.0,
+       "head shell": 134.0,
        "H3 servo": 2619.0
       }
      },
@@ -2369,7 +2369,7 @@
       "H2": -45,
       "H3": 15,
       "hits": {
-       "head shell": 143.0,
+       "head shell": 146.0,
        "H3 servo": 2746.0
       }
      },
@@ -2378,7 +2378,7 @@
       "H2": -45,
       "H3": 30,
       "hits": {
-       "head shell": 241.0,
+       "head shell": 246.0,
        "H3 servo": 3027.0
       }
      },
@@ -2387,7 +2387,7 @@
       "H2": -30,
       "H3": -30,
       "hits": {
-       "head shell": 68.0,
+       "head shell": 69.0,
        "H3 servo": 1545.0
       }
      },
@@ -2420,7 +2420,7 @@
       "H2": -30,
       "H3": 30,
       "hits": {
-       "head shell": 71.0,
+       "head shell": 73.0,
        "H3 servo": 1545.0
       }
      },
@@ -2429,7 +2429,7 @@
       "H2": -20,
       "H3": -30,
       "hits": {
-       "head shell": 80.0,
+       "head shell": 76.0,
        "H3 servo": 865.0
       }
      },
@@ -2462,7 +2462,7 @@
       "H2": -20,
       "H3": 30,
       "hits": {
-       "head shell": 64.0,
+       "head shell": 66.0,
        "H3 servo": 865.0
       }
      },
@@ -2504,7 +2504,7 @@
       "H2": -10,
       "H3": 30,
       "hits": {
-       "head shell": 82.0,
+       "head shell": 80.0,
        "H3 servo": 377.0
       }
      },
@@ -2513,7 +2513,7 @@
       "H2": 0,
       "H3": -30,
       "hits": {
-       "head shell": 89.0
+       "head shell": 88.0
       }
      },
      {
@@ -2589,8 +2589,8 @@
       "H2": 20,
       "H3": -30,
       "hits": {
-       "head shell": 69.0,
-       "speaker chamber and driver": 256.0,
+       "head shell": 72.0,
+       "speaker chamber and driver": 257.0,
        "H3 servo": 292.0
       }
      },
@@ -2635,8 +2635,8 @@
       "H2": 30,
       "H3": -30,
       "hits": {
-       "head shell": 95.0,
-       "speaker chamber and driver": 998.0,
+       "head shell": 96.0,
+       "speaker chamber and driver": 1005.0,
        "H3 servo": 367.0
       }
      },
@@ -2645,7 +2645,7 @@
       "H2": 30,
       "H3": -15,
       "hits": {
-       "speaker chamber and driver": 697.0,
+       "speaker chamber and driver": 698.0,
        "H3 servo": 368.0
       }
      },
@@ -2663,7 +2663,7 @@
       "H2": 30,
       "H3": 15,
       "hits": {
-       "speaker chamber and driver": 538.0,
+       "speaker chamber and driver": 539.0,
        "H3 servo": 368.0
       }
      },
@@ -2672,7 +2672,7 @@
       "H2": 30,
       "H3": 30,
       "hits": {
-       "speaker chamber and driver": 625.0,
+       "speaker chamber and driver": 626.0,
        "H3 servo": 367.0
       }
      },
@@ -2681,8 +2681,8 @@
       "H2": 40,
       "H3": -30,
       "hits": {
-       "head shell": 138.0,
-       "speaker chamber and driver": 2225.0,
+       "head shell": 135.0,
+       "speaker chamber and driver": 2226.0,
        "H3 servo": 394.0
       }
      },
@@ -2691,8 +2691,8 @@
       "H2": 40,
       "H3": -15,
       "hits": {
-       "head shell": 97.0,
-       "speaker chamber and driver": 2132.0,
+       "head shell": 95.0,
+       "speaker chamber and driver": 2137.0,
        "H3 servo": 394.0
       }
      },
@@ -2702,7 +2702,7 @@
       "H3": 0,
       "hits": {
        "head shell": 87.0,
-       "speaker chamber and driver": 2039.0,
+       "speaker chamber and driver": 2046.0,
        "H3 servo": 394.0
       }
      },
@@ -2711,8 +2711,8 @@
       "H2": 40,
       "H3": 15,
       "hits": {
-       "head shell": 78.0,
-       "speaker chamber and driver": 1955.0,
+       "head shell": 79.0,
+       "speaker chamber and driver": 1960.0,
        "H3 servo": 394.0
       }
      },
@@ -2722,7 +2722,7 @@
       "H3": 30,
       "hits": {
        "head shell": 120.0,
-       "speaker chamber and driver": 2176.0,
+       "speaker chamber and driver": 2184.0,
        "H3 servo": 394.0
       }
      },
@@ -2731,7 +2731,7 @@
       "H2": -45,
       "H3": -30,
       "hits": {
-       "head shell": 155.0,
+       "head shell": 158.0,
        "H3 servo": 2962.0
       }
      },
@@ -2740,7 +2740,7 @@
       "H2": -45,
       "H3": -15,
       "hits": {
-       "head shell": 76.0,
+       "head shell": 77.0,
        "H3 servo": 2746.0
       }
      },
@@ -2749,7 +2749,7 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head shell": 61.0,
+       "head shell": 62.0,
        "H3 servo": 2619.0
       }
      },
@@ -2758,7 +2758,7 @@
       "H2": -45,
       "H3": 15,
       "hits": {
-       "head shell": 76.0,
+       "head shell": 77.0,
        "H3 servo": 2746.0
       }
      },
@@ -2767,7 +2767,7 @@
       "H2": -45,
       "H3": 30,
       "hits": {
-       "head shell": 155.0,
+       "head shell": 158.0,
        "H3 servo": 2962.0
       }
      },
@@ -2809,7 +2809,7 @@
       "H2": -30,
       "H3": 30,
       "hits": {
-       "head shell": 52.0,
+       "head shell": 53.0,
        "H3 servo": 1545.0
       }
      },
@@ -2818,7 +2818,7 @@
       "H2": -20,
       "H3": -30,
       "hits": {
-       "head shell": 82.0,
+       "head shell": 84.0,
        "H3 servo": 865.0
       }
      },
@@ -2851,7 +2851,7 @@
       "H2": -20,
       "H3": 30,
       "hits": {
-       "head shell": 82.0,
+       "head shell": 83.0,
        "H3 servo": 865.0
       }
      },
@@ -2860,7 +2860,7 @@
       "H2": -10,
       "H3": -30,
       "hits": {
-       "head shell": 110.0,
+       "head shell": 111.0,
        "H3 servo": 377.0
       }
      },
@@ -2893,7 +2893,7 @@
       "H2": -10,
       "H3": 30,
       "hits": {
-       "head shell": 109.0,
+       "head shell": 111.0,
        "H3 servo": 377.0
       }
      },
@@ -2902,7 +2902,7 @@
       "H2": 0,
       "H3": -30,
       "hits": {
-       "head shell": 111.0
+       "head shell": 110.0
       }
      },
      {
@@ -2928,7 +2928,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {
-       "head shell": 110.0
+       "head shell": 111.0
       }
      },
      {
@@ -2936,7 +2936,7 @@
       "H2": 10,
       "H3": -30,
       "hits": {
-       "head shell": 122.0,
+       "head shell": 123.0,
        "H3 servo": 172.0
       }
      },
@@ -2969,7 +2969,7 @@
       "H2": 10,
       "H3": 30,
       "hits": {
-       "head shell": 122.0,
+       "head shell": 123.0,
        "H3 servo": 172.0
       }
      },
@@ -2978,7 +2978,7 @@
       "H2": 20,
       "H3": -30,
       "hits": {
-       "head shell": 124.0,
+       "head shell": 123.0,
        "H3 servo": 292.0
       }
      },
@@ -3011,7 +3011,7 @@
       "H2": 20,
       "H3": 30,
       "hits": {
-       "head shell": 123.0,
+       "head shell": 124.0,
        "H3 servo": 292.0
       }
      },
@@ -3020,7 +3020,7 @@
       "H2": 30,
       "H3": -30,
       "hits": {
-       "head shell": 91.0,
+       "head shell": 92.0,
        "speaker chamber and driver": 670.0,
        "H3 servo": 367.0
       }
@@ -3057,7 +3057,7 @@
       "H2": 30,
       "H3": 30,
       "hits": {
-       "head shell": 91.0,
+       "head shell": 92.0,
        "speaker chamber and driver": 670.0,
        "H3 servo": 367.0
       }
@@ -3067,8 +3067,8 @@
       "H2": 40,
       "H3": -30,
       "hits": {
-       "head shell": 160.0,
-       "speaker chamber and driver": 1581.0,
+       "head shell": 166.0,
+       "speaker chamber and driver": 1584.0,
        "H3 servo": 394.0
       }
      },
@@ -3077,7 +3077,7 @@
       "H2": 40,
       "H3": -15,
       "hits": {
-       "speaker chamber and driver": 1424.0,
+       "speaker chamber and driver": 1426.0,
        "H3 servo": 394.0
       }
      },
@@ -3086,7 +3086,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "speaker chamber and driver": 1339.0,
+       "speaker chamber and driver": 1341.0,
        "H3 servo": 394.0
       }
      },
@@ -3095,7 +3095,7 @@
       "H2": 40,
       "H3": 15,
       "hits": {
-       "speaker chamber and driver": 1424.0,
+       "speaker chamber and driver": 1426.0,
        "H3 servo": 394.0
       }
      },
@@ -3104,8 +3104,8 @@
       "H2": 40,
       "H3": 30,
       "hits": {
-       "head shell": 157.0,
-       "speaker chamber and driver": 1581.0,
+       "head shell": 166.0,
+       "speaker chamber and driver": 1584.0,
        "H3 servo": 394.0
       }
      },
@@ -3114,7 +3114,7 @@
       "H2": -45,
       "H3": -30,
       "hits": {
-       "head shell": 244.0,
+       "head shell": 247.0,
        "H3 servo": 3027.0
       }
      },
@@ -3141,7 +3141,7 @@
       "H2": -45,
       "H3": 15,
       "hits": {
-       "head shell": 137.0,
+       "head shell": 139.0,
        "H3 servo": 2746.0
       }
      },
@@ -3150,7 +3150,7 @@
       "H2": -45,
       "H3": 30,
       "hits": {
-       "head shell": 233.0,
+       "head shell": 238.0,
        "H3 servo": 2961.0
       }
      },
@@ -3159,7 +3159,7 @@
       "H2": -30,
       "H3": -30,
       "hits": {
-       "head shell": 71.0,
+       "head shell": 74.0,
        "H3 servo": 1545.0
       }
      },
@@ -3192,7 +3192,7 @@
       "H2": -30,
       "H3": 30,
       "hits": {
-       "head shell": 68.0,
+       "head shell": 69.0,
        "H3 servo": 1545.0
       }
      },
@@ -3201,7 +3201,7 @@
       "H2": -20,
       "H3": -30,
       "hits": {
-       "head shell": 63.0,
+       "head shell": 66.0,
        "H3 servo": 865.0
       }
      },
@@ -3234,7 +3234,7 @@
       "H2": -20,
       "H3": 30,
       "hits": {
-       "head shell": 77.0,
+       "head shell": 75.0,
        "H3 servo": 865.0
       }
      },
@@ -3243,7 +3243,7 @@
       "H2": -10,
       "H3": -30,
       "hits": {
-       "head shell": 85.0,
+       "head shell": 80.0,
        "H3 servo": 377.0
       }
      },
@@ -3311,7 +3311,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {
-       "head shell": 88.0
+       "head shell": 89.0
       }
      },
      {
@@ -3319,7 +3319,7 @@
       "H2": 10,
       "H3": -30,
       "hits": {
-       "head shell": 55.0,
+       "head shell": 53.0,
        "H3 servo": 172.0
       }
      },
@@ -3397,8 +3397,8 @@
       "H2": 20,
       "H3": 30,
       "hits": {
-       "head shell": 65.0,
-       "speaker chamber and driver": 256.0,
+       "head shell": 73.0,
+       "speaker chamber and driver": 257.0,
        "H3 servo": 292.0
       }
      },
@@ -3416,7 +3416,7 @@
       "H2": 30,
       "H3": -15,
       "hits": {
-       "speaker chamber and driver": 538.0,
+       "speaker chamber and driver": 539.0,
        "H3 servo": 368.0
       }
      },
@@ -3434,7 +3434,7 @@
       "H2": 30,
       "H3": 15,
       "hits": {
-       "speaker chamber and driver": 697.0,
+       "speaker chamber and driver": 698.0,
        "H3 servo": 368.0
       }
      },
@@ -3443,8 +3443,8 @@
       "H2": 30,
       "H3": 30,
       "hits": {
-       "head shell": 95.0,
-       "speaker chamber and driver": 996.0,
+       "head shell": 96.0,
+       "speaker chamber and driver": 1005.0,
        "H3 servo": 367.0
       }
      },
@@ -3454,7 +3454,7 @@
       "H3": -30,
       "hits": {
        "head shell": 120.0,
-       "speaker chamber and driver": 2176.0,
+       "speaker chamber and driver": 2184.0,
        "H3 servo": 394.0
       }
      },
@@ -3463,8 +3463,8 @@
       "H2": 40,
       "H3": -15,
       "hits": {
-       "head shell": 78.0,
-       "speaker chamber and driver": 1955.0,
+       "head shell": 79.0,
+       "speaker chamber and driver": 1961.0,
        "H3 servo": 394.0
       }
      },
@@ -3474,7 +3474,7 @@
       "H3": 0,
       "hits": {
        "head shell": 87.0,
-       "speaker chamber and driver": 2039.0,
+       "speaker chamber and driver": 2046.0,
        "H3 servo": 394.0
       }
      },
@@ -3483,8 +3483,8 @@
       "H2": 40,
       "H3": 15,
       "hits": {
-       "head shell": 97.0,
-       "speaker chamber and driver": 2131.0,
+       "head shell": 95.0,
+       "speaker chamber and driver": 2137.0,
        "H3 servo": 394.0
       }
      },
@@ -3493,8 +3493,8 @@
       "H2": 40,
       "H3": 30,
       "hits": {
-       "head shell": 138.0,
-       "speaker chamber and driver": 2225.0,
+       "head shell": 135.0,
+       "speaker chamber and driver": 2226.0,
        "H3 servo": 394.0
       }
      },
@@ -3503,7 +3503,7 @@
       "H2": -45,
       "H3": -30,
       "hits": {
-       "head shell": 234.0,
+       "head shell": 238.0,
        "H3 servo": 2974.0
       }
      },
@@ -3512,7 +3512,7 @@
       "H2": -45,
       "H3": -15,
       "hits": {
-       "head shell": 199.0,
+       "head shell": 201.0,
        "H3 servo": 2746.0
       }
      },
@@ -3521,7 +3521,7 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head shell": 186.0,
+       "head shell": 187.0,
        "H3 servo": 2619.0
       }
      },
@@ -3530,7 +3530,7 @@
       "H2": -45,
       "H3": 15,
       "hits": {
-       "head shell": 195.0,
+       "head shell": 198.0,
        "H3 servo": 2746.0
       }
      },
@@ -3539,7 +3539,7 @@
       "H2": -45,
       "H3": 30,
       "hits": {
-       "head shell": 225.0,
+       "head shell": 229.0,
        "H3 servo": 3011.0
       }
      },
@@ -3773,7 +3773,7 @@
       "H2": 20,
       "H3": 30,
       "hits": {
-       "speaker chamber and driver": 267.0,
+       "speaker chamber and driver": 268.0,
        "H3 servo": 292.0
       }
      },
@@ -3783,7 +3783,7 @@
       "H3": -30,
       "hits": {
        "head shell": 57.0,
-       "speaker chamber and driver": 991.0,
+       "speaker chamber and driver": 993.0,
        "H3 servo": 367.0
       }
      },
@@ -3801,7 +3801,7 @@
       "H2": 30,
       "H3": 0,
       "hits": {
-       "speaker chamber and driver": 802.0,
+       "speaker chamber and driver": 803.0,
        "H3 servo": 368.0
       }
      },
@@ -3820,7 +3820,7 @@
       "H3": 30,
       "hits": {
        "head shell": 56.0,
-       "speaker chamber and driver": 1042.0,
+       "speaker chamber and driver": 1043.0,
        "H3 servo": 367.0
       }
      },
@@ -3829,8 +3829,8 @@
       "H2": 40,
       "H3": -30,
       "hits": {
-       "head shell": 140.0,
-       "speaker chamber and driver": 2600.0,
+       "head shell": 136.0,
+       "speaker chamber and driver": 2609.0,
        "H3 servo": 394.0
       }
      },
@@ -3839,8 +3839,8 @@
       "H2": 40,
       "H3": -15,
       "hits": {
-       "head shell": 154.0,
-       "speaker chamber and driver": 2423.0,
+       "head shell": 150.0,
+       "speaker chamber and driver": 2435.0,
        "H3 servo": 394.0
       }
      },
@@ -3849,8 +3849,8 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head shell": 158.0,
-       "speaker chamber and driver": 2360.0,
+       "head shell": 154.0,
+       "speaker chamber and driver": 2373.0,
        "H3 servo": 394.0
       }
      },
@@ -3859,8 +3859,8 @@
       "H2": 40,
       "H3": 15,
       "hits": {
-       "head shell": 154.0,
-       "speaker chamber and driver": 2422.0,
+       "head shell": 150.0,
+       "speaker chamber and driver": 2436.0,
        "H3 servo": 394.0
       }
      },
@@ -3869,8 +3869,8 @@
       "H2": 40,
       "H3": 30,
       "hits": {
-       "head shell": 140.0,
-       "speaker chamber and driver": 2616.0,
+       "head shell": 137.0,
+       "speaker chamber and driver": 2627.0,
        "H3 servo": 394.0
       }
      },
@@ -3879,7 +3879,7 @@
       "H2": -45,
       "H3": -30,
       "hits": {
-       "head shell": 210.0,
+       "head shell": 209.0,
        "H3 servo": 2961.0
       }
      },
@@ -3897,7 +3897,7 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head shell": 107.0,
+       "head shell": 110.0,
        "H3 servo": 2619.0
       }
      },
@@ -3906,7 +3906,7 @@
       "H2": -45,
       "H3": 15,
       "hits": {
-       "head shell": 120.0,
+       "head shell": 123.0,
        "H3 servo": 2746.0
       }
      },
@@ -3915,7 +3915,7 @@
       "H2": -45,
       "H3": 30,
       "hits": {
-       "head shell": 256.0,
+       "head shell": 260.0,
        "H3 servo": 2999.0
       }
      },
@@ -3924,7 +3924,7 @@
       "H2": -30,
       "H3": -30,
       "hits": {
-       "head shell": 68.0,
+       "head shell": 70.0,
        "H3 servo": 1545.0
       }
      },
@@ -3957,7 +3957,7 @@
       "H2": -30,
       "H3": 30,
       "hits": {
-       "head shell": 67.0,
+       "head shell": 69.0,
        "H3 servo": 1545.0
       }
      },
@@ -3966,7 +3966,7 @@
       "H2": -20,
       "H3": -30,
       "hits": {
-       "head shell": 73.0,
+       "head shell": 75.0,
        "H3 servo": 865.0
       }
      },
@@ -3999,7 +3999,7 @@
       "H2": -20,
       "H3": 30,
       "hits": {
-       "head shell": 81.0,
+       "head shell": 80.0,
        "H3 servo": 865.0
       }
      },
@@ -4008,7 +4008,7 @@
       "H2": -10,
       "H3": -30,
       "hits": {
-       "head shell": 97.0,
+       "head shell": 93.0,
        "H3 servo": 377.0
       }
      },
@@ -4041,7 +4041,7 @@
       "H2": -10,
       "H3": 30,
       "hits": {
-       "head shell": 91.0,
+       "head shell": 90.0,
        "H3 servo": 377.0
       }
      },
@@ -4084,7 +4084,7 @@
       "H2": 10,
       "H3": -30,
       "hits": {
-       "head shell": 93.0,
+       "head shell": 91.0,
        "H3 servo": 172.0
       }
      },
@@ -4117,7 +4117,7 @@
       "H2": 10,
       "H3": 30,
       "hits": {
-       "head shell": 80.0,
+       "head shell": 81.0,
        "H3 servo": 172.0
       }
      },
@@ -4163,7 +4163,7 @@
       "H2": 20,
       "H3": 30,
       "hits": {
-       "head shell": 67.0,
+       "head shell": 66.0,
        "speaker chamber and driver": 78.0,
        "H3 servo": 292.0
       }
@@ -4174,7 +4174,7 @@
       "H3": -30,
       "hits": {
        "head shell": 91.0,
-       "speaker chamber and driver": 857.0,
+       "speaker chamber and driver": 859.0,
        "H3 servo": 367.0
       }
      },
@@ -4183,7 +4183,7 @@
       "H2": 30,
       "H3": -15,
       "hits": {
-       "speaker chamber and driver": 626.0,
+       "speaker chamber and driver": 627.0,
        "H3 servo": 368.0
       }
      },
@@ -4220,7 +4220,7 @@
       "H3": -30,
       "hits": {
        "head shell": 152.0,
-       "speaker chamber and driver": 1978.0,
+       "speaker chamber and driver": 1983.0,
        "H3 servo": 394.0
       }
      },
@@ -4230,7 +4230,7 @@
       "H3": -15,
       "hits": {
        "head shell": 72.0,
-       "speaker chamber and driver": 1940.0,
+       "speaker chamber and driver": 1947.0,
        "H3 servo": 394.0
       }
      },
@@ -4239,8 +4239,8 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head shell": 52.0,
-       "speaker chamber and driver": 1792.0,
+       "head shell": 53.0,
+       "speaker chamber and driver": 1794.0,
        "H3 servo": 394.0
       }
      },
@@ -4249,7 +4249,7 @@
       "H2": 40,
       "H3": 15,
       "hits": {
-       "speaker chamber and driver": 1841.0,
+       "speaker chamber and driver": 1842.0,
        "H3 servo": 394.0
       }
      },
@@ -4258,8 +4258,8 @@
       "H2": 40,
       "H3": 30,
       "hits": {
-       "head shell": 111.0,
-       "speaker chamber and driver": 1964.0,
+       "head shell": 115.0,
+       "speaker chamber and driver": 1967.0,
        "H3 servo": 394.0
       }
      }
@@ -4299,7 +4299,7 @@
    "id": "sweep_N1",
    "title": "N1 sweep: lower neck link and N2 servo against the torso shell, frame and torso contents",
    "status": "WARN",
-   "detail": "free at -50 to +60 deg of range [-50, 85]; first contacts: +65 deg: torso_shell 127 mm3; +70 deg: torso_shell 218 mm3; +75 deg: torso_shell 318 mm3; +80 deg: torso_shell 449 mm3; +85 deg: torso_shell 579 mm3",
+   "detail": "free at -50 to +60 deg of range [-50, 85]; first contacts: +65 deg: torso_shell 125 mm3; +70 deg: torso_shell 207 mm3; +75 deg: torso_shell 295 mm3; +80 deg: torso_shell 417 mm3; +85 deg: torso_shell 553 mm3",
    "data": {
     "samples": [
      {
@@ -4397,31 +4397,31 @@
      {
       "deg": 65.0,
       "hits": {
-       "torso_shell": 127.0
+       "torso_shell": 125.0
       }
      },
      {
       "deg": 70.0,
       "hits": {
-       "torso_shell": 218.0
+       "torso_shell": 207.0
       }
      },
      {
       "deg": 75.0,
       "hits": {
-       "torso_shell": 318.0
+       "torso_shell": 295.0
       }
      },
      {
       "deg": 80.0,
       "hits": {
-       "torso_shell": 449.0
+       "torso_shell": 417.0
       }
      },
      {
       "deg": 85.0,
       "hits": {
-       "torso_shell": 579.0
+       "torso_shell": 553.0
       }
      }
     ],
@@ -4730,8 +4730,8 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 112141.0,
-       "head / tail": 9946.0
+       "head / body": 114216.0,
+       "head / tail": 10055.0
       },
       "head_min_z": 67.5
      },
@@ -4742,8 +4742,8 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 59670.0,
-       "head / tail": 14782.0
+       "head / body": 61233.0,
+       "head / tail": 14815.0
       },
       "head_min_z": 92.5
      },
@@ -4754,9 +4754,9 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / body": 99879.0,
-       "head / tail": 4070.0,
-       "head / lower neck": 906.0
+       "head / body": 102171.0,
+       "head / tail": 4360.0,
+       "head / lower neck": 1084.0
       },
       "head_min_z": 67.1
      },
@@ -4767,8 +4767,8 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 48287.0,
-       "head / tail": 8453.0
+       "head / body": 49552.0,
+       "head / tail": 8511.0
       },
       "head_min_z": 94.6
      },
@@ -4779,8 +4779,8 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 37867.0,
-       "head / tail": 7897.0
+       "head / body": 38939.0,
+       "head / tail": 8008.0
       },
       "head_min_z": 68.3
      },
@@ -4791,8 +4791,8 @@
       "H2": 0,
       "H3": 30,
       "hits": {
-       "head / body": 112204.0,
-       "head / tail": 10892.0
+       "head / body": 114302.0,
+       "head / tail": 10971.0
       },
       "head_min_z": 69.7
      },
@@ -4803,8 +4803,8 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 4149.0,
-       "head / tail": 203.0
+       "head / body": 4516.0,
+       "head / tail": 204.0
       },
       "head_min_z": 121.2
      },
@@ -4824,8 +4824,8 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / body": 8438.0,
-       "head / lower neck": 1051.0
+       "head / body": 9069.0,
+       "head / lower neck": 1152.0
       },
       "head_min_z": 95.0
      },
@@ -4854,7 +4854,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {
-       "head / body": 4563.0
+       "head / body": 4958.0
       },
       "head_min_z": 121.0
      },
@@ -4884,7 +4884,7 @@
       "H3": 0,
       "hits": {
        "head / tail": 252.0,
-       "head / lower neck": 1009.0
+       "head / lower neck": 1113.0
       },
       "head_min_z": 115.8
      },
@@ -4940,7 +4940,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 665.0
+       "head / lower neck": 827.0
       },
       "head_min_z": 154.5
      },
@@ -4960,7 +4960,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 180.1
+      "head_min_z": 180.2
      },
      {
       "N1": -50,
@@ -4969,7 +4969,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {},
-      "head_min_z": 163.5
+      "head_min_z": 163.4
      },
      {
       "N1": -50,
@@ -4978,7 +4978,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 181.7
+      "head_min_z": 181.6
      },
      {
       "N1": -50,
@@ -4996,7 +4996,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1745.0
+       "head / lower neck": 1906.0
       },
       "head_min_z": 166.1
      },
@@ -5016,7 +5016,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 174.2
+      "head_min_z": 173.9
      },
      {
       "N1": -50,
@@ -5025,7 +5025,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {},
-      "head_min_z": 176.9
+      "head_min_z": 176.8
      },
      {
       "N1": -50,
@@ -5043,7 +5043,7 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 640.0
+       "head / body": 780.0
       },
       "head_min_z": 116.7
      },
@@ -5054,7 +5054,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 3781.0
+       "head / lower neck": 3964.0
       },
       "head_min_z": 164.8
      },
@@ -5065,7 +5065,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 159.1
+      "head_min_z": 159.0
      },
      {
       "N1": -50,
@@ -5101,8 +5101,8 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 17296.0,
-       "head / lower neck": 5715.0
+       "head / body": 17666.0,
+       "head / lower neck": 5864.0
       },
       "head_min_z": 89.3
      },
@@ -5113,7 +5113,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 10167.0
+       "head / lower neck": 10540.0
       },
       "head_min_z": 146.9
      },
@@ -5124,7 +5124,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / lower neck": 4364.0
+       "head / lower neck": 4525.0
       },
       "head_min_z": 127.6
      },
@@ -5135,10 +5135,10 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 5839.0,
-       "head / lower neck": 11474.0
+       "head / body": 6425.0,
+       "head / lower neck": 11703.0
       },
-      "head_min_z": 117.0
+      "head_min_z": 116.8
      },
      {
       "N1": -50,
@@ -5147,7 +5147,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {
-       "head / lower neck": 953.0
+       "head / lower neck": 1072.0
       },
       "head_min_z": 98.6
      },
@@ -5158,7 +5158,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 3293.0,
+       "head / body": 3656.0,
        "head / tail": 332.0
       },
       "head_min_z": 118.1
@@ -5179,8 +5179,8 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / body": 2537.0,
-       "head / lower neck": 906.0
+       "head / body": 2804.0,
+       "head / lower neck": 1084.0
       },
       "head_min_z": 97.1
      },
@@ -5200,7 +5200,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / tail": 198.0
+       "head / tail": 203.0
       },
       "head_min_z": 112.3
      },
@@ -5211,7 +5211,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {
-       "head / body": 3336.0
+       "head / body": 3698.0
       },
       "head_min_z": 118.1
      },
@@ -5240,7 +5240,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1051.0
+       "head / lower neck": 1152.0
       },
       "head_min_z": 137.3
      },
@@ -5251,7 +5251,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 168.9
+      "head_min_z": 168.8
      },
      {
       "N1": -30,
@@ -5269,7 +5269,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {},
-      "head_min_z": 155.9
+      "head_min_z": 155.7
      },
      {
       "N1": -30,
@@ -5296,7 +5296,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1009.0
+       "head / lower neck": 1113.0
       },
       "head_min_z": 161.4
      },
@@ -5307,7 +5307,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 180.6
+      "head_min_z": 180.4
      },
      {
       "N1": -30,
@@ -5316,7 +5316,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 190.7
+      "head_min_z": 190.5
      },
      {
       "N1": -30,
@@ -5352,9 +5352,9 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 665.0
+       "head / lower neck": 827.0
       },
-      "head_min_z": 177.6
+      "head_min_z": 177.3
      },
      {
       "N1": -30,
@@ -5381,7 +5381,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {},
-      "head_min_z": 188.3
+      "head_min_z": 188.1
      },
      {
       "N1": -30,
@@ -5408,7 +5408,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1745.0
+       "head / lower neck": 1906.0
       },
       "head_min_z": 180.8
      },
@@ -5419,7 +5419,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 180.5
+      "head_min_z": 180.3
      },
      {
       "N1": -30,
@@ -5437,7 +5437,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {},
-      "head_min_z": 188.4
+      "head_min_z": 188.2
      },
      {
       "N1": -30,
@@ -5446,7 +5446,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 133.8
+      "head_min_z": 133.7
      },
      {
       "N1": -30,
@@ -5455,7 +5455,7 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 2337.0
+       "head / body": 2504.0
       },
       "head_min_z": 110.6
      },
@@ -5466,9 +5466,9 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 3781.0
+       "head / lower neck": 3964.0
       },
-      "head_min_z": 169.2
+      "head_min_z": 168.9
      },
      {
       "N1": -30,
@@ -5477,7 +5477,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 155.1
+      "head_min_z": 155.0
      },
      {
       "N1": -30,
@@ -5486,7 +5486,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 141.7
+      "head_min_z": 141.5
      },
      {
       "N1": -30,
@@ -5513,8 +5513,8 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 17137.0,
-       "head / lower neck": 5715.0
+       "head / body": 17540.0,
+       "head / lower neck": 5864.0
       },
       "head_min_z": 94.5
      },
@@ -5525,7 +5525,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 10167.0
+       "head / lower neck": 10540.0
       },
       "head_min_z": 114.7
      },
@@ -5536,7 +5536,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / lower neck": 4364.0
+       "head / lower neck": 4525.0
       },
       "head_min_z": 114.4
      },
@@ -5547,8 +5547,8 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 9339.0,
-       "head / lower neck": 11474.0
+       "head / body": 10075.0,
+       "head / lower neck": 11703.0
       },
       "head_min_z": 99.5
      },
@@ -5559,8 +5559,8 @@
       "H2": 0,
       "H3": 30,
       "hits": {
-       "head / body": 287.0,
-       "head / lower neck": 953.0
+       "head / body": 318.0,
+       "head / lower neck": 1072.0
       },
       "head_min_z": 80.8
      },
@@ -5589,8 +5589,8 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / body": 253.0,
-       "head / lower neck": 906.0
+       "head / body": 255.0,
+       "head / lower neck": 1084.0
       },
       "head_min_z": 121.6
      },
@@ -5646,7 +5646,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1051.0
+       "head / lower neck": 1152.0
       },
       "head_min_z": 167.5
      },
@@ -5657,7 +5657,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 186.8
+      "head_min_z": 186.6
      },
      {
       "N1": -15,
@@ -5666,7 +5666,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 196.9
+      "head_min_z": 196.7
      },
      {
       "N1": -15,
@@ -5702,7 +5702,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1009.0
+       "head / lower neck": 1113.0
       },
       "head_min_z": 177.3
      },
@@ -5713,7 +5713,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 195.2
+      "head_min_z": 195.0
      },
      {
       "N1": -15,
@@ -5731,7 +5731,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {},
-      "head_min_z": 186.9
+      "head_min_z": 186.7
      },
      {
       "N1": -15,
@@ -5758,9 +5758,9 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 665.0
+       "head / lower neck": 827.0
       },
-      "head_min_z": 187.3
+      "head_min_z": 186.9
      },
      {
       "N1": -15,
@@ -5769,7 +5769,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 195.1
+      "head_min_z": 194.9
      },
      {
       "N1": -15,
@@ -5787,7 +5787,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {},
-      "head_min_z": 197.5
+      "head_min_z": 197.3
      },
      {
       "N1": -15,
@@ -5814,9 +5814,9 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1745.0
+       "head / lower neck": 1906.0
       },
-      "head_min_z": 183.3
+      "head_min_z": 183.2
      },
      {
       "N1": -15,
@@ -5825,7 +5825,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 174.9
+      "head_min_z": 174.8
      },
      {
       "N1": -15,
@@ -5843,7 +5843,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {},
-      "head_min_z": 167.0
+      "head_min_z": 166.9
      },
      {
       "N1": -15,
@@ -5852,7 +5852,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 111.7
+      "head_min_z": 111.6
      },
      {
       "N1": -15,
@@ -5861,7 +5861,7 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 3841.0
+       "head / body": 4008.0
       },
       "head_min_z": 106.4
      },
@@ -5872,7 +5872,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 3781.0
+       "head / lower neck": 3964.0
       },
       "head_min_z": 157.5
      },
@@ -5892,7 +5892,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 131.5
+      "head_min_z": 131.4
      },
      {
       "N1": -15,
@@ -5910,7 +5910,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 6208.0
+       "head / body": 6376.0
       },
       "head_min_z": 70.0
      },
@@ -5921,8 +5921,8 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 17761.0,
-       "head / lower neck": 5715.0
+       "head / body": 18265.0,
+       "head / lower neck": 5864.0
       },
       "head_min_z": 100.1
      },
@@ -5933,7 +5933,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 10167.0
+       "head / lower neck": 10540.0
       },
       "head_min_z": 88.0
      },
@@ -5944,7 +5944,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / lower neck": 4364.0
+       "head / lower neck": 4525.0
       },
       "head_min_z": 102.9
      },
@@ -5955,8 +5955,8 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 15913.0,
-       "head / lower neck": 11474.0
+       "head / body": 16869.0,
+       "head / lower neck": 11703.0
       },
       "head_min_z": 82.3
      },
@@ -5967,8 +5967,8 @@
       "H2": 0,
       "H3": 30,
       "hits": {
-       "head / body": 6367.0,
-       "head / lower neck": 953.0
+       "head / body": 6508.0,
+       "head / lower neck": 1072.0
       },
       "head_min_z": 70.0
      },
@@ -5997,7 +5997,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 906.0
+       "head / lower neck": 1084.0
       },
       "head_min_z": 145.5
      },
@@ -6026,7 +6026,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {},
-      "head_min_z": 164.2
+      "head_min_z": 164.0
      },
      {
       "N1": 0,
@@ -6053,7 +6053,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1051.0
+       "head / lower neck": 1152.0
       },
       "head_min_z": 179.4
      },
@@ -6064,7 +6064,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 197.3
+      "head_min_z": 197.1
      },
      {
       "N1": 0,
@@ -6082,7 +6082,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {},
-      "head_min_z": 189.0
+      "head_min_z": 188.8
      },
      {
       "N1": 0,
@@ -6109,9 +6109,9 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1009.0
+       "head / lower neck": 1113.0
       },
-      "head_min_z": 185.9
+      "head_min_z": 185.6
      },
      {
       "N1": 0,
@@ -6138,7 +6138,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {},
-      "head_min_z": 196.5
+      "head_min_z": 196.4
      },
      {
       "N1": 0,
@@ -6165,7 +6165,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 665.0
+       "head / lower neck": 827.0
       },
       "head_min_z": 189.0
      },
@@ -6176,7 +6176,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 188.8
+      "head_min_z": 188.6
      },
      {
       "N1": 0,
@@ -6194,7 +6194,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {},
-      "head_min_z": 196.7
+      "head_min_z": 196.5
      },
      {
       "N1": 0,
@@ -6203,7 +6203,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 142.1
+      "head_min_z": 142.0
      },
      {
       "N1": 0,
@@ -6221,9 +6221,9 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1745.0
+       "head / lower neck": 1906.0
       },
-      "head_min_z": 177.5
+      "head_min_z": 177.2
      },
      {
       "N1": 0,
@@ -6232,7 +6232,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 163.4
+      "head_min_z": 163.2
      },
      {
       "N1": 0,
@@ -6241,7 +6241,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 150.0
+      "head_min_z": 149.8
      },
      {
       "N1": 0,
@@ -6268,7 +6268,7 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 5585.0
+       "head / body": 5756.0
       },
       "head_min_z": 102.7
      },
@@ -6279,7 +6279,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 3781.0
+       "head / lower neck": 3964.0
       },
       "head_min_z": 122.9
      },
@@ -6317,7 +6317,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 15610.0
+       "head / body": 15981.0
       },
       "head_min_z": 61.4
      },
@@ -6328,8 +6328,8 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 20008.0,
-       "head / lower neck": 5715.0
+       "head / body": 20706.0,
+       "head / lower neck": 5864.0
       },
       "head_min_z": 106.9
      },
@@ -6340,7 +6340,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 10167.0
+       "head / lower neck": 10540.0
       },
       "head_min_z": 63.4
      },
@@ -6351,8 +6351,8 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 2063.0,
-       "head / lower neck": 4364.0
+       "head / body": 2442.0,
+       "head / lower neck": 4525.0
       },
       "head_min_z": 90.5
      },
@@ -6363,8 +6363,8 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 28185.0,
-       "head / lower neck": 11474.0
+       "head / body": 29409.0,
+       "head / lower neck": 11703.0
       },
       "head_min_z": 67.4
      },
@@ -6375,8 +6375,8 @@
       "H2": 0,
       "H3": 30,
       "hits": {
-       "head / body": 15329.0,
-       "head / lower neck": 953.0
+       "head / body": 15699.0,
+       "head / lower neck": 1072.0
       },
       "head_min_z": 60.3
      },
@@ -6387,7 +6387,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 181.2
+      "head_min_z": 180.8
      },
      {
       "N1": 20,
@@ -6396,7 +6396,7 @@
       "H2": -45,
       "H3": 0,
       "hits": {},
-      "head_min_z": 197.5
+      "head_min_z": 197.2
      },
      {
       "N1": 20,
@@ -6405,7 +6405,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 906.0
+       "head / lower neck": 1084.0
       },
       "head_min_z": 169.9
      },
@@ -6416,7 +6416,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 188.2
+      "head_min_z": 188.1
      },
      {
       "N1": 20,
@@ -6443,7 +6443,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 198.9
+      "head_min_z": 198.8
      },
      {
       "N1": 20,
@@ -6461,7 +6461,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1051.0
+       "head / lower neck": 1152.0
       },
       "head_min_z": 183.3
      },
@@ -6472,7 +6472,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 196.7
+      "head_min_z": 196.6
      },
      {
       "N1": 20,
@@ -6481,7 +6481,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 195.0
+      "head_min_z": 194.9
      },
      {
       "N1": 20,
@@ -6490,7 +6490,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {},
-      "head_min_z": 194.2
+      "head_min_z": 194.1
      },
      {
       "N1": 20,
@@ -6499,7 +6499,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 200.4
+      "head_min_z": 200.0
      },
      {
       "N1": 20,
@@ -6517,7 +6517,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1009.0
+       "head / lower neck": 1113.0
       },
       "head_min_z": 185.7
      },
@@ -6528,7 +6528,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 191.0
+      "head_min_z": 190.8
      },
      {
       "N1": 20,
@@ -6546,7 +6546,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {},
-      "head_min_z": 195.5
+      "head_min_z": 195.4
      },
      {
       "N1": 20,
@@ -6573,9 +6573,9 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 665.0
+       "head / lower neck": 827.0
       },
-      "head_min_z": 179.5
+      "head_min_z": 179.4
      },
      {
       "N1": 20,
@@ -6629,7 +6629,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1745.0
+       "head / lower neck": 1906.0
       },
       "head_min_z": 143.4
      },
@@ -6676,7 +6676,7 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 8573.0
+       "head / body": 8803.0
       },
       "head_min_z": 99.4
      },
@@ -6687,7 +6687,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 3781.0
+       "head / lower neck": 3964.0
       },
       "head_min_z": 76.7
      },
@@ -6725,7 +6725,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 29038.0
+       "head / body": 29719.0
       },
       "head_min_z": 55.8
      },
@@ -6736,8 +6736,8 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 29391.0,
-       "head / lower neck": 5715.0
+       "head / body": 30508.0,
+       "head / lower neck": 5864.0
       },
       "head_min_z": 84.4
      },
@@ -6748,7 +6748,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 10167.0
+       "head / lower neck": 10540.0
       },
       "head_min_z": 36.5
      },
@@ -6759,8 +6759,8 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 19878.0,
-       "head / lower neck": 4364.0
+       "head / body": 20714.0,
+       "head / lower neck": 4525.0
       },
       "head_min_z": 74.1
      },
@@ -6771,8 +6771,8 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 58774.0,
-       "head / lower neck": 11474.0
+       "head / body": 60509.0,
+       "head / lower neck": 11703.0
       },
       "head_min_z": 53.0
      },
@@ -6783,8 +6783,8 @@
       "H2": 0,
       "H3": 30,
       "hits": {
-       "head / body": 29357.0,
-       "head / lower neck": 953.0
+       "head / body": 30076.0,
+       "head / lower neck": 1072.0
       },
       "head_min_z": 53.0
      },
@@ -6813,9 +6813,9 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 906.0
+       "head / lower neck": 1084.0
       },
-      "head_min_z": 167.7
+      "head_min_z": 167.4
      },
      {
       "N1": 45,
@@ -6842,7 +6842,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {},
-      "head_min_z": 178.3
+      "head_min_z": 178.1
      },
      {
       "N1": 45,
@@ -6869,7 +6869,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1051.0
+       "head / lower neck": 1152.0
       },
       "head_min_z": 170.8
      },
@@ -6880,7 +6880,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 170.5
+      "head_min_z": 170.3
      },
      {
       "N1": 45,
@@ -6898,7 +6898,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {},
-      "head_min_z": 178.4
+      "head_min_z": 178.3
      },
      {
       "N1": 45,
@@ -6925,9 +6925,9 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1009.0
+       "head / lower neck": 1113.0
       },
-      "head_min_z": 167.2
+      "head_min_z": 167.1
      },
      {
       "N1": 45,
@@ -6936,7 +6936,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 158.8
+      "head_min_z": 158.7
      },
      {
       "N1": 45,
@@ -6945,7 +6945,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 147.6
+      "head_min_z": 147.5
      },
      {
       "N1": 45,
@@ -6981,7 +6981,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 665.0
+       "head / lower neck": 827.0
       },
       "head_min_z": 141.4
      },
@@ -7028,7 +7028,7 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 1916.0
+       "head / body": 1966.0
       },
       "head_min_z": 83.9
      },
@@ -7039,7 +7039,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1745.0
+       "head / lower neck": 1906.0
       },
       "head_min_z": 71.9
      },
@@ -7077,7 +7077,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 3776.0
+       "head / body": 3792.0
       },
       "head_min_z": 40.5
      },
@@ -7088,7 +7088,7 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 14679.0
+       "head / body": 14972.0
       },
       "head_min_z": 78.0
      },
@@ -7099,7 +7099,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 3781.0
+       "head / lower neck": 3964.0
       },
       "head_min_z": 26.4
      },
@@ -7119,7 +7119,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 7025.0
+       "head / body": 7425.0
       },
       "head_min_z": 39.8
      },
@@ -7130,9 +7130,9 @@
       "H2": 0,
       "H3": 30,
       "hits": {
-       "head / body": 4097.0
+       "head / body": 4120.0
       },
-      "head_min_z": 38.1
+      "head_min_z": 38.0
      },
      {
       "N1": 45,
@@ -7141,7 +7141,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 68394.0
+       "head / body": 69663.0
       },
       "head_min_z": 59.2
      },
@@ -7152,8 +7152,8 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 63363.0,
-       "head / lower neck": 5715.0
+       "head / body": 65443.0,
+       "head / lower neck": 5864.0
       },
       "head_min_z": 28.6
      },
@@ -7164,8 +7164,8 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / body": 43913.0,
-       "head / lower neck": 10167.0
+       "head / body": 45024.0,
+       "head / lower neck": 10540.0
       },
       "head_min_z": 16.5
      },
@@ -7176,8 +7176,8 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 73200.0,
-       "head / lower neck": 4364.0
+       "head / body": 74750.0,
+       "head / lower neck": 4525.0
       },
       "head_min_z": 57.5
      },
@@ -7188,8 +7188,8 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 125557.0,
-       "head / lower neck": 11474.0
+       "head / body": 128025.0,
+       "head / lower neck": 11703.0
       },
       "head_min_z": 46.4
      },
@@ -7200,10 +7200,10 @@
       "H2": 0,
       "H3": 30,
       "hits": {
-       "head / body": 68591.0,
-       "head / lower neck": 953.0
+       "head / body": 69892.0,
+       "head / lower neck": 1072.0
       },
-      "head_min_z": 52.0
+      "head_min_z": 51.9
      },
      {
       "N1": 65,
@@ -7212,7 +7212,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 168.2
+      "head_min_z": 167.9
      },
      {
       "N1": 65,
@@ -7230,7 +7230,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 906.0
+       "head / lower neck": 1084.0
       },
       "head_min_z": 153.5
      },
@@ -7241,7 +7241,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 158.8
+      "head_min_z": 158.7
      },
      {
       "N1": 65,
@@ -7259,7 +7259,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {},
-      "head_min_z": 163.4
+      "head_min_z": 163.2
      },
      {
       "N1": 65,
@@ -7286,9 +7286,9 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1051.0
+       "head / lower neck": 1152.0
       },
-      "head_min_z": 147.4
+      "head_min_z": 147.2
      },
      {
       "N1": 65,
@@ -7315,7 +7315,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {},
-      "head_min_z": 123.1
+      "head_min_z": 123.0
      },
      {
       "N1": 65,
@@ -7342,7 +7342,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1009.0
+       "head / lower neck": 1113.0
       },
       "head_min_z": 137.4
      },
@@ -7362,7 +7362,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 108.8
+      "head_min_z": 108.4
      },
      {
       "N1": 65,
@@ -7398,7 +7398,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 665.0
+       "head / lower neck": 827.0
       },
       "head_min_z": 75.5
      },
@@ -7445,7 +7445,7 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 8333.0
+       "head / body": 8399.0
       },
       "head_min_z": 68.3
      },
@@ -7456,7 +7456,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1745.0
+       "head / lower neck": 1906.0
       },
       "head_min_z": 20.3
      },
@@ -7467,7 +7467,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 50.7
+      "head_min_z": 50.6
      },
      {
       "N1": 65,
@@ -7485,7 +7485,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {},
-      "head_min_z": 22.2
+      "head_min_z": 22.1
      },
      {
       "N1": 65,
@@ -7494,7 +7494,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 21938.0
+       "head / body": 22293.0
       },
       "head_min_z": 31.8
      },
@@ -7505,7 +7505,7 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 29746.0
+       "head / body": 30334.0
       },
       "head_min_z": 24.8
      },
@@ -7516,7 +7516,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 3781.0,
+       "head / lower neck": 3964.0,
        "head below the ground plane": -2.2
       },
       "head_min_z": -2.2
@@ -7528,7 +7528,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 11381.0
+       "head / body": 11785.0
       },
       "head_min_z": 38.7
      },
@@ -7539,7 +7539,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 50104.0
+       "head / body": 51166.0
       },
       "head_min_z": 22.8
      },
@@ -7550,7 +7550,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {
-       "head / body": 21975.0
+       "head / body": 22337.0
       },
       "head_min_z": 27.6
      },
@@ -7561,8 +7561,8 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 138442.0,
-       "neck top / body": 172.0
+       "head / body": 140403.0,
+       "neck top / body": 189.0
       },
       "head_min_z": 37.3
      },
@@ -7573,9 +7573,9 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 142105.0,
-       "neck top / body": 172.0,
-       "head / lower neck": 5715.0,
+       "head / body": 144909.0,
+       "neck top / body": 189.0,
+       "head / lower neck": 5864.0,
        "head below the ground plane": -4.3
       },
       "head_min_z": -4.3
@@ -7587,9 +7587,9 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / body": 117213.0,
-       "neck top / body": 172.0,
-       "head / lower neck": 10167.0
+       "head / body": 119082.0,
+       "neck top / body": 189.0,
+       "head / lower neck": 10540.0
       },
       "head_min_z": 13.9
      },
@@ -7600,11 +7600,11 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 159401.0,
-       "neck top / body": 1482.0,
-       "head / lower neck": 4364.0
+       "head / body": 161912.0,
+       "neck top / body": 1510.0,
+       "head / lower neck": 4525.0
       },
-      "head_min_z": 41.5
+      "head_min_z": 41.2
      },
      {
       "N1": 65,
@@ -7613,9 +7613,9 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 216039.0,
-       "neck top / body": 1319.0,
-       "head / lower neck": 11474.0
+       "head / body": 219430.0,
+       "neck top / body": 1339.0,
+       "head / lower neck": 11703.0
       },
       "head_min_z": 41.7
      },
@@ -7626,9 +7626,9 @@
       "H2": 0,
       "H3": 30,
       "hits": {
-       "head / body": 138176.0,
-       "neck top / body": 172.0,
-       "head / lower neck": 953.0
+       "head / body": 140168.0,
+       "neck top / body": 189.0,
+       "head / lower neck": 1072.0
       },
       "head_min_z": 31.6
      },
@@ -7657,7 +7657,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 906.0
+       "head / lower neck": 1084.0
       },
       "head_min_z": 130.2
      },
@@ -7668,7 +7668,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 124.5
+      "head_min_z": 124.4
      },
      {
       "N1": 85,
@@ -7713,7 +7713,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1051.0
+       "head / lower neck": 1152.0
       },
       "head_min_z": 112.3
      },
@@ -7733,7 +7733,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 82.4
+      "head_min_z": 82.2
      },
      {
       "N1": 85,
@@ -7769,7 +7769,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1009.0
+       "head / lower neck": 1113.0
       },
       "head_min_z": 78.1
      },
@@ -7816,7 +7816,7 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 1547.0
+       "head / body": 1556.0
       },
       "head_min_z": 48.0
      },
@@ -7827,7 +7827,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 665.0
+       "head / lower neck": 827.0
       },
       "head_min_z": 14.8
      },
@@ -7865,7 +7865,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 8140.0
+       "head / body": 8170.0
       },
       "head_min_z": 4.7
      },
@@ -7876,7 +7876,7 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 17611.0
+       "head / body": 17862.0
       },
       "head_min_z": 21.5
      },
@@ -7887,7 +7887,7 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / lower neck": 1745.0,
+       "head / lower neck": 1906.0,
        "head below the ground plane": -19.7
       },
       "head_min_z": -19.7
@@ -7899,7 +7899,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {},
-      "head_min_z": 19.4
+      "head_min_z": 19.3
      },
      {
       "N1": 85,
@@ -7908,7 +7908,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 8653.0
+       "head / body": 8941.0
       },
       "head_min_z": -0.3
      },
@@ -7919,7 +7919,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {
-       "head / body": 6748.0
+       "head / body": 6805.0
       },
       "head_min_z": 1.4
      },
@@ -7930,7 +7930,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 74359.0
+       "head / body": 75476.0
       },
       "head_min_z": 20.9
      },
@@ -7941,7 +7941,7 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 83598.0,
+       "head / body": 85054.0,
        "head below the ground plane": -19.7
       },
       "head_min_z": -19.7
@@ -7953,8 +7953,8 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / body": 42100.0,
-       "head / lower neck": 3781.0,
+       "head / body": 43103.0,
+       "head / lower neck": 3964.0,
        "head below the ground plane": -16.6
       },
       "head_min_z": -16.6
@@ -7966,9 +7966,9 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 92781.0
+       "head / body": 94143.0
       },
-      "head_min_z": 20.6
+      "head_min_z": 20.4
      },
      {
       "N1": 85,
@@ -7977,7 +7977,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 151906.0
+       "head / body": 154009.0
       },
       "head_min_z": 17.3
      },
@@ -7988,7 +7988,7 @@
       "H2": 0,
       "H3": 30,
       "hits": {
-       "head / body": 75357.0
+       "head / body": 76475.0
       },
       "head_min_z": 10.5
      },
@@ -7999,8 +7999,8 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 259800.0,
-       "neck top / body": 13838.0,
+       "head / body": 262689.0,
+       "neck top / body": 13882.0,
        "head below the ground plane": -2.2
       },
       "head_min_z": -2.2
@@ -8012,9 +8012,9 @@
       "H2": -45,
       "H3": 0,
       "hits": {
-       "head / body": 306380.0,
-       "neck top / body": 13838.0,
-       "head / lower neck": 5715.0,
+       "head / body": 310157.0,
+       "neck top / body": 13882.0,
+       "head / lower neck": 5864.0,
        "head below the ground plane": -22.4
       },
       "head_min_z": -22.4
@@ -8026,9 +8026,9 @@
       "H2": 40,
       "H3": 0,
       "hits": {
-       "head / body": 235415.0,
-       "neck top / body": 13838.0,
-       "head / lower neck": 10167.0
+       "head / body": 238187.0,
+       "neck top / body": 13882.0,
+       "head / lower neck": 10540.0
       },
       "head_min_z": 23.7
      },
@@ -8039,9 +8039,9 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 302136.0,
-       "neck top / body": 12149.0,
-       "head / lower neck": 4364.0
+       "head / body": 305999.0,
+       "neck top / body": 12188.0,
+       "head / lower neck": 4525.0
       },
       "head_min_z": 17.9
      },
@@ -8052,9 +8052,9 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 351195.0,
-       "neck top / body": 12103.0,
-       "head / lower neck": 11474.0
+       "head / body": 355390.0,
+       "neck top / body": 12143.0,
+       "head / lower neck": 11703.0
       },
       "head_min_z": 14.3
      },
@@ -8065,9 +8065,9 @@
       "H2": 0,
       "H3": 30,
       "hits": {
-       "head / body": 262114.0,
-       "neck top / body": 13838.0,
-       "head / lower neck": 953.0
+       "head / body": 265077.0,
+       "neck top / body": 13882.0,
+       "head / lower neck": 1072.0
       },
       "head_min_z": 4.5
      }
@@ -8177,19 +8177,19 @@
   },
   "stand": {
    "min": [
-    -143.17,
+    -143.19,
     -88.0,
-    -0.0
+    -0.01
    ],
    "max": [
-    104.58,
+    104.59,
     88.0,
     306.29
    ],
    "size_xyz": [
-    247.76,
+    247.78,
     176.0,
-    306.29
+    306.3
    ],
    "spec_height": 316.0,
    "height_difference": -9.71,
@@ -8209,7 +8209,7 @@
    "size_xyz": [
     253.42,
     176.0,
-    314.77
+    314.78
    ],
    "spec_height": 332.0,
    "height_difference": -17.24,
@@ -8243,7 +8243,7 @@
    "under_front_pads_mm": 18.23,
    "front_pad_lowest_edge_mm": 17.01,
    "skeg_mm": 11.36,
-   "drive_wheel_bottom_mm": -0.0,
+   "drive_wheel_bottom_mm": -0.01,
    "tail_wheel_bottom_mm": 0.07,
    "body_pitch_deg": 7.01,
    "collar_rise_mm": 16.12
