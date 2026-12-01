@@ -1,0 +1,626 @@
+{
+ "_about": "Line views written by cad/views.py. Robot frame: x forward, y left, z up, origin on the ground under the keel centre, mm. SVG y runs down the page.",
+ "views": [
+  {
+   "file": "risha_glide_sit_side_left.svg",
+   "title": "Risha on Glide, sitting, side from the left",
+   "pose": "sit",
+   "projection": "side_left",
+   "exploded": false,
+   "scale_px_per_mm": 4.0,
+   "size_px": [
+    1128,
+    1280
+   ],
+   "origin_px": [
+    568.0,
+    1240.0
+   ],
+   "page_x_right_model_axis": [
+    -1,
+    0,
+    0
+   ],
+   "page_y_up_model_axis": [
+    0,
+    0,
+    1
+   ],
+   "toward_viewer_model_axis": [
+    0,
+    1,
+    0
+   ],
+   "mapping": "px_x = origin_px[0] + scale * dot(p, page_x_right_model_axis); px_y = origin_px[1] - scale * dot(p, page_y_up_model_axis); p in mm in the robot frame",
+   "model_bbox_mm": {
+    "min": [
+     -130.0,
+     -88.0,
+     0.0
+    ],
+    "max": [
+     132.0,
+     88.0,
+     300.0
+    ]
+   },
+   "drawn_extent_page_mm": {
+    "min": [
+     -132.0,
+     0.0
+    ],
+    "max": [
+     130.0,
+     300.0
+    ]
+   },
+   "line_classes": {
+    "outline": "visible silhouette",
+    "sharp": "visible sharp edges",
+    "smooth": "visible tangent edges"
+   },
+   "polylines": {
+    "outline": 59,
+    "sharp": 664,
+    "smooth": 22
+   },
+   "simplify_tolerance_mm": 0.04,
+   "bytes": 37389,
+   "parts_drawn": 32,
+   "hidden_lines": "removed",
+   "internal_parts": "not drawn"
+  },
+  {
+   "file": "risha_glide_sit_front.svg",
+   "title": "Risha on Glide, sitting, front",
+   "pose": "sit",
+   "projection": "front",
+   "exploded": false,
+   "scale_px_per_mm": 4.0,
+   "size_px": [
+    784,
+    1280
+   ],
+   "origin_px": [
+    392.0,
+    1240.0
+   ],
+   "page_x_right_model_axis": [
+    0,
+    1,
+    0
+   ],
+   "page_y_up_model_axis": [
+    0,
+    0,
+    1
+   ],
+   "toward_viewer_model_axis": [
+    1,
+    0,
+    0
+   ],
+   "mapping": "px_x = origin_px[0] + scale * dot(p, page_x_right_model_axis); px_y = origin_px[1] - scale * dot(p, page_y_up_model_axis); p in mm in the robot frame",
+   "model_bbox_mm": {
+    "min": [
+     -130.0,
+     -88.0,
+     0.0
+    ],
+    "max": [
+     132.0,
+     88.0,
+     300.0
+    ]
+   },
+   "drawn_extent_page_mm": {
+    "min": [
+     -88.0,
+     0.0
+    ],
+    "max": [
+     88.0,
+     300.0
+    ]
+   },
+   "line_classes": {
+    "outline": "visible silhouette",
+    "sharp": "visible sharp edges",
+    "smooth": "visible tangent edges"
+   },
+   "polylines": {
+    "outline": 71,
+    "sharp": 511,
+    "smooth": 17
+   },
+   "simplify_tolerance_mm": 0.04,
+   "bytes": 25957,
+   "parts_drawn": 32,
+   "hidden_lines": "removed",
+   "internal_parts": "not drawn"
+  },
+  {
+   "file": "risha_glide_sit_top.svg",
+   "title": "Risha on Glide, sitting, top",
+   "pose": "sit",
+   "projection": "top",
+   "exploded": false,
+   "scale_px_per_mm": 4.0,
+   "size_px": [
+    1128,
+    784
+   ],
+   "origin_px": [
+    568.0,
+    392.0
+   ],
+   "page_x_right_model_axis": [
+    -1,
+    0,
+    0
+   ],
+   "page_y_up_model_axis": [
+    0,
+    -1,
+    0
+   ],
+   "toward_viewer_model_axis": [
+    0,
+    0,
+    1
+   ],
+   "mapping": "px_x = origin_px[0] + scale * dot(p, page_x_right_model_axis); px_y = origin_px[1] - scale * dot(p, page_y_up_model_axis); p in mm in the robot frame",
+   "model_bbox_mm": {
+    "min": [
+     -130.0,
+     -88.0,
+     0.0
+    ],
+    "max": [
+     132.0,
+     88.0,
+     300.0
+    ]
+   },
+   "drawn_extent_page_mm": {
+    "min": [
+     -132.0,
+     -88.0
+    ],
+    "max": [
+     130.01,
+     88.0
+    ]
+   },
+   "line_classes": {
+    "outline": "visible silhouette",
+    "sharp": "visible sharp edges",
+    "smooth": "visible tangent edges"
+   },
+   "polylines": {
+    "outline": 41,
+    "sharp": 447,
+    "smooth": 5
+   },
+   "simplify_tolerance_mm": 0.04,
+   "bytes": 25355,
+   "parts_drawn": 32,
+   "hidden_lines": "removed",
+   "internal_parts": "not drawn"
+  },
+  {
+   "file": "risha_glide_sit_rear.svg",
+   "title": "Risha on Glide, sitting, rear",
+   "pose": "sit",
+   "projection": "rear",
+   "exploded": false,
+   "scale_px_per_mm": 4.0,
+   "size_px": [
+    784,
+    1280
+   ],
+   "origin_px": [
+    392.0,
+    1240.0
+   ],
+   "page_x_right_model_axis": [
+    0,
+    -1,
+    0
+   ],
+   "page_y_up_model_axis": [
+    0,
+    0,
+    1
+   ],
+   "toward_viewer_model_axis": [
+    -1,
+    0,
+    0
+   ],
+   "mapping": "px_x = origin_px[0] + scale * dot(p, page_x_right_model_axis); px_y = origin_px[1] - scale * dot(p, page_y_up_model_axis); p in mm in the robot frame",
+   "model_bbox_mm": {
+    "min": [
+     -130.0,
+     -88.0,
+     0.0
+    ],
+    "max": [
+     132.0,
+     88.0,
+     300.0
+    ]
+   },
+   "drawn_extent_page_mm": {
+    "min": [
+     -88.0,
+     0.0
+    ],
+    "max": [
+     88.0,
+     300.0
+    ]
+   },
+   "line_classes": {
+    "outline": "visible silhouette",
+    "sharp": "visible sharp edges",
+    "smooth": "visible tangent edges"
+   },
+   "polylines": {
+    "outline": 101,
+    "sharp": 825,
+    "smooth": 39
+   },
+   "simplify_tolerance_mm": 0.04,
+   "bytes": 43320,
+   "parts_drawn": 32,
+   "hidden_lines": "removed",
+   "internal_parts": "not drawn"
+  },
+  {
+   "file": "risha_glide_sit_iso.svg",
+   "title": "Risha on Glide, sitting, isometric from the front left",
+   "pose": "sit",
+   "projection": "iso",
+   "exploded": false,
+   "scale_px_per_mm": 4.0,
+   "size_px": [
+    1025,
+    1387
+   ],
+   "origin_px": [
+    571.74,
+    1076.02
+   ],
+   "page_x_right_model_axis": [
+    -0.707107,
+    0.707107,
+    0
+   ],
+   "page_y_up_model_axis": [
+    -0.408248,
+    -0.408248,
+    0.816497
+   ],
+   "toward_viewer_model_axis": [
+    0.57735,
+    0.57735,
+    0.57735
+   ],
+   "mapping": "px_x = origin_px[0] + scale * dot(p, page_x_right_model_axis); px_y = origin_px[1] - scale * dot(p, page_y_up_model_axis); p in mm in the robot frame",
+   "model_bbox_mm": {
+    "min": [
+     -130.0,
+     -88.0,
+     0.0
+    ],
+    "max": [
+     132.0,
+     88.0,
+     300.0
+    ]
+   },
+   "drawn_extent_page_mm": {
+    "min": [
+     -132.94,
+     -67.66
+    ],
+    "max": [
+     103.25,
+     259.0
+    ]
+   },
+   "line_classes": {
+    "outline": "visible silhouette",
+    "sharp": "visible sharp edges",
+    "smooth": "visible tangent edges"
+   },
+   "polylines": {
+    "outline": 62,
+    "sharp": 582,
+    "smooth": 25
+   },
+   "simplify_tolerance_mm": 0.04,
+   "bytes": 40529,
+   "parts_drawn": 32,
+   "hidden_lines": "removed",
+   "internal_parts": "not drawn"
+  },
+  {
+   "file": "risha_glide_stand_side_left.svg",
+   "title": "Risha on Glide, standing, side from the left",
+   "pose": "stand",
+   "projection": "side_left",
+   "exploded": false,
+   "scale_px_per_mm": 4.0,
+   "size_px": [
+    1071,
+    1305
+   ],
+   "origin_px": [
+    458.37,
+    1265.14
+   ],
+   "page_x_right_model_axis": [
+    -1,
+    0,
+    0
+   ],
+   "page_y_up_model_axis": [
+    0,
+    0,
+    1
+   ],
+   "toward_viewer_model_axis": [
+    0,
+    1,
+    0
+   ],
+   "mapping": "px_x = origin_px[0] + scale * dot(p, page_x_right_model_axis); px_y = origin_px[1] - scale * dot(p, page_y_up_model_axis); p in mm in the robot frame",
+   "model_bbox_mm": {
+    "min": [
+     -143.35,
+     -88.0,
+     -8.77
+    ],
+    "max": [
+     105.06,
+     88.0,
+     311.04
+    ]
+   },
+   "drawn_extent_page_mm": {
+    "min": [
+     -104.59,
+     -0.0
+    ],
+    "max": [
+     143.17,
+     306.29
+    ]
+   },
+   "line_classes": {
+    "outline": "visible silhouette",
+    "sharp": "visible sharp edges",
+    "smooth": "visible tangent edges"
+   },
+   "polylines": {
+    "outline": 59,
+    "sharp": 647,
+    "smooth": 22
+   },
+   "simplify_tolerance_mm": 0.04,
+   "bytes": 36531,
+   "parts_drawn": 32,
+   "hidden_lines": "removed",
+   "internal_parts": "not drawn"
+  },
+  {
+   "file": "risha_glide_tall_side_left.svg",
+   "title": "Risha on Glide, tall pose, side from the left",
+   "pose": "tall",
+   "projection": "side_left",
+   "exploded": false,
+   "scale_px_per_mm": 4.0,
+   "size_px": [
+    1084,
+    1316
+   ],
+   "origin_px": [
+    425.83,
+    1276.16
+   ],
+   "page_x_right_model_axis": [
+    -1,
+    0,
+    0
+   ],
+   "page_y_up_model_axis": [
+    0,
+    0,
+    1
+   ],
+   "toward_viewer_model_axis": [
+    0,
+    1,
+    0
+   ],
+   "mapping": "px_x = origin_px[0] + scale * dot(p, page_x_right_model_axis); px_y = origin_px[1] - scale * dot(p, page_y_up_model_axis); p in mm in the robot frame",
+   "model_bbox_mm": {
+    "min": [
+     -154.87,
+     -88.0,
+     -13.55
+    ],
+    "max": [
+     103.87,
+     88.0,
+     323.21
+    ]
+   },
+   "drawn_extent_page_mm": {
+    "min": [
+     -96.46,
+     -0.01
+    ],
+    "max": [
+     154.57,
+     309.04
+    ]
+   },
+   "line_classes": {
+    "outline": "visible silhouette",
+    "sharp": "visible sharp edges",
+    "smooth": "visible tangent edges"
+   },
+   "polylines": {
+    "outline": 70,
+    "sharp": 655,
+    "smooth": 21
+   },
+   "simplify_tolerance_mm": 0.04,
+   "bytes": 36895,
+   "parts_drawn": 32,
+   "hidden_lines": "removed",
+   "internal_parts": "not drawn"
+  },
+  {
+   "file": "risha_glide_exploded_iso.svg",
+   "title": "Risha on Glide, exploded isometric (exterior parts)",
+   "pose": "sit",
+   "projection": "iso",
+   "exploded": true,
+   "scale_px_per_mm": 4.0,
+   "size_px": [
+    1653,
+    3240
+   ],
+   "origin_px": [
+    996.01,
+    1737.38
+   ],
+   "page_x_right_model_axis": [
+    -0.707107,
+    0.707107,
+    0
+   ],
+   "page_y_up_model_axis": [
+    -0.408248,
+    -0.408248,
+    0.816497
+   ],
+   "toward_viewer_model_axis": [
+    0.57735,
+    0.57735,
+    0.57735
+   ],
+   "mapping": "px_x = origin_px[0] + scale * dot(p, page_x_right_model_axis); px_y = origin_px[1] - scale * dot(p, page_y_up_model_axis); p in mm in the robot frame",
+   "model_bbox_mm": {
+    "min": [
+     -185.0,
+     -238.0,
+     -350.0
+    ],
+    "max": [
+     202.0,
+     238.0,
+     490.0
+    ]
+   },
+   "drawn_extent_page_mm": {
+    "min": [
+     -239.0,
+     -365.68
+    ],
+    "max": [
+     154.15,
+     424.35
+    ]
+   },
+   "line_classes": {
+    "outline": "visible silhouette",
+    "sharp": "visible sharp edges",
+    "smooth": "visible tangent edges"
+   },
+   "polylines": {
+    "outline": 127,
+    "sharp": 797,
+    "smooth": 33
+   },
+   "simplify_tolerance_mm": 0.04,
+   "bytes": 85316,
+   "parts_drawn": 32,
+   "hidden_lines": "removed",
+   "internal_parts": "not drawn"
+  },
+  {
+   "file": "risha_wade_ready_side_left.svg",
+   "title": "Risha on Wade (envelope model), ready stance, side from the left",
+   "pose": "sit",
+   "projection": "side_left",
+   "exploded": false,
+   "scale_px_per_mm": 4.0,
+   "size_px": [
+    1128,
+    1904
+   ],
+   "origin_px": [
+    568.0,
+    1864.0
+   ],
+   "page_x_right_model_axis": [
+    -1,
+    0,
+    0
+   ],
+   "page_y_up_model_axis": [
+    0,
+    0,
+    1
+   ],
+   "toward_viewer_model_axis": [
+    0,
+    1,
+    0
+   ],
+   "mapping": "px_x = origin_px[0] + scale * dot(p, page_x_right_model_axis); px_y = origin_px[1] - scale * dot(p, page_y_up_model_axis); p in mm in the robot frame",
+   "model_bbox_mm": {
+    "min": [
+     -130.0,
+     -69.32,
+     0.0
+    ],
+    "max": [
+     132.0,
+     69.32,
+     456.0
+    ]
+   },
+   "drawn_extent_page_mm": {
+    "min": [
+     -132.0,
+     0.0
+    ],
+    "max": [
+     130.0,
+     456.0
+    ]
+   },
+   "line_classes": {
+    "outline": "visible silhouette",
+    "sharp": "visible sharp edges",
+    "smooth": "visible tangent edges"
+   },
+   "polylines": {
+    "outline": 42,
+    "sharp": 578,
+    "smooth": 16
+   },
+   "simplify_tolerance_mm": 0.04,
+   "bytes": 26684,
+   "parts_drawn": 26,
+   "hidden_lines": "removed",
+   "internal_parts": "not drawn"
+  }
+ ]
+}

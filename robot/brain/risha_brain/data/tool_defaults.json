@@ -1,0 +1,19 @@
+{
+  "about": "Defaults for body tool arguments. The argument names, ranges and choices come from design/spec.json body_tools; an argument with no default here is required. Decisions of this package.",
+  "defaults": {
+    "look": {"target": "angles", "yaw_deg": 0, "pitch_deg": 0},
+    "express": {"intensity": 0.7},
+    "go": {"distance_cm": 0, "turn_deg": 0, "pace": "normal"},
+    "knock": {"taps": 2},
+    "see": {"mode": "glance"},
+    "say": {"style": "plain"},
+    "light": {"colour": "teal"},
+    "task": {"label": "", "progress": null},
+    "places": {"name": ""}
+  },
+  "light_tool": {"brightness_pct": 60, "duration_ms": 0, "extra_patterns": ["off"]},
+  "show_tool": {"eye": "right", "max_seconds": 600},
+  "play_tool": {"max_seconds": 20, "skills_dir": "~/.claude/skills"},
+  "express_tool": {"max_seconds": 6},
+  "go_to_tool": {"pad_max_m": 1.5, "voice_max_m": 2.0, "stop_from_person_m": 0.35, "max_path_m": 3.0, "stuck_s": 3.0}
+}

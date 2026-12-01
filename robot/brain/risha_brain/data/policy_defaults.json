@@ -1,0 +1,23 @@
+{
+  "about": "Default house rules for risha_brain.policy. Manners and defence in depth; the safety controller is the authority on motion. Every value here is a decision of this package unless a spec key is named.",
+  "owner_unlock_minutes": 30,
+  "owner_unlock_spec": "brain.mode_notes: owner unlock lasts 30 minutes",
+  "confirm_grant_seconds": 30,
+  "confirm_timeout_seconds": 20,
+  "quiet_hours": {"start": "22:00", "end": "07:00", "say_style": "soft", "say_volume": 0.3, "blocked_body_tools": ["knock"]},
+  "spend": {"monthly_cap_usd": 20.0, "warn_fraction": 0.8},
+  "body_tools": {
+    "always": ["stop", "status"],
+    "guest": ["look", "express", "posture", "go", "go_to", "knock", "play", "stop", "see", "hear_direction", "say", "light", "show", "task", "status", "places"],
+    "owner_only_ops": {"places": ["name_here", "forget"]},
+    "undisclosed_remote": ["stop", "status"]
+  },
+  "outside_tools": {
+    "guest_patterns": ["mcp__timers__*", "mcp__timer__*", "mcp__clock__*", "mcp__homeassistant__*", "mcp__home_assistant__*", "mcp__home__*", "WebSearch"],
+    "memory_patterns": ["mcp__memory__*"],
+    "developer_only": ["Bash", "BashOutput", "KillShell", "Read", "Write", "Edit", "MultiEdit", "NotebookEdit", "Glob", "Grep"],
+    "confirm_words": ["send", "delete", "remove", "share", "post", "publish", "reply", "forward", "invite", "email", "message", "cancel", "unsubscribe", "upload"],
+    "money_words": ["pay", "payment", "purchase", "buy", "checkout", "transfer", "donate", "refund"],
+    "money_phrases": ["place_order", "submit_order", "confirm_order", "send_money"]
+  }
+}
