@@ -43,6 +43,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(HERE, "spec.json"), encoding="utf-8") as fh:
     S = json.load(fh)
 MD_PATH = os.path.join(HERE, "MASTER_SPEC.md")
+if not os.path.exists(MD_PATH):
+    # Revision B has no rewritten MASTER_SPEC.md yet: compare with the revision A prose one level up.
+    MD_PATH = os.path.join(HERE, "..", "MASTER_SPEC.md")
 MD = open(MD_PATH, encoding="utf-8").read() if os.path.exists(MD_PATH) else ""
 
 G = 9.81

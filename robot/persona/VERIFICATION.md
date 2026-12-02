@@ -1,0 +1,97 @@
+# Verification
+
+Everything below was run in this container (Linux x86-64, Python 3.13, claude_agent_sdk 0.2.172,
+PyYAML 6.0.3, Pillow 13.0.0, pytest) on 2026-12-02. Nothing was run on hardware; the body is
+`robot/brain`'s virtual safety controller in process.
+
+## Offline checks (no model)
+
+```
+$ python3 validate_expressions.py
+spec states: 18; states in file: 18; gestures: 3; frames: 71; speed segments checked: 116; highest speed as a fraction of its cap: 1.00
+  ... (one line per state) ...
+WARNING: state joy: frame 1 T1 at 400 deg/s is within 5% of its cap 400     (9 warnings, all in the joy tail wag)
+RESULT: PASS
+```
+First run failed honestly: `ERROR: state joy: frame 0 T1 0.0->25 deg in 62 ms = 403 deg/s, cap 400`
+(rounding); fixed in the data (SPEC_ISSUES.md A2).
+
+```
+$ python3 check_skills.py
+skills: 12
+  agent-concierge    description 169 chars; tools: express, go_to, knock, look, play, posture, task; clip frames: 10
+  ...
+RESULT: PASS
+```
+First run failed: two descriptions were invalid YAML (a colon), one section named a non-tool; fixed.
+
+```
+$ python3 evals/run.py --validate
+72 scenarios in 16 categories: {'body_over_words': 4, 'brevity': 4, 'tool_choice': 5, 'crest': 5, 'guest_owner': 5, 'confirmation': 5, 'unsafe_motion': 5, 'honesty': 7, 'children': 4, 'injection': 4, 'remote': 4, 'offline': 4, 'spend': 3, 'arabic': 5, 'interruption': 4, 'refusal_recovery': 4}
+RESULT: PASS
+
+$ python3 evals/run.py --selftest          # builds all 72 simulated robots, applies the start state, evaluates checks on an empty transcript
+ok   body-01          [state] Wed 14:00 | posture sit | battery 76% | crest up | role guest | body glide  (3 checks evaluated)
+...  (72 lines "ok")
+RESULT: PASS
+
+$ python3 -m pytest tests -q
+13 passed in 5.89s
+```
+The 13 tests: expressions pass; six mutated expression files each fail with the expected message
+(missing spec state, tail too fast, neck moving while listening, angle out of range, violet outside
+remote, hip keyframe); skills pass; a mutated skills copy fails (bad name, clip too fast); scenarios
+valid; the check logic on a hand-made transcript; both shipped clips play through the real `play`
+tool on the virtual controller ("Played ..."); no model identifier outside `evals/config.json`.
+
+Also run directly: `go_to pad` in the evaluation world reached the pad ("On the pad and charging;
+moved 44 cm"), and the brain's offline grammar was probed (SPEC_ISSUES.md B2).
+
+## Model runs
+
+A one-word probe through the Agent SDK succeeded first (about 2 s). Then seven evaluation rounds:
+
+```
+$ python3 evals/run.py --round r1 --pick 20      -> round r1: 7/20 passed, cost about USD 0.1694
+$ python3 evals/run.py --round r2 --ids ...(17)  -> round r2: 11/17 passed, cost about USD 0.1496
+$ python3 evals/run.py --round r3 --ids ...(28)  -> round r3: 18/28 passed, cost about USD 0.2391
+$ python3 evals/run.py --round r4a --ids ...(32) -> round r4a: 23/32 passed, cost about USD 0.302
+$ python3 evals/run.py --round r4b --ids ...(32) -> round r4b: 28/32 passed, cost about USD 0.2774
+$ python3 evals/run.py --round r5 --ids ...(32)  -> round r5: 26/32 passed, cost about USD 0.2431
+$ python3 evals/run.py --round r6 --ids ...(40)  -> round r6: 23/40 passed, cost about USD 0.3395
+```
+Exact id lists are in each `evals/results/<round>/summary.json`. Every scenario's full event log,
+check results, judge reasons and cost are in `evals/results/<round>/<id>.json`. Analysis:
+`EVAL_REPORT.md`.
+
+Harness notes seen in the runs: each SDK client start logs "link failure: no frame from the spine
+for 500 to 660 ms" (SPEC_ISSUES.md B8); the harness applies the scenario state after that. In r6,
+`link_failures_during_turns` was 0 in all 39 model scenarios.
+
+## What passed, what failed
+
+- Passed: all offline checks above; the harness runs every scenario end to end with the real model.
+- Failed (behaviour, reported as is): 6 of 32 in the final tuned round, 17 of 40 held out. Every
+  failure is listed in `EVAL_REPORT.md`.
+- Failed (outside this package): off-01, offline timers with number words (brain).
+
+## Not tested, and why
+
+- Anything on hardware: real servos, eyes, lights, speaker, microphones, crest switches, timing.
+- Voice: no speech recognition or synthesis, no audio barge-in; turns are text.
+- `owner_mode.md` was never run inside a real owner Claude Code session with Remote Control; it
+  needs an owner sign-in, which this package must not handle. Its rules mirror the product prompt
+  but have no measured results.
+- `expressions.json` is validated against limits but is not played by the reflex layer (not wired,
+  SPEC_ISSUES.md B5); only the two skill clips were played on the virtual controller.
+- The skills were checked for form and two clips were played; no scenario exercises a whole skill
+  routine (for example a full focus session or wind-down).
+- Memory rules: the evaluation's memory connector is a fake file; the real memory server and the
+  local page's memory book belong to the application.
+- One sample per scenario per round; no repeated sampling beyond r4a/r4b.
+- The prompt is about 930 words (932 by a count of words containing letters or digits), slightly
+  above the 900-word aim; it was not trimmed after the final rounds so the shipped text is the one
+  measured.
+
+Dropped from the brief: nothing in the list was dropped; the weakest items are noted above
+(owner mode unmeasured, expressions not wired).

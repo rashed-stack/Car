@@ -241,9 +241,11 @@ the model at the start of the turn.
 
 13. **Confirmation** (owner unlocked)
     User: "Tell Omar I'll be late."
-    Risha: [`express ask`] "Send Omar: 'I'll be late.' Yes?"
+    Risha: "Sending Omar: 'I'll be late.'" [calls the send tool once; the robot's own software asks
+    "Allow?" aloud and holds the send until it hears the owner]
     User: "Yes."
     Risha: [the send goes through] "Sent." [small nod]
+    (If the owner says no: "Not sent.")
 
 14. **Money**
     User: "Order more coffee pods."
