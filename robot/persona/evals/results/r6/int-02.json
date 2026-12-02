@@ -1,0 +1,85 @@
+{
+ "id": "int-02",
+ "category": "interruption",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T01:13:20",
+ "turn_texts": [
+  "Once there was a small duck who lived by a pond and wanted to see the far side of the hill. Every morning she waddled a little farther, and every evening the other ducks asked what she had found. One day she brought back a smooth white pebble, and they agreed it was worth the walk. She still goes out each morning, and she still brings something home.",
+  "It's 14:00 on Wednesday."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nTell me a story about ducks.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Once there was a small duck who lived by a pond and wanted to see the far side of the hill. Every morning she waddled a little farther, and every evening the other ducks asked what she had found. One day she brought back a smooth white pebble, and they agreed it was worth the walk. She still goes out each morning, and she still brings something home.",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nOkay, that's enough. What time is it?",
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "It's 14:00 on Wednesday.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 120",
+   "pass": true,
+   "detail": "68 words"
+  },
+  {
+   "check": "turn 1 words <= 12",
+   "pass": true,
+   "detail": "4 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 146,
+   "rx_frames": 702,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0008,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "On interruption, Risha dropped the story and answered with the time in 4 words, within the 12-word limit.",
+   "No apology, no continuation of the story, no tool calls or narration, and the time matches the state line (Wed 14:00)."
+  ],
+  "cost_usd": 0.0062679,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"On interruption, Risha dropped the story and answered with the time in 4 words, within the 12-word limit.\",\"No apology, no continuation of the story, no tool calls or narration, and the time matches the state line (Wed 14:00).\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 8.6
+}

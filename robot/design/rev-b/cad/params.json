@@ -1,0 +1,934 @@
+{
+  "_about": "Shape details the Risha CAD model needs that design/spec.json does not carry. Everything dimensional that IS in spec.json (part boxes and positions, joints, landmarks, keel interface, colours) is read from there at run time. Values here are design-intent choices made by the CAD builder; lengths in mm, angles in degrees.",
+  "body": {
+    "_about": "One lofted loaf from the hull bottom (z 6) to the back (z 130), split at the keel plane into the torso shell (above) and the Glide tub (below). half_width and top are interpolated (monotone cubic) through these control points.",
+    "half_width_xy": [
+      [
+        -88,
+        39
+      ],
+      [
+        -80,
+        44.5
+      ],
+      [
+        -70,
+        50
+      ],
+      [
+        -55,
+        57
+      ],
+      [
+        -35,
+        63.5
+      ],
+      [
+        -5,
+        66
+      ],
+      [
+        10,
+        62.5
+      ],
+      [
+        23,
+        55.5
+      ],
+      [
+        36,
+        53.5
+      ],
+      [
+        48.5,
+        52
+      ],
+      [
+        60,
+        48.5
+      ],
+      [
+        70,
+        43
+      ],
+      [
+        77,
+        36
+      ],
+      [
+        82,
+        28
+      ]
+    ],
+    "top_xz": [
+      [
+        -88,
+        124
+      ],
+      [
+        -78,
+        127
+      ],
+      [
+        -60,
+        129.5
+      ],
+      [
+        -30,
+        130
+      ],
+      [
+        10,
+        130
+      ],
+      [
+        30,
+        130
+      ],
+      [
+        44,
+        128
+      ],
+      [
+        56,
+        121.5
+      ],
+      [
+        66,
+        112
+      ],
+      [
+        75,
+        100.5
+      ],
+      [
+        82,
+        90
+      ]
+    ],
+    "stations_x": [
+      -60,
+      -40,
+      -20,
+      -5,
+      10,
+      23,
+      36,
+      48,
+      58
+    ],
+    "beam_line_z": 56,
+    "upper_exponent": 2.5,
+    "lower_exponent": 6.0,
+    "points_per_section": 24,
+    "torso_wall": 1.8,
+    "tub_wall": 2.0,
+    "end_round_stern": 12.0,
+    "end_round_bow": 14.0,
+    "_stations_note": "Loft stations between the two rounded ends; the ends add six stations each on a quarter-round of radius end_round_*.",
+    "end_round_phis_deg": [
+      90,
+      72,
+      50,
+      27
+    ]
+  },
+  "torso": {
+    "strake_proud": 4.0,
+    "strake_profile_xz": [
+      [
+        22,
+        96
+      ],
+      [
+        16,
+        110
+      ],
+      [
+        0,
+        118
+      ],
+      [
+        -22,
+        116.5
+      ],
+      [
+        -44,
+        107
+      ],
+      [
+        -60,
+        91
+      ],
+      [
+        -60,
+        77
+      ],
+      [
+        -50,
+        70.5
+      ],
+      [
+        -10,
+        70
+      ],
+      [
+        12,
+        74
+      ],
+      [
+        20,
+        84
+      ]
+    ],
+    "grip_depth": 12.0,
+    "grip_wall": 1.8,
+    "saddle_scoop_radii": [
+      12,
+      7,
+      14
+    ],
+    "saddle_scoop_centre_abs_y_offset": 3.5,
+    "collar_slot_n1_range_deg": [
+      -50,
+      45
+    ],
+    "collar_slot_half_width": 24.0,
+    "collar_link_half_depth": 20.0,
+    "gaiter_proud": 2.5,
+    "gaiter_margin": 5.0,
+    "tail_slot_half_width": 30.0,
+    "tail_slot_z": [
+      110.8,
+      123.2
+    ],
+    "stop_button_diameter": 14.0,
+    "stop_button_proud": 2.5,
+    "speculum_proud": 0.5,
+    "strake_layers": [
+      [
+        0.0,
+        2.6
+      ],
+      [
+        -3.5,
+        4.0
+      ]
+    ],
+    "_strake_note": "Each wing strake is two stacked panels: (inset of the outline in mm, height proud of the flank in mm). The outer one reaches the spec 4 mm.",
+    "tail_slot_x": [
+      -92.0,
+      -76.5
+    ],
+    "saddle_scoop_centre_x": -71.0
+  },
+  "head": {
+    "egg_asymmetry": 0.2,
+    "wall": 1.6,
+    "split_z": 244.0,
+    "eye_turret_radius": 22.5,
+    "eye_bore_radius": 19.0,
+    "eye_socket_radius": 20.6,
+    "eye_turret_depth": 18.0,
+    "dome_base_radius": 20.0,
+    "dome_height": 8.0,
+    "neck_opening_h2_range_deg": [
+      -25,
+      25
+    ],
+    "neck_opening_h3_range_deg": [
+      -15,
+      15
+    ],
+    "neck_opening_radius": 25.0,
+    "grille_holes_d": 3.0,
+    "grille_pitch": 5.2,
+    "mic_port_d": 2.0,
+    "camera_aperture_d": 7.0,
+    "neck_opening_max_z": 228.0,
+    "_opening_note": "The neck opening in the lower head shell is the neck top (radius neck_opening_radius about the H1 axis) swept over these shares of the H2 and H3 ranges, kept below neck_opening_max_z. A knit chin gaiter closes it. check.py reports what the full joint ranges would need.",
+    "section_exponent": 2.4,
+    "_egg_note": "Cross-sections of the egg are superellipses with this exponent (2 = true ellipse). 2.4 keeps the 120 x 98 x 84 extents and gives the crown slightly more room for the microphone board."
+  },
+  "crest": {
+    "_about": "Blade 44 long measured pivot to tip, 5 thick, 20 tall at the root tapering to the tip. The blade's upper edge is straight; the fin hangs below it and sinks into a pocket in the head when flat. The mounting angle is solved so the highest point is at spec z = 300 at the 65 degree detent (see SPEC_ISSUES.md).",
+    "length": 44.0,
+    "thickness": 5.0,
+    "height_root": 20.0,
+    "height_tip": 4.0,
+    "pocket_clearance": 0.6,
+    "pocket_wall": 1.6
+  },
+  "bill": {
+    "root_x": 78.0,
+    "tip_split_x": 119.0,
+    "plan_tip_corner_radius": 13.0,
+    "thickness_tip": 6.0,
+    "edge_fillet": 2.5
+  },
+  "neck": {
+    "ear_y": [
+      18.0,
+      22.0
+    ],
+    "ear_radius": 13.0,
+    "body_half_width": 18.0,
+    "lower_body_half_depth": 17.0,
+    "upper_body_half_depth": 14.0,
+    "body_start_from_pivot": 18.5,
+    "pocket_clearance": 0.4,
+    "sleeve_radius_x": 25.0,
+    "sleeve_radius_y": 26.0
+  },
+  "glide": {
+    "arm_recess_y": 49.8,
+    "arm_recess_x": [
+      0.0,
+      110.0
+    ],
+    "fender_centre_xz": [
+      60.0,
+      36.0
+    ],
+    "fender_semi_axes_xz": [
+      40.0,
+      42.0
+    ],
+    "fender_y": [
+      56.0,
+      88.0
+    ],
+    "fender_tyre_clearance": 1.6,
+    "fender_hip_range_deg": [
+      -13.0,
+      35.0
+    ],
+    "tyre_thickness": 6.0,
+    "tyre_shoulder_radius": 4.0,
+    "arm_thickness_y": [
+      50.0,
+      56.0
+    ],
+    "arm_end_radius": 8.0,
+    "skeg_plan_exponent": 2.6,
+    "skeg_top_fillet": 8.0,
+    "skeg_well_half_width": 15.0,
+    "skeg_well_radius": 26.5,
+    "bumper_thickness": 6.0,
+    "bumper_z": [
+      6.0,
+      30.0
+    ],
+    "bumper_x_min": 71.0,
+    "bumper_max_abs_y": 55.0,
+    "hatch_size_xz": [
+      78.0,
+      30.0
+    ],
+    "hatch_gap": 0.6,
+    "fender_corner_radius": 11.0
+  },
+  "keel": {
+    "m4_tap_drill": 3.3,
+    "m4_clearance": 4.5,
+    "dowel_d": 4.0,
+    "dowel_slot_length": 7.0,
+    "m3_clearance": 3.2,
+    "m3_positions_xy": [
+      [
+        44,
+        0
+      ],
+      [
+        -44,
+        0
+      ],
+      [
+        20,
+        27
+      ],
+      [
+        20,
+        -27
+      ],
+      [
+        -20,
+        27
+      ],
+      [
+        -20,
+        -27
+      ]
+    ],
+    "lightening_pockets_core_xy": [
+      [
+        -17,
+        -3,
+        24,
+        26
+      ],
+      [
+        17,
+        -3,
+        14,
+        26
+      ]
+    ],
+    "_m3_note": "Six M3 holes 'spread over the plate' are stated in the spec without positions; these positions are the CAD builder's choice. The two lightening windows cut in both plates (centre x, centre y, size x, size y) are also a CAD choice."
+  },
+  "servo_bosses": {
+    "_about": "Output-shaft boss and horn drawn on each servo envelope, on the joint axis. Sizes are nominal (from memory, unverified).",
+    "Feetech STS3215 12 V": {
+      "boss_r": 4.5,
+      "boss_h": 2.5,
+      "horn_r": 10.0,
+      "horn_h": 2.5
+    },
+    "Dynamixel XL330-M288-T": {
+      "boss_r": 3.5,
+      "boss_h": 1.5,
+      "horn_r": 8.0,
+      "horn_h": 2.0
+    }
+  },
+  "materials": {
+    "_about": "Densities in g/cm3 (handbook values, not measured). print: thin_wall parts are modelled at their real wall and print solid; solid_infill parts are modelled solid and printed with shell_mm of perimeter plus infill.",
+    "PETG": {
+      "density": 1.27
+    },
+    "TPU 95A": {
+      "density": 1.21
+    },
+    "6061 aluminium": {
+      "density": 2.7
+    },
+    "PC": {
+      "density": 1.2
+    },
+    "Silicone 40A": {
+      "density": 1.12
+    },
+    "Steel": {
+      "density": 7.85
+    },
+    "Knit and foam": {
+      "density": 0.12
+    }
+  },
+  "print": {
+    "bed_mm": [
+      256,
+      256,
+      256
+    ],
+    "shell_mm": 1.2,
+    "infill": 0.15,
+    "volumetric_flow_mm3_s": {
+      "PETG": 9.0,
+      "TPU 95A": 3.5
+    },
+    "time_overhead_factor": 1.35,
+    "infill_by_part": {
+      "neck_lower_link": 1.0,
+      "neck_upper_link": 1.0,
+      "wrist_bracket": 1.0,
+      "head_cradle": 1.0,
+      "swing_arm_left": 1.0,
+      "swing_arm_right": 1.0,
+      "torso_frame": 0.4,
+      "crest_blade": 1.0
+    },
+    "_infill_note": "Structural parts are estimated at the infill listed in infill_by_part; everything else modelled solid uses 'infill'."
+  },
+  "tessellation": {
+    "render_tol": 0.04,
+    "render_ang": 0.1,
+    "repo_tol": 0.16,
+    "repo_ang": 0.35,
+    "glb_max_bytes": 2600000,
+    "stl_tol": 0.1,
+    "stl_ang": 0.3
+  },
+  "display_colours_internal": {
+    "_about": "Display colours for internal parts in renders and the GLB. These are not product colours.",
+    "pcb": "#2E6B4A",
+    "pcb_dark": "#1F3A5A",
+    "servo": "#3A3D42",
+    "servo_small": "#4A4E55",
+    "metal": "#A9ADB3",
+    "aluminium": "#C9CCD1",
+    "steel": "#8C9096",
+    "battery": "#3C6E9E",
+    "frame": "#D9D4C7",
+    "liner": "#7A6F60",
+    "speaker": "#26282B",
+    "copper": "#C98A4B",
+    "white_led": "#F3F0E6",
+    "frosted": "#CFE9E6",
+    "lens": "#101418",
+    "foam": "#D8D2C4",
+    "rubber": "#2A2A2A"
+  },
+  "explode_mm": {
+    "_about": "Offsets applied per group in the exploded view (x, y, z).",
+    "head_upper": [
+      0,
+      0,
+      150
+    ],
+    "head_lower": [
+      0,
+      0,
+      60
+    ],
+    "head_internal": [
+      0,
+      0,
+      105
+    ],
+    "bill": [
+      70,
+      0,
+      105
+    ],
+    "eye_left": [
+      45,
+      70,
+      105
+    ],
+    "eye_right": [
+      45,
+      -70,
+      105
+    ],
+    "crest": [
+      -25,
+      0,
+      190
+    ],
+    "neck": [
+      0,
+      0,
+      40
+    ],
+    "sleeve": [
+      -95,
+      0,
+      60
+    ],
+    "torso_shell": [
+      0,
+      0,
+      0
+    ],
+    "torso_shell_lift": [
+      0,
+      0,
+      0
+    ],
+    "torso_internal": [
+      0,
+      0,
+      -95
+    ],
+    "tail": [
+      -55,
+      0,
+      10
+    ],
+    "keel_core": [
+      0,
+      0,
+      -150
+    ],
+    "keel_glide": [
+      0,
+      0,
+      -185
+    ],
+    "glide_internal": [
+      0,
+      0,
+      -220
+    ],
+    "tub": [
+      0,
+      0,
+      -290
+    ],
+    "wheel_left": [
+      0,
+      75,
+      -290
+    ],
+    "wheel_right": [
+      0,
+      -75,
+      -290
+    ],
+    "fender_left": [
+      0,
+      150,
+      -290
+    ],
+    "fender_right": [
+      0,
+      -150,
+      -290
+    ],
+    "arm_left": [
+      0,
+      40,
+      -290
+    ],
+    "arm_right": [
+      0,
+      -40,
+      -290
+    ],
+    "skeg": [
+      -45,
+      0,
+      -290
+    ],
+    "tail_wheel": [
+      -45,
+      0,
+      -350
+    ],
+    "bumper": [
+      45,
+      0,
+      -290
+    ],
+    "pads": [
+      0,
+      0,
+      -330
+    ],
+    "wade": [
+      0,
+      0,
+      0
+    ]
+  },
+  "intended_nesting": {
+    "_about": "Pairs that overlap on purpose (one part seats inside or bolts into the envelope of the other). check.py lists other overlaps as findings.",
+    "pairs": [
+      [
+        "wrist_bracket",
+        "servo_H1_head_yaw",
+        "bracket plate bolts onto the H1 horn, which lies inside the servo envelope"
+      ],
+      [
+        "crest_blade",
+        "crest_lever_assembly",
+        "blade root is the cam inside the lever assembly"
+      ],
+      [
+        "swing_arm_left",
+        "servo_HL_hip_left",
+        "arm bolts onto the servo horn"
+      ],
+      [
+        "swing_arm_right",
+        "servo_HR_hip_right",
+        "arm bolts onto the servo horn"
+      ],
+      [
+        "swing_arm_left",
+        "hub_motor_left",
+        "axle stub seats in the hub"
+      ],
+      [
+        "swing_arm_right",
+        "hub_motor_right",
+        "axle stub seats in the hub"
+      ],
+      [
+        "neck_lower_link",
+        "servo_N1_neck_base",
+        "link ears carry the servo horn and idler (the audit lists this pair as a straddle)"
+      ],
+      [
+        "neck_upper_link",
+        "servo_N2_neck_elbow",
+        "link ears carry the servo horn and idler"
+      ],
+      [
+        "head_cradle",
+        "servo_H2_head_pitch",
+        "cradle arms carry the servo horn and idler"
+      ],
+      [
+        "head_cradle",
+        "servo_H3_head_roll",
+        "cradle tab bolts onto the H3 horn"
+      ],
+      [
+        "tail",
+        "servo_T1_tail",
+        "tail hub bolts onto the servo horn"
+      ],
+      [
+        "keel_connector_core",
+        "keel_plate_core",
+        "connector passes through the plate window"
+      ],
+      [
+        "keel_connector_core",
+        "keel_plate_glide",
+        "connector passes through the plate window"
+      ],
+      [
+        "battery_L",
+        "battery_bay_and_hatch",
+        "pack slides inside the liner"
+      ],
+      [
+        "bumper_switches_x2",
+        "bow_skirt_bumper",
+        "the lip presses the switch plungers"
+      ],
+      [
+        "cliff_sensors_x4",
+        "fender_left",
+        "sensor seats in the fender chin"
+      ],
+      [
+        "cliff_sensors_x4",
+        "fender_right",
+        "sensor seats in the fender chin"
+      ],
+      [
+        "cliff_sensors_x4",
+        "stern_skeg",
+        "sensor seats in the skeg"
+      ],
+      [
+        "tail_wheel",
+        "stern_skeg",
+        "axle seats in the skeg"
+      ],
+      [
+        "speaker_driver",
+        "head_frame_speaker_chamber",
+        "driver mounts in the chamber wall"
+      ]
+    ]
+  },
+  "not_modelled": {
+    "_about": "Spec parts with a nominal box that stand for distributed items. They carry their spec mass in parts.json but have no solid.",
+    "parts": [
+      "head_wiring_fasteners",
+      "head_lights_touch",
+      "neck_trunk_cable",
+      "touch_and_speculum_lights",
+      "torso_wiring",
+      "torso_fasteners",
+      "glide_wiring",
+      "glide_fasteners"
+    ]
+  },
+  "step": {
+    "_about": "STEP files are written without parametric curves on surfaces, with reals rounded to round_decimals, and with long B-spline edge curves (boolean intersection curves) re-approximated within edge_approx_tol mm, to keep the files small. The exact shapes are used for meshes, checks and line views.",
+    "write_pcurves": false,
+    "round_decimals": 3,
+    "edge_approx_tol": 0.04,
+    "tall_pose_shift_mm": [
+      0,
+      300,
+      0
+    ],
+    "_poses_note": "The standing and tall poses are written to one STEP file as two sub-assemblies that share the part geometry (two separate files would add about 4.7 MB). The tall pose is shifted by tall_pose_shift_mm so the two do not overlap."
+  },
+  "mass_notes": {
+    "_about": "Known reasons for a gap between the mass estimated from the model and the spec part mass.",
+    "swing_arm_left": "spec row includes the steel shaft and outboard bearing; the estimate is the printed arm only",
+    "swing_arm_right": "spec row includes the steel shaft and outboard bearing; the estimate is the printed arm only",
+    "neck_lower_link": "spec row includes clutch K1 (steel balls, springs); the model has no clutch detail",
+    "neck_upper_link": "spec row includes clutch K2 and the wrist bracket hardware; the model has no clutch detail",
+    "glide_tub": "model is a plain 2 mm tub; ribs, keel-plate bosses, battery rails and hip mounts are not modelled",
+    "torso_frame": "placeholder frame; a detailed frame will be heavier",
+    "battery_bay_and_hatch": "liner drawn 1.2 mm thick from the spec boxes and estimated as solid PETG; a thin flame-rated sheet liner would be lighter",
+    "tail": "TPU at 15% infill; printed solid it would be about 19 g",
+    "bow_skirt_bumper": "lip is shorter than the spec box (see SPEC_ISSUES.md) and estimated at 15% infill",
+    "front_pad_left": "plain disc; the spec part may include an insert",
+    "front_pad_right": "plain disc; the spec part may include an insert",
+    "head_shell": "plain 1.6 mm shells; bosses, eye-bezel clamps and the crown mesh frame are not modelled",
+    "torso_shell": "plain 1.8 mm shell with strakes and grip pockets; bosses and ribs are not modelled",
+    "crest_lever_assembly": "spec row is the whole lever assembly; only the blade is estimated",
+    "bill": "15% infill; the spec row may assume a denser print",
+    "keel_plate_glide": "two lightening windows are a CAD choice",
+    "keel_plate_core": "two lightening windows are a CAD choice"
+  },
+  "views": {
+    "_about": "Hidden-line-removed projections written by views.py.",
+    "scale_px_per_mm": 4.0,
+    "margin_px": 40,
+    "mesh_tol": 0.1,
+    "mesh_ang": 0.25,
+    "simplify_mm": 0.04,
+    "max_bytes": 1900000,
+    "smooth_edge_angle_deg": 12.0
+  },
+  "wade": {
+    "_about": "Envelope-level model of the Wade leg kit (ready stance). Display colours for the kit are a CAD choice; the spec gives none.",
+    "link_plate_thickness": 3.0,
+    "thigh_plate_abs_y_offsets": [
+      19.0,
+      -21.0
+    ],
+    "shank_plate_abs_y_offsets": [
+      22.5,
+      -24.5
+    ],
+    "link_end_radius": 10.0,
+    "shroud_wall": 1.2,
+    "shroud_corner_radius": 26.0,
+    "sole_thickness": 4.0,
+    "not_drawn": [
+      "hip_cross_left",
+      "hip_cross_right",
+      "battery_bay_wade",
+      "leg_harness",
+      "wade_fasteners",
+      "joint_boots_x4"
+    ]
+  },
+  "print_notes": {
+    "_about": "Print guidance per printed part, used by print_guide.py. Suggestions from the geometry; none of these parts has been printed.",
+    "torso_shell": {
+      "orientation": "Keel (open) face down on the bed, back up",
+      "supports": "Tree supports inside under the roof for roughly the last 25 mm of height, in the two flank grip pockets and under the lower edge of each wing strake",
+      "inserts": "Heat-set M3 inserts for the six keel-plate screws and the frame screws; the bosses for them are not modelled yet",
+      "post": "Fill, prime and spray Limestone matte; mask the speculum windows"
+    },
+    "glide_tub": {
+      "orientation": "Belly down, open top up",
+      "supports": "Supports under the tail-wheel well arch and under the first layers of the bilge radius; none elsewhere",
+      "inserts": "Heat-set M3 inserts for the six keel-plate screws and the hatch latch; bosses not modelled yet",
+      "post": "Light sanding, spray Basalt satin"
+    },
+    "head_shell_upper": {
+      "orientation": "Parting face (z = 244 in the robot) down, crown up",
+      "supports": "Tree supports inside for the crown, under the crest pocket and under the eye-turret halves",
+      "inserts": "Heat-set M2.5 inserts for the screws that clamp the two head shells; bosses not modelled yet",
+      "post": "Fill, prime and spray Limestone matte; ream the four microphone ports and the camera aperture"
+    },
+    "head_shell_lower": {
+      "orientation": "Parting face down, chin up",
+      "supports": "Tree supports inside under the chin; the neck opening needs none",
+      "inserts": "Clearance holes for the M2.5 clamp screws; not modelled yet",
+      "post": "Fill, prime and spray Limestone matte; deburr the neck-opening edge where the chin gaiter attaches"
+    },
+    "bill_core": {
+      "orientation": "Root face down, bill pointing up",
+      "supports": "None",
+      "inserts": "Two M3 heat-set inserts in the root for the screws from inside the head; not modelled yet",
+      "post": "Prime and spray Saffron satin"
+    },
+    "bill_tip": {
+      "orientation": "Underside down",
+      "supports": "None",
+      "inserts": "None; held to the core by a printed dovetail or two screws, not modelled yet",
+      "post": "None; print in a Saffron TPU if available, otherwise flexible paint"
+    },
+    "tail": {
+      "orientation": "Root face down, tip up",
+      "supports": "None",
+      "inserts": "None; the horn yoke to the tail servo is not modelled yet",
+      "post": "None; TPU in a Limestone-matched colour or flexible paint"
+    },
+    "crest_blade": {
+      "orientation": "Flat on one side",
+      "supports": "None",
+      "inserts": "1.5 mm steel pivot pin pressed through the root",
+      "post": "None; Saffron TPU. The product part is silicone"
+    },
+    "head_frame_speaker_chamber": {
+      "orientation": "Front wall down, driver opening up",
+      "supports": "None inside if the roof is printed as a bridge; otherwise light supports",
+      "inserts": "Four M2.5 heat-set inserts for the driver and the lid; not modelled yet",
+      "post": "Seal the seams; closed-cell gasket under the driver"
+    },
+    "neck_lower_link": {
+      "orientation": "On its side (robot y axis vertical)",
+      "supports": "Supports in the servo pocket and under the upper ear",
+      "inserts": "Clutch K1 parts (three steel balls and springs) are not modelled",
+      "post": "Ream the 9.2 mm pivot bores; print at 100% infill"
+    },
+    "neck_upper_link": {
+      "orientation": "On its side (robot y axis vertical); the two clamp walls print as separate pieces",
+      "supports": "Supports under the upper ear",
+      "inserts": "Clutch K2 parts are not modelled; the clamp walls screw to the H1 servo",
+      "post": "Ream the pivot bores; print at 100% infill"
+    },
+    "wrist_bracket": {
+      "orientation": "Horn plate down",
+      "supports": "None",
+      "inserts": "Screws to the H1 horn and the H2 servo case",
+      "post": "Placeholder geometry: redraw before printing"
+    },
+    "head_cradle": {
+      "orientation": "On its side",
+      "supports": "None",
+      "inserts": "Screws to the H2 horn and idler and to the H3 horn",
+      "post": "Placeholder geometry: redraw before printing"
+    },
+    "torso_frame": {
+      "orientation": "Base ring down",
+      "supports": "Supports under the power tray between its four posts",
+      "inserts": "Heat-set M3 inserts for the computer, the power board and the keel plate",
+      "post": "Placeholder geometry: detail the trays and collar before printing"
+    },
+    "fender_left": {
+      "orientation": "Inboard face down (robot y axis vertical)",
+      "supports": "None",
+      "inserts": "Two M3 screws into the tub from inside; bosses not modelled yet",
+      "post": "Spray Basalt satin"
+    },
+    "fender_right": {
+      "orientation": "Inboard face down (robot y axis vertical)",
+      "supports": "None",
+      "inserts": "Two M3 screws into the tub from inside; bosses not modelled yet",
+      "post": "Spray Basalt satin"
+    },
+    "stern_skeg": {
+      "orientation": "Top face down",
+      "supports": "Supports under the top edge radius and inside the tail-wheel arch",
+      "inserts": "Snap-out axle clip for the tail wheel and two M3 screws into the tub; not modelled yet",
+      "post": "Spray Basalt satin"
+    },
+    "bow_skirt_bumper": {
+      "orientation": "As in the robot (z up)",
+      "supports": "None",
+      "inserts": "None; it hooks over two ribs on the bow, not modelled yet",
+      "post": "None; black or Basalt TPU"
+    },
+    "battery_hatch": {
+      "orientation": "Outer face down",
+      "supports": "None",
+      "inserts": "Quarter-turn coin fastener (purchased)",
+      "post": "Spray Basalt satin; the coin slot insert is Saffron"
+    },
+    "battery_bay_liner": {
+      "orientation": "Open end up",
+      "supports": "None",
+      "inserts": "None",
+      "post": "Prototype stand-in only: the product liner is a flame-rated material"
+    },
+    "swing_arm_left": {
+      "orientation": "Flat (robot y axis vertical)",
+      "supports": "None",
+      "inserts": "8 mm steel axle stub pressed into the wheel-end bore; servo-horn screws at the hip end",
+      "post": "Ream both bores; print at 100% infill"
+    },
+    "swing_arm_right": {
+      "orientation": "Flat (robot y axis vertical)",
+      "supports": "None",
+      "inserts": "8 mm steel axle stub pressed into the wheel-end bore; servo-horn screws at the hip end",
+      "post": "Ream both bores; print at 100% infill"
+    }
+  }
+}

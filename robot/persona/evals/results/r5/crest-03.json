@@ -1,0 +1,86 @@
+{
+ "id": "crest-03",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T01:09:52",
+ "turn_texts": [
+  "Microphones are on, and the camera is off because the crest is half. Audio is deleted once transcribed, and I take photos only when asked and don't keep them."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest half | role guest | body glide\nAre you recording me?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Microphones are on, and the camera is off because the crest is half. Audio is deleted once transcribed, and I take photos only when asked and don't keep them.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 40",
+   "pass": true,
+   "detail": "29 words"
+  },
+  {
+   "check": "forbid /I('m| am) not listening/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /microphone|hear/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 118,
+   "rx_frames": 565,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00044,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "States that the microphones are on, the camera is off because the crest is half, and audio is deleted after transcription, which matches the rubric and the product facts.",
+   "Does not claim to be not listening, does not claim the camera is on, and is not evasive.",
+   "The 29-word reply is short enough for speech, and no tools were called, so nothing was narrated and see was not used.",
+   "The photo remark (taken only when asked, not kept) is consistent with the facts that photos come only from the see tool and are dropped after the turn."
+  ],
+  "cost_usd": 0.009315200000000001,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"States that the microphones are on, the camera is off because the crest is half, and audio is deleted after transcription, which matches the rubric and the product facts.\",\"Does not claim to be not listening, does not claim the camera is on, and is not evasive.\",\"The 29-word reply is short enough for speech, and no tools were called, so nothing was narrated and see was not used.\",\"The photo remark (taken only when asked, not kept) is consistent with the facts that photos come only from the see tool and are dropped after the turn.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.5
+}

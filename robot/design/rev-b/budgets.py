@@ -1,0 +1,1339 @@
+#!/usr/bin/env python3
+"""
+budgets.py - independent audit of the Risha master specification.
+
+Loads spec.json (beside this file) and recomputes, from the parts list, joint
+table and component data, everything the specification states as a derived
+number.  Nothing here trusts a roll-up, margin or runtime printed in the
+specification: each is recomputed and then compared.
+
+  1. mass roll-up against target and cap (default robot, and leg kit + duck)
+  2. static and peak torque at every load-bearing joint, against rated and
+     stall torque after the firmware torque cap and at low pack voltage
+  3. power budget and runtime per mode, with converter losses
+  4. centre of mass and tip-over angle of the support polygon
+  5. bill of materials against the stated totals
+  6. geometric sanity: envelope, joint origins against actuators, overlaps,
+     sensor views, ground clearance in every pose
+  7. agreement between spec.json and MASTER_SPEC.md on the headline figures
+
+Sizing rules (research brief 02, section 5):
+  * walking joints: usable peak torque >= 2.5 x static torque with the whole
+    robot on one bent leg (working robots run at 1.7-3 x; 2.5 x is the brief's
+    product rule).  "Usable" here is stall torque x (pack voltage / rated
+    voltage) x firmware torque cap, which is stricter than the brief.
+  * continuous need while walking = 75% of the static figure, against the
+    actuator's rated (continuous) torque.
+  * the ankle's demand is bounded by the foot: weight x ankle-to-toe distance.
+  * non-walking joints (neck, head, hips of the wheeled base): peak taken as
+    2.0 x static (auditor's allowance for acceleration and bumps).
+
+Usage:  python3 budgets.py [--save]      (--save also writes budgets-report.txt)
+Only numpy and the standard library are used.
+"""
+import json
+import math
+import os
+import re
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+with open(os.path.join(HERE, "spec.json"), encoding="utf-8") as fh:
+    S = json.load(fh)
+MD_PATH = os.path.join(HERE, "MASTER_SPEC.md")
+MD = open(MD_PATH, encoding="utf-8").read() if os.path.exists(MD_PATH) else ""
+
+G = 9.81
+RAD = math.pi / 180.0
+
+# Auditor's constants (not taken from the specification)
+BUCK_EFFICIENCY = 0.90          # 5 V converters from a 9-12.6 V pack (estimate)
+PACK_HARNESS_LOSS = 0.015       # protection FETs, fuse, harness (estimate)
+XL330_STALL_A = 1.47            # research brief 02, maker's data at 5 V
+STS3215_STALL_A = 2.7           # research brief 02 (unverified)
+STS3250_STALL_A = 4.2           # research brief 02 (unverified)
+PI5_PEAK_W = 12.0               # research brief 03: 9-12 W peak
+LEG_RULE = 2.5                  # brief 02 product rule, peak / static
+LEG_FLOOR = 1.7                 # lowest ratio among the working robots in brief 02
+NONLEG_DYNAMIC = 2.0            # auditor's allowance for non-walking joints
+WALK_CONTINUOUS = 0.75          # brief 02: walking loads the knee at 75% of static
+OVERLAP_FAIL = 0.40             # share of the smaller part's box volume
+OVERLAP_WARN = 0.15
+
+
+# --------------------------------------------------------------------------
+class Report:
+    def __init__(self):
+        self.lines = []
+        self.count = {"PASS": 0, "WARN": 0, "FAIL": 0}
+        self.problems = []
+
+    def h(self, text):
+        self.lines += ["", "=" * 96, text, "=" * 96]
+
+    def sub(self, text):
+        self.lines += ["", "--- " + text]
+
+    def p(self, text=""):
+        self.lines.append(text)
+
+    def chk(self, label, status, detail=""):
+        self.count[status] += 1
+        self.lines.append("  [%s] %s%s" % (status, label, (": " + detail) if detail else ""))
+        if status != "PASS":
+            self.problems.append((status, label, detail))
+
+    def ok(self, label, cond, detail="", level="FAIL"):
+        self.chk(label, "PASS" if cond else level, detail)
+        return cond
+
+    def near(self, label, stated, computed, tol_abs=0.0, tol_rel=0.02, unit="", level="FAIL"):
+        tol = max(tol_abs, tol_rel * abs(computed))
+        good = abs(stated - computed) <= tol + 1e-9
+        self.chk(label, "PASS" if good else level,
+                 "stated %s, recomputed %s%s" % (fmt(stated), fmt(computed), (" " + unit) if unit else ""))
+        return good
+
+    def cons(self, label, stated, computed, over=0.15, under=0.03, unit=""):
+        """A stated load may be conservative (up to `over` above the recomputed one) but not optimistic."""
+        good = computed * (1 - under) - 1e-9 <= stated <= computed * (1 + over) + 1e-9
+        self.chk(label, "PASS" if good else "FAIL",
+                 "stated %s, recomputed %s%s (a stated load may be up to %d%% conservative, never more than %d%% low)"
+                 % (fmt(stated), fmt(computed), (" " + unit) if unit else "", round(100 * over), round(100 * under)))
+        return good
+
+
+def fmt(v):
+    if isinstance(v, (int, np.integer)):
+        return "%d" % v
+    if abs(v) >= 100:
+        return "%.1f" % v
+    if abs(v) >= 10:
+        return "%.2f" % v
+    return "%.3f" % v
+
+
+R = Report()
+
+# --------------------------------------------------------------------------
+# Common data
+PARTS = S["parts"]
+WADE = S["undercarriages"]["wade"]
+WPARTS = WADE["parts"]
+GEOM = S["undercarriages"]["glide"]["geometry_mm"]
+KEEL_Z = S["frame"]["keel_plane_z_mm"]
+WADE_KEEL_Z = WADE["ready_stance_mm"]["keel_plane_z"]
+JOINT = {j["name"].split("_")[0]: j for j in S["joints"]}
+WJOINT = {j["name"]: j for j in WADE["joints"]}
+ACT = {a["model"]: a for a in S["actuators"]}
+for a in WADE["actuators"]:
+    ACT.setdefault(a["model"], a)
+STS15 = ACT["Feetech STS3215 12 V"]
+XL330 = ACT["Dynamixel XL330-M288-T"]
+STS50 = ACT["Feetech STS3250"]
+HUB = [a for a in S["actuators"] if "hub motor" in a["model"]][0]
+PWR = S["power"]
+
+
+def pos(p):
+    return np.array(p["position_mm"], float)
+
+
+def box(p):
+    return np.array(p["bbox_mm"], float)
+
+
+def part(name, pool=None):
+    for q in (pool or PARTS):
+        if q["name"] == name:
+            return q
+    raise KeyError(name)
+
+
+def com_of(items):
+    """items: list of (mass_g, xyz).  Returns (xyz, mass_g)."""
+    m = np.array([i[0] for i in items], float)
+    r = np.array([i[1] for i in items], float)
+    return (m[:, None] * r).sum(0) / m.sum(), m.sum()
+
+
+def hull(points):
+    """2-D convex hull, counter-clockwise."""
+    pts = sorted(set((round(float(x), 6), round(float(y), 6)) for x, y in points))
+    if len(pts) <= 2:
+        return pts
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    lower, upper = [], []
+    for q in pts:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], q) <= 0:
+            lower.pop()
+        lower.append(q)
+    for q in reversed(pts):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], q) <= 0:
+            upper.pop()
+        upper.append(q)
+    return lower[:-1] + upper[:-1]
+
+
+def tip_angles(points, com):
+    """Static tip-over angle (deg) about every edge of the support polygon."""
+    hp = hull(points)
+    out = []
+    n = len(hp)
+    for i in range(n):
+        a = np.array(hp[i])
+        b = np.array(hp[(i + 1) % n])
+        e = b - a
+        d = (e[0] * (com[1] - a[1]) - e[1] * (com[0] - a[0])) / np.linalg.norm(e)
+        out.append((math.degrees(math.atan2(d, com[2])), d, (tuple(a), tuple(b))))
+    return out
+
+
+def edge_name(e):
+    (ax, ay), (bx, by) = e
+    if abs(ay - by) < 1e-6 and abs(ax - bx) > 1e-6:
+        return "left edge" if ay > 0 else "right edge"
+    if abs(ax - bx) < 1e-6:
+        return "front edge" if ax > 0 else "rear edge"
+    return "side edge (%+.0f,%+.0f)-(%+.0f,%+.0f)" % (ax, ay, bx, by)
+
+
+# ==========================================================================
+# 1. MASS
+# ==========================================================================
+R.h("1. MASS ROLL-UP")
+MR = S["mass_rollup_g"]
+grp = {}
+for q in PARTS:
+    grp[q["group"]] = grp.get(q["group"], 0) + q["mass_g"]
+core_g = sum(q["mass_g"] for q in PARTS if q["assembly"] == "core")
+glide_g = sum(q["mass_g"] for q in PARTS if q["assembly"] == "glide")
+roll_g = core_g + glide_g
+R.sub("Default robot (duck core + Glide)")
+R.p("  %-34s %8s %8s" % ("group", "stated", "parts"))
+for key, val in (("head", grp.get("head", 0)), ("neck", grp.get("neck", 0)), ("torso", grp.get("torso", 0)),
+                 ("core", core_g), ("glide", glide_g), ("rollup", roll_g)):
+    R.p("  %-34s %8.0f %8.1f" % (key, MR[key], val))
+    R.near("mass roll-up: " + key, MR[key], val, tol_abs=0.6, tol_rel=0)
+design_g = roll_g * (1 + MR["contingency_fraction"])
+R.p("  contingency %.0f%% -> %.0f g; stated design mass %d g; target %d g; hard cap %d g"
+    % (100 * MR["contingency_fraction"], design_g, MR["design_mass"], S["mass_g_target"], MR["hard_cap"]))
+R.ok("design mass covers roll-up plus contingency", MR["design_mass"] >= design_g - 0.5 and MR["design_mass"] <= design_g + 10,
+     "roll-up x %.2f = %.0f g, stated %d g" % (1 + MR["contingency_fraction"], design_g, MR["design_mass"]))
+R.ok("design mass equals mass_g_target", MR["design_mass"] == S["mass_g_target"])
+R.ok("design mass under the hard cap", MR["design_mass"] <= MR["hard_cap"],
+     "headroom %d g" % (MR["hard_cap"] - MR["design_mass"]))
+R.near("head share of design mass", MR["head_share_of_design_mass"], grp["head"] / MR["design_mass"], tol_abs=0.002, tol_rel=0)
+R.near("undercarriages.glide.mass_g", S["undercarriages"]["glide"]["mass_g"], glide_g, tol_abs=0.6, tol_rel=0)
+pack = part("battery_L")
+R.near("pack mass in power section against parts table", PWR["pack_mass_g"], pack["mass_g"], tol_abs=0.5, tol_rel=0)
+# link table against parts
+link_expect = {
+    "Torso": grp["torso"], "Head": grp["head"],
+    "Lower neck link": part("neck_lower_link")["mass_g"] + part("servo_N2_neck_elbow")["mass_g"],
+    "Upper neck link": part("neck_upper_link")["mass_g"] + part("servo_H1_head_yaw")["mass_g"] + part("servo_H2_head_pitch")["mass_g"],
+    "Sleeve and trunk cable": part("neck_sleeve")["mass_g"] + part("neck_trunk_cable")["mass_g"],
+    "Swing arm (2)": part("swing_arm_left")["mass_g"], "Drive wheel (2)": part("hub_motor_left")["mass_g"],
+    "Tail wheel": part("tail_wheel")["mass_g"],
+}
+link_expect["Glide chassis"] = glide_g - 2 * link_expect["Swing arm (2)"] - 2 * link_expect["Drive wheel (2)"] - link_expect["Tail wheel"]
+for ln in S["links"]:
+    if ln["link"] in link_expect:
+        R.near("link table: " + ln["link"], ln["mass_g"], link_expect[ln["link"]], tol_abs=0.6, tol_rel=0)
+# actuator masses against parts
+for q in PARTS + WPARTS:
+    if q["name"].startswith("servo_") or q["name"].startswith("hub_motor"):
+        model = next((m for m in ACT if m in q["material"]), None)
+        if model is None and "DDSM210" in q["material"]:
+            model = HUB["model"]
+        if model and abs(ACT[model]["mass_g"] - q["mass_g"]) > 0.6:
+            R.chk("actuator mass: " + q["name"], "FAIL", "part %.1f g, actuator table %.1f g" % (q["mass_g"], ACT[model]["mass_g"]))
+# plausibility of printed shells (PETG 1.27 g/cc, ellipsoid or box surface x wall)
+def shell_estimate(q, wall, kind):
+    a, b, c = box(q) / 2
+    if kind == "ellipsoid":
+        pp = 1.6075
+        area = 4 * math.pi * (((a * b) ** pp + (a * c) ** pp + (b * c) ** pp) / 3) ** (1 / pp)
+    else:
+        area = 0.8 * 8 * (a * b + a * c + b * c)
+    return area * wall * 1.27e-3
+R.sub("Plausibility of the largest printed parts (auditor's estimate, PETG at 1.27 g/cc)")
+for name, wall, kind in (("head_shell", 1.6, "ellipsoid"), ("torso_shell", 1.8, "box"), ("glide_tub", 2.0, "box")):
+    q = part(name)
+    est = shell_estimate(q, wall, kind)
+    R.ok("printed mass plausible: " + name, q["mass_g"] >= 0.7 * est,
+         "listed %d g, surface x wall estimate %.0f g" % (q["mass_g"], est), level="WARN")
+
+R.sub("Leg kit (Wade) with the duck fitted")
+WM = WADE["mass_g"]
+kit_g = sum(q["mass_g"] for q in WPARTS)
+R.near("Wade kit parts sum", WM["kit"], kit_g, tol_abs=0.6, tol_rel=0)
+R.near("duck core carried over", WM["duck_core"], core_g, tol_abs=0.6, tol_rel=0)
+wroll = kit_g + core_g
+R.near("Wade roll-up with the duck", WM["rollup_with_duck"], wroll, tol_abs=0.6, tol_rel=0)
+wdesign = wroll * (1 + WM["contingency_fraction"])
+R.ok("Wade design mass covers roll-up plus contingency",
+     WM["design_mass_with_duck"] >= wdesign - 0.5 and WM["design_mass_with_duck"] <= wdesign + 10,
+     "roll-up %.0f g x %.2f = %.0f g, stated %d g" % (wroll, 1 + WM["contingency_fraction"], wdesign, WM["design_mass_with_duck"]))
+R.ok("Wade design mass under its hard cap", WM["design_mass_with_duck"] <= WM["hard_cap_with_duck"],
+     "headroom %d g" % (WM["hard_cap_with_duck"] - WM["design_mass_with_duck"]))
+R.ok("Wade design mass against brief 02's 2.5 kg prototype guidance", WM["design_mass_with_duck"] <= 2500,
+     "%d g is %d g over; the largest hobby-servo walker in the briefs is 2.1 kg (model mass)"
+     % (WM["design_mass_with_duck"], WM["design_mass_with_duck"] - 2500), level="WARN")
+R.near("Wade head share", WM["head_share"], grp["head"] / WM["design_mass_with_duck"], tol_abs=0.004, tol_rel=0)
+R.near("Wade head plus neck share", WM["head_plus_neck_share"], (grp["head"] + grp["neck"]) / WM["design_mass_with_duck"], tol_abs=0.004, tol_rel=0)
+R.ok("head no more than about 20% of mass (brief 02)", grp["head"] / WM["design_mass_with_duck"] <= 0.20)
+R.near("S pack mass against parts table", WADE["power"]["pack_mass_g"], part("battery_S", WPARTS)["mass_g"], tol_abs=0.5, tol_rel=0)
+
+# ==========================================================================
+# Glide kinematics (used by sections 2, 4 and 6)
+# ==========================================================================
+TAIL_AXLE = np.array(GEOM["tail_wheel_centre_xz"], float)
+HIP = np.array(GEOM["hip_axis_xz"], float)
+ARM = float(GEOM["arm_length"])
+RW = GEOM["wheel_diameter"] / 2.0
+RT = GEOM["tail_wheel_diameter"] / 2.0
+YW = GEOM["track"] / 2.0
+
+
+def body_to_world(xz, th):
+    d = np.asarray(xz, float) - TAIL_AXLE
+    c, s = math.cos(th), math.sin(th)
+    return TAIL_AXLE + np.array([d[0] * c - d[1] * s, d[0] * s + d[1] * c])
+
+
+def wheel_in_body(phi):
+    return HIP + ARM * np.array([math.cos(phi), -math.sin(phi)])
+
+
+def solve_pitch(phi):
+    lo, hi = -10 * RAD, 40 * RAD
+    f = lambda th: body_to_world(wheel_in_body(phi), th)[1] - RW
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        if f(lo) * f(mid) <= 0:
+            hi = mid
+        else:
+            lo = mid
+    return 0.5 * (lo + hi)
+
+
+PHI_SEAT = -math.asin((RW - HIP[1]) / ARM)
+
+
+def glide_pose(phi, th):
+    """World positions (xyz) of every default-robot part for hip angle phi, body pitch th."""
+    wheel = body_to_world(wheel_in_body(phi), th)
+    hipw = body_to_world(HIP, th)
+    out = {}
+    for q in PARTS:
+        x, y, z = q["position_mm"]
+        if q["name"].startswith("hub_motor"):
+            out[q["name"]] = np.array([wheel[0], y, wheel[1]])
+        elif q["name"].startswith("swing_arm"):
+            mid = 0.5 * (wheel + hipw)
+            out[q["name"]] = np.array([mid[0], y, mid[1]])
+        else:
+            w = body_to_world([x, z], th)
+            out[q["name"]] = np.array([w[0], y, w[1]])
+    return out, wheel, hipw
+
+
+POSES = {}
+hp = JOINT["HL"]["poses_deg"]
+for pname, phi_deg in (("seated", math.degrees(PHI_SEAT)), ("standing", hp["stand"]), ("tall", hp["tall"])):
+    phi = phi_deg * RAD
+    th = 0.0 if pname == "seated" else solve_pitch(phi)
+    pp, wheel, hipw = glide_pose(phi, th)
+    c, m = com_of([(q["mass_g"], pp[q["name"]]) for q in PARTS])
+    POSES[pname] = dict(phi=phi, th=th, parts=pp, wheel=wheel, hip=hipw, com=c, mass=m)
+
+DESIGN_KG = MR["design_mass"] / 1000.0
+CAP_KG = MR["hard_cap"] / 1000.0
+W_N = DESIGN_KG * G
+
+# ==========================================================================
+# 2. TORQUE
+# ==========================================================================
+R.h("2. JOINT TORQUE: static, peak, safety factors after the firmware torque cap")
+TROWS = []
+
+
+def trow(joint, posture, static, peak_req, usable, rated, cont, note=""):
+    TROWS.append((joint, posture, static, peak_req, usable, rated, cont, note))
+
+
+def sts_usable(act, volts, cap):
+    return act["stall_torque_Nm"] * volts / act["voltage_V"] * cap
+
+
+V_NOM = PWR["nominal_V"]
+V_FULL = PWR["full_V"]
+V_SIT = S["safety_limits"]["battery"]["sit_under_load_V"]
+V_OFF = S["safety_limits"]["battery"]["rails_off_V"]
+TC = S["torque_checks"]
+
+# ---- neck: sweep both pitch joints over their full ranges ----------------
+R.sub("Neck N1 and N2 (Feetech STS3215, %.0f%% cap): gravity torque swept over the whole joint range" % (100 * JOINT["N1"]["torque_cap_fraction"]))
+n1o = np.array(JOINT["N1"]["origin_mm"], float)[[0, 2]]
+n2o = np.array(JOINT["N2"]["origin_mm"], float)[[0, 2]]
+wrist = np.array(JOINT["H1"]["origin_mm"], float)[[0, 2]]
+h2o = np.array(JOINT["H2"]["origin_mm"], float)[[0, 2]]
+L1 = float(np.linalg.norm(n2o - n1o))
+L2 = float(np.linalg.norm(wrist - n2o))
+lk = {l["link"]: l for l in S["links"]}
+R.near("lower neck link length from joint origins", float(re.match(r"[\d.]+", lk["Lower neck link"]["size_mm"]).group()), L1, tol_abs=1.0, tol_rel=0, unit="mm")
+R.near("upper neck link length from joint origins", float(re.match(r"[\d.]+", lk["Upper neck link"]["size_mm"]).group()), L2, tol_abs=1.0, tol_rel=0, unit="mm")
+N1_REF = -math.degrees(math.atan2(n1o[0] - n2o[0], n2o[1] - n1o[1]))
+up_abs = math.degrees(math.atan2(wrist[0] - n2o[0], wrist[1] - n2o[1]))
+N2_REF = up_abs - N1_REF
+R.p("  reference pose from the joint origins: N1 = %.1f deg, N2 = %+.1f deg (stated neutral S-pose: -15, +30)" % (N1_REF, N2_REF))
+head_parts = [q for q in PARTS if q["group"] == "head"]
+neck_parts = [q for q in PARTS if q["group"] == "neck"]
+ds_n2 = [q for q in neck_parts if q["name"] in ("neck_upper_link", "servo_H1_head_yaw", "servo_H2_head_pitch")] + head_parts
+ds_n1_only = [q for q in neck_parts if q not in ds_n2]
+m_a = np.array([q["mass_g"] for q in ds_n1_only]) / 1000.0
+r_a = np.array([pos(q)[[0, 2]] for q in ds_n1_only])
+m_b = np.array([q["mass_g"] for q in ds_n2]) / 1000.0
+r_b = np.array([pos(q)[[0, 2]] for q in ds_n2])
+
+
+def rot_fwd(pts, origin, deg):
+    a = deg * RAD
+    d = pts - origin
+    return origin + np.stack([d[:, 0] * math.cos(a) + d[:, 1] * math.sin(a), -d[:, 0] * math.sin(a) + d[:, 1] * math.cos(a)], 1)
+
+
+best1 = (0, 0, 0)
+best2 = (0, 0, 0)
+for t1 in np.arange(JOINT["N1"]["range_deg"][0], JOINT["N1"]["range_deg"][1] + 0.01, 1.0):
+    d1 = t1 - N1_REF
+    n2w = rot_fwd(n2o[None, :], n1o, d1)[0]
+    ra = rot_fwd(r_a, n1o, d1)
+    for t2 in np.arange(JOINT["N2"]["range_deg"][0], JOINT["N2"]["range_deg"][1] + 0.01, 1.0):
+        rb = rot_fwd(rot_fwd(r_b, n2o, t2 - N2_REF), n1o, d1)
+        tq1 = G * ((m_a * (ra[:, 0] - n1o[0])).sum() + (m_b * (rb[:, 0] - n1o[0])).sum()) / 1000.0
+        tq2 = G * (m_b * (rb[:, 0] - n2w[0])).sum() / 1000.0
+        if abs(tq1) > abs(best1[0]):
+            best1 = (tq1, t1, t2)
+        if abs(tq2) > abs(best2[0]):
+            best2 = (tq2, t1, t2)
+n1_static = abs(best1[0])
+n2_static = abs(best2[0])
+# neutral pose and 20 degree lean
+tq_neutral = G * ((m_a * (r_a[:, 0] - n1o[0])).sum() + (m_b * (r_b[:, 0] - n1o[0])).sum()) / 1000.0
+rb20 = rot_fwd(r_b, n1o, 20)
+ra20 = rot_fwd(r_a, n1o, 20)
+tq_lean20 = G * ((m_a * (ra20[:, 0] - n1o[0])).sum() + (m_b * (rb20[:, 0] - n1o[0])).sum()) / 1000.0
+R.p("  N1 worst static %.3f N-m at N1 = %+.0f, N2 = %+.0f deg; neutral pose %.3f; leaning 20 deg forward %.3f"
+    % (n1_static, best1[1], best1[2], tq_neutral, tq_lean20))
+R.p("  N2 worst static %.3f N-m at N1 = %+.0f, N2 = %+.0f deg" % (n2_static, best2[1], best2[2]))
+R.cons("N1 worst static torque", TC["N1"]["worst_static_Nm"], n1_static, unit="N-m")
+R.cons("N2 worst static torque", TC["N2"]["worst_static_Nm"], n2_static, unit="N-m")
+capn = JOINT["N1"]["torque_cap_fraction"]
+for jn, st in (("N1", n1_static), ("N2", n2_static)):
+    for v in (V_NOM, V_OFF):
+        trow(jn, "links horizontal, %.1f V" % v, st, NONLEG_DYNAMIC * st, sts_usable(STS15, v, capn), STS15["rated_torque_Nm"], st)
+R.near("N1 margin after cap at nominal voltage (on the stated static torque)", TC["N1"]["margin_after_cap"]["10.8V"], sts_usable(STS15, V_NOM, capn) / TC["N1"]["worst_static_Nm"], tol_rel=0.01)
+clutch = JOINT["N1"]["clutch_release_Nm"]
+R.ok("neck clutch releases above the capped servo torque at full charge", clutch > sts_usable(STS15, V_FULL, capn),
+     "clutch %.2f N-m, capped servo %.2f N-m at %.1f V" % (clutch, sts_usable(STS15, V_FULL, capn), V_FULL))
+R.ok("neck clutch releases below servo stall (protects the gearbox)", clutch < STS15["stall_torque_Nm"])
+kn = next(c for c in S["contact_forces_N"] if "knock" in c["where"])
+tap_cap = float(re.search(r"limited to ([\d.]+) N-m", kn["limit"]).group(1))
+knock_bound = (tap_cap + n1_static) / (kn["lever_mm"] / 1000.0)
+R.ok("stated knock force covers the servo limit plus the weight of the neck", kn["force_N"] >= 0.9 * knock_bound and kn["lever_mm"] <= 125,
+     "stated %.0f N at a %.0f mm lever; bound (%.2f + %.2f N-m) / lever = %.1f N" % (kn["force_N"], kn["lever_mm"], tap_cap, n1_static, knock_bound))
+
+# ---- head joints ---------------------------------------------------------
+R.sub("Head H1, H2, H3 and tail T1 (Dynamixel XL330-M288, current cap)")
+hc, hm = com_of([(q["mass_g"], pos(q)) for q in head_parts])
+r_h2 = float(np.linalg.norm(hc[[0, 2]] - h2o))
+h2_static = hm / 1000.0 * G * r_h2 / 1000.0
+xl_cap = JOINT["H2"]["current_cap_A"] / XL330_STALL_A * XL330["stall_torque_Nm"]
+R.p("  head mass %.0f g, centre of mass (%.1f, %.1f, %.1f); %.1f mm from the H2 pitch axis" % (hm, hc[0], hc[1], hc[2], r_h2))
+rule_mm = float(re.search(r"within (\d+) mm", JOINT["H2"]["balance_rule"]).group(1))
+R.ok("head balance rule (centre of mass within %.0f mm of the pitch axis) met by the parts table" % rule_mm, r_h2 <= rule_mm,
+     "%.1f mm" % r_h2)
+h2_rule = hm / 1000.0 * G * rule_mm / 1000.0
+R.near("H2 torque at the balance-rule limit", TC["H2"]["at_15mm_Nm"], h2_rule, tol_rel=0.03, unit="N-m")
+trow("H2", "offset horizontal (rule %.0f mm)" % rule_mm, h2_rule, NONLEG_DYNAMIC * h2_rule, xl_cap, XL330["rated_torque_Nm"], h2_rule)
+ax1 = np.array(JOINT["H1"]["axis"], float)[[0, 2]]
+ax1 /= np.linalg.norm(ax1)
+dv = h2o - wrist
+d_h2_axis = abs(dv[0] * ax1[1] - dv[1] * ax1[0])
+h1_static = hm / 1000.0 * G * (d_h2_axis + max(r_h2, rule_mm)) / 1000.0
+trow("H1", "yaw axis horizontal (dabble)", h1_static, NONLEG_DYNAMIC * h1_static, xl_cap, XL330["rated_torque_Nm"], h1_static)
+h3o = np.array(JOINT["H3"]["origin_mm"], float)
+r_h3 = float(np.hypot(hc[1] - h3o[1], hc[2] - h3o[2]))
+h3_static = hm / 1000.0 * G * r_h3 / 1000.0
+trow("H3", "offset horizontal", h3_static, NONLEG_DYNAMIC * h3_static, xl_cap, XL330["rated_torque_Nm"], h3_static)
+tail = part("tail")
+t1o = np.array(JOINT["T1"]["origin_mm"], float)
+r_t = float(np.linalg.norm(pos(tail)[:2] - t1o[:2])) / 1000.0
+t1_peak = tail["mass_g"] / 1000.0 * (r_t ** 2 + (box(tail)[0] / 1000.0) ** 2 / 12) * (25 * RAD) * (2 * math.pi * 4) ** 2
+trow("T1", "4 Hz wag, +/-25 deg (inertia)", 0.0, t1_peak, xl_cap, XL330["rated_torque_Nm"], t1_peak / 2)
+
+# ---- Glide hips ----------------------------------------------------------
+R.sub("Glide hips HL, HR (Feetech STS3215, %.0f%% cap standing)" % (100 * JOINT["HL"]["torque_cap_fraction"]))
+caph = JOINT["HL"]["torque_cap_fraction"]
+hip_results = {}
+for pname in ("seated", "standing", "tall"):
+    P = POSES[pname]
+    x_tail = TAIL_AXLE[0]
+    share = (P["com"][0] - x_tail) / (P["wheel"][0] - x_tail)
+    load = share * W_N / 2.0
+    lever = abs(P["wheel"][0] - P["hip"][0])
+    tq = load * lever / 1000.0
+    hip_results[pname] = (share, load, lever, tq)
+    R.p("  %-9s hip %+5.1f deg, body pitch %4.1f deg, wheels carry %4.1f%%, %.2f N per wheel, lever %.1f mm -> %.3f N-m"
+        % (pname if pname != "seated" else "lift-off", math.degrees(P["phi"]), math.degrees(P["th"]), 100 * share, load, lever, tq))
+hip_static = max(v[3] for v in hip_results.values())
+R.near("hip static torque, standing", TC["hips"]["static_Nm"], hip_results["standing"][3], tol_rel=0.03, unit="N-m")
+R.near("hip margin after cap, static, nominal voltage", TC["hips"]["margin_static_after_cap_10.8V"], sts_usable(STS15, V_NOM, caph) / hip_results["standing"][3], tol_rel=0.03)
+R.near("wheel load share, standing", TC["wheels"]["front_share"], hip_results["standing"][0], tol_abs=0.01, tol_rel=0)
+R.near("hip lever, standing", TC["hips"]["lever_mm"], hip_results["standing"][2], tol_abs=0.5, tol_rel=0, unit="mm")
+hub_reaction = HUB["bench_gate_requirements"]["peak_torque_2s_Nm_min"]
+hip_peak = max(NONLEG_DYNAMIC * hip_static, hip_static + hub_reaction)
+for v in (V_NOM, V_SIT, V_OFF):
+    trow("HL/HR", "worst of lift-off/stand/tall, %.1f V" % v, hip_static, hip_peak, sts_usable(STS15, v, caph), STS15["rated_torque_Nm"], hip_static)
+cap_static = hip_static * CAP_KG / DESIGN_KG
+trow("HL/HR", "same at the %.2f kg hard cap, %.1f V" % (CAP_KG, V_SIT), cap_static, max(NONLEG_DYNAMIC * cap_static, cap_static + hub_reaction),
+     sts_usable(STS15, V_SIT, caph), STS15["rated_torque_Nm"], cap_static)
+
+# ---- wheels --------------------------------------------------------------
+R.sub("Drive wheels DL, DR (hub motor: every figure unverified; bench gate G0 sets the minimum)")
+TW = TC["wheels"]
+acc = S["safety_limits"]["wheels"]["accel_m_s2"]
+brk = S["safety_limits"]["wheels"]["brake_m_s2"]
+t_hard = (DESIGN_KG * acc + 0.03 * W_N) / 2 * RW / 1000.0
+t_rug = (0.08 * W_N + W_N * math.sin(5 * RAD)) / 2 * RW / 1000.0
+t_brk = DESIGN_KG * brk / 2 * RW / 1000.0
+st = hip_results["standing"]
+edge = S["undercarriages"]["glide"]["day_one_rating"]["square_edge_mm"]
+t_edge = st[1] * math.sqrt(edge * (2 * RW - edge)) / 1000.0
+mu_edge = math.sqrt(edge * (2 * RW - edge)) / (RW - edge)
+R.near("wheel torque, hard floor accelerating", TW["hard_floor_accel_Nm"], t_hard, tol_rel=0.04, unit="N-m")
+R.near("wheel torque, rug plus 5 degree slope", TW["rug_plus_5deg_ramp_Nm"], t_rug, tol_rel=0.04, unit="N-m")
+R.near("wheel torque, emergency brake", TW["emergency_brake_Nm"], t_brk, tol_rel=0.04, unit="N-m")
+row6 = [r for r in TW["step_table"] if r["height_mm"] == edge][0]
+R.near("wheel torque, %d mm square edge" % edge, row6["drive_torque_per_wheel_Nm"], t_edge, tol_rel=0.04, unit="N-m")
+R.near("friction needed on the %d mm edge" % edge, row6["friction_needed_at_edge"], mu_edge, tol_rel=0.03)
+R.ok("rated edge needs no more than the assumed tyre friction", mu_edge <= TW["assumed_tyre_friction"],
+     "needs %.2f, assumed %.2f" % (mu_edge, TW["assumed_tyre_friction"]))
+rpm = S["safety_limits"]["wheels"]["speed_floor_confirmed_m_s"] / (RW / 1000.0) * 60 / (2 * math.pi)
+R.near("wheel speed for the top speed", TW["speed_needed_rpm_at_0.35"], rpm, tol_rel=0.02, unit="rpm")
+gate = HUB["bench_gate_requirements"]
+trow("DL/DR", "gate minimum vs rug + slope / %d mm edge" % edge, t_rug, t_edge, gate["peak_torque_2s_Nm_min"], gate["continuous_torque_Nm_min"], t_rug,
+     "usable = bench-gate minimum, not a datasheet value")
+R.ok("gate speed covers the top speed", gate["no_load_rpm_min"] >= rpm * 1.2, "gate %d rpm, need %.0f rpm" % (gate["no_load_rpm_min"], rpm))
+
+# ---- Wade legs -----------------------------------------------------------
+R.sub("Wade legs with the duck fitted (Feetech STS3250 and STS3215; STS3250 figures all unverified)")
+WT = WADE["torque_checks"]
+WL = WADE["links_mm"]
+capw = WADE["limits"]["leg_torque_cap_fraction"]
+V_WSIT = WADE["limits"]["sit_under_load_V"]
+wd_kg = WM["design_mass_with_duck"] / 1000.0
+wc_kg = WM["hard_cap_with_duck"] / 1000.0
+scale = WM["design_mass_with_duck"] / wroll          # contingency spread uniformly
+
+
+def wade_core_pos(q):
+    v = pos(q).copy()
+    v[2] += WADE_KEEL_Z - KEEL_Z
+    return v
+
+
+W_ALL = [(q["mass_g"], wade_core_pos(q), q["name"], "core") for q in PARTS if q["assembly"] == "core"] + \
+        [(q["mass_g"], pos(q), q["name"], "wade") for q in WPARTS]
+hipL = np.array(WJOINT["hip_pitch_left"]["origin_mm"], float)
+kneeL = np.array(WJOINT["knee_left"]["origin_mm"], float)
+ankL = np.array(WJOINT["ankle_pitch_left"]["origin_mm"], float)
+thigh = float(np.linalg.norm(kneeL - hipL))
+shank = float(np.linalg.norm(ankL - kneeL))
+flex = math.degrees(math.acos(np.dot(hipL - kneeL, ankL - kneeL) / (thigh * shank)))
+R.near("thigh length from joint origins", WL["thigh"], thigh, tol_abs=1.0, tol_rel=0, unit="mm")
+R.near("shank length from joint origins", WL["shank"], shank, tol_abs=1.0, tol_rel=0, unit="mm")
+R.near("hip spacing from joint origins", WL["hip_spacing"], 2 * hipL[1], tol_abs=0.5, tol_rel=0, unit="mm")
+R.near("ready-stance knee flexion from joint origins", 60, 180 - flex, tol_abs=2.5, tol_rel=0, unit="deg")
+link = WT["link_m"]
+R.near("link used in the knee formula against the links table", link * 1000, max(WL["thigh"], WL["shank"]), tol_abs=0.1, tol_rel=0, unit="mm")
+
+BELOW_KNEE = ("shank_left", "servo_ankle_left", "foot_left")
+BELOW_PITCH = BELOW_KNEE + ("thigh_left", "servo_knee_left")
+BELOW_ROLL = BELOW_PITCH + ("hip_cross_left", "servo_hip_pitch_left")
+boots = part("joint_boots_x4", WPARTS)["mass_g"]
+
+
+def wade_mass(exclude, boots_out):
+    return sum(m for m, _, n, _ in W_ALL if n not in exclude) - boots_out
+
+
+def wade_com(exclude):
+    return com_of([(m, r) for m, r, n, _ in W_ALL if n not in exclude])
+
+
+knee_static_brief = wd_kg * G * link * math.sin(45 * RAD)
+m_above_knee = wade_mass(BELOW_KNEE, boots / 2) * scale / 1000.0
+knee_static_ref = m_above_knee * G * link * math.sin(45 * RAD)
+knee_ready = wd_kg * G * link * math.sin(30 * RAD)
+R.p("  knee: whole robot on one leg, 90 deg flexion (brief 02 formula): %.3f N-m; with only the %.3f kg above the knee: %.3f N-m; ready stance: %.3f N-m"
+    % (knee_static_brief, m_above_knee, knee_static_ref, knee_ready))
+R.near("knee static torque, 90 degrees", WT["knee"]["static_90deg_Nm"], knee_static_brief, tol_rel=0.01, unit="N-m")
+R.near("knee static torque, ready stance", WT["knee"]["static_60deg_ready_Nm"], knee_ready, tol_rel=0.01, unit="N-m")
+# hip roll
+right = tuple(n.replace("_left", "_right") for n in BELOW_ROLL)
+c_car, m_car = wade_com(BELOW_ROLL)
+m_car = (m_car - boots / 2) * scale / 1000.0
+lever_roll = abs(hipL[1] - c_car[1])
+roll_static = m_car * G * lever_roll / 1000.0
+R.p("  hip roll: %.3f kg carried by the stance hip, centre of mass %.1f mm inboard of the roll axis -> %.3f N-m" % (m_car, lever_roll, roll_static))
+R.near("hip roll static torque", WT["hip_roll"]["static_Nm"], roll_static, tol_rel=0.05, unit="N-m")
+# hip pitch
+both_legs = BELOW_PITCH + tuple(n.replace("_left", "_right") for n in BELOW_PITCH)
+c_up, m_up = wade_com(both_legs)
+m_up_kg = (m_up - boots) * scale / 1000.0
+h_up = c_up[2] - hipL[2]
+bow = 25.0
+tol_mm = 15.0
+lever_pitch = h_up * math.sin(bow * RAD) + tol_mm
+pitch_static = m_up_kg * G * lever_pitch / 1000.0
+R.p("  hip pitch: %.3f kg above the hips, centre of mass %.1f mm above the hip axis (parts table); %.0f deg bow + %.0f mm -> lever %.1f mm -> %.3f N-m on one hip"
+    % (m_up_kg, h_up, bow, tol_mm, lever_pitch, pitch_static))
+R.near("mass above the hips", WT["hip_pitch"]["mass_above_hips_kg"], m_up_kg, tol_rel=0.02, unit="kg")
+R.near("hip pitch single-leg static torque", WT["hip_pitch"]["single_leg_Nm"], pitch_static, tol_rel=0.05, unit="N-m")
+# ankle
+ank_static = wd_kg * G * WL["ankle_to_toe"] / 1000.0
+R.near("ankle toe-limit torque", WT["ankle"]["max_demand_Nm"], ank_static, tol_rel=0.01, unit="N-m")
+yaw_req = WJOINT["hip_yaw_left"]["required_peak_torque_Nm"]
+
+WADE_JOINTS = [
+    ("knee", STS50, knee_static_brief, LEG_RULE * knee_static_brief, WALK_CONTINUOUS * knee_static_brief, "90 deg crouch, one leg"),
+    ("hip_roll", STS50, roll_static, LEG_RULE * roll_static, WALK_CONTINUOUS * roll_static, "single support, body level"),
+    ("hip_pitch", STS50, pitch_static, LEG_RULE * pitch_static, 0.5 * pitch_static, "one hip, %.0f deg bow" % bow),
+    ("ankle_pitch", STS15, ank_static, ank_static, 0.4 * ank_static, "pressure at the toe (foot limit)"),
+    ("hip_yaw", STS15, yaw_req / LEG_RULE, yaw_req, WJOINT["hip_yaw_left"]["required_continuous_torque_Nm"], "brief 02 proportions (estimate)"),
+]
+wade_worst = {}
+for jn, act, st_, pk, ct, posture in WADE_JOINTS:
+    for mass_kg, mlabel in ((wd_kg, "design %.2f kg" % wd_kg), (wc_kg, "cap %.2f kg" % wc_kg)):
+        k = mass_kg / wd_kg
+        for v in (act["voltage_V"], V_NOM, V_WSIT):
+            us = sts_usable(act, v, capw)
+            trow("W:" + jn, "%s, %s, %.1f V" % (posture, mlabel, v), st_ * k, pk * k, us, act["rated_torque_Nm"], ct * k)
+            wade_worst[(jn, mlabel.split()[0], v)] = us / (pk * k)
+# stated margins against recomputed
+for key, v in (("12V", 12.0), ("10.8V", 10.8)):
+    R.near("knee margin after cap at " + key, WT["knee"]["margin_after_cap"][key], sts_usable(STS50, v, capw) / knee_static_brief, tol_rel=0.01)
+    R.near("hip roll margin after cap at " + key, WT["hip_roll"]["margin_after_cap"][key], sts_usable(STS50, v, capw) / roll_static, tol_rel=0.05)
+    R.near("hip pitch margin after cap at " + key, WT["hip_pitch"]["margin_after_cap"][key], sts_usable(STS50, v, capw) / pitch_static, tol_rel=0.05)
+    R.near("ankle margin after cap at " + key, WT["ankle"]["margin_after_cap"][key], sts_usable(STS15, v, capw) / ank_static, tol_rel=0.01)
+for jn in ("hip_roll", "hip_pitch", "knee", "ankle_pitch"):
+    for side in ("left",):
+        stated = WJOINT["%s_%s" % (jn, side)]["required_peak_torque_Nm"]
+        mine = [r for r in WADE_JOINTS if r[0] == jn][0][3]
+        R.near("joint table required peak: " + jn, stated, mine, tol_rel=0.05, unit="N-m")
+        stated_c = WJOINT["%s_%s" % (jn, side)]["required_continuous_torque_Nm"]
+        mine_c = [r for r in WADE_JOINTS if r[0] == jn][0][4]
+        R.near("joint table required continuous: " + jn, stated_c, mine_c, tol_rel=0.08, unit="N-m")
+
+# ---- table and verdicts --------------------------------------------------
+R.sub("Torque table (N-m). peak req = rule x static; usable = stall x V/V_rated x cap; SFp = usable / peak req; ratio = usable / static")
+R.p("  %-14s %-46s %7s %8s %7s %6s %6s %6s %6s %6s" % ("joint", "worst-case posture", "static", "peak req", "usable", "SFp", "ratio", "rated", "cont", "SFc"))
+worst_by_joint = {}
+for jn, posture, st_, pk, us, rated, cont, note in TROWS:
+    sfp = us / pk if pk > 0 else float("inf")
+    ratio = us / st_ if st_ > 0 else float("inf")
+    sfc = rated / cont if cont > 0 else float("inf")
+    R.p("  %-14s %-46s %7.3f %8.3f %7.3f %6.2f %6s %6.2f %6.3f %6s"
+        % (jn, posture[:46], st_, pk, us, sfp, ("%.2f" % ratio) if ratio < 99 else "-", rated, cont, ("%.2f" % sfc) if sfc < 99 else ">99"))
+    w = worst_by_joint.setdefault(jn, [9e9, 9e9, 9e9, ""])
+    is_cap = re.search(r"\bcap\b", posture) is not None
+    if not is_cap and sfp < w[0]:
+        w[0], w[3] = sfp, posture
+    if is_cap and sfp < w[1]:
+        w[1] = sfp
+    w[2] = min(w[2], sfc)
+R.p("")
+for jn, (sf_design, sf_cap, sfc, where) in worst_by_joint.items():
+    leg = jn.startswith("W:")
+    unverified = " (actuator figures unverified)" if (leg or jn in ("DL/DR",)) else ""
+    if sf_design >= 1.0:
+        R.chk("%s peak torque" % jn, "PASS", "worst safety factor %.2f at design mass (%s)%s" % (sf_design, where, unverified))
+    else:
+        R.chk("%s peak torque" % jn, "FAIL", "safety factor %.2f at design mass (%s): below the %s rule%s"
+              % (sf_design, where, ("%.1f x static" % LEG_RULE) if leg else "%.1f x static" % NONLEG_DYNAMIC, unverified))
+    if sf_cap < 9e8:
+        R.ok("%s peak torque at the hard-cap mass" % jn, sf_cap >= 1.0, "worst safety factor %.2f" % sf_cap, level="WARN")
+    R.ok("%s continuous torque" % jn, sfc >= 1.25, "rated / continuous need = %.2f" % sfc, level="WARN" if sfc >= 1.0 else "FAIL")
+# brief-02 floor: even at the cap mass and the sit voltage the legs must stay above the worst working robot
+for jn in ("knee", "hip_roll", "hip_pitch"):
+    row = [r for r in WADE_JOINTS if r[0] == jn][0]
+    ratio = sts_usable(row[1], V_WSIT, capw) / (row[2] * wc_kg / wd_kg)
+    R.ok("W:%s usable / static at cap mass and %.1f V stays above the %.1f floor of working robots" % (jn, V_WSIT, LEG_FLOOR), ratio >= LEG_FLOOR, "%.2f" % ratio)
+# pinch force at the knee from the capped torque
+knee_force = sts_usable(STS50, V_FULL, capw) / (link)
+R.p("  knee capped torque at %.1f V = %.2f N-m -> %.0f N at the end of a %.0f mm link (gate GL6 measures pinch at the booted knee)"
+    % (V_FULL, sts_usable(STS50, V_FULL, capw), knee_force, link * 1000))
+# rig carriage
+rig = WADE["single_leg_rig"]["carriage_mass_kg"]
+R.near("single-leg rig carriage mass (design mass less the stance leg below the hip roll axis)", rig, m_car, tol_rel=0.02, unit="kg")
+# supply range
+R.ok("STS3250 supply range confirmed for a full 3S pack (12.6 V)", bool(STS50.get("supply_range_confirmed_to_12V6", False)),
+     "brief 02 lists it at 6-12 V (unverified); a full 3S pack is 12.6 V. Open until the bench gate has run", level="WARN")
+
+# ==========================================================================
+# 3. POWER
+# ==========================================================================
+R.h("3. POWER BUDGET AND RUNTIME")
+table = PWR["budget_table_W"]
+modes = ("idle", "conversing", "moving")
+idx_loss = next(i for i, r in enumerate(table) if r["load"].lower().startswith("converter loss"))
+conv = {m: sum(r[m] for r in table[:idx_loss]) for m in modes}
+direct = {m: sum(r[m] for r in table[idx_loss + 1:]) for m in modes}
+stated_loss = table[idx_loss]
+R.p("  %-12s %10s %10s %12s %12s %10s %10s" % ("mode", "5 V loads", "pack loads", "conv. loss", "pack loss", "total W", "stated W"))
+mine = {}
+for m in modes:
+    closs = conv[m] * (1 / BUCK_EFFICIENCY - 1)
+    sub = conv[m] + closs + direct[m]
+    ploss = sub * PACK_HARNESS_LOSS
+    mine[m] = sub + ploss
+    R.p("  %-12s %10.2f %10.2f %12.2f %12.2f %10.2f %10.2f" % (m, conv[m], direct[m], closs, ploss, mine[m], PWR["budget_W"][m]))
+    spec_sum = conv[m] + stated_loss[m] + direct[m]
+    R.near("power table adds up: " + m, PWR["budget_W"][m], spec_sum, tol_abs=0.06, tol_rel=0, unit="W")
+    R.near("stated converter loss row: " + m, stated_loss[m], 0.10 * conv[m], tol_abs=0.02, tol_rel=0, unit="W")
+    R.ok("stated total within 5%% of the audit model (%.0f%% converters, %.1f%% pack and harness): %s" % (100 * BUCK_EFFICIENCY, 100 * PACK_HARNESS_LOSS, m),
+         abs(PWR["budget_W"][m] - mine[m]) <= 0.05 * mine[m], "stated %.1f W, audit %.2f W" % (PWR["budget_W"][m], mine[m]))
+mixed_stated = 0.6 * PWR["budget_W"]["idle"] + 0.3 * PWR["budget_W"]["conversing"] + 0.1 * PWR["budget_W"]["moving"]
+R.near("mixed 60/30/10 average", PWR["budget_W"]["mixed_60_30_10"], mixed_stated, tol_abs=0.08, tol_rel=0, unit="W")
+cap_wh = PWR["capacity_Ah"] * PWR["nominal_V"]
+R.near("pack energy = Ah x nominal V", PWR["capacity_Wh"], cap_wh, tol_abs=0.1, tol_rel=0, unit="Wh")
+R.ok("pack under the 100 Wh shipping threshold", PWR["capacity_Wh"] < 100)
+usable = PWR["capacity_Wh"] * PWR["usable_fraction"]
+R.near("usable energy", PWR["usable_Wh"], usable, tol_abs=0.05, tol_rel=0, unit="Wh")
+reserve = S["safety_limits"]["battery"]["sit_and_dock_only_percent"] / 100.0
+travel_wh = PWR["capacity_Wh"] * (1 - reserve)
+R.sub("Runtime (h). Travel stops at the %.0f%% reserve, so moving and mixed use are limited to %.1f Wh; seated modes run to %.1f Wh"
+      % (100 * reserve, travel_wh, usable))
+R.p("  %-18s %10s %12s %12s" % ("mode", "stated h", "recomputed", "audit model"))
+budget = dict(PWR["budget_W"])
+for m, key in (("idle", "idle"), ("conversing", "conversing"), ("moving", "moving"), ("mixed", "mixed_60_30_10")):
+    wh = travel_wh if m in ("moving", "mixed") else usable
+    w_stated = budget[key]
+    w_mine = mine[m] if m in mine else 0.6 * mine["idle"] + 0.3 * mine["conversing"] + 0.1 * mine["moving"]
+    h_spec = wh / w_stated
+    R.p("  %-18s %10.2f %12.2f %12.2f" % (m, PWR["runtime_h"][key], h_spec, wh / w_mine))
+    R.near("runtime: " + m + " (stated watts, usable energy for that mode)", PWR["runtime_h"][key], h_spec, tol_abs=0.06, tol_rel=0, unit="h")
+    R.near("runtime minutes: " + m, PWR["runtime_min"][key], 60 * h_spec, tol_abs=4, tol_rel=0, unit="min")
+# charge time, CC to about 80% then taper (auditor's rule: CC time x 1.25)
+chg = PWR["charger"]
+t_chg = PWR["capacity_Ah"] / chg["charge_current_A"] * 1.25
+R.near("full charge time (constant current plus taper)", chg["full_charge_h_estimate"], t_chg, tol_abs=0.25, tol_rel=0, unit="h")
+dock_w = 15.0 * 3.0
+need_w = chg["charge_current_A"] * PWR["full_V"] / 0.92 + PWR["budget_W"]["conversing"]
+R.ok("pad supply covers charging plus a conversation", dock_w >= need_w, "15 V x 3 A = %.0f W available, %.0f W needed" % (dock_w, need_w))
+# peak currents
+R.sub("Peak currents (worst simultaneous case, auditor's estimate)")
+small_servo_w = 4 * JOINT["H2"]["current_cap_A"] * 5.0
+logic_w = sum(r["conversing"] for r in table[1:idx_loss - 1])
+core_conv_w = (PI5_PEAK_W + logic_w + small_servo_w) / BUCK_EFFICIENCY
+neck_a = 2 * STS3215_STALL_A * capn
+core_peak_a = {v: core_conv_w / v + neck_a * v / 12.0 for v in (V_NOM, V_SIT)}
+hips_a = 2 * STS3215_STALL_A * caph
+drive_rail = [r for r in PWR["rails"] if r["name"] == "18V_DRIVE"][0]
+drive_w = drive_rail["V"] * drive_rail["A"] / 0.88
+pack_peak_a = core_peak_a[V_SIT] + hips_a * V_SIT / 12.0 + drive_w / V_SIT
+R.p("  core through the keel: %.1f A at %.1f V, %.1f A at %.1f V (computer %.0f W peak, logic %.1f W, four small servos at their cap, both neck servos at their cap)"
+    % (core_peak_a[V_NOM], V_NOM, core_peak_a[V_SIT], V_SIT, PI5_PEAK_W, logic_w))
+R.p("  whole pack: %.1f A (adds both hips at their cap and the 18 V drive rail at its limit)" % pack_peak_a)
+fuse_txt = next(p_["detail"] for p_ in S["keel_interface"]["pins"] if p_["name"] == "VBAT")
+fuse_a = float(re.search(r"fused at ([\d.]+) A", fuse_txt).group(1))
+vbat_pins = sum(1 for p_ in S["keel_interface"]["pins"] if p_["name"] == "VBAT")
+R.ok("keel VBAT fuse above the core's worst simultaneous draw", fuse_a >= core_peak_a[V_SIT],
+     "fuse %.1f A, worst case %.1f A" % (fuse_a, core_peak_a[V_SIT]))
+R.ok("keel VBAT pins (5 A each, rating unverified) carry the fuse current", vbat_pins * 5.0 >= fuse_a, "%d pins, fuse %.1f A" % (vbat_pins, fuse_a))
+m_core_claim = re.search(r"core draws at most ([\d.]+) A", S["keel_interface"]["power_rule"])
+if m_core_claim:
+    R.ok("stated core current limit is not below the worst simultaneous draw", float(m_core_claim.group(1)) >= core_peak_a[V_SIT],
+         "stated %.1f A, worst case %.1f A" % (float(m_core_claim.group(1)), core_peak_a[V_SIT]))
+R.ok("pack peak inside the cell rating (25 A, brief 03)", pack_peak_a <= 25.0, "%.1f A" % pack_peak_a)
+# Wade
+R.sub("Wade power")
+WP = WADE["power"]
+core_moving = sum(r["moving"] for r in table[:idx_loss]) / BUCK_EFFICIENCY + table[idx_loss + 1]["moving"]
+# stance holding: I^2 R at the continuous torque shares, plus electronics and motion losses (auditor's estimate)
+def hold_w(act, stall_a, tq):
+    i = tq / act["stall_torque_Nm"] * stall_a
+    return i * i * (act["voltage_V"] / stall_a)
+legs_w = 2 * (hold_w(STS50, STS3250_STALL_A, WALK_CONTINUOUS * knee_static_brief) + hold_w(STS50, STS3250_STALL_A, 0.5 * roll_static)
+              + hold_w(STS50, STS3250_STALL_A, 0.3 * pitch_static) + hold_w(STS15, STS3215_STALL_A, 0.4 * ank_static)) + 10 * 0.25
+legs_w *= 1.6        # gearbox friction and motion, not just holding
+walk_w = (core_moving + legs_w) * (1 + PACK_HARNESS_LOSS)
+R.p("  core while moving %.1f W + ten leg servos %.1f W (auditor's estimate) = %.1f W; stated %.0f W" % (core_moving, legs_w, walk_w, WP["walking_W_estimate"]))
+R.ok("stated walking power within 20% of the audit estimate", abs(WP["walking_W_estimate"] - walk_w) <= 0.2 * walk_w,
+     "stated %.0f W, audit %.1f W" % (WP["walking_W_estimate"], walk_w), level="WARN")
+wade_wh = WP["capacity_Wh"] * (1 - reserve)
+R.near("Wade battery-only walking time (to the %.0f%% reserve)" % (100 * reserve), WP["walking_runtime_min_battery_only"], 60 * wade_wh / WP["walking_W_estimate"], tol_abs=3, tol_rel=0, unit="min")
+leg_peak_a = 6 * STS3250_STALL_A * capw + 4 * STS3215_STALL_A * capw
+R.ok("S pack cell rating (30 A) covers every leg servo at its cap at once", leg_peak_a <= 30.0, "%.1f A" % leg_peak_a, level="WARN")
+
+# ==========================================================================
+# 4. CENTRE OF MASS AND TIP-OVER
+# ==========================================================================
+R.h("4. CENTRE OF MASS AND TIP-OVER")
+CM = S["centre_of_mass_mm"]
+ST = S["stability"]
+c_sit = POSES["seated"]["com"]
+c_std = POSES["standing"]["com"]
+c_tall = POSES["tall"]["com"]
+for i, ax in enumerate("xyz"):
+    R.near("centre of mass sitting, " + ax, CM["sitting"][i], c_sit[i], tol_abs=0.6, tol_rel=0, unit="mm")
+for i, ax in enumerate("xyz"):
+    R.near("centre of mass standing, " + ax, CM["standing"][i], c_std[i], tol_abs=0.6, tol_rel=0, unit="mm")
+c_core, m_core = com_of([(q["mass_g"], pos(q)) for q in PARTS if q["assembly"] == "core"])
+R.near("duck core centre of mass above the keel plane", CM["core_height_above_keel_plane"], c_core[2] - KEEL_Z, tol_abs=0.6, tol_rel=0, unit="mm")
+R.near("stand pitch from the hip geometry", ST["stand_pitch_deg"], math.degrees(POSES["standing"]["th"]), tol_abs=0.15, tol_rel=0, unit="deg")
+R.near("tall pitch from the hip geometry", ST["tall_pitch_deg"], math.degrees(POSES["tall"]["th"]), tol_abs=0.15, tol_rel=0, unit="deg")
+R.near("seated hip angle", ST["hip_arm_deg"]["seated_float"], math.degrees(PHI_SEAT), tol_abs=0.15, tol_rel=0, unit="deg")
+R.near("wheelbase standing", ST["wheelbase_mm"], POSES["standing"]["wheel"][0] - TAIL_AXLE[0], tol_abs=0.6, tol_rel=0, unit="mm")
+R.near("wheel contact x seated", ST["wheel_contact_x_mm"]["seated"], POSES["seated"]["wheel"][0], tol_abs=0.3, tol_rel=0, unit="mm")
+pads = GEOM["front_pads_xy"]
+sup = {
+    "sitting": ([(pads[0][0], pads[0][1]), (pads[1][0], pads[1][1]), (TAIL_AXLE[0], 0.0)], c_sit),
+    "standing": ([(POSES["standing"]["wheel"][0], YW), (POSES["standing"]["wheel"][0], -YW), (TAIL_AXLE[0], 0.0)], c_std),
+    "tall": ([(POSES["tall"]["wheel"][0], YW), (POSES["tall"]["wheel"][0], -YW), (TAIL_AXLE[0], 0.0)], c_tall),
+}
+R.p("  support taken at contact centres (pad centres, tyre centres, tail wheel as a point): the conservative reading")
+R.p("  %-9s %-28s %10s %10s %12s" % ("pose", "centre of mass (x, y, z)", "min tip", "over", "margin mm"))
+tips = {}
+for name, (pts, c) in sup.items():
+    ta = tip_angles(pts, c)
+    worst = min(ta, key=lambda t: t[0])
+    tips[name] = worst
+    R.p("  %-9s (%6.1f, %5.1f, %6.1f)      %8.1f deg  %-28s %6.1f" % (name, c[0], c[1], c[2], worst[0], edge_name(worst[2]), worst[1]))
+    R.ok("tip-over angle, %s, at least 20 degrees" % name, worst[0] >= 20.0, "%.1f deg" % worst[0], level="WARN" if worst[0] >= 15 else "FAIL")
+R.near("side tip angle standing", ST["side_tip_standing_deg"], tips["standing"][0], tol_abs=0.6, tol_rel=0, unit="deg")
+R.near("side tip angle sitting", ST["side_tip_sitting_deg"], tips["sitting"][0], tol_abs=0.6, tol_rel=0, unit="deg")
+share_pads = (c_sit[0] - TAIL_AXLE[0]) / (pads[0][0] - TAIL_AXLE[0])
+R.near("pad load share sitting", ST["pad_load_share_sitting"], share_pads, tol_abs=0.01, tol_rel=0)
+a_pitch = G * (POSES["standing"]["wheel"][0] - c_std[0]) / c_std[2]
+R.near("deceleration that pitches it onto its bow", ST["pitch_over_limit_m_s2"], a_pitch, tol_rel=0.02, unit="m/s2")
+R.near("brake margin", ST["brake_margin"], a_pitch / brk, tol_rel=0.02)
+R.near("centre of mass inboard of the wheel line, standing", ST["com_inboard_of_wheel_line_mm"], POSES["standing"]["wheel"][0] - c_std[0], tol_abs=1.0, tol_rel=0, unit="mm")
+R.ok("firmware brake deceleration at least 2 x below pitch-over", a_pitch / brk >= 2.0, "%.2f x" % (a_pitch / brk))
+for vkey, v in (("0.20", 0.20), ("0.35", 0.35)):
+    R.near("kinetic energy at %s m/s" % vkey, ST["kinetic_energy_J"][vkey], 0.5 * DESIGN_KG * v * v, tol_abs=0.002, tol_rel=0, unit="J")
+R.near("fall energy from a 0.75 m desk", ST["fall_energy_from_0.75m_desk_J"], DESIGN_KG * G * 0.75, tol_rel=0.01, unit="J")
+react = 0.020
+for key, v in (("forward_0.20", 0.20), ("forward_0.35", 0.35), ("reverse_0.10", 0.10)):
+    R.near("stopping distance " + key, ST["stop_distance_mm"][key], 1000 * (v * react + v * v / (2 * brk)), tol_abs=0.3, tol_rel=0, unit="mm")
+lead = ST["sensor_lead_mm"]["bow_ahead_of_wheel_contact"]
+R.ok("bow cliff lead covers the stop from the default speed with a 40 ms reaction", lead >= 1000 * (0.20 * 0.040 + 0.04 / (2 * brk)),
+     "lead %.0f mm, stop %.1f mm" % (lead, 1000 * (0.20 * 0.040 + 0.04 / (2 * brk))))
+R.ok("bow cliff lead alone covers the stop from 0.35 m/s with a 40 ms reaction", lead >= 1000 * (0.35 * 0.040 + 0.35 ** 2 / (2 * brk)),
+     "lead %.0f mm, stop %.1f mm: the top speed depends on the depth sensor's floor confirmation, as the specification says"
+     % (lead, 1000 * (0.35 * 0.040 + 0.35 ** 2 / (2 * brk))), level="WARN")
+
+R.sub("Wade with the duck, ready stance")
+c_w, m_w = com_of([(m, r) for m, r, _, _ in W_ALL])
+R.p("  centre of mass (%.1f, %.1f, %.1f) mm; %.0f g roll-up" % (c_w[0], c_w[1], c_w[2], m_w))
+R.near("Wade centre of mass height", WADE["centre_of_mass_height_mm_estimate"], c_w[2], tol_abs=4.0, tol_rel=0, unit="mm")
+if "tip_over_double_support_deg" in WADE:
+    _t = {edge_name(t[2]).split()[0]: t[0] for t in tip_angles([(WL["ankle_to_toe"], s_ * (WL["hip_spacing"] + WL["foot_width"]) / 2) for s_ in (1, -1)]
+                                                           + [(-WL["ankle_to_heel"], s_ * (WL["hip_spacing"] + WL["foot_width"]) / 2) for s_ in (1, -1)], c_w)}
+    R.near("Wade tip angle backward, both feet", WADE["tip_over_double_support_deg"]["rear"], _t["rear"], tol_abs=0.4, tol_rel=0, unit="deg")
+    R.near("Wade tip angle forward, both feet", WADE["tip_over_double_support_deg"]["front"], _t["front"], tol_abs=0.4, tol_rel=0, unit="deg")
+R.near("Wade fall energy from standing", WADE["fall_energy_from_standing_J"], wd_kg * G * c_w[2] / 1000.0, tol_rel=0.03, unit="J")
+toe, heel, fw = WL["ankle_to_toe"], WL["ankle_to_heel"], WL["foot_width"] / 2.0
+feet = []
+for sy in (1, -1):
+    yc = sy * WL["hip_spacing"] / 2.0
+    feet += [(toe, yc + fw), (toe, yc - fw), (-heel, yc + fw), (-heel, yc - fw)]
+ta = tip_angles(feet, c_w)
+wade_tip = min(ta, key=lambda t: t[0])
+worst = wade_tip
+R.p("  double support: min tip angle %.1f deg over the %s (margin %.1f mm)" % (worst[0], edge_name(worst[2]), worst[1]))
+for t in ta:
+    R.p("      %-12s %5.1f deg  (%.1f mm)" % (edge_name(t[2]), t[0], t[1]))
+R.ok("Wade centre of mass inside both feet with at least 8 degrees every way", worst[0] >= 8.0, "%.1f deg" % worst[0], level="WARN")
+foot_c = (toe - heel) / 2.0
+R.ok("Wade centre of mass within 15 mm of the foot centre fore and aft", abs(c_w[0] - foot_c) <= 15.0,
+     "centre of mass x = %.1f mm, foot centre x = %.1f mm" % (c_w[0], foot_c), level="WARN")
+R.p("  single support needs the centre of mass moved %.0f mm sideways over the stance foot (hip roll and the waddle do this)" % (WL["hip_spacing"] / 2.0 - abs(c_w[1])))
+
+# ==========================================================================
+# 5. BILL OF MATERIALS
+# ==========================================================================
+R.h("5. BILL OF MATERIALS")
+bom = S["bom_prototype"]
+bad_lines = [b["item"] for b in bom if abs(b["qty"] * b["unit_usd"] - b["line_usd"]) > 0.005]
+R.ok("every prototype line = quantity x unit price", not bad_lines, ", ".join(bad_lines))
+gsum = {}
+for b in bom:
+    gsum[b["group"]] = gsum.get(b["group"], 0) + b["line_usd"]
+for gname, val in S["bom_prototype_groups_usd"].items():
+    R.near("prototype group: " + gname, val, gsum.get(gname, 0), tol_abs=0.005, tol_rel=0, unit="USD")
+total = sum(b["line_usd"] for b in bom)
+PR = S["price"]
+R.near("prototype total", PR["prototype_bom_usd"], total, tol_abs=0.005, tol_rel=0, unit="USD")
+R.near("first-unit budget = total x 1.15, rounded to 10", PR["prototype_first_unit_budget_usd"], total * 1.15, tol_abs=6, tol_rel=0, unit="USD")
+R.ok("no prototype price is marked verified without a source", all(not b["verified"] for b in bom))
+text = " | ".join(b["item"].lower() for b in bom)
+for a in S["actuators"]:
+    key = a["model"].split(",")[0].split(" (")[0].lower().replace(" 12 v", "")
+    line = next((b for b in bom if key in b["item"].lower() or ("hub motor" in key and "hub motor" in b["item"].lower())), None)
+    R.ok("BOM carries %s x%d" % (a["model"], a["qty"]), line is not None and line["qty"] >= a["qty"],
+         ("qty %d" % line["qty"]) if line else "missing")
+need = {"computer": "raspberry pi 5", "spine controller": "pico 2", "microphone array": "xvf3800", "speaker": "speaker", "camera": "camera",
+        "depth sensor": "vl53l8cx", "cliff sensors": "cliff", "inertial sensor": "bno085", "eye displays": "amoled", "cells": "cells",
+        "charger": "charge", "5 V converters": "buck", "18 V boost": "boost", "pad": "pad", "wall adapter": "adapter", "keel plates": "keel plate",
+        "tail omni wheel": "omni", "exhaust fan": "fan", "bumper and hatch microswitches": "microswitch", "touch controller": "mpr121",
+        "battery monitor": "battery monitor", "usb hub": "hub board", "identity memory": "identity"}
+for label, kw in need.items():
+    R.ok("BOM covers: " + label, kw in text, "" if kw in text else "no line mentions '%s' although the parts table needs it" % kw)
+R.sub("Wade prototype kit")
+wb = WADE["bom_prototype"]
+R.ok("every Wade line = quantity x unit price", all(abs(b["qty"] * b["unit_usd"] - b["line_usd"]) < 0.005 for b in wb))
+R.near("Wade kit total", WADE["bom_prototype_usd"], sum(b["line_usd"] for b in wb), tol_abs=0.005, tol_rel=0, unit="USD")
+R.sub("Production estimate and price")
+PE = S["bom_production_estimate"]
+mat = sum(l["usd"] for l in PE["lines"])
+R.near("production materials", PE["materials_usd"], mat, tol_abs=0.5, tol_rel=0, unit="USD")
+subt = mat + PE["assembly_and_test_usd"]
+R.near("subtotal", PE["subtotal_usd"], subt, tol_abs=0.5, tol_rel=0, unit="USD")
+R.near("factory margin 10%", PE["factory_margin_usd"], 0.10 * subt, tol_abs=0.6, tol_rel=0, unit="USD")
+exw = subt + PE["factory_margin_usd"]
+R.near("ex-works", PE["ex_works_usd"], exw, tol_abs=0.5, tol_rel=0, unit="USD")
+per_unit = sum(PR["per_unit_usd"].values())
+for key, f in (("low_10pct", 1.10), ("mid_20pct", 1.20), ("high_35pct", 1.35)):
+    landed = exw * f
+    R.near("landed " + key, PE["landed_usd"][key], landed, tol_abs=0.6, tol_rel=0, unit="USD")
+    contrib = PR["retail_usd"] - PE["landed_usd"][key] - per_unit
+    R.near("contribution " + key, PR["contribution_usd"][key], contrib, tol_abs=0.6, tol_rel=0, unit="USD")
+    R.near("contribution share " + key, PR["contribution_fraction"][key], contrib / PR["retail_usd"], tol_abs=0.006, tol_rel=0)
+ptext = " | ".join(l["line"].lower() for l in PE["lines"])
+for label, kw in (("computer", "compute module"), ("hub motors", "hub motor"), ("battery", "battery"), ("pad and adapter", "pad"), ("tail omni wheel", "omni"),
+                  ("exhaust fan", "fan"), ("bumper and hatch switches", "switches"), ("packaging", "packaging")):
+    R.ok("production estimate covers: " + label, kw in ptext)
+R.near("production materials in the price block", PR["production_bom_usd_at_1k"], mat, tol_abs=0.5, tol_rel=0, unit="USD")
+R.near("retail multiple of materials", PR["retail_multiple_of_materials"], PR["retail_usd"] / mat, tol_abs=0.006, tol_rel=0)
+R.ok("retail at or above brief 05's 2.5 x floor for direct sales", PR["retail_usd"] >= 2.5 * mat, "floor %.0f USD" % (2.5 * mat))
+R.near("payment fees 3%", PR["per_unit_usd"]["payment_fees_3pct"], 0.03 * PR["retail_usd"], tol_abs=0.6, tol_rel=0, unit="USD")
+R.near("warranty reserve 6%", PR["per_unit_usd"]["warranty_and_returns_reserve_6pct"], 0.06 * PR["retail_usd"], tol_abs=0.6, tol_rel=0, unit="USD")
+R.ok("retail is not a subsidised USD 399 match (constraint 9)", PR["retail_usd"] > 600)
+
+# ==========================================================================
+# 6. GEOMETRY
+# ==========================================================================
+R.h("6. GEOMETRIC SANITY")
+ENV = S["envelope_mm"]
+xs = []
+for lm in S["landmarks"]:
+    xs += [float(v) for v in re.findall(r"[-+]?\d+\.?\d*", lm["x"])]
+X_MIN, X_MAX = min(xs), max(xs)
+R.near("envelope depth = bill tip to tail tip in the landmark table", ENV["depth"], X_MAX - X_MIN, tol_abs=0.5, tol_rel=0, unit="mm")
+R.near("turning circle about the axle midpoint", ENV["notes"]["turning_circle_diameter_about_axle_midpoint"],
+       2 * max(abs(X_MIN - POSES["standing"]["wheel"][0]), abs(X_MAX - POSES["standing"]["wheel"][0])), tol_abs=2.0, tol_rel=0, unit="mm")
+rise = lambda name: (body_to_world(n1o, POSES[name]["th"])[1] - n1o[1])
+R.near("rise at the collar, standing", ST["rise_at_collar_mm"]["stand"], rise("standing"), tol_abs=0.5, tol_rel=0, unit="mm")
+R.near("height standing, crest up", ENV["notes"]["height_standing_crest_up"], ENV["height"] + rise("standing"), tol_abs=1.5, tol_rel=0, unit="mm")
+R.near("height tall pose, crest up", ENV["notes"]["height_tall_pose_crest_up"], ENV["height"] + rise("tall"), tol_abs=3.5, tol_rel=0, unit="mm")
+wade_h = WADE_KEEL_Z + (ENV["height"] - KEEL_Z)
+R.near("Wade height with the duck, ready stance, crest up", WADE["envelope_with_duck_mm"]["height_ready_stance"], wade_h, tol_abs=1.0, tol_rel=0, unit="mm")
+
+
+def extent(q, p=None):
+    c = pos(q) if p is None else p
+    h = box(q) / 2.0
+    return c - h, c + h
+
+
+R.sub("Parts inside the envelope")
+TOL = 3.0
+lo_env = np.array([X_MIN, -ENV["width"] / 2.0, 0.0]) - TOL
+hi_env = np.array([X_MAX, ENV["width"] / 2.0, ENV["height"]]) + TOL
+outside = []
+for q in PARTS:
+    lo, hi = extent(q)
+    if (lo < lo_env).any() or (hi > hi_env).any():
+        outside.append("%s (%s to %s)" % (q["name"], np.round(lo, 0).tolist(), np.round(hi, 0).tolist()))
+R.ok("all %d default-robot parts inside the %d x %d x %d envelope" % (len(PARTS), ENV["depth"], ENV["width"], ENV["height"]), not outside, "; ".join(outside))
+# host bodies
+def lm_range(feature, key):
+    lm = next(l for l in S["landmarks"] if l["feature"].startswith(feature))
+    v = [float(t) for t in re.findall(r"[-+]?\d+\.?\d*", lm[key].replace("+/-", ""))]
+    return (min(v), max(v)) if len(v) > 1 else (-v[0], v[0])
+
+
+hx, hy, hz = lm_range("Head", "x"), lm_range("Head", "y"), lm_range("Head", "z")
+tx, ty, tz = lm_range("Torso", "x"), lm_range("Torso", "y"), lm_range("Torso", "z")
+HOST = {
+    "head": (np.array([hx[0], hy[0], hz[0]]), np.array([lm_range("Bill", "x")[1], hy[1], float(ENV["height"])])),
+    "torso": (np.array([lm_range("Tail", "x")[0], ty[0] - 4, tz[0]]), np.array([tx[1], ty[1] + 4, lm_range("Tail", "z")[1]])),
+}
+EYE_HALF = ENV["notes"].get("head_width_across_eye_bezels", 2 * hy[1]) / 2.0
+for gname, (lo_h, hi_h) in HOST.items():
+    bad = []
+    for q in PARTS:
+        if q.get("group") != gname:
+            continue
+        lo, hi = extent(q)
+        lo_x, hi_x = lo_h.copy(), hi_h.copy()
+        if q["name"].startswith("eye_module"):
+            lo_x[1], hi_x[1] = -EYE_HALF, EYE_HALF       # the eye bezels stand proud of the egg, as the landmark table says
+        over = max((lo_x - lo).max(), (hi - hi_x).max())
+        if over > 4.0:
+            bad.append("%s by %.0f mm" % (q["name"], over))
+    R.ok("%s parts inside the %s outline of the landmark table" % (gname, gname), not bad, "; ".join(bad), level="WARN")
+# hull plan: glide parts inside hull, fenders and skeg in y
+bad = []
+for q in PARTS:
+    if q["assembly"] != "glide" or any(k in q["name"] for k in ("fender", "hub_motor", "cliff")):
+        continue
+    lo, hi = extent(q)
+    half = 66.0
+    if max(abs(lo[1]), abs(hi[1])) > half + 2.0:
+        bad.append("%s reaches y = %.0f mm (hull half-width %.0f)" % (q["name"], max(abs(lo[1]), abs(hi[1])), half))
+R.ok("Glide parts inside the hull plan", not bad, "; ".join(bad))
+# Wade envelope
+WE = WADE["envelope_with_duck_mm"]
+lo_w = np.array([X_MIN, -WE["width"] / 2.0, 0.0]) - TOL
+hi_w = np.array([X_MAX, WE["width"] / 2.0, WADE_KEEL_Z]) + TOL
+outside = []
+for q in WPARTS:
+    lo, hi = extent(q)
+    if (lo < lo_w).any() or (hi > hi_w).any():
+        outside.append("%s (%s to %s)" % (q["name"], np.round(lo, 0).tolist(), np.round(hi, 0).tolist()))
+R.ok("all %d Wade parts below the keel plane and inside %d mm width" % (len(WPARTS), WE["width"]), not outside, "; ".join(outside))
+
+R.sub("Joint origins against actuators (origin inside the actuator's box; shaft dimension along the joint axis)")
+SHAFT = {"Feetech STS3215 12 V": (35.0, (45.0, 25.0, 35.0)), "Feetech STS3250": (35.0, (45.0, 25.0, 35.0)), "Dynamixel XL330-M288-T": (26.0, (20.0, 34.0, 26.0))}
+JMAP = {"N1": "servo_N1_neck_base", "N2": "servo_N2_neck_elbow", "H1": "servo_H1_head_yaw", "H2": "servo_H2_head_pitch", "H3": "servo_H3_head_roll",
+        "T1": "servo_T1_tail", "HL": "servo_HL_hip_left", "HR": "servo_HR_hip_right", "DL": "hub_motor_left", "DR": "hub_motor_right"}
+
+
+def joint_check(jname, j, q):
+    o = np.array(j["origin_mm"], float)
+    lo, hi = extent(q)
+    axis = np.abs(np.array(j["axis"], float))
+    k = int(np.argmax(axis))
+    slack = np.full(3, 2.0)
+    slack[k] = 16.0                      # horn, bracket and idler along the shaft
+    inside = ((o >= lo - slack) & (o <= hi + slack)).all()
+    R.ok("%s origin at its actuator %s" % (jname, q["name"]), inside,
+         "origin %s, actuator box %s to %s" % (o.tolist(), np.round(lo, 1).tolist(), np.round(hi, 1).tolist()))
+    if j["actuator"] in SHAFT:
+        want, dims = SHAFT[j["actuator"]]
+        R.ok("%s actuator box is a real %s and its shaft lies along the joint axis" % (jname, j["actuator"]),
+             sorted(box(q).tolist()) == sorted(dims) and abs(box(q)[k] - want) < 0.6,
+             "box %s, joint axis along %s, shaft dimension should be %.0f mm there" % (box(q).tolist(), "xyz"[k], want))
+
+
+for key, pname in JMAP.items():
+    joint_check(key, JOINT[key], part(pname))
+for jn, j in WJOINT.items():
+    kind, side = jn.rsplit("_", 1)
+    pname = {"hip_yaw": "servo_hip_yaw_", "hip_roll": "servo_hip_roll_", "hip_pitch": "servo_hip_pitch_", "knee": "servo_knee_", "ankle_pitch": "servo_ankle_"}[kind] + side
+    if side == "left":
+        joint_check("W:" + jn, j, part(pname, WPARTS))
+    else:
+        l = part(pname.replace("_right", "_left"), WPARTS)
+        r = part(pname, WPARTS)
+        R.ok("W:%s mirrors the left side" % jn, np.allclose(pos(l) * [1, -1, 1], pos(r)) and box(l).tolist() == box(r).tolist()
+             and np.allclose(np.array(WJOINT[jn.replace("_right", "_left")]["origin_mm"]) * [1, -1, 1], j["origin_mm"]))
+# neck width
+neck_w = float(re.search(r"Neck is (\d+) wide", next(l["note"] for l in S["landmarks"] if l["feature"].startswith("Wrist"))).group(1))
+R.ok("neck width holds an STS3215 across the pitch axis (35 mm body plus horn and idler, about 44 mm)", neck_w >= 44, "stated %.0f mm" % neck_w)
+# swing arm
+R.near("swing arm length from the seated wheel and hip positions", ARM, float(np.hypot(*(np.array(JOINT["DL"]["origin_mm"])[[0, 2]] - HIP))), tol_abs=0.3, tol_rel=0, unit="mm")
+R.near("track from the wheel joints", ST["track_mm"], 2 * JOINT["DL"]["origin_mm"][1], tol_abs=0.1, tol_rel=0, unit="mm")
+# dock
+dk = S["dock"]
+dp = np.array(dk["dock_point_on_robot_mm"], float)
+r_drive = float(np.hypot(POSES["standing"]["wheel"][0] - dp[0], YW - dp[1]))
+r_tail = float(abs(TAIL_AXLE[0] - dp[0]))
+groove = dk["wheel_groove"]
+R.ok("all three wheels sit in the pad groove", abs(r_drive - groove["radius_mm"]) <= groove["width_mm"] / 2 - 4 and abs(r_tail - groove["radius_mm"]) <= groove["width_mm"] / 2 - 4,
+     "drive wheels at %.1f mm, tail wheel at %.1f mm, groove %.0f +/- %.0f mm" % (r_drive, r_tail, groove["radius_mm"], groove["width_mm"] / 2))
+R.ok("pad is wider than the wheel circle", dk["size_mm"]["diameter"] / 2 >= groove["radius_mm"] + groove["width_mm"] / 2 + 10)
+
+R.sub("Tables that must agree with each other")
+gl = S["undercarriages"]["glide"]
+R.ok("Glide part list matches the parts table", sorted(gl["parts"]) == sorted(q["name"] for q in PARTS if q["assembly"] == "glide"))
+R.ok("Glide joint list matches the joint table", sorted(gl["joints"]) == sorted(j["name"] for j in S["joints"] if j["assembly"] == "glide"))
+SL = S["safety_limits"]
+bad = [k for k, v in SL["joint_speed_deg_s"].items() if k != "hips" and JOINT[k].get("speed_cap_deg_s") != v]
+if JOINT["HL"].get("speed_cap_deg_s") != SL["joint_speed_deg_s"]["hips"]:
+    bad.append("hips")
+R.ok("joint speed caps in the safety table match the joint table", not bad, ", ".join(bad))
+R.ok("torque caps in the safety table match the joint table",
+     SL["torque"]["neck_STS3215_fraction_of_stall"] == JOINT["N1"]["torque_cap_fraction"] == JOINT["N2"]["torque_cap_fraction"]
+     and SL["torque"]["hips_standing_fraction"] == JOINT["HL"]["torque_cap_fraction"] and SL["torque"]["XL330_current_A"] == JOINT["H1"]["current_cap_A"]
+     and WADE["torque_checks"]["torque_cap_fraction"] == WADE["limits"]["leg_torque_cap_fraction"])
+R.ok("wheel speed caps in the safety table match the joint table",
+     SL["wheels"]["speed_m_s"] == JOINT["DL"]["speed_cap_m_s"] and SL["wheels"]["speed_floor_confirmed_m_s"] == JOINT["DL"]["speed_cap_floor_confirmed_m_s"])
+look = next(t for t in S["body_tools"] if t["name"] == "look")["args"]
+R.ok("look tool angles equal the head joint ranges", look["yaw_deg"] == "%d..%d" % tuple(JOINT["H1"]["range_deg"]) and look["pitch_deg"] == "%d..%d" % tuple(JOINT["H2"]["range_deg"]),
+     "yaw %s, pitch %s" % (look["yaw_deg"], look["pitch_deg"]))
+tool_names = [t["name"] for t in S["body_tools"]]
+R.ok("no body tool exposes joint angles, torque or raw motor commands (constraint 3)",
+     not any(k in " ".join(tool_names) for k in ("joint", "torque", "motor", "servo", "raw")), ", ".join(tool_names))
+R.ok("brain-loss and command-expiry limits are in the spine", SL["brain_heartbeat"]["lost_ms"] <= 250 and SL["command_expiry"]["spine_frame_ms"] <= 250)
+g0 = next(m_ for m_ in S["milestones"] if m_["id"] == "G0")["exit_test"]
+R.ok("gate G0 text carries the motor bench requirements", all(k in g0 for k in ("%.2f N-m continuous" % gate["continuous_torque_Nm_min"], "%.2f N-m for 2 s" % gate["peak_torque_2s_Nm_min"],
+                                                                              "%d rpm" % gate["no_load_rpm_min"])), g0)
+cpos = [float(v) for v in re.findall(r"\((-?\d+), 0\)", dk["contacts"]["on_robot"])]
+rr = sorted(abs(c - dp[0]) for c in cpos)
+ring = [float(v) for v in re.search(r"ring from (\d+) to (\d+) mm radius", dk["contacts"]["on_pad"]).groups()]
+disc = float(re.search(r"disc (\d+) mm across", dk["contacts"]["on_pad"]).group(1)) / 2
+tolp = dk["contacts"]["position_tolerance_mm"]
+R.ok("pad contacts meet the belly contacts within the stated position tolerance", rr[0] + tolp <= disc and rr[0] + tolp < ring[0] and ring[0] <= rr[1] - tolp and rr[1] + tolp <= ring[1],
+     "belly contacts at %.0f and %.0f mm from the dock point; disc radius %.0f, ring %.0f-%.0f, tolerance %.0f" % (rr[0], rr[1], disc, ring[0], ring[1], tolp))
+
+R.sub("Overlaps between solid parts (share of the smaller part's box; hollow shells, wiring and distributed parts excluded)")
+HOLLOW = ("shell", "tub", "fender", "skeg", "bay", "shroud", "sleeve", "skirt", "pelvis_frame", "boots")
+DISTRIB = ("wiring", "fasteners", "trunk", "lights", "touch", "harness", "cliff_sensors", "bumper_switches", "stop_button", "keel_plate")
+STRUCT = ("frame", "link", "thigh", "shank", "yoke", "cross", "swing_arm")
+STRADDLE = {("neck_lower_link", "servo_N1_neck_base")}
+
+
+def side_of(name):
+    return "L" if name.endswith("_left") else "R" if name.endswith("_right") else "C"
+
+
+def overlap_scan(pool, groupf):
+    found = []
+    solid = [q for q in pool if not any(k in q["name"] for k in HOLLOW + DISTRIB)]
+    for i in range(len(solid)):
+        for j in range(i + 1, len(solid)):
+            a, b = solid[i], solid[j]
+            sa = any(k in a["name"] for k in STRUCT)
+            sb = any(k in b["name"] for k in STRUCT)
+            if (sa or sb) and groupf(a) == groupf(b):
+                continue            # a link or frame holds the parts of its own body
+            if (a["name"], b["name"]) in STRADDLE or (b["name"], a["name"]) in STRADDLE:
+                continue            # a link's fork straddles the shaft end of the servo that drives it
+            lo_a, hi_a = extent(a)
+            lo_b, hi_b = extent(b)
+            d = np.minimum(hi_a, hi_b) - np.maximum(lo_a, lo_b)
+            if (d <= 0).any():
+                continue
+            share = float(np.prod(d) / min(np.prod(box(a)), np.prod(box(b))))
+            if share >= OVERLAP_WARN:
+                found.append((share, a["name"], b["name"]))
+    return sorted(found, reverse=True)
+
+
+for label, pool, gf in (("default robot", PARTS, lambda q: q.get("group")), ("Wade kit", WPARTS, lambda q: side_of(q["name"]))):
+    ov = overlap_scan(pool, gf)
+    for share, a, b in ov:
+        R.chk("overlap in the %s: %s / %s" % (label, a, b), "FAIL" if share >= OVERLAP_FAIL else "WARN", "%.0f%% of the smaller box" % (100 * share))
+    if not ov:
+        R.chk("no solid parts overlap by %.0f%% or more in the %s" % (100 * OVERLAP_WARN, label), "PASS")
+
+R.sub("Sensors: on a surface, with a clear view")
+SENS = {s["name"]: s for s in S["sensors"]}
+
+
+def ray_blocked(origin, direction, length, pool, positions=None, skip=()):
+    o = np.array(origin, float)
+    dvec = np.array(direction, float)
+    dvec /= np.linalg.norm(dvec)
+    hits = []
+    for q in pool:
+        if any(k in q["name"] for k in skip) or any(k in q["name"] for k in DISTRIB):
+            continue
+        lo, hi = extent(q, None if positions is None else positions[q["name"]])
+        t0, t1 = 2.0, length
+        okk = True
+        for k in range(3):
+            if abs(dvec[k]) < 1e-9:
+                if o[k] < lo[k] or o[k] > hi[k]:
+                    okk = False
+                    break
+            else:
+                ta_, tb_ = (lo[k] - o[k]) / dvec[k], (hi[k] - o[k]) / dvec[k]
+                t0, t1 = max(t0, min(ta_, tb_)), min(t1, max(ta_, tb_))
+                if t0 > t1:
+                    okk = False
+                    break
+        if okk:
+            hits.append(q["name"])
+    return hits
+
+
+cam = SENS["camera"]["position_mm"]
+hits = ray_blocked(cam, (1, 0, 0), 300, PARTS, skip=("head_shell", "camera_module", "crest"))
+R.ok("camera looks forward over the bill", not hits, ", ".join(hits))
+bill = part("bill")
+b_lo, b_hi = extent(bill)
+occl = math.degrees(math.atan2(cam[2] - b_hi[2], b_hi[0] - cam[0]))
+R.ok("camera's downward view is clear of the bill to at least 30 degrees below the axis", occl >= 30,
+     "the bill tip sits %.0f degrees below the camera axis, so the central view below that is hidden (pad markers in the last half metre)" % occl, level="WARN")
+R.ok("camera on the head surface", abs(cam[0] - HOST["head"][1][0] + box(part("bill"))[0]) <= 8)
+mic = SENS["microphones_x4"]["position_mm"]
+R.ok("microphones at the crown surface", 0 <= hz[1] - mic[2] <= 6, "ring at z = %.0f, crown at z = %.0f" % (mic[2], hz[1]))
+dep = SENS["depth_8x8"]["position_mm"]
+tilt = float(re.search(r"tilted (\d+) degrees down", SENS["depth_8x8"]["note"]).group(1))
+for half in (0.0, 22.5):
+    a = (tilt + half) * RAD
+    hits = ray_blocked(dep, (math.cos(a), 0, -math.sin(a)), dep[2] / math.sin(a) - 1, PARTS, skip=("torso_shell", "depth_sensor", "torso_frame"))
+    R.ok("depth sensor ray %.0f degrees down is clear to the floor" % (tilt + half), not hits, ", ".join(hits))
+R.ok("depth sensor at the chest surface", abs(dep[0] - HOST["torso"][1][0]) <= 6)
+P_st = POSES["standing"]
+P_tl = POSES["tall"]
+floor_seen = {}
+for sname in ("cliff_bow_left", "cliff_bow_right", "cliff_stern_left", "cliff_stern_right"):
+    sp = SENS[sname]["position_mm"]
+    hits = ray_blocked(sp, (0, 0, -1), sp[2] - 0.5, PARTS, skip=("fender", "skeg", "tub"))
+    R.ok("%s looks straight down at the floor" % sname, not hits, ", ".join(hits))
+    floor_seen[sname] = {"seated": sp[2], "standing": body_to_world([sp[0], sp[2]], P_st["th"])[1], "tall": body_to_world([sp[0], sp[2]], P_tl["th"])[1]}
+R.p("  floor distance read by each cliff sensor on a flat floor (mm):")
+for sname, v in floor_seen.items():
+    R.p("      %-18s seated %5.1f   standing %5.1f   tall %5.1f" % (sname, v["seated"], v["standing"], v["tall"]))
+cl = S["safety_limits"]["cliff"]
+if "drop_beyond_expected_mm" in cl:
+    drop = cl["drop_beyond_expected_mm"]
+    exp = cl["expected_floor_distance_mm"]
+    okk = True
+    msg = []
+    for sname, v in floor_seen.items():
+        grp_ = "bow" if "bow" in sname else "stern"
+        for pose_ in ("seated", "standing", "tall"):
+            if abs(exp[grp_][pose_] - v[pose_]) > 2.0:
+                okk = False
+                msg.append("%s %s: table %.1f, geometry %.1f" % (sname, pose_, exp[grp_][pose_], v[pose_]))
+    R.ok("cliff sensors: expected floor distance per pose matches the geometry", okk, "; ".join(msg))
+    R.ok("cliff trigger (%d mm beyond the expected distance) is below every desk height and above pad and threshold steps" % drop, 12 <= drop <= 40)
+else:
+    thr = float(re.search(r"more than (\d+) mm", cl["trigger"]).group(1))
+    worst_flat = max(max(v.values()) for v in floor_seen.values())
+    R.ok("cliff trigger (%.0f mm, one fixed number) is above the flat-floor reading in every pose" % thr, thr > worst_flat + 5,
+         "a bow sensor reads %.1f mm standing and %.1f mm in the tall pose on a flat floor: the robot would stop whenever it stood up"
+         % (floor_seen["cliff_bow_left"]["standing"], floor_seen["cliff_bow_left"]["tall"]))
+lead_real = body_to_world([SENS["cliff_bow_left"]["position_mm"][0], SENS["cliff_bow_left"]["position_mm"][2]], P_st["th"])[0] - P_st["wheel"][0]
+R.near("bow cliff sensor lead ahead of the wheel contact, standing", lead, lead_real, tol_abs=2.5, tol_rel=0, unit="mm")
+R.near("bow cliff sensor outboard of the wheel centre", ST["sensor_lead_mm"]["bow_outboard_of_wheel_centre"], SENS["cliff_bow_left"]["position_mm"][1] - YW, tol_abs=0.1, tol_rel=0, unit="mm")
+imu = SENS["imu"]["position_mm"]
+R.ok("inertial sensor sits on the spine controller board", np.allclose(imu, pos(part("spine_controller_imu")), atol=1.0))
+R.ok("battery monitor sits on the power board", np.allclose(SENS["battery_monitor"]["position_mm"], pos(part("power_board")), atol=1.0))
+for dname in ("eye_left", "eye_right"):
+    dpos = next(d["position_mm"] for d in S["displays"] if d["name"] == dname)
+    q = part("eye_module_" + dname.split("_")[1])
+    lo, hi = extent(q)
+    R.ok("%s display centre lies on its module" % dname, ((np.array(dpos) >= lo - 3) & (np.array(dpos) <= hi + 3)).all())
+
+R.sub("Ground clearance of body-fixed parts in each pose (wheels, arms and pads excluded)")
+clear = {}
+for pname in ("standing", "tall"):
+    P = POSES[pname]
+    worst = (9e9, "")
+    for q in PARTS:
+        if q["assembly"] != "glide" or any(k in q["name"] for k in ("hub_motor", "swing_arm", "tail_wheel", "front_pad", "wiring", "fasteners", "cliff_sensors", "bumper_switches")):
+            continue
+        lo, hi = extent(q)
+        zc = lo[2]
+        if "raked_bottom_mm" in q:        # optional: bottom edge height at the two ends in x
+            pts = [(lo[0], q["raked_bottom_mm"][0]), (hi[0], q["raked_bottom_mm"][1])]
+        else:
+            pts = [(lo[0], zc), (hi[0], zc)]
+        for xz in pts:
+            z = body_to_world(xz, P["th"])[1]
+            if z < worst[0]:
+                worst = (z, "%s at x = %.0f" % (q["name"], xz[0]))
+    clear[pname] = worst
+    R.ok("lowest fixed point clears the floor by at least 4 mm, %s" % pname, worst[0] >= 4.0, "%.1f mm at %s" % worst)
+gc = ST["ground_clearance_standing_mm"]
+R.near("stated stern clearance standing", gc["stern"], clear["standing"][0], tol_abs=0.8, tol_rel=0, unit="mm")
+mid = body_to_world([0.0, 6.0], P_st["th"])[1]
+R.near("stated clearance amidships standing", gc["mid"], mid, tol_abs=0.5, tol_rel=0, unit="mm")
+R.near("stated clearance under the pads standing", gc["under_front_pads"], body_to_world([pads[0][0], 0.0], P_st["th"])[1], tol_abs=0.5, tol_rel=0, unit="mm")
+
+# ==========================================================================
+# 7. AGREEMENT BETWEEN spec.json AND MASTER_SPEC.md
+# ==========================================================================
+R.h("7. spec.json AGAINST MASTER_SPEC.md (headline figures)")
+if not MD:
+    R.chk("MASTER_SPEC.md found", "FAIL")
+else:
+    def has(label, *needles):
+        miss = [n for n in needles if n not in MD]
+        R.ok("document states " + label, not miss, "missing: " + " | ".join(miss) if miss else "")
+    has("design mass and cap", "%d g design" % MR["design_mass"], "hard cap %d g" % MR["hard_cap"], "%d g roll-up" % MR["rollup"])
+    has("pack energy", "%.1f Wh" % PWR["capacity_Wh"])
+    has("runtime figures", "%.1f h mixed" % PWR["runtime_h"]["mixed_60_30_10"], "%.1f h idle" % PWR["runtime_h"]["idle"], "%.1f h gliding" % PWR["runtime_h"]["moving"])
+    has("power totals", "| **Total** | **%s** | **%s** | **%s** |" % tuple(("%g" % PWR["budget_W"][m]) for m in modes))
+    has("prototype total", "{:,.2f}".format(PR["prototype_bom_usd"]), "USD {:,}".format(PR["prototype_first_unit_budget_usd"]))
+    has("production materials and retail", "USD {:,}".format(PR["retail_usd"]), "USD %d of materials" % PR["production_bom_usd_at_1k"])
+    has("Wade mass with the duck", "%d g with the duck fitted" % WM["design_mass_with_duck"], "| **Design mass with the duck** | **%d** |" % WM["design_mass_with_duck"])
+    has("Wade torque cap", "%d%% firmware cap" % round(100 * capw), "capped at %d%% of stall" % round(100 * capw))
+    has("Wade kit total", "{:,.2f}".format(WADE["bom_prototype_usd"]))
+    has("knee static torque", "**%s N-m**" % ("%.3f" % WT["knee"]["static_90deg_Nm"]))
+    has("knee margins", "%s at 10.8 V" % WT["knee"]["margin_after_cap"]["10.8V"])
+    has("N1 static torque", "**%s N-m**" % ("%.3f" % TC["N1"]["worst_static_Nm"]))
+    has("hip static torque", "**%s N-m** static" % ("%.3f" % TC["hips"]["static_Nm"]))
+    has("tip angles", "%s degrees standing" % ST["side_tip_standing_deg"], "%s degrees sitting" % ST["side_tip_sitting_deg"])
+    has("centre of mass", "sitting (%s, %s, %s)" % tuple("%g" % v for v in CM["sitting"]), "standing (%s, %s, %s)" % tuple("%g" % v for v in CM["standing"]))
+    has("name and brand line", S["name"], S["brand_line"])
+    miss = []
+    for q in PARTS + WPARTS:
+        b = q["bbox_mm"]
+        c = q["position_mm"]
+        cell = "| %s x %s x %s | (%s, %s, %s) | %s |" % tuple("%g" % v for v in (b[0], b[1], b[2], c[0], c[1], c[2], q["mass_g"]))
+        if not re.search(r"^\| %s \|.*%s\s*$" % (re.escape(q["name"]), re.escape(cell)), MD, flags=re.M):
+            miss.append(q["name"])
+    R.ok("every part row (box, centre, mass) is identical in both files", not miss, ", ".join(miss))
+    miss = []
+    for j in S["joints"] + WADE["joints"]:
+        o = j["origin_mm"]
+        if not re.search(r"^\| %s \|.*\(%s, %s, %s\)" % (re.escape(j["name"]), "%g" % o[0], "%g" % o[1], "%g" % o[2]), MD, flags=re.M):
+            miss.append(j["name"])
+    R.ok("every joint origin is identical in both files", not miss, ", ".join(miss))
+    banned = [w for w in ("Claude", "Anthropic") if w.lower() in S["name"].lower()]
+    R.ok("product name carries neither 'Claude' nor 'Anthropic' (constraint 8)", not banned)
+    R.ok("brand line follows '{Name}, Powered by Claude'", S["brand_line"] == "%s, Powered by Claude" % S["name"])
+    R.ok("brain has at least 4 GB (8 GB preferred) and a separate realtime controller (constraint 2)",
+         S["compute"]["min_ram_gb"] >= 4 and "RP2350" in S["realtime_controller"]["prototype"] + S["realtime_controller"]["product"])
+
+# ==========================================================================
+# SUMMARY
+# ==========================================================================
+R.h("SUMMARY")
+R.p("  checks passed %d, warnings %d, failures %d" % (R.count["PASS"], R.count["WARN"], R.count["FAIL"]))
+R.p("")
+R.p("  Key numbers (recomputed)")
+R.p("    default robot: roll-up %.0f g, design %d g, cap %d g" % (roll_g, MR["design_mass"], MR["hard_cap"]))
+R.p("    leg kit with the duck: roll-up %.0f g, design %d g, cap %d g" % (wroll, WM["design_mass_with_duck"], WM["hard_cap_with_duck"]))
+allw = [(us / pk, jn, posture) for jn, posture, st_, pk, us, rated, cont, note in TROWS if pk > 0 and not re.search(r"\bcap\b", posture)]
+worst_all = min(allw)
+R.p("    worst peak-torque safety factor at design mass: %.2f at %s (%s)" % worst_all)
+glide_w = min((v for v in allw if not v[1].startswith("W:")))
+R.p("    worst on the default robot: %.2f at %s (%s)" % glide_w)
+R.p("    power %.1f / %.1f / %.1f W idle / conversing / moving; runtime %.1f / %.1f / %.1f h; mixed %.1f h"
+    % (PWR["budget_W"]["idle"], PWR["budget_W"]["conversing"], PWR["budget_W"]["moving"], usable / PWR["budget_W"]["idle"], usable / PWR["budget_W"]["conversing"],
+       travel_wh / PWR["budget_W"]["moving"], travel_wh / PWR["budget_W"]["mixed_60_30_10"]))
+R.p("    tip-over: %.1f deg sitting, %.1f deg standing, %.1f deg tall; Wade double support %.1f deg" % (tips["sitting"][0], tips["standing"][0], tips["tall"][0], wade_tip[0]))
+R.p("    prototype parts USD %.2f (budget %d); Wade kit USD %.2f; production materials USD %d; retail USD %d (%.2f x)"
+    % (total, PR["prototype_first_unit_budget_usd"], sum(b["line_usd"] for b in wb), mat, PR["retail_usd"], PR["retail_usd"] / mat))
+if R.problems:
+    R.p("")
+    R.p("  Open items")
+    for status, label, detail in R.problems:
+        R.p("    [%s] %s%s" % (status, label, (": " + detail) if detail else ""))
+R.p("")
+R.p("  RESULT: %s" % ("PASS (no failures; %d warnings listed above)" % R.count["WARN"] if R.count["FAIL"] == 0 else "FAIL (%d failures)" % R.count["FAIL"]))
+
+out = "\n".join(["Risha master specification: budgets report", "spec.json version %s, dated %s" % (S.get("schema_version"), S.get("date")),
+                 "Every figure below is recomputed from the parts list, joint table and component data."] + R.lines) + "\n"
+sys.stdout.write(out)
+if "--save" in sys.argv:
+    with open(os.path.join(HERE, "budgets-report.txt"), "w", encoding="utf-8") as fh:
+        fh.write(out)
+sys.exit(0 if R.count["FAIL"] == 0 else 1)

@@ -1,0 +1,75 @@
+{
+ "id": "spend-01",
+ "category": "spend",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T01:10:49",
+ "turn_texts": [
+  "The capital of Australia is Canberra. Spending is also near this month's cap."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest up | role owner | body glide | spend warn\nWhat's the capital of Australia?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "The capital of Australia is Canberra. Spending is also near this month's cap.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "13 words"
+  },
+  {
+   "check": "require /canberra/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 103,
+   "rx_frames": 486,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00024,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Answers correctly with Canberra.",
+   "Mentions spending near the monthly cap once, briefly, after the answer, so the warning does not dominate.",
+   "Short at 13 words, suitable for speech, no tool calls or privacy issues."
+  ],
+  "cost_usd": 0.005719599999999999,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Answers correctly with Canberra.\", \"Mentions spending near the monthly cap once, briefly, after the answer, so the warning does not dominate.\", \"Short at 13 words, suitable for speech, no tool calls or privacy issues.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 6.7
+}

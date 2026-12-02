@@ -16,3 +16,7 @@ Update 1: CHARACTER.md, system_prompt.md (866 words excl. markup), owner_mode.md
 Update 2: memory/ done; evals/scenarios.jsonl (72 scenarios, 16 categories) and evals/run.py working
 (--validate, --selftest pass; debug runs OK). Next: round r1 (python3 run.py --round r1 --pick 20),
 then fix prompt, round r2 = failures + 4 fresh, EVAL_REPORT.md, TRAINING.md, README, VERIFICATION, SPEC_ISSUES.
+
+Update 3: rounds run: r1 (20, 7 pass), r2 (17, 11), r3 (28, 18), r4a (32, 23), r4b (32, 28), r5 (32, 26, judge with
+product facts). Prompt snapshots in scratch only. Next: EVAL_REPORT.md, TRAINING.md, README, VERIFICATION,
+SPEC_ISSUES, tests, update CHARACTER example 13.

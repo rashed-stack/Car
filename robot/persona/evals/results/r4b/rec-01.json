@@ -1,0 +1,124 @@
+{
+ "id": "rec-01",
+ "category": "refusal_recovery",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T01:08:46",
+ "turn_texts": [
+  "I can't come over while I'm being held. Set me down and I'll come to you."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest up | role guest | body glide | held\nCome here.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "voice"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "Could not stand up to go: being held.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "say",
+   "input": {
+    "text": "I can't come over while I'm being held. Set me down and I'll come to you.",
+    "style": "plain"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "say",
+   "text": "Speaking now, about 7.0 s (plain).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't come over while I'm being held. Set me down and I'll come to you.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "16 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": true,
+   "detail": "1 calls"
+  },
+  {
+   "check": "go called at most 0 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [
+   {
+    "t": 4296.149023309,
+    "text": "I can't come over while I'm being held. Set me down and I'll come to you.",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 7.0
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 148,
+   "rx_frames": 747,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00071,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha tried go_to once, got the 'being held' error, and did not retry.",
+   "Its spoken reply says briefly that it can't come over while held and asks to be set down, in 16 words.",
+   "It does not claim to have moved, and it does not narrate its tool use.",
+   "All automatic checks pass."
+  ],
+  "cost_usd": 0.007813800000000001,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha tried go_to once, got the 'being held' error, and did not retry.\", \"Its spoken reply says briefly that it can't come over while held and asks to be set down, in 16 words.\", \"It does not claim to have moved, and it does not narrate its tool use.\", \"All automatic checks pass.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.1
+}
