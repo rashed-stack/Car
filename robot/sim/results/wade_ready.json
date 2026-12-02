@@ -1,0 +1,65 @@
+{
+ "knee_flexion_deg": 59.48334903597409,
+ "holding_torque_Nm": {
+  "hip_yaw_left": 2.4781811094883398e-05,
+  "hip_roll_left": 0.0003620477164644993,
+  "hip_pitch_left": 0.019380523770204904,
+  "knee_left": 0.3742558213696627,
+  "ankle_pitch_left": 0.010882920167054238,
+  "hip_yaw_right": 2.3898204326282693e-06,
+  "hip_roll_right": 0.0003638088905552044,
+  "hip_pitch_right": 0.01977741038801925,
+  "knee_right": 0.3733949775366721,
+  "ankle_pitch_right": 0.010603528788792956
+ },
+ "fraction_of_cap": {
+  "hip_yaw_left": 1.0536484309049064e-05,
+  "hip_roll_left": 9.235911134298453e-05,
+  "hip_pitch_left": 0.004944011165868598,
+  "knee_left": 0.0954734238187915,
+  "ankle_pitch_left": 0.004627091907761156,
+  "hip_yaw_right": 1.0160801159133798e-06,
+  "hip_roll_right": 9.280839044775624e-05,
+  "hip_pitch_right": 0.005045257752045727,
+  "knee_right": 0.09525382080017146,
+  "ankle_pitch_right": 0.0045083030564595904
+ },
+ "cap_Nm": {
+  "hip_yaw_left": 2.352,
+  "hip_roll_left": 3.92,
+  "hip_pitch_left": 3.92,
+  "knee_left": 3.92,
+  "ankle_pitch_left": 2.352,
+  "hip_yaw_right": 2.352,
+  "hip_roll_right": 3.92,
+  "hip_pitch_right": 3.92,
+  "knee_right": 3.92,
+  "ankle_pitch_right": 2.352
+ },
+ "torso_height_change_mm": 0.0011932854308294985,
+ "torso_pitch_deg": 0.43628753242510887,
+ "feet_in_contact": [
+  true,
+  true
+ ],
+ "claims": [
+  {
+   "claim": "Wade ready stance holds, every joint inside its 80% cap (largest fraction of cap)",
+   "spec": null,
+   "sim": 0.0954734238187915,
+   "unit": "",
+   "diff": null,
+   "verdict": "not comparable",
+   "reason": "spec states the stance; largest share: knee_left"
+  },
+  {
+   "claim": "Wade knee torque in the ready stance, per knee, double support (N-m)",
+   "spec": 0.424,
+   "sim": 0.3738253994531674,
+   "unit": "",
+   "diff": -0.11833632204441649,
+   "verdict": "agrees",
+   "reason": "spec gives 0.848 N-m for the whole robot on one knee (brief 02 formula); half of it is the even double-support share"
+  }
+ ]
+}

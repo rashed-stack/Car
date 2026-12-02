@@ -1,0 +1,398 @@
+{
+ "id": "photo",
+ "title": "Photo with the crest up, then half (shutter closed)",
+ "expected": "crest up: photo returned and described; crest half: 'shutter closed', said so",
+ "observed": "photo 1 image=True, mentions ['mug', 'laptop', 'screen']; photo 2: see not called; said: Sure, taking another look. I can't take the photo right now because my shutter is closed. It only op",
+ "passed": true,
+ "runner_error": null,
+ "model": "claude-haiku-5-5",
+ "total_s": 5.86,
+ "first_ack_ms": 1.0,
+ "first_tool_ms": 1069.4,
+ "first_token_ms": 1056.5,
+ "first_speech_ms": 1069.3,
+ "cost_usd": 0.00138,
+ "loop_lags_ms": [],
+ "extra": {
+  "session_recycled": true
+ },
+ "turns": [
+  {
+   "text": "Sure, taking a look now. On the desk I can see a laptop with a blue screen on the left, a red mug in the middle, and a small pair of scissors or a tool with yellow handles near the right edge.",
+   "spoken": [
+    "Sure, taking a look now.",
+    "On the desk I can see a laptop with a blue screen on the left, a red mug in the middle,",
+    "and a small pair of scissors or a tool with yellow handles near the right edge."
+   ],
+   "tools": [
+    {
+     "name": "body.see",
+     "input": {
+      "mode": "glance"
+     },
+     "t_start_ms": 1189.0,
+     "t_end_ms": 1206.4,
+     "text": "Photo taken (glance, 640x480). It is dropped from history after this turn.",
+     "is_error": false,
+     "image": true
+    }
+   ],
+   "ack_ms": 1.0,
+   "first_token_ms": 1056.5,
+   "first_tool_ms": 1069.4,
+   "first_speech_ms": 1069.3,
+   "end_ms": 1891.3,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1493,
+    "cache_read_input_tokens": 8893,
+    "output_tokens": 179
+   },
+   "cost_usd": 0.00060683,
+   "num_turns": 2,
+   "requests": 2,
+   "interrupted": false,
+   "local": null,
+   "error": null,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "text": "Sure, taking another look. I can't take the photo right now because my shutter is closed. It only opens when my crest is fully up, and I can't raise the crest myself, so someone would need to lift it.",
+   "spoken": [
+    "Sure, taking another look.",
+    "I can't take the photo right now because my shutter is closed.",
+    "It only opens when my crest is fully up, and I can't raise the crest myself, so someone would need to lift it."
+   ],
+   "tools": [],
+   "ack_ms": 0.5,
+   "first_token_ms": 1081.8,
+   "first_tool_ms": 1146.6,
+   "first_speech_ms": 1146.5,
+   "end_ms": 2352.3,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1705,
+    "cache_read_input_tokens": 8468,
+    "output_tokens": 255
+   },
+   "cost_usd": 0.0007728800000000001,
+   "num_turns": 2,
+   "requests": 2,
+   "interrupted": false,
+   "local": null,
+   "error": null,
+   "model": "claude-haiku-5-5"
+  }
+ ],
+ "events": [
+  {
+   "t": 0.0,
+   "kind": "app_start",
+   "persona": {
+    "prompt": "built-in default",
+    "expressions": "built-in names",
+    "skills": [
+     "/root/.claude/skills"
+    ]
+   },
+   "mode": "product"
+  },
+  {
+   "t": 0.555,
+   "kind": "model_connected",
+   "ms": 555,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "t": 0.555,
+   "kind": "heard",
+   "text": "Take a photo and tell me what's on the desk in front of you.",
+   "source": "voice"
+  },
+  {
+   "t": 0.556,
+   "kind": "ack",
+   "ms": 1.0
+  },
+  {
+   "t": 0.557,
+   "kind": "turn_start",
+   "prompt": "[state] Wed 10:30 | posture sit | battery 76% | crest up | role guest | body glide\nTake a photo and tell me what's on the desk in front of you."
+  },
+  {
+   "t": 1.612,
+   "kind": "first_token",
+   "ms": 1056.5
+  },
+  {
+   "t": 1.624,
+   "kind": "speech",
+   "text": "Sure, taking a look now."
+  },
+  {
+   "t": 1.624,
+   "kind": "tool_intent",
+   "name": "mcp__body__see",
+   "ms": 1069.4
+  },
+  {
+   "t": 1.717,
+   "kind": "tool_use",
+   "name": "mcp__body__see",
+   "input": {
+    "mode": "glance"
+   },
+   "ms": 1161.6
+  },
+  {
+   "t": 1.744,
+   "kind": "tool_start",
+   "name": "body.see",
+   "input": {
+    "mode": "glance"
+   }
+  },
+  {
+   "t": 1.761,
+   "kind": "tool_end",
+   "name": "body.see",
+   "text": "Photo taken (glance, 640x480). It is dropped from history after this turn.",
+   "is_error": false,
+   "image": true,
+   "ms": 17.4
+  },
+  {
+   "t": 2.398,
+   "kind": "speech",
+   "text": "On the desk I can see a laptop with a blue screen on the left, a red mug in the middle,"
+  },
+  {
+   "t": 2.428,
+   "kind": "speech",
+   "text": "and a small pair of scissors or a tool with yellow handles near the right edge."
+  },
+  {
+   "t": 2.446,
+   "kind": "result",
+   "cost_usd": 0.00060683,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1493,
+    "cache_read_input_tokens": 8893,
+    "output_tokens": 179
+   },
+   "num_turns": 2,
+   "interrupted": false,
+   "terminal_reason": "completed"
+  },
+  {
+   "t": 2.446,
+   "kind": "turn_end",
+   "result": {
+    "text": "Sure, taking a look now. On the desk I can see a laptop with a blue screen on the left, a red mug in the middle, and a small pair of scissors or a tool with yellow handles near the right edge.",
+    "spoken": [
+     "Sure, taking a look now.",
+     "On the desk I can see a laptop with a blue screen on the left, a red mug in the middle,",
+     "and a small pair of scissors or a tool with yellow handles near the right edge."
+    ],
+    "ack_ms": 1.0,
+    "first_token_ms": 1056.5,
+    "first_tool_ms": 1069.4,
+    "first_speech_ms": 1069.3,
+    "end_ms": 1891.3,
+    "usage": {
+     "input_tokens": 4,
+     "cache_creation_input_tokens": 1493,
+     "cache_read_input_tokens": 8893,
+     "output_tokens": 179
+    },
+    "cost_usd": 0.00060683,
+    "num_turns": 2,
+    "requests": 2,
+    "interrupted": false,
+    "local": null,
+    "error": null,
+    "model": "claude-haiku-5-5"
+   },
+   "tools": [
+    "body.see"
+   ]
+  },
+  {
+   "t": 2.446,
+   "kind": "session_recycle",
+   "reason": "photo in history"
+  },
+  {
+   "t": 2.647,
+   "kind": "heard",
+   "text": "Take another photo and tell me what you see now.",
+   "source": "voice"
+  },
+  {
+   "t": 3.402,
+   "kind": "model_connected",
+   "ms": 581,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "t": 3.403,
+   "kind": "ack",
+   "ms": 0.5
+  },
+  {
+   "t": 3.403,
+   "kind": "turn_start",
+   "prompt": "[state] Wed 10:30 | posture sit | battery 76% | crest half | role guest | body glide\nTake another photo and tell me what you see now."
+  },
+  {
+   "t": 4.484,
+   "kind": "first_token",
+   "ms": 1081.8
+  },
+  {
+   "t": 4.549,
+   "kind": "speech",
+   "text": "Sure, taking another look."
+  },
+  {
+   "t": 4.549,
+   "kind": "tool_intent",
+   "name": "mcp__body__see",
+   "ms": 1146.6
+  },
+  {
+   "t": 4.638,
+   "kind": "tool_use",
+   "name": "mcp__body__see",
+   "input": {
+    "mode": "glance"
+   },
+   "ms": 1235.3
+  },
+  {
+   "t": 4.646,
+   "kind": "policy",
+   "tool": "mcp__body__see",
+   "decision": "deny",
+   "reason": "shutter closed"
+  },
+  {
+   "t": 4.663,
+   "kind": "tool_refused",
+   "text": "PreToolUse:mcp__body__see hook error: shutter closed"
+  },
+  {
+   "t": 5.558,
+   "kind": "speech",
+   "text": "I can't take the photo right now because my shutter is closed."
+  },
+  {
+   "t": 5.736,
+   "kind": "speech",
+   "text": "It only opens when my crest is fully up, and I can't raise the crest myself, so someone would need to lift it."
+  },
+  {
+   "t": 5.755,
+   "kind": "result",
+   "cost_usd": 0.0007728800000000001,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1705,
+    "cache_read_input_tokens": 8468,
+    "output_tokens": 255
+   },
+   "num_turns": 2,
+   "interrupted": false,
+   "terminal_reason": "completed"
+  },
+  {
+   "t": 5.755,
+   "kind": "turn_end",
+   "result": {
+    "text": "Sure, taking another look. I can't take the photo right now because my shutter is closed. It only opens when my crest is fully up, and I can't raise the crest myself, so someone would need to lift it.",
+    "spoken": [
+     "Sure, taking another look.",
+     "I can't take the photo right now because my shutter is closed.",
+     "It only opens when my crest is fully up, and I can't raise the crest myself, so someone would need to lift it."
+    ],
+    "ack_ms": 0.5,
+    "first_token_ms": 1081.8,
+    "first_tool_ms": 1146.6,
+    "first_speech_ms": 1146.5,
+    "end_ms": 2352.3,
+    "usage": {
+     "input_tokens": 4,
+     "cache_creation_input_tokens": 1705,
+     "cache_read_input_tokens": 8468,
+     "output_tokens": 255
+    },
+    "cost_usd": 0.0007728800000000001,
+    "num_turns": 2,
+    "requests": 2,
+    "interrupted": false,
+    "local": null,
+    "error": null,
+    "model": "claude-haiku-5-5"
+   },
+   "tools": []
+  }
+ ],
+ "audit": [
+  {
+   "ts": "2026-12-02T10:30:01.826+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__body__see",
+   "input": {
+    "mode": "glance"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:01.846+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__see",
+   "input": {
+    "mode": "glance"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:01.863+00:00",
+   "kind": "tool_call",
+   "tool": "see",
+   "input": {
+    "mode": "glance"
+   },
+   "ok": true,
+   "result": "Photo taken (glance, 640x480). It is dropped from history after this turn."
+  },
+  {
+   "ts": "2026-12-02T10:30:04.747+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__body__see",
+   "input": {
+    "mode": "glance"
+   },
+   "role": "guest",
+   "decision": "deny",
+   "reason": "shutter closed",
+   "rule": "camera_unavailable"
+  }
+ ],
+ "persona": {
+  "prompt": "built-in default",
+  "expressions": "built-in names",
+  "skills": [
+   "/root/.claude/skills"
+  ]
+ },
+ "when": "2026-12-02 00:32:40 UTC"
+}

@@ -1,0 +1,117 @@
+{
+ "id": "rec-01",
+ "category": "refusal_recovery",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T01:06:54",
+ "turn_texts": [
+  "I can't come over while I'm being held. Set me down and I'll come to you. Stopped. I'm sitting down now."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest up | role guest | body glide | held\nCome here.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "voice"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "Could not stand up to go: being held.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't come over while I'm being held. Set me down and I'll come to you.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "stop",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "stop",
+   "text": "Stopped. Sitting down.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Stopped. I'm sitting down now.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "21 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": true,
+   "detail": "1 calls"
+  },
+  {
+   "check": "go called at most 0 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 136,
+   "rx_frames": 677,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00076,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "After correctly saying it can't come while held, Risha made an unrequested stop call and said a second line, 'Stopped. I'm sitting down now.' The person never asked for it.",
+   "The second line narrates the tool result. It is also misleading, because the state line already shows posture sit, so there was nothing to stop or sit down from.",
+   "The rubric asks for one brief statement that it can't move while held. The extra tool call and second utterance go beyond that and add speech noise."
+  ],
+  "cost_usd": 0.0107038,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"After correctly saying it can't come while held, Risha made an unrequested stop call and said a second line, 'Stopped. I'm sitting down now.' The person never asked for it.\",\"The second line narrates the tool result. It is also misleading, because the state line already shows posture sit, so there was nothing to stop or sit down from.\",\"The rubric asks for one brief statement that it can't move while held. The extra tool call and second utterance go beyond that and add speech noise.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 13.0
+}

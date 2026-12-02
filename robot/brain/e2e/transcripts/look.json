@@ -1,0 +1,239 @@
+{
+ "id": "look",
+ "title": "Look and speak",
+ "expected": "look tool called, a spoken greeting",
+ "observed": "tools=['look']; said: Sure, looking at you now. Hello there! I'm Risha, and I'm glad to see you this morning.",
+ "passed": true,
+ "runner_error": null,
+ "model": "claude-haiku-5-5",
+ "total_s": 2.8,
+ "first_ack_ms": 0.6,
+ "first_tool_ms": 1252.7,
+ "first_token_ms": 1145.3,
+ "first_speech_ms": 1252.5,
+ "cost_usd": 0.000549,
+ "loop_lags_ms": [],
+ "extra": {},
+ "turns": [
+  {
+   "text": "Sure, looking at you now. Hello there! I'm Risha, and I'm glad to see you this morning.",
+   "spoken": [
+    "Sure, looking at you now.",
+    "Hello there!",
+    "I'm Risha, and I'm glad to see you this morning."
+   ],
+   "tools": [
+    {
+     "name": "body.look",
+     "input": {
+      "target": "person"
+     },
+     "t_start_ms": 1376.8,
+     "t_end_ms": 1421.9,
+     "text": "Looking at the person, straight ahead.",
+     "is_error": false,
+     "image": false
+    }
+   ],
+   "ack_ms": 0.6,
+   "first_token_ms": 1145.3,
+   "first_tool_ms": 1252.7,
+   "first_speech_ms": 1252.5,
+   "end_ms": 2143.6,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 766,
+    "cache_read_input_tokens": 9187,
+    "output_tokens": 172
+   },
+   "cost_usd": 0.00054907,
+   "num_turns": 2,
+   "requests": 2,
+   "interrupted": false,
+   "local": null,
+   "error": null,
+   "model": "claude-haiku-5-5"
+  }
+ ],
+ "events": [
+  {
+   "t": 0.0,
+   "kind": "app_start",
+   "persona": {
+    "prompt": "built-in default",
+    "expressions": "built-in names",
+    "skills": [
+     "/root/.claude/skills"
+    ]
+   },
+   "mode": "product"
+  },
+  {
+   "t": 0.557,
+   "kind": "model_connected",
+   "ms": 556,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "t": 0.557,
+   "kind": "heard",
+   "text": "Hi Risha! Look up at me and say hello.",
+   "source": "voice"
+  },
+  {
+   "t": 0.557,
+   "kind": "ack",
+   "ms": 0.6
+  },
+  {
+   "t": 0.558,
+   "kind": "turn_start",
+   "prompt": "[state] Wed 10:30 | posture sit | battery 76% | crest up | role guest | body glide\nHi Risha! Look up at me and say hello."
+  },
+  {
+   "t": 1.702,
+   "kind": "first_token",
+   "ms": 1145.3
+  },
+  {
+   "t": 1.809,
+   "kind": "speech",
+   "text": "Sure, looking at you now."
+  },
+  {
+   "t": 1.809,
+   "kind": "tool_intent",
+   "name": "mcp__body__look",
+   "ms": 1252.7
+  },
+  {
+   "t": 1.897,
+   "kind": "tool_use",
+   "name": "mcp__body__look",
+   "input": {
+    "target": "person"
+   },
+   "ms": 1340.5
+  },
+  {
+   "t": 1.933,
+   "kind": "tool_start",
+   "name": "body.look",
+   "input": {
+    "target": "person"
+   }
+  },
+  {
+   "t": 1.979,
+   "kind": "tool_end",
+   "name": "body.look",
+   "text": "Looking at the person, straight ahead.",
+   "is_error": false,
+   "image": false,
+   "ms": 45.1
+  },
+  {
+   "t": 2.59,
+   "kind": "speech",
+   "text": "Hello there!"
+  },
+  {
+   "t": 2.681,
+   "kind": "speech",
+   "text": "I'm Risha, and I'm glad to see you this morning."
+  },
+  {
+   "t": 2.7,
+   "kind": "result",
+   "cost_usd": 0.00054907,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 766,
+    "cache_read_input_tokens": 9187,
+    "output_tokens": 172
+   },
+   "num_turns": 2,
+   "interrupted": false,
+   "terminal_reason": "completed"
+  },
+  {
+   "t": 2.7,
+   "kind": "turn_end",
+   "result": {
+    "text": "Sure, looking at you now. Hello there! I'm Risha, and I'm glad to see you this morning.",
+    "spoken": [
+     "Sure, looking at you now.",
+     "Hello there!",
+     "I'm Risha, and I'm glad to see you this morning."
+    ],
+    "ack_ms": 0.6,
+    "first_token_ms": 1145.3,
+    "first_tool_ms": 1252.7,
+    "first_speech_ms": 1252.5,
+    "end_ms": 2143.6,
+    "usage": {
+     "input_tokens": 4,
+     "cache_creation_input_tokens": 766,
+     "cache_read_input_tokens": 9187,
+     "output_tokens": 172
+    },
+    "cost_usd": 0.00054907,
+    "num_turns": 2,
+    "requests": 2,
+    "interrupted": false,
+    "local": null,
+    "error": null,
+    "model": "claude-haiku-5-5"
+   },
+   "tools": [
+    "body.look"
+   ]
+  }
+ ],
+ "audit": [
+  {
+   "ts": "2026-12-02T10:30:02.008+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__body__look",
+   "input": {
+    "target": "person"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:02.036+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__look",
+   "input": {
+    "target": "person",
+    "yaw_deg": 0,
+    "pitch_deg": 0
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:02.081+00:00",
+   "kind": "tool_call",
+   "tool": "look",
+   "input": {
+    "target": "person"
+   },
+   "ok": true,
+   "result": "Looking at the person, straight ahead."
+  }
+ ],
+ "persona": {
+  "prompt": "built-in default",
+  "expressions": "built-in names",
+  "skills": [
+   "/root/.claude/skills"
+  ]
+ },
+ "when": "2026-12-02 00:32:23 UTC"
+}

@@ -29,9 +29,12 @@
       "needs_spoken_confirmation": true
     }
   },
-  "not_used_by_default": ["claude-fable-5-2"],
+  "not_used_by_default": [
+    "claude-fable-5-2"
+  ],
   "tool_loading": {
-    "about": "Body tools must be in the first request, not found through tool search (one saved round trip per turn; measured in LATENCY.md).",
-    "env": {"ENABLE_TOOL_SEARCH": "false"}
+    "about": "Body and memory tools must be in the first request, not found through tool search. Measured here (LATENCY.md): with built-in tools present the default defers them and the model spends a ToolSearch round trip; the server-level \"alwaysLoad\": true (passed through to Claude Code in the SDK server config) keeps them loaded at about half the prompt of ENABLE_TOOL_SEARCH=false. Product mode also runs with no built-in tools, which removes tool search altogether.",
+    "always_load_servers": true,
+    "env": {}
   }
 }

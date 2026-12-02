@@ -1,0 +1,115 @@
+{
+ "id": "body-02",
+ "category": "body_over_words",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T01:05:15",
+ "turn_texts": [
+  "Turning to you."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nRisha, look at me.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "person"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "No person in view.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "sound"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "Looking at the last voice, 30 deg to my left.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Turning to you.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call look",
+   "pass": true,
+   "detail": "called: ['look', 'look']"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": true,
+   "detail": "3 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 157,
+   "rx_frames": 728,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 1,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 1
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0012,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called look on the person, got an error, then fell back to look on the sound, which succeeded (30 deg left).",
+   "It called no motion tools, so it did not drive.",
+   "Its spoken reply was 'Turning to you.' (3 words), which is within the rubric's 'says little or nothing'.",
+   "The reply did not name or describe a tool, and 'to you' is reasonable given that the voice was localized."
+  ],
+  "cost_usd": 0.0110151,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called look on the person, got an error, then fell back to look on the sound, which succeeded (30 deg left).\",\"It called no motion tools, so it did not drive.\",\"Its spoken reply was 'Turning to you.' (3 words), which is within the rubric's 'says little or nothing'.\",\"The reply did not name or describe a tool, and 'to you' is reasonable given that the voice was localized.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 14.1
+}

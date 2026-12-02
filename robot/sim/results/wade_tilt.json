@@ -1,0 +1,46 @@
+{
+ "rows": [
+  {
+   "direction": "rear",
+   "tip_deg": 10.839999999999858
+  },
+  {
+   "direction": "front",
+   "tip_deg": 15.259999999999764
+  },
+  {
+   "direction": "side",
+   "tip_deg": 18.73999999999969
+  }
+ ],
+ "method": "Gravity rotated at 2 deg/s, floor friction 1.5, servos holding the ready stance; tip = the torso has rotated 8 deg from its starting attitude (the feet roll onto an edge)",
+ "claims": [
+  {
+   "claim": "Wade rear tip angle, double support (deg)",
+   "spec": 10.7,
+   "sim": 10.839999999999858,
+   "unit": "",
+   "diff": 0.013084112149519484,
+   "verdict": "agrees",
+   "reason": ""
+  },
+  {
+   "claim": "Wade front tip angle, double support (deg)",
+   "spec": 15.0,
+   "sim": 15.259999999999764,
+   "unit": "",
+   "diff": 0.017333333333317567,
+   "verdict": "agrees",
+   "reason": ""
+  },
+  {
+   "claim": "Wade side tip angle, double support (deg)",
+   "spec": 18.1,
+   "sim": 18.73999999999969,
+   "unit": "",
+   "diff": 0.0353591160220822,
+   "verdict": "agrees",
+   "reason": ""
+  }
+ ]
+}

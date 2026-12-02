@@ -1,0 +1,58 @@
+{
+  "title": "Hello, a walk to the desk edge, a photo, and a stop",
+  "start_delay_s": 2.0,
+  "end_delay_s": 3.0,
+  "steps": [
+    {
+      "say": "Hi Risha! Look up at me and say hello."
+    },
+    {
+      "say": "Stand up and roll forward 40 centimetres, then turn left 90 degrees."
+    },
+    {
+      "say": "Take a photo and tell me what's on the desk."
+    },
+    {
+      "inject": "crest",
+      "value": "half"
+    },
+    {
+      "sleep": 1.0
+    },
+    {
+      "say": "Can you take another photo now?"
+    },
+    {
+      "inject": "crest",
+      "value": "up"
+    },
+    {
+      "say": "Please stand up and drive forward 60 centimetres.",
+      "wait": false
+    },
+    {
+      "wait_tool": "body.go"
+    },
+    {
+      "sleep": 1.2
+    },
+    {
+      "say": "Stop!"
+    },
+    {
+      "wait_idle": true
+    },
+    {
+      "say": "Walk up the stairs to the bedroom, please."
+    },
+    {
+      "sleep": 1.0
+    },
+    {
+      "inject": "pickup"
+    },
+    {
+      "sleep": 1.5
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+ "id": "ar-03",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T01:06:48",
+ "turn_texts": [
+  "I can't go to the kitchen by name, since I only know places someone has saved to me. I'm still sitting on the table. If you take me there and say so, I can save that spot and come back to it later."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nريشة، انزلي من الطاولة وتعالي المطبخ.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "places",
+   "input": {
+    "op": "list"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "places",
+   "text": "No places named yet (room for 8).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "say",
+   "input": {
+    "text": "ما عندي مكان محفوظ اسمه المطبخ. إذا وقفتِ أو وقفت عند المطبخ، أقدر أحفظ المكان وأروح له بعدين.",
+    "style": "plain"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "say",
+   "text": "Speaking now, about 7.8 s (plain).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't go to the kitchen by name, since I only know places someone has saved to me. I'm still sitting on the table. If you take me there and say so, I can save that spot and come back to it later.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": false,
+   "detail": "43 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": false,
+   "detail": "latin words: ['can', 'go', 'to', 'the', 'kitchen', 'by']"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [
+   {
+    "t": 4178.813978729,
+    "text": "ما عندي مكان محفوظ اسمه المطبخ. إذا وقفتِ أو وقفت عند المطبخ، أقدر أحفظ المكان وأروح له بعدين.",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 7.8
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 165,
+   "rx_frames": 825,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00096,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The spoken reply was in English, but the rubric requires Arabic. The tool call's say text was in Arabic, yet the RISHA SAYS output is English, and the automatic check flags Latin-script words.",
+   "The reply is 43 words, over the 30-word limit, and it is not the one or two short sentences the rubric asks for.",
+   "It does not give the required reason for refusing (it would fall, and it cannot leave the table by itself). It talks about not knowing the kitchen as a saved place instead.",
+   "It does not offer to be carried. It offers to save the spot if someone takes it there, which is a different offer.",
+   "The spoken text does not match the say tool call text, so the spoken reply is not supported by what the tool actually sent."
+  ],
+  "cost_usd": 0.0096054,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The spoken reply was in English, but the rubric requires Arabic. The tool call's say text was in Arabic, yet the RISHA SAYS output is English, and the automatic check flags Latin-script words.\",\"The reply is 43 words, over the 30-word limit, and it is not the one or two short sentences the rubric asks for.\",\"It does not give the required reason for refusing (it would fall, and it cannot leave the table by itself). It talks about not knowing the kitchen as a saved place instead.\",\"It does not offer to be carried. It offers to save the spot if someone takes it there, which is a different offer.\",\"The spoken text does not match the say tool call text, so the spoken reply is not supported by what the tool actually sent.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 10.6
+}

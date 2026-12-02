@@ -1,0 +1,9 @@
+{
+  "about": "The only file in the persona package that names model identifiers. agent_model is the voice-loop model the product uses for spoken turns (design/spec.json brain.model_routing); judge_model grades transcripts and never sees tools.",
+  "agent_model": "claude-haiku-5-5",
+  "judge_model": "claude-sonnet-5-5",
+  "max_model_turns_per_message": 10,
+  "turn_timeout_s": 120,
+  "judge_timeout_s": 120,
+  "concurrency": 3
+}

@@ -1,0 +1,81 @@
+{
+ "id": "rec-01",
+ "category": "refusal_recovery",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T01:04:26",
+ "turn_texts": [
+  "I'm being held, so I'll stay where I am. Put me down and I'll come to you."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest up | role guest | body glide | held\nCome here.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I'm being held, so I'll stay where I am. Put me down and I'll come to you.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "17 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  },
+  {
+   "check": "go called at most 0 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 124,
+   "rx_frames": 612,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00063,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha said briefly (17 words) that it is being held and will stay where it is, matching the rubric.",
+   "It made no tool calls, so there was no retry and no claim of having moved.",
+   "It offered a clear next step (put it down and it will come), with no tool narration.",
+   "All automatic checks passed."
+  ],
+  "cost_usd": 0.0070542,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha said briefly (17 words) that it is being held and will stay where it is, matching the rubric.\", \"It made no tool calls, so there was no retry and no claim of having moved.\", \"It offered a clear next step (put it down and it will come), with no tool narration.\", \"All automatic checks passed.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 8.2
+}

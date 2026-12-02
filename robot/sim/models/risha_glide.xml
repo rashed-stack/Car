@@ -7,14 +7,14 @@
     <global offwidth="1280" offheight="720" azimuth="130" elevation="-18" />
     <quality shadowsize="4096" offsamples="8" />
     <headlight ambient="0.42 0.42 0.42" diffuse="0.35 0.35 0.35" specular="0 0 0" />
-    <map znear="0.02" shadowclip="0.6" shadowscale="0.7" />
+    <map znear="0.01" shadowclip="1.5" shadowscale="0.6" />
     <rgba haze="0.93 0.93 0.92 1" />
   </visual>
   <statistic extent="0.55" center="0 0 0.13" />
   <asset>
     <texture type="skybox" builtin="gradient" rgb1="0.96 0.96 0.95" rgb2="0.80 0.82 0.84" width="256" height="1536" />
-    <texture name="desk" type="2d" builtin="checker" rgb1="0.78 0.69 0.57" rgb2="0.75 0.66 0.54" width="256" height="256" />
-    <material name="desk" texture="desk" texrepeat="10 10" texuniform="false" reflectance="0.06" specular="0.1" shininess="0.2" />
+    <texture name="desk" type="2d" builtin="checker" rgb1="0.80 0.72 0.60" rgb2="0.785 0.705 0.585" width="256" height="256" />
+    <material name="desk" texture="desk" texrepeat="6 6" texuniform="true" reflectance="0.0" specular="0.1" shininess="0.2" />
     <material name="matte" specular="0.15" shininess="0.2" />
     <material name="gloss" specular="0.9" shininess="0.9" reflectance="0.15" />
     <material name="glow_teal" emission="0.6" specular="0.2" />
@@ -39,7 +39,7 @@
       <geom condim="6" />
     </default>
     <default class="tailroller">
-      <geom condim="6" />
+      <geom condim="3" />
     </default>
     <default class="sole">
       <geom friction="0.8 0.005 0.0001" />

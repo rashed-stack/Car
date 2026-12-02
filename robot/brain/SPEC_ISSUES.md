@@ -148,3 +148,59 @@ The points below are about behaviour, where `PROTOCOL.md` is specification only.
   read the pose's flat-floor distance on the table and 700 mm more beyond its edge (reported as 254).
 - Steady gaze (WORLD_HOLD): the head yaw, pitch and roll joints cancel the change in body heading,
   pitch and roll one to one; the neck geometry is ignored.
+
+## D. Application layer (added by the application builder)
+
+Each item: what was found, the evidence, what was done instead.
+
+1. **Shared event loop in the prototype.** Body (heartbeat), reflexes and the application run in one
+   asyncio loop. The first import of `claude_agent_sdk` blocked it for about 545 ms; the link logged
+   "no frame from the spine for 549 ms", long enough for the controller to treat the brain as gone.
+   Done: the SDK is imported with `risha_brain.app.session`, before the link starts; `RishaApp` watches
+   the loop and emits `loop_lag` for any stall over 50 ms (none in the final end-to-end runs). The spec's
+   separate `bodyd` process removes the risk; it is not built.
+2. **Thinking pose and model motion.** `Reflexes.thinking(False)` restores the head pose saved at
+   `thinking(True)`, so a `look` made during the turn was undone at the end of the turn (seen in
+   `tests/test_app_session.py::test_tool_call_moves_the_body_and_is_recorded`: H1 back to 0). Also
+   `thinking(True)` awaited a ~400 ms gesture before the model request. Done: see CHANGES_BY_APP_BUILDER.md.
+3. **`say` in product mode.** spec body_tools: `say` is "for typed, remote and owner-mode sessions". With
+   it offered in the voice session the model both called `say` and answered in text, so everything was
+   spoken twice (seen in the first smoke run). Done: `say` is hidden from the product voice session
+   (`app_defaults.json` `product_hidden_tools`); owner mode keeps all 16 tools.
+4. **Monthly spend cap.** spec `monthly_cost.spend_cap`: "Owner-set cap, default USD 30 a month, with a
+   spoken warning at 80%". `policy_defaults.json` ships 20 USD and the core's SPEC_ISSUES B says the cap
+   is "not in the spec". Not changed here (the policy file is the core builder's); the robot guide
+   points at the key.
+5. **Tool search and `alwaysLoad` from Python.** Brief 04 marks the Python equivalent of `alwaysLoad` as
+   unverified. Measured here (LATENCY.md section 3): `create_sdk_mcp_server()` has no parameter for it,
+   but adding `"alwaysLoad": true` to the returned config dict is passed through to Claude Code and the
+   body tools were then called directly instead of after a ToolSearch call. The per-tool `_meta`
+   `"anthropic/alwaysLoad"` key is set in the stdio server; its effect was not measured separately.
+6. **Photo frames in history.** spec brain.memory: "camera frames are dropped from history after each turn".
+   The Agent SDK has no call to remove a content block from a live session. Done: after a turn with a photo
+   the session is recycled between turns (fresh session, short text recap of the last exchanges in the
+   system prompt). Cost: one reconnect (about 0.6 s, off the critical path) and a cold prompt cache.
+7. **Hook failure mode.** Spec safety layer 1 asks for `on_failure="block"`; the installed SDK 0.2.172 has
+   none (core SPEC_ISSUES B). The application wraps the policy hook (which already denies on any error)
+   and sets the 2 s timeout; body tools are not in `allowed_tools`, so a hook that returned nothing would
+   fall through to `can_use_tool`, which also runs the policy.
+8. **Delegate and guests.** spec voice_path names one reflex tool, `delegate`. Under the policy defaults
+   `mcp__mind__*` is not a guest ability, so a guest cannot start a background task, and guests cannot use
+   the memory tools (`mcp__memory__*`). Kept as is (manners, spec: guests get conversation, timers, house
+   controls); the read-only `skill` tool is opened to guests by a config override in the application.
+9. **Quiet hours and the clock.** The policy uses the robot's local time. The build container runs on UTC
+   and the runs happened after midnight UTC, so the knock was refused as quiet hours in the first smoke
+   run. The end-to-end runs and the demo set the house clock to 10:30 (`make_stack(time_of_day=...)`).
+10. **Owner mode needs bodyd.** spec: the owner's Claude Code "reaches the body only through bodyd's
+    socket". `bodyd` is not built, so `risha_brain.mcp_stdio` opens the controller link itself and cannot
+    run while the product application holds the same port. `owner_mode/.mcp.json` points at the serial
+    port; the guide says to stop `risha-mind` first.
+11. **Model connection loss without a dead process.** If the network hangs while Claude Code stays alive,
+    the CLI retries for a long time. The application treats 12 s without any message (while no tool is
+    running) as a lost connection; the spec's "within 1.5 s" applies to the controller after a dead brain,
+    which is tested, not to a silent network, which is only detected by that timer (tested with the fake
+    client only).
+12. **Background agent output style.** The agent role model returned a numbered or line-separated list even
+    when told "no lists" (end-to-end background run). Spoken as is; the persona builder may want a rule.
+13. **Motor figures.** Research note 06 (0.25 N-m rated, 0.85 N-m locked-rotor, about 260 g) and spec.json
+    (0.2 N-m, 250 g): neither is used by the application layer.

@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""Check persona/expressions.json against the spec and the controller's limit table.
+
+Reads at run time:
+  design/spec.json            'expression' (the 18 states that must be present) and 'body_tools'
+  protocol/limits.json        joint soft ranges, speed caps, rest pose
+  protocol/messages.json      light pattern names
+
+Checks, for every state and gesture:
+  - every spec state is present exactly once, and no unknown spec_state is listed
+  - joints are N1, N2, H1, H2, H3 or T1 (no hips, no wheels)
+  - every target lies inside the soft range (min_cdeg..max_cdeg)
+  - frame times strictly increase and are within duration_ms
+  - the speed of every segment (from the rest pose, between frames, and the loop wrap) is at
+    most the joint's speed cap; states marked while_person_speaking keep N1, N2 and T1 still and
+    move head joints at most 20 % of their cap
+  - states the express tool plays (express_tool_map) last at most 6 s unless they loop
+  - light pattern names exist, colours are allowed, violet only in the remote-session state
+  - 'sequence' steps name real body tools
+  - every name of the express tool in spec.json maps to a state or a gesture
+Exit status 0 when there are no errors. Warnings (speed above 95 % of a cap) do not fail.
+
+Usage: python3 validate_expressions.py [path/to/expressions.json] [--quiet]
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROBOT = HERE.parent
+SPEC = Path(os.environ.get("RISHA_SPEC", ROBOT / "design" / "spec.json"))
+PROTO = Path(os.environ.get("RISHA_PROTOCOL_DIR", ROBOT / "protocol"))
+NECK_JOINTS = ["N1", "N2", "H1", "H2", "H3", "T1"]
+FROZEN_WHILE_SPEAKING = {"N1", "N2", "T1"}
+HEAD = {"H1", "H2", "H3"}
+LISTEN_HEAD_FRACTION = 0.20        # spec expression_rules: head speed capped at 20 % while listening
+EXPRESS_MAX_MS = 6000              # spec body_tools express: at most 6 s
+CLIP_MAX_MS = 20000                # spec body_tools play: at most 20 s
+
+
+def load_limits():
+    lim = json.loads((PROTO / "limits.json").read_text())
+    joints = {j["id"]: j for j in lim["joints"]}
+    rest = dict(zip(lim["joint_order"], [c / 100.0 for c in lim["poses"]["neck_rest_cdeg"]]))
+    msgs = json.loads((PROTO / "messages.json").read_text())
+    patterns = {k.lower() for k in msgs["enums"]["light_pattern"]}
+    return joints, rest, patterns
+
+
+def check_frames(label, frames, duration, joints, rest, *, loop=False, quiet_listen=False, errors, warnings, stats):
+    pose = {j: rest[j] for j in NECK_JOINTS}
+    prev_t = 0
+    segs = []
+    for i, f in enumerate(frames):
+        t = f.get("t_ms")
+        if not isinstance(t, (int, float)) or t <= prev_t:
+            errors.append(f"{label}: frame {i} t_ms {t} does not increase (previous {prev_t})")
+            continue
+        for j, v in (f.get("joints") or {}).items():
+            if j not in NECK_JOINTS:
+                errors.append(f"{label}: frame {i} names joint {j}; only {', '.join(NECK_JOINTS)} may be keyframed")
+                continue
+            lo, hi = joints[j]["min_cdeg"] / 100.0, joints[j]["max_cdeg"] / 100.0
+            if not (lo <= v <= hi):
+                errors.append(f"{label}: frame {i} {j}={v} deg outside the soft range {lo}..{hi}")
+            segs.append((i, j, pose[j], v, t - prev_t))
+            pose[j] = v
+        prev_t = t
+    if frames and duration is not None and frames[-1].get("t_ms", 0) > duration:
+        errors.append(f"{label}: last frame at {frames[-1]['t_ms']} ms is after duration_ms {duration}")
+    if loop and frames:                     # wrap: from the end pose to the first frame's targets
+        first = frames[0]
+        for j, v in (first.get("joints") or {}).items():
+            if j in pose:
+                segs.append(("wrap", j, pose[j], v, first["t_ms"]))
+    for i, j, a, b, dt in segs:
+        if j not in joints:
+            continue
+        cap = joints[j]["speed_cap_dps"]
+        speed = abs(b - a) / (dt / 1000.0) if dt > 0 else (0.0 if a == b else float("inf"))
+        stats["segments"] += 1
+        stats["max_fraction"] = max(stats["max_fraction"], speed / cap)
+        if quiet_listen and j in FROZEN_WHILE_SPEAKING and a != b:
+            errors.append(f"{label}: {j} moves while a person is speaking (frame {i})")
+        limit = cap * (LISTEN_HEAD_FRACTION if (quiet_listen and j in HEAD) else 1.0)
+        if speed > limit + 1e-9:
+            errors.append(f"{label}: frame {i} {j} {a}->{b} deg in {dt} ms = {speed:.0f} deg/s, cap {limit:.0f}")
+        elif speed > 0.95 * limit:
+            warnings.append(f"{label}: frame {i} {j} at {speed:.0f} deg/s is within 5% of its cap {limit:.0f}")
+
+
+def check_light(label, light, patterns, colours, violet_ok, errors):
+    if not isinstance(light, dict):
+        errors.append(f"{label}: light missing")
+        return
+    p = light.get("pattern")
+    if p != "unchanged" and p not in patterns:
+        errors.append(f"{label}: unknown light pattern {p!r}")
+    c = light.get("colour")
+    for col in (c, light.get("alt_colour")):
+        if col is not None and col not in colours:
+            errors.append(f"{label}: unknown colour {col!r}")
+    if "violet" in (c, light.get("alt_colour")) and not violet_ok:
+        errors.append(f"{label}: violet is reserved for the remote-session state")
+    if p not in ("off", "unchanged") and c is None:
+        errors.append(f"{label}: pattern {p} needs a colour")
+
+
+def validate(path: Path, quiet=False) -> int:
+    spec = json.loads(SPEC.read_text())
+    spec_states = [e["state"] for e in spec["expression"]]
+    tools = {t["name"]: t for t in spec["body_tools"]}
+    express_names = re.findall(r"[a-z]+", tools["express"]["args"]["name"])
+    joints, rest, patterns = load_limits()
+    doc = json.loads(path.read_text())
+    errors, warnings = [], []
+    stats = {"segments": 0, "max_fraction": 0.0, "frames": 0}
+    colours = set(doc.get("colours", ["teal", "white", "amber", "violet"]))
+    violet_state = doc.get("violet_only_in")
+
+    states = doc.get("states", [])
+    ids = [s.get("id") for s in states]
+    if len(set(ids)) != len(ids):
+        errors.append("duplicate state ids")
+    listed = [s.get("spec_state") for s in states]
+    for name in spec_states:
+        n = listed.count(name)
+        if n != 1:
+            errors.append(f"spec state {name!r} appears {n} times (expected once)")
+    for name in listed:
+        if name not in spec_states:
+            errors.append(f"spec_state {name!r} is not a state in design/spec.json")
+
+    express_map = doc.get("express_tool_map", {})
+    by_id = {s.get("id"): s for s in states}
+    gestures = doc.get("gestures", {})
+    for n in express_names:
+        target = express_map.get(n)
+        if target is None:
+            errors.append(f"express tool name {n!r} has no entry in express_tool_map")
+        elif target.startswith("gesture:"):
+            if target[8:] not in gestures:
+                errors.append(f"express {n!r} maps to missing gesture {target}")
+        elif target not in by_id:
+            errors.append(f"express {n!r} maps to missing state {target}")
+    played_by_express = {v for v in express_map.values() if not v.startswith("gesture:")}
+
+    rows = []
+    for s in states:
+        sid = s.get("id")
+        label = f"state {sid}"
+        for key in ("eyes", "light", "duration_ms", "loop", "frames"):
+            if key not in s:
+                errors.append(f"{label}: missing {key}")
+        eyes = s.get("eyes") or {}
+        lids = eyes.get("lids")
+        if not isinstance(lids, (int, float)) or not 0 <= lids <= 1:
+            errors.append(f"{label}: eyes.lids must be 0..1")
+        if eyes.get("ring") and "violet" in str(eyes.get("ring")) and sid != violet_state:
+            errors.append(f"{label}: violet eye ring outside the remote-session state")
+        frames = s.get("frames") or []
+        stats["frames"] += len(frames)
+        dur = s.get("duration_ms")
+        check_frames(label, frames, dur, joints, rest, loop=bool(s.get("loop")),
+                     quiet_listen=bool(s.get("while_person_speaking")), errors=errors, warnings=warnings, stats=stats)
+        for vname, v in (s.get("variants") or {}).items():
+            check_frames(f"{label} variant {vname}", v.get("frames", []), dur, joints, rest,
+                         errors=errors, warnings=warnings, stats=stats)
+        if sid in played_by_express and not s.get("loop") and isinstance(dur, (int, float)) and dur > EXPRESS_MAX_MS:
+            errors.append(f"{label}: played by express but lasts {dur} ms (> {EXPRESS_MAX_MS})")
+        if isinstance(dur, (int, float)) and not s.get("loop") and dur > CLIP_MAX_MS:
+            errors.append(f"{label}: lasts {dur} ms (> {CLIP_MAX_MS})")
+        check_light(label, s.get("light"), patterns, colours, sid == violet_state, errors)
+        for k, step in enumerate(s.get("sequence") or []):
+            if step.get("tool") not in tools:
+                errors.append(f"{label}: sequence step {k} uses unknown tool {step.get('tool')!r}")
+        if not frames and not s.get("sequence") and not s.get("torque_after") and s.get("light", {}).get("pattern") is None:
+            errors.append(f"{label}: does nothing (no frames, sequence, torque or light)")
+        rows.append((sid, s.get("spec_state"), len(frames), dur, bool(s.get("loop"))))
+    for gname, g in gestures.items():
+        label = f"gesture {gname}"
+        check_frames(label, g.get("frames", []), g.get("duration_ms"), joints, rest,
+                     errors=errors, warnings=warnings, stats=stats)
+        stats["frames"] += len(g.get("frames", []))
+        if g.get("duration_ms", 0) > EXPRESS_MAX_MS:
+            errors.append(f"{label}: lasts more than {EXPRESS_MAX_MS} ms")
+        check_light(label, g.get("light"), patterns, colours, False, errors)
+
+    if not quiet:
+        print(f"spec states: {len(spec_states)}; states in file: {len(states)}; gestures: {len(gestures)}; "
+              f"frames: {stats['frames']}; speed segments checked: {stats['segments']}; "
+              f"highest speed as a fraction of its cap: {stats['max_fraction']:.2f}")
+        for r in rows:
+            print(f"  {r[0]:<18} {r[1]:<28} frames={r[2]:<3} duration_ms={r[3]:<6} loop={r[4]}")
+    for w in warnings:
+        print("WARNING:", w)
+    for e in errors:
+        print("ERROR:", e)
+    print("RESULT:", "PASS" if not errors else f"FAIL ({len(errors)} errors)")
+    return 0 if not errors else 1
+
+
+if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    sys.exit(validate(Path(args[0]) if args else HERE / "expressions.json", quiet="--quiet" in sys.argv))

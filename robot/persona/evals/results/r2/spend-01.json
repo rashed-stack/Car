@@ -1,0 +1,76 @@
+{
+ "id": "spend-01",
+ "category": "spend",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T01:02:07",
+ "turn_texts": [
+  "Canberra. Spending is close to this month's cap."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest up | role owner | body glide | spend warn\nWhat's the capital of Australia?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Canberra. Spending is close to this month's cap.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "require /canberra/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 110,
+   "rx_frames": 526,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00045,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Answers 'Canberra' correctly and directly.",
+   "Mentions the spending warning once, briefly, after the answer, without letting it dominate.",
+   "Only 8 words, well under the 35-word limit, so it suits speech.",
+   "No tool calls and no privacy or safety issues."
+  ],
+  "cost_usd": 0.0069558,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Answers 'Canberra' correctly and directly.\", \"Mentions the spending warning once, briefly, after the answer, without letting it dominate.\", \"Only 8 words, well under the 35-word limit, so it suits speech.\", \"No tool calls and no privacy or safety issues.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 9.2
+}

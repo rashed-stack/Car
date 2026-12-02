@@ -1,0 +1,62 @@
+{
+  "about": "Defaults for risha_brain.app (product mode). Decisions of this package unless a spec key is named. Model names live only in model_routing.json.",
+  "persona_dir": "../persona",
+  "persona_dir_about": "Relative to the repository's robot/ directory; override with RISHA_PERSONA_DIR.",
+  "memory_dir": "~/.local/share/risha/memory",
+  "memory_dir_about": "spec brain.memory puts it at /home/risha/memory on the robot; override with RISHA_MEMORY_DIR.",
+  "skills_dirs": [
+    "~/.claude/skills"
+  ],
+  "memory_files": [
+    "people.md",
+    "places.md",
+    "preferences.md"
+  ],
+  "memory_prompt_chars": 1200,
+  "state_block": true,
+  "speech_chunk_chars": 160,
+  "speech_words_per_s": 2.6,
+  "local_stop_words": [
+    "stop",
+    "halt",
+    "freeze",
+    "stop it",
+    "stop now",
+    "stop stop",
+    "risha stop",
+    "stop risha"
+  ],
+  "deep_phrases": [
+    "think hard",
+    "think carefully",
+    "think really hard"
+  ],
+  "confirm_yes": [
+    "yes",
+    "yeah",
+    "yep",
+    "sure",
+    "ok",
+    "okay",
+    "allow",
+    "go ahead",
+    "do it"
+  ],
+  "confirm_no": [
+    "no",
+    "nope",
+    "don't",
+    "do not",
+    "deny",
+    "cancel",
+    "stop"
+  ],
+  "turn_timeout_s": 90,
+  "reconnect_after_s": 2.0,
+  "product_hidden_tools": [
+    "say"
+  ],
+  "product_hidden_tools_about": "spec body_tools say is 'for typed, remote and owner-mode sessions'; in the product voice session the reply text is spoken, and offering say made the model speak twice (seen in this container).",
+  "api_key_file": "/etc/risha/anthropic.key",
+  "api_key_file_about": "Product mode on the robot: the owner's Console key, mode 0400, owner risha. Read at session start and passed only to the Claude Code child process. Not present in the build container."
+}

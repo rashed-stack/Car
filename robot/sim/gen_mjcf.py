@@ -670,14 +670,14 @@ class Builder:
         ET.SubElement(vis, "global", offwidth="1280", offheight="720", azimuth="130", elevation="-18")
         ET.SubElement(vis, "quality", shadowsize="4096", offsamples="8")
         ET.SubElement(vis, "headlight", ambient="0.42 0.42 0.42", diffuse="0.35 0.35 0.35", specular="0 0 0")
-        ET.SubElement(vis, "map", znear="0.02", shadowclip="0.6", shadowscale="0.7")
+        ET.SubElement(vis, "map", znear="0.01", shadowclip="1.5", shadowscale="0.6")
         ET.SubElement(vis, "rgba", haze="0.93 0.93 0.92 1")
         ET.SubElement(root, "statistic", extent="0.55" if self.uc == "glide" else "0.8", center="0 0 %s" % ("0.13" if self.uc == "glide" else "0.22"))
 
         asset = ET.SubElement(root, "asset")
         ET.SubElement(asset, "texture", type="skybox", builtin="gradient", rgb1="0.96 0.96 0.95", rgb2="0.80 0.82 0.84", width="256", height="1536")
-        ET.SubElement(asset, "texture", name="desk", type="2d", builtin="checker", rgb1="0.78 0.69 0.57", rgb2="0.75 0.66 0.54", width="256", height="256")
-        ET.SubElement(asset, "material", name="desk", texture="desk", texrepeat="10 10", texuniform="false", reflectance="0.06", specular="0.1", shininess="0.2")
+        ET.SubElement(asset, "texture", name="desk", type="2d", builtin="checker", rgb1="0.80 0.72 0.60", rgb2="0.785 0.705 0.585", width="256", height="256")
+        ET.SubElement(asset, "material", name="desk", texture="desk", texrepeat="6 6", texuniform="true", reflectance="0.0", specular="0.1", shininess="0.2")
         ET.SubElement(asset, "material", name="matte", specular="0.15", shininess="0.2")
         ET.SubElement(asset, "material", name="gloss", specular="0.9", shininess="0.9", reflectance="0.15")
         ET.SubElement(asset, "material", name="glow_teal", emission="0.6", specular="0.2")
@@ -694,7 +694,8 @@ class Builder:
             ("pad", dict(friction=fmt([A["pad_friction"], 0.002, 0.0001]))),
             ("bill", dict(friction=fmt([A["bill_tip_friction"], 0.002, 0.0001]), solref=fmt(A["bill_solref"]))),
             ("tyre", dict(condim="6")),
-            ("tailroller", dict(condim="6")),
+            # condim 3 (no rolling friction): with condim 6 the free-rolling ball chattered on and off the floor
+            ("tailroller", dict(condim="3")),
             ("sole", dict(friction=fmt([A["sole_friction"], 0.005, 0.0001]))),
             ("world", dict(contype="0", conaffinity="1", priority="0", group="0", friction="1 0.005 0.0001")),
         ):
@@ -839,8 +840,10 @@ class Builder:
 # ----------------------------------------------------------------------------------
 # Public API
 # ----------------------------------------------------------------------------------
-def glide_pose_qpos(spec, model, pose, ref):
-    """Analytic qpos for 'sit', 'stand', 'tall' (rigid kinematics, as in budgets.py)."""
+def glide_pose_qpos(spec, model, pose, ref, level_head=True):
+    """Analytic qpos for 'sit', 'stand', 'tall' (rigid kinematics, as in budgets.py).
+    level_head=False keeps the neck at its reference angle (the whole core pitches rigidly, which is
+    how budgets.py computes the standing centre of mass)."""
     import mujoco
     kin = glide_kinematics(spec)
     J = {joint_short(j["name"]): j for j in spec["joints"]}
@@ -854,7 +857,8 @@ def glide_pose_qpos(spec, model, pose, ref):
         for k in ("HL", "HR"):
             q[model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, J[k]["name"])]] = phi
         # the neck leans forward by the body pitch so that the head stays level
-        q[model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, J["N1"]["name"])]] = ref["N1"] * RAD + th
+        if level_head:
+            q[model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, J["N1"]["name"])]] = ref["N1"] * RAD + th
     return q
 
 
@@ -869,11 +873,19 @@ def act_from_qpos(model, q):
 
 
 def build(spec=None, undercarriage="glide", mass="design", contact="full", floor=True, extra_world="",
-          pack_voltage=None, rig=False, with_keyframes=True):
-    """Return (xml, builder).  `extra_world` is MJCF inserted into <worldbody> (use class="world")."""
+          pack_voltage=None, rig=False, with_keyframes=True, hub_stall_Nm=None, hub_kv=None):
+    """Return (xml, builder).  `extra_world` is MJCF inserted into <worldbody> (use class="world").
+    hub_stall_Nm / hub_kv override the hub motor torque limit and speed-loop gain (the spec value
+    is a placeholder; research brief 06 lists 0.85 N-m locked-rotor)."""
     import mujoco
     spec = spec or load_spec()
     b = Builder(spec, undercarriage, mass, contact, floor, extra_world, pack_voltage, rig)
+    for a in b.actuators:
+        if a["kind"] == "velocity":
+            if hub_stall_Nm is not None:
+                a["force"] = float(hub_stall_Nm)
+            if hub_kv is not None:
+                a["kv"] = float(hub_kv)
     xml = b.xml()
     if not with_keyframes:
         return xml, b
@@ -939,8 +951,7 @@ def check_model(xml, b: Builder, verbose=True):
         res["com_error_mm"] = [round(float(x), 2) for x in (com - stated)]
         assert np.all(np.abs(com - stated) < 0.6), (com, stated)
         for key, pose in (("standing", "stand"),):
-            kid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_KEY, pose)
-            mujoco.mj_resetDataKeyframe(model, data, kid)
+            data.qpos[:] = glide_pose_qpos(b.spec, model, pose, b.ref, level_head=False)
             mujoco.mj_forward(model, data)
             c2 = data.subtree_com[1] * 1000.0
             st2 = np.array(b.spec["centre_of_mass_mm"][key], float)
@@ -981,6 +992,7 @@ def main():
                     help="centre: 2 mm wide tyres and 3 mm pads, the spec's conservative support reading (tilt tests)")
     ap.add_argument("--pack-voltage", type=float, default=None, help="scale servo torque limits by V/12 (spec assumption)")
     ap.add_argument("--rig", action="store_true", help="with --undercarriage wade: the single-leg test rig")
+    ap.add_argument("--hub-stall", type=float, default=None, help="override the hub motor torque limit (N-m); spec placeholder 0.25, brief 06 lists 0.85")
     ap.add_argument("--out", default=None)
     ap.add_argument("--all", action="store_true", help="write every model in models/")
     ap.add_argument("--check", action="store_true", help="compile and run the model checks")
@@ -997,7 +1009,7 @@ def main():
     else:
         default = "risha_%s%s%s.xml" % (args.undercarriage, "_leg_rig" if args.rig else "", "" if args.mass == "design" else "_" + args.mass)
         jobs = [dict(undercarriage=args.undercarriage, mass=args.mass, contact=args.contact, pack_voltage=args.pack_voltage,
-                     rig=args.rig, out=Path(args.out) if args.out else MODELS / default)]
+                     rig=args.rig, hub_stall_Nm=args.hub_stall, out=Path(args.out) if args.out else MODELS / default)]
     for job in jobs:
         out = job.pop("out")
         xml, b = build(spec, **job)

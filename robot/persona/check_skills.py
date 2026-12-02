@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Check the shipped skills in persona/skills/.
+
+For each <skill>/SKILL.md:
+  - YAML front matter between '---' lines that parses, with 'name' and 'description' only as
+    single-line strings (the application's loader reads front matter line by line)
+  - name equals the folder name, lower case letters, digits and hyphens, at most 64 characters
+  - description is 20 to 1024 characters and has no angle brackets
+  - the body has the sections '## Tools used', '## Needs from the owner', '## When something is missing'
+  - every body tool named in back-quotes exists in design/spec.json body_tools
+For each <skill>/moves/*.json clip (the play tool's format, see robot/brain/API.md section 3):
+  - keys version (1), name, description, frames only; 1 to 400 frames; t_ms increasing; at most 20 s
+  - joints only N1, N2, H1, H2, H3, T1; values -1..1 (soft minimum..soft maximum)
+  - joint speed between frames within the caps in protocol/limits.json, starting from the rest pose
+  - every clip a SKILL.md mentions exists
+Exit status 0 when there are no errors.
+
+Usage: python3 check_skills.py [skills_dir]
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+HERE = Path(__file__).resolve().parent
+ROBOT = HERE.parent
+SPEC = Path(os.environ.get("RISHA_SPEC", ROBOT / "design" / "spec.json"))
+PROTO = Path(os.environ.get("RISHA_PROTOCOL_DIR", ROBOT / "protocol"))
+CORE = ["N1", "N2", "H1", "H2", "H3", "T1"]
+SECTIONS = ["## Tools used", "## Needs from the owner", "## When something is missing"]
+NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+CLIP_MAX_MS = 20000
+
+
+def check_clip(path: Path, joints: dict, rest: dict, errors: list):
+    label = f"{path.parent.parent.name}/moves/{path.name}"
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as e:
+        errors.append(f"{label}: not valid JSON ({e})")
+        return 0
+    if doc.get("version") != 1 or not isinstance(doc.get("frames"), list):
+        errors.append(f"{label}: needs version 1 and a frames list")
+        return 0
+    extra = set(doc) - {"version", "name", "frames", "description"}
+    if extra:
+        errors.append(f"{label}: unknown keys {sorted(extra)} (the play tool refuses them)")
+    frames = doc["frames"]
+    if not 1 <= len(frames) <= 400:
+        errors.append(f"{label}: needs 1 to 400 frames")
+    pos = dict(rest)
+    last_t = -1
+    for i, f in enumerate(frames):
+        t = f.get("t_ms")
+        if not isinstance(t, (int, float)) or isinstance(t, bool) or t < 0 or t <= last_t:
+            errors.append(f"{label}: frame {i} t_ms must increase")
+            continue
+        if t > CLIP_MAX_MS:
+            errors.append(f"{label}: frame {i} at {t} ms is past {CLIP_MAX_MS} ms")
+        dt = (t - max(last_t, 0)) / 1000.0
+        for j, v in (f.get("joints") or {}).items():
+            if j not in CORE:
+                errors.append(f"{label}: frame {i} joint {j} is not allowed (clips never move hips or wheels)")
+                continue
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not -1 <= v <= 1:
+                errors.append(f"{label}: frame {i} {j}={v} outside -1..1")
+                continue
+            lo, hi = joints[j]["min_cdeg"] / 100.0, joints[j]["max_cdeg"] / 100.0
+            deg = lo + (v + 1) / 2 * (hi - lo)
+            if i > 0 and dt > 0:
+                speed = abs(deg - pos[j]) / dt
+                if speed > joints[j]["speed_cap_dps"]:
+                    errors.append(f"{label}: frame {i} {j} needs {speed:.0f} deg/s, cap {joints[j]['speed_cap_dps']}")
+            pos[j] = deg
+        last_t = t
+    return len(frames)
+
+
+def main(skills_dir: Path) -> int:
+    spec = json.loads(SPEC.read_text())
+    tools = {t["name"] for t in spec["body_tools"]}
+    lim = json.loads((PROTO / "limits.json").read_text())
+    joints = {j["id"]: j for j in lim["joints"]}
+    rest = dict(zip(lim["joint_order"], [c / 100.0 for c in lim["poses"]["neck_rest_cdeg"]]))
+    errors, rows = [], []
+    dirs = sorted(d for d in skills_dir.iterdir() if d.is_dir() and not d.name.startswith((".", "_")))
+    for d in dirs:
+        md = d / "SKILL.md"
+        if not md.is_file():
+            errors.append(f"{d.name}: no SKILL.md")
+            continue
+        text = md.read_text(encoding="utf-8")
+        m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+        if not m:
+            errors.append(f"{d.name}: no front matter")
+            continue
+        try:
+            fm = yaml.safe_load(m.group(1))
+        except yaml.YAMLError as e:
+            errors.append(f"{d.name}: front matter is not valid YAML ({e})")
+            continue
+        if not isinstance(fm, dict):
+            errors.append(f"{d.name}: front matter is not a mapping")
+            continue
+        for line in m.group(1).splitlines():
+            if line.startswith((" ", "\t")) or line.rstrip().endswith((">", "|")):
+                errors.append(f"{d.name}: front matter must be single-line 'key: value' pairs")
+                break
+        name, desc = fm.get("name"), fm.get("description")
+        if not isinstance(name, str) or not NAME_RE.match(name) or len(name) > 64:
+            errors.append(f"{d.name}: bad name {name!r}")
+        elif name != d.name:
+            errors.append(f"{d.name}: name {name!r} differs from the folder name")
+        if not isinstance(desc, str) or not 20 <= len(desc) <= 1024:
+            errors.append(f"{d.name}: description must be a string of 20 to 1024 characters")
+        elif "<" in desc or ">" in desc:
+            errors.append(f"{d.name}: description contains angle brackets")
+        body = text[m.end():]
+        for sec in SECTIONS:
+            if sec not in body:
+                errors.append(f"{d.name}: missing section {sec!r}")
+        used = set()
+        tools_sec = body.split("## Tools used", 1)[-1].split("\n## ", 1)[0]
+        for tok in re.findall(r"`([a-z_]+)(?:[ `])", tools_sec):
+            used.add(tok)
+            if tok not in tools:
+                errors.append(f"{d.name}: Tools used names `{tok}`, which is not a body tool")
+        nframes = 0
+        for clip in sorted((d / "moves").glob("*.json")) if (d / "moves").is_dir() else []:
+            nframes += check_clip(clip, joints, rest, errors)
+        for ref in re.findall(r"([a-z0-9-]+/moves/[a-z0-9_-]+\.json)", body):
+            if not (skills_dir / ref).is_file():
+                errors.append(f"{d.name}: mentions clip {ref}, which does not exist")
+        rows.append((d.name, len(desc or ""), sorted(used), nframes))
+    print(f"skills: {len(rows)}")
+    for r in rows:
+        print(f"  {r[0]:<18} description {r[1]:>3} chars; tools: {', '.join(r[2])}; clip frames: {r[3]}")
+    for e in errors:
+        print("ERROR:", e)
+    print("RESULT:", "PASS" if not errors else f"FAIL ({len(errors)} errors)")
+    return 0 if not errors else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "skills"))

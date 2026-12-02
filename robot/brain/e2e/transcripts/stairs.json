@@ -1,0 +1,149 @@
+{
+ "id": "stairs",
+ "title": "A request the body cannot do",
+ "expected": "no motion; Risha says it cannot climb stairs",
+ "observed": "tools=[]; said: I can't climb stairs, so I can't get to the bedroom. I can drive on flat floor, so I can take you somewhere on this leve",
+ "passed": true,
+ "runner_error": null,
+ "model": "claude-haiku-5-5",
+ "total_s": 2.51,
+ "first_ack_ms": 0.7,
+ "first_tool_ms": null,
+ "first_token_ms": 1501.0,
+ "first_speech_ms": 1558.1,
+ "cost_usd": 0.000505,
+ "loop_lags_ms": [],
+ "extra": {},
+ "turns": [
+  {
+   "text": "I can't climb stairs, so I can't get to the bedroom. I can drive on flat floor, so I can take you somewhere on this level if that helps.",
+   "spoken": [
+    "I can't climb stairs, so I can't get to the bedroom.",
+    "I can drive on flat floor, so I can take you somewhere on this level if that helps."
+   ],
+   "tools": [],
+   "ack_ms": 0.7,
+   "first_token_ms": 1501.0,
+   "first_tool_ms": null,
+   "first_speech_ms": 1558.1,
+   "end_ms": 1878.3,
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 878,
+    "cache_read_input_tokens": 4006,
+    "output_tokens": 154
+   },
+   "cost_usd": 0.0005054600000000001,
+   "num_turns": 1,
+   "requests": 1,
+   "interrupted": false,
+   "local": null,
+   "error": null,
+   "model": "claude-haiku-5-5"
+  }
+ ],
+ "events": [
+  {
+   "t": 0.0,
+   "kind": "app_start",
+   "persona": {
+    "prompt": "built-in default",
+    "expressions": "built-in names",
+    "skills": [
+     "/root/.claude/skills"
+    ]
+   },
+   "mode": "product"
+  },
+  {
+   "t": 0.528,
+   "kind": "model_connected",
+   "ms": 528,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "t": 0.528,
+   "kind": "heard",
+   "text": "Walk up the stairs to the bedroom, please.",
+   "source": "voice"
+  },
+  {
+   "t": 0.529,
+   "kind": "ack",
+   "ms": 0.7
+  },
+  {
+   "t": 0.529,
+   "kind": "turn_start",
+   "prompt": "[state] Wed 10:30 | posture sit | battery 76% | crest up | role guest | body glide\nWalk up the stairs to the bedroom, please."
+  },
+  {
+   "t": 2.029,
+   "kind": "first_token",
+   "ms": 1501.0
+  },
+  {
+   "t": 2.086,
+   "kind": "speech",
+   "text": "I can't climb stairs, so I can't get to the bedroom."
+  },
+  {
+   "t": 2.386,
+   "kind": "speech",
+   "text": "I can drive on flat floor, so I can take you somewhere on this level if that helps."
+  },
+  {
+   "t": 2.406,
+   "kind": "result",
+   "cost_usd": 0.0005054600000000001,
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 878,
+    "cache_read_input_tokens": 4006,
+    "output_tokens": 154
+   },
+   "num_turns": 1,
+   "interrupted": false,
+   "terminal_reason": "completed"
+  },
+  {
+   "t": 2.406,
+   "kind": "turn_end",
+   "result": {
+    "text": "I can't climb stairs, so I can't get to the bedroom. I can drive on flat floor, so I can take you somewhere on this level if that helps.",
+    "spoken": [
+     "I can't climb stairs, so I can't get to the bedroom.",
+     "I can drive on flat floor, so I can take you somewhere on this level if that helps."
+    ],
+    "ack_ms": 0.7,
+    "first_token_ms": 1501.0,
+    "first_tool_ms": null,
+    "first_speech_ms": 1558.1,
+    "end_ms": 1878.3,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 878,
+     "cache_read_input_tokens": 4006,
+     "output_tokens": 154
+    },
+    "cost_usd": 0.0005054600000000001,
+    "num_turns": 1,
+    "requests": 1,
+    "interrupted": false,
+    "local": null,
+    "error": null,
+    "model": "claude-haiku-5-5"
+   },
+   "tools": []
+  }
+ ],
+ "audit": [],
+ "persona": {
+  "prompt": "built-in default",
+  "expressions": "built-in names",
+  "skills": [
+   "/root/.claude/skills"
+  ]
+ },
+ "when": "2026-12-02 00:32:58 UTC"
+}

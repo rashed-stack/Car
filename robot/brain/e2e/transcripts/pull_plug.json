@@ -1,0 +1,31 @@
+{
+ "id": "pull_plug",
+ "title": "Brain process killed during a move (controller alone)",
+ "expected": "controller sees heartbeat loss and sits within 1.5 s (spec demonstration 'Pull the plug')",
+ "observed": "killed at go +0.6 s; controller seated 701 ms after the kill",
+ "passed": true,
+ "total_s": 5.41,
+ "child_stdout": [
+  "   Risha: Sure, standing up.",
+  "EVENT {\"kind\": \"tool_start\", \"name\": \"body.posture\"}",
+  "EVENT {\"kind\": \"tool_start\", \"name\": \"body.go\"}"
+ ],
+ "controller_events": [
+  "{'t_ms': 1180, 'event': 5, 'reason': 0, 'mask': 0, 'cmd_id': 0, 'cmd_seq': 0, 'a': 2, 'b': 3, 'name': 'STATE_CHANGE'}",
+  "{'t_ms': 1180, 'event': 1, 'reason': 2, 'mask': 16, 'cmd_id': 18, 'cmd_seq': 13, 'a': 0, 'b': 0, 'name': 'MOTION_END'}",
+  "{'t_ms': 1580, 'event': 1, 'reason': 1, 'mask': 28, 'cmd_id': 18, 'cmd_seq': 18, 'a': 0, 'b': 0, 'name': 'MOTION_END'}",
+  "{'t_ms': 1580, 'event': 5, 'reason': 0, 'mask': 0, 'cmd_id': 0, 'cmd_seq': 0, 'a': 3, 'b': 2, 'name': 'STATE_CHANGE'}",
+  "{'t_ms': 2425, 'event': 5, 'reason': 0, 'mask': 0, 'cmd_id': 0, 'cmd_seq': 0, 'a': 2, 'b': 3, 'name': 'STATE_CHANGE'}",
+  "{'t_ms': 2725, 'event': 1, 'reason': 1, 'mask': 28, 'cmd_id': 18, 'cmd_seq': 21, 'a': 0, 'b': 0, 'name': 'MOTION_END'}",
+  "{'t_ms': 3445, 'event': 1, 'reason': 1, 'mask': 192, 'cmd_id': 19, 'cmd_seq': 23, 'a': 1, 'b': 0, 'name': 'MOTION_END'}",
+  "{'t_ms': 3445, 'event': 5, 'reason': 0, 'mask': 0, 'cmd_id': 0, 'cmd_seq': 0, 'a': 3, 'b': 2, 'name': 'STATE_CHANGE'}",
+  "{'t_ms': 4105, 'event': 5, 'reason': 0, 'mask': 0, 'cmd_id': 0, 'cmd_seq': 0, 'a': 2, 'b': 3, 'name': 'STATE_CHANGE'}",
+  "{'t_ms': 4705, 'event': 1, 'reason': 7, 'mask': 128, 'cmd_id': 20, 'cmd_seq': 25, 'a': 109, 'b': 0, 'name': 'MOTION_END'}",
+  "{'t_ms': 4705, 'event': 8, 'reason': 7, 'mask': 255, 'cmd_id': 0, 'cmd_seq': 0, 'a': 40, 'b': 0, 'name': 'LINK_LOST'}",
+  "{'t_ms': 4705, 'event': 5, 'reason': 0, 'mask': 0, 'cmd_id': 0, 'cmd_seq': 0, 'a': 3, 'b': 1, 'name': 'STATE_CHANGE'}"
+ ],
+ "extra": {
+  "seated_ms": 700.804516000062
+ },
+ "when": "2026-12-02 00:33:18 UTC"
+}

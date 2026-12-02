@@ -1,0 +1,476 @@
+{
+ "id": "go_knock",
+ "title": "Stand, go forward and knock",
+ "expected": "posture stand, go 40 cm, knock 2, all accepted",
+ "observed": "tools=['posture', 'go', 'posture', 'knock']; odometry x=400 mm; knock: Knocked 2 times.",
+ "passed": true,
+ "runner_error": null,
+ "model": "claude-haiku-5-5",
+ "total_s": 10.78,
+ "first_ack_ms": 1.0,
+ "first_tool_ms": 1477.0,
+ "first_token_ms": 1391.2,
+ "first_speech_ms": 1476.8,
+ "cost_usd": 0.000973,
+ "loop_lags_ms": [],
+ "extra": {
+  "x_mm": 400.0,
+  "posture": "sit"
+ },
+ "turns": [
+  {
+   "text": "Sure, standing up. I stood up, rolled forward 40 centimetres, and knocked twice on the desk. I sat back down for the knock, since I can only tap while sitting.",
+   "spoken": [
+    "Sure, standing up.",
+    "I stood up, rolled forward 40 centimetres, and knocked twice on the desk.",
+    "I sat back down for the knock, since I can only tap while sitting."
+   ],
+   "tools": [
+    {
+     "name": "body.posture",
+     "input": {
+      "pose": "stand"
+     },
+     "t_start_ms": 1592.2,
+     "t_end_ms": 2412.8,
+     "text": "Now in posture stand.",
+     "is_error": false,
+     "image": false
+    },
+    {
+     "name": "body.go",
+     "input": {
+      "distance_cm": 40
+     },
+     "t_start_ms": 3167.0,
+     "t_end_ms": 4943.4,
+     "text": "Moved 40 cm forward. Stopped: done.",
+     "is_error": false,
+     "image": false
+    },
+    {
+     "name": "body.posture",
+     "input": {
+      "pose": "sit"
+     },
+     "t_start_ms": 5739.1,
+     "t_end_ms": 6542.7,
+     "text": "Now in posture sit.",
+     "is_error": false,
+     "image": false
+    },
+    {
+     "name": "body.knock",
+     "input": {
+      "taps": 2
+     },
+     "t_start_ms": 7213.8,
+     "t_end_ms": 9363.0,
+     "text": "Knocked 2 times.",
+     "is_error": false,
+     "image": false
+    }
+   ],
+   "ack_ms": 1.0,
+   "first_token_ms": 1391.2,
+   "first_tool_ms": 1477.0,
+   "first_speech_ms": 1476.8,
+   "end_ms": 10143.2,
+   "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 1459,
+    "cache_read_input_tokens": 24697,
+    "output_tokens": 463
+   },
+   "cost_usd": 0.00097347,
+   "num_turns": 5,
+   "requests": 5,
+   "interrupted": false,
+   "local": null,
+   "error": null,
+   "model": "claude-haiku-5-5"
+  }
+ ],
+ "events": [
+  {
+   "t": 0.0,
+   "kind": "app_start",
+   "persona": {
+    "prompt": "built-in default",
+    "expressions": "built-in names",
+    "skills": [
+     "/root/.claude/skills"
+    ]
+   },
+   "mode": "product"
+  },
+  {
+   "t": 0.536,
+   "kind": "model_connected",
+   "ms": 536,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "t": 0.536,
+   "kind": "heard",
+   "text": "Please stand up, roll forward 40 centimetres, then knock twice on the desk.",
+   "source": "voice"
+  },
+  {
+   "t": 0.538,
+   "kind": "ack",
+   "ms": 1.0
+  },
+  {
+   "t": 0.538,
+   "kind": "turn_start",
+   "prompt": "[state] Wed 10:30 | posture sit | battery 76% | crest up | role guest | body glide\nPlease stand up, roll forward 40 centimetres, then knock twice on the desk."
+  },
+  {
+   "t": 1.928,
+   "kind": "first_token",
+   "ms": 1391.2
+  },
+  {
+   "t": 2.013,
+   "kind": "speech",
+   "text": "Sure, standing up."
+  },
+  {
+   "t": 2.013,
+   "kind": "tool_intent",
+   "name": "mcp__body__posture",
+   "ms": 1477.0
+  },
+  {
+   "t": 2.103,
+   "kind": "tool_use",
+   "name": "mcp__body__posture",
+   "input": {
+    "pose": "stand"
+   },
+   "ms": 1566.2
+  },
+  {
+   "t": 2.129,
+   "kind": "tool_start",
+   "name": "body.posture",
+   "input": {
+    "pose": "stand"
+   }
+  },
+  {
+   "t": 2.949,
+   "kind": "tool_end",
+   "name": "body.posture",
+   "text": "Now in posture stand.",
+   "is_error": false,
+   "image": false,
+   "ms": 820.6
+  },
+  {
+   "t": 3.585,
+   "kind": "tool_intent",
+   "name": "mcp__body__go",
+   "ms": 3048.1
+  },
+  {
+   "t": 3.69,
+   "kind": "tool_use",
+   "name": "mcp__body__go",
+   "input": {
+    "distance_cm": 40
+   },
+   "ms": 3153.1
+  },
+  {
+   "t": 3.703,
+   "kind": "tool_start",
+   "name": "body.go",
+   "input": {
+    "distance_cm": 40
+   }
+  },
+  {
+   "t": 5.48,
+   "kind": "tool_end",
+   "name": "body.go",
+   "text": "Moved 40 cm forward. Stopped: done.",
+   "is_error": false,
+   "image": false,
+   "ms": 1776.4
+  },
+  {
+   "t": 6.178,
+   "kind": "tool_intent",
+   "name": "mcp__body__posture",
+   "ms": 5641.3
+  },
+  {
+   "t": 6.264,
+   "kind": "tool_use",
+   "name": "mcp__body__posture",
+   "input": {
+    "pose": "sit"
+   },
+   "ms": 5727.7
+  },
+  {
+   "t": 6.275,
+   "kind": "tool_start",
+   "name": "body.posture",
+   "input": {
+    "pose": "sit"
+   }
+  },
+  {
+   "t": 7.079,
+   "kind": "tool_end",
+   "name": "body.posture",
+   "text": "Now in posture sit.",
+   "is_error": false,
+   "image": false,
+   "ms": 803.6
+  },
+  {
+   "t": 7.657,
+   "kind": "tool_intent",
+   "name": "mcp__body__knock",
+   "ms": 7121.1
+  },
+  {
+   "t": 7.74,
+   "kind": "tool_use",
+   "name": "mcp__body__knock",
+   "input": {
+    "taps": 2
+   },
+   "ms": 7203.7
+  },
+  {
+   "t": 7.75,
+   "kind": "tool_start",
+   "name": "body.knock",
+   "input": {
+    "taps": 2
+   }
+  },
+  {
+   "t": 9.899,
+   "kind": "tool_end",
+   "name": "body.knock",
+   "text": "Knocked 2 times.",
+   "is_error": false,
+   "image": false,
+   "ms": 2149.2
+  },
+  {
+   "t": 10.553,
+   "kind": "speech",
+   "text": "I stood up, rolled forward 40 centimetres, and knocked twice on the desk."
+  },
+  {
+   "t": 10.658,
+   "kind": "speech",
+   "text": "I sat back down for the knock, since I can only tap while sitting."
+  },
+  {
+   "t": 10.68,
+   "kind": "result",
+   "cost_usd": 0.00097347,
+   "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 1459,
+    "cache_read_input_tokens": 24697,
+    "output_tokens": 463
+   },
+   "num_turns": 5,
+   "interrupted": false,
+   "terminal_reason": "completed"
+  },
+  {
+   "t": 10.68,
+   "kind": "turn_end",
+   "result": {
+    "text": "Sure, standing up. I stood up, rolled forward 40 centimetres, and knocked twice on the desk. I sat back down for the knock, since I can only tap while sitting.",
+    "spoken": [
+     "Sure, standing up.",
+     "I stood up, rolled forward 40 centimetres, and knocked twice on the desk.",
+     "I sat back down for the knock, since I can only tap while sitting."
+    ],
+    "ack_ms": 1.0,
+    "first_token_ms": 1391.2,
+    "first_tool_ms": 1477.0,
+    "first_speech_ms": 1476.8,
+    "end_ms": 10143.2,
+    "usage": {
+     "input_tokens": 10,
+     "cache_creation_input_tokens": 1459,
+     "cache_read_input_tokens": 24697,
+     "output_tokens": 463
+    },
+    "cost_usd": 0.00097347,
+    "num_turns": 5,
+    "requests": 5,
+    "interrupted": false,
+    "local": null,
+    "error": null,
+    "model": "claude-haiku-5-5"
+   },
+   "tools": [
+    "body.posture",
+    "body.go",
+    "body.posture",
+    "body.knock"
+   ]
+  }
+ ],
+ "audit": [
+  {
+   "ts": "2026-12-02T10:30:02.212+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__body__posture",
+   "input": {
+    "pose": "stand"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:02.231+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__posture",
+   "input": {
+    "pose": "stand"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:03.051+00:00",
+   "kind": "tool_call",
+   "tool": "posture",
+   "input": {
+    "pose": "stand"
+   },
+   "ok": true,
+   "result": "Now in posture stand."
+  },
+  {
+   "ts": "2026-12-02T10:30:03.796+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__body__go",
+   "input": {
+    "distance_cm": 40
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:03.806+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__go",
+   "input": {
+    "distance_cm": 40,
+    "turn_deg": 0,
+    "pace": "normal"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:05.582+00:00",
+   "kind": "tool_call",
+   "tool": "go",
+   "input": {
+    "distance_cm": 40
+   },
+   "ok": true,
+   "result": "Moved 40 cm forward. Stopped: done."
+  },
+  {
+   "ts": "2026-12-02T10:30:06.371+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__body__posture",
+   "input": {
+    "pose": "sit"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:06.378+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__posture",
+   "input": {
+    "pose": "sit"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:07.181+00:00",
+   "kind": "tool_call",
+   "tool": "posture",
+   "input": {
+    "pose": "sit"
+   },
+   "ok": true,
+   "result": "Now in posture sit."
+  },
+  {
+   "ts": "2026-12-02T10:30:07.845+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__body__knock",
+   "input": {
+    "taps": 2
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:07.852+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__knock",
+   "input": {
+    "taps": 2
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:10.002+00:00",
+   "kind": "tool_call",
+   "tool": "knock",
+   "input": {
+    "taps": 2
+   },
+   "ok": true,
+   "result": "Knocked 2 times."
+  }
+ ],
+ "persona": {
+  "prompt": "built-in default",
+  "expressions": "built-in names",
+  "skills": [
+   "/root/.claude/skills"
+  ]
+ },
+ "when": "2026-12-02 00:32:34 UTC"
+}

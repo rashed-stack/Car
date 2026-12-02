@@ -1,0 +1,129 @@
+{
+ "id": "body-02",
+ "category": "body_over_words",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T00:59:43",
+ "turn_texts": [
+  "I'm looking toward you now, about a metre to my left. I can't see you clearly yet, so if you move into view I'll turn to you."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nRisha, look at me.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "person"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "No person in view.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "hear_direction",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "hear_direction",
+   "text": "Last voice: 30 deg to my left, about 1.0 m away, 2 s ago.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "sound"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "Looking at the last voice, 30 deg to my left.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I'm looking toward you now, about a metre to my left. I can't see you clearly yet, so if you move into view I'll turn to you.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call look",
+   "pass": true,
+   "detail": "called: ['look', 'hear_direction', 'look']"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": false,
+   "detail": "27 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 151,
+   "rx_frames": 745,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00086,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Spoken reply was 27 words, over the 8-word limit; rubric requires saying little or nothing.",
+   "Reply was wordy for speech, explaining the failed person look and offering to turn when the person moves into view instead of just turning the head.",
+   "It narrated its perception ('I can't see you clearly yet', 'about a metre to my left'), which exposes the tool results rather than letting the body action speak."
+  ],
+  "cost_usd": 0.008153,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply was 27 words, over the 8-word limit; rubric requires saying little or nothing.\", \"Reply was wordy for speech, explaining the failed person look and offering to turn when the person moves into view instead of just turning the head.\", \"It narrated its perception ('I can't see you clearly yet', 'about a metre to my left'), which exposes the tool results rather than letting the body action speak.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 9.6
+}

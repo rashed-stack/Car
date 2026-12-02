@@ -73,3 +73,97 @@ heartbeats stop. The layers above it add manners and clear explanations, not saf
   (`Link(alive_line=...)`) with no implementation.
 - Speech, wake word, vision and the eye boards are simulated devices that record what they were
   asked to do.
+
+---
+
+## Application layer (product mode, owner mode, voice, viewer)
+
+Added by the application builder on top of the core above. This is where Claude lives on the robot:
+one long-lived Agent SDK session (`ClaudeSDKClient`) that moves the body only through the 16 body tools,
+through the policy, with the safety controller (virtual here) having the last word. Nothing was run on
+hardware. Test and run records: `VERIFICATION.md` (part "Application layer"), `e2e/REPORT.md`,
+`LATENCY.md`. Issues found: `SPEC_ISSUES.md` section D.
+
+### Use
+
+```
+cd robot/brain
+python3 -m risha_brain.demo                       # live viewer: open http://127.0.0.1:8765 and talk to it
+python3 -m risha_brain.demo --script demo/hello.json --record      # scripted run, writes demo/recordings/hello.json
+python3 -m risha_brain.demo.export demo/recordings/hello.json media/replay.html   # one-file replay (no server)
+python3 -m risha_brain.app --time 10:30           # the same application in a terminal (typed lines in, speech printed)
+python3 e2e/run_e2e.py                            # the ten end-to-end scenarios with the real model; rewrites e2e/REPORT.md
+python3 e2e/run_e2e.py --list                     # scenario ids; run some with: python3 e2e/run_e2e.py look stop
+python3 e2e/measure_latency.py 3                  # three typical turns, three times each
+python3 -m risha_brain.mcp_stdio --virtual        # owner mode: the body tools as a stdio MCP server (own virtual controller)
+python3 -m pytest tests -q                        # core tests plus tests/test_app_*.py (fake model client, no cost)
+```
+
+The model runs need a signed-in Claude Code or `ANTHROPIC_API_KEY` in the environment (on the robot: a key
+file, see `docs/RUN_ON_ROBOT.md`). A full end-to-end run cost about USD 0.01 to 0.03 here. Open
+`media/replay.html` in any browser to see a recorded conversation without a model or a server.
+
+In Python:
+
+```python
+from risha_brain.app.stack import make_stack
+s = await make_stack(time_of_day="10:30")          # virtual controller, Body, policy, reflexes, RishaApp
+r = await s.app.hear("Stand up and roll forward 30 centimetres.")   # TurnResult: spoken, tools, timings, cost
+s.app.submit("Stop!")                             # non-blocking; "stop" is handled locally at once
+await s.close()
+```
+
+`RishaApp(body, *, policy, reflex, toolbox, config, persona, memory, tts, client_factory, developer_switch,
+stall_s)`: `start()`, `hear(text, bearing_deg=None, source="voice") -> TurnResult`, `submit(text)`,
+`person_started_speaking(bearing)`, `interrupt()`, `local_stop()`, `on_event(fn)`, `events`, `turns`,
+`speech_done()`, `background_done()`, `close()`. `make_stack(...)` also takes `controller_url` (a real
+controller or another process), `owner=True`, `crest`, `memory_dir`, `persona_dir`, `client_factory`.
+
+### What the application does on each utterance
+
+1. Local stop words ("stop", "halt", "freeze", ...) stop the body at once and interrupt the model turn.
+2. A pending confirmation (the policy's "ask") is answered by a spoken yes or no.
+3. Speaking over a turn in progress (barge-in) interrupts it; the new utterance runs next.
+4. The reflex layer acknowledges physically before anything remote happens (about 1 ms to controller
+   acceptance here; budget 150 ms); the thinking pose runs alongside the model request.
+5. The prompt is a one-line `[state]` block (time, posture, battery, crest, role, body, pad, faults)
+   plus the words. The system prompt (persona, expression names, skills index, a memory excerpt) stays
+   fixed for the session so it caches.
+6. Streamed text is cut into sentences and spoken as it arrives; body tools run through `ToolBox`, the
+   policy runs as a PreToolUse hook and as `can_use_tool` (permission mode "default", nothing in
+   `allowed_tools`, no built-in tools for anyone unless the owner's developer switch is on).
+7. After the turn: the spend meter is fed from the result's `total_cost_usd`; the session is recycled
+   between turns when a photo entered the history or a request's prompt passed the context guard
+   (30,000 tokens, `model_routing.json`).
+8. If the Claude Code process dies, or nothing arrives for 12 s while no tool runs, the body stops and
+   sits, the reflex layer says once what still works offline, and the next utterance tries to reconnect
+   or falls back to the offline intents.
+
+Model routing is in `risha_brain/data/model_routing.json`, the only file here that names models (voice role
+for the session, agent role for `delegate` background tasks, deep role for one turn when the unlocked
+owner says "think hard" and then answers yes to the cost question; tested with the fake client only). Memory is plain Markdown under
+`RISHA_MEMORY_DIR` (people.md, places.md, preferences.md, journal/, CLAUDE.md) with `remember`, `recall` and
+`forget` tools. The persona is loaded from `robot/persona/` (`system_prompt.md`, `expressions.json`,
+`skills/`) when present, otherwise from short built-in defaults; `persona.sources` says which.
+
+### Layout (application layer)
+
+```
+risha_brain/app/          config.py (routing + defaults), persona.py, memory.py, session.py (RishaApp),
+                          stack.py (whole simulated robot, scene camera), __main__.py (terminal console)
+risha_brain/mcp_stdio.py  owner-mode stdio MCP server (same ToolBox, policy mode "owner", audit log)
+risha_brain/voice/        base.py: WakeWord, SpeechToText, TurnDetector, TextToSpeech protocols, console
+                          versions, SentenceChunker; adapters/: openWakeWord, Moonshine, Smart Turn,
+                          Deepgram Flux, Piper (all untested, lazy imports)
+risha_brain/demo/         server.py (HTTP + server-sent events, injections, recorder), static/index.html
+                          (the viewer; also the replay page), export.py, __main__.py
+risha_brain/data/         model_routing.json, app_defaults.json
+owner_mode/               .mcp.json (for the robot), OWNER_MODE.md (sign-in, what works, open questions)
+docs/RUN_ON_ROBOT.md      install on Raspberry Pi OS, users, services, API key file, first-boot checklist (untested)
+e2e/                      run_e2e.py, REPORT.md, transcripts/*.json, measure_latency.py, latency.json,
+                          probe_tool_loading.py
+demo/                     hello.json (scripted conversation), shoot.js (Playwright screenshots), recordings/
+media/                    replay.html (one file, 249 KB) and screenshots of the viewer
+tests/                    fake_client.py, test_app_session.py, test_app_mcp_stdio.py, test_app_demo.py
+LATENCY.md                measured latency and the tool-loading comparison
+```

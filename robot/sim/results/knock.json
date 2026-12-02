@@ -1,0 +1,80 @@
+{
+ "pose": {
+  "N1_deg": 68.00000234667934,
+  "N2_deg": 64.99997584166775,
+  "H2_deg": 36.999975841667826,
+  "tip_xyz_mm": [
+   154.65403652982144,
+   -7.5738596361161224e-06,
+   7.827660089853861
+  ]
+ },
+ "rows": {
+  "knock_cap_0.48": {
+   "N1_speed_deg_s": 150.00000699057244,
+   "N1_force_limit_Nm": 0.48,
+   "peak_N": 31.403498730250316,
+   "steady_N": 9.068509397579295,
+   "body_lifted": false
+  },
+  "neck_default_cap_50pct": {
+   "N1_speed_deg_s": 150.00000699057244,
+   "N1_force_limit_Nm": 1.47,
+   "peak_N": 51.65981525793531,
+   "steady_N": 12.97362598747269,
+   "body_lifted": false
+  },
+  "knock_cap_0.48_at_20pct_speed": {
+   "N1_speed_deg_s": 30.000001398114488,
+   "N1_force_limit_Nm": 0.48,
+   "peak_N": 17.82773109350218,
+   "steady_N": 7.639445934642997,
+   "body_lifted": false
+  }
+ },
+ "spec": {
+  "where": "Bill tip during a knock",
+  "limit": "N1 torque-limited to 0.48 N-m during the tap, plus up to 0.47 N-m from the weight of the outstretched neck",
+  "lever_mm": 117,
+  "force_N": 8.0
+ },
+ "note": "Peak depends on the bill contact stiffness (TPU tip modelled with a 10 ms contact time constant, an estimate).",
+ "claims": [
+  {
+   "claim": "Knock: bill tip force, steady press with N1 capped at 0.48 N-m (N)",
+   "spec": 8.0,
+   "sim": 9.068509397579295,
+   "unit": "",
+   "diff": 0.13356367469741182,
+   "verdict": "agrees",
+   "reason": ""
+  },
+  {
+   "claim": "Knock: bill tip peak force at the tap (N)",
+   "spec": 8.0,
+   "sim": 31.403498730250316,
+   "unit": "",
+   "diff": 2.9254373412812895,
+   "verdict": "disagrees",
+   "reason": "impact at the 150 deg/s N1 speed cap; the torque cap does not limit the momentum of the head and the reflected rotor inertia (0.028 kg m2, unverified); contact stiffness assumed"
+  },
+  {
+   "claim": "Knock peak force with N1 slowed to 30 deg/s for the tap (N)",
+   "spec": 8.0,
+   "sim": 17.82773109350218,
+   "unit": "",
+   "diff": 1.2284663866877725,
+   "verdict": "disagrees",
+   "reason": "same cap, 20% of the speed cap"
+  },
+  {
+   "claim": "Knock without the 0.48 N-m knock cap (50% neck cap): steady force (N)",
+   "spec": 8.0,
+   "sim": 12.97362598747269,
+   "unit": "",
+   "diff": 0.6217032484340863,
+   "verdict": "disagrees",
+   "reason": ""
+  }
+ ]
+}

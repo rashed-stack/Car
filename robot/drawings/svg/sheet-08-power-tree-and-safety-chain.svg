@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" data-sheet="08" data-title="Power tree and safety chain">
+<title>Risha drawing 08: Power tree and safety chain</title>
+<style>
+.border{stroke:#000;stroke-width:.7;fill:none}.trim{stroke:#999;stroke-width:.1;fill:none}
+.thin{stroke:#000;stroke-width:.25;fill:none}.thick{stroke:#000;stroke-width:.5;fill:none}
+.tbf{stroke:#000;stroke-width:.5}.hair{stroke:#555;stroke-width:.13;fill:none}
+.hid{stroke:#000;stroke-width:.18;fill:none;stroke-dasharray:2 1}
+.ctr{stroke:#000;stroke-width:.18;fill:none;stroke-dasharray:8 1.5 1 1.5}
+.dimx{stroke:#0B5FA5;stroke-width:.2;fill:none}.lead{stroke:#0B5FA5;stroke-width:.2;fill:none}
+.ah{fill:#0B5FA5;stroke:none}.ahk{fill:#000;stroke:none}.dot{fill:#0B5FA5;stroke:none}
+.bal{stroke:#0B5FA5;stroke-width:.25;fill:#fff}.acc{stroke:#0B5FA5;stroke-width:.3;fill:none}
+.accd{stroke:#0B5FA5;stroke-width:.3;fill:none;stroke-dasharray:2.5 1.2}
+.accf{fill:#0B5FA5;fill-opacity:.12;stroke:#0B5FA5;stroke-width:.25}
+.fov{fill:#0B5FA5;fill-opacity:.08;stroke:#0B5FA5;stroke-width:.2;stroke-dasharray:2 1}
+.box{stroke:#000;stroke-width:.25;fill:#fff}.boxg{stroke:#000;stroke-width:.25;fill:#eee}
+.blk{stroke:#000;stroke-width:.35;fill:#fff}.blkg{stroke:#000;stroke-width:.35;fill:#f1f1f1}
+.wire{stroke:#000;stroke-width:.35;fill:none}.wirea{stroke:#0B5FA5;stroke-width:.45;fill:none}
+.wired{stroke:#000;stroke-width:.35;fill:none;stroke-dasharray:2 1}
+.cut{stroke:#000;stroke-width:.35;fill:url(#hatch)}.cutg{stroke:#000;stroke-width:.3;fill:#ddd}
+.silw{fill:#fff;stroke:none}.pv-outline{stroke:#000;stroke-width:.4;fill:none;stroke-linejoin:round}
+.pv-sharp{stroke:#000;stroke-width:.2;fill:none;stroke-linejoin:round}.pv-smooth{stroke:#888;stroke-width:.12;fill:none}
+.cv-outline{stroke:#000;fill:none;stroke-linejoin:round;stroke-linecap:round}.cv-sharp{stroke:#000;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.cv-smooth{stroke:#999;fill:none}.ghost{stroke:#9a9a9a !important}.ghostacc{stroke:#0B5FA5 !important}
+.thead{fill:#ececec;stroke:none}.tframe{stroke:#000;stroke-width:.35;fill:none}.tgrid{stroke:#000;stroke-width:.15;fill:none}
+text{font-family:Liberation Sans, Arial, Helvetica, sans-serif;fill:#000}.td{fill:#0B5FA5}.tl{fill:#0B5FA5}.tb{fill:#0B5FA5;font-weight:bold}.tsm{fill:#444}.ta{fill:#0B5FA5}
+</style>
+<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><rect width="2" height="2" fill="#fff"/><line x1="0" y1="0" x2="0" y2="2" stroke="#000" stroke-width=".18"/></pattern></defs>
+<rect width="420" height="297" fill="#fff"/>
+<rect class="accd" x="24.00" y="13.00" width="234.00" height="98.00"/>
+<text class="t" x="26.00" y="18.00" font-size="4.00" text-anchor="start" style="font-weight:bold;fill:#0B5FA5;">CORE</text>
+<rect class="accd" x="24.00" y="120.00" width="234.00" height="82.00"/>
+<text class="t" x="26.00" y="125.00" font-size="4.00" text-anchor="start" style="font-weight:bold;fill:#0B5FA5;">GLIDE UNDERCARRIAGE</text>
+<line class="thick" x1="24.00" y1="115.50" x2="258.00" y2="115.50"/>
+<text class="ta" x="141.00" y="119.00" font-size="3.50" text-anchor="middle">KEEL: pins 1-2 VBAT, 3-4 GND, 5 DOCK_IN, 9 MOTOR_ENABLE, 14 PACK_NTC</text>
+<rect class="blk" x="28.00" y="22.00" width="44.00" height="14.00"/>
+<text class="t" x="50.00" y="27.95" font-size="3.50" text-anchor="middle" style="font-weight:bold;">USB-C port (stern)</text>
+<text class="tsm" x="50.00" y="31.98" font-size="3.50" text-anchor="middle">PD sink</text>
+<rect class="blk" x="28.00" y="44.00" width="44.00" height="22.00"/>
+<text class="t" x="50.00" y="51.94" font-size="3.50" text-anchor="middle" style="font-weight:bold;">Charger</text>
+<text class="tsm" x="50.00" y="55.96" font-size="3.50" text-anchor="middle">IP2368 class, 2.0 A, 0 to</text>
+<text class="tsm" x="50.00" y="59.99" font-size="3.50" text-anchor="middle">45 C</text>
+<polyline class="wire" points="50.00,36.00 50.00,44.00"/>
+<polygon class="ahk" points="50.00,44.00 49.30,41.80 50.70,41.80"/>
+<polyline class="wirea" points="124.00,24.00 124.00,104.00"/>
+<text class="ta" x="125.50" y="108.00" font-size="3.50" text-anchor="start" data-expr="S[&quot;power&quot;][&quot;rails&quot;][0][&quot;V&quot;]" data-fmt="VBAT {} V" data-nd="1">VBAT 9.0-12.6 V</text>
+<polyline class="wirea" points="72.00,55.00 124.00,55.00"/>
+<text class="ta" x="76.00" y="53.50" font-size="3.50" text-anchor="start">charge / power path</text>
+<rect class="blk" x="154.00" y="20.00" width="28.00" height="14.00"/>
+<text class="t" x="168.00" y="27.96" font-size="3.50" text-anchor="middle" style="font-weight:bold;"></text>
+<text class="t" x="168.00" y="26.00" font-size="3.50" text-anchor="middle" style="font-weight:bold;">5V1_PI</text>
+<text class="tsm" x="168.00" y="31.00" font-size="3.50" text-anchor="middle" data-expr="fnum(S[&quot;power&quot;][&quot;rails&quot;][1][&quot;V&quot;]) + &quot; V, &quot; + fnum(S[&quot;power&quot;][&quot;rails&quot;][1][&quot;A&quot;]) + &quot; A&quot;" data-fmt="{}" data-nd="1">5.1 V, 5 A</text>
+<rect class="blk" x="129.00" y="21.00" width="20.00" height="12.00"/>
+<text class="t" x="139.00" y="27.96" font-size="3.50" text-anchor="middle" style="font-weight:bold;">e-fuse</text>
+<polyline class="wire" points="124.00,27.00 129.00,27.00"/>
+<polygon class="ahk" points="129.00,27.00 126.80,27.70 126.80,26.30"/>
+<polyline class="wire" points="149.00,27.00 154.00,27.00"/>
+<polygon class="ahk" points="154.00,27.00 151.80,27.70 151.80,26.30"/>
+<rect class="blkg" x="192.00" y="20.00" width="62.00" height="14.00"/>
+<text class="t" x="223.00" y="27.96" font-size="3.50" text-anchor="middle" style="font-weight:bold;">Raspberry Pi 5</text>
+<polyline class="wire" points="182.00,27.00 192.00,27.00"/>
+<polygon class="ahk" points="192.00,27.00 189.80,27.70 189.80,26.30"/>
+<rect class="blk" x="132.00" y="38.00" width="50.00" height="14.00"/>
+<text class="t" x="157.00" y="45.96" font-size="3.50" text-anchor="middle" style="font-weight:bold;"></text>
+<text class="t" x="157.00" y="44.00" font-size="3.50" text-anchor="middle" style="font-weight:bold;">5V_LOGIC</text>
+<text class="tsm" x="157.00" y="49.00" font-size="3.50" text-anchor="middle" data-expr="fnum(S[&quot;power&quot;][&quot;rails&quot;][3][&quot;V&quot;]) + &quot; V, &quot; + fnum(S[&quot;power&quot;][&quot;rails&quot;][3][&quot;A&quot;]) + &quot; A&quot;" data-fmt="{}" data-nd="1">5 V, 3 A</text>
+<polyline class="wire" points="124.00,45.00 132.00,45.00"/>
+<polygon class="ahk" points="132.00,45.00 129.80,45.70 129.80,44.30"/>
+<rect class="blkg" x="192.00" y="38.00" width="62.00" height="14.00"/>
+<text class="t" x="223.00" y="43.95" font-size="3.50" text-anchor="middle" style="font-weight:bold;">Head hub, mics*, camera*, amplifier,</text>
+<text class="t" x="223.00" y="47.98" font-size="3.50" text-anchor="middle" style="font-weight:bold;">eyes, sensors, LEDs</text>
+<polyline class="wire" points="182.00,45.00 192.00,45.00"/>
+<polygon class="ahk" points="192.00,45.00 189.80,45.70 189.80,44.30"/>
+<rect class="blk" x="132.00" y="60.00" width="50.00" height="14.00"/>
+<text class="t" x="157.00" y="67.96" font-size="3.50" text-anchor="middle" style="font-weight:bold;"></text>
+<text class="t" x="157.00" y="66.00" font-size="3.50" text-anchor="middle" style="font-weight:bold;">5V_SERVO</text>
+<text class="tsm" x="157.00" y="71.00" font-size="3.50" text-anchor="middle" data-expr="fnum(S[&quot;power&quot;][&quot;rails&quot;][2][&quot;V&quot;]) + &quot; V, &quot; + fnum(S[&quot;power&quot;][&quot;rails&quot;][2][&quot;A&quot;]) + &quot; A&quot;" data-fmt="{}" data-nd="1">5 V, 3 A</text>
+<polyline class="wire" points="124.00,67.00 132.00,67.00"/>
+<polygon class="ahk" points="132.00,67.00 129.80,67.70 129.80,66.30"/>
+<text class="tsm" x="193.00" y="36.50" font-size="3.50" text-anchor="start">* through the crest switches (sheet 10)</text>
+<rect class="blk" x="192.00" y="58.00" width="30.00" height="18.00"/>
+<text class="t" x="207.00" y="65.95" font-size="3.50" text-anchor="middle" style="font-weight:bold;">Gate G1</text>
+<text class="tsm" x="207.00" y="69.98" font-size="3.50" text-anchor="middle">spine switch</text>
+<rect class="blkg" x="226.00" y="58.00" width="28.00" height="18.00"/>
+<text class="t" x="240.00" y="67.96" font-size="3.50" text-anchor="middle" style="font-weight:bold;">H1, H2, H3, T1</text>
+<polyline class="wire" points="182.00,67.00 192.00,67.00"/>
+<polygon class="ahk" points="192.00,67.00 189.80,67.70 189.80,66.30"/>
+<polyline class="wire" points="222.00,67.00 226.00,67.00"/>
+<polygon class="ahk" points="226.00,67.00 223.80,67.70 223.80,66.30"/>
+<rect class="blk" x="192.00" y="82.00" width="30.00" height="18.00"/>
+<text class="t" x="207.00" y="89.95" font-size="3.50" text-anchor="middle" style="font-weight:bold;">Gate G2</text>
+<text class="tsm" x="207.00" y="93.97" font-size="3.50" text-anchor="middle">spine switch</text>
+<rect class="blkg" x="226.00" y="82.00" width="28.00" height="18.00"/>
+<text class="t" x="240.00" y="89.95" font-size="3.50" text-anchor="middle" style="font-weight:bold;">N1, N2</text>
+<text class="tsm" x="240.00" y="93.97" font-size="3.50" text-anchor="middle">pack voltage</text>
+<polyline class="wire" points="124.00,91.00 192.00,91.00"/>
+<polygon class="ahk" points="192.00,91.00 189.80,91.70 189.80,90.30"/>
+<polyline class="wire" points="222.00,91.00 226.00,91.00"/>
+<polygon class="ahk" points="226.00,91.00 223.80,91.70 223.80,90.30"/>
+<text class="ta" x="130.00" y="89.50" font-size="3.50" text-anchor="start">VBAT direct</text>
+<rect class="blk" x="28.00" y="130.00" width="46.00" height="22.00"/>
+<text class="t" x="51.00" y="137.94" font-size="3.50" text-anchor="middle" style="font-weight:bold;">Charging pad 15 V</text>
+<text class="tsm" x="51.00" y="141.96" font-size="3.50" text-anchor="middle">dead until magnet and</text>
+<text class="tsm" x="51.00" y="145.99" font-size="3.50" text-anchor="middle">identity check; e-fuse 3 A</text>
+<rect class="blk" x="28.00" y="160.00" width="46.00" height="14.00"/>
+<text class="t" x="51.00" y="165.95" font-size="3.50" text-anchor="middle" style="font-weight:bold;">Belly contacts</text>
+<text class="tsm" x="51.00" y="169.97" font-size="3.50" text-anchor="middle">disc and ring</text>
+<polyline class="wire" points="51.00,152.00 51.00,160.00"/>
+<polygon class="ahk" points="51.00,160.00 50.30,157.80 51.70,157.80"/>
+<polyline class="wire" points="74.00,167.00 78.00,167.00 78.00,62.00 72.00,62.00"/>
+<polygon class="ahk" points="72.00,62.00 74.20,61.30 74.20,62.70"/>
+<text class="ta" x="79.50" y="104.00" font-size="3.50" text-anchor="start">DOCK_IN, pin 5</text>
+<rect class="blk" x="84.00" y="150.00" width="40.00" height="24.00"/>
+<text class="t" x="104.00" y="158.94" font-size="3.50" text-anchor="middle" style="font-weight:bold;">L pack 3S1P</text>
+<text class="tsm" x="104.00" y="162.96" font-size="3.50" text-anchor="middle">54 Wh, 9.0-12.6 V;</text>
+<text class="tsm" x="104.00" y="166.99" font-size="3.50" text-anchor="middle">thermistor to pin 14</text>
+<rect class="blk" x="112.00" y="130.00" width="24.00" height="12.00"/>
+<text class="t" x="124.00" y="136.96" font-size="3.50" text-anchor="middle" style="font-weight:bold;">Fuse 7.5 A</text>
+<polyline class="wire" points="104.00,150.00 104.00,136.00 112.00,136.00"/>
+<polyline class="wirea" points="124.00,130.00 124.00,104.00"/>
+<polygon class="ah" points="124.00,104.00 124.70,106.20 123.30,106.20"/>
+<text class="ta" x="126.00" y="127.00" font-size="3.50" text-anchor="start">pins 1-2</text>
+<rect class="blk" x="142.00" y="150.00" width="40.00" height="24.00"/>
+<text class="t" x="162.00" y="156.92" font-size="3.50" text-anchor="middle" style="font-weight:bold;">Gate G3: rail switch</text>
+<text class="tsm" x="162.00" y="160.95" font-size="3.50" text-anchor="middle">closed only while</text>
+<text class="tsm" x="162.00" y="164.97" font-size="3.50" text-anchor="middle">MOTOR_ENABLE is</text>
+<text class="tsm" x="162.00" y="169.00" font-size="3.50" text-anchor="middle">high</text>
+<polyline class="wire" points="124.00,162.00 142.00,162.00"/>
+<polygon class="ahk" points="142.00,162.00 139.80,162.70 139.80,161.30"/>
+<rect class="blkg" x="192.00" y="128.00" width="62.00" height="14.00"/>
+<text class="t" x="223.00" y="135.96" font-size="3.50" text-anchor="middle" style="font-weight:bold;">Hip servos HL, HR (VBAT)</text>
+<rect class="blk" x="192.00" y="150.00" width="62.00" height="14.00"/>
+<text class="t" x="223.00" y="157.96" font-size="3.50" text-anchor="middle" style="font-weight:bold;"></text>
+<text class="t" x="223.00" y="156.00" font-size="3.50" text-anchor="middle" style="font-weight:bold;">Boost stage</text>
+<text class="tsm" x="223.00" y="161.00" font-size="3.50" text-anchor="middle" data-expr="fnum(S[&quot;power&quot;][&quot;rails&quot;][4][&quot;V&quot;]) + &quot; V, &quot; + fnum(S[&quot;power&quot;][&quot;rails&quot;][4][&quot;A&quot;]) + &quot; A&quot;" data-fmt="{}" data-nd="1">18 V, 2.5 A</text>
+<rect class="blkg" x="192.00" y="172.00" width="62.00" height="14.00"/>
+<text class="t" x="223.00" y="179.96" font-size="3.50" text-anchor="middle" style="font-weight:bold;">Hub motors DL, DR</text>
+<polyline class="wire" points="182.00,156.00 186.00,156.00 186.00,135.00 192.00,135.00"/>
+<polygon class="ahk" points="192.00,135.00 189.80,135.70 189.80,134.30"/>
+<polyline class="wire" points="182.00,157.00 192.00,157.00"/>
+<polygon class="ahk" points="192.00,157.00 189.80,157.70 189.80,156.30"/>
+<polyline class="wire" points="223.00,164.00 223.00,172.00"/>
+<polygon class="ahk" points="223.00,172.00 222.30,169.80 223.70,169.80"/>
+<rect class="blk" x="142.00" y="182.00" width="40.00" height="18.00"/>
+<text class="t" x="162.00" y="189.95" font-size="3.50" text-anchor="middle" style="font-weight:bold;">Hold-up 0.33 F</text>
+<text class="tsm" x="162.00" y="193.97" font-size="3.50" text-anchor="middle">about 10 J, one sit</text>
+<polyline class="wire" points="162.00,182.00 162.00,174.00"/>
+<text class="t" x="26.00" y="208.00" font-size="4.00" text-anchor="start" style="font-weight:bold;fill:#0B5FA5;">SAFETY CHAIN</text>
+<rect class="blk" x="28.00" y="213.00" width="44.00" height="18.00"/>
+<text class="t" x="50.00" y="220.95" font-size="3.50" text-anchor="middle" style="font-weight:bold;">Stop button</text>
+<text class="tsm" x="50.00" y="224.97" font-size="3.50" text-anchor="middle">hardware, stern</text>
+<rect class="blk" x="28.00" y="235.00" width="44.00" height="14.00"/>
+<text class="t" x="50.00" y="240.95" font-size="3.50" text-anchor="middle" style="font-weight:bold;">Spine (RP2350)</text>
+<text class="tsm" x="50.00" y="244.97" font-size="3.50" text-anchor="middle">drives the gates</text>
+<rect class="blk" x="96.00" y="221.00" width="48.00" height="18.00"/>
+<text class="t" x="120.00" y="228.95" font-size="3.50" text-anchor="middle" style="font-weight:bold;">G1 opens</text>
+<text class="tsm" x="120.00" y="232.97" font-size="3.50" text-anchor="middle">5 V small-servo rail</text>
+<rect class="blk" x="150.00" y="221.00" width="48.00" height="18.00"/>
+<text class="t" x="174.00" y="228.95" font-size="3.50" text-anchor="middle" style="font-weight:bold;">G2 opens</text>
+<text class="tsm" x="174.00" y="232.97" font-size="3.50" text-anchor="middle">pack-voltage neck-servo rail</text>
+<rect class="blk" x="204.00" y="221.00" width="48.00" height="18.00"/>
+<text class="t" x="228.00" y="226.94" font-size="3.50" text-anchor="middle" style="font-weight:bold;">G3 opens</text>
+<text class="tsm" x="228.00" y="230.96" font-size="3.50" text-anchor="middle">MOTOR_ENABLE:</text>
+<text class="tsm" x="228.00" y="234.99" font-size="3.50" text-anchor="middle">undercarriage rail</text>
+<polyline class="wirea" points="72.00,219.00 246.00,219.00"/>
+<polyline class="wirea" points="120.00,219.00 120.00,221.00"/>
+<polygon class="ah" points="120.00,221.00 119.30,218.80 120.70,218.80"/>
+<polyline class="wirea" points="174.00,219.00 174.00,221.00"/>
+<polygon class="ah" points="174.00,221.00 173.30,218.80 174.70,218.80"/>
+<polyline class="wirea" points="228.00,219.00 228.00,221.00"/>
+<polygon class="ah" points="228.00,221.00 227.30,218.80 228.70,218.80"/>
+<polyline class="wire" points="72.00,243.00 228.00,243.00"/>
+<polyline class="wire" points="120.00,243.00 120.00,239.00"/>
+<polygon class="ahk" points="120.00,239.00 120.70,241.20 119.30,241.20"/>
+<polyline class="wire" points="174.00,243.00 174.00,239.00"/>
+<polygon class="ahk" points="174.00,239.00 174.70,241.20 173.30,241.20"/>
+<polyline class="wire" points="228.00,243.00 228.00,239.00"/>
+<polygon class="ahk" points="228.00,239.00 228.70,241.20 227.30,241.20"/>
+<rect class="thead" x="264.00" y="16.00" width="144.00" height="4.65"/>
+<text class="th" x="264.75" y="19.48" font-size="3.50" text-anchor="start" style="font-weight:bold;">Load (W, estimate)</text>
+<text class="th" x="369.25" y="19.48" font-size="3.50" text-anchor="end" style="font-weight:bold;">Idle</text>
+<text class="th" x="387.25" y="19.48" font-size="3.50" text-anchor="end" style="font-weight:bold;">Talk</text>
+<text class="th" x="407.25" y="19.48" font-size="3.50" text-anchor="end" style="font-weight:bold;">Move</text>
+<text class="t" x="264.75" y="24.13" font-size="3.50" text-anchor="start">Raspberry Pi 5 (wake word, detector, Wi-Fi, agent</text>
+<text class="t" x="264.75" y="27.98" font-size="3.50" text-anchor="start">process)</text>
+<text class="t" x="369.25" y="24.13" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][0][&quot;idle&quot;]" data-fmt="{}" data-nd="2">4.5</text>
+<text class="t" x="387.25" y="24.13" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][0][&quot;conversing&quot;]" data-fmt="{}" data-nd="2">5.5</text>
+<text class="t" x="407.25" y="24.13" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][0][&quot;moving&quot;]" data-fmt="{}" data-nd="2">6.5</text>
+<text class="t" x="264.75" y="32.63" font-size="3.50" text-anchor="start">Microphone array and DSP</text>
+<text class="t" x="369.25" y="32.63" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][1][&quot;idle&quot;]" data-fmt="{}" data-nd="2">0.5</text>
+<text class="t" x="387.25" y="32.63" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][1][&quot;conversing&quot;]" data-fmt="{}" data-nd="2">0.5</text>
+<text class="t" x="407.25" y="32.63" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][1][&quot;moving&quot;]" data-fmt="{}" data-nd="2">0.5</text>
+<text class="t" x="264.75" y="37.28" font-size="3.50" text-anchor="start">Camera</text>
+<text class="t" x="369.25" y="37.28" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][2][&quot;idle&quot;]" data-fmt="{}" data-nd="2">0.3</text>
+<text class="t" x="387.25" y="37.28" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][2][&quot;conversing&quot;]" data-fmt="{}" data-nd="2">1</text>
+<text class="t" x="407.25" y="37.28" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][2][&quot;moving&quot;]" data-fmt="{}" data-nd="2">1</text>
+<text class="t" x="264.75" y="41.93" font-size="3.50" text-anchor="start">Eyes (two AMOLED boards)</text>
+<text class="t" x="369.25" y="41.93" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][3][&quot;idle&quot;]" data-fmt="{}" data-nd="2">0.6</text>
+<text class="t" x="387.25" y="41.93" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][3][&quot;conversing&quot;]" data-fmt="{}" data-nd="2">0.8</text>
+<text class="t" x="407.25" y="41.93" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][3][&quot;moving&quot;]" data-fmt="{}" data-nd="2">0.8</text>
+<text class="t" x="264.75" y="46.58" font-size="3.50" text-anchor="start">Spine controller and USB hub</text>
+<text class="t" x="369.25" y="46.58" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][4][&quot;idle&quot;]" data-fmt="{}" data-nd="2">0.3</text>
+<text class="t" x="387.25" y="46.58" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][4][&quot;conversing&quot;]" data-fmt="{}" data-nd="2">0.35</text>
+<text class="t" x="407.25" y="46.58" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][4][&quot;moving&quot;]" data-fmt="{}" data-nd="2">0.5</text>
+<text class="t" x="264.75" y="51.23" font-size="3.50" text-anchor="start">Depth, cliff and inertial sensors</text>
+<text class="t" x="369.25" y="51.23" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][5][&quot;idle&quot;]" data-fmt="{}" data-nd="2">0.1</text>
+<text class="t" x="387.25" y="51.23" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][5][&quot;conversing&quot;]" data-fmt="{}" data-nd="2">0.35</text>
+<text class="t" x="407.25" y="51.23" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][5][&quot;moving&quot;]" data-fmt="{}" data-nd="2">0.65</text>
+<text class="t" x="264.75" y="55.88" font-size="3.50" text-anchor="start">Amplifier and speaker</text>
+<text class="t" x="369.25" y="55.88" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][6][&quot;idle&quot;]" data-fmt="{}" data-nd="2">0.05</text>
+<text class="t" x="387.25" y="55.88" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][6][&quot;conversing&quot;]" data-fmt="{}" data-nd="2">0.8</text>
+<text class="t" x="407.25" y="55.88" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][6][&quot;moving&quot;]" data-fmt="{}" data-nd="2">0.3</text>
+<text class="t" x="264.75" y="60.53" font-size="3.50" text-anchor="start">LEDs</text>
+<text class="t" x="369.25" y="60.53" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][7][&quot;idle&quot;]" data-fmt="{}" data-nd="2">0.1</text>
+<text class="t" x="387.25" y="60.53" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][7][&quot;conversing&quot;]" data-fmt="{}" data-nd="2">0.3</text>
+<text class="t" x="407.25" y="60.53" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][7][&quot;moving&quot;]" data-fmt="{}" data-nd="2">0.3</text>
+<text class="t" x="264.75" y="65.18" font-size="3.50" text-anchor="start">Fan</text>
+<text class="t" x="369.25" y="65.18" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][8][&quot;idle&quot;]" data-fmt="{}" data-nd="2">0</text>
+<text class="t" x="387.25" y="65.18" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][8][&quot;conversing&quot;]" data-fmt="{}" data-nd="2">0.2</text>
+<text class="t" x="407.25" y="65.18" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][8][&quot;moving&quot;]" data-fmt="{}" data-nd="2">0.4</text>
+<text class="t" x="264.75" y="69.83" font-size="3.50" text-anchor="start">Head and tail servos (four XL330)</text>
+<text class="t" x="369.25" y="69.83" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][9][&quot;idle&quot;]" data-fmt="{}" data-nd="2">0.4</text>
+<text class="t" x="387.25" y="69.83" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][9][&quot;conversing&quot;]" data-fmt="{}" data-nd="2">1.2</text>
+<text class="t" x="407.25" y="69.83" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][9][&quot;moving&quot;]" data-fmt="{}" data-nd="2">0.8</text>
+<text class="t" x="264.75" y="74.48" font-size="3.50" text-anchor="start">Converter loss, 10% of the rows above</text>
+<text class="t" x="369.25" y="74.48" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][10][&quot;idle&quot;]" data-fmt="{}" data-nd="2">0.69</text>
+<text class="t" x="387.25" y="74.48" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][10][&quot;conversing&quot;]" data-fmt="{}" data-nd="2">1.1</text>
+<text class="t" x="407.25" y="74.48" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][10][&quot;moving&quot;]" data-fmt="{}" data-nd="2">1.18</text>
+<text class="t" x="264.75" y="79.13" font-size="3.50" text-anchor="start">Neck servos N1 and N2 (direct from the pack)</text>
+<text class="t" x="369.25" y="79.13" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][11][&quot;idle&quot;]" data-fmt="{}" data-nd="2">0.3</text>
+<text class="t" x="387.25" y="79.13" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][11][&quot;conversing&quot;]" data-fmt="{}" data-nd="2">1</text>
+<text class="t" x="407.25" y="79.13" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][11][&quot;moving&quot;]" data-fmt="{}" data-nd="2">1.2</text>
+<text class="t" x="264.75" y="83.78" font-size="3.50" text-anchor="start">Hip servos (rail off when seated)</text>
+<text class="t" x="369.25" y="83.78" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][12][&quot;idle&quot;]" data-fmt="{}" data-nd="2">0</text>
+<text class="t" x="387.25" y="83.78" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][12][&quot;conversing&quot;]" data-fmt="{}" data-nd="2">0</text>
+<text class="t" x="407.25" y="83.78" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][12][&quot;moving&quot;]" data-fmt="{}" data-nd="2">1.6</text>
+<text class="t" x="264.75" y="88.43" font-size="3.50" text-anchor="start">Hub motors and 18 V boost stage (rail off when seated)</text>
+<text class="t" x="369.25" y="88.43" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][13][&quot;idle&quot;]" data-fmt="{}" data-nd="2">0</text>
+<text class="t" x="387.25" y="88.43" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][13][&quot;conversing&quot;]" data-fmt="{}" data-nd="2">0</text>
+<text class="t" x="407.25" y="88.43" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_table_W&quot;][13][&quot;moving&quot;]" data-fmt="{}" data-nd="2">3.5</text>
+<text class="t" x="264.75" y="93.08" font-size="3.50" text-anchor="start">Total, W</text>
+<text class="t" x="369.25" y="93.08" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_W&quot;][&quot;idle&quot;]" data-fmt="{}" data-nd="1">7.8</text>
+<text class="t" x="387.25" y="93.08" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_W&quot;][&quot;conversing&quot;]" data-fmt="{}" data-nd="1">13.1</text>
+<text class="t" x="407.25" y="93.08" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;budget_W&quot;][&quot;moving&quot;]" data-fmt="{}" data-nd="1">19.2</text>
+<text class="t" x="264.75" y="97.73" font-size="3.50" text-anchor="start">Runtime, h</text>
+<text class="t" x="369.25" y="97.73" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;runtime_h&quot;][&quot;idle&quot;]" data-fmt="{}" data-nd="1">6.2</text>
+<text class="t" x="387.25" y="97.73" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;runtime_h&quot;][&quot;conversing&quot;]" data-fmt="{}" data-nd="1">3.7</text>
+<text class="t" x="407.25" y="97.73" font-size="3.50" text-anchor="end" data-expr="S[&quot;power&quot;][&quot;runtime_h&quot;][&quot;moving&quot;]" data-fmt="{}" data-nd="1">2.4</text>
+<line class="tgrid" x1="264.00" y1="20.65" x2="408.00" y2="20.65"/>
+<line class="tgrid" x1="264.00" y1="29.15" x2="408.00" y2="29.15"/>
+<line class="tgrid" x1="264.00" y1="33.80" x2="408.00" y2="33.80"/>
+<line class="tgrid" x1="264.00" y1="38.45" x2="408.00" y2="38.45"/>
+<line class="tgrid" x1="264.00" y1="43.10" x2="408.00" y2="43.10"/>
+<line class="tgrid" x1="264.00" y1="47.75" x2="408.00" y2="47.75"/>
+<line class="tgrid" x1="264.00" y1="52.40" x2="408.00" y2="52.40"/>
+<line class="tgrid" x1="264.00" y1="57.05" x2="408.00" y2="57.05"/>
+<line class="tgrid" x1="264.00" y1="61.70" x2="408.00" y2="61.70"/>
+<line class="tgrid" x1="264.00" y1="66.35" x2="408.00" y2="66.35"/>
+<line class="tgrid" x1="264.00" y1="71.00" x2="408.00" y2="71.00"/>
+<line class="tgrid" x1="264.00" y1="75.65" x2="408.00" y2="75.65"/>
+<line class="tgrid" x1="264.00" y1="80.30" x2="408.00" y2="80.30"/>
+<line class="tgrid" x1="264.00" y1="84.95" x2="408.00" y2="84.95"/>
+<line class="tgrid" x1="264.00" y1="89.60" x2="408.00" y2="89.60"/>
+<line class="tgrid" x1="264.00" y1="94.25" x2="408.00" y2="94.25"/>
+<rect class="tframe" x="264.00" y="16.00" width="144.00" height="82.90"/>
+<line class="tgrid" x1="352.00" y1="16.00" x2="352.00" y2="98.90"/>
+<line class="tgrid" x1="370.00" y1="16.00" x2="370.00" y2="98.90"/>
+<line class="tgrid" x1="388.00" y1="16.00" x2="388.00" y2="98.90"/>
+<text class="t" x="264.00" y="103.90" font-size="3.50" text-anchor="start">Idle: sitting, awake, listening for the wake word. Talk: sitting, talking. Move: standing and</text>
+<text class="t" x="264.00" y="108.45" font-size="3.50" text-anchor="start">gliding continuously.</text>
+<text class="t" x="264.00" y="114.00" font-size="3.50" text-anchor="start">Usable 48.6 Wh (90%); travel counted on 45.9 Wh. Mixed 60/30/10: 10.6 W, 4.3 h. Estimate.</text>
+<text class="t" x="264.00" y="118.55" font-size="3.50" text-anchor="start">Computer figures follow the project lead's 4 to 5 W listening budget; actuator rows are</text>
+<text class="t" x="264.00" y="123.10" font-size="3.50" text-anchor="start">estimates to be measured in weeks 4 and 8</text>
+<text class="t" x="264.00" y="131.65" font-size="3.50" text-anchor="start">Stop button: Hardware: opens MOTOR_ENABLE and both core servo rail gates (the 5 V</text>
+<text class="t" x="264.00" y="136.20" font-size="3.50" text-anchor="start">small-servo rail and the pack-voltage neck-servo rail). No firmware in the path. The spine</text>
+<text class="t" x="264.00" y="140.75" font-size="3.50" text-anchor="start">opens the same gates on any fault, and keeps MOTOR_ENABLE low for an unknown body.</text>
+<rect class="border" x="20.00" y="10.00" width="390.00" height="277.00"/>
+<line class="thin" x1="68.75" y1="4.00" x2="68.75" y2="10.00"/>
+<line class="thin" x1="68.75" y1="287.00" x2="68.75" y2="293.00"/>
+<line class="thin" x1="117.50" y1="4.00" x2="117.50" y2="10.00"/>
+<line class="thin" x1="117.50" y1="287.00" x2="117.50" y2="293.00"/>
+<line class="thin" x1="166.25" y1="4.00" x2="166.25" y2="10.00"/>
+<line class="thin" x1="166.25" y1="287.00" x2="166.25" y2="293.00"/>
+<line class="thin" x1="215.00" y1="4.00" x2="215.00" y2="10.00"/>
+<line class="thin" x1="215.00" y1="287.00" x2="215.00" y2="293.00"/>
+<line class="thin" x1="263.75" y1="4.00" x2="263.75" y2="10.00"/>
+<line class="thin" x1="263.75" y1="287.00" x2="263.75" y2="293.00"/>
+<line class="thin" x1="312.50" y1="4.00" x2="312.50" y2="10.00"/>
+<line class="thin" x1="312.50" y1="287.00" x2="312.50" y2="293.00"/>
+<line class="thin" x1="361.25" y1="4.00" x2="361.25" y2="10.00"/>
+<line class="thin" x1="361.25" y1="287.00" x2="361.25" y2="293.00"/>
+<text class="t" x="44.38" y="8.30" font-size="3.50" text-anchor="middle">1</text>
+<text class="t" x="44.38" y="293.30" font-size="3.50" text-anchor="middle">1</text>
+<text class="t" x="93.12" y="8.30" font-size="3.50" text-anchor="middle">2</text>
+<text class="t" x="93.12" y="293.30" font-size="3.50" text-anchor="middle">2</text>
+<text class="t" x="141.88" y="8.30" font-size="3.50" text-anchor="middle">3</text>
+<text class="t" x="141.88" y="293.30" font-size="3.50" text-anchor="middle">3</text>
+<text class="t" x="190.62" y="8.30" font-size="3.50" text-anchor="middle">4</text>
+<text class="t" x="190.62" y="293.30" font-size="3.50" text-anchor="middle">4</text>
+<text class="t" x="239.38" y="8.30" font-size="3.50" text-anchor="middle">5</text>
+<text class="t" x="239.38" y="293.30" font-size="3.50" text-anchor="middle">5</text>
+<text class="t" x="288.12" y="8.30" font-size="3.50" text-anchor="middle">6</text>
+<text class="t" x="288.12" y="293.30" font-size="3.50" text-anchor="middle">6</text>
+<text class="t" x="336.88" y="8.30" font-size="3.50" text-anchor="middle">7</text>
+<text class="t" x="336.88" y="293.30" font-size="3.50" text-anchor="middle">7</text>
+<text class="t" x="385.62" y="8.30" font-size="3.50" text-anchor="middle">8</text>
+<text class="t" x="385.62" y="293.30" font-size="3.50" text-anchor="middle">8</text>
+<line class="thin" x1="14.00" y1="56.17" x2="20.00" y2="56.17"/>
+<line class="thin" x1="410.00" y1="56.17" x2="416.00" y2="56.17"/>
+<line class="thin" x1="14.00" y1="102.33" x2="20.00" y2="102.33"/>
+<line class="thin" x1="410.00" y1="102.33" x2="416.00" y2="102.33"/>
+<line class="thin" x1="14.00" y1="148.50" x2="20.00" y2="148.50"/>
+<line class="thin" x1="410.00" y1="148.50" x2="416.00" y2="148.50"/>
+<line class="thin" x1="14.00" y1="194.67" x2="20.00" y2="194.67"/>
+<line class="thin" x1="410.00" y1="194.67" x2="416.00" y2="194.67"/>
+<line class="thin" x1="14.00" y1="240.83" x2="20.00" y2="240.83"/>
+<line class="thin" x1="410.00" y1="240.83" x2="416.00" y2="240.83"/>
+<text class="t" x="16.50" y="34.38" font-size="3.50" text-anchor="middle">A</text>
+<text class="t" x="415.00" y="34.38" font-size="3.50" text-anchor="middle">A</text>
+<text class="t" x="16.50" y="80.55" font-size="3.50" text-anchor="middle">B</text>
+<text class="t" x="415.00" y="80.55" font-size="3.50" text-anchor="middle">B</text>
+<text class="t" x="16.50" y="126.72" font-size="3.50" text-anchor="middle">C</text>
+<text class="t" x="415.00" y="126.72" font-size="3.50" text-anchor="middle">C</text>
+<text class="t" x="16.50" y="172.88" font-size="3.50" text-anchor="middle">D</text>
+<text class="t" x="415.00" y="172.88" font-size="3.50" text-anchor="middle">D</text>
+<text class="t" x="16.50" y="219.05" font-size="3.50" text-anchor="middle">E</text>
+<text class="t" x="415.00" y="219.05" font-size="3.50" text-anchor="middle">E</text>
+<text class="t" x="16.50" y="265.22" font-size="3.50" text-anchor="middle">F</text>
+<text class="t" x="415.00" y="265.22" font-size="3.50" text-anchor="middle">F</text>
+<rect class="trim" x="4.00" y="4.00" width="412.00" height="289.00"/>
+<line class="thick" x1="210.00" y1="4.00" x2="210.00" y2="10.00"/>
+<line class="thick" x1="210.00" y1="287.00" x2="210.00" y2="293.00"/>
+<line class="thick" x1="4.00" y1="148.50" x2="20.00" y2="148.50"/>
+<line class="thick" x1="410.00" y1="148.50" x2="416.00" y2="148.50"/>
+<rect class="tbf" x="220.00" y="247.00" width="190.00" height="40.00" style="fill:#fff"/>
+<line class="thin" x1="220.00" y1="257.00" x2="410.00" y2="257.00"/>
+<line class="thin" x1="220.00" y1="267.00" x2="410.00" y2="267.00"/>
+<line class="thin" x1="220.00" y1="277.00" x2="410.00" y2="277.00"/>
+<text class="tsm" x="222.00" y="250.90" font-size="3.50" text-anchor="start">PROJECT</text>
+<text class="t" x="222.00" y="255.60" font-size="4.50" text-anchor="start" style="font-weight:bold;">Risha</text>
+<line class="thin" x1="250.00" y1="247.00" x2="250.00" y2="257.00"/>
+<text class="tsm" x="252.00" y="250.90" font-size="3.50" text-anchor="start">SHEET TITLE</text>
+<text class="t" x="252.00" y="255.60" font-size="4.50" text-anchor="start" style="font-weight:bold;">Power tree and safety chain</text>
+<text class="tsm" x="221.50" y="261.00" font-size="3.50" text-anchor="start">SHEET</text>
+<text class="t" x="221.50" y="265.60" font-size="3.50" text-anchor="start">08  (9 of 15)</text>
+<line class="thin" x1="256.00" y1="257.00" x2="256.00" y2="267.00"/>
+<text class="tsm" x="257.50" y="261.00" font-size="3.50" text-anchor="start">SCALE</text>
+<text class="t" x="257.50" y="265.60" font-size="3.50" text-anchor="start">n/a</text>
+<line class="thin" x1="290.00" y1="257.00" x2="290.00" y2="267.00"/>
+<text class="tsm" x="291.50" y="261.00" font-size="3.50" text-anchor="start">UNITS</text>
+<text class="t" x="291.50" y="265.60" font-size="3.50" text-anchor="start">mm</text>
+<line class="thin" x1="305.00" y1="257.00" x2="305.00" y2="267.00"/>
+<text class="tsm" x="306.50" y="261.00" font-size="3.50" text-anchor="start">REV</text>
+<text class="t" x="306.50" y="265.60" font-size="3.50" text-anchor="start">A</text>
+<line class="thin" x1="317.00" y1="257.00" x2="317.00" y2="267.00"/>
+<text class="tsm" x="318.50" y="261.00" font-size="3.50" text-anchor="start">DATE</text>
+<text class="t" x="318.50" y="265.60" font-size="3.50" text-anchor="start">2026-12-01</text>
+<line class="thin" x1="342.00" y1="257.00" x2="342.00" y2="267.00"/>
+<text class="tsm" x="343.50" y="261.00" font-size="3.50" text-anchor="start">SPEC</text>
+<text class="t" x="343.50" y="265.60" font-size="3.50" text-anchor="start">spec.json 1.0</text>
+<line class="thin" x1="372.00" y1="257.00" x2="372.00" y2="267.00"/>
+<text class="tsm" x="373.50" y="261.00" font-size="3.50" text-anchor="start">PROJ.</text>
+<text class="t" x="373.50" y="265.60" font-size="3.50" text-anchor="start">n/a</text>
+<text class="t" x="222.00" y="272.60" font-size="3.50" text-anchor="start">Units mm, g, N-m, degrees. Frame: x forward, y left, z up; origin on the ground under the keel centre.</text>
+<text class="t" x="222.00" y="282.80" font-size="3.50" text-anchor="start" style="font-weight:bold;">Prototype design intent. Not for manufacture. Dimensions from spec.json</text>
+</svg>

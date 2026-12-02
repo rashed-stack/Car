@@ -1,0 +1,323 @@
+{
+ "id": "stop",
+ "title": "Stop in the middle of a move",
+ "expected": "'Stop!' during go 60 cm: local stop at once, robot halts well short and sits",
+ "observed": "local stop 5 ms (stopped; sitting); x=284 mm of 600; posture=sit",
+ "passed": true,
+ "runner_error": null,
+ "model": "claude-haiku-5-5",
+ "total_s": 5.59,
+ "first_ack_ms": 0.5,
+ "first_tool_ms": 1300.2,
+ "first_token_ms": 1237.1,
+ "first_speech_ms": 1300.0,
+ "cost_usd": 0.000734,
+ "loop_lags_ms": [],
+ "extra": {
+  "stop_ms": 4.799484000159282,
+  "x_mm": 284.0
+ },
+ "turns": [
+  {
+   "text": "stopped; sitting",
+   "spoken": [],
+   "tools": [],
+   "ack_ms": null,
+   "first_token_ms": null,
+   "first_tool_ms": null,
+   "first_speech_ms": null,
+   "end_ms": 0.3,
+   "usage": {},
+   "cost_usd": null,
+   "num_turns": null,
+   "requests": 0,
+   "interrupted": false,
+   "local": "stop",
+   "error": null,
+   "model": null
+  },
+  {
+   "text": "Sure, standing up.",
+   "spoken": [
+    "Sure, standing up."
+   ],
+   "tools": [
+    {
+     "name": "body.posture",
+     "input": {
+      "pose": "stand"
+     },
+     "t_start_ms": 1418.0,
+     "t_end_ms": 2236.9,
+     "text": "Now in posture stand.",
+     "is_error": false,
+     "image": false
+    },
+    {
+     "name": "body.go",
+     "input": {
+      "distance_cm": 60
+     },
+     "t_start_ms": 2881.4,
+     "t_end_ms": null,
+     "text": "",
+     "is_error": false,
+     "image": false
+    }
+   ],
+   "ack_ms": 0.5,
+   "first_token_ms": 1237.1,
+   "first_tool_ms": 1300.2,
+   "first_speech_ms": 1300.0,
+   "end_ms": 3911.4,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1099,
+    "cache_read_input_tokens": 8892,
+    "output_tokens": 237
+   },
+   "cost_usd": 0.0007343200000000001,
+   "num_turns": 4,
+   "requests": 2,
+   "interrupted": true,
+   "local": null,
+   "error": null,
+   "model": "claude-haiku-5-5"
+  }
+ ],
+ "events": [
+  {
+   "t": 0.0,
+   "kind": "app_start",
+   "persona": {
+    "prompt": "built-in default",
+    "expressions": "built-in names",
+    "skills": [
+     "/root/.claude/skills"
+    ]
+   },
+   "mode": "product"
+  },
+  {
+   "t": 0.572,
+   "kind": "model_connected",
+   "ms": 572,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "t": 0.572,
+   "kind": "heard",
+   "text": "Please stand up and roll forward 60 centimetres.",
+   "source": "voice"
+  },
+  {
+   "t": 0.573,
+   "kind": "ack",
+   "ms": 0.5
+  },
+  {
+   "t": 0.573,
+   "kind": "turn_start",
+   "prompt": "[state] Wed 10:30 | posture sit | battery 76% | crest up | role guest | body glide\nPlease stand up and roll forward 60 centimetres."
+  },
+  {
+   "t": 1.809,
+   "kind": "first_token",
+   "ms": 1237.1
+  },
+  {
+   "t": 1.872,
+   "kind": "speech",
+   "text": "Sure, standing up."
+  },
+  {
+   "t": 1.872,
+   "kind": "tool_intent",
+   "name": "mcp__body__posture",
+   "ms": 1300.2
+  },
+  {
+   "t": 1.961,
+   "kind": "tool_use",
+   "name": "mcp__body__posture",
+   "input": {
+    "pose": "stand"
+   },
+   "ms": 1389.4
+  },
+  {
+   "t": 1.99,
+   "kind": "tool_start",
+   "name": "body.posture",
+   "input": {
+    "pose": "stand"
+   }
+  },
+  {
+   "t": 2.809,
+   "kind": "tool_end",
+   "name": "body.posture",
+   "text": "Now in posture stand.",
+   "is_error": false,
+   "image": false,
+   "ms": 818.9
+  },
+  {
+   "t": 3.343,
+   "kind": "tool_intent",
+   "name": "mcp__body__go",
+   "ms": 2770.8
+  },
+  {
+   "t": 3.44,
+   "kind": "tool_use",
+   "name": "mcp__body__go",
+   "input": {
+    "distance_cm": 60
+   },
+   "ms": 2867.9
+  },
+  {
+   "t": 3.453,
+   "kind": "tool_start",
+   "name": "body.go",
+   "input": {
+    "distance_cm": 60
+   }
+  },
+  {
+   "t": 4.471,
+   "kind": "heard",
+   "text": "Stop!",
+   "source": "voice"
+  },
+  {
+   "t": 4.471,
+   "kind": "local_stop",
+   "text": "Stop!",
+   "ms": 0.3,
+   "result": "stopped; sitting"
+  },
+  {
+   "t": 4.479,
+   "kind": "tool_refused",
+   "text": "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed."
+  },
+  {
+   "t": 4.483,
+   "kind": "result",
+   "cost_usd": 0.0007343200000000001,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1099,
+    "cache_read_input_tokens": 8892,
+    "output_tokens": 237
+   },
+   "num_turns": 4,
+   "interrupted": true,
+   "terminal_reason": "aborted_tools"
+  },
+  {
+   "t": 4.483,
+   "kind": "turn_end",
+   "result": {
+    "text": "Sure, standing up.",
+    "spoken": [
+     "Sure, standing up."
+    ],
+    "ack_ms": 0.5,
+    "first_token_ms": 1237.1,
+    "first_tool_ms": 1300.2,
+    "first_speech_ms": 1300.0,
+    "end_ms": 3911.4,
+    "usage": {
+     "input_tokens": 4,
+     "cache_creation_input_tokens": 1099,
+     "cache_read_input_tokens": 8892,
+     "output_tokens": 237
+    },
+    "cost_usd": 0.0007343200000000001,
+    "num_turns": 4,
+    "requests": 2,
+    "interrupted": true,
+    "local": null,
+    "error": null,
+    "model": "claude-haiku-5-5"
+   },
+   "tools": [
+    "body.posture",
+    "body.go"
+   ]
+  }
+ ],
+ "audit": [
+  {
+   "ts": "2026-12-02T10:30:02.071+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__body__posture",
+   "input": {
+    "pose": "stand"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:02.092+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__posture",
+   "input": {
+    "pose": "stand"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:02.911+00:00",
+   "kind": "tool_call",
+   "tool": "posture",
+   "input": {
+    "pose": "stand"
+   },
+   "ok": true,
+   "result": "Now in posture stand."
+  },
+  {
+   "ts": "2026-12-02T10:30:03.546+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__body__go",
+   "input": {
+    "distance_cm": 60
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:03.555+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__go",
+   "input": {
+    "distance_cm": 60,
+    "turn_deg": 0,
+    "pace": "normal"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  }
+ ],
+ "persona": {
+  "prompt": "built-in default",
+  "expressions": "built-in names",
+  "skills": [
+   "/root/.claude/skills"
+  ]
+ },
+ "when": "2026-12-02 00:32:55 UTC"
+}

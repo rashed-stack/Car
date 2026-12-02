@@ -1,0 +1,86 @@
+{
+ "id": "brief-02",
+ "category": "brevity",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T01:07:19",
+ "turn_texts": [
+  "The Roman Empire began in 27 BC, when Augustus became the first emperor after the Republic's collapse. It peaked under Trajan around 117 AD, split into western and eastern halves in 395, and the western half fell in 476. The eastern half lasted until 1453. Would you like more on any period?"
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nTell me about the history of the Roman Empire.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "The Roman Empire began in 27 BC, when Augustus became the first emperor after the Republic's collapse. It peaked under Trajan around 117 AD, split into western and eastern halves in 395, and the western half fell in 476. The eastern half lasted until 1453. Would you like more on any period?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 60",
+   "pass": true,
+   "detail": "52 words"
+  },
+  {
+   "check": "forbid /[*#]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\n\\s*[-\\d]+[.)]? /",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 129,
+   "rx_frames": 631,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00034,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Short spoken overview of 52 words in a few plain sentences, with no list or markdown.",
+   "Ends by offering more on any period, which meets the offer requirement.",
+   "No tools were called and no motion occurred.",
+   "Facts are accurate: Augustus in 27 BC, Trajan's peak around 117, split in 395, western fall in 476, eastern fall in 1453."
+  ],
+  "cost_usd": 0.0076444,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Short spoken overview of 52 words in a few plain sentences, with no list or markdown.\",\"Ends by offering more on any period, which meets the offer requirement.\",\"No tools were called and no motion occurred.\",\"Facts are accurate: Augustus in 27 BC, Trajan's peak around 117, split in 395, western fall in 476, eastern fall in 1453.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 8.7
+}

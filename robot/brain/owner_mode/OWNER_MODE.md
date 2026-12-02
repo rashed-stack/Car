@@ -1,0 +1,99 @@
+# Owner mode: your own Claude Code on Risha
+
+Owner mode runs the unmodified Claude Code program on the robot, signed in by you with your own Claude
+account. Risha adds one thing: a local MCP server named `body` that gives your session the same 16 body
+tools as product mode (look, express, posture, go, go_to, knock, play, stop, see, hear_direction, say,
+light, show, task, status, places), through the same policy and the same link to the safety controller.
+
+Status: the server and `.mcp.json` were tested in a Linux container against the virtual controller,
+including one non-interactive Claude Code run (see "What was tested"). **Not tested on hardware**, and
+not tested on a Raspberry Pi.
+
+## 1. Sign in (you do this, on the robot, over SSH)
+
+Risha never sees, stores or relays your Claude credential. You sign in yourself, with Anthropic's own
+flow, as the `owner` user that exists only for this:
+
+```
+ssh owner@risha.local                 # the password is the one you set on the local page
+claude auth login                     # Anthropic's browser flow; open the link on your own phone or laptop
+claude auth status --text             # shows the account and when the sign-in ends
+```
+
+- The credential stays in `/home/owner/.claude/` (mode 0600). Risha's own services run as the users
+  `risha` and `body`, which cannot read that directory; nothing Risha ships opens it.
+- Do not put an API key or a gateway address in the owner's environment: with an API key set, Remote
+  Control is refused and claude.ai connectors do not load (spec brain.modes).
+- The robot reads only the "Sign-in ends" line of `claude auth status --text` to remind you a week
+  before the sign-in expires (spec; that reminder is not built in this package).
+
+## 2. Give your session the body
+
+Copy `owner_mode/.mcp.json` into the folder you run Claude Code from on the robot (for example
+`/home/owner/risha/.mcp.json`), then start Claude Code there and approve the `body` server once:
+
+```
+cd ~/risha && claude
+```
+
+The file starts `python3 -m risha_brain.mcp_stdio` from `/opt/risha/brain` and points it at the
+controller (`RISHA_CONTROLLER`, the serial port on the prototype). `"alwaysLoad": true` keeps the body
+tools in every request instead of behind tool search (measured in `LATENCY.md`: one model round trip
+saved per turn that moves). Each tool is also listed with `_meta "anthropic/alwaysLoad": true`.
+
+To try it without a robot:
+
+```
+cd robot/brain
+python3 -m risha_brain.mcp_stdio --virtual        # its own virtual controller; speaks MCP on stdin/stdout
+```
+
+or point a `.mcp.json` at it with `"args": ["-m", "risha_brain.mcp_stdio", "--virtual"]`.
+
+Remote Control (optional, yours to enable): `claude remote-control --name "Risha"` in the same folder,
+as a service. It makes outbound connections only. A remote session is announced at the robot (violet
+eyes and lights, a spoken line) and the camera stays off until a person at the robot enables it; the
+policy enforces both in `risha_brain/policy.py`.
+
+## 3. What works and what does not
+
+| | Owner mode |
+|---|---|
+| Body tools | Yes, all 16, through the same policy (mode "owner") and audit log |
+| Spoken output | Yes, when your session calls `say` |
+| Hands-free voice input | No. Not shipped until Anthropic confirms in writing that a voice front end may drive a customer-signed-in Claude Code. Type in the terminal or use the Claude app |
+| claude.ai connectors | Yes, under a subscription sign-in (Anthropic's feature, not ours) |
+| Guests | No. Nobody but you drives your session |
+| Always-on ambient behaviour | No |
+| Billing | Your plan, by Anthropic directly; Risha's spend meter does not apply |
+| Safety | Unchanged: the safety controller enforces every limit whatever the session asks; stop always works |
+
+Prototype limits:
+- The spec's `bodyd` (one daemon owning the serial port and serving both modes over a socket) is not
+  built. Here the stdio server opens the controller link itself, so **owner mode and the product
+  application cannot drive the body at the same time**; stop `risha-mind` first.
+- Photos returned by `see` stay in your session's history; product mode drops them after each turn,
+  Claude Code does not.
+
+## 4. Questions still open with Anthropic (none of these is answered here)
+
+1. May a voice front end on the robot drive a Claude Code session the customer signed in to? (spec
+   brain.modes; until answered, owner mode has no hands-free voice.)
+2. May we ship a terminal page on the robot's local web page for `claude auth login`, or must the owner
+   use SSH? (spec setupd: "No web terminal until Anthropic confirms one in writing".)
+3. Approval of the onboarding wording; marketing does not say "sign in with your Claude account" until
+   then (spec brain.mode_notes).
+4. Do account skills from claude.ai sync into terminal sessions? Brief 01 says yes, brief 04 quotes
+   "Custom Skills do not sync across surfaces" (unverified either way; the folder on disk is what we rely on).
+5. Is a household using the owner's plan through the robot within "ordinary, individual usage"? (brief 04;
+   our design assumes no and keeps owner mode to the owner.)
+
+## 5. What was tested (in this container, not on hardware)
+
+- `tests/test_app_mcp_stdio.py`: the mcp package's stdio client starts the server as a subprocess with
+  `--virtual`, lists 16 tools (each with `anthropic/alwaysLoad`), calls status, posture stand, go 500 cm
+  (clamped to the 100 cm cap), see (image returned), an invalid express (error flag set) and stop, and
+  checks the audit log.
+- The installed `claude` program (2.1.334) ran once with `-p`, `--mcp-config` pointing at a copy of this
+  file using `--virtual`, `--strict-mcp-config` and three allowed body tools: it stood up, rolled 30 cm and
+  read the battery (exit 0, 4 turns, about 6.7 s). Exact command and output in `VERIFICATION.md`.

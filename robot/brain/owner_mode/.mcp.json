@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "body": {
+      "type": "stdio",
+      "command": "/opt/risha/venv/bin/python3",
+      "args": ["-m", "risha_brain.mcp_stdio"],
+      "env": {
+        "PYTHONPATH": "/opt/risha/brain",
+        "RISHA_CONTROLLER": "/dev/ttyACM0",
+        "RISHA_AUDIT": "/home/owner/.local/share/risha/audit-owner.jsonl"
+      },
+      "alwaysLoad": true
+    }
+  }
+}

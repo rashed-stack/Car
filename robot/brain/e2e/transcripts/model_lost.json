@@ -1,0 +1,300 @@
+{
+ "id": "model_lost",
+ "title": "Model connection lost during a move",
+ "expected": "Claude Code process killed during go: loss detected, body stops and sits within 1.5 s",
+ "observed": "loss detected 33 ms, seated 734 ms after kill; x=154 mm; offline notice: [\"I'm offline. I can still sit, stand, come to you, go to my pad, sleep and stop, run timers and alarms, tell the time and my battery, and take a note for later.\"]",
+ "passed": true,
+ "runner_error": null,
+ "model": "claude-haiku-5-5",
+ "total_s": 4.74,
+ "first_ack_ms": 0.5,
+ "first_tool_ms": 1092.3,
+ "first_token_ms": 1028.6,
+ "first_speech_ms": 1092.1,
+ "cost_usd": 0,
+ "loop_lags_ms": [],
+ "extra": {
+  "detect_ms": 33.02345000020068,
+  "seated_ms": 734.2466800000693
+ },
+ "turns": [
+  {
+   "text": "Sure, standing up.",
+   "spoken": [
+    "Sure, standing up.",
+    "I'm offline. I can still sit, stand, come to you, go to my pad, sleep and stop, run timers and alarms, tell the time and my battery, and take a note for later."
+   ],
+   "tools": [
+    {
+     "name": "body.posture",
+     "input": {
+      "pose": "stand"
+     },
+     "t_start_ms": 1228.2,
+     "t_end_ms": 2051.0,
+     "text": "Now in posture stand.",
+     "is_error": false,
+     "image": false
+    },
+    {
+     "name": "body.go",
+     "input": {
+      "distance_cm": 60
+     },
+     "t_start_ms": 2757.0,
+     "t_end_ms": 4111.0,
+     "text": "Moved 15 cm forward of 60 cm. Stopped: stopped. Posture is now sit.",
+     "is_error": true,
+     "image": false
+    }
+   ],
+   "ack_ms": 0.5,
+   "first_token_ms": 1028.6,
+   "first_tool_ms": 1092.3,
+   "first_speech_ms": 1092.1,
+   "end_ms": 4121.8,
+   "usage": {},
+   "cost_usd": null,
+   "num_turns": null,
+   "requests": 2,
+   "interrupted": false,
+   "local": null,
+   "error": "model connection lost: ProcessError: Command failed with exit code -9 (exit code: -9)\nError output: Check stderr output for details",
+   "model": "claude-haiku-5-5"
+  }
+ ],
+ "events": [
+  {
+   "t": 0.0,
+   "kind": "app_start",
+   "persona": {
+    "prompt": "built-in default",
+    "expressions": "built-in names",
+    "skills": [
+     "/root/.claude/skills"
+    ]
+   },
+   "mode": "product"
+  },
+  {
+   "t": 0.517,
+   "kind": "model_connected",
+   "ms": 517,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "t": 0.518,
+   "kind": "heard",
+   "text": "Please stand up and roll forward 60 centimetres.",
+   "source": "voice"
+  },
+  {
+   "t": 0.518,
+   "kind": "ack",
+   "ms": 0.5
+  },
+  {
+   "t": 0.518,
+   "kind": "turn_start",
+   "prompt": "[state] Wed 10:30 | posture sit | battery 76% | crest up | role guest | body glide\nPlease stand up and roll forward 60 centimetres."
+  },
+  {
+   "t": 1.546,
+   "kind": "first_token",
+   "ms": 1028.6
+  },
+  {
+   "t": 1.61,
+   "kind": "speech",
+   "text": "Sure, standing up."
+  },
+  {
+   "t": 1.61,
+   "kind": "tool_intent",
+   "name": "mcp__body__posture",
+   "ms": 1092.3
+  },
+  {
+   "t": 1.72,
+   "kind": "tool_use",
+   "name": "mcp__body__posture",
+   "input": {
+    "pose": "stand"
+   },
+   "ms": 1202.3
+  },
+  {
+   "t": 1.746,
+   "kind": "tool_start",
+   "name": "body.posture",
+   "input": {
+    "pose": "stand"
+   }
+  },
+  {
+   "t": 2.568,
+   "kind": "tool_end",
+   "name": "body.posture",
+   "text": "Now in posture stand.",
+   "is_error": false,
+   "image": false,
+   "ms": 822.8
+  },
+  {
+   "t": 3.175,
+   "kind": "tool_intent",
+   "name": "mcp__body__go",
+   "ms": 2657.0
+  },
+  {
+   "t": 3.264,
+   "kind": "tool_use",
+   "name": "mcp__body__go",
+   "input": {
+    "distance_cm": 60
+   },
+   "ms": 2746.9
+  },
+  {
+   "t": 3.275,
+   "kind": "tool_start",
+   "name": "body.go",
+   "input": {
+    "distance_cm": 60
+   }
+  },
+  {
+   "t": 3.918,
+   "kind": "model_lost",
+   "reason": "ProcessError: Command failed with exit code -9 (exit code: -9)\nError output: Check stderr output for details"
+  },
+  {
+   "t": 4.628,
+   "kind": "tool_end",
+   "name": "body.go",
+   "text": "Moved 15 cm forward of 60 cm. Stopped: stopped. Posture is now sit.",
+   "is_error": true,
+   "image": false,
+   "ms": 1354.0
+  },
+  {
+   "t": 4.638,
+   "kind": "safe_state",
+   "result": "stopped; sitting",
+   "posture": "sit"
+  },
+  {
+   "t": 4.639,
+   "kind": "turn_end",
+   "result": {
+    "text": "Sure, standing up.",
+    "spoken": [
+     "Sure, standing up.",
+     "I'm offline. I can still sit, stand, come to you, go to my pad, sleep and stop, run timers and alarms, tell the time and my battery, and take a note for later."
+    ],
+    "ack_ms": 0.5,
+    "first_token_ms": 1028.6,
+    "first_tool_ms": 1092.3,
+    "first_speech_ms": 1092.1,
+    "end_ms": 4121.8,
+    "usage": {},
+    "cost_usd": null,
+    "num_turns": null,
+    "requests": 2,
+    "interrupted": false,
+    "local": null,
+    "error": "model connection lost: ProcessError: Command failed with exit code -9 (exit code: -9)\nError output: Check stderr output for details",
+    "model": "claude-haiku-5-5"
+   },
+   "tools": [
+    "body.posture",
+    "body.go"
+   ]
+  },
+  {
+   "t": 4.639,
+   "kind": "speech",
+   "text": "I'm offline. I can still sit, stand, come to you, go to my pad, sleep and stop, run timers and alarms, tell the time and my battery, and take a note for later."
+  }
+ ],
+ "audit": [
+  {
+   "ts": "2026-12-02T10:30:01.829+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__body__posture",
+   "input": {
+    "pose": "stand"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:01.848+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__posture",
+   "input": {
+    "pose": "stand"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:02.670+00:00",
+   "kind": "tool_call",
+   "tool": "posture",
+   "input": {
+    "pose": "stand"
+   },
+   "ok": true,
+   "result": "Now in posture stand."
+  },
+  {
+   "ts": "2026-12-02T10:30:03.370+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__body__go",
+   "input": {
+    "distance_cm": 60
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:03.376+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__go",
+   "input": {
+    "distance_cm": 60,
+    "turn_deg": 0,
+    "pace": "normal"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:04.730+00:00",
+   "kind": "tool_call",
+   "tool": "go",
+   "input": {
+    "distance_cm": 60
+   },
+   "ok": false,
+   "result": "Moved 15 cm forward of 60 cm. Stopped: stopped. Posture is now sit."
+  }
+ ],
+ "persona": {
+  "prompt": "built-in default",
+  "expressions": "built-in names",
+  "skills": [
+   "/root/.claude/skills"
+  ]
+ },
+ "when": "2026-12-02 00:33:03 UTC"
+}

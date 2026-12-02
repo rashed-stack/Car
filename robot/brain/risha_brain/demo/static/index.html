@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risha Live Viewer</title>
+<style>
+:root {
+  --limestone: #B9B2A6; --saffron: #E39A2D; --oat: #E9E3D6; --basalt: #2F3437; --soot: #1C1C1C;
+  --amber: #D98E2B; --teal: #1FA6A0; --violet: #7A5CFF; --signal: #FFB000; --ink: #1E2A38;
+  --bg: #F4F1EA; --panel: #FFFFFF; --text: #23272A; --muted: #6B6F72; --line: #E3DDD0; --floor: #D9D2C4;
+  --desk: #C9A27A; --desk-edge: #9C7752; --sky: #FBFAF6; --bubble-me: #EDE7DA; --bubble-r: #E3F3F2;
+  --ok: #2E8B57; --bad: #C0392B;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15181B; --panel: #1E2226; --text: #E8E6E1; --muted: #9AA0A4; --line: #2E3439; --floor: #23282C;
+    --desk: #5A4632; --desk-edge: #7A5F44; --sky: #1A1E21; --bubble-me: #2A2F34; --bubble-r: #16302F;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15181B; --panel: #1E2226; --text: #E8E6E1; --muted: #9AA0A4; --line: #2E3439; --floor: #23282C;
+  --desk: #5A4632; --desk-edge: #7A5F44; --sky: #1A1E21; --bubble-me: #2A2F34; --bubble-r: #16302F;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-bottom: 1px solid var(--line);
+  background: var(--panel); position: sticky; top: 0; z-index: 2; }
+.logo { width: 34px; height: 34px; border-radius: 50%; background: var(--limestone); position: relative; flex: none; }
+.logo::after { content: ""; position: absolute; right: -7px; top: 14px; width: 14px; height: 8px; border-radius: 0 8px 8px 0;
+  background: var(--saffron); }
+.logo::before { content: ""; position: absolute; left: 17px; top: 9px; width: 7px; height: 7px; border-radius: 50%;
+  background: #0B0B0C; box-shadow: 0 0 0 2px var(--amber); }
+h1 { font-size: 18px; margin: 0; letter-spacing: .2px; }
+.sub { color: var(--muted); font-size: 12px; }
+.chips { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.chip { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); font-size: 12px; white-space: nowrap;
+  background: var(--bg); }
+.chip b { font-weight: 600; }
+.chip.ok { border-color: color-mix(in srgb, var(--ok) 50%, var(--line)); }
+.chip.warn { border-color: var(--signal); background: color-mix(in srgb, var(--signal) 18%, var(--bg)); }
+.chip.bad { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--bg)); }
+main { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr); gap: 16px; padding: 16px 20px;
+  max-width: 1500px; margin: 0 auto; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px;
+  font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.right, .views, .card { min-width: 0; }
+.views { display: grid; grid-template-columns: 1fr; gap: 16px; }
+canvas { width: 100%; display: block; border-radius: 10px; }
+#side { aspect-ratio: 16 / 9; } #top { aspect-ratio: 16 / 8; }
+.right { display: grid; gap: 16px; grid-template-rows: auto minmax(260px, 1fr) auto; min-height: 0; }
+#tool { min-height: 64px; display: flex; gap: 10px; align-items: flex-start; }
+.toolname { font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.toolargs { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); word-break: break-word; }
+.toolres { font-size: 13px; margin-top: 4px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex: none; background: var(--line); }
+.dot.run { background: var(--teal); animation: pulse 1s infinite; } .dot.err { background: var(--bad); }
+.dot.done { background: var(--ok); }
+@keyframes pulse { 50% { opacity: .35; } }
+#chat { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; max-height: 470px; padding-right: 4px; }
+.msg { max-width: 88%; padding: 8px 11px; border-radius: 14px; font-size: 14px; }
+.msg.me { align-self: flex-end; background: var(--bubble-me); border-bottom-right-radius: 4px; }
+.msg.r { align-self: flex-start; background: var(--bubble-r); border-bottom-left-radius: 4px; }
+.msg.sys { align-self: center; background: transparent; color: var(--muted); font-size: 12px; padding: 2px 6px; text-align: center; }
+.msg .meta { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.ask { display: flex; gap: 8px; margin-top: 10px; }
+.ask input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--text); font-size: 14px; }
+button { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text);
+  font-size: 13px; cursor: pointer; }
+button.primary { background: var(--teal); border-color: var(--teal); color: #fff; font-weight: 600; }
+button.stop { background: var(--saffron); border-color: var(--saffron); color: #1C1C1C; font-weight: 700; }
+button:hover { filter: brightness(1.05); }
+button:disabled, input:disabled { opacity: .45; cursor: default; filter: none; }
+.inject { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+#audit { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; max-height: 150px; overflow-y: auto; }
+#audit div { padding: 2px 0; border-bottom: 1px dashed var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deny { color: var(--bad); } .allow { color: var(--ok); } .askc { color: var(--amber); }
+.timing { font-size: 12px; color: var(--muted); }
+#replaybar { display: none; align-items: center; gap: 10px; padding: 8px 20px; background: var(--panel);
+  border-bottom: 1px solid var(--line); font-size: 13px; }
+#replaybar input[type=range] { flex: 1; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+@media (max-width: 980px) { main { grid-template-columns: minmax(0, 1fr); padding: 12px 16px; }
+  #rtitle { display: none; } #replaybar { padding: 8px 16px; } header { flex-wrap: wrap; padding: 10px 16px; }
+  .chips { margin-left: 0; justify-content: flex-start; } #chat { max-height: 340px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true"></div>
+  <div><h1>Risha</h1><div class="sub">Powered by Claude · live viewer of the simulated robot</div></div>
+  <div class="chips" id="chips"></div>
+</header>
+<div id="replaybar"><button id="playbtn">Pause</button><span id="rtime" style="white-space:nowrap">0.0 s</span>
+  <input type="range" id="scrub" min="0" max="1000" value="0"><select id="speed"><option value="1">1x</option>
+  <option value="2">2x</option><option value="0.5">0.5x</option></select><span class="sub" id="rtitle"></span></div>
+<main>
+  <section class="views">
+    <div class="card"><h2>Side view</h2><canvas id="side" width="1280" height="720"></canvas>
+      <div class="legend"><span><span class="sw" style="background:var(--teal)"></span>speculum light</span>
+      <span><span class="sw" style="background:var(--saffron)"></span>bill and crest</span>
+      <span><span class="sw" style="background:var(--violet)"></span>remote session</span></div></div>
+    <div class="card"><h2>From above · desk and floor</h2><canvas id="top" width="1280" height="640"></canvas></div>
+  </section>
+  <section class="right">
+    <div class="card"><h2>Current tool call</h2><div id="tool"><div class="dot"></div><div><div class="toolname">none yet</div>
+      <div class="toolargs"></div><div class="toolres"></div></div></div><div class="timing" id="timing"></div></div>
+    <div class="card" style="display:flex;flex-direction:column;min-height:0">
+      <h2>Conversation</h2>
+      <div id="chat"></div>
+      <form class="ask" id="askform"><input id="ask" autocomplete="off" placeholder="Say something to Risha…">
+        <button class="primary" type="submit">Say</button><button class="stop" type="button" id="stopbtn">Stop</button></form>
+      <div class="inject" id="inject">
+        <button data-w="cliff">Cliff</button><button data-w="pickup">Pick up</button>
+        <button data-w="stop_button">Stop button</button><button data-w="clear">Clear faults</button>
+        <button data-w="crest">Crest up / half / flat</button><button data-w="unlock">Owner unlock</button>
+        <button data-w="lock">Lock</button>
+      </div>
+    </div>
+    <div class="card"><h2>Audit log (policy decisions)</h2><div id="audit"></div></div>
+  </section>
+</main>
+<script>
+"use strict";
+const S = { st: null, world: { table: [-300, 900, -400, 400], pad: null, wall_x: null }, trail: [], speech: "",
+  speechT: 0, tool: null, eyesBlink: 0 };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const LIGHT = { TEAL: "#1FA6A0", WHITE: "#F5F3EE", AMBER: "#FFB000", VIOLET: "#7A5CFF" };
+const $ = id => document.getElementById(id);
+const REPLAY = window.RISHA_TIMELINE || null;
+
+// ------------------------------------------------------------------ geometry (spec joints, mm, x fwd, z up)
+const G = { N1: [38, 120], N2: [22, 180], H2: [37, 240], crest: [4, 276], hip: [13.6, 27.6], wheel: [60.9, 36],
+  wheelR: 36, skeg: [-100, 24], skegR: 24, T1: [-84, 112] };
+const rad = d => d * Math.PI / 180;
+function rot(v, deg) { const a = rad(deg), c = Math.cos(a), s = Math.sin(a); return [v[0] * c + v[1] * s, -v[0] * s + v[1] * c]; }
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+
+function sideView() {
+  const cv = $("side"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  const st = S.st; g.clearRect(0, 0, W, H);
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, css("--sky")); sky.addColorStop(1, css("--bg"));
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  const groundY = H * 0.84, sc = 1.75, cx = W * 0.47;
+  // desk surface
+  g.fillStyle = css("--desk"); g.fillRect(0, groundY, W, H - groundY);
+  g.fillStyle = css("--desk-edge"); g.fillRect(0, groundY, W, 6);
+  if (!st) { g.fillStyle = css("--muted"); g.font = "28px system-ui"; g.fillText("waiting for the robot…", 40, 60); return; }
+  const j = k => (st.j && st.j[k] != null ? st.j[k] : 0);
+  const pitch = st.pitch || 0;
+  // body frame points
+  const P = {};
+  P.N1 = G.N1; const lower = rot(sub(G.N2, G.N1), j("N1")); P.N2 = add(P.N1, lower);
+  const upper = rot(sub(G.H2, G.N2), j("N1") + j("N2")); P.H2 = add(P.N2, upper);
+  const headAng = (j("N1") + j("N2") - 15) - j("H2");
+  const yawFore = Math.cos(rad(j("H1")));            // head turned away from the viewer foreshortens
+  const armL = rot(sub(G.wheel, G.hip), j("HL")); P.wheel = add(G.hip, armL);
+  // whole robot: pitch about the skeg contact, then lift so the lowest wheel touches the desk
+  const pivot = [G.skeg[0], 0];
+  const T = p => add(pivot, rot(sub(p, pivot), -pitch));
+  let lift = Math.max(G.wheelR - T(P.wheel)[1], G.skegR - T(G.skeg)[1], 0);
+  const X = p => { const q = T(p); return [cx + q[0] * sc, groundY - (q[1] + lift) * sc]; };
+  // shadow
+  g.fillStyle = "rgba(0,0,0,.12)"; g.beginPath(); g.ellipse(cx - 10 * sc, groundY + 3, 120 * sc, 7, 0, 0, Math.PI * 2); g.fill();
+  // tail tuft (the wag is about the vertical axis, so here it only shortens the tuft)
+  const tl = 48 * (0.55 + 0.45 * Math.abs(Math.cos(rad(j("T1")) * 3)));
+  poly(g, [X(add(G.T1, [6, -14])), X(add(G.T1, [-tl * 0.8, tl * 0.75])), X(add(G.T1, [-tl * 0.45, tl * 0.5])),
+    X(add(G.T1, [14, 6]))], css("--limestone"), "rgba(0,0,0,.18)");
+  // skeg and tail wheel
+  poly(g, [X([-70, 40]), X([-100, 24]), X([-110, 36]), X([-90, 58])], css("--basalt"));
+  wheel(g, X(G.skeg), G.skegR * sc, 0);
+  // torso
+  g.save(); const c0 = X([-18, 84]); g.translate(c0[0], c0[1]); g.rotate(rad(-pitch));
+  g.fillStyle = css("--limestone"); g.beginPath(); g.ellipse(0, 0, 100 * sc, 56 * sc, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = css("--basalt"); g.beginPath(); g.ellipse(0, 18 * sc, 98 * sc, 40 * sc, 0, 0.12 * Math.PI, 0.88 * Math.PI); g.fill();
+  // speculum strip (wing patch)
+  const lt = st.light || {}; const on = lt.pattern && !/^OFF$/i.test(lt.pattern);
+  const col = st.eyes && st.eyes.ring ? LIGHT.VIOLET : (LIGHT[(lt.colour || "TEAL").toUpperCase()] || LIGHT.TEAL);
+  const breathe = 0.55 + 0.45 * Math.sin(performance.now() / 380);
+  g.fillStyle = on ? col : "rgba(0,0,0,.18)"; g.globalAlpha = on ? (0.65 + 0.35 * breathe) : 1;
+  roundRect(g, -62 * sc, -14 * sc, 70 * sc, 9 * sc, 4 * sc); g.fill(); g.globalAlpha = 1;
+  if (on) { g.shadowColor = col; g.shadowBlur = 18; roundRect(g, -62 * sc, -14 * sc, 70 * sc, 9 * sc, 4 * sc); g.fill(); g.shadowBlur = 0; }
+  // stop button (saffron, on the back)
+  g.fillStyle = st.faults && st.faults.includes("STOP_BUTTON") ? "#ff3b30" : css("--saffron");
+  g.beginPath(); g.ellipse(-58 * sc, -50 * sc, 9 * sc, 4 * sc, 0, 0, Math.PI * 2); g.fill();
+  g.restore();
+  // swing arm + hub wheel (near side)
+  line(g, X(G.hip), X(P.wheel), css("--basalt"), 13 * sc);
+  wheel(g, X(P.wheel), G.wheelR * sc, (st.x || 0) / G.wheelR);
+  // neck: oat sleeve
+  g.lineCap = "round"; g.lineJoin = "round";
+  g.strokeStyle = css("--oat"); g.lineWidth = 30 * sc; g.beginPath();
+  const a = X(P.N1), b = X(P.N2), c = X(P.H2); g.moveTo(a[0], a[1]); g.quadraticCurveTo(b[0], b[1], c[0], c[1]); g.stroke();
+  g.strokeStyle = "rgba(0,0,0,.08)"; g.lineWidth = 2; g.stroke();
+  // head (level in the neutral S-neck, N1 + N2 = 15 deg; look pitch up is positive H2)
+  drawHead(g, X, P.H2, headAng, yawFore, sc, st);
+  // status overlay
+  g.fillStyle = css("--muted"); g.font = "22px system-ui";
+  g.fillText(`eyes ${(st.eyes && st.eyes.expr) || "idle"} · posture ${st.posture} · pitch ${(st.pitch || 0).toFixed(1)}° · speed ${(st.v || 0).toFixed(0)} mm/s`, 24, 36);
+  if (st.held || (st.inh || []).includes("HELD")) banner(g, W, "held: motion refused", css("--signal"));
+  else if ((st.faults || []).length) banner(g, W, "fault: " + st.faults.join(", "), "#C0392B");
+  else if (st.ctrl === "SAFE_SIT") banner(g, W, "safe sit", css("--signal"));
+  // speech bubble
+  if (S.speech && performance.now() - S.speechT < 6000) bubble(g, add(X(P.H2), [120, -130]), S.speech, W);
+  else if (st.thinking) dots(g, add(X(P.H2), [110, -120]));
+}
+
+function drawHead(g, X, pivot, ang, fore, sc, st) {
+  // ang: pitch of the head in body+world terms (positive tips forward/down)
+  const R = p => add(pivot, rot(p, ang));
+  const skull = [];
+  for (let i = 0; i < 40; i++) { const t = i / 40 * Math.PI * 2; skull.push(R([10 + 50 * fore * Math.cos(t) + 4, 18 + 36 * Math.sin(t)])); }
+  // crest: a saffron blade on the crown; up points up and a little back, half leans back, flat lies on the head
+  const cdeg = { up: 100, half: 138, flat: 168 }[st.crest] ?? 100;
+  const base = R(sub(G.crest, G.H2));
+  const dir = a => [Math.cos(rad(a)), Math.sin(rad(a))];
+  const tipv = rot(dir(cdeg).map(v => v * 62), ang), side = rot(dir(cdeg - 90).map(v => v * 13), ang);
+  const back = rot(dir(cdeg + 90).map(v => v * 9), ang);
+  const blade = [add(base, side), add(add(base, tipv), back.map(v => v * 0.3)), add(base, back)];
+  g.lineJoin = "round"; poly(g, blade.map(X), css("--saffron"), "rgba(0,0,0,.18)");
+  poly(g, skull.map(X), css("--limestone"), "rgba(0,0,0,.15)");
+  // bill
+  const bill = [R([52 * fore + 2, 22]), R([52 * fore + 42 * fore, 12]), R([52 * fore + 40 * fore, 4]), R([52 * fore, 8])];
+  poly(g, bill.map(X), css("--saffron"), "rgba(0,0,0,.15)");
+  // eye (dome with iris ring)
+  const e = X(R([22 * fore + 2, 12 + 4])); const er = 15 * sc;
+  g.fillStyle = "#0B0B0C"; g.beginPath(); g.arc(e[0], e[1], er, 0, Math.PI * 2); g.fill();
+  const ring = st.eyes && st.eyes.ring ? LIGHT.VIOLET : css("--amber");
+  g.strokeStyle = ring; g.lineWidth = 3; g.beginPath(); g.arc(e[0], e[1], er * 0.62, 0, Math.PI * 2); g.stroke();
+  const expr = (st.eyes && st.eyes.expr) || "idle";
+  const lidsClosed = (st.eyes && st.eyes.lids === "closed") || expr === "sleepy" || (performance.now() % 5200) < 130;
+  if (lidsClosed) { g.fillStyle = css("--limestone"); g.beginPath(); g.arc(e[0], e[1], er + 1, Math.PI, 0); g.fill();
+    g.fillRect(e[0] - er - 1, e[1] - 1, 2 * er + 2, er * 0.5); }
+  else { g.fillStyle = "rgba(255,255,255,.85)"; g.beginPath(); g.arc(e[0] + er * .3, e[1] - er * .3, er * .2, 0, Math.PI * 2); g.fill(); }
+  // privacy: camera window shows saffron when shut; mic LED amber when flat
+  const cam = X(R([46 * fore, 30]));
+  g.fillStyle = st.crest === "up" ? "#0B0B0C" : css("--saffron"); g.beginPath(); g.arc(cam[0], cam[1], 4.5 * sc, 0, Math.PI * 2); g.fill();
+  if (st.crest === "flat") { g.fillStyle = "#FFB000"; g.shadowColor = "#FFB000"; g.shadowBlur = 14; g.beginPath();
+    g.arc(cam[0] - 16 * sc, cam[1] - 4 * sc, 3 * sc, 0, Math.PI * 2); g.fill(); g.shadowBlur = 0; }
+}
+
+function topView() {
+  const cv = $("top"), g = cv.getContext("2d"), W = cv.width, H = cv.height, st = S.st, w = S.world || {};
+  g.fillStyle = css("--floor"); g.fillRect(0, 0, W, H);
+  const tb = w.table || [-300, 900, -400, 400];
+  const mx = 70, spanX = tb[1] - tb[0] + 240, spanY = tb[3] - tb[2] + 200;
+  const sc = Math.min((W - 2 * mx) / spanX, (H - 40) / spanY);
+  const ox = W / 2 - ((tb[0] + tb[1]) / 2) * sc, oy = H / 2 + ((tb[2] + tb[3]) / 2) * sc;
+  const P = (x, y) => [ox + x * sc, oy - y * sc];
+  // floor grid
+  g.strokeStyle = "rgba(0,0,0,.05)"; g.lineWidth = 1;
+  for (let x = -2000; x <= 3000; x += 100) { const a = P(x, -2000), b = P(x, 2000); line(g, a, b, g.strokeStyle, 1); }
+  for (let y = -2000; y <= 2000; y += 100) { const a = P(-2000, y), b = P(3000, y); line(g, a, b, g.strokeStyle, 1); }
+  // desk
+  const a = P(tb[0], tb[3]), b = P(tb[1], tb[2]);
+  g.fillStyle = "rgba(0,0,0,.18)"; roundRect(g, a[0] + 8, a[1] + 10, b[0] - a[0], b[1] - a[1], 12); g.fill();
+  g.fillStyle = css("--desk"); roundRect(g, a[0], a[1], b[0] - a[0], b[1] - a[1], 12); g.fill();
+  g.setLineDash([10, 8]); g.strokeStyle = css("--desk-edge"); g.lineWidth = 3; roundRect(g, a[0] + 6, a[1] + 6, b[0] - a[0] - 12, b[1] - a[1] - 12, 10); g.stroke(); g.setLineDash([]);
+  g.fillStyle = css("--muted"); g.font = "20px system-ui"; g.fillText("desk edge (700 mm drop)", a[0] + 14, a[1] - 10);
+  if (w.wall_x != null) { const p1 = P(w.wall_x, tb[2]), p2 = P(w.wall_x, tb[3]); line(g, p1, p2, css("--basalt"), 8); }
+  if (w.pad) { const p = P(w.pad[0], w.pad[1]); g.fillStyle = css("--basalt"); g.beginPath(); g.arc(p[0], p[1], 70 * sc, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = css("--teal"); g.lineWidth = 3; g.beginPath(); g.arc(p[0], p[1], 70 * sc, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = "#fff"; g.font = "18px system-ui"; g.fillText("pad", p[0] - 15, p[1] + 6); }
+  // scale bar
+  const s0 = P(tb[0] + 20, tb[2] - 60), s1 = P(tb[0] + 220, tb[2] - 60);
+  line(g, s0, s1, css("--muted"), 3); g.fillStyle = css("--muted"); g.fillText("20 cm", s0[0], s0[1] - 8);
+  if (!st) return;
+  // trail
+  g.strokeStyle = "rgba(31,166,160,.55)"; g.lineWidth = 3; g.beginPath();
+  S.trail.forEach((p, i) => { const q = P(p[0], p[1]); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.stroke();
+  // robot
+  const c = P(st.x, st.y); g.save(); g.translate(c[0], c[1]); g.rotate(-rad(st.h));
+  const s = sc;
+  g.fillStyle = "rgba(0,0,0,.2)"; g.beginPath(); g.ellipse(-12 * s + 4, 4, 132 * s, 88 * s, 0, 0, Math.PI * 2); g.fill();
+  // wheels
+  g.fillStyle = css("--soot"); [[60.9, 80], [60.9, -80]].forEach(p => { roundRect(g, (p[0] - 36) * s, -(p[1] + 9) * s, 72 * s, 18 * s, 4 * s); g.fill(); });
+  // tail (T1 wag in this view)
+  g.save(); g.translate(-84 * s, 0); g.rotate(rad(st.j && st.j.T1 ? -st.j.T1 : 0)); g.fillStyle = css("--limestone");
+  g.beginPath(); g.moveTo(0, -14 * s); g.lineTo(-54 * s, 0); g.lineTo(0, 14 * s); g.fill(); g.restore();
+  g.fillStyle = css("--limestone"); g.beginPath(); g.ellipse(-18 * s, 0, 112 * s, 74 * s, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = css("--basalt"); g.lineWidth = 2; g.stroke();
+  const lt = st.light || {}; const on = lt.pattern && !/^OFF$/i.test(lt.pattern);
+  const col = st.eyes && st.eyes.ring ? LIGHT.VIOLET : (LIGHT[(lt.colour || "TEAL").toUpperCase()] || LIGHT.TEAL);
+  g.fillStyle = on ? col : "rgba(0,0,0,.15)"; [-1, 1].forEach(k => { roundRect(g, -70 * s, k * 64 * s - 4 * s, 70 * s, 8 * s, 4 * s); g.fill(); });
+  // head with yaw
+  const hx = 40 * s; g.save(); g.translate(hx, 0); g.rotate(-rad((st.j && st.j.H1) || 0));
+  g.fillStyle = css("--limestone"); g.beginPath(); g.ellipse(14 * s, 0, 48 * s, 57 * s, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "rgba(0,0,0,.25)"; g.stroke();
+  g.fillStyle = css("--saffron"); g.beginPath(); g.moveTo(52 * s, -16 * s); g.lineTo(100 * s, -6 * s); g.lineTo(100 * s, 6 * s); g.lineTo(52 * s, 16 * s); g.fill();
+  g.fillStyle = "#0B0B0C"; [-1, 1].forEach(k => { g.beginPath(); g.arc(36 * s, k * 40 * s, 10 * s, 0, Math.PI * 2); g.fill(); });
+  // gaze cone
+  g.fillStyle = "rgba(31,166,160,.08)"; g.beginPath(); g.moveTo(60 * s, 0); g.arc(60 * s, 0, 380 * s, -0.3, 0.3); g.fill();
+  g.restore(); g.restore();
+  g.fillStyle = css("--text"); g.font = "20px system-ui";
+  g.fillText(`x ${st.x.toFixed(0)} mm   y ${st.y.toFixed(0)} mm   heading ${st.h.toFixed(0)}°`, 20, H - 18);
+}
+
+function poly(g, pts, fill, stroke) { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath();
+  g.fillStyle = fill; g.fill(); if (stroke) { g.strokeStyle = stroke; g.lineWidth = 2; g.stroke(); } }
+function line(g, a, b, col, w) { g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+function wheel(g, c, r, turn) { g.fillStyle = css("--soot"); g.beginPath(); g.arc(c[0], c[1], r, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "rgba(160,160,160,.45)"; g.lineWidth = 2; g.stroke();
+  g.fillStyle = "#5b6166"; g.beginPath(); g.arc(c[0], c[1], r * 0.55, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "#9aa0a4"; g.lineWidth = 3; for (let k = 0; k < 3; k++) { const a = turn + k * 2.094;
+    g.beginPath(); g.moveTo(c[0], c[1]); g.lineTo(c[0] + Math.cos(a) * r * .5, c[1] - Math.sin(a) * r * .5); g.stroke(); } }
+function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function banner(g, W, text, col) { g.font = "600 22px system-ui"; const w = g.measureText(text).width + 28;
+  g.fillStyle = col; roundRect(g, W - w - 20, 16, w, 36, 18); g.fill(); g.fillStyle = "#1C1C1C"; g.fillText(text, W - w - 6, 41); }
+function dots(g, p) { const t = performance.now() / 300; for (let i = 0; i < 3; i++) { g.globalAlpha = 0.3 + 0.7 * ((Math.sin(t - i) + 1) / 2);
+  g.fillStyle = css("--teal"); g.beginPath(); g.arc(p[0] + i * 18, p[1], 6, 0, Math.PI * 2); g.fill(); } g.globalAlpha = 1; }
+function bubble(g, p, text, W) {
+  g.font = "26px system-ui"; const maxW = Math.min(560, W - p[0] - 30); const words = text.split(" "); const lines = []; let cur = "";
+  words.forEach(wd => { const t = cur ? cur + " " + wd : wd; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = wd; } else cur = t; });
+  if (cur) lines.push(cur); const shown = lines.slice(0, 4); const w = Math.max(...shown.map(l => g.measureText(l).width)) + 34, h = shown.length * 34 + 22;
+  let x = Math.min(p[0], W - w - 16), y = Math.max(16, p[1] - h);
+  g.fillStyle = "rgba(0,0,0,.08)"; roundRect(g, x + 4, y + 5, w, h, 18); g.fill();
+  g.fillStyle = css("--panel"); roundRect(g, x, y, w, h, 18); g.fill(); g.strokeStyle = css("--teal"); g.lineWidth = 2.5; g.stroke();
+  g.beginPath(); g.moveTo(x + 30, y + h); g.lineTo(x + 18, y + h + 22); g.lineTo(x + 54, y + h); g.closePath(); g.fillStyle = css("--panel"); g.fill();
+  g.fillStyle = css("--text"); shown.forEach((l, i) => g.fillText(l, x + 17, y + 38 + i * 34));
+}
+
+// ------------------------------------------------------------------ panels
+function chips() {
+  const st = S.st; if (!st) return;
+  const c = []; const chip = (k, v, cls = "") => c.push(`<span class="chip ${cls}">${k} <b>${v}</b></span>`);
+  chip("model", st.online ? "online" : "offline", st.online ? "ok" : "warn");
+  chip("role", st.role, st.role === "owner" ? "ok" : "");
+  chip("posture", st.posture); chip("controller", st.ctrl, /FAULT|ESTOP/.test(st.ctrl) ? "bad" : (st.ctrl === "SAFE_SIT" ? "warn" : ""));
+  chip("battery", st.batt + " %", st.batt < 20 ? "warn" : ""); chip("crest", st.crest, st.crest !== "up" ? "warn" : "");
+  chip("body", st.body); if (st.tasks && st.tasks.length) chip("task", st.tasks[0], "ok");
+  $("chips").innerHTML = c.join("");
+}
+function addMsg(cls, text, meta) { const d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text;
+  if (meta) { const m = document.createElement("span"); m.className = "meta"; m.textContent = meta; d.appendChild(m); }
+  const chat = $("chat"); chat.appendChild(d); chat.scrollTop = chat.scrollHeight; }
+function setTool(name, args, res, cls) {
+  $("tool").innerHTML = `<div class="dot ${cls}"></div><div><div class="toolname"></div><div class="toolargs"></div><div class="toolres"></div></div>`;
+  const t = $("tool"); t.querySelector(".toolname").textContent = name; t.querySelector(".toolargs").textContent = args || "";
+  t.querySelector(".toolres").textContent = res || ""; }
+function audit(a) { const d = document.createElement("div"); const cls = a.decision === "deny" ? "deny" : a.decision === "ask" ? "askc" : "allow";
+  d.innerHTML = `<span class="${cls}"></span>`; d.firstChild.textContent = a.kind === "decision" ? `${a.decision} ${(a.tool || "").replace("mcp__", "")} · ${a.layer || ""} · ${a.rule || ""} · ${a.role || ""}${a.reason ? " · " + a.reason : ""}` : `${a.kind}`;
+  const el = $("audit"); el.appendChild(d); while (el.children.length > 80) el.removeChild(el.firstChild); el.scrollTop = el.scrollHeight; }
+let curSpeechTurn = null;
+function onItem(it) {
+  if (it.k === "s") { S.st = it; const last = S.trail[S.trail.length - 1];
+    if (!last || Math.hypot(last[0] - it.x, last[1] - it.y) > 4) { S.trail.push([it.x, it.y]); if (S.trail.length > 2000) S.trail.shift(); } return; }
+  if (it.k === "w") { S.world = it; return; }
+  if (it.k === "a") { audit(it); return; }
+  if (it.k !== "e") return;
+  switch (it.kind) {
+    case "heard": addMsg("me", it.text); break;
+    case "speech": S.speech = it.text; S.speechT = performance.now(); addMsg("r", it.text); break;
+    case "tool_start": setTool(it.name.replace(".", " · "), JSON.stringify(it.input), "running…", "run"); break;
+    case "tool_end": setTool(it.name.replace(".", " · "), "", it.text + (it.ms != null ? `  (${it.ms} ms)` : ""), it.is_error ? "err" : "done"); break;
+    case "policy": addMsg("sys", `policy ${it.decision}: ${(it.tool || "").replace("mcp__", "")} (${it.reason || ""})`); break;
+    case "local_stop": addMsg("sys", `local stop in ${it.ms} ms, no model involved`); setTool("stop (local)", "", it.result, "done"); break;
+    case "model_lost": addMsg("sys", "model connection lost: " + it.reason); break;
+    case "safe_state": addMsg("sys", "safe state: " + it.posture); break;
+    case "delegate": addMsg("sys", "background task started: " + it.label + " (tail ticks)"); break;
+    case "delegate_done": addMsg("sys", `background task ${it.ok ? "done" : "failed"} in ${it.s} s`); break;
+    case "confirm_asked": addMsg("sys", "waiting for a spoken yes or no"); break;
+    case "note": addMsg("sys", it.text); break;
+    case "inject": break;
+    case "turn_end": { const r = it.result || {}; if (r.local) break;
+      const f = v => v == null ? "–" : Math.round(v) + " ms";
+      $("timing").textContent = `last turn: acknowledged ${r.ack_ms != null ? r.ack_ms.toFixed(1) + " ms" : "–"} · first tool ${f(r.first_tool_ms)} · first word ${f(r.first_speech_ms)} · done ${f(r.end_ms)}${r.cost_usd ? " · $" + r.cost_usd.toFixed(4) : ""}`; break; }
+  }
+}
+function frame() { sideView(); topView(); chips(); requestAnimationFrame(frame); }
+
+// ------------------------------------------------------------------ live or replay
+function post(path, body) { if (REPLAY) return; fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
+$("askform").addEventListener("submit", e => { e.preventDefault(); const v = $("ask").value.trim(); if (v) { post("/say", { text: v }); $("ask").value = ""; } });
+$("stopbtn").addEventListener("click", () => post("/say", { text: "stop" }));
+document.querySelectorAll("#inject button").forEach(b => b.addEventListener("click", () => post("/inject", { what: b.dataset.w })));
+if (REPLAY) {
+  document.querySelectorAll(".ask input, .ask button, #inject button").forEach(x => x.disabled = true);
+  $("ask").placeholder = "Replay of a recorded conversation (no model, no server)";
+  const bar = $("replaybar"); bar.style.display = "flex"; $("rtitle").textContent = (REPLAY.meta && REPLAY.meta.title) || "";
+  const tl = REPLAY.timeline, T = tl.length ? tl[tl.length - 1].t : 0; let pos = 0, t = 0, playing = true, last = performance.now();
+  const reset = () => { pos = 0; S.trail = []; $("chat").innerHTML = ""; $("audit").innerHTML = ""; S.speech = ""; };
+  const seek = to => { reset(); t = to; while (pos < tl.length && tl[pos].t <= t) onItem(tl[pos++]); };
+  $("playbtn").onclick = () => { playing = !playing; $("playbtn").textContent = playing ? "Pause" : "Play"; if (playing && t >= T) seek(0); };
+  $("scrub").oninput = e => seek(T * e.target.value / 1000);
+  (function tick() { const now = performance.now(), dt = (now - last) / 1000; last = now;
+    if (playing) { t += dt * parseFloat($("speed").value); while (pos < tl.length && tl[pos].t <= t) onItem(tl[pos++]);
+      if (t >= T + 2) { seek(0); } }
+    $("scrub").value = T ? Math.min(1000, 1000 * t / T) : 0; $("rtime").textContent = t.toFixed(1) + " / " + T.toFixed(1) + " s";
+    setTimeout(tick, 33); })();
+} else {
+  const es = new EventSource("/events"); es.onmessage = m => onItem(JSON.parse(m.data));
+  es.onerror = () => { S.st && (S.st.online = false); };
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

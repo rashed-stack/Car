@@ -1,0 +1,37 @@
+{
+ "speed": 0.2,
+ "distance_m": 1.000784209459919,
+ "lateral_drift_mm": 0.43434527446674065,
+ "yaw_drift_deg": 0.038427464078595014,
+ "cruise_speed_mean": 0.1961872287737132,
+ "tracking_error_rms_m_s": 0.004201401108084592,
+ "tracking_error_mean_m_s": -0.0038127712262868148,
+ "wheel_torque_cruise_Nm": 0.01028647729860515,
+ "wheel_torque_accel_peak_Nm": 0.04920982992742247,
+ "wheel_torque_accel_median_Nm": 0.04161379888960398,
+ "wheel_torque_peak_Nm": 0.1363226488005274,
+ "hub_force_limit_Nm": 0.25,
+ "hub_kv_assumed": 0.08,
+ "wheel_rpm_cruise": 53.051647697298456,
+ "hub_no_load_rpm_unverified": 210,
+ "claims": [
+  {
+   "claim": "Wheel torque, hard-floor acceleration at 0.6 m/s2 (N-m per wheel)",
+   "spec": 0.041,
+   "sim": 0.04161379888960398,
+   "unit": "",
+   "diff": 0.014970704624487303,
+   "verdict": "agrees",
+   "reason": "median over the ramp after the first 0.1 s; sim includes the 3% rolling resistance assumption"
+  },
+  {
+   "claim": "Glide 0.20 m/s: speed tracking error (m/s)",
+   "spec": null,
+   "sim": -0.0038127712262868148,
+   "unit": "",
+   "diff": null,
+   "verdict": "not comparable",
+   "reason": "spec states no tracking figure; speed loop gain is an estimate"
+  }
+ ]
+}

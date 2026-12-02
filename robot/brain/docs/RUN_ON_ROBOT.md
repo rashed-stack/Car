@@ -1,0 +1,132 @@
+# Running the brain on the robot (Raspberry Pi 5, Raspberry Pi OS 64-bit)
+
+**Status: untested on hardware.** Nothing in this guide was run on a Raspberry Pi or with the RP2350
+safety controller. The commands are the plan; check each one on the first robot and correct this file.
+What was tested is the same code on Linux x86-64 against the virtual controller (`VERIFICATION.md`).
+
+## 1. What runs where (prototype)
+
+| Unix user | Runs | Notes |
+|---|---|---|
+| `body` | (spec: `bodyd`, the only owner of the spine's serial port) | **Not built yet.** In this prototype the product application opens the port itself, so it runs with the port's group (below) |
+| `risha` | `risha-mind` (product mode: `python3 -m risha_brain.app` without the console, see section 5) | API key file readable only by this user |
+| `owner` | the owner's own Claude Code (owner mode) | Signs in themselves over SSH; see `owner_mode/OWNER_MODE.md` |
+
+Product mode and owner mode cannot drive the body at the same time until `bodyd` exists: stop
+`risha-mind` before using owner mode with the body tools.
+
+## 2. Install
+
+On a fresh Raspberry Pi OS (64-bit, Bookworm or later), as an administrator:
+
+```
+sudo apt-get update
+sudo apt-get install -y python3-venv python3-pip git
+sudo useradd --system --create-home --home-dir /home/risha risha
+sudo useradd --system --no-create-home --shell /usr/sbin/nologin body
+sudo useradd --create-home owner            # the owner's own login, for owner mode only
+sudo groupadd --system risha-spine
+sudo usermod -aG risha-spine body
+sudo usermod -aG risha-spine risha          # prototype only, until bodyd owns the port
+
+sudo mkdir -p /opt/risha /etc/risha /home/risha/memory
+sudo git clone <this repository> /opt/risha/repo
+sudo ln -s /opt/risha/repo/robot/brain /opt/risha/brain
+sudo python3 -m venv /opt/risha/venv
+sudo /opt/risha/venv/bin/pip install claude-agent-sdk mcp pillow
+sudo chown -R risha:risha /home/risha
+```
+
+- The Agent SDK's 64-bit ARM Linux wheel bundles the Claude Code program (research brief 04, verified on
+  PyPI for 0.2.189). This package was built against 0.2.172; pin the version you test with.
+- `pillow` is used only by the simulated scene camera; the real camera path (`visiond`) is not built.
+- Claude Code needs 4 GB of RAM or more (brief 04); buy the 8 GB board.
+
+Serial port of the safety controller (USB CDC). Find its IDs with `udevadm info /dev/ttyACM0`, then:
+
+```
+# /etc/udev/rules.d/60-risha-spine.rules  (vendor and product IDs to be filled in from the board)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="XXXX", ATTRS{idProduct}=="YYYY", SYMLINK+="risha-spine", GROUP="risha-spine", MODE="0660"
+```
+
+## 3. The API key (product mode)
+
+The owner types their own Anthropic Console key into the robot's local page (spec `setupd`, not built).
+Until that page exists, put it in place by hand:
+
+```
+sudo install -m 0400 -o risha -g risha /dev/null /etc/risha/anthropic.key
+sudoedit /etc/risha/anthropic.key           # paste the key, one line
+```
+
+- Only the `risha` user can read it. `RishaApp` reads it at session start (`RISHA_API_KEY_FILE`, default
+  `/etc/risha/anthropic.key` from `risha_brain/data/app_defaults.json`) and passes it only to the Claude
+  Code child process. It is never logged, copied or written anywhere else.
+- **Never put the key in the repository, in a unit file, in `.mcp.json` or in the owner's environment.**
+  With a key in the owner's environment, Remote Control is refused and connectors do not load.
+- The monthly spend cap is `policy_defaults.json` `spend.monthly_cap_usd` (spec: owner-set, default USD 30;
+  this package ships 20, see `SPEC_ISSUES.md`).
+
+## 4. Services
+
+`/etc/systemd/system/risha-mind.service`:
+
+```
+[Unit]
+Description=Risha product-mode brain (mindd)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=risha
+Group=risha
+SupplementaryGroups=risha-spine
+WorkingDirectory=/opt/risha/brain
+Environment=RISHA_MEMORY_DIR=/home/risha/memory
+Environment=RISHA_CONTROLLER=/dev/risha-spine
+ExecStart=/opt/risha/venv/bin/python3 -m risha_brain.app --controller /dev/risha-spine --no-idle
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/home/risha
+ProtectHome=tmpfs
+BindPaths=/home/risha
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Notes:
+- `python3 -m risha_brain.app` is the text console today (typed lines on standard input). A service needs
+  the voice loop (`voiced`), which is specified but not built: the Protocol classes and untested engine
+  adapters are in `risha_brain/voice/`. Until then, run it interactively in `tmux` as the `risha` user, or
+  use the web viewer pointed at the real controller (not supported yet: `risha_brain.demo` always starts
+  a virtual controller).
+- The safety controller does not depend on any of this: if `risha-mind` stops, crashes or loses the
+  network, the controller sees the heartbeat stop and sits (tested only on the virtual controller).
+- Owner mode: the owner enables their own `claude remote-control --name "Risha"` service under their own
+  user if they want it; we ship no unit for it.
+
+Enable: `sudo systemctl daemon-reload && sudo systemctl enable --now risha-mind`.
+Logs: `journalctl -u risha-mind -f`. The policy audit log: pass `audit_path` (not yet a command-line option).
+
+## 5. First-boot checklist
+
+1. Robot sitting on a flat floor, away from table edges; the stop button within reach.
+2. `ls -l /dev/risha-spine` shows group `risha-spine`, mode `crw-rw----`.
+3. As `risha`: `python3 -m risha_brain.virtual_mcu --port 0` is **not** needed on the robot; instead run
+   `cd /opt/risha/brain && /opt/risha/venv/bin/python3 examples/quickstart.py` edited to use
+   `Body("/dev/risha-spine")` and check posture, go and status (controller identity must say `glide`).
+4. Check the limits checksum the controller reports against `protocol/limits.json` (Body.start() reads the
+   limit table back and refuses a mismatch).
+5. Press the stop button: status must show the stop latched and the robot seated; clear it.
+6. Lift the robot by its grips: motion must be refused (HELD).
+7. Crest half: `see` must return "shutter closed"; crest flat: the microphone LED on, microphones gone.
+8. Start `risha-mind` interactively, say (type) "look to your left": the head moves, the reply prints.
+9. Unplug the network while it drives 50 cm: it must stop and sit (spec: within 1.5 s) and say it is offline.
+10. Kill the process (`kill -9`) while it drives: the controller must sit by itself.
+11. `python3 -m pytest tests -q` on the Pi (expect the same pass count as in `VERIFICATION.md`; the link
+    tests use real time and may need longer timeouts on a busy Pi).
+12. Record each result in this file's "Tested on hardware" section, which does not exist yet.

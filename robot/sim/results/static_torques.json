@@ -1,0 +1,87 @@
+{
+ "worst_N1": {
+  "Nm": 0.49797706413358456,
+  "pose_deg": [
+   85.00000778104302,
+   10.0000042857568
+  ]
+ },
+ "worst_N2": {
+  "Nm": 0.22128995048389774,
+  "pose_deg": [
+   -17.000014288604056,
+   109.99999505625247
+  ]
+ },
+ "worst_H2": {
+  "Nm": 0.026287794266142084,
+  "pose_deg": [
+   82.00000713193573,
+   25.00000290133115,
+   -2.4999867474943227
+  ]
+ },
+ "N1_neutral_Nm": 0.02367251864120519,
+ "N1_lean20_Nm": 0.14353998165119294,
+ "head_com_offset_from_H2_axis_mm": 9.451517693647348,
+ "head_mass_g": 283.52,
+ "usable_N1_after_cap_12V": 1.47,
+ "usable_xl_at_0p6A": 0.212245,
+ "method": "Gravity torque (qfrc_bias, zero velocity) over a grid of N1 x N2 (x H2) inside the joint ranges, torso sitting",
+ "claims": [
+  {
+   "claim": "N1 worst static torque (N-m)",
+   "spec": 0.488,
+   "sim": 0.49797706413358456,
+   "unit": "",
+   "diff": 0.020444803552427393,
+   "verdict": "agrees",
+   "reason": ""
+  },
+  {
+   "claim": "N2 worst static torque (N-m)",
+   "spec": 0.224,
+   "sim": 0.22128995048389774,
+   "unit": "",
+   "diff": -0.012098435339742251,
+   "verdict": "agrees",
+   "reason": ""
+  },
+  {
+   "claim": "N1 torque at the neutral S-pose (N-m)",
+   "spec": 0.01,
+   "sim": 0.02367251864120519,
+   "unit": "",
+   "diff": 1.367251864120519,
+   "verdict": "disagrees",
+   "reason": "small number; agrees if within 0.01 N-m"
+  },
+  {
+   "claim": "N1 torque, 20 deg lean (N-m)",
+   "spec": 0.167,
+   "sim": 0.14353998165119294,
+   "unit": "",
+   "diff": -0.14047915178926385,
+   "verdict": "agrees",
+   "reason": ""
+  },
+  {
+   "claim": "H2 worst static torque (N-m) vs spec at a 15 mm offset",
+   "spec": 0.039,
+   "sim": 0.026287794266142084,
+   "unit": "",
+   "diff": -0.325953993175844,
+   "verdict": "agrees",
+   "reason": "model head centre of mass is 9.5 mm from the H2 axis (parts table)"
+  },
+  {
+   "claim": "N1 margin after the 50% cap at 12 V",
+   "spec": 3.01,
+   "sim": 2.9519431834829764,
+   "unit": "",
+   "diff": -0.019287978909310114,
+   "verdict": "agrees",
+   "reason": ""
+  }
+ ]
+}

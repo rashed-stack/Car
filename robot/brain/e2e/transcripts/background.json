@@ -1,0 +1,301 @@
+{
+ "id": "background",
+ "title": "Background task with the tail indicator",
+ "expected": "owner: delegate starts a background task, the tail ticks, task done, result spoken",
+ "observed": "delegate=True; task states=['done']; tail ticks=3; agent 2.8 s on claude-sonnet-5-5: Water bottle\nTrail snacks\nSun hat",
+ "passed": true,
+ "runner_error": null,
+ "model": "claude-haiku-5-5",
+ "total_s": 5.43,
+ "first_ack_ms": 0.6,
+ "first_tool_ms": 1553.1,
+ "first_token_ms": 1467.7,
+ "first_speech_ms": 1552.9,
+ "cost_usd": 0.005163,
+ "loop_lags_ms": [],
+ "extra": {
+  "tail_ticks": 3,
+  "delegate_done": {
+   "t": 5.33,
+   "kind": "delegate_done",
+   "label": "Day hike packing list",
+   "ok": true,
+   "cost_usd": 0.004521000000000001,
+   "text": "Water bottle\nTrail snacks\nSun hat",
+   "s": 2.8,
+   "model": "claude-sonnet-5-5"
+  }
+ },
+ "turns": [
+  {
+   "text": "On it. I've handed the packing list to the background agent, and I'll tell you when it's ready.",
+   "spoken": [
+    "On it.",
+    "I've handed the packing list to the background agent, and I'll tell you when it's ready."
+   ],
+   "tools": [
+    {
+     "name": "mind.delegate",
+     "input": {
+      "task": "Put together a three-item packing list for a short day hike. Keep it to exactly three items, each a short plain phrase with no extra commentary. Return the list when it is finished.",
+      "label": "Day hike packing list"
+     },
+     "t_start_ms": 1996.3,
+     "t_end_ms": 1996.4,
+     "text": "Handed over as 'Day hike packing list'. The tail ticks until it is done; you will tell the person the result when it finishes.",
+     "is_error": false,
+     "image": false
+    }
+   ],
+   "ack_ms": 0.6,
+   "first_token_ms": 1467.7,
+   "first_tool_ms": 1553.1,
+   "first_speech_ms": 1552.9,
+   "end_ms": 2647.5,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1266,
+    "cache_read_input_tokens": 8900,
+    "output_tokens": 337
+   },
+   "cost_usd": 0.0006423,
+   "num_turns": 2,
+   "requests": 2,
+   "interrupted": false,
+   "local": null,
+   "error": null,
+   "model": "claude-haiku-5-5"
+  }
+ ],
+ "events": [
+  {
+   "t": 0.0,
+   "kind": "app_start",
+   "persona": {
+    "prompt": "built-in default",
+    "expressions": "built-in names",
+    "skills": [
+     "/root/.claude/skills"
+    ]
+   },
+   "mode": "product"
+  },
+  {
+   "t": 0.52,
+   "kind": "model_connected",
+   "ms": 520,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "t": 0.52,
+   "kind": "heard",
+   "text": "In the background, put together a three-item packing list for a short day hike and tell me when it's done.",
+   "source": "voice"
+  },
+  {
+   "t": 0.521,
+   "kind": "ack",
+   "ms": 0.6
+  },
+  {
+   "t": 0.521,
+   "kind": "turn_start",
+   "prompt": "[state] Wed 10:30 | posture sit | battery 76% | crest up | role owner | body glide\nIn the background, put together a three-item packing list for a short day hike and tell me when it's done."
+  },
+  {
+   "t": 1.988,
+   "kind": "first_token",
+   "ms": 1467.7
+  },
+  {
+   "t": 2.073,
+   "kind": "speech",
+   "text": "On it."
+  },
+  {
+   "t": 2.073,
+   "kind": "tool_intent",
+   "name": "mcp__mind__delegate",
+   "ms": 1553.1
+  },
+  {
+   "t": 2.494,
+   "kind": "tool_use",
+   "name": "mcp__mind__delegate",
+   "input": {
+    "task": "Put together a three-item packing list for a short day hike. Keep it to exactly three items, each a short plain phrase with no extra commentary. Return the list when it is finished.",
+    "label": "Day hike packing list"
+   },
+   "ms": 1973.7
+  },
+  {
+   "t": 2.516,
+   "kind": "tool_start",
+   "name": "mind.delegate",
+   "input": {
+    "task": "Put together a three-item packing list for a short day hike. Keep it to exactly three items, each a short plain phrase with no extra commentary. Return the list when it is finished.",
+    "label": "Day hike packing list"
+   }
+  },
+  {
+   "t": 2.516,
+   "kind": "delegate",
+   "task": "Put together a three-item packing list for a short day hike. Keep it to exactly three items, each a short plain phrase with no extra commentary. Return the list when it is finished.",
+   "label": "Day hike packing list"
+  },
+  {
+   "t": 2.516,
+   "kind": "tool_end",
+   "name": "mind.delegate",
+   "text": "Handed over as 'Day hike packing list'. The tail ticks until it is done; you will tell the person the result when it finishes.",
+   "is_error": false,
+   "image": false,
+   "ms": 0.1
+  },
+  {
+   "t": 3.156,
+   "kind": "speech",
+   "text": "I've handed the packing list to the background agent, and I'll tell you when it's ready."
+  },
+  {
+   "t": 3.168,
+   "kind": "result",
+   "cost_usd": 0.0006423,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1266,
+    "cache_read_input_tokens": 8900,
+    "output_tokens": 337
+   },
+   "num_turns": 2,
+   "interrupted": false,
+   "terminal_reason": "completed"
+  },
+  {
+   "t": 3.168,
+   "kind": "turn_end",
+   "result": {
+    "text": "On it. I've handed the packing list to the background agent, and I'll tell you when it's ready.",
+    "spoken": [
+     "On it.",
+     "I've handed the packing list to the background agent, and I'll tell you when it's ready."
+    ],
+    "ack_ms": 0.6,
+    "first_token_ms": 1467.7,
+    "first_tool_ms": 1553.1,
+    "first_speech_ms": 1552.9,
+    "end_ms": 2647.5,
+    "usage": {
+     "input_tokens": 4,
+     "cache_creation_input_tokens": 1266,
+     "cache_read_input_tokens": 8900,
+     "output_tokens": 337
+    },
+    "cost_usd": 0.0006423,
+    "num_turns": 2,
+    "requests": 2,
+    "interrupted": false,
+    "local": null,
+    "error": null,
+    "model": "claude-haiku-5-5"
+   },
+   "tools": [
+    "mind.delegate"
+   ]
+  },
+  {
+   "t": 5.33,
+   "kind": "delegate_done",
+   "label": "Day hike packing list",
+   "ok": true,
+   "cost_usd": 0.004521000000000001,
+   "text": "Water bottle\nTrail snacks\nSun hat",
+   "s": 2.8,
+   "model": "claude-sonnet-5-5"
+  },
+  {
+   "t": 5.331,
+   "kind": "speech",
+   "text": "Water bottle\nTrail snacks\nSun hat"
+  }
+ ],
+ "audit": [
+  {
+   "ts": "2026-12-02T10:30:00.622+00:00",
+   "kind": "unlock",
+   "source": "local_page",
+   "minutes": 30
+  },
+  {
+   "ts": "2026-12-02T10:30:02.602+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__mind__delegate",
+   "input": {
+    "task": "Put together a three-item packing list for a short day hike. Keep it to exactly three items, each a short plain phrase with no extra commentary. Return the list when it is finished.",
+    "label": "Day hike packing list"
+   },
+   "role": "owner",
+   "decision": "allow",
+   "rule": "owner"
+  },
+  {
+   "ts": "2026-12-02T10:30:02.618+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__task",
+   "input": {
+    "state": "start",
+    "label": "Day hike packing list",
+    "progress": null
+   },
+   "role": "owner",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:02.618+00:00",
+   "kind": "tool_call",
+   "tool": "task",
+   "input": {
+    "state": "start",
+    "label": "Day hike packing list"
+   },
+   "ok": true,
+   "result": "Task 'Day hike packing list' started; the tail ticks while it runs (1 open)."
+  },
+  {
+   "ts": "2026-12-02T10:30:05.432+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__task",
+   "input": {
+    "state": "done",
+    "label": "Day hike packing list",
+    "progress": null
+   },
+   "role": "owner",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-02T10:30:05.432+00:00",
+   "kind": "tool_call",
+   "tool": "task",
+   "input": {
+    "state": "done",
+    "label": "Day hike packing list"
+   },
+   "ok": true,
+   "result": "Task 'Day hike packing list' done; 0 still open."
+  }
+ ],
+ "persona": {
+  "prompt": "built-in default",
+  "expressions": "built-in names",
+  "skills": [
+   "/root/.claude/skills"
+  ]
+ },
+ "when": "2026-12-02 00:32:49 UTC"
+}

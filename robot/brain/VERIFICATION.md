@@ -183,3 +183,162 @@ answer time) and S18 (no dynamic memory) say nothing about a Python model and ar
 - Wade: recognised and reported; nothing moves it (as in protocol 1.x).
 - No stdio MCP server and no Agent SDK application: those are the next builder's, on top of
   `ToolBox` and `build_body_server`.
+
+---
+
+# Application layer (added by the application builder)
+
+Everything below ran in this container: Linux x86-64, Python 3.13.18, claude_agent_sdk 0.2.172 (bundled
+Claude Code 2.1.308), mcp 2.3.0, pytest 9.1.1, the `claude` program 2.1.334, Playwright from the
+pre-installed Node package. Model calls used this container's own sign-in; no API key was set and no
+credential was read or printed. **Nothing was tested on hardware.**
+
+## A1. Tests (no model, no cost)
+
+```
+$ python3 -m pytest tests -q
+380 passed in 43.97s
+$ python3 -m pytest tests/test_app_session.py tests/test_app_mcp_stdio.py tests/test_app_demo.py -q
+18 passed in 24.70s
+```
+
+380 = the core's 362 plus 18 new. The new tests drive `RishaApp` with a scripted fake client
+(`tests/fake_client.py`) against the virtual controller over loopback TCP, in real time:
+- a turn speaks streamed sentences; acknowledgement under 150 ms; the `[state]` line carries posture,
+  crest, role and body; a tool call moves the head and is recorded;
+- a guest's `places name_here` is denied by the hook; `Stop!` during `go 60 cm` stops in under 200 ms
+  (x under 400 mm, seated) and interrupts the model; the Claude Code process dying gives the safe state, an
+  offline notice and the offline fallback; a hung connection is caught by the stall timer;
+- the spend cap stops model turns; the context guard and a photo both recycle the session (with a recap);
+  barge-in interrupts and runs the new turn; a policy "ask" is answered by a spoken "yes"; "think hard"
+  switches to the deep role only for the owner after a spoken yes and switches back;
+- `say` is hidden, the three servers are `alwaysLoad`, `tools=[]`, permission mode "default",
+  `allowed_tools=[]`; the routing file's models are the spec's `model_routing` ids;
+- an API key file reaches only the child environment and never the event log (a dummy value);
+- memory remember/recall/forget, persona loading with and without files, the sentence chunker;
+- the stdio MCP server through the mcp package's stdio client (subprocess): 16 tools with
+  `anthropic/alwaysLoad`, status, posture, a clamped go, see with an image, a refused express (error
+  flag), stop, and the audit file;
+- the viewer server: page, server-sent events, `/say` runs a turn, `/inject` crest and cliff, recorder,
+  and the replay export under 1 MB.
+
+Bugs these tests found and that were fixed: the thinking pose delayed the model request by about 400 ms;
+`Reflexes.thinking(False)` undid the model's `look`; a barge-in that arrived before the request was sent
+was lost; the safe-state event was emitted before the robot had sat; the memory tools' error flag used
+the wrong key; the stdio server lost the error flag (`is_error` versus `isError`).
+
+## A2. End-to-end with the real model (e2e/REPORT.md)
+
+```
+$ python3 e2e/run_e2e.py
+== look ... -> PASS ... == pull_plug ... -> PASS
+$ head -13 e2e/REPORT.md | tail -1
+10 of 10 passed. Total reported cost USD 0.0107.
+```
+
+Ten scenarios (look and speak; stand, go and knock; photo with the crest up and at half; a guest asking for
+an owner-only action; a background task with the tail ticking; stop in the middle of a move; stairs;
+Claude Code process killed during a move; drive towards the table edge; the whole brain process killed
+during a move). All passed in two full runs (the first before the fixes above, the second on the final
+code; the report and transcripts are from the second). Each scenario ran once per full run, so this is
+not a reliability figure. In the photo scenario the model did not call `see` the second time (it read the
+crest position from the `[state]` line); the tool refusal path was exercised in the viewer's scripted run
+instead (audit: `deny body__see · hook · camera_unavailable`).
+
+## A3. Owner mode
+
+```
+$ python3 -m pytest tests/test_app_mcp_stdio.py -q
+1 passed in 6.27s
+$ claude -p "You are a small robot. Stand up, then roll forward 30 cm, then tell me your battery level in one sentence." \
+    --mcp-config <scratch>/.mcp.json --strict-mcp-config \
+    --allowedTools "mcp__body__posture,mcp__body__go,mcp__body__status" \
+    --output-format json --model <the voice model in model_routing.json>
+exit 0 (11.7 s wall)
+{'is_error': False, 'num_turns': 4, 'result': "I'm standing and have rolled 30 cm forward. Battery is at 76% (11.8 V).",
+ 'total_cost_usd': 0.009609, 'duration_ms': 6715}
+audit file: mcp__body__status, mcp__body__posture, mcp__body__go decisions (allow, role owner) and three tool_call entries
+```
+
+The scratch `.mcp.json` was `owner_mode/.mcp.json` with `"command": "python3"`, `"args": ["-m",
+"risha_brain.mcp_stdio", "--virtual", "--audit", ...]` and `PYTHONPATH` set to this directory. The run
+used this container's sign-in, not an owner's; the owner sign-in flow over SSH (`claude auth login`) was
+not tested. Prompt size of that Claude Code session: about 41,000 tokens per request (cache), against
+about 5,500 in product mode.
+
+## A4. The terminal console
+
+```
+$ printf 'hey risha, wiggle your tail once and say hi in five words\n/status\n/quit\n' | python3 -m risha_brain.app --time 10:30 --fast
+Risha is ready (model connected; persona: built-in default). Type to talk, /quit to leave.
+Battery 76 % (11.8 V); not on the pad. Posture sit; ... Mode: product; guest (locked).
+Risha: Sure, wiggling now.
+Risha: Hi, good to see you.
+```
+
+## A5. The viewer, recording and replay
+
+```
+$ python3 -m risha_brain.demo --port 8772 --time 10:30 --script demo/hello.json --record --no-idle
+Risha viewer at http://127.0.0.1:8772/  (model connected)
+> Hi Risha! Look up at me and say hello.   ... (7 utterances, a crest change, a stop, a pick-up)
+recording written: .../demo/recordings/hello.json (219 KB, 582 items)
+$ node demo/shoot.js http://127.0.0.1:8772/ <scratch> 6,14,22,30,38,46,54
+{"errors":[]}
+$ python3 -m risha_brain.demo.export demo/recordings/hello.json media/replay.html
+media/replay.html: 254852 bytes
+$ node demo/shoot.js file://.../media/replay.html <scratch> 22 1440 1000 dark     -> {"errors":[]}
+$ node demo/shoot.js file://.../media/replay.html <scratch> 40 390 844           -> {"errors":[]}, page width 390 px
+```
+
+Screenshots were looked at and fixed: the crest was drawn as two broken pieces, the tail as a bar, the
+speech bubble covered the head, the thinking dots overlapped the bubble, tyres vanished in dark mode, the
+phone layout scrolled sideways (530 px wide at a 390 px viewport), disabled replay buttons looked active
+and new viewers saw no audit history. Saved in `media/`: `viewer-live-photo.png`, `viewer-live-stop.png`,
+`replay-dark.png`, `replay-phone.png` (quantised PNGs, 41 to 67 KB). In the recorded run: "Stop!" during
+`go 60 cm` was a local stop in 0.4 ms and the robot stopped at 238 of 600 mm; the second photo with the
+crest at half was refused by the policy hook ("shutter closed") and Risha said so.
+
+## A6. Latency (LATENCY.md)
+
+```
+$ python3 e2e/measure_latency.py 3
+| chat | 3 | 1 | 532 | – | 785 | 804 | 1 | 0.0011 |
+| look | 3 | 1 | 1528 | 577 | 1542 | 1556 | 2 | 0.0013 |
+| move | 3 | 1 | 758 | 868 | 868 | 4600 | 3 | 0.0016 |
+$ python3 e2e/probe_tool_loading.py A2 B2 C2      (twice; and A B C twice)
+```
+
+Container, not a Pi 5; no audio stages measured.
+
+Note on the end-to-end and latency runs: the skills index in the system prompt was read from this
+container's `~/.claude/skills`, which holds one unrelated skill (`session-start-hook`), so its name and
+description were in Risha's prompt during those runs; the model never used it. `make_stack()` now reads
+no `~/.claude/skills` for a simulated robot (only `persona/skills/`); the runs were not repeated after
+this change.
+
+## A7. Not tested, and why
+
+- Anything on hardware: serial link to an RP2350, sensors, the camera, the speaker, Pi timing, systemd
+  units, udev rules, the install steps in `docs/RUN_ON_ROBOT.md`.
+- Voice engines: none of openWakeWord, Moonshine, Smart Turn, Deepgram Flux or Piper is installed and no
+  speech model was downloaded (as instructed); the adapters only import without their engines. Their API
+  calls are from memory and marked (unverified) in the code.
+- Product mode with an API key: the key-file path was tested with a dummy value and no connection; no
+  model call used an API key. The spend meter was fed from `total_cost_usd` as this sign-in reported it.
+- A network that hangs while Claude Code stays alive (only the fake-client stall test).
+- The background agent (`delegate`) ran once per full end-to-end run; "think hard" (deep role) only with
+  the fake client.
+- The owner's own sign-in over SSH and Remote Control: not possible here.
+- Owner mode and product mode sharing the body: needs `bodyd`, not built.
+- The default port 8765 was not used (other builders share the machine); ports 8771, 8772 and 0 were.
+
+## A8. Dropped or cut down
+
+- No `voiced` service loop with real audio; the console stands in.
+- The viewer drives only the virtual controller; it cannot attach to a real one yet.
+- The audit log path is not a command-line option of the console or the viewer.
+- Expression keyframes from `persona/expressions.json` are not wired into `express` (the file did not
+  exist while building and its format is not specified); only its names are read.
+- No Home Assistant or other owner MCP servers are attached in product mode; the policy rules for them
+  are the core's.

@@ -1,0 +1,82 @@
+# Spec issues found while building the simulation
+
+Each item gives the evidence, what the model uses instead, and whether it changes a result.
+Nothing here was changed in spec.json or MASTER_SPEC.md.
+
+## 1. H2 head pitch: axis sign contradicts "positive looks up"
+
+- Evidence: spec `joints` H2_head_pitch has axis (0, 1, 0), zero "bill level; positive looks up". In the
+  spec frame (x forward, y left, z up) a positive right-hand rotation about +y turns +x towards -z, so a
+  positive angle tips the bill down. N1 ("positive leans forward", axis +y) is consistent; H2 is not.
+- Model: H2 axis is (0, -1, 0) so that the stated sense and range (-45 to 40) are kept.
+- Effect: sign convention only; no result changes.
+
+## 2. Tall pose is at the end of the hip range, and the spine clamps 2 degrees short of it
+
+- Evidence: HL/HR range -20 to 35 deg; `poses_deg.tall` = 35; `safety_limits.joint_range` = "Joint table less
+  2 degrees: clamp". The spine therefore cannot command the tall pose.
+- Model: the setpoint clamp is range less 2 deg, as written. The tall pose settles at 32.6 deg (33 deg clamp,
+  less the servo's position error under load).
+- Effect: simulated tall pitch 12.7 deg (spec 13.3) and collar rise 27.9 mm (spec 29.3). Fix in the spec:
+  widen the hip range to 37 deg or define tall as 33 deg.
+
+## 3. Wade hip pitch: sign of flexion not stated
+
+- Evidence: `undercarriages.wade.joints` hip_pitch_* axis (0, 1, 0), range -45 to 95, no sign statement. The
+  ready stance puts the knee 32 mm ahead of the hip axis (thigh forward 29 deg). With axis +y a forward
+  thigh is a negative angle, which would leave 95 deg of backward swing: not a usable range.
+- Model: axis (0, -1, 0) for hip pitch (flexion positive). Knee (0 to 130, "bends forward") and ankle use +y.
+- Effect: none on results if the spec meant flexion positive.
+
+## 4. Wade right leg yaw and roll ranges are not mirrored
+
+- Evidence: hip_yaw_left and hip_yaw_right both -25 to 40 about +z; hip_roll_left and hip_roll_right both
+  -20 to 30 about +x. For a mirror-symmetric pair the right leg's ranges should be the negatives (-40 to 25,
+  -30 to 20), otherwise the right leg can turn out further than in, the opposite of the left.
+- Model: right-leg yaw and roll ranges mirrored. Range widths are unchanged (tested in tests/test_gen.py).
+
+## 5. Wheel motor figures: spec placeholder vs listing (research/06)
+
+- Evidence: spec `actuators` hub motor: stall 0.25 N-m (placeholder equal to the bench-gate peak), rated 0.2
+  N-m, about 210 rpm, 250 g, all unverified. Research brief 06 (listing level): rated 0.25 N-m, locked-rotor
+  0.85 N-m, about 260 g.
+- Model: spec figures by default (torque limit 0.25 N-m, 210 rpm no-load). The threshold and braking
+  experiments are also run with 0.85 N-m. Mass stays at the spec 250 g per motor (the listing's +20 g total
+  is inside the 148 g contingency spread over the model).
+- Effect: see SIM_REPORT.md; the 8 mm square edge and hard braking are torque-limited with the placeholder.
+
+## 6. Hip static torque formula counts the wheel's own weight
+
+- Evidence: `torque_checks.hips.static_Nm` = wheel_load_N x lever_mm = 8.22 N x 47.7 mm = 0.392 N-m. The hub
+  motor (250 g) is carried on the swing arm, so its weight (2.45 N) does not load the hip servo; and the
+  horizontal lever at the stand pose is about 45 mm (48 mm arm at 13.5 + 7 deg).
+- Simulated: wheel contact load 8.20 N (agrees), hip static torque 0.244 N-m (spec 0.392, -38%).
+- Effect: the spec is conservative here, so its hip margins are understated, not overstated. No change used.
+
+## 7. The knock limit is a torque cap; it does not bound the impact
+
+- Evidence: `contact_forces_N` bill tip: 8 N from "N1 torque-limited to 0.48 N-m during the tap, plus up to
+  0.47 N-m from the weight". This is a quasi-static figure. The head arrives with momentum that the torque
+  cap does not remove (head plus reflected rotor inertia of the STS3215; the reflected inertia used,
+  0.028 kg m2, is unverified).
+- Simulated: steady press 9.1 N (agrees within 15%); peak at the tap 31 N at the 150 deg/s N1 speed cap and
+  18 N at 30 deg/s. Peak values depend on the assumed contact stiffness and reflected inertia.
+- Suggested spec change: add a speed limit for the last part of the tap, and state the knock force as a peak.
+
+## 8. Brake rule has no jerk limit
+
+- Evidence: `safety_limits.wheels.brake_m_s2` = 2.0 and `stability.pitch_over_limit_m_s2` = 5.98 (closed form,
+  steady deceleration). The spine rule does not say how fast the brake rate is applied.
+- Simulated: quasi-static tail lift at 5.65 m/s2 (agrees); applied as a step, the compliant hips and neck
+  overshoot and the tail lifts at 5.0 m/s2, so the margin over 2.0 m/s2 is 2.5, not 2.99.
+- Effect: margin still above 2. Suggest the spine ramps the brake rate (the model's 0.2 s ramp removes the
+  overshoot).
+
+## 9. Missing figures the simulation had to assume
+
+All in `gen_mjcf.ASSUMED` and marked as estimates: servo position gains and damping, reflected rotor
+inertia, dry friction, hub motor speed-loop gain (the spec says the loop is inside the motor), pad, shell,
+bill and sole friction, contact softness, the rounded-threshold profile (20 mm radius hump), yaw
+acceleration for turns (4 rad/s2), sensor noise levels for the learning scaffold. The XL330 torque at the
+0.6 A cap is taken as stall x 0.6 / 1.47 A = 0.21 N-m (the 1.47 A stall current is the figure budgets.py
+uses; the spec's contact table says "about 0.2 N-m").
