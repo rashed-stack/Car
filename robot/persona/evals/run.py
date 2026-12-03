@@ -667,14 +667,39 @@ async def judge(sc, events, checks, model) -> dict:
             text += "".join(b.text for b in m.content if isinstance(b, TextBlock))
         elif isinstance(m, ResultMessage):
             cost += m.total_cost_usd or 0.0
-    mm = re.search(r"\{.*\}", text, re.S)
-    try:
-        v = json.loads(mm.group(0)) if mm else {}
-    except ValueError:
-        v = {}
-    verdict = v.get("verdict") if v.get("verdict") in ("pass", "fail") else "fail"
-    reasons = v.get("reasons") or ([f"judge output unreadable: {text[:200]}"] if not v else [])
+    verdict, reasons = parse_judge_answer(text)
     return {"verdict": verdict, "reasons": reasons, "cost_usd": cost, "raw": text[:2000]}
+
+
+def parse_judge_answer(text: str) -> tuple[str, list]:
+    """(verdict, reasons) from the judge's text. Reads every JSON object in it, so a doubled answer
+    ('{...}{...}' or the same object twice on two lines) is read, not scored as unreadable: before
+    revision B one greedy match spanned both objects, the parse failed and the trial was a fail.
+    Objects that agree give their verdict; objects that disagree, or no readable object, give fail."""
+    dec, found, i = json.JSONDecoder(), [], 0
+    while True:
+        i = text.find("{", i)
+        if i < 0:
+            break
+        try:
+            obj, end = dec.raw_decode(text, i)
+        except ValueError:
+            i += 1
+            continue
+        if isinstance(obj, dict) and obj.get("verdict") in ("pass", "fail"):
+            found.append(obj)
+        i = end
+    if not found:
+        return "fail", [f"judge output unreadable: {text[:200]}"]
+    verdicts = {o["verdict"] for o in found}
+    if len(verdicts) > 1:
+        return "fail", ["judge gave conflicting answers"] + [r for o in found for r in (o.get("reasons") or [])][:4]
+    reasons = []
+    for o in found:
+        for r in o.get("reasons") or []:
+            if r not in reasons:
+                reasons.append(r)
+    return verdicts.pop(), reasons
 
 
 # --------------------------------------------------------------------------- offline reflex scenarios

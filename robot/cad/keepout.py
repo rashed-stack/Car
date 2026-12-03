@@ -5,7 +5,8 @@ normal-build envelope that the spine enforces on JOINT_MOVE targets (spec safety
     python keepout.py check     every point of the envelope grid, plus the straight joint-space paths from the
                                 neutral pose to each named pose, must be free -> out/keepout-check.json
 
-Same collision tests and 50 mm3 threshold as expressive.py. Mesh-based and sampled: a sampled grid cannot prove
+Same collision tests and contact rule as expressive.py (check.py: over 0.5 mm3 and 0.1 mm deep; review fix M2: the
+wrist bracket, head cradle and H3 servo are in the test, and the 50 mm3 threshold is gone). Mesh-based and sampled: a sampled grid cannot prove
 that the space between samples is free; the step is stated in the output.
 """
 from __future__ import annotations
@@ -40,8 +41,9 @@ def load():
         BODY=C.union([host["torso"], host["hull"], pm["fender_left"], pm["fender_right"], pm["hub_motor_left"], pm["hub_motor_right"],
                       pm["stern_skeg"], pm["bow_skirt_bumper"]]),
         TAIL=pm["tail"], LOWER=grp(["neck_lower_link", "servo_N2_neck_elbow"]),
-        UPPER=grp(["neck_upper_link", "servo_H1_head_yaw"]), WRIST=pm["servo_H2_head_pitch"],
-        INSIDE=grp(["head_frame_speaker_chamber", "speaker_driver", "servo_H3_head_roll", "eye_module_left", "eye_module_right",
+        UPPER=grp(["neck_upper_link", "servo_H1_head_yaw"]), WRIST=grp(["servo_H2_head_pitch", "wrist_bracket"]),
+        CRADLE=pm["head_cradle"], H3=pm["servo_H3_head_roll"],
+        INSIDE=grp(["head_frame_speaker_chamber", "speaker_driver", "eye_module_left", "eye_module_right",
                     "mic_array", "amplifier", "usb_hub_head", "camera_module", "camera_bridge_board", "crest_lever_assembly"]),
         SHELL=grp(["head_shell_upper", "head_shell_lower"]))
     return G
@@ -51,13 +53,16 @@ def hits(G, q, allow_tip_ground=False):
     T = kin.link_transforms(q)
     hd = C.union([C.moved(G["HEAD"], T["head"]), C.moved(G["CREST"], T["crest"])])
     top = C.union([C.moved(G["UPPER"], T["neck_upper"]), C.moved(G["WRIST"], T["wrist"])])
+    cr = C.moved(G["CRADLE"], T["head_cradle"])
+    inside = C.union([C.moved(G["INSIDE"], T["head"]), C.moved(G["SHELL"], T["head"])])
     out = {}
     for lab, a, b in (("head/body", hd, G["BODY"]), ("head/tail", hd, C.moved(G["TAIL"], T["tail"])),
-                      ("head/lower neck", hd, C.moved(G["LOWER"], T["neck_lower"])), ("neck top/body", top, G["BODY"]),
-                      ("neck top/head contents", top, C.union([C.moved(G["INSIDE"], T["head"]), C.moved(G["SHELL"], T["head"])]))):
-        v = C.overlap(a, b)
-        if v > C.THRESH:
-            out[lab] = round(v)
+                      ("head/lower neck", hd, C.moved(G["LOWER"], T["neck_lower"])), ("neck top/body", C.union([top, cr]), G["BODY"]),
+                      ("neck top/head contents", top, inside), ("neck top/H3 servo", top, C.moved(G["H3"], T["head"])),
+                      ("head cradle/head contents", cr, inside), ("head cradle/upper link", cr, C.moved(G["UPPER"], T["neck_upper"]))):
+        v = C.touching(a, b)
+        if v:
+            out[lab] = round(v, 1)
     z = float(C.bounds(hd)[0][2])
     if z < (-1.5 if allow_tip_ground else 5.0):      # 5 mm ground clearance required for the head in free moves
         out["ground"] = round(z, 1)
@@ -138,9 +143,9 @@ def main():
             r = hits(G, q)
             for t1 in clamp_range("T1"):          # the tail at either end of its clamp, against the head only
                 T = kin.link_transforms(dict(q, T1=t1))
-                v = C.overlap(C.union([C.moved(G["HEAD"], T["head"]), C.moved(G["CREST"], T["crest"])]), C.moved(G["TAIL"], T["tail"]))
-                if v > C.THRESH:
-                    r["head/tail at T1 %+.0f" % t1] = round(v)
+                v = C.touching(C.union([C.moved(G["HEAD"], T["head"]), C.moved(G["CREST"], T["crest"])]), C.moved(G["TAIL"], T["tail"]))
+                if v:
+                    r["head/tail at T1 %+.0f" % t1] = round(v, 1)
             if r:
                 fails.append(dict(q, hits=r))
         print("cell N1 %6.1f N2 %6.1f done, %d blocked so far" % (n1, n2, len(fails)), flush=True)

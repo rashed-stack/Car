@@ -7,7 +7,10 @@ import pytest
 from risha_brain.reflex import ACK_BUDGET_MS, OFFLINE_NOTICE
 from risha_brain.simtime import sim_test
 from risha_brain.virtual_mcu import World
+from risha_brain.paths import load_limits
 from simstack import Stack
+
+REST = {j["id"]: j["rest_cdeg"] for j in load_limits()["joints"]}     # revision B: N1 -1330, N2 2530
 
 
 def test_budget_comes_from_the_spec():
@@ -41,6 +44,24 @@ async def test_voice_turn_is_acknowledged_within_the_budget_without_the_model():
 
 
 @sim_test
+async def test_a_voice_turn_keeps_the_known_voice_distance():
+    """Defect (a), revision B run: each voice turn reset the simulated voice distance to 1.0 m, so a
+    person 2.5 m away became reachable by go_to voice (limit 2 m) after they spoke again."""
+    s = await Stack.make(reflex=True)
+    mic = s.body.devices.microphones
+    mic.set_voice(-20, 2.5)
+    await s.reflex.voice_turn_started(bearing_deg=35)
+    await s.reflex.voice_turn_ended()
+    assert mic.last_voice["bearing_deg"] == 35 and mic.last_voice["distance_m"] == 2.5
+    r = await s.box.call_tool("go_to", {"target": "voice"})
+    assert r.is_error and "about 2.5 m away" in r.text
+    mic.last_voice = None
+    mic.set_voice(10)                                                   # nothing known yet: 1.0 m
+    assert mic.last_voice["distance_m"] == 1.0
+    await s.close()
+
+
+@sim_test
 async def test_acknowledgement_does_not_need_the_link():
     s = await Stack.make(reflex=True)
     s.mcu.inject.mute = True
@@ -59,7 +80,8 @@ async def test_going_quiet_halts_large_joints_and_pauses_idle_and_tail():
     await asyncio.sleep(1.0)
     await s.reflex.voice_turn_started()
     r = await slow
-    assert r.code == "HALTED" and s.mcu.cmd[0] < 0                       # the neck stopped where it was
+    # the neck stopped where it was: a quarter of the way from rest (-13.3 deg) to 40 deg, not at the target
+    assert r.code == "HALTED" and REST["N1"] < s.mcu.cmd[0] < REST["N1"] + (4000 - REST["N1"]) / 2
     n1, idle_before = s.mcu.cmd[0], s.reflex.idle_moves
     await s.box.call_tool("task", {"state": "start", "label": "long job"})
     await asyncio.sleep(20.0)
@@ -96,7 +118,7 @@ async def test_idle_life_moves_only_when_nothing_else_does():
     assert s.reflex.idle_moves >= 8 and len([e for e in s.body.devices.eyes.log if e["what"] == "blink"]) >= 8
     assert all(e["why"] in ("breathe", "breathe (watch)", "tail flick") for e in s.body.lease_log)
     lim = s.body.limits["joints"]
-    assert lim[1]["min_cdeg"] <= s.mcu.cmd[1] <= lim[1]["max_cdeg"] and abs(s.mcu.cmd[1] - 3000) <= 160
+    assert lim[1]["min_cdeg"] <= s.mcu.cmd[1] <= lim[1]["max_cdeg"] and abs(s.mcu.cmd[1] - REST["N2"]) <= 160
     # an agent move takes priority: idle never interrupts it and its own request is refused
     seen = len(s.body.lease_log)
     r = await s.body.move_joints({"N2": 60, "T1": 25, "H1": 100}, duration_ms=9000, driver="agent")
@@ -147,6 +169,24 @@ async def test_tail_ticks_at_half_a_hertz_while_a_task_is_open_and_stops_after_i
     ticks = s.reflex.tail_ticks
     await asyncio.sleep(10.0)
     assert s.reflex.tail_ticks == ticks
+    await s.close()
+
+
+@sim_test
+async def test_offline_timers_understand_number_words():
+    """Defect (c), persona SPEC_ISSUES B2 and scenario off-01: "set a timer for five minutes" got
+    "I'm offline, so I can't help with that right now." while "5 minutes" worked."""
+    s = await Stack.make(reflex=True)
+    await s.reflex.set_online(False)
+    say = s.reflex.offline_utterance
+    assert await say("set a timer for five minutes") == "Timer set for 5 minutes."
+    assert await say("timer five minutes") == "Timer set for 5 minutes."
+    assert await say("Set a timer for twenty-five seconds") == "Timer set for 25 seconds."
+    assert await say("set a timer for a minute") == "Timer set for 1 minute."
+    assert await say("timer for half an hour") == "Timer set for 30 minutes."
+    assert await say("set an alarm for 7:30 am") == "Alarm set for 07:30."       # alarms unchanged
+    assert await say("someone timer") == "I'm offline, so I can't help with that right now."
+    assert [t["label"] for t in s.reflex.timers][:5] == ["5 minute", "5 minute", "25 second", "1 minute", "30 minute"]
     await s.close()
 
 

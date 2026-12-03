@@ -1,12 +1,15 @@
 {
  "generated_by": "cad/check.py",
  "spec_date": "2026-12-03",
- "seconds": 28.2,
+ "seconds": 44.0,
  "quick": false,
- "threshold_mm3": 50.0,
+ "contact_rule": {
+  "volume_mm3": 0.5,
+  "mean_thickness_mm": 0.1
+ },
  "counts": {
-  "PASS": 23,
-  "WARN": 1,
+  "PASS": 24,
+  "WARN": 9,
   "FAIL": 0,
   "INFO": 1
  },
@@ -36,12 +39,12 @@
    "id": "assembly_risha_glide_sit.step",
    "title": "Assembly risha_glide_sit.step re-imports",
    "status": "PASS",
-   "detail": "129 solids (expected 129), valid=True, 4.78 MB",
+   "detail": "128 solids (expected 128), valid=True, 4.71 MB",
    "data": {
-    "solids": 129,
-    "expected_solids": 129,
+    "solids": 128,
+    "expected_solids": 128,
     "valid": true,
-    "bytes": 4777293,
+    "bytes": 4712108,
     "bbox": [
      [
       -130.0,
@@ -60,12 +63,12 @@
    "id": "assembly_risha_glide_stand_tall.step",
    "title": "Assembly risha_glide_stand_tall.step re-imports",
    "status": "PASS",
-   "detail": "258 solids (expected 258), valid=True, 4.97 MB",
+   "detail": "256 solids (expected 256), valid=True, 4.90 MB",
    "data": {
-    "solids": 258,
-    "expected_solids": 258,
+    "solids": 256,
+    "expected_solids": 256,
     "valid": true,
-    "bytes": 4973249,
+    "bytes": 4902894,
     "bbox_stand": [
      [
       -143.16,
@@ -179,7 +182,7 @@
    "id": "print_bed",
    "title": "Every printed part fits a 256 x 256 x 256 mm bed",
    "status": "PASS",
-   "detail": "22 printed parts; largest is torso_shell at [170.0, 138.64, 86.0] mm; not fitting: none",
+   "detail": "21 printed parts; largest is torso_shell at [170.0, 138.64, 86.0] mm; not fitting: none",
    "data": [
     {
      "part": "torso_shell",
@@ -220,18 +223,18 @@
     {
      "part": "fender_left",
      "size_mm": [
-      80.0,
+      83.26,
       48.0,
-      68.17
+      72.52
      ],
      "fits": true
     },
     {
      "part": "fender_right",
      "size_mm": [
-      80.0,
+      83.26,
       48.0,
-      68.17
+      72.52
      ],
      "fits": true
     },
@@ -293,7 +296,7 @@
      "part": "crest_blade",
      "size_mm": [
       37.67,
-      11.0,
+      5.0,
       31.89
      ],
      "fits": true
@@ -321,14 +324,14 @@
      "size_mm": [
       35.73,
       44.0,
-      58.48
+      54.51
      ],
      "fits": true
     },
     {
      "part": "wrist_bracket",
      "size_mm": [
-      38.0,
+      31.0,
       26.0,
       15.5
      ],
@@ -356,7 +359,7 @@
      "part": "swing_arm_left",
      "size_mm": [
       63.24,
-      8.0,
+      6.0,
       24.34
      ],
      "fits": true
@@ -365,17 +368,8 @@
      "part": "swing_arm_right",
      "size_mm": [
       63.24,
-      8.0,
+      6.0,
       24.34
-     ],
-     "fits": true
-    },
-    {
-     "part": "battery_bay_liner",
-     "size_mm": [
-      72.6,
-      103.44,
-      27.2
      ],
      "fits": true
     }
@@ -384,8 +378,8 @@
   {
    "id": "mass",
    "title": "Estimated mass of printed, machined and moulded parts against the spec part masses",
-   "status": "PASS",
-   "detail": "23 spec rows compared; sum of estimates 716 g (of which 82 g are items the spec rows name as not modelled) against 778 g in the spec for the same rows. Over 25% off (rows fully modelled): none",
+   "status": "WARN",
+   "detail": "23 spec rows compared; sum of estimates 725 g (of which 82 g are items the spec rows name as not modelled) against 778 g in the spec for the same rows. Over 25% off (rows fully modelled): fender_left +37% (19 g against 14 g); fender_right +37% (19 g against 14 g)",
    "data": [
     {
      "spec_part": "torso_shell",
@@ -418,12 +412,12 @@
      "model_parts": [
       "glide_tub"
      ],
-     "estimated_g": 98.4,
+     "estimated_g": 97.6,
      "spec_g": 98,
-     "deviation": 0.004,
+     "deviation": -0.004,
      "complete": true,
      "note": "model is a plain 2 mm tub; ribs, keel-plate bosses, battery rails and hip mounts are not modelled",
-     "modelled_g": 76.4,
+     "modelled_g": 75.6,
      "not_modelled_g": {
       "ribs and hip-mount bosses (estimate)": 14,
       "battery-rail bosses (estimate)": 4,
@@ -436,12 +430,12 @@
       "battery_hatch",
       "battery_bay_liner"
      ],
-     "estimated_g": 19.4,
+     "estimated_g": 18.6,
      "spec_g": 22,
-     "deviation": -0.118,
+     "deviation": -0.155,
      "complete": true,
-     "note": "liner drawn 1.2 mm thick from the spec boxes and estimated as solid PETG; a thin flame-rated sheet liner would be lighter",
-     "modelled_g": 16.4,
+     "note": "liner modelled as a 0.5 mm flame-rated PC sheet (half the surface area x 0.5 mm); hatch printed",
+     "modelled_g": 15.6,
      "not_modelled_g": {
       "hatch latch spring and pin, hatch switch (estimate)": 3
      }
@@ -477,12 +471,12 @@
      "model_parts": [
       "fender_left"
      ],
-     "estimated_g": 14.4,
+     "estimated_g": 19.2,
      "spec_g": 14,
-     "deviation": 0.029,
+     "deviation": 0.371,
      "complete": true,
      "note": "",
-     "modelled_g": 12.4,
+     "modelled_g": 17.2,
      "not_modelled_g": {
       "cliff-sensor bracket and two heat-set inserts (estimate)": 2
      }
@@ -492,12 +486,12 @@
      "model_parts": [
       "fender_right"
      ],
-     "estimated_g": 14.4,
+     "estimated_g": 19.2,
      "spec_g": 14,
-     "deviation": 0.029,
+     "deviation": 0.371,
      "complete": true,
      "note": "",
-     "modelled_g": 12.4,
+     "modelled_g": 17.2,
      "not_modelled_g": {
       "cliff-sensor bracket and two heat-set inserts (estimate)": 2
      }
@@ -507,12 +501,12 @@
      "model_parts": [
       "stern_skeg"
      ],
-     "estimated_g": 25.6,
+     "estimated_g": 26.0,
      "spec_g": 22,
-     "deviation": 0.164,
+     "deviation": 0.182,
      "complete": true,
      "note": "",
-     "modelled_g": 25.6,
+     "modelled_g": 26.0,
      "not_modelled_g": {}
     },
     {
@@ -520,12 +514,12 @@
      "model_parts": [
       "bow_skirt_bumper"
      ],
-     "estimated_g": 10.8,
+     "estimated_g": 10.9,
      "spec_g": 11,
-     "deviation": -0.018,
+     "deviation": -0.009,
      "complete": true,
      "note": "lip is shorter than the spec box (see SPEC_ISSUES.md) and estimated at 15% infill",
-     "modelled_g": 10.8,
+     "modelled_g": 10.9,
      "not_modelled_g": {}
     },
     {
@@ -534,12 +528,12 @@
       "head_shell_upper",
       "head_shell_lower"
      ],
-     "estimated_g": 69.3,
+     "estimated_g": 68.1,
      "spec_g": 70,
-     "deviation": -0.01,
+     "deviation": -0.027,
      "complete": true,
      "note": "plain 1.6 mm shells; bosses, eye-bezel clamps and the crown mesh frame are not modelled",
-     "modelled_g": 69.3,
+     "modelled_g": 68.1,
      "not_modelled_g": {}
     },
     {
@@ -630,12 +624,12 @@
       "neck_upper_link",
       "wrist_bracket"
      ],
-     "estimated_g": 29.9,
+     "estimated_g": 28.2,
      "spec_g": 30,
-     "deviation": -0.003,
+     "deviation": -0.06,
      "complete": true,
      "note": "spec row includes clutch K2 and the wrist bracket hardware; the model has no clutch detail",
-     "modelled_g": 18.9,
+     "modelled_g": 17.2,
      "not_modelled_g": {
       "clutch K2: detent balls, springs and plate (estimate)": 8,
       "H2 idler bearing and pin (estimate)": 3
@@ -646,12 +640,12 @@
      "model_parts": [
       "torso_frame"
      ],
-     "estimated_g": 73.8,
+     "estimated_g": 74.6,
      "spec_g": 75,
-     "deviation": -0.016,
+     "deviation": -0.005,
      "complete": true,
      "note": "placeholder frame; a detailed frame will be heavier",
-     "modelled_g": 57.8,
+     "modelled_g": 58.6,
      "not_modelled_g": {
       "N1 collar bearing seat, tray bosses and ten heat-set inserts (estimate; CAD frame is a placeholder)": 16
      }
@@ -661,12 +655,12 @@
      "model_parts": [
       "keel_plate_core"
      ],
-     "estimated_g": 51.4,
+     "estimated_g": 52.9,
      "spec_g": 48,
-     "deviation": 0.071,
+     "deviation": 0.102,
      "complete": true,
      "note": "two lightening windows are a CAD choice",
-     "modelled_g": 51.4,
+     "modelled_g": 52.9,
      "not_modelled_g": {}
     },
     {
@@ -674,12 +668,12 @@
      "model_parts": [
       "keel_plate_glide"
      ],
-     "estimated_g": 38.3,
+     "estimated_g": 39.4,
      "spec_g": 38,
-     "deviation": 0.008,
+     "deviation": 0.037,
      "complete": true,
      "note": "two lightening windows are a CAD choice",
-     "modelled_g": 38.3,
+     "modelled_g": 39.4,
      "not_modelled_g": {}
     },
     {
@@ -717,29 +711,151 @@
    ]
   },
   {
-   "id": "interference_purchased",
-   "title": "Overlap between purchased-part envelopes, sitting pose (over 50 mm3)",
+   "id": "interference_all",
+   "title": "Every pair of rigid parts, sitting pose: no unlisted overlap (contact rule: over 0.5 mm3 and 0.1 mm deep)",
    "status": "PASS",
-   "detail": "0 pair(s): none",
+   "detail": "61 rigid parts, all pairs on the same link and on different links; unlisted overlaps: 0",
    "data": []
   },
   {
-   "id": "interference_links",
-   "title": "Overlap between parts on different links, sitting pose (over 50 mm3, intended nestings excluded)",
-   "status": "PASS",
-   "detail": "0 pair(s): none",
-   "data": []
+   "id": "interference_spec",
+   "title": "Overlaps caused by spec positions or sizes (known_spec_conflicts in params.json; proposals in review/body/SPEC_CHANGES_PROPOSED.md)",
+   "status": "WARN",
+   "detail": "7 pair(s): torso_shell / fan_and_duct 340.7 mm3 (0.65 mm deep) [M4-fan]; head_shell_upper / mic_array 275.3 mm3 (0.71 mm deep) [M3]; glide_tub / glide_board 189.6 mm3 (1.11 mm deep) [M4-glide-board]; torso_shell / servo_T1_tail 143.3 mm3 (0.69 mm deep) [M4-T1]; torso_shell / depth_sensor 126.3 mm3 (1.05 mm deep) [M4-depth]; head_frame_speaker_chamber / mic_array 14.4 mm3 (0.29 mm deep) [M3]; head_shell_lower / servo_H3_head_roll 0.6 mm3 (0.17 mm deep) [M2]",
+   "data": [
+    {
+     "a": "torso_shell",
+     "b": "fan_and_duct",
+     "volume_mm3": 340.7,
+     "mean_thickness_mm": 0.65,
+     "bbox_min_side_mm": 0.8,
+     "links": [
+      "torso",
+      "torso"
+     ],
+     "kinds": [
+      "printed",
+      "purchased"
+     ],
+     "same_link": true,
+     "intended": "known spec conflict M4-fan: the fan box reaches x -87; the stern wall's inside face is at x -86.2"
+    },
+    {
+     "a": "head_shell_upper",
+     "b": "mic_array",
+     "volume_mm3": 275.3,
+     "mean_thickness_mm": 0.71,
+     "bbox_min_side_mm": 4.23,
+     "links": [
+      "head",
+      "head"
+     ],
+     "kinds": [
+      "printed",
+      "purchased"
+     ],
+     "same_link": true,
+     "intended": "known spec conflict M3: the 65 mm board at (36, 0, 271) runs into the front crown wall and the crest pocket wall (the eye turrets are trimmed for it)"
+    },
+    {
+     "a": "glide_tub",
+     "b": "glide_board",
+     "volume_mm3": 189.6,
+     "mean_thickness_mm": 1.11,
+     "bbox_min_side_mm": 3.96,
+     "links": [
+      "chassis",
+      "chassis"
+     ],
+     "kinds": [
+      "printed",
+      "purchased"
+     ],
+     "same_link": true,
+     "intended": "known spec conflict M4-glide-board: the board's front end runs into the swing-arm recess wall and its lower outer edge into the bilge"
+    },
+    {
+     "a": "torso_shell",
+     "b": "servo_T1_tail",
+     "volume_mm3": 143.3,
+     "mean_thickness_mm": 0.69,
+     "bbox_min_side_mm": 2.1,
+     "links": [
+      "torso",
+      "torso"
+     ],
+     "kinds": [
+      "printed",
+      "purchased"
+     ],
+     "same_link": true,
+     "intended": "known spec conflict M4-T1: the top corners of the T1 box (z 125) run into the roof of the back near the stern"
+    },
+    {
+     "a": "torso_shell",
+     "b": "depth_sensor",
+     "volume_mm3": 126.3,
+     "mean_thickness_mm": 1.05,
+     "bbox_min_side_mm": 3.1,
+     "links": [
+      "torso",
+      "torso"
+     ],
+     "kinds": [
+      "printed",
+      "purchased"
+     ],
+     "same_link": true,
+     "intended": "known spec conflict M4-depth: the tilted board's top edge runs into the chest wall above the window"
+    },
+    {
+     "a": "head_frame_speaker_chamber",
+     "b": "mic_array",
+     "volume_mm3": 14.4,
+     "mean_thickness_mm": 0.29,
+     "bbox_min_side_mm": 0.5,
+     "links": [
+      "head",
+      "head"
+     ],
+     "kinds": [
+      "printed",
+      "purchased"
+     ],
+     "same_link": true,
+     "intended": "known spec conflict M3: the board's rear edge (x 3.5) runs 0.5 mm into the chamber's front wall (spec boxes)"
+    },
+    {
+     "a": "head_shell_lower",
+     "b": "servo_H3_head_roll",
+     "volume_mm3": 0.6,
+     "mean_thickness_mm": 0.17,
+     "bbox_min_side_mm": 1.14,
+     "links": [
+      "head",
+      "head"
+     ],
+     "kinds": [
+      "printed",
+      "purchased"
+     ],
+     "same_link": true,
+     "intended": "known spec conflict M2: the front lower corners of the H3 box (x 78, z 229) touch the inside of the chin"
+    }
+   ]
   },
   {
    "id": "interference_nested",
    "title": "Intended nestings found (listed in params.json)",
    "status": "INFO",
-   "detail": "6 pair(s): servo_H3_head_roll / head_cradle 679 mm3; neck_lower_link / servo_N1_neck_base 619 mm3; servo_N2_neck_elbow / neck_upper_link 619 mm3; servo_H2_head_pitch / head_cradle 418 mm3; servo_HL_hip_left / swing_arm_left 587 mm3; servo_HR_hip_right / swing_arm_right 587 mm3",
+   "detail": "8 pair(s): servo_H3_head_roll / head_cradle 678.7 mm3 (1.62 mm deep); neck_lower_link / servo_N1_neck_base 619.0 mm3 (1.71 mm deep); servo_N2_neck_elbow / neck_upper_link 619.0 mm3 (1.71 mm deep); servo_HL_hip_left / swing_arm_left 586.6 mm3 (1.72 mm deep); servo_HR_hip_right / swing_arm_right 586.6 mm3 (1.72 mm deep); servo_H2_head_pitch / head_cradle 417.9 mm3 (1.64 mm deep); head_frame_speaker_chamber / speaker_driver 45.2 mm3 (0.55 mm deep); crest_blade / crest_lever_assembly 5.7 mm3 (0.43 mm deep)",
    "data": [
     {
      "a": "servo_H3_head_roll",
      "b": "head_cradle",
-     "volume_mm3": 679.0,
+     "volume_mm3": 678.7,
+     "mean_thickness_mm": 1.62,
+     "bbox_min_side_mm": 5.5,
      "links": [
       "head",
       "head_cradle"
@@ -748,12 +864,15 @@
       "purchased",
       "printed"
      ],
+     "same_link": false,
      "intended": "cradle tab bolts onto the H3 horn"
     },
     {
      "a": "neck_lower_link",
      "b": "servo_N1_neck_base",
      "volume_mm3": 619.0,
+     "mean_thickness_mm": 1.71,
+     "bbox_min_side_mm": 2.5,
      "links": [
       "neck_lower",
       "torso"
@@ -762,12 +881,15 @@
       "printed",
       "purchased"
      ],
+     "same_link": false,
      "intended": "link ears carry the servo horn and idler (the audit lists this pair as a straddle)"
     },
     {
      "a": "servo_N2_neck_elbow",
      "b": "neck_upper_link",
      "volume_mm3": 619.0,
+     "mean_thickness_mm": 1.71,
+     "bbox_min_side_mm": 2.5,
      "links": [
       "neck_lower",
       "neck_upper"
@@ -776,26 +898,15 @@
       "purchased",
       "printed"
      ],
+     "same_link": false,
      "intended": "link ears carry the servo horn and idler"
-    },
-    {
-     "a": "servo_H2_head_pitch",
-     "b": "head_cradle",
-     "volume_mm3": 418.0,
-     "links": [
-      "wrist",
-      "head_cradle"
-     ],
-     "kinds": [
-      "purchased",
-      "printed"
-     ],
-     "intended": "cradle arms carry the servo horn and idler"
     },
     {
      "a": "servo_HL_hip_left",
      "b": "swing_arm_left",
-     "volume_mm3": 587.0,
+     "volume_mm3": 586.6,
+     "mean_thickness_mm": 1.72,
+     "bbox_min_side_mm": 4.5,
      "links": [
       "chassis",
       "swing_arm_left"
@@ -804,12 +915,15 @@
       "purchased",
       "printed"
      ],
+     "same_link": false,
      "intended": "arm bolts onto the servo horn"
     },
     {
      "a": "servo_HR_hip_right",
      "b": "swing_arm_right",
-     "volume_mm3": 587.0,
+     "volume_mm3": 586.6,
+     "mean_thickness_mm": 1.72,
+     "bbox_min_side_mm": 4.5,
      "links": [
       "chassis",
       "swing_arm_right"
@@ -818,16 +932,578 @@
       "purchased",
       "printed"
      ],
+     "same_link": false,
      "intended": "arm bolts onto the servo horn"
+    },
+    {
+     "a": "servo_H2_head_pitch",
+     "b": "head_cradle",
+     "volume_mm3": 417.9,
+     "mean_thickness_mm": 1.64,
+     "bbox_min_side_mm": 2.5,
+     "links": [
+      "wrist",
+      "head_cradle"
+     ],
+     "kinds": [
+      "purchased",
+      "printed"
+     ],
+     "same_link": false,
+     "intended": "cradle arms carry the servo horn and idler"
+    },
+    {
+     "a": "head_frame_speaker_chamber",
+     "b": "speaker_driver",
+     "volume_mm3": 45.2,
+     "mean_thickness_mm": 0.55,
+     "bbox_min_side_mm": 6.93,
+     "links": [
+      "head",
+      "head"
+     ],
+     "kinds": [
+      "printed",
+      "purchased"
+     ],
+     "same_link": true,
+     "intended": "driver mounts in the chamber wall"
+    },
+    {
+     "a": "crest_blade",
+     "b": "crest_lever_assembly",
+     "volume_mm3": 5.7,
+     "mean_thickness_mm": 0.43,
+     "bbox_min_side_mm": 1.5,
+     "links": [
+      "crest",
+      "head"
+     ],
+     "kinds": [
+      "printed",
+      "purchased"
+     ],
+     "same_link": false,
+     "intended": "blade root is the cam inside the lever assembly"
     }
    ]
   },
   {
    "id": "containment",
-   "title": "Internal parts that reach outside the outer surface of their shell (over 50 mm3)",
+   "title": "Internal parts that reach outside the outer surface of their shell (contact rule)",
+   "status": "WARN",
+   "detail": "0 unlisted part(s); 4 caused by spec positions: servo_T1_tail 13.4 mm3 outside the torso (0.38 mm deep) [M4-T1]; depth_sensor 43.5 mm3 outside the torso (0.61 mm deep) [M4-depth]; servo_HL_hip_left 0.5 mm3 outside the hull (0.15 mm deep) [M4-hip]; glide_board 8.0 mm3 outside the hull (0.18 mm deep) [M4-glide-board]",
+   "data": [
+    {
+     "part": "servo_T1_tail",
+     "host": "torso",
+     "outside_mm3": 13.4,
+     "mean_thickness_mm": 0.38,
+     "share_of_part": 0.0008,
+     "known": "M4-T1"
+    },
+    {
+     "part": "depth_sensor",
+     "host": "torso",
+     "outside_mm3": 43.5,
+     "mean_thickness_mm": 0.61,
+     "share_of_part": 0.0465,
+     "known": "M4-depth"
+    },
+    {
+     "part": "servo_HL_hip_left",
+     "host": "hull",
+     "outside_mm3": 0.5,
+     "mean_thickness_mm": 0.15,
+     "share_of_part": 0.0,
+     "known": "M4-hip"
+    },
+    {
+     "part": "glide_board",
+     "host": "hull",
+     "outside_mm3": 8.0,
+     "mean_thickness_mm": 0.18,
+     "share_of_part": 0.0007,
+     "known": "M4-glide-board"
+    }
+   ]
+  },
+  {
+   "id": "keel_screw_length",
+   "title": "Each M4 x 10 keel screw has room for its full length above the Glide plate (only the two keel plates in its way)",
    "status": "PASS",
-   "detail": "0 part(s): none",
+   "detail": "screw tips meet: nothing",
    "data": []
+  },
+  {
+   "id": "keel_screw_access",
+   "title": "A 8 mm driver can reach each keel screw from below (screws M4, into the tapped core plate; removed first: battery_L)",
+   "status": "WARN",
+   "detail": "4 screws; blocked by parts that are not removed for the swap: none; blocked because of spec positions: (+40, +25): servo_HL_hip_left 1253 mm3 [M1]; (+40, -25): servo_HR_hip_right 1253 mm3 [M1]",
+   "data": {
+    "driver_column_d_mm": 8.0,
+    "removed_for_swap": [
+     "battery_L"
+    ],
+    "screws": [
+     {
+      "screw_xy": [
+       40,
+       25
+      ],
+      "hits": [
+       {
+        "part": "servo_HL_hip_left",
+        "volume_mm3": 1253.1,
+        "known": "M1"
+       }
+      ]
+     },
+     {
+      "screw_xy": [
+       40,
+       -25
+      ],
+      "hits": [
+       {
+        "part": "servo_HR_hip_right",
+        "volume_mm3": 1253.1,
+        "known": "M1"
+       }
+      ]
+     },
+     {
+      "screw_xy": [
+       -40,
+       25
+      ],
+      "hits": []
+     },
+     {
+      "screw_xy": [
+       -40,
+       -25
+      ],
+      "hits": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "keel_plate_features",
+   "title": "Keel plates: every spec hole and slot is cut and keeps plate all round (2.0 mm; 3.0 mm round the dowel slot)",
+   "status": "PASS",
+   "detail": "24 features on 2 plates; problems: none",
+   "data": [
+    {
+     "plate": "keel_plate_core",
+     "feature": "M4 (+40, +25)",
+     "web_missing_mm3": 0.08,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       40.0,
+       25.0
+      ],
+      "size_xy": [
+       3.3,
+       3.3
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_core",
+     "feature": "M4 (+40, -25)",
+     "web_missing_mm3": 0.08,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       40.0,
+       -25.0
+      ],
+      "size_xy": [
+       3.3,
+       3.3
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_core",
+     "feature": "M4 (-40, +25)",
+     "web_missing_mm3": 0.08,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       -40.0,
+       25.0
+      ],
+      "size_xy": [
+       3.3,
+       3.3
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_core",
+     "feature": "M4 (-40, -25)",
+     "web_missing_mm3": 0.08,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       -40.0,
+       -25.0
+      ],
+      "size_xy": [
+       3.3,
+       3.3
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_core",
+     "feature": "dowel hole x +30",
+     "web_missing_mm3": 0.11,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       30.0,
+       0.0
+      ],
+      "size_xy": [
+       4.0,
+       4.0
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_core",
+     "feature": "dowel slot x -30",
+     "web_missing_mm3": 0.0,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       -30.0,
+       0.0
+      ],
+      "size_xy": [
+       7.0,
+       4.0
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_core",
+     "feature": "M3 (+44, +0)",
+     "web_missing_mm3": 0.07,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       44.0,
+       0.0
+      ],
+      "size_xy": [
+       3.2,
+       3.2
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_core",
+     "feature": "M3 (-44, +0)",
+     "web_missing_mm3": 0.07,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       -44.0,
+       0.0
+      ],
+      "size_xy": [
+       3.2,
+       3.2
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_core",
+     "feature": "M3 (+20, +27)",
+     "web_missing_mm3": 0.07,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       20.0,
+       27.0
+      ],
+      "size_xy": [
+       3.2,
+       3.2
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_core",
+     "feature": "M3 (+20, -27)",
+     "web_missing_mm3": 0.07,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       20.0,
+       -27.0
+      ],
+      "size_xy": [
+       3.2,
+       3.2
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_core",
+     "feature": "M3 (-20, +27)",
+     "web_missing_mm3": 0.07,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       -20.0,
+       27.0
+      ],
+      "size_xy": [
+       3.2,
+       3.2
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_core",
+     "feature": "M3 (-20, -27)",
+     "web_missing_mm3": 0.07,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       -20.0,
+       -27.0
+      ],
+      "size_xy": [
+       3.2,
+       3.2
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_glide",
+     "feature": "M4 (+40, +25)",
+     "web_missing_mm3": 0.1,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       40.0,
+       25.0
+      ],
+      "size_xy": [
+       4.5,
+       4.5
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_glide",
+     "feature": "M4 (+40, -25)",
+     "web_missing_mm3": 0.1,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       40.0,
+       -25.0
+      ],
+      "size_xy": [
+       4.5,
+       4.5
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_glide",
+     "feature": "M4 (-40, +25)",
+     "web_missing_mm3": 0.1,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       -40.0,
+       25.0
+      ],
+      "size_xy": [
+       4.5,
+       4.5
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_glide",
+     "feature": "M4 (-40, -25)",
+     "web_missing_mm3": 0.1,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       -40.0,
+       -25.0
+      ],
+      "size_xy": [
+       4.5,
+       4.5
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_glide",
+     "feature": "dowel hole x +30",
+     "web_missing_mm3": 0.08,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       30.0,
+       0.0
+      ],
+      "size_xy": [
+       4.0,
+       4.0
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_glide",
+     "feature": "dowel slot x -30",
+     "web_missing_mm3": 0.0,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       -30.0,
+       0.0
+      ],
+      "size_xy": [
+       7.0,
+       4.0
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_glide",
+     "feature": "M3 (+44, +0)",
+     "web_missing_mm3": 0.05,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       44.0,
+       0.0
+      ],
+      "size_xy": [
+       3.2,
+       3.2
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_glide",
+     "feature": "M3 (-44, +0)",
+     "web_missing_mm3": 0.05,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       -44.0,
+       0.0
+      ],
+      "size_xy": [
+       3.2,
+       3.2
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_glide",
+     "feature": "M3 (+20, +27)",
+     "web_missing_mm3": 0.05,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       20.0,
+       27.0
+      ],
+      "size_xy": [
+       3.2,
+       3.2
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_glide",
+     "feature": "M3 (+20, -27)",
+     "web_missing_mm3": 0.05,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       20.0,
+       -27.0
+      ],
+      "size_xy": [
+       3.2,
+       3.2
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_glide",
+     "feature": "M3 (-20, +27)",
+     "web_missing_mm3": 0.05,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       -20.0,
+       27.0
+      ],
+      "size_xy": [
+       3.2,
+       3.2
+      ]
+     }
+    },
+    {
+     "plate": "keel_plate_glide",
+     "feature": "M3 (-20, -27)",
+     "web_missing_mm3": 0.05,
+     "material_at_centre_mm3": 0.0,
+     "ok": true,
+     "cad_opening": {
+      "centre_xy": [
+       -20.0,
+       -27.0
+      ],
+      "size_xy": [
+       3.2,
+       3.2
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "speaker_chamber",
@@ -843,12 +1519,14 @@
   {
    "id": "crest",
    "title": "Crest blade against the head shell and head contents at the 5, 35 and 65 degree detents",
-   "status": "PASS",
-   "detail": "5 deg: free; 35 deg: free; 65 deg: free. Crown reference line 31.0 deg below horizontal (see SPEC_ISSUES.md)",
+   "status": "WARN",
+   "detail": "5 deg: mic_array 23.2 mm3; 35 deg: free; 65 deg: free. Crown reference line 31.0 deg below horizontal (see SPEC_ISSUES.md). The microphone board contact is the spec conflict M3",
    "data": [
     {
      "detent_deg": 5.0,
-     "hits": {}
+     "hits": {
+      "mic_array": 23.2
+     }
     },
     {
      "detent_deg": 35.0,
@@ -902,11 +1580,11 @@
    "id": "clearance_tall",
    "title": "Tall pose: lowest fixed point at least 4 mm off the ground (the audit's limit)",
    "status": "PASS",
-   "detail": "model: hull stern 11.7, amidships 28.0, under pads 33.3, skeg 13.3, lowest fixed point 11.7 mm (glide_tub); pitch 12.76 deg (spec 12.8), collar rise 28.3 mm (spec 28.3)",
+   "detail": "model: hull stern 11.6, amidships 28.0, under pads 33.3, skeg 13.3, lowest fixed point 11.6 mm (glide_tub); pitch 12.76 deg (spec 12.8), collar rise 28.3 mm (spec 28.3)",
    "data": {
-    "lowest_fixed_point_mm": 11.7,
+    "lowest_fixed_point_mm": 11.56,
     "lowest_fixed_part": "glide_tub",
-    "hull_stern_mm": 11.7,
+    "hull_stern_mm": 11.56,
     "hull_amidships_mm": 27.99,
     "under_front_pads_mm": 33.29,
     "front_pad_lowest_edge_mm": 31.08,
@@ -945,7 +1623,7 @@
    "id": "wade",
    "title": "Wade envelope model with the duck fitted, ready stance",
    "status": "PASS",
-   "detail": "height crest up 464.8 mm against 465 in the spec; kit width 146.0 mm against 150; lowest point 0.00 mm; 24 kit parts drawn; file 3.95 MB. Envelope level only: boxes and plates at the spec positions",
+   "detail": "height crest up 464.8 mm against 465 in the spec; kit width 146.0 mm against 150; lowest point 0.00 mm; 24 kit parts drawn; file 3.84 MB. Envelope level only: boxes and plates at the spec positions",
    "data": {
     "height_mm": 464.8,
     "spec_height_mm": 465.0,
@@ -979,10 +1657,485 @@
    }
   },
   {
-   "id": "sweep_head",
-   "title": "Head sweep: neck top (upper link, H1 and H2 servos) against the head shell and head contents",
+   "id": "print_sizes",
+   "title": "Printed-part sizes in parts.json (and so in PRINT_GUIDE.md and drawing sheet 13) are the sizes of the STL that is printed",
    "status": "PASS",
-   "detail": "350 of 350 sampled (H1, H2, H3) poses are free of collision. At the reference pose: no contact. Free span through zero with the other two joints at zero: H2 [-30.0, 35.0] of [-30, 35], H3 [-20.0, 20.0] of [-20, 20], H1 [-150.0, 150.0] of [-150, 150] deg (step 2.5 deg for H2 and H3, 10 deg for H1). Poses blocked, by what is hit: none",
+   "detail": "21 printed parts; differences over 0.3 mm: none",
+   "data": []
+  },
+  {
+   "id": "stated_walls",
+   "title": "Stated wall thickness of single-wall parts matches the model (within 20%)",
+   "status": "PASS",
+   "detail": "problems: none",
+   "data": []
+  },
+  {
+   "id": "battery_liner",
+   "title": "The battery tunnel liner is the spec's flame-rated sheet, not a printed part (spec battery_bay_and_hatch)",
+   "status": "PASS",
+   "detail": "battery_bay_liner: material UL94 V-0 PC sheet 0.5 mm, printed False, kind sheet",
+   "data": null
+  },
+  {
+   "id": "stl_bodies",
+   "title": "Every printed STL is one watertight body",
+   "status": "PASS",
+   "detail": "21 STL files; problems: none",
+   "data": [
+    {
+     "part": "torso_shell",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "tail",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "glide_tub",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "battery_hatch",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "fender_left",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "fender_right",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "stern_skeg",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "bow_skirt_bumper",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "head_shell_upper",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "head_shell_lower",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "bill_core",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "bill_tip",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "crest_blade",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "head_frame_speaker_chamber",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "neck_lower_link",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "neck_upper_link",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "wrist_bracket",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "head_cradle",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "torso_frame",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "swing_arm_left",
+     "watertight": true,
+     "bodies": 1
+    },
+    {
+     "part": "swing_arm_right",
+     "watertight": true,
+     "bodies": 1
+    }
+   ]
+  },
+  {
+   "id": "wall_thickness",
+   "title": "Printed walls: parts the guide prints as solid have walls of at least 1.2 mm over 75% of their area; parts with over 5% of their area under 0.8 mm are reported",
+   "status": "WARN",
+   "detail": "solid parts thinner than the 1.2 mm skin over more than a quarter of their area: none; local regions under 0.8 mm (over 5% of the area): battery_hatch 5.9% of its area under 0.8 mm (p5 0.66 mm); head_shell_lower 5.5% of its area under 0.8 mm (p5 0.74 mm); neck_upper_link 8.6% of its area under 0.8 mm (p5 0.35 mm)",
+   "data": [
+    {
+     "p5": 1.29,
+     "p25": 1.67,
+     "p50": 1.8,
+     "p75": 2.37,
+     "p95": 7.48,
+     "share_under_min": 0.0095,
+     "share_under_skin": 0.036,
+     "area_under_skin_mm2": 3348.0,
+     "part": "torso_shell",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": false
+    },
+    {
+     "p5": 5.04,
+     "p25": 7.16,
+     "p50": 9.1,
+     "p75": 10.79,
+     "p95": 25.99,
+     "share_under_min": 0.0,
+     "share_under_skin": 0.0,
+     "area_under_skin_mm2": 0.0,
+     "part": "tail",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": true
+    },
+    {
+     "p5": 1.74,
+     "p25": 1.99,
+     "p50": 2.0,
+     "p75": 2.1,
+     "p95": 10.0,
+     "share_under_min": 0.011,
+     "share_under_skin": 0.015,
+     "area_under_skin_mm2": 868.0,
+     "part": "glide_tub",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": false
+    },
+    {
+     "p5": 0.66,
+     "p25": 1.89,
+     "p50": 2.05,
+     "p75": 2.37,
+     "p95": 3.42,
+     "share_under_min": 0.059,
+     "share_under_skin": 0.098,
+     "area_under_skin_mm2": 552.0,
+     "part": "battery_hatch",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": false
+    },
+    {
+     "p5": 1.64,
+     "p25": 1.7,
+     "p50": 1.76,
+     "p75": 1.83,
+     "p95": 3.88,
+     "share_under_min": 0.015,
+     "share_under_skin": 0.023,
+     "area_under_skin_mm2": 356.0,
+     "part": "fender_left",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": true
+    },
+    {
+     "p5": 1.64,
+     "p25": 1.7,
+     "p50": 1.76,
+     "p75": 1.83,
+     "p95": 3.88,
+     "share_under_min": 0.0155,
+     "share_under_skin": 0.023,
+     "area_under_skin_mm2": 356.0,
+     "part": "fender_right",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": true
+    },
+    {
+     "p5": 2.45,
+     "p25": 6.7,
+     "p50": 15.77,
+     "p75": 16.99,
+     "p95": 37.61,
+     "share_under_min": 0.011,
+     "share_under_skin": 0.0185,
+     "area_under_skin_mm2": 239.0,
+     "part": "stern_skeg",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": true
+    },
+    {
+     "p5": 1.36,
+     "p25": 5.15,
+     "p50": 5.96,
+     "p75": 6.34,
+     "p95": 21.82,
+     "share_under_min": 0.0135,
+     "share_under_skin": 0.032,
+     "area_under_skin_mm2": 216.0,
+     "part": "bow_skirt_bumper",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": true
+    },
+    {
+     "p5": 1.25,
+     "p25": 1.5,
+     "p50": 1.61,
+     "p75": 1.83,
+     "p95": 7.34,
+     "share_under_min": 0.013,
+     "share_under_skin": 0.0386,
+     "area_under_skin_mm2": 1543.0,
+     "part": "head_shell_upper",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": false
+    },
+    {
+     "p5": 0.74,
+     "p25": 1.47,
+     "p50": 1.64,
+     "p75": 2.62,
+     "p95": 5.04,
+     "share_under_min": 0.055,
+     "share_under_skin": 0.0935,
+     "area_under_skin_mm2": 1807.0,
+     "part": "head_shell_lower",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": false
+    },
+    {
+     "p5": 10.53,
+     "p25": 13.18,
+     "p50": 14.94,
+     "p75": 36.7,
+     "p95": 41.96,
+     "share_under_min": 0.0005,
+     "share_under_skin": 0.0015,
+     "area_under_skin_mm2": 8.0,
+     "part": "bill_core",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": true
+    },
+    {
+     "p5": 2.66,
+     "p25": 7.78,
+     "p50": 8.98,
+     "p75": 10.74,
+     "p95": 13.21,
+     "share_under_min": 0.019,
+     "share_under_skin": 0.026,
+     "area_under_skin_mm2": 40.0,
+     "part": "bill_tip",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": true
+    },
+    {
+     "p5": 5.0,
+     "p25": 5.0,
+     "p50": 5.0,
+     "p75": 9.11,
+     "p95": 14.37,
+     "share_under_min": 0.0,
+     "share_under_skin": 0.0,
+     "area_under_skin_mm2": 0.0,
+     "part": "crest_blade",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": true
+    },
+    {
+     "p5": 1.53,
+     "p25": 1.6,
+     "p50": 1.6,
+     "p75": 1.66,
+     "p95": 5.14,
+     "share_under_min": 0.015,
+     "share_under_skin": 0.026,
+     "area_under_skin_mm2": 516.0,
+     "part": "head_frame_speaker_chamber",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": false
+    },
+    {
+     "p5": 2.27,
+     "p25": 4.0,
+     "p50": 8.29,
+     "p75": 12.58,
+     "p95": 42.86,
+     "share_under_min": 0.0115,
+     "share_under_skin": 0.0195,
+     "area_under_skin_mm2": 213.0,
+     "part": "neck_lower_link",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": true
+    },
+    {
+     "p5": 0.35,
+     "p25": 3.29,
+     "p50": 4.0,
+     "p75": 6.63,
+     "p95": 27.05,
+     "share_under_min": 0.0865,
+     "share_under_skin": 0.11,
+     "area_under_skin_mm2": 920.0,
+     "part": "neck_upper_link",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": true
+    },
+    {
+     "p5": 1.8,
+     "p25": 1.8,
+     "p50": 2.0,
+     "p75": 2.0,
+     "p95": 26.0,
+     "share_under_min": 0.0,
+     "share_under_skin": 0.0,
+     "area_under_skin_mm2": 0.0,
+     "part": "wrist_bracket",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": true
+    },
+    {
+     "p5": 2.0,
+     "p25": 2.5,
+     "p50": 2.5,
+     "p75": 2.5,
+     "p95": 19.38,
+     "share_under_min": 0.0,
+     "share_under_skin": 0.0,
+     "area_under_skin_mm2": 0.0,
+     "part": "head_cradle",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": true
+    },
+    {
+     "p5": 2.5,
+     "p25": 2.5,
+     "p50": 3.0,
+     "p75": 3.3,
+     "p95": 40.0,
+     "share_under_min": 0.0,
+     "share_under_skin": 0.002,
+     "area_under_skin_mm2": 75.0,
+     "part": "torso_frame",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": true
+    },
+    {
+     "p5": 3.99,
+     "p25": 6.0,
+     "p50": 6.0,
+     "p75": 6.47,
+     "p95": 16.0,
+     "share_under_min": 0.0,
+     "share_under_skin": 0.0,
+     "area_under_skin_mm2": 0.0,
+     "part": "swing_arm_left",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": true
+    },
+    {
+     "p5": 4.01,
+     "p25": 6.0,
+     "p50": 6.0,
+     "p75": 6.27,
+     "p95": 16.0,
+     "share_under_min": 0.0,
+     "share_under_skin": 0.0,
+     "area_under_skin_mm2": 0.0,
+     "part": "swing_arm_right",
+     "watertight": true,
+     "bodies": 1,
+     "printed_solid": true
+    }
+   ]
+  },
+  {
+   "id": "side_tip_sitting",
+   "title": "Sitting side-tip angle with the tail wheel on its worst roller row, against the spec 22.7 deg ('conservative') and the 20 deg rule",
+   "status": "WARN",
+   "detail": "tail-wheel rollers touch at y = +/-6.5 mm (x -100.0); pads at [[48, 46], [48, -46]]. Edge pad to tail contact on the row away from the tip: 21.4 deg with the model's centre of mass [12.6, -0.2, 79.9], 21.5 deg with the spec's [13.1, -0.1, 80.1]; on the centreline (spec basis) 22.6 / 22.7 deg. The spec figure is not conservative (proposal M11)",
+   "data": {
+    "com_model_mm": [
+     12.6,
+     -0.2,
+     79.9
+    ],
+    "com_spec_mm": [
+     13.1,
+     -0.1,
+     80.1
+    ],
+    "tail_contact_x_mm": -100.0,
+    "tail_roller_row_y_mm": 6.5,
+    "pads_xy": [
+     [
+      48,
+      46
+     ],
+     [
+      48,
+      -46
+     ]
+    ],
+    "centreline": {
+     "model_com": 22.6,
+     "spec_com": 22.7
+    },
+    "worst_row": {
+     "model_com": 21.4,
+     "spec_com": 21.5
+    },
+    "spec_deg": 22.7
+   }
+  },
+  {
+   "id": "sweep_head",
+   "title": "Head sweep: neck top (upper link, H1 and H2 servos, wrist bracket, head cradle) against the head shell and head contents (contact rule)",
+   "status": "WARN",
+   "detail": "210 of 350 sampled (H1, H2, H3) poses are free of contact. At the reference pose: no contact. Free span through zero with the other two joints at zero: H2 [-20.0, 22.5] of [-30, 35], H3 [-20.0, 20.0] of [-20, 20], H1 [-150.0, 150.0] of [-150, 150] deg (step 2.5 deg for H2 and H3, 10 deg for H1). Poses blocked, by what is hit: H2 servo / H3 servo in 140; upper link and H1 servo / speaker chamber and driver in 30; upper link and H1 servo / head shell in 4. Contacts made by the package's own placeholder brackets (a FAIL): none",
    "data": {
     "reference_hits": {},
     "one_joint_at_a_time": {
@@ -990,19 +2143,27 @@
       "samples": [
        {
         "deg": -30.0,
-        "hits": {}
+        "hits": {
+         "H2 servo / H3 servo": 24.9
+        }
        },
        {
         "deg": -27.5,
-        "hits": {}
+        "hits": {
+         "H2 servo / H3 servo": 16.4
+        }
        },
        {
         "deg": -25.0,
-        "hits": {}
+        "hits": {
+         "H2 servo / H3 servo": 8.4
+        }
        },
        {
         "deg": -22.5,
-        "hits": {}
+        "hits": {
+         "H2 servo / H3 servo": 2.5
+        }
        },
        {
         "deg": -20.0,
@@ -1078,28 +2239,38 @@
        },
        {
         "deg": 25.0,
-        "hits": {}
+        "hits": {
+         "H2 servo / H3 servo": 2.8
+        }
        },
        {
         "deg": 27.5,
-        "hits": {}
+        "hits": {
+         "H2 servo / H3 servo": 6.8
+        }
        },
        {
         "deg": 30.0,
-        "hits": {}
+        "hits": {
+         "H2 servo / H3 servo": 12.8
+        }
        },
        {
         "deg": 32.5,
-        "hits": {}
+        "hits": {
+         "H2 servo / H3 servo": 19.9
+        }
        },
        {
         "deg": 35.0,
-        "hits": {}
+        "hits": {
+         "H2 servo / H3 servo": 27.3
+        }
        }
       ],
       "free_span_through_zero_deg": [
-       -30.0,
-       35.0
+       -20.0,
+       22.5
       ],
       "range_deg": [
        -30,
@@ -1328,61 +2499,81 @@
       "H1": -150.0,
       "H2": -30.0,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": -150.0,
       "H2": -30.0,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": -150.0,
       "H2": -30.0,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": -150.0,
       "H2": -30.0,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": -150.0,
       "H2": -30.0,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": -150.0,
       "H2": -21.9,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": -150.0,
       "H2": -21.9,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": -150.0,
       "H2": -21.9,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": -150.0,
       "H2": -21.9,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": -150.0,
       "H2": -21.9,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": -150.0,
@@ -1568,121 +2759,168 @@
       "H1": -150.0,
       "H2": 26.9,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / head shell": 1.7,
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": -150.0,
       "H2": 26.9,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": -150.0,
       "H2": 26.9,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": -150.0,
       "H2": 26.9,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": -150.0,
       "H2": 26.9,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": -150.0,
       "H2": 35.0,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / head shell": 3.6,
+       "upper link and H1 servo / speaker chamber and driver": 14.4,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": -150.0,
       "H2": 35.0,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 15.8,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": -150.0,
       "H2": 35.0,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 19.1,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": -150.0,
       "H2": 35.0,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 24.7,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": -150.0,
       "H2": 35.0,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 32.9,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": -100.0,
       "H2": -30.0,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": -100.0,
       "H2": -30.0,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": -100.0,
       "H2": -30.0,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": -100.0,
       "H2": -30.0,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": -100.0,
       "H2": -30.0,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": -100.0,
       "H2": -21.9,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": -100.0,
       "H2": -21.9,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": -100.0,
       "H2": -21.9,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": -100.0,
       "H2": -21.9,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": -100.0,
       "H2": -21.9,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": -100.0,
@@ -1868,121 +3106,166 @@
       "H1": -100.0,
       "H2": 26.9,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": -100.0,
       "H2": 26.9,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": -100.0,
       "H2": 26.9,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": -100.0,
       "H2": 26.9,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": -100.0,
       "H2": 26.9,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": -100.0,
       "H2": 35.0,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 28.1,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": -100.0,
       "H2": 35.0,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 16.9,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": -100.0,
       "H2": 35.0,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 10.6,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": -100.0,
       "H2": 35.0,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 7.7,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": -100.0,
       "H2": 35.0,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 7.1,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": -50.0,
       "H2": -30.0,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": -50.0,
       "H2": -30.0,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": -50.0,
       "H2": -30.0,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": -50.0,
       "H2": -30.0,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": -50.0,
       "H2": -30.0,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": -50.0,
       "H2": -21.9,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": -50.0,
       "H2": -21.9,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": -50.0,
       "H2": -21.9,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": -50.0,
       "H2": -21.9,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": -50.0,
       "H2": -21.9,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": -50.0,
@@ -2168,121 +3451,166 @@
       "H1": -50.0,
       "H2": 26.9,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": -50.0,
       "H2": 26.9,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": -50.0,
       "H2": 26.9,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": -50.0,
       "H2": 26.9,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": -50.0,
       "H2": 26.9,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": -50.0,
       "H2": 35.0,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 27.9,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": -50.0,
       "H2": 35.0,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 21.4,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": -50.0,
       "H2": 35.0,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 17.5,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": -50.0,
       "H2": 35.0,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 15.6,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": -50.0,
       "H2": 35.0,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 15.4,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 0.0,
       "H2": -30.0,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 0.0,
       "H2": -30.0,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 0.0,
       "H2": -30.0,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 0.0,
       "H2": -30.0,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 0.0,
       "H2": -30.0,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 0.0,
       "H2": -21.9,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 0.0,
       "H2": -21.9,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 0.0,
       "H2": -21.9,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 0.0,
       "H2": -21.9,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 0.0,
       "H2": -21.9,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 0.0,
@@ -2468,121 +3796,161 @@
       "H1": 0.0,
       "H2": 26.9,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 0.0,
       "H2": 26.9,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 0.0,
       "H2": 26.9,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 0.0,
       "H2": 26.9,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 0.0,
       "H2": 26.9,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 0.0,
       "H2": 35.0,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 0.0,
       "H2": 35.0,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 0.0,
       "H2": 35.0,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 0.0,
       "H2": 35.0,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 0.0,
       "H2": 35.0,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 50.0,
       "H2": -30.0,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 50.0,
       "H2": -30.0,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 50.0,
       "H2": -30.0,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 50.0,
       "H2": -30.0,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 50.0,
       "H2": -30.0,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 50.0,
       "H2": -21.9,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 50.0,
       "H2": -21.9,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 50.0,
       "H2": -21.9,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 50.0,
       "H2": -21.9,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 50.0,
       "H2": -21.9,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 50.0,
@@ -2768,121 +4136,166 @@
       "H1": 50.0,
       "H2": 26.9,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 50.0,
       "H2": 26.9,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 50.0,
       "H2": 26.9,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 50.0,
       "H2": 26.9,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 50.0,
       "H2": 26.9,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 50.0,
       "H2": 35.0,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 15.4,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 50.0,
       "H2": 35.0,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 15.6,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 50.0,
       "H2": 35.0,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 17.5,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 50.0,
       "H2": 35.0,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 21.4,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 50.0,
       "H2": 35.0,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 27.9,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 100.0,
       "H2": -30.0,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 100.0,
       "H2": -30.0,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 100.0,
       "H2": -30.0,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 100.0,
       "H2": -30.0,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 100.0,
       "H2": -30.0,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 100.0,
       "H2": -21.9,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 100.0,
       "H2": -21.9,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 100.0,
       "H2": -21.9,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 100.0,
       "H2": -21.9,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 100.0,
       "H2": -21.9,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 100.0,
@@ -3068,121 +4481,166 @@
       "H1": 100.0,
       "H2": 26.9,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 100.0,
       "H2": 26.9,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 100.0,
       "H2": 26.9,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 100.0,
       "H2": 26.9,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 100.0,
       "H2": 26.9,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 100.0,
       "H2": 35.0,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 7.1,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 100.0,
       "H2": 35.0,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 7.7,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 100.0,
       "H2": 35.0,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 10.6,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 100.0,
       "H2": 35.0,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 16.9,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 100.0,
       "H2": 35.0,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 28.1,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 150.0,
       "H2": -30.0,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 150.0,
       "H2": -30.0,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 150.0,
       "H2": -30.0,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 150.0,
       "H2": -30.0,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 150.0,
       "H2": -30.0,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 24.9
+      }
      },
      {
       "H1": 150.0,
       "H2": -21.9,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 150.0,
       "H2": -21.9,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 150.0,
       "H2": -21.9,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 150.0,
       "H2": -21.9,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 150.0,
       "H2": -21.9,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 1.6
+      }
      },
      {
       "H1": 150.0,
@@ -3368,61 +4826,88 @@
       "H1": 150.0,
       "H2": 26.9,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 150.0,
       "H2": 26.9,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 150.0,
       "H2": 26.9,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 150.0,
       "H2": 26.9,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 150.0,
       "H2": 26.9,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / head shell": 1.7,
+       "H2 servo / H3 servo": 5.7
+      }
      },
      {
       "H1": 150.0,
       "H2": 35.0,
       "H3": -20.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 32.9,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 150.0,
       "H2": 35.0,
       "H3": -10.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 24.7,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 150.0,
       "H2": 35.0,
       "H3": 0.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 19.1,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 150.0,
       "H2": 35.0,
       "H3": 10.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / speaker chamber and driver": 15.8,
+       "H2 servo / H3 servo": 27.3
+      }
      },
      {
       "H1": 150.0,
       "H2": 35.0,
       "H3": 20.0,
-      "hits": {}
+      "hits": {
+       "upper link and H1 servo / head shell": 3.6,
+       "upper link and H1 servo / speaker chamber and driver": 14.4,
+       "H2 servo / H3 servo": 27.3
+      }
      }
     ],
     "grid_values": {
@@ -3459,7 +4944,7 @@
   },
   {
    "id": "sweep_N1",
-   "title": "N1 sweep: lower neck link and N2 servo against the torso shell, frame and torso contents",
+   "title": "N1 sweep: lower neck link and N2 servo against the torso shell, frame and torso contents (contact rule)",
    "status": "PASS",
    "detail": "free at -50 to +75 deg of range [-50, 75]; first contacts: none",
    "data": {
@@ -3577,7 +5062,7 @@
   },
   {
    "id": "sweep_N2",
-   "title": "N2 sweep: upper link, H1 and H2 servos against the lower link and N2 servo",
+   "title": "N2 sweep: upper link, H1 and H2 servos and wrist bracket against the lower link and N2 servo (contact rule)",
    "status": "PASS",
    "detail": "free at -45 to +90 deg of range [-45, 90]; worst at -45 deg: none",
    "data": {
@@ -3699,9 +5184,9 @@
   },
   {
    "id": "sweep_neck",
-   "title": "Neck sweep: head, bill, crest and neck top against the body, tail, lower neck and ground over N1 x N2 (six head settings)",
+   "title": "Neck sweep: head, bill, crest and neck top against the body, tail, lower neck and ground over N1 x N2 (six head settings; contact rule)",
    "status": "WARN",
-   "detail": "310 of 378 sampled poses are free of collision; with the head joints at zero 56 of 63 (N1, N2) cells are free. The N1 and N2 checks above apply on top of this",
+   "detail": "302 of 378 sampled poses are free of collision; with the head joints at zero 56 of 63 (N1, N2) cells are free. The N1 and N2 checks above apply on top of this",
    "data": {
     "N1_values": [
      -50.0,
@@ -3763,9 +5248,9 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 170312.0,
-       "head / tail": 14035.0,
-       "neck top / body": 2376.0
+       "head / body": 170312.2,
+       "head / tail": 14034.9,
+       "neck top / body": 3253.0
       },
       "head_min_z": 64.9
      },
@@ -3776,9 +5261,9 @@
       "H2": -30,
       "H3": 0,
       "hits": {
-       "head / body": 102856.0,
-       "head / tail": 15314.0,
-       "neck top / body": 2376.0
+       "head / body": 102855.9,
+       "head / tail": 15313.6,
+       "neck top / body": 3253.0
       },
       "head_min_z": 73.9
      },
@@ -3789,9 +5274,9 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / body": 192257.0,
-       "head / tail": 12979.0,
-       "neck top / body": 2376.0
+       "head / body": 192257.1,
+       "head / tail": 12978.9,
+       "neck top / body": 3253.0
       },
       "head_min_z": 53.2
      },
@@ -3802,8 +5287,8 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 58852.0,
-       "head / tail": 13480.0
+       "head / body": 58852.3,
+       "head / tail": 13480.3
       },
       "head_min_z": 88.2
      },
@@ -3814,8 +5299,9 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 33771.0,
-       "head / tail": 13162.0
+       "head / body": 33770.8,
+       "head / tail": 13161.6,
+       "neck top / body": 17.0
       },
       "head_min_z": 62.2
      },
@@ -3828,7 +5314,7 @@
       "hits": {
        "head / body": 170932.0,
        "head / tail": 14237.0,
-       "neck top / body": 2376.0
+       "neck top / body": 3253.0
       },
       "head_min_z": 65.9
      },
@@ -3839,8 +5325,8 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 44367.0,
-       "head / tail": 14609.0
+       "head / body": 44367.5,
+       "head / tail": 14609.3
       },
       "head_min_z": 98.6
      },
@@ -3851,8 +5337,8 @@
       "H2": -30,
       "H3": 0,
       "hits": {
-       "head / body": 9305.0,
-       "head / tail": 15260.0
+       "head / body": 9304.7,
+       "head / tail": 15260.4
       },
       "head_min_z": 107.6
      },
@@ -3863,9 +5349,9 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / body": 73115.0,
-       "head / tail": 6671.0,
-       "head / lower neck": 183.0
+       "head / body": 73115.4,
+       "head / tail": 6671.1,
+       "head / lower neck": 183.3
       },
       "head_min_z": 83.2
      },
@@ -3876,8 +5362,8 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 391.0,
-       "head / tail": 408.0
+       "head / body": 390.6,
+       "head / tail": 407.6
       },
       "head_min_z": 120.8
      },
@@ -3888,7 +5374,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / tail": 1100.0
+       "head / tail": 1100.1
       },
       "head_min_z": 100.5
      },
@@ -3899,8 +5385,8 @@
       "H2": 0,
       "H3": 20,
       "hits": {
-       "head / body": 45303.0,
-       "head / tail": 14689.0
+       "head / body": 45302.6,
+       "head / tail": 14689.4
       },
       "head_min_z": 98.5
      },
@@ -3929,9 +5415,9 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / body": 7461.0,
-       "head / tail": 191.0,
-       "head / lower neck": 130.0
+       "head / body": 7461.3,
+       "head / tail": 190.8,
+       "head / lower neck": 130.2
       },
       "head_min_z": 120.5
      },
@@ -4094,7 +5580,9 @@
       "H1": 0,
       "H2": 35,
       "H3": 0,
-      "hits": {},
+      "hits": {
+       "head / lower neck": 10.7
+      },
       "head_min_z": 164.9
      },
      {
@@ -4188,7 +5676,7 @@
       "H3": 0,
       "hits": {
        "head / body": 44568.0,
-       "head / tail": 4763.0
+       "head / tail": 4762.9
       },
       "head_min_z": 105.5
      },
@@ -4199,8 +5687,8 @@
       "H2": -30,
       "H3": 0,
       "hits": {
-       "head / body": 12635.0,
-       "head / tail": 7169.0
+       "head / body": 12634.5,
+       "head / tail": 7168.8
       },
       "head_min_z": 113.3
      },
@@ -4211,7 +5699,7 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / body": 51199.0
+       "head / body": 51199.1
       },
       "head_min_z": 88.8
      },
@@ -4242,8 +5730,8 @@
       "H2": 0,
       "H3": 20,
       "hits": {
-       "head / body": 44930.0,
-       "head / tail": 4501.0
+       "head / body": 44929.8,
+       "head / tail": 4500.5
       },
       "head_min_z": 105.5
      },
@@ -4272,7 +5760,8 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / lower neck": 183.0
+       "head / body": 42.9,
+       "head / lower neck": 183.3
       },
       "head_min_z": 127.3
      },
@@ -4328,7 +5817,7 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / lower neck": 130.0
+       "head / lower neck": 130.2
       },
       "head_min_z": 149.5
      },
@@ -4491,7 +5980,9 @@
       "H1": 0,
       "H2": 35,
       "H3": 0,
-      "hits": {},
+      "hits": {
+       "head / lower neck": 10.7
+      },
       "head_min_z": 178.2
      },
      {
@@ -4656,7 +6147,7 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / lower neck": 183.0
+       "head / lower neck": 183.3
       },
       "head_min_z": 153.1
      },
@@ -4712,7 +6203,7 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / lower neck": 130.0
+       "head / lower neck": 130.2
       },
       "head_min_z": 170.8
      },
@@ -4875,7 +6366,9 @@
       "H1": 0,
       "H2": 35,
       "H3": 0,
-      "hits": {},
+      "hits": {
+       "head / lower neck": 10.7
+      },
       "head_min_z": 178.7
      },
      {
@@ -4921,7 +6414,7 @@
       "H2": -30,
       "H3": 0,
       "hits": {
-       "head / body": 77.0
+       "head / body": 77.2
       },
       "head_min_z": 96.4
      },
@@ -5042,7 +6535,7 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / lower neck": 183.0
+       "head / lower neck": 183.3
       },
       "head_min_z": 166.9
      },
@@ -5098,7 +6591,7 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / lower neck": 130.0
+       "head / lower neck": 130.2
       },
       "head_min_z": 181.1
      },
@@ -5261,7 +6754,9 @@
       "H1": 0,
       "H2": 35,
       "H3": 0,
-      "hits": {},
+      "hits": {
+       "head / lower neck": 10.7
+      },
       "head_min_z": 161.8
      },
      {
@@ -5307,7 +6802,7 @@
       "H2": -30,
       "H3": 0,
       "hits": {
-       "head / body": 2594.0
+       "head / body": 2593.8
       },
       "head_min_z": 87.2
      },
@@ -5428,7 +6923,7 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / lower neck": 183.0
+       "head / lower neck": 183.3
       },
       "head_min_z": 169.4
      },
@@ -5484,7 +6979,7 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / lower neck": 130.0
+       "head / lower neck": 130.2
       },
       "head_min_z": 182.8
      },
@@ -5647,7 +7142,9 @@
       "H1": 0,
       "H2": 35,
       "H3": 0,
-      "hits": {},
+      "hits": {
+       "head / lower neck": 10.7
+      },
       "head_min_z": 152.4
      },
      {
@@ -5693,7 +7190,7 @@
       "H2": -30,
       "H3": 0,
       "hits": {
-       "head / body": 3489.0
+       "head / body": 3488.8
       },
       "head_min_z": 85.0
      },
@@ -5814,7 +7311,7 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / lower neck": 183.0
+       "head / lower neck": 183.3
       },
       "head_min_z": 176.3
      },
@@ -5870,7 +7367,7 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / lower neck": 130.0
+       "head / lower neck": 130.2
       },
       "head_min_z": 183.7
      },
@@ -6033,7 +7530,9 @@
       "H1": 0,
       "H2": 35,
       "H3": 0,
-      "hits": {},
+      "hits": {
+       "head / lower neck": 10.7
+      },
       "head_min_z": 104.7
      },
      {
@@ -6079,7 +7578,7 @@
       "H2": -30,
       "H3": 0,
       "hits": {
-       "head / body": 8449.0
+       "head / body": 8449.4
       },
       "head_min_z": 76.0
      },
@@ -6110,7 +7609,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 953.0
+       "head / body": 952.8
       },
       "head_min_z": 60.8
      },
@@ -6202,7 +7701,7 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / lower neck": 183.0
+       "head / lower neck": 183.3
       },
       "head_min_z": 173.0
      },
@@ -6258,7 +7757,7 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / lower neck": 130.0
+       "head / lower neck": 130.2
       },
       "head_min_z": 172.7
      },
@@ -6421,7 +7920,9 @@
       "H1": 0,
       "H2": 35,
       "H3": 0,
-      "hits": {},
+      "hits": {
+       "head / lower neck": 10.7
+      },
       "head_min_z": 57.3
      },
      {
@@ -6458,7 +7959,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 185.0
+       "head / body": 185.1
       },
       "head_min_z": 36.5
      },
@@ -6469,7 +7970,7 @@
       "H2": -30,
       "H3": 0,
       "hits": {
-       "head / body": 14518.0
+       "head / body": 14517.9
       },
       "head_min_z": 70.2
      },
@@ -6500,7 +8001,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 14679.0
+       "head / body": 14679.3
       },
       "head_min_z": 32.3
      },
@@ -6511,7 +8012,7 @@
       "H2": 0,
       "H3": 20,
       "hits": {
-       "head / body": 552.0
+       "head / body": 552.5
       },
       "head_min_z": 35.3
      },
@@ -6594,7 +8095,7 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / lower neck": 183.0
+       "head / lower neck": 183.3
       },
       "head_min_z": 159.3
      },
@@ -6650,7 +8151,7 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / lower neck": 130.0
+       "head / lower neck": 130.2
       },
       "head_min_z": 149.2
      },
@@ -6805,7 +8306,7 @@
       "H2": -30,
       "H3": 0,
       "hits": {
-       "head / body": 5061.0
+       "head / body": 5061.2
       },
       "head_min_z": 53.9
      },
@@ -6815,7 +8316,9 @@
       "H1": 0,
       "H2": 35,
       "H3": 0,
-      "hits": {},
+      "hits": {
+       "head / lower neck": 10.7
+      },
       "head_min_z": 15.2
      },
      {
@@ -6863,7 +8366,7 @@
       "H2": -30,
       "H3": 0,
       "hits": {
-       "head / body": 22729.0
+       "head / body": 22729.1
       },
       "head_min_z": 40.5
      },
@@ -6886,7 +8389,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 695.0
+       "head / body": 766.3
       },
       "head_min_z": 36.7
      },
@@ -6897,7 +8400,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 55181.0
+       "head / body": 55600.1
       },
       "head_min_z": 11.6
      },
@@ -6908,7 +8411,7 @@
       "H2": 0,
       "H3": 20,
       "hits": {
-       "head / body": 13406.0
+       "head / body": 13405.7
       },
       "head_min_z": 23.7
      },
@@ -6991,7 +8494,7 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / lower neck": 183.0
+       "head / lower neck": 183.3
       },
       "head_min_z": 134.7
      },
@@ -7047,7 +8550,7 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / lower neck": 130.0
+       "head / lower neck": 130.2
       },
       "head_min_z": 96.3
      },
@@ -7193,7 +8696,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 6033.0
+       "head / body": 6032.8
       },
       "head_min_z": 6.0
      },
@@ -7204,7 +8707,7 @@
       "H2": -30,
       "H3": 0,
       "hits": {
-       "head / body": 14075.0
+       "head / body": 14074.6
       },
       "head_min_z": 30.7
      },
@@ -7215,6 +8718,7 @@
       "H2": 35,
       "H3": 0,
       "hits": {
+       "head / lower neck": 10.7,
        "head below the ground plane": -18.0
       },
       "head_min_z": -18.0
@@ -7235,7 +8739,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 17051.0,
+       "head / body": 17365.3,
        "head below the ground plane": -5.8
       },
       "head_min_z": -5.8
@@ -7247,7 +8751,7 @@
       "H2": 0,
       "H3": 20,
       "hits": {
-       "head / body": 5570.0
+       "head / body": 5569.9
       },
       "head_min_z": 4.1
      },
@@ -7258,7 +8762,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 38636.0
+       "head / body": 38819.0
       },
       "head_min_z": 18.6
      },
@@ -7269,7 +8773,7 @@
       "H2": -30,
       "H3": 0,
       "hits": {
-       "head / body": 49104.0,
+       "head / body": 49437.0,
        "head below the ground plane": -7.8
       },
       "head_min_z": -7.8
@@ -7281,7 +8785,7 @@
       "H2": 35,
       "H3": 0,
       "hits": {
-       "head / body": 5735.0,
+       "head / body": 5751.4,
        "head / lower neck": 308.0,
        "head below the ground plane": -17.9
       },
@@ -7294,7 +8798,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 45930.0
+       "head / body": 46884.6
       },
       "head_min_z": 14.5
      },
@@ -7305,7 +8809,7 @@
       "H2": 0,
       "H3": 0,
       "hits": {
-       "head / body": 144543.0
+       "head / body": 145336.1
       },
       "head_min_z": 0.4
      },
@@ -7316,7 +8820,7 @@
       "H2": 0,
       "H3": 20,
       "hits": {
-       "head / body": 38889.0
+       "head / body": 39060.7
       },
       "head_min_z": 15.0
      }
@@ -7507,9 +9011,9 @@
    "collar_rise_mm": 16.17
   },
   "tall": {
-   "lowest_fixed_point_mm": 11.7,
+   "lowest_fixed_point_mm": 11.56,
    "lowest_fixed_part": "glide_tub",
-   "hull_stern_mm": 11.7,
+   "hull_stern_mm": 11.56,
    "hull_amidships_mm": 27.99,
    "under_front_pads_mm": 33.29,
    "front_pad_lowest_edge_mm": 31.08,

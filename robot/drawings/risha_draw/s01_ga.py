@@ -1,5 +1,5 @@
 """Sheet 01: general arrangement."""
-from .draft import Sheet, View, V, S, J, P, fnum, MIN_FONT, cad_views
+from .draft import Sheet, View, V, S, J, P, fnum, MIN_FONT, cad_views, CADP
 
 
 def com_marker(sh, x, y, r=2.6):
@@ -65,7 +65,13 @@ def build():
     p = sv(c)
     sh.leader(p[0] - 1, p[1] - 1, p[0] - 14, p[1] - 22, "CoM")
     # top view: head width across eyes
-    sh.dim(tv((58, 57, 0)), tv((58, -57, 0)), tv((150, 0, 0))[0] - 6, V('S["envelope_mm"]["notes"]["head_width_across_eye_bezels"]', "{} eyes"), "v")
+    # review fix M10: both head widths are the CAD features (eye domes; shell across the eye turrets), each checked against the
+    # model. The spec says about 114 across the eye bezels; the turrets measure wider (proposal P10, check.py warns)
+    ew = 'CADP("eye_dome_left")["bbox_mm"]["max"][1] - CADP("eye_dome_right")["bbox_mm"]["min"][1]'
+    hw = 'CADP("head_shell_upper")["bbox_mm"]["size"][1]'
+    eyl, hyl = CADP("eye_dome_left")["bbox_mm"]["max"][1], CADP("head_shell_upper")["bbox_mm"]["max"][1]
+    sh.dim(tv((58, eyl, 0)), tv((58, -eyl, 0)), tv((150, 0, 0))[0] - 6, V(ew, "{} eyes", cad=ew), "v")
+    sh.dim(tv((44, hyl, 0)), tv((44, -hyl, 0)), tv((150, 0, 0))[0] - 14, V(hw, "{} turrets", cad=hw), "v")
     sh.dim(tv((-130, 88, 0)), tv((-130, -88, 0)), tv((-145, 0, 0))[0] + 6, V('S["envelope_mm"]["width"]'), "v")
     # view labels
     sh.view_label(fv.ox, gy + 27, "FRONT VIEW", "1:2.5")

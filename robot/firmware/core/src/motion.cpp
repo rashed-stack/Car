@@ -58,6 +58,10 @@ float Controller::wheel_yaw_cap_dps() const {
   if (thermal_step_ >= thermal_step::SLOW) c *= (float)lim::k_thermal_slow_pct / 100.0f;
   return c;
 }
+// The yaw cap as a rim speed (half the speed difference of the wheels), in whole mm/s rounded down.
+// The outputs are whole mm/s: a cap of 81.68 mm/s rounded to 82 turned the robot at 65.25 deg/s,
+// over the 65 deg/s cap (found by the integration test, scenario b_turn_rate_cap).
+static float yaw_rim_cap(float dps) { return floorf(dps * kDegToRad * kTrack * 0.5f); }
 
 // ------------------------------------------------------------------ resources
 
@@ -825,7 +829,12 @@ void Controller::step_motion(int mi) {
     case MotionType::WheelMove: {
       if (m.ending) break;  // planned stop: step_wheels brakes, motion_step reports it at rest
       if (m.phase == 0) {  // turn in place
-        float ycap = minf(m.yaw_cap_req, wheel_yaw_cap_dps()) * kDegToRad * kTrack * 0.5f;
+        // Taking over from a wheel motion still running (8.1, 8.5; brain FIRMWARE_FINDINGS F-1):
+        // brake what does not belong to the turn first, never faster than the brake rate, and
+        // count none of it as turn. Then speed up at wheel_accel only.
+        if (v_c_ != 0) { ramp_wheels(0, w_c_, brake_r); break; }
+        if (w_c_ * (float)m.turn_sign < 0) { ramp_wheels(0, 0, brake_r); break; }
+        float ycap = yaw_rim_cap(minf(m.yaw_cap_req, wheel_yaw_cap_dps()));
         float cur = fabsf_(w_c_);
         float nx = trap_next(cur, ycap, accel, brake_r, m.turn_total - m.s_done, kDt);
         w_c_ = (float)m.turn_sign * nx;
@@ -833,11 +842,17 @@ void Controller::step_motion(int mi) {
         m.s_done += nx * kDt;
         if (m.s_done >= m.turn_total && nx == 0) { m.phase = 1; m.s_done = 0; }
       } else if (m.phase == 1) {  // straight
+        // As above: a turn still running is braked out, a run the other way is stopped first.
+        if (v_c_ * (float)m.dist_sign < 0) { ramp_wheels(0, w_c_, brake_r); break; }
+        if (w_c_ != 0) {  // hold the straight speed (and count it) until the turn has stopped
+          ramp_wheels(v_c_, 0, brake_r);
+          m.s_done += fabsf_(v_c_) * kDt;
+          break;
+        }
         float vcap = minf(m.v_cap_req, m.dist_sign < 0 ? wheel_v_cap_rev() : wheel_v_cap_fwd());
         float cur = fabsf_(v_c_);
         float nx = trap_next(cur, vcap, accel, brake_r, m.dist_total - m.s_done, kDt);
         v_c_ = (float)m.dist_sign * nx;
-        w_c_ = 0;
         m.s_done += nx * kDt;
         if (m.s_done >= m.dist_total && nx == 0) {
           m.phase = 2;
@@ -865,7 +880,7 @@ void Controller::step_motion(int mi) {
         break;
       }
       float vmax = wheel_v_cap_fwd(), vmin = -wheel_v_cap_rev();
-      float dmax = wheel_yaw_cap_dps() * kDegToRad * kTrack * 0.5f;
+      float dmax = yaw_rim_cap(wheel_yaw_cap_dps());
       float tv = clampf(m.v_set, vmin, vmax), td = clampf(m.w_set, -dmax, dmax);
       bool over = v_c_ > vmax + 0.01f || v_c_ < vmin - 0.01f || fabsf_(w_c_) > dmax + 0.01f;
       ramp_wheels(tv, td, over ? brake_r : accel);
@@ -1008,7 +1023,7 @@ void Controller::output_guard() {
   if (!won) { l = r = 0; v_c_ = w_c_ = 0; }
   float v = 0.5f * (l + r), d = 0.5f * (r - l);
   v = clampf(v, -(float)lim::k_wheel_speed_rev_mm_s, (float)lim::k_wheel_speed_fwd_confirmed_mm_s);
-  float dmax = (float)lim::k_yaw_rate_dps * kDegToRad * kTrack * 0.5f;
+  float dmax = yaw_rim_cap((float)lim::k_yaw_rate_dps);
   d = clampf(d, -dmax, dmax);
   l = v - d;
   r = v + d;

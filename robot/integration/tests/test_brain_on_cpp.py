@@ -22,6 +22,8 @@ pytestmark = pytest.mark.asyncio
 
 LIMITS = json.load(open(os.path.join(ROBOT, "protocol", "limits.json")))
 NA = 32767
+TOP = LIMITS["motion"]["wheel_speed_fwd_confirmed_mm_s"]                   # 250 mm/s (revision B)
+YAW = LIMITS["motion"]["yaw_rate_dps"]                                     # 65 deg/s (revision B)
 
 
 def motor_off(body) -> bool:
@@ -38,8 +40,8 @@ async def seated_and_off(rig, timeout=2.0):
 async def test_hello_and_limits_checksum(rig):
     r = await rig("glide")
     h = r.body.link.hello
-    assert h["result"] == 0 and h["proto_major"] == 1 and h["proto_minor"] == 0
-    assert h["limits_crc32"] == 0x9BA889B9
+    assert h["result"] == 0 and h["proto_major"] == codec.PROTO_MAJOR == 2 and h["proto_minor"] == codec.PROTO_MINOR
+    assert h["limits_crc32"] == 0xCC2DDD83                                   # revision B table, 308 bytes
     assert h["limits_crc32"] == codec.limits_crc32(LIMITS, 1)             # the brain's own computation
     assert r.body.link.limits_ok is True                                     # read back and checked (B9)
     assert r.body.limits["motion"]["wheel_speed_fwd_mm_s"] == LIMITS["motion"]["wheel_speed_fwd_mm_s"]
@@ -111,7 +113,7 @@ async def test_lease_expiry_ends_the_move(rig):
     link = r.body.link
     ack = await link.command("LEASE", mask=0x80, lease_ms=600)
     assert ack.ok
-    ack = await link.command("WHEEL_MOVE", distance_mm=900, turn_cdeg=0, speed_mm_s=200, yaw_rate_dps=90,
+    ack = await link.command("WHEEL_MOVE", distance_mm=900, turn_cdeg=0, speed_mm_s=200, yaw_rate_dps=YAW,
                              flags=0, ttl_ms=250)
     assert ack.ok
     t0 = time.monotonic()
@@ -125,8 +127,12 @@ async def test_lease_expiry_ends_the_move(rig):
     ev = await r.body.wait_event(lambda e: e["event"] == "MOTION_END", 2.0)
     rn.cancel()
     assert ev and ev["reason"] == "LEASE_EXPIRED"
-    assert 0.5 < time.monotonic() - t0 < 0.75
-    assert 50 < ev["a"] < 150                                                 # about 600 ms of driving
+    # Revision B: a lease expiry is a planned stop (PROTOCOL.md 8.1), the deceleration ramps up over
+    # planned_stop_ramp_ms = 200 ms, and MOTION_END comes at rest (protocol scenario
+    # scn_b_planned_stop_ramp). So: 600 ms lease + the ramped stop from 200 mm/s (200 ms) + a tick.
+    ramp = LIMITS["safety"]["planned_stop_ramp_ms"] / 1000
+    assert 0.6 + ramp - 0.05 < time.monotonic() - t0 < 0.6 + ramp + 0.15
+    assert 50 < ev["a"] < 170                                                 # about 600 ms of driving + 20 mm ramp
     await r.body.close()
 
 
@@ -135,7 +141,7 @@ async def test_intent_expiry_without_renew(rig):
     await r.body.posture("stand")
     link = r.body.link
     assert (await link.command("LEASE", mask=0x80, lease_ms=2000)).ok
-    assert (await link.command("WHEEL_MOVE", distance_mm=900, turn_cdeg=0, speed_mm_s=200, yaw_rate_dps=90,
+    assert (await link.command("WHEEL_MOVE", distance_mm=900, turn_cdeg=0, speed_mm_s=200, yaw_rate_dps=YAW,
                                flags=0, ttl_ms=150)).ok
     ev = await r.body.wait_event(lambda e: e["event"] == "MOTION_END", 1.0)
     assert ev and ev["reason"] == "INTENT_EXPIRED"
@@ -145,7 +151,8 @@ async def test_intent_expiry_without_renew(rig):
 # ------------------------------------------------------------------ heartbeat loss
 
 async def test_heartbeat_loss_during_move_sits_with_motors_off_inside_1500ms(host):
-    """A brain that hangs: its heartbeat stops while the robot drives at 350 mm/s in the tall pose.
+    """A brain that hangs: its heartbeat stops while the robot drives at the top speed (floor-confirmed
+    cap, 250 mm/s at revision B) in the tall pose.
     Measured with the raw client, which keeps polling GET_STATUS (it needs no link)."""
     ctl = host()
     c = RawClient(ctl.port)
@@ -158,12 +165,12 @@ async def test_heartbeat_loss_during_move_sits_with_motors_off_inside_1500ms(hos
         await c.send("RENEW", quiet=True, mask=0xC0, ttl_ms=250)
     assert c.last_state["posture"] == 2
     await c.cmd("LEASE", mask=0xC0, lease_ms=2000)
-    assert (await c.cmd("WHEEL_MOVE", distance_mm=900, turn_cdeg=0, speed_mm_s=350, yaw_rate_dps=90,
+    assert (await c.cmd("WHEEL_MOVE", distance_mm=900, turn_cdeg=0, speed_mm_s=TOP, yaw_rate_dps=YAW,
                         flags=0, ttl_ms=250))[0] == "OK"
     for _ in range(10):
         await asyncio.sleep(0.1)
         await c.send("RENEW", quiet=True, mask=0xC0, ttl_ms=250)
-    assert c.last_state["wheel_v_mm_s"] == 350
+    assert c.last_state["wheel_v_mm_s"] == TOP
     c.stop_heartbeat()
     t_hb = c.now()
     seated = None
@@ -260,10 +267,16 @@ async def test_tilt(rig):
     assert await r.wait(lambda s: "TILT" in s.inhibits, 0.5)
     assert time.monotonic() - t0 > 0.09                                       # 100 ms persistence
     assert await seated_and_off(r, 1.5)
+    # 20 deg is also over the revision B slope rule (7 deg for 500 ms), so R24 SLOPE latches 400 ms
+    # after TILT and is the last reflex; TILT must have come first.
+    reflexes = [e["reason"] for e in r.body.events if e["event"] == "REFLEX"]
     st = await r.body.status()
-    assert st["last_reflex"] == "TILT"
+    assert st["last_reflex"] in ("TILT", "SLOPE")
+    assert "SLOPE" in r.body.state.inhibits
+    assert reflexes[:2] == ["TILT", "SLOPE"], reflexes
     await r.body.sim_input()
     assert await r.wait(lambda s: "TILT" not in s.inhibits, 1.6)              # 1000 ms inside the limit
+    assert await r.wait(lambda s: "SLOPE" not in s.inhibits, 1.0)             # under 6 deg for 500 ms
     await r.body.close()
 
 
@@ -328,7 +341,7 @@ async def test_stop_button(rig):
 
 # ------------------------------------------------------------------ undercarriages
 
-@pytest.mark.parametrize("body,crc,ident", [("none", 0x76DA83AB, "NOT_PRESENT"), ("unknown", 0x76DA83AB, "BAD_CHECKSUM")])
+@pytest.mark.parametrize("body,crc,ident", [("none", 0x44414F60, "NOT_PRESENT"), ("unknown", 0x44414F60, "BAD_CHECKSUM")])
 async def test_missing_or_unknown_undercarriage(rig, body, crc, ident):
     r = await rig(body)
     h = r.body.link.hello
@@ -348,13 +361,13 @@ async def test_missing_or_unknown_undercarriage(rig, body, crc, ident):
 
 async def test_wade_body_refused(rig):
     r = await rig("wade")
-    assert r.body.state.body_type == "wade" and r.body.link.hello["limits_crc32"] == 0x76DA83AB
+    assert r.body.state.body_type == "wade" and r.body.link.hello["limits_crc32"] == 0x44414F60
     for args in ({"pose": "stand"}, {"pose": "tall"}):
         res = await r.tools.call_tool("posture", args)
         assert res.is_error
     assert (await r.body.link.command("LEASE", mask=0x80, lease_ms=500)).ok
     ack = await r.body.link.command("WHEEL_MOVE", distance_mm=100, turn_cdeg=0, speed_mm_s=100,
-                                    yaw_rate_dps=90, flags=0, ttl_ms=250)
+                                    yaw_rate_dps=YAW, flags=0, ttl_ms=250)
     assert ack.result == "ERR_UNSUPPORTED_BODY" and ack.detail == 2
     assert motor_off(r.body)
     await r.body.close()
@@ -391,7 +404,7 @@ async def test_out_of_range_command(rig):
     await c.open()
     await c.hello()
     assert await c.cmd("LEASE", mask=0x80, lease_ms=2001) == ("ERR_RANGE", 2)
-    assert await c.cmd("WHEEL_MOVE", distance_mm=100, turn_cdeg=0, speed_mm_s=100, yaw_rate_dps=90,
+    assert await c.cmd("WHEEL_MOVE", distance_mm=100, turn_cdeg=0, speed_mm_s=100, yaw_rate_dps=YAW,
                        flags=0, ttl_ms=251) == ("ERR_RANGE", 6)
     assert await c.cmd("JOINT_MOVE", mask=0x04, flags=0, duration_ms=0, ttl_ms=100,
                        target_cdeg=[0, 0, 18001, 0, 0, 0]) == ("ERR_RANGE", 5)

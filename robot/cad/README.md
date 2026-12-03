@@ -4,13 +4,22 @@ Parametric CadQuery model of the default robot: the duck core on the Glide under
 
 Status: design-intent geometry for looking at, checking fit and making first prints. It is not a released mechanical design. **Nothing here has been printed, assembled or tested on hardware.** Revision B fixed the conflicts that revision A's model found (head pitch, crowded head, neck elbow, chest, heights, crest); `SPEC_ISSUES.md` says which revision B change resolved each one and lists what is still open.
 
-In short, from the run of 2026-12-03 (full details in `VERIFICATION.md`):
+In short, from the run of 2026-12-03 after the engineering review fixes (M1 to M11; full details in `VERIFICATION.md`, changes in `../review/body/FIXES-engineering.md`):
 
 - 67 robot parts and 24 Wade parts built; 0 invalid solids; every STEP file re-imports as valid solids.
-- `check.py`: 23 pass, 1 finding (WARN), 0 fail. The one WARN is a map of neck and head combinations that collide when the neck is folded far; the robot's spine refuses those in normal use (see below).
-- 15 of 15 named expressive poses are inside the joint limits and free of collision.
-- The spine's neck and head safe range (`keepout.py check`): 9,135 sampled positions, 0 collisions.
+- `check.py`: 24 pass, 9 WARN, 0 fail, 1 INFO.
+  - Checks now use a contact rule: an overlap counts when it is over 0.5 mm3 and over 0.1 mm deep, against the old 50 mm3 threshold.
+  - Every pair of rigid parts is tested, same link or not.
+  - An unlisted overlap fails.
+  - Each WARN names either a spec conflict, with its proposal in `../review/body/SPEC_CHANGES_PROPOSED.md`, or a measured finding.
+- **Open, waiting for spec decisions:**
+  - The H2 head pitch is free only from -20 to +22.5 deg, against the spec's -30 to +35 (proposal P2).
+  - 9 of 15 named expressive poses are free; the other 6 meet the H3 servo.
+  - The spine's neck and head safe range (`keepout.py check`) finds 3,770 of 9,135 samples blocked, all by the H3 servo at the H2 corners of the envelope.
+  - The front pair of keel screws cannot be reached past the hip servos (P1).
+  - The microphone board still cuts the crown wall (P3).
 - Heights, crest up: sitting 308.8 mm, standing 315.6 mm, tall 318.1 mm (spec 309.0 / 316.0 / 318.2). On the Wade legs: 464.8 mm (spec 465).
+- Sitting side tip on the tail wheel's worst roller row: 21.4 deg (spec states 22.7, proposal P8).
 
 ## Use
 
@@ -18,8 +27,8 @@ In short, from the run of 2026-12-03 (full details in `VERIFICATION.md`):
 . <path to the Python environment>/bin/activate      # cadquery 2.8, trimesh, numpy, scipy, shapely, manifold3d
 python build.py          # rebuilds everything under out/ (about 1 minute)
 python expressive.py     # named expressive poses; writes out/expressive-poses.json (about 5 s)
-python keepout.py check  # neck and head safe range; writes out/keepout-check-0.json (about 40 minutes on one core)
-python check.py          # checks; writes out/check-report.json and CHECK_REPORT.md (about 35 s)
+python keepout.py check  # neck and head safe range; writes out/keepout-check-0.json (about 12 minutes on one core)
+python check.py          # checks; writes out/check-report.json and CHECK_REPORT.md (about 45 s)
 python views.py          # hidden-line SVG views and out/views/views.json (about 7 s)
 python render.py         # shaded renders in out/renders/ (about 40 s; needs Node, Playwright and three.js)
 python print_guide.py    # writes PRINT_GUIDE.md from out/parts.json
@@ -71,18 +80,23 @@ CHECK_REPORT.md  PRINT_GUIDE.md  SPEC_ISSUES.md  VERIFICATION.md  PROGRESS.md  P
 
 Every part in `out/parts.json` has a `kind` and a `fidelity`.
 
-- **Shaped parts** (30): head shells (upper and lower, split at z = 244), bill core and soft tip, eye domes, crest blade, torso shell with wing strakes, flank grip pockets, stern saddle scoops, collar slot (48 mm wide, running down the chest so N1 can reach +75 deg; covered by the knit gaiter), tail slot and stern ports, tail, neck links, Glide tub with swing-arm recesses, tail-wheel well and hatch opening, battery hatch, fenders, stern skeg, bow bumper, swing arms, keel plates with the 80 x 50 M4 pattern, dowel hole and slot and the 24 x 12 connector window, speaker chamber (full head width, cut around the neck top's sweep), pads, speculum windows, knit sleeve and gaiters (envelopes).
+- **Shaped parts** (30): head shells (upper and lower, split at z = 244), bill core and soft tip, eye domes, crest blade, torso shell with wing strakes, flank grip pockets, stern saddle scoops, collar slot (48 mm wide, running down the chest so N1 can reach +75 deg; covered by the knit gaiter), tail slot and stern ports, tail, neck links, Glide tub with swing-arm recesses, tail-wheel well and hatch opening, battery hatch, fenders, stern skeg, bow bumper, swing arms, keel plates with the 80 x 50 M4 pattern, dowel hole and closed slot (3 mm web to the lightening windows) and the 24 x 12 connector window, keel-screw access holes in the tub floor, fenders with a 1.8 mm minimum wall, sensor pockets in the fenders, skeg and bumper, speaker chamber (full head width, cut around the neck top's sweep), pads, speculum windows, knit sleeve and gaiters (envelopes).
 - **Purchased-part envelopes** (33): spec boxes at spec positions; servos carry an output boss and horn on the joint axis; hub motors are drawn as wheels with tyres, the tail wheel as a hub with sixteen rollers, the eye modules as round boards on the eye axes. Revision B adds the camera bridge board (the camera is now a small lens head plus a separate board).
-- **Placeholders** (4): torso frame, battery bay liner, wrist bracket, head cradle. They show intent and should be redrawn before printing.
+- **Placeholders** (4, `fidelity`): torso frame, wrist bracket, head cradle, battery-bay liner. They show intent and should be redrawn before making them. The wrist bracket was redrawn in the review fixes: a plate and one rear cheek, clear of the H3 servo over the head sweep. The liner's `kind` is now `sheet`: it is cut from 0.5 mm UL94 V-0 PC sheet as the spec's battery row says, not printed, and it has holes for the keel screws.
 - **Not modelled** (8 spec rows, listed in `parts.json`): wiring, fasteners, light strips and electrodes, the neck trunk cable. Also not modelled: screw bosses and heat-set insert pockets, clutches K1 and K2, crest cam and switches, the camera shutter slide and its wire, the silicone cap on the bill tip, crown mesh, cooling intake slots, battery rails and latch, bearing seats.
 
 Wall thickness: the three large shells are true thin walls (head 1.6, torso 1.8, tub 2.0 mm), made by cutting an inner copy of the outer surface offset by the wall. Small parts are solid and meant to be printed with perimeters and infill.
 
 ## Things to know before using the files
 
-- **STEP files are compacted**: no parametric curves on surfaces; point coordinates rounded to 0.001 mm in part files and 0.01 mm in the assemblies; long boolean intersection curves re-approximated within 0.08 mm (`params.json`, `step`). Each file is re-imported as it is written and rewritten with more decimals if it does not come back valid. `check.py` re-imports every file with the same kernel and finds them valid; volumes after re-import differ from the build solids by at most 1.20% (`neck_gaiter`, a thin soft part). They have not been opened in any other CAD program.
+- **STEP files are compacted**: no parametric curves on surfaces; point coordinates rounded to 0.001 mm in part files and 0.01 mm in the assemblies; the spaces round '=' in each entity line dropped; long boolean intersection curves re-approximated within 0.08 mm (`params.json`, `step`). Each file is re-imported as it is written and rewritten with more decimals if it does not come back valid. `check.py` re-imports every file with the same kernel and finds them valid; volumes after re-import differ from the build solids by at most 1.20% (`neck_gaiter`, a thin soft part). They have not been opened in any other CAD program.
 - **Mass figures are estimates** from modelled volume, handbook densities and a perimeter-plus-infill rule. Purchased parts carry the spec mass. Where a spec row includes items the CAD does not draw (ribs, inserts, shafts), the spec names them in `mass_not_modelled_g` and `check.py` adds them before comparing.
-- **Neck and head**: each joint alone is free over its whole revision B range (N1 -50 to +75, N2 -45 to +90, H1 -150 to +150, H2 -30 to +35, H3 -20 to +20 deg). Some combinations of a far-folded neck with the head turned or pitched still put the head into the body: `check.py` maps them (310 of 378 sampled combinations free) and reports it as its one WARN. In normal builds the spine only accepts neck and head targets inside a smaller safe range (`safety_limits.neck_head_keepout`), and `keepout.py check` finds that range free. Tuck, preen and knock lie outside it and run only as fixed spine sequences; their straight paths from the neutral pose are free.
+- **Neck and head**: the head sweep now includes the wrist bracket and head cradle, and uses the contact rule.
+  - The H2 servo body meets the H3 servo body beyond H2 -20 and +22.5 deg (spec -30 to +35), and at +35 the upper link reaches the speaker chamber: 210 of 350 sampled head poses are free.
+  - N1, N2, H1 and H3 are free over their whole ranges.
+  - Neck folded far with the head turned: 302 of 378 sampled combinations free.
+  - The spine's safe range (`safety_limits.neck_head_keepout`) is not free at its H2 corners. Spec proposal P2 (H2 -20 to +22, envelope -18 to +20) was built and tested on a copy of the spec: all 15 named poses free and the head sweep clean.
+- **Printed sizes and walls**: `parts.json` `print_bbox_mm` is the printed body alone, without steel pins or inserts. `check.py` compares it with the STL, checks that each STL is one watertight body, and measures wall thickness by inward rays.
 - **Renders**: exterior renders show exterior parts only. Internal parts are shown in display colours that are not product colours. The eye iris ring is a drawn stand-in for the display image.
 - **Line views**: polygonal hidden-line removal on a 0.1 mm mesh of the exact solids, exterior parts only. Lines are polylines, not arcs. Three classes per SVG: `outline`, `sharp`, and thin grey `smooth` (tangent edges and facet edges of curves the model approximates with flat faces, such as the fender arches; safe to hide). `views.json` gives, per file, the scale (4 px per mm), the pixel position of the frame origin, the model axes for page right and page up, and the model bounding box. Side views are from the robot's left, so the robot faces left on the page. The top view keeps the same left-facing direction.
 - **Wade** is boxes and plates at the spec positions, for size and proportion only. It draws 24 of the spec's 30 Wade rows (not drawn: the two hip cross brackets, battery bay, harness, fasteners, joint boots).

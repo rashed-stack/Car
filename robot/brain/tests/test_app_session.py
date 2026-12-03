@@ -133,7 +133,8 @@ def test_stall_timer_detects_a_hung_connection(tmp_path):
 
 def test_spend_meter_and_cap(tmp_path):
     async def main():
-        s = await stack(tmp_path, [[("text", "Hi."), ("result", {"total_cost_usd": 25.0, "usage": {}})]])
+        cap = load_spec()["brain"]["policy_defaults"]["monthly_spend_cap_usd"]       # revision B: USD 30
+        s = await stack(tmp_path, [[("text", "Hi."), ("result", {"total_cost_usd": cap + 1.0, "usage": {}})]])
         await s.app.hear("hi")
         r2 = await s.app.hear("hi again")
         out = (s.policy.spend.may_spend(), r2.local)
@@ -211,9 +212,14 @@ def test_say_is_hidden_and_tools_load_up_front(tmp_path):
 
 def test_routing_file_matches_spec_and_is_the_only_model_source():
     cfg = load_config()
-    spec_ids = {row["id"] for row in load_spec()["brain"]["model_routing"]}
-    used = {cfg.role(r).model for r in ("voice", "agent", "deep")}
-    assert used <= spec_ids
+    rows = load_spec()["brain"]["model_routing"]
+    # revision B: the spec names the roles by size only and leaves every identifier to this package's
+    # configuration (data/model_routing.json), the one file here that names models
+    assert [r["model"] for r in rows] == ["the small fast model", "the mid-size model", "the large model",
+                                          "the largest model"]
+    assert {r["id"] for r in rows} == {"set in the brain configuration"}
+    used = [cfg.role(r).model for r in ("voice", "agent", "deep")]
+    assert len(set(used)) == 3 and all(isinstance(m, str) and m for m in used)
     assert cfg.role("voice").sdk_kwargs()["thinking"] == {"type": "disabled"}
     assert cfg.role("voice").context_guard_tokens == 30000
 
@@ -277,3 +283,31 @@ def test_think_hard_needs_owner_and_a_spoken_yes(tmp_path):
     r1, r2, models, cfg = run(main())
     assert r1.model == cfg.role("voice").model
     assert r2.model == cfg.role("deep").model and models == [cfg.role("deep").model, cfg.role("voice").model]
+
+
+def test_hooks_fail_closed_and_connection_loss_follows_the_spec(tmp_path):
+    """Revision B: the PreToolUse hook and can_use_tool deny when anything inside them fails (the Agent
+    SDK lets a throwing hook fall through to the normal permission flow); connection loss after
+    design/spec.json brain.connection_loss_s = 12 s without progress."""
+    async def main():
+        s = await stack(tmp_path, [])
+        stall = s.app.stall_s
+
+        async def broken(*a, **k):
+            raise RuntimeError("policy blew up")
+        s.app.policy.pre_tool_use_hook = broken
+        s.app.policy.can_use_tool = broken
+        hook = await s.app._hook({"tool_name": "mcp__body__look", "tool_input": {}}, "tu1", None)
+        perm = await s.app._can_use_tool("mcp__body__look", {}, None)
+
+        def bad_emit(*a, **k):
+            raise RuntimeError("event log blew up")
+        s.app.emit = bad_emit
+        hook2 = await s.app._hook({"tool_name": "mcp__body__look", "tool_input": {}}, "tu2", None)
+        await s.close()
+        return stall, hook, perm, hook2
+    stall, hook, perm, hook2 = run(main())
+    assert stall == load_spec()["brain"]["connection_loss_s"] == 12
+    assert hook["hookSpecificOutput"]["permissionDecision"] == "deny"
+    assert hook2["hookSpecificOutput"]["permissionDecision"] == "deny"
+    assert getattr(perm, "behavior", None) == "deny"

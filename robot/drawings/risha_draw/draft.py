@@ -86,7 +86,19 @@ def CADP(name):
     return _cad_parts()[name]
 
 
-EV_GLOBALS = {"RG": RG, "CADP": CADP, "S": S, "math": math, "fnum": fnum, "sum": sum, "abs": abs, "max": max, "min": min, "round": round,
+@lru_cache(maxsize=1)
+def _cad_features():
+    rep = json.load(open(os.path.join(CAD, "out", "check-report.json")))
+    return {(q["plate"], q["feature"]): q for c in rep["checks"] if c["id"] == "keel_plate_features" for q in c["data"]}
+
+
+def CADF(plate, feature):
+    """A keel-plate hole or slot as cut in the CAD (cad/out/check-report.json, keel_plate_features): the record has
+    'cad_opening' {'centre_xy', 'size_xy'} measured from the solid, and 'ok' (the feature is cut and keeps its web)."""
+    return _cad_features()[(plate, feature)]
+
+
+EV_GLOBALS = {"RG": RG, "CADP": CADP, "CADF": CADF, "S": S, "math": math, "fnum": fnum, "sum": sum, "abs": abs, "max": max, "min": min, "round": round,
               "J": J, "P": P, "SN": SN, "DS": DS, "WJ": WJ, "WP": WP, "len": len}
 
 
@@ -95,9 +107,11 @@ def ev(expr):
 
 
 class Val:
-    """A spec value: expression, evaluated number and display pattern ('{}' is replaced)."""
-    def __init__(self, expr, fmt="{}", nd=1):
-        self.expr, self.fmt, self.nd = expr, fmt, nd
+    """A spec value: expression, evaluated number and display pattern ('{}' is replaced).
+    cad: optional expression for the same feature measured on the CAD model (review fix M10); check.py fails the
+    sheet if the value shown and the CAD measurement differ by more than CAD_TOL_MM."""
+    def __init__(self, expr, fmt="{}", nd=1, cad=None):
+        self.expr, self.fmt, self.nd, self.cad = expr, fmt, nd, cad
         self.v = ev(expr)
 
     @property
@@ -105,11 +119,14 @@ class Val:
         return self.fmt.replace("{}", fnum(self.v, self.nd))
 
     def attrs(self):
-        return ' data-expr="%s" data-fmt="%s" data-nd="%d"' % (html.escape(self.expr, True), html.escape(self.fmt, True), self.nd)
+        a = ' data-expr="%s" data-fmt="%s" data-nd="%d"' % (html.escape(self.expr, True), html.escape(self.fmt, True), self.nd)
+        if self.cad:
+            a += ' data-cad="%s"' % html.escape(self.cad, True)
+        return a
 
 
-def V(expr, fmt="{}", nd=1):
-    return Val(expr, fmt, nd)
+def V(expr, fmt="{}", nd=1, cad=None):
+    return Val(expr, fmt, nd, cad)
 
 
 # ---------------------------------------------------------------- text metrics

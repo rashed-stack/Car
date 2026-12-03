@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import os
 import signal
 import sys
@@ -185,7 +186,7 @@ async def sc_background(s):
     ok = started and done and any(t.get("state") == "done" for t in finished) and ticks >= 1 and dd.get("ok")
     return ("owner: delegate starts a background task, the tail ticks, task done, result spoken",
             f"delegate={started}; task states={[t.get('state') for t in finished]}; tail ticks={ticks}; "
-            f"agent {dd.get('s')} s on {dd.get('model')}: {str(dd.get('text'))[:90]}", ok,
+            f"agent {dd.get('s')} s on the background role model: {str(dd.get('text'))[:90]}", ok,
             {"tail_ticks": ticks, "delegate_done": dd})
 
 
@@ -292,7 +293,7 @@ async def run_one(sid: str) -> dict:
     first = model_turns[0] if model_turns else {}
     rec = {
         "id": sid, "title": title, "expected": expected, "observed": observed, "passed": bool(ok),
-        "runner_error": err, "model": s.app.voice.model, "total_s": round(total, 2),
+        "runner_error": err, "model": "voice role (see model_routing.json)", "total_s": round(total, 2),
         "first_ack_ms": first.get("ack_ms"), "first_tool_ms": first.get("first_tool_ms"),
         "first_token_ms": first.get("first_token_ms"), "first_speech_ms": first.get("first_speech_ms"),
         "cost_usd": round(sum((t.get("cost_usd") or 0) for t in turns) +
@@ -305,7 +306,7 @@ async def run_one(sid: str) -> dict:
     }
     await s.close()
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"{sid}.json").write_text(json.dumps(rec, indent=1, default=str), encoding="utf-8")
+    (OUT / f"{sid}.json").write_text(redact(json.dumps(rec, indent=1, default=str)), encoding="utf-8")
     print(f"   -> {'PASS' if ok else 'FAIL'}: {observed}", flush=True)
     return rec
 
@@ -383,7 +384,7 @@ async def sc_pull_plug() -> dict:
            "passed": ok, "total_s": round(time.monotonic() - t0, 2), "child_stdout": lines[-15:],
            "controller_events": [str(e)[:200] for e in evs], "extra": {"seated_ms": seated_ms},
            "when": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())}
-    (OUT / "pull_plug.json").write_text(json.dumps(rec, indent=1, default=str), encoding="utf-8")
+    (OUT / "pull_plug.json").write_text(redact(json.dumps(rec, indent=1, default=str)), encoding="utf-8")
     print(f"   -> {'PASS' if ok else 'FAIL'}: {rec['observed']}", flush=True)
     return rec
 
@@ -420,6 +421,15 @@ async def _watch_external_sit(t_kill):
     return None, seen[-12:]
 
 
+_MODEL_ID = re.compile(r"claude-[a-z]+-[0-9][a-z0-9.-]*")
+
+
+def redact(text: str) -> str:
+    """Saved transcripts and the report name the role (voice, background), never a model identifier;
+    the identifiers live only in risha_brain/data/model_routing.json."""
+    return _MODEL_ID.sub("<role model>", text)
+
+
 def write_report():
     recs = []
     for sid in list(SCENARIOS) + ["pull_plug"]:
@@ -447,7 +457,7 @@ def write_report():
         text += "\n" + tail.read_text()
     if CONTROLLER_URL:
         text = text.replace("# ", f"# (controller {CONTROLLER_URL}) ", 1)
-    REPORT.write_text(text, encoding="utf-8")
+    REPORT.write_text(redact(text), encoding="utf-8")
 
 
 async def main(argv):

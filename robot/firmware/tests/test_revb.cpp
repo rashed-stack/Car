@@ -439,6 +439,34 @@ TEST(revb_yaw_rate_65_on_the_wire_and_at_the_wheels) {
   fprintf(stderr, "  top turning rate %.1f deg/s\n", top);
 }
 
+// The wire range above hides the controller's own turning cap. At thermal step SLOW the cap is
+// 65 x slow_pct, so a legal 65 deg/s request must be clamped (with a CLAMPED detail) to the lower rate.
+TEST(revb_yaw_rate_cap_applied_by_controller_at_slow_step) {
+  t::Rig r;
+  up(r);
+  r.stand();
+  r.lease(0xC0);
+  r.hal.servo_temp_C = 56;  // thermal step SLOW
+  r.tick(3);
+  REQUIRE(r.c.thermal_step() == thermal_step::SLOW);
+  WheelVelocity wv;
+  wv.yaw_rate_cdps = (int16_t)(lim::k_yaw_rate_dps * 100);
+  wv.ttl_ms = 250;
+  int d = 0;
+  CHECK_EQ(r.cmd(wv, &d), result::OK_CLAMPED);  // clamped to the SLOW cap, detail YAW_RATE
+  double top = 0;
+  for (int i = 0; i < 200; ++i) {
+    if (i % 20 == 0) r.post(wv);
+    r.tick();
+    double yaw = (r.out().wheel_mm_s[1] - r.out().wheel_mm_s[0]) / (lim::k_track_um / 1000.0) * 57.29578;
+    top = std::max(top, fabs(yaw));
+  }
+  const double cap = lim::k_yaw_rate_dps * lim::k_thermal_slow_pct / 100.0;
+  CHECK(top <= cap + 1.5);
+  CHECK(top >= cap - 3);
+  fprintf(stderr, "  SLOW step: top turning rate %.1f deg/s (cap %.1f)\n", top, cap);
+}
+
 // ---------------------------------------------------------------- envelope: guard and CURRENT_OUTSIDE
 TEST(revb_envelope_guard_ends_joint_moves) {
   t::Rig r;

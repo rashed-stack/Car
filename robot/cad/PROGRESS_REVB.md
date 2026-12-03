@@ -20,3 +20,24 @@ Run with RISHA_TMP=apply-work/cad/cache RISHA_SCRATCH=apply-work/cad/scenes RISH
 
 ## Next (if someone continues)
 - Nothing required. Optional: `python keepout.py map` (not re-run); measure the Wade walking-carriage heights once the spec names the walking neck pose (SPEC_ISSUES B2).
+
+## Engineering review fixes (M1 to M11), 2026-12-03
+
+Scratch: `fix-eng/` in the session scratchpad. It holds:
+- the old-state copy, the dev copy and the spec-proposal copy
+- logs `log_build.txt`, `log_check.txt`, `log_ko_{0,1,2}.txt`, `log_expr.txt`, `log_views.txt`, `log_render.txt`, `log_pg.txt`
+- proof files `proof_oldstate_check.txt` and `proof_m10_*.txt`
+
+- Done:
+  - check.py rewritten (contact rule; every pair; unlisted overlap = FAIL; keel, print, STL, wall and side-tip checks; head sweep with the bracket and cradle).
+  - Model fixes for M1 (package side), M3 (turrets and crest pin bore), M5, M6, M7, M8 and M9.
+  - Spec conflicts listed with proposal ids.
+  - STEP entity compaction.
+  - A clean full build with Wade, then expressive, keepout (3 parts in sequence), check, views, render and print_guide.
+  - README, VERIFICATION and SPEC_ISSUES updated from this run.
+- Result:
+  - check 24 PASS, 9 WARN, 0 FAIL, 1 INFO.
+  - Expressive 9 of 15.
+  - Keepout 3,770 of 9,135 blocked (H3 servo at the H2 corners; proposal P2).
+  - The old state under the same check: 11 FAIL.
+- Next (needs the spec owner): decide proposals P1 to P10 in `review/body/SPEC_CHANGES_PROPOSED.md`, then rebuild this package and the drawings.

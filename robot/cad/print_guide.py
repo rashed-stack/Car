@@ -19,6 +19,13 @@ def main():
     with open(os.path.join(CAD_DIR, "out", "parts.json")) as f:
         table = json.load(f)
     rows = [r for r in table["parts"] if r["printable"]]
+    # measured walls from check.py (review fix M7), when check.py has been run on this build
+    walls = {}
+    rp = os.path.join(CAD_DIR, "out", "check-report.json")
+    if os.path.exists(rp):
+        for c in json.load(open(rp))["checks"]:
+            if c["id"] == "wall_thickness":
+                walls = {q["part"]: q for q in c["data"]}
     L = []
     w = L.append
     w("# Print guide (prototype)")
@@ -36,8 +43,11 @@ def main():
     w("- STL files are in the robot frame (sitting pose), not in print orientation; rotate them in the slicer as described below.")
     w("- Parts marked placeholder are design-intent stand-ins and should be redrawn before printing.")
     w("")
-    w("| Part | STL | Material | Size in robot frame (mm) | Wall (mm) | Filament (g, est.) | Time (h, est.) | Fidelity |")
-    w("|---|---|---|---|---|---|---|---|")
+    w("- Size: the printed body only (the STL), in the robot frame; steel pins and axle stubs are not included.")
+    w("- Walls: the shell thickness for the three shells and the speaker chamber; for every part, the measured wall (from `check.py`: thickness sampled over the surface) as the thinnest 5%% of the area / the median. A part marked solid is printed with perimeters and infill, but where its walls are under %.1f mm it prints as perimeters only." % PR["shell_mm"])
+    w("")
+    w("| Part | STL | Material | Size of the printed body (mm) | Wall (mm) | Measured wall, thinnest 5% / median (mm) | Filament (g, est.) | Time (h, est.) | Fidelity |")
+    w("|---|---|---|---|---|---|---|---|---|")
     tot_g = tot_h = 0.0
     times = {}
     for r in rows:
@@ -48,9 +58,12 @@ def main():
         times[r["name"]] = h
         tot_g += g
         tot_h += h
-        w("| %s | `out/%s` | %s | %s | %s | %.0f | %.1f | %s |" % (r["name"], r["files"]["stl"], r["material"], " x ".join("%.0f" % v for v in r["bbox_mm"]["size"]),
-                                                             ("%.1f" % r["wall_mm"]) if r["wall_mm"] else "solid", g, h, r["fidelity"]))
-    w("| **Total** | | | | | **%.0f** | **%.0f** | |" % (tot_g, tot_h))
+        wt = walls.get(r["name"])
+        w("| %s | `out/%s` | %s | %s | %s | %s | %.0f | %.1f | %s |" % (r["name"], r["files"]["stl"], r["material"], " x ".join("%.1f" % v for v in (r.get("print_bbox_mm") or r["bbox_mm"])["size"]),
+                                                                  ("%.1f" % r["wall_mm"]) if r["wall_mm"] else "solid",
+                                                                  ("%.2f / %.2f" % (wt["p5"], wt["p50"])) if wt and wt.get("p5") is not None else "not measured",
+                                                                  g, h, r["fidelity"]))
+    w("| **Total** | | | | | | **%.0f** | **%.0f** | |" % (tot_g, tot_h))
     w("")
     w("## Part by part")
     w("")
@@ -75,6 +88,9 @@ def main():
     w("- Keel plates (`keel_plate_core`, `keel_plate_glide`): 6061 aluminium, 4 mm and 3 mm, cut and drilled from the STEP files. The six M3 hole positions and the two lightening windows are CAD choices, not spec values.")
     w("- Eye domes: 40 mm smoked polycarbonate domes, purchased or thermoformed. The STEP is a solid cap for appearance only.")
     w("- Front pads: silicone 40A, cast or cut from sheet.")
+    lin = next((r for r in table["parts"] if r["name"] == "battery_bay_liner"), None)
+    if lin is not None:
+        w("- Battery tunnel liner (`battery_bay_liner`): %s, cut and folded, on the prototype as on the product. It is the fire barrier round the 54 Wh pack (spec battery_bay_and_hatch: 0.5 mm flame-rated sheet). Do not print it. The STEP gives its shape: floor, roof and rear wall, 9 mm holes under the two rear keel screws, and a notch round the tail-wheel well." % lin["material"])
     w("- Bill tip cap: silicone, Shore 30A, 4 mm thick over the printed TPU tip, bonded on (spec bill row; revision B). Cast or dip-moulded; not modelled.")
     w("- Neck sleeve, neck gaiter and chin gaiter: knit over foam, sewn. The STEP shows their envelope only.")
     w("- Wade kit: envelope model only; nothing in `out/step` for Wade is ready to print.")

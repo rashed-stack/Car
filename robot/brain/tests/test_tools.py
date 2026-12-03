@@ -54,6 +54,30 @@ def test_bad_arguments_are_refused_with_a_plain_reason(name, args, why):
     assert why in str(e.value)
 
 
+def test_defaults_come_from_the_spec_body_tools_defaults():
+    """Revision B: design/spec.json body_tools_defaults gives the argument defaults (express intensity
+    0.6, knock 2 taps, go pace normal, look angles 0 0); light patterns are the spec's ten names and off."""
+    want = load_spec()["body_tools_defaults"]
+    for tool, args in want.items():
+        if isinstance(args, dict):
+            assert {k: SPEC_BY_NAME[tool].defaults[k] for k in args} == args, tool
+            assert validate_args(tool, {} if tool != "express" else {"name": "joy"})[0] == \
+                dict(validate_args(tool, {} if tool != "express" else {"name": "joy"})[0], **args)
+    assert SPEC_BY_NAME["light"].rules["pattern"]["choices"] == [
+        "solid", "level_bar", "travel", "fill", "ripple", "flicker", "blink", "pulse", "rear_bar", "slow_pulse", "off"]
+
+
+def test_spec_tool_defaults_win_over_the_package_file(monkeypatch):
+    """The spec's defaults are read, not copied: a different spec default gives a different tool default."""
+    import copy
+    from risha_brain.tools import schema
+    spec = copy.deepcopy(load_spec())
+    spec["body_tools_defaults"] = dict(spec["body_tools_defaults"], express={"intensity": 0.3}, knock={"taps": 3})
+    monkeypatch.setattr(schema, "load_spec", lambda: spec)
+    by = {s.name: s for s in schema.build_specs()}
+    assert by["express"].defaults["intensity"] == 0.3 and by["knock"].defaults["taps"] == 3
+
+
 def test_numbers_are_clamped_and_defaults_filled():
     clean, notes = validate_args("go", {"distance_cm": 500, "turn_deg": "-270"})
     assert clean == {"distance_cm": 100.0, "turn_deg": -180.0, "pace": "normal"} and len(notes) == 2
@@ -94,23 +118,35 @@ async def test_express_all_thirteen_states_within_six_seconds():
     s = await Stack.make()
     names = SPEC_BY_NAME["express"].rules["name"]["choices"]
     assert len(names) == 13
+    state_map = next(t for t in SPEC_TOOLS if t["name"] == "express")["state_map"]
+    assert set(names) <= set(state_map)                        # every name has an expression state
     for name in names:
         t0 = s.now()
         r = await s.box.call_tool("express", {"name": name})
         assert not r.is_error and r.text.startswith(f"Showed {name} (eyes "), r.text
+        assert r.data["state"] == state_map[name]                 # spec express.state_map (revision B)
         assert s.now() - t0 <= 6.0
         await s.box.call_tool("look", {})                      # back to centre for the next one
     assert [e["state"] for e in s.body.devices.eyes.log if e["what"] == "express"][:2] == ["attention", "listening"]
     assert {x["name"] for x in s.body.devices.speaker.sounds} >= {"mm", "cluck", "chirp_up"}
-    # joy wags the tail at the cap without the controller clamping the duration
-    t1 = []
-    s.body.on_event(lambda e: None)
+    # joy (revision B): tail wag at 3 Hz, +/-20 deg, under the 400 deg/s tail cap, no hip motion
+    t1, hips = [], set()
     task = asyncio.ensure_future(s.box.call_tool("express", {"name": "joy", "intensity": 1}))
-    for _ in range(100):
-        await asyncio.sleep(0.01)
-        t1.append(s.mcu.cmd[5])
+    t0 = s.mcu.now
+    prev, fastest = (s.mcu.now, s.mcu.cmd[5]), 0.0
+    while not task.done():
+        await asyncio.sleep(0.005)
+        now = (s.mcu.now, s.mcu.cmd[5])
+        if now[0] > prev[0]:
+            fastest = max(fastest, abs(now[1] - prev[1]) * 10 / (now[0] - prev[0]))   # deg/s
+        prev = now
+        t1.append(now)
+        hips.add((s.mcu.cmd[6], s.mcu.cmd[7]))
     await task
-    assert max(t1) == 2500 and min(t1) == -2500
+    vals = [v for _, v in t1]
+    assert max(vals) == 2000 and min(vals) == -2000 and fastest <= 400 and len(hips) == 1
+    peaks = [t for (t, v), (_, w) in zip(t1, t1[1:]) if v == 2000 and w != 2000]
+    assert len(peaks) == 3 and 300 <= (peaks[-1] - peaks[0]) / 2 <= 370      # three cycles, about 333 ms apart
     s.body.set_person_speaking(True)                           # large joints stay still while a person speaks
     r = await s.box.call_tool("express", {"name": "joy"})
     assert "stayed still because a person is speaking" in r.text and s.mcu.cmd[5] == 0
@@ -167,7 +203,7 @@ async def test_go_to_pad_voice_and_place():
     dev.crest.set("half")
     dev.vision.set_pad(0, 0)
     s.mcu.world.pad = None
-    await asyncio.sleep(0.1)
+    await asyncio.sleep(0.2)                                   # two SENSORS periods (io DOCK_POWER is in SENSORS)
     assert (await call("go_to", {"target": "pad"})).text == "Shutter closed, so I cannot see the pad."
     await s.close()
 

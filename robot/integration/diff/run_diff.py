@@ -31,11 +31,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, HERE)
 
-from harness.rig import WORK, RawClient, start_controller  # noqa: E402
+from harness.rig import CONSTANTS, WORK, RawClient, start_controller  # noqa: E402
 from harness.scen import summarize  # noqa: E402
 from scenarios import SCENARIOS  # noqa: E402
 
 WHEEL_CMDS = (0x14, 0x15)
+HB_PERIOD = CONSTANTS["heartbeat_period_ms"]
+_LIM = json.load(open(os.path.join(HERE, "..", "..", "protocol", "limits.json")))["motion"]
+BRAKE_MM_S2 = _LIM["wheel_brake_mm_s2"]                 # 2000
+TOP_MM_S = _LIM["wheel_speed_fwd_confirmed_mm_s"]       # 250
+YAW_DPS = _LIM["yaw_rate_dps"]                          # 65
+ACCEL_MM_S2 = _LIM["wheel_accel_mm_s2"]                 # 600
+CLIENT_GAP_MAX_MS = 80                                  # protocol B2: the brain keeps gaps under 80 ms
 
 
 async def run_one(kind: str, name: str) -> dict:
@@ -56,6 +63,7 @@ async def run_one(kind: str, name: str) -> dict:
             pass
         ctl.stop()
     s = summarize(c, extra)
+    s["client_hb_gap_max_ms"] = round(getattr(c, "hb_gap_max_ms", 0.0))
     s["error"] = err
     s["wall_s"] = round(time.monotonic() - t0, 2)
     s["hello_tries"] = getattr(c, "hello_tries", None)
@@ -119,6 +127,10 @@ def compare(py: dict, cpp: dict) -> list[str]:
             if x["event"] == "MOTION_END" and x["cmd_id"] in WHEEL_CMDS:
                 ok = (abs(x["a"] - y["a"]) <= max(5, 0.03 * max(abs(x["a"]), abs(y["a"])))
                       and abs(x["b"] - y["b"]) <= 150)
+            elif x["event"] == "LINK_LOST" and x["reason"] == "BRAIN_ALIVE_LINE":
+                # a = age of the last HEARTBEAT when the line went low: the phase of the client's own
+                # 50 ms heartbeat, not controller behaviour. Each side must be inside one period.
+                ok = all(0 <= z["a"] <= HB_PERIOD + 10 for z in (x, y))
             elif x["event"] == "LINK_LOST":
                 ok = abs(x["a"] - y["a"]) <= 30          # age of the last heartbeat: timing
             elif x["event"] == "REFLEX":
@@ -138,12 +150,15 @@ def compare(py: dict, cpp: dict) -> list[str]:
         for k, tol in (("y_mm", 10), ("heading_cdeg", 150)):
             if abs(pf[k] - cf[k]) > tol:
                 d.append(f"final.{k}: py={pf[k]} cpp={cf[k]}")
-        if pf["posture_drift_x_mm"] != cf["posture_drift_x_mm"]:
-            d.append(f"odometry during posture changes (known, issue I-3): py={pf['posture_drift_x_mm']} "
-                     f"cpp={cf['posture_drift_x_mm']} mm")
-        px, cx = pf["x_mm"] - pf["posture_drift_x_mm"], cf["x_mm"] - cf["posture_drift_x_mm"]
-        if abs(px - cx) > 10:
-            d.append(f"final.x_mm without posture drift: py={px} cpp={cx}")
+        # I-3 is decided (PROTOCOL.md 8.1 and 19): the wheel motion of a posture change is not odometry.
+        # The "drift" sum still picks up the last few mm of a brake that overlaps the start of a reflex
+        # sit (STATE posture TRANSITION, wheels under 30 mm/s), so up to 5 mm is allowed on each side.
+        for side, f in (("py", pf), ("cpp", cf)):
+            if abs(f["posture_drift_x_mm"]) > 5:
+                d.append(f"odometry moved during a posture change (breaks the I-3 ruling): {side}="
+                         f"{f['posture_drift_x_mm']} mm")
+        if abs(pf["x_mm"] - cf["x_mm"]) > 10:
+            d.append(f"final.x_mm: py={pf['x_mm']} cpp={cf['x_mm']}")
     elif pf != cf:
         d.append(f"final: py={pf} cpp={cf}")
     for label in sorted(set(py["reactions"]) | set(cpp["reactions"])):
@@ -155,28 +170,35 @@ def compare(py: dict, cpp: dict) -> list[str]:
                 d.append(f"reaction {label}/{k}: py={a.get(k)} cpp={b.get(k)}")
             elif abs(a[k] - b[k]) > 25:
                 d.append(f"reaction {label}/{k}: py={a[k]} ms cpp={b[k]} ms")
-    d += deep_diff(py.get("obs"), cpp.get("obs"), "obs")
+    # Rules from PROTOCOL.md checked on each side on its own (a rule broken on both sides would
+    # otherwise look like agreement):
+    for side, s in (("py", py), ("cpp", cpp)):
+        w = s.get("wheel_rates") or {}
+        if w.get("max_slowing_mm_s2", 0) > BRAKE_MM_S2:
+            d.append(f"protocol 8.1 brake rule broken on {side}: a wheel slowed at {w['max_slowing_mm_s2']} mm/s2 "
+                     f"(limit {BRAKE_MM_S2}) at t_ms {w.get('at_t_ms')}")
+        if w.get("max_speedup_mm_s2", 0) > ACCEL_MM_S2:
+            d.append(f"protocol 8.5 acceleration rule broken on {side}: a wheel sped up at "
+                     f"{w['max_speedup_mm_s2']} mm/s2 (limit {ACCEL_MM_S2})")
+        if w.get("peak_v_mm_s", 0) > TOP_MM_S or w.get("peak_yaw_dps", 0) > YAW_DPS + 0.005:
+            d.append(f"protocol 9 speed caps broken on {side}: {w.get('peak_v_mm_s')} mm/s, {w.get('peak_yaw_dps')} deg/s")
+        for name, ok in ((s.get("obs") or {}).get("checks") or {}).items():
+            if not ok:
+                d.append(f"protocol check failed on {side}: {name}")
+    po = {k: v for k, v in (py.get("obs") or {}).items() if k != "checks"} if py.get("obs") else py.get("obs")
+    co = {k: v for k, v in (cpp.get("obs") or {}).items() if k != "checks"} if cpp.get("obs") else cpp.get("obs")
+    d += deep_diff(po, co, "obs")
     return d
 
 
 # Differences that are explained and recorded (REPORT.md, PROTOCOL_ISSUES.md). Each entry is
 # (scenario or None for any, start of the difference text, tag). A difference that matches none is
 # unexplained and makes the scenario DIFFER.
-KNOWN = [
-    (None, "odometry during posture changes", "I-3"),
-    ("tcp_close_mid_move", "obs.after_reconnect.x_mm", "I-3"),
-    ("body_none", "state_", "py-4"), ("body_wade", "state_", "py-4"), ("body_unknown", "state_", "py-4"),
-    ("refusals_by_state", "state_", "py-4"),
-    ("halt_mid_move", "state_change_reasons", "I-1"),
-    (None, "event MOTION_END/INTENT_EXPIRED a,b", "I-6"),
-    ("cliff_while_seated", "events:", "I-5"), ("cliff_while_seated", "reaction cliff/REFLEX:CLIFF", "I-5"),
-    ("both_rows_cliff", "events:", "I-5"),
-    (None, "event FAULT_RAISED/FAULT a,b", "I-7"),
-    ("velocity_travel_cap", "event MOTION_END/TRAVEL_CAP", "I-4"),
-    ("velocity_travel_cap", "final.x_mm without posture drift", "I-4"),
-    ("velocity_travel_cap", "reaction run/MOTION_END:", "I-4"),
-    ("turn_then_go", "reaction go/MOTION_END:DONE", "T-1"),
-    ("tall_then_tuck", "reaction tall/seated_motor_off", "T-2"),
+KNOWN: list = [
+    # Revision B: PROTOCOL.md section 19 decided I-1 to I-8; both controllers now follow the rulings
+    # and the 44 revision A scenarios agree without any entry here. py-4 was fixed by the brain
+    # builder. T-1 (turn end) and T-2 (tuck timing) no longer cross the tolerances. An entry is added
+    # here only with a reason PROTOCOL.md allows, and is listed in REPORT.md.
 ]
 
 
@@ -217,11 +239,22 @@ async def main():
     results, rows, n_bad, n_exact = {}, [], 0, 0
     for name in names:
         for rep in range(args.repeat):
-            py = await run_one("py", name)
-            cpp = await run_one("cpp", name)
-            diffs = compare(py, cpp)
+            retried = None
+            for attempt in range(2):
+                py = await run_one("py", name)
+                cpp = await run_one("cpp", name)
+                diffs = compare(py, cpp)
+                gap = max(py["client_hb_gap_max_ms"], cpp["client_hb_gap_max_ms"])
+                # The brain's own rule (protocol B2) keeps heartbeat gaps under 80 ms. If this test
+                # client broke it (the test machine stalled), the run says nothing about the
+                # controllers: run it once more and say so.
+                if gap < CLIENT_GAP_MAX_MS or attempt == 1:
+                    break
+                retried = f"retried: test client heartbeat gap {gap} ms in the first run"
+                print(f"{name}: {retried}", flush=True)
             key = name if args.repeat == 1 else f"{name}#{rep + 1}"
-            results[key] = {"rows": SCENARIOS[name]["rows"], "py": py, "cpp": cpp, "diffs": diffs}
+            results[key] = {"rows": SCENARIOS[name]["rows"], "py": py, "cpp": cpp, "diffs": diffs,
+                            "retried": retried}
             verdict, tags = classify(name, diffs)
             results[key]["verdict"] = verdict
             n_bad += verdict.startswith("DIFFER")

@@ -26,6 +26,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
+from ..paths import load_spec
 from ..policy import Policy
 from ..tools import ToolBox
 from ..tools import SPECS
@@ -98,7 +99,7 @@ class RishaApp:
     def __init__(self, body, *, policy: Policy | None = None, reflex=None, toolbox: ToolBox | None = None,
                  config: AppConfig | None = None, persona: Persona | None = None, memory: MemoryBook | None = None,
                  tts=None, client_factory: Callable | None = None, developer_switch: bool = False,
-                 stall_s: float = 12.0, clock=time.monotonic, wall=_dt.datetime.now):
+                 stall_s: float | None = None, clock=time.monotonic, wall=_dt.datetime.now):
         self.body = body
         self.config = config or load_config()
         self.persona = persona or load_persona(self.config.persona_dir, self.config.skills_dirs)
@@ -113,7 +114,8 @@ class RishaApp:
         self.tts = tts or ConsoleTTS(self.config.defaults["speech_words_per_s"])
         self.client_factory = client_factory
         self.developer_switch = developer_switch
-        self.stall_s = stall_s
+        # connection loss after design/spec.json brain.connection_loss_s (12 s in revision B) without progress
+        self.stall_s = float(load_spec()["brain"]["connection_loss_s"]) if stall_s is None else stall_s
         self.clock = clock
         self.wall = wall
         self.voice = self.config.role("voice")
@@ -319,17 +321,39 @@ class RishaApp:
             extra_args={"no-session-persistence": None}, **role.sdk_kwargs())
 
     async def _hook(self, input_data, tool_use_id=None, context=None):
-        out = await self.policy.pre_tool_use_hook(input_data, tool_use_id, context)
-        hso = out.get("hookSpecificOutput", {})
+        """PreToolUse. Fails closed (revision B): a hook that throws falls through to the normal
+        permission flow in the Agent SDK, so any error here, in the policy or in the event log, is a deny."""
+        try:
+            out = await self.policy.pre_tool_use_hook(input_data, tool_use_id, context)
+            hso = out.get("hookSpecificOutput", {})
+            if hso.get("permissionDecision") not in ("allow", "deny", "ask"):
+                raise ValueError("no decision")
+        except Exception:  # noqa: BLE001 - never fail open
+            log.exception("PreToolUse hook failed")
+            out = {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                          "permissionDecisionReason": "the policy check failed, so the call is refused"}}
+            hso = out["hookSpecificOutput"]
         if hso.get("permissionDecision") != "allow":
-            self.emit("policy", tool=input_data.get("tool_name"), decision=hso.get("permissionDecision"),
-                      reason=hso.get("permissionDecisionReason"))
+            try:
+                self.emit("policy", tool=(input_data or {}).get("tool_name"), decision=hso.get("permissionDecision"),
+                          reason=hso.get("permissionDecisionReason"))
+            except Exception:  # noqa: BLE001
+                log.exception("policy event failed")
         return out
 
     async def _can_use_tool(self, tool_name, input_data, context=None):
-        r = await self.policy.can_use_tool(tool_name, input_data, context)
-        self.emit("permission", tool=tool_name, behavior=getattr(r, "behavior", None),
-                  message=getattr(r, "message", None))
+        """can_use_tool. Fails closed like the hook: an error is a deny."""
+        try:
+            r = await self.policy.can_use_tool(tool_name, input_data, context)
+        except Exception:  # noqa: BLE001 - never fail open
+            log.exception("can_use_tool failed")
+            from claude_agent_sdk import PermissionResultDeny  # noqa: PLC0415
+            r = PermissionResultDeny(message="the policy check failed, so the call is refused")
+        try:
+            self.emit("permission", tool=tool_name, behavior=getattr(r, "behavior", None),
+                      message=getattr(r, "message", None))
+        except Exception:  # noqa: BLE001
+            log.exception("permission event failed")
         return r
 
     def _sdk_env(self) -> dict:

@@ -21,7 +21,8 @@ from collections import deque
 from dataclasses import dataclass, field
 
 from ..link import Ack, Link, LinkError
-from ..link.codec import BITFIELDS, CONSTANTS, ENUMS, MESSAGES_BY_NAME, bit_names, enum_name, mask_of
+from ..link.codec import (BITFIELDS, CONSTANTS, ENUMS, ENVELOPE_JOINTS, MESSAGES_BY_NAME, bit_names, enum_name,
+                          envelope_h2_max_cdeg, envelope_violation, mask_of)
 from ..paths import load_limits, load_spec
 from .devices import Devices, bearing_to
 
@@ -30,6 +31,8 @@ log = logging.getLogger("risha.body")
 JOINTS = ("N1", "N2", "H1", "H2", "H3", "T1", "HL", "HR")
 CORE_JOINTS = JOINTS[:6]
 LARGE_JOINTS = ("N1", "N2", "T1")           # frozen while a person is speaking (expression_rules)
+SPEAKING_HEAD_FRACTION = 0.2                # spec body_tools look: each head joint at most 20 % of its cap
+                                            # while a person speaks (H1 60, H2 and H3 48 deg/s)
 HIPS = 1 << BITFIELDS["resource_mask"]["HIPS"]
 WHEELS = 1 << BITFIELDS["resource_mask"]["WHEELS"]
 HW = HIPS | WHEELS
@@ -45,6 +48,7 @@ REASON_TEXT = {
     "HATCH": "battery hatch opened", "TRAVEL_CAP": "reached the distance limit for one move",
     "FAULT": "fault", "BATTERY": "battery low", "THERMAL": "motors too warm", "ESTOP": "stop button pressed",
     "IDLE": "sat down after standing idle", "BRAIN_ALIVE_LINE": "link to the body lost",
+    "SLOPE": "the floor slopes too much", "OUT_OF_ENVELOPE": "outside the neck and head envelope",
 }
 INHIBIT_TEXT = {
     "NO_LINK": "no link to the body", "BODY_UNKNOWN": "undercarriage not recognised", "BATTERY_LOW": "battery low",
@@ -52,6 +56,7 @@ INHIBIT_TEXT = {
     "BUMPER": "bumper pressed", "TILT": "tilted", "BACK_TOUCH": "hand on my back", "HATCH_OPEN": "battery hatch open",
     "THERMAL_SLOW": "motors warm", "THERMAL_SIT": "motors too warm", "HELD": "being held",
     "FAULT": "fault latched", "ESTOP": "stop button latched", "BOOTING": "controller starting",
+    "SLOPE": "the floor slopes too much",
 }
 
 
@@ -65,6 +70,7 @@ class MotionResult:
     turn_deg: float | None = None
     posture: str | None = None
     taps: int | None = None
+    envelope: list = field(default_factory=list)   # joints the tool moved back inside the envelope (8.12)
 
 
 @dataclass(frozen=True)
@@ -271,7 +277,8 @@ class Body:
         """The limits the controller reports (B9), or this build's limits.json before the link is up."""
         if self.link.limits:
             return self.link.limits
-        return {"joints": self._own_limits["joints"], "motion": self._own_limits["motion"]}
+        return {"joints": self._own_limits["joints"], "motion": self._own_limits["motion"],
+                "safety": self._own_limits["safety"]}
 
     @property
     def state(self) -> BodyState:
@@ -361,6 +368,10 @@ class Body:
             "ERR_STATE": lambda: "not possible in state " + enum_name("state", d).lower(),
             "ERR_NO_LINK": lambda: "no link to the body",
             "ERR_NO_LEASE": lambda: "the motion lease ran out",
+            "ERR_OUT_OF_ENVELOPE": lambda: ("the neck is in a tucked or preening pose; sit first to bring it back"
+                                            if "CURRENT_OUTSIDE" in bit_names("envelope_violation", d)
+                                            else "outside the neck and head envelope ("
+                                            + ", ".join(bit_names("envelope_violation", d)).lower() + ")"),
         }.get(ack.result, lambda: ack.result.lower())()
         return self._refused(ack.result, text)
 
@@ -479,7 +490,27 @@ class Body:
         await self._fresh_state()
         bad = [e for e in events if e["reason"] != "DONE"]
         code = bad[0]["reason"] if bad else "DONE"
-        return MotionResult(not bad, REASON_TEXT.get(code, code.lower()), code), events, ack
+        return MotionResult(not bad, self._reason_text(code, mark), code), events, ack
+
+    def _reason_text(self, code: str, since: int) -> str:
+        """Plain words for a stop reason. For CLIFF and NO_FLOOR the REFLEX event names the sensors,
+        so the words say which edge: a stop while reversing at a back edge is the edge behind, not ahead."""
+        text = REASON_TEXT.get(code, code.lower())
+        if code not in ("CLIFF", "NO_FLOOR"):
+            return text
+        ev = next((e for e in reversed(self._events) if e["n"] >= since and e["event"] == "REFLEX"
+                   and e["reason"] == code), None)
+        if ev is None:
+            return text
+        rows = {n.split("_")[0] for n in bit_names("cliff_sensors", ev["a"])}
+        if code == "CLIFF":
+            if rows == {"STERN"}:
+                return "edge of the surface behind"
+            if rows == {"BOW", "STERN"}:
+                return "edges of the surface ahead and behind"
+            return text
+        where = "behind" if rows == {"STERN"} else "ahead and behind" if rows == {"BOW", "STERN"} else "ahead"
+        return f"no floor reading {where} (glass or glossy black surface)"
 
     # ------------------------------------------------------------- motions
 
@@ -487,13 +518,53 @@ class Body:
         slow = 0.5 if self.state.thermal_step != "NORMAL" else 1.0
         return {j: self.limits["joints"][i]["speed_cap_dps"] * slow for i, j in enumerate(JOINTS)}
 
+    def _envelope_clamp(self, targets: dict) -> list:
+        """Moves the end point of a JOINT_MOVE back inside the neck and head envelope (PROTOCOL.md 8.12,
+        checklist B11) before it is sent; the spine refuses a point outside (C14). Works in whole cdeg
+        with the spine's own integer test. Joints not named keep their present position; H2 is added
+        to the move when a new H1 or H3 would put the present H2 over its sloping limit. Returns the
+        joints changed. Nothing is done while the present point is itself outside (a spine-owned
+        posture): the spine then refuses with ERR_OUT_OF_ENVELOPE and only POSTURE SIT brings it back."""
+        if not any(j in targets for j in ENVELOPE_JOINTS):
+            return []
+        S = self.limits.get("safety") or self._own_limits["safety"]
+        now = self.state.joints_deg
+        cur = {j: int(round((now.get(j) or 0.0) * 100)) for j in ENVELOPE_JOINTS}
+        if envelope_violation(S, [cur[j] for j in ENVELOPE_JOINTS]):
+            return []
+        p = dict(cur)
+        p.update({j: int(round(targets[j] * 100)) for j in ENVELOPE_JOINTS if j in targets})
+        changed = []
+
+        def put(j, v):
+            if p[j] != v:
+                p[j] = v
+                if j not in changed:
+                    changed.append(j)
+        put("N1", min(S["env_n1_max_cdeg"], max(S["env_n1_min_cdeg"], p["N1"])))
+        put("N2", min(S["env_n2_max_cdeg"], max(S["env_n2_min_cdeg"], p["N2"])))
+        over = p["N1"] + p["N2"] - S["env_n1_n2_sum_max_cdeg"]
+        if over > 0:                                     # take it off the joint that was asked to move
+            j = "N2" if "N2" in targets else "N1"
+            put(j, p[j] - over)
+        put("H1", min(S["env_h1_max_cdeg"], max(S["env_h1_min_cdeg"], p["H1"])))
+        put("H3", min(S["env_h3_max_cdeg"], max(S["env_h3_min_cdeg"], p["H3"])))
+        put("H2", max(S["env_h2_min_cdeg"], min(envelope_h2_max_cdeg(S, p["H1"], p["H3"]), p["H2"])))
+        if envelope_violation(S, [p[j] for j in ENVELOPE_JOINTS]):
+            return []                                    # cannot happen with the limits above; the spine decides
+        for j in changed:
+            targets[j] = p[j] / 100.0
+        return changed
+
     async def move_joints(self, targets_deg: dict, *, duration_ms: int = 0, hold_gaze: bool = False,
                           max_speed_dps: float | None = None, driver: str = "agent",
                           name: str = "move", _started: asyncio.Future | None = None) -> MotionResult:
         """Move neck, head and tail joints (names N1, N2, H1, H2, H3, T1) to angles in degrees.
 
-        Targets are clamped to the soft range the controller reports. While a person is speaking the
-        large joints (N1, N2, T1) are left out and the head moves at 60 deg/s at most."""
+        Targets are clamped to the soft range the controller reports, then into the neck and head
+        envelope (result.envelope names the joints that moved back inside). While a person is
+        speaking the large joints (N1, N2, T1) are left out and each head joint moves at 20 % of its
+        cap at most (H1 60, H2 and H3 48 deg/s)."""
         s = self.state
         clamped, targets = [], {}
         for j, deg in targets_deg.items():
@@ -504,23 +575,25 @@ class Body:
             if deg < lo or deg > hi:
                 clamped.append(j)
             targets[j] = min(hi, max(lo, float(deg)))
+        caps = self._joint_caps()
+        limit_dps = {j: (min(caps[j], max_speed_dps) if max_speed_dps else caps[j]) for j in CORE_JOINTS}
         if self.person_speaking:
             frozen = [j for j in targets if j in LARGE_JOINTS]
             for j in frozen:
                 del targets[j]
-            head_cap = 0.2 * self.limits["joints"][JOINTS.index("H1")]["speed_cap_dps"]
-            max_speed_dps = head_cap if max_speed_dps is None else min(max_speed_dps, head_cap)
             if not targets:
                 return self._refused("SPEAKING", "holding still while a person is speaking")
-        caps = self._joint_caps()
+            for j in ("H1", "H2", "H3"):
+                cap = SPEAKING_HEAD_FRACTION * self.limits["joints"][JOINTS.index(j)]["speed_cap_dps"]
+                limit_dps[j] = min(limit_dps[j], cap)
+        envelope = self._envelope_clamp(targets)
         need_ms = 0.0
         for j, deg in targets.items():
             cur = s.joints_deg.get(j)
             dist = abs(deg - (cur if cur is not None else 0.0))
-            speed = min(caps[j], max_speed_dps) if max_speed_dps else caps[j]
-            need_ms = max(need_ms, dist / speed * 1000.0)
-            if max_speed_dps:
-                duration_ms = max(duration_ms, int(math.ceil(dist / max_speed_dps * 1000.0)))
+            need_ms = max(need_ms, dist / limit_dps[j] * 1000.0)
+            if limit_dps[j] < caps[j]:                   # slower than the cap: the duration sets the speed
+                duration_ms = max(duration_ms, int(math.ceil(dist / limit_dps[j] * 1000.0)))
         duration_ms = int(min(duration_ms, self._own_limits["link"]["joint_move_max_ms"]))
         mask = mask_of("joint_mask", targets)
         hold = hold_gaze and all(j in targets for j in ("H1", "H2", "H3"))
@@ -539,6 +612,7 @@ class Body:
         if ack is not None and ack.clamped:
             clamped += [n for n in bit_names("clamp_detail_joints", ack.detail) if n not in clamped and n != "DURATION"]
         res.clamped = clamped
+        res.envelope = envelope
         return res
 
     async def start_move(self, targets_deg: dict, *, duration_ms: int = 0, driver: str = "reflex",
@@ -607,8 +681,7 @@ class Body:
             return MotionResult(True, "already there", "DONE", posture=pose)
         flags = (mask_of("motion_flags", ["LEAVE_DOCK"]) if up and owner_asked else 0) | \
                 (mask_of("motion_flags", ["DOCK_APPROACH"]) if dock_approach else 0)
-        glide = s.body_type == "glide"
-        uses = HW if pose != "tuck" else (HW | NECK_HEAD if glide else NECK_HEAD)
+        uses = HW if pose != "tuck" else HW | NECK_HEAD      # 8.4 table: on every body (the spine reports it)
         leases = HW if up else NECK_HEAD if pose == "tuck" else 0
         ttl = self.limits["motion"]["intent_ttl_max_ms"]
         res, events, _ = await self._motion("posture " + pose, "POSTURE",
@@ -618,19 +691,36 @@ class Body:
             res.posture = enum_name("posture", events[-1]["a"]).lower()
         return res
 
+    def _cap_in_force(self, distance_mm: float) -> int:
+        """The wheel speed cap the spine applies now: reverse 50 mm/s; forward 250 mm/s while the floor
+        ahead is confirmed, otherwise 200 mm/s (revision B, spec body_tools go)."""
+        m = self.limits["motion"]
+        if distance_mm < 0:
+            return m["wheel_speed_rev_mm_s"]
+        return m["wheel_speed_fwd_confirmed_mm_s"] if self.state.floor_confirmed else m["wheel_speed_fwd_mm_s"]
+
     def _speed_for(self, pace: str, distance_mm: float) -> int:
+        """normal = the cap in force (forward asks for the confirmed-floor top speed and the spine grants
+        what is in force); slow = half the cap in force (spec body_tools go, revision B)."""
         m = self.limits["motion"]
         if pace == "slow":
-            return max(1, (m["wheel_speed_rev_mm_s"] if distance_mm < 0 else m["wheel_speed_fwd_mm_s"]) // 2)
+            return max(1, self._cap_in_force(distance_mm) // 2)
         return m["wheel_speed_rev_mm_s"] if distance_mm < 0 else m["wheel_speed_fwd_confirmed_mm_s"]
+
+    def _yaw_for(self, pace: str) -> int:
+        """normal = the yaw cap (65 deg/s); slow = half of it, 32.5 deg/s, sent as 32 because WHEEL_MOVE
+        carries whole deg/s and the lower whole number is the safe side (SPEC_ISSUES.md, Revision B)."""
+        yaw = self.limits["motion"]["yaw_rate_dps"]
+        return max(1, math.floor(yaw / 2.0)) if pace == "slow" else yaw
 
     async def go(self, distance_mm: float, turn_deg: float = 0.0, *, pace: str = "normal",
                  dock_approach: bool = False, driver: str = "agent", stuck_s: float = 3.0) -> MotionResult:
         """Turn in place by turn_deg (positive left), then drive straight by distance_mm.
 
         pace: 'normal' asks for the top speed and the controller grants what is in force (200 mm/s,
-        350 mm/s only while the floor ahead is confirmed, 100 mm/s in reverse); 'slow' is half of
-        the unconfirmed cap (a decision here; the spec gives no figure).
+        250 mm/s only while the floor ahead is confirmed, 50 mm/s in reverse; turns at 65 deg/s);
+        'slow' is half the cap in force and half the yaw rate (spec body_tools go, revision B).
+        Refused while seated ("posture stand first").
         The result carries the distance and turn actually covered, from odometry, and why it stopped."""
         m = self.limits["motion"]
         cap = m["travel_per_command_mm"]
@@ -642,7 +732,7 @@ class Body:
         if s0.posture not in ("stand", "tall"):
             return self._refused("ERR_POSTURE", f"I have to be standing to move (now: {s0.posture})")
         speed = self._speed_for(pace, distance_mm)
-        yaw = int(m["yaw_rate_dps"] * (0.5 if pace == "slow" else 1.0))
+        yaw = self._yaw_for(pace)
         flags = mask_of("motion_flags", ["DOCK_APPROACH"]) if dock_approach else 0
         fields = dict(distance_mm=int(round(distance_mm)), turn_cdeg=int(round(turn_deg * 100)), speed_mm_s=speed,
                       yaw_rate_dps=max(1, yaw), flags=flags, ttl_ms=m["intent_ttl_max_ms"])
@@ -662,7 +752,26 @@ class Body:
             res.turn_deg = events[-1]["b"] / 100.0 if events else 0.0
         if watch.done() and not watch.cancelled() and watch.result():
             res.ok, res.reason, res.code = False, "stuck: no progress for %.0f s" % stuck_s, "STUCK"
+        elif res.ok and events and self._fell_short(distance_mm, turn_deg, res):
+            # the spine ends a WHEEL_MOVE on its commanded distance (as the C++ does); MOTION_END a and b are
+            # measured, so a move that "finished" well short of what was asked was slipping or blocked
+            res.ok, res.code = False, "STUCK"
+            res.reason = "stuck: the wheels turned but I did not move as far as asked (slipping or blocked)"
+            for fn in list(self._stuck_subs):
+                try:
+                    fn("go")
+                except Exception:
+                    log.exception("stuck subscriber failed")
         return res
+
+    SHORT_MM, SHORT_FRACTION, SHORT_DEG = 50.0, 0.2, 10.0
+
+    def _fell_short(self, distance_mm: float, turn_deg: float, res: MotionResult) -> bool:
+        """True when a finished move's measured distance or turn misses the asked one by more than
+        max(50 mm, 20 %) or 10 deg: a decision of this package (wheel slip or a blocked wheel)."""
+        d_err = abs(abs(distance_mm) - abs(res.distance_mm or 0.0))
+        t_err = abs(abs(turn_deg) - abs(res.turn_deg or 0.0))
+        return d_err > max(self.SHORT_MM, self.SHORT_FRACTION * abs(distance_mm)) or t_err > self.SHORT_DEG
 
     async def _settle(self, timeout: float = 2.5):
         """Wait until the wheels are at rest and no reflex sequence (back-off, sit) still holds them,
@@ -745,7 +854,7 @@ class Body:
                            and (e["event"] in ("REFLEX", "FAULT_RAISED") and (e["mask"] & HW or e["event"] != "REFLEX"))),
                           None)
                 if ev is not None:
-                    result = MotionResult(False, REASON_TEXT.get(ev["reason"], ev["reason"].lower()), ev["reason"])
+                    result = MotionResult(False, self._reason_text(ev["reason"], mark), ev["reason"])
                     break
                 if blocked and ack.result not in ("ERR_INHIBIT", "ERR_BUSY", "ERR_NO_LEASE"):
                     result = self._refusal_from_ack(ack)
@@ -770,16 +879,35 @@ class Body:
         result.turn_deg = round((s1.heading_deg - s0.heading_deg + 180.0) % 360.0 - 180.0, 1)
         return result
 
+    def knock_time_s(self, taps: int) -> float:
+        """How long a knock of `taps` takes at most, from the revision B profile (PROTOCOL.md 8.7):
+        rest to the approach point at the caps, per tap the final approach and the press at
+        knock_approach_dps (at most approach + press degrees) and the lift, then back to rest."""
+        S = self.limits.get("safety") or self._own_limits["safety"]
+        caps = {j: self.limits["joints"][i]["speed_cap_dps"] for i, j in enumerate(JOINTS)}
+        rest, pose = S["pose_rest_cdeg"], S["pose_knock_cdeg"]
+        line = max(abs(pose[i] - rest[i]) / 100.0 / caps[j] for i, j in enumerate(ENVELOPE_JOINTS))
+        slow = (S["knock_approach_cdeg"] + S["knock_press_cdeg"]) / 100.0 / S["knock_approach_dps"]
+        lift = (S["knock_approach_cdeg"] + S["knock_press_cdeg"]) / 100.0 / caps["N1"]
+        return 2 * line + taps * (slow + lift)
+
     async def knock(self, taps: int, *, driver: str = "agent") -> MotionResult:
-        """Tap the surface with the bill tip. Only when sitting; the controller checks the surface."""
+        """Tap the surface with the bill tip. Only when sitting, and only when the depth sensor shows a
+        surface at least knock_surface_min_mm (150 mm) ahead (the spine checks the same, C12, and also
+        the knock pose's reach). Taps are clamped to 1..knock_taps_max (5)."""
         top = self.limits["motion"]["knock_taps_max"]
         taps = max(1, min(top, int(taps)))
         if self.state.posture != "sit":
             return self._refused("ERR_POSTURE", f"I knock only when sitting (now: {self.state.posture})")
+        S = self.limits.get("safety") or self._own_limits["safety"]
+        ahead = self.state.floor_ahead_mm
+        if ahead is None or ahead < S["knock_surface_min_mm"]:
+            seen = "no surface seen ahead" if ahead is None else f"surface only {ahead} mm ahead"
+            return self._refused("ERR_NO_SURFACE", f"{seen}; I knock only on a surface at least "
+                                                   f"{S['knock_surface_min_mm']} mm ahead")
         ttl = self.limits["motion"]["intent_ttl_max_ms"]
-        period = self._own_limits["reflex"]["knock_tap_period_ms"] / 1000.0
         res, events, _ = await self._motion("knock", "KNOCK", dict(taps=taps, ttl_ms=ttl), NECK_HEAD, NECK_HEAD,
-                                            driver, expect_s=3.0 + taps * period)
+                                            driver, expect_s=1.0 + self.knock_time_s(taps))
         res.taps = events[-1]["a"] if events else 0
         return res
 

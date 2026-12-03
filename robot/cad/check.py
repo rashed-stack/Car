@@ -14,6 +14,8 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
+import math
+import re
 import os
 import sys
 import time
@@ -29,7 +31,12 @@ import manifold3d as m3  # noqa: E402
 
 OUT = os.path.join(CAD_DIR, "out")
 TMP = TMP_DIR
-THRESH = 50.0   # mm3: overlaps below this are not reported
+# Contact rule for rigid parts (every check that asks whether two rigid parts touch): an overlap counts when its volume
+# is over CONTACT_MM3 AND its mean thickness (2 x volume / surface area of the overlap) is over CONTACT_THICK_MM. The
+# thickness test only drops coincident faces within the mesh tolerance (a part clipped to the inside of a shell, two
+# parts sharing a face); any real overlap of 0.1 mm or more counts, however small its volume.
+CONTACT_MM3 = 0.5
+CONTACT_THICK_MM = 0.1
 
 CHECKS: list[dict] = []
 
@@ -71,6 +78,22 @@ def moved(mf, T):
 
 def overlap(a, b):
     return float((a ^ b).volume())
+
+
+def contact(a, b):
+    """(volume mm3, mean thickness mm, smallest side of the overlap's bounding box mm) of the overlap of a and b."""
+    i = a ^ b
+    v = float(i.volume())
+    if v <= 0:
+        return 0.0, 0.0, 0.0
+    lo, hi = bounds(i)
+    return v, 2.0 * v / max(float(i.surface_area()), 1e-9), float((hi - lo).min())
+
+
+def touching(a, b):
+    """Overlap volume if a and b are in contact by the contact rule, else 0."""
+    v, t, _ = contact(a, b)
+    return v if (v > CONTACT_MM3 and t > CONTACT_THICK_MM) else 0.0
 
 
 def bounds(mf):
@@ -197,9 +220,10 @@ def main():
     bedrows, nofit = [], []
     for r in rows:
         if r["printable"]:
-            dims = sorted(r["bbox_mm"]["size"])
+            sz = (r.get("print_bbox_mm") or r["bbox_mm"])["size"]
+            dims = sorted(sz)
             fits = all(d <= b for d, b in zip(dims, bed))
-            bedrows.append({"part": r["name"], "size_mm": r["bbox_mm"]["size"], "fits": fits})
+            bedrows.append({"part": r["name"], "size_mm": sz, "fits": fits})
             if not fits:
                 nofit.append(r["name"])
     add("print_bed", "Every printed part fits a %d x %d x %d mm bed" % tuple(PARAMS["print"]["bed_mm"]), "PASS" if not nofit else "FAIL",
@@ -240,53 +264,77 @@ def main():
         % (len(mrows), est_total, sum(sum(q["not_modelled_g"].values()) for q in mrows), spec_total, "; ".join(flagged) or "none"), mrows)
 
     # ---------------------------------------------------------------- 5 interference (sitting)
+    # Review fix M4: every pair of rigid parts is tested, on the same link or not, with the contact rule (not a 50 mm3
+    # threshold). An overlap must be listed in params.json, either as an intended nesting (INFO) or as a known conflict
+    # with the spec (WARN, with the entry in review/body/SPEC_CHANGES_PROPOSED.md). Anything else is a FAIL.
     nest = {}
     for a, b, why in PARAMS["intended_nesting"]["pairs"]:
         nest[frozenset((a, b))] = why
+    known = {}
+    for q in PARAMS.get("known_spec_conflicts", {}).get("items", []):
+        known[frozenset((q["a"], q["b"]))] = q
     bb = {n: bounds(mf) for n, mf in part_mf.items()}
     hard = [r for r in rows if r["kind"] not in ("soft", "visual")]
-    found_pp, found_links, nested = [], [], []
+    found_bad, found_known, nested, seen = [], [], [], set()
     for ra, rb in itertools.combinations(hard, 2):
-        both_purchased = ra["kind"] == "purchased" and rb["kind"] == "purchased"
-        diff_link = ra["link"] != rb["link"]
-        if not (both_purchased or diff_link):
-            continue
         if not boxes_touch(bb[ra["name"]], bb[rb["name"]]):
             continue
-        vol = overlap(part_mf[ra["name"]], part_mf[rb["name"]])
-        if vol <= THRESH:
+        vol, thick, side = contact(part_mf[ra["name"]], part_mf[rb["name"]])
+        if not (vol > CONTACT_MM3 and thick > CONTACT_THICK_MM):
             continue
-        rec = {"a": ra["name"], "b": rb["name"], "volume_mm3": round(vol, 0), "links": [ra["link"], rb["link"]], "kinds": [ra["kind"], rb["kind"]]}
-        why = nest.get(frozenset((ra["name"], rb["name"])))
-        if why:
-            rec["intended"] = why
+        key = frozenset((ra["name"], rb["name"]))
+        seen.add(key)
+        rec = {"a": ra["name"], "b": rb["name"], "volume_mm3": round(vol, 1), "mean_thickness_mm": round(thick, 2), "bbox_min_side_mm": round(side, 2),
+               "links": [ra["link"], rb["link"]], "kinds": [ra["kind"], rb["kind"]], "same_link": ra["link"] == rb["link"]}
+        if key in nest:
+            rec["intended"] = nest[key]
             nested.append(rec)
-        elif both_purchased:
-            found_pp.append(rec)
+        elif key in known:
+            rec["intended"] = "known spec conflict %s: %s" % (known[key]["proposal"], known[key]["note"])
+            found_known.append(rec)
         else:
-            found_links.append(rec)
-    found_pp.sort(key=lambda q: -q["volume_mm3"])
-    found_links.sort(key=lambda q: -q["volume_mm3"])
-    add("interference_purchased", "Overlap between purchased-part envelopes, sitting pose (over %d mm3)" % THRESH, "WARN" if found_pp else "PASS",
-        "%d pair(s): %s" % (len(found_pp), "; ".join("%s / %s %.0f mm3" % (q["a"], q["b"], q["volume_mm3"]) for q in found_pp) or "none"), found_pp)
-    add("interference_links", "Overlap between parts on different links, sitting pose (over %d mm3, intended nestings excluded)" % THRESH,
-        "WARN" if found_links else "PASS",
-        "%d pair(s): %s" % (len(found_links), "; ".join("%s / %s %.0f mm3" % (q["a"], q["b"], q["volume_mm3"]) for q in found_links) or "none"), found_links)
+            found_bad.append(rec)
+    for lst in (found_bad, found_known, nested):
+        lst.sort(key=lambda q: -q["volume_mm3"])
+    fmt = lambda q: "%s / %s %.1f mm3 (%.2f mm deep)" % (q["a"], q["b"], q["volume_mm3"], q["mean_thickness_mm"])
+    add("interference_all", "Every pair of rigid parts, sitting pose: no unlisted overlap (contact rule: over %.1f mm3 and %.1f mm deep)" % (CONTACT_MM3, CONTACT_THICK_MM),
+        "FAIL" if found_bad else "PASS",
+        "%d rigid parts, all pairs on the same link and on different links; unlisted overlaps: %d%s" % (len(hard), len(found_bad), (": " + "; ".join(fmt(q) for q in found_bad)) if found_bad else ""),
+        found_bad)
+    add("interference_spec", "Overlaps caused by spec positions or sizes (known_spec_conflicts in params.json; proposals in review/body/SPEC_CHANGES_PROPOSED.md)",
+        "WARN" if found_known else "PASS",
+        "%d pair(s): %s" % (len(found_known), "; ".join(fmt(q) + " [" + known[frozenset((q["a"], q["b"]))]["proposal"] + "]" for q in found_known) or "none"), found_known)
     add("interference_nested", "Intended nestings found (listed in params.json)", "INFO",
-        "%d pair(s): %s" % (len(nested), "; ".join("%s / %s %.0f mm3" % (q["a"], q["b"], q["volume_mm3"]) for q in nested)), nested)
+        "%d pair(s): %s" % (len(nested), "; ".join(fmt(q) for q in nested)), nested)
+    stale = [" / ".join(sorted(k)) for k in list(nest) + list(known) if k not in seen and all(n in part_mf for n in k)]
+    if stale:
+        add("interference_stale", "Listed nestings or spec conflicts that no longer overlap (the lists in params.json should be pruned)", "INFO", "; ".join(sorted(stale)))
 
-    # parts that poke through the shell that should contain them
-    prot = []
+    # parts that poke through the outer surface of the shell that should contain them (contact rule)
+    prot, prot_known = [], []
     for r in rows:
         if r["host"] in host_mf:
             body0 = to_manifold(meshes[r["bodies"][0]["mesh_key"]], r["name"])   # the envelope itself, without bosses or horns
             v_all = body0.volume()
-            outside = float((body0 - host_mf[r["host"]]).volume())
-            if outside > THRESH:
-                prot.append({"part": r["name"], "host": r["host"], "outside_mm3": round(outside, 0), "share_of_part": round(outside / v_all, 3)})
+            o = body0 - host_mf[r["host"]]
+            outside = float(o.volume())
+            thick = 2.0 * outside / max(float(o.surface_area()), 1e-9) if outside > 0 else 0.0
+            if outside > CONTACT_MM3 and thick > CONTACT_THICK_MM:
+                rec = {"part": r["name"], "host": r["host"], "outside_mm3": round(outside, 1), "mean_thickness_mm": round(thick, 2), "share_of_part": round(outside / v_all, 4)}
+                kq = known.get(frozenset((r["name"], "outside:" + r["host"])))
+                if kq:
+                    rec["known"] = kq["proposal"]
+                    prot_known.append(rec)
+                else:
+                    prot.append(rec)
     prot.sort(key=lambda q: -q["outside_mm3"])
-    add("containment", "Internal parts that reach outside the outer surface of their shell (over %d mm3)" % THRESH, "WARN" if prot else "PASS",
-        "%d part(s): %s" % (len(prot), "; ".join("%s %.0f mm3 outside the %s (%.0f%%)" % (q["part"], q["outside_mm3"], q["host"], 100 * q["share_of_part"]) for q in prot) or "none"), prot)
+    fmtp = lambda q: "%s %.1f mm3 outside the %s (%.2f mm deep)%s" % (q["part"], q["outside_mm3"], q["host"], q["mean_thickness_mm"], (" [%s]" % q["known"]) if q.get("known") else "")
+    add("containment", "Internal parts that reach outside the outer surface of their shell (contact rule)", "FAIL" if prot else ("WARN" if prot_known else "PASS"),
+        "%d unlisted part(s)%s; %d caused by spec positions: %s" % (len(prot), (": " + "; ".join(fmtp(q) for q in prot)) if prot else "", len(prot_known), "; ".join(fmtp(q) for q in prot_known) or "none"),
+        prot + prot_known)
+
+    keel_checks(rows, by, part_mf, known)
+
     ctx = table["context"]
     add("speaker_chamber", "Speaker chamber volume against the 60 cc in the spec", "WARN" if ctx["speaker_chamber_net_cc"] < 55 else "PASS",
         "modelled rear compartment: %.1f cc inside its walls, %.1f cc after the driver" % (ctx["speaker_chamber_gross_cc"], ctx["speaker_chamber_net_cc"]),
@@ -301,14 +349,15 @@ def main():
         blade = moved(part_mf["crest_blade"], T["crest"])
         hits = {}
         for n in others:
-            v = overlap(blade, part_mf[n])
-            if v > THRESH:
-                hits[n] = round(v, 0)
+            v = touching(blade, part_mf[n])
+            if v:
+                hits[n] = round(v, 1)
         crest_rows.append({"detent_deg": det, "hits": hits})
     anyhit = any(q["hits"] for q in crest_rows)
     add("crest", "Crest blade against the head shell and head contents at the 5, 35 and 65 degree detents", "WARN" if anyhit else "PASS",
-        "; ".join("%g deg: %s" % (q["detent_deg"], ", ".join("%s %.0f mm3" % kv for kv in q["hits"].items()) or "free") for q in crest_rows)
-        + ". Crown reference line %.1f deg below horizontal (see SPEC_ISSUES.md)" % ctx["crest_crown_line_below_horizontal_deg"], crest_rows)
+        "; ".join("%g deg: %s" % (q["detent_deg"], ", ".join("%s %.1f mm3" % kv for kv in q["hits"].items()) or "free") for q in crest_rows)
+        + ". Crown reference line %.1f deg below horizontal (see SPEC_ISSUES.md)" % ctx["crest_crown_line_below_horizontal_deg"]
+        + (". The microphone board contact is the spec conflict M3" if any("mic_array" in q["hits"] for q in crest_rows) else ""), crest_rows)
 
     # ---------------------------------------------------------------- 6 ground clearance
     st = SPEC["stability"]
@@ -381,8 +430,8 @@ def main():
     hits = []
     for a in np.arange(hl["range_deg"][0], hl["range_deg"][1] + 0.01, 1.0):
         T = pose_T(None, HL=float(a))
-        vol = overlap(moved(part_mf["hub_motor_left"], T["hub_motor_left"]), fen) + overlap(moved(part_mf["swing_arm_left"], T["swing_arm_left"]), fen)
-        if vol > THRESH:
+        vol = touching(moved(part_mf["hub_motor_left"], T["hub_motor_left"]), fen) + touching(moved(part_mf["swing_arm_left"], T["swing_arm_left"]), fen)
+        if vol:
             hits.append(float(a))
     free = [a for a in np.arange(hl["range_deg"][0], hl["range_deg"][1] + 0.01, 1.0) if a not in hits]
     add("hip_range", "Wheel and swing arm against the fender over the hip range %s deg" % hl["range_deg"], "WARN" if hits else "PASS",
@@ -403,6 +452,10 @@ def main():
             % (top, wenv["height_ready_stance"], wid, wenv["width"], low, len(wrows), os.path.getsize(path) / 1e6),
             {"height_mm": round(top, 1), "spec_height_mm": wenv["height_ready_stance"], "kit_width_mm": round(wid, 1), "parts": [r["name"] for r in wrows]})
 
+    # ---------------------------------------------------------------- printed parts and stability
+    print_checks(rows, meshes)
+    side_tip_check(rows, by, meshes)
+
     # ---------------------------------------------------------------- 7 neck and head sweep
     if not args.quick:
         sweep(rows, by, part_mf, host_mf, meshes)
@@ -412,12 +465,260 @@ def main():
         add("mesh_fallback", "Bodies whose mesh was not watertight and were replaced by their convex hull in the mesh checks", "INFO", "; ".join(sorted(set(HULLED))))
     counts = {k: sum(1 for q in CHECKS if q["status"] == k) for k in ("PASS", "WARN", "FAIL", "INFO")}
     report = {"generated_by": "cad/check.py", "spec_date": SPEC.get("date"), "seconds": round(time.time() - t0, 1), "quick": args.quick,
-              "threshold_mm3": THRESH, "counts": counts, "checks": CHECKS, "envelope": env_data, "clearance": clear}
+              "contact_rule": {"volume_mm3": CONTACT_MM3, "mean_thickness_mm": CONTACT_THICK_MM}, "counts": counts, "checks": CHECKS, "envelope": env_data, "clearance": clear}
     with open(os.path.join(OUT, "check-report.json"), "w") as f:
         json.dump(report, f, indent=1)
     write_markdown(report)
     print("checks: %s  (%.0f s)" % (counts, time.time() - t0))
     return 1 if counts["FAIL"] else 0
+
+
+# ---------------------------------------------------------------------------
+def _cyl(x, y, z0, z1, r, n=48):
+    return m3.Manifold.cylinder(z1 - z0, r, r, n).translate((x, y, z0))
+
+
+def _stadium(x0, x1, y, z0, z1, r):
+    return m3.Manifold.hull(m3.Manifold.batch_boolean([_cyl(x0, y, z0, z1, r), _cyl(x1, y, z0, z1, r)], m3.OpType.Add))
+
+
+def keel_checks(rows, by, part_mf, known):
+    """Review fixes M1 and M5.
+    (a) A driver column for each keel screw: the screws go in from below (spec: core plate tapped, undercarriage plate
+        clearance holes), so the column runs from under the robot up to the underside of the Glide plate. Parts that the
+        swap procedure removes first (params keel_access.removed_for_swap) are left out; any other part in the column
+        blocks the screw.
+    (b) Every spec hole and slot in both keel plates is cut (void at its centre) and has at least keel.min_web_mm of
+        plate all round it (the connector window is a notch in the spec and is not tested)."""
+    ki = SPEC["keel_interface"]["mechanical"]
+    KA = PARAMS.get("keel_access", {})
+    dd = KA.get("driver_column_d", 8.0)
+    removed = set(KA.get("removed_for_swap", []))
+    glo = by["keel_plate_glide"]["bbox_mm"]["min"][2]
+    cand = [r for r in rows if r["kind"] not in ("soft", "visual") and r["name"] not in removed and not r["name"].startswith("keel_plate")]
+    res, bad, kn = [], [], []
+    for x, y in ki["bolt_pattern_mm"]["positions"]:
+        col = _cyl(x, y, -5.0, glo - 0.05, dd / 2)
+        hits = []
+        for r in cand:
+            v = touching(col, part_mf[r["name"]])
+            if v:
+                k = known.get(frozenset((r["name"], "keel_screw")))
+                hits.append({"part": r["name"], "volume_mm3": round(v, 1), "known": k["proposal"] if k else None})
+        res.append({"screw_xy": [x, y], "hits": hits})
+        for h in hits:
+            (kn if h["known"] else bad).append("(%+g, %+g): %s %.0f mm3%s" % (x, y, h["part"], h["volume_mm3"], (" [%s]" % h["known"]) if h["known"] else ""))
+    # the screw itself: M4, from the underside of the Glide plate up its length (spec "M4 x 10"); only the two plates may
+    # be in its way (the core plate is drawn with the tap-drill hole, so the thread overlaps it by design)
+    m = re.search(r"M4 x (\d+)", ki["screws"])
+    L = float(m.group(1)) if m else 10.0
+    shank = []
+    for x, y in ki["bolt_pattern_mm"]["positions"]:
+        sc = _cyl(x, y, glo, glo + L, 2.0)
+        for r in rows:
+            if r["kind"] in ("soft", "visual") or r["name"].startswith("keel_plate"):
+                continue
+            v = touching(sc, part_mf[r["name"]])
+            if v:
+                shank.append("(%+g, %+g): %s %.1f mm3" % (x, y, r["name"], v))
+    add("keel_screw_length", "Each M4 x %g keel screw has room for its full length above the Glide plate (only the two keel plates in its way)" % L,
+        "FAIL" if shank else "PASS", "screw tips meet: %s" % ("; ".join(shank) or "nothing"), shank)
+    add("keel_screw_access", "A %.0f mm driver can reach each keel screw from below (screws M4, into the tapped core plate; removed first: %s)" % (dd, ", ".join(sorted(removed)) or "nothing"),
+        "FAIL" if bad else ("WARN" if kn else "PASS"),
+        "%d screws; blocked by parts that are not removed for the swap: %s; blocked because of spec positions: %s" % (len(res), "; ".join(bad) or "none", "; ".join(kn) or "none"),
+        {"driver_column_d_mm": dd, "removed_for_swap": sorted(removed), "screws": res})
+
+    KP = PARAMS["keel"]
+    web = KP.get("min_web_mm", 2.0)
+    sweb = KP.get("slot_min_web_mm", web)
+    dx = [float(v) for v in re.findall(r"x = ([-+]?\d+\.?\d*)", ki["dowels"])]
+    sl = KP["dowel_slot_length"]
+    out, fails = [], []
+    for pn, tapped in (("keel_plate_core", True), ("keel_plate_glide", False)):
+        lo, hi = by[pn]["bbox_mm"]["min"][2], by[pn]["bbox_mm"]["max"][2]
+        z0, z1 = lo + 0.2, hi - 0.2
+        d = KP["m4_tap_drill"] if tapped else KP["m4_clearance"]
+        feats = [("M4 (%+g, %+g)" % (x, y), _cyl(x, y, z0, z1, d / 2), _cyl(x, y, z0, z1, d / 2 + web), (x, y)) for x, y in ki["bolt_pattern_mm"]["positions"]]
+        feats.append(("dowel hole x %+g" % dx[0], _cyl(dx[0], 0, z0, z1, KP["dowel_d"] / 2), _cyl(dx[0], 0, z0, z1, KP["dowel_d"] / 2 + web), (dx[0], 0)))
+        a0, a1 = dx[1] - (sl - KP["dowel_d"]) / 2, dx[1] + (sl - KP["dowel_d"]) / 2
+        feats.append(("dowel slot x %+g" % dx[1], _stadium(a0, a1, 0, z0, z1, KP["dowel_d"] / 2), _stadium(a0, a1, 0, z0, z1, KP["dowel_d"] / 2 + sweb), (dx[1], 0)))
+        feats += [("M3 (%+g, %+g)" % (x, y), _cyl(x, y, z0, z1, KP["m3_clearance"] / 2), _cyl(x, y, z0, z1, KP["m3_clearance"] / 2 + web), (x, y)) for x, y in KP["m3_positions_xy"]]
+        plate = part_mf[pn]
+        for lab, hole, grown, (cx, cy) in feats:
+            ring = grown - hole
+            mg = ring - plate
+            missing = float(mg.volume())
+            mthick = 2.0 * missing / max(float(mg.surface_area()), 1e-9) if missing > 0 else 0.0
+            centre = float((_cyl(cx, cy, z0, z1, 0.4, 16) ^ plate).volume())
+            ok = not (missing > CONTACT_MM3 and mthick > CONTACT_THICK_MM) and centre < 0.01
+            # the opening as cut in the CAD, inside the grown feature: its plan extent is what the drawings dimension (M10)
+            vb = (grown - plate).bounding_box()
+            opening = {"centre_xy": [round((vb[0] + vb[3]) / 2, 2), round((vb[1] + vb[4]) / 2, 2)], "size_xy": [round(vb[3] - vb[0], 2), round(vb[4] - vb[1], 2)]}
+            out.append({"plate": pn, "feature": lab, "web_missing_mm3": round(missing, 2), "material_at_centre_mm3": round(centre, 3), "ok": ok,
+                        "cad_opening": opening})
+            if not ok:
+                fails.append("%s %s (%s)" % (pn, lab, "not cut" if centre >= 0.01 else "%.1f mm3 of the web is missing" % missing))
+    add("keel_plate_features", "Keel plates: every spec hole and slot is cut and keeps plate all round (%.1f mm; %.1f mm round the dowel slot)" % (web, sweb), "FAIL" if fails else "PASS",
+        "%d features on 2 plates; problems: %s" % (len(out), "; ".join(fails) or "none"), out)
+
+
+def print_checks(rows, meshes):
+    """Review fixes M7 and M8. Every printed STL is one watertight body, and its wall thickness (sampled from the
+    surface, inward along the normal) is stated. FAIL: an STL that is not watertight or holds more than one body, or a
+    part printed solid (no wall_mm) whose walls are thinner than print.shell_mm (the guide's skin) over more than a
+    quarter of its area. WARN: any printed part with more than 5% of its area under print.min_wall_mm (two perimeters)."""
+    import trimesh
+    PR = PARAMS["print"]
+    mw, sk = PR.get("min_wall_mm", 0.8), PR["shell_mm"]
+    stl_bad, thin_bad, thin_warn, data, size_bad, wall_bad = [], [], [], [], [], []
+    for r in rows:
+        if r["wall_mm"] and not r["printable"] and r["kind"] == "sheet":
+            t = wall_thickness(meshes[r["bodies"][0]["mesh_key"]])
+            if t["p50"] is None or abs(t["p50"] - r["wall_mm"]) > 0.2 * r["wall_mm"]:
+                wall_bad.append("%s: stated %.1f mm, measured median %s mm" % (r["name"], r["wall_mm"], t["p50"]))
+        if not r["printable"]:
+            continue
+        m = trimesh.load(os.path.join(OUT, r["files"]["stl"]), force="mesh")
+        ext = (m.bounds[1] - m.bounds[0])
+        listed = np.array((r.get("print_bbox_mm") or r["bbox_mm"])["size"], float)
+        if np.abs(ext - listed).max() > 0.3:
+            size_bad.append("%s: listed %s, STL %s" % (r["name"], " x ".join("%.1f" % v for v in listed), " x ".join("%.1f" % v for v in ext)))
+        nb = len(m.split(only_watertight=False))
+        wt = bool(m.is_watertight)
+        if not wt or nb != 1:
+            stl_bad.append("%s (watertight %s, %d bodies)" % (r["name"], wt, nb))
+        t = wall_thickness(m)
+        t.update({"part": r["name"], "watertight": wt, "bodies": nb})
+        data.append(t)
+        t["printed_solid"] = not r["wall_mm"]
+        if r["wall_mm"] and r.get("shell_method") is None and (t["p50"] is None or abs(t["p50"] - r["wall_mm"]) > 0.2 * r["wall_mm"]):
+            wall_bad.append("%s: stated %.1f mm, measured median %s mm" % (r["name"], r["wall_mm"], t["p50"]))
+        if t["printed_solid"] and t["p25"] is not None and t["p25"] < sk:
+            thin_bad.append("%s: a quarter of its area is under %.2f mm (p5 %.2f, p50 %.2f mm)" % (r["name"], t["p25"], t["p5"], t["p50"]))
+        elif t["share_under_min"] > 0.05:
+            thin_warn.append("%s %.1f%% of its area under %.1f mm (p5 %.2f mm)" % (r["name"], 100 * t["share_under_min"], mw, t["p5"]))
+    add("print_sizes", "Printed-part sizes in parts.json (and so in PRINT_GUIDE.md and drawing sheet 13) are the sizes of the STL that is printed", "FAIL" if size_bad else "PASS",
+        "%d printed parts; differences over 0.3 mm: %s" % (len(data), "; ".join(size_bad) or "none"), size_bad)
+    add("stated_walls", "Stated wall thickness of single-wall parts matches the model (within 20%)", "FAIL" if wall_bad else "PASS",
+        "problems: %s" % ("; ".join(wall_bad) or "none"), wall_bad)
+    lin = next((r for r in rows if r["name"] == "battery_bay_liner"), None)
+    if lin is not None:
+        ok = (not lin["printable"]) and ("V-0" in lin["material"] or "flame" in lin["material"].lower())
+        add("battery_liner", "The battery tunnel liner is the spec's flame-rated sheet, not a printed part (spec battery_bay_and_hatch)", "PASS" if ok else "FAIL",
+            "battery_bay_liner: material %s, printed %s, kind %s" % (lin["material"], lin["printable"], lin["kind"]))
+    add("stl_bodies", "Every printed STL is one watertight body", "FAIL" if stl_bad else "PASS",
+        "%d STL files; problems: %s" % (len(data), "; ".join(stl_bad) or "none"), [{k: q[k] for k in ("part", "watertight", "bodies")} for q in data])
+    add("wall_thickness", "Printed walls: parts the guide prints as solid have walls of at least %.1f mm over 75%% of their area; parts with over 5%% of their area under %.1f mm are reported" % (sk, mw),
+        "FAIL" if thin_bad else ("WARN" if thin_warn else "PASS"),
+        "solid parts thinner than the %.1f mm skin over more than a quarter of their area: %s; local regions under %.1f mm (over 5%% of the area): %s" % (sk, "; ".join(thin_bad) or "none", mw, "; ".join(thin_warn) or "none"), data)
+
+
+def wall_thickness(m, n=2000, seed=0):
+    """Area-weighted wall thickness of a closed mesh: from n surface samples, the distance inward along the normal to
+    the next surface. Returns percentiles (mm) and the area shares under print.min_wall_mm and print.shell_mm."""
+    import trimesh
+    PR = PARAMS["print"]
+    rng = np.random.default_rng(seed)
+    pts, fi = trimesh.sample.sample_surface(m, n, seed=int(rng.integers(1 << 30)))
+    nr = m.face_normals[fi]
+    d = _ray_first_hit(pts - nr * 1e-3, -nr, m.triangles)
+    d = d[np.isfinite(d)]
+    if not len(d):
+        return {"p5": None, "p25": None, "p50": None, "share_under_min": 0.0, "share_under_skin": 0.0}
+    q = np.percentile(d, [5, 25, 50, 75, 95])
+    return {"p5": round(float(q[0]), 2), "p25": round(float(q[1]), 2), "p50": round(float(q[2]), 2), "p75": round(float(q[3]), 2), "p95": round(float(q[4]), 2),
+            "share_under_min": round(float(np.mean(d < PR.get("min_wall_mm", 0.8))), 4), "share_under_skin": round(float(np.mean(d < PR["shell_mm"])), 4),
+            "area_under_skin_mm2": round(float(np.mean(d < PR["shell_mm"]) * m.area), 0)}
+
+
+def _ray_first_hit(o, dirs, tri, chunk=32):
+    """Distance along each ray to the first triangle it hits (Moller-Trumbore, brute force in chunks)."""
+    v0 = tri[:, 0]
+    e1, e2 = tri[:, 1] - v0, tri[:, 2] - v0
+    out = np.full(len(o), np.inf)
+    for s in range(0, len(o), chunk):
+        O, D = o[s:s + chunk, None, :], dirs[s:s + chunk, None, :]
+        p = np.cross(D, e2[None])
+        det = (e1[None] * p).sum(-1)
+        ok = np.abs(det) > 1e-12
+        inv = np.where(ok, 1.0 / np.where(ok, det, 1.0), 0.0)
+        tv = O - v0[None]
+        u = (tv * p).sum(-1) * inv
+        q = np.cross(tv, e1[None])
+        v = (D * q).sum(-1) * inv
+        t = (e2[None] * q).sum(-1) * inv
+        hit = ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 2e-3)
+        out[s:s + chunk] = np.where(hit, t, np.inf).min(1)
+    return out
+
+
+def side_tip_check(rows, by, meshes):
+    """Review fix M11. Sitting side-tip angle (first lift off the front pads) from the model: centre of mass from the
+    spec masses placed at the modelled parts (each spec row's mass spread over its parts by volume; rows with no solid
+    at their spec position), the pad centres, and the tail-wheel contact taken at its worst lateral position: the
+    lowest roller row on the side away from the tip (a double-row omni wheel stands on one row at a time)."""
+    import trimesh
+    spec_rows = {p["name"]: p for p in SPEC["parts"]}
+    groups = {}
+    for r in rows:
+        if r["spec_part"]:
+            groups.setdefault(r["spec_part"], []).append(r)
+    M, mom = 0.0, np.zeros(3)
+    for g, rs in groups.items():
+        if g not in spec_rows:
+            continue
+        mg = spec_rows[g]["mass_g"]
+        vols, cents = [], []
+        for r in rs:
+            tm = [meshes[b["mesh_key"]] for b in r["bodies"]]
+            v = sum(abs(t.volume) for t in tm)
+            c = sum(t.center_mass * abs(t.volume) for t in tm) / max(v, 1e-9) if all(t.is_volume for t in tm) else np.vstack([t.vertices for t in tm]).mean(axis=0)
+            vols.append(v)
+            cents.append(c)
+        vols = np.array(vols)
+        for v, c in zip(vols, cents):
+            mm = mg * v / max(vols.sum(), 1e-9)
+            M += mm
+            mom += mm * np.asarray(c)
+    for g, p in spec_rows.items():
+        if g not in groups and p.get("assembly") in ("core", "glide") and p.get("position_mm"):
+            M += p["mass_g"]
+            mom += p["mass_g"] * np.array(p["position_mm"], float)
+    com_cad = mom / M
+    com_spec = np.array(SPEC["centre_of_mass_mm"]["sitting"], float) if isinstance(SPEC["centre_of_mass_mm"].get("sitting"), list) else com_cad
+    tw = np.vstack([meshes[b["mesh_key"]].vertices for b in by["tail_wheel"]["bodies"]])
+    zl = tw[:, 2].min()
+    patch = tw[tw[:, 2] < zl + 0.3]
+    ylo, yhi = float(patch[:, 1].min()), float(patch[:, 1].max())
+    yrow = max(abs(ylo), abs(yhi)) - (yhi - ylo) / 2 if ylo * yhi > 0 else 0.0     # centre of the lowest roller row, off the centreline
+    rowc = [float(patch[patch[:, 1] > 0][:, 1].mean()) if (patch[:, 1] > 0).any() else None, float(patch[patch[:, 1] < 0][:, 1].mean()) if (patch[:, 1] < 0).any() else None]
+    yr = max(abs(v) for v in rowc if v is not None)
+    xt = float(patch[:, 0].mean())
+    pads = kin.GEOM["front_pads_xy"]
+
+    def angle(com, yt):
+        best = 1e9
+        for (px, py) in pads:
+            s = 1.0 if py > 0 else -1.0
+            a, b = np.array([px, py]), np.array([xt, -s * yt])      # tail contact on the row away from the tip side
+            d = b - a
+            nrm = np.array([d[1], -d[0]]) / np.linalg.norm(d)
+            best = min(best, abs(float(np.dot(com[:2] - a, nrm))))
+        return math.degrees(math.atan2(best, com[2]))
+
+    st = SPEC["stability"]
+    res = {"com_model_mm": com_cad.round(1).tolist(), "com_spec_mm": com_spec.round(1).tolist(), "tail_contact_x_mm": round(xt, 1),
+           "tail_roller_row_y_mm": round(yr, 1), "pads_xy": pads,
+           "centreline": {"model_com": round(angle(com_cad, 0.0), 1), "spec_com": round(angle(com_spec, 0.0), 1)},
+           "worst_row": {"model_com": round(angle(com_cad, yr), 1), "spec_com": round(angle(com_spec, yr), 1)},
+           "spec_deg": st["side_tip_sitting_deg"]}
+    worst = min(res["worst_row"].values())
+    rule = 20.0
+    add("side_tip_sitting", "Sitting side-tip angle with the tail wheel on its worst roller row, against the spec %.1f deg ('conservative') and the 20 deg rule" % st["side_tip_sitting_deg"],
+        "WARN" if worst < st["side_tip_sitting_deg"] - 0.3 or worst < rule else "PASS",
+        "tail-wheel rollers touch at y = +/-%.1f mm (x %.1f); pads at %s. Edge pad to tail contact on the row away from the tip: %.1f deg with the model's centre of mass %s, %.1f deg with the spec's %s; on the centreline (spec basis) %.1f / %.1f deg. %s"
+        % (yr, xt, pads, res["worst_row"]["model_com"], res["com_model_mm"], res["worst_row"]["spec_com"], res["com_spec_mm"], res["centreline"]["model_com"], res["centreline"]["spec_com"],
+           "The spec figure is not conservative (proposal M11)" if worst < st["side_tip_sitting_deg"] - 0.3 else ""), res)
 
 
 # ---------------------------------------------------------------------------
@@ -429,7 +730,8 @@ def sweep(rows, by, part_mf, host_mf, meshes):
     J = {k: joint(k)["range_deg"] for k in ("N1", "N2", "H1", "H2", "H3")}
     LOWER = grp(["neck_lower_link", "servo_N2_neck_elbow"])
     UPPER = grp(["neck_upper_link", "servo_H1_head_yaw"])
-    WRIST = part_mf["servo_H2_head_pitch"]
+    WRIST = grp(["servo_H2_head_pitch", "wrist_bracket"])      # review fix M2: the bracket moves with the H2 servo
+    CRADLE = part_mf["head_cradle"]
     head_groups = {
         "head shell": grp(["head_shell_upper", "head_shell_lower"]),
         "speaker chamber and driver": grp(["head_frame_speaker_chamber", "speaker_driver"]),
@@ -448,16 +750,30 @@ def sweep(rows, by, part_mf, host_mf, meshes):
     def T_of(**q):
         return kin.link_transforms(q)
 
-    # --- A. head joints: neck top (upper link with H1 servo, and the H2 servo) against the head
+    # --- A. head joints: the neck top (upper link with the H1 servo; H2 servo and wrist bracket; head cradle) against
+    # the head shell and the head contents. Review fix M2: the wrist bracket and the head cradle are included and the
+    # contact rule replaces the 50 mm3 threshold. Intended nestings (cradle on the H2 horn and on the H3 horn) are skipped.
+    movers = {"upper link and H1 servo": (UPPER, "neck_upper"), "H2 servo": (part_mf["servo_H2_head_pitch"], "wrist"),
+              "wrist bracket": (part_mf["wrist_bracket"], "wrist"), "head cradle": (CRADLE, "head_cradle")}
+    skip = {("head cradle", "H3 servo")}
+    PLACEHOLDERS = ("wrist bracket", "head cradle")
+
     def head_hits(h1, h2, h3):
         T = T_of(H1=h1, H2=h2, H3=h3)
-        up, wr = moved(UPPER, T["neck_upper"]), moved(WRIST, T["wrist"])
+        mv = {k: moved(m, T[lk]) for k, (m, lk) in movers.items()}
         out = {}
         for gname, g in head_groups.items():
             gg = moved(g, T["head"])
-            v = overlap(up, gg) + overlap(wr, gg)
-            if v > THRESH:
-                out[gname] = round(v, 0)
+            for mname, m in mv.items():
+                if (mname, gname) in skip:
+                    continue
+                v = touching(m, gg)
+                if v:
+                    out["%s / %s" % (mname, gname)] = round(v, 1)
+        for a_, b_ in (("head cradle", "upper link and H1 servo"), ("head cradle", "wrist bracket")):
+            v = touching(mv[a_], mv[b_])
+            if v:
+                out["%s / %s" % (a_, b_)] = round(v, 1)
         return out
 
     ref_hits = head_hits(0, 0, 0)
@@ -501,12 +817,14 @@ def sweep(rows, by, part_mf, host_mf, meshes):
                     nfree += 1
                 for k in h:
                     blockers[k] = blockers.get(k, 0) + 1
-    add("sweep_head", "Head sweep: neck top (upper link, H1 and H2 servos) against the head shell and head contents",
-        "WARN" if nfree < len(grid) else "PASS",
-        "%d of %d sampled (H1, H2, H3) poses are free of collision. At the reference pose: %s. Free span through zero with the other two joints at zero: H2 %s of %s, H3 %s of %s, H1 %s of %s deg (step 2.5 deg for H2 and H3, 10 deg for H1). Poses blocked, by what is hit: %s"
-        % (nfree, len(grid), ("; ".join("%s %.0f mm3" % kv for kv in ref_hits.items()) or "no contact"),
+    allhit = set(blockers) | {k for q in oned.values() for z in q["samples"] for k in z["hits"]} | set(ref_hits)
+    placeholder_hit = sorted(k for k in allhit if k.split(" / ")[0] in PLACEHOLDERS or k.split(" / ")[-1] in PLACEHOLDERS)
+    add("sweep_head", "Head sweep: neck top (upper link, H1 and H2 servos, wrist bracket, head cradle) against the head shell and head contents (contact rule)",
+        "FAIL" if placeholder_hit else ("WARN" if nfree < len(grid) or any(z["hits"] for q in oned.values() for z in q["samples"]) else "PASS"),
+        "%d of %d sampled (H1, H2, H3) poses are free of contact. At the reference pose: %s. Free span through zero with the other two joints at zero: H2 %s of %s, H3 %s of %s, H1 %s of %s deg (step 2.5 deg for H2 and H3, 10 deg for H1). Poses blocked, by what is hit: %s. Contacts made by the package's own placeholder brackets (a FAIL): %s"
+        % (nfree, len(grid), ("; ".join("%s %.1f mm3" % kv for kv in ref_hits.items()) or "no contact"),
            oned["H2"]["free_span_through_zero_deg"], J["H2"], oned["H3"]["free_span_through_zero_deg"], J["H3"], oned["H1"]["free_span_through_zero_deg"], J["H1"],
-           "; ".join("%s in %d" % kv for kv in sorted(blockers.items(), key=lambda q: -q[1])) or "none"),
+           "; ".join("%s in %d" % kv for kv in sorted(blockers.items(), key=lambda q: -q[1])) or "none", ", ".join(placeholder_hit) or "none"),
         {"reference_hits": ref_hits, "one_joint_at_a_time": oned, "grid": grid, "grid_values": {"H1": h1s, "H2": h2s, "H3": h3s}})
 
     # --- B1. N1 alone: lower link and N2 servo against the torso shell and what is inside it
@@ -518,12 +836,12 @@ def sweep(rows, by, part_mf, host_mf, meshes):
         h = {}
         for n, g in TORSO_INSIDE.items():
             if boxes_touch(blo, bounds(g)):
-                v = overlap(low, g)
-                if v > THRESH:
-                    h[n] = round(v, 0)
+                v = touching(low, g)
+                if v:
+                    h[n] = round(v, 1)
         n1_line.append({"deg": float(a), "hits": h})
     free = [q["deg"] for q in n1_line if not q["hits"]]
-    add("sweep_N1", "N1 sweep: lower neck link and N2 servo against the torso shell, frame and torso contents",
+    add("sweep_N1", "N1 sweep: lower neck link and N2 servo against the torso shell, frame and torso contents (contact rule)",
         "WARN" if len(free) < len(n1_line) else "PASS",
         "free at %s deg of range %s; first contacts: %s"
         % (_spans(free, 5.0), J["N1"], "; ".join("%+.0f deg: %s" % (q["deg"], ", ".join("%s %.0f mm3" % kv for kv in q["hits"].items())) for q in n1_line if q["hits"])[:900] or "none"),
@@ -540,16 +858,16 @@ def sweep(rows, by, part_mf, host_mf, meshes):
         for (an, am), (bn, bm) in ((("servo_H1_head_yaw", part_mf["servo_H1_head_yaw"]), ("servo_N2_neck_elbow", part_mf["servo_N2_neck_elbow"])),
                                    (("servo_H1_head_yaw", part_mf["servo_H1_head_yaw"]), ("neck_lower_link", part_mf["neck_lower_link"])),
                                    (("neck_upper_link", part_mf["neck_upper_link"]), ("neck_lower_link", part_mf["neck_lower_link"]))):
-            v = overlap(moved(am, T["neck_upper"]), moved(bm, T["neck_lower"]))
-            if v > THRESH:
-                h["%s / %s" % (an, bn)] = round(v, 0)
-        v = overlap(wr, low)
-        if v > THRESH:
-            h["servo_H2_head_pitch / lower link and N2 servo"] = round(v, 0)
+            v = touching(moved(am, T["neck_upper"]), moved(bm, T["neck_lower"]))
+            if v:
+                h["%s / %s" % (an, bn)] = round(v, 1)
+        v = touching(wr, low)
+        if v:
+            h["H2 servo and wrist bracket / lower link and N2 servo"] = round(v, 1)
         n2_line.append({"deg": float(a), "hits": h})
     free = [q["deg"] for q in n2_line if not q["hits"]]
     worst = max(n2_line, key=lambda q: sum(q["hits"].values()) if q["hits"] else 0)
-    add("sweep_N2", "N2 sweep: upper link, H1 and H2 servos against the lower link and N2 servo", "WARN" if len(free) < len(n2_line) else "PASS",
+    add("sweep_N2", "N2 sweep: upper link, H1 and H2 servos and wrist bracket against the lower link and N2 servo (contact rule)", "WARN" if len(free) < len(n2_line) else "PASS",
         "free at %s deg of range %s; worst at %+.0f deg: %s"
         % (_spans(free, 5.0), J["N2"], worst["deg"], ", ".join("%s %.0f mm3" % kv for kv in worst["hits"].items()) or "none"), {"samples": n2_line})
 
@@ -563,20 +881,20 @@ def sweep(rows, by, part_mf, host_mf, meshes):
             for (h1, h2, h3) in heads:
                 T = T_of(N1=n1, N2=n2, H1=h1, H2=h2, H3=h3)
                 hd = union([moved(HEAD_SOLID, T["head"]), moved(CREST, T["crest"])])
-                up = union([moved(UPPER, T["neck_upper"]), moved(WRIST, T["wrist"])])
+                up = union([moved(UPPER, T["neck_upper"]), moved(WRIST, T["wrist"]), moved(CRADLE, T["head_cradle"])])
                 h = {}
-                v = overlap(hd, BODY)
-                if v > THRESH:
-                    h["head / body"] = round(v, 0)
-                v = overlap(hd, TAIL)
-                if v > THRESH:
-                    h["head / tail"] = round(v, 0)
-                v = overlap(up, BODY)
-                if v > THRESH:
-                    h["neck top / body"] = round(v, 0)
-                v = overlap(hd, moved(LOWER, T["neck_lower"]))
-                if v > THRESH:
-                    h["head / lower neck"] = round(v, 0)
+                v = touching(hd, BODY)
+                if v:
+                    h["head / body"] = round(v, 1)
+                v = touching(hd, TAIL)
+                if v:
+                    h["head / tail"] = round(v, 1)
+                v = touching(up, BODY)
+                if v:
+                    h["neck top / body"] = round(v, 1)
+                v = touching(hd, moved(LOWER, T["neck_lower"]))
+                if v:
+                    h["head / lower neck"] = round(v, 1)
                 zmin = float(bounds(hd)[0][2])
                 if zmin < -0.5:
                     h["head below the ground plane"] = round(zmin, 1)
@@ -590,7 +908,7 @@ def sweep(rows, by, part_mf, host_mf, meshes):
             q = next(z for z in base if z["N1"] == n1 and z["N2"] == n2)
             line.append("free" if not q["hits"] else "/".join(sorted({k.split(" / ")[-1].replace("head below the ground plane", "ground") for k in q["hits"]})))
         table_rows.append(line)
-    add("sweep_neck", "Neck sweep: head, bill, crest and neck top against the body, tail, lower neck and ground over N1 x N2 (six head settings)",
+    add("sweep_neck", "Neck sweep: head, bill, crest and neck top against the body, tail, lower neck and ground over N1 x N2 (six head settings; contact rule)",
         "WARN" if len(free_cells) < len(cells) else "PASS",
         "%d of %d sampled poses are free of collision; with the head joints at zero %d of %d (N1, N2) cells are free. The N1 and N2 checks above apply on top of this"
         % (len(free_cells), len(cells), sum(1 for q in base if not q["hits"]), len(base)),
@@ -672,30 +990,74 @@ def write_markdown(rep):
                                                   "%+.0f%%" % (100 * q["deviation"]) if q["deviation"] is not None else "", q["note"]))
         w("")
 
-    for cid, title in (("interference_purchased", "Purchased-part envelopes that overlap (sitting)"), ("interference_links", "Parts on different links that overlap (sitting)"),
+    for cid, title in (("interference_all", "Overlaps that are not listed (each one fails the check)"),
+                       ("interference_spec", "Overlaps the spec places there (listed spec conflicts, proposals in review/body/SPEC_CHANGES_PROPOSED.md)"),
                        ("interference_nested", "Intended nestings")):
         if cid in by and by[cid]["data"]:
             w("## " + title)
             w("")
-            w("| Part A | Part B | Overlap (mm3) | Links | Note |")
-            w("|---|---|---|---|---|")
+            w("| Part A | Part B | Overlap (mm3) | Mean depth (mm) | Links | Note |")
+            w("|---|---|---|---|---|---|")
             for q in by[cid]["data"]:
-                w("| %s | %s | %.0f | %s / %s | %s |" % (q["a"], q["b"], q["volume_mm3"], q["links"][0], q["links"][1], q.get("intended", "")))
+                w("| %s | %s | %.1f | %.2f | %s / %s | %s |" % (q["a"], q["b"], q["volume_mm3"], q.get("mean_thickness_mm", 0), q["links"][0], q["links"][1], q.get("intended", "")))
             w("")
     if "containment" in by and by["containment"]["data"]:
         w("## Internal parts reaching outside their shell")
         w("")
-        w("| Part | Shell | Volume outside (mm3) | Share of the part |")
-        w("|---|---|---|---|")
+        w("| Part | Shell | Volume outside (mm3) | Mean depth (mm) | Share of the part | Listed as |")
+        w("|---|---|---|---|---|---|")
         for q in by["containment"]["data"]:
-            w("| %s | %s | %.0f | %.0f%% |" % (q["part"], q["host"], q["outside_mm3"], 100 * q["share_of_part"]))
+            w("| %s | %s | %.1f | %.2f | %.1f%% | %s |" % (q["part"], q["host"], q["outside_mm3"], q.get("mean_thickness_mm", 0), 100 * q["share_of_part"], q.get("known", "") or "not listed"))
+        w("")
+    if "keel_screw_access" in by:
+        w("## Keel screws (review fix M1)")
+        w("")
+        w("**%s** %s: %s" % (by["keel_screw_length"]["status"], by["keel_screw_length"]["title"], by["keel_screw_length"]["detail"]))
+        w("")
+        d = by["keel_screw_access"]["data"]
+        w("Driver column %.0f mm from below the tub floor up to the glide plate, with %s taken out for a swap:" % (d["driver_column_d_mm"], ", ".join(d["removed_for_swap"])))
+        w("")
+        w("| Screw (x, y) | What the driver column hits (mm3) |")
+        w("|---|---|")
+        for s in d["screws"]:
+            w("| (%+.0f, %+.0f) | %s |" % (s["screw_xy"][0], s["screw_xy"][1], "; ".join("%s %.1f%s" % (h["part"], h["volume_mm3"], " (listed: %s)" % h["known"] if h.get("known") else "") for h in s["hits"]) or "clear"))
+        w("")
+        w("| Plate | Feature | Web missing (mm3) | Material at the centre (mm3) | OK |")
+        w("|---|---|---|---|---|")
+        for q in by["keel_plate_features"]["data"]:
+            w("| %s | %s | %.2f | %.2f | %s |" % (q["plate"], q["feature"], q["web_missing_mm3"], q["material_at_centre_mm3"], "yes" if q["ok"] else "NO"))
+        w("")
+    if "wall_thickness" in by:
+        w("## Printed parts: size and measured walls (review fixes M6 to M9)")
+        w("")
+        for cid in ("print_sizes", "stated_walls", "battery_liner", "stl_bodies"):
+            if cid in by:
+                w("- **%s** %s: %s" % (by[cid]["status"], by[cid]["title"], by[cid]["detail"]))
+        w("")
+        w("Wall thickness by inward ray from %d surface samples per part (mm). Solid parts must have p25 at least 1.2 mm." % 2000)
+        w("")
+        w("| Part | p5 | p25 | Median | Share under 0.8 mm | Printed solid |")
+        w("|---|---|---|---|---|---|")
+        for q in by["wall_thickness"]["data"]:
+            w("| %s | %.2f | %.2f | %.2f | %.1f%% | %s |" % (q["part"], q["p5"], q["p25"], q["p50"], 100 * q["share_under_min"], "yes" if q["printed_solid"] else "no"))
+        w("")
+    if "side_tip_sitting" in by:
+        d = by["side_tip_sitting"]["data"]
+        w("## Sitting side tip (review fix M11)")
+        w("")
+        w("| Basis | Model centre of mass | Spec centre of mass |")
+        w("|---|---|---|")
+        w("| Tail contact on the centreline (the spec's basis) | %.1f deg | %.1f deg |" % (d["centreline"]["model_com"], d["centreline"]["spec_com"]))
+        w("| Tail contact on the roller row away from the tip (worst case) | %.1f deg | %.1f deg |" % (d["worst_row"]["model_com"], d["worst_row"]["spec_com"]))
+        w("")
+        w("The spec states %.1f deg as conservative. %s" % (d["spec_deg"], by["side_tip_sitting"]["detail"]))
         w("")
 
     if "sweep_head" in by:
         d = by["sweep_head"]["data"]
         w("## Neck and head sweep")
         w("")
-        w("Joint senses: right-hand about the spec axis, except H2, where positive looks up as the spec text says. Soft parts (sleeve, gaiters) and the two placeholder brackets are left out. An overlap under %d mm3 counts as free." % rep["threshold_mm3"])
+        w("Joint senses: right-hand about the spec axis; in revision B positive H2 looks up. Soft parts (sleeve, gaiters) are left out. The wrist bracket and head cradle are included (review fix M2). Contact rule: an overlap over %.1f mm3 and %.1f mm deep counts as contact." % (rep["contact_rule"]["volume_mm3"], rep["contact_rule"]["mean_thickness_mm"]))
         w("")
         w("### Head joints, one at a time (others at zero)")
         w("")
@@ -703,11 +1065,10 @@ def write_markdown(rep):
             o = d["one_joint_at_a_time"][jn]
             w("**%s**, range %s deg. Free span through zero: %s. Samples:" % (jn, o["range_deg"], o["free_span_through_zero_deg"]))
             w("")
-            w("| %s (deg) | What the neck top hits (mm3) |" % jn)
+            w("| %s (deg) | What touches what (mm3) |" % jn)
             w("|---|---|")
             for q in o["samples"]:
-                if jn == "H1" or abs(q["deg"] / 5.0 - round(q["deg"] / 5.0)) < 1e-6:
-                    w("| %+.1f | %s |" % (q["deg"], "; ".join("%s %.0f" % kv for kv in q["hits"].items()) or "free"))
+                w("| %+.1f | %s |" % (q["deg"], "; ".join("%s %.1f" % kv for kv in q["hits"].items()) or "free"))
             w("")
         w("### Head joints together: free poses by H1 (of %d H2 x H3 samples each)" % (len(d["grid_values"]["H2"]) * len(d["grid_values"]["H3"])))
         w("")
@@ -769,8 +1130,9 @@ def _other_checks(w):
         d = json.load(open(ex))
         ps = d.get("poses", {})
         nfree = sum(1 for p in ps.values() if p.get("free"))
-        w("**`python expressive.py`** (file written %s): %d of %d named poses in `expressive_poses_deg` inside the controller clamp (range less %s deg) and free of collision (over %s mm3)."
-          % (time.strftime("%Y-%m-%d %H:%M", time.localtime(os.path.getmtime(ex))), nfree, len(ps), d.get("clamp_deg"), d.get("threshold_mm3")))
+        w("**`python expressive.py`** (file written %s): %d of %d named poses in `expressive_poses_deg` inside the controller clamp (range less %s deg) and free of contact (over %s mm3 and %s mm deep)."
+          % (time.strftime("%Y-%m-%d %H:%M", time.localtime(os.path.getmtime(ex))), nfree, len(ps), d.get("clamp_deg"),
+             d.get("contact_rule", {}).get("volume_mm3"), d.get("contact_rule", {}).get("mean_thickness_mm")))
         w("")
         w("| Pose | Joints (deg) | Result |")
         w("|---|---|---|")

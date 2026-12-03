@@ -35,13 +35,15 @@ def test_hello_ack_reports_identity_and_limits_checksum():
     h = H(hello=False)
     name, f = h.hello()
     assert name == "HELLO_ACK" and f["result"] == 0 and f["body_type"] == 1 and f["identity_status"] == 0
-    assert (f["proto_major"], f["proto_minor"]) == (1, 0) and f["limits_crc32"] == 0x9BA889B9
+    assert (f["proto_major"], f["proto_minor"]) == (codec.PROTO_MAJOR, codec.PROTO_MINOR) == (2, 0)
+    assert f["limits_crc32"] == codec.limits_crc32(L, 1) == 0xCC2DDD83       # protocol 2.0, section 9.3
     assert f["build_flags"] == 0b101 and f["reset_reason"] == 4       # DEV_BUILD | HOST_BUILD, HOST_BUILD
 
 
 def test_hello_wrong_major_version_keeps_link_down():
     h = H(hello=False)
-    assert h.hello(major=2)[1]["result"] == RES["ERR_VERSION"]
+    assert h.hello(major=codec.PROTO_MAJOR + 1)[1]["result"] == RES["ERR_VERSION"]
+    assert h.hello(major=1)[1]["result"] == RES["ERR_VERSION"]          # a protocol 1.x brain (V2)
     assert not h.m.link_up and h.state() == "SAFE_SIT"
     assert h.ack("LEASE", mask=1, lease_ms=100) == ("ERR_NO_LINK", 0)
 
@@ -92,22 +94,23 @@ def test_heartbeat_loss_makes_safe(  ):
 
 
 def test_worst_case_brain_loss_sits_within_deadline():
-    """S7: 350 mm/s in the tall pose, heartbeats stop."""
+    """S7: the fastest speed the wire allows (250 mm/s, floor confirmed) in the tall pose, heartbeats stop."""
     h = H()
     h.stand("TALL")
-    h.wheel_move(distance=1000, speed=350)
-    h.run_until(lambda: h.m.v_body >= 349.9, renew=WHEELS, lease=HW)
+    top = M["wheel_speed_fwd_confirmed_mm_s"]
+    h.wheel_move(distance=1000, speed=top)
+    h.run_until(lambda: h.m.v_body >= top - 0.1, renew=WHEELS, lease=HW)
     h.hb = False
     h.run_until(lambda: not h.m.link_up, renew=WHEELS)
     detected = h.m.now
     assert detected - h.m.hb_ms <= 105
-    # hips at the sit angle (what the 1133 ms worst case counts); the sit then waits 200 ms and drops
-    # MOTOR_ENABLE as its own step 3 (13.1), still inside the 1500 ms deadline
+    # hips at the sit angle (worst_case_reflex_sit_hips_ms, 1083 ms); the sit then waits 200 ms and drops
+    # MOTOR_ENABLE as its own step 3 (13.1; I-2): worst_case_reflex_sit_ms, 1283 ms, inside 1500 ms
     took = h.run_until(lambda: h.m.rsit is None or h.m.rsit.phase == "motor_off")
-    assert took <= M["brain_lost_sit_ms"] and took <= L["reflex"]["worst_case_reflex_sit_ms"] + 2 * TICK
+    assert took <= M["brain_lost_sit_ms"] and took <= L["reflex"]["worst_case_reflex_sit_hips_ms"] + 2 * TICK
     took += h.run_until(lambda: h.m.rsit is None and h.posture_name() == "SIT")
     assert not h.m.motor_enable and took <= M["brain_lost_sit_ms"]
-    assert took <= L["reflex"]["worst_case_reflex_sit_ms"] + L["reflex"]["motor_enable_off_after_sit_ms"] + 2 * TICK
+    assert took <= L["reflex"]["worst_case_reflex_sit_ms"] + 2 * TICK
 
 
 def test_tcp_close_is_a_link_loss():
@@ -184,22 +187,102 @@ def test_limit_read_back_equals_the_vectors():
     assert got == ("MOTION_LIMITS", dict(vec["motion_limits"]["fields"], seq=got[1]["seq"]))
 
 
+def test_safety_limits_read_back_equals_the_vector_and_a_repeat_is_answered_afresh():
+    """Protocol 2.0: GET_SAFETY_LIMITS (0x06) answers SAFETY_LIMITS (0x85, 112 bytes); like the other
+    GET_ messages it is not a duplicate-checked command, so the same seq is answered again in full."""
+    h = H()
+    vec = {v["name"]: v for v in load_vectors()["vectors"] if v["kind"] == "frame"}["safety_limits"]
+    frame = codec.encode("GET_SAFETY_LIMITS", {"seq": 41})
+    for _ in range(2):
+        got = [x for x in h.raw(frame) if x[0] == "SAFETY_LIMITS"]
+        assert got == [("SAFETY_LIMITS", dict(vec["fields"], seq=41))]
+    assert len(bytes.fromhex(vec["hex"])) > 112                          # payload 112 bytes plus framing
+
+
+def test_lease_straight_after_hello_is_accepted():
+    """py-4: the state is recomputed after each accepted command (reason NONE), not only in the next
+    tick, so a LEASE in the same read as HELLO is not refused with ERR_STATE SAFE_SIT."""
+    h = H(hello=False)
+    n = len(h.m.event_log)
+    out = h.raw(codec.encode("HELLO", {"seq": 1, "proto_major": codec.PROTO_MAJOR, "proto_minor": 0})
+                + codec.encode("LEASE", {"seq": 2, "mask": H1, "lease_ms": 500}))
+    names = [x[0] for x in out]
+    assert names == ["HELLO_ACK", "EVENT", "ACK"], names
+    assert out[0][1]["result"] == 0 and (out[2][1]["result"], out[2][1]["detail"]) == (0, 0)
+    ch = h.events("STATE_CHANGE", n)
+    assert len(ch) == 1 and h.reason(ch[0]) == "NONE" and (ch[0]["a"], ch[0]["b"]) == (ST["SAFE_SIT"], ST["READY"])
+    assert h.m.lease_mask == H1
+
+
+def test_opposite_turn_never_brakes_harder_than_the_rule():
+    """8.1: no wheel deceleration above wheel_brake_mm_s2 on any path, also when a turn replaces a turn
+    the other way (FIRMWARE_FINDINGS.md F-1)."""
+    h = H()
+    h.stand()
+    assert h.wheel_move(turn=9000) == ("OK", 0)
+    h.run(300, renew=WHEELS, lease=HW)
+    assert h.m.w_body > 30
+    assert h.wheel_move(turn=-9000) == ("OK", 0)
+    worst = 0.0
+    pl, pr = h.m.vl, h.m.vr
+    n = len(h.ends())
+    while len(h.ends()) == n or h.m.w_body != 0:
+        h.run(TICK, renew=WHEELS, lease=HW)
+        for a, b in ((pl, h.m.vl), (pr, h.m.vr)):
+            worst = max(worst, abs(b - a) / (TICK / 1000))
+        pl, pr = h.m.vl, h.m.vr
+    assert worst <= M["wheel_brake_mm_s2"] + 1e-6
+    # b is the heading change since acceptance: the 90 deg turn counts from where the first turn came to
+    # rest, so b is short of -9000 by the angle turned while stopping (about 1 deg)
+    assert h.reason(h.ends()[-1]) == "DONE" and -9050 <= h.ends()[-1]["b"] <= -8800
+
+
+def test_turn_replaced_by_straight_move_keeps_both_wheel_rules():
+    """8.1 and 8.5: a turn still running when a straight WHEEL_MOVE takes over. Found by the integration
+    differential test (integration/diff/scenarios_revb.py, b_opposite_turn_supersedes): the virtual
+    controller braked the turn and sped up the straight run in the same tick, so one wheel slowed at
+    2400 mm/s2 and the other sped up at about 1600 mm/s2 (limits 2000 and 600)."""
+    h = H()
+    h.stand()
+    assert h.wheel_move(turn=18000) == ("OK", 0)
+    h.run(600, renew=WHEELS, lease=HW)
+    assert abs(h.m.w_body) > 30
+    assert h.wheel_move(distance=100, speed=100) == ("OK", 0)
+    slow = fast = 0.0
+    pl, pr = h.m.vl, h.m.vr
+    n = len(h.ends())
+    while len(h.ends()) == n:
+        h.run(TICK, renew=WHEELS, lease=HW)
+        for a, b in ((pl, h.m.vl), (pr, h.m.vr)):
+            rate = abs(b - a) / (TICK / 1000)
+            if a * b < 0 or abs(b) < abs(a):
+                slow = max(slow, rate)
+            else:
+                fast = max(fast, rate)
+        pl, pr = h.m.vl, h.m.vr
+    assert slow <= M["wheel_brake_mm_s2"] + 1e-6
+    assert fast <= M["wheel_accel_mm_s2"] + 1e-6
+    e = h.ends()[-1]
+    assert h.reason(e) == "DONE" and 99 <= e["a"] <= 102
+
+
 def test_duplicate_command_is_answered_but_not_executed_twice():
     h = H()
     h.stand()
     frame = codec.encode("WHEEL_MOVE", {"seq": 77, "distance_mm": 100, "turn_cdeg": 0, "speed_mm_s": 200,
-                                        "yaw_rate_dps": 90, "flags": 0, "ttl_ms": 250})
+                                        "yaw_rate_dps": M["yaw_rate_dps"], "flags": 0, "ttl_ms": 250})
     a1 = h.raw(frame)[-1]
     h.run(100, renew=WHEELS)
     first = h.m.motions[0]
     a2 = [x for x in h.raw(frame) if x[0] == "ACK"][-1]
     assert a1 == a2 and h.m.motions[0] is first and not h.ends()[-1:] or h.ends()[-1]["cmd_id"] != 0x14
     h.run_until(lambda: any(e["cmd_seq"] == 77 for e in h.ends()), renew=WHEELS, lease=HW)
-    assert round(h.m.odom_x) == 100
+    # the firmware's trapezoid may pass the target by under 1 mm (scenario I-3 window: 399-401 for 400)
+    assert h.m.odom_x == pytest.approx(100, abs=1)
     h.run(600, lease=HW)                                               # outside the 500 ms window
     h.raw(frame)
     h.run_until(lambda: sum(e["cmd_seq"] == 77 for e in h.ends()) == 2, renew=WHEELS, lease=HW)
-    assert round(h.m.odom_x) == 200
+    assert h.m.odom_x == pytest.approx(200, abs=2)
     # LEASE: same bytes inside the window do not extend the lease again
     lease = codec.encode("LEASE", {"seq": 90, "mask": 1, "lease_ms": 1000})
     h.raw(lease)
@@ -278,7 +361,10 @@ def test_joint_move_clamps_to_soft_range_and_speed_cap():
         prev = list(h.m.cmd)
     assert h.m.cmd[2] == L["joints"][2]["max_cdeg"] and h.m.cmd[3] == L["joints"][3]["min_cdeg"]
     assert worst[2] <= 300 + 1e-6 and worst[3] <= 240 + 1e-6
-    assert h.m.now - t0 == pytest.approx(14800 / 300 * 10, abs=TICK + 1)         # H1 is the slow one
+    # H1 is the slow one: 148 deg at 300 deg/s, rounded up to whole ticks; DONE is seen one tick after
+    # arrival (the motion step runs before the joint step, as in the firmware)
+    arrive = -(-L["joints"][2]["max_cdeg"] * 10 // L["joints"][2]["speed_cap_dps"] // TICK) * TICK
+    assert h.m.now - t0 == arrive + TICK
     assert h.reason(h.ends()[-1]) == "DONE" and h.ends()[-1]["mask"] == H1 | H2
 
 
@@ -286,7 +372,8 @@ def test_joint_move_duration_and_supersede():
     h = H()
     assert h.joint_move({0: 0, 5: 2000}, duration_ms=1000) == ("OK", 0)
     h.run(500, renew=N1 | T1)
-    assert h.m.cmd[5] == pytest.approx(1000, abs=1) and h.m.cmd[0] == pytest.approx(-750, abs=1)
+    n1_rest = L["joints"][0]["rest_cdeg"]                               # revision B rest: -1330
+    assert h.m.cmd[5] == pytest.approx(1000, abs=1) and h.m.cmd[0] == pytest.approx(n1_rest / 2, abs=1)
     assert h.joint_move({5: -2000}) == ("OK", 0)                        # takes T1 over
     e = h.ends()[-1]
     assert h.reason(e) == "SUPERSEDED" and e["mask"] == T1
@@ -305,10 +392,13 @@ def test_world_hold_keeps_gaze_while_the_body_turns_and_pitches():
     h.lease(HW)
     h.wheel_move(turn=3000)
     h.run_until(lambda: any(e["cmd_id"] == 0x14 for e in h.ends()), renew=0x1C | WHEELS, lease=HW | 0x1C)
-    assert h.m.heading == pytest.approx(30, abs=0.01) and h.m.cmd[2] == pytest.approx(-1000, abs=2)
-    h.posture("TALL")                                                   # pitch 7.0 -> 13.3 deg
+    # the turn may pass 30 deg by a fraction of a degree (firmware test: within 0.5 deg); the gaze holds
+    # against the heading actually turned
+    assert h.m.heading == pytest.approx(30, abs=0.5) and h.m.cmd[2] == pytest.approx(2000 - h.m.heading * 100, abs=2)
+    h.posture("TALL")                                                   # pitch 7.01 -> 12.76 deg (rev B)
     h.run(100, renew=0x1C, lease=0x1C)
-    assert h.m.cmd[3] == pytest.approx(500 - 630, abs=2)
+    pitch = L["poses"]["body_pitch_cdeg"]
+    assert h.m.cmd[3] == pytest.approx(500 - (pitch["tall"] - pitch["stand"]), abs=2)
     assert h.ack("HALT", mask=0x1C) == ("OK", 0)
     assert h.reason(h.ends()[-1]) == "HALTED" and h.m.lease_mask & 0x1C == 0
 
@@ -321,15 +411,16 @@ def test_posture_cycle_and_reported_values():
     t0 = h.m.now
     e = h.posture("STAND")
     assert e["a"] == PO["STAND"] and e["mask"] == HW and h.reason(e) == "DONE"
-    assert h.m.now - t0 == pytest.approx(L["reflex"]["sit_stand_ms"], abs=40)
-    assert h.m.motor_enable and h.m.joint_pos_fields()[6:] == [1350, 1350] and h.m.pitch_cdeg == 700
-    assert h.posture("TALL")["a"] == PO["TALL"] and h.m.cmd[6] == 3300 and h.m.pitch_cdeg == 1330
+    assert h.m.now - t0 == pytest.approx(L["safety"]["sit_stand_ms"], abs=40)
+    pitch = L["poses"]["body_pitch_cdeg"]
+    assert h.m.motor_enable and h.m.joint_pos_fields()[6:] == [1350, 1350] and h.m.pitch_cdeg == pitch["stand"]
+    assert h.posture("TALL")["a"] == PO["TALL"] and h.m.cmd[6] == 3300 and h.m.pitch_cdeg == pitch["tall"]
     t0 = h.m.now
     assert h.posture("SIT")["a"] == PO["SIT"] and h.posture_name() == "SIT"
     # 8.4: MOTOR_ENABLE goes low 200 ms after the hips arrive, as the last step of the SIT sequence,
     # so MOTION_END comes after it (integration 2026-12-03: the C++ controller does the same)
     assert not h.m.motor_enable
-    hips_s = (3300 - L["poses"]["hips"]["sit_cdeg"]) / L["reflex"]["hip_pose_rate_cdps"]
+    hips_s = (3300 - L["poses"]["hips"]["sit_cdeg"]) / L["safety"]["hip_pose_rate_cdps"]
     assert h.m.now - t0 == pytest.approx(hips_s * 1000 + L["reflex"]["motor_enable_off_after_sit_ms"], abs=20)
     e = h.posture("SIT")                                                # already seated: done at once
     assert h.reason(e) == "DONE" and e["a"] == PO["SIT"]
@@ -340,13 +431,18 @@ def test_posture_tuck_and_what_ends_it():
     h.stand()
     e = h.posture("TUCK")
     assert e["a"] == PO["TUCK"] and e["mask"] == HW | NECK_HEAD and h.posture_name() == "TUCK"
-    assert h.m.cmd[:5] == [float(x) for x in L["poses"]["tuck_cdeg"][:5]]
+    assert h.m.cmd[:5] == [float(x) for x in L["safety"]["pose_tuck_cdeg"]]
     h.run(300)
     assert not h.m.motor_enable and h.posture_name() == "TUCK"
     h.joint_move({5: 1000})
     assert h.posture_name() == "TUCK"                                   # the tail does not end a tuck
-    h.joint_move({2: 0})
-    assert h.posture_name() == "SIT"
+    # revision B (8.4): the tuck is outside the envelope, so a JOINT_MOVE on N1 to H3 is refused with
+    # CURRENT_OUTSIDE (bit 8); only POSTURE SIT, STOP or a lost link bring the neck back
+    assert h.joint_move({2: 0}) == ("ERR_OUT_OF_ENVELOPE", 1 << 8)
+    assert h.posture_name() == "TUCK" and h.m.cmd[:5] == [float(x) for x in L["safety"]["pose_tuck_cdeg"]]
+    e = h.posture("SIT")                                                # no lease needed
+    assert h.reason(e) == "DONE" and e["a"] == PO["SIT"] and e["mask"] & NECK_HEAD == NECK_HEAD
+    assert h.posture_name() == "SIT" and h.m.cmd[:5] == [float(x) for x in L["safety"]["pose_rest_cdeg"]]
 
 
 def test_stand_abandoned_when_intent_or_lease_runs_out():
@@ -394,7 +490,7 @@ def test_stop_always_works_and_sits():
     h.run(600, renew=WHEELS | H1)
     assert h.ack("STOP") == ("OK", 0)
     assert {h.reason(e) for e in h.ends()[-2:]} == {"STOPPED"} and h.m.lease_mask == 0
-    assert h.ack("WHEEL_MOVE", distance_mm=10, turn_cdeg=0, speed_mm_s=100, yaw_rate_dps=90, flags=0,
+    assert h.ack("WHEEL_MOVE", distance_mm=10, turn_cdeg=0, speed_mm_s=100, yaw_rate_dps=M["yaw_rate_dps"], flags=0,
                  ttl_ms=250)[0] in ("ERR_POSTURE", "ERR_NO_LEASE")
     h.run_until(lambda: h.posture_name() == "SIT")
     h.hb = False
@@ -430,32 +526,37 @@ def test_wheel_move_protocol_example_60_cm():
     assert res == ("OK", 0) and (h.reason(e), e["a"], e["b"], e["mask"]) == ("DONE", 600, 0, WHEELS)
     assert 3300 <= e["t_ms"] - t0 <= 3450                                # "about 3.4 s"
     assert s["v_max"] == pytest.approx(200, abs=0.01) and s["acc"] <= 600.01 and s["dec"] <= 600.01
-    assert h.m.odom_x == pytest.approx(600, abs=0.01)
+    assert h.m.odom_x == pytest.approx(600, abs=1)                       # firmware trapezoid: under 1 mm past
 
 
 def test_wheel_speed_caps_by_direction_and_floor():
     h = H()
     h.stand()
-    res, e, s = _drive(h, distance=900, speed=350)
-    assert res == ("OK", 0) and s["v_max"] == pytest.approx(350, abs=0.01)   # floor confirmed ahead
-    h.sim(depth_floor_mm=299)
-    res, e, s = _drive(h, distance=300, speed=350)
-    assert res == ("OK_CLAMPED", 1) and s["v_max"] == pytest.approx(200, abs=0.01)
-    res, e, s = _drive(h, distance=-300, speed=350)
-    assert res == ("OK_CLAMPED", 1) and s["v_min"] == pytest.approx(-100, abs=0.01) and e["a"] == -300
+    fast, slow, rev = M["wheel_speed_fwd_confirmed_mm_s"], M["wheel_speed_fwd_mm_s"], M["wheel_speed_rev_mm_s"]
+    assert (fast, slow, rev, M["yaw_rate_dps"]) == (250, 200, 50, 65)   # revision B
+    res, e, s = _drive(h, distance=900, speed=fast)
+    assert res == ("OK", 0) and s["v_max"] == pytest.approx(fast, abs=0.01)   # floor confirmed ahead
+    h.sim(depth_floor_mm=M["floor_confirm_mm"] - 1)
+    h.run(2 * L["safety"]["cliff_sample_period_ms"])                    # two depth frames (10 ms apart)
+    res, e, s = _drive(h, distance=300, speed=fast)
+    assert res == ("OK_CLAMPED", 1) and s["v_max"] == pytest.approx(slow, abs=0.01)
+    res, e, s = _drive(h, distance=-300, speed=fast)
+    assert res == ("OK_CLAMPED", 1) and s["v_min"] == pytest.approx(-rev, abs=0.01)
+    assert abs(e["a"] + 300) <= 1
     res, e, s = _drive(h, turn=-18000)
-    assert res == ("OK", 0) and e["b"] == -18000 and s["w_max"] == pytest.approx(90, abs=0.01)
-    assert s["acc"] <= 600.01 and abs(h.m.heading) == pytest.approx(180, abs=0.01)
+    assert res == ("OK", 0) and abs(e["b"] + 18000) <= 50 and s["w_max"] == pytest.approx(M["yaw_rate_dps"], abs=0.01)
+    assert s["acc"] <= M["wheel_accel_mm_s2"] + 0.01 and abs(h.m.heading) == pytest.approx(180, abs=0.5)
 
 
 def test_floor_no_longer_confirmed_lowers_the_cap_without_a_message():
     h = H()
     h.stand()
-    h.wheel_move(distance=1000, speed=350)
-    h.run_until(lambda: h.m.v_body > 349, renew=WHEELS, lease=HW)
+    fast = M["wheel_speed_fwd_confirmed_mm_s"]
+    h.wheel_move(distance=1000, speed=fast)
+    h.run_until(lambda: h.m.v_body > fast - 1, renew=WHEELS, lease=HW)
     h.sim(depth_floor_mm=100)
     h.run(400, renew=WHEELS, lease=HW)
-    assert h.m.v_body == pytest.approx(200, abs=0.01) and not h.ends()[1:]
+    assert h.m.v_body == pytest.approx(M["wheel_speed_fwd_mm_s"], abs=0.01) and not h.ends()[1:]
 
 
 def test_wheel_commands_need_a_standing_posture():
@@ -475,19 +576,25 @@ def test_wheel_velocity_run_intent_and_travel_cap():
     assert vel(150) == ("OK", 0)
     first_seq = h.sseq
     h.run(200)
-    assert vel(350, 9000) == ("OK", 0)                                  # replaces the set-point
+    fast = M["wheel_speed_fwd_confirmed_mm_s"]
+    assert vel(fast, M["yaw_rate_dps"] * 100) == ("OK", 0)             # replaces the set-point
+    t1, n0 = h.m.now, len(h.ends())
     h.run(240)
     assert len(h.m.motions) == 1 and h.m.w_body > 0
-    h.run(20)
+    # revision B: an intent expiry is a planned stop (ramp of planned_stop_ramp_ms); MOTION_END comes at rest
+    h.run_until(lambda: len(h.ends()) > n0)
     e = h.ends()[-1]
     assert h.reason(e) == "INTENT_EXPIRED" and e["cmd_seq"] == first_seq and e["a"] > 0 and e["b"] > 0
-    h.run(500)
-    assert h.m.v_body == 0
-    # travel cap: keep asking for 350 mm/s; the run ends by itself before 1000 mm
+    assert h.m.v_body == 0 and h.m.w_body == 0
+    ramp = L["safety"]["planned_stop_ramp_ms"]
+    # the deceleration rises to 2000 mm/s2 over the ramp (sheds 200 mm/s), then sheds the rest (under
+    # 200 mm/s more at these speeds) in at most 100 ms
+    assert M["intent_ttl_max_ms"] + ramp <= h.m.now - t1 <= M["intent_ttl_max_ms"] + ramp + 100 + 2 * TICK
+    # travel cap: keep asking for the top speed; the run ends by itself before 1000 mm
     x0, n = h.m.odom_x, len(h.ends())
     h.m.heading = 0.0
     while len(h.ends()) == n:
-        vel(350)
+        vel(fast)
         h.run(100, lease=HW)
     assert h.reason(h.ends()[-1]) == "TRAVEL_CAP"
     h.run(500, lease=HW)
@@ -503,6 +610,7 @@ def test_refused_velocity_frame_does_not_refresh_the_run():
     h.stand()
     vel = lambda v: h.ack("WHEEL_VELOCITY", v_mm_s=v, yaw_rate_cdps=0, flags=0, ttl_ms=250)
     vel(100)
+    n0 = len(h.ends())
     h.run(100)
     h.sim(bits=["TOUCH_BACK"])                                          # no tick yet: the bit is not set
     h.m.inh_tilt = True                                                 # force a blocking inhibit
@@ -510,31 +618,49 @@ def test_refused_velocity_frame_does_not_refresh_the_run():
     h.m.inh_tilt = False
     h.sim(bits=[])
     h.run(160)
-    assert h.reason(h.ends()[-1]) == "INTENT_EXPIRED"
+    # the refused frame did not renew: the intent ran out 250 ms after the first frame and the planned
+    # stop has begun (revision B: MOTION_END follows at rest)
+    assert len(h.ends()) == n0 and h.m.motions[0].ending == RE["INTENT_EXPIRED"]
+    h.run_until(lambda: len(h.ends()) > n0)
+    assert h.reason(h.ends()[-1]) == "INTENT_EXPIRED" and h.m.v_body == 0
 
 
 # ------------------------------------------------------------------ knock, lights
 
 def test_knock_only_when_seated_with_a_surface():
+    S = L["safety"]
+    frame_ms = S["cliff_sample_period_ms"]                              # depth frames every 10 ms
     h = H()
     h.lease(NECK_HEAD)
     h.sim(depth_floor_mm=100)
+    h.run(frame_ms)
     assert h.ack("KNOCK", taps=2, ttl_ms=250) == ("ERR_NO_SURFACE", 100)
+    h.sim(depth_floor_mm=S["knock_surface_min_mm"] - 1)
+    h.run(frame_ms)
+    assert h.ack("KNOCK", taps=2, ttl_ms=250) == ("ERR_NO_SURFACE", S["knock_surface_min_mm"] - 1)
     h.sim(depth_floor_mm=65535)
+    h.run(frame_ms)
     assert h.ack("KNOCK", taps=2, ttl_ms=250) == ("ERR_NO_SURFACE", 65535)
     h.sim(depth_floor_mm=1000)
+    h.run(frame_ms)
     assert h.ack("KNOCK", taps=3, ttl_ms=250) == ("OK", 0)
-    lows = 0
-    prev = h.m.cmd[1]
-    going_down = False
+    # revision B profile (8.7): approach 4 deg short of the knock pose, N1 alone on at 10 deg/s, press
+    # at most 3 deg past contact and never past env_n1_max (73 deg), lift N1 back, repeat, then rest
+    press_to = min(S["pose_knock_cdeg"][0] + S["knock_press_cdeg"], S["env_n1_max_cdeg"])
+    presses, n1_top, prev, fastest_up = 0, -1e9, h.m.cmd[0], 0.0
     while not h.ends():
         h.run(TICK, renew=NECK_HEAD, lease=NECK_HEAD)
-        if h.m.cmd[1] == L["poses"]["knock_cdeg"][1] and prev != h.m.cmd[1]:
-            lows += 1
-        prev = h.m.cmd[1]
+        n1 = h.m.cmd[0]
+        if n1 == press_to and prev != n1:
+            presses += 1
+        if n1 > S["pose_knock_cdeg"][0] - S["knock_approach_cdeg"] and n1 > prev:
+            fastest_up = max(fastest_up, (n1 - prev) / TICK * 10)        # deg/s past the approach point
+        n1_top = max(n1_top, n1)
+        prev = n1
     e = h.ends()[-1]
-    assert (h.reason(e), e["a"], e["mask"]) == ("DONE", 3, NECK_HEAD) and lows == 3
-    assert h.m.cmd[:5] == [float(x) for x in L["poses"]["neck_rest_cdeg"][:5]]
+    assert (h.reason(e), e["a"], e["mask"]) == ("DONE", 3, NECK_HEAD) and presses == 3
+    assert n1_top <= S["env_n1_max_cdeg"] and fastest_up <= S["knock_approach_dps"] + 1e-6
+    assert h.m.cmd[:5] == [float(x) for x in S["pose_rest_cdeg"]]
     h.stand()
     h.lease(NECK_HEAD)
     assert h.ack("KNOCK", taps=1, ttl_ms=250) == ("ERR_POSTURE", PO["STAND"])
@@ -589,7 +715,7 @@ def test_cliff_bit_blocks_only_its_direction_and_clears():
     assert h.ack("POSTURE", pose=POSE["STAND"], flags=0, ttl_ms=250) == ("OK", 0)   # standing is not blocked
     h.run_until(lambda: h.posture_name() == "STAND", renew=HW, lease=HW)
     assert h.wheel_move(distance=100) == ("ERR_INHIBIT", INH["CLIFF_BOW"])
-    assert h.wheel_move(distance=-50, speed=100)[0] == "OK"
+    assert h.wheel_move(distance=-50, speed=M["wheel_speed_rev_mm_s"])[0] == "OK"
     h.run(1500, renew=WHEELS, lease=HW)
     h.sim(cliff_mm=[0, 0, 0, 67])                                       # stern trigger standing is 41.8 mm
     h.run(20)
@@ -603,12 +729,13 @@ def test_table_edge_in_the_world_stops_the_robot_on_the_table():
     world = World(table=(-300, 500, -400, 400))
     h = H(world=world)
     h.stand()
-    h.wheel_move(distance=1000, speed=350)
+    fast = M["wheel_speed_fwd_confirmed_mm_s"]
+    h.wheel_move(distance=1000, speed=fast)
     seen = 0.0
     while not h.events("REFLEX"):
         h.run(TICK, renew=WHEELS, lease=HW)
         seen = max(seen, h.m.v_body)
-    assert seen <= 350.01 and h.reason(h.events("REFLEX")[-1]) == "CLIFF"
+    assert seen <= fast + 0.01 and h.reason(h.events("REFLEX")[-1]) == "CLIFF"
     h.run_until(lambda: h.m.rsit is None)
     # the wheel contact (the axle, odometry origin) is still on the table, and so is the tail
     assert h.m.odom_x < 500 - 5 and h.posture_name() == "SIT"
@@ -628,7 +755,7 @@ def test_bumper_stops_forward_motion_without_sitting():
     assert h.m.v_body == 0 and h.posture_name() == "STAND" and h.m.rsit is None
     h.lease(HW)
     assert h.wheel_move(distance=50) == ("ERR_INHIBIT", INH["BUMPER"])
-    assert h.wheel_move(distance=-50, speed=100)[0] == "OK"
+    assert h.wheel_move(distance=-50, speed=M["wheel_speed_rev_mm_s"])[0] == "OK"
     h.sim(bits=[])
     h.run(TICK)
     assert not h.m.inhibit & INH["BUMPER"]
@@ -643,7 +770,8 @@ def test_tilt_needs_100_ms_then_sits_and_clears_after_1_s():
     h.run(2 * TICK)
     assert h.m.inhibit & INH["TILT"] and h.m.rsit is not None
     r = h.events("REFLEX")[-1]
-    assert (h.reason(r), r["a"], r["mask"]) == ("TILT", 1501, 0)
+    # the reflex sit takes HIPS and WHEELS: REFLEX mask = the resources it stopped or took (table 15)
+    assert (h.reason(r), r["a"], r["mask"]) == ("TILT", 1501, HW)
     h.sim(pitch_err_cdeg=0, roll_err_cdeg=0)
     h.run(L["reflex"]["tilt_clear_ms"] - 2 * TICK)
     assert h.m.inhibit & INH["TILT"]
@@ -733,9 +861,10 @@ def test_thermal_ladder():
     h.run(TICK)
     e = h.events("THERMAL_STEP")[-1]
     assert (e["a"], e["b"], e["mask"]) == (TH["SLOW"], 55, HIPS) and h.m.inhibit & INH["THERMAL_SLOW"]
-    assert h.wheel_move(distance=600, speed=200) == ("OK_CLAMPED", 1)   # caps halved: 350 / 2 with floor confirmed
+    half = M["wheel_speed_fwd_confirmed_mm_s"] * M["thermal_slow_pct"] / 100    # 250 / 2 with floor confirmed
+    assert h.wheel_move(distance=600, speed=200) == ("OK_CLAMPED", 1)
     h.run(1500, renew=WHEELS, lease=HW)
-    assert h.m.v_body == pytest.approx(175, abs=0.01)
+    assert h.m.v_body == pytest.approx(half, abs=0.01)
     t0 = h.m.now
     h.joint_move({2: 6000})
     n = len(h.ends())
@@ -821,7 +950,8 @@ def test_battery_critical_cuts_the_rails():
 def test_body_without_glide_is_a_seated_talker(body, btype, ident):
     h = H(hello=False, body=body)
     f = h.hello()[1]
-    assert (f["body_type"], f["identity_status"], f["limits_crc32"]) == (btype, ident, 0x76DA83AB)
+    assert codec.limits_crc32(L, btype) == 0x44414F60                   # revision B, bodies other than GLIDE
+    assert (f["body_type"], f["identity_status"], f["limits_crc32"]) == (btype, ident, 0x44414F60)
     assert bool(h.m.inhibit & INH["BODY_UNKNOWN"]) == (ident != 0)
     h.lease(0xFF)
     assert h.ack("POSTURE", pose=POSE["STAND"], flags=0, ttl_ms=250) == ("ERR_UNSUPPORTED_BODY", btype)
@@ -833,7 +963,10 @@ def test_body_without_glide_is_a_seated_talker(body, btype, ident):
     e = h.posture("SIT")
     assert h.reason(e) == "DONE" and e["a"] == PO["SIT"]
     e = h.posture("TUCK")
-    assert e["mask"] == NECK_HEAD and h.posture_name() == "TUCK"
+    # 8.4 table: POSTURE TUCK uses HIPS, WHEELS and N1 to H3 on every body (the C++ controller reports
+    # the same mask); on a body without GLIDE only the neck moves
+    assert e["mask"] == HW | NECK_HEAD and h.posture_name() == "TUCK"
+    assert h.m.cmd[:5] == [float(x) for x in L["safety"]["pose_tuck_cdeg"]]
     h.run(30000)
     assert not h.m.motor_enable and not any(x["name"] == "REFLEX" for x in h.m.event_log)
     assert h.cmd("GET_JOINT_LIMITS", joint=6)[1]["present"] == 0
@@ -1064,7 +1197,9 @@ def test_state_change_carries_the_reason_of_its_cause():
     h.stand()
     h.wheel_move(distance=500)
     n = len(h.m.event_log)
-    h.run(400)                                                          # no RENEW: the intent runs out
+    # no RENEW: the intent runs out after 250 ms; revision B makes that a planned stop, so MOVING ends
+    # when the wheels are at rest
+    h.run_until(lambda: h.state() == "READY")
     ch = h.events("STATE_CHANGE", n)
     assert ch and h.reason(ch[-1]) == "INTENT_EXPIRED"
     n = len(h.m.event_log)

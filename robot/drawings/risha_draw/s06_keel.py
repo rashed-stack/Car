@@ -1,5 +1,5 @@
 """Sheet 06: keel interface."""
-from .draft import Sheet, View, V, S, MIN_FONT, tw
+from .draft import Sheet, View, V, S, MIN_FONT, tw, ev as spec_ev
 from .partview import draw_parts
 
 K = 'S["keel_interface"]'
@@ -21,10 +21,15 @@ def build():
         sh.circle(p[0], p[1], 2.25, "acc")
         sh.cross(p[0], p[1], 4)
     num = m["numbers"]
-    # dowels
-    pr, ps = tv((num["dowel_x_mm"][0], 0)), tv((num["dowel_x_mm"][1], 0))
-    sh.circle(pr[0], pr[1], 2.0, "acc")
-    sh.path("M%.2f %.2f h3 a2 2 0 0 1 0 4 h-3 a2 2 0 0 1 0 -4 Z" % (ps[0] - 1.5, ps[1] - 2), "acc")
+    # dowels: the round hole and the slot are drawn as cut in the CAD plate (review fix M5), not from the spec numbers
+    fh = 'CADF("keel_plate_core", "dowel hole x %+g")' % num["dowel_x_mm"][0]
+    fs = 'CADF("keel_plate_core", "dowel slot x %+g")' % num["dowel_x_mm"][1]
+    oh, os_ = spec_ev(fh)["cad_opening"], spec_ev(fs)["cad_opening"]
+    pr, ps = tv(tuple(oh["centre_xy"])), tv(tuple(os_["centre_xy"]))
+    sh.circle(pr[0], pr[1], oh["size_xy"][0] / 2 * k, "acc")
+    sl_, sw_ = os_["size_xy"][0] * k, os_["size_xy"][1] * k
+    sh.path("M%.2f %.2f h%.2f a%.2f %.2f 0 0 1 0 %.2f h%.2f a%.2f %.2f 0 0 1 0 %.2f Z"
+            % (ps[0] - (sl_ - sw_) / 2, ps[1] - sw_ / 2, sl_ - sw_, sw_ / 2, sw_ / 2, sw_, -(sl_ - sw_), sw_ / 2, sw_ / 2, -sw_), "acc")
     # connector window and pin positions (revision B numbers)
     cw_, ch_, cxw, cyw = num["connector_window_mm"]
     c = tv((cxw, cyw))
@@ -42,21 +47,27 @@ def build():
     sh.dim(tv((48, -32)), tv((-48, -32)), tv((0, -32))[1] - 14, V('P("keel_plate_core")["bbox_mm"][0]'))
     sh.dim(tv((-48, 32)), tv((-48, -32)), tv((-48, 0))[0] + 16, V('P("keel_plate_core")["bbox_mm"][1]'), "v")
     # bolt pattern
-    sh.dim(tv((40, -25)), tv((-40, -25)), tv((0, -32))[1] - 7, V(K + '["mechanical"]["bolt_pattern_mm"]["x"]'))
-    sh.dim(tv((-40, 25)), tv((-40, -25)), tv((-48, 0))[0] + 8, V(K + '["mechanical"]["bolt_pattern_mm"]["y"]'), "v")
+    # review fix M10: each dimension also carries the same feature measured on the CAD plate (data-cad)
+    def hole(x, y):
+        return 'CADF("keel_plate_core", "M4 (%+g, %+g)")["cad_opening"]["centre_xy"]' % (x, y)
+    bx, by_ = pos[-1]
+    sh.dim(tv((40, -25)), tv((-40, -25)), tv((0, -32))[1] - 7, V(K + '["mechanical"]["bolt_pattern_mm"]["x"]',
+           cad="%s[0] - %s[0]" % (hole(-bx, by_), hole(bx, by_))))
+    sh.dim(tv((-40, 25)), tv((-40, -25)), tv((-48, 0))[0] + 8, V(K + '["mechanical"]["bolt_pattern_mm"]["y"]',
+           cad="%s[1] - %s[1]" % (hole(bx, -by_), hole(bx, by_))), "v")
     # dowels from centre
     dw = K + '["mechanical"]["numbers"]["dowel_x_mm"][0]'
     dws = 'abs(%s["mechanical"]["numbers"]["dowel_x_mm"][1])' % K
-    sh.dim(pr, tv((0, 0)), tv((0, 32))[1] + 10, V(dw))
-    sh.dim(tv((0, 0)), ps, tv((0, 32))[1] + 10, V(dws))
+    sh.dim(pr, tv((0, 0)), tv((0, 32))[1] + 10, V(dw, cad=fh + '["cad_opening"]["centre_xy"][0]'))
+    sh.dim(tv((0, 0)), ps, tv((0, 32))[1] + 10, V(dws, cad='abs(%s["cad_opening"]["centre_xy"][0])' % fs))
     sh.dim(tv((0, cyw)), tv((0, 0)), tv((48, 0))[0] - 8, V(K + '["mechanical"]["numbers"]["connector_window_mm"][3]'), "v")
     # leaders
     p = tv(pos[0])
     sh.leader(p[0] + 1.6, p[1] - 1.6, p[0] + 12, tv((0, 32))[1] + 22, "4x M4 tapped (core plate); 4.5 clearance (undercarriage plate)", width=None)
     sh.leader(pr[0], pr[1] + 2, 26, tv((0, -32))[1] - 22, None, val=V(K + '["mechanical"]["numbers"]["dowel_d_mm"]', "Ø{} dowel, round hole x = +%g" % num["dowel_x_mm"][0]), anchor="start")
-    sh.leader(ps[0], ps[1] + 2, ps[0] + 6, tv((0, -32))[1] - 22, None, val=V(K + '["mechanical"]["numbers"]["dowel_d_mm"]', "Ø{} dowel, slot x = %g" % num["dowel_x_mm"][1]), anchor="start")
+    sh.leader(ps[0], ps[1] + 2, ps[0] + 6, tv((0, -32))[1] - 22, None, val=V(K + '["mechanical"]["numbers"]["dowel_d_mm"]', "Ø{} slot x = %g, %g x %g, closed" % (num["dowel_x_mm"][1], round(os_["size_xy"][0], 1), round(os_["size_xy"][1], 1))), anchor="start")
     sh.leader(c[0] + 12, c[1] + 3, c[0] + 40, c[1] + 13, None, val=V(K + '["mechanical"]["connector_window"]', "window {}"))
-    sh.view_label(tv.ox, 136, "KEEL PLATE, CORE, FROM ABOVE", "1:1. Outline, lightening windows and M3 holes from the CAD (design choices)")
+    sh.view_label(tv.ox, 136, "KEEL PLATE, CORE, FROM ABOVE", "1:1. Outline, holes, slot, lightening windows from the CAD; dimensions checked against it")
     # ---- edge view (side from left), 1:1, offset below
     ev = View("side_left", 92, 219, 1.0)
     zk = ki["plane_z_mm"]["glide_sitting"]

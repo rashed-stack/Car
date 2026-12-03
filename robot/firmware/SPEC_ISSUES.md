@@ -127,6 +127,7 @@ Each entry: what is unclear, the reading taken (always the safer one), and where
 - **B-14. End of wheel posture compensation.** When a sit or stand ends, the compensation speed is
   brought to 0 at the 2000 mm/s2 brake rate (a "settle" stop), without the emergency-stop flag. The
   spec gives no rate for this.
-- **B-15. Brain-lost margin.** The measured worst case is 1404.8 ms over TCP and 1395 ms in the
-  simulation, against 1500 ms. That leaves 95 to 105 ms. See VERIFICATION.md section 6 for where the
+- **B-15. Brain-lost margin.** The measured worst case is 1404.5 ms over TCP and 1395 ms in the
+  simulation (20 runs each, from the last heartbeat), against 1500 ms. That leaves 95.5 to 105 ms. The
+  spec's own budget (1283 ms from detection, plus 100 ms to detect) already leaves only 117 ms. See VERIFICATION.md section 6 for where the
   time goes. No limit was changed.

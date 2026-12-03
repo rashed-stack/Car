@@ -10,6 +10,7 @@ Entries 1 to 8 change what the robot can do or how it looks and need a decision.
 
 **1. Head pitch (H2) has no free travel at envelope level.**
 *Revision B: Resolved in revision B, rows M1, M2 and M3 (H2 servo turned rearward, H3 moved forward, head ranges H2 -30 to +35 and H3 -20 to +20). This run: head sweep 350 of 350 poses free; purchased-part overlaps 0.*
+*Reopened by the engineering review (finding M2): the revision B sweep left out the wrist bracket and head cradle and ignored overlaps under 50 mm3. With them in and the contact rule of review fix M4, the H2 servo body meets the H3 servo body beyond H2 -20 and +22.5 deg. Spec proposal P2 in `review/body/SPEC_CHANGES_PROPOSED.md` (entry E2 below).*
 
 The H2 servo box (`servo_H2_head_pitch`, x 27 to 47) and the H3 servo box (`servo_H3_head_roll`, x 47 to 73) share the face x = 47. The H2 body is on the neck side, so it turns about its own shaft relative to the head, and its corners enter the H3 box at once. Sweep result with the other joints at zero: free at 0 deg only (2.5 deg steps); 77 mm3 of overlap at -2.5 deg, 67 mm3 at +2.5 deg, 2,619 mm3 at -45 deg. The boxes also leave no axial room for the H1 horn (H1 top z = 215.0, H2 bottom z = 215.5) or the H3 horn. The audit's own note says the head was checked as boxes only; this is the result of sweeping them.
 Used: boxes as specified; 0.5 mm markers drawn in place of the H1 and H3 horns. The head needs repacking (move H3 forward or the pitch axis back) before the stated -45 to +40 deg range means anything.
@@ -34,6 +35,7 @@ Used: slot for N1 -50 to +45 deg (`collar_slot_n1_range_deg`), covered by a knit
 
 **5. Camera module and microphone board do not fit inside the 120 x 98 x 84 egg.**
 *Revision B: Resolved in revision B, rows M6, M7 and M8 (split camera module, microphone board 5 mm lower, amplifier and hub stood on edge). This run: 0 internal parts outside their shell; the cutaway renders show nothing outside the head.*
+*Reopened by the engineering review (finding M3): the microphone board passed through the eye turrets, the crown wall and the crest pocket; the 50 mm3 threshold hid part of it. The turrets and crest pocket are now trimmed around it; the crown wall overlap (275 mm3) is a spec conflict, proposal P3 (entry E3 below).*
 
 `camera_module` (10 x 32 x 32 at 84, 0, 262) reaches z = 278; the egg surface at x = 84 is at about z = 265. 59% of the box (6,085 mm3) is outside the head. `mic_array` (65 diameter x 8 at z 272 to 280) has 13% (3,420 mm3) outside the crown, even with the fuller cross-section used here (superellipse exponent 2.4; a true ellipse is worse).
 Used: both at their spec positions. The exterior renders hide internal parts; the cutaway renders show both boards sticking out. In the tall pose the camera box is the highest point of the model.
@@ -100,6 +102,7 @@ Used: positive H2 looks up, as the text says (`risha_cad/kin.py`, `SIGN["H2"] = 
 
 **19. Hip servo against the hull wall.** The hip servo's outer face is at y = 49.5 and the swing arm starts at y = 50, so there is no room for a hull wall between them. Used: a window in the swing-arm recess wall the size of the servo body.
 *Revision B: Still open; a CAD choice, not a spec change (CHANGES.md part 2, "Not resolved"; AUDIT section 5).*
+*Engineering review (findings M1 and M4): the hip servo envelopes also sit over the front keel screws (no driver access) and stick out of the hull side by 0.5 mm3. Spec proposals P1 and P7 (entries E1 and E4 below).*
 
 
 ## Gaps filled with CAD choices
@@ -133,3 +136,32 @@ Safer reading used: the 406 / 392 figures are treated as unconfirmed, and nothin
 Safer reading used: the torque checks at 2.66 kg are 20 g heavier than revision B and so slightly conservative; they are left as they are. Nothing in the CAD depends on these texts. The documentation builder should update the wording.
 
 **B6. Wade parts that the envelope model does not draw.** `hip_cross_left` and `hip_cross_right` (12 g each) have spec boxes but are not drawn; the hip servos and yokes around them are. Not a spec issue; noted so the 24-part count is not read as the whole kit.
+
+
+## Engineering review fixes (findings M1 to M11)
+
+The CAD package was fixed against the engineering review in `review/body/` (findings M1 to M11). What the package could fix, it fixed: see `review/body/FIXES-engineering.md`. The items below need a spec change. Each one is proposed in `review/body/SPEC_CHANGES_PROPOSED.md` (P1 to P10), and `check.py` reports it as a WARN naming the proposal (`params.json`, `known_spec_conflicts`) until the spec owner decides. Nothing in `design/` was edited.
+
+**E1. Front keel screws cannot be reached (M1, proposal P1).** The 8 mm driver column from under the tub at (+40, +/-25) runs through the hip servo envelopes (1253 mm3 each). The rear pair is now reachable: the tub floor and battery liner have access holes, and the torso frame has screw-tip reliefs. Proposed: front bolts at (+40, +/-8) and the boost board turned and moved forward.
+
+**E2. H2 head pitch is free only from -20 to +22.5 deg (M2, proposal P2).** The spec range is -30 to +35 deg, and the keep-out envelope is -28 to +33 deg. The limit is the H2 servo body against the H3 servo body: 24.9 mm3 at -30 deg and 27.3 mm3 at +35 deg. At +35 deg the upper link also meets the speaker chamber. Six of the 15 expressive poses (look_up, look_down, sleepy_droop, preen_left, preen_right, knock) are blocked by the H3 servo, and `keepout.py check` now finds blocked samples at the H2 corners of the envelope. Proposed: H2 range -20 to +22 deg, with the keep-out envelope and the expressive poses clamped to -18 to +20 deg. A test build with this proposal applied gives 15 of 15 poses free and a clean head sweep. Moving H3 forward was also tested and rejected: H3 then cuts into the bill core.
+
+**E3. Microphone board against the crown wall (M3, proposal P3).** The board at (36, 0, 271) is 65 mm across and cuts the head_shell_upper crown wall (275 mm3). It also touches the speaker chamber (14 mm3) and the crest blade at the 5 deg detent (23 mm3). Proposed: a 56 mm board at x 38.5, which leaves 5.5 mm3 (0.18 mm deep) still to be settled.
+
+**E4. Same-link overlaps the 50 mm3 threshold hid (M4, proposals P4 to P7).** All of these were hidden by the old threshold:
+
+| Part | Against | Overlap | Proposal |
+|---|---|---|---|
+| fan_and_duct | torso shell | 340.7 mm3 | P4 |
+| servo_T1_tail | torso shell | 143.3 mm3, and 13.4 mm3 outside the shell | P4 |
+| glide_board | tub wall | 189.6 mm3 | P5 |
+| depth_sensor | torso shell | 126.3 mm3, and 43.5 mm3 outside the shell | P6 |
+| hip servos | hull side | 0.5 mm3 outside the hull | P7 |
+
+Overlaps caused by CAD parts were fixed in the model: bumper/switches, fender/cliff sensors, skeg/cliff sensors, tub/liner, tub/battery, head shell/H3, and shell/crest pin.
+
+**E5. Sitting side tip is 21.5 deg, not 22.7 (M11, proposal P8).** 22.7 deg holds only with the tail wheel as a point on the centreline. On its worst roller row (y +/-6.5 mm) the figure is 21.5 deg with the spec centre of mass, and 21.4 deg with the CAD's. It still meets the 20 deg rule.
+
+**E6. Fender mass (M7, proposal P9).** With the walls raised to a printable 1.8 mm minimum, the fenders estimate 19.2 g each against 14 g in the spec.
+
+**E7. Head width across the eyes (M10, proposal P10).** The eye domes measure 114.7 mm across and the shell's eye turrets 118.6 mm, against "about 114" and "up to 8 mm proud". The drawings now dimension the CAD features and warn.

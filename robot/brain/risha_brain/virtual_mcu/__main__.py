@@ -10,6 +10,7 @@ import argparse
 import asyncio
 
 from ..link.codec import DEFAULT_TCP_PORT
+from ..paths import load_limits
 from .core import VirtualMCU, World
 from .server import VirtualMCUServer
 
@@ -27,7 +28,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--body", choices=("glide", "wade", "none", "unknown"), default="glide")
     p.add_argument("--dev-jumper", action="store_true")
-    p.add_argument("--boot-ms", type=int, default=0, help="time spent in BOOT after start")
+    p.add_argument("--boot-ms", type=int, default=load_limits()["link"]["host_boot_ms"],
+                   help="time spent in BOOT after start (default: the host build's host_boot_ms, 300)")
     p.add_argument("--table", type=lambda t: _floats(t, 4), metavar="X0,X1,Y0,Y1",
                    help="table edges in mm; the robot starts at 0,0 facing +x")
     p.add_argument("--pad", type=lambda t: _floats(t, 2), metavar="X,Y", help="charging pad centre in mm")

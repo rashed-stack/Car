@@ -50,6 +50,25 @@ async def test_tcp_hello_limits_telemetry_and_heartbeat():
         await server.close()
 
 
+async def test_heartbeat_gaps_are_measured_against_the_80_ms_rule():
+    """Spec safety_limits.brain_heartbeat.jitter_rule: gaps under heartbeat_gap_max_ms = 80 ms. The
+    link measures every gap; a late one is counted (hb_late) and logged, not hidden."""
+    assert codec.CONSTANTS["heartbeat_gap_max_ms"] == 80
+    server, link = await _tcp()
+    try:
+        await link.connect()
+        await asyncio.sleep(0.6)
+        assert link.stats["hb_late"] == 0 and 0 < link.stats["hb_max_gap_ms"] < 80
+        t = link._last_hb
+        link._note_heartbeat(t + 0.079)                        # 79 ms: within the rule
+        assert link.stats["hb_late"] == 0
+        link._note_heartbeat(t + 0.079 + 0.080)                # 80 ms: not under 80, counted
+        assert link.stats["hb_late"] == 1 and link.stats["hb_max_gap_ms"] == pytest.approx(80, abs=0.01)
+    finally:
+        await link.close()
+        await server.close()
+
+
 async def test_out_of_range_fields_are_refused_before_sending():
     server, link = await _tcp()
     try:
@@ -182,7 +201,7 @@ async def test_boot_and_version_mismatch(monkeypatch):
         await link.close()
         await server.close()
     server, link = await _tcp()
-    server.mcu.proto_major = 2                                 # a spine from another major version
+    server.mcu.proto_major = codec.PROTO_MAJOR + 1             # a spine from another major version
     try:
         with pytest.raises(VersionMismatch):
             await link.connect()

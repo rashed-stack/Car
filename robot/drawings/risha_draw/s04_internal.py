@@ -113,9 +113,11 @@ def build():
     chk = {c["id"]: c for c in json.load(open(os.path.join(CAD, "out", "check-report.json")))["checks"]}
     ch = chk["speaker_chamber"]["data"]
     st = lambda i: chk[i]["status"]
-    notes = ["Positions are spec part boxes as modelled in cad/. Revision B fit, from the CAD check (cad/out/check-report.json): purchased parts overlap %s, "
-             "internal parts inside their shells %s, head sweep %s; speaker chamber %g cc inside its walls, %g cc after the driver, against %g cc in the spec."
-             % (st("interference_purchased"), st("containment"), st("sweep_head"), ch["gross_cc"], ch["net_cc"], ch["spec_cc"]),
+    nsc = len(chk["interference_spec"]["data"])
+    notes = ["Positions are spec part boxes as modelled in cad/. Fit from the CAD check (cad/out/check-report.json): unlisted overlaps %s; "
+             "%d overlaps placed by the spec itself %s (proposals in review/body/SPEC_CHANGES_PROPOSED.md); internal parts inside their shells %s; "
+             "head sweep %s; speaker chamber %g cc inside its walls, %g cc after the driver, against %g cc in the spec."
+             % (st("interference_all"), nsc, st("interference_spec"), st("containment"), st("sweep_head"), ch["gross_cc"], ch["net_cc"], ch["spec_cc"]),
              "The camera is a split module: a 10 mm lens head behind the brow aperture and a USB bridge board on the left inner wall (off the centre plane, not shown). "
              "The amplifier and head USB hub stand on edge on the right inner wall.",
              "The trunk cable has no solid; its route (dashed) follows the spec text: through the collar, both clutches and the hollow H1 horn to the head hub."]

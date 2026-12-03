@@ -188,7 +188,13 @@ class SimMicrophones:
         self.crest = crest
         self.last_voice: dict | None = None
 
-    def set_voice(self, bearing_deg: float, distance_m: float = 1.0):
+    DEFAULT_DISTANCE_M = 1.0
+
+    def set_voice(self, bearing_deg: float, distance_m: float | None = None):
+        """A new bearing. Without a distance the last known one is kept (a voice turn gives only a
+        bearing; it used to reset the distance to 1.0 m every turn), or 1.0 m if none is known."""
+        if distance_m is None:
+            distance_m = self.last_voice["distance_m"] if self.last_voice else self.DEFAULT_DISTANCE_M
         self.last_voice = {"bearing_deg": float(bearing_deg), "distance_m": float(distance_m), "t": _now()}
 
     def direction(self) -> dict | None:

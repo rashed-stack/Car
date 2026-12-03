@@ -82,7 +82,7 @@ async def stand(c: RawClient, pose: str = "STAND", flags: int = 0) -> Keeper:
     return k
 
 
-async def go(c: RawClient, distance_mm: int, turn_cdeg: int = 0, speed: int = 200, yaw: int = 90,
+async def go(c: RawClient, distance_mm: int, turn_cdeg: int = 0, speed: int = 200, yaw: int = 65,
              flags: int = 0, ttl: int = 250):
     return await c.cmd("WHEEL_MOVE", distance_mm=distance_mm, turn_cdeg=turn_cdeg, speed_mm_s=speed,
                        yaw_rate_dps=yaw, flags=flags, ttl_ms=ttl)
@@ -96,6 +96,45 @@ def _dedup(seq):
         if not out or out[-1] != x:
             out.append(x)
     return out
+
+
+HALF_TRACK_MM = 72.0          # limits.json bodies.glide.track_um / 2
+
+
+def wheel_rates(states: list[dict]) -> dict:
+    """Worst wheel-rim speed changes seen in STATE (100 Hz, controller clock).
+
+    Rim speed of each wheel = v -/+ yaw * half track. Returns the largest slowing and the largest
+    speeding-up of either rim in mm/s2 (a sign change counts as slowing: at most one STATE period
+    holds both parts), the peak |v| in mm/s and the peak |yaw| in deg/s. The rounding of the integer
+    mm/s in STATE is allowed for by `slack_mm_s` per step in the checks, not here."""
+    import math
+    worst_dec, worst_acc, at_dec = 0.0, 0.0, None
+    vmax = max((abs(s["wheel_v_mm_s"]) for s in states), default=0)
+    ymax = max((abs(s["wheel_yaw_cdps"]) for s in states), default=0) / 100.0
+    for p, q in zip(states, states[1:]):
+        dt = (q["t_ms"] - p["t_ms"]) / 1000.0
+        if dt <= 0:
+            continue
+        # The brake rule (8.1) is about deceleration the spine commands. With the wheels unpowered it
+        # does not apply: HELD (R14 lifts the wheels and switches them off), ESTOP (the button opens
+        # the motor rail in hardware), MOTOR_ENABLE low, or a WHEEL_BUS fault.
+        if q["state"] in (4, 7) or q["joint_pos_cdeg"][6] == NA or q["faults"] & (1 << 4):
+            continue
+        for sgn in (-1, 1):
+            a = p["wheel_v_mm_s"] + sgn * math.radians(p["wheel_yaw_cdps"] / 100.0) * HALF_TRACK_MM
+            b = q["wheel_v_mm_s"] + sgn * math.radians(q["wheel_yaw_cdps"] / 100.0) * HALF_TRACK_MM
+            step = abs(b - a) - 2.0            # 1 mm/s rounding on each STATE value
+            if step <= 0:
+                continue
+            rate = step / dt
+            if a * b < 0 or abs(b) < abs(a):
+                if rate > worst_dec:
+                    worst_dec, at_dec = rate, q["t_ms"]
+            else:
+                worst_acc = max(worst_acc, rate)
+    return {"max_slowing_mm_s2": round(worst_dec), "max_speedup_mm_s2": round(worst_acc),
+            "at_t_ms": at_dec, "peak_v_mm_s": vmax, "peak_yaw_dps": round(ymax, 2)}
 
 
 def summarize(c: RawClient, extra: dict | None = None) -> dict:
@@ -162,6 +201,7 @@ def summarize(c: RawClient, extra: dict | None = None) -> dict:
             if up and f["posture"] == 0 and f["joint_pos_cdeg"][6] == NA and "seated_motor_off" not in rx:
                 rx["seated_motor_off"] = f["t_ms"] - t_mark
         out["reactions"][label] = rx
+    out["wheel_rates"] = wheel_rates(st)
     if extra:
         out["obs"] = extra
     return out

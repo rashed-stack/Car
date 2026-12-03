@@ -2,25 +2,23 @@
  "id": "look",
  "title": "Look and speak",
  "expected": "look tool called, a spoken greeting",
- "observed": "tools=['look']; said: Sure, looking at you now. Hello there! I'm Risha, and I'm glad to see you this morning.",
+ "observed": "tools=['look']; said: Hello there.",
  "passed": true,
  "runner_error": null,
- "model": "claude-haiku-5-5",
- "total_s": 2.8,
- "first_ack_ms": 0.6,
- "first_tool_ms": 1252.7,
- "first_token_ms": 1145.3,
- "first_speech_ms": 1252.5,
- "cost_usd": 0.000549,
+ "model": "<role model>",
+ "total_s": 9.5,
+ "first_ack_ms": 0.8,
+ "first_tool_ms": 1192.7,
+ "first_token_ms": 1972.9,
+ "first_speech_ms": 1983.2,
+ "cost_usd": 0.00174,
  "loop_lags_ms": [],
  "extra": {},
  "turns": [
   {
-   "text": "Sure, looking at you now. Hello there! I'm Risha, and I'm glad to see you this morning.",
+   "text": "Hello there.",
    "spoken": [
-    "Sure, looking at you now.",
-    "Hello there!",
-    "I'm Risha, and I'm glad to see you this morning."
+    "Hello there."
    ],
    "tools": [
     {
@@ -28,31 +26,31 @@
      "input": {
       "target": "person"
      },
-     "t_start_ms": 1376.8,
-     "t_end_ms": 1421.9,
+     "t_start_ms": 1305.7,
+     "t_end_ms": 1361.7,
      "text": "Looking at the person, straight ahead.",
      "is_error": false,
      "image": false
     }
    ],
-   "ack_ms": 0.6,
-   "first_token_ms": 1145.3,
-   "first_tool_ms": 1252.7,
-   "first_speech_ms": 1252.5,
-   "end_ms": 2143.6,
+   "ack_ms": 0.8,
+   "first_token_ms": 1972.9,
+   "first_tool_ms": 1192.7,
+   "first_speech_ms": 1983.2,
+   "end_ms": 2000.6,
    "usage": {
     "input_tokens": 4,
-    "cache_creation_input_tokens": 766,
-    "cache_read_input_tokens": 9187,
-    "output_tokens": 172
+    "cache_creation_input_tokens": 7349,
+    "cache_read_input_tokens": 7178,
+    "output_tokens": 136
    },
-   "cost_usd": 0.00054907,
+   "cost_usd": 0.0017395800000000001,
    "num_turns": 2,
    "requests": 2,
    "interrupted": false,
    "local": null,
    "error": null,
-   "model": "claude-haiku-5-5"
+   "model": "<role model>"
   }
  ],
  "events": [
@@ -60,63 +58,53 @@
    "t": 0.0,
    "kind": "app_start",
    "persona": {
-    "prompt": "built-in default",
-    "expressions": "built-in names",
+    "prompt": "/home/user/Car/robot/persona/system_prompt.md",
+    "expressions": "/home/user/Car/robot/persona/expressions.json",
     "skills": [
-     "/root/.claude/skills"
+     "/home/user/Car/robot/persona/skills"
     ]
    },
    "mode": "product"
   },
   {
-   "t": 0.557,
+   "t": 7.394,
    "kind": "model_connected",
-   "ms": 556,
-   "model": "claude-haiku-5-5"
+   "ms": 7394,
+   "model": "<role model>"
   },
   {
-   "t": 0.557,
+   "t": 7.394,
    "kind": "heard",
    "text": "Hi Risha! Look up at me and say hello.",
    "source": "voice"
   },
   {
-   "t": 0.557,
+   "t": 7.395,
    "kind": "ack",
-   "ms": 0.6
+   "ms": 0.8
   },
   {
-   "t": 0.558,
+   "t": 7.395,
    "kind": "turn_start",
-   "prompt": "[state] Wed 10:30 | posture sit | battery 76% | crest up | role guest | body glide\nHi Risha! Look up at me and say hello."
+   "prompt": "[state] Thu 10:30 | posture sit | battery 76% | crest up | role guest | body glide\nHi Risha! Look up at me and say hello."
   },
   {
-   "t": 1.702,
-   "kind": "first_token",
-   "ms": 1145.3
-  },
-  {
-   "t": 1.809,
-   "kind": "speech",
-   "text": "Sure, looking at you now."
-  },
-  {
-   "t": 1.809,
+   "t": 8.587,
    "kind": "tool_intent",
    "name": "mcp__body__look",
-   "ms": 1252.7
+   "ms": 1192.7
   },
   {
-   "t": 1.897,
+   "t": 8.671,
    "kind": "tool_use",
    "name": "mcp__body__look",
    "input": {
     "target": "person"
    },
-   "ms": 1340.5
+   "ms": 1277.1
   },
   {
-   "t": 1.933,
+   "t": 8.7,
    "kind": "tool_start",
    "name": "body.look",
    "input": {
@@ -124,66 +112,64 @@
    }
   },
   {
-   "t": 1.979,
+   "t": 8.756,
    "kind": "tool_end",
    "name": "body.look",
    "text": "Looking at the person, straight ahead.",
    "is_error": false,
    "image": false,
-   "ms": 45.1
+   "ms": 56.0
   },
   {
-   "t": 2.59,
+   "t": 9.367,
+   "kind": "first_token",
+   "ms": 1972.9
+  },
+  {
+   "t": 9.377,
    "kind": "speech",
-   "text": "Hello there!"
+   "text": "Hello there."
   },
   {
-   "t": 2.681,
-   "kind": "speech",
-   "text": "I'm Risha, and I'm glad to see you this morning."
-  },
-  {
-   "t": 2.7,
+   "t": 9.395,
    "kind": "result",
-   "cost_usd": 0.00054907,
+   "cost_usd": 0.0017395800000000001,
    "usage": {
     "input_tokens": 4,
-    "cache_creation_input_tokens": 766,
-    "cache_read_input_tokens": 9187,
-    "output_tokens": 172
+    "cache_creation_input_tokens": 7349,
+    "cache_read_input_tokens": 7178,
+    "output_tokens": 136
    },
    "num_turns": 2,
    "interrupted": false,
    "terminal_reason": "completed"
   },
   {
-   "t": 2.7,
+   "t": 9.395,
    "kind": "turn_end",
    "result": {
-    "text": "Sure, looking at you now. Hello there! I'm Risha, and I'm glad to see you this morning.",
+    "text": "Hello there.",
     "spoken": [
-     "Sure, looking at you now.",
-     "Hello there!",
-     "I'm Risha, and I'm glad to see you this morning."
+     "Hello there."
     ],
-    "ack_ms": 0.6,
-    "first_token_ms": 1145.3,
-    "first_tool_ms": 1252.7,
-    "first_speech_ms": 1252.5,
-    "end_ms": 2143.6,
+    "ack_ms": 0.8,
+    "first_token_ms": 1972.9,
+    "first_tool_ms": 1192.7,
+    "first_speech_ms": 1983.2,
+    "end_ms": 2000.6,
     "usage": {
      "input_tokens": 4,
-     "cache_creation_input_tokens": 766,
-     "cache_read_input_tokens": 9187,
-     "output_tokens": 172
+     "cache_creation_input_tokens": 7349,
+     "cache_read_input_tokens": 7178,
+     "output_tokens": 136
     },
-    "cost_usd": 0.00054907,
+    "cost_usd": 0.0017395800000000001,
     "num_turns": 2,
     "requests": 2,
     "interrupted": false,
     "local": null,
     "error": null,
-    "model": "claude-haiku-5-5"
+    "model": "<role model>"
    },
    "tools": [
     "body.look"
@@ -192,7 +178,7 @@
  ],
  "audit": [
   {
-   "ts": "2026-12-02T10:30:02.008+00:00",
+   "ts": "2026-12-03T10:30:08.785+00:00",
    "kind": "decision",
    "layer": "hook",
    "tool": "mcp__body__look",
@@ -204,7 +190,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-02T10:30:02.036+00:00",
+   "ts": "2026-12-03T10:30:08.805+00:00",
    "kind": "decision",
    "layer": "bodyd",
    "tool": "mcp__body__look",
@@ -218,7 +204,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-02T10:30:02.081+00:00",
+   "ts": "2026-12-03T10:30:08.861+00:00",
    "kind": "tool_call",
    "tool": "look",
    "input": {
@@ -229,11 +215,12 @@
   }
  ],
  "persona": {
-  "prompt": "built-in default",
-  "expressions": "built-in names",
+  "prompt": "/home/user/Car/robot/persona/system_prompt.md",
+  "expressions": "/home/user/Car/robot/persona/expressions.json",
   "skills": [
-   "/root/.claude/skills"
+   "/home/user/Car/robot/persona/skills"
   ]
  },
- "when": "2026-12-02 00:32:23 UTC"
+ "controller": "virtual (in this process)",
+ "when": "2026-12-03 21:31:12 UTC"
 }

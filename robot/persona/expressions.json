@@ -23,6 +23,13 @@
   "violet"
  ],
  "violet_only_in": "remote_session",
+ "language_rules": [
+  {
+   "rule": "Arabic: Risha uses the masculine form for itself (agreeing with robot) and never guesses a listener's gender: it uses the person's own form, or neutral or plural forms",
+   "source": "design/spec.json expression_rules (revision B)",
+   "applies_to": "every spoken line, and any text the eyes show; the prompt carries it in system_prompt.md"
+  }
+ ],
  "sound_cues": {
   "mm_query": "short rising 'mm?'",
   "cluck_soft": "soft cluck",
@@ -285,7 +292,7 @@
     {
      "t_ms": 1100,
      "joints": {
-      "H2": -31
+      "H2": -28
      }
     },
     {
@@ -297,7 +304,7 @@
     {
      "t_ms": 1700,
      "joints": {
-      "H2": -31
+      "H2": -28
      }
     },
     {
@@ -309,7 +316,7 @@
     {
      "t_ms": 2300,
      "joints": {
-      "H2": -31
+      "H2": -28
      }
     },
     {
@@ -321,7 +328,7 @@
     {
      "t_ms": 2900,
      "joints": {
-      "H2": -31
+      "H2": -28
      }
     },
     {
@@ -333,7 +340,7 @@
     {
      "t_ms": 3500,
      "joints": {
-      "H2": -31
+      "H2": -28
      }
     },
     {
@@ -379,7 +386,8 @@
     "fill_with_progress": true
    },
    "sound": null,
-   "note": "Preening with small nibbles; the tail runs on its own track (tail_track) so it keeps the 0.5 Hz beat for as long as the task is open. Neck joints are not used."
+   "note": "Preening with small nibbles; the tail runs on its own track (tail_track) so it keeps the 0.5 Hz beat for as long as the task is open. Neck joints are not used.",
+   "note_revision_b": "H2 -31 became -28: revision B's H2 soft minimum and envelope floor is -28 deg (H1 110, H2 -25 / -28 lie inside the envelope)."
   },
   {
    "id": "speaking",
@@ -434,68 +442,55 @@
    },
    "frames": [
     {
-     "t_ms": 63,
+     "t_ms": 83,
      "joints": {
-      "T1": 25
+      "T1": 20
      }
     },
     {
-     "t_ms": 188,
+     "t_ms": 250,
      "joints": {
-      "T1": -25
+      "T1": -20
      }
     },
     {
-     "t_ms": 313,
+     "t_ms": 417,
      "joints": {
-      "T1": 25
+      "T1": 20
      }
     },
     {
-     "t_ms": 438,
+     "t_ms": 583,
      "joints": {
-      "T1": -25
+      "T1": -20
      }
     },
     {
-     "t_ms": 563,
+     "t_ms": 750,
      "joints": {
-      "T1": 25
+      "T1": 20
      }
     },
     {
-     "t_ms": 688,
+     "t_ms": 917,
      "joints": {
-      "T1": -25
+      "T1": -20
      }
     },
     {
-     "t_ms": 813,
-     "joints": {
-      "T1": 25
-     }
-    },
-    {
-     "t_ms": 938,
-     "joints": {
-      "T1": -25
-     }
-    },
-    {
-     "t_ms": 1001,
+     "t_ms": 1000,
      "joints": {
       "T1": 0
      }
     }
    ],
-   "hips": "small bounce if standing: requested from the posture layer, not keyframed here",
    "light": {
     "pattern": "ripple",
     "colour": "teal",
     "brightness_pct": 70
    },
    "sound": "chirp_rising_two_note",
-   "note": "4 Hz at +/-25 degrees is a triangle wave at 400 deg/s, exactly the T1 cap; any smoothing would exceed it (see SPEC_ISSUES)."
+   "note": "Tail wag at 3 Hz, +/-20 degrees, three cycles in 1 s (spec 'expression' Joy, revision B). As keyframes it is a triangle wave at 240 deg/s; a sine of the same size peaks at 377 deg/s, both under the 400 deg/s tail cap. No hip bounce (there is no posture message for it)."
   },
   {
    "id": "doubt",
@@ -692,7 +687,8 @@
     "brightness_pct": 60
    },
    "sound": "the tap itself",
-   "note": "The knock pose itself is owned by the controller (limits.json poses.knock_cdeg)."
+   "note": "The knock is a spine-owned posture sequence (PROTOCOL.md 8.7, revision B): pose safety.pose_knock_cdeg (N1 72, N2 52, H2 32 deg; spec expressive_poses_deg.knock); approach to 4 deg short of it at the joint caps; the last stretch on N1 alone at 10 deg/s or less (tip about 25 mm/s) with the N1 torque cap at 16.3 % (0.48 N-m); press at most 3 deg past first contact and never past 73 deg; lift N1 back to the approach point at once; at most 5 taps; then back to rest. Held force at most 8 N, impact at most 12 N (to be measured on a force plate). Only when sitting, and only with a surface at least 150 mm ahead of the bow.",
+   "pose_ref": "protocol/limits.json safety.pose_knock_cdeg"
   },
   {
    "id": "task_finished",

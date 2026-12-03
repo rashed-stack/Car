@@ -1,4 +1,4 @@
-"""Start a virtual controller, connect a Body, call three body tools, print the state."""
+"""Start a virtual controller, connect a Body, stand, glide, sit, print the state."""
 import asyncio
 import os
 import sys
@@ -16,7 +16,8 @@ async def main():
     body = Body(f"tcp://127.0.0.1:{port}")               # a serial path such as /dev/ttyACM0 works the same
     await body.start()
     tools = ToolBox(body, Policy(body=body))
-    for name, args in (("posture", {"pose": "stand"}), ("go", {"distance_cm": 40, "turn_deg": 90}), ("status", {})):
+    for name, args in (("posture", {"pose": "stand"}), ("go", {"distance_cm": 40, "turn_deg": 90}),
+                         ("posture", {"pose": "sit"}), ("status", {})):
         result = await tools.call_tool(name, args)
         print(f"{name}: {result.text}")
     s = body.state

@@ -6,7 +6,12 @@ import pytest
 from risha_brain.simtime import sim_test
 from risha_brain.virtual_mcu import World
 from risha_brain.virtual_mcu.core import HW, WHEELS
+from risha_brain.paths import load_limits
 from simstack import Stack
+
+L = load_limits()
+M, S = L["motion"], L["safety"]
+N1_REST = L["joints"][0]["rest_cdeg"] / 100.0                  # revision B: -13.3 deg
 
 
 @sim_test
@@ -15,7 +20,7 @@ async def test_snapshot_has_what_the_brain_needs():
     st = s.body.state
     assert (st.link_up, st.controller_state, st.posture, st.body_type, st.identity_status) == \
         (True, "READY", "sit", "glide", "OK")
-    assert st.joints_deg["N1"] == -15.0 and st.joints_deg["HL"] is None and st.pose == (0.0, 0.0, 0.0)
+    assert st.joints_deg["N1"] == N1_REST and st.joints_deg["HL"] is None and st.pose == (0.0, 0.0, 0.0)
     assert (st.battery_pct, st.battery_mV, st.charging, st.on_pad, st.crest) == (76, 11800, False, False, "up")
     assert st.faults == () and st.inhibits == () and st.floor_confirmed and st.cliff_mm == (24, 24, 24, 24)
     assert st.age_ms is not None and st.age_ms <= 10.5 and st.seated and not st.held
@@ -52,7 +57,10 @@ async def test_stand_go_and_leases_only_while_the_move_is_watched():
     r = await s.body.go(1000, 0)
     took = s.now() - t0
     assert r.ok and r.code == "DONE" and r.distance_mm == pytest.approx(1000, abs=1) and r.turn_deg == 0
-    assert 3.3 < took < 3.8                                    # 350 mm/s while the floor ahead is confirmed
+    # 250 mm/s while the floor ahead is confirmed (revision B), 600 mm/s2 up and down: about 4.4 s
+    top, acc = M["wheel_speed_fwd_confirmed_mm_s"], M["wheel_accel_mm_s2"]
+    ideal = 1000 / top + top / acc
+    assert ideal < took < ideal + 0.3
     leases = s.leases_sent(t0)
     assert leases[0]["why"] == "go" and all(e["why"] == "go (watch)" for e in leases[1:])
     assert len(leases) == 1 + int(took)                        # the first lease, then one a second
@@ -61,7 +69,7 @@ async def test_stand_go_and_leases_only_while_the_move_is_watched():
     sent, n = s.link.stats["tx_frames"], len(s.body.lease_log)
     await asyncio.sleep(5.0)
     assert len(s.body.lease_log) == n and s.link.stats["tx_frames"] - sent == pytest.approx(100, abs=1)
-    assert s.body.state.posture == "stand" and s.body.state.x_mm == 1000
+    assert s.body.state.posture == "stand" and abs(s.body.state.x_mm - 1000) <= 1   # the spine's trapezoid: under 1 mm past
     await s.close()
 
 
@@ -86,13 +94,63 @@ async def test_local_behaviour_gone_means_the_spine_stops_the_move():
     await s.body.posture("stand")
     move = asyncio.ensure_future(s.body.go(1000, 0, pace="slow"))
     await asyncio.sleep(2.0)
-    assert s.mcu.v_body == pytest.approx(100, abs=1)
+    # slow = half the cap in force: the floor ahead is confirmed, so 250 / 2 = 125 mm/s (revision B)
+    assert s.mcu.v_body == pytest.approx(M["wheel_speed_fwd_confirmed_mm_s"] / 2, abs=1)
     for b in s.body._behaviours:                               # the watching behaviour dies
         b.cancel()
     t0 = s.now()
     r = await move
-    assert not r.ok and r.code == "INTENT_EXPIRED" and s.now() - t0 <= 0.40
-    assert 150 < r.distance_mm < 300 and s.mcu.v_body == 0
+    # the intent runs out within 250 ms; revision B makes that a planned stop (ramp 200 ms), and the
+    # result comes when the wheels are at rest
+    limit = (M["intent_ttl_max_ms"] + S["planned_stop_ramp_ms"]) / 1000 + 0.15
+    assert not r.ok and r.code == "INTENT_EXPIRED" and s.now() - t0 <= limit
+    assert 200 < r.distance_mm < 350 and s.mcu.v_body == 0
+    await s.close()
+
+
+@sim_test
+async def test_pace_slow_is_half_the_cap_in_force_and_half_the_yaw_rate():
+    """Spec body_tools go (revision B): normal = the cap in force; slow = half of it and half the yaw rate
+    (65 / 2 = 32.5 deg/s, sent as 32 because WHEEL_MOVE carries whole deg/s)."""
+    s = await Stack.make()
+    await s.body.posture("stand")
+    sent = []
+    real = s.link.command
+
+    async def spy(name, **f):
+        if name == "WHEEL_MOVE":
+            sent.append(f)
+        return await real(name, **f)
+    s.link.command = spy
+    assert (await s.body.go(0, 90, pace="slow")).ok
+    assert (await s.body.go(0, -90)).ok
+    assert (await s.body.go(-100, 0, pace="slow")).ok
+    await s.body.sim_input(depth_floor_mm=M["floor_confirm_mm"] - 1)   # floor no longer confirmed ahead
+    await asyncio.sleep(0.3)
+    assert not s.body.state.floor_confirmed
+    assert (await s.body.go(100, 0, pace="slow")).ok
+    assert [(f["speed_mm_s"], f["yaw_rate_dps"]) for f in sent] == [
+        (M["wheel_speed_fwd_confirmed_mm_s"] // 2, 32), (M["wheel_speed_fwd_confirmed_mm_s"], 65),
+        (M["wheel_speed_rev_mm_s"] // 2, 32), (M["wheel_speed_fwd_mm_s"] // 2, 32)]
+    await s.close()
+
+
+@sim_test
+async def test_knock_needs_a_surface_150_mm_ahead_before_anything_is_sent():
+    """Spec body_tools knock (revision B): refused unless the depth sensor confirms a surface at least
+    150 mm ahead. The body refuses first (no lease sent); the spine checks the same (C12)."""
+    s = await Stack.make()
+    await s.body.sim_input(depth_floor_mm=S["knock_surface_min_mm"] - 1)
+    await asyncio.sleep(0.3)
+    n = len(s.body.lease_log)
+    r = await s.body.knock(2)
+    assert not r.ok and r.code == "ERR_NO_SURFACE" and "149 mm" in r.reason and len(s.body.lease_log) == n
+    await s.body.sim_input(depth_floor_mm=S["knock_surface_min_mm"])
+    await asyncio.sleep(0.3)
+    t0 = s.now()
+    r = await s.body.knock(2)
+    assert r.ok and r.taps == 2 and s.now() - t0 <= s.body.knock_time_s(2) + 0.5
+    assert s.body.state.joints_deg["N1"] == N1_REST
     await s.close()
 
 
@@ -128,7 +186,14 @@ async def test_speech_rule_freezes_large_joints_and_slows_the_head():
     assert r.ok and s.now() - t0 == pytest.approx(1.0, abs=0.05)          # 60 deg at 60 deg/s
     r = await s.body.move_joints({"N1": 20, "T1": 10, "H2": 6})
     j = s.body.state.joints_deg
-    assert r.ok and j["N1"] == -15.0 and j["T1"] == 0.0 and j["H2"] == 6.0
+    assert r.ok and j["N1"] == N1_REST and j["T1"] == 0.0 and j["H2"] == 6.0
+    # revision B: each head joint at 20 % of its own cap, so H2 and H3 at 48 deg/s (not 60)
+    t0 = s.now()
+    r = await s.body.move_joints({"H2": -18})                          # 24 deg at 48 deg/s = 0.5 s
+    assert r.ok and s.now() - t0 == pytest.approx(0.5, abs=0.05) and s.body.state.joints_deg["H2"] == -18.0
+    t0 = s.now()
+    r = await s.body.move_joints({"H3": 12})                           # 12 deg at 48 deg/s = 0.25 s
+    assert r.ok and s.now() - t0 == pytest.approx(0.25, abs=0.03) and s.body.state.joints_deg["H3"] == 12.0
     r = await s.body.move_joints({"N2": 40})
     assert not r.ok and r.code == "SPEAKING"
     s.body.set_person_speaking(False)
@@ -142,8 +207,25 @@ async def test_look_clamps_to_the_reported_soft_range():
     s = await Stack.make()
     r = await s.body.look(170, -60)
     assert r.ok and r.clamped == ["H1", "H2"]
-    assert s.body.state.joints_deg["H1"] == 148.0 and s.body.state.joints_deg["H2"] == -43.0
+    assert s.body.state.joints_deg["H1"] == 148.0 and s.body.state.joints_deg["H2"] == L["joints"][3]["min_cdeg"] / 100
     assert not (await s.body.move_joints({"HL": 10})).ok
+    await s.close()
+
+
+@sim_test
+async def test_look_is_kept_inside_the_envelope_and_says_so():
+    """Spec body_tools look: targets outside the neck and head envelope are refused by the spine; the
+    tool clamps to the envelope first (H2 at most 33 deg - 0.2 x |H1| - 0.5 x |H3|)."""
+    from risha_brain.link import codec
+    s = await Stack.make()
+    r = await s.body.look(100, 30)                                     # H2 limit at H1 100 deg: 13 deg
+    j = s.body.state.joints_deg
+    assert r.ok and r.envelope == ["H2"] and j["H1"] == 100.0 and j["H2"] == 13.0
+    assert codec.envelope_violation(S, [s.mcu.cmd[i] for i in range(5)]) == 0
+    r = await s.body.look(-60, 20)                                     # inside: nothing changed
+    assert r.ok and r.envelope == [] and s.body.state.joints_deg["H2"] == 20.0
+    r = await s.body.move_joints({"N1": 70, "N2": 55})                 # N1 + N2 at most 110 deg
+    assert r.ok and r.envelope == ["N2"] and s.body.state.joints_deg["N2"] == 40.0
     await s.close()
 
 
@@ -207,6 +289,19 @@ async def test_table_edge_stops_go_and_the_result_says_why():
 
 
 @sim_test
+async def test_reversing_at_a_back_edge_says_the_edge_is_behind():
+    """Defect (b), revision B run: a CLIFF stop while reversing at the back edge of a table was worded
+    "edge of the surface ahead". The REFLEX event names the stern sensors, so it is the edge behind."""
+    s = await Stack.make(world=World(table=(-200, 800, -400, 400)))
+    await s.body.posture("stand")
+    r = await s.body.go(-300)
+    assert not r.ok and r.code == "CLIFF" and r.reason == "edge of the surface behind", r
+    ev = [e for e in s.body.events if e["event"] == "REFLEX" and e["reason"] == "CLIFF"][-1]
+    assert ev["a"] & 0b1100 and not ev["a"] & 0b0011                   # stern sensors only
+    await s.close()
+
+
+@sim_test
 async def test_drive_to_a_point_and_stuck_at_a_wall():
     s = await Stack.make(world=World(wall_x=700))
     stuck = []
@@ -234,8 +329,11 @@ async def test_wheel_slip_is_reported_as_stuck():
     s.mcu.inject.wheel_slip = True
     t0 = s.now()
     r = await s.body.go(500)
-    assert not r.ok and r.code == "STUCK" and stuck == ["go"] and 3.0 <= s.now() - t0 < 4.0
-    assert r.distance_mm == 0
+    # revision B spine: a WHEEL_MOVE counts its distance from the commanded speeds, as the C++ does, so it
+    # ends DONE at about 2.5 s with a = 0 mm measured. The body checks the measured distance against the
+    # asked one and reports the move as stuck (before revision B the stuck watch fired at 3 s).
+    assert not r.ok and r.code == "STUCK" and stuck == ["go"] and s.now() - t0 < 4.0
+    assert r.distance_mm == 0 and "did not move" in r.reason
     await s.close()
 
 

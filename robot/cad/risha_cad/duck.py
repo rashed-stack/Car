@@ -153,6 +153,15 @@ def build_head(ctx) -> list[Part]:
         bores.append(cyl(pc - n * 40.0, n, Rb, 40.01))
     outer = fuse(name, E, *turrets, op="outer with eye turrets")
     ctx["head_outer"] = outer
+    # The inward ends of the eye turrets are trimmed where the spec places head contents inside them (the H3 servo
+    # and the microphone board), with HP["turret_trim_clearance"] all round. Only the turrets are trimmed: where a
+    # spec part runs into the crown wall or the crest pocket wall, the shell is left as it is and check.py reports it.
+    _tc = HP.get("turret_trim_clearance", 0.5)
+    _mp = spec_part("mic_array")
+    _keep = [spec_box("servo_H3_head_roll", _tc),
+             cyl((_mp["position_mm"][0], _mp["position_mm"][1], _mp["position_mm"][2] - _mp["bbox_mm"][2] / 2 - _tc), (0, 0, 1),
+                 _mp["bbox_mm"][0] / 2 + _tc, _mp["bbox_mm"][2] + 2 * _tc)]
+    turrets_in = [cut(name, q, *_keep, op="turret trimmed for the H3 servo and microphone board") for q in turrets]
 
     # bill (fixed) and crest pocket tools
     bill_parts, bill = build_bill(ctx)
@@ -165,7 +174,7 @@ def build_head(ctx) -> list[Part]:
 
     # cavity keeps a wall round the eye turrets, the eye wells and the crest pocket
     cavity = Ei
-    for tl, lab in [(q, "turret") for q in turrets] + [(q, "eye well") for q in wells] + [(grown, "crest pocket wall")]:
+    for tl, lab in [(q, "turret") for q in turrets_in] + [(q, "eye well") for q in wells] + [(grown, "crest pocket wall")]:
         cavity = cut(name, cavity, tl, op="cavity less " + lab)
     shell = cut(name, outer, cavity, op="hollow")
     for tl, lab in [(q, "eye socket") for q in sockets] + [(q, "eye bore") for q in bores] + [(bill, "bill socket"), (tool, "crest pocket")]:
@@ -219,7 +228,10 @@ def build_head(ctx) -> list[Part]:
         cuts.append(cyl((mic["position_mm"][0] + mr * math.cos(ang * RAD), mr * math.sin(ang * RAD), mic["position_mm"][2] - 12), (0, 0, 1), HP["mic_port_d"] / 2, 30))
     cam = next(q for q in SPEC["sensors"] if q["name"] == "camera")
     cuts.append(cyl((cam["position_mm"][0] - 8, 0, cam["position_mm"][2] - 1.5), (1, 0, 0.12), HP["camera_aperture_d"] / 2, 30))
-    shell = cut(name, shell, *cuts, op="grille, mic ports, camera aperture")
+    # bore for the crest pivot pin through the crest pocket walls (the pin turns in these bores)
+    _pj = joint("C1")["origin_mm"]
+    cuts.append(cyl_c(_pj, (0, 1, 0), 1.5 + CP.get("pin_bore_clearance", 0.1), 11.0 + 2 * CP.get("pin_bore_clearance", 0.1)))
+    shell = cut(name, shell, *cuts, op="grille, mic ports, camera aperture, crest pin bore")
     ctx["head_shell_full"] = shell
 
     zs = HP["split_z"]
@@ -398,18 +410,24 @@ def build_neck(ctx) -> list[Part]:
     s = fuse(name, prism_poly_xz(prof, -hw, hw), *ears(P2, u2, v2, s0 + 6.0), op="ears")
     s = cut(name, s, through_pocket("servo_H1_head_yaw"), cyl_c(P2, (0, 1, 0), 4.6, 60), op="servo pocket and pivot bore")
     sol = sorted(solids_of(s), key=lambda q: -q.Volume())
-    parts.append(Part(name, [Body(compound(sol), "frame")], "printed", "neck_upper", "core", spec_part=name, material="PETG", printable=True,
-                      notes=["ears straddle the N2 servo; clamp around the H1 servo; clutch K2 not detailed"] + (["%d solids: the servo pocket separates the clamp walls, which bolt to the servo" % len(sol)] if len(sol) > 1 else [])))
+    # The servo pocket cuts through the top of the link profile and leaves a loose 2 mm wafer above the H1 servo
+    # (it touches nothing). It is not part of the design: only the link body is kept.
+    dropped = sol[1:]
+    parts.append(Part(name, [Body(sol[0], "frame")], "printed", "neck_upper", "core", spec_part=name, material="PETG", printable=True,
+                      notes=["ears straddle the N2 servo; the side walls clamp the H1 servo; clutch K2 not detailed; one solid"]))
     parts.append(servo_part("servo_H1_head_yaw", "H1", +1, "neck_upper", "core", None, flush=False))
 
     # wrist bracket and H2 servo
     lo, hi = part_extent(spec_part("servo_H2_head_pitch"))
-    plate = box(lo[0] - 2, hi[0] + 2, lo[1], hi[1], lo[2] - 2.0, lo[2])
+    # Horn plate under the H2 servo and one rear cheek. The plate stops short of the servo's front end
+    # (params neck.wrist_plate_front_x) so that the bracket stays clear of the H3 output boss over the whole H2 range;
+    # revision B's front cheek ran into that boss (check.py head sweep).
+    xf = NK.get("wrist_plate_front_x", hi[0] - 5.0)
+    plate = box(lo[0] - 2, xf, lo[1], hi[1], lo[2] - 2.0, lo[2])
     ch1 = box(lo[0] - 2, lo[0] - 0.2, lo[1], hi[1], lo[2] - 2.0, lo[2] + 13.5)
-    ch2 = box(hi[0] + 0.2, hi[0] + 2, lo[1], hi[1], lo[2] - 2.0, lo[2] + 13.5)
-    wb = fuse("wrist_bracket", plate, ch1, ch2)
+    wb = fuse("wrist_bracket", plate, ch1)
     parts.append(Part("wrist_bracket", [Body(wb, "frame")], "printed", "wrist", "core", spec_part="neck_upper_link", material="PETG", printable=True,
-                      fidelity="placeholder", notes=["horn plate and two cheeks holding the H2 servo; placeholder geometry"]))
+                      fidelity="placeholder", notes=["horn plate under the H2 servo (ends at x = %.1f, clear of the H3 boss) and one rear cheek; placeholder geometry" % xf]))
     parts.append(servo_part("servo_H2_head_pitch", "H2", +1, "wrist", "core", None))
 
     # head cradle (H2 output to the H3 horn)
@@ -459,12 +477,18 @@ def build_torso_internals(ctx) -> list[Part]:
     zb = khi[2]
     base = box(-66, 58, -42, 42, zb, zb + 3.0)
     base = cut("torso_frame", base, box(-40, 12, -18, 18, zb - 1, zb + 4), box(-13, 13, 19, 33, zb - 1, zb + 4), box(18, 60, -12, 12, zb - 1, zb + 4))
+    # relief holes over the four keel screws: an M4 x 10 screw from below stands 3 mm proud of the core plate
+    base = cut("torso_frame", base, *[cyl((x, y, zb - 1), (0, 0, 1), PARAMS["keel"].get("screw_tip_relief_d", 6.0) / 2, 5.0)
+                                      for x, y in SPEC["keel_interface"]["mechanical"]["bolt_pattern_mm"]["positions"]], op="keel screw relief")
     bits = [base]
     for x in (pi_lo[0] + 3.5, pi_hi[0] - 3.5):
         for y in (pi_lo[1] + 3.5, pi_hi[1] - 3.5):
             bits.append(cyl((x, y, zb + 3.0), (0, 0, 1), 3.0, pi_lo[2] - zb - 3.0))
     tray_x0 = fan_hi[0] + 1.0
-    tray = box(tray_x0, pw_hi[0] + 2, pw_lo[1] - 4, pw_hi[1] + 4, pw_lo[2] - 3.0, pw_lo[2] - 0.5)
+    # the tray reaches the post centres (y = +/-(Pi half-width + 3)), so tray and posts overlap instead of meeting
+    # edge to edge (an edge-to-edge contact made the exported STL non-manifold)
+    _ty = max(pw_hi[1] + 4, pi_hi[1] + 3.0)
+    tray = box(tray_x0, pw_hi[0] + 2, -_ty, _ty, pw_lo[2] - 3.0, pw_lo[2] - 0.5)
     bits.append(tray)
     for x in (tray_x0 + 2, pw_hi[0]):
         for y in (pi_hi[1] + 3.0, -(pi_hi[1] + 3.0)):

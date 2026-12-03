@@ -43,7 +43,7 @@ class H:
                 seq = self.sseq
         new = self.raw(codec.encode(name, dict(f, seq=seq), strict=strict))
         resp = [x for x in new if not isinstance(x, codec.ProtocolError)
-                and x[0] in ("ACK", "HELLO_ACK", "STATUS", "JOINT_LIMITS", "MOTION_LIMITS")]
+                and x[0] in ("ACK", "HELLO_ACK", "STATUS", "JOINT_LIMITS", "MOTION_LIMITS", "SAFETY_LIMITS")]
         return resp[-1] if resp else None
 
     def ack(self, name, **f):
@@ -57,7 +57,7 @@ class H:
         assert res[0] in ("OK", "OK_CLAMPED"), (name, res)
         return res
 
-    def hello(self, major=1):
+    def hello(self, major=codec.PROTO_MAJOR):
         return self.cmd("HELLO", proto_major=major, proto_minor=0)
 
     def status(self):
@@ -94,8 +94,8 @@ class H:
         mask = HW if pose in ("STAND", "TALL") else NECK_HEAD if pose == "TUCK" else 0
         if mask:
             self.lease(mask)
+        n = len(self.m.event_log)               # before the command: a change that is already done ends in it
         self.ok("POSTURE", pose=POSE[pose], flags=flags, ttl_ms=250)
-        n = len(self.m.event_log)
         self.run_until(lambda: any(e["name"] == "MOTION_END" and e["cmd_id"] == 0x13
                                    for e in self.m.event_log[n:]), renew=HW | NECK_HEAD, lease=mask)
         return self.m.event_log[-1] if self.m.event_log[-1]["name"] == "MOTION_END" else self.ends()[-1]
@@ -114,7 +114,8 @@ class H:
             t[j] = v
         return self.ack("JOINT_MOVE", mask=mask, flags=flags, duration_ms=duration_ms, ttl_ms=ttl, target_cdeg=t)
 
-    def wheel_move(self, distance=0, turn=0, speed=200, yaw=90, flags=0, ttl=250):
+    def wheel_move(self, distance=0, turn=0, speed=200, yaw=None, flags=0, ttl=250):
+        yaw = self.m.M["yaw_rate_dps"] if yaw is None else yaw
         return self.ack("WHEEL_MOVE", distance_mm=distance, turn_cdeg=turn, speed_mm_s=speed,
                         yaw_rate_dps=yaw, flags=flags, ttl_ms=ttl)
 

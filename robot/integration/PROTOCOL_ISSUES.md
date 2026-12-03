@@ -1,15 +1,25 @@
 # Protocol issues found by the integration work
 
-Places where `robot/protocol/PROTOCOL.md` (with messages.json and limits.json) does not decide a
+Places where `robot/protocol/PROTOCOL.md` (with messages.json and limits.json) did not decide a
 behaviour, so the virtual controller (Python, `risha_brain.virtual_mcu`) and the C++ controller
-(`risha_mcu_host`) each took a reading and the differential test sees two answers. I did not edit
-the protocol package: another team owns it. Each entry says what the two sides do, which
-differential scenarios show it, and a proposed wording for the protocol owners to accept or reject.
+(`risha_mcu_host`) each took a reading and the differential test saw two answers. I did not edit
+the protocol package: another team owns it.
 
-Tags I-1 to I-8 are the ones the differential test prints (`diff/run_diff.py`, table `KNOWN`).
-Deviations from a clear rule are not here: they were fixed, see REPORT.md.
+**Revision B status (protocol 2.0).** I-1 to I-8 are all **decided**: PROTOCOL.md section 19
+("Rulings on the integration questions I-1 to I-8") settles each one, and the sections named in
+each entry below now carry the rule. Both controllers follow every ruling: the differential test has
+one scenario per ruling (`diff/scenarios_revb.py`, `i1_*` to `i8_*`), each with protocol checks run
+on each side, and its table of known differences (`KNOWN` in `diff/run_diff.py`) is now empty.
+I-9 and I-10 are new, found in this run; they are open.
+
+The text under each decided entry is the original finding (protocol 1.0), kept for the record.
 
 ## I-1 STATE_CHANGE "reason of the cause" for command-caused and multi-cause transitions
+
+- **Decided (revision B)**: PROTOCOL.md section 19 I-1, also written into 10.3 (EVENT table, row 5
+  STATE_CHANGE), 13.2 (row order is the priority order) and 7.3 (a command's response comes before
+  the STATE_CHANGE it causes). The reason is the highest-priority cause in row order; NONE when an
+  accepted command caused the change. Checked by `i1_command_reason_none_and_two_causes` (agree).
 
 - **Text**: section 10.3 says STATE_CHANGE carries the reason of its cause. It does not say what
   the cause is when a command makes the change (HALT, STOP, a motion that ends in its first tick),
@@ -26,6 +36,10 @@ Deviations from a clear rule are not here: they were fixed, see REPORT.md.
 
 ## I-2 Is the 200 ms MOTOR_ENABLE delay part of the sit?
 
+- **Decided (revision B)**: section 19 I-2, also in 8.4 and 13.1. A commanded or reflex sit ends
+  in the tick MOTOR_ENABLE goes low, 200 ms after the hips arrive; MOTION_END is sent then. This is
+  the reading both sides already took. Checked by `i2_sit_ends_with_motors_off` (agree).
+
 - **Text**: section 13.1 says brake, move the hips down at 45 deg/s, then drop MOTOR_ENABLE 200 ms
   later. Section 8.4 ends the SIT motion "when seated". The worst-case figure of 1133 ms (firmware
   SPEC_ISSUES 14) excludes the 200 ms. S7 says "seated with motors off within 1.5 s".
@@ -40,6 +54,13 @@ Deviations from a clear rule are not here: they were fixed, see REPORT.md.
   after MOTOR_ENABLE is low, and that the 1133 ms worst case covers the hips only.
 
 ## I-3 Odometry during posture changes
+
+- **Decided (revision B)**: section 19 I-3, also in 8.1 (last bullet). The wheel compensation
+  during a posture change is not odometry. Checked by `i3_posture_change_leaves_odometry`, and in
+  every scenario by the rule in `diff/run_diff.py` (posture drift at most 5 mm on each side).
+  Remaining: the C++ STATE `wheel_v_mm_s` shows the compensation speed (up to 24 mm/s during a
+  stand) while the virtual controller shows 0. The odometry rule is met on both sides; STATE wheel
+  speed is a measurement, so both readings are allowed (see I-10).
 
 - **Text**: section 8.4 says a posture change is done "controlling the wheels as the change
   needs". Section 18.4 says the host build's odometry integrates the wheel speed.
@@ -56,6 +77,10 @@ Deviations from a clear rule are not here: they were fixed, see REPORT.md.
 
 ## I-4 TRAVEL_CAP: "reaches" or "never exceeds"
 
+- **Decided (revision B)**: section 19 I-4, also in 8.6. "Never exceeds", measured at
+  standstill: the stop is planned at 600 mm/s2 and MOTION_END TRAVEL_CAP is sent at rest. Checked by
+  `velocity_travel_cap` and `i4_travel_cap_at_standstill` (agree; both at most 1000 mm).
+
 - **Text**: section 8.6 and row R7 end a velocity drive when travel "reaches" the cap. Section 9.4
   and S10 say travel "never exceeds" it (1000 mm).
 - **Virtual**: it stops early, at 968 mm, so that braking ends at about 1000 mm. That is "never
@@ -68,6 +93,11 @@ Deviations from a clear rule are not here: they were fixed, see REPORT.md.
 
 ## I-5 REFLEX events for R10 (cliff) when seated, and when both rows trigger
 
+- **Decided (revision B)**: section 19 I-5, also in 13.2 (after the table). One REFLEX per row
+  reason in the tick the bit sets, also when seated (mask 0); rows setting together share one event
+  with `a` = every sensor that meets the condition. Checked by `i5_cliff_events`, `cliff_while_seated`
+  and `both_rows_cliff` (agree).
+
 - **Text**: R10 for a cliff while seated says "no motion". It does not say whether a REFLEX event
   with an empty mask is still sent, or whether there is one event per row or per tick.
 - **Virtual**: sends REFLEX CLIFF mask 0 while seated. When the bow and stern rows trigger in the
@@ -79,6 +109,10 @@ Deviations from a clear rule are not here: they were fixed, see REPORT.md.
 
 ## I-6 MOTION_END a for a posture change cut off by intent expiry
 
+- **Decided (revision B)**: section 19 I-6, also in 8.4. `a` = the posture STATE reports in that
+  tick after its actions: TRANSITION (4) for an abandoned stand. Checked by
+  `i6_abandoned_stand_reports_transition` (agree).
+
 - **Text**: MOTION_END a is "the posture reached". A posture change abandoned part-way has no
   posture.
 - **Virtual**: a = 5 (UNKNOWN).
@@ -87,6 +121,10 @@ Deviations from a clear rule are not here: they were fixed, see REPORT.md.
 - **Proposal**: name the value. TRANSITION matches what STATE reports.
 
 ## I-7 SERVO_BUS fault: which joint, and ties for the hottest joint
+
+- **Decided (revision B)**: section 19 I-7 (with 10.3 FAULT_RAISED `b`). `b` = -1 when more than
+  one joint is concerned; thermal ties go to the lowest joint index. Checked by `i7_which_joint`,
+  `servo_bus_silent` and `thermal_steps` (agree).
 
 - **Text**: FAULT_RAISED b is "the joint concerned". The text does not say what b is when the
   whole bus is silent, or which joint THERMAL_STEP names when several have the same temperature.
@@ -99,6 +137,10 @@ Deviations from a clear rule are not here: they were fixed, see REPORT.md.
 
 ## I-8 Boot length
 
+- **Decided (revision B)**: section 19 I-8, also in 5.2 (HELLO retry every 250 ms while ACK
+  ERR_STATE) and 18 (host build stays in BOOT exactly 300 ms). Checked by `i8_hello_during_boot`
+  (agree).
+
 - **Text**: boot may last up to boot_max = 2000 ms.
 - **C++**: spends about 275 ms in BOOT and answers HELLO with ERR_STATE meanwhile.
 - **Virtual**: boots at once.
@@ -107,7 +149,45 @@ Deviations from a clear rule are not here: they were fixed, see REPORT.md.
 - **Proposal**: say that a client must retry HELLO during BOOT. Optionally add a boot time to
   limits.json for the host build.
 
+## I-9 (new, open) A WHEEL_MOVE that takes over a running wheel motion
+
+- **Text**: 8.1 says a new motion takes over the resources and the old one ends SUPERSEDED. It does
+  not say how the wheels get from the old motion to the new one. The three stop kinds in the 8.1
+  table (emergency, planned stop, planned slowing) do not list "superseded". 8.5 says MOTION_END `a`
+  and `b` are "measured", but not from when.
+- **What was wrong**: the C++ controller turned a 90 deg turn into a turn the other way in one tick
+  set (the turn command flipped sign at once). Its output stage held the change to the brake rate,
+  so the wheels then sped up the other way at 1800 mm/s2, three times the 600 mm/s2
+  speed-up rule of 8.5, and the new turn ended about 4 deg short (b = -8518 cdeg for -9000). The
+  virtual controller had the same fault for a turn replaced by a straight move (2600 mm/s2 slowing,
+  1600 mm/s2 speeding up). Both were fixed (REPORT.md, cpp-4 and py-5), because 8.1 and 8.5 are
+  clear on the rates.
+- **Reading taken** (the safer one): the old motion is first brought to rest, or to the part the
+  new motion keeps, at no more than the brake rate (2000 mm/s2); the new motion then speeds up at
+  no more than 600 mm/s2. MOTION_END `a` and `b` of the new motion are measured from the moment it
+  was accepted, so they include the run-out of the old one (about 1.3 deg of the old turn in
+  `b_opposite_turn_supersedes`). Both controllers now do this and agree.
+- **Proposal**: add a row "Superseded by a new wheel motion: brake the part the new motion does not
+  keep at up to 2000 mm/s2, then speed up at 600 mm/s2" to the 8.1 table, and say in 8.5 that `a`
+  and `b` count from acceptance.
+
+## I-10 (new, open) STATE wheel speed in the tick a stop ends
+
+- **Text**: 10.1 says STATE `wheel_v_mm_s` is the wheel speed; I-6 says STATE reports the posture
+  "after the tick's actions". It does not say whether `wheel_v_mm_s` is the speed measured at the
+  start of the tick or the commanded speed after it.
+- **C++**: `wheel_v_mm_s` is the measured speed at the start of the tick. In the tick that sends
+  MOTION_END TRAVEL_CAP "at rest" (I-4), STATE still shows 2 mm/s; the next STATE shows 0. During a
+  stand it shows the compensation speed of I-3 (up to 24 mm/s).
+- **Virtual**: shows 0 in the tick the run ends, and 0 during a posture change.
+- **Effect**: a client that checks "at rest" with the STATE of the same tick sees 2 mm/s on C++.
+  The differential test checks the next tick on both sides (`i4_travel_cap_at_standstill`).
+- **Proposal**: say that `wheel_v_mm_s` is the measured speed at the start of the tick, and that "at
+  rest" for MOTION_END is judged on the commanded speed.
+
 ## Smaller timing differences, inside what the protocol allows (not protocol issues)
+
+Revision A notes. In this run neither crossed the 25 ms tolerance (see diff/RESULTS.md).
 
 - **T-1, turn end**: the C++ controller decelerates linearly, overshoots by 0.22 deg and reports
   b = 9022. The virtual controller creeps to exactly 9000 and finishes later. In turn_then_go the

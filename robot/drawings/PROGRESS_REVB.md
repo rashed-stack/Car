@@ -20,3 +20,11 @@ Task: APPLY.md step 3. Spec: design/spec.json (revision B). Scratch: the session
 - Full rebuild from scratch (part views too): 21.7 s, 141 pass, 0 fail, 0 warn; PDF 15 pages 2.56 MB; largest file 2.5 MB.
 - SPEC_ISSUES.md: 1-10, 13, 14 marked resolved with CHANGES rows; 11, 12 still open; Revision B section B1-B7 added.
 - README.md, VERIFICATION.md, PROGRESS.md updated. All steps done.
+- Engineering review fixes (M5, M9, M10), 2026-12-03:
+  - draft.py: `data-cad` on values, and CADF for keel openings measured by cad/check.py.
+  - check.py: CAD-feature check (0.5 mm), required list, keel features cut, and a head-width spec warning (P10).
+  - s01: head widths from the CAD. s06: hole and slot drawn from the CAD; dimensions carry data-cad.
+  - s13: print_bbox_mm (no pins); the liner is not printed.
+  - s04: new check ids.
+  - Full make_all: 154 pass, 0 fail, 1 warn (P10); PDF 2.57 MB.
+  - The new check on the old sheet sources: 6 failed (7 with the eye width measured against the CAD: 114 shown, 114.72 CAD).

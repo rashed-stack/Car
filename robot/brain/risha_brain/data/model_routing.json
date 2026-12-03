@@ -1,5 +1,5 @@
 {
-  "about": "The one file in this package that names language models. It follows design/spec.json brain.model_routing (tests/test_app_config.py checks the identifiers against the spec). Change models here and nowhere else.",
+  "about": "The one file in this package that names language models. design/spec.json brain.model_routing names the roles by size (the small fast model for voice, the mid-size model for the agent, the large model for deep work) and, since revision B, leaves the identifiers to this file (tests/test_app_session.py checks the roles). Change models here and nowhere else.",
   "roles": {
     "voice": {
       "model": "claude-haiku-5-5",

@@ -36,6 +36,43 @@ OFFLINE_NOTICE = ("I'm offline. I can still sit, stand, come to you, go to my pa
                   "run timers and alarms, tell the time and my battery, and take a note for later.")
 
 _UNITS = {"second": 1, "sec": 1, "minute": 60, "min": 60, "hour": 3600}
+_SMALL = {w: i for i, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+    "sixteen seventeen eighteen nineteen".split())}
+_TENS = {w: 10 * i for i, w in enumerate("_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()) if i >= 2}
+_NUMBER_WORDS = re.compile(r"\b(?:(?:%s)(?:[\s-]+(?:%s))?(?:\s+hundred(?:\s+(?:and\s+)?(?:%s)(?:[\s-]+(?:%s))?)?)?)\b" % (
+    "|".join(list(_TENS) + list(_SMALL)), "|".join(_SMALL), "|".join(list(_TENS) + list(_SMALL)), "|".join(_SMALL)))
+
+
+def _word_number(words: str) -> int | None:
+    """'five' -> 5, 'twenty five' / 'twenty-five' -> 25, 'one hundred and ten' -> 110."""
+    total, cur = 0, 0
+    for w in re.split(r"[\s-]+", words.strip()):
+        if w == "and":
+            continue
+        if w in _SMALL:
+            cur += _SMALL[w]
+        elif w in _TENS:
+            cur += _TENS[w]
+        elif w == "hundred":
+            cur = (cur or 1) * 100
+        else:
+            return None
+    return total + cur
+
+
+def numbers_in_words_to_digits(t: str) -> str:
+    """Spoken numbers to digits for the offline grammar (defect B2 of persona/SPEC_ISSUES.md: "set a
+    timer for five minutes" failed while "5 minutes" worked). "a"/"an" before a unit is 1, and
+    "half an hour" is 30 minutes. Only number words change; everything else is left as it was."""
+    t = re.sub(r"\bhalf an? hour\b", "30 minutes", t)
+    t = re.sub(r"\b(?:a|an|one)\s+(?:and a half|and half)\s+hours?\b", "90 minutes", t)
+    t = re.sub(r"\ban?\s+(second|sec|minute|min|hour)\b", r"1 \1", t)
+
+    def sub(m):
+        n = _word_number(m.group(0))
+        return m.group(0) if n is None else str(n)
+    return _NUMBER_WORDS.sub(sub, t)
 
 
 class Reflexes:
@@ -289,7 +326,8 @@ class Reflexes:
         if re.search(r"\b(stop|freeze|halt)\b", t):
             await tool("stop", {})
             return "Stopped."
-        m = re.search(r"\btimer\b.*?(\d+)\s*(second|sec|minute|min|hour)s?", t)
+        tn = numbers_in_words_to_digits(t)           # "five minutes" as well as "5 minutes" (B2); timers only
+        m = re.search(r"\btimer\b.*?(\d+)\s*(second|sec|minute|min|hour)s?", tn)
         if m:
             n, unit = int(m.group(1)), m.group(2)
             self._add_timer(n * _UNITS[unit], f"{n} {unit}")

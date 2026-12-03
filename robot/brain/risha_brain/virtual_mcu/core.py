@@ -1,7 +1,9 @@
 """VirtualMCU: a Python model of the Risha safety controller ("the spine").
 
-It follows protocol/PROTOCOL.md and enforces protocol/limits.json by itself, whatever the brain
-sends. It is a pure stepped model: `feed(bytes)` handles frames from the brain, `tick()` advances
+It follows protocol/PROTOCOL.md (protocol 2.0, design revision B) and enforces protocol/limits.json
+by itself, whatever the brain sends. Where the protocol text leaves a choice, it does what the
+firmware host build does (firmware/core/src/controller.cpp, motion.cpp, safety.cpp), so the two answer
+the 21 scenario vectors alike (tests/test_protocol_scenarios.py). It is a pure stepped model: `feed(bytes)` handles frames from the brain, `tick()` advances
 one control period (5 ms), `take_output()` returns the bytes to send. `server.py` puts it on a TCP
 port or an in-process pipe. Nothing here has been compared with real hardware.
 
@@ -18,7 +20,7 @@ from ..link import codec
 from ..link.codec import BITFIELDS, ENUMS, MESSAGES_BY_NAME, ProtocolError
 from ..paths import load_limits, load_spec
 
-FW_VERSION = (0, 1, 0)
+FW_VERSION = (0, 2, 0)
 
 ST = ENUMS["state"]
 PO = ENUMS["posture"]
@@ -42,11 +44,11 @@ HIPS, WHEELS = RESB["HIPS"], RESB["WHEELS"]
 HW = HIPS | WHEELS
 CORE = 0x3F                      # N1, N2, H1, H2, H3, T1
 NECK_HEAD = 0x1F                 # N1, N2, H1, H2, H3
-TUCK_BREAKERS = RESB["N1"] | RESB["N2"] | RESB["H1"]
 NOT_AVAILABLE = 32767
 NO_SIT_FAULTS = FLT["STOP_BUTTON"] | FLT["BATTERY_CRITICAL"] | FLT["BODY_CHANGED"]
 NEVER_CLEAR = FLT["BODY_CHANGED"] | FLT["SELF_TEST"] | FLT["INTERNAL"]
-NOT_DUPLICATED = ("HELLO", "GET_STATUS", "GET_JOINT_LIMITS", "GET_MOTION_LIMITS")
+NOT_DUPLICATED = ("HELLO", "GET_STATUS", "GET_JOINT_LIMITS", "GET_MOTION_LIMITS", "GET_SAFETY_LIMITS")
+KNOCK_PATH = 0xFE                # owned_path value while a knock runs
 
 
 def _clamp(v, lo, hi):
@@ -179,300 +181,103 @@ class BatteryModel:
 
 # ---------------------------------------------------------------- motions
 
-class Seg:
-    """Straight-line move of several joints over one common duration (PROTOCOL.md 8.3 rules 1 to 4)."""
+JOINT, DEV_HIP, POSTURE_M, WHEEL_MOVE, WHEEL_VEL, KNOCK = ("joint", "dev_hip", "posture", "wheel_move",
+                                                           "wheel_velocity", "knock")
+# posture phases (PROTOCOL.md 8.4)
+PH_POWER, PH_MOVE, PH_SIT_BRAKE, PH_SIT_HIPS, PH_SIT_MOTORS, PH_NECK_RETURN, PH_OWNED_PATH, PH_DONE = (
+    "power", "move", "sit_brake", "sit_hips", "sit_motors_off", "neck_return", "owned_path", "done")
+# knock phases (PROTOCOL.md 8.7)
+KN_APPROACH, KN_FINAL, KN_PRESS, KN_LIFT, KN_RETURN = "approach", "final", "press", "lift", "return"
+OWNED_POSES = (POSE["TUCK"], POSE["PREEN_LEFT"], POSE["PREEN_RIGHT"])
+PLANNED_REASONS = (RE["HALTED"], RE["INTENT_EXPIRED"], RE["LEASE_EXPIRED"])
+EMERGENCY, PLANNED, SLOWING = 0, 1, 2          # wheel stop kinds, hardest first (PROTOCOL.md 8.1)
 
-    def __init__(self, m: "VirtualMCU", targets: dict, duration_ms: int = 0):
-        self.start = {j: m.cmd[j] for j in targets}
-        self.target = {j: float(_clamp(t, m.J[j]["min_cdeg"], m.J[j]["max_cdeg"])) for j, t in targets.items()}
-        self.clamped = {j for j, t in targets.items() if self.target[j] != t}
-        need = 0
-        for j in targets:
-            dist = abs(self.target[j] - self.start[j])
-            need = max(need, m.ceil_tick(dist * 10.0 / m.joint_cap_dps(j)))
-        self.need_ms = need
-        self.T = max(int(duration_ms), need)
-        self.t0 = m.now
+# Priority of a cause for STATE_CHANGE `reason`: the row order of section 13.2 (section 19, I-1).
+_RANK = {RE["ESTOP"]: 0, RE["FAULT"]: 1, RE["HELD"]: 2, RE["LINK_LOST"]: 3, RE["BRAIN_ALIVE_LINE"]: 3,
+         RE["CLIFF"]: 4, RE["NO_FLOOR"]: 5, RE["BUMPER"]: 6, RE["TILT"]: 7, RE["SLOPE"]: 8,
+         RE["BACK_TOUCH"]: 9, RE["HATCH"]: 10, RE["BATTERY"]: 11, RE["THERMAL"]: 12, RE["IDLE"]: 13,
+         RE["TRAVEL_CAP"]: 14, RE["INTENT_EXPIRED"]: 15, RE["LEASE_EXPIRED"]: 16, RE["NONE"]: 100}
+NOT_CAUSES = (RE["SUPERSEDED"], RE["HALTED"], RE["STOPPED"])
 
-    def step(self, m: "VirtualMCU", only=None) -> bool:
-        frac = 1.0 if self.T <= 0 else min(1.0, (m.now - self.t0) / self.T)
-        done = frac >= 1.0
-        for j in self.target:
-            if only is not None and j not in only:
-                continue
-            m.drive_joint(j, self.start[j] + (self.target[j] - self.start[j]) * frac)
-            if abs(m.cmd[j] - self.target[j]) > 0.5 and not (m.limp >> j) & 1:
-                done = False
-        return done
+
+def reason_rank(r: int) -> int:
+    return _RANK.get(r, 50)            # DONE, OUT_OF_ENVELOPE and others
 
 
 class Motion:
-    composite = False          # True: losing any resource ends the whole motion
-    posture_seq = False
+    """One accepted motion command and the resources it still holds."""
 
-    def __init__(self, m, cmd_id, seq, mask, ttl_ms, flags=0):
-        self.cmd_id, self.seq, self.mask, self.flags = cmd_id, seq, mask, flags
-        self.intent_until = None if ttl_ms is None else m.now + ttl_ms
+    def __init__(self, m: "VirtualMCU", kind: str, cmd_id: int, seq: int, mask: int, ttl_ms, flags: int = 0):
+        self.kind, self.cmd_id, self.seq, self.mask, self.flags = kind, cmd_id, seq, mask, flags
         self.lease_mask = mask
-
-    def step(self, m): ...
-    def result(self, m): return 0, 0
-    def on_end(self, m, mask, reason): ...
-
-
-class JointMotion(Motion):
-    def __init__(self, m, cmd_id, seq, mask, ttl, targets, duration_ms, hold):
-        super().__init__(m, cmd_id, seq, mask, ttl)
-        self.seg = Seg(m, targets, duration_ms)
-        self.hold = hold
-        self.hold_ref = None
-
-    def step(self, m):
-        if self.hold_ref is not None:
-            h, p, r, j2, j3, j4 = self.hold_ref
-            dh = (m.heading - h + 180.0) % 360.0 - 180.0
-            for j, want in ((2, j2 - dh * 100.0), (3, j3 - (m.pitch_cdeg - p)), (4, j4 - (m.roll_cdeg - r))):
-                if (self.mask >> j) & 1:
-                    m.drive_joint(j, want)
-            return
-        active = [j for j in self.seg.target if (self.mask >> j) & 1]
-        if self.seg.step(m, only=set(active)):
-            done_mask = self.mask
-            if self.hold:
-                self.hold_ref = (m.heading, m.pitch_cdeg, m.roll_cdeg, m.cmd[2], m.cmd[3], m.cmd[4])
-                done_mask &= ~0x1C
-            if done_mask:
-                m.end(self, done_mask, RE["DONE"])
-
-
-class DevHipMotion(Motion):
-    composite = True
-
-    def __init__(self, m, cmd_id, seq, ttl, left, right, duration_ms):
-        super().__init__(m, cmd_id, seq, HW, ttl)
-        self.seg = Seg(m, {6: left, 7: right}, duration_ms)
-
-    def step(self, m):
-        if self.seg.step(m):
-            m.end(self, self.mask, RE["DONE"])
-
-
-class PostureMotion(Motion):
-    composite = True
-    posture_seq = True
-
-    def __init__(self, m, cmd_id, seq, mask, ttl, pose, flags):
-        super().__init__(m, cmd_id, seq, mask, None if pose == POSE["SIT"] else ttl, flags)
-        self.pose = pose
-        self.lease_mask = {POSE["SIT"]: 0, POSE["TUCK"]: NECK_HEAD}.get(pose, HW) & mask
-        self.neck = None
-        self.wait_since = m.now
-        hips = m.L["poses"]["hips"]
-        self.hip_target = float({POSE["STAND"]: hips["stand_cdeg"], POSE["TALL"]: hips["tall_cdeg"]}
-                                .get(pose, hips["sit_cdeg"]))
-        self.needs_hips = m.glide and (pose in (POSE["STAND"], POSE["TALL"]) or m.motor_enable)
-        self.phase = "enable" if self.needs_hips else ("neck" if pose == POSE["TUCK"] else "done")
-        if self.needs_hips and pose in (POSE["STAND"], POSE["TALL"]):
-            m.set_motor_enable(True)
-
-    def reached(self):
-        return {POSE["SIT"]: PO["SIT"], POSE["STAND"]: PO["STAND"], POSE["TALL"]: PO["TALL"],
-                POSE["TUCK"]: PO["TUCK"]}[self.pose]
-
-    def result(self, m):
-        return (self.reached() if self.phase == "done" else m.posture_now(ignore=self)), 0
-
-    def step(self, m):
-        if self.phase == "enable":
-            if not m.motor_enable:             # seated with the motors off and asked to sit or tuck
-                self.phase = "neck" if self.pose == POSE["TUCK"] else "done"
-            elif m.now - m.motor_enable_since < m.motor_settle_ms:
-                return
-            elif m.bus_silent():
-                if m.now - self.wait_since >= 500:
-                    m.raise_fault(FLT["SERVO_BUS"] if m.sim.bits & SIMB["SERVO_BUS_SILENT"] else FLT["WHEEL_BUS"])
-                return
-            else:
-                self.phase = "brake"
-        if self.phase == "brake":
-            m.wheel_brake = True
-            if m.vl == 0.0 and m.vr == 0.0:
-                self.phase = "hips"
-            else:
-                return
-        if self.phase == "hips":
-            rate = min(m.L["reflex"]["hip_pose_rate_cdps"] * m.slow_factor(), m.joint_cap_dps(6) * 100.0)
-            if m.drive_hips(self.hip_target, rate):
-                if self.pose in (POSE["SIT"], POSE["TUCK"]):
-                    # 8.4 SIT: MOTOR_ENABLE goes low 200 ms after the hips arrive; that is part of
-                    # the sequence (posture TRANSITION, HIPS and WHEELS active until then)
-                    self.off_at = m.now + m.L["reflex"]["motor_enable_off_after_sit_ms"]
-                    self.phase = "motor_off"
-                else:
-                    self.phase = "done"
-            else:
-                return
-        if self.phase == "motor_off":
-            if m.now < self.off_at:
-                return
-            if m.hips_down():
-                m.set_motor_enable(False)
-            self.phase = "neck" if self.pose == POSE["TUCK"] else "done"
-        if self.phase == "neck":
-            if self.neck is None:
-                self.neck = Seg(m, dict(enumerate(m.L["poses"]["tuck_cdeg"][:5])))
-            if self.neck.step(m):
-                self.phase = "done"
-                m.tuck_latched = True
-            else:
-                return
-        if self.phase == "done":
-            m.end(self, self.mask, RE["DONE"])
-
-    def on_end(self, m, mask, reason):
-        mid_change = self.needs_hips and self.phase in ("enable", "brake", "hips", "motor_off")
-        if mid_change and reason in (RE["INTENT_EXPIRED"], RE["LEASE_EXPIRED"]):
-            m.request_sit()
-        elif mid_change and reason == RE["SUPERSEDED"] and not m.taking_hips:
-            m.request_sit()                    # a neck command cut a tuck short: finish sitting
-
-
-class KnockMotion(Motion):
-    composite = True
-
-    def __init__(self, m, cmd_id, seq, ttl, taps):
-        super().__init__(m, cmd_id, seq, NECK_HEAD, ttl)
-        p = m.L["poses"]
-        knock = dict(enumerate(float(x) for x in p["knock_cdeg"][:5]))
-        up = dict(knock)
-        up[1] = knock[1] - p["knock_lift_cdeg"]
-        half = m.L["reflex"]["knock_tap_period_ms"] // 2
-        self.plan = [(up, 0, False)]
-        for _ in range(taps):
-            self.plan += [({1: knock[1]}, half, True), ({1: up[1]}, half, False)]
-        self.plan.append((dict(enumerate(float(x) for x in p["neck_rest_cdeg"][:5])), 0, False))
-        self.i = 0
-        self.seg = None
+        self.intent_until = None if ttl_ms is None else m.now + ttl_ms
+        m.motion_order += 1
+        self.order = m.motion_order
+        self.ending = None          # a wheel motion in its planned stop: the reason it will report
+        self.phase = None
+        self.phase_t = m.now
+        # wheels
+        self.meas_dist = 0.0        # signed distance along the heading, mm
+        self.meas_heading = 0.0     # degrees
+        self.path = 0.0             # unsigned path of the body centre, mm
+        self.s_done = 0.0
+        self.capping = False
+        # knock
+        self.taps = 0
         self.taps_done = 0
+        self.contacts = 0
+        self.missed = False
+        # joint
+        self.t_end = m.now
+        self.world_hold = False
+        self.hold_ref = None
+        self.pose = None
+        self.hip_target = 0.0
 
-    def result(self, m):
-        return self.taps_done, 0
+    @property
+    def composite(self) -> bool:
+        return self.kind in (DEV_HIP, POSTURE_M, KNOCK)
 
-    def step(self, m):
-        if self.seg is None:
-            targets, dur, _ = self.plan[self.i]
-            self.seg = Seg(m, targets, dur)
-        if self.seg.step(m):
-            if self.plan[self.i][2]:
-                self.taps_done += 1
-            self.i += 1
-            self.seg = None
-            if self.i >= len(self.plan):
-                m.end(self, self.mask, RE["DONE"])
+    # names some callers use
+    @property
+    def distance(self) -> float:
+        return getattr(self, "_distance", 0.0)
 
-
-class WheelMotion(Motion):
-    """Shared by WHEEL_MOVE and WHEEL_VELOCITY: keeps the measured distance and heading change."""
-
-    def __init__(self, m, cmd_id, seq, ttl, flags):
-        super().__init__(m, cmd_id, seq, WHEELS, ttl, flags)
-        self.dist = 0.0        # signed, along the path, mm
-        self.path = 0.0        # unsigned path length, mm
-        self.dh = 0.0          # heading change, degrees
-        m.wheel_brake = False
-
-    def account(self, v, w_dps, dt):
-        self.dist += v * dt
-        self.path += abs(v) * dt
-        self.dh += w_dps * dt
-
-    def result(self, m):
-        return _i16(self.dist), _i16(self.dh * 100.0)
-
-    def on_end(self, m, mask, reason):
-        if reason != RE["DONE"]:
-            m.wheel_brake = True
+    @property
+    def v(self) -> float:
+        return getattr(self, "v_set", 0.0)
 
 
-def _approach(rem: float, s: float, cap: float, a: float, dt: float) -> float:
-    """Next speed (>= 0) toward a point `rem` away: never above cap, never speeding up faster than
-    a, and always able to stop at the point with deceleration a."""
-    stop = a * (-dt + math.sqrt(dt * dt + 2.0 * max(rem, 0.0) / a))
-    nxt = min(cap, s + a * dt, stop)
-    return max(nxt, s - a * dt, 0.0) if nxt < s else nxt
-
-
-class WheelMove(WheelMotion):
-    def __init__(self, m, cmd_id, seq, ttl, flags, distance, turn_deg, speed, yaw_rate):
-        super().__init__(m, cmd_id, seq, ttl, flags)
-        self.distance, self.turn, self.speed, self.yaw_rate = float(distance), float(turn_deg), speed, yaw_rate
-        self.phase = "settle"
-
-    def step(self, m):
-        dt, a = m.dt, float(m.M["wheel_accel_mm_s2"])
-        if self.phase == "settle":             # take over from whatever the wheels were doing
-            m.rim_toward(0.0, 0.0, m.M["wheel_brake_mm_s2"])
-            if m.vl == 0.0 and m.vr == 0.0:
-                self.phase = "turn"
-            else:
-                return
-        if self.phase == "turn":
-            rem = (self.turn - self.dh) * (1 if self.turn >= 0 else -1)
-            if rem <= 1e-6:
-                m.vl = m.vr = 0.0
-                self.phase = "straight"
-            else:
-                sgn = 1.0 if self.turn >= 0 else -1.0
-                cap = math.radians(min(self.yaw_rate, m.yaw_cap_dps())) * m.half_track
-                s = abs(m.vr)
-                s = _approach(math.radians(rem) * m.half_track, s, cap, a, dt)
-                if s * dt >= math.radians(rem) * m.half_track:
-                    s = math.radians(rem) * m.half_track / dt
-                m.vl, m.vr = -sgn * s, sgn * s
-                return
-        if self.phase == "straight":
-            sgn = 1.0 if self.distance >= 0 else -1.0
-            rem = (self.distance - self.dist) * sgn
-            if rem <= 1e-6:
-                m.vl = m.vr = 0.0
-                m.end(self, WHEELS, RE["DONE"])
-                return
-            cap = min(self.speed, m.speed_cap(sgn))
-            s = _approach(rem, abs(m.vl), cap, a, dt)
-            if s * dt >= rem:
-                s = rem / dt
-            m.vl = m.vr = sgn * s
-
-    def result(self, m):
-        d = self.distance if abs(self.dist - self.distance) < 0.01 else self.dist
-        t = self.turn if abs(self.dh - self.turn) < 0.0001 else self.dh
-        return _i16(d), _i16(t * 100.0)
-
-
-class WheelVelocity(WheelMotion):
-    def __init__(self, m, cmd_id, seq, ttl, flags, v, w_dps):
-        super().__init__(m, cmd_id, seq, ttl, flags)
-        self.v, self.w = float(v), float(w_dps)
-
-    def step(self, m):
-        v = _clamp(self.v, -m.speed_cap(-1.0), m.speed_cap(1.0))
-        w = _clamp(self.w, -m.yaw_cap_dps(), m.yaw_cap_dps())
-        off = math.radians(w) * m.half_track
-        m.rim_toward(v - off, v + off, m.M["wheel_accel_mm_s2"])
-        speed = abs((m.vl + m.vr) / 2.0)
-        brake_dist = speed * speed / (2.0 * m.M["wheel_brake_mm_s2"])
-        if self.path + brake_dist + speed * m.dt >= m.M["travel_per_command_mm"]:
-            m.end(self, WHEELS, RE["TRAVEL_CAP"])          # R7: brake and wait
+def _trap_next(cur: float, cap: float, accel: float, brake: float, s_rem: float, dt: float) -> float:
+    """One trapezoid step on a speed magnitude toward a point s_rem away (firmware trap_next). Above a
+    cap that dropped (floor lost, thermal step) it comes down at the brake rate."""
+    if s_rem <= 0:
+        return max(0.0, cur - accel * dt)
+    if cur > cap:
+        return max(cap, cur - brake * dt)
+    n = min(cap, cur + accel * dt, math.sqrt(2.0 * accel * s_rem))
+    return max(n, cur - accel * dt)
 
 
 class ReflexSit:
-    """PROTOCOL.md 13.1, with the cliff back-off of 13.2 in front when asked for."""
+    """PROTOCOL.md 13.1, with the cliff back-off of 13.2 in front when asked for.
+    phase: brake, backoff, hips, motor_off."""
 
-    def __init__(self, backoff_dir: float = 0.0, row: str | None = None):
+    def __init__(self, now: int, backoff_dir: int = 0):
         self.phase = "brake"
-        self.backoff_dir = backoff_dir     # +1 drive forward, -1 drive back, 0 none
-        self.row = row                     # the cliff row that triggered
+        self.backoff_dir = backoff_dir     # +1 drive forward (stern row triggered), -1 back, 0 none
         self.moved = 0.0
+        self.planned = False
+        self.t = now
+
+
+class NeckPath:
+    """A spine-owned path of N1 to H3: straight lines through way points (PROTOCOL.md 8.4, 8.7)."""
+
+    def __init__(self):
+        self.active = False
+        self.points: list[list[float]] = []
+        self.i = 0
 
 
 # ================================================================ the MCU
@@ -484,15 +289,22 @@ class VirtualMCU:
                  thermal_time_scale: float = 1.0, motor_settle_ms: int = 20):
         self.L = limits or load_limits()
         self.M = self.L["motion"]
+        self.S = self.L["safety"]
         self.J = self.L["joints"]
         self.spec = load_spec()
         self.tick_ms = self.L["link"]["loop_period_ms"]
         self.dt = self.tick_ms / 1000.0
         self.body_name = body
-        self.body_type = {"glide": BODY["GLIDE"], "wade": BODY["WADE"], "none": BODY["NONE"],
-                          "unknown": BODY["UNKNOWN"]}[body]
-        self.identity_status = {"glide": IDS["OK"], "wade": IDS["OK"], "none": IDS["NOT_PRESENT"],
-                                "unknown": IDS["BAD_CHECKSUM"]}[body]
+        lay = self.L["identity_chip"]
+        serial = [0x00, 0x04, 0xA3, 0x52, 0x49, 0x53, 0x48, 0x01]
+        image = {"glide": codec.identity_image(lay, BODY["GLIDE"], 1, serial),
+                 "wade": codec.identity_image(lay, BODY["WADE"], 1, serial),
+                 "unknown": codec.identity_image(lay, BODY["GLIDE"], 1, serial, crc_xor=1),
+                 "none": None}[body]
+        ident = codec.identity_parse(lay, image, present=body != "none")
+        self.identity = ident
+        self.body_type = ident["body_type"]
+        self.identity_status = IDS[ident["identity_status"]]
         self.glide = self.body_type == BODY["GLIDE"]
         self.dev_jumper, self.host_build = dev_jumper, host_build
         self.boot_ms, self.self_test_ok = boot_ms, self_test_ok
@@ -518,6 +330,7 @@ class VirtualMCU:
         self.rx_errors = 0
         self.odom_x = self.odom_y = self.heading = 0.0
         self.t = 0
+        self.motion_order = 0
         self.proto_major, self.proto_minor = codec.PROTO_MAJOR, codec.PROTO_MINOR
         self.reset("HOST_BUILD" if host_build else "POWER_ON")
 
@@ -534,28 +347,41 @@ class VirtualMCU:
         self.hb_ms = 0
         self.faults = self.fault_joints = self.limp = 0
         self.last_fault, self.last_reflex = 255, 0
-        self.thermal_step = self.battery_step = 0
-        self.inh_cliff = {"bow": False, "stern": False}
-        self.inh_bumper = self.inh_tilt = self.inh_back = self.inh_hatch = False
-        self.inh_held = self.inh_batt = False
+        self.thermal_step = self.thermal_reported = 0
+        self.battery_low = False
+        self.battery_reported = BA["NORMAL"]
+        self.hot_joint, self.hot_C = 0, 0.0
+        self.cliff_rows = 0                    # bit 0 bow, bit 1 stern
+        self.cliff_cls = [[0, 0] for _ in range(4)]      # latest, previous: 0 floor, 1 beyond, 2 none
+        self.cliff_n = [0] * 4
+        self.cliff_last = [0] * 4
+        self.inh_bumper = self.inh_tilt = self.inh_slope = self.inh_back = self.inh_hatch = False
+        self.inh_held = False
         self.motor_enable = False
         self.motor_enable_since = 0
         self.rails_on = False
         self.cmd = [float(j["rest_cdeg"]) for j in self.J]
         self.cmd[6] = self.cmd[7] = float(hips["sit_cdeg"])
         self.meas = list(self.cmd)
-        self.vl = self.vr = 0.0
+        self.seg: list[list | None] = [None] * 8          # [from, to, t0, duration_ms, rate_cdps or 0]
+        self.seg_to = list(self.cmd)
+        self.v_c = self.d_c = 0.0                         # body speed and half rim difference, mm/s
+        self.wmode = "idle"                               # idle, brake, move, vel, backoff
+        self.stop_kind = EMERGENCY
+        self.stop_t0 = 0
+        self.estop_wheels = False
         self.lease_until = [0] * 8
         self.motions: list[Motion] = []
         self.rsit: ReflexSit | None = None
-        self.sit_deferred = False
-        self.rest_seq: Seg | None = None
-        self.rest_deferred = False
-        self.wheel_brake = False
-        self.motor_off_at = None
-        self.tick_reason = 0
-        self.tuck_latched = False
-        self.taking_hips = False
+        self.sit_pending = False
+        self.neck_rest = False
+        self.neck_rest_mask = 0
+        self.neck_rest_pending = False
+        self.neck_rest_pending_mask = 0
+        self.seq_path = NeckPath()
+        self.owned_path = 0                    # pose of a running spine-owned path, KNOCK_PATH, or 0
+        self.owned_posture = 0                 # TUCK / PREEN reached and not yet left
+        self.takeover_mask = 0
         self.lights = {"pattern": 0, "colour": 0, "brightness_pct": 0, "param": 0, "until_ms": None}
         self.dup = None
         self.counters = {"STATE": 0, "SENSORS": 0, "EVENT": 0, "LOG": 0}
@@ -565,14 +391,20 @@ class VirtualMCU:
         self.joint_moved = [False] * 8
         self.cliff_read = [0, 0, 0, 0]
         self.depth_eff = self.sim.depth_floor_mm
+        self.depth_frames: list[tuple[int, bool]] = []     # (time, flat floor out to 300 mm), newest first
+        self.floor_ok = False
         self.dock_power = False
         self.pitch_cdeg = self.roll_cdeg = 0
         self.v_body = self.w_body = 0.0
         self.at_wall = False
-        self._pending_ends: dict = {}
-        self._p = {k: Persist() for k in ("alive", "tilt", "tilt_clear", "accel", "held_clear", "batt_low",
-                                          "batt_crit", "imu", "cliff_sens", "servo_bus", "wheel_bus")}
-        self._p_cliff = [Persist() for _ in range(4)]
+        self._stage: list[list] = []
+        self.knock_soft = False
+        self.cliff_sampled = False
+        self.noted_reason = RE["NONE"]
+        self._since: dict[str, int | None] = {}
+        self._p = {k: Persist() for k in ("alive", "imu", "cliff_sens", "servo_bus", "wheel_bus", "batt_crit",
+                                          "batt_low", "accel", "held_clear", "tilt", "tilt_clear", "slope",
+                                          "slope_clear")}
         self._p_stall = [Persist() for _ in range(8)]
         self.posture = PO["SIT"]
         if self.boot_ms <= 0:                    # boot_ms 0: the self-test is over at once
@@ -598,12 +430,12 @@ class VirtualMCU:
         return self.M["yaw_rate_dps"] * self.slow_factor()
 
     def floor_confirmed(self) -> bool:
-        return self.depth_eff != 65535 and self.depth_eff >= self.M["floor_confirm_mm"]
+        return self.floor_ok
 
     def speed_cap(self, direction: float) -> float:
         if direction < 0:
             cap = self.M["wheel_speed_rev_mm_s"]
-        elif self.floor_confirmed():
+        elif self.floor_ok:
             cap = self.M["wheel_speed_fwd_confirmed_mm_s"]
         else:
             cap = self.M["wheel_speed_fwd_mm_s"]
@@ -615,55 +447,36 @@ class VirtualMCU:
     def bus_silent(self) -> bool:
         return bool(self.sim.bits & (SIMB["SERVO_BUS_SILENT"] | SIMB["WHEEL_BUS_SILENT"]))
 
-    def drive_joint(self, j: int, desired: float):
-        """Move joint j toward `desired`, inside the soft range and under the speed cap in force."""
-        if (self.limp >> j) & 1 or not self.rails_on or (j >= 6 and not self.motor_enable):
-            return
-        desired = _clamp(desired, self.J[j]["min_cdeg"], self.J[j]["max_cdeg"])
-        step = self.joint_cap_dps(j) * 100.0 * self.dt
-        new = _clamp(desired, self.cmd[j] - step, self.cmd[j] + step)
-        if new != self.cmd[j]:
-            self.joint_moved[j] = True
-        self.cmd[j] = new
+    # wheels as two rim speeds (left, right) for callers and tests
+    @property
+    def vl(self) -> float:
+        return self.v_c - self.d_c
 
-    def drive_hips(self, target: float, rate_cdps: float) -> bool:
-        """Both hips together at a pose rate; True on arrival."""
-        step = rate_cdps * self.dt
-        for j in (6, 7):
-            if (self.limp >> j) & 1:
-                continue
-            new = _clamp(target, self.cmd[j] - step, self.cmd[j] + step)
-            new = _clamp(new, self.J[j]["min_cdeg"], self.J[j]["max_cdeg"])
-            if new != self.cmd[j]:
-                self.joint_moved[j] = True
-            self.cmd[j] = new
-        return all(abs(self.cmd[j] - target) < 0.5 or (self.limp >> j) & 1 for j in (6, 7))
+    @property
+    def vr(self) -> float:
+        return self.v_c + self.d_c
 
-    def rim_toward(self, vl_t: float, vr_t: float, rate: float):
-        step = rate * self.dt
-        self.vl = _clamp(vl_t, self.vl - step, self.vl + step)
-        self.vr = _clamp(vr_t, self.vr - step, self.vr + step)
-        if abs(self.vl) < 1e-9:
-            self.vl = 0.0
-        if abs(self.vr) < 1e-9:
-            self.vr = 0.0
+    @property
+    def wheel_brake(self) -> bool:
+        return self.wmode == "brake"
 
     def set_motor_enable(self, on: bool):
         if on and not self.motor_enable:
             self.motor_enable = True
             self.motor_enable_since = self.now
-            self.motor_off_at = None
-        elif on:
-            self.motor_off_at = None
-        elif self.motor_enable:
+        elif not on and self.motor_enable:
             sit = float(self.L["poses"]["hips"]["sit_cdeg"])
             self.motor_enable = False
-            self.motor_off_at = None
             self.cmd[6] = self.cmd[7] = sit      # unpowered hips: the body rests on its tub
-            self.vl = self.vr = 0.0
-            self.wheel_brake = False
+            self.seg_to[6] = self.seg_to[7] = sit
+            self.seg[6] = self.seg[7] = None
+            self.v_c = self.d_c = 0.0
+            if self.wmode not in ("move", "vel"):
+                self.wmode = "idle"
 
     def hip_mean(self) -> float:
+        if not self.glide or not self.motor_enable:
+            return float(self.L["poses"]["hips"]["sit_cdeg"])
         return (self.cmd[6] + self.cmd[7]) / 2.0
 
     def hips_down(self) -> bool:
@@ -672,7 +485,7 @@ class VirtualMCU:
 
     def _interp_pose(self, sit, stand, tall) -> float:
         h = self.L["poses"]["hips"]
-        a = self.hip_mean() if self.motor_enable else h["sit_cdeg"]
+        a = self.hip_mean()
         pts = [(h["sit_cdeg"], sit), (h["stand_cdeg"], stand), (h["tall_cdeg"], tall)]
         if a <= pts[0][0]:
             return pts[0][1]
@@ -681,33 +494,51 @@ class VirtualMCU:
         lo, hi = (pts[0], pts[1]) if a <= pts[1][0] else (pts[1], pts[2])
         return lo[1] + (hi[1] - lo[1]) * (a - lo[0]) / (hi[0] - lo[0])
 
+    @property
+    def seated_posture(self) -> bool:
+        return self.posture in (PO["SIT"], PO["TUCK"], PO["PREEN_LEFT"], PO["PREEN_RIGHT"])
+
+    seated = seated_posture
+
     def cliff_trigger_dmm(self, sensor: int) -> float:
+        """13.2: by the posture; interpolated on the mean hip angle in TRANSITION and UNKNOWN."""
         t = self.M["cliff_trigger_dmm"]
-        return self._interp_pose(*(t[0:3] if sensor < 2 else t[3:6]))
+        row = t[0:3] if sensor < 2 else t[3:6]
+        if self.seated_posture:
+            return float(row[0])
+        if self.posture == PO["STAND"]:
+            return float(row[1])
+        if self.posture == PO["TALL"]:
+            return float(row[2])
+        return self._interp_pose(*row)
 
     def pitch_ref_cdeg(self) -> float:
         p = self.L["poses"]["body_pitch_cdeg"]
         return self._interp_pose(p["sit"], p["stand"], p["tall"])
 
-    def posture_now(self, ignore=None) -> int:
+    def compute_posture(self) -> int:
+        """Posture reported in STATE and STATUS (PROTOCOL.md 8.4 table)."""
+        hips_seated = not self.glide or not self.motor_enable
+        if self.owned_posture and hips_seated:
+            return self.owned_posture
         if not self.glide:
-            return PO["TUCK"] if self.tuck_latched else PO["SIT"]
-        if self.rsit is not None or any(mo.posture_seq and mo is not ignore for mo in self.motions):
+            return PO["SIT"]
+        pm = self._owner(6)
+        seq = self.rsit is not None or (pm is not None and pm.kind == POSTURE_M and pm.phase != PH_DONE and
+                                        not (pm.phase in (PH_NECK_RETURN, PH_OWNED_PATH) and hips_seated))
+        if seq:
             return PO["TRANSITION"]
+        if not self.motor_enable:
+            return PO["SIT"]
         h = self.L["poses"]["hips"]
         tol = self.L["reflex"]["hip_pose_tolerance_cdeg"]
-        seated = not self.motor_enable or abs(self.hip_mean() - h["sit_cdeg"]) <= tol
-        if seated:
-            return PO["TUCK"] if self.tuck_latched else PO["SIT"]
-        if abs(self.hip_mean() - h["stand_cdeg"]) <= tol:
-            return PO["STAND"]
-        if abs(self.hip_mean() - h["tall_cdeg"]) <= tol:
-            return PO["TALL"]
+        for name in ("sit", "stand", "tall"):
+            if abs(self.hip_mean() - h[name + "_cdeg"]) <= tol:
+                return PO[name.upper()]
         return PO["UNKNOWN"]
 
-    @property
-    def seated(self) -> bool:
-        return self.posture in (PO["SIT"], PO["TUCK"])
+    def posture_now(self, ignore=None) -> int:
+        return self.compute_posture()
 
     @property
     def inhibit(self) -> int:
@@ -716,13 +547,13 @@ class VirtualMCU:
             v |= INH["NO_LINK"]
         if self.identity_status != IDS["OK"]:
             v |= INH["BODY_UNKNOWN"]
-        if self.inh_batt:
+        if self.battery_low:
             v |= INH["BATTERY_LOW"]
         if self.dock_power:
             v |= INH["ON_PAD"]
-        if self.inh_cliff["bow"]:
+        if self.cliff_rows & 1:
             v |= INH["CLIFF_BOW"]
-        if self.inh_cliff["stern"]:
+        if self.cliff_rows & 2:
             v |= INH["CLIFF_STERN"]
         if self.inh_bumper:
             v |= INH["BUMPER"]
@@ -742,9 +573,15 @@ class VirtualMCU:
             v |= INH["FAULT"]
         if self.faults & FLT["STOP_BUTTON"]:
             v |= INH["ESTOP"]
+        if self.inh_slope:
+            v |= INH["SLOPE"]
         if not self.boot_done:
             v |= INH["BOOTING"]
         return v
+
+    @property
+    def inh_cliff(self) -> dict:
+        return {"bow": bool(self.cliff_rows & 1), "stern": bool(self.cliff_rows & 2)}
 
     @property
     def io(self) -> int:
@@ -755,7 +592,7 @@ class VirtualMCU:
             v |= IO["BUMPER_LEFT"] | IO["BUMPER_RIGHT"]
         if self.dock_power and self.battery.pct < 100.0:
             v |= IO["CHARGING"]
-        if self.floor_confirmed():
+        if self.floor_ok:
             v |= IO["FLOOR_CONFIRMED"]
         if not self.alive_low():
             v |= IO["BRAIN_ALIVE_LINE"]
@@ -772,16 +609,27 @@ class VirtualMCU:
     def alive_low(self) -> bool:
         return bool(self.sim.bits & SIMB["BRAIN_ALIVE_LOW"])
 
+    def _owner(self, r: int) -> Motion | None:
+        for mo in self.motions:
+            if (mo.mask >> r) & 1:
+                return mo
+        return None
+
     @property
     def reflex_mask(self) -> int:
-        v = HW if self.rsit is not None else 0
-        if self.rest_seq is not None:
-            v |= CORE
+        """Resources held by a reflex sequence (check C11)."""
+        v = HW if (self.rsit is not None or self.sit_pending) else 0
+        if self.neck_rest or self.neck_rest_pending:
+            v |= self.neck_rest_mask | self.neck_rest_pending_mask
+        if not self.glide:
+            v &= ~HW
         return v
 
     @property
     def active_mask(self) -> int:
-        v = self.reflex_mask
+        v = HW if self.rsit is not None else 0
+        if self.neck_rest:
+            v |= CORE
         for mo in self.motions:
             v |= mo.mask
         return v
@@ -794,10 +642,21 @@ class VirtualMCU:
         return [self.inject.servo_temp.get(j, self.sim.servo_temp_C + self.temp_rise[j]) for j in range(8)]
 
     def hottest(self) -> tuple[int, float]:
+        """The hottest present servo; ties go to the lowest joint index (section 19, I-7)."""
         t = self.temps()
-        js = [j for j in range(8) if self.joint_present(j)]
-        j = max(js, key=lambda k: t[k])
-        return j, t[j]
+        best = None
+        for j in range(8):
+            if self.joint_present(j) and (best is None or t[j] > t[best]):
+                best = j
+        return best, t[best]
+
+    def envelope_point(self) -> list[int]:
+        return [int(round(self.cmd[j])) for j in range(5)]
+
+    def envelope_skipped(self) -> bool:
+        """C14 and the per-tick guard are skipped only with DEV_BUILD and DEV_JUMPER (the host build
+        always reports DEV_BUILD)."""
+        return self.host_build and self.dev_jumper
 
     # -------------------------------------------------------------- output
 
@@ -817,77 +676,253 @@ class VirtualMCU:
         self._send(name, fields)
 
     def _event(self, event: str, reason: int, mask: int = 0, cmd_id: int = 0, cmd_seq: int = 0,
-               a: int = 0, b: int = 0):
+               a: int = 0, b: int = 0, fix_posture: bool = False):
+        """Stage an event (sent by flush_events: at the end of the tick and around each command)."""
+        if event == "REFLEX":
+            self.last_reflex = reason
+        if event in ("MOTION_END", "REFLEX", "FAULT_RAISED", "LINK_LOST") and reason not in NOT_CAUSES:
+            if reason_rank(reason) < reason_rank(self.noted_reason):
+                self.noted_reason = reason
         f = {"t_ms": self.now & 0xFFFFFFFF, "event": EV[event], "reason": reason, "mask": mask & 0xFF,
-             "cmd_id": cmd_id, "cmd_seq": cmd_seq, "a": _i16(a), "b": _i16(b)}
-        self.event_log.append(dict(f, name=event))
-        if self.link_up:
-            self._unsolicited("EVENT", f)
+             "cmd_id": cmd_id, "cmd_seq": cmd_seq, "a": a, "b": b}
+        self._stage.append([f, fix_posture, self.link_up, event])
+
+    def flush_events(self):
+        stage, self._stage = self._stage, []
+        for f, fix, send, name in stage:
+            if fix:
+                f["a"] = self.posture
+            f["a"], f["b"] = _i16(f["a"]), _i16(f["b"])
+            self.event_log.append(dict(f, name=name))
+            if send:
+                self._unsolicited("EVENT", f)
 
     def log(self, level: str, text: str):
         if self.link_up:
             self._unsolicited("LOG", {"level": ENUMS["log_level"][level], "text": text[:100]})
 
+    # ----------------------------------------------------- joint segments
+
+    def plan_joints(self, targets: dict, duration_ms: int = 0, rate_cdps: float = 0.0) -> int:
+        """Straight-line move of several joints over one common duration (PROTOCOL.md 8.3 rules 1 to 4).
+        rate_cdps > 0: that rate instead of the caps in force (pose rates, reflex sit, knock)."""
+        tmax = 0.0
+        for j, t in targets.items():
+            cap = rate_cdps if rate_cdps > 0 else self.joint_cap_dps(j) * 100.0
+            to = _clamp(float(t), self.J[j]["min_cdeg"], self.J[j]["max_cdeg"])
+            tmax = max(tmax, abs(to - self.cmd[j]) / cap * 1000.0)
+        T = self.ceil_tick(tmax)
+        if duration_ms > T:
+            T = int(duration_ms)
+        for j, t in targets.items():
+            to = _clamp(float(t), self.J[j]["min_cdeg"], self.J[j]["max_cdeg"])
+            self.seg[j] = [self.cmd[j], to, self.now, T, rate_cdps]
+            self.seg_to[j] = to
+        return T
+
+    def joints_at(self, joints) -> bool:
+        return all(((self.limp >> j) & 1) or (self.seg[j] is None and abs(self.cmd[j] - self.seg_to[j]) <= 0.5)
+                   for j in joints)
+
+    def hips_at(self, target: float) -> bool:
+        return self.seg[6] is None and self.seg[7] is None and \
+            all(abs(self.cmd[j] - target) < 0.5 or (self.limp >> j) & 1 for j in (6, 7))
+
+    def _step_joints(self):
+        self.joint_moved = [False] * 8
+        for j in range(8):
+            if self.inh_held:
+                self.seg[j] = None                 # R14: no joint is driven anywhere
+                continue
+            powered = self.rails_on if j < 6 else (self.motor_enable and self.glide)
+            if (self.limp >> j) & 1 or not powered:
+                continue
+            desired = self.cmd[j]
+            sg = self.seg[j]
+            rate = 0.0
+            if sg is not None:
+                el = self.now - sg[2]
+                if el >= sg[3]:
+                    desired = sg[1]
+                    self.seg[j] = None
+                else:
+                    desired = sg[0] + (sg[1] - sg[0]) * el / sg[3]
+                rate = sg[4]
+            table = self.J[j]["speed_cap_dps"] * 100.0
+            cap = min(rate, table) if rate > 0 else self.joint_cap_dps(j) * 100.0
+            step = cap * self.dt
+            new = _clamp(_clamp(desired, self.cmd[j] - step, self.cmd[j] + step),
+                         self.J[j]["min_cdeg"], self.J[j]["max_cdeg"])
+            if abs(new - self.cmd[j]) > 1e-9:
+                self.joint_moved[j] = True
+            self.cmd[j] = new
+
+    def drive_joint(self, j: int, desired: float):
+        """Kept for callers: a one-tick move of joint j toward `desired` at its cap in force."""
+        self.seg[j] = [self.cmd[j], _clamp(desired, self.J[j]["min_cdeg"], self.J[j]["max_cdeg"]), self.now, 0, 0]
+        self.seg_to[j] = self.seg[j][1]
+
+    # ------------------------------------------------------------ wheels
+
+    def ramp_wheels(self, tv: float, td: float, accel: float):
+        dv, dd = tv - self.v_c, td - self.d_c
+        tot = abs(dv) + abs(dd)
+        lim = accel * self.dt
+        if tot > lim:
+            k = lim / tot
+            dv, dd = dv * k, dd * k
+        self.v_c += dv
+        self.d_c += dd
+        if abs(self.v_c) < 1e-3:
+            self.v_c = 0.0
+        if abs(self.d_c) < 1e-3:
+            self.d_c = 0.0
+
+    def brake(self, kind: int):
+        if self.wmode == "backoff":
+            return                       # the reflex sit's own sequence
+        moving = self.v_c != 0.0 or self.d_c != 0.0
+        if self.wmode != "brake":
+            self.wmode, self.stop_kind, self.stop_t0 = "brake", kind, self.now
+        elif kind < self.stop_kind:      # only ever harder
+            self.stop_kind, self.stop_t0 = kind, self.now
+        if kind == EMERGENCY and moving:
+            self.estop_wheels = True
+
+    def _stop_resources(self, mask: int, why: int):
+        for j in range(6):
+            if (mask >> j) & 1:
+                self.seg[j] = None       # stop within one tick and hold the commanded position
+        if mask & HIPS:
+            self.seg[6] = self.seg[7] = None
+        if mask & WHEELS:
+            kind = EMERGENCY
+            if why in PLANNED_REASONS or why == RE["SUPERSEDED"]:
+                kind = PLANNED
+            elif why in (RE["DONE"], RE["TRAVEL_CAP"]):
+                kind = SLOWING
+            if self.wmode not in ("idle", "backoff"):
+                self.brake(kind)
+
     # -------------------------------------------------- ending of motions
 
-    def end(self, motion: Motion, mask: int, reason: int):
-        """Resources of a motion end. Events are grouped per command and reason until flushed."""
-        mask &= motion.mask
-        if not mask:
+    def _motion_a(self, mo: Motion) -> int:
+        if mo.kind in (WHEEL_MOVE, WHEEL_VEL):
+            return int(round(mo.meas_dist))
+        if mo.kind == POSTURE_M:
+            if mo.phase == PH_DONE:
+                return {POSE["SIT"]: PO["SIT"], POSE["STAND"]: PO["STAND"], POSE["TALL"]: PO["TALL"],
+                        POSE["TUCK"]: PO["TUCK"], POSE["PREEN_LEFT"]: PO["PREEN_LEFT"],
+                        POSE["PREEN_RIGHT"]: PO["PREEN_RIGHT"]}[mo.pose]
+            return self.posture
+        if mo.kind == KNOCK:
+            return mo.contacts
+        return 0
+
+    def _finish_wheels(self, mo: Motion):
+        self._event("MOTION_END", mo.ending, mo.mask, mo.cmd_id, mo.seq, self._motion_a(mo),
+                    int(round(mo.meas_heading * 100.0)))
+        mo.mask = 0
+        if mo in self.motions:
+            self.motions.remove(mo)
+
+    def end(self, mo: Motion, mask: int, why: int):
+        """Resources of a motion end (firmware end_resources)."""
+        em = mo.mask & mask
+        if not em:
             return
-        if motion.composite:
-            mask = motion.mask
-        a, b = motion.result(self)
-        motion.mask &= ~mask
-        key = (id(motion), reason)
-        if key in self._pending_ends:
-            self._pending_ends[key][1] |= mask
-        else:
-            self._pending_ends[key] = [motion, mask, a, b]
-        if not motion.mask and motion in self.motions:
-            self.motions.remove(motion)
-        motion.on_end(self, mask, reason)
-        if reason not in (RE["DONE"], RE["SUPERSEDED"]):
-            self.tick_reason = reason            # 10.3: STATE_CHANGE names the reason of its cause
+        if mo.composite:
+            em = mo.mask
+        wheel = mo.kind in (WHEEL_MOVE, WHEEL_VEL)
+        ev_why = why
+        if wheel and mo.ending is not None:
+            ev_why = mo.ending           # ended already (planned stop); anything else now reports it
+        elif wheel and why in PLANNED_REASONS and (self.v_c != 0.0 or self.d_c != 0.0):
+            # a planned stop: the deceleration ramps up over planned_stop_ramp_ms and MOTION_END comes
+            # when the wheels are at rest (scn_b_planned_stop_ramp); the motion keeps the wheels till then
+            mo.ending = why
+            mo.intent_until = None
+            self.brake(PLANNED)
+            return
+        b = int(round(mo.meas_heading * 100.0)) if wheel else 0
+        fix = mo.kind == POSTURE_M and mo.phase != PH_DONE          # I-6
+        self._event("MOTION_END", ev_why, em, mo.cmd_id, mo.seq, self._motion_a(mo), b, fix_posture=fix)
+        mo.mask &= ~em
+        if why != RE["DONE"]:
+            self._stop_resources(em, why)
+        if why != RE["DONE"] and (mo.kind == KNOCK or (mo.kind == POSTURE_M and mo.pose in OWNED_POSES)):
+            self.seq_path.active = False
+            if mo.kind == KNOCK:
+                # 8.7: a knock that ends early returns the neck to rest along the line it came by
+                ret = em & NECK_HEAD & ~self.takeover_mask
+                if ret:
+                    self.start_neck_return(ret)
+            # an interrupted TUCK or PREEN holds the neck where it is on its line; POSTURE SIT, STOP
+            # or R17 bring it back
+        if not mo.mask and mo in self.motions:
+            self.motions.remove(mo)
 
-    def flush_ends(self):
-        pending, self._pending_ends = self._pending_ends, {}
-        for (_, reason), (motion, mask, a, b) in pending.items():
-            self._event("MOTION_END", reason, mask, motion.cmd_id, motion.seq, a, b)
-
-    def abort(self, mask: int, reason: int, keep_flag: int = 0) -> int:
-        """End the running motions on `mask` and revoke those leases. Returns the resources stopped."""
+    def abort(self, mask: int, why: int, revoke: bool = True, keep_flag: int = 0) -> int:
+        """End the running motions on `mask` (oldest first) and revoke those leases. Returns the
+        resources stopped."""
         stopped = kept = 0
-        self.tick_reason = reason
-        for mo in list(self.motions):
+        for mo in sorted(self.motions, key=lambda x: x.order):
             if not mo.mask & mask:
                 continue
             if keep_flag and mo.flags & keep_flag:
                 kept |= mo.mask
                 continue
-            stopped |= mo.mask if mo.composite else mo.mask & mask
-            self.end(mo, mo.mask & mask, reason)
-        self.flush_ends()
-        for r in range(8):
-            if (mask >> r) & 1 and not (kept >> r) & 1:
-                self.lease_until[r] = 0
+            em = mo.mask if mo.composite else mo.mask & mask
+            stopped |= em
+            self.end(mo, em, why)
+        if revoke:
+            for r in range(8):
+                if (mask >> r) & 1 and not (kept >> r) & 1:
+                    self.lease_until[r] = 0
         return stopped
 
-    def request_sit(self, backoff_dir: float = 0.0, row: str | None = None):
+    def _expire(self, mo: Motion, mask: int, why: int):
+        change = mo.kind == POSTURE_M and mask & HIPS
+        self.end(mo, mask, why)
+        if change:
+            self.start_reflex_sit()          # 8.4: abandon the change and sit (nothing when seated)
+
+    def start_reflex_sit(self, backoff_dir: int = 0):
         """Ask for a reflex sit. A sit asked for twice runs once; while HELD it is remembered."""
         if not self.glide or not self.motor_enable:
             return
+        if self.inh_held:
+            self.sit_pending = True
+            return
         if self.rsit is not None:
             return
+        self.rsit = ReflexSit(self.now, backoff_dir)
+        if self.wmode == "backoff":
+            self.wmode = "brake"
+        self.brake(EMERGENCY)                # 13.1 step 1: an emergency stop
+        if backoff_dir:
+            self.estop_wheels = True         # the back-off is part of the emergency stop (8.1)
+        self.seg[6] = self.seg[7] = None
+
+    request_sit = start_reflex_sit
+
+    def start_neck_return(self, jmask: int):
+        """N1..H3 (or all core joints) back to rest in one straight line."""
+        self.owned_posture = 0
         if self.inh_held:
-            self.sit_deferred = True
+            self.neck_rest_pending = True
+            self.neck_rest_pending_mask |= jmask
             return
-        self.wheel_brake = True
-        self.rsit = ReflexSit(backoff_dir, row)
+        self.neck_rest = True
+        self.neck_rest_mask |= jmask
+        rest = self.L["poses"]["neck_rest_cdeg"]
+        self.plan_joints({j: float(rest[j]) for j in range(6) if (jmask >> j) & 1})
+
+    def start_neck_rest(self):
+        self.seq_path.active = False
+        self.start_neck_return(CORE)
 
     def _reflex(self, reason: str, mask: int, a: int = 0, b: int = 0):
-        self.last_reflex = RE[reason]
-        self.tick_reason = RE[reason]
         self._event("REFLEX", RE[reason], mask, a=a, b=b)
 
     def raise_fault(self, bit: int, joint: int = -1):
@@ -902,18 +937,21 @@ class VirtualMCU:
             self.limp |= 1 << joint
             self.fault_joints |= 1 << joint
             self.cmd[joint] = self.meas[joint]
-        if bit & (FLT["STOP_BUTTON"] | FLT["BATTERY_CRITICAL"]):
-            self.rsit = self.rest_seq = None
-            self.sit_deferred = self.rest_deferred = False
-            self.set_motor_enable(False)
-            self.rails_on = False
-        elif bit == FLT["BODY_CHANGED"]:
-            self.rsit = None
-            self.sit_deferred = False
-            self.set_motor_enable(False)
+            self.seg[joint] = None
         self._event("FAULT_RAISED", reason, stopped, a=number, b=joint)
-        if not bit & NO_SIT_FAULTS:
-            self.request_sit()
+        if bit & NO_SIT_FAULTS:
+            self.rsit = None
+            self.sit_pending = False
+            self.estop_wheels = False        # the wheels lose torque this tick
+            self.set_motor_enable(False)
+            if bit != FLT["BODY_CHANGED"]:
+                self.rails_on = False
+                self.neck_rest = self.neck_rest_pending = False
+                self.neck_rest_mask = self.neck_rest_pending_mask = 0
+                self.seq_path.active = False
+                self.seg = [None] * 8
+        else:
+            self.start_reflex_sit()
 
     # ------------------------------------------------------------- link
 
@@ -927,26 +965,16 @@ class VirtualMCU:
         self.link_up = False
         self.dup = None
         self.lights = {"pattern": 0, "colour": 0, "brightness_pct": 0, "param": 0, "until_ms": None}
-        self.wheel_brake = True
-        self._start_rest()
-        self.request_sit()
-
-    def _start_rest(self):
-        if not self.rails_on:
-            return
-        if self.inh_held:
-            self.rest_deferred = True
-            return
-        self.rest_seq = Seg(self, {j: float(self.L["poses"]["neck_rest_cdeg"][j]) for j in range(6)})
-        self.tuck_latched = False
+        self.start_neck_rest()
+        self.start_reflex_sit()
 
     def connection_closed(self):
         """Host build: the TCP client went away (a link loss at once)."""
+        self.flush_events()
         self._link_lost("LINK_LOST")
         self.reader = codec.FrameReader(codec.BRAIN_TO_SPINE)
-        if self.boot_done:
-            self.posture = self.posture_now()
-            self._update_state()
+        self._after_command()
+        self.flush_events()
 
     # ------------------------------------------------------------ frames
 
@@ -965,9 +993,9 @@ class VirtualMCU:
         if e.code in codec.COUNTED_ERRORS:
             self.rx_errors = min(65535, self.rx_errors + 1)
         elif e.code == "BAD_LENGTH":
-            self._send(*self._ack(e.msg_id, e.seq, RES["ERR_BAD_LENGTH"], e.payload_len or 0))
+            self._respond(self._ack(e.msg_id, e.seq, RES["ERR_BAD_LENGTH"], e.payload_len or 0))
         elif e.code in ("UNKNOWN_ID", "WRONG_DIRECTION"):
-            self._send(*self._ack(e.msg_id, e.seq, RES["ERR_UNKNOWN_ID"], 0))
+            self._respond(self._ack(e.msg_id, e.seq, RES["ERR_UNKNOWN_ID"], 0))
 
     def _on_frame(self, name: str, f: dict):
         msg = MESSAGES_BY_NAME[name]
@@ -984,21 +1012,19 @@ class VirtualMCU:
                 self.now - self.dup[2] <= self.L["link"]["dup_window_ms"]:
             self._respond(self.dup[1])
             return
-        # the response goes out before the events the command caused (HELLO: after, because the
-        # events of a restart belong to the old link)
-        held, self.out = self.out, bytearray()
+        # Events of earlier causes go out before this command's response; the events it causes follow
+        # its response, after the state is recomputed (PROTOCOL.md 7.3, 10.3; section 19, I-1).
+        self.flush_events()
         response = self._execute(name, msg, seq, f)
-        events, self.out = self.out, held
-        if name == "HELLO":
-            self.out += events
-            events = b""
         if dupable:
             self.dup = ((name, seq, dict(f)), response, self.now)
         self._respond(response)
-        self.out += events
-        if self.boot_done:                       # the state follows its inputs at once
-            self.posture = self.posture_now()
-            self._update_state()
+        self._after_command()
+        self.flush_events()
+
+    def _after_command(self):
+        self.posture = self.compute_posture()
+        self._update_state()
 
     def _respond(self, response):
         if self.inject.drop_responses > 0:
@@ -1026,10 +1052,12 @@ class VirtualMCU:
     def _cmd_hello(self, cid, seq, f):
         if self.link_up:
             self._link_lost("LINK_LOST")            # a restart: everything a lost link does, first
+            self.flush_events()                      # LINK_LOST goes out under the old numbering
+            self.noted_reason = RE["NONE"]           # the restart is the command's doing (I-1)
         result = RES["OK"]
         if f["proto_major"] != self.proto_major:
             result = RES["ERR_VERSION"]
-        elif self.alive_low():
+        elif self.alive_low() and not self.envelope_skipped():
             result = RES["ERR_NO_LINK"]
         if result == RES["OK"]:
             self.link_up = True
@@ -1042,12 +1070,11 @@ class VirtualMCU:
             flags |= BUILD["DEV_BUILD"] | BUILD["HOST_BUILD"]
         if self.dev_jumper:
             flags |= BUILD["DEV_JUMPER"]
-        ok = self.identity_status == IDS["OK"]
         return "HELLO_ACK", {
             "seq": seq, "result": result, "proto_major": self.proto_major, "proto_minor": self.proto_minor,
             "fw_major": FW_VERSION[0], "fw_minor": FW_VERSION[1], "fw_patch": FW_VERSION[2],
             "build_flags": flags, "body_type": self.body_type, "identity_status": self.identity_status,
-            "body_hw_rev": 1 if ok else 0, "body_serial": [0x52, 0x49, 0x53, 0x48, 0, 0, 0, 1] if ok else [0] * 8,
+            "body_hw_rev": self.identity["body_hw_rev"], "body_serial": list(self.identity["body_serial"]),
             "limits_crc32": self.limits_crc32, "uptime_ms": self.now & 0xFFFFFFFF,
             "reset_reason": self.reset_reason}
 
@@ -1082,6 +1109,9 @@ class VirtualMCU:
     def _cmd_get_motion_limits(self, cid, seq, f):
         return "MOTION_LIMITS", dict(codec.motion_limits_fields(self.L), seq=seq)
 
+    def _cmd_get_safety_limits(self, cid, seq, f):
+        return "SAFETY_LIMITS", dict(codec.safety_limits_fields(self.L), seq=seq)
+
     def _cmd_sim_input(self, cid, seq, f):
         if not self.host_build:                                             # C4
             return RES["ERR_DEV_ONLY"]
@@ -1090,7 +1120,8 @@ class VirtualMCU:
 
     def set_inputs(self, f: dict | None = None, **kw):
         """What SIM_INPUT does. With keyword arguments only the named inputs change;
-        bits may be given by name: set_inputs(bits=["STOP_BUTTON"])."""
+        bits may be given by name: set_inputs(bits=["STOP_BUTTON"]). Cliff readings and depth frames
+        follow at their next sampling instants (t_ms a multiple of 10, PROTOCOL.md 18 item 4a)."""
         if f is None:
             f = self.sim.as_fields()
             for k, v in kw.items():
@@ -1106,15 +1137,15 @@ class VirtualMCU:
         self.sim.battery_mV, self.sim.battery_pct = f["battery_mV"], f["battery_pct"]
         self.sim.servo_temp_C = f["servo_temp_C"]
         self.sim.pitch_err_cdeg, self.sim.roll_err_cdeg = f["pitch_err_cdeg"], f["roll_err_cdeg"]
-        if self.boot_done:
-            self._read_sensors()             # readings follow at once; reflexes act at the next tick
 
     # ---- link-level commands
 
     def _cmd_stop(self, cid, seq, f):
-        self.abort(0xFF, RE["STOPPED"])
-        self.wheel_brake = True
-        self.request_sit()
+        if self.state not in (ST["FAULT"], ST["ESTOP"]):
+            self.abort(0xFF, RE["STOPPED"])
+            if self.owned_path:
+                self.start_neck_return(NECK_HEAD)     # 8.4: STOP takes the neck back to rest
+            self.start_reflex_sit()
         return RES["OK"]
 
     def _cmd_lease(self, cid, seq, f):
@@ -1127,12 +1158,17 @@ class VirtualMCU:
 
     def _cmd_renew(self, cid, seq, f):
         for mo in self.motions:
-            if mo.mask & f["mask"] and mo.intent_until is not None:
+            if mo.mask & f["mask"] and mo.intent_until is not None and mo.ending is None:
                 mo.intent_until = self.now + f["ttl_ms"]
         return RES["OK"]
 
     def _cmd_halt(self, cid, seq, f):
-        self.abort(f["mask"], RE["HALTED"])
+        for mo in sorted(self.motions, key=lambda x: x.order):
+            if mo.mask & f["mask"] and mo.ending is None:
+                self.end(mo, mo.mask & f["mask"], RE["HALTED"])   # wheels: a planned stop, MOTION_END at rest
+        for r in range(8):
+            if (f["mask"] >> r) & 1:
+                self.lease_until[r] = 0
         return RES["OK"]
 
     def _cmd_lights(self, cid, seq, f):
@@ -1172,6 +1208,7 @@ class VirtualMCU:
                 not self.faults & (FLT["SERVO_STALL"] | FLT["SERVO_OVERTEMP"]):
             self.limp = self.fault_joints = 0
             self.cmd = list(self.meas)
+            self.seg_to = list(self.cmd)
         if cleared & (FLT["STOP_BUTTON"] | FLT["BATTERY_CRITICAL"]) and \
                 not self.faults & (FLT["STOP_BUTTON"] | FLT["BATTERY_CRITICAL"]):
             self.rails_on = True                 # core rails on, joints hold where they are, posture SIT
@@ -1180,10 +1217,14 @@ class VirtualMCU:
         left = f["faults"] & self.faults
         return (RES["ERR_FAULT_ACTIVE"], left) if left else RES["OK"]
 
-    # ---- motion commands: checks C5 to C12, then start
+    # ---- motion commands: checks C5 to C14, then start
+
+    STANDING_BLOCKS = (INH["HELD"] | INH["TILT"] | INH["SLOPE"] | INH["BACK_TOUCH"] | INH["HATCH_OPEN"]
+                       | INH["THERMAL_SIT"] | INH["BATTERY_LOW"] | INH["ON_PAD"])
 
     def _motion_checks(self, uses: int, leases: int, blocking: int, glide: bool = False,
-                       posture_ok=None, flags: int = 0):
+                       posture_ok=None, flags: int = 0, neck_gesture: bool = False, knock: bool = False,
+                       envelope=None):
         if glide and not self.glide:                                         # C5
             return RES["ERR_UNSUPPORTED_BODY"], self.body_type
         if self.faults:                                                      # C6
@@ -1203,34 +1244,74 @@ class VirtualMCU:
         busy = uses & self.reflex_mask
         if busy:                                                             # C11
             return RES["ERR_BUSY"], busy
+        if knock:                                                            # C12 (host build, 18 item 4a)
+            fresh = bool(self.depth_frames) and \
+                self.now - self.depth_frames[0][0] < self.S["floor_frame_age_max_ms"]
+            ahead = self.depth_eff if fresh else 65535
+            if ahead == 65535 or ahead < self.S["knock_surface_min_mm"]:
+                return RES["ERR_NO_SURFACE"], ahead
+        if neck_gesture and self.estop_wheels:                               # C13
+            return RES["ERR_BUSY"], WHEELS
+        if envelope is not None and not self.envelope_skipped():             # C14
+            v = self._check_envelope(*envelope)
+            if v:
+                return RES["ERR_OUT_OF_ENVELOPE"], v
         return None
 
-    STANDING_BLOCKS = (INH["HELD"] | INH["TILT"] | INH["BACK_TOUCH"] | INH["HATCH_OPEN"] | INH["THERMAL_SIT"]
-                       | INH["BATTERY_LOW"] | INH["ON_PAD"])
+    def _check_envelope(self, mask: int, targets: list) -> int:
+        cur = self.envelope_point()
+        if codec.envelope_violation(self.S, cur):
+            return 1 << BITFIELDS["envelope_violation"]["CURRENT_OUTSIDE"]
+        pt = []
+        for j in range(5):
+            if (mask >> j) & 1:
+                pt.append(int(_clamp(targets[j], self.J[j]["min_cdeg"], self.J[j]["max_cdeg"])))
+            elif self._owner(j) is not None or (self.neck_rest and (self.neck_rest_mask >> j) & 1):
+                pt.append(int(round(self.seg_to[j])))
+            else:
+                pt.append(cur[j])
+        return codec.envelope_violation(self.S, pt)
+
+    def take_over(self, mask: int):
+        self.takeover_mask = mask
+        for mo in sorted(self.motions, key=lambda x: x.order):
+            if mo.mask & mask:
+                self.end(mo, mo.mask & mask, RE["SUPERSEDED"])
+        self.takeover_mask = 0
+        if mask & NECK_HEAD:
+            # an accepted command that moves N1 to H3 ends a spine-owned posture (8.4)
+            self.owned_posture = 0
+            self.owned_path = 0
+            self.seq_path.active = False
 
     def _start(self, motion: Motion, uses: int):
-        self.taking_hips = bool(uses & HIPS)
-        for mo in list(self.motions):
-            if mo.mask & uses:
-                self.end(mo, mo.mask & uses, RE["SUPERSEDED"])
-        self.flush_ends()
-        self.taking_hips = False
-        if uses & TUCK_BREAKERS:
-            self.tuck_latched = False
+        self.take_over(uses)
         self.motions.append(motion)
 
     def _cmd_joint_move(self, cid, seq, f):
         mask = f["mask"]
-        refuse = self._motion_checks(mask, mask, INH["HELD"])
+        refuse = self._motion_checks(mask, mask, INH["HELD"], neck_gesture=bool(mask & NECK_HEAD),
+                                     envelope=(mask, f["target_cdeg"]) if mask & NECK_HEAD else None)
         if refuse:
             return refuse
-        targets = {j: float(f["target_cdeg"][j]) for j in range(6) if (mask >> j) & 1}
-        motion = JointMotion(self, cid, seq, mask, f["ttl_ms"], targets, f["duration_ms"],
-                             bool(f["flags"] & 1))
-        detail = sum(1 << j for j in motion.seg.clamped)
-        if f["duration_ms"] and motion.seg.need_ms > f["duration_ms"]:
+        detail = 0
+        targets = {}
+        for j in range(6):
+            if (mask >> j) & 1:
+                t = f["target_cdeg"][j]
+                c = _clamp(t, self.J[j]["min_cdeg"], self.J[j]["max_cdeg"])
+                if c != t:
+                    detail |= 1 << j
+                targets[j] = float(c)
+        self.take_over(mask)
+        mo = Motion(self, JOINT, cid, seq, mask, f["ttl_ms"])
+        mo.world_hold = bool(f["flags"] & 1)
+        mo.phase = 0
+        T = self.plan_joints(targets, f["duration_ms"])
+        if f["duration_ms"] and T > f["duration_ms"]:
             detail |= 1 << BITFIELDS["clamp_detail_joints"]["DURATION"]
-        self._start(motion, mask)
+        mo.t_end = self.now + T
+        self.motions.append(mo)
         return (RES["OK_CLAMPED"], detail) if detail else RES["OK"]
 
     def _cmd_dev_hip_move(self, cid, seq, f):
@@ -1239,29 +1320,102 @@ class VirtualMCU:
         refuse = self._motion_checks(HW, HW, self.STANDING_BLOCKS, glide=True)
         if refuse:
             return refuse
-        self.set_motor_enable(True)
-        motion = DevHipMotion(self, cid, seq, f["ttl_ms"], float(f["left_cdeg"]), float(f["right_cdeg"]),
-                              f["duration_ms"])
-        detail = (1 if 6 in motion.seg.clamped else 0) | (2 if 7 in motion.seg.clamped else 0)
-        if f["duration_ms"] and motion.seg.need_ms > f["duration_ms"]:
+        h = self.J[6]
+        detail = 0
+        tl = _clamp(f["left_cdeg"], h["min_cdeg"], h["max_cdeg"])
+        tr = _clamp(f["right_cdeg"], h["min_cdeg"], h["max_cdeg"])
+        if tl != f["left_cdeg"]:
+            detail |= 1 << BITFIELDS["clamp_detail_hips"]["LEFT"]
+        if tr != f["right_cdeg"]:
+            detail |= 1 << BITFIELDS["clamp_detail_hips"]["RIGHT"]
+        need = self.ceil_tick(max(abs(tl - self.cmd[6]), abs(tr - self.cmd[7])) / (self.joint_cap_dps(6) * 100.0)
+                              * 1000.0)
+        if f["duration_ms"] and need > f["duration_ms"]:
             detail |= 1 << BITFIELDS["clamp_detail_hips"]["DURATION"]
-        self._start(motion, HW)
+        self.take_over(HW)
+        mo = Motion(self, DEV_HIP, cid, seq, HW, f["ttl_ms"])
+        mo.phase = PH_POWER
+        mo.dev_targets = (float(tl), float(tr), f["duration_ms"])
+        self.motions.append(mo)
+        self.set_motor_enable(True)
         return (RES["OK_CLAMPED"], detail) if detail else RES["OK"]
 
     def _cmd_posture(self, cid, seq, f):
         pose = f["pose"]
+        own = pose in OWNED_POSES
         if pose in (POSE["STAND"], POSE["TALL"]):
             uses, leases, blocking, glide = HW, HW, self.STANDING_BLOCKS, True
         elif pose == POSE["SIT"]:
-            uses, leases, blocking, glide = HW, 0, INH["HELD"], False
+            uses, leases, blocking, glide = HW | (NECK_HEAD if self.owned_path else 0), 0, INH["HELD"], False
         else:
-            uses = (HW | NECK_HEAD) if self.glide else NECK_HEAD
-            leases, blocking, glide = NECK_HEAD, INH["HELD"], False
-        refuse = self._motion_checks(uses, leases, blocking, glide=glide, flags=f["flags"])
+            uses, leases, blocking, glide = HW | NECK_HEAD, NECK_HEAD, INH["HELD"], False
+        refuse = self._motion_checks(uses, leases, blocking, glide=glide, flags=f["flags"], neck_gesture=own)
         if refuse:
             return refuse
-        self._start(PostureMotion(self, cid, seq, uses, f["ttl_ms"], pose, f["flags"]), uses)
+        was_owned = self.owned_path != 0
+        if pose == POSE["SIT"] and was_owned:
+            uses |= NECK_HEAD
+        self.take_over(uses)
+        mo = Motion(self, POSTURE_M, cid, seq, uses, f["ttl_ms"], f["flags"])
+        mo.pose = pose
+        self.motions.append(mo)
+        seated = not self.glide or not self.motor_enable
+        hips = self.L["poses"]["hips"]
+        if pose == POSE["SIT"]:
+            mo.intent_until = None               # a change to SIT needs no renewal
+            mo.lease_mask = 0
+            if was_owned:
+                self.start_neck_return(NECK_HEAD)     # back to rest along the line it came by, then sit
+                mo.phase = PH_NECK_RETURN
+            elif seated:
+                mo.phase = PH_DONE
+                self.end(mo, mo.mask, RE["DONE"])
+            else:
+                mo.phase = PH_SIT_BRAKE
+        elif own:
+            mo.lease_mask = NECK_HEAD
+            if seated:
+                self._start_owned_path(mo)
+            else:
+                mo.phase = PH_SIT_BRAKE
+        else:
+            mo.lease_mask = HW
+            mo.hip_target = float(hips["tall_cdeg"] if pose == POSE["TALL"] else hips["stand_cdeg"])
+            mo.phase = PH_POWER
+            self.set_motor_enable(True)
         return RES["OK"]
+
+    def _owned_pose_cdeg(self, pose: int) -> list:
+        key = {POSE["TUCK"]: "pose_tuck_cdeg", POSE["PREEN_LEFT"]: "pose_preen_left_cdeg",
+               POSE["PREEN_RIGHT"]: "pose_preen_right_cdeg"}[pose]
+        return [float(x) for x in self.S[key]]
+
+    def _start_owned_path(self, mo: Motion):
+        mo.phase = PH_OWNED_PATH
+        self.path_start(self._owned_pose_cdeg(mo.pose), via_rest=True)
+        self.owned_path = mo.pose
+
+    def path_start(self, to: list, via_rest: bool):
+        p = self.seq_path
+        p.active, p.i, p.points = True, 0, []
+        rest = [float(x) for x in self.S["pose_rest_cdeg"]]
+        if via_rest and any(abs(self.cmd[j] - rest[j]) > 0.5 for j in range(5)):
+            p.points.append(rest)
+        p.points.append([float(x) for x in to])
+        self.plan_joints(dict(enumerate(p.points[0])))
+
+    def path_step(self) -> bool:
+        p = self.seq_path
+        if not p.active:
+            return True
+        if not self.joints_at(range(5)):
+            return False
+        p.i += 1
+        if p.i < len(p.points):
+            self.plan_joints(dict(enumerate(p.points[p.i])))
+            return False
+        p.active = False
+        return True
 
     def _wheel_checks(self, forward: bool, reverse_or_turn: bool, flags: int):
         blocking = self.STANDING_BLOCKS
@@ -1279,11 +1433,20 @@ class VirtualMCU:
             return refuse
         detail = 0
         if d != 0 and f["speed_mm_s"] > self.speed_cap(1.0 if d > 0 else -1.0):
-            detail |= 1
+            detail |= 1 << BITFIELDS["clamp_detail_wheels"]["SPEED"]
         if turn != 0 and f["yaw_rate_dps"] > self.yaw_cap_dps():
-            detail |= 2
-        self._start(WheelMove(self, cid, seq, f["ttl_ms"], f["flags"], d, turn / 100.0, f["speed_mm_s"],
-                              f["yaw_rate_dps"]), WHEELS)
+            detail |= 1 << BITFIELDS["clamp_detail_wheels"]["YAW_RATE"]
+        self.take_over(WHEELS)
+        mo = Motion(self, WHEEL_MOVE, cid, seq, WHEELS, f["ttl_ms"], f["flags"])
+        mo._distance = float(d)
+        mo.turn_total = abs(turn) / 100.0 * math.pi / 180.0 * self.half_track      # rim mm
+        mo.turn_sign = -1.0 if turn < 0 else 1.0
+        mo.dist_total = abs(float(d))
+        mo.dist_sign = -1.0 if d < 0 else 1.0
+        mo.v_req, mo.yaw_req = float(f["speed_mm_s"]), float(f["yaw_rate_dps"])
+        mo.phase = 0 if mo.turn_total > 0 else 1
+        self.motions.append(mo)
+        self.wmode = "move"
         return (RES["OK_CLAMPED"], detail) if detail else RES["OK"]
 
     def _cmd_wheel_velocity(self, cid, seq, f):
@@ -1293,44 +1456,69 @@ class VirtualMCU:
             return refuse
         detail = 0
         if (v > 0 and v > self.speed_cap(1.0)) or (v < 0 and -v > self.speed_cap(-1.0)):
-            detail |= 1
+            detail |= 1 << BITFIELDS["clamp_detail_wheels"]["SPEED"]
         if abs(w) > self.yaw_cap_dps():
-            detail |= 2
-        run = next((mo for mo in self.motions if isinstance(mo, WheelVelocity)), None)
-        if run is None:
-            self._start(WheelVelocity(self, cid, seq, f["ttl_ms"], f["flags"], v, w), WHEELS)
-        else:
-            run.v, run.w, run.flags = float(v), w, f["flags"]
+            detail |= 1 << BITFIELDS["clamp_detail_wheels"]["YAW_RATE"]
+        run = self._owner(7)
+        if run is not None and run.kind == WHEEL_VEL and run.ending is None:
+            # a later frame of the run: new set-point, new intent (while slowing for the travel cap it
+            # cannot raise the speed)
+            run.v_set, run.w_set, run.flags = float(v), w, f["flags"]
             run.intent_until = self.now + f["ttl_ms"]
+        else:
+            self.take_over(WHEELS)
+            mo = Motion(self, WHEEL_VEL, cid, seq, WHEELS, f["ttl_ms"], f["flags"])
+            mo.v_set, mo.w_set = float(v), w
+            self.motions.append(mo)
+            self.wmode = "vel"
         return (RES["OK_CLAMPED"], detail) if detail else RES["OK"]
 
     def _cmd_knock(self, cid, seq, f):
-        refuse = self._motion_checks(NECK_HEAD, NECK_HEAD, INH["HELD"], posture_ok=(PO["SIT"],))
+        refuse = self._motion_checks(NECK_HEAD, NECK_HEAD, INH["HELD"], posture_ok=(PO["SIT"],),
+                                     neck_gesture=True, knock=True)
         if refuse:
             return refuse
-        if self.depth_eff == 65535 or self.depth_eff < self.L["reflex"]["knock_surface_min_mm"]:   # C12
-            return RES["ERR_NO_SURFACE"], self.depth_eff
-        self._start(KnockMotion(self, cid, seq, f["ttl_ms"], f["taps"]), NECK_HEAD)
+        self.take_over(NECK_HEAD)
+        mo = Motion(self, KNOCK, cid, seq, NECK_HEAD, f["ttl_ms"])
+        mo.taps = f["taps"]
+        mo.phase = KN_APPROACH
+        self.motions.append(mo)
+        to = [float(x) for x in self.S["pose_knock_cdeg"]]
+        to[0] -= self.S["knock_approach_cdeg"]
+        self.path_start(to, via_rest=True)
+        self.owned_path = KNOCK_PATH
         return RES["OK"]
 
     # ---------------------------------------------------------------- tick
 
     def tick(self):
-        """One control period."""
+        """One control period (firmware Controller::tick, without the frames: those arrive between
+        ticks through feed())."""
         self.t += 1
         now = self.now
-        self.tick_reason = RE["NONE"]
         if not self.boot_done:
             if now < self.boot_ms:
                 return
             self._finish_boot()
         self._read_sensors()
-        self._reflexes()
-        self._advance()
+        self._safety_early()
+        if self.link_up:
+            if now - self.hb_ms >= self.M["heartbeat_lost_ms"]:
+                self._link_lost("LINK_LOST")
+            elif self._p["alive"].update(self.alive_low() and not self.envelope_skipped(), now,
+                                         self.L["link"]["brain_alive_low_ms"]):
+                self._link_lost("BRAIN_ALIVE_LINE")
+        self._depth_step()
+        self._safety()
+        self._motion_step()
         self._integrate()
         self._read_attitude()
-        self.posture = self.posture_now()
+        self._emit_steps()
+        self.posture = self.compute_posture()
         self._update_state()
+        self.flush_events()
+        if self.lights["until_ms"] is not None and now >= self.lights["until_ms"]:
+            self.lights = {"pattern": 0, "colour": 0, "brightness_pct": 0, "param": 0, "until_ms": None}
         self._telemetry()
 
     def _finish_boot(self):
@@ -1340,8 +1528,9 @@ class VirtualMCU:
         if not self.self_test_ok:
             self.raise_fault(FLT["SELF_TEST"])
         self._read_sensors()
-        self.posture = self.posture_now()
+        self.posture = self.compute_posture()
         self._update_state()
+        self.flush_events()
 
     def run(self, ms: int):
         """Advance by ms of controller time (a whole number of ticks)."""
@@ -1356,28 +1545,39 @@ class VirtualMCU:
 
     def _read_sensors(self):
         w = self.world
-        for i, (sx, sy) in enumerate(self.cliff_xy):
-            ov = self.sim.cliff_mm[i]
-            if ov:
-                self.cliff_read[i] = ov
-                continue
-            flat = (self.cliff_trigger_dmm(i) - self.M["cliff_drop_mm"] * 10) / 10.0
-            if not w.on_surface(*self._sensor_world(sx, sy)):
-                flat += w.drop_mm
-            self.cliff_read[i] = int(_clamp(round(flat), 1, 254))
-        if self.sim.depth_floor_mm == 65535:
-            self.depth_eff = 65535
-        else:
-            ahead = w.floor_ahead(*self._sensor_world(self.depth_x, 0.0), self.heading, 65534.0)
-            self.depth_eff = int(min(self.sim.depth_floor_mm, ahead))
+        sample = self.now % self.S["cliff_sample_period_ms"] == 0
+        self.cliff_sampled = sample
+        if sample:
+            for i, (sx, sy) in enumerate(self.cliff_xy):
+                ov = self.sim.cliff_mm[i]
+                if ov:
+                    self.cliff_read[i] = ov
+                    continue
+                flat = (self.cliff_trigger_dmm(i) - self.M["cliff_drop_mm"] * 10) / 10.0
+                if not w.on_surface(*self._sensor_world(sx, sy)):
+                    flat += w.drop_mm
+                self.cliff_read[i] = int(_clamp(round(flat), 1, 254))
+            if self.sim.depth_floor_mm == 65535:
+                self.depth_eff = 65535
+            else:
+                ahead = w.floor_ahead(*self._sensor_world(self.depth_x, 0.0), self.heading, 65534.0)
+                self.depth_eff = int(min(self.sim.depth_floor_mm, ahead))
+            flat_ok = self.depth_eff != 65535 and self.depth_eff >= self.M["floor_confirm_mm"]
+            self.depth_frames = [(self.now, flat_ok)] + self.depth_frames[:1]
         near_pad = False
         if w.pad is not None:
             dx, dy = self._sensor_world(self.dock_x, 0.0)
             near_pad = math.hypot(dx - w.pad[0], dy - w.pad[1]) <= self.dock_tol
         self.dock_power = bool(self.sim.bits & SIMB["DOCK_POWER"]) or (near_pad and self.hips_down())
         self._read_attitude()
-        wall = w.wall_x is not None and self._sensor_world(self.bumper_x, 0.0)[0] >= w.wall_x
-        self.at_wall = wall
+        self.at_wall = w.wall_x is not None and self._sensor_world(self.bumper_x, 0.0)[0] >= w.wall_x
+
+    def _depth_step(self):
+        """Floor confirmation (PROTOCOL.md 8.5; host build 18 item 4a)."""
+        n = self.S["floor_frames"]
+        ok = len(self.depth_frames) >= n and all(
+            good and self.now - t < self.S["floor_frame_age_max_ms"] for t, good in self.depth_frames[:n])
+        self.floor_ok = ok and self.glide
 
     def _read_attitude(self):
         """Ideal plant: the pitch commanded for the pose plus the injected error."""
@@ -1386,275 +1586,577 @@ class VirtualMCU:
 
     # ---- reflexes, in the order of PROTOCOL.md 13.2
 
-    def _reflexes(self):
-        now, b, R, Lr = self.now, self.sim.bits, self.L["reflex"], self.L["link"]
-        # R21 stop button
+    def _safety_early(self):
+        """R21, BODY_CHANGED, R23, R4, R19, R14: before the link timers and any command."""
+        now, b, R = self.now, self.sim.bits, self.L["reflex"]
         if b & SIMB["STOP_BUTTON"]:
             self.raise_fault(FLT["STOP_BUTTON"])
-        # R23, R4, R19 and the other fault rows
-        if self.inject.internal_fault:
-            self.raise_fault(FLT["INTERNAL"])
         if b & SIMB["BODY_REMOVED"]:
             self.raise_fault(FLT["BODY_CHANGED"])
+        if self.inject.internal_fault:
+            self.raise_fault(FLT["INTERNAL"])
         silent = R["servo_silent_fault_ms"]
+        if self._p["servo_bus"].update(bool(b & SIMB["SERVO_BUS_SILENT"]) and self.rails_on, now, silent):
+            self.raise_fault(FLT["SERVO_BUS"], -1)        # every powered servo: more than one joint (I-7)
+        if self._p["wheel_bus"].update(bool(b & SIMB["WHEEL_BUS_SILENT"]) and self.motor_enable
+                                       and now - self.motor_enable_since > 500, now, silent):
+            self.raise_fault(FLT["WHEEL_BUS"])
         if self._p["imu"].update(self.inject.imu_silent, now, silent):
             self.raise_fault(FLT["IMU"])
         if self._p["cliff_sens"].update(self.glide and self.inject.cliff_sensor_silent, now, silent):
             self.raise_fault(FLT["CLIFF_SENSOR"])
-        if self._p["servo_bus"].update(bool(b & SIMB["SERVO_BUS_SILENT"]) and self.rails_on, now, silent):
-            self.raise_fault(FLT["SERVO_BUS"])
-        if self._p["wheel_bus"].update(bool(b & SIMB["WHEEL_BUS_SILENT"]) and self.motor_enable
-                                       and now - self.motor_enable_since > 500, now, silent):
-            self.raise_fault(FLT["WHEEL_BUS"])
+        stall = []
         for j in range(8):
             stuck = j in self.inject.blocked_joints and abs(self.cmd[j] - self.meas[j]) > 50.0
             if self._p_stall[j].update(stuck, now, self.J[j]["stall_ms"]):
-                self.raise_fault(FLT["SERVO_STALL"], j)
+                self._p_stall[j].since = None
+                stall.append(j)
+        if stall:
+            for j in stall:
+                self.limp |= 1 << j
+                self.fault_joints |= 1 << j
+            if not self.faults & FLT["SERVO_STALL"]:
+                self.raise_fault(FLT["SERVO_STALL"], stall[0] if len(stall) == 1 else -1)
         mV = self.battery.mV
-        crit = self._p["batt_crit"].update(mV <= self.M["battery_rails_off_mV"], now, R["battery_persist_ms"])
-        if crit:
+        if self._p["batt_crit"].update(mV <= self.M["battery_rails_off_mV"], now, R["battery_persist_ms"]):
             self.raise_fault(FLT["BATTERY_CRITICAL"])
         # R14 held
         causes = 0
         if self._p["accel"].update(bool(b & SIMB["LOW_ACCELERATION"]), now, self.M["pickup_persist_ms"]):
             causes |= 1
-        if b & SIMB["WHEEL_LOAD_GONE"] and not self.seated:
+        if b & SIMB["WHEEL_LOAD_GONE"] and self.glide and self.motor_enable and not self.seated_posture:
             causes |= 2
         if b & SIMB["GRIP_LEFT"]:
             causes |= 4
         if b & SIMB["GRIP_RIGHT"]:
             causes |= 8
-        any_cause = causes or b & SIMB["LOW_ACCELERATION"]
+        any_cond = causes or b & SIMB["LOW_ACCELERATION"]
         if causes and not self.inh_held:
-            stopped = self.abort(0xFF, RE["HELD"])
             self.inh_held = True
-            self.tuck_latched = False
-            self.vl = self.vr = 0.0
-            self.wheel_brake = False
+            stopped = self.abort(0xFF, RE["HELD"])
             if self.rsit is not None:            # a sit in progress waits until the robot is put down
-                self.rsit, self.sit_deferred = None, True
-            if self.rest_seq is not None:
-                self.rest_seq, self.rest_deferred = None, True
+                self.rsit, self.sit_pending = None, True
+            self.estop_wheels = False            # wheels off (no torque), nothing left to brake
+            self.v_c = self.d_c = 0.0
             self._reflex("HELD", stopped, a=causes)
-        elif self.inh_held and self._p["held_clear"].update(not any_cause, now, R["held_clear_ms"]):
+        elif self.inh_held and self._p["held_clear"].update(not any_cond, now, R["held_clear_ms"]):
             self.inh_held = False
             self._p["held_clear"].since = None
-            if self.rest_deferred:
-                self.rest_deferred = False
-                self._start_rest()
-            if self.sit_deferred:
-                self.sit_deferred = False
-                self.request_sit()
-        # R17 link loss
-        if self.link_up:
-            if now - self.hb_ms >= self.M["heartbeat_lost_ms"]:
-                self._link_lost("LINK_LOST")
-            elif self._p["alive"].update(self.alive_low(), now, Lr["brain_alive_low_ms"]):
-                self._link_lost("BRAIN_ALIVE_LINE")
-        # R10, R11 cliff
+            for j in range(8):                   # joints hold where they are
+                self.seg[j] = None
+                self.seg_to[j] = self.cmd[j]
+
+    def _safety(self):
+        now, b, R = self.now, self.sim.bits, self.L["reflex"]
+        prev_thermal = self.thermal_step
+        # R10, R11 cliffs (GLIDE only): two consecutive readings 10 ms apart
         if self.glide:
-            v = (self.vl + self.vr) / 2.0
-            for row, idx in (("bow", (0, 1)), ("stern", (2, 3))):
-                tripped, sensors, reason, largest = False, 0, "CLIFF", 0
-                over_any = False
-                for i in idx:
-                    r = self.cliff_read[i]
-                    none = r == 255
-                    over = none or r * 10 > self.cliff_trigger_dmm(i)
-                    over_any |= over
-                    if self._p_cliff[i].update(over, now, self.M["cliff_persist_ms"]):
-                        tripped = True
-                        sensors |= 1 << i
-                        if none and not largest:
-                            reason = "NO_FLOOR"
-                        else:
-                            reason, largest = "CLIFF", max(largest, r)
-                if tripped and not self.inh_cliff[row]:
-                    self.inh_cliff[row] = True
-                    stopped = 0
-                    if not self.seated:
-                        toward = (row == "bow" and v > 0) or (row == "stern" and v < 0)
-                        stopped = self.abort(HW, RE[reason])
-                        other = self.inh_cliff["stern" if row == "bow" else "bow"]
-                        back = 0.0 if (not toward or other) else (-1.0 if row == "bow" else 1.0)
-                        self.request_sit(back, row)
-                    self._reflex(reason, stopped, a=sensors, b=largest)
-                elif self.inh_cliff[row] and not over_any:
-                    self.inh_cliff[row] = False
+            meets = nofloor = 0
+            for s in range(4):
+                if self.cliff_sampled:
+                    r = self.cliff_read[s]
+                    cls = 2 if r == 255 else (1 if r * 10 > self.cliff_trigger_dmm(s) else 0)
+                    self.cliff_cls[s] = [cls, self.cliff_cls[s][0]]
+                    self.cliff_n[s] = min(2, self.cliff_n[s] + 1)
+                    self.cliff_last[s] = r
+                c0, c1 = self.cliff_cls[s]
+                if self.cliff_n[s] >= self.S["cliff_confirm_readings"] and c0 and c1:
+                    meets |= 1 << s
+                    if c0 == 2 and c1 == 2:
+                        nofloor |= 1 << s
+            rows = (1 if meets & 0x3 else 0) | (2 if meets & 0xC else 0)
+            under = lambda s: self.cliff_n[s] >= 1 and self.cliff_cls[s][0] == 0     # noqa: E731
+            keep = 0
+            if self.cliff_rows & 1 and not (under(0) and under(1)):
+                keep |= 1
+            if self.cliff_rows & 2 and not (under(2) and under(3)):
+                keep |= 2
+            now_rows = rows | keep
+            rising = now_rows & ~self.cliff_rows
+            self.cliff_rows = now_rows
+            if rising:
+                sens = meets & ((0x3 if rising & 1 else 0) | (0xC if rising & 2 else 0))
+                s_cliff, s_nofloor = sens & ~nofloor, sens & nofloor
+                first = RE["CLIFF"] if s_cliff else RE["NO_FLOOR"]
+                stopped = 0
+                if not self.seated_posture:
+                    d = 0
+                    if now_rows != 3:
+                        if rising & 1 and self.v_c > 0:
+                            d = -1
+                        if rising & 2 and self.v_c < 0:
+                            d = 1
+                    stopped = self.abort(HW, first)
+                    self.start_reflex_sit(d)
+                    if self.rsit is not None:
+                        stopped |= HW
+                for k, (sset, why) in enumerate(((s_cliff, RE["CLIFF"]), (s_nofloor, RE["NO_FLOOR"]))):
+                    if not sset:
+                        continue
+                    largest = max(self.cliff_last[s] for s in range(4) if (sset >> s) & 1)
+                    self._event("REFLEX", why, stopped if why == first else 0, a=sset, b=largest)
+        else:
+            self.cliff_rows = 0
         # R12 bumper
         pressed = (b & 3) | (3 if self.at_wall else 0)
         if pressed and not self.inh_bumper:
-            self.inh_bumper = True
-            stopped = 0
-            if (self.vl + self.vr) > 0 or any(isinstance(mo, WheelMotion) and self._wants_forward(mo)
-                                               for mo in self.motions):
-                stopped = self.abort(WHEELS, RE["BUMPER"])
-                self.wheel_brake = True
+            run = self._owner(7)
+            fwd = run is not None and run.kind in (WHEEL_MOVE, WHEEL_VEL) and \
+                (self.v_c > 0 or (run.kind == WHEEL_MOVE and run.distance > 0) or
+                 (run.kind == WHEEL_VEL and run.v > 0))
+            stopped = self.abort(WHEELS, RE["BUMPER"]) if fwd else 0
             self._reflex("BUMPER", stopped, a=pressed)
-        elif not pressed:
-            self.inh_bumper = False
-        # R13 tilt (not evaluated while held)
-        if not self.inh_held:
+        self.inh_bumper = bool(pressed)
+        # R13 tilt and R24 slope (neither while held)
+        if not self.inh_held and not self.inject.imu_silent:
+            pe = int(round(self.pitch_cdeg - self.pitch_ref_cdeg()))
+            re_ = self.roll_cdeg
             lim = self.M["tilt_limit_cdeg"]
-            perr, rerr = self.sim.pitch_err_cdeg, self.sim.roll_err_cdeg
-            off = abs(perr) > lim or abs(rerr) > lim
+            off = abs(pe) > lim or abs(re_) > lim
             if self._p["tilt"].update(off, now, self.M["tilt_persist_ms"]) and not self.inh_tilt:
                 self.inh_tilt = True
                 stopped = self.abort(HW, RE["TILT"])
-                self.request_sit()
-                self._reflex("TILT", stopped, a=perr, b=rerr)
+                self.start_reflex_sit()
+                if self.rsit is not None:
+                    stopped |= HW
+                self._reflex("TILT", stopped, a=pe, b=re_)
             elif self.inh_tilt and self._p["tilt_clear"].update(not off, now, R["tilt_clear_ms"]):
                 self.inh_tilt = False
+            e2 = pe * pe + re_ * re_
+            stop2 = self.S["slope_stop_cdeg"] ** 2
+            clear2 = self.S["slope_clear_cdeg"] ** 2
+            persist = self.S["slope_persist_ms"]
+            if self._p["slope"].update(e2 > stop2, now, persist) and not self.inh_slope:
+                self.inh_slope = True
+                stopped = self.abort(HW, RE["SLOPE"])
+                self.start_reflex_sit()
+                if self.rsit is not None:
+                    stopped |= HW
+                self._reflex("SLOPE", stopped, a=pe, b=re_)
+            if self._p["slope_clear"].update(e2 < clear2, now, persist) and self.inh_slope:
+                self.inh_slope = False
+        else:
+            self._p["slope"].since = self._p["slope_clear"].since = None
         # R15 back touch, R16 hatch
         for bit, attr, reason in ((SIMB["TOUCH_BACK"], "inh_back", "BACK_TOUCH"),
                                   (SIMB["HATCH_OPEN"], "inh_hatch", "HATCH")):
             on = bool(b & bit)
             if on and not getattr(self, attr):
-                setattr(self, attr, True)
                 stopped = self.abort(HW, RE[reason])
-                self.request_sit()
+                self.start_reflex_sit()
+                if self.rsit is not None:
+                    stopped |= HW
                 self._reflex(reason, stopped)
-            elif not on:
-                setattr(self, attr, False)
+            setattr(self, attr, on)
         # R18 battery low
-        pct = self.battery.pct
+        pct, mV = int(round(self.battery.pct)), self.battery.mV
         low = pct <= self.M["battery_dock_only_pct"] or mV <= self.M["battery_sit_mV"]
-        if self._p["batt_low"].update(low, now, R["battery_persist_ms"]) and not self.inh_batt:
-            self.inh_batt = True
-            stopped = self.abort(HW, RE["BATTERY"], keep_flag=MFLAG["DOCK_APPROACH"])
-            if not any(mo.flags & MFLAG["DOCK_APPROACH"] and mo.mask & HW for mo in self.motions):
-                self.request_sit()
-            self._reflex("BATTERY", stopped, a=int(round(pct)), b=mV)
-        elif self.inh_batt and ((pct >= R["battery_low_clear_pct"] and mV > self.M["battery_sit_mV"])
-                                or self.dock_power):
-            self.inh_batt = False
-        step = BA["CRITICAL"] if self.faults & FLT["BATTERY_CRITICAL"] else BA["LOW"] if self.inh_batt else BA["NORMAL"]
-        if step != self.battery_step:
-            self.battery_step = step
-            self._event("BATTERY_STEP", RE["BATTERY"], 0, a=step, b=mV)
-        # R5 thermal ladder
+        persisted = self._p["batt_low"].update(low, now, R["battery_persist_ms"])
+        if not self.battery_low and persisted and not self.dock_power:
+            self.battery_low = True
+            dock = any(mo.flags & MFLAG["DOCK_APPROACH"] and mo.mask & HW and
+                       mo.kind in (POSTURE_M, WHEEL_MOVE, WHEEL_VEL) for mo in self.motions)
+            stopped = 0
+            if not dock:
+                stopped = self.abort(HW, RE["BATTERY"])
+                self.start_reflex_sit()
+                if self.rsit is not None:
+                    stopped |= HW
+            self._reflex("BATTERY", stopped, a=pct, b=min(mV, 32767))
+        elif self.battery_low and ((pct >= R["battery_low_clear_pct"] and mV > self.M["battery_sit_mV"])
+                                   or self.dock_power):
+            self.battery_low = False
+        # R5 thermal ladder (ties: the lowest joint index, I-7)
         j, temp = self.hottest()
-        thr = [self.J[j]["temp_slow_C"], self.J[j]["temp_sit_C"], self.J[j]["temp_cut_C"]]
-        new = self.thermal_step
-        while new < 3 and temp >= thr[new]:
-            new += 1
-        while new > 0 and temp <= thr[new - 1] - R["thermal_hysteresis_C"]:
-            new -= 1
-        if new != self.thermal_step:
-            old, self.thermal_step = self.thermal_step, new
-            if new >= TH["SIT"] > old:
-                stopped = self.abort(HW, RE["THERMAL"])
-                self.request_sit()
-                self._reflex("THERMAL", stopped, a=j, b=int(round(temp)))
-            if new == TH["CUT"]:
-                self.raise_fault(FLT["SERVO_OVERTEMP"], j)
-            self._event("THERMAL_STEP", RE["THERMAL"], HIPS if j >= 6 else 1 << j, a=new, b=int(round(temp)))
+        self.hot_joint, self.hot_C = j, temp
+        th = [-1000, self.J[j]["temp_slow_C"], self.J[j]["temp_sit_C"], self.J[j]["temp_cut_C"]]
+        up = 3 if temp >= th[3] else 2 if temp >= th[2] else 1 if temp >= th[1] else 0
+        st = max(self.thermal_step, up)
+        while st > 0 and temp < th[st] - R["thermal_hysteresis_C"]:
+            st -= 1
+        if st >= TH["SIT"] > prev_thermal:
+            self.thermal_step = st
+            stopped = self.abort(HW, RE["THERMAL"])
+            self.start_reflex_sit()
+            if self.rsit is not None:
+                stopped |= HW
+            self._reflex("THERMAL", stopped, a=j, b=int(round(temp)))
+        self.thermal_step = st
+        if st >= TH["CUT"]:
+            t = self.temps()
+            cut = [k for k in range(8) if self.joint_present(k) and t[k] >= self.J[k]["temp_cut_C"]
+                   and not (self.limp >> k) & 1]
+            for k in cut:
+                self.limp |= 1 << k
+                self.fault_joints |= 1 << k
+                self.seg[k] = None
+            if cut and not self.faults & FLT["SERVO_OVERTEMP"]:
+                self.raise_fault(FLT["SERVO_OVERTEMP"], cut[0] if len(cut) == 1 else -1)
         # R22 idle sit
-        if self.seated or self.active_mask & HW:
-            self.last_hw_ms = now
-        elif now - self.last_hw_ms >= self.M["idle_sit_s"] * 1000 and not self.sit_deferred:
-            self.last_hw_ms = now
-            self.abort(HW, RE["IDLE"])
-            self.request_sit()
-            self._reflex("IDLE", HW)
+        if self.glide and self.motor_enable and not self.seated_posture and self.rsit is None and \
+                self._owner(6) is None and self._owner(7) is None and not self.sit_pending and \
+                now - self.last_hw_ms >= self.M["idle_sit_s"] * 1000:
+            self.start_reflex_sit()
+            self._reflex("IDLE", HW if self.rsit is not None else 0)
+        # R8 intent, R9 lease. A wheel motion already in its planned stop is not ended twice.
+        for mo in sorted(self.motions, key=lambda x: x.order):
+            if mo not in self.motions or mo.ending is not None:
+                continue
+            if mo.intent_until is not None and now >= mo.intent_until:
+                self._expire(mo, mo.mask, RE["INTENT_EXPIRED"])
+                continue
+            gone = sum(1 << r for r in range(8) if (mo.mask & mo.lease_mask) >> r & 1
+                       and self.lease_until[r] <= now)
+            if gone:
+                self._expire(mo, gone, RE["LEASE_EXPIRED"])
 
-    @staticmethod
-    def _wants_forward(mo) -> bool:
-        if isinstance(mo, WheelMove):
-            return mo.distance > 0
-        return isinstance(mo, WheelVelocity) and mo.v > 0
+    def _emit_steps(self):
+        """THERMAL_STEP and BATTERY_STEP: one each per tick with the step finally reached, after the
+        MOTION_END / REFLEX / FAULT_RAISED events and before STATE_CHANGE (PROTOCOL.md 10.3)."""
+        if self.thermal_step != self.thermal_reported:
+            self.thermal_reported = self.thermal_step
+            j = self.hot_joint
+            self._event("THERMAL_STEP", RE["THERMAL"], HIPS if j >= 6 else 1 << j, a=self.thermal_step,
+                        b=int(round(self.hot_C)))
+        step = BA["CRITICAL"] if self.faults & FLT["BATTERY_CRITICAL"] else \
+            BA["LOW"] if self.battery_low else BA["NORMAL"]
+        if step != self.battery_reported:
+            self.battery_reported = step
+            self._event("BATTERY_STEP", RE["BATTERY"], 0, a=step, b=min(self.battery.mV, 32767))
+
+    @property
+    def battery_step(self) -> int:
+        return self.battery_reported
+
+    @property
+    def inh_batt(self) -> bool:
+        return self.battery_low
 
     # ---- motions and reflex sequences
 
-    def _advance(self):
-        now = self.now
-        self.joint_moved = [False] * 8
-        # R8 intent, R9 lease
-        for mo in list(self.motions):
-            if mo.intent_until is not None and now >= mo.intent_until:
-                self.end(mo, mo.mask, RE["INTENT_EXPIRED"])
-                continue
-            expired = sum(1 << r for r in range(8) if (mo.lease_mask >> r) & 1 and (mo.mask >> r) & 1
-                          and self.lease_until[r] <= now)
-            if expired:
-                self.end(mo, expired, RE["LEASE_EXPIRED"])
-        self.flush_ends()
-        if not self.inh_held:
-            for mo in list(self.motions):
-                if mo in self.motions:
-                    mo.step(self)
-            self.flush_ends()
-            if self.rest_seq is not None and self.rest_seq.step(self):
-                self.rest_seq = None
-            self._step_reflex_sit()
-        # wheels with nothing driving them: brake to rest, then hold zero
-        if not any(isinstance(mo, WheelMotion) for mo in self.motions) and \
-                not (self.rsit is not None and self.rsit.phase == "backoff"):
-            self.rim_toward(0.0, 0.0, self.M["wheel_brake_mm_s2"])
-            if self.vl == 0.0 and self.vr == 0.0:
-                self.wheel_brake = False
-        if self.motor_off_at is not None and now >= self.motor_off_at and not self.active_mask & HW:
-            if self.hips_down():
-                self.set_motor_enable(False)
-            self.motor_off_at = None
-        if self.lights["until_ms"] is not None and now >= self.lights["until_ms"]:
-            self.lights = {"pattern": 0, "colour": 0, "brightness_pct": 0, "param": 0, "until_ms": None}
+    def _step_motion(self, mo: Motion):
+        accel, brake_r = float(self.M["wheel_accel_mm_s2"]), float(self.M["wheel_brake_mm_s2"])
+        hips = self.L["poses"]["hips"]
+        if mo.kind == JOINT:
+            if mo.phase == 0 and self.now >= mo.t_end and self.joints_at(j for j in range(6) if (mo.mask >> j) & 1):
+                if mo.world_hold:
+                    others = mo.mask & ~0x1C
+                    if others:
+                        self.end(mo, others, RE["DONE"])
+                    mo.phase = 1
+                    mo.hold_ref = (self.heading, self.pitch_cdeg, self.roll_cdeg, self.cmd[2], self.cmd[3],
+                                   self.cmd[4])
+                else:
+                    self.end(mo, mo.mask, RE["DONE"])
+            elif mo.phase == 1 and not self.inject.imu_silent:
+                # steady gaze: cancel the body's turn, pitch and roll with H1, H2, H3
+                h, p, r, j2, j3, j4 = mo.hold_ref
+                dh = (self.heading - h + 180.0) % 360.0 - 180.0
+                for j, want in ((2, j2 - dh * 100.0), (3, j3 - (self.pitch_cdeg - p)), (4, j4 - (self.roll_cdeg - r))):
+                    if (mo.mask >> j) & 1:
+                        self.drive_joint(j, want)
+        elif mo.kind in (POSTURE_M, DEV_HIP):
+            if mo.phase == PH_POWER:
+                self.set_motor_enable(True)
+                if self.motor_enable and self.now - self.motor_enable_since >= self.motor_settle_ms \
+                        and not self.bus_silent():
+                    mo.phase = PH_MOVE
+                    if mo.kind == POSTURE_M:
+                        rate = self.S["hip_pose_rate_cdps"] * self.slow_factor()
+                        self.plan_joints({6: mo.hip_target, 7: mo.hip_target}, 0, rate)
+                    else:
+                        tl, tr, dur = mo.dev_targets
+                        self.plan_joints({6: tl, 7: tr}, dur)
+                elif self.now - mo.phase_t > 500:
+                    self.raise_fault(FLT["SERVO_BUS"] if self.sim.bits & SIMB["SERVO_BUS_SILENT"]
+                                     else FLT["WHEEL_BUS"])
+            elif mo.phase == PH_MOVE:
+                arrived = self.hips_at(mo.hip_target) if mo.kind == POSTURE_M else self.joints_at((6, 7))
+                if arrived:
+                    mo.phase = PH_DONE
+                    self.end(mo, mo.mask, RE["DONE"])
+            elif mo.phase == PH_NECK_RETURN:
+                if not self.neck_rest and not self.neck_rest_pending:
+                    if not self.glide or not self.motor_enable:
+                        mo.phase = PH_DONE
+                        self.end(mo, mo.mask, RE["DONE"])
+                    else:
+                        mo.phase = PH_SIT_BRAKE
+            if mo.phase == PH_SIT_BRAKE:
+                if self.wmode != "idle":
+                    self.brake(PLANNED)
+                if self.v_c == 0.0 and self.d_c == 0.0:
+                    mo.phase = PH_SIT_HIPS
+                    rate = self.S["hip_pose_rate_cdps"] * self.slow_factor()
+                    sit = float(hips["sit_cdeg"])
+                    self.plan_joints({6: sit, 7: sit}, 0, rate)
+            elif mo.phase == PH_SIT_HIPS:
+                if self.hips_at(float(hips["sit_cdeg"])):
+                    mo.phase, mo.phase_t = PH_SIT_MOTORS, self.now
+            elif mo.phase == PH_SIT_MOTORS:
+                if self.now - mo.phase_t >= self.L["reflex"]["motor_enable_off_after_sit_ms"]:
+                    self.set_motor_enable(False)
+                    if mo.pose in OWNED_POSES:
+                        self._start_owned_path(mo)
+                    else:
+                        mo.phase = PH_DONE            # I-2: the sit ends in the tick MOTOR_ENABLE goes low
+                        self.end(mo, mo.mask, RE["DONE"])
+            elif mo.phase == PH_OWNED_PATH:
+                if self.path_step():
+                    mo.phase = PH_DONE
+                    self.owned_posture = mo.pose
+                    self.end(mo, mo.mask, RE["DONE"])
+        elif mo.kind == WHEEL_MOVE:
+            if mo.ending is not None:
+                return
+            if mo.phase == 0:                    # turn in place
+                if self.v_c != 0.0:              # take over from a wheel motion still running
+                    self.ramp_wheels(0.0, self.d_c, brake_r)
+                    return
+                if self.d_c * mo.turn_sign < 0:  # turning the other way: stop the turn first, never
+                    self.ramp_wheels(0.0, 0.0, brake_r)      # faster than wheel_brake_mm_s2 (8.1)
+                    return                       # (FIRMWARE_FINDINGS.md F-1: the C++ flips at once)
+                ycap = math.radians(min(mo.yaw_req, self.yaw_cap_dps())) * self.half_track
+                nx = _trap_next(abs(self.d_c), ycap, accel, brake_r, mo.turn_total - mo.s_done, self.dt)
+                self.d_c, self.v_c = mo.turn_sign * nx, 0.0
+                mo.s_done += nx * self.dt
+                if mo.s_done >= mo.turn_total - 1e-6 and nx == 0:
+                    mo.phase, mo.s_done = 1, 0.0
+            elif mo.phase == 1:                  # straight
+                if self.v_c * mo.dist_sign < 0:  # moving the other way: stop first
+                    self.ramp_wheels(0.0, self.d_c, brake_r)
+                    return
+                if self.d_c != 0.0:              # a turn still running: brake it out first, holding (and
+                    self.ramp_wheels(self.v_c, 0.0, brake_r)     # counting) the straight speed, so that no
+                    mo.s_done += abs(self.v_c) * self.dt         # wheel slows faster than the brake rate or
+                    return                       # speeds up faster than wheel_accel (8.1, 8.5)
+                vcap = min(mo.v_req, self.speed_cap(mo.dist_sign))
+                cur = abs(self.v_c)
+                nx = _trap_next(cur, vcap, accel, brake_r, mo.dist_total - mo.s_done, self.dt)
+                self.v_c = mo.dist_sign * nx
+                mo.s_done += nx * self.dt
+                if mo.s_done >= mo.dist_total - 1e-6 and nx == 0:
+                    mo.phase = 2
+                    self.wmode = "idle"
+                    self.end(mo, mo.mask, RE["DONE"])
+        elif mo.kind == WHEEL_VEL:
+            if mo.ending is not None:
+                return
+            cap_mm = float(self.M["travel_per_command_mm"])
+            if not mo.capping:
+                # I-4: start slowing when the path plus the distance needed to stop at wheel_accel
+                # reaches the cap (two ticks of margin for the discrete steps)
+                v = abs(self.v_c)
+                if mo.path + v * v / (2.0 * accel) + 2.0 * v * self.dt >= cap_mm:
+                    mo.capping = True
+            if mo.capping:
+                self.ramp_wheels(0.0, 0.0, accel)
+                if self.v_c == 0.0 and self.d_c == 0.0:
+                    self.wmode = "idle"
+                    self.end(mo, mo.mask, RE["TRAVEL_CAP"])        # R7 at rest; leases stay
+                return
+            vmax, vmin = self.speed_cap(1.0), -self.speed_cap(-1.0)
+            dmax = math.radians(self.yaw_cap_dps()) * self.half_track
+            tv = _clamp(mo.v_set, vmin, vmax)
+            td = _clamp(math.radians(mo.w_set) * self.half_track, -dmax, dmax)
+            over = self.v_c > vmax + 0.01 or self.v_c < vmin - 0.01 or abs(self.d_c) > dmax + 0.01
+            self.ramp_wheels(tv, td, brake_r if over else accel)
+        elif mo.kind == KNOCK:
+            self._step_knock(mo)
+
+    def _step_knock(self, mo: Motion):
+        S = self.S
+        n1_max = float(S["env_n1_max_cdeg"])
+        approach_n1 = float(S["pose_knock_cdeg"][0] - S["knock_approach_cdeg"])
+        slow = S["knock_approach_dps"] * 100.0
+
+        def lift():
+            self.knock_soft = False
+            self.plan_joints({0: approach_n1})      # at the normal cap, with the normal torque cap
+            mo.taps_done += 1
+            mo.phase = KN_LIFT
+
+        def final_approach():
+            self.knock_soft = True                   # N1 torque cap knock_n1_torque_permille
+            self.plan_joints({0: n1_max}, 0, slow)
+            mo.phase = KN_FINAL
+
+        if mo.phase == KN_APPROACH:
+            if self.path_step():
+                final_approach()
+        elif mo.phase == KN_FINAL:
+            # contact: N1 lags its command by knock_contact_lag_cdeg; the host build's ideal plant never
+            # lags, so contact is taken when the command reaches the knock pose (section 18 item 4)
+            contact = self.cmd[0] - self.meas[0] >= S["knock_contact_lag_cdeg"]
+            if self.host_build and self.cmd[0] >= S["pose_knock_cdeg"][0] - 0.5:
+                contact = True
+            if contact:
+                mo.contacts += 1
+                to = min(int(round(self.cmd[0])) + S["knock_press_cdeg"], n1_max)
+                self.plan_joints({0: to}, 0, slow)
+                mo.phase = KN_PRESS
+            elif self.cmd[0] >= n1_max - 0.5:
+                mo.missed = True                     # 73 deg with no contact: no further taps
+                lift()
+        elif mo.phase == KN_PRESS:
+            if self.joints_at((0,)):
+                lift()
+        elif mo.phase == KN_LIFT:
+            if self.joints_at((0,)):
+                if mo.taps_done < mo.taps and not mo.missed:
+                    final_approach()
+                else:
+                    self.path_start([float(x) for x in S["pose_rest_cdeg"]], via_rest=False)
+                    mo.phase = KN_RETURN
+        elif mo.phase == KN_RETURN:
+            if self.path_step():
+                self.owned_path = 0
+                self.end(mo, mo.mask, RE["DONE"])
 
     def _step_reflex_sit(self):
         rs = self.rsit
         if rs is None:
+            if self.sit_pending and not self.inh_held:
+                self.sit_pending = False
+                self.start_reflex_sit()
             return
         if not self.motor_enable:
             self.rsit = None
             return
+        if self.inh_held:
+            return                                   # hips hold; the sit waits
+        accel, brake_r = float(self.M["wheel_accel_mm_s2"]), float(self.M["wheel_brake_mm_s2"])
         if rs.phase == "brake":
-            if self.vl != 0.0 or self.vr != 0.0:
-                return
-            rs.phase = "backoff" if rs.backoff_dir else "hips"
+            if self.wmode not in ("brake", "idle"):
+                self.brake(EMERGENCY)
+            if self.v_c == 0.0 and self.d_c == 0.0:
+                rs.phase = "backoff" if rs.backoff_dir else "hips"
         if rs.phase == "backoff":
-            other = "stern" if rs.row == "bow" else "bow"
+            self.wmode = "backoff"
             rem = self.M["cliff_backoff_mm"] - rs.moved
-            clear = not self.inh_cliff[rs.row]
-            if rem <= 1e-6 or clear or self.inh_cliff[other]:
-                rs.phase = "brake2"
+            trig, other = (1, 2) if rs.backoff_dir < 0 else (2, 1)
+            if not self.cliff_rows & trig or self.cliff_rows & other:
+                rem = 0.0
+            nx = _trap_next(abs(self.v_c), float(self.M["wheel_speed_rev_mm_s"]), accel, brake_r, rem, self.dt)
+            self.ramp_wheels(rs.backoff_dir * nx, 0.0, brake_r if rem <= 0 else accel)
+            rs.moved += abs(self.v_c) * self.dt
+            if rem <= 0 and self.v_c == 0.0:
+                rs.phase = "hips"
+                self.wmode = "idle"
             else:
-                s = _approach(rem, abs(self.vl), self.M["wheel_speed_rev_mm_s"],
-                              float(self.M["wheel_accel_mm_s2"]), self.dt)
-                if s * self.dt >= rem:
-                    s = rem / self.dt
-                rs.moved += s * self.dt
-                self.vl = self.vr = rs.backoff_dir * s
                 return
-        if rs.phase == "brake2":
-            self.rim_toward(0.0, 0.0, self.M["wheel_brake_mm_s2"])
-            if self.vl != 0.0 or self.vr != 0.0:
-                return
-            rs.phase = "hips"
         if rs.phase == "hips":
             sit = float(self.L["poses"]["hips"]["sit_cdeg"])
-            if self.drive_hips(sit, self.L["reflex"]["hip_reflex_sit_dps"] * 100.0):
-                rs.phase = "motor_off"
-                rs.off_at = self.now + self.L["reflex"]["motor_enable_off_after_sit_ms"]
-        if rs.phase == "motor_off" and self.now >= rs.off_at:
-            # step 3 is part of the sit: HIPS and WHEELS stay busy, posture TRANSITION, until here
-            self.set_motor_enable(False)
-            self.rsit = None
+            if not rs.planned:
+                self.wmode = "idle" if self.wmode == "backoff" else self.wmode
+                self.plan_joints({6: sit, 7: sit}, 0, self.S["hip_reflex_sit_dps"] * 100.0)
+                rs.planned = True
+            elif self.hips_at(sit):
+                rs.phase, rs.t = "motor_off", self.now
+        elif rs.phase == "motor_off":
+            if self.now - rs.t >= self.L["reflex"]["motor_enable_off_after_sit_ms"]:
+                # step 3 is part of the sit: HIPS and WHEELS stay busy, posture TRANSITION, until here (I-2)
+                self.set_motor_enable(False)
+                self.rsit = None
+
+    def _motion_step(self):
+        now = self.now
+        for mo in sorted(self.motions, key=lambda x: x.order):
+            if mo in self.motions and not self.inh_held:
+                self._step_motion(mo)
+        self._step_reflex_sit()
+        if self.neck_rest_pending and not self.inh_held:
+            self.neck_rest_pending = False
+            msk, self.neck_rest_pending_mask = self.neck_rest_pending_mask, 0
+            if msk:
+                self.start_neck_return(msk)
+        if self.neck_rest and not self.inh_held and \
+                self.joints_at(j for j in range(6) if (self.neck_rest_mask >> j) & 1):
+            self.neck_rest = False
+            if self.neck_rest_mask & NECK_HEAD == NECK_HEAD:
+                self.owned_path = 0
+            self.neck_rest_mask = 0
+        if self.inh_held and self.neck_rest:
+            self.neck_rest = False
+            self.neck_rest_pending = True
+            self.neck_rest_pending_mask |= self.neck_rest_mask
+            self.neck_rest_mask = 0
+        prev = list(self.cmd[:5])
+        self._step_joints()
+        self._envelope_guard(prev)
+        if self.wmode == "backoff" and self.rsit is None:
+            self.brake(EMERGENCY)
+        self._step_wheels()
+        if self._owner(6) is not None or self._owner(7) is not None or self.rsit is not None:
+            self.last_hw_ms = now
+
+    def _envelope_guard(self, prev: list):
+        """PROTOCOL.md 8.12: if the next commanded point would leave the envelope, every JOINT_MOVE
+        running on N1..H3 ends (OUT_OF_ENVELOPE, oldest first) and those joints hold the last point."""
+        if self.envelope_skipped() or self.owned_path or self.neck_rest or self.seq_path.active:
+            return
+        if not any(mo.kind == JOINT and mo.mask & NECK_HEAD for mo in self.motions):
+            return
+        if not codec.envelope_violation(self.S, self.envelope_point()):
+            return
+        for j in range(5):
+            self.cmd[j] = prev[j]
+            self.seg[j] = None
+            self.seg_to[j] = prev[j]
+        for mo in sorted(self.motions, key=lambda x: x.order):
+            if mo.kind == JOINT and mo.mask & NECK_HEAD and mo in self.motions:
+                self.end(mo, mo.mask, RE["OUT_OF_ENVELOPE"])
+
+    def _step_wheels(self):
+        brake_r = float(self.M["wheel_brake_mm_s2"])
+        if self.inh_held or not self.motor_enable or not self.glide:
+            self.v_c = self.d_c = 0.0
+            if self.wmode not in ("move", "vel"):
+                self.wmode = "idle"
+        elif self.wmode in ("idle", "brake"):
+            a = brake_r
+            if self.wmode == "brake" and self.stop_kind == PLANNED:
+                # the deceleration rises in a straight line from 0 to the brake rate over 200 ms
+                # (a command is taken in the tick before the first braking tick, so the first tick of the
+                # ramp has el = one tick, as in the firmware, where the command and the first braking
+                # step share a tick)
+                el = max(self.tick_ms, self.now - self.stop_t0)
+                a = brake_r * min(1.0, el / self.S["planned_stop_ramp_ms"])
+            elif self.wmode == "brake" and self.stop_kind == SLOWING:
+                a = float(self.M["wheel_accel_mm_s2"])
+            self.ramp_wheels(0.0, 0.0, a)
+            if self.v_c == 0.0 and self.d_c == 0.0:
+                self.wmode = "idle"
+
+    def _finish_planned_stops(self):
+        if self.v_c == 0.0 and self.d_c == 0.0:
+            for mo in sorted(self.motions, key=lambda x: x.order):
+                if mo.ending is not None:
+                    self._finish_wheels(mo)
+        # an emergency stop lasts until the wheels are at rest, including the cliff back-off (8.1)
+        if self.estop_wheels and self.v_c == 0.0 and self.d_c == 0.0 and self.wmode != "backoff" and \
+                not (self.rsit is not None and self.rsit.phase in ("brake", "backoff")):
+            self.estop_wheels = False
+        if not self.motor_enable or self.inh_held:
+            self.estop_wheels = self.estop_wheels and (self.v_c != 0.0 or self.d_c != 0.0)
 
     # ---- plant
 
     def _integrate(self):
         dt = self.dt
-        if not self.motor_enable or self.inh_held:
-            self.vl = self.vr = 0.0
-        v = (self.vl + self.vr) / 2.0
-        w = math.degrees((self.vr - self.vl) / (2.0 * self.half_track))
+        if not self.motor_enable or self.inh_held or not self.glide:
+            self.v_c = self.d_c = 0.0
+        v = self.v_c
+        w = math.degrees(self.d_c / self.half_track)
         if self.at_wall and v > 0 and math.cos(math.radians(self.heading)) > 0:
             v = 0.0                                  # pressed against the wall
         if self.inject.wheel_slip:
             v, w = 0.0, 0.0
         for mo in self.motions:
-            if isinstance(mo, WheelMotion):
-                mo.account(v, w, dt)
+            if mo.kind in (WHEEL_MOVE, WHEEL_VEL):
+                mo.meas_dist += v * dt
+                mo.meas_heading += w * dt
+                mo.path += abs(v) * dt
         self.v_body, self.w_body = v, w
         self.heading = (self.heading + w * dt + 180.0) % 360.0 - 180.0
         self.odom_x += v * math.cos(math.radians(self.heading)) * dt
@@ -1662,6 +2164,7 @@ class VirtualMCU:
         for j in range(8):
             if j not in self.inject.blocked_joints:
                 self.meas[j] = self.cmd[j]
+        self._finish_planned_stops()
         self._update_thermal(dt)
         load = 600.0 + (300.0 if self.motor_enable else 0.0) + abs(v) * 4.0 + 150.0 * sum(self.joint_moved)
         self.battery.step(dt, load, self.dock_power)
@@ -1677,7 +2180,9 @@ class VirtualMCU:
     # ---- state and telemetry
 
     def _update_state(self):
-        if self.faults & FLT["STOP_BUTTON"]:
+        if not self.boot_done:
+            new = ST["BOOT"]
+        elif self.faults & FLT["STOP_BUTTON"]:
             new = ST["ESTOP"]
         elif self.faults:
             new = ST["FAULT"]
@@ -1685,7 +2190,7 @@ class VirtualMCU:
             new = ST["HELD"]
         elif not self.link_up:
             new = ST["SAFE_SIT"]
-        elif self.dock_power and self.seated:
+        elif self.dock_power and self.seated_posture:
             new = ST["DOCKED"]
         elif self.active_mask:
             new = ST["MOVING"]
@@ -1693,7 +2198,9 @@ class VirtualMCU:
             new = ST["READY"]
         if new != self.state:
             old, self.state = self.state, new
-            self._event("STATE_CHANGE", self.tick_reason, 0, a=old, b=new)
+            # I-1: the highest-priority cause noted since the last computation; a command gives NONE
+            self._event("STATE_CHANGE", self.noted_reason, 0, a=old, b=new)
+        self.noted_reason = RE["NONE"]
 
     def joint_pos_fields(self) -> list[int]:
         out = []

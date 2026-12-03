@@ -20,6 +20,7 @@ from ..paths import load_data, load_spec
 _RANGE = re.compile(r"^\s*(-?\d+(?:\.\d+)?)\s*\.\.\s*(-?\d+(?:\.\d+)?)\s*$")
 _UPTO = re.compile(r"^\s*up to (\d+) characters\s*$")
 _ONE_OF_PATTERNS = re.compile(r"one of \d+ named patterns")
+_OR_EXTRA = re.compile(r"\(or (\w+)\)")
 
 
 @dataclass(frozen=True)
@@ -54,6 +55,8 @@ def _parse_arg(tool: str, arg: str, text: str, extras: dict) -> tuple[dict, dict
         return ({"type": "string", "enum": names, "description": text}, {"kind": "enum", "choices": names})
     if "|" in text:
         options = [re.sub(r"\(.*?\)", "", o).strip() for o in text.split("|")]
+        # "slow_pulse (or off)": a choice named inside brackets after "or" is a choice too (light pattern)
+        options += [m for o in text.split("|") for m in _OR_EXTRA.findall(o)]
         plain = [o for o in options if ":" not in o]
         prefixed = [o.split(":")[0] for o in options if ":" in o]
         if prefixed:
@@ -65,10 +68,14 @@ def _parse_arg(tool: str, arg: str, text: str, extras: dict) -> tuple[dict, dict
 
 
 def build_specs() -> list[ToolSpec]:
+    """Defaults: design/spec.json `body_tools_defaults` (revision B) first, then this package's
+    tool_defaults.json for the arguments the spec leaves without one."""
     cfg = load_data("tool_defaults.json")
+    spec = load_spec()
+    spec_defaults = {k: v for k, v in spec.get("body_tools_defaults", {}).items() if isinstance(v, dict)}
     out = []
-    for t in load_spec()["body_tools"]:
-        defaults = cfg["defaults"].get(t["name"], {})
+    for t in spec["body_tools"]:
+        defaults = {**cfg["defaults"].get(t["name"], {}), **spec_defaults.get(t["name"], {})}
         props, rules = {}, {}
         for arg, text in t["args"].items():
             extras = cfg.get(f"{t['name']}_tool", {})

@@ -7,6 +7,10 @@
 3. Every sheet is A3 landscape in mm, has the title-block note, the spec's revision letter, date and
    "n of N", and no text smaller than 3.5 mm (cap height 2.5 mm).
 4. Spec dimensions against CAD geometry (views.json extents, parts.json boxes), 0.6 mm.
+4b. Review fix M10: a dimension whose feature exists in the CAD carries data-cad, an expression measuring that
+   feature on the model (parts.json boxes, keel-plate openings in cad/out/check-report.json). The value shown must
+   be within CAD_TOL_MM of the CAD measurement. The dimensions listed in CAD_REQUIRED must carry data-cad, and every
+   keel-plate hole and slot the drawings show must be cut in the CAD with its web intact.
 5. Files: PDF page count equals the sheet count, PNGs about 3000 px wide, no file over 5 MB.
 Warnings (not failures): estimated text boxes that overlap each other or leave the border.
 """
@@ -19,6 +23,10 @@ sys.path.insert(0, HERE)
 from risha_draw.draft import ev, fnum, S, CADP, cad_views, NOTE, BL, BT, BR, BB, TB_W, TB_H, REV, LAYOUT  # noqa: E402
 
 NS = "{http://www.w3.org/2000/svg}"
+CAD_TOL_MM = 0.5
+# (sheet, text in the spec expression) for dimensions of features that exist in the CAD (review fix M10)
+CAD_REQUIRED = [("01", 'CADP("eye_dome_left")'), ("01", 'CADP("head_shell_upper")["bbox_mm"]["size"][1]'), ("06", '["bolt_pattern_mm"]["x"]'), ("06", '["bolt_pattern_mm"]["y"]'),
+                ("06", '["dowel_x_mm"][0]'), ("06", '["dowel_x_mm"][1]')]
 fails, warns, passes = [], [], []
 
 
@@ -34,6 +42,7 @@ def text_of(el):
 def main():
     man = json.load(open(os.path.join(HERE, "sheets.json")))["sheets"]
     n_expr = n_bad = 0
+    cad_rows, cad_seen = [], []
     all_text = {}
     for m in man:
         fn = os.path.join(HERE, m["svg"])
@@ -64,6 +73,17 @@ def main():
             if got != want:
                 n_bad += 1
                 fails.append("%s: text %r != %r from %s" % (m["key"], got, want, e))
+            c = t.get("data-cad")
+            for k_, frag in CAD_REQUIRED:
+                if k_ == m["key"] and frag in e:
+                    cad_seen.append((k_, frag, c is not None))
+            if c is not None:
+                try:
+                    shown, meas = float(ev(e)), float(ev(c))
+                except Exception as ex:
+                    fails.append("%s: text %r: CAD expression %s does not evaluate (%s: %s)" % (m["key"], got, c, type(ex).__name__, ex))
+                    continue
+                cad_rows.append((m["key"], got, shown, meas))
         # estimated text-box overlaps and border
         boxes = m["text_boxes"]
         over = 0
@@ -113,6 +133,22 @@ def main():
     for name, sv, cvv in geo:
         good = abs(sv - cvv) <= 0.6
         ok(good, "geometry %s: spec %s, CAD %s" % (name, fnum(sv), fnum(cvv, 2)))
+    # review fix M10: dimensions against the features measured on the CAD model
+    for k_, got, shown, meas in cad_rows:
+        ok(abs(shown - meas) <= CAD_TOL_MM, "CAD feature %s %r: shown %s, CAD %s (within %.1f mm)" % (k_, got, fnum(shown, 2), fnum(meas, 2), CAD_TOL_MM))
+    for k_, frag in CAD_REQUIRED:
+        hits = [h for kk, ff, h in cad_seen if kk == k_ and ff == frag]
+        ok(bool(hits) and all(hits), "sheet %s: the dimension %s is checked against the CAD (%d found, %d with data-cad)" % (k_, frag, len(hits), sum(hits)))
+    # the spec's "about 114 across the eye bezels" against the CAD head; a spec conflict until proposal P10 is decided
+    hw, sw = CADP("head_shell_upper")["bbox_mm"]["size"][1], S["envelope_mm"]["notes"]["head_width_across_eye_bezels"]
+    egg = [q for q in S["parts"] if q["name"] == "head_shell"][0]["bbox_mm"][1]
+    if abs(hw - sw) > 0.6:
+        warns.append("head width across the eye turrets: CAD %s against the spec's about %s (bezels %s mm proud of the %s mm egg, spec says up to 8); "
+                     "spec conflict, proposal P10 in review/body/SPEC_CHANGES_PROPOSED.md" % (fnum(hw, 2), fnum(sw), fnum((hw - egg) / 2, 1), fnum(egg)))
+    from risha_draw.draft import _cad_features
+    bad = ["%s %s" % k for k, q in _cad_features().items() if not q["ok"]]
+    ok(_cad_features() and not bad, "keel plates: every hole and slot drawn on sheet 06 is cut in the CAD with its web (%d features; problems: %s)"
+       % (len(_cad_features()), ", ".join(bad) or "none"))
     # files
     pdf = os.path.join(HERE, "risha-drawing-set.pdf")
     if ok(os.path.exists(pdf), "PDF exists"):

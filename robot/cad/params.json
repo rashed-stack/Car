@@ -220,7 +220,8 @@
       -92.0,
       -76.5
     ],
-    "saddle_scoop_centre_x": -71.0
+    "saddle_scoop_centre_x": -71.0,
+    "stop_button_cap_depth": 4.0
   },
   "head": {
     "egg_asymmetry": 0.2,
@@ -248,7 +249,9 @@
     "neck_opening_max_z": 228.0,
     "_opening_note": "The neck opening in the lower head shell is the neck top (radius neck_opening_radius about the H1 axis) swept over these shares of the H2 and H3 ranges, kept below neck_opening_max_z. A knit chin gaiter closes it. check.py reports what the full joint ranges would need.",
     "section_exponent": 2.4,
-    "_egg_note": "Cross-sections of the egg are superellipses with this exponent (2 = true ellipse). 2.4 keeps the 120 x 98 x 84 extents and gives the crown slightly more room for the microphone board."
+    "_egg_note": "Cross-sections of the egg are superellipses with this exponent (2 = true ellipse). 2.4 keeps the 120 x 98 x 84 extents and gives the crown slightly more room for the microphone board.",
+    "turret_trim_clearance": 0.5,
+    "_turret_trim_note": "Review fix M2/M3: the inward ends of the eye turrets are trimmed around the H3 servo box and the microphone board disc (spec boxes) with this clearance. Only the turrets are trimmed; the crown wall and crest pocket wall are not."
   },
   "crest": {
     "_about": "Blade 44 long measured pivot to tip, 5 thick, 20 tall at the root tapering to the tip. The blade's upper edge is straight; the fin hangs below it and sinks into a pocket in the head when flat. The mounting angle is solved so the highest point is at spec z = 300 at the 65 degree detent (see SPEC_ISSUES.md).",
@@ -257,7 +260,8 @@
     "height_root": 20.0,
     "height_tip": 4.0,
     "pocket_clearance": 0.6,
-    "pocket_wall": 1.6
+    "pocket_wall": 1.6,
+    "pin_bore_clearance": 0.1
   },
   "bill": {
     "root_x": 78.0,
@@ -279,7 +283,9 @@
     "pocket_clearance": 0.4,
     "sleeve_radius_x": 25.0,
     "sleeve_radius_y": 26.0,
-    "lower_top_radius": 15.5
+    "lower_top_radius": 15.5,
+    "wrist_plate_front_x": 41.5,
+    "_wrist_note": "Review fix M2: the wrist bracket's horn plate ends at this x (the H2 servo runs to x 46.5) and the front cheek is gone, so the bracket clears the H3 output boss over the H2 range."
   },
   "glide": {
     "arm_recess_y": 49.8,
@@ -314,7 +320,7 @@
     "skeg_plan_exponent": 2.6,
     "skeg_top_fillet": 8.0,
     "skeg_well_half_width": 15.0,
-    "skeg_well_radius": 26.5,
+    "skeg_well_radius": 25.5,
     "bumper_thickness": 6.0,
     "bumper_z": [
       6.0,
@@ -327,7 +333,12 @@
       30.0
     ],
     "hatch_gap": 0.6,
-    "fender_corner_radius": 11.0
+    "fender_corner_radius": 11.0,
+    "_well_note": "Review fix M4: 25.5 (was 26.5) so the tail-wheel well wall clears the battery spec box by 0.5 mm; the 48 mm tail wheel keeps 1.5 mm in the well.",
+    "keel_access_hole_d": 9.0,
+    "fender_min_wall": 1.8,
+    "sensor_pocket_clearance": 0.2,
+    "_fender_note": "Review fix M7: the fender arch keeps fender_min_wall of material over the wheel sweep (measured walls then 1.6 mm or more over 95% of the area); the old arch left 0.9 to 1.5 mm."
   },
   "keel": {
     "m4_tap_drill": 3.3,
@@ -363,9 +374,9 @@
     ],
     "lightening_pockets_core_xy": [
       [
-        -17,
+        -14.25,
         -3,
-        24,
+        18.5,
         26
       ],
       [
@@ -375,7 +386,10 @@
         26
       ]
     ],
-    "_m3_note": "Six M3 holes 'spread over the plate' are stated in the spec without positions; these positions are the CAD builder's choice. The two lightening windows cut in both plates (centre x, centre y, size x, size y) are also a CAD choice."
+    "_m3_note": "Six M3 holes 'spread over the plate' are stated in the spec without positions; these positions are the CAD builder's choice. The two lightening windows cut in both plates (centre x, centre y, size x, size y) are also a CAD choice. Review fix M5: the rear window starts at x = -23.5 (was -29), which leaves 3 mm of plate between it and the end of the dowel slot (x -26.5).",
+    "min_web_mm": 2.0,
+    "slot_min_web_mm": 3.0,
+    "screw_tip_relief_d": 6.0
   },
   "servo_bosses": {
     "_about": "Output-shaft boss and horn drawn on each servo envelope, on the joint axis. Sizes are nominal (from memory, unverified).",
@@ -414,6 +428,9 @@
     },
     "Knit and foam": {
       "density": 0.12
+    },
+    "UL94 V-0 PC sheet 0.5 mm": {
+      "density": 1.2
     }
   },
   "print": {
@@ -440,7 +457,9 @@
       "crest_blade": 1.0,
       "tail": 0.6
     },
-    "_infill_note": "Structural parts are estimated at the infill listed in infill_by_part; everything else modelled solid uses 'infill'."
+    "_infill_note": "Structural parts are estimated at the infill listed in infill_by_part; everything else modelled solid uses 'infill'.",
+    "min_wall_mm": 0.8,
+    "_wall_note": "Review fix M7: min_wall_mm is two 0.4 mm perimeters; check.py fails a printed part with over 1% of its area thinner than this, and reports parts with over 5% of their area under shell_mm."
   },
   "tessellation": {
     "render_tol": 0.04,
@@ -615,13 +634,8 @@
     ]
   },
   "intended_nesting": {
-    "_about": "Pairs that overlap on purpose (one part seats inside or bolts into the envelope of the other). check.py lists other overlaps as findings.",
+    "_about": "Pairs that overlap on purpose (one part seats inside or bolts into the envelope of the other). check.py tests every pair of rigid parts, on the same link or not; an overlap that is not listed here or under known_spec_conflicts is a FAIL. Review fix M4: the bumper switches and cliff sensors now sit in modelled pockets and are no longer listed.",
     "pairs": [
-      [
-        "wrist_bracket",
-        "servo_H1_head_yaw",
-        "bracket plate bolts onto the H1 horn, which lies inside the servo envelope"
-      ],
       [
         "crest_blade",
         "crest_lever_assembly",
@@ -636,16 +650,6 @@
         "swing_arm_right",
         "servo_HR_hip_right",
         "arm bolts onto the servo horn"
-      ],
-      [
-        "swing_arm_left",
-        "hub_motor_left",
-        "axle stub seats in the hub"
-      ],
-      [
-        "swing_arm_right",
-        "hub_motor_right",
-        "axle stub seats in the hub"
       ],
       [
         "neck_lower_link",
@@ -668,56 +672,12 @@
         "cradle tab bolts onto the H3 horn"
       ],
       [
-        "tail",
-        "servo_T1_tail",
-        "tail hub bolts onto the servo horn"
-      ],
-      [
-        "keel_connector_core",
-        "keel_plate_core",
-        "connector passes through the plate window"
-      ],
-      [
-        "keel_connector_core",
-        "keel_plate_glide",
-        "connector passes through the plate window"
-      ],
-      [
-        "battery_L",
-        "battery_bay_and_hatch",
-        "pack slides inside the liner"
-      ],
-      [
-        "bumper_switches_x2",
-        "bow_skirt_bumper",
-        "the lip presses the switch plungers"
-      ],
-      [
-        "cliff_sensors_x4",
-        "fender_left",
-        "sensor seats in the fender chin"
-      ],
-      [
-        "cliff_sensors_x4",
-        "fender_right",
-        "sensor seats in the fender chin"
-      ],
-      [
-        "cliff_sensors_x4",
-        "stern_skeg",
-        "sensor seats in the skeg"
-      ],
-      [
-        "tail_wheel",
-        "stern_skeg",
-        "axle seats in the skeg"
-      ],
-      [
         "speaker_driver",
         "head_frame_speaker_chamber",
         "driver mounts in the chamber wall"
       ]
-    ]
+    ],
+    "_pruned": "Review fix M4: pairs that the all-pairs test found not to overlap were removed (axle stubs in the hubs, keel connector in the plate windows, wrist bracket on the H1 horn, tail on the T1 horn, tail-wheel axle in the skeg): the model does not draw those seats."
   },
   "not_modelled": {
     "_about": "Spec parts with a nominal box that stand for distributed items. They carry their spec mass in parts.json but have no solid.",
@@ -754,7 +714,7 @@
     "neck_upper_link": "spec row includes clutch K2 and the wrist bracket hardware; the model has no clutch detail",
     "glide_tub": "model is a plain 2 mm tub; ribs, keel-plate bosses, battery rails and hip mounts are not modelled",
     "torso_frame": "placeholder frame; a detailed frame will be heavier",
-    "battery_bay_and_hatch": "liner drawn 1.2 mm thick from the spec boxes and estimated as solid PETG; a thin flame-rated sheet liner would be lighter",
+    "battery_bay_and_hatch": "liner modelled as a 0.5 mm flame-rated PC sheet (half the surface area x 0.5 mm); hatch printed",
     "tail": "TPU at 15% infill; printed solid it would be about 19 g",
     "bow_skirt_bumper": "lip is shorter than the spec box (see SPEC_ISSUES.md) and estimated at 15% infill",
     "front_pad_left": "plain disc; the spec part may include an insert",
@@ -863,9 +823,9 @@
       "post": "Ream the 9.2 mm pivot bores; print at 100% infill"
     },
     "neck_upper_link": {
-      "orientation": "On its side (robot y axis vertical); the two clamp walls print as separate pieces",
+      "orientation": "On its side (robot y axis vertical); one solid",
       "supports": "Supports under the upper ear",
-      "inserts": "Clutch K2 parts are not modelled; the clamp walls screw to the H1 servo",
+      "inserts": "Clutch K2 parts are not modelled; the side walls clamp the H1 servo with two screws (not modelled)",
       "post": "Ream the pivot bores; print at 100% infill"
     },
     "wrist_bracket": {
@@ -916,12 +876,6 @@
       "inserts": "Quarter-turn coin fastener (purchased)",
       "post": "Spray Basalt satin; the coin slot insert is Saffron"
     },
-    "battery_bay_liner": {
-      "orientation": "Open end up",
-      "supports": "None",
-      "inserts": "None",
-      "post": "Prototype stand-in only: the product liner is a flame-rated material"
-    },
     "swing_arm_left": {
       "orientation": "Flat (robot y axis vertical)",
       "supports": "None",
@@ -934,5 +888,106 @@
       "inserts": "8 mm steel axle stub pressed into the wheel-end bore; servo-horn screws at the hip end",
       "post": "Ream both bores; print at 100% infill"
     }
+  },
+  "battery_liner": {
+    "_about": "Review fix M6: the battery tunnel liner is the spec's 0.5 mm flame-rated sheet, cut and folded, on the prototype too. It is not printed.",
+    "material": "UL94 V-0 PC sheet 0.5 mm",
+    "sheet_mm": 0.5
+  },
+  "keel_access": {
+    "_about": "Review fix M1: check.py sweeps a driver column up each keel screw axis from below (the screws go up through the Glide plate into the tapped core plate). Parts the swap removes first are left out of the test.",
+    "driver_column_d": 8.0,
+    "removed_for_swap": [
+      "battery_L"
+    ]
+  },
+  "known_spec_conflicts": {
+    "_about": "Overlaps that come from spec positions or sizes and cannot be fixed inside the CAD package. check.py reports each as a WARN with its proposal id; the proposals are in review/body/SPEC_CHANGES_PROPOSED.md. 'outside:<shell>' means the part reaches through that shell's outer surface; 'keel_screw' means the part blocks a keel-screw driver column.",
+    "items": [
+      {
+        "a": "servo_HL_hip_left",
+        "b": "keel_screw",
+        "proposal": "M1",
+        "note": "the front keel screws at (+40, +/-25) are directly above the hip servo bodies (spec positions); no driver or screw head fits"
+      },
+      {
+        "a": "servo_HR_hip_right",
+        "b": "keel_screw",
+        "proposal": "M1",
+        "note": "as above, right side"
+      },
+      {
+        "a": "head_shell_upper",
+        "b": "mic_array",
+        "proposal": "M3",
+        "note": "the 65 mm board at (36, 0, 271) runs into the front crown wall and the crest pocket wall (the eye turrets are trimmed for it)"
+      },
+      {
+        "a": "head_frame_speaker_chamber",
+        "b": "mic_array",
+        "proposal": "M3",
+        "note": "the board's rear edge (x 3.5) runs 0.5 mm into the chamber's front wall (spec boxes)"
+      },
+      {
+        "a": "servo_H3_head_roll",
+        "b": "head_shell_lower",
+        "proposal": "M2",
+        "note": "the front lower corners of the H3 box (x 78, z 229) touch the inside of the chin"
+      },
+      {
+        "a": "torso_shell",
+        "b": "fan_and_duct",
+        "proposal": "M4-fan",
+        "note": "the fan box reaches x -87; the stern wall's inside face is at x -86.2"
+      },
+      {
+        "a": "torso_shell",
+        "b": "servo_T1_tail",
+        "proposal": "M4-T1",
+        "note": "the top corners of the T1 box (z 125) run into the roof of the back near the stern"
+      },
+      {
+        "a": "servo_T1_tail",
+        "b": "outside:torso",
+        "proposal": "M4-T1",
+        "note": "the T1 box's top rear corners reach through the outer surface of the back"
+      },
+      {
+        "a": "glide_tub",
+        "b": "glide_board",
+        "proposal": "M4-glide-board",
+        "note": "the board's front end runs into the swing-arm recess wall and its lower outer edge into the bilge"
+      },
+      {
+        "a": "glide_board",
+        "b": "outside:hull",
+        "proposal": "M4-glide-board",
+        "note": "the board's front end reaches through the hull at the swing-arm recess"
+      },
+      {
+        "a": "torso_shell",
+        "b": "depth_sensor",
+        "proposal": "M4-depth",
+        "note": "the tilted board's top edge runs into the chest wall above the window"
+      },
+      {
+        "a": "depth_sensor",
+        "b": "outside:torso",
+        "proposal": "M4-depth",
+        "note": "the tilted board's top edge reaches through the chest"
+      },
+      {
+        "a": "servo_HL_hip_left",
+        "b": "outside:hull",
+        "proposal": "M4-hip",
+        "note": "the hip servo's lower outer edge pokes 0.7 mm through the bilge round below the swing-arm recess (SPEC_ISSUES 19)"
+      },
+      {
+        "a": "servo_HR_hip_right",
+        "b": "outside:hull",
+        "proposal": "M4-hip",
+        "note": "as above, right side"
+      }
+    ]
   }
 }

@@ -91,7 +91,7 @@
   "13b: title block revision ['B'] matches the spec revision B",
   "13b: no text under 3.5 mm (0 found)",
   "layout.json revision B = spec revision B",
-  "spec value texts: 407 checked, 0 differ",
+  "spec value texts: 406 checked, 0 differ",
   "parts list holds all 62 spec parts (missing: none)",
   "geometry overall height: spec 309, CAD 308.76",
   "geometry overall depth: spec 262, CAD 262",
@@ -107,9 +107,22 @@
   "geometry Wade height with duck: spec 465, CAD 464.76",
   "geometry standing height: spec 316, CAD 315.63",
   "geometry tall height: spec 318.2, CAD 318.06",
+  "CAD feature 01 '114.7 eyes': shown 114.72, CAD 114.72 (within 0.5 mm)",
+  "CAD feature 01 '118.6 turrets': shown 118.56, CAD 118.56 (within 0.5 mm)",
+  "CAD feature 06 '80': shown 80, CAD 80 (within 0.5 mm)",
+  "CAD feature 06 '50': shown 50, CAD 50 (within 0.5 mm)",
+  "CAD feature 06 '30': shown 30, CAD 30 (within 0.5 mm)",
+  "CAD feature 06 '30': shown 30, CAD 30 (within 0.5 mm)",
+  "sheet 01: the dimension CADP(\"eye_dome_left\") is checked against the CAD (1 found, 1 with data-cad)",
+  "sheet 01: the dimension CADP(\"head_shell_upper\")[\"bbox_mm\"][\"size\"][1] is checked against the CAD (1 found, 1 with data-cad)",
+  "sheet 06: the dimension [\"bolt_pattern_mm\"][\"x\"] is checked against the CAD (1 found, 1 with data-cad)",
+  "sheet 06: the dimension [\"bolt_pattern_mm\"][\"y\"] is checked against the CAD (1 found, 1 with data-cad)",
+  "sheet 06: the dimension [\"dowel_x_mm\"][0] is checked against the CAD (1 found, 1 with data-cad)",
+  "sheet 06: the dimension [\"dowel_x_mm\"][1] is checked against the CAD (1 found, 1 with data-cad)",
+  "keel plates: every hole and slot drawn on sheet 06 is cut in the CAD with its web (24 features; problems: none)",
   "PDF exists",
   "PDF pages 15 = sheets 15",
-  "PDF size 2.56 MB under 5 MB",
+  "PDF size 2.57 MB under 5 MB",
   "01: PNG exists",
   "01: PNG 3000 x 2121",
   "02: PNG exists",
@@ -143,5 +156,7 @@
   "no file over 5 MB (none)"
  ],
  "failed": [],
- "warnings": []
+ "warnings": [
+  "head width across the eye turrets: CAD 118.56 against the spec's about 114 (bezels 10.3 mm proud of the 98 mm egg, spec says up to 8); spec conflict, proposal P10 in review/body/SPEC_CHANGES_PROPOSED.md"
+ ]
 }

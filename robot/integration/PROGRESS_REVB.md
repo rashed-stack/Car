@@ -1,0 +1,38 @@
+# Integration revision B progress
+
+Scratch: /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/apply-work/integration
+(RISHA_WORK; host build in ./build)
+
+## Done
+- 0. Read APPLY, CHANGES, PROTOCOL_ISSUES, PROTOCOL.md section 19 (I-1..I-8 rulings), brain FIRMWARE_FINDINGS
+  (F-1: firmware WheelMove phase 0 flips turn direction / drops v in one tick; NOT fixed by firmware builder).
+
+## Next
+- 1. run_all.sh green at rev B
+- 1a. rig.py (protocol 2.0 HELLO, u32 inhibit, RISHA_WORK), tests/test_brain_on_cpp.py rev B constants
+  (CRC 0xCC2DDD83/0x44414F60, TOP/YAW from limits.json, lease-expiry planned-stop ramp, tilt also latches SLOPE):
+  20/20 on C++ and 20/20 on py.
+- 1b. diff: 44 scenarios moved to rev B numbers (TOP/YAW/REV, HELLO major 1 refused, GET_SAFETY_LIMITS);
+  I-3 now checked as a rule (|drift|<=5 each side), BRAIN_ALIVE_LINE a = client phase (each side <= 60),
+  travel-cap scenario race removed. First run 35 agree / 6 I-3 / 3 differ; after fixes those 4 agree.
+- 2a. diff/scenarios_revb.py: 27 new scenarios (b_* rev B behaviours, i1..i8 rulings) with per-side
+  protocol `checks`; run_diff.py checks brake 2000 / accel 600 / speed and yaw caps on every scenario
+  (harness/scen.py wheel_rates), retries once if the TEST CLIENT's heartbeat gap >= 80 ms.
+- 2b. FIXES (each with a test that failed on the old code):
+  - firmware cpp-3: yaw cap rounded up at the wheel outputs (65.25 deg/s, 180 turn +0.86 deg).
+    core/src/motion.cpp yaw_rim_cap() floors the rim cap to whole mm/s (now 64.46 deg/s).
+  - firmware cpp-4 (= brain F-1): WheelMove phase 0/1 now brake the old motion first (2000) and
+    speed up at 600; before: speed-up 1800 mm/s2, 2nd turn -85.2 deg instead of about -88.7.
+    tests/test_integration.cpp (3 tests, added to tests/CMakeLists.txt). ctest 111/111.
+  - brain py-5: virtual_mcu phase 1 braked a turn and sped up the straight in the same tick
+    (2600 slow / 1600 speed-up). tests/test_virtual_mcu.py::test_turn_replaced_by_straight_move_keeps_both_wheel_rules.
+- Scenario-script fixes: knock loop var, slope wait 1.5 s, envelope guard held point as a check,
+  timing-only obs removed (v_30ms, v_100ms), floor_lost on an absolute schedule, I-4 at-rest = next tick.
+- Seen once: cpp LINK_LOST 165 ms after a cliff in b_cliff_two_readings (4 reruns clean). Suspect
+  machine load (other builders); harness now records the client's heartbeat gap and retries.
+- 3. tools/brain_lost.py (new): real Body+Link over TCP, fresh controller per run, TALL, Body.go at
+  250 mm/s; brain "hangs" (heartbeat task cancelled, every write dropped except GET_STATUS, which
+  needs no link; telemetry stops at R17 so STATUS polls at 5 ms are the only view).
+  C++ 20 runs: last heartbeat -> STATUS shows SIT + MOTOR_ENABLE low: min 1403.8 / median 1408.8 /
+  max 1409.1 ms (lower bounds 1388.9 / 1393.95 / 1394.2). py 5 runs: 1385.5 / 1389.6 / 1392.6. Limit 1500.
+  Output: $WORK/brain_lost.json, brain_lost_py.json.

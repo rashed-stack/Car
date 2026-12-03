@@ -5,7 +5,8 @@ Each entry: what was found, the evidence, and what this package does. Nothing he
 
 ## A. Protocol (`robot/protocol`)
 
-The golden vectors and the codec agree completely (180 codec tests, including every negative vector).
+The golden vectors and the codec agree completely (261 codec tests in the revision B run, protocol 2.0,
+including every negative vector).
 The points below are about behaviour, where `PROTOCOL.md` is specification only.
 
 1. **LEASE right after HELLO is refused if the state is only recomputed once per tick.**
@@ -16,6 +17,7 @@ The points below are about behaviour, where `PROTOCOL.md` is specification only.
    posture and state after every accepted command and after a closed connection, so the state
    always follows its inputs. The firmware should do the same, or section 12 should say that a
    brain must wait one tick.
+    **Revision B: resolved** by protocol 2.0, PROTOCOL.md section 12 ("The state is recomputed right after each accepted command, in the same tick"); no CHANGES.md row. The virtual controller did not yet do this (it had regressed, py-4); fixed in this run, test `test_lease_straight_after_hello_is_accepted`.
 
 2. **MOTION_END `a`/`b` for a wheel motion that ends early leave out the braking distance.**
    Section 8.5 says both are "measured" and reported "whatever the reason, so the caller always
@@ -70,61 +72,73 @@ The points below are about behaviour, where `PROTOCOL.md` is specification only.
 12. **Thermal step SLOW with the floor confirmed** gives a forward cap of 350 x 0.5 = 175 mm/s,
     close to the normal unconfirmed cap of 200 mm/s. This follows from sections 8.1 and 8.5 as
     written; flagged in case 100 mm/s was meant for every warm motor.
+    **Revision B: no longer applies** (CHANGES.md D1c): the floor-confirmed cap is now 250 mm/s, so thermal SLOW gives 125 mm/s, under the unconfirmed 200 mm/s.
 
 13. **Heartbeat margin** (already in the protocol builder's list): measured here in real time,
     Python on both ends: heartbeat age at the controller at most 50 ms in process and 55 ms across
     two processes over loopback TCP, no retries, no link loss, in 10 to 15 s runs. That is this
     container with a simulated controller, not a Pi with USB.
+    **Revision B: resolved** by CHANGES.md D5b: heartbeat gaps are kept under 80 ms and the 100 ms limit is not raised. `Link` now records the largest gap and counts gaps of 80 ms or more (`test_heartbeat_gaps_are_measured_against_the_80_ms_rule`).
 
 ## B. Design spec (`design/spec.json`, `MASTER_SPEC.md`)
 
 14. **Body tool arguments: no defaults, no required list.** **Here:** `data/tool_defaults.json`
     (for example look defaults to `angles` 0, 0; go to 0 cm, 0 deg, normal; knock to 2 taps); an
     argument without a default is required.
+    **Revision B: resolved** by CHANGES.md D5e (`body_tools_defaults` in the spec). The spec's defaults now win over `data/tool_defaults.json`.
 
 15. **`go` pace.** The spec gives no speed for "slow" (also noted by the protocol builder).
     **Here:** normal asks for the top speed and the controller grants what is in force (200 mm/s,
     350 mm/s only with the floor confirmed, 100 mm/s in reverse); slow is half of the unconfirmed
     cap (100 mm/s forward, 50 mm/s back) and half the yaw rate.
+    **Revision B: resolved** by CHANGES.md D5e (slow = half the cap in force and half the yaw rate), with the speeds of D1c (250 mm/s confirmed), D1d (200 mm/s) and D1e (50 mm/s reverse) and the yaw cap of AF1 (65 deg/s). See Revision B entry R-B1 for the yaw rounding.
 
 16. **`go` while seated.** The spec does not say whether `go` stands up first. **Here:** `go`
     refuses with "Use posture stand first"; `go_to` stands up by itself (it is the behaviour that
     "glides into view").
+    **Revision B: resolved** by CHANGES.md D5e (go refused while seated, go_to stands first). Unchanged here.
 
 17. **`light`: "one of 10 named patterns"** are not listed in the spec. **Here:** the ten names the
     protocol builder derived, in lower case, plus `off`. Violet is not offered to the model.
+    **Revision B: resolved** by CHANGES.md D5e (pattern names in the spec). The tool offers the spec's ten names and `off`.
 
 18. **`play`: "keyframes in normalised joint units"** has no definition. **Here:** -1 is a joint's
     soft minimum and +1 its soft maximum; the file layout is `<skill>/moves/<name>.json` with
     `{"version": 1, "frames": [{"t_ms", "joints"}]}`. The dry run checks joint names, range, time
     order, the 20 s limit and the speed needed between keyframes. **Self-collision is not checked**
     (it needs the CAD geometry).
+    **Revision B: resolved** by CHANGES.md D5e (play clip format). Self-collision is still not checked.
 
 19. **`express`: 13 names in the tool, 18 rows in the expression table,** with different names and
     no numbers for most motions. **Here:** `data/expressions.json` holds keyframes for the 13 tool
     names; figures the table gives are used (thinking 12 degree tilt, doubt 18 degrees, joy tail
     wag 4 Hz at +/-25 degrees, listening 8 degrees), the rest are decisions.
+    **Revision B: resolved** by CHANGES.md D5e (express state map) and D7a (joy 3 Hz, +/-20 deg, no hip bounce). The figures above are revision A's.
 
 20. **What guests may do with the body.** The spec gives guests "conversation, timers, house
     controls" and does not mention the body tools. **Here:** guests may use every body tool except
     changing the named places; leaving the pad needs the owner. In `data/policy_defaults.json`.
+    **Revision B: resolved** by CHANGES.md D7d (guests).
 
 21. **Not in the spec: the monthly spend cap, quiet-hours times, how long a confirmation stays
     valid.** **Here:** 20 USD, 22:00 to 07:00, 30 s for the same call; all in
     `data/policy_defaults.json`. In quiet hours `say` is forced to the soft style at 30 % volume and
     `knock` is refused.
+    **Revision B: resolved** by CHANGES.md D7d: spend cap USD 30 with a warning at 80 %, quiet hours 22:00-07:00, confirmation 30 s. The package file now says 30 and the spec's figures are laid over it at load time.
 
 22. **"Anything that sends, deletes or shares" and "never moves money" are rules about meaning; a
     policy sees tool names.** **Here:** word lists matched against the last part of the tool name
     (`send`, `delete`, `share`, `post`, ... ask the owner; `pay`, `purchase`, `checkout`,
     `transfer`, ... are refused). A connector that names a payment tool something else is not
     caught. This needs a per-connector table before any real account is attached.
+    **Revision B: the rule is in the spec** (CHANGES.md D7d, per-connector sensitive-tool table). The table itself is not built here; the word lists remain until a real account is attached.
 
 23. **Hook failure mode.** Safety layer 1 asks for a PreToolUse hook with `on_failure="block"`;
     research brief 04 says that option needs Agent SDK 0.2.177 or later; this container has
     0.2.172, whose `HookMatcher` has no such field. **Here:** `Policy.pre_tool_use_hook` and
     `can_use_tool` catch every error themselves and deny. The application should still set the
     2 s hook timeout.
+    **Revision B: resolved** by CHANGES.md D7d (hooks fail closed until the SDK supports block-on-failure). The application's hook and `can_use_tool` wrappers now also deny on any error (`test_hooks_fail_closed_and_connection_loss_follows_the_spec`).
 
 24. **The Agent SDK checks tool arguments against the JSON Schema before the tool runs.** With
     `minimum`/`maximum` in the schema an out-of-range number is refused by the SDK and never reaches
@@ -132,10 +146,12 @@ The points below are about behaviour, where `PROTOCOL.md` is specification only.
     the tool layer (clamp, with a note). Enumerations stay in the schema.
 
 25. **Tall pose** (protocol issue 1): this package uses `limits.json` (33.00 degrees).
+    **Revision B: resolved** by CHANGES.md M13 (tall pose defined at hip 33 deg).
 
 26. **Research note 06 motor figures** (wheel motor 0.25 N-m rated, 0.85 N-m locked-rotor, about
     260 g, against 0.2 N-m and 250 g in `spec.json`): neither set is used here. The virtual
     controller has no torque or mass model; its wheels follow the commanded speed exactly.
+    **Revision B: resolved** by CHANGES.md D6 (listing figures recorded beside the assumed ones). Still not used here.
 
 ## C. Simulation assumptions (not issues, but not from the spec either)
 
@@ -159,6 +175,7 @@ Each item: what was found, the evidence, what was done instead.
    Done: the SDK is imported with `risha_brain.app.session`, before the link starts; `RishaApp` watches
    the loop and emits `loop_lag` for any stall over 50 ms (none in the final end-to-end runs). The spec's
    separate `bodyd` process removes the risk; it is not built.
+    **Revision B: resolved** by CHANGES.md D7d (bodyd in its own process). bodyd is still not built.
 2. **Thinking pose and model motion.** `Reflexes.thinking(False)` restores the head pose saved at
    `thinking(True)`, so a `look` made during the turn was undone at the end of the turn (seen in
    `tests/test_app_session.py::test_tool_call_moves_the_body_and_is_recorded`: H1 back to 0). Also
@@ -167,10 +184,12 @@ Each item: what was found, the evidence, what was done instead.
    it offered in the voice session the model both called `say` and answered in text, so everything was
    spoken twice (seen in the first smoke run). Done: `say` is hidden from the product voice session
    (`app_defaults.json` `product_hidden_tools`); owner mode keeps all 16 tools.
+    **Revision B: resolved** by CHANGES.md D7d (say hidden in voice sessions).
 4. **Monthly spend cap.** spec `monthly_cost.spend_cap`: "Owner-set cap, default USD 30 a month, with a
    spoken warning at 80%". `policy_defaults.json` ships 20 USD and the core's SPEC_ISSUES B says the cap
    is "not in the spec". Not changed here (the policy file is the core builder's); the robot guide
    points at the key.
+    **Revision B: resolved** by CHANGES.md D7d: the cap is now USD 30 in `data/policy_defaults.json` and is read from the spec.
 5. **Tool search and `alwaysLoad` from Python.** Brief 04 marks the Python equivalent of `alwaysLoad` as
    unverified. Measured here (LATENCY.md section 3): `create_sdk_mcp_server()` has no parameter for it,
    but adding `"alwaysLoad": true` to the returned config dict is passed through to Claude Code and the
@@ -180,17 +199,21 @@ Each item: what was found, the evidence, what was done instead.
    The Agent SDK has no call to remove a content block from a live session. Done: after a turn with a photo
    the session is recycled between turns (fresh session, short text recap of the last exchanges in the
    system prompt). Cost: one reconnect (about 0.6 s, off the critical path) and a cold prompt cache.
+    **Revision B: resolved** by CHANGES.md D7d (photo frames leave history by recycling the session).
 7. **Hook failure mode.** Spec safety layer 1 asks for `on_failure="block"`; the installed SDK 0.2.172 has
    none (core SPEC_ISSUES B). The application wraps the policy hook (which already denies on any error)
    and sets the 2 s timeout; body tools are not in `allowed_tools`, so a hook that returned nothing would
    fall through to `can_use_tool`, which also runs the policy.
+    **Revision B: resolved** by CHANGES.md D7d (hooks fail closed).
 8. **Delegate and guests.** spec voice_path names one reflex tool, `delegate`. Under the policy defaults
    `mcp__mind__*` is not a guest ability, so a guest cannot start a background task, and guests cannot use
    the memory tools (`mcp__memory__*`). Kept as is (manners, spec: guests get conversation, timers, house
    controls); the read-only `skill` tool is opened to guests by a config override in the application.
+    **Revision B: resolved** by CHANGES.md D7d (guests).
 9. **Quiet hours and the clock.** The policy uses the robot's local time. The build container runs on UTC
    and the runs happened after midnight UTC, so the knock was refused as quiet hours in the first smoke
    run. The end-to-end runs and the demo set the house clock to 10:30 (`make_stack(time_of_day=...)`).
+    **Revision B: resolved** by CHANGES.md D7d (quiet hours 22:00-07:00).
 10. **Owner mode needs bodyd.** spec: the owner's Claude Code "reaches the body only through bodyd's
     socket". `bodyd` is not built, so `risha_brain.mcp_stdio` opens the controller link itself and cannot
     run while the product application holds the same port. `owner_mode/.mcp.json` points at the serial
@@ -200,7 +223,56 @@ Each item: what was found, the evidence, what was done instead.
     running) as a lost connection; the spec's "within 1.5 s" applies to the controller after a dead brain,
     which is tested, not to a silent network, which is only detected by that timer (tested with the fake
     client only).
+    **Revision B: resolved** by CHANGES.md D7d (connection loss 12 s). The session now takes 12 s from spec `brain.connection_loss_s` instead of its own number.
 12. **Background agent output style.** The agent role model returned a numbered or line-separated list even
     when told "no lists" (end-to-end background run). Spoken as is; the persona builder may want a rule.
+    **Revision B: deferred to this package** (CHANGES.md AF13c). Not changed.
 13. **Motor figures.** Research note 06 (0.25 N-m rated, 0.85 N-m locked-rotor, about 260 g) and spec.json
     (0.2 N-m, 250 g): neither is used by the application layer.
+    **Revision B: resolved** by CHANGES.md D6.
+
+## Revision B
+
+Found while bringing this package to design revision B and protocol 2.0. Where the spec was unclear the
+safer reading was taken.
+
+R-B1. **Slow yaw is 32 deg/s, not 32.5.** spec body_tools go: slow is half the yaw rate; the yaw cap is
+   65 deg/s (CHANGES.md AF1), so half is 32.5. WHEEL_MOVE carries whole deg/s. **Here:** 32 (rounded
+   down, the slower reading). Test `test_pace_slow_is_half_the_cap_in_force_and_half_the_yaw_rate`.
+
+R-B2. **Slow pace is set when the move starts.** "Half the cap in force" is worked out from the state
+   the brain last saw (125 mm/s forward with the floor confirmed, 100 mm/s without, 25 mm/s in reverse).
+   If the floor stops being confirmed during a slow move the spine lowers the cap to 200 mm/s, which is
+   above 125, so the robot keeps 125 mm/s rather than dropping to 100. The spec does not say whether
+   slow must follow the cap during the move. **Here:** not changed during the move; the spine's caps
+   still hold. A bench or product decision.
+
+R-B3. **WHEEL_MOVE ends DONE when the wheels slip.** Protocol 2.0 and the C++ count the move's progress
+   from the commanded distance, so a move whose wheels spin on the spot still ends with MOTION_END DONE
+   while the measured distance `a` is near 0. The spec's `go` says the result reports what happened.
+   **Here:** `Body.go` treats a move that ends more than max(50 mm, 20 %) or 10 deg short of the ask as
+   STUCK, and says "the wheels turned but I did not move as far as asked". The thresholds are this
+   package's choice. Test `test_wheel_slip_is_reported_as_stuck`.
+
+R-B4. **TUCK on a body without the glide.** POSTURE TUCK takes the neck and head as well as the hips.
+   On a seated talker (no glide) the spine's mask for TUCK is HW and NECK_HEAD. **Here:** the brain asks
+   for HW and NECK_HEAD on every body, which is never looser than the spine's own mask.
+
+R-B5. **Head speed while a person speaks is per joint.** CHANGES.md D7b gives H1 60 and H2, H3 48 deg/s
+   (20 % of each joint's cap). **Here:** `Body.move_joints` caps each joint separately; earlier one cap
+   was used for the whole head. Test in `test_body.py` (speech rule).
+
+R-B6. **Look inside the envelope.** The spine refuses a neck or head point outside the envelope
+   (ERR_OUT_OF_ENVELOPE, PROTOCOL.md 8.12). The spec's `look` text does not say whether the brain should
+   clip or refuse. **Here:** `look` moves the end point inside the envelope before sending it and tells
+   the model ("kept inside the neck and head envelope: ..."). Nothing is sent that the spine would refuse.
+   Test `test_look_is_kept_inside_the_envelope_and_says_so`.
+
+R-B7. **Knock needs a surface the brain can see.** CHANGES.md D2c: a surface at least 150 mm ahead.
+   **Here:** `knock` refuses with ERR_NO_SURFACE before sending anything when the depth reading is under
+   150 mm or missing. The spine still makes its own check.
+   Test `test_knock_needs_a_surface_150_mm_ahead_before_anything_is_sent`.
+
+R-B8. **Firmware deviations.** Points where the C++ does not follow PROTOCOL.md are in
+   `FIRMWARE_FINDINGS.md` (F-1: a turn that replaces a turn the other way brakes faster than
+   2000 mm/s2). The virtual controller follows PROTOCOL.md.

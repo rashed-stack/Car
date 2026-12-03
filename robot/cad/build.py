@@ -74,6 +74,11 @@ def explode_group(p):
     return "torso_internal"
 
 
+def _bb(m):
+    lo, hi = m.vertices.min(axis=0), m.vertices.max(axis=0)
+    return {"min": [round(float(v), 2) for v in lo], "max": [round(float(v), 2) for v in hi], "size": [round(float(v), 2) for v in hi - lo]}
+
+
 def export_parts(parts, label, t0):
     """STEP, STL, meshes and table rows for a list of parts."""
     TS = PARAMS["tessellation"]
@@ -114,6 +119,8 @@ def export_parts(parts, label, t0):
             "files": {"step": step, "stl": stl},
             "colour": p.bodies[0].colour, "colour_hex": colour_hex(p.bodies[0].colour),
             "bbox_mm": {"min": [round(float(v), 2) for v in lo], "max": [round(float(v), 2) for v in hi], "size": [round(float(v), 2) for v in hi - lo]},
+            # review fix M9: the printed body alone (the STL), without steel pins, axle stubs or other bodies
+            "print_bbox_mm": _bb(meshes["%s|0" % p.name]) if p.printable else None,
             "solids": len(solids_of(shape)), "valid": bool(shape.isValid()),
             "volume_mm3": round(vol, 1), "area_mm2": round(area, 1),
             "mass_est_g": None if mass is None else round(mass, 1), "mass_method": method,

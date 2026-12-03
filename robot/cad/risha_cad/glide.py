@@ -78,9 +78,17 @@ def build_glide(ctx) -> list[Part]:
     lc = common("battery_bay_liner", liner, body_loft(-B["tub_wall"] - 0.2), op="clip to the inside of the hull")
     if lc is not None:
         liner = biggest_solid(lc)
-    parts.append(Part("battery_bay_liner", [Body(liner, "liner")], "printed", "chassis", "glide", spec_part="battery_bay_and_hatch", material="PETG",
-                      host="hull", printable=True, wall_mm=1.2, fidelity="placeholder",
-                      notes=["battery tunnel drawn from the spec box, trimmed at the inside of the hull wall, open at the left flank; the product liner is a flame-rated material, PETG stands in on the prototype"]))
+    # trimmed 0.2 mm clear of the tail-wheel well wall, and holed under the two rear keel screws (driver access, battery out)
+    tw = joint("TW")["origin_mm"]
+    wr, wh, tt = GP["skeg_well_radius"], GP["skeg_well_half_width"], B["tub_wall"]
+    _ad = GP.get("keel_access_hole_d", 9.0)
+    acc = [cyl((x, y, -5.0), (0, 0, 1), _ad / 2, 60.0) for x, y in SPEC["keel_interface"]["mechanical"]["bolt_pattern_mm"]["positions"]]
+    liner = cut("battery_bay_liner", liner, cyl_c((tw[0], 0, tw[2]), (0, 1, 0), wr + tt + 0.2, 2 * (wh + tt + 0.2)), *acc, op="well clearance and screw access")
+    liner = biggest_solid(liner)
+    parts.append(Part("battery_bay_liner", [Body(liner, "liner")], "sheet", "chassis", "glide", spec_part="battery_bay_and_hatch",
+                      material=PARAMS["battery_liner"]["material"], host="hull", printable=False, wall_mm=PARAMS["battery_liner"]["sheet_mm"], fidelity="placeholder",
+                      notes=["battery tunnel liner: %s, cut and folded; not a printed part, on the prototype as on the product (spec: 0.5 mm flame-rated sheet)" % PARAMS["battery_liner"]["material"],
+                             "drawn from the spec box, trimmed at the inside of the hull wall and 0.2 mm clear of the tail-wheel well, open at the left flank; %.0f mm holes under the two rear keel screws" % _ad]))
     parts.append(envelope_part("boost_18v_and_motor_switch", "pcb", "chassis", "glide", host="hull"))
     parts.append(envelope_part("glide_board", "pcb_dark", "chassis", "glide", host="hull"))
     cb = spec_part("belly_contact_board")

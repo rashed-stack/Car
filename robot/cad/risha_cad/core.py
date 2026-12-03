@@ -123,7 +123,7 @@ class Body:
 class Part:
     name: str
     bodies: list[Body]
-    kind: str                   # printed | machined | purchased | soft | moulded | visual
+    kind: str                   # printed | machined | sheet | purchased | soft | moulded | visual
     link: str                   # rigid link the part moves with
     assembly: str               # core | glide | wade
     spec_part: str | None = None  # row of spec.parts this model belongs to
@@ -592,11 +592,16 @@ def end_round(x, x_end, r, full):
 _REAL = re.compile(r"(?<![A-Za-z#_'])(-?\d+\.\d*(?:E[-+]?\d+)?)")
 
 
+_ENTITY_EQ = re.compile(r"^(#\d+) = ")
+
+
 def compact_step_file(path: str, decimals: int | None = None) -> int:
     """Round the reals in the DATA section of a STEP file in place; returns the new size.
     Revision B: point coordinates are rounded to `decimals`; every other real (B-spline knots and weights, which are
     parameter values, radii, directions) to 5 decimals.  Rounding knots to 3 decimals merged close knots on the
-    revision B head shells.  The uncertainty lines are left as written."""
+    revision B head shells.  The uncertainty lines are left as written.  The spaces round '=' in each entity line
+    ('#12 = CARTESIAN_POINT') are dropped: STEP ignores them, and with about 130,000 entities they were 0.26 MB of
+    the stand-and-tall assembly, which the review fixes (fender walls, keel holes) took past 5 MB."""
     decimals = PARAMS["step"]["round_decimals"] if decimals is None else decimals
 
     def mk(d):
@@ -613,6 +618,7 @@ def compact_step_file(path: str, decimals: int | None = None) -> int:
     head, data = txt.split("DATA;", 1)
     out = []
     for line in data.split("\n"):
+        line = _ENTITY_EQ.sub(r"\1=", line, count=1)
         if "UNCERTAINTY" in line or ("'" in line and ("PRODUCT" in line or "NAMED_UNIT" in line or "CONVERSION" in line or "MEASURE" in line)):
             out.append(line)
         elif "CARTESIAN_POINT" in line:

@@ -36,3 +36,22 @@ Scratch: /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scrat
   GPIO 7); cross-compile exit 0, 0 warnings, bin 107,316 B.
 - Next: Release soak timing, final sanitized ctest, scenarios x3, then docs (SPEC_ISSUES, README,
   VERIFICATION, SAFETY_CASE).
+- 6. (DONE, found on resume) Release soak x2 (rel/soak1,2: 0 violations, tick worst 2.8 ms / 0.65 ms
+  host wall), sanitized ctest 106/106 (asan/ctest2.log), fuzz x2 (asan/fuzz*.txt), sanitized soak2,
+  test_revb under ASan (asan/revb.txt). SPEC_ISSUES: old entries marked, Revision B B-1..B-15 written.
+- Next: stop-latch mutation check (was BAD in mutation.txt), scenarios x3, README, VERIFICATION,
+  SAFETY_CASE.
+- 7. (DONE) Mutation re-run on a fresh copy: 16 edits, all 16 caught (apply-work/mutation_final.txt).
+  Added test revb_yaw_rate_cap_applied_by_controller_at_slow_step (the wire range hid the inner cap).
+- 8. (DONE) Final runs at 20:3x: Release and sanitized ctest 108/108; scenarios x3 63/63
+  (apply-work/scenarios_final.txt); fuzz x2 and soaks (apply-work/fuzz_final_*.txt, soak_final_*.txt);
+  brain lost Rig 1395/1395/1395 ms, TCP 1400.0/1400.7/1404.5 ms (brain_lost_tcp_final.txt);
+  RP2350 relink 0 warnings, text 107,316 B, bss 13,100 B.
+- Next: README, VERIFICATION, SAFETY_CASE.
+- 9. (DONE) Found two stale revision A numbers in tests: fuzz HELLO major 1 (fuzz then never reached
+  MOVING/DOCKED, mask 0xd6) -> kProtoMajor (mask 0xfe); soak speeds 350/-100 -> lim constants, heat
+  3.0 -> 4.0 C/s so the soak still reaches thermal CUT, plus coverage CHECKs (CUT, SLOPE reflex).
+  VERIFICATION.md rewritten (needs soak/fuzz figures refreshed - done in step 10).
+- Next: refresh VERIFICATION figures, final ctest x2, README, SAFETY_CASE.
+- 10. (DONE) VERIFICATION figures refreshed; final ctest asan 108/108 (22.23 s), rel 108/108 (3.80 s). Next: README, SAFETY_CASE.
+- 11. (DONE) README and SAFETY_CASE rewritten for revision B (known risks: bus timing, drivers without datasheets, brain-lost margin; bench assumptions). All referenced test names checked against ctest -N. Task complete; only the final report remains.

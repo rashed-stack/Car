@@ -35,7 +35,12 @@ Needs Node with the `playwright` package and its Chromium (used by `rasterise.js
 
 ## How values reach the sheets
 
-- Every number that comes from the spec is written as an SVG `<text>` with `data-expr` (a Python expression over the spec, for example `S["envelope_mm"]["height"]` or `J("N1_neck_base_pitch")["range_deg"]`) and `data-fmt`. `check.py` re-evaluates each one against the current `spec.json` and fails if any text differs or no longer evaluates (407 texts at present). Printed-part bounding sizes on sheets 13 and 13b come from `cad/out/parts.json` the same way.
+- Every number that comes from the spec is written as an SVG `<text>` with `data-expr` (a Python expression over the spec, for example `S["envelope_mm"]["height"]` or `J("N1_neck_base_pitch")["range_deg"]`) and `data-fmt`. `check.py` re-evaluates each one against the current `spec.json` and fails if any text differs or no longer evaluates (406 texts at present).
+- Printed-part bounding sizes on sheets 13 and 13b come from `cad/out/parts.json` `print_bbox_mm` the same way. That is the printed body only, without steel pins or inserts. The battery-bay liner is cut sheet, not printed, and is not on these sheets.
+- Review fix M10: where a dimensioned feature exists in the CAD, its text also carries `data-cad`, an expression that measures the same feature on the model. `check.py` fails if the value shown and the CAD measurement differ by more than 0.5 mm, and if a dimension on its required list has no `data-cad`.
+  - The CAD measurements come from parts.json boxes and from the keel-plate openings measured by `cad/check.py` (`keel_plate_features` in `cad/out/check-report.json`).
+  - Covered so far: sheet 01 head widths (eye domes 114.7, shell across the eye turrets 118.6) and sheet 06 bolt pattern and dowel positions.
+  - Sheet 06 draws the dowel hole and slot as cut in the CAD, and the check fails if any keel hole or slot is not cut with its web.
 - CAD line views are embedded as vector paths at true scale using the scale and origin in `cad/out/views/views.json`. Section, exploded and per-part views are composed from per-part hidden-line views made by `gen_views.py` (painter's algorithm: each part's silhouette filled white, then its edges).
 - Drawing choices that are not in the spec (plan section heights, accent colour) are in `layout.json`, with its revision letter. The fields of view now come from the spec.
 

@@ -231,6 +231,13 @@ def validate(name: str, fields: dict) -> list[tuple[int, str, str]]:
             if not f["range"][0] <= x <= f["range"][1]:
                 problems.append((idx, f["name"], f"value {x} outside {f['range']}"))
                 break
+    if msg["direction"] == BRAIN_TO_SPINE and not problems:
+        # a command field with an enum must hold one of its values (POSTURE pose 4 and 5 are posture
+        # readings, not poses: PROTOCOL.md 8.4, ERR_RANGE detail 1)
+        for idx, f in enumerate(msg["fields"], 1):
+            if "enum" in f and f["name"] in fields and fields[f["name"]] not in ENUMS[f["enum"]].values():
+                problems.append((idx, f["name"], f"value {fields[f['name']]} is not in enum {f['enum']}"))
+                break
     if name == "JOINT_MOVE" and not problems:
         mask = fields["mask"]
         head = mask_of("joint_mask", ("H1", "H2", "H3"))
@@ -367,19 +374,98 @@ def motion_limits_fields(limits: dict) -> dict:
     return {f["name"]: limits["motion"][f["name"]] for f in MESSAGES_BY_NAME["MOTION_LIMITS"]["fields"]}
 
 
+def safety_limits_fields(limits: dict) -> dict:
+    """SAFETY_LIMITS payload fields, straight from limits.json 'safety' (protocol 2.0)."""
+    return {f["name"]: limits["safety"][f["name"]] for f in MESSAGES_BY_NAME["SAFETY_LIMITS"]["fields"]}
+
+
 def limits_crc32(limits: dict, body_type: int) -> int:
+    """PROTOCOL.md 9.3: CRC-32 over JOINT_LIMITS x8, MOTION_LIMITS and SAFETY_LIMITS (308 bytes)."""
     blob = b"".join(encode_payload("JOINT_LIMITS", joint_limits_fields(limits, j, body_type))
                     for j in range(len(limits["joints"])))
     blob += encode_payload("MOTION_LIMITS", motion_limits_fields(limits))
+    blob += encode_payload("SAFETY_LIMITS", safety_limits_fields(limits))
     return zlib.crc32(blob) & 0xFFFFFFFF
 
 
-def reported_limits_crc32(joint_limits: list[dict], motion_limits: dict) -> int:
-    """CRC-32 over limits as a spine reported them (JOINT_LIMITS x8 then MOTION_LIMITS fields)."""
+def reported_limits_crc32(joint_limits: list[dict], motion_limits: dict, safety_limits: dict) -> int:
+    """CRC-32 over limits as a spine reported them (JOINT_LIMITS x8, MOTION_LIMITS, SAFETY_LIMITS)."""
     strip = lambda d: {k: v for k, v in d.items() if k != "seq"}
     blob = b"".join(encode_payload("JOINT_LIMITS", strip(j), strict=False) for j in joint_limits)
     blob += encode_payload("MOTION_LIMITS", strip(motion_limits), strict=False)
+    blob += encode_payload("SAFETY_LIMITS", strip(safety_limits), strict=False)
     return zlib.crc32(blob) & 0xFFFFFFFF
+
+
+# ------------------------------------------------- neck and head envelope (PROTOCOL.md 8.12)
+
+ENVELOPE_JOINTS = ("N1", "N2", "H1", "H2", "H3")      # wire indices 0 to 4
+
+
+def envelope_violation(safety: dict, point) -> int:
+    """Bits of 'envelope_violation' that the point (cdeg: N1, N2, H1, H2, H3) breaks; 0 = inside.
+    Integer arithmetic only, exactly as section 8.12 writes it (written from the text; checked against
+    the 'envelope' vectors). `safety` is limits.json 'safety' or a SAFETY_LIMITS payload."""
+    b = BITFIELDS["envelope_violation"]
+    n1, n2, h1, h2, h3 = (int(round(x)) for x in point)
+    s = safety
+    bits = 0
+    if not s["env_n1_min_cdeg"] <= n1 <= s["env_n1_max_cdeg"]:
+        bits |= 1 << b["N1_RANGE"]
+    if not s["env_n2_min_cdeg"] <= n2 <= s["env_n2_max_cdeg"]:
+        bits |= 1 << b["N2_RANGE"]
+    if n1 + n2 > s["env_n1_n2_sum_max_cdeg"]:
+        bits |= 1 << b["N1_N2_SUM"]
+    if not s["env_h1_min_cdeg"] <= h1 <= s["env_h1_max_cdeg"]:
+        bits |= 1 << b["H1_RANGE"]
+    if h2 < s["env_h2_min_cdeg"]:
+        bits |= 1 << b["H2_LOW"]
+    if 1000 * h2 > 1000 * s["env_h2_max_base_cdeg"] - s["env_h2_per_abs_h1_permille"] * abs(h1) \
+            - s["env_h2_per_abs_h3_permille"] * abs(h3):
+        bits |= 1 << b["H2_HIGH"]
+    if not s["env_h3_min_cdeg"] <= h3 <= s["env_h3_max_cdeg"]:
+        bits |= 1 << b["H3_RANGE"]
+    return bits
+
+
+def envelope_h2_max_cdeg(safety: dict, h1: int, h3: int) -> int:
+    """Largest whole-cdeg H2 inside the envelope for this H1 and H3 (the H2_HIGH test, in integers)."""
+    num = 1000 * safety["env_h2_max_base_cdeg"] - safety["env_h2_per_abs_h1_permille"] * abs(int(h1)) \
+        - safety["env_h2_per_abs_h3_permille"] * abs(int(h3))
+    return num // 1000
+
+
+# ------------------------------------------------- keel identity memory (PROTOCOL.md 17.1)
+
+def identity_image(layout: dict, body_type: int, hw_rev: int, serial, *, magic=None, version=None,
+                   crc_xor: int = 0) -> bytes:
+    """Header bytes 0 to 16 of an identity memory, CRC-32 low byte first. magic, version and crc_xor
+    make bad images for tests."""
+    head = bytes(magic if magic is not None else layout["magic"])
+    head += bytes([layout["layout_version"] if version is None else version, body_type, hw_rev]) + bytes(serial)
+    crc = (zlib.crc32(head) & 0xFFFFFFFF) ^ crc_xor
+    return head + struct.pack("<I", crc)
+
+
+def identity_parse(layout: dict, image, present: bool = True, answered: bool = True) -> dict:
+    """What HELLO_ACK reports for an identity memory (section 17.1 table)."""
+    none = {"body_hw_rev": 0, "body_serial": [0] * layout["serial_len"]}
+    if not present:
+        return dict(none, identity_status="NOT_PRESENT", body_type=0)
+    if not answered or image is None or len(image) < layout["header_len"]:
+        return dict(none, identity_status="READ_ERROR", body_type=255)
+    image = bytes(image)
+    n = layout["offset_crc32"]
+    crc_ok = struct.unpack_from("<I", image, n)[0] == (zlib.crc32(image[:n]) & 0xFFFFFFFF)
+    if list(image[:2]) != list(layout["magic"]) or image[layout["offset_layout_version"]] != layout["layout_version"] \
+            or not crc_ok:
+        return dict(none, identity_status="BAD_CHECKSUM", body_type=255)
+    t = image[layout["offset_body_type"]]
+    if t not in (ENUMS["body_type"]["GLIDE"], ENUMS["body_type"]["WADE"]):
+        return dict(none, identity_status="UNKNOWN_TYPE", body_type=255)
+    o = layout["offset_serial"]
+    return {"identity_status": "OK", "body_type": t, "body_hw_rev": image[layout["offset_hw_rev"]],
+            "body_serial": list(image[o:o + layout["serial_len"]])}
 
 
 # -------------------------------------------------------------- transport

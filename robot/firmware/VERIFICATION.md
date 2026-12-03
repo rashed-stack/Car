@@ -1,237 +1,281 @@
-# Verification: Risha spine firmware
+# Verification: Risha spine firmware, revision B (protocol 2.0)
 
-All commands were run in this container: Linux x86-64, Intel Xeon at 2.10 GHz (4 CPUs shared with
-other builders), g++ 13.3, CMake, Python 3.13, arm-none-eabi-gcc 13.2.1. `$S` is the scratch build
-directory `/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/firmware-build`.
-Nothing was run on hardware.
+Every number in this file was measured on 2026-12-03 in this container, during the revision B
+update. Machine: Linux x86-64, 4 shared CPUs, g++ 13, CMake, Python 3, arm-none-eabi-gcc 13.2.1.
+`$W` is the scratch directory
+`/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/apply-work`.
 
-## 1. Clean host build and the full test suite (ASan + UBSan on)
+**Nothing was run on hardware.** All of this is the control logic against a simulated robot.
+
+## 0. Summary
+
+| Check | Result |
+|---|---|
+| Full test suite, memory-error detectors on (ASan + UBSan) | 108 of 108 pass |
+| Full test suite, fast build, no detectors | 108 of 108 pass |
+| Compiler warnings (host and chip builds; warnings are errors in the core) | 0 |
+| Fuzz run 1 and run 2: 1,000,000 random frames into the decoder, and 1,000,010 framed random commands into the controller | No crash, no memory error, 0 outputs outside a limit, both runs |
+| One-hour simulated soak (720,000 ticks of 5 ms), with and without detectors | 0 outputs outside a limit at any tick |
+| Protocol behaviour scenarios (21, from `protocol/vectors.json`), over TCP, 3 times each | 63 of 63 runs pass |
+| End-to-end smoke test over TCP | passes |
+| Rule-breaking edits (mutation check): 16 edits, each removes one revision B rule | 16 of 16 make a test fail |
+| Brain lost, tall pose, top speed, 20 repeats: last heartbeat to seated with motors off | min 1,395 ms, median 1,395 ms, max 1,395 ms in simulation; over TCP min 1,400.0, median 1,400.7, max 1,404.5 ms. Limit 1,500 ms |
+| Cross-compile for the real chip (RP2350, Pico 2 board) | builds, 0 warnings, 107,316 bytes |
+
+## 1. Build and the full test suite
 
 ```
-$ rm -rf $S/verify
-$ cmake -S robot/firmware -B $S/verify && make -C $S/verify -j3      # real 0m12.2s
-$ grep -cE "warning|error" make.log
-0
-$ cd $S/verify && ctest -j3
-100% tests passed, 0 tests failed out of 77
-Total Test time (real) =   6.12 sec
+$ cmake -S robot/firmware -B $W/asan                                  # detectors on (default)
+$ cmake --build $W/asan -j8 && (cd $W/asan && ctest -j8)
+100% tests passed, 0 tests failed out of 108
+Total Test time (real) =  22.23 sec
+
+$ cmake -S robot/firmware -B $W/rel -DRISHA_SANITIZE=OFF -DCMAKE_BUILD_TYPE=Release
+$ cmake --build $W/rel -j8 && (cd $W/rel && ctest -j8)
+100% tests passed, 0 tests failed out of 108
+Total Test time (real) =   3.80 sec
 ```
 
-The core, the simulated hardware and the tests are built with `-Wall -Wextra -Werror -Wshadow
--fno-exceptions -fno-rtti` and `-fsanitize=address,undefined -fno-sanitize-recover=all`.
+Revision A had 78 tests. The 30 new ones are 28 in the new suite `test_revb` and 2 in
+`test_vectors` (K9 envelope, K10 identity memory). No test was removed or loosened. Tests that
+quoted a revision A number now read the generated constant (for example `lim::k_yaw_rate_dps`,
+`lim::kExpectedCrcGlide`); the old value is kept only in a comment.
 
-The same 77 tests also pass in a Release build without sanitizers
-(`-DRISHA_SANITIZE=OFF -DCMAKE_BUILD_TYPE=Release`): `Total Test time (real) = 3.03 sec`, 0 failed.
-
-### Per-suite output (trimmed; from `$S/verify/tests/<suite>`)
+### Per-suite output (detectors on; trimmed)
 
 ```
-test_vectors        10 test(s), 0 failed
+test_vectors        12 test(s), 0 failed
+  143 frame vectors; 10 limit vectors compared; 35 envelope vectors, 11 through check C14
 test_link           12 test(s), 0 failed
-test_safety         40 test(s), 0 failed
+test_safety         41 test(s), 0 failed
   H1 0 -> 90 deg took 300 ms (cap gives 300)
   stall to limp: 105 ms (spec 100)
   0 -> 200 mm/s took 320 ms (cap gives 333)
   STOP: wheels at rest after 95 ms (spec 100), seated 740 ms later
-  velocity run ended at 1001.9 mm, at rest at 1011.4 mm
-  lease ran out 2000 ms after LEASE
-  cliff bit after 15 ms, seated after 1205 more ms
+  velocity run ended at 998.7 mm, at rest at 998.7 mm          (I-4: the cap is met at rest)
+  lease ran out 2195 ms after LEASE                            (2000 ms, then the 0.2 s planned stop)
+  cliff bit after 15 ms, seated after 1325 more ms
   tilt detected after 105 ms (spec 100)
   held after 65 ms (spec 60); released after 1005 ms
-  link lost 100 ms after last heartbeat (tick 100); seated 1345 ms after loss (limit 1500)
+  link lost 100 ms after last heartbeat (tick 100); seated 1295 ms after loss (limit 1500)
 test_motion         10 test(s), 0 failed
-  sit to stand: 815 ms (spec 800)
-  compensation peak rim speed 24 mm/s
+  sit to stand: 815 ms (spec 800); compensation peak rim speed 24 mm/s
   asked 300 mm: reported 300, plant moved 300.3 mm
 test_state_machine  2 test(s), 0 failed
-  320000 checks of the table; transition coverage 43/49
-  not exercised: BOOT->READY BOOT->MOVING BOOT->DOCKED FAULT->SAFE_SIT ESTOP->SAFE_SIT ESTOP->MOVING
-  reachable transitions covered: 43/43
+  320000 checks of the table; reachable transitions covered: 43/43
+test_revb           28 test(s), 0 failed
+  cliff: second reading 20 ms after the first; reflex then
+  floor lost: at 200 mm/s after 30 ms
+  HALT: at rest after 195 ms, first tick -1 mm/s      (planned stop: brake ramps up over 0.2 s)
+  STOP: at rest after 95 ms, first tick -10 mm/s      (emergency stop: full 2000 mm/s2 at once)
+  top turning rate 65.3 deg/s
+  SLOW step: top turning rate 32.6 deg/s (cap 32.5)
+  rest to preen_left 470 ms; return within 1 cdeg of the line
+  brain lost: min 1395 ms, median 1395 ms, max 1395 ms (limit 1500 ms)
 test_fuzz           2 test(s), 0 failed
-  1000000 frames: 251662 accepted, 837029 rejected (oversize 64922 truncated 0 stuffing 495582
-    short 3441 crc 273084 unknown 0 direction 0 length 0)
-  1000008 frames in 399857 bursts over 10 rigs; states seen mask 0xfe; output violations 0
 test_soak           1 test(s), 0 failed
-  720000 ticks = 3600 s simulated; 1607 behaviours; 173 hazards; 7 faults cleared; 20 link losses
-  time in state: BOOT 0 s SAFE_SIT 2 s READY 1984 s MOVING 1295 s HELD 60 s DOCKED 125 s FAULT 133 s ESTOP 2 s
-  reflexes by reason: 8:6 10:1 11:14 12:51 13:15 14:14 17:1 18:226 20:2
-  travelled 17.2 m; battery min 15 %; hottest servo 68 C; highest thermal step 3
-  output-limit violations 0
 ```
 
-Reaction times are quantised to the 5 ms tick. A figure 5 ms over its spec number (stall 105, tilt
-105, held 65) means the condition held for the spec time and was acted on in the next tick. The
-protocol allows this ("each fires within 5 ms after its limit", 11). The cliff bit at 15 ms is 10 ms
-persistence plus up to one tick to see the reading plus one tick to act.
+Reaction times move in 5 ms steps (one control tick). A figure 5 ms over its spec number means the
+condition lasted the spec time and was acted on in the next tick, which the protocol allows.
 
-Notes on the fuzz counts: the decoder's "unknown", "direction" and "length" counters stay at 0 because
-a mutated frame fails its CRC before the id is looked at. The 21 golden error vectors exercise those
-checks (`test_vectors.k3_*`). "states seen mask 0xfe" means every state except BOOT was visited
-after boot.
+### What `test_revb` covers (one or more tests per new rule)
 
-## 2. The host program over TCP, with the protocol package's Python codec
-
-```
-$ $S/host/risha_mcu_host --port 27199 &
-$ python3 robot/firmware/tools/host_smoke.py --port 27199
-ok   HELLO answered OK
-     limits_crc32 0x9BA889B9, body_type 1
-ok   LEASE OK
-ok   POSTURE STAND accepted
-ok   MOTION_END after stand (0.81 s)
-ok   WHEEL_MOVE 200 mm accepted
-ok   WHEEL_MOVE ended DONE, a = 200 mm
-ok   STATE telemetry streaming (216 frames)
-ok   EVENT LINK_LOST after heartbeats stopped
-ok   reconnect and HELLO
-ok   spine sat the robot by itself (posture 0)
-host smoke test passed
-(host log) client connected / client disconnected / client connected / client disconnected
-```
-
-`limits_crc32` matches the value in the protocol report (0x9BA889B9 for Glide). Two bugs were found
-this way and fixed (SPEC_ISSUES, last section). The first was in the smoke client: one 2000 ms lease
-ran out mid-move, and the spine correctly ended the move with LEASE_EXPIRED. The second was in the
-host: a reconnect right after a close was refused as a second client.
-
-## 3. The firmware cannot drift from the protocol (mutation check)
-
-```
-# copy of protocol/ with limits.json motion.wheel_speed_fwd_mm_s changed 200 -> 150
-$ cmake -S robot/firmware -B $S/mutbuild -DRISHA_SANITIZE=OFF -DRISHA_PROTOCOL_DIR=$S/mutroot/protocol
-$ make -C $S/mutbuild test_safety test_vectors
-$ grep k_wheel_speed_fwd_mm_s $S/mutbuild/gen/risha_gen/limits.h
-constexpr int32_t k_wheel_speed_fwd_mm_s = 150;
-$ $S/mutbuild/tests/test_safety wheel_speed_capped_without_floor_confirmation
-1 test(s), 0 failed                      # the cap followed the json
-$ $S/mutbuild/tests/test_vectors
-  FAIL ... test_vectors.cpp:233: g.c.limits_crc() == 0x9BA889B9u (2832756297 vs 2611513785)
-                                         # the changed table is detected by its checksum
-```
-
-The mutated copy was deleted afterwards.
-
-## 4. RP2350 cross-compile (pico2 board)
-
-```
-$ apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
-$ git clone --depth 1 --branch 2.1.1 https://github.com/raspberrypi/pico-sdk.git $S/pico-sdk
-$ (cd $S/pico-sdk && git submodule update --init --depth 1 lib/tinyusb)
-$ cmake -S robot/firmware/targets/rp2350 -B $S/rp2350 -DPICO_SDK_PATH=$S/pico-sdk -DPICO_BOARD=pico2 -DCMAKE_BUILD_TYPE=Release
-$ make -C $S/rp2350 -j3          # exit 0; no warnings from firmware sources
-$ arm-none-eabi-size -A rp2350/risha_spine.elf   (trimmed)
-.text 77240  .rodata 8392  .data 5856  .bss 11880  .heap 2048  .stack_dummy 2048  .ram_vector_table 272
-$ ls -l risha_spine.bin risha_spine.uf2
-91548 risha_spine.bin   183808 risha_spine.uf2
-```
-
-The first build failed on a member name clash in `rp2350_hal.h` (`touch_` used twice). After the fix
-it built cleanly.
-
-| Resource | Used | RP2350 / Pico 2 | Share |
-|---|---|---|---|
-| Flash (image) | 91,548 B | 4 MB flash on Pico 2 | 2.2 % |
-| RAM, static (.data + .bss + vector table) | 18,008 B | 520 KB SRAM | 3.4 % |
-| RAM including the SDK's reserved heap and stack (2 KB each) | 22,104 B | 520 KB | 4.2 % |
-| `g_ctrl` (the Controller instance) | 7,728 B (from `nm`) | | |
-| Core code and constant data (codec, controller, safety, motion, generated msgs) | 54,905 B | | |
-
-The core object files reference only `cosf`, `sinf`, `lroundf`, `memcpy` and `memset` outside
-themselves (`arm-none-eabi-nm -u`). They reference no allocator, no exception runtime and no RTTI. The
-newlib `malloc` in the image comes from the SDK's stdio and USB code.
-
-## 5. Core loop timing and memory footprint (host, a rough indication only)
-
-Timing is the wall time of `Controller::tick()` over the one-hour soak workload, in a Release build
-with no sanitizers, on a shared CPU:
-
-```
-$ $S/rel/tests/test_soak
-  Controller::tick() wall time over 723292 ticks: mean 1.20 us, p99 3.34 us, p99.99 35.67 us, worst 1431.91 us
-(second run)                                      mean 1.32 us, p99 3.52 us, p99.99 54.15 us, worst 2874.36 us
-  sizeof(Controller) 7776 bytes, sizeof(SimHal) 280 bytes
-```
-
-The worst figures (1.4 to 2.9 ms) are preemption by other processes on the shared CPUs. They vary
-from run to run and say nothing about the code path. The p99 figure is the useful one on this
-machine. The core's own worst case on the RP2350 (Cortex-M33 at 150 MHz) has **not been measured**.
-That needs the chip, or a cycle-accurate simulator, which is not available here.
-
-Static footprint of the core: `sizeof(Controller)` is 7,776 B on x86-64 and 7,728 B on ARM. The core
-has no other mutable static data (0 B .data and .bss in the ARM core objects), and its stack use per
-tick has not been measured. Host library size (`size -t librisha_core.a`, Release): text 72,179,
-data 6,848.
-
-**Bus timing on the target: estimated, and probably over budget.** Arithmetic from bit rates, not a
-measurement. On a tick that reads the servos, the skeleton's blocking I/O takes roughly:
-
-| Activity | Estimate |
+| Revision B rule | Test |
 |---|---|
-| Feetech reads, 4 servos at 1 Mbps | about 1.0 ms |
-| Dynamixel reads, 4 servos | about 1.9 ms |
-| One hub-motor exchange at 115,200 baud | about 1.7 ms |
-| Four cliff sensors through the multiplexer at 400 kHz | about 1.4 ms |
-| Inertial sensor | about 0.5 ms |
+| Cliff needs two readings in a row, 10 ms apart | `revb_cliff_needs_two_consecutive_readings` |
+| No floor (glass, gloss black) needs two "no reading"s; a mix of no-reading and too-far is a cliff | `revb_no_floor_needs_two_no_readings_and_mix_is_cliff` |
+| Floor confirmation from the depth sensor (two fresh frames, 10 mm or 3 %, whichever is smaller, bow zones agree with the bow cliff sensors) | `revb_floor_confirmation_rule` |
+| Floor lost at 250 mm/s: back to 200 mm/s at the full brake rate | `revb_floor_lost_brings_speed_to_200_at_brake_rate` |
+| Slope over 7 deg for 0.5 s: stop and sit; travel and standing refused until under 6 deg | `revb_slope_stops_and_sits_above_7_deg`, `revb_slope_not_evaluated_while_held` |
+| Knock: last 4 deg at 10 deg/s or less, torque cap, at most 3 deg past contact, never past 73 deg, stop after a missed tap, refused with no surface | `revb_knock_profile`, `revb_knock_missed_tap_stops_tapping`, `revb_knock_refused_without_surface` |
+| Stop button: a short press between two reads is still caught (latch) | `revb_stop_button_short_press_latched` |
+| Brake rate on every path; planned stops ramp over 0.2 s, emergency stops do not | `revb_planned_stop_ramps_emergency_does_not` |
+| No new neck gesture during an emergency wheel stop (C13) | `revb_no_neck_gesture_during_emergency_stop` |
+| Turning rate 65 deg/s, on the wire and in the controller | `revb_yaw_rate_65_on_the_wire_and_at_the_wheels`, `revb_yaw_rate_cap_applied_by_controller_at_slow_step` |
+| Neck and head targets outside the safe range refused (C14), and the per-tick guard | `test_vectors.k9_envelope_vectors` (35 cases), `revb_envelope_guard_ends_joint_moves` |
+| Tuck and preen as postures the controller owns; 4 and 5 refused as poses | `revb_preen_owned_posture_and_return`, `revb_tuck_from_stand_sits_first_and_stop_returns`, `revb_posture_values_4_and_5_refused` |
+| Identity memory with CRC-32 | `test_vectors.k10_identity_vectors` (11 images) |
+| Wade legs recognised, never driven | `revb_wade_recognised_never_driven` |
+| Reflex sit at 45 deg/s at any thermal step, and the checker allows it | `revb_reflex_sit_not_slowed_by_thermal_step` |
+| Rulings I-1 to I-8 | `revb_i1_*`, `revb_i2_*`, `revb_i3_*`, `revb_i4_*`, `revb_i6_*`, `revb_i7_*`, `revb_i8_*`, plus the 21 scenarios over TCP (section 3). I-5 is covered by `revb_cliff_*` and the scenarios |
 
-That is about 6.5 ms against a 5 ms period. The loop would slip. A tick more than 15 ms late would
-latch fault INTERNAL, and a 50 ms stall would trip the watchdog. Before a bench test, bus traffic must
-move to DMA- or interrupt-driven transfers, or to core 1.
+## 2. Rule-breaking edits (does each new test really guard its rule?)
 
-## What was not tested, and why
+`$W/mutate.py` copies the firmware, makes one edit that breaks one rule, rebuilds and runs the test
+that should catch it. Output (`$W/mutation_final.txt`):
+
+```
+cliff one reading      revb_cliff_needs_two_consecutive_readings          FAILS (good)
+slope threshold        revb_slope_stops_and_sits_above_7_deg              FAILS (good)
+floor tolerance 3%     revb_floor_confirmation_rule                       FAILS (good)
+floor bow agree        revb_floor_confirmation_rule                       FAILS (good)
+planned ramp           revb_planned_stop_ramps_emergency_does_not         FAILS (good)
+knock torque           revb_knock_profile                                 FAILS (good)
+envelope guard         revb_envelope_guard_ends_joint_moves               FAILS (good)
+C13                    revb_no_neck_gesture_during_emergency_stop         FAILS (good)
+C5 wade                revb_wade_recognised_never_driven                  FAILS (good)
+pose 4/5               revb_posture_values_4_and_5_refused                FAILS (good)
+reflex sit 45          revb_reflex_sit_not_slowed_by_thermal_step         FAILS (good)
+stop latch (sim HAL)   revb_stop_button_short_press_latched               FAILS (good)
+floor frame age        revb_floor_confirmation_rule                       FAILS (good)
+identity crc32         k10_identity_vectors                               FAILS (good)
+C14 refusal            k9_envelope_vectors                                FAILS (good)
+yaw cap 65 (cmd)       revb_yaw_rate_cap_applied_by_controller_at_slow_step FAILS (good)
+```
+
+Two weaknesses were found this way and fixed in this run:
+
+- The first turning-rate test passed even with the controller's own 65 deg/s cap removed, because the
+  wire range (also 65) refuses anything higher first. A second test now checks the controller's cap at
+  thermal step SLOW, where it is 32.5 deg/s.
+- The stop-button latch lives in the hardware layer, not in the core. On the host it is tested in the
+  simulated hardware layer (`hal_sim`). On the chip it is an edge interrupt on GPIO 19, which no test
+  here can reach.
+
+## 3. Protocol behaviour scenarios over TCP
+
+```
+$ python3 robot/firmware/tools/run_scenarios.py --host $W/rel/risha_mcu_host --repeat 3
+...
+63 of 63 scenario runs passed
+```
+
+The 21 scenarios are the protocol package's own (PROTOCOL.md 16.1): the eight rulings I-1 to I-8 and
+the revision B rules (preen, knock, slope, two-reading cliff, C13, floor lost, planned-stop ramp).
+
+```
+$ $W/rel/risha_mcu_host --port 27450 &
+$ python3 robot/firmware/tools/host_smoke.py --port 27450
+ok   HELLO 2.0 answered OK       limits_crc32 0xCC2DDD83, body_type 1
+ok   GET_SAFETY_LIMITS answered
+ok   LEASE OK / POSTURE STAND / MOTION_END after stand (0.81 s)
+ok   WHEEL_MOVE 200 mm ended DONE, a = 200 mm
+ok   STATE telemetry streaming; EVENT LINK_LOST after heartbeats stopped
+ok   reconnect and HELLO; spine sat the robot by itself (posture 0)
+host smoke test passed
+```
+
+`limits_crc32` 0xCC2DDD83 matches the protocol package's value for Glide (0x44414F60 for no hips).
+The build also stops if any generated limit differs from `design/spec.json` (`kSpec_*` checks in
+`tools/gen_headers.py`).
+
+## 4. Fuzz and soak
+
+```
+$ $W/asan/tests/test_fuzz          (run 1 and run 2 give the same output: fixed seeds)
+  1000000 frames: 251812 accepted, 835958 rejected (oversize 64922 stuffing 496085 short 3315 crc 271636)
+  1000010 frames in 399881 bursts over 10 rigs; states seen mask 0xfe; output violations 0
+2 test(s), 0 failed
+
+$ $W/rel/tests/test_soak           (and the same under the detectors)
+  720000 ticks = 3600 s simulated; 1644 behaviours; 171 hazards; 10 faults cleared; 7 link losses
+  time in state: SAFE_SIT 1 s READY 2333 s MOVING 953 s HELD 26 s DOCKED 85 s FAULT 199 s ESTOP 2 s
+  reflexes by reason: 8:19 10:23 11:11 12:23 13:10 14:9 17:1 18:166 22:12
+  travelled 15.9 m; battery min 15 %; hottest servo 68 C; highest thermal step 3
+  output-limit violations 0
+  sizeof(Controller) 8688 bytes
+```
+
+Reason 22 is the new SLOPE reflex (12 times in the hour). The soak now also injects slopes, floor
+loss, depth-frame dropouts and all postures 0 to 7.
+
+"states seen mask 0xfe" means the fuzz reached every state except BOOT. Two stale revision A numbers
+were found in the test programs in this run and fixed: the fuzz sent HELLO with major version 1, so
+after revision B it never reached MOVING or DOCKED (mask 0xd6); and the soak asked for speeds up to
+350 mm/s and reverse to 100 mm/s, which revision B refuses. After the soak fix it reached only thermal
+step 2, so its simulated heating was raised from 3.0 to 4.0 C/s and the soak now fails if it does not
+reach thermal step CUT and the SLOPE reflex.
+
+On every tick of every test, fuzz and soak included, the checker asserts that every output is inside
+its limit: joint range and speed (half speed at thermal step SLOW, except the 45 deg/s reflex sit,
+which is allowed at any step but never above the full hip cap), torque, wheel speed, turning rate,
+wheel speed change per tick at most the brake rate, no wheel torque without MOTOR_ENABLE, MOTOR_ENABLE
+only for Glide, no rail on in ESTOP, and the state in the table.
+
+## 5. Cross-compile for the RP2350 (Pico 2)
+
+```
+$ cmake -S robot/firmware/targets/rp2350 -B $W/rp2350 -DPICO_SDK_PATH=... -DPICO_BOARD=pico2 -DCMAKE_BUILD_TYPE=Release
+$ make -C $W/rp2350 -j8            # exit 0, 0 warnings from firmware sources
+$ arm-none-eabi-size risha_spine.elf
+   text  data   bss
+ 107316     0 13100
+```
+
+| Resource | Used | Pico 2 has | Share |
+|---|---|---|---|
+| Flash (image) | 107,316 B | 4 MB | 2.6 % |
+| RAM, static (.data 5,856 + .bss 12,828 + vector table 272) | 18,956 B | 520 KB | 3.6 % |
+| The controller object `g_ctrl` | 8,644 B | | |
+
+Timing on the chip was not measured (section 7).
+
+## 6. Brain lost: tall pose, top speed, 20 repeats
+
+The brain stops sending heartbeats while the robot drives at 250 mm/s in the tall pose. Measured from
+the last heartbeat the spine received to "seated with motors off" (posture SIT and MOTOR_ENABLE low).
+The 20 runs move the moment of loss across the heartbeat, sensor and command cycles.
+
+| Measurement | Min | Median | Max | Limit | Margin |
+|---|---|---|---|---|---|
+| Simulation (`revb_brain_lost_from_tall_250_20_runs`) | 1,395 ms | 1,395 ms | 1,395 ms | 1,500 ms | 105 ms |
+| Over TCP against `risha_mcu_host` (`$W/brain_lost_tcp.py`, wall clock, includes a 5 ms poll) | 1,400.0 ms | 1,400.7 ms | 1,404.5 ms | 1,500 ms | 95.5 ms |
+
+Before revision B one run through the full stack gave 1,455 ms (from 350 mm/s). Revision B's lower top
+speed (250 mm/s) and the 45 deg/s reflex sit bring it to about 1,400 ms. **The margin is about 100 ms,
+and over TCP slightly under it.** Where the time goes, from the last heartbeat:
+
+| Step | Ends at | Takes | Set by |
+|---|---|---|---|
+| Notice the brain is gone | 100 ms | 100 ms | `brain_heartbeat.lost_ms` |
+| Brake 250 to 0 mm/s at 2.0 m/s2 | 220 ms | 120 ms | `wheels.brake_m_s2` |
+| Hand-over from braking to the hip move | 235 ms | 15 ms | the firmware: three 5 ms ticks of step changes |
+| Hips 43.1 deg from tall to sit at 45 deg/s | 1,190 ms | 955 ms | `hip_reflex_sit_dps` |
+| Hold, then motors off | 1,395 ms | 205 ms | `motor_enable_off_after_sit_ms` (200 ms) + one tick |
+
+The protocol budget (I-2) is 1,283 ms from detection; measured 1,295 ms from detection. The 12 ms
+difference is the hand-over ticks and tick rounding. Over TCP a further 5 to 10 ms comes from the
+polling client and the host's scheduling.
+
+What would widen the margin (none of these was done; each changes a limit or a rule the spec owns):
+
+1. **Lower the hips while braking.** The hips wait for the wheels to stop. Starting the hip move at
+   detection would save up to about 135 ms. It needs the physics simulation to show that sitting
+   while braking does not tip the body.
+2. **A faster reflex sit.** 50 deg/s instead of 45 saves about 95 ms; 55 deg/s about 175 ms. It must
+   stay under the 60 deg/s hip cap and be checked for the force on a hand under the arms.
+3. **A shorter hold before motors off.** Each 50 ms cut from the 200 ms hold is 50 ms of margin. The
+   hold exists so the hips settle before torque goes; the bench must show how long they need.
+4. **Inside the firmware, without changing any limit:** the 15 ms hand-over between braking and the
+   hip move could become 5 ms. That is worth 10 ms. It was not changed in this run.
+
+## 7. What was not tested, and why
 
 - **Everything on hardware.** No servo, motor, sensor, USB link, watchdog, PIO UART or I2C device has
-  been exercised. All `targets/rp2350/` files say "untested on hardware" at the top. Register maps
-  and frame formats (STS3215, XL330, DDSM-class hub motor, BNO085, VL6180X, INA226, MPR121, PCA9555)
-  were written from memory, not checked against datasheets in this container. The hub-motor frame in
-  particular is marked UNVERIFIED.
-- **Target timing.** Unmeasured (see section 5).
-- **The real brain.** Only the scripted smoke client talked to `risha_mcu_host`. The integration test
-  with `robot/brain/` is the lead's next step.
-- **Dropped or simplified:**
-  - The Speculum light driver on the target.
-  - The depth sensor (VL53L8CX) driver.
-  - DOCK_POWER on the target: no pin exists in the spec.
-  - Pack NTC conversion.
-  - Signed firmware update.
-  - Waddle and bank.
-  - Full-geometry steady gaze; a simplified WORLD_HOLD is implemented and tested.
-  - The simulated plant is ideal: joints and wheels follow commands exactly. Its battery and
-    temperature models are rough, and noise, slip and servo lag are not modelled.
+  run this code. The drivers in `targets/rp2350/drivers/` were written from memory, without
+  datasheets in this container (STS3215, XL330, the hub motor, BNO085, VL6180X, INA226, MPR121,
+  PCA9555, the identity EEPROM). The hub-motor frame is marked UNVERIFIED.
+- **Timing on the chip (5 ms cycle).** Not measured. An estimate from bit rates for the blocking bus
+  reads: servos about 2.9 ms, hub motor about 1.7 ms, four cliff sensors about 1.4 ms (now every
+  other tick, 10 ms apart, for the two-reading rule), IMU about 0.5 ms. That is about 6.5 ms on a tick
+  that reads everything, over the 5 ms period. The depth sensor adds a large read per frame (its
+  driver is not written; the frame size depends on the outputs chosen). Bus traffic must move to
+  DMA, interrupts or the second core before any bench test. If it does not, the spine will latch
+  fault INTERNAL for late ticks.
+- **The depth sensor on the chip** is a stub that reports "no frame". So on the chip the floor is never
+  confirmed, the top speed stays 200 mm/s, and KNOCK is always refused. This is the safe direction.
+- **The stop-button latch on the chip** is an edge interrupt that sets a flag; it is untested.
+- **Knock contact** on the chip is detected by the neck lagging its target by 1 deg or more. The host
+  build has a perfect plant, so there contact is taken at 72 deg (SPEC_ISSUES B-12). The real lag
+  threshold needs the bench.
+- **Servo power-up**: revision B removed the 500 ms grace (SPEC_ISSUES B-11). Every core servo must
+  answer within 50 ms of its rail coming on, or the spine raises SERVO_BUS at every power-up.
+- **The simulated robot is ideal**: joints and wheels follow commands exactly. Battery and temperature
+  models are rough; noise, slip and servo lag are not modelled.
 
-## 2026-12-03: changes from the integration work (robot/integration)
+## History
 
-These changes came from the differential test of `risha_mcu_host` against the brain's virtual
-controller. Each one is backed by a test that fails on the code before the change. Full details are
-in `robot/integration/REPORT.md` (ids cpp-1, cpp-2).
-
-**Changes:**
-
-- `core/src/safety.cpp`, `core/include/risha/controller.h`, `core/src/controller.cpp`: BATTERY_STEP
-  is sent whenever the reported battery step changes (PROTOCOL 10.3). This includes the step back
-  to NORMAL when FAULT_CLEAR clears BATTERY_CRITICAL. The new member `batt_step_reported_` (set to
-  NORMAL in `begin()`) replaces the local `prev_batt`. Before, no event was sent on that clear.
-- `core/src/motion.cpp`, `start_reflex_sit`: does nothing when MOTOR_ENABLE is being dropped in
-  this tick (`!me_cmd_`, PROTOCOL 13.1). Before, in the tick BATTERY_CRITICAL latched, a reflex sit
-  started while the motors went off. For one tick the posture was TRANSITION with active_mask 0xC0,
-  where the test expects SIT with no active joints.
-
-**Test:** `tests/test_safety.cpp`, new test `battery_critical_no_sit_and_step_event_on_clear`.
-Before the fix:
-
-```
-  FAIL /home/user/Car/robot/firmware/tests/test_safety.cpp:933: r.c.posture() == posture::SIT (4 vs 0)
-  FAIL /home/user/Car/robot/firmware/tests/test_safety.cpp:934: r.c.active_mask() == 0 (192 vs 0)
-  FAIL /home/user/Car/robot/firmware/tests/test_safety.cpp:948: steps.size() == 1 (stopping test)
-```
-
-**Result after the fix** (build in a scratch directory, sanitizers on):
-
-```
-100% tests passed, 0 tests failed out of 78
-```
-
-There were 77 tests before. `tools/host_smoke.py` still passes.
-
-**Integration:** the brain's Body and tools passed 20 of 20 integration tests against the host. The
-brain app with the real model passed 5 of 5 motion and failure scenarios against it. See
-`robot/integration/REPORT.md`. Nothing ran on hardware.
+Revision A (protocol 1.0) passed 78 tests; its record is in the history of this file. The
+integration fixes cpp-1 and cpp-2 (`robot/integration/REPORT.md`) are kept, and their test
+`battery_critical_no_sit_and_step_event_on_clear` still passes.

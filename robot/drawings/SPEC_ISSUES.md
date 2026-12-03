@@ -33,3 +33,12 @@ New issues found while bringing the drawings to revision B (2026-12-03). The spe
 | B6 | Cliff trigger distances are rounded in the text. | The cliff text says "48 standing / 22", the numbers are 48.4 and 21.8 mm. | Sheet 09 table shows the numbers (48.4, 21.8); the trigger sentence is copied as the spec writes it. |
 | B7 | Height looking down. | With the head pitched down the duck is 330.6 mm tall (cad SPEC_ISSUES B3), above the 309 mm sitting envelope. | Not drawn. Sheet 01 shows the envelope heights the spec defines (309, 290, 316, 318.2). Anyone sizing a shelf or box should allow 331 mm. |
 
+
+
+## Engineering review fixes (M1 to M11), 2026-12-03
+
+| # | Issue | Evidence | Status and what the drawings use |
+|---|---|---|---|
+| E1 | The head is wider across the eyes than the spec says. | `envelope_mm.notes.head_width_across_eye_bezels` 114, and the head row says "up to 8 mm proud of the egg". The CAD measures 114.7 mm across the eye domes and 118.6 across the shell's eye turrets, which is 10.3 mm proud of the 98 mm egg. | Open, spec proposal P10 in `review/body/SPEC_CHANGES_PROPOSED.md`. Sheet 01 dimensions both CAD widths (checked against the CAD), and `check.py` warns until the spec is changed. Before: sheet 01 showed the spec's 114, and nothing compared it with the CAD (finding M10). |
+| E2 | The keel dowel slot opened into the lightening window, but sheet 06 drew a closed slot. | Finding M5. | Fixed in the CAD (windows moved, 3 mm web; `cad/check.py` keel_plate_features). Sheet 06 now draws the slot from the CAD opening (7 x 4, closed). |
+| E3 | Several sheets will change when the spec owner decides proposals P1 to P9. | P1: front keel bolts at (+40, +/-8), sheets 05, 06 and 08. P2: H2 range, sheet 03. P3: microphone board, sheets 04, 09 and 10. P4 to P7: sheets 03, 04, 05 and 09. P8: side tip. | Open. The sheets show the current spec; rebuild them with `make_all.py` after the spec changes. |

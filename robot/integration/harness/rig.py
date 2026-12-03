@@ -27,7 +27,8 @@ from risha_brain.link.codec import BITFIELDS, CONSTANTS, ENUMS  # noqa: E402
 
 WORK = os.environ.get(
     "RISHA_INTEGRATION_WORK",
-    "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/integration-work")
+    os.environ.get("RISHA_WORK",
+                   "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/apply-work/integration"))
 HOST_BIN = os.environ.get("RISHA_MCU_HOST", os.path.join(WORK, "build", "risha_mcu_host"))
 
 ENUM_NAMES = {t: {v: k for k, v in e.items()} for t, e in ENUMS.items()}
@@ -35,7 +36,7 @@ ENUM_NAMES = {t: {v: k for k, v in e.items()} for t, e in ENUMS.items()}
 
 def bits(table: str, value: int) -> list[str]:
     names = {v: k for k, v in BITFIELDS[table].items()}
-    return [names.get(i, f"BIT{i}") for i in range(16) if (value >> i) & 1]
+    return [names.get(i, f"BIT{i}") for i in range(32) if (value >> i) & 1]   # inhibit is u32 in protocol 2.0
 
 
 def mask(table: str, names) -> int:
@@ -240,7 +241,7 @@ class RawClient:
             return (ENUM_NAMES["result"][r[1]["result"]], r[1]["detail"])
         return (r[0], r[1].get("result", 0))
 
-    async def hello(self, major: int = 1, minor: int = 0, heartbeat: bool = True):
+    async def hello(self, major: int = codec.PROTO_MAJOR, minor: int = codec.PROTO_MINOR, heartbeat: bool = True):
         """0x00, then HELLO every 250 ms until HELLO_ACK (an ACK ERR_STATE means BOOT: try again)."""
         self.write(b"\x00")
         self.hello_tries = 0
@@ -270,7 +271,12 @@ class RawClient:
     async def _hb(self):
         loop = asyncio.get_running_loop()
         nxt = loop.time()
+        last = None
         while not self.closed:
+            now = loop.time()
+            if last is not None:     # the client's own worst gap: a stalled test machine, not the controller
+                self.hb_gap_max_ms = max(getattr(self, "hb_gap_max_ms", 0.0), (now - last) * 1000.0)
+            last = now
             self.write(codec.encode("HEARTBEAT", {"seq": self.next_seq(True)}))
             nxt += CONSTANTS["heartbeat_period_ms"] / 1000.0
             await asyncio.sleep(max(0.0, nxt - loop.time()))

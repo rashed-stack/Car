@@ -15,7 +15,7 @@ def _of(kind):
 
 def test_vector_counts_match_file():
     counts = load_vectors()["counts"]
-    for kind in ("frame", "range", "error", "stream"):
+    for kind in ("frame", "range", "error", "stream", "envelope", "identity", "scenario"):
         assert sum(1 for v in VECTORS if v["kind"] == kind) == counts[kind]
     assert len(VECTORS) == counts["total"]
 
@@ -89,10 +89,57 @@ def test_bounded_buffer_one_oversize_for_endless_garbage():
 
 
 def test_limits_crc32_matches_protocol_document():
+    # protocol 2.0 (PROTOCOL.md 9.3): JOINT_LIMITS x8 + MOTION_LIMITS + SAFETY_LIMITS, 308 bytes
     limits = load_limits()
-    assert codec.limits_crc32(limits, 1) == 0x9BA889B9
+    assert codec.limits_crc32(limits, 1) == 0xCC2DDD83
     for body in (0, 2, 255):
-        assert codec.limits_crc32(limits, body) == 0x76DA83AB
+        assert codec.limits_crc32(limits, body) == 0x44414F60
+
+
+def test_safety_limits_payload_is_112_bytes_and_in_the_crc():
+    limits = load_limits()
+    blob = codec.encode_payload("SAFETY_LIMITS", codec.safety_limits_fields(limits))
+    assert len(blob) == 112
+    joints = [codec.joint_limits_fields(limits, j, 1) for j in range(8)]
+    motion = codec.motion_limits_fields(limits)
+    safety = codec.safety_limits_fields(limits)
+    assert codec.reported_limits_crc32(joints, motion, safety) == 0xCC2DDD83
+    changed = dict(safety, slope_stop_cdeg=safety["slope_stop_cdeg"] + 1)
+    assert codec.reported_limits_crc32(joints, motion, changed) != 0xCC2DDD83
+
+
+@pytest.mark.parametrize("v", _of("envelope"))
+def test_envelope_vector(v):
+    safety = load_limits()["safety"]
+    assert codec.envelope_violation(safety, v["point_cdeg"]) == v["violation"]
+
+
+def test_envelope_h2_max_matches_the_violation_test():
+    safety = load_limits()["safety"]
+    for h1 in (0, 1, 999, 4500, 14800, -7777):
+        for h3 in (0, 1, -1800, 1333):
+            top = codec.envelope_h2_max_cdeg(safety, h1, h3)
+            assert codec.envelope_violation(safety, [-1330, 2530, h1, top, h3]) & 0x20 == 0
+            assert codec.envelope_violation(safety, [-1330, 2530, h1, top + 1, h3]) & 0x20
+
+
+@pytest.mark.parametrize("v", _of("identity"))
+def test_identity_vector(v):
+    layout = load_limits()["identity_chip"]
+    image = None if v["image_hex"] is None else bytes.fromhex(v["image_hex"])
+    got = codec.identity_parse(layout, image, present=v["present"], answered=image is not None)
+    want = dict(v["expect"])
+    want["identity_status"] = codec.enum_name("identity_status", want["identity_status"])
+    assert got == want
+
+
+def test_posture_reading_values_are_not_poses():
+    # PROTOCOL.md 8.4: POSTURE pose 4 (TRANSITION) or 5 (UNKNOWN) is refused with ERR_RANGE detail 1
+    for pose in (4, 5):
+        problems = codec.validate("POSTURE", {"seq": 1, "pose": pose, "ttl_ms": 250})
+        assert problems and problems[0][:2] == (1, "pose")
+    for pose in (0, 1, 2, 3, 6, 7):
+        assert codec.validate("POSTURE", {"seq": 1, "pose": pose, "ttl_ms": 250}) == []
 
 
 def test_every_message_round_trips_at_range_ends():
@@ -114,7 +161,7 @@ def test_every_message_round_trips_at_range_ends():
 
 def test_single_bit_errors_never_decode_to_a_different_frame():
     wire = codec.encode("WHEEL_MOVE", {"seq": 9, "distance_mm": 600, "turn_cdeg": 0, "speed_mm_s": 200,
-                                       "yaw_rate_dps": 90, "flags": 0, "ttl_ms": 250})
+                                       "yaw_rate_dps": load_limits()["motion"]["yaw_rate_dps"], "flags": 0, "ttl_ms": 250})
     good = codec.decode(wire)
     for i in range(len(wire) - 1):
         for b in range(8):

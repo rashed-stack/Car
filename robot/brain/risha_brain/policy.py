@@ -34,6 +34,33 @@ MONEY_REFUSAL = ("Risha never moves money. I can prepare the draft or the cart a
                  "owner's phone.")
 
 
+def load_policy_defaults() -> dict:
+    """policy_defaults.json with the numbers design/spec.json `brain.policy_defaults` fixes laid over it
+    (revision B: spend cap USD 30 with a warning at 80 %, quiet hours 22:00-07:00 with say forced soft
+    at 30 % volume and knock refused, a confirmation valid for 30 s). The spec wins where both speak."""
+    import re
+    cfg = json.loads(json.dumps(load_data("policy_defaults.json")))
+    pd = load_spec().get("brain", {}).get("policy_defaults", {})
+    if "monthly_spend_cap_usd" in pd:
+        cfg["spend"]["monthly_cap_usd"] = float(pd["monthly_spend_cap_usd"])
+    if "spend_warning_fraction" in pd:
+        cfg["spend"]["warn_fraction"] = float(pd["spend_warning_fraction"])
+    if "confirmation_valid_s" in pd:
+        cfg["confirm_grant_seconds"] = pd["confirmation_valid_s"]
+    q = pd.get("quiet_hours", "")
+    m = re.match(r"\s*(\d\d:\d\d)\s*-\s*(\d\d:\d\d)", q)
+    if m:
+        cfg["quiet_hours"].update(start=m.group(1), end=m.group(2))
+        vol = re.search(r"(\d+)\s*% volume", q)
+        if vol:
+            cfg["quiet_hours"]["say_volume"] = int(vol.group(1)) / 100.0
+        if "soft" in q:
+            cfg["quiet_hours"]["say_style"] = "soft"
+        if "knock refused" in q and "knock" not in cfg["quiet_hours"]["blocked_body_tools"]:
+            cfg["quiet_hours"]["blocked_body_tools"].append("knock")
+    return cfg
+
+
 @dataclass(frozen=True)
 class Decision:
     behavior: str                     # "allow" | "deny" | "ask"
@@ -159,7 +186,7 @@ class Policy:
     def __init__(self, *, devices=None, config: dict | None = None, audit: AuditLog | None = None,
                  confirm=None, clock=time.time, spend: SpendMeter | None = None, mode: str = "product",
                  developer_switch: bool = False, body=None):
-        base = dict(load_data("policy_defaults.json"))
+        base = load_policy_defaults()
         if config:
             for k, v in config.items():
                 base[k] = {**base[k], **v} if isinstance(v, dict) and isinstance(base.get(k), dict) else v

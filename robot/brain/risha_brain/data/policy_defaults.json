@@ -5,7 +5,8 @@
   "confirm_grant_seconds": 30,
   "confirm_timeout_seconds": 20,
   "quiet_hours": {"start": "22:00", "end": "07:00", "say_style": "soft", "say_volume": 0.3, "blocked_body_tools": ["knock"]},
-  "spend": {"monthly_cap_usd": 20.0, "warn_fraction": 0.8},
+  "spend": {"monthly_cap_usd": 30.0, "warn_fraction": 0.8},
+  "spec_overrides": "design/spec.json brain.policy_defaults is laid over this file at load time (policy.load_policy_defaults): spend cap, warning fraction, quiet hours, confirmation time. The values here match revision B.",
   "body_tools": {
     "always": ["stop", "status"],
     "guest": ["look", "express", "posture", "go", "go_to", "knock", "play", "stop", "see", "hear_direction", "say", "light", "show", "task", "status", "places"],

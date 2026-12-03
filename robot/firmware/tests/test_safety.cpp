@@ -635,7 +635,7 @@ TEST(bumper_stops_forward_drive_without_sit) {
 TEST(heartbeat_loss_sits_within_1500ms_from_tall) {
   t::Rig r;
   Keeper k{r, 0};
-  const int top = lim::k_wheel_speed_fwd_confirmed_mm_s;  // revision A: 350 mm/s
+  const int top = lim::k_wheel_speed_fwd_confirmed_mm_s;  // 250 mm/s in revision B
   drive_forward(r, k, (uint16_t)top, pose::TALL);
   REQUIRE(r.c.posture() == posture::TALL);
   REQUIRE(body_speed(r) >= top - 2);

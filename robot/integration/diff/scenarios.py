@@ -9,6 +9,19 @@ from __future__ import annotations
 import asyncio
 
 from harness.rig import CONSTANTS, codec, mask
+from harness.rig import ROBOT
+
+import json
+import os
+
+LIMITS = json.load(open(os.path.join(ROBOT, "protocol", "limits.json")))
+MOTION = LIMITS["motion"]
+SAFETY = LIMITS["safety"]
+TOP = MOTION["wheel_speed_fwd_confirmed_mm_s"]      # 250 mm/s at revision B (floor confirmed)
+FWD = MOTION["wheel_speed_fwd_mm_s"]                # 200 mm/s
+REV = MOTION["wheel_speed_rev_mm_s"]                # 50 mm/s
+YAW = MOTION["yaw_rate_dps"]                        # 65 deg/s
+MAJOR, MINOR = codec.PROTO_MAJOR, codec.PROTO_MINOR  # 2.0
 from harness.scen import (HIPS, HIPS_WHEELS, NA, NECK_HEAD, POSE, WHEELS, Keeper, connect, go, stand,
                           wait_ev, wait_state)
 
@@ -55,10 +68,12 @@ async def hello_glide(c):
         jl.append({k: v for k, v in r[1].items() if k != "seq"})
     r = await c.send("GET_MOTION_LIMITS")
     ml = {k: v for k, v in r[1].items() if k != "seq"}
+    r = await c.send("GET_SAFETY_LIMITS")
+    sl = {k: v for k, v in r[1].items() if k != "seq"}
     return {"hello": {k: h[k] for k in ("result", "proto_major", "proto_minor", "build_flags", "body_type",
                                         "identity_status", "limits_crc32", "reset_reason")},
-            "crc_of_reported_limits": codec.reported_limits_crc32(jl, ml),
-            "joint_limits": jl, "motion_limits": ml}
+            "crc_of_reported_limits": codec.reported_limits_crc32(jl, ml, sl),
+            "joint_limits": jl, "motion_limits": ml, "safety_limits": sl}
 
 
 async def _other_body(c):
@@ -67,7 +82,7 @@ async def _other_body(c):
     await asyncio.sleep(0.1)
     await c.cmd("LEASE", mask=0xFF, lease_ms=2000)
     await c.cmd("POSTURE", pose=POSE["STAND"], flags=0, ttl_ms=250)
-    await c.cmd("WHEEL_MOVE", distance_mm=100, turn_cdeg=0, speed_mm_s=100, yaw_rate_dps=90, flags=0, ttl_ms=250)
+    await c.cmd("WHEEL_MOVE", distance_mm=100, turn_cdeg=0, speed_mm_s=100, yaw_rate_dps=YAW, flags=0, ttl_ms=250)
     i = len(c.frames)
     await c.cmd("POSTURE", pose=POSE["SIT"], flags=0, ttl_ms=250)
     await wait_ev(c, "MOTION_END", start=i, timeout=1)
@@ -97,14 +112,17 @@ async def hello_version(c):
     r0 = await c.cmd("LEASE", mask=WHEELS, lease_ms=500)           # before any HELLO
     s0 = await c.cmd("GET_STATUS")
     for _ in range(20):                                             # through BOOT
-        r = await c.send("HELLO", proto_major=2, proto_minor=0, quiet=True)
+        # revision A brain (major 1) against a revision B spine: must be refused (ERR_VERSION)
+        r = await c.send("HELLO", proto_major=MAJOR - 1, proto_minor=0, quiet=True)
         if r and r[0] == "HELLO_ACK":
             break
         await asyncio.sleep(0.25)
     r1 = await c.cmd("LEASE", mask=WHEELS, lease_ms=500)
+    r3 = await c.send("HELLO", proto_major=MAJOR + 1, proto_minor=0, quiet=True)
     h = await c.hello()
-    return {"lease_before_hello": r0, "hello_v2_result": r[1]["result"] if r else None,
-            "lease_after_v2": r1, "hello_v1_result": h["result"] if h else None, "status": s0[0]}
+    return {"lease_before_hello": r0, "hello_old_major_result": r[1]["result"] if r else None,
+            "lease_after_old_major": r1, "hello_current_result": h["result"] if h else None,
+            "hello_next_major_result": r3[1]["result"] if r3 else None, "status": s0[0]}
 
 
 @scenario("malformed_frames", "3.5, K7, S2")
@@ -148,7 +166,11 @@ async def out_of_range(c):
                                          target_cdeg=[0, 0, 18001, 0, 0, 0])
     res["posture_pose_4"] = await c.cmd("POSTURE", pose=4, flags=0, ttl_ms=100)
     res["knock_taps_6"] = await c.cmd("KNOCK", taps=6, ttl_ms=100)
-    res["wv_v_minus_101"] = await c.cmd("WHEEL_VELOCITY", v_mm_s=-101, yaw_rate_cdps=0, flags=0, ttl_ms=100)
+    res["wv_v_over_reverse_range"] = await c.cmd("WHEEL_VELOCITY", v_mm_s=-REV - 1, yaw_rate_cdps=0, flags=0,
+                                                 ttl_ms=100)
+    res["wv_v_over_top_speed"] = await c.cmd("WHEEL_VELOCITY", v_mm_s=TOP + 1, yaw_rate_cdps=0, flags=0, ttl_ms=100)
+    res["wheel_yaw_over_cap"] = await go(c, 100, yaw=YAW + 1)
+    res["wheel_speed_over_top"] = await go(c, 100, speed=TOP + 1)
     res["fault_clear_unnamed_bit"] = await c.cmd("FAULT_CLEAR", faults=1 << 15)
     # duplicates (6.3): the same LEASE bytes twice within 500 ms, and a JOINT_MOVE twice
     seq = c.next_seq()
@@ -245,7 +267,7 @@ async def turn_go(c):
     k = await stand(c)
     c.mark("go")
     i = len(c.frames)
-    await go(c, 200, turn_cdeg=9000, speed=150, yaw=90)
+    await go(c, 200, turn_cdeg=9000, speed=150, yaw=YAW)
     await wait_ev(c, "MOTION_END", start=i, timeout=6)
     peak = max(abs(r.f["wheel_yaw_cdps"]) for r in c.frames[i:] if r.name == "STATE")
     k.cancel()
@@ -257,7 +279,7 @@ async def reverse(c):
     await connect(c)
     k = await stand(c)
     i = len(c.frames)
-    r = await go(c, -200, speed=300)
+    r = await go(c, -200, speed=TOP)                               # clamped to the 50 mm/s reverse cap
     await wait_ev(c, "MOTION_END", start=i, timeout=6)
     peak = max(abs(r.f["wheel_v_mm_s"]) for r in c.frames[i:] if r.name == "STATE")
     k.cancel()
@@ -315,7 +337,7 @@ async def stop_mid(c):
     await connect(c)
     k = await stand(c, "TALL")
     i = len(c.frames)
-    await go(c, 600, speed=350)
+    await go(c, 600, speed=TOP)
     await asyncio.sleep(1.2)
     k.cancel()
     c.mark("stop")
@@ -333,7 +355,7 @@ async def hello_restart(c):
     await asyncio.sleep(0.8)
     k.cancel()
     c.mark("hello")
-    r = await c.send("HELLO", proto_major=1, proto_minor=0)
+    r = await c.send("HELLO", proto_major=MAJOR, proto_minor=MINOR)
     busy = await c.cmd("LEASE", mask=HIPS_WHEELS, lease_ms=2000)
     busy2 = await c.cmd("POSTURE", pose=POSE["STAND"], flags=0, ttl_ms=250)
     await asyncio.sleep(1.6)
@@ -348,7 +370,7 @@ async def hello_restart(c):
 async def hb_loss(c):
     await connect(c)
     k = await stand(c, "TALL")
-    await go(c, 800, speed=350)
+    await go(c, 800, speed=TOP)
     await asyncio.sleep(1.0)
     k.cancel()
     c.stop_heartbeat()
@@ -394,10 +416,10 @@ async def alive_low(c):
     await c.sim(["BRAIN_ALIVE_LOW"])
     await asyncio.sleep(0.3)
     ll = next((r.f for r in c.frames if r.name == "EVENT" and r.f["event"] == 8), None)
-    r = await c.send("HELLO", proto_major=1, proto_minor=0)
+    r = await c.send("HELLO", proto_major=MAJOR, proto_minor=MINOR)
     await c.sim([])
     await asyncio.sleep(0.1)
-    r2 = await c.send("HELLO", proto_major=1, proto_minor=0)
+    r2 = await c.send("HELLO", proto_major=MAJOR, proto_minor=MINOR)
     await asyncio.sleep(1.5)
     return {"link_lost_reason": ll["reason"] if ll else None, "hello_while_low": r[1]["result"] if r else None,
             "hello_after": r2[1]["result"] if r2 else None}
@@ -740,13 +762,23 @@ async def travel_cap(c):
     c.mark("run")
     i = len(c.frames)
     first = None
+    reached = False
     for n in range(60):
-        r = await c.send("WHEEL_VELOCITY", quiet=True, v_mm_s=350, yaw_rate_cdps=0, flags=0, ttl_ms=250)
+        # Revision B (I-4): the run plans its stop and ends at rest. Stop sending frames once the wheels
+        # are less than 120 ms from rest, so that no frame can arrive just after MOTION_END and start a
+        # second run on one side only (a race in this script, not a controller difference). The last
+        # frame's 250 ms intent still covers the rest of the slowing.
+        v = abs(c.last_state["wheel_v_mm_s"]) if c.last_state else 0
+        reached = reached or v >= TOP - 5
+        if reached and v / MOTION["wheel_accel_mm_s2"] < 0.12:
+            break
+        r = await c.send("WHEEL_VELOCITY", quiet=True, v_mm_s=TOP, yaw_rate_cdps=0, flags=0, ttl_ms=250)
         if first is None:
             first = r[1]["result"] if r else None
         if any(x.name == "EVENT" and x.f["event"] == 1 for x in c.frames[i:]):
             break
         await asyncio.sleep(0.1)
+    await wait_ev(c, "MOTION_END", start=i, timeout=1)
     await asyncio.sleep(0.5)
     after = await c.send("WHEEL_VELOCITY", quiet=True, v_mm_s=100, yaw_rate_cdps=0, flags=0, ttl_ms=250)
     await asyncio.sleep(0.4)
@@ -809,3 +841,7 @@ async def lights(c):
     await asyncio.sleep(0.2)
     ends = [(r.f["event"], r.f["reason"]) for r in c.frames[i:] if r.name == "EVENT"]
     return {"lights": r1, "stop": r2, "events_after_stop": ends}
+
+
+# revision B scenarios (registered into SCENARIOS on import)
+import scenarios_revb  # noqa: E402,F401

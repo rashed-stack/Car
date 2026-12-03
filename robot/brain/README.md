@@ -8,12 +8,20 @@ stdio MCP server and the persona are built on top of this package by other build
 Nothing here has been run on hardware. Everything is tested against the virtual controller in this
 package; see `VERIFICATION.md` for what was run and what was not.
 
+**Revision B (2026-12-03).** The package now follows design revision B (`design/spec.json`) and protocol
+2.0. Test run of that day: 508 tests passed in 49 s; the 21 protocol scenarios passed in process and
+63 of 63 runs (21 x 3) passed over TCP; the quickstart stands, glides 40 cm and sits; the real-model
+end-to-end run passed 9 of 10 (the guest scenario fails, see `VERIFICATION.md`). What changed is in
+`PROGRESS_REVB.md`; new spec questions under "Revision B" in `SPEC_ISSUES.md`; places where the C++
+firmware does not follow PROTOCOL.md in `FIRMWARE_FINDINGS.md`. The record of the revision A runs is kept,
+unchanged, in `VERIFICATION_REVA.md`.
+
 ## Use
 
 ```
 cd robot/brain
-python3 -m pytest tests -q                      # 362 tests, about 25 s
-python3 examples/quickstart.py                  # virtual controller + Body + three tools
+python3 -m pytest tests -q                      # 508 tests, 49 s in this container (2026-12-03)
+python3 examples/quickstart.py                  # virtual controller + Body: stand, glide 40 cm, sit
 python3 -m risha_brain.virtual_mcu --port 27182 # the virtual controller on a TCP port
 python3 examples/measure_latency.py 10          # real-time acknowledgement and heartbeat timing
 ```
@@ -34,7 +42,7 @@ two tests and come with the Agent SDK). `pip install -e .` works but is not need
 | `risha_brain/link/codec.py` | Codec driven by `protocol/messages.json`: COBS, CRC-16, every message, the ERR_RANGE check, limits checksum |
 | `risha_brain/link/transport.py` | Serial device path (raw termios), `tcp://host:port`; the in-process pipe is in `virtual_mcu/server.py` |
 | `risha_brain/link/link.py` | `Link`: hello, two sequence counters, stop-and-wait with retries, STOP pre-emption, heartbeat, limits read-back, event-gap resync, reconnect |
-| `risha_brain/virtual_mcu/core.py` | `VirtualMCU`: the PROTOCOL.md state machine, command checks C1 to C12, reflex rows R4 to R23, faults, Glide kinematics, world, battery, temperatures, fault injection |
+| `risha_brain/virtual_mcu/core.py` | `VirtualMCU`: the PROTOCOL.md state machine, command checks C1 to C14 (C14: the neck and head envelope), reflex rows R4 to R24, faults, Glide kinematics, world, battery, temperatures, fault injection |
 | `risha_brain/virtual_mcu/server.py`, `__main__.py` | Runs it in real time on a TCP port, or in process; the command line |
 | `risha_brain/body/body.py` | `Body`, `BodyState`, `MotionResult`; leases and intents renewed only by local behaviours; driver priority; stuck detection; local navigation |
 | `risha_brain/body/devices.py` | Simulated crest, eyes, speaker, camera, microphones, vision, places, task board |
@@ -44,7 +52,7 @@ two tests and come with the Agent SDK). `pip install -e .` works but is not need
 | `risha_brain/policy.py` | `Policy`, `AuditLog`, `SpendMeter`; PreToolUse hook and `can_use_tool` |
 | `risha_brain/reflex.py` | `Reflexes`: voice acknowledgement, thinking pose, idle life, tail tick, offline mode, stuck |
 | `risha_brain/simtime.py` | An asyncio loop with a virtual clock, for fast deterministic tests |
-| `risha_brain/data/*.json` | Decisions this package had to make: tool defaults, expression keyframes, policy defaults |
+| `risha_brain/data/*.json` | Decisions this package had to make: tool defaults, expression keyframes, policy defaults. Where `design/spec.json` now gives a figure (revision B `body_tools_defaults`, `brain.policy_defaults`) the spec's figure is used |
 | `tests/` | `harness.py` drives the controller tick by tick; `simstack.py` builds a whole simulated robot |
 | `examples/` | `quickstart.py`, `measure_latency.py` |
 
@@ -69,6 +77,9 @@ heartbeats stop. The layers above it add manners and clear explanations, not saf
   compared with the C++ firmware. Where the document was unclear the reading is in `SPEC_ISSUES.md`.
 - The plant is ideal: joints and wheels move exactly as commanded. There is no torque, mass or slip
   model beyond the injected faults.
+- Where the C++ firmware and PROTOCOL.md differ, the virtual controller follows PROTOCOL.md
+  (`FIRMWARE_FINDINGS.md`). The virtual controller has been run against the protocol's 21 scenarios,
+  not compared line by line with the C++.
 - The serial transport was tested on a pseudo-terminal only. The brain-alive GPIO line is a hook
   (`Link(alive_line=...)`) with no implementation.
 - Speech, wake word, vision and the eye boards are simulated devices that record what they were
@@ -100,7 +111,7 @@ python3 -m pytest tests -q                        # core tests plus tests/test_a
 ```
 
 The model runs need a signed-in Claude Code or `ANTHROPIC_API_KEY` in the environment (on the robot: a key
-file, see `docs/RUN_ON_ROBOT.md`). A full end-to-end run cost about USD 0.01 to 0.03 here. Open
+file, see `docs/RUN_ON_ROBOT.md`). The full end-to-end run of 2026-12-03 reported USD 0.0265 for the ten scenarios. Open
 `media/replay.html` in any browser to see a recorded conversation without a model or a server.
 
 In Python:
@@ -124,8 +135,8 @@ controller or another process), `owner=True`, `crest`, `memory_dir`, `persona_di
 1. Local stop words ("stop", "halt", "freeze", ...) stop the body at once and interrupt the model turn.
 2. A pending confirmation (the policy's "ask") is answered by a spoken yes or no.
 3. Speaking over a turn in progress (barge-in) interrupts it; the new utterance runs next.
-4. The reflex layer acknowledges physically before anything remote happens (about 1 ms to controller
-   acceptance here; budget 150 ms); the thinking pose runs alongside the model request.
+4. The reflex layer acknowledges physically before anything remote happens (median 0.71 ms, at most
+   0.94 ms to controller acceptance in this run's `measure_latency.py 10`; budget 150 ms); the thinking pose runs alongside the model request.
 5. The prompt is a one-line `[state]` block (time, posture, battery, crest, role, body, pad, faults)
    plus the words. The system prompt (persona, expression names, skills index, a memory excerpt) stays
    fixed for the session so it caches.
@@ -134,8 +145,8 @@ controller or another process), `owner=True`, `crest`, `memory_dir`, `persona_di
    `allowed_tools`, no built-in tools for anyone unless the owner's developer switch is on).
 7. After the turn: the spend meter is fed from the result's `total_cost_usd`; the session is recycled
    between turns when a photo entered the history or a request's prompt passed the context guard
-   (30,000 tokens, `model_routing.json`).
-8. If the Claude Code process dies, or nothing arrives for 12 s while no tool runs, the body stops and
+   (set in `model_routing.json`).
+8. If the Claude Code process dies, or nothing arrives for spec `brain.connection_loss_s` (12 s) while no tool runs, the body stops and
    sits, the reflex layer says once what still works offline, and the next utterance tries to reconnect
    or falls back to the offline intents.
 
@@ -163,7 +174,7 @@ docs/RUN_ON_ROBOT.md      install on Raspberry Pi OS, users, services, API key f
 e2e/                      run_e2e.py, REPORT.md, transcripts/*.json, measure_latency.py, latency.json,
                           probe_tool_loading.py
 demo/                     hello.json (scripted conversation), shoot.js (Playwright screenshots), recordings/
-media/                    replay.html (one file, 249 KB) and screenshots of the viewer
+media/                    replay.html (one file, 255 KB) and screenshots of the viewer
 tests/                    fake_client.py, test_app_session.py, test_app_mcp_stdio.py, test_app_demo.py
 LATENCY.md                measured latency and the tool-loading comparison
 ```

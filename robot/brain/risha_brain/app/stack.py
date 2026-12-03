@@ -81,7 +81,7 @@ class Stack:
 
 async def make_stack(*, world: World | None = None, crest: str = "up", tts=None, idle: bool = False,
                      tcp: bool = True, connect_model: bool = True, audit_path=None, client_factory=None,
-                     stall_s: float = 12.0, memory_dir=None, persona_dir=None, owner: bool = False,
+                     stall_s: float | None = None, memory_dir=None, persona_dir=None, owner: bool = False,
                      time_of_day: str | None = None, controller_url: str | None = None,
                      skills_dirs: list | None = None) -> Stack:
     """time_of_day='10:30' shifts the policy's and the prompt's clock so that house rules such as quiet

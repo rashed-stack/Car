@@ -203,7 +203,8 @@ def build_torso(ctx) -> list[Part]:
     # stop button, power switch, USB-C
     bx, by, bz = ports["Stop button"]
     top = float(ZT(bx))
-    cap = cyl((bx, by, top - 6), (0, 0, 1), TP["stop_button_diameter"] / 2, 6 + TP["stop_button_proud"])
+    _cd = TP.get("stop_button_cap_depth", 6.0)   # how far the cap reaches below the outer surface (assumed)
+    cap = cyl((bx, by, top - _cd), (0, 0, 1), TP["stop_button_diameter"] / 2, _cd + TP["stop_button_proud"])
     body_sw = cyl((bx + 3, by, top - 20), (0, 0, 1), 7.0, 14.0)
     px, py, pz = ports["Power switch"]
     psw = box(px + 0.5, px + 14, py - 6, py + 6, pz - 3, pz + 3)
@@ -287,11 +288,15 @@ def build_tub(ctx) -> list[Part]:
     hx, hy, hz = next(c["position_mm"] for c in SPEC["controls_and_ports"] if c["item"] == "Battery hatch")
     sx, sz = GP["hatch_size_xz"]
     opening = prism_xz(round_rect_pts(hx - sx / 2, hx + sx / 2, hz - sz / 2, hz + sz / 2, 4.0), 30.0, 120.0)
-    tub = cut(name, tub, *holes, opening, op="hip holes and hatch opening")
+    # access holes in the tub floor under the four keel screws (the screws go in from below, through the Glide plate,
+    # into the tapped core plate; spec keel_interface)
+    _ad = GP.get("keel_access_hole_d", 9.0)
+    acc = [cyl((x, y, -5.0), (0, 0, 1), _ad / 2, 20.0) for x, y in SPEC["keel_interface"]["mechanical"]["bolt_pattern_mm"]["positions"]]
+    tub = cut(name, tub, *holes, opening, *acc, op="hip holes, hatch opening and keel-screw access holes")
     tub = biggest_solid(tub) if len(solids_of(tub)) > 1 else tub
     parts.append(Part(name, [Body(tub, "Basalt", finish="satin")], "printed", "chassis", "glide", spec_part="glide_tub", material="PETG",
                       exterior=True, wall_mm=t, shell_method="outer loft minus inner loft offset %.1f mm" % t, printable=True,
-                      notes=["open at the keel plane; swing-arm recesses, tail-wheel well, pad posts and the battery hatch opening are modelled; keel-plate bosses and battery rails are not"]))
+                      notes=["open at the keel plane; swing-arm recesses, tail-wheel well, pad posts, the battery hatch opening and %.0f mm access holes under the four keel screws are modelled; keel-plate bosses and battery rails are not" % _ad]))
     # hatch plate with coin slot
     g = GP["hatch_gap"]
     plate_tool = prism_xz(round_rect_pts(hx - sx / 2 + g, hx + sx / 2 - g, hz - sz / 2 + g, hz + sz / 2 - g, 4.0 - g), 30.0, 120.0)
@@ -324,6 +329,11 @@ def build_fenders(ctx) -> list[Part]:
     rw = kin.RW + GP["fender_tyre_clearance"]
     sweep = unary_union([Point(*wheel_centre_body(a)).buffer(rw, 48) for a in np.linspace(a0, a1, 25)])
     sweep = unary_union([sweep, sbox(-50, -60, 200, ZB + 0.01)])
+    # keep at least fender_min_wall of material over the wheel sweep (the arch alone left 0.9 to 1.5 mm in places)
+    _mw = GP.get("fender_min_wall", 0.0)
+    if _mw > 0:
+        _band = unary_union([Point(*wheel_centre_body(a)).buffer(rw + _mw, 48) for a in np.linspace(a0, a1, 25)])
+        outer = outer.union(_band.intersection(sbox(-200, ZB, 300, 300)).intersection(outer.buffer(_mw + 0.5, 24)))
     prof = outer.difference(sweep)
     solid = prism_poly_xz(prof, 40.0, y1) if prof.geom_type == "Polygon" else compound([prism_poly_xz(g, 40.0, y1) for g in prof.geoms])
     # swing-arm sweep clearance inboard of the wheel
@@ -333,6 +343,7 @@ def build_fenders(ctx) -> list[Part]:
     arm_tool = prism_poly_xz(arm, 30.0, GP["arm_thickness_y"][1] + 1.5)
     s = cut(name, solid, arm_tool, ctx["body"], op="trim to flank and arm sweep")
     s = biggest_solid(s)
+    s = cut(name, s, *sensor_pockets("cliff_bow"), op="cliff sensor pocket")
     ctx["fender_left"] = s
     out = []
     for nm, sh in (("fender_left", s), ("fender_right", mirror_y(s))):
@@ -356,7 +367,7 @@ def build_skeg(ctx) -> list[Part]:
     tw = joint("TW")["origin_mm"]
     wr, wh = GP["skeg_well_radius"], GP["skeg_well_half_width"]
     well = [cyl_c((tw[0], 0, tw[2]), (0, 1, 0), wr, 2 * wh), box(tw[0] - wr, tw[0] + wr, -wh, wh, -50, tw[2])]
-    for tl, lab in ((rake, "rake"), (well[0], "wheel well"), (well[1], "wheel slot"), (ctx["body"], "trim to stern")):
+    for tl, lab in ((rake, "rake"), (well[0], "wheel well"), (well[1], "wheel slot"), (ctx["body"], "trim to stern")) + tuple((q, "cliff sensor pocket") for q in sensor_pockets("cliff_stern")):
         s = cut(name, s, tl, op=lab)
     sol = sorted(solids_of(s), key=lambda q: -q.Volume())
     keep = [q for q in sol if q.Volume() > 0.05 * sol[0].Volume()]
@@ -372,5 +383,15 @@ def build_bumper(ctx) -> list[Part]:
     ym = GP["bumper_max_abs_y"]
     s = common(name, band, box(GP["bumper_x_min"], XB + 40, -ym, ym, z0, z1))
     s = biggest_solid(s)
+    s = cut(name, s, *sensor_pockets("bumper_"), op="switch pockets")
     return [Part(name, [Body(s, "Basalt", finish="soft")], "printed", "chassis", "glide", spec_part=name, material="TPU 95A", exterior=True,
-                 printable=True, notes=["lip wraps the bow and stops short of the swing arms and wheels (see SPEC_ISSUES.md: the spec box is 120 wide and would run into the wheels)"])]
+                 printable=True, notes=["lip wraps the bow and stops short of the swing arms and wheels (see SPEC_ISSUES.md: the spec box is 120 wide and would run into the wheels)",
+                                        "two pockets for the bumper switch bodies at the sensor-table positions; the lip presses the plungers"])]
+
+
+def sensor_pockets(prefix):
+    """Pockets for the small sensor and switch boards that the spec places inside a printed part: each board's box
+    at its sensor-table position, grown by GP["sensor_pocket_clearance"]."""
+    c = GP.get("sensor_pocket_clearance", 0.2)
+    sz = spec_part("cliff_sensors_x4" if prefix.startswith("cliff") else "bumper_switches_x2")["bbox_mm"]
+    return [box_c(q["position_mm"], [v + 2 * c for v in sz]) for q in SPEC["sensors"] if q["name"].startswith(prefix)]

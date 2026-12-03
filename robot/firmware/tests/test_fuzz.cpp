@@ -147,7 +147,7 @@ TEST(fuzz_command_handler_1M_frames) {
         uint8_t p[kMaxPayload];
         memset(p, (int)(g() & 0xFF), sizeof p);
         size_t n = random_payload(g, *m, p);
-        if (m->id == ID_HELLO && n >= 1 && g() % 4) p[0] = 1;  // mostly the right major version
+        if (m->id == ID_HELLO && n >= 1 && g() % 4) p[0] = kProtoMajor;  // mostly the right major version (revision A hard-coded 1)
         uint8_t id = m->id;
         if (g() % 200 == 0) id = (uint8_t)g();  // unknown or wrong-direction id
         r.send(id, (uint8_t)g(), p, n);

@@ -21,10 +21,13 @@ from pathlib import Path
 from ..body import Body, MicrophonesOff, MotionResult, ShutterClosed
 from ..body.devices import bearing_to
 from ..body.gestures import ClipError, GestureEngine
-from ..paths import load_data
+from ..paths import load_data, load_spec
 from .schema import SERVER_NAME, SPEC_BY_NAME, SPECS, TOOL_NAMES, ToolRefusal, validate_args
 
 _CFG = load_data("tool_defaults.json")
+# spec body_tools express.state_map (revision B): tool name -> expression state of spec 'expression'
+EXPRESS_STATE_MAP = {k: v for k, v in next(t for t in load_spec()["body_tools"] if t["name"] == "express")
+                     .get("state_map", {}).items() if k != "note"}
 
 
 @dataclass
@@ -138,6 +141,10 @@ class ToolBox:
         r = await body.look(yaw, pitch)
         if r.clamped:
             notes.append("the head stopped at its limit on " + ", ".join(r.clamped))
+        if r.envelope:                              # spec: the tool clamps to the envelope first and says so
+            got = body.state.joints_deg
+            notes.append("kept inside the neck and head envelope: " + ", ".join(
+                f"{j} {got[j]:.0f} deg" if got.get(j) is not None else j for j in r.envelope))
         if body.person_speaking and r.ok:
             notes.append("moved slowly because a person is speaking")
         return self._motion_text(r, f"Looking at {what}.", "Could not look there")
@@ -148,7 +155,9 @@ class ToolBox:
                              shown["sound"] and f"sound {shown['sound']}") if p]
         if shown["frozen"]:
             notes.append("neck and tail stayed still because a person is speaking")
-        return self._motion_text(r, f"Showed {a['name']} ({', '.join(parts)}).", f"Could not finish {a['name']}")
+        out = self._motion_text(r, f"Showed {a['name']} ({', '.join(parts)}).", f"Could not finish {a['name']}")
+        out.data["state"] = EXPRESS_STATE_MAP.get(a["name"], a["name"])    # spec body_tools express state_map
+        return out
 
     async def _posture(self, a, notes) -> ToolResult:
         owner = self.policy is not None and self.policy.role == "owner"

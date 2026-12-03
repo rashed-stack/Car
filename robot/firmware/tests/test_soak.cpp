@@ -20,7 +20,7 @@ TEST(soak_one_hour_random_valid_commands) {
   t::Rig r;
   r.hal.plant_models = true;
   r.hal.battery_pct = 45;
-  r.hal.heat_C_per_s = 3.0f;  // hotter than real so that the thermal ladder is exercised
+  r.hal.heat_C_per_s = 4.0f;  // hotter than real so that the thermal ladder is exercised up to CUT (was 3.0 C/s; with the revision B speeds 3.0 only reached SLOW_SIT)
   std::vector<uint32_t> hist;
   hist.reserve(800000);
   r.tick_hist = &hist;
@@ -113,7 +113,7 @@ TEST(soak_one_hour_random_valid_commands) {
         WheelMove wm;
         wm.distance_mm = (int16_t)rnd(-400, 800);
         wm.turn_cdeg = (int16_t)(rnd(0, 2) ? 0 : rnd(-18000, 18000));
-        wm.speed_mm_s = (uint16_t)rnd(1, 350);
+        wm.speed_mm_s = (uint16_t)rnd(1, lim::k_wheel_speed_fwd_confirmed_mm_s);  // revision A: 350
         wm.yaw_rate_dps = (uint8_t)rnd(1, lim::k_yaw_rate_dps);
         wm.ttl_ms = 250;
         res = r.cmd(wm);
@@ -121,7 +121,7 @@ TEST(soak_one_hour_random_valid_commands) {
         mask = 0xC0;
         r.lease(mask);
         vel_run = true;
-        vel_v = (int16_t)rnd(-100, lim::k_wheel_speed_fwd_confirmed_mm_s);  // revision A: up to 350
+        vel_v = (int16_t)rnd(-lim::k_wheel_speed_rev_mm_s, lim::k_wheel_speed_fwd_confirmed_mm_s);  // revision A: -100 to 350
         vel_w = (int16_t)rnd(-lim::k_yaw_rate_dps * 100, lim::k_yaw_rate_dps * 100);  // revision A: 9000
         res = 0;
       } else if (pick <= 8) {
@@ -206,6 +206,9 @@ TEST(soak_one_hour_random_valid_commands) {
   fprintf(stderr, "\n  travelled %.1f m; battery min %d %%; hottest servo %d C; highest thermal step %d\n",
           r.hal.travelled_mm / 1000.0, min_pct, max_temp, max_thermal);
   fprintf(stderr, "  output-limit violations %ld\n", r.inv.violations);
+  // coverage: the soak must reach every thermal step and the slope reflex (reason 22), or it proves less
+  CHECK_EQ(max_thermal, (int)thermal_step::CUT);
+  CHECK(reflexes.count(reason::SLOPE) == 1);
   std::sort(hist.begin(), hist.end());
   if (!hist.empty())
     fprintf(stderr, "  Controller::tick() wall time over %zu ticks: mean %.2f us, p99 %.2f us, p99.99 %.2f us, worst %.2f us\n",

@@ -20,7 +20,7 @@ from .transport import open_transport
 
 log = logging.getLogger("risha.link")
 
-RESPONSES = ("ACK", "HELLO_ACK", "STATUS", "JOINT_LIMITS", "MOTION_LIMITS")
+RESPONSES = ("ACK", "HELLO_ACK", "STATUS", "JOINT_LIMITS", "MOTION_LIMITS", "SAFETY_LIMITS")
 UNSOLICITED = ("STATE", "SENSORS", "EVENT", "LOG")
 _RES_OK = ENUMS["result"]["OK"]
 _RES_CLAMPED = ENUMS["result"]["OK_CLAMPED"]
@@ -79,10 +79,11 @@ class Link:
         self._read_limits = read_limits
         self.is_up = False
         self.hello: dict | None = None
-        self.limits: dict | None = None        # {"joints": [8 JOINT_LIMITS], "motion": MOTION_LIMITS} as reported
+        self.limits: dict | None = None        # {"joints": [8], "motion": MOTION_LIMITS, "safety": SAFETY_LIMITS} as reported
         self.limits_ok: bool | None = None     # reported limits match HELLO_ACK limits_crc32
         self.stats = {"tx_frames": 0, "rx_frames": 0, "rx_errors": 0, "retries": 0, "link_failures": 0,
-                      "unmatched": 0, "gaps": {n: 0 for n in UNSOLICITED}, "reconnects": 0}
+                      "unmatched": 0, "gaps": {n: 0 for n in UNSOLICITED}, "reconnects": 0,
+                      "hb_max_gap_ms": 0.0, "hb_late": 0}
         self._subs: list = []
         self._reader = codec.FrameReader(codec.SPINE_TO_BRAIN)
         self._cmd_seq = 0
@@ -101,6 +102,10 @@ class Link:
         self._max_retries = CONSTANTS["max_retries"]
         self._hello_retry = CONSTANTS["hello_retry_ms"] / 1000.0
         self._hb_period = CONSTANTS["heartbeat_period_ms"] / 1000.0
+        # spec safety_limits.brain_heartbeat.jitter_rule: the brain keeps heartbeat gaps under 80 ms
+        # (limits.json link.heartbeat_gap_max_ms); a longer gap is counted and logged, never hidden
+        self.hb_gap_max_s = CONSTANTS["heartbeat_gap_max_ms"] / 1000.0
+        self._last_hb: float | None = None
         self.silence_limit_s = 3 * CONSTANTS["heartbeat_lost_ms"] / 1000.0
 
     # ------------------------------------------------------------ public
@@ -310,11 +315,13 @@ class Link:
                 joints.append({k: v for k, v in f.items() if k != "seq"})
             name, m = await self._transact_locked("GET_MOTION_LIMITS", {})
             motion = {k: v for k, v in m.items() if k != "seq"}
+            name, s = await self._transact_locked("GET_SAFETY_LIMITS", {})
+            safety = {k: v for k, v in s.items() if k != "seq"}
         except (LinkError, KeyError):
             self.limits_ok = None
             return
-        self.limits = {"joints": joints, "motion": motion}
-        self.limits_ok = codec.reported_limits_crc32(joints, motion) == self.hello["limits_crc32"]
+        self.limits = {"joints": joints, "motion": motion, "safety": safety}
+        self.limits_ok = codec.reported_limits_crc32(joints, motion, safety) == self.hello["limits_crc32"]
         if not self.limits_ok:
             log.warning("limits reported by the spine do not match its limits_crc32")
 
@@ -325,6 +332,18 @@ class Link:
     def _send_heartbeat(self):
         self._stream_seq = (self._stream_seq + 1) & 0xFF
         self._write(codec.encode("HEARTBEAT", {"seq": self._stream_seq}))
+        self._note_heartbeat(asyncio.get_running_loop().time())
+
+    def _note_heartbeat(self, now: float):
+        """Track the gap since the previous heartbeat: stats hb_max_gap_ms, and hb_late counts gaps of
+        heartbeat_gap_max_ms (80 ms) or more, each logged as a warning."""
+        if self._last_hb is not None:
+            gap_ms = round((now - self._last_hb) * 1000.0, 3)          # to the microsecond
+            self.stats["hb_max_gap_ms"] = max(self.stats["hb_max_gap_ms"], gap_ms)
+            if gap_ms >= self.hb_gap_max_s * 1000.0:
+                self.stats["hb_late"] += 1
+                log.warning("heartbeat gap %.0f ms (the rule is under %.0f ms)", gap_ms, self.hb_gap_max_s * 1000)
+        self._last_hb = now
 
     async def _hb_loop(self):
         loop = asyncio.get_running_loop()
@@ -348,6 +367,7 @@ class Link:
 
     def _set_down(self, reason: str, notify: bool = True):
         was_up, self.is_up = self.is_up, False
+        self._last_hb = None                                  # a new link starts a new heartbeat series
         for slot, p in self._slots.items():
             if p is not None and not p.fut.done() and p.response != "HELLO_ACK":
                 p.fut.set_exception(LinkDown(reason))

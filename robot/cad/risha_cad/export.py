@@ -46,7 +46,7 @@ def mass_estimate(p: Part, volume_mm3: float, area_mm2: float):
     if rho is None or p.kind in ("purchased", "soft", "visual"):
         return None, "spec mass (not estimated)"
     v_cc = volume_mm3 / 1000.0
-    if p.kind == "machined" or p.kind == "moulded":
+    if p.kind in ("machined", "moulded", "sheet"):
         if p.wall_mm:
             return rho * area_mm2 / 2.0 * p.wall_mm / 1000.0, "half the surface area x %.1f mm wall x %.2f g/cm3" % (p.wall_mm, rho)
         return rho * v_cc, "solid volume x %.2f g/cm3" % rho

@@ -2,6 +2,59 @@
 
 Everything below was run in this container (Linux x86-64, no display) on 2026-12-03, against `design/spec.json` revision B and the CAD builder's revision B outputs in `cad/out/`. **Nothing here runs on hardware.** Nothing on the sheets has been built, printed or tested. The drawings show design intent only.
 
+## Run after the engineering review fixes (M5, M9, M10), 2026-12-03
+
+This section supersedes the revision B run below for every number it gives.
+- The CAD package was rebuilt from clean first, with the fixes (`cad/VERIFICATION.md`).
+- The drawings were then rebuilt from scratch, part views included.
+- What changed: `../review/body/FIXES-engineering.md`.
+
+```
+$ rm -f views/partviews.json.gz && time python make_all.py
+gen_views: 67 parts, 13 s, .../drawings/views/partviews.json.gz 0.17 MB
+sheets: 15 written (15.2 s)
+pdf .../drawings/risha-drawing-set.pdf 15 pages
+index.html: 15 sheets
+check.py: 154 passed, 0 failed, 1 warnings
+  WARN head width across the eye turrets: CAD 118.56 against the spec's about 114 (bezels 10.3 mm proud of the 98 mm egg, spec says up to 8); spec conflict, proposal P10 in review/body/SPEC_CHANGES_PROPOSED.md
+real 0m21.5s
+
+$ python check.py -v | grep -E "CAD feature|against the CAD|keel plates|spec value|PDF|5 MB"
+  PASS spec value texts: 406 checked, 0 differ
+  PASS CAD feature 01 '114.7 eyes': shown 114.72, CAD 114.72 (within 0.5 mm)
+  PASS CAD feature 01 '118.6 turrets': shown 118.56, CAD 118.56 (within 0.5 mm)
+  PASS CAD feature 06 '80': shown 80, CAD 80 (within 0.5 mm)
+  PASS CAD feature 06 '50': shown 50, CAD 50 (within 0.5 mm)
+  PASS CAD feature 06 '30': shown 30, CAD 30 (within 0.5 mm)
+  PASS CAD feature 06 '30': shown 30, CAD 30 (within 0.5 mm)
+  PASS sheet 01: the dimension CADP("eye_dome_left") is checked against the CAD (1 found, 1 with data-cad)
+  PASS sheet 01: the dimension CADP("head_shell_upper")["bbox_mm"]["size"][1] is checked against the CAD (1 found, 1 with data-cad)
+  PASS sheet 06: the dimension ["bolt_pattern_mm"]["x"] is checked against the CAD (1 found, 1 with data-cad)
+  PASS sheet 06: the dimension ["bolt_pattern_mm"]["y"] is checked against the CAD (1 found, 1 with data-cad)
+  PASS sheet 06: the dimension ["dowel_x_mm"][0] is checked against the CAD (1 found, 1 with data-cad)
+  PASS sheet 06: the dimension ["dowel_x_mm"][1] is checked against the CAD (1 found, 1 with data-cad)
+  PASS keel plates: every hole and slot drawn on sheet 06 is cut in the CAD with its web (24 features; problems: none)
+  PASS PDF exists
+  PASS PDF pages 15 = sheets 15
+  PASS PDF size 2.57 MB under 5 MB
+  PASS no file over 5 MB (none)
+```
+
+New checks (review fix M10):
+- A dimension of a feature that exists in the CAD carries `data-cad`, and must agree with that CAD measurement within 0.5 mm.
+- Required dimensions must carry it.
+- Every keel hole and slot must be cut in the CAD with its web.
+- The spec's head width is compared with the CAD; this is a warning, proposal P10.
+
+No check was loosened or removed. Run on the old sheet sources, the new check gives 6 failed, because the required dimensions carry no CAD measurement. With the old sheet 01 measured against the CAD, it gives "FAIL CAD feature 01 '114 eyes': shown 114, CAD 114.72".
+
+Looked at:
+- Sheet 01 top view: both head widths, clear of the outline.
+- Sheet 06: the slot drawn from the CAD as 7 x 4 and closed; the label clear of the pin table.
+- Sheet 13: swing arm 6.0 and crest 5.0 mm, without pins.
+
+Revision B record (kept below for history): the numbers in it are from the revision B run. The spec-value count is now 406, because sheet 01's eye width now comes from the CAD, not the spec.
+
 ## Commands and output (trimmed)
 
 Environment: the CAD builder's Python environment (CadQuery/OCP, trimesh with networkx, shapely, numpy, Pillow) and Node with the pre-installed Playwright Chromium.

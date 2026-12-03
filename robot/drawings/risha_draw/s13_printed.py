@@ -25,7 +25,9 @@ def build():
             col, row = ci % 4, ci // 4
             x0, y0 = BL + 1 + col * cw, BT + 2 + row * ch
             sh.rect(x0, y0, cw - 2, ch - 2, "hair")
-            lo, hi = r["bbox_mm"]["min"], r["bbox_mm"]["max"]
+            # review fix M9: the printed body only (cad/out/parts.json print_bbox_mm); steel pins and inserts are not printed
+            bb = r.get("print_bbox_mm") or r["bbox_mm"]
+            lo, hi = bb["min"], bb["max"]
             best = None
             for d in ("side_left", "front", "top"):
                 v = View(d, 0, 0, 1)
@@ -49,15 +51,15 @@ def build():
             pl, pr = ox + k * u0, ox + k * u1
             pt, pb = oy - k * v1, oy - k * v0
             ax = {"side_left": (0, 2), "front": (1, 2), "top": (0, 1)}[d]
-            sh.dim((pl, pt), (pr, pt), pt - 3.5, V('CADP("%s")["bbox_mm"]["size"][%d]' % (n, ax[0])), ext=True)
-            sh.dim((pr, pt), (pr, pb), pr + 4, V('CADP("%s")["bbox_mm"]["size"][%d]' % (n, ax[1])), "v")
+            sh.dim((pl, pt), (pr, pt), pt - 3.5, V('CADP("%s")["print_bbox_mm"]["size"][%d]' % (n, ax[0])), ext=True)
+            sh.dim((pr, pt), (pr, pb), pr + 4, V('CADP("%s")["print_bbox_mm"]["size"][%d]' % (n, ax[1])), "v")
             sh.text(x0 + 2, y0 + 5, n, MIN_FONT, bold=True)
             third = {"side_left": "side", "front": "front", "top": "top"}[d]
             sh.text(x0 + cw - 4, y0 + 5, "%s, %s" % (third, stxt), MIN_FONT, "end", cls="tsm")
             yy = y0 + 7 + bh + 10.5
             note = pn.get(n, {})
             ori = note.get("orientation", "see PRINT_GUIDE.md")
-            sz = r["bbox_mm"]["size"]
+            sz = bb["size"]
             yy = sh.mtext(x0 + 2, yy, "%s; %s; size %s x %s x %s" % (r["material"], ("wall %s mm" % r["wall_mm"]) if r.get("wall_mm") else "solid",
                                                                     *(("%g" % round(a, 1)) for a in sz)), cw - 6, lead=1.15)
             sp = [q for q in S["parts"] if q["name"] == r.get("spec_part")]
@@ -71,6 +73,6 @@ def build():
             for ln in lines:
                 sh.text(x0 + 2, yy, ln, MIN_FONT)
                 yy += MIN_FONT * 1.15
-        sh.mtext(BL + 2, BT + 3 * ch + 6.5, "Bounding dimensions are the modelled CAD sizes (cad/out/parts.json) in the view shown; orientation from cad/params.json (full text in cad/PRINT_GUIDE.md). Nothing has been printed.", 192)
+        sh.mtext(BL + 2, BT + 3 * ch + 6.5, "Bounding dimensions are the printed body as modelled (cad/out/parts.json print_bbox_mm, steel pins and inserts left out) in the view shown; the battery-bay liner is cut from 0.5 mm UL94 V-0 sheet, not printed; orientation from cad/params.json (full text in cad/PRINT_GUIDE.md). Nothing has been printed.", 192)
         sheets.append(sh)
     return sheets

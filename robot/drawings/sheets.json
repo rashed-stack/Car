@@ -92,10 +92,17 @@
 ],
 [
 108.38,
-53.03,
+51.57,
 111.77,
-66.97,
-"114 eyes"
+68.43,
+"114.7 eyes"
+],
+[
+100.38,
+50.31,
+103.77,
+69.69,
+"118.6 turrets"
 ],
 [
 238.38,
@@ -5096,50 +5103,57 @@
 [
 24,
 203.38,
-200.24,
+209.96,
 206.77,
-"Positions are spec part boxes as modelled in cad/. Revision B fit, from the CAD check (cad/out/check-report.json):"
+"Positions are spec part boxes as modelled in cad/. Fit from the CAD check (cad/out/check-report.json): unlisted overlaps"
 ],
 [
 24,
 207.93,
-213.87,
+213.65,
 211.32,
-"purchased parts overlap PASS, internal parts inside their shells PASS, head sweep PASS; speaker chamber 81.5 cc inside"
+"PASS; 7 overlaps placed by the spec itself WARN (proposals in review/body/SPEC_CHANGES_PROPOSED.md); internal"
 ],
 [
 24,
 212.48,
-114.26,
+205.61,
 215.87,
-"its walls, 61.4 cc after the driver, against 60 cc in the spec."
+"parts inside their shells WARN; head sweep WARN; speaker chamber 81.5 cc inside its walls, 61.4 cc after the driver,"
 ],
 [
 24,
-218.03,
-210.95,
-221.42,
-"The camera is a split module: a 10 mm lens head behind the brow aperture and a USB bridge board on the left inner wall"
+217.03,
+63.49,
+220.42,
+"against 60 cc in the spec."
 ],
 [
 24,
 222.58,
-185.15,
+210.95,
 225.97,
+"The camera is a split module: a 10 mm lens head behind the brow aperture and a USB bridge board on the left inner wall"
+],
+[
+24,
+227.13,
+185.15,
+230.52,
 "(off the centre plane, not shown). The amplifier and head USB hub stand on edge on the right inner wall."
 ],
 [
 24,
-228.13,
+232.68,
 209.79,
-231.52,
+236.07,
 "The trunk cable has no solid; its route (dashed) follows the spec text: through the collar, both clutches and the hollow H1"
 ],
 [
 24,
-232.68,
+237.23,
 57.27,
-236.07,
+240.62,
 "horn to the head hub."
 ]
 ],
@@ -5752,9 +5766,9 @@
 [
 132.0,
 16.57,
-165.95,
+176.45,
 19.97,
-"\u00d84 dowel, slot x = -30"
+"\u00d84 slot x = -30, 7 x 4, closed"
 ],
 [
 136.0,
@@ -5771,11 +5785,11 @@
 "KEEL PLATE, CORE, FROM ABOVE"
 ],
 [
-32.08,
+23.14,
 138.38,
-151.92,
+160.86,
 141.77,
-"1:1. Outline, lightening windows and M3 holes from the CAD (design choices)"
+"1:1. Outline, holes, slot, lightening windows from the CAD; dimensions checked against it"
 ],
 [
 30.0,
@@ -10566,18 +10580,18 @@
 "Print: Outer face down"
 ],
 [
-60.05,
-91.83,
-63.95,
-95.23,
-"80"
+58.59,
+94.37,
+65.41,
+97.77,
+"83.3"
 ],
 [
-82.38,
+79.03,
 112.59,
-85.77,
+82.42,
 119.41,
-"68.2"
+"72.5"
 ],
 [
 23.0,
@@ -10587,18 +10601,18 @@
 "fender_left"
 ],
 [
-100.77,
+97.85,
 90.88,
 114.0,
 94.27,
-"side, 1:2"
+"side, 1:2.5"
 ],
 [
 23.0,
 138.38,
-72.8,
+75.72,
 141.77,
-"PETG; solid; size 80 x 48 x 68.2"
+"PETG; solid; size 83.3 x 48 x 72.5"
 ],
 [
 23.0,
@@ -10608,18 +10622,18 @@
 "Print: Inboard face down (robot y axis vertical)"
 ],
 [
-157.05,
-91.83,
-160.95,
-95.23,
-"80"
+155.59,
+94.37,
+162.41,
+97.77,
+"83.3"
 ],
 [
-179.38,
+176.03,
 112.59,
-182.77,
+179.42,
 119.41,
-"68.2"
+"72.5"
 ],
 [
 120.0,
@@ -10629,18 +10643,18 @@
 "fender_right"
 ],
 [
-197.77,
+194.85,
 90.88,
 211.0,
 94.27,
-"side, 1:2"
+"side, 1:2.5"
 ],
 [
 120.0,
 138.38,
-169.8,
+172.72,
 141.77,
-"PETG; solid; size 80 x 48 x 68.2"
+"PETG; solid; size 83.3 x 48 x 72.5"
 ],
 [
 120.0,
@@ -10918,16 +10932,23 @@
 [
 22.0,
 243.38,
-212.25,
+213.43,
 246.77,
-"Bounding dimensions are the modelled CAD sizes (cad/out/parts.json) in the view shown; orientation from cad/params.json"
+"Bounding dimensions are the printed body as modelled (cad/out/parts.json print_bbox_mm, steel pins and inserts left out) in"
 ],
 [
 22.0,
 247.93,
-118.09,
+211.66,
 251.32,
-"(full text in cad/PRINT_GUIDE.md). Nothing has been printed."
+"the view shown; the battery-bay liner is cut from 0.5 mm UL94 V-0 sheet, not printed; orientation from cad/params.json (full"
+],
+[
+22.0,
+252.48,
+111.48,
+255.87,
+"text in cad/PRINT_GUIDE.md). Nothing has been printed."
 ]
 ],
 "parts_list": null
@@ -10973,9 +10994,9 @@
 [
 23.0,
 61.88,
-80.13,
+78.44,
 65.27,
-"TPU 95A; solid; size 37.7 x 11 x 31.9"
+"TPU 95A; solid; size 37.7 x 5 x 31.9"
 ],
 [
 23.0,
@@ -11070,9 +11091,9 @@
 ],
 [
 351.05,
-17.76,
+18.75,
 354.95,
-21.15,
+22.14,
 "44"
 ],
 [
@@ -11080,7 +11101,7 @@
 36.09,
 367.77,
 42.91,
-"58.5"
+"54.5"
 ],
 [
 314.0,
@@ -11101,33 +11122,26 @@
 61.88,
 366.72,
 65.27,
-"PETG; solid; size 35.7 x 44 x 58.5"
+"PETG; solid; size 35.7 x 44 x 54.5"
 ],
 [
 314.0,
 65.9,
-396.47,
+388.89,
 69.3,
-"Print: On its side (robot y axis vertical); the two clamp"
-],
-[
-314.0,
-69.93,
-359.91,
-73.32,
-"walls print as separate pieces"
+"Print: On its side (robot y axis vertical); one solid"
 ],
 [
 60.05,
 95.88,
 63.95,
 99.27,
-"38"
+"31"
 ],
 [
-81.38,
+77.88,
 114.05,
-84.77,
+81.27,
 117.95,
 "26"
 ],
@@ -11150,7 +11164,7 @@
 138.38,
 72.8,
 141.77,
-"PETG; solid; size 38 x 26 x 15.5"
+"PETG; solid; size 31 x 26 x 15.5"
 ],
 [
 23.0,
@@ -11276,7 +11290,7 @@
 138.38,
 364.77,
 141.77,
-"PETG; solid; size 63.2 x 8 x 24.3"
+"PETG; solid; size 63.2 x 6 x 24.3"
 ],
 [
 314.0,
@@ -11318,7 +11332,7 @@
 214.88,
 73.77,
 218.27,
-"PETG; solid; size 63.2 x 8 x 24.3"
+"PETG; solid; size 63.2 x 6 x 24.3"
 ],
 [
 23.0,
@@ -11328,60 +11342,25 @@
 "Print: Flat (robot y axis vertical)"
 ],
 [
-155.59,
-172.45,
-162.41,
-175.84,
-"72.6"
-],
-[
-168.45,
-188.12,
-171.84,
-196.88,
-"103.4"
-],
-[
-120.0,
-167.38,
-149.0,
-170.77,
-"battery_bay_liner"
-],
-[
-199.33,
-167.38,
-211.0,
-170.77,
-"top, 1:4"
-],
-[
-120.0,
-214.88,
-189.05,
-218.27,
-"PETG; wall 1.2 mm; size 72.6 x 103.4 x 27.2"
-],
-[
-120.0,
-218.9,
-149.38,
-222.3,
-"Print: Open end up"
-],
-[
 22.0,
 243.38,
-212.25,
+213.43,
 246.77,
-"Bounding dimensions are the modelled CAD sizes (cad/out/parts.json) in the view shown; orientation from cad/params.json"
+"Bounding dimensions are the printed body as modelled (cad/out/parts.json print_bbox_mm, steel pins and inserts left out) in"
 ],
 [
 22.0,
 247.93,
-118.09,
+211.66,
 251.32,
-"(full text in cad/PRINT_GUIDE.md). Nothing has been printed."
+"the view shown; the battery-bay liner is cut from 0.5 mm UL94 V-0 sheet, not printed; orientation from cad/params.json (full"
+],
+[
+22.0,
+252.48,
+111.48,
+255.87,
+"text in cad/PRINT_GUIDE.md). Nothing has been printed."
 ]
 ],
 "parts_list": null

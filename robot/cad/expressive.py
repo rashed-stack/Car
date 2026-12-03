@@ -3,8 +3,9 @@
     python expressive.py            (after build.py; writes out/expressive-poses.json)
 
 For each pose: every joint inside the controller clamp (joint range less 2 degrees, safety_limits.joint_range); no
-collision (over 50 mm3, as check.py) between the head (shell, bill, eyes, crest) and the body, tail or lower neck, or
-between the neck top and the body; the neck top clear of the head contents; nothing below the ground, except the soft
+contact (check.py's contact rule: over 0.5 mm3 and 0.1 mm deep; review fix M2) between the head (shell, bill, eyes,
+crest) and the body, tail or lower neck, or between the neck top and the body; the neck top (upper link, H1 and H2
+servos, wrist bracket) and the head cradle clear of the head contents, the H3 servo included; nothing below the ground, except the soft
 bill tip where the pose says it touches the surface (knock). Mesh-based, approximate to the mesh tolerance.
 """
 from __future__ import annotations
@@ -40,8 +41,10 @@ def main():
     TAIL = pm["tail"]
     LOWER = grp(["neck_lower_link", "servo_N2_neck_elbow"])
     UPPER = grp(["neck_upper_link", "servo_H1_head_yaw"])
-    WRIST = pm["servo_H2_head_pitch"]
-    INSIDE = grp(["head_frame_speaker_chamber", "speaker_driver", "servo_H3_head_roll", "eye_module_left", "eye_module_right",
+    WRIST = grp(["servo_H2_head_pitch", "wrist_bracket"])     # review fix M2: the bracket moves with the H2 servo
+    CRADLE = pm["head_cradle"]
+    H3 = pm["servo_H3_head_roll"]
+    INSIDE = grp(["head_frame_speaker_chamber", "speaker_driver", "eye_module_left", "eye_module_right",
                   "mic_array", "amplifier", "usb_hub_head", "camera_module", "camera_bridge_board", "crest_lever_assembly"])
     SHELL = grp(["head_shell_upper", "head_shell_lower"])
 
@@ -62,12 +65,15 @@ def main():
         hd = C.union([C.moved(HEAD, T["head"]), C.moved(CREST, T["crest"])])
         tip = C.moved(TIP, T["head"])
         top = C.union([C.moved(UPPER, T["neck_upper"]), C.moved(WRIST, T["wrist"])])
+        cr = C.moved(CRADLE, T["head_cradle"])
+        inside = C.union([C.moved(INSIDE, T["head"]), C.moved(SHELL, T["head"])])
         for lab, a, b in (("head / body", hd, BODY), ("bill tip / body", tip, BODY), ("head / tail", hd, C.moved(TAIL, T["tail"])),
-                          ("head / lower neck", hd, C.moved(LOWER, T["neck_lower"])), ("neck top / body", top, BODY),
-                          ("neck top / head contents", top, C.union([C.moved(INSIDE, T["head"]), C.moved(SHELL, T["head"])]))):
-            v = C.overlap(a, b)
-            if v > C.THRESH:
-                hits[lab] = round(v)
+                          ("head / lower neck", hd, C.moved(LOWER, T["neck_lower"])), ("neck top / body", C.union([top, cr]), BODY),
+                          ("neck top / head contents", top, inside), ("neck top / H3 servo", top, C.moved(H3, T["head"])),
+                          ("head cradle / head contents", cr, inside), ("head cradle / upper link", cr, C.moved(UPPER, T["neck_upper"]))):
+            v = C.touching(a, b)
+            if v:
+                hits[lab] = round(v, 1)
         zmin_head = float(C.bounds(hd)[0][2])
         tip_b = C.bounds(tip)
         zmin_tip = float(tip_b[0][2])
@@ -85,7 +91,8 @@ def main():
                      "pitch_axis_mm": [round(float(v), 1) for v in (H @ np.array(joint("H2")["origin_mm"] + [1.0]))[:3]],
                      "what": P.get("what", "")}
         print("%-22s %s  %s" % (name, "FREE" if not hits else "BLOCKED", hits or ""), flush=True)
-    json.dump({"generated_by": "cad/expressive.py", "spec_date": SPEC.get("date"), "clamp_deg": CLAMP, "threshold_mm3": C.THRESH,
+    json.dump({"generated_by": "cad/expressive.py", "spec_date": SPEC.get("date"), "clamp_deg": CLAMP,
+               "contact_rule": {"volume_mm3": C.CONTACT_MM3, "mean_thickness_mm": C.CONTACT_THICK_MM},
                "poses": out}, open(OUT, "w"), indent=1)
     nfree = sum(1 for v in out.values() if v["free"])
     print("expressive poses: %d of %d free" % (nfree, len(out)))

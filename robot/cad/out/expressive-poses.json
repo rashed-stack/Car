@@ -2,7 +2,10 @@
  "generated_by": "cad/expressive.py",
  "spec_date": "2026-12-03",
  "clamp_deg": 2.0,
- "threshold_mm3": 50.0,
+ "contact_rule": {
+  "volume_mm3": 0.5,
+  "mean_thickness_mm": 0.1
+ },
  "poses": {
   "neutral": {
    "joints_deg": {
@@ -113,8 +116,10 @@
    "joints_deg": {
     "H2": 33.0
    },
-   "free": true,
-   "hits": {},
+   "free": false,
+   "hits": {
+    "neck top / H3 servo": 21.4
+   },
    "head_lowest_z_mm": 185.4,
    "bill_tip_lowest_z_mm": 276.8,
    "bill_tip_front_x_mm": 120.1,
@@ -129,8 +134,10 @@
    "joints_deg": {
     "H2": -28.0
    },
-   "free": true,
-   "hits": {},
+   "free": false,
+   "hits": {
+    "neck top / H3 servo": 18.1
+   },
    "head_lowest_z_mm": 193.3,
    "bill_tip_lowest_z_mm": 189.1,
    "bill_tip_front_x_mm": 119.1,
@@ -178,8 +185,10 @@
     "N2": 55.0,
     "H2": -25.0
    },
-   "free": true,
-   "hits": {},
+   "free": false,
+   "hits": {
+    "neck top / H3 servo": 8.4
+   },
    "head_lowest_z_mm": 152.4,
    "bill_tip_lowest_z_mm": 143.5,
    "bill_tip_front_x_mm": 120.5,
@@ -197,8 +206,10 @@
     "H1": 120.0,
     "H2": -28.0
    },
-   "free": true,
-   "hits": {},
+   "free": false,
+   "hits": {
+    "neck top / H3 servo": 18.1
+   },
    "head_lowest_z_mm": 147.9,
    "bill_tip_lowest_z_mm": 145.9,
    "bill_tip_front_x_mm": -27.7,
@@ -216,8 +227,10 @@
     "H1": -120.0,
     "H2": -28.0
    },
-   "free": true,
-   "hits": {},
+   "free": false,
+   "hits": {
+    "neck top / H3 servo": 18.1
+   },
    "head_lowest_z_mm": 147.9,
    "bill_tip_lowest_z_mm": 145.8,
    "bill_tip_front_x_mm": -27.7,
@@ -234,8 +247,10 @@
     "N2": 52.0,
     "H2": 32.0
    },
-   "free": true,
-   "hits": {},
+   "free": false,
+   "hits": {
+    "neck top / H3 servo": 18.4
+   },
    "head_lowest_z_mm": 12.8,
    "bill_tip_lowest_z_mm": 0.6,
    "bill_tip_front_x_mm": 169.2,

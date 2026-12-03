@@ -15,6 +15,36 @@ def make(**kw):
     return Policy(devices=kw.pop("devices", Devices.simulated()), clock=clock, **kw), clock
 
 
+def test_defaults_follow_the_spec_policy_defaults():
+    """Revision B, design/spec.json brain.policy_defaults: spend cap USD 30 with a warning at 80 %,
+    quiet hours 22:00-07:00 (say soft at 30 % volume, knock refused), a confirmation valid for 30 s."""
+    from risha_brain.paths import load_spec
+    from risha_brain.policy import load_policy_defaults
+    pd = load_spec()["brain"]["policy_defaults"]
+    assert (pd["monthly_spend_cap_usd"], pd["spend_warning_fraction"], pd["confirmation_valid_s"]) == (30, 0.8, 30)
+    cfg = load_policy_defaults()
+    assert cfg["spend"] == {"monthly_cap_usd": 30.0, "warn_fraction": 0.8} and cfg["confirm_grant_seconds"] == 30
+    q = cfg["quiet_hours"]
+    assert (q["start"], q["end"], q["say_style"], q["say_volume"]) == ("22:00", "07:00", "soft", 0.3)
+    assert "knock" in q["blocked_body_tools"]
+    p, clock = make()
+    assert p.spend.cap_usd == 30.0 and p.spend.warn_fraction == 0.8
+    assert p.spend.add(23.9) == "ok" and p.spend.add(0.1) == "warn" and p.spend.add(6.0) == "capped"
+
+
+def test_spec_policy_defaults_win_over_the_package_file(monkeypatch):
+    """The spec's numbers are read, not copied: a different spec gives a different policy."""
+    import risha_brain.policy as pol
+    spec = {"brain": {"policy_defaults": {"monthly_spend_cap_usd": 12, "spend_warning_fraction": 0.5,
+                                          "confirmation_valid_s": 45,
+                                          "quiet_hours": "21:30-06:15, say soft at 20 % volume, knock refused"}}}
+    monkeypatch.setattr(pol, "load_spec", lambda: spec)
+    cfg = pol.load_policy_defaults()
+    assert cfg["spend"] == {"monthly_cap_usd": 12.0, "warn_fraction": 0.5} and cfg["confirm_grant_seconds"] == 45
+    q = cfg["quiet_hours"]
+    assert (q["start"], q["end"], q["say_style"], q["say_volume"]) == ("21:30", "06:15", "soft", 0.2)
+
+
 def test_guest_by_default_owner_for_thirty_minutes_after_unlock():
     p, clock = make()
     assert p.role == "guest" and p.unlock_remaining_s == 0
