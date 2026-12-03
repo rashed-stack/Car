@@ -606,15 +606,43 @@ def compact_step_file(path: str, decimals: int | None = None) -> int:
     head, data = txt.split("DATA;", 1)
     out = []
     for line in data.split("\n"):
-        out.append(line if "'" in line and ("PRODUCT" in line or "UNCERTAINTY" in line or "NAMED_UNIT" in line or "CONVERSION" in line or "MEASURE" in line) else _REAL.sub(rnd, line))
+        # revision B: only point coordinates are rounded.  Rounding every real also rounded B-spline knots and weights
+        # (parameter values, not millimetres), which merged close knots on the revision B head shells
+        # and the stated model uncertainty is set to twice the rounding step, so a reader gives the rounded vertices a
+        # matching tolerance
+        if "UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(" in line:
+            line = re.sub(r"LENGTH_MEASURE\([^)]*\)", "LENGTH_MEASURE(%.0E)" % (2 * 10 ** -decimals), line)
+        out.append(_REAL.sub(rnd, line) if "CARTESIAN_POINT" in line else line)
     with open(path, "w") as f:
         f.write(head + "DATA;" + "\n".join(out))
     return os.path.getsize(path)
 
 
+def step_reimports(path: str, n_solids: int) -> bool:
+    """True when the STEP file re-imports with n_solids solids and the result is valid (as check.py tests it)."""
+    try:
+        r = cq.importers.importStep(path).val()
+        return len(r.Solids()) == n_solids and r.isValid()
+    except Exception:
+        return False
+
+
+def compact_verified(path: str, write, n_solids: int) -> int:
+    """Revision B: write the file, round its reals, and confirm it re-imports; if the rounding broke it (seen on the
+    larger head shells at 0.001 mm), write it again with one more decimal, up to 6."""
+    d0 = PARAMS["step"]["round_decimals"]
+    for d in range(d0, 7):
+        write()
+        size = compact_step_file(path, d)
+        if step_reimports(path, n_solids):
+            return size
+    write()
+    return os.path.getsize(path)
+
+
 def export_step(shape: cq.Shape, path: str, slim: bool = True) -> int:
-    (slim_copy(shape) if slim else shape).exportStep(path, write_pcurves=PARAMS["step"]["write_pcurves"])
-    return compact_step_file(path)
+    src = slim_copy(shape) if slim else shape
+    return compact_verified(path, lambda: src.exportStep(path, write_pcurves=PARAMS["step"]["write_pcurves"]), len(shape.Solids()))
 
 
 def slim_copy(shape: cq.Shape, tol: float | None = None, min_poles: int = 16) -> cq.Shape:

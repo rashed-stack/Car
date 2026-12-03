@@ -218,21 +218,26 @@ def main():
             continue
         complete = len(est) == len(rs)
         tot = sum(q["mass_est_g"] for q in est)
+        # revision B: items the spec row names as not modelled in the CAD are added to the estimate (like with like)
+        _nm = spec_part(sp).get("mass_not_modelled_g", {}) if sp in [p["name"] for p in SPEC["parts"]] else {}
+        tot_model = tot
+        tot = tot + sum(_nm.values())
         spec_m = rs[0]["spec_mass_g"]
         dev = (tot - spec_m) / spec_m if spec_m else None
         note = PARAMS.get("mass_notes", {}).get(sp, "")
         if not complete and not note:
             note = "spec row also covers purchased or undetailed items; estimate is for the modelled printed portion only"
         row = {"spec_part": sp, "model_parts": [q["name"] for q in rs], "estimated_g": round(tot, 1), "spec_g": spec_m,
-               "deviation": None if dev is None else round(dev, 3), "complete": complete, "note": note}
+               "deviation": None if dev is None else round(dev, 3), "complete": complete, "note": note,
+               "modelled_g": round(tot_model, 1), "not_modelled_g": _nm}
         mrows.append(row)
         if dev is not None and abs(dev) > 0.25 and complete:
             flagged.append("%s %+.0f%% (%.0f g against %.0f g)" % (sp, 100 * dev, tot, spec_m))
     est_total = sum(q["estimated_g"] for q in mrows)
     spec_total = sum(q["spec_g"] for q in mrows)
     add("mass", "Estimated mass of printed, machined and moulded parts against the spec part masses", "WARN" if flagged else "PASS",
-        "%d spec rows compared; sum of estimates %.0f g against %.0f g in the spec for the same rows. Over 25%% off (rows fully modelled): %s"
-        % (len(mrows), est_total, spec_total, "; ".join(flagged) or "none"), mrows)
+        "%d spec rows compared; sum of estimates %.0f g (of which %.0f g are items the spec rows name as not modelled) against %.0f g in the spec for the same rows. Over 25%% off (rows fully modelled): %s"
+        % (len(mrows), est_total, sum(sum(q["not_modelled_g"].values()) for q in mrows), spec_total, "; ".join(flagged) or "none"), mrows)
 
     # ---------------------------------------------------------------- 5 interference (sitting)
     nest = {}

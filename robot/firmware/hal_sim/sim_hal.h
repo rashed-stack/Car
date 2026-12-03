@@ -47,6 +47,17 @@ class SimHal : public Hal, public SimSink {
   int16_t inject_temp_C[kJoints] = {-999, -999, -999, -999, -999, -999, -999, -999};  // per joint override
   bool brain_alive = true;              // the line (in addition to SIM_INPUT bit 10)
 
+  // ---- optional battery and servo temperature models (off by default; SIM_INPUT then sets both).
+  // Battery: 5.0 Ah pack (spec power.capacity_Ah), drained by the spine's load estimate plus
+  // base_load_mA for the rest of the robot, charged at charge_mA while DOCK_POWER is set; voltage is a
+  // rough straight line from 10.0 V empty to 12.6 V full. Servo temperature: each powered joint heats
+  // at heat_C_per_s while its target moves and cools toward servo_temp_C with time constant cool_tau_s.
+  bool plant_models = false;
+  float base_load_mA = 1200.0f, charge_mA = 2000.0f, capacity_mAh = 5000.0f;
+  float heat_C_per_s = 0.5f, cool_tau_s = 60.0f;
+  float charge_mAh = -1.0f;              // set from battery_pct on first use
+  float temp_model_C[kJoints] = {};
+
   // ---- plant state, readable by tests
   float pos_cdeg[kJoints] = {};
   float wheel_mm_s[2] = {};
@@ -61,6 +72,7 @@ class SimHal : public Hal, public SimSink {
   uint8_t body_type_;
   uint8_t id_status_;
   bool dev_jumper_;
+  int16_t prev_target_[kJoints] = {};
   float hip_mean() const;
 };
 

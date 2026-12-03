@@ -117,9 +117,28 @@ void SimHal::read(Inputs& in) {
   in.brain_alive = brain_alive && !(sim_bits & (1u << sim_inputs::BRAIN_ALIVE_LOW));
   in.body_present = body_present_ && !(sim_bits & (1u << sim_inputs::BODY_REMOVED));
   in.dev_jumper = dev_jumper_;
-  in.battery_mV = battery_mV;
   // simple load model: 150 mA idle plus 4 mA per mm/s of wheel speed and 300 mA with the hips powered
   in.battery_mA = (int16_t)(150 + (last_out.motor_enable ? 300 : 0) + 4.0f * (fabsf(wheel_mm_s[0]) + fabsf(wheel_mm_s[1])));
+  if (plant_models) {
+    if (charge_mAh < 0) {
+      charge_mAh = capacity_mAh * battery_pct / 100.0f;
+      for (unsigned j = 0; j < kJoints; ++j) temp_model_C[j] = servo_temp_C;
+    }
+    float draw = base_load_mA + in.battery_mA - (in.dock_power ? charge_mA : 0.0f);
+    charge_mAh -= draw * dt / 3600.0f;
+    if (charge_mAh < 0) charge_mAh = 0;
+    if (charge_mAh > capacity_mAh) charge_mAh = capacity_mAh;
+    float frac = charge_mAh / capacity_mAh;
+    battery_pct = (uint8_t)lroundf(100.0f * frac);
+    battery_mV = (uint16_t)lroundf(10000.0f + 2600.0f * frac);
+    for (unsigned j = 0; j < kJoints; ++j) {
+      bool moving = last_out.torque_on[j] && last_out.target_cdeg[j] != prev_target_[j];
+      temp_model_C[j] += dt * ((moving ? heat_C_per_s : 0.0f) - (temp_model_C[j] - servo_temp_C) / cool_tau_s);
+      prev_target_[j] = last_out.target_cdeg[j];
+      if (inject_temp_C[j] <= -999) in.servo_temp_C[j] = (int8_t)lroundf(temp_model_C[j]);
+    }
+  }
+  in.battery_mV = battery_mV;
   in.battery_pct = battery_pct;
   in.pack_temp_C = 25;
 }

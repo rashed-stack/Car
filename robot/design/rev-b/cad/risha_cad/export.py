@@ -149,5 +149,5 @@ def assembly_step(path, parts, poses, name=None):
         assy = cq.Assembly(name=name or "poses")
         for pz in poses:
             assy.add(one(*pz), name=pz[0])
-    assy.export(path, write_pcurves=PARAMS["step"]["write_pcurves"])
-    return compact_step_file(path)
+    n = sum(len(b.shape.Solids()) for p in parts for b in p.bodies) * len(poses)
+    return compact_verified(path, lambda: assy.export(path, write_pcurves=PARAMS["step"]["write_pcurves"]), n)

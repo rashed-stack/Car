@@ -175,6 +175,7 @@ class Controller {
   uint32_t now_ = 0, boot_t_ = 0;
   bool boot_done_ = false;
   bool first_tick_ = true;
+  bool ticked_ = false;  // tick() has run at least once (for the overrun check)
   uint32_t limits_crc_ = 0;
 
   // link

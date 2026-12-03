@@ -53,6 +53,10 @@ class Rig {
   uint32_t last_hb = 0;
   uint8_t cmd_seq = 0, stream_seq = 0;
   bool check_inv = true;
+  bool transport_closed_hint = false;  // used by random walks
+  // execution time of Controller::tick() (wall clock on the host; a rough indication only)
+  long long tick_ns_total = 0, tick_ns_worst = 0, tick_count = 0;
+  std::vector<uint32_t>* tick_hist = nullptr;
 
   void tick(int n = 1);
   void ms(uint32_t m) { tick((int)((m + 4) / 5)); }
@@ -99,6 +103,7 @@ class Rig {
   risha::FrameReader rd_{true, risha::msg::Dir::SpineToBrain};
   risha::Outputs prev_{};
   bool have_prev_ = false;
+  uint8_t prev_thermal_ = 0;
   void check_outputs();
 };
 

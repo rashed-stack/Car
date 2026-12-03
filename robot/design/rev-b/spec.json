@@ -157,14 +157,14 @@
       "role": "Inner frame and sealed speaker chamber in the rear 40 mm of the head, outside the reach of the neck and the head-pitch servo; the crest groove is moulded into its roof",
       "material": "PETG print, gasketed",
       "bbox_mm": [
-        40,
-        64,
-        47
+        42,
+        90,
+        60
       ],
       "position_mm": [
-        -18,
+        -17,
         0,
-        243.5
+        242
       ],
       "mass_g": 18
     },
@@ -216,7 +216,7 @@
         8
       ],
       "position_mm": [
-        32,
+        36,
         0,
         271
       ],
@@ -236,7 +236,7 @@
       "position_mm": [
         -19,
         0,
-        240
+        244
       ],
       "mass_g": 22
     },
@@ -252,7 +252,7 @@
         20
       ],
       "position_mm": [
-        14,
+        20,
         -35.5,
         236
       ],
@@ -288,7 +288,7 @@
         32
       ],
       "position_mm": [
-        14,
+        21,
         36,
         244
       ],
@@ -306,7 +306,7 @@
         20
       ],
       "position_mm": [
-        14,
+        20,
         -35.5,
         258
       ],
@@ -436,7 +436,11 @@
         0,
         202
       ],
-      "mass_g": 38
+      "mass_g": 30,
+      "mass_not_modelled_g": {
+        "clutch K2: detent balls, springs and plate (estimate)": 8,
+        "H2 idler bearing and pin (estimate)": 3
+      }
     },
     {
       "name": "servo_H1_head_yaw",
@@ -544,7 +548,10 @@
         0,
         80
       ],
-      "mass_g": 80
+      "mass_g": 75,
+      "mass_not_modelled_g": {
+        "N1 collar bearing seat, tray bosses and ten heat-set inserts (estimate; CAD frame is a placeholder)": 16
+      }
     },
     {
       "name": "keel_plate_core",
@@ -814,7 +821,11 @@
         0,
         25
       ],
-      "mass_g": 120
+      "mass_g": 90,
+      "mass_not_modelled_g": {
+        "ribs, hip-mount and battery-rail bosses (estimate)": 10,
+        "12 M3 heat-set inserts": 4
+      }
     },
     {
       "name": "fender_left",
@@ -832,7 +843,10 @@
         72,
         42
       ],
-      "mass_g": 18
+      "mass_g": 14,
+      "mass_not_modelled_g": {
+        "cliff-sensor bracket and two heat-set inserts (estimate)": 2
+      }
     },
     {
       "name": "fender_right",
@@ -850,7 +864,10 @@
         -72,
         42
       ],
-      "mass_g": 18
+      "mass_g": 14,
+      "mass_not_modelled_g": {
+        "cliff-sensor bracket and two heat-set inserts (estimate)": 2
+      }
     },
     {
       "name": "bow_skirt_bumper",
@@ -940,7 +957,11 @@
         53,
         31
       ],
-      "mass_g": 20
+      "mass_g": 20,
+      "mass_not_modelled_g": {
+        "steel shaft 6 x 40 mm (estimate)": 9,
+        "outboard bearing (estimate)": 4
+      }
     },
     {
       "name": "swing_arm_right",
@@ -958,7 +979,11 @@
         -53,
         31
       ],
-      "mass_g": 20
+      "mass_g": 20,
+      "mass_not_modelled_g": {
+        "steel shaft 6 x 40 mm (estimate)": 9,
+        "outboard bearing (estimate)": 4
+      }
     },
     {
       "name": "hub_motor_left",
@@ -1722,7 +1747,7 @@
       "name": "microphones_x4",
       "part": "reSpeaker Flex XVF3800 Circular-4",
       "position_mm": [
-        32,
+        36,
         0,
         288
       ],
@@ -2035,7 +2060,7 @@
       "grille_position_mm": [
         -35,
         0,
-        240
+        242
       ],
       "grille": "30 mm perforated patch at the nape, at the back of the head",
       "amplifier": "Analog-input class-D, about 3 W at 5 V (product: smart amplifier with limiter and speaker protection)"
@@ -5019,7 +5044,7 @@
       "position_mm": [
         -35,
         0,
-        240
+        242
       ],
       "note": "30 mm perforated patch at the nape, at the back of the head"
     },

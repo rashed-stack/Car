@@ -1,11 +1,10 @@
 # PROGRESS (firmware builder)
 
 ## Done
-- read protocol package; tools/gen_headers.py; core codec/controller/safety/motion; hal_sim; host main; CMake
-- tests: test_vectors, test_link passing (run 2 fixed a stack overflow in test_link s3 buffer)
+- Priorities 1-6 complete: core, hal_sim + risha_mcu_host, tests (77, ASan+UBSan), SAFETY_CASE.md,
+  targets/rp2350 (cross-compiles for pico2), measurements; README, VERIFICATION, SPEC_ISSUES written.
 
-## In progress (run 2)
-- tests: test_safety (one per safety_limits rule), test_state_machine (coverage), test_fuzz, test_soak
-
-## Next
-- SAFETY_CASE.md, targets/rp2350 (+ cross-compile try), measurements (WCET, footprint), README, VERIFICATION, SPEC_ISSUES
+## Next (for a later run or the lead)
+- Integration test against robot/brain/ over tcp://127.0.0.1:27182.
+- Target: move bus I/O to DMA/core 1 (estimated over the 5 ms budget), light and depth drivers,
+  DOCK_POWER pin, bench bring-up.

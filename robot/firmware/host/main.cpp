@@ -98,6 +98,18 @@ int main(int argc, char** argv) {
       fds[nf++] = {ls, POLLIN, 0};
       if (cs >= 0) fds[nf++] = {cs, POLLIN, 0};
       int r = poll(fds, (nfds_t)nf, wait_ms);
+      // the client socket first, so that a reconnect right after a close is not refused as a second client
+      if (r > 0 && nf > 1 && (fds[1].revents & (POLLIN | POLLHUP | POLLERR))) {
+        ssize_t n = recv(cs, buf, sizeof(buf), 0);
+        if (n > 0) {
+          g_ctrl.rx(buf, (size_t)n);
+        } else {
+          close(cs);
+          cs = -1;
+          g_ctrl.transport_closed();
+          if (!quiet) fprintf(stderr, "client disconnected\n");
+        }
+      }
       if (r > 0 && (fds[0].revents & POLLIN)) {
         int c = accept(ls, nullptr, nullptr);
         if (c >= 0) {
@@ -108,17 +120,6 @@ int main(int argc, char** argv) {
             setsockopt(cs, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
             if (!quiet) fprintf(stderr, "client connected\n");
           }
-        }
-      }
-      if (r > 0 && nf > 1 && (fds[1].revents & (POLLIN | POLLHUP | POLLERR))) {
-        ssize_t n = recv(cs, buf, sizeof(buf), 0);
-        if (n > 0) {
-          g_ctrl.rx(buf, (size_t)n);
-        } else {
-          close(cs);
-          cs = -1;
-          g_ctrl.transport_closed();
-          if (!quiet) fprintf(stderr, "client disconnected\n");
         }
       }
       if (mono_us() >= next) break;

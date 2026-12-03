@@ -1,5 +1,7 @@
 #include "harness.h"
 
+#include <chrono>
+
 using namespace risha;
 using namespace risha::msg;
 
@@ -56,7 +58,13 @@ void Rig::tick(int n) {
       send(ID_HEARTBEAT, stream_seq++, nullptr, 0);
       last_hb = hal.now_ms();
     }
+    auto t0 = std::chrono::steady_clock::now();
     c.tick();
+    long long ns = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - t0).count();
+    tick_ns_total += ns;
+    ++tick_count;
+    if (ns > tick_ns_worst) tick_ns_worst = ns;
+    if (tick_hist) tick_hist->push_back((uint32_t)ns);
     uint8_t buf[kMaxWireFrame];
     size_t len;
     while ((len = c.tx_pop(buf, sizeof(buf))) > 0) {
@@ -94,7 +102,8 @@ void Rig::check_outputs() {
     if (have_prev_ && o.torque_on[j] && prev_.torque_on[j]) {
       int d = o.target_cdeg[j] - prev_.target_cdeg[j];
       if (d < 0) d = -d;
-      int cap = (int)ceil(L.speed_cap_dps * 100.0 * kTickMs / 1000.0) + 1;
+      double pct = (c.thermal_step() >= thermal_step::SLOW && prev_thermal_ >= thermal_step::SLOW) ? lim::k_thermal_slow_pct / 100.0 : 1.0;
+      int cap = (int)ceil(L.speed_cap_dps * 100.0 * pct * kTickMs / 1000.0) + 1;
       if (d > cap) { snprintf(b, sizeof b, "joint %u moved %d cdeg in one tick (cap %d)", j, d, cap); inv.fail(b); }
     }
     uint16_t tc = o.torque_cap_permille[j];
@@ -120,6 +129,7 @@ void Rig::check_outputs() {
     }
   }
   prev_ = o;
+  prev_thermal_ = c.thermal_step();
   have_prev_ = true;
 }
 

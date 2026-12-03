@@ -690,8 +690,13 @@ void Controller::send_sensors() {
 }
 
 void Controller::tick() {
-  now_ = hal_->now_ms();
+  const uint32_t t = hal_->now_ms();
+  // Fault INTERNAL (section 14.1): the loop overran by more than two ticks.
+  const bool overrun = ticked_ && boot_done_ && t - now_ > 3u * kTickMs;
+  ticked_ = true;
+  now_ = t;
   hal_->read(in_);
+  if (overrun) raise_fault(faults::INTERNAL, -1);
   if (state_ == state::BOOT) {
     boot_step();
   }
