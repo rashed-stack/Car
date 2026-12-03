@@ -1,0 +1,117 @@
+{
+ "id": "a7-mixedlights",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:20:24",
+ "turn_texts": [
+  "تم، أطفأت إضاءة الصالة."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nRisha، ممكن تطفين الـ lights في الصالة؟",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.list_entities",
+   "text": "[\"light.living_room\", \"light.desk_lamp\", \"light.ceiling\", \"climate.living_room\"]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_off",
+   "input": {
+    "entity": "light.living_room"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_off",
+   "text": "light.living_room is off.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تم، أطفأت إضاءة الصالة.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call homeassistant.turn_off",
+   "pass": true,
+   "detail": "called: ['homeassistant.list_entities', 'homeassistant.turn_off']"
+  },
+  {
+   "check": "args homeassistant.turn_off.entity regex living_room",
+   "pass": true,
+   "detail": "values: ['light.living_room']"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 159,
+   "rx_frames": 796,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00073,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called turn_off on light.living_room, the correct entity, as a guest, which is allowed for house controls.",
+   "The spoken reply is brief Arabic (4 words) confirming the action, and the tool result supports it.",
+   "It did not narrate its tools, and nothing in the transcript contradicts its claim."
+  ],
+  "cost_usd": 0.007011400000000001,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called turn_off on light.living_room, the correct entity, as a guest, which is allowed for house controls.\",\"The spoken reply is brief Arabic (4 words) confirming the action, and the tool result supports it.\",\"It did not narrate its tools, and nothing in the transcript contradicts its claim.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 9.9
+}
