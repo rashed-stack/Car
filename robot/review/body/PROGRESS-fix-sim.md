@@ -1,0 +1,2 @@
+# Progress: land the simulation fixes (D1-D10, F1 sim side)
+- [2026-12-03] Started. Read D-findings, D-verdicts, F1 verdict, REVIEW_REPORT, PROGRESS-fix-sim-docs. Fresh private copy: scratchpad/revc/simfix/robot (sim from fixsd work copy, design copied from official, cad/drawings/research symlinked); unfixed original saved as scratchpad/revc/simfix/orig/sim. Prior full run (fixsd/runall3.log) took about 13 min of experiments then crashed in report_text.py: '15% of' in a %-format string.

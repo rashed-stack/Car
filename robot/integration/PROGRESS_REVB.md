@@ -51,3 +51,9 @@ Scratch: /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scrat
 - 5 (partial). PROTOCOL_ISSUES (I-1..I-8 decided, I-9, I-10 new), SPEC_ISSUES.md (new), diff/RESULTS.md,
   results.json, last_run.txt, brain FIRMWARE_FINDINGS F-1 status, brain + firmware VERIFICATION notes.
 - Next: full run_all again (brain change), then REPORT.md, VERIFICATION.md, README.md.
+- run_all #2 (after py-6): all steps passed except diff 70/71: b_preen_right_from_stand_link_lost
+  LINK_LOST 50 vs 95 ms = client heartbeat phase in the measurement. Fixed in harness (mark at the last
+  heartbeat sent; events timed from the latest mark before them). brain_lost in run #2: 1403.9/1408.85/1409.1.
+  Brain/firmware mutation checks done ($WORK/brain_mutation_check.txt, firmware_mutation_check.txt).
+- run_all #3 started (final). REPORT.md written with {placeholders} to fill from it; VERIFICATION
+  generator at $WORK/make_verif.py.

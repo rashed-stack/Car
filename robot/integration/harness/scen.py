@@ -175,12 +175,16 @@ def summarize(c: RawClient, extra: dict | None = None) -> dict:
                         "motor_enable": s["joint_pos_cdeg"][6] != NA,
                         "posture_drift_x_mm": round(drift)}
     # reaction times on the controller's clock, from each mark
+    walls = sorted(m[0] for m in c.marks)
     for wall, label, t_mark in c.marks:
         if t_mark is None:
             continue
         rx = {}
+        # an event is timed from the latest stimulus before it: events after the next mark belong to that
+        # mark (timing them from an earlier one measures the test script's own pacing, not the controller)
+        until = next((w for w in walls if w > wall), float("inf"))
         for r in c.events():
-            if r.t < wall:
+            if r.t < wall or r.t >= until:
                 continue
             key = f"{ev_name(r.f)}:{reason_name(r.f)}"
             rx.setdefault(key, r.f["t_ms"] - t_mark)
