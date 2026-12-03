@@ -11,3 +11,5 @@
 - check_docs.py extended (C/V/ms/J/m/s patterns, safety KEY rules, BUSINESS TABLE rows, STALE figures). On old docs: 3 key mismatches + 11 stale lines -> FAIL (good).
 - claim(): safety rows with a direction now have no tolerance band (9.33 mm vs 10 mm read "agrees" under the old 15% band). Restarted work-copy run (runall3.log).
 - check_docs: DERIVED adds the BUSINESS 3,050 / 4,600 reconciliation; fall-energy key rule allows the generated "[revision B: ...]" correction. docs/test_check_docs.py written (15 planted errors + clean copy).
+- Docs (work copy): SAFETY A10 hazard table (F4) added; PRD positioning points to it; STATUS cad/drawings rows from FIXES-engineering numbers; SAFETY A3 side tip (P8) and A6 safe range (P2) restated; check_docs SOURCES adds cad CHECK_REPORT / PRINT_GUIDE and drawings VERIFICATION.
+- Shown: new check_docs on the ORIGINAL docs -> FAIL (1 key mismatch + 11 stale lines); old check_docs on the same docs -> PASS.
