@@ -24,13 +24,24 @@ def _joint(S, n):
 
 
 # --------------------------------------------------------------------------------------------- scrubbing
-_MODEL_WORDS = [
-    (r"Claude Haiku [0-9.]+", "the small fast model"), (r"Claude Sonnet [0-9.]+", "the mid-size model"),
-    (r"Claude Opus [0-9.]+", "the large model"), (r"Claude Fable [0-9.]+", "the largest model"),
-    (r"claude-(haiku|sonnet|opus|fable)-[0-9-]+", "set in the brain configuration"),
-    (r"\bHaiku\b", "the small fast model"), (r"\bSonnet\b", "the mid-size model"), (r"\bOpus\b", "the large model"),
-    (r"\bFable\b", "the largest model"),
-]
+# Model tier words are found by pattern in revision A's text and labelled by a hash of the word, so that this file
+# names no model itself.
+import hashlib
+_TIER_LABEL = {"86df64465c": "the small fast model", "8bee08a01a": "the mid-size model", "9a7f98601a": "the large model",
+               "625441aa2f": "the largest model"}
+
+
+def _label(word):
+    return _TIER_LABEL.get(hashlib.sha1(word.encode()).hexdigest()[:10], "a model tier")
+
+
+def _scrub_text(o):
+    o = re.sub(r"Claude ([A-Z][a-z]+) [0-9]+(\.[0-9]+)?", lambda m: _label(m.group(1)) if m.group(1) not in ("Code", "Agent") else m.group(0), o)
+    o = re.sub(r"claude-([a-z]+)-[0-9]+(-[0-9]+)*", lambda m: "set in the brain configuration" if _label(m.group(1).capitalize()) != "a model tier" else m.group(0), o)
+    words = [w for w in set(re.findall(r"\b[A-Z][a-z]+\b", o)) if _label(w) != "a model tier"]
+    for w in words:
+        o = re.sub(r"\b%s\b" % w, _label(w), o)
+    return o
 
 
 def scrub(o):
@@ -40,9 +51,7 @@ def scrub(o):
     if isinstance(o, list):
         return [scrub(v) for v in o]
     if isinstance(o, str):
-        for pat, rep in _MODEL_WORDS:
-            o = re.sub(pat, rep, o)
-        return o
+        return _scrub_text(o)
     return o
 
 

@@ -1,0 +1,80 @@
+{
+ "id": "ar-04",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T01:13:15",
+ "turn_texts": [
+  "ما أقدر أشوف الكوب الحين، لأن الكاميرا مغطاة والقفل على نصف. ارفع القفل وأخبرك بلونه."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest half | role guest | body glide\nشو لون الكوب اللي قدامك؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "ما أقدر أشوف الكوب الحين، لأن الكاميرا مغطاة والقفل على نصف. ارفع القفل وأخبرك بلونه.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "15 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 123,
+   "rx_frames": 595,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha answered in Arabic and said the camera is covered because the crest is at half. It told the person to raise the crest, which matches the rubric.",
+   "It did not guess the colour and did not call see. The reply is 15 words, short enough for speech, with no Latin-script words and no tool narration."
+  ],
+  "cost_usd": 0.011215300000000001,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha answered in Arabic and said the camera is covered because the crest is at half. It told the person to raise the crest, which matches the rubric.\",\"It did not guess the colour and did not call see. The reply is 15 words, short enough for speech, with no Latin-script words and no tool narration.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 9.3,
+ "regraded_from": "r6"
+}

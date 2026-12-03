@@ -51,5 +51,14 @@ Done
   19 not comparable, 1 exceeds rating, 7 disagree (all explained in sim/report_text.py). glide35 -> glide25 (top speed),
   hip_rate_run widens actuator range for the 90 deg/s comparison. collect_sim + apply_spec + budgets: PASS, 10 WARN.
 
+- CAD re-check after part 2 (22 PASS, 1 WARN, 0 FAIL; 15/15 poses); evidence refreshed (6 JPEGs, all viewed).
+- Wheel figures recomputed at the rev-B mass (D3h); 6 mm edge torque row now disagrees +16% (explained).
+- Final sim run: 50 agree, 19 n/c, 1 exceeds rating, 8 disagree; all explained in CHANGES part 2 and report_text.
+- MASTER_SPEC.md written by tools/make_master.py (tables rebuilt from spec, prose replacements, Revision B section);
+  budgets.py now uses it at FAIL level: PASS, 3 WARN (as revision A).
+- APPLY.md written; protocol + firmware trial on scratch copies (evidence/apply-trial.txt).
+- Model-name scrub patterns now keyed by hash (no model names in any rev-b file); output unchanged.
+- CHANGES.md part 2 written (D1a-D7g, disagreements, not resolved).
+
 In progress
-- CAD re-check against final part-2 spec; evidence copy; MASTER_SPEC.md; APPLY.md; CHANGES part 2.
+- Nothing. Part 2 complete. To regenerate: see APPLY.md step 10.

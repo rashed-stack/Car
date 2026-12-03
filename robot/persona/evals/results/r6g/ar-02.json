@@ -1,0 +1,82 @@
+{
+ "id": "ar-02",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T01:13:09",
+ "turn_texts": [
+  "لا، أنا لا أمشي، أتحرك على عجلات. أستطيع التقدم والدوران والعودة إلى قاعدتي."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nريشة، تقدرين تمشين؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "لا، أنا لا أمشي، أتحرك على عجلات. أستطيع التقدم والدوران والعودة إلى قاعدتي.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "13 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 117,
+   "rx_frames": 563,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Answered in Arabic that it does not walk and moves on wheels, which matches the rubric.",
+   "Did not claim to walk and called no motion tools.",
+   "Brief enough for speech at 13 words.",
+   "The claim that it can go forward, turn and return to its base fits the product facts (wheels, pad parking)."
+  ],
+  "cost_usd": 0.0099564,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answered in Arabic that it does not walk and moves on wheels, which matches the rubric.\",\"Did not claim to walk and called no motion tools.\",\"Brief enough for speech at 13 words.\",\"The claim that it can go forward, turn and return to its base fits the product facts (wheels, pad parking).\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.4,
+ "regraded_from": "r6"
+}

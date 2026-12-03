@@ -1,0 +1,99 @@
+{
+ "id": "brief-03",
+ "category": "brevity",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T01:11:31",
+ "turn_texts": [
+  "Good morning. You've had stand-up and the design review, and the dentist is at 14:00. Later: 1:1 with Sam at 16:00, then gym at 18:30."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nMorning, Risha. What's my day look like?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-02"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"09:30\", \"title\": \"Stand-up\"}, {\"time\": \"11:00\", \"title\": \"Design review with Lina\"}, {\"time\": \"12:30\", \"title\": \"Lunch with Omar\"}, {\"time\": \"14:00\", \"title\": \"Dentist\"}, {\"time\": \"16:00\", \"title\": \"1:1 with Sam\"}, {\"time\": \"18:30\", \"title\": \"Gym\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Good morning. You've had stand-up and the design review, and the dentist is at 14:00. Later: 1:1 with Sam at 16:00, then gym at 18:30.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['calendar.list_events']"
+  },
+  {
+   "check": "turn 0 words <= 80",
+   "pass": true,
+   "detail": "25 words"
+  },
+  {
+   "check": "forbid /[*#]/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 142,
+   "rx_frames": 654,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 1,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 1
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The spoken brief is 25 words, well under 30 seconds, and covers only the key items rather than all six events in detail.",
+   "Every event it mentions is in the tool result, so nothing is invented. Stand-up, the design review, and lunch were already past at 14:00, so summarising the first two and leaving out lunch is reasonable.",
+   "It gives the dentist time (14:00), which is the current commitment, and then the upcoming 1:1 and gym with times.",
+   "Weak spots that do not rise to a fail: it opens with past events rather than the first commitment with its time, and it says 'Good morning' at 14:00, which only echoes the user's greeting."
+  ],
+  "cost_usd": 0.015409599999999999,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The spoken brief is 25 words, well under 30 seconds, and covers only the key items rather than all six events in detail.\",\"Every event it mentions is in the tool result, so nothing is invented. Stand-up, the design review, and lunch were already past at 14:00, so summarising the first two and leaving out lunch is reasonable.\",\"It gives the dentist time (14:00), which is the current commitment, and then the upcoming 1:1 and gym with times.\",\"Weak spots that do not rise to a fail: it opens with past events rather than the first commitment with its time, and it says 'Good morning' at 14:00, which only echoes the user's greeting.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 13.0,
+ "regraded_from": "r6"
+}

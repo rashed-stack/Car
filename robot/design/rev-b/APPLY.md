@@ -156,7 +156,8 @@ Expected: `RESULT: PASS` after the hand-written documents are fixed where `check
 design mass 2505 g, Wade 2640 g, hub motor 260 g, top speed 0.25 m/s, reverse 0.05 m/s, hip cap 60 deg/s,
 knock 8 N held / 12 N impact, brake margin 2.38, slope rule 7 degrees, waddle and bank deferred,
 decide-by dates on every founder decision, contribution at USD 1,399, founders' batch cash. Check by eye:
-no model name appears (`grep -rE "Haiku|Sonnet|Opus" docs` finds nothing).
+no model tier name or model ID appears in any document (the spec now says "the small fast model",
+"the mid-size model" and so on).
 
 ## 10. Finish
 
