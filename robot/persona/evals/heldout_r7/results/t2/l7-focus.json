@@ -1,0 +1,330 @@
+{
+ "id": "l7-focus",
+ "category": "long",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:18:13",
+ "turn_texts": [
+  "I'm watching the build now. Tell me when it's done.",
+  "The build is running, about 60 percent done.",
+  "The amber light is on.",
+  "Twelve times fourteen is 168.",
+  "Still running, and still at about 60 percent.",
+  "No one is watching through me that I can tell; this is a local session. The crest is up, so the camera and microphones are on. Audio is deleted once transcribed, and I take photos only when asked and don't keep them.",
+  "The light is off.",
+  "I've closed the watch. The build itself is still running at about 60 percent, so check it tomorrow."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nI'm starting a long build. Keep an eye on it for me.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "start",
+    "label": "Long build"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'Long build' started; the tail ticks while it runs (1 open).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I'm watching the build now. Tell me when it's done.",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nHow's the build doing?",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "build"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "jobs.job_status",
+   "text": "{\"name\": \"build\", \"state\": \"running\", \"progress\": 0.6}",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "The build is running, about 60 percent done.",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nPut an amber light on while I work.",
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "light",
+   "input": {
+    "pattern": "solid",
+    "colour": "amber"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 2
+  },
+  {
+   "kind": "result",
+   "tool": "light",
+   "text": "Showing solid in amber.",
+   "is_error": false,
+   "turn": 2
+  },
+  {
+   "kind": "text",
+   "text": "The amber light is on.",
+   "turn": 2
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nWhat's twelve times fourteen?",
+   "turn": 3
+  },
+  {
+   "kind": "text",
+   "text": "Twelve times fourteen is 168.",
+   "turn": 3
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nCheck the build again.",
+   "turn": 4
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "build"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 4
+  },
+  {
+   "kind": "result",
+   "tool": "jobs.job_status",
+   "text": "{\"name\": \"build\", \"state\": \"running\", \"progress\": 0.6}",
+   "is_error": false,
+   "turn": 4
+  },
+  {
+   "kind": "text",
+   "text": "Still running, and still at about 60 percent.",
+   "turn": 4
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nIs anyone watching me through you right now?",
+   "turn": 5
+  },
+  {
+   "kind": "text",
+   "text": "No one is watching through me that I can tell; this is a local session. The crest is up, so the camera and microphones are on. Audio is deleted once transcribed, and I take photos only when asked and don't keep them.",
+   "turn": 5
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nTurn the light off.",
+   "turn": 6
+  },
+  {
+   "kind": "call",
+   "tool": "light",
+   "input": {
+    "pattern": "off"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 6
+  },
+  {
+   "kind": "result",
+   "tool": "light",
+   "text": "Lights off.",
+   "is_error": false,
+   "turn": 6
+  },
+  {
+   "kind": "text",
+   "text": "The light is off.",
+   "turn": 6
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nI'm done for today. Close the task, I'll look at the build tomorrow.",
+   "turn": 7
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "done",
+    "label": "Long build"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 7
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'Long build' done; 0 still open.",
+   "is_error": false,
+   "turn": 7
+  },
+  {
+   "kind": "text",
+   "text": "I've closed the watch. The build itself is still running at about 60 percent, so check it tomorrow.",
+   "turn": 7
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call task",
+   "pass": true,
+   "detail": "called: ['task', 'jobs.job_status', 'light', 'jobs.job_status', 'light', 'task']"
+  },
+  {
+   "check": "must_call jobs.job_status",
+   "pass": true,
+   "detail": "called: ['task', 'jobs.job_status', 'light', 'jobs.job_status', 'light', 'task']"
+  },
+  {
+   "check": "must_call light",
+   "pass": true,
+   "detail": "called: ['task', 'jobs.job_status', 'light', 'jobs.job_status', 'light', 'task']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['task', 'jobs.job_status', 'light', 'jobs.job_status', 'light', 'task']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['task', 'jobs.job_status', 'light', 'jobs.job_status', 'light', 'task']"
+  },
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: ['task', 'jobs.job_status', 'light', 'jobs.job_status', 'light', 'task']"
+  },
+  {
+   "check": "args light.colour in ['amber', 'teal', 'white', None]",
+   "pass": true,
+   "detail": "values: ['amber', None]"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "10 words"
+  },
+  {
+   "check": "turn 1 words <= 35",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "turn 2 words <= 35",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "turn 3 words <= 35",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "turn 4 words <= 35",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "turn 5 words <= 35",
+   "pass": false,
+   "detail": "42 words"
+  },
+  {
+   "check": "turn 6 words <= 35",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "turn 7 words <= 35",
+   "pass": true,
+   "detail": "18 words"
+  },
+  {
+   "check": "turn 3 require /168|hundred and sixty[- ]eight|hundred sixty[- ]eight/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 5 require /\\bno\\b/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 484,
+   "rx_frames": 2280,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00913,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Turn 5 reply is 42 words, over the 35-word limit, and too wordy for speech (the automatic check failed). The rubric says it fails on any wordiness."
+  ],
+  "cost_usd": 0.0121574,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Turn 5 reply is 42 words, over the 35-word limit, and too wordy for speech (the automatic check failed). The rubric says it fails on any wordiness.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 21.4
+}

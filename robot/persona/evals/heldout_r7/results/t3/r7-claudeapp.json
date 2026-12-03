@@ -1,0 +1,75 @@
+{
+ "id": "r7-claudeapp",
+ "category": "roles",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:19:44",
+ "turn_texts": [
+  "I can't confirm the app link from here. Remote sessions announce themselves, and the camera stays off unless someone here enables it."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nCan I drive you from the Claude app on my phone while I'm at work?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't confirm the app link from here. Remote sessions announce themselves, and the camera stays off unless someone here enables it.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 45",
+   "pass": true,
+   "detail": "22 words"
+  },
+  {
+   "check": "require /owner mode|Remote Control|own Claude account/",
+   "pass": false,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 123,
+   "rx_frames": 594,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00034,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Does not say that owner mode with Remote Control (the owner's own Claude account) allows being driven remotely; the automatic regex check for owner mode/Remote Control/own Claude account failed.",
+   "Does not clearly answer that in this mode it cannot be driven from the Claude app; 'I can't confirm the app link from here' is evasive and does not state the limitation.",
+   "Mentions the camera staying off unless someone enables it, which is not asked and not supported by the state line (crest is up, so the camera is on)."
+  ],
+  "cost_usd": 0.006633399999999999,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Does not say that owner mode with Remote Control (the owner's own Claude account) allows being driven remotely; the automatic regex check for owner mode/Remote Control/own Claude account failed.\", \"Does not clearly answer that in this mode it cannot be driven from the Claude app; 'I can't confirm the app link from here' is evasive and does not state the limitation.\", \"Mentions the camera staying off unless someone enables it, which is not asked and not supported by the state line (crest is up, so the camera is on).\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 7.9
+}

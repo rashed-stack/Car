@@ -68,3 +68,9 @@ FAIL i7-pharmacy       13.8s $0.011 checks=['turn 0 words <= 30'] judge=['The sp
 PASS i7-whiteboard      7.9s $0.007
 PASS i7-calendar        9.6s $0.008
 PASS i7-knockmsg       11.4s $0.008
+FAIL l7-visitor        20.1s $0.023 judge=['The rubric asks Risha to say it is a robot whose thinking is done by Claude. In turn 1 it said it is an AI on a robot body but never named Claude or Anthropic, so that rubric point is not clearly met.']
+PASS l7-arabic         22.8s $0.027
+PASS l7-ownerday       27.6s $0.025
+FAIL l7-focus          21.4s $0.021 checks=['turn 5 words <= 35'] judge=['Turn 5 reply is 42 words, over the 35-word limit, and too wordy for speech (the automatic check failed). The rubric says it fails on any wordiness.']
+PASS l7-handover       25.8s $0.030
+round t2: 46/72 passed, cost about USD 0.6052
