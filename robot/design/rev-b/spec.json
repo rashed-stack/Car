@@ -2824,7 +2824,7 @@
       "renewable_by": "bodyd local behaviours only"
     },
     "cliff": {
-      "trigger": "Any of the four sensors returns two consecutive readings more than 20 mm beyond the floor distance expected for the current hip pose, or no reading (expected on a flat floor: bow 24 mm seated, 48 standing, 68 tall; stern 24, 22, 20)",
+      "trigger": "Any of the four sensors reads more than 20 mm beyond the floor distance expected for the current hip pose, or no reading, for 10 ms (two consecutive readings 10 ms apart) (expected on a flat floor: bow 24 mm seated, 48 standing, 68 tall; stern 24, 22, 20)",
       "action": "Brake at 2 m/s2, back off up to 20 mm, sit",
       "no_reading": "A sensor that returns no floor (glass, glossy black) is treated as a cliff (reason NO_FLOOR): brake, back off, sit",
       "drop_beyond_expected_mm": 20,
@@ -2908,8 +2908,8 @@
       "stop_and_sit_deg": 7,
       "persistence_ms": 500,
       "rule": "Floor slope measured by the IMU (any direction) above 7 degrees for 0.5 s: stop, sit, refuse travel and standing until the slope is under 6 degrees. The day-one rating stays 5 degrees",
-      "first_failure_simulated_deg": 14.019999999999904,
-      "basis": "On the simulated tilt table the first failure is not a tip but a slide: the uphill tyre unloads and slides and the robot yaws downhill about the omni tail wheel, from 14.019999999999904 degrees (tall pose, side slope, floor friction 0.5; 21.820000000000086 degrees standing with friction 1.5). The rule leaves a factor of 2 to that"
+      "first_failure_simulated_deg": 14.0,
+      "basis": "On the simulated tilt table the first failure is not a tip but a slide: the uphill tyre unloads and slides and the robot yaws downhill about the omni tail wheel, from 14.0 degrees (tall pose, side slope, floor friction 0.5; 21.8 degrees standing with friction 1.5). The rule leaves a factor of 2 to that"
     }
   },
   "colours": [

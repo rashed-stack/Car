@@ -438,21 +438,21 @@ Gravity 9.81 m/s2. Every margin is after the firmware torque cap, which is what 
 
 **Wheels.** Radius 36 mm. Per wheel:
 
-- Hard floor, accelerating at 0.6 m/s2 with 3% rolling resistance: **0.041 N-m**
-- Low rug at 8% rolling resistance on a 5 degree slope: **0.075 N-m**, the worst continuous case
-- Emergency braking at 2.0 m/s2: 0.091 N-m
+- Hard floor, accelerating at 0.6 m/s2 with 3% rolling resistance: **0.040 N-m**
+- Low rug at 8% rolling resistance on a 5 degree slope: **0.074 N-m**, the worst continuous case
+- Emergency braking at 2.0 m/s2: 0.090 N-m
 - Speed for the 0.25 m/s top speed: 66.3 rpm
-- Motor (all unverified, from memory): about 0.2 N-m rated, about 210 rpm no-load at 18 V. If that holds, the rated torque is 2.67 times the worst continuous case and 4.89 times the hard-floor case
-- Bench gate G0 (weeks 1-2), which replaces the remembered figures: at least 0.1 N-m continuous (1.33 times the worst case), at least 0.25 N-m for 2 s, at least 120 rpm, at most 260 g, at most 35 dBA at 1 m at 0.2 m/s; plus a run at 9.0, 10.8 and 12.6 V without the boost stage
+- Motor (all unverified, from memory): about 0.2 N-m rated, about 210 rpm no-load at 18 V. If that holds, the rated torque is 2.7 times the worst continuous case and 5 times the hard-floor case
+- Bench gate G0 (weeks 1-2), which replaces the remembered figures: at least 0.1 N-m continuous (1.35 times the worst case), at least 0.25 N-m for 2 s, at least 120 rpm, at most 260 g, at most 35 dBA at 1 m at 0.2 m/s; plus a run at 9.0, 10.8 and 12.6 V without the boost stage
 
-Edges and cables. Static torque for a driven wheel to climb a square edge of height h is wheel load x sqrt(h x (2R - h)); the tail wheel (radius 24 mm, load 8.48 N) must then be pulled over by tyre traction (friction 0.7 assumed, estimate).
+Edges and cables. Static torque for a driven wheel to climb a square edge of height h is wheel load x sqrt(h x (2R - h)); the tail wheel (radius 24 mm, load 8.33 N) must then be pulled over by tyre traction (friction 0.7 assumed, estimate).
 
 | Edge (mm) | Drive torque per wheel (N-m) | Friction needed at the edge | Force to pull the tail over (N) | Traction available (N) |
 |---|---|---|---|---|
-| 4 | 0.136 | 0.52 | 5.6 | 11.5 |
-| 6 | 0.164 | 0.66 | 7.5 | 11.5 |
-| 8 | 0.186 | 0.81 | 9.5 | 11.5 |
-| 10 | 0.205 | 0.96 | 11.8 | 11.5 |
+| 4 | 0.134 | 0.52 | 5.5 | 11.4 |
+| 6 | 0.162 | 0.66 | 7.4 | 11.4 |
+| 8 | 0.184 | 0.81 | 9.3 | 11.4 |
+| 10 | 0.202 | 0.96 | 11.6 | 11.4 |
 
 Reading the table: 6 mm is inside both the remembered rated torque and ordinary tyre friction; 8 mm needs more friction than a tyre on a square wooden edge reliably gives; at 10 mm the tail cannot be pulled over. So the day-one rating is **6 mm square edges, 8 mm rounded thresholds, cables up to about 6 mm**, all to be measured at gate G1. Above that it asks to be carried.
 
@@ -908,7 +908,7 @@ Spine firmware on the RP2350. Linux, the network and Claude are not in this loop
 | Braking | Every wheel deceleration the spine commands is capped at 2.0 m/s2, on every path including emergency stops, whatever torque the fitted motor can make (the listing figure, 0.85 N-m, could brake at about 5.6 m/s2 and pitch the robot onto its bow). Emergency stops (cliff, tilt, slope, stop button, brain lost) apply 2.0 m/s2 at once; planned stops ramp the brake rate up over 0.2 s. No new neck gesture starts during an emergency stop | Step for emergency stops; ramp over 0.2 s for planned stops |
 | Travel per command | 1 m | Stop, wait |
 | Command expiry | Spine frames 250 ms; bodyd lease 2 s, renewable by bodyd local behaviours only | Stop |
-| Cliff | Any of the four sensors returns two consecutive readings more than 20 mm beyond the floor distance expected for the current hip pose, or no reading (expected on a flat floor: bow 24 mm seated, 48 standing, 68 tall; stern 24, 22, 20). Sampled every 10 ms, 5 ms latency, 20 ms reaction: 45 ms worst case from edge to brake | Brake at 2 m/s2, back off up to 20 mm, sit. A sensor that returns no floor (glass, glossy black) is treated as a cliff (reason NO_FLOOR): brake, back off, sit |
+| Cliff | Any of the four sensors reads more than 20 mm beyond the floor distance expected for the current hip pose, or no reading, for 10 ms (two consecutive readings 10 ms apart) (expected on a flat floor: bow 24 mm seated, 48 standing, 68 tall; stern 24, 22, 20). Sampled every 10 ms, 5 ms latency, 20 ms reaction: 45 ms worst case from edge to brake | Brake at 2 m/s2, back off up to 20 mm, sit. A sensor that returns no floor (glass, glossy black) is treated as a cliff (reason NO_FLOOR): brake, back off, sit |
 | Tilt | More than 15 degrees off the commanded attitude for 100 ms: stop and sit | Stop, sit |
 | Slope | Floor slope measured by the IMU (any direction) above 7 degrees for 0.5 s: stop, sit, refuse travel and standing until the slope is under 6 degrees. The day-one rating stays 5 degrees | Stop, sit, refuse travel |
 | Free fall, pick-up, held | Acceleration under 0.5 g for 60 ms, wheel load gone (both hip servos' load readings reverse sign, arm hanging, for 60 ms), or a grip touched: wheels off, neck soft (N1 and N2 limited to 15% of stall), hips hold; released after 1 s with no cause | Wheels off, neck soft, hips hold |

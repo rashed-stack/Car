@@ -25,7 +25,7 @@ the commands. Nothing here is tested on hardware.
   `gen_mjcf.ASSUMED`. Results that depend strongly on them are flagged in the table.
 
 "Agrees" means within 15% of the spec value, or on the safe side where the spec states a limit.
-Rows: 51 agrees, 19 not comparable, 1 agrees (exceeds rating), 7 disagrees. The model was not tuned to make any row pass. Every remaining disagreement is
+Rows: 50 agrees, 19 not comparable, 1 agrees (exceeds rating), 8 disagrees. The model was not tuned to make any row pass. Every remaining disagreement is
 explained in `design/rev-b/CHANGES.md` (part 2) and in the last section below.
 
 ## Claims table
@@ -43,7 +43,7 @@ explained in `design/rev-b/CHANGES.md` (part 2) and in the last section below.
 | Rise at collar, stand (mm) | 16.1 | 15.9 | -1% | **agrees** |  (`results/sit_stand.json`) |
 | Rise at collar, tall (mm) | 28.3 | 28.1 | -1% | **agrees** |  (`results/sit_stand.json`) |
 | Sit to stand time (s) | - | 0.436 | - | **not comparable** | at the hip speed cap; commanded posture changes take 0.8 s (safety_limits.posture); cap implies 0.39 s (`results/sit_stand.json`) |
-| Wheel torque, hard-floor acceleration at 0.6 m/s2 (N-m per wheel) | 0.041 | 0.0413 | +1% | **agrees** | median over the ramp after the first 0.1 s; sim includes the 3% rolling resistance assumption (`results/glide_020.json`) |
+| Wheel torque, hard-floor acceleration at 0.6 m/s2 (N-m per wheel) | 0.04 | 0.0413 | +3% | **agrees** | median over the ramp after the first 0.1 s; sim includes the 3% rolling resistance assumption (`results/glide_020.json`) |
 | Glide 0.20 m/s: speed tracking error (m/s) | - | -0.00383 | - | **not comparable** | spec states no tracking figure; speed loop gain is an estimate (`results/glide_020.json`) |
 | Glide 0.25 m/s: speed tracking error (m/s) | - | -0.00582 | - | **not comparable** | spec states no tracking figure; speed loop gain is an estimate (`results/glide_025.json`) |
 | Wheel speed needed at the 0.25 m/s top speed (rpm) | 66.3 | 66.3 | +0% | **agrees** |  (`results/glide_025.json`) |
@@ -63,9 +63,9 @@ explained in `design/rev-b/CHANGES.md` (part 2) and in the last section below.
 | Square edge 8 mm at 0.20 and 0.25 m/s | not rated | climbs (spec motor) | - | **agrees (exceeds rating)** | tyre friction 0.7 assumed; spec motor 0.25 N-m placeholder; listing 0.85 N-m (`results/thresholds.json`) |
 | Rounded edge 8 mm at 0.20 and 0.25 m/s | rated | climbs (spec motor) | - | **agrees** | tyre friction 0.7 assumed; spec motor 0.25 N-m placeholder; listing 0.85 N-m (`results/thresholds.json`) |
 | Highest square edge climbed at a 0.05 m/s creep, spec motor (mm) | - | 6 | - | **not comparable** | spec step table: friction needed reaches 0.81 at 8 mm and 0.96 at 10 mm against 0.7 assumed (`results/thresholds.json`) |
-| Drive torque per wheel for a 4 mm square edge (N-m) | 0.136 | 0.15 | +10% | **agrees** | sim peak includes the impact at speed; spec is quasi-static (`results/thresholds.json`) |
-| Drive torque per wheel for a 6 mm square edge (N-m) | 0.164 | 0.188 | +15% | **agrees** | sim peak includes the impact at speed; spec is quasi-static (`results/thresholds.json`) |
-| Drive torque per wheel for a 8 mm square edge (N-m) | 0.186 | 0.224 | +20% | **disagrees** | sim peak includes the impact at speed; spec is quasi-static (`results/thresholds.json`) |
+| Drive torque per wheel for a 4 mm square edge (N-m) | 0.134 | 0.15 | +12% | **agrees** | sim peak includes the impact at speed; spec is quasi-static (`results/thresholds.json`) |
+| Drive torque per wheel for a 6 mm square edge (N-m) | 0.162 | 0.188 | +16% | **disagrees** | sim peak includes the impact at speed; spec is quasi-static (`results/thresholds.json`) |
+| Drive torque per wheel for a 8 mm square edge (N-m) | 0.184 | 0.224 | +22% | **disagrees** | sim peak includes the impact at speed; spec is quasi-static (`results/thresholds.json`) |
 | Slope: first failure (slip, yaw or lift) on the tilt table, any pose and direction, friction 0.5 to 1.5 (deg) | 7 | 14 | +100% | **agrees** | spec = the IMU slope at which the spine stops and sits; failure is 2.0x that (`results/tilt.json`) |
 | Side tip angle, sit, static, from the simulated centre of mass and contacts (deg) | 22.7 | 30.2 | +33% | **disagrees** | rigid-body check; tyre-tail tipping line (in sit the servo-held arms keep the tyres loaded, the spec takes the pads) (`results/tilt.json`) |
 | Side tilt, sit, contact centres: first failure on the tilt table (deg) | 22.7 | 24.4 | +8% | **agrees** | failure mode: yaw slip (uphill tyre slides, omni tail swings); floor friction 1.5, wheels locked (`results/tilt.json`) |
@@ -158,18 +158,19 @@ unverified). Measure on a force plate before any knock ships.
 
 - **Thresholds.** At 0.20 and 0.25 m/s the robot climbed 4, 6 and 8 mm square edges and the 8 mm rounded
   hump with the 0.25 N-m motor figure; creeping at 0.05 m/s it climbed 6 mm. Simulated edge torques are
-  10 to 20% above the quasi-static table because they include the impact.
+  12 to 22% above the quasi-static table because they include the impact.
 - **Neck.** Static torques agree (N1 0.504 vs 0.488, N2 0.238 vs 0.224, margin 2.92 vs 3.01). The N1
   torque at the neutral S-pose is now stated from the model (0.03 N-m; simulated 0.032).
 - **Wade.** Ready stance, squat and double-support tip angles agree. No walking was simulated and no
   walking policy has been trained.
 
-## Remaining disagreements (7), and why each stays
+## Remaining disagreements (8 rows), and why each stays
 
 1. *Cliff, 0.35 m/s nominal (2.4 vs -3.6 mm).* Revision A comparison row; 0.35 m/s is no longer allowed.
 2. *Knock, revision A method (8 vs 32.3 N).* Revision A comparison row; the revision B rows agree.
-3. *Drive torque at an 8 mm square edge (0.186 vs 0.224 N-m, +20%).* The spec figure is quasi-static;
-   the model adds the impact at speed. 8 mm square is not a rated threshold.
+3. *Drive torque at 6 and 8 mm square edges (0.162 vs 0.188 and 0.184 vs 0.224 N-m, +16% and +22%).*
+   The spec figures are quasi-static at the revision B mass; the model adds the impact at speed. The
+   model still climbs 6 mm with the 0.25 N-m motor figure; 8 mm square is not a rated threshold.
 4. *Side tip angle, sit, static (22.7 vs 30.2 deg).* The spec takes the tipping line through the front
    pads; in the model the servo-held arms keep the tyres loaded when sitting, so it tips about the wider
    tyre-tail line. The spec figure is the conservative one and is kept.

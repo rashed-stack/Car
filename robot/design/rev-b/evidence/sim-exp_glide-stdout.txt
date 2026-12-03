@@ -1,4 +1,4 @@
-== sit_stand (2.6 s wall)
+== sit_stand (2.9 s wall)
    Stand pitch (deg)                                                      spec 7.01       sim 6.88       -2% agrees
    Tall pitch (deg)                                                       spec 12.8       sim 12.7       -1% agrees
    Hip static torque standing (N-m)                                       spec 0.261      sim 0.229      -12% agrees
@@ -11,16 +11,16 @@
    Rise at collar, tall (mm)                                              spec 28.3       sim 28.1       -1% agrees
    Sit to stand time (s)                                                  spec None       sim 0.436       not comparable
 == glide20 (0.9 s wall)
-   Wheel torque, hard-floor acceleration at 0.6 m/s2 (N-m per wheel)      spec 0.041      sim 0.0413     +1% agrees
+   Wheel torque, hard-floor acceleration at 0.6 m/s2 (N-m per wheel)      spec 0.04       sim 0.0413     +3% agrees
    Glide 0.20 m/s: speed tracking error (m/s)                             spec None       sim -0.00383    not comparable
-== glide25 (0.9 s wall)
-   Wheel torque, hard-floor acceleration at 0.6 m/s2 (N-m per wheel)      spec 0.041      sim 0.0414     +1% agrees
+== glide25 (0.6 s wall)
+   Wheel torque, hard-floor acceleration at 0.6 m/s2 (N-m per wheel)      spec 0.04       sim 0.0414     +4% agrees
    Glide 0.25 m/s: speed tracking error (m/s)                             spec None       sim -0.00582    not comparable
    Wheel speed needed at the 0.25 m/s top speed (rpm)                     spec 66.3       sim 66.3       +0% agrees
 == turn (0.8 s wall)
    Tail swing speed at the 90 deg/s yaw cap (m/s)                         spec 0.251      sim 0.249      -1% agrees
    Turn on the spot 360 deg: final heading error (deg)                    spec None       sim -0.486      not comparable
-== brake (11.7 s wall)
+== brake (11.1 s wall)
    Stop distance from 0.20 m/s incl. 20 ms reaction (mm)                  spec 14         sim 14.2       +2% agrees
    Stop distance from 0.35 m/s incl. 20 ms reaction (mm)                  spec 37.6       sim 39.4       +5% agrees
    Pitch-over (tail lift) deceleration, standing, quasi-static (m/s2)     spec 5.98       sim 5.63       -6% agrees
@@ -30,16 +30,16 @@
    Planned stop from 0.25 m/s with the brake rate ramped over 0.2 s (mm)  spec None       sim 42.8        not comparable
    Hardest stop the motors can make from 0.35 m/s, spec 0.25 N-m placehol spec None       sim 4.64        not comparable
    Braking at 2.0 m/s2 from 0.35: tail load kept (fraction of static)     spec None       sim 0.48        not comparable
-== thresholds (18.9 s wall)
-   Square edge 4 mm at 0.20 and 0.35 m/s                                  spec rated      sim climbs (spec motor)  agrees
-   Square edge 6 mm at 0.20 and 0.35 m/s                                  spec rated      sim climbs (spec motor)  agrees
-   Square edge 8 mm at 0.20 and 0.35 m/s                                  spec not rated  sim climbs (spec motor)  agrees (exceeds rating)
-   Rounded edge 8 mm at 0.20 and 0.35 m/s                                 spec rated      sim climbs (spec motor)  agrees
+== thresholds (18.5 s wall)
+   Square edge 4 mm at 0.20 and 0.25 m/s                                  spec rated      sim climbs (spec motor)  agrees
+   Square edge 6 mm at 0.20 and 0.25 m/s                                  spec rated      sim climbs (spec motor)  agrees
+   Square edge 8 mm at 0.20 and 0.25 m/s                                  spec not rated  sim climbs (spec motor)  agrees (exceeds rating)
+   Rounded edge 8 mm at 0.20 and 0.25 m/s                                 spec rated      sim climbs (spec motor)  agrees
    Highest square edge climbed at a 0.05 m/s creep, spec motor (mm)       spec None       sim 6           not comparable
-   Drive torque per wheel for a 4 mm square edge (N-m)                    spec 0.136      sim 0.15       +10% agrees
-   Drive torque per wheel for a 6 mm square edge (N-m)                    spec 0.164      sim 0.188      +15% agrees
-   Drive torque per wheel for a 8 mm square edge (N-m)                    spec 0.186      sim 0.224      +20% disagrees
-== tilt (18.5 s wall)
+   Drive torque per wheel for a 4 mm square edge (N-m)                    spec 0.134      sim 0.15       +12% agrees
+   Drive torque per wheel for a 6 mm square edge (N-m)                    spec 0.162      sim 0.188      +16% disagrees
+   Drive torque per wheel for a 8 mm square edge (N-m)                    spec 0.184      sim 0.224      +22% disagrees
+== tilt (19.0 s wall)
    Slope: first failure (slip, yaw or lift) on the tilt table, any pose a spec 7          sim 14         +100% agrees
    Side tip angle, sit, static, from the simulated centre of mass and con spec 22.7       sim 30.2       +33% disagrees
    Side tilt, sit, contact centres: first failure on the tilt table (deg) spec 22.7       sim 24.4       +8% agrees
@@ -53,7 +53,7 @@
    Side tilt, tall, contact centres: first failure on the tilt table (deg spec 23.3       sim 20.1       -14% agrees
    Side tip angle, tall, full tyre and pad width (deg)                    spec None       sim 23.1        not comparable
    Rear (nose-up) tip angle, tall (deg)                                   spec None       sim 28.2        not comparable
-== cliff (68.9 s wall)
+== cliff (71.1 s wall)
    Edge stop at the revision B speed rules, every approach, nominal and w spec stops on the desk sim stops on the desk in every case  agrees
    Wheel axle to desk edge, square-on stop from 0.20 m/s, cliff sensors o spec 25.9       sim 25.9       +0% agrees
    Wheel axle to desk edge, square-on stop from 0.35 m/s, cliff sensors o spec 2.4        sim -3.62      -251% disagrees
@@ -61,9 +61,9 @@
    Edge margin, worst case reversing at the reverse cap (mm)              spec 10         sim 10.1       +1% agrees
    Edge margin, worst case at the floor-confirmed cap with the depth-sens spec 15         sim 25.5       +70% agrees
    Edge margin at the floor-confirmed cap (0.25 m/s) if the depth sensor  spec 10         sim 17.5       +75% agrees
-== neck (1.2 s wall)
+== neck (1.1 s wall)
    Fast nod while gliding: body pitch disturbance (deg)                   spec None       sim 0.0856      not comparable
-== knock (3.0 s wall)
+== knock (2.4 s wall)
    Knock, revision A method (N1 at 150 deg/s, 0.48 N-m cap, model contact spec 8          sim 32.3       +304% disagrees
    Knock (rev B): held force at the bill tip (N)                          spec 8          sim 6.45       -19% agrees
    Knock (rev B): impact peak at the final-approach speed, soft cap (N)   spec 12         sim 6.47       -46% agrees

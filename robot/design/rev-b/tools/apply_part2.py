@@ -271,10 +271,10 @@ def after_totals(S):
         "stop_and_sit_deg": 7, "persistence_ms": 500,
         "rule": ("Floor slope measured by the IMU (any direction) above 7 degrees for 0.5 s: stop, sit, refuse travel and standing until the slope "
                  "is under 6 degrees. The day-one rating stays 5 degrees"),
-        "first_failure_simulated_deg": ts.get("first_failure_any_deg"),
+        "first_failure_simulated_deg": round(ts["first_failure_any_deg"], 1) if ts.get("first_failure_any_deg") else None,
         "basis": ("On the simulated tilt table the first failure is not a tip but a slide: the uphill tyre unloads and slides and the robot yaws "
                   "downhill about the omni tail wheel, from %s degrees (tall pose, side slope, floor friction 0.5; %s degrees standing with "
-                  "friction 1.5). The rule leaves a factor of 2 to that" % (ts.get("first_failure_any_deg"), ts.get("first_failure_side_stand_1.5_deg")))}
+                  "friction 1.5). The rule leaves a factor of 2 to that" % (round(ts.get("first_failure_any_deg", 0), 1), round(ts.get("first_failure_side_stand_1.5_deg", 0), 1)))}
 
     # ---- D5 protocol decisions carried into the spec (protocol/SPEC_ISSUES, firmware/SPEC_ISSUES, brain/SPEC_ISSUES A)
     hb = SL["brain_heartbeat"]

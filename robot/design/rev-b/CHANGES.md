@@ -100,7 +100,7 @@ Commands, run from `design/rev-b/` (Python for the simulation and CAD: the proje
 | Glide experiments | `cd sim && python exp_glide.py` | every experiment ran (`evidence/sim-exp_glide-stdout.txt`, `evidence/sim-results/*.json`) |
 | Wade experiments | `cd sim && python exp_wade.py`; `python wade_rl/smoke_test.py 1500` | ran; smoke test ran (no policy trained) |
 | Sim tests | `cd sim && python -m pytest -q tests` | 15 passed |
-| Claim table | `cd sim && python make_report.py` | 78 rows: 51 agree, 19 not comparable, 1 exceeds rating, 7 disagree (`evidence/sim-claims-table.md`; each disagreement is explained below). Revision A spec in the same model: 36 agree, 15 disagree |
+| Claim table | `cd sim && python make_report.py` | 78 rows: 50 agree, 19 not comparable, 1 exceeds rating, 8 disagree (`evidence/sim-claims-table.md`; each disagreement is explained below). Revision A spec in the same model: 36 agree, 15 disagree |
 | Sim figures into the spec | `python3 tools/collect_sim.py && python3 tools/apply_spec.py` | `tools/sim_measured.json` |
 | Prose | `python3 tools/make_master.py` | `MASTER_SPEC.md` (revision B) |
 | Budgets | `python3 budgets.py --save` | RESULT: PASS, 0 failures, 3 warnings (`evidence/budgets-report.txt`). The prose checks now read revision B's own MASTER_SPEC.md and are FAIL-level; all pass. The 3 warnings are the same as revision A (Wade over brief 02's 2.5 kg guidance; STS3250 at 12.6 V unconfirmed; the bill hides the camera's view below 12 degrees) |
@@ -166,9 +166,11 @@ Same package codes as part 1: **cad**, **drw**, **sim**, **proto**, **brain**, *
 
 ### Simulation rows that still disagree, and why each stays
 
+Eight rows (seven sources).
+
 1. **Wheel axle to desk edge from 0.35 m/s, cliff sensors only, nominal** (spec 2.4 mm, sim -3.6 mm). A revision A comparison row: 0.35 m/s is no longer a permitted speed (D1c).
 2. **Knock, revision A method** (spec 8 N, sim 32.3 N). A revision A comparison row; the revision B knock rows agree (D2a).
-3. **Drive torque at an 8 mm square edge** (spec 0.184 N-m after D3h, sim 0.224 N-m). The spec figure is quasi-static; the model drives into the edge at speed and includes the impact. 8 mm square is not a rated threshold (rating: 6 mm square, 8 mm rounded), and the 4 and 6 mm rows agree.
+3. **Drive torque at a 6 mm and an 8 mm square edge** (spec 0.162 and 0.184 N-m after D3h, sim 0.188 and 0.224 N-m, +16% and +22%). The spec figures are quasi-static (wheel load x lever, the closed form); the model drives into the edge at 0.20 and 0.25 m/s and includes the impact. The 6 mm row agreed (+15%) against revision A's 0.164, which was computed for the heavier 2.54 kg; D3h corrects the closed form to the revision B mass rather than tuning it to the model. The robot still climbs 6 mm in the model with the 0.25 N-m motor figure, and the bench gate (at least 0.25 N-m for 2 s) covers 0.188. 8 mm square is not a rated threshold.
 4. **Side tip angle sitting, static** (spec 22.7 deg, sim 30.2 deg). The spec takes the tipping line through the front pads; in the model the servo-held arms keep the tyres loaded when sitting, so it tips about the wider tyre-tail line. The spec figure is the conservative one and is kept.
 5. **Side tilt standing, first failure on the tilt table** (spec 26.0 deg, sim 21.8 deg at friction 1.5). The model fails by sliding and yawing before it tips; the spec figure is a tip angle. The slope rule (D3c, 7 deg) is set from the sliding failure.
 6. **Wade single-leg rig, knee static torque at 90 deg** (spec 1.20 N-m, sim 0.87 N-m). The spec puts the whole one-leg load on the knee; on the rig the hip and ankle share it. The spec figure is conservative and is kept.

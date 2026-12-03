@@ -1,0 +1,52 @@
+Trial of APPLY.md steps 4 and 5 on scratch copies (nothing outside design/rev-b was changed).
+Inputs: design/rev-b/spec.json and design/rev-b/MASTER_SPEC.md; a copy of robot/protocol; robot/firmware built out of source
+against that protocol copy. Date 2026-12-03.
+
+1. protocol: python3 gen_limits.py --spec rev-b/spec.json --prose rev-b/MASTER_SPEC.md --out limits.json
+   -> wrote limits.json: 8 joints, 27 motion fields, 30 decisions, 1 spec inconsistency (sit-to-stand time read from prose)
+   Differences against the current robot/protocol/limits.json:
+     joints N1 {'hard_max_cdeg': (8500, 7500), 'max_cdeg': (8300, 7300), 'rest_cdeg': (-1500, -1330)}
+     joints N2 {'hard_max_cdeg': (12000, 9000), 'max_cdeg': (11800, 8800), 'rest_cdeg': (3000, 2530)}
+     joints H2 {'hard_max_cdeg': (4000, 3500), 'hard_min_cdeg': (-4500, -3000), 'max_cdeg': (3800, 3300), 'min_cdeg': (-4300, -2800)}
+     joints H3 {'hard_max_cdeg': (3000, 2000), 'hard_min_cdeg': (-3000, -2000), 'max_cdeg': (2800, 1800), 'min_cdeg': (-2800, -1800)}
+     joints HL {'hard_min_cdeg': (-2000, -1400), 'min_cdeg': (-1800, -1200), 'speed_cap_dps': (90, 60)}
+     joints HR {'hard_min_cdeg': (-2000, -1400), 'min_cdeg': (-1800, -1200), 'speed_cap_dps': (90, 60)}
+     .motion.cliff_trigger_dmm [440, 684, 901, 440, 418, 398] -> [440, 684, 882, 440, 418, 400]
+     .motion.wheel_speed_fwd_confirmed_mm_s 350 -> 250
+     .motion.wheel_speed_rev_mm_s 100 -> 50
+     .poses.body_pitch_cdeg.stand 700 -> 701
+     .poses.body_pitch_cdeg.tall 1330 -> 1276
+     .poses.hips.spec_tall_cdeg 3500 -> 3300
+     .poses.knock_cdeg [8300, 4500, 0, -4000, 0, 0] -> [7300, 4500, 0, -2800, 0, 0]
+     .poses.neck_rest_cdeg [-1500, 3000, 0, 0, 0, 0] -> [-1330, 2530, 0, 0, 0, 0]
+     .reflex.worst_case_reflex_sit_ms 1133 -> 1083
+     .source.date 2026-12-01 -> 2026-12-03
+     .wheel_modes.forward_floor_confirmed.speed_mm_s 350 -> 250
+     .wheel_modes.reverse.speed_mm_s 100 -> 50
+   Note: poses.knock_cdeg is still built from revision A's prose rule (N1 at its limit, N2 45, H2 at -40 or its minimum);
+   gen_limits.py must read expressive_poses_deg.knock instead (N1 72, N2 52, H2 32).
+   gen_messages.py and gen_vectors.py: wrote 27 messages, 163 vectors.
+   pytest tests: 5 failed, 202 passed in 0.83s
+     FAILED tests/test_codec.py::test_little_endian_and_signed_fields - ValueError...
+     FAILED tests/test_docs.py::test_every_quoted_limit_matches_limits_json - Asse...
+     FAILED tests/test_docs.py::test_other_quoted_numbers - assert [44.0, 68.4, .....
+     FAILED tests/test_generators.py::test_motion_limits_match_spec - assert 250 =...
+     FAILED tests/test_generators.py::test_link_rates_and_bodies - assert (3300 ==...
+   Each failure is a revision A number written into a test or into PROTOCOL.md (350 mm/s, hip 35 deg, tall floor distance 90.1,
+   a 290 mm/s test frame above the new 250 catalogue range).
+
+2. firmware: cmake -S robot/firmware -B build -DRISHA_PROTOCOL_DIR=<trial protocol> -DRISHA_SANITIZE=OFF; build; ctest
+   -> built; 88% tests passed, 9 tests failed out of 78
+  	  8 - test_vectors.k8_limits_crc32 (Failed)
+  	 12 - test_link.s4_hello_ack_report_and_version (Failed)
+  	 28 - test_safety.thermal_sit_aborts_and_sits (Failed)
+  	 30 - test_safety.wheel_speed_capped_without_floor_confirmation (Failed)
+  	 31 - test_safety.wheel_speed_floor_confirmed_cap (Failed)
+  	 32 - test_safety.wheel_reverse_capped (Failed)
+  	 48 - test_safety.heartbeat_loss_sits_within_1500ms_from_tall (Failed)
+  	 74 - test_state_machine.table_holds_every_tick_and_transition_coverage (Failed)
+  	 78 - test_soak.soak_one_hour_random_valid_commands (Failed)
+   Causes: limits CRC constants in test_vectors and test_link (expected to change); wheel tests and the brain-lost test
+   assume 350 and 100 mm/s; the invariant checker caps hip speed at the thermal SLOW value (60 x 0.5 = 30 deg/s) while
+   reflex sits run at 45 deg/s (first violation: joint 6 (HL) moved 22 cdeg in one 5 ms tick, cap 16) - the spec says
+   reflex sits are not slowed (safety_limits.brain_heartbeat.reflex_sits_and_thermal_slow), so the checker must exempt them.

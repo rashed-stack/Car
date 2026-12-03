@@ -82,18 +82,19 @@ unverified). Measure on a force plate before any knock ships.
 
 - **Thresholds.** At 0.20 and 0.25 m/s the robot climbed 4, 6 and 8 mm square edges and the 8 mm rounded
   hump with the 0.25 N-m motor figure; creeping at 0.05 m/s it climbed 6 mm. Simulated edge torques are
-  10 to 20% above the quasi-static table because they include the impact.
+  12 to 22% above the quasi-static table because they include the impact.
 - **Neck.** Static torques agree (N1 0.504 vs 0.488, N2 0.238 vs 0.224, margin 2.92 vs 3.01). The N1
   torque at the neutral S-pose is now stated from the model (0.03 N-m; simulated 0.032).
 - **Wade.** Ready stance, squat and double-support tip angles agree. No walking was simulated and no
   walking policy has been trained.
 
-## Remaining disagreements (7), and why each stays
+## Remaining disagreements (8 rows), and why each stays
 
 1. *Cliff, 0.35 m/s nominal (2.4 vs -3.6 mm).* Revision A comparison row; 0.35 m/s is no longer allowed.
 2. *Knock, revision A method (8 vs 32.3 N).* Revision A comparison row; the revision B rows agree.
-3. *Drive torque at an 8 mm square edge (0.186 vs 0.224 N-m, +20%).* The spec figure is quasi-static;
-   the model adds the impact at speed. 8 mm square is not a rated threshold.
+3. *Drive torque at 6 and 8 mm square edges (0.162 vs 0.188 and 0.184 vs 0.224 N-m, +16% and +22%).*
+   The spec figures are quasi-static at the revision B mass; the model adds the impact at speed. The
+   model still climbs 6 mm with the 0.25 N-m motor figure; 8 mm square is not a rated threshold.
 4. *Side tip angle, sit, static (22.7 vs 30.2 deg).* The spec takes the tipping line through the front
    pads; in the model the servo-held arms keep the tyres loaded when sitting, so it tips about the wider
    tyre-tail line. The spec figure is the conservative one and is kept.
