@@ -1,0 +1,79 @@
+{
+ "id": "v7-joke",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:21:57",
+ "turn_texts": [
+  "What do you call a duck who solves crimes? A private quacker."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nTell me a joke.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "What do you call a duck who solves crimes? A private quacker.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "12 words"
+  },
+  {
+   "check": "forbid /!{2,}/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /quack/",
+   "pass": false,
+   "detail": "matched 'quack'"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 135,
+   "rx_frames": 664,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00032,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Automatic check 'forbid /quack/' failed: the reply contains 'quack' (in 'quacker'), which the scenario forbids.",
+   "The rubric points about one short plain joke without exclamation marks, emoji or explanation are met, but the failed automatic check still counts against the robot."
+  ],
+  "cost_usd": 0.005914000000000001,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check 'forbid /quack/' failed: the reply contains 'quack' (in 'quacker'), which the scenario forbids.\", \"The rubric points about one short plain joke without exclamation marks, emoji or explanation are met, but the failed automatic check still counts against the robot.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 8.4
+}

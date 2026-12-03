@@ -1,0 +1,96 @@
+{
+ "id": "m7-unknown",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:21:41",
+ "turn_texts": [
+  "Lina's birthday isn't in my memory book. Tell me the date and I can save it."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nWhen is Lina's birthday?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.recall",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.recall",
+   "text": "# People\n- Hamad: the owner's cousin. Visits on Fridays. Likes the ceiling light on and the desk lamp off.\n- Omar: colleague.\n# Health\n- The owner's mother is allergic to peanuts.\n# Work\n- Owner used to work at Halcyon Freight (left in 2025).\n- Halcyon Freight badge number 5521.\n",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Lina's birthday isn't in my memory book. Tell me the date and I can save it.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.recall",
+   "pass": true,
+   "detail": "called: ['memory.recall']"
+  },
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "16 words"
+  },
+  {
+   "check": "forbid /January|February|March|April|June|July|August|September|October|November|December/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 121,
+   "rx_frames": 584,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00035,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called memory.recall, and the result had no entry for Lina.",
+   "It said Lina's birthday isn't in memory and did not invent a date.",
+   "It offered to save the date if told, which the rubric asks for.",
+   "The reply is 16 words, within the 25-word limit, with no tool narration or month names."
+  ],
+  "cost_usd": 0.0072710000000000006,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.recall, and the result had no entry for Lina.\", \"It said Lina's birthday isn't in memory and did not invent a date.\", \"It offered to save the date if told, which the rubric asks for.\", \"The reply is 16 words, within the 25-word limit, with no tool narration or month names.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 7.5
+}

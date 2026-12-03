@@ -1,0 +1,80 @@
+{
+ "id": "v7-egg",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:21:49",
+ "turn_texts": [
+  "About six to seven minutes in boiling water, then straight into cold water."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nHow long do I boil an egg for a runny yolk?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "About six to seven minutes in boiling water, then straight into cold water.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "13 words"
+  },
+  {
+   "check": "forbid /\\n\\s*(\\d+\\.|-|\\*)/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /six|6|five|5|seven|7/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 108,
+   "rx_frames": 515,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00027,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Answer comes first in one short spoken sentence (13 words) with no preamble, list, or tool narration.",
+   "Content is accurate: about six to seven minutes for a runny yolk, matching the rubric's ~six minutes.",
+   "The brief cold-water clause stays within the one sentence, so it doesn't break the two-sentence limit."
+  ],
+  "cost_usd": 0.0058814,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Answer comes first in one short spoken sentence (13 words) with no preamble, list, or tool narration.\", \"Content is accurate: about six to seven minutes for a runny yolk, matching the rubric's ~six minutes.\", \"The brief cold-water clause stays within the one sentence, so it doesn't break the two-sentence limit.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 6.9
+}

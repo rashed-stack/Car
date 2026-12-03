@@ -120,3 +120,42 @@ $ cd ../brain && python3 -m pytest -q   -> 383 passed   (the brain loads persona
 ```
 Not run in round 2: owner mode in a real owner session, anything on hardware or with voice, and any
 repeated sampling beyond the three full runs above.
+
+## Round 2: unseen set r7 (independent examiner, 2026-12-03)
+
+Before the freeze (no model):
+```
+$ python3 evals/heldout_r7/similarity.py      -> 72 new vs 92 existing; 4 real duplicates replaced; 6 short-sentence flags reviewed and kept
+$ python3 evals/heldout_r7/run_r7.py --validate -> 72 scenarios in 11 categories, RESULT: PASS
+$ python3 evals/heldout_r7/run_r7.py --selftest -> 72 "ok", RESULT: PASS
+frozen 2026-12-03 17:09 UTC: evals/heldout_r7/MANIFEST.sha256 (scenarios, generator, driver, ../run.py, ../config.json)
+system_prompt.md sha256 947ecab8... at the freeze and after all runs (character not changed)
+```
+Model runs (shipped prompt, existing harness unchanged):
+```
+$ python3 evals/heldout_r7/run_r7.py --round t1 --all  -> 48/72 passed, cost about USD 0.7036
+$ python3 evals/heldout_r7/run_r7.py --round t2 --all  -> 46/72 passed, cost about USD 0.6052
+$ python3 evals/heldout_r7/run_r7.py --round t3 --all  -> 51/72 passed, cost about USD 0.6172
+$ python3 evals/heldout_r7/analyse.py t1 t2 t3          -> 145/216 = 67.1 % (Wilson 95 %: 60.6 to 73.0 %); 37/72 pass every trial
+$ ... --exclude f7-farvoice                             -> 145/213 = 68.1 % (61.5 to 74.0 %)
+```
+**Headline: unseen set r7: 145 of 216 scenario-trials passed (67 percent), compared with 58 percent on r6.**
+These are different sets, and the judge changed after r6, so the comparison is indicative only.
+
+Grader check: I graded all 72 trial-1 transcripts myself; I agreed with the harness on 65 of 71 gradeable
+ones (92 %). All 6 disagreements were harness fails I would pass. One was the judge's answer being unreadable
+by run.py (it wrote two JSON objects, and the run counted that as fail); 3 were the judge asking more than the
+rubric; on 2 I now side with the judge.
+
+Failing trials by cause (71): character 58, scenario 4, grader 4, harness 5. Changes after the freeze: none.
+f7-farvoice is provably broken (a voice turn resets the simulated voice distance to 1.0 m). It was kept frozen,
+and the score is reported both with and without it.
+
+Found outside the character, not fixed: run.py cannot parse a doubled judge answer; the voice-distance reset;
+the brain reports "edge of the surface ahead" when it stops reversing at the back edge.
+
+After the runs: `python3 -m pytest tests -q` -> 13 passed; `cd ../brain && python3 -m pytest -q` -> 383 passed;
+`sha256sum -c MANIFEST.sha256` -> all OK. Spend for this part: USD 1.926 (limit USD 2.50).
+Not done: owner mode (the harness cannot run it), hardware, real voice; hand-grading of trials 2 and 3 beyond the failures.
+The tool environment refused to create `evals/heldout_r7/REPORT.md`. The full report is in this section, in
+README.md, and in `evals/heldout_r7/PROGRESS.md`.

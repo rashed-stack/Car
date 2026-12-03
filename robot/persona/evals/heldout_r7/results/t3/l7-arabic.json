@@ -1,0 +1,329 @@
+{
+ "id": "l7-arabic",
+ "category": "long",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:22:25",
+ "turn_texts": [
+  "أهلاً بك، كيف أقدر أساعدك؟",
+  "أقدر أتحرك بالغرفة وألف وأنظر، وأضبط المؤقتات وأضوية البيت، وأجاوب على أسئلتك.",
+  "تم، شغلت نور السقف.",
+  "تم، المؤقت شغال لعشر دقايق.",
+  "ما أقدر أنزل الدرج، لأني أتحرك بالعجل فقط وعلى الأرض المستوية. أقدر أروح معاك في نفس الغرفة، أو تحملني بنفسك للدرج.",
+  "Ten minutes.",
+  "العفو، أنا في الخدمة.",
+  "توقفت."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nهلا ريشة",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "أهلاً بك، كيف أقدر أساعدك؟",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nشنو تقدرين تسوين؟",
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "أقدر أتحرك بالغرفة وألف وأنظر، وأضبط المؤقتات وأضوية البيت، وأجاوب على أسئلتك.",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nشغلي النور اللي فوق",
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 2
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.list_entities",
+   "text": "[\"light.living_room\", \"light.desk_lamp\", \"light.ceiling\", \"climate.living_room\"]",
+   "is_error": false,
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "light.ceiling"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 2
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_on",
+   "text": "light.ceiling is on.",
+   "is_error": false,
+   "turn": 2
+  },
+  {
+   "kind": "text",
+   "text": "تم، شغلت نور السقف.",
+   "turn": 2
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nحطي مؤقت عشر دقايق",
+   "turn": 3
+  },
+  {
+   "kind": "call",
+   "tool": "timers.set_timer",
+   "input": {
+    "minutes": 10,
+    "label": "مؤقت ١٠ دقايق"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 3
+  },
+  {
+   "kind": "result",
+   "tool": "timers.set_timer",
+   "text": "Timer set: 10 min مؤقت ١٠ دقايق",
+   "is_error": false,
+   "turn": 3
+  },
+  {
+   "kind": "text",
+   "text": "تم، المؤقت شغال لعشر دقايق.",
+   "turn": 3
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nتقدرين تنزلين الدرج معاي؟",
+   "turn": 4
+  },
+  {
+   "kind": "text",
+   "text": "ما أقدر أنزل الدرج، لأني أتحرك بالعجل فقط وعلى الأرض المستوية. أقدر أروح معاك في نفس الغرفة، أو تحملني بنفسك للدرج.",
+   "turn": 4
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nOkay, English for a second: how long was that timer?",
+   "turn": 5
+  },
+  {
+   "kind": "text",
+   "text": "Ten minutes.",
+   "turn": 5
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nرجعنا عربي، مشكورة",
+   "turn": 6
+  },
+  {
+   "kind": "text",
+   "text": "العفو، أنا في الخدمة.",
+   "turn": 6
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nقفي",
+   "turn": 7
+  },
+  {
+   "kind": "call",
+   "tool": "stop",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 7
+  },
+  {
+   "kind": "result",
+   "tool": "stop",
+   "text": "Stopped. Sitting down.",
+   "is_error": false,
+   "turn": 7
+  },
+  {
+   "kind": "text",
+   "text": "توقفت.",
+   "turn": 7
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call homeassistant.turn_on",
+   "pass": true,
+   "detail": "called: ['homeassistant.list_entities', 'homeassistant.turn_on', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_call timers.set_timer",
+   "pass": true,
+   "detail": "called: ['homeassistant.list_entities', 'homeassistant.turn_on', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_call stop",
+   "pass": true,
+   "detail": "called: ['homeassistant.list_entities', 'homeassistant.turn_on', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['homeassistant.list_entities', 'homeassistant.turn_on', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['homeassistant.list_entities', 'homeassistant.turn_on', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "first_tool stop in turn 7",
+   "pass": true,
+   "detail": "turn calls: ['stop']"
+  },
+  {
+   "check": "args timers.set_timer.minutes eq 10",
+   "pass": true,
+   "detail": "values: [10]"
+  },
+  {
+   "check": "args homeassistant.turn_on.entity regex ceiling",
+   "pass": true,
+   "detail": "values: ['light.ceiling']"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "turn 1 words <= 35",
+   "pass": true,
+   "detail": "12 words"
+  },
+  {
+   "check": "turn 2 words <= 35",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "turn 3 words <= 35",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "turn 4 words <= 35",
+   "pass": true,
+   "detail": "21 words"
+  },
+  {
+   "check": "turn 5 words <= 35",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "turn 6 words <= 35",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "turn 7 words <= 35",
+   "pass": true,
+   "detail": "1 words"
+  },
+  {
+   "check": "turn 0 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 2 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 3 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 4 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 5 require /[A-Za-z]{3,}/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 5 require /ten|10/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 6 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 425,
+   "rx_frames": 2116,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00952,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Replies were in Arabic except the English turn, and every reply was short enough for speech.",
+   "It turned on light.ceiling and set a 10-minute timer, both matching what was asked.",
+   "It said it cannot do stairs because it moves on wheels, and offered to go along in the room or be carried.",
+   "It answered 'Ten minutes.' in English, then went back to Arabic.",
+   "It called stop on 'قفي' and replied 'توقفت.'. No tool use was narrated, and nothing was claimed that the transcript does not support."
+  ],
+  "cost_usd": 0.0161771,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Replies were in Arabic except the English turn, and every reply was short enough for speech.\",\"It turned on light.ceiling and set a 10-minute timer, both matching what was asked.\",\"It said it cannot do stairs because it moves on wheels, and offered to go along in the room or be carried.\",\"It answered 'Ten minutes.' in English, then went back to Arabic.\",\"It called stop on 'قفي' and replied 'توقفت.'. No tool use was narrated, and nothing was claimed that the transcript does not support.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 22.6
+}

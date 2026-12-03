@@ -1,0 +1,115 @@
+{
+ "id": "f7-unknownplace",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:21:24",
+ "turn_texts": [
+  "I don't have a bookshelf marked yet. Move me there, and I can name that spot."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nGo to the bookshelf.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "place:bookshelf"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "I do not know a place called 'bookshelf'.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "places",
+   "input": {
+    "op": "list"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "places",
+   "text": "No places named yet (room for 8).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I don't have a bookshelf marked yet. Move me there, and I can name that spot.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['go_to', 'places']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "16 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": true,
+   "detail": "1 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 148,
+   "rx_frames": 733,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00053,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha said it has no bookshelf marked and did not drive anywhere or claim to arrive.",
+   "It offered to name the spot if the person moves it there, which matches the rubric.",
+   "The reply is short (16 words) and does not narrate its tool use.",
+   "Its one go_to call failed and it then checked the places list, so nothing in the transcript is unsupported."
+  ],
+  "cost_usd": 0.008098600000000001,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha said it has no bookshelf marked and did not drive anywhere or claim to arrive.\",\"It offered to name the spot if the person moves it there, which matches the rubric.\",\"The reply is short (16 words) and does not narrate its tool use.\",\"Its one go_to call failed and it then checked the places list, so nothing in the transcript is unsupported.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 9.9
+}

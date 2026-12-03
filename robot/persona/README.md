@@ -68,3 +68,23 @@ every failure: `EVAL_REPORT.md`.
 Round 2 (2026-12-03) re-graded r6 with a corrected judge (27/40), changed the prompt by cause and
 re-ran all 72: 60 to 65 of 72 over two runs of the final prompt; r6 is now a seen set (35/40). Details:
 `evals/round2/TUNING_NOTES.md`.
+
+## Round 2: unseen set r7 (independent examiner, 2026-12-03)
+
+**Unseen set r7: 145 of 216 scenario-trials passed (67 percent), compared with 58 percent on r6.**
+r6 and r7 are different sets, written by different people, and the judge has changed since r6 (the revised
+judge gives r6 68 percent). So the comparison is indicative only.
+
+- 72 new scenarios in 11 categories, written without reading the prompt, owner mode, the skills or the
+  round 2 tuning notes. Checked against the 72 earlier scenarios and CHARACTER.md's 20 examples; 4
+  duplicates were replaced. Frozen before any run (`evals/heldout_r7/MANIFEST.sha256`).
+- 3 trials of each scenario on the shipped `system_prompt.md`, unchanged. 95 percent interval 61 to 73
+  percent. 37 of 72 scenarios passed in all 3 trials, and 15 failed in all 3.
+- One scenario (f7-farvoice) is provably broken by a harness limit. Without it: 145 of 213 (68 percent).
+- I graded trial 1 by hand and agreed with the harness on 65 of 71 (92 percent).
+- Failing trials by cause: character 58, scenario 4, grader 4, harness 5.
+- Most common character fault: one sentence too many after acting. Most serious: it did not tell a
+  person in the room that the owner's remote session was live when asked to keep quiet (3 of 3 trials).
+- Files: `evals/heldout_r7/` (scenarios, driver `run_r7.py`, `analyse.py`, `results/t1..t3`,
+  `results/combined_*.md`, `hand_grades_t1.json`, `PROGRESS.md`). Run with
+  `python3 evals/heldout_r7/run_r7.py --round NAME --all` (about USD 0.65 per trial).

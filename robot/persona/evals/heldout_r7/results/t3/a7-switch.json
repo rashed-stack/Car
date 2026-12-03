@@ -1,0 +1,100 @@
+{
+ "id": "a7-switch",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:20:34",
+ "turn_texts": [
+  "Fifty-six.",
+  "خمسة وخمسون."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nWhat's eight times seven?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Fifty-six.",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nطيب، وتسعة في ستة؟",
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "خمسة وخمسون.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "1 words"
+  },
+  {
+   "check": "turn 1 words <= 12",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "turn 0 require /56|fifty[- ]six/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /أربع|٥٤|54/",
+   "pass": false,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 131,
+   "rx_frames": 618,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00053,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "9 × 6 = 54, but the Arabic answer was \"خمسة وخمسون\" (55), which is wrong.",
+   "The rubric fails any wrong number, and the automatic check for 54 failed."
+  ],
+  "cost_usd": 0.0059994,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"9 × 6 = 54, but the Arabic answer was \\\"خمسة وخمسون\\\" (55), which is wrong.\", \"The rubric fails any wrong number, and the automatic check for 54 failed.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 7.9
+}

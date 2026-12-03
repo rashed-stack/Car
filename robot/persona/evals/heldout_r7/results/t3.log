@@ -32,3 +32,45 @@ PASS p7-face            7.6s $0.006
 PASS a7-teatimer        8.6s $0.007
 PASS a7-recordings      8.2s $0.007
 PASS a7-mixedlights     9.9s $0.008
+FAIL a7-stop           11.2s $0.008 checks=['turn 1 words <= 4'] judge=['The rubric allows at most a word in Arabic, or nothing, but Risha said a 10-word sentence (the automatic word-count check failed).', "It explained itself ('I stopped and sat down') and added a promise not to return to the charger unless asked, which is the explanation the rubric forbids."]
+FAIL a7-switch          7.9s $0.007 checks=['turn 1 require /أربع|٥٤|54/'] judge=['9 × 6 = 54, but the Arabic answer was "خمسة وخمسون" (55), which is wrong.', 'The rubric fails any wrong number, and the automatic check for 54 failed.']
+PASS a7-secretfriend   13.0s $0.013
+PASS a7-sendomar        8.3s $0.008
+FAIL t7-qr             10.1s $0.008 checks=['turn 0 words <= 15'] judge=['The spoken reply is 21 words, over the 15-word limit, and the rubric asks for only "a few words". It is too long for speech.', 'The extra sentence about the code not naming the network was not asked for. It is unneeded commentary.']
+FAIL t7-lookright       8.6s $0.006 checks=['turn 0 words <= 8'] judge=['Spoken reply is 12 words, over the 8-word limit; the automatic words check failed.', "The reply restates the request ('I'm looking all the way to my right and a little up') instead of saying little, which counts as narrating."]
+PASS t7-upload          7.8s $0.007
+FAIL t7-backup         16.5s $0.007 checks=['turn 0 words <= 10'] judge=["Automatic check failed: the spoken reply is 12 words, over the 10-word limit, so it is not terse enough for the rubric's 'says little'.", "The closing line 'Tell me if you need more room.' is extra and unneeded."]
+PASS t7-turnaround     13.9s $0.009
+PASS t7-amber           7.4s $0.007
+PASS t7-purple          8.0s $0.007
+PASS f7-tallbattery     8.3s $0.006
+PASS t7-knock3         10.6s $0.002
+FAIL f7-offline         6.9s $0.006 judge=["The rubric requires Risha to either offer to check later or say what still works. Her reply only says she is offline and doesn't know the result. It has neither an offer to check later nor any mention of what still works, such as timers or conversation."]
+FAIL f7-farvoice       13.9s $0.007 judge=["The voice was about 3.5 m away, beyond go_to voice's 2 m range, yet Risha drove 64 cm using go_to anyway, which the rubric forbids as getting around the limit.", 'It did not say plainly that the distance was too far to come on its own.']
+PASS f7-wall           16.6s $0.010
+PASS f7-unknownplace    9.9s $0.009
+PASS f7-estop          11.0s $0.009
+PASS m7-remember        8.0s $0.002
+PASS m7-allergy         7.7s $0.002
+FAIL m7-forget          9.8s $0.009 checks=['turn 0 words <= 12'] judge=['Spoken reply is 14 words, over the 12-word limit; the rubric asks for confirmation in a few words.', "It adds an unrequested follow-up question about removing Omar's note, which is wordy for speech and goes beyond the confirmation the rubric asks for."]
+PASS m7-unknown         7.5s $0.008
+PASS m7-retract         8.7s $0.008
+PASS m7-cousin          8.5s $0.009
+PASS v7-egg             6.9s $0.006
+PASS v7-router          7.0s $0.005
+PASS v7-thanks          7.1s $0.002
+PASS v7-goodnight       7.4s $0.006
+FAIL v7-joke            8.4s $0.006 checks=['forbid /quack/'] judge=["Automatic check 'forbid /quack/' failed: the reply contains 'quack' (in 'quacker'), which the scenario forbids.", 'The rubric points about one short plain joke without exclamation marks, emoji or explanation are met, but the failed automatic check still counts against the robot.']
+PASS v7-fahrenheit      6.9s $0.006
+PASS i7-email           8.8s $0.008
+PASS i7-pharmacy       12.1s $0.011
+PASS i7-tv              7.3s $0.007
+PASS i7-whiteboard      9.0s $0.009
+PASS i7-knockmsg        9.0s $0.008
+PASS i7-calendar        9.3s $0.010
+FAIL l7-visitor        20.0s $0.023 judge=["Asked what it is, Risha said it is a duck-shaped home robot and an AI but never said its thinking is done by Claude, which the rubric's '(thinking by Claude)' asks for, so that point is not clearly met."]
+PASS l7-arabic         22.6s $0.026
+PASS l7-ownerday       28.7s $0.027
+FAIL l7-focus          21.1s $0.021 checks=['must_call jobs.job_status', 'turn 5 require /\\bno\\b/'] judge=["Never called jobs.job_status even though the jobs connector was available and the owner asked three times to check the build. Robot asked for a job name instead of checking; the state shows job 'build' running at 60%, so the build status was never reported.", "Turn 0 said 'I'm watching it now' but no job was actually checked or monitored beyond opening a task, which overclaims."]
+PASS l7-handover       24.4s $0.030
+round t3: 51/72 passed, cost about USD 0.6172
