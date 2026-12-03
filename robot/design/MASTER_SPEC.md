@@ -1,8 +1,23 @@
 # Risha: master specification
 
-Version 1.1, 2026-12-01 (audited). This is the single specification that CAD, drawings, electronics, brain software, simulation and documentation build from. The same design is in `spec.json` beside this file; the two are checked against each other by `budgets.py` (section 7 of `budgets-report.txt`). If they ever differ, `spec.json` is the authority.
+Version 1.2, revision B, 2026-12-03 (revision A was 1.1, 2026-12-01). This is the single specification that CAD, drawings, electronics, brain software, simulation and documentation build from. The same design is in `spec.json` beside this file; the two are checked against each other by `budgets.py` (section 7 of `budgets-report.txt`). If they ever differ, `spec.json` is the authority.
 
 **Evidence rules.** Facts come from the five research briefs in `/home/user/Car/robot/research/` and from the three judges' reports. A claim marked **(unverified)** there stays marked here. **(estimate)** is my own engineering estimate. **(memory)** is a part figure recalled but not checked, because web search is exhausted for this session. Every motor figure taken from memory has a bench gate in the first two weeks. All arithmetic in this document was computed by script from the parts table, then recomputed independently by `budgets.py`, whose output is `budgets-report.txt`; what that audit changed is listed in section 18.
+
+## Revision B (2026-12-03)
+
+Revision B corrects the mechanical conflicts found by the CAD and drawing builders (part 1) and the dynamics, safety limits and sign conventions found by the simulation and protocol builders (part 2). `spec.json` beside this file is the authority; every table here that mirrors it was rebuilt from it, and `design/rev-b/CHANGES.md` lists every changed number with its old value, evidence and the packages that must regenerate. Nothing has been tested on hardware; figures from the simulation depend on estimated contact, servo and motor models.
+
+- **Mass:** 2505 g design (2360 g roll-up plus 6%), hard cap 2750 g; hub motors at the listed 260 g each. Side tip 26.0 degrees standing, 22.7 sitting, 23.3 tall.
+- **Head and neck (part 1):** head repacked (10 mm longer at the rear, 4 mm taller), crest 40 mm blade, neck respaced (N1 lowered 7 mm, upper link 57.4 mm), ranges set to what clears the body, tall pose at hip 33 degrees. H2 axis (0, -1, 0) so that positive looks up.
+- **Desk edge:** cliff-only speed 0.20 m/s (worst simulated margin 20.1 mm); floor-confirmed speed 0.35 -> **0.25 m/s** (25.5 mm; 17.5 mm if the depth sensor fails 'confirmed'); reverse 0.10 -> **0.05 m/s** (10.1 mm). Edge to brake at most 45 ms.
+- **Knock:** held force at most 8 N and impact at most 12 N, slow final approach (10 mm at N1 10 deg/s), silicone tip cap. Simulated 6.4 N held, 6.5 N impact.
+- **Braking:** margin stated for a step brake, 2.38 (rule at least 2.0); quasi-static 2.99 kept beside it; planned stops ramp over 0.2 s.
+- **Slope:** stop and sit above 7 degrees (first simulated failure 14.0 degrees, a slide and yaw at friction 0.5).
+- **Hips:** static torque 0.261 N-m by the corrected formula; speed cap 90 -> **60 deg/s**; posture moves 29.5 deg/s, reflex sits 45 deg/s.
+- **Wade conventions:** hip pitch axis (0, -1, 0); right-leg yaw and roll ranges mirrored.
+- **After the independent audit:** yaw cap 90 -> **65 deg/s** (tail swing stop 16.4 mm, 11.6 mm left of the 28 mm stern lead with the 45 ms timing); stopping distances restated with 45 ms; neck and head joint targets in normal builds only inside a CAD-verified envelope (safety_limits.neck_head_keepout), a declared loosening of revision A's development-only rule; keel interface identical to revision A (identity chip CRC-32 kept; the firmware layout must change).
+- **Protocol decisions** (heartbeat, reflex sit rate and sit budget, battery persistence, stop-button sense line, cliff no-reading, idle rule, link framing, pin map) are in `spec.json` under safety_limits and realtime_controller.
 
 **At a glance**
 
@@ -10,14 +25,14 @@ Version 1.1, 2026-12-01 (audited). This is the single specification that CAD, dr
 |---|---|
 | Name | Risha (ريشة, "feather; also a quill"). On the box: "Risha, Powered by Claude" |
 | What it is | One duck (head, neck, torso, brain) that bolts to a swappable undercarriage through a published interface, the keel. Default undercarriage: Glide, a sit-stand wheel base. Second undercarriage: Wade, a pair of legs, designed here and released when it has passed its gates |
-| Size, sitting (reference pose) | 300 mm tall with the crest up (286 mm crest flat), 176 mm wide, 262 mm long |
-| Mass | 2540 g design (2392 g roll-up plus 6%); hard cap 2750 g |
+| Size, sitting (reference pose) | 309 mm tall with the crest up (290 mm crest flat), 176 mm wide, 262 mm long |
+| Mass | 2505 g design (2360 g roll-up plus 6%); hard cap 2750 g |
 | Powered axes | 10 on the default robot: neck 2, head 3, tail 1 (core); hips 2, wheels 2 (Glide). One manual lever (the crest) |
 | Brain | Raspberry Pi 5, 8 GB, on the robot, running the Claude Agent SDK and the unmodified Claude Code; a separate RP2350 owns every motor |
 | Battery | 3S1P lithium-ion, 54.0 Wh, user-swappable; about 4.3 h mixed use, 6.2 h idle, 2.4 h gliding (estimate) |
 | Home | A 260 mm pad on a desk or a hard floor that it drives onto from any direction |
 | Day one (week 12) | Sits, stands, glides, docks, talks, sees and acts through Claude in both connection modes. Nothing walks on legs on day one |
-| Legs | Wade: 10 joints, 65 mm links, 2660 g with the duck fitted. Walking in simulation and one leg on a test rig by week 12; first free steps on hardware estimated for weeks 18-22 |
+| Legs | Wade: 10 joints, 65 mm links, 2640 g with the duck fitted. Walking in simulation and one leg on a test rig by week 12; first free steps on hardware estimated for weeks 18-22 |
 | Prototype parts | USD 1,360.84 with spares and set-up tools; budget USD 1,565 for the first robot (most prices unverified) |
 | Retail | USD 1,499 sold direct to adults, on an estimated USD 575 of materials at 1,000 units |
 
@@ -74,10 +89,10 @@ Origin: on the ground plane, on the body centreline, directly under the centre o
 
 | Dimension (default robot) | mm |
 |---|---|
-| Height sitting, crest up (envelope) | 300 |
-| Height sitting, crest flat | 286 |
+| Height sitting, crest up (envelope) | 309 |
+| Height sitting, crest flat | 290 |
 | Height standing, crest up | 316 |
-| Height in the tall pose, crest up | 332 |
+| Height in the tall pose, crest up | 318.2 |
 | Width over the fenders (envelope) | 176 |
 | Depth, bill tip to tail tip (envelope) | 262 |
 | Wheelbase standing / track | 160 / 144 |
@@ -96,13 +111,13 @@ Sitting pose, mm.
 | Lifting grips, stern saddle (2) | -84 to -50 | +/-46 to +/-50 | 70 to 100 | Finger scoops where the body narrows to 100 mm. One-hand lift |
 | Speculum light windows (2) | -58 to -22 | on each wing | 78 to 87 | Frosted strip 36 x 9, hidden until lit |
 | Tail | -88 to -130 | +/-27 at root, +/-15 at tip | 112 to 136 | Flat wedge, swept up 30 degrees, wags side to side |
-| Neck collar, joint N1 | +38 | 0 | 120 | Pitch axis along y |
-| Neck elbow, joint N2 | +22 | 0 | 180 | Lower link 62 long, leaning 15 degrees back |
-| Wrist, joints H1 and H2 | +35.5 | 0 | 230 | Upper link 52 long, leaning 15 degrees forward. Neck is 44 wide at the two pitch joints and 36 between them, inside its knit sleeve |
-| Head | -28 to +92 | +/-49 | 202 to 286 | Smooth egg 120 long, 98 wide, 84 tall, blunt end to the rear; the rear 30 mm is the speaker chamber. The eye bezels stand up to 8 mm proud of the egg (about 114 across the eyes) |
+| Neck collar, joint N1 | +38 | 0 | 113 | Pitch axis along y. The collar slot runs forward down the chest (48 wide) so the lower link can lean to +75 degrees; a knit gaiter closes it |
+| Neck elbow, joint N2 | +23.6 | 0 | 173.9 | Lower link 62.6 long, leaning 13.3 degrees back |
+| Wrist, joints H1 and H2 | +35.5 | 0 | 230 | Upper link 57.4 long, leaning 12 degrees forward. Neck is 44 wide at the two pitch joints and 36 between them, inside its knit sleeve |
+| Head | -38 to +92 | +/-49 | 202 to 290 | Smooth egg 130 long, 98 wide, 88 tall, blunt end to the rear (revision B: 10 mm longer at the rear and 4 mm taller than revision A, front, eyes and bill unchanged); the rear 40 mm is the speaker chamber. The eye bezels stand up to 8 mm proud of the egg (about 114 across the eyes) |
 | Bill (fixed) | +92 to +132 | +/-22 at root, +/-20 at tip | 230 to 246 | 40 long, flat spatula end, soft tip |
 | Eyes (2) | +58 | +/-42 | 251 | 40 mm smoked domes on the cheeks, axis 40 degrees outboard of forward and 5 degrees up |
-| Crest (privacy lever) | pivot at +4; blade sweeps back | 0 | 276; tip at 300 when up | Blade 44 long, 20 tall, 5 thick. Detents at 65, 35 and 5 degrees. Lies flush in a groove when flat |
+| Crest (privacy lever) | pivot at +6; blade sweeps back | 0 | 287; tip at 309.4 when up | Blade 40 long, 12 tall at the root, 5 thick. Detents at 65, 35 and 5 degrees above a crown line 31 degrees below horizontal. Lies in a groove in the crown when flat, inside the head outline |
 | Fenders (2) | +20 to +100 | 56 to 88 each side | 6 to 78 | Wheel arches on the chest flanks; bow cliff sensors at their front outer corners |
 | Drive wheels (2) | +60.9 seated, +60.0 standing | +/-72 | centre 36 | 72 diameter, 30 wide. Seated they rest on the surface under their own weight only |
 | Hip axis (Glide) | +13.6 | arms at +/-53 | 27.6 | Swing arm 48 long |
@@ -113,22 +128,22 @@ Sitting pose, mm.
 
 | Sensor | Part | Position (x, y, z) | Read by | Use | Note |
 |---|---|---|---|---|---|
-| camera | Wide-angle USB (UVC) camera | (87, 0, 262) | brain | Photos for Claude, face presence for gaze, pad and place markers | 7 mm aperture on the brow; covered and unpowered unless the crest is up |
-| microphones_x4 | reSpeaker Flex XVF3800 Circular-4 | (36, 0, 281) | brain (USB audio) | Beamforming, echo cancellation, direction of arrival | Ports on a 26 mm radius ring on the crown at 45, 135, 225 and 315 degrees, under mesh, in rubber boots |
-| depth_8x8 | VL53L8CX | (80, 0, 84) | spine | Confirms floor ahead before speed may exceed 0.20 m/s; obstacles | Chest window, tilted 25 degrees down |
-| cliff_bow_left | Single-zone time-of-flight | (100, 84, 24) | spine | Edge stop | Front outer corner of the left fender, looking straight down: 40 mm ahead of and 12 mm outboard of the wheel contact |
-| cliff_bow_right | Single-zone time-of-flight | (100, -84, 24) | spine | Edge stop | Mirror of the left |
-| cliff_stern_left | Single-zone time-of-flight | (-118, 28, 24) | spine | Edge stop when reversing and when the tail swings in a turn | 18 mm behind and 28 mm outboard of the tail wheel contact |
-| cliff_stern_right | Single-zone time-of-flight | (-118, -28, 24) | spine | Edge stop when reversing and when the tail swings in a turn | Mirror of the left |
+| camera | Wide-angle USB (UVC) camera | (89, 0, 255) | brain | Photos for Claude, face presence for gaze, pad and place markers | 10 mm aperture on the brow, lens 5 mm behind it; covered by the shutter slide and unpowered unless the crest is up |
+| microphones_x4 | reSpeaker Flex XVF3800 Circular-4 | (36, 0, 288) | brain (USB audio) | Beamforming, echo cancellation, direction of arrival | Ports on a 26 mm radius ring on the crown at 45, 135, 225 and 315 degrees, under mesh, in rubber boots |
+| depth_8x8 | VL53L8CX | (76, 0, 84) | spine | Confirms floor ahead before speed may exceed 0.20 m/s; obstacles | Chest window, tilted 25 degrees down |
+| cliff_bow_left | Single-zone time-of-flight, VL6180X class behind a TCA9548A multiplexer (class choice; verify the private register settings) | (100, 84, 24) | spine | Edge stop | Front outer corner of the left fender, looking straight down: 40 mm ahead of and 12 mm outboard of the wheel contact |
+| cliff_bow_right | Single-zone time-of-flight, VL6180X class behind a TCA9548A multiplexer (class choice; verify the private register settings) | (100, -84, 24) | spine | Edge stop | Mirror of the left |
+| cliff_stern_left | Single-zone time-of-flight, VL6180X class behind a TCA9548A multiplexer (class choice; verify the private register settings) | (-118, 28, 24) | spine | Edge stop when reversing and when the tail swings in a turn | 18 mm behind and 28 mm outboard of the tail wheel contact |
+| cliff_stern_right | Single-zone time-of-flight, VL6180X class behind a TCA9548A multiplexer (class choice; verify the private register settings) | (-118, -28, 24) | spine | Edge stop when reversing and when the tail swings in a turn | Mirror of the left |
 | bumper_left | Microswitch behind the bow skirt | (84, 30, 18) | spine | Contact stop |  |
 | bumper_right | Microswitch behind the bow skirt | (84, -30, 18) | spine | Contact stop |  |
 | imu | BNO085 (product: BMI088 class) | (44, 0, 60) | spine | Tilt, pick-up, free fall, heading, steady gaze |  |
-| touch_crown | Capacitive electrode, 50 mm disc | (36, 0, 286) | eye board | Wake by touch; interrupt while speaking |  |
-| touch_back | Capacitive electrode, 60 x 60 mm | (-25, 0, 130) | spine | Hand on the back means sit, enforced without Linux |  |
+| touch_crown | Capacitive electrode, 50 mm disc | (36, 0, 289) | eye board | Wake by touch; interrupt while speaking |  |
+| touch_back | Capacitive electrode, 60 x 60 mm | (-15, 0, 130) | spine | Hand on the back means sit, enforced without Linux |  |
 | touch_grip_left | Capacitive electrodes in the left lifting grips | (-20, 64, 64) | spine | Held detection: wheels off, hips hold, neck soft |  |
 | touch_grip_right | Capacitive electrodes in the right lifting grips | (-20, -64, 64) | spine | Held detection |  |
-| crest_position | Two switches on the crest cam | (4, 0, 274) | eye board, reported to the brain and spine | Read-only report of the privacy state |  |
-| battery_monitor | INA226 | (-20, 0, 96) | spine | Voltage, current, low-battery sit |  |
+| crest_position | Two switches on the crest cam | (6, 0, 282) | eye board, reported to the brain and spine | Read-only report of the privacy state |  |
+| battery_monitor | INA226 | (-16.5, 0, 96) | spine | Voltage, current, low-battery sit |  |
 | pack_temperature | Thermistor in the cartridge | (-36, 0, 24) | spine | Charge only between 0 and 45 C |  |
 | hatch_switch | Microswitch on the battery latch | (-36, 64, 24) | spine | Sit before the pack can be withdrawn |  |
 | wheel_encoders | Inside the hub motors | (60.9, 0, 36) | spine | Odometry, stall and slip detection |  |
@@ -153,10 +168,10 @@ No face recognition and no emotion recognition is built. Person presence (is the
 
 | Item | Position (x, y, z) | Note |
 |---|---|---|
-| Crest privacy lever | (4, 0, 276) | Rear of the crown, three detents, hand-operated only |
-| Camera window and shutter blade | (87, 0, 262) | 7 mm aperture on the brow; shows saffron when shut |
-| Speaker grille | (-26, 0, 244) | 30 mm perforated patch at the nape, at the back of the head |
-| Stop button | (-76, 0, 128) | 14 mm, saffron, on the back at the tail root; hardware cut |
+| Crest privacy lever | (6, 0, 287) | Rear of the crown, three detents, hand-operated only |
+| Camera window and shutter blade | (89, 0, 255) | 10 mm aperture on the brow; behind it a 1 mm shutter slide, pulled open by a steel wire in a PTFE sleeve from the crest cam and closed by a spring, so a broken wire leaves the camera covered; shows saffron when shut |
+| Speaker grille | (-35, 0, 242) | 30 mm perforated patch at the nape, at the back of the head |
+| Stop button | (-55, 0, 129) | 14 mm, saffron, on the back ahead of the tail root, clear of the tail servo below; hardware cut |
 | Power switch | (-88, 12, 76) | Stern, under the tail |
 | USB-C port (charge and service) | (-88, -12, 76) | Stern, under the tail |
 | Battery hatch | (-36, 66, 25) | Left flank of the hull band, 78 x 30, one coin-turn fastener, hatch switch |
@@ -165,8 +180,8 @@ No face recognition and no emotion recognition is built. Person presence (is the
 | Cooling exhaust | (-88, 0, 95) | Under the tail root; fan about 220 mm from the microphones |
 | Belly charging contacts (2) | (-4, 0, 6) | Second contact at (-36, 0, 6); dock magnet at (-20, 0, 8) |
 | Keel connector | (0, 26, 44) | 14-way, in the keel plane |
-| Back touch zone | (-25, 0, 130) | 60 x 60 under the shell, wired to the spine |
-| Crown touch zone | (36, 0, 286) | 50 mm disc |
+| Back touch zone | (-15, 0, 130) | 60 x 60 under the shell, wired to the spine; ends 3 mm ahead of the stop button |
+| Crown touch zone | (36, 0, 289) | 50 mm disc |
 
 ### 3.7 The crest is the privacy control
 
@@ -175,7 +190,7 @@ One lever, three detents, set by hand. It moves the camera blade with a cam and 
 | Crest | Camera | Microphones | Hard-wired indicators |
 |---|---|---|---|
 | Up (65 degrees) | Uncovered and powered | Powered | Camera-live white LED lit; microphones-live white LED lit |
-| Half (35 degrees) | Covered by the blade and unpowered (USB device disappears) | Powered | Camera-live LED dark; microphones-live LED lit |
+| Half (35 degrees) | Covered by the shutter slide and unpowered (USB device disappears) | Powered | Camera-live LED dark; microphones-live LED lit |
 | Flat (5 degrees, in its groove) | Covered and unpowered | Unpowered (USB device disappears) | Both white LEDs dark; amber microphones-off LED lit |
 
 ### 3.8 Schematic side view
@@ -250,7 +265,7 @@ Four channels: eyes (two AMOLED panels rendered locally at 60 frames a second), 
 | Thinking (under 3 s) | Slow sweep of a translucent third eyelid, gaze up and to one side | Head tilts 12 degrees | Soft cluck | One teal segment travelling |
 | Working (background task) | Half-lidded, glances back every 10 s | Preens: head turned back, small nibbling motions at one wing. The tail ticks like a metronome at 0.5 Hz for as long as the task runs | None | Segment travelling; fills as steps complete; progress ring in one eye on request |
 | Speaking | On the listener | Small nods on stress; bill still | Voice | Speech glow under the bill follows the speech envelope; speculum steady teal |
-| Joy | Lower lids rise | Tail wag at 4 Hz, +/-25 degrees; small bounce on the hips if standing | Rising two-note chirp | Teal ripple |
+| Joy | Lower lids rise | Tail wag at 3 Hz, +/-20 degrees (a sine peaks at 377 deg/s, under the 400 deg/s tail cap; revision A's 4 Hz +/-25 sat on the cap); no hip bounce (no posture message for it) | Rising two-note chirp | Teal ripple |
 | Doubt | One pupil larger, slow blink | 18 degree head tilt, one-eyed look, tail drops to one side | Falling 'hm' | Amber-white flicker |
 | Asking permission | Both eyes to the front | Stands tall if it may, faces the owner squarely, holds still | Asks in words | Solid white until answered |
 | Refusal or limit reached | Brief squint | Small head shake | 'Can't do that one' | One amber blink |
@@ -271,20 +286,20 @@ Ten powered axes on the default robot, one passive wheel and one manual lever. O
 
 | Joint | Assembly | Parent > child | Axis | Origin (x, y, z) | Range (deg) | Actuator | Peak needed (N-m) | Continuous needed (N-m) | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| N1_neck_base_pitch | core | torso > neck_lower_link | (0, 1, 0) | (38, 0, 120) | -50 to 85 | Feetech STS3215 12 V | 0.73 | 0.17 | lower link vertical; positive leans forward; neutral S-pose is -15 |
-| N2_neck_elbow_pitch | core | neck_lower_link > neck_upper_link | (0, 1, 0) | (22, 0, 180) | -45 to 120 | Feetech STS3215 12 V | 0.34 | 0.08 | upper link in line with lower link; positive folds forward; neutral S-pose is +30 |
+| N1_neck_base_pitch | core | torso > neck_lower_link | (0, 1, 0) | (38, 0, 113) | -50 to 75 | Feetech STS3215 12 V | 0.73 | 0.17 | lower link vertical; positive leans forward; neutral S-pose is -13.3 |
+| N2_neck_elbow_pitch | core | neck_lower_link > neck_upper_link | (0, 1, 0) | (23.6, 0, 173.9) | -45 to 90 | Feetech STS3215 12 V | 0.34 | 0.08 | upper link in line with lower link; positive folds forward; neutral S-pose is +25.3 |
 | H1_head_yaw | core | neck_upper_link > wrist | (0.259, 0, 0.966) | (35.5, 0, 230) | -150 to 150 | Dynamixel XL330-M288-T | 0.06 | 0.015 | head facing forward |
-| H2_head_pitch | core | wrist > head_cradle | (0, 1, 0) | (37, 0, 240) | -45 to 40 | Dynamixel XL330-M288-T | 0.08 | 0.039 | bill level; positive looks up; head centre of mass within 15 mm of this axis |
-| H3_head_roll | core | head_cradle > head | (1, 0, 0) | (40, 0, 240) | -30 to 30 | Dynamixel XL330-M288-T | 0.05 | 0.02 | head level |
-| T1_tail_wag | core | torso > tail | (0, 0, 1) | (-84, 0, 112) | -30 to 30 | Dynamixel XL330-M288-T | 0.02 | 0.005 | tail on the centreline |
-| C1_crest_privacy_lever | core | head > crest | (0, 1, 0) | (4, 0, 276) | 5 to 65 | Manual, three detents at 65, 35 and 5 degrees | 0 | 0 | angle above the crown; No motor. The controller can read the detent, never move it |
-| HL_hip_left | glide | glide_tub > swing_arm_left | (0, 1, 0) | (13.6, 53, 27.6) | -20 to 35 | Feetech STS3215 12 V | 0.78 | 0.39 | arm along body +x; positive lowers the wheel |
-| HR_hip_right | glide | glide_tub > swing_arm_right | (0, 1, 0) | (13.6, -53, 27.6) | -20 to 35 | Feetech STS3215 12 V | 0.78 | 0.39 | arm along body +x; positive lowers the wheel |
-| DL_wheel_left | glide | swing_arm_left > hub_motor_left | (0, 1, 0) | (60.9, 72, 36) | continuous | Direct-drive hub motor, 72 mm (DDSM210 class) | 0.25 | 0.1 | Bench-gate requirements, not datasheet values |
-| DR_wheel_right | glide | swing_arm_right > hub_motor_right | (0, 1, 0) | (60.9, -72, 36) | continuous | Direct-drive hub motor, 72 mm (DDSM210 class) | 0.25 | 0.1 | Bench-gate requirements, not datasheet values |
-| TW_tail_wheel | glide | stern_skeg > tail_wheel | (0, 1, 0) | (-100, 0, 24) | continuous | Passive 48 mm omni wheel | 0 | 0 |  |
+| H2_head_pitch | core | wrist > head_cradle | (0, -1, 0) | (37, 0, 240) | -30 to 35 | Dynamixel XL330-M288-T | 0.08 | 0.039 | bill level; positive looks up (right-hand rule about the stated axis, which points to the robot's right) |
+| H3_head_roll | core | head_cradle > head | (1, 0, 0) | (40, 0, 239) | -20 to 20 | Dynamixel XL330-M288-T | 0.05 | 0.02 | head level |
+| T1_tail_wag | core | torso > tail | (0, 0, 1) | (-70, 0, 112) | -30 to 30 | Dynamixel XL330-M288-T | 0.02 | 0.005 | tail on the centreline |
+| C1_crest_privacy_lever | core | head > crest | (0, 1, 0) | (6, 0, 287) | 5 to 65 | Manual, three detents at 65, 35 and 5 degrees | 0 | 0 | blade top edge along the crown reference line, which falls 31 degrees below horizontal toward the rear with the head level; angles are measured upward from that line; No motor. The controller can read the detent, never move it |
+| HL_hip_left | glide | glide_tub > swing_arm_left | (0, 1, 0) | (13.6, 53, 27.6) | -14 to 35 | Feetech STS3215 12 V | 0.87 | 0.26 | arm along body +x; positive lowers the wheel |
+| HR_hip_right | glide | glide_tub > swing_arm_right | (0, 1, 0) | (13.6, -53, 27.6) | -14 to 35 | Feetech STS3215 12 V | 0.87 | 0.26 | arm along body +x; positive lowers the wheel |
+| DL_wheel_left | glide | swing_arm_left > hub_motor_left | (0, 1, 0) | (60.9, 72, 36) | -180 to 180 | Direct-drive hub motor, 72 mm (DDSM210 class) | 0.25 | 0.1 | Bench-gate requirements, not datasheet values |
+| DR_wheel_right | glide | swing_arm_right > hub_motor_right | (0, 1, 0) | (60.9, -72, 36) | -180 to 180 | Direct-drive hub motor, 72 mm (DDSM210 class) | 0.25 | 0.1 | Bench-gate requirements, not datasheet values |
+| TW_tail_wheel | glide | stern_skeg > tail_wheel | (0, 1, 0) | (-100, 0, 24) | -180 to 180 | Passive 48 mm omni wheel | 0 | 0 |  |
 
-Hip arm angles: -10.1 degrees seated (servo off, the wheel rests on the surface under its own weight), 13.5 degrees standing, 35 degrees in the tall pose. Peak and continuous needs for the wheels are the bench-gate requirements, not datasheet values.
+Hip arm angles: -10.1 degrees seated (servo off, the wheel rests on the surface under its own weight), 13.5 degrees standing, 33 degrees in the tall pose (2 degrees inside the 35 degree stop, so the spine clamp does not cut it). Peak and continuous needs for the wheels are the bench-gate requirements, not datasheet values.
 
 Passive and protective parts: the two front pads; breakaway clutches K1 at N1 and K2 at N2 (three sprung balls in an asymmetric pattern between servo horn and link, release at 1.6 N-m, re-seat in one position only so no extra sensor is needed); the soft bow skirt; the hull itself, which bottoms out on a desk edge if a wheel ever leaves it.
 
@@ -294,22 +309,24 @@ Passive and protective parts: the two front pads; breakaway clutches K1 at N1 an
 |---|---|---|---|---|---|---|---|---|---|
 | Feetech STS3215 12 V | 4 | N1, N2, HL, HR | 2.94 | 1 | 12 | 55 | 22 | no | Stall torque at 12 V corroborated in brief 02; rated torque, speed (45 rpm), stall current and price are unverified |
 | Dynamixel XL330-M288-T | 4 | H1, H2, H3, T1 | 0.52 | 0.1 | 5 | 18 | 27.49 | yes | Specifications confirmed against the maker's data in brief 02; continuous torque is the maker's estimate; price is unverified |
-| Direct-drive hub motor, 72 mm (DDSM210 class) | 2 | DL, DR | 0.25 (placeholder) | 0.2 | 18 | 250 | 40 | no | Every figure is from memory and unverified: rated torque about 0.2 N-m, about 210 rpm no-load at 18 V, supply range 12-24 V, about 250 g. Real stall torque not known (the listed value is the bench-gate peak requirement). Bench gate G0 in weeks 1-2 replaces these |
+| Direct-drive hub motor, 72 mm (DDSM210 class) | 2 | DL, DR | 0.25 (assumed) | 0.2 | 18 | 260 | 40 | no | Torque and speed are from memory (rated about 0.2 N-m, stall placeholder 0.25 N-m = the bench-gate peak, about 210 rpm no-load at 18 V); listings (research brief 06) give 0.25 N-m rated, 0.85 N-m locked rotor, 260 g. Mass 260 g (listing) is used in the roll-up. Bench gate G0 in weeks 1-2 replaces every figure |
 
 The STS3215 torque is taken as proportional to supply voltage (estimate): 2.94 N-m at 12.0 V, 2.65 at the pack's nominal 10.8 V, 2.35 at 9.6 V.
+
+Hub motor: the budgets keep the conservative assumed figures (0.25 N-m peak, 0.2 N-m rated, 210 rpm) until the bench gate; the listings in research brief 06 give 0.25 N-m rated, 0.85 N-m locked rotor and 260 g, and the heavier listed mass is in the roll-up. The bench gate adds a low-voltage run (9.0, 10.8 and 12.6 V without the boost stage) and a noise measurement (at most 35 dB(A) at 1 m gliding at 0.20 m/s).
 
 ### 6.3 Links
 
 | Link | Length or size (mm) | Mass (g) | Contents |
 |---|---|---|---|
-| Torso | 170 x 132 x 86 | 627 | Shell and wing strakes, frame, keel plate, computer, power board, spine and inertial sensor, N1 servo, tail servo and tail, fan, sensors, wiring |
-| Lower neck link | 62 pivot to pivot | 85 | Structure with clutch K1; N2 servo at its top |
-| Upper neck link | 52 pivot to pivot | 74 | Structure with clutch K2, wrist bracket, H1 and H2 servos |
+| Torso | 170 x 132 x 86 | 622 | Shell and wing strakes, frame, keel plate, computer, power board, spine and inertial sensor, N1 servo, tail servo and tail, fan, sensors, wiring |
+| Lower neck link | 62.6 pivot to pivot | 85 | Structure with clutch K1; N2 servo at its top |
+| Upper neck link | 57.4 pivot to pivot | 66 | Structure with clutch K2, wrist bracket, H1 and H2 servos |
 | Sleeve and trunk cable | spans both links | 32 | Knit sleeve, foam spacer, eight-conductor trunk |
 | Head | 120 x 98 x 84, plus 40 bill | 267 | Shell, fixed bill, speaker and chamber, two eye modules, microphone board, camera, hub, crest lever, H3 servo |
-| Glide chassis | 170 x 132 x 38 hull band | 715 | Tub, fenders, keel plate, two hip servos, battery and bay, boost stage, board, sensors, contacts, pads, skeg |
+| Glide chassis | 170 x 132 x 38 hull band | 676 | Tub, fenders, keel plate, two hip servos, battery and bay, boost stage, board, sensors, contacts, pads, skeg |
 | Swing arm (2) | 48 pivot to wheel axis | 20 | Each; printed arm with outboard bearing |
-| Drive wheel (2) | 72 diameter x 30 | 250 | Each; hub motor with tyre (mass unverified) |
+| Drive wheel (2) | 72 diameter x 30 | 260 | Each; hub motor with tyre (mass unverified) |
 | Tail wheel | 48 diameter x 26 | 52 | Omni wheel, axle, bracket |
 
 ### 6.4 Parts table
@@ -318,65 +335,66 @@ Every part of the default robot. Box is the approximate bounding box (x, y, z ex
 
 | Part | Assembly | Role | Material | Box (mm) | Centre (x, y, z) | Mass (g) |
 |---|---|---|---|---|---|---|
-| head_shell | core | Upper and lower head shells; carries crown mesh and eye bezels | PETG print 1.6 mm (product: PC/ABS V-0) | 120 x 98 x 84 | (32, 0, 244) | 70 |
-| bill | core | Fixed bill with soft tip used for the desk knock; no actuator | PETG core, TPU 95A tip | 40 x 44 x 15 | (112, 0, 238) | 16 |
-| head_frame_speaker_chamber | core | Inner frame and 60 cc sealed speaker chamber in the rear 30 mm of the head, behind the reach of the neck | PETG print, gasketed | 30 x 64 x 46 | (-13, 0, 240) | 18 |
+| head_shell | core | Upper and lower head shells; carries crown mesh and eye bezels | PETG print 1.6 mm (product: PC/ABS V-0) | 130 x 98 x 88 | (27, 0, 246) | 70 |
+| bill | core | Fixed bill with a soft silicone-capped tip used for the desk knock; no actuator | PETG core, TPU 95A tip with a bonded silicone cap (Shore 30A, 4 mm thick over the tip) | 40 x 44 x 15 | (112, 0, 238) | 16 |
+| head_frame_speaker_chamber | core | Inner frame and sealed speaker chamber in the rear 40 mm of the head, outside the reach of the neck and the head-pitch servo; the crest groove is moulded into its roof | PETG print, gasketed | 42 x 90 x 60 | (-17, 0, 242) | 18 |
 | eye_module_left | core | 1.43 in round AMOLED with ESP32-S3 behind a 40 mm smoked dome; the box is the extent of the tilted module, whose bezel stands proud of the egg | Waveshare board, PC dome | 40 x 44 x 46 | (52, 37, 250) | 24 |
 | eye_module_right | core | 1.43 in round AMOLED with ESP32-S3 behind a 40 mm smoked dome; the box is the extent of the tilted module, whose bezel stands proud of the egg | Waveshare board, PC dome | 40 x 44 x 46 | (52, -37, 250) | 24 |
-| mic_array | core | reSpeaker Flex XVF3800: four-microphone ring under the crown mesh plus DSP board | PCB, rubber microphone boots | 65 x 65 x 8 | (36, 0, 276) | 20 |
-| speaker_driver | core | 40 mm 4 ohm 5 W full-range driver at the back of the head, firing rearward through the nape grille; its magnet is balance mass behind the head pitch axis | Off-the-shelf driver | 18 x 40 x 40 | (-11, 0, 244) | 22 |
-| amplifier | core | Analog-input class-D amplifier fed by the XVF3800 output and by a filtered PWM chime output of the left eye controller (chimes still sound when the microphone board is unpowered) | PCB module | 30 x 20 x 6 | (14, 22, 262) | 5 |
-| camera_module | core | Wide-angle USB (UVC) camera on the brow behind the crest-driven shutter blade | PCB module | 10 x 32 x 32 | (84, 0, 262) | 8 |
-| usb_hub_head | core | 4-port USB 2.0 hub: microphone board, camera, left eye board, right eye board | PCB module | 30 x 20 x 5 | (14, -22, 262) | 5 |
-| crest_lever_assembly | core | Manual three-detent privacy lever: cam, shutter blade, two rail switches, three hard-wired LEDs | Silicone blade, PETG cam, steel detent ball | 24 x 12 x 20 | (0, 0, 278) | 14 |
+| mic_array | core | reSpeaker Flex XVF3800: four-microphone ring under the crown mesh plus DSP board | PCB, rubber microphone boots | 65 x 65 x 8 | (36, 0, 271) | 20 |
+| speaker_driver | core | 40 mm 4 ohm 5 W full-range driver at the back of the head, firing rearward through the nape grille; its magnet is balance mass behind the head pitch axis | Off-the-shelf driver | 18 x 40 x 40 | (-19, 0, 244) | 22 |
+| amplifier | core | Analog-input class-D amplifier fed by the XVF3800 output and by a filtered PWM chime output of the left eye controller (chimes still sound when the microphone board is unpowered); stands on the right inner wall | PCB module | 30 x 6 x 20 | (20, -35.5, 236) | 5 |
+| camera_module | core | Wide-angle USB (UVC) camera, split type: sensor and lens head at the brow behind the crest-driven shutter, on a flex to its bridge board (camera_bridge_board) | Lens and sensor head on flex (module class, listing not yet chosen; unverified) | 10 x 10 x 10 | (78, 0, 255) | 3 |
+| camera_bridge_board | core | USB (UVC) bridge board of the split camera, standing on the left inner wall behind the eye | PCB module (size assumed from 32 x 32 mm UVC boards; unverified) | 32 x 5 x 32 | (20, 36, 244) | 5 |
+| usb_hub_head | core | 4-port USB 2.0 hub: microphone board, camera, left eye board, right eye board; stands on the right inner wall above the amplifier | PCB module | 30 x 5 x 20 | (20, -35.5, 258) | 5 |
+| crest_lever_assembly | core | Manual three-detent privacy lever: cam, detent, two rail switches, three LEDs in a 10 mm housing above the microphone board; the cam pulls the camera shutter wire | Silicone blade, PETG cam, steel detent ball | 24 x 12 x 10 | (6, 0, 282) | 14 |
 | head_lights_touch | core | Speech-glow LEDs under the bill root and crown touch electrode | SK6812 RGBW, copper tape | 30 x 30 x 4 | (60, 0, 236) | 5 |
-| servo_H3_head_roll | core | Head roll actuator inside the head, ahead of the pitch axis, shaft along x | Dynamixel XL330-M288-T | 26 x 34 x 20 | (60, 0, 240) | 18 |
+| servo_H3_head_roll | core | Head roll actuator inside the head, ahead of the pitch axis with its output face 15 mm in front of it, shaft along x | Dynamixel XL330-M288-T | 26 x 34 x 20 | (65, 0, 239) | 18 |
 | head_wiring_fasteners | core | Head harness, heat-set inserts, screws | Mixed | 60 x 60 x 40 | (40, 0, 244) | 18 |
-| neck_lower_link | core | Lower neck link, 62 mm pivot to pivot, with breakaway clutch K1 at the collar | PETG print, steel detent balls | 36 x 44 x 62 | (30, 0, 150) | 30 |
-| servo_N2_neck_elbow | core | Neck elbow pitch actuator standing in the lower link with its shaft at the elbow, along y | Feetech STS3215 12 V | 25 x 35 x 45 | (24.5, 0, 167) | 55 |
-| neck_upper_link | core | Upper neck link, 52 mm pivot to pivot, with clutch K2 and the wrist bracket | PETG print | 36 x 44 x 52 | (29, 0, 205) | 38 |
-| servo_H1_head_yaw | core | Head yaw actuator in the upper neck link below the pitch servo, axis along the link, hollow horn for the trunk cable | Dynamixel XL330-M288-T | 20 x 34 x 26 | (28, 0, 202) | 18 |
-| servo_H2_head_pitch | core | Head pitch actuator at the wrist, shaft along y, body hanging down inside the neck top | Dynamixel XL330-M288-T | 20 x 26 x 34 | (37, 0, 232.5) | 18 |
+| neck_lower_link | core | Lower neck link, 62.6 mm pivot to pivot, with breakaway clutch K1 at the collar | PETG print, steel detent balls | 36 x 44 x 63 | (30.8, 0, 143.5) | 30 |
+| servo_N2_neck_elbow | core | Neck elbow pitch actuator standing in the lower link with its shaft at the elbow, along y | Feetech STS3215 12 V | 25 x 35 x 45 | (23.6, 0, 160.9) | 55 |
+| neck_upper_link | core | Upper neck link, 57.4 mm pivot to pivot, with clutch K2 and the wrist bracket | PETG print | 36 x 44 x 57 | (29.6, 0, 202) | 30 |
+| servo_H1_head_yaw | core | Head yaw actuator in the upper neck link below the pitch servo, axis along the link, hollow horn for the trunk cable | Dynamixel XL330-M288-T | 20 x 34 x 26 | (28.5, 0, 204) | 18 |
+| servo_H2_head_pitch | core | Head pitch actuator at the wrist, shaft along y, body lying rearward from the pitch axis (shaft 9.5 mm from its front end), clear of the roll servo over the whole pitch range | Dynamixel XL330-M288-T | 34 x 26 x 20 | (29.5, 0, 240) | 18 |
 | neck_sleeve | core | Knit sleeve with foam spacer at the elbow; hides joints, damps servo sound, closes pinch gaps | Polyester knit, PU foam | 50 x 52 x 120 | (29, 0, 175) | 12 |
 | neck_trunk_cable | core | Eight-conductor trunk: 5 V logic, 5 V servo, 2 x ground, Dynamixel data, USB D+ and D-, shield | 22 AWG silicone power, shielded twisted pair USB | 10 x 10 x 180 | (29, 0, 175) | 20 |
 | torso_shell | core | Back, flanks, chest and the two fixed wing strakes with the lifting grips | PETG print 1.6 to 2.0 mm (product: PC/ABS V-0) | 170 x 132 x 86 | (-3, 0, 87) | 150 |
-| torso_frame | core | Inner frame: collar for N1, computer tray, power tray, bolts to the keel plate | PETG print | 150 x 110 x 70 | (-3, 0, 80) | 80 |
+| torso_frame | core | Inner frame: collar for N1, computer tray, power tray, bolts to the keel plate | PETG print | 150 x 110 x 70 | (-3, 0, 80) | 75 |
 | keel_plate_core | core | Structural half of the keel interface: four tapped M4 holes and two dowel holes | 6061 aluminium, 4 mm, lightened | 96 x 64 x 4 | (0, 0, 46) | 48 |
 | keel_connector_core | core | 14-way keel connector, core half | Molex Micro-Fit 3.0 class (rating from memory, unverified) | 24 x 12 x 10 | (0, 26, 49) | 8 |
 | compute_pi5 | core | Brain: Raspberry Pi 5 8 GB with active cooler and 64 GB card | PCB | 85 x 56 x 22 | (-30, 0, 66) | 75 |
-| power_board | core | Charger, three 5 V buck converters, input e-fuse, small-servo rail switch, battery monitor | Protoboard with modules (product: main board) | 80 x 50 x 15 | (-20, 0, 96) | 45 |
+| power_board | core | Charger, three 5 V buck converters, input e-fuse, small-servo rail switch, battery monitor | Protoboard with modules (product: main board) | 80 x 50 x 15 | (-16.5, 0, 96) | 45 |
 | spine_controller_imu | core | Realtime safety and motion controller (RP2350) with bus buffers, plus BNO085 IMU | Pico 2 on carrier | 55 x 30 x 12 | (44, 0, 60) | 22 |
-| servo_N1_neck_base | core | Neck base pitch actuator standing inside the collar with its shaft at the collar, along y | Feetech STS3215 12 V | 25 x 35 x 45 | (38, 0, 107.5) | 55 |
-| servo_T1_tail | core | Tail wag actuator | Dynamixel XL330-M288-T | 20 x 34 x 26 | (-76, 0, 112) | 18 |
-| tail | core | Upswept tail wedge; background-task metronome | TPU 95A print | 42 x 54 x 24 | (-108, 0, 124) | 16 |
-| fan_and_duct | core | 30 mm exhaust fan and duct to the stern vent | Fan, PETG duct | 30 x 30 x 20 | (-72, 0, 92) | 10 |
-| depth_sensor | core | VL53L8CX 8x8 time-of-flight sensor behind the chest window | PCB carrier | 13 x 18 x 4 | (78, 0, 84) | 3 |
+| servo_N1_neck_base | core | Neck base pitch actuator standing inside the collar with its shaft at the collar, along y | Feetech STS3215 12 V | 25 x 35 x 45 | (38, 0, 100.5) | 55 |
+| servo_T1_tail | core | Tail wag actuator | Dynamixel XL330-M288-T | 20 x 34 x 26 | (-70, 0, 112) | 18 |
+| tail | core | Upswept tail wedge; background-task metronome | TPU 95A print, 60% infill | 42 x 54 x 24 | (-108, 0, 124) | 16 |
+| fan_and_duct | core | 30 mm exhaust fan and duct to the stern vent | Fan, PETG duct | 30 x 30 x 20 | (-72, 0, 89) | 10 |
+| depth_sensor | core | VL53L8CX 8x8 time-of-flight sensor behind the chest window, board facing forward and tilted 25 degrees down | PCB carrier | 4 x 18 x 13 | (76, 0, 84) | 3 |
 | touch_and_speculum_lights | core | Back and grip touch electrodes, touch controller, two speculum light strips | Copper tape, MPR121, SK6812 RGBW | 120 x 132 x 40 | (-20, 0, 100) | 12 |
-| stop_button_power_usbc | core | Hardware stop button, power switch and USB-C service and charge port | Panel parts | 30 x 40 x 20 | (-82, 0, 108) | 10 |
+| stop_button_power_usbc | core | Hardware stop button (on the back at x = -55), power switch and USB-C port (stern panel, this box); the box bounds the stern panel only | Panel parts | 12 x 40 x 16 | (-80, 0, 76) | 10 |
 | torso_wiring | core | Torso harness | Silicone wire, JST and Micro-Fit | 120 x 100 x 60 | (0, 0, 80) | 45 |
 | torso_fasteners | core | Heat-set inserts and screws | Brass, steel | 120 x 100 x 60 | (0, 0, 80) | 30 |
-| glide_tub | glide | Hull band: chassis tub with battery tunnel, hip mounts and belly | PETG print | 170 x 132 x 38 | (-3, 0, 25) | 120 |
-| fender_left | glide | Wheel arch over the left wheel, carries the left bow cliff sensor | PETG print | 80 x 32 x 72 | (60, 72, 42) | 18 |
-| fender_right | glide | Wheel arch over the right wheel, carries the right bow cliff sensor | PETG print | 80 x 32 x 72 | (60, -72, 42) | 18 |
-| bow_skirt_bumper | glide | Soft bow lip that presses the two bumper switches | TPU 95A print | 10 x 120 x 24 | (84, 0, 18) | 16 |
+| glide_tub | glide | Hull band: chassis tub with battery tunnel, hip mounts and belly | PETG print | 170 x 132 x 38 | (-3, 0, 25) | 98 |
+| fender_left | glide | Wheel arch over the left wheel, carries the left bow cliff sensor | PETG print | 80 x 32 x 72 | (60, 72, 42) | 14 |
+| fender_right | glide | Wheel arch over the right wheel, carries the right bow cliff sensor | PETG print | 80 x 32 x 72 | (60, -72, 42) | 14 |
+| bow_skirt_bumper | glide | Soft bow lip, 96 wide, following the bow inside the wheels, that presses the two bumper switches | TPU 95A print | 17 x 96 x 24 | (79.5, 0, 18) | 11 |
 | keel_plate_glide | glide | Undercarriage half of the keel interface with connector | 6061 aluminium, 3 mm | 96 x 64 x 3 | (0, 0, 42.5) | 38 |
 | servo_HL_hip_left | glide | Left hip swing-arm actuator | Feetech STS3215 12 V | 45 x 35 x 25 | (26, 32, 27.6) | 55 |
 | servo_HR_hip_right | glide | Right hip swing-arm actuator | Feetech STS3215 12 V | 45 x 35 x 25 | (26, -32, 27.6) | 55 |
 | swing_arm_left | glide | 48 mm swing arm with outboard bearing | PETG print, steel shaft | 60 x 6 x 16 | (37, 53, 31) | 20 |
 | swing_arm_right | glide | 48 mm swing arm with outboard bearing | PETG print, steel shaft | 60 x 6 x 16 | (37, -53, 31) | 20 |
-| hub_motor_left | glide | Direct-drive hub motor with tyre, integrated drive and encoder | DDSM210 class (all figures from memory, unverified) | 72 x 30 x 72 | (60.9, 72, 36) | 250 |
-| hub_motor_right | glide | Direct-drive hub motor with tyre, integrated drive and encoder | DDSM210 class (all figures from memory, unverified) | 72 x 30 x 72 | (60.9, -72, 36) | 250 |
+| hub_motor_left | glide | Direct-drive hub motor with tyre, integrated drive and encoder | DDSM210 class (listing mass 260 g; torque figures unverified) | 72 x 30 x 72 | (60.9, 72, 36) | 260 |
+| hub_motor_right | glide | Direct-drive hub motor with tyre, integrated drive and encoder | DDSM210 class (listing mass 260 g; torque figures unverified) | 72 x 30 x 72 | (60.9, -72, 36) | 260 |
 | tail_wheel | glide | 48 mm double-row omni wheel on a snap-out axle | Off-the-shelf omni wheel | 48 x 26 x 48 | (-100, 0, 24) | 52 |
 | stern_skeg | glide | Fairing around the tail wheel, carries the two stern cliff sensors; underside raked from 6 mm at the front to 22 mm at the rear so the stern clears the floor when the chest rises | PETG print | 56 x 64 x 46 | (-100, 0, 29) | 22 |
 | battery_L | glide | 3S1P 21700 cartridge, 54 Wh, slides out of the left flank | Li-ion cells, protection board, rigid shell | 72 x 78 x 25 | (-36, 0, 24.5) | 245 |
-| battery_bay_and_hatch | glide | Battery tunnel liner, latch, coin-turn hatch and hatch switch | Flame-rated liner, PETG hatch | 76 x 112 x 28 | (-36, 10, 24) | 22 |
-| boost_18v_and_motor_switch | glide | 18 V boost stage for the hub motors and the undercarriage actuator rail switch gated by MOTOR_ENABLE | PCB modules | 45 x 22 x 12 | (-36, -52, 33) | 18 |
-| glide_board | glide | Body-identity memory, I2C multiplexer for the cliff sensors, GPIO expander, hold-up capacitors | Protoboard | 60 x 20 x 10 | (-36, -52, 19) | 10 |
+| battery_bay_and_hatch | glide | Battery tunnel liner (0.5 mm flame-rated sheet), latch, coin-turn hatch and hatch switch | Flame-rated liner, PETG hatch | 72.6 x 105.8 x 27.2 | (-37, 13.1, 24.3) | 22 |
+| boost_18v_and_motor_switch | glide | 18 V boost stage for the hub motors and the undercarriage actuator rail switch gated by MOTOR_ENABLE; on the hull floor between the hip servos | PCB modules | 45 x 22 x 12 | (26, 0, 16) | 18 |
+| glide_board | glide | Body-identity memory, I2C multiplexer for the cliff sensors, GPIO expander, hold-up capacitors; stands on edge along the right hull wall | Protoboard | 60 x 10 x 20 | (-28, -45, 22) | 10 |
 | cliff_sensors_x4 | glide | Four single-zone time-of-flight sensors (positions in the sensor table) | PCB breakouts | 8 x 8 x 3 | (-9, 0, 24) | 4 |
 | bumper_switches_x2 | glide | Two switches behind the bow skirt | Microswitches | 6 x 12 x 6 | (84, 0, 18) | 6 |
 | belly_contact_board | glide | Two sprung leaf charging contacts and the dock magnet | FR4, phosphor bronze | 60 x 20 x 3 | (-20, 0, 7) | 10 |
-| front_pad_left | glide | Seat pad | Silicone 40A | 20 x 20 x 6 | (48, 46, 3) | 4 |
-| front_pad_right | glide | Seat pad | Silicone 40A | 20 x 20 x 6 | (48, -46, 3) | 4 |
+| front_pad_left | glide | Seat pad | Silicone 40A | 20 x 20 x 6 | (48, 46, 3) | 2 |
+| front_pad_right | glide | Seat pad | Silicone 40A | 20 x 20 x 6 | (48, -46, 3) | 2 |
 | glide_wiring | glide | Undercarriage harness | Silicone wire | 150 x 110 x 20 | (0, 0, 25) | 28 |
 | glide_fasteners | glide | Heat-set inserts and screws | Brass, steel | 150 x 110 x 20 | (0, 0, 25) | 22 |
 
@@ -384,23 +402,23 @@ Every part of the default robot. Box is the approximate bounding box (x, y, z ex
 
 | Group | Mass (g) | Share of roll-up |
 |---|---|---|
-| Head | 267 | 11.2% |
-| Neck | 191 | 8.0% |
-| Torso | 627 | 26.2% |
-| **The duck core** | **1085** | 45.4% |
-| Glide undercarriage (with battery) | 1307 | 54.6% |
-| **Roll-up** | **2392** |  |
-| Contingency 6% | 148 |  |
-| **Design mass (mass_g_target)** | **2540** |  |
+| Head | 267 | 11.3% |
+| Neck | 183 | 7.8% |
+| Torso | 622 | 26.4% |
+| **The duck core** | **1072** | 45.4% |
+| Glide undercarriage (with battery) | 1288 | 54.6% |
+| **Roll-up** | **2360** |  |
+| Contingency 6% | 145 |  |
+| **Design mass (mass_g_target)** | **2505** |  |
 | Hard cap | 2750 |  |
 
-Centre of mass from the parts table (estimate): sitting (12.7, -0.4, 80.7), standing (5.3, -0.4, 89.7). The duck core alone has its centre of mass 97.5 mm above the keel plane. The head is 10.5% of design mass. One mass ledger is kept and updated weekly; all checks below use the design mass of 2.54 kg, with the 2.75 kg cap where stated.
+Centre of mass from the parts table (estimate): sitting (13.1, -0.1, 80.1), standing (5.8, -0.1, 89). The duck core alone has its centre of mass 96 mm above the keel plane. The head is 10.7% of design mass. One mass ledger is kept and updated weekly; all checks below use the design mass of 2.505 kg, with the 2.75 kg cap where stated.
 
 ### 6.6 Torque checks, arithmetic shown
 
 Gravity 9.81 m/s2. Every margin is after the firmware torque cap, which is what the joint can actually use.
 
-**N1, neck base. Worst case: both links horizontal at full forward reach** (conservative: the joint stops at 85 degrees).
+**N1, neck base. Worst case: both links horizontal at full forward reach** (conservative: the joint stops at 75 degrees in revision B).
 
 - Head: 0.267 kg x 0.134 m = 0.03578
 - Wrist servos and bracket: 0.05 kg x 0.114 m = 0.0057
@@ -410,44 +428,45 @@ Gravity 9.81 m/s2. Every margin is after the firmware torque cap, which is what 
 - Sleeve and trunk cable: 0.032 kg x 0.057 m = 0.00182
 - Sum 0.04975 kg-m, times 9.81 = **0.488 N-m**
 - STS3215 with the 50% cap: 1.47 N-m at 12 V, 1.32 at 10.8 V, 1.18 at 9.6 V. Margin **2.71 times at nominal voltage**, 3.01 at 12 V, 2.41 at 9.6 V
-- Leaning 20 degrees forward to listen: 0.167 N-m. In the neutral S-pose the head sits almost over the collar and the holding torque is about 0.01 N-m, so the neck holds cool and quiet
+- Leaning 20 degrees forward to listen: 0.167 N-m. In the neutral S-pose (N1 -13.3, N2 +25.3) the head sits almost over the collar and the holding torque is about 0.03 N-m (simulated 0.032), so the neck holds cool and quiet
 - The clutch releases at 1.6 N-m, above the capped servo torque at nominal voltage and far below gear damage
 
 **N2, elbow, upper link horizontal:** 0.224 N-m; margin 5.9 times after the cap at 10.8 V.
 
 **H2, head pitch (the small servo with the least room).** Design rule: head centre of mass within 15 mm of the pitch axis, with the speaker magnet behind the axis as balance. 0.267 kg x 9.81 x 0.015 m = **0.039 N-m**, 39% of the 0.1 N-m continuous estimate. At 25 mm it is 0.065 N-m (65%). The week-3 gate accepts up to 20 mm; beyond that the audio moves to the chest.
 
-**Hips, standing.** The wheels carry 66.0% of 24.92 N, so 8.22 N per wheel. Lever 47.7 mm: 8.22 x 0.0477 = **0.392 N-m** static (15% of stall), 0.784 N-m with a factor of 2 for waddle and bumps. With the 60% cap the servo gives 1.59 N-m at 10.8 V: margin **4.05 times static, 2.03 times dynamic** (1.8 at 9.6 V; 1.87 at the 2.75 kg cap). It sits after 20 s without motion, so the hips never hold for long.
+**Hips, standing.** Each wheel carries 8.12 N at the design mass. The hub motor hangs on the swing arm, so its weight does not load the hip servo: (wheel load less the hub-motor weight) x the 47.7 mm horizontal lever, less half the arm's weight x the lever, = **0.261 N-m** static (9% of stall; revision A's 0.392 multiplied the whole contact load by the lever; the simulation gives 0.229). 0.522 N-m with a factor of 2 for bumps. With the 60% cap the servo gives 1.59 N-m at 10.8 V: margin **6.09 times static, 1.83 times dynamic** (1.62 at 9.6 V; 0.287 N-m static at the 2.75 kg cap). Dynamics set the hip speed, not statics: sitting, standing and going tall at the hard-cap mass, the servo command (which includes the motor's own speed-dependent drag, unverified) peaked at 1.71 N-m at 90 deg/s, over the 60% cap at 10.2 V (1.50 N-m), and at **1.26 N-m at 60 deg/s**, under the cap at 9.6 V (1.41 N-m). So the hip speed cap is **60 deg/s**; commanded posture moves run at 29.5 deg/s (0.8 s) and reflex sits at 45 deg/s (0.96 s from tall in simulation). Peak output torque at the cap 0.87 N-m. It sits after 20 s without motion, so the hips never hold for long.
 
 **Wheels.** Radius 36 mm. Per wheel:
 
-- Hard floor, accelerating at 0.6 m/s2 with 3% rolling resistance: **0.041 N-m**
-- Low rug at 8% rolling resistance on a 5 degree slope: **0.075 N-m**, the worst continuous case
-- Emergency braking at 2.0 m/s2: 0.091 N-m
-- Speed for 0.35 m/s: 92.8 rpm
-- Motor (all unverified, from memory): about 0.2 N-m rated, about 210 rpm no-load at 18 V. If that holds, the rated torque is 2.67 times the worst continuous case and 4.89 times the hard-floor case
-- Bench gate G0 (weeks 1-2), which replaces the remembered figures: at least 0.1 N-m continuous (1.33 times the worst case), at least 0.25 N-m for 2 s, at least 120 rpm, at most 260 g, at most 35 dBA at 1 m at 0.2 m/s
+- Hard floor, accelerating at 0.6 m/s2 with 3% rolling resistance: **0.040 N-m**
+- Low rug at 8% rolling resistance on a 5 degree slope: **0.074 N-m**, the worst continuous case
+- Emergency braking at 2.0 m/s2: 0.090 N-m
+- Speed for the 0.25 m/s top speed: 66.3 rpm
+- Motor (all unverified, from memory): about 0.2 N-m rated, about 210 rpm no-load at 18 V. If that holds, the rated torque is 2.7 times the worst continuous case and 5 times the hard-floor case
+- Bench gate G0 (weeks 1-2), which replaces the remembered figures: at least 0.1 N-m continuous (1.35 times the worst case), at least 0.25 N-m for 2 s, at least 120 rpm, at most 260 g, at most 35 dBA at 1 m at 0.2 m/s; plus a run at 9.0, 10.8 and 12.6 V without the boost stage
 
-Edges and cables. Static torque for a driven wheel to climb a square edge of height h is wheel load x sqrt(h x (2R - h)); the tail wheel (radius 24 mm, load 8.48 N) must then be pulled over by tyre traction (friction 0.7 assumed, estimate).
+Edges and cables. Static torque for a driven wheel to climb a square edge of height h is wheel load x sqrt(h x (2R - h)); the tail wheel (radius 24 mm, load 8.33 N) must then be pulled over by tyre traction (friction 0.7 assumed, estimate).
 
 | Edge (mm) | Drive torque per wheel (N-m) | Friction needed at the edge | Force to pull the tail over (N) | Traction available (N) |
 |---|---|---|---|---|
-| 4 | 0.136 | 0.52 | 5.6 | 11.5 |
-| 6 | 0.164 | 0.66 | 7.5 | 11.5 |
-| 8 | 0.186 | 0.81 | 9.5 | 11.5 |
-| 10 | 0.205 | 0.96 | 11.8 | 11.5 |
+| 4 | 0.134 | 0.52 | 5.5 | 11.4 |
+| 6 | 0.162 | 0.66 | 7.4 | 11.4 |
+| 8 | 0.184 | 0.81 | 9.3 | 11.4 |
+| 10 | 0.202 | 0.96 | 11.6 | 11.4 |
 
 Reading the table: 6 mm is inside both the remembered rated torque and ordinary tyre friction; 8 mm needs more friction than a tyre on a square wooden edge reliably gives; at 10 mm the tail cannot be pulled over. So the day-one rating is **6 mm square edges, 8 mm rounded thresholds, cables up to about 6 mm**, all to be measured at gate G1. Above that it asks to be carried.
 
 ### 6.7 Stability, stopping and edges
 
-- Stand pose: body pitched 7 degrees chest-up about the tail wheel (13.3 degrees in the tall pose); the collar rises 16.1 mm (29.3 mm tall). Ground clearance standing: 7.6 mm at the stern of the hull (the skeg behind it is raked and keeps 15 mm or more in every pose), 18.3 mm amidships, 18.2 mm under the pads. Sitting, the belly is 6 mm off the surface and the pads carry 76% of the weight
-- Braking: the robot would pitch onto its bow at 5.98 m/s2; firmware brakes at 2.0 m/s2, a margin of 2.99 times
-- Side tip, static: 25.5 degrees standing, 22.3 degrees sitting on the pads (then a wheel or the hull edge takes over), 22.6 degrees in the tall pose. Support is taken at the contact centres with the tail wheel as a point, the conservative reading
-- Kinetic energy: 0.051 J at 0.20 m/s, 0.156 J at 0.35 m/s. A fall from a 0.75 m desk would be 18.7 J, which is why the edge programme in week 7 exists
-- Stopping distance with 20 ms reaction: 14.0 mm from 0.20 m/s; 37.6 mm from 0.35 m/s; 4.5 mm from 0.10 m/s in reverse
-- Bow cliff sensors look 40 mm ahead of the wheel contact and 12 mm outboard of it, so for any forward approach angle the sensor spot reaches the edge before the wheel. At 0.20 m/s the margin is 26 mm; at 0.35 m/s only 2.4 mm, which is why that speed needs the depth sensor's view of 300 mm of floor
-- Stern cliff sensors sit 18 mm behind and 28 mm outboard of the tail wheel contact. Turning on the spot at the 90 deg/s cap swings the tail at 0.251 m/s and stops it in 20.8 mm, inside the 28 mm lead
+- Stand pose: body pitched 7 degrees chest-up about the tail wheel (12.76 degrees in the tall pose at hip 33); the collar rises 16.1 mm (28.3 mm tall). Ground clearance standing: 7.6 mm at the stern of the hull (the skeg behind it is raked; its measured clearance in each pose is in the parts table entry for stern_skeg), 18.3 mm amidships, 18.2 mm under the pads. Sitting, the belly is 6 mm off the surface and the pads carry 76% of the weight
+- Braking: raised slowly, the robot would pitch at 5.98 m/s2 (closed form; 5.63 simulated), a margin of 2.99 times over the 2.0 m/s2 brake. Applied as a step, as every emergency stop is, the compliant hips and neck overshoot and the tail wheel lifts at 4.75 m/s2 in the worst simulated case (tall pose; 5.0 standing at design and hard-cap mass): the stated margin is **2.38 times** (rule: at least 2). Planned stops ramp the brake rate over 0.2 s; emergency stops use the step
+- Side tip, static: 26.0 degrees standing, 22.7 degrees sitting on the pads (then a wheel or the hull edge takes over), 23.3 degrees in the tall pose. Support is taken at the contact centres with the tail wheel as a point, the conservative reading
+- Slopes (factor of 2 at floor friction 0.5 and above; 12 degrees at friction 0.4 and 10 at 0.3, so 1.7 and 1.4 times the rule; simulated only): on a simulated tilt table the first failure is not a tip but a slide: with floor friction 0.5 the uphill tyre unloads and slides and the robot yaws downhill about the omni tail wheel from 14.0 degrees (tall pose, side slope). The spine stops and sits above **7 degrees** held for 0.5 s (a factor of 2); the day-one rating stays 5 degrees
+- Kinetic energy: 0.05 J at 0.20 m/s, 0.078 J at the 0.25 m/s top speed (0.153 J at revision A's 0.35 m/s). A fall from a 0.75 m desk would be 18.4 J, which is why the edge programme in week 7 exists
+- Stopping distance with the worst-case 45 ms from edge to brake (revision A used 20 ms): 19 mm from 0.20 m/s; 26.9 mm from 0.25 m/s; 2.9 mm from 0.05 m/s in reverse (revision A's 0.35 m/s: 46.4 mm; 0.10 m/s reverse: 7 mm)
+- Bow cliff sensors look 40 mm ahead of the wheel contact and 12 mm outboard of it, so for any forward approach angle the sensor spot reaches the edge before the wheel. Edge to brake takes at most 45 ms (10 ms sampling, 5 ms latency, two confirming readings, 20 ms reaction). Simulated worst case over design and hard-cap mass, tyre friction 0.5 to 1.0 and sampling phase, wheel axle to edge after the stop: **20.1 mm at 0.20 m/s** on the cliff sensors alone (rule at least 15; nominal 25.9); **25.5 mm at 0.25 m/s** with the depth sensor confirming 300 mm of floor (rule 15), and 17.5 mm if the depth sensor wrongly confirms floor (single-fault rule 10); **10.1 mm reversing at 0.05 m/s** (rule 10). Revision A's 0.35 m/s floor-confirmed cap gave -1.6 mm in that fault case, so the cap is 0.25 m/s; restoring 0.35 m/s would need the bow sensors about 20 mm further forward
+- Stern cliff sensors sit 18 mm behind and 28 mm outboard of the tail wheel contact. Turning on the spot at the 65 deg/s cap swings the tail at 0.181 m/s and stops it in 16.4 mm with the 45 ms worst case, leaving 11.6 mm of the 28 mm lead (rule at least 10 mm, as reversing). Revision A's 90 deg/s cap would leave under 1 mm with that timing, so the yaw cap is 65 deg/s (closed form, conservative). Simulated turns on the spot beside a desk edge leave at least 17.2 mm at 65 deg/s and 9.5 mm at 90 deg/s
 - If a drive wheel does leave a desk edge, the hull bottoms out with the centre of mass about 55 mm inboard: the robot is stranded, not dropped
 - On glass or glossy black surfaces time-of-flight sensors may report no floor; the robot then refuses to travel, which is the safe failure
 
@@ -457,14 +476,14 @@ Borrowed reference: 140 N quasi-static for an adult hand (brief 05, from memory 
 
 | Where | Limit | Lever (mm) | Force (N) |
 |---|---|---|---|
-| Bill tip during a knock | N1 torque-limited to 0.48 N-m during the tap, plus up to 0.47 N-m from the weight of the outstretched neck | 117 | 8 |
+| Bill tip during a knock | N1 torque-limited to 0.48 N-m during the tap, plus up to 0.47 N-m from the weight of the outstretched neck (held force); impact limited by the final-approach speed (10 deg/s at N1) and the silicone cap | 117 | 8 held; 12 impact |
 | Neck elbow at the 50% cap, nominal voltage, inside sleeve and foam | 1.32 N-m | 52 | 25 |
 | Neck at clutch release (lifting or forcing the neck) | 1.6 N-m | 114 | 14 |
 | Wheel retracting into its arch at the 25% cap | 0.73 N-m at 12 V | 48 | 15 |
 | Finger under a front pad while sitting down | Weight on one pad | - | 10 |
 | Head or tail servo at 0.6 A | About 0.2 N-m | 50 | 4 |
 
-Wheel arches keep at least 12 mm clear all round (toy hinge rule: a gap that admits 5 mm must admit 12 mm). Sitting down takes 0.8 s and stops and re-stands if the hip load does not fall as expected, which is how a hand under the hull is detected. Stall for 100 ms makes any joint limp.
+Wheel arches keep at least 12 mm clear all round (toy hinge rule: a gap that admits 5 mm must admit 12 mm). The knock has two limits, held force (at most 8 N, simulated 6.4) and impact (at most 12 N, simulated 6.5; 8.4 with a 3x stiffer tip or light damping), met by a slow final 10 mm at N1 10 deg/s and a 4 mm Shore 30A silicone cap on the bill tip; revision A's tap at the full N1 speed simulated at 32 N, which a torque cap cannot prevent. Sitting down takes 0.8 s and stops and re-stands if the hip load does not fall as expected, which is how a hand under the hull is detected. Stall for 100 ms makes any joint limp.
 
 ### 6.9 The keel interface
 
@@ -520,7 +539,7 @@ The one mechanical and electrical joint between the duck core and any undercarri
 | Eyes | Two Waveshare ESP32-S3 AMOLED boards, radios off | One controller driving two bare panels | Eye rendering at 60 fps, crown touch, crest report, stored chimes; they idle by themselves if the brain is silent for 2 s |
 | Gait controller (Wade only) | Raspberry Pi Pico 2 in the pelvis | RP2350 on the pelvis board | Frozen walking policy at 50 Hz, ten leg servos, leg limits |
 
-Final say on all motion. Accepts intent frames with an expiry of at most 250 ms; raw joint targets only in development builds with a jumper fitted. Link to the brain: USB serial, framed and checksummed, 20 Hz heartbeat, plus one hardware brain-alive line. Three processor types: Raspberry Pi (brain), RP2350 (spine; a second one in the Wade pelvis), ESP32-S3 on the two eye boards with radios off. Three actuator protocols: Feetech, Dynamixel, hub-motor serial. Radio: one: the computer's own Wi-Fi, used exactly as its grant describes (modular approval status from memory, unverified). No Bluetooth. The computer needs at least 4 GB of RAM for Claude Code (8 GB in the prototype); first-day checks: bundled claude binary on the default 16K-page kernel (fallback: 4K kernel); memory growth over 8 hours.
+Final say on all motion. Accepts intent frames with an expiry of at most 250 ms. Neck, head and tail targets are intent frames in every build, but a neck or head target is accepted only inside the CAD-verified envelope of safety_limits.neck_head_keepout (N1 -48 to 73, N2 10 to 60, N1 + N2 at most 110; H1 -148 to 148, H3 -18 to 18, H2 from -28 up to 33 - |H1|/5 - |H3|/2); tuck, preen and knock run only as spine-owned posture sequences; direct hip targets only in development builds with a jumper fitted (revision A allowed raw joint targets only there: a declared loosening, CHANGES.md AF2). Link to the brain: USB serial, framed and checksummed, 20 Hz heartbeat, plus one hardware brain-alive line. Three processor types: Raspberry Pi (brain), RP2350 (spine; a second one in the Wade pelvis), ESP32-S3 on the two eye boards with radios off. Three actuator protocols: Feetech, Dynamixel, hub-motor serial. Radio: one: the computer's own Wi-Fi, used exactly as its grant describes (modular approval status from memory, unverified). No Bluetooth. The computer needs at least 4 GB of RAM for Claude Code (8 GB in the prototype); first-day checks: bundled claude binary on the default 16K-page kernel (fallback: 4K kernel); memory growth over 8 hours.
 
 ### 7.2 Block diagram
 
@@ -568,7 +587,7 @@ Neck trunk: 8 conductors (5V_LOGIC, 5V_SERVO, GND, GND, DXL_DATA, USB_D+, USB_D-
 ### 7.5 Audio
 
 - Microphones: four MEMS microphones on the crown, XMOS XVF3800 (reSpeaker Flex Circular-4, about USD 52, unverified)
-- Speaker: 40 mm, 4 ohm, 5 W full-range driver in a 60 cc sealed chamber in the rear 30 mm of the head, firing rearward through a 30 mm perforated patch at the nape at (-26, 0, 244). The lower half of a head that pitches 45 degrees about its centre is swept by the neck, so the chamber cannot sit there; the head is 120 mm long to give it a rear compartment. How a rear-firing voice sounds from the front is measured in the week-4 speaker sweep. Amplifier: analog-input class-D, about 3 W at 5 V (product: smart amplifier with limiter and speaker protection)
+- Speaker: 40 mm, 4 ohm, 5 W full-range driver in a 60 cc sealed chamber (61.4 cc net in the revision B CAD) in the rear 40 mm of the head, outside the reach of the neck and the head-pitch servo, firing rearward through a 30 mm perforated patch at the nape at (-35, 0, 242). The lower half of a head that pitches 45 degrees about its centre is swept by the neck, so the chamber cannot sit there; the head is 130 mm long (revision B) to give it a rear compartment the full width of the head. How a rear-firing voice sounds from the front is measured in the week-4 speaker sweep. Amplifier: analog-input class-D, about 3 W at 5 V (product: smart amplifier with limiter and speaker protection)
 - Microphones and speaker are in one rigid part (the head). All normal playback goes through the XVF3800 so its echo reference is sample-aligned
 - Bill: fixed. Nothing in the head moves in time with speech; speech is shown by the speech-glow light and small nods
 - Prototype: the left eye controller plays stored chimes (timer, alarm, low battery) through a filtered PWM output summed into the amplifier input, so they still sound when the crest is flat and the microphone board is unpowered. Product: the head board cuts only the microphone supply, so full speech still works when muted
@@ -634,23 +653,23 @@ Risha lives on its pad and is sold that way: the promise is self-docking and a q
 
 ### 8.1 How Glide moves
 
-- **Sit to stand:** the two hip arms swing down 23.6 degrees, the wheels take the load and the chest rises while the tail wheel stays down, so the body tips 7 degrees chest-up. 0.8 s each way. The neck compensates so the head stays level.
-- **Glide:** differential drive on two direct-drive hub wheels. Direct drive is close to silent and lets a hand push the robot without fighting gears. 0.20 m/s by default; 0.35 m/s while the spine's own depth sensor sees 300 mm of floor ahead.
-- **Waddle and bank:** the hips move differentially by +/-5 mm, which rolls the body about +/-4 degrees once per 90 mm travelled, with a small counter-wag of the tail. In turns the body leans into the curve.
+- **Sit to stand:** the two hip arms swing down 23.6 degrees (at 29.5 deg/s), the wheels take the load and the chest rises while the tail wheel stays down, so the body tips 7 degrees chest-up. 0.8 s each way; reflex sits run at 45 deg/s. The neck compensates so the head stays level.
+- **Glide:** differential drive on two direct-drive hub wheels. Direct drive is close to silent and lets a hand push the robot without fighting gears. 0.20 m/s by default; 0.25 m/s while the spine's own depth sensor confirms 300 mm of flat floor ahead of the wheels in its last two frames; reverse 0.05 m/s.
+- **Waddle and bank (deferred in revision B):** the hips moving differentially by +/-5 mm would roll the body about +/-4 degrees once per 90 mm travelled; the hip dynamics, brake and slope margins in revision B were not checked with it running, so it is not in the day-one scope. The tail counter-wag stays.
 - **Steady gaze:** the spine uses the torso inertial sensor and the neck geometry to hold the head's orientation fixed in space at 200 Hz while the body turns, rolls, stands or is carried, over +/-20 degrees of body pitch and roll. It holds orientation, not position.
-- **Dabble and knock (done sitting):** N1 leans to its 85 degree limit, the elbow adds about 45 degrees and the head pitches about 40 degrees down, so the soft bill tip meets the surface about 155 mm ahead of the origin (estimate, confirmed on the week-2 neck rig).
+- **Dabble and knock (done sitting):** the knock pose is N2 52 and H2 32 degrees, and N1 leans forward until the bill tip is 10 mm above the surface, then finds it at 10 deg/s (expressive_poses_deg.knock; the N1 stop is 75 degrees in revision B). Confirmed on the week-2 neck rig.
 - **Tuck:** the head yaws 150 degrees and both neck links lean back, laying bill and brow into the felt pocket between the wings. The head then rests on the body and the neck servos relax.
-- **How the control is obtained:** conventional control written by hand: speed loops inside the hub motors, position servos with trajectory shaping for hips and neck, closed-form inverse kinematics for the five-joint neck, a phase generator for the waddle. No learned policy and no GPU for Glide. Desk-scale navigation uses odometry, heading, cliff and depth sensors and three behaviours: come to a voice, go to the pad, go to a place marker.
+- **How the control is obtained:** conventional control written by hand: speed loops inside the hub motors, position servos with trajectory shaping for hips and neck, closed-form inverse kinematics for the five-joint neck, a phase generator for the tail. No learned policy and no GPU for Glide. Desk-scale navigation uses odometry, heading, cliff and depth sensors and three behaviours: come to a voice, go to the pad, go to a place marker.
 
 ### 8.2 Day one and later
 
 | Works at the end of week 12 | Later, or never |
 |---|---|
 | Sit, stand, tall, tuck; sit and stand 50 times unattended | True legged walking: the Wade undercarriage, on its own milestones |
-| Glide at 0.20 m/s, and 0.35 m/s where the depth sensor confirms 300 mm of floor; turn on the spot at up to 90 deg/s; waddle and bank | Thresholds above 10 mm, deep-pile carpet (asks to be carried); stairs never |
-| Desks, tables, wood, tile, laminate, low-pile rugs up to about 8 mm pile; 5 degree slopes | Glass and glossy black surfaces where the cliff sensors see no floor (it refuses to travel, which is the safe failure) |
+| Glide at 0.20 m/s, and 0.25 m/s where the depth sensor confirms 300 mm of floor; reverse at 0.05 m/s; turn on the spot at up to 65 deg/s | Thresholds above 10 mm, deep-pile carpet (asks to be carried); stairs never |
+| Desks, tables, wood, tile, laminate, low-pile rugs up to about 8 mm pile; 5 degree slopes (stops and sits above 7) | Glass and glossy black surfaces where the cliff sensors see no floor (it refuses to travel, which is the safe failure) |
 | Cables up to about 6 mm, square edges up to 6 mm, rounded thresholds up to 8 mm (estimates, measured at gate G1) | Room-to-room navigation, mapping and finding the pad from another room. A costed navigation plan is a month-4 deliverable, not part of the twelve weeks |
-| Edge stop on desks and at stair heads, forward, reversing and turning; bump stop; pick-up and held detection | Moving bill, and a robot-triggered crest drop |
+| Edge stop on desks and at stair heads, forward, reversing and turning; bump stop; pick-up and held detection | Moving bill, a robot-triggered crest drop, waddle and bank (deferred) |
 | Come to a voice from up to 2 m; go to a place marker; return to the pad from up to 1.5 m in line of sight |  |
 | Steady gaze (orientation) while driving and while carried; knock, dabble, preen, tuck to sleep |  |
 
@@ -660,7 +679,7 @@ On a desk Risha is at eye level and within arm's reach, which is where conversat
 
 ### 8.3 What the founder can show on video at week 12
 
-- Shown on the real robot: a finished-looking duck that sits, stands, glides, waddles, refuses a desk edge, docks itself, holds its gaze while carried, knocks, and talks through Claude in both modes, plus the six demonstrations.
+- Shown on the real robot: a finished-looking duck that sits, stands, glides, refuses a desk edge, docks itself, holds its gaze while carried, knocks, and talks through Claude in both modes, plus the six demonstrations.
 - Shown for the legs: the Wade legs walking in simulation with the real duck's weighed mass on top, and one physical leg on the test rig squatting the true one-leg load with its temperature trace.
 - Not shown, because it will not exist yet: the physical robot walking on legs. First free steps on hardware are estimated for weeks 18 to 22, robust flat-floor walking for months 6 to 9 and living-room grade for months 12 to 18 (brief 02's estimates for an original body on the open toolchain).
 
@@ -681,7 +700,7 @@ Ten-joint leg undercarriage for the same duck: five joints per leg, forward knee
 | Foot length x width | 92 x 56 |
 | Ankle to toe / ankle to heel | 56 / 36 |
 | Ready stance: hip axis z / knee (x, z) / ankle (x, z) | 141 / (32, 84) / (0, 28) |
-| Height with the duck, crest up: ready stance / walking carriage (neck lowered) | 456 / 406 (crest flat: 442 / 392) |
+| Height with the duck, crest up: ready stance / walking carriage (neck lowered) | 465 / 406 (crest flat: 446 / 392; the Wade envelope was not rebuilt in revision B) |
 | Width / depth with the duck | 150 / 262 |
 
 Knees bend forward, which keeps the silhouette away from the backward-knee film droids. Thigh and shank are offset sideways so the knee cannot scissor, and knees and ankles wear flexible boots. Five joints per leg with no ankle roll is the layout every learned duck walk in the briefs uses; the sideways rocking it forces is the waddle.
@@ -690,16 +709,16 @@ Knees bend forward, which keeps the silhouette away from the backward-knee film 
 
 | Joint | Parent > child | Axis | Origin (x, y, z) | Range (deg) | Actuator | Peak needed (N-m) | Continuous needed (N-m) | Note |
 |---|---|---|---|---|---|---|---|---|
-| hip_yaw_left | pelvis_frame > hip_yoke_left | (0, 0, 1) | (0, 38, 172) | -25 to 40 | Feetech STS3215 12 V | 1 | 0.2 | Peak from brief 02's proportions table (estimate) |
-| hip_roll_left | hip_yoke_left > hip_cross_left | (1, 0, 0) | (0, 38, 141) | -20 to 30 | Feetech STS3250 | 2.46 | 0.74 |  |
-| hip_pitch_left | hip_cross_left > thigh_left | (0, 1, 0) | (0, 38, 141) | -45 to 95 | Feetech STS3250 | 2.83 | 0.57 |  |
-| knee_left | thigh_left > shank_left | (0, 1, 0) | (32, 38, 84) | 0 to 130 | Feetech STS3250 | 3 | 0.9 | Bends forward; 60 degrees in the ready stance |
-| ankle_pitch_left | shank_left > foot_left | (0, 1, 0) | (0, 38, 28) | -50 to 55 | Feetech STS3215 12 V | 1.46 | 0.58 | Peak is the most the foot can ask for before the heel lifts |
-| hip_yaw_right | pelvis_frame > hip_yoke_right | (0, 0, 1) | (0, -38, 172) | -25 to 40 | Feetech STS3215 12 V | 1 | 0.2 | Peak from brief 02's proportions table (estimate) |
-| hip_roll_right | hip_yoke_right > hip_cross_right | (1, 0, 0) | (0, -38, 141) | -20 to 30 | Feetech STS3250 | 2.46 | 0.74 |  |
-| hip_pitch_right | hip_cross_right > thigh_right | (0, 1, 0) | (0, -38, 141) | -45 to 95 | Feetech STS3250 | 2.83 | 0.57 |  |
-| knee_right | thigh_right > shank_right | (0, 1, 0) | (32, -38, 84) | 0 to 130 | Feetech STS3250 | 3 | 0.9 | Bends forward; 60 degrees in the ready stance |
-| ankle_pitch_right | shank_right > foot_right | (0, 1, 0) | (0, -38, 28) | -50 to 55 | Feetech STS3215 12 V | 1.46 | 0.58 | Peak is the most the foot can ask for before the heel lifts |
+| hip_yaw_left | pelvis_frame > hip_yoke_left | (0, 0, 1) | (0, 38, 172) | -25 to 40 | Feetech STS3215 12 V | 1 | 0.2 | foot pointing forward; positive turns the toe to the robot's left (right-hand rule about +z); Peak from brief 02's proportions table (estimate) |
+| hip_roll_left | hip_yoke_left > hip_cross_left | (1, 0, 0) | (0, 38, 141) | -20 to 30 | Feetech STS3250 | 2.46 | 0.74 | leg vertical in the front view; positive swings the foot to the robot's left (right-hand rule about +x) |
+| hip_pitch_left | hip_cross_left > thigh_left | (0, -1, 0) | (0, 38, 141) | -45 to 95 | Feetech STS3250 | 2.83 | 0.57 | thigh vertical; positive flexes the hip (thigh swings forward, right-hand rule about the stated axis, which points to the robot's right) |
+| knee_left | thigh_left > shank_left | (0, 1, 0) | (32, 38, 84) | 0 to 130 | Feetech STS3250 | 3 | 0.9 | shank in line with the thigh; positive bends the knee (foot moves back); Bends forward; 60 degrees in the ready stance |
+| ankle_pitch_left | shank_left > foot_left | (0, 1, 0) | (0, 38, 28) | -50 to 55 | Feetech STS3215 12 V | 1.46 | 0.58 | foot square to the shank; positive points the toe down (right-hand rule about +y); Peak is the most the foot can ask for before the heel lifts |
+| hip_yaw_right | pelvis_frame > hip_yoke_right | (0, 0, 1) | (0, -38, 172) | -40 to 25 | Feetech STS3215 12 V | 1 | 0.2 | foot pointing forward; positive turns the toe to the robot's left (right-hand rule about +z); Peak from brief 02's proportions table (estimate) |
+| hip_roll_right | hip_yoke_right > hip_cross_right | (1, 0, 0) | (0, -38, 141) | -30 to 20 | Feetech STS3250 | 2.46 | 0.74 | leg vertical in the front view; positive swings the foot to the robot's left (right-hand rule about +x) |
+| hip_pitch_right | hip_cross_right > thigh_right | (0, -1, 0) | (0, -38, 141) | -45 to 95 | Feetech STS3250 | 2.83 | 0.57 | thigh vertical; positive flexes the hip (thigh swings forward, right-hand rule about the stated axis, which points to the robot's right) |
+| knee_right | thigh_right > shank_right | (0, 1, 0) | (32, -38, 84) | 0 to 130 | Feetech STS3250 | 3 | 0.9 | shank in line with the thigh; positive bends the knee (foot moves back); Bends forward; 60 degrees in the ready stance |
+| ankle_pitch_right | shank_right > foot_right | (0, 1, 0) | (0, -38, 28) | -50 to 55 | Feetech STS3215 12 V | 1.46 | 0.58 | foot square to the shank; positive points the toe down (right-hand rule about +y); Peak is the most the foot can ask for before the heel lifts |
 
 ### 9.3 Actuators
 
@@ -746,10 +765,10 @@ Knees bend forward, which keeps the silhouette away from the backward-knee film 
 | Line | g |
 |---|---|
 | Wade kit (with S pack) | 1372 |
-| Duck core | 1085 |
-| **Roll-up with the duck** | **2457** |
-| Contingency 8% | 203 |
-| **Design mass with the duck** | **2660** |
+| Duck core | 1072 |
+| **Roll-up with the duck** | **2444** |
+| Contingency 8% | 196 |
+| **Design mass with the duck** | **2640** |
 | Hard cap | 2800 |
 
 Above brief 02's 2.5 kg prototype guidance and above the 2.1 kg at which hobby-servo walking is demonstrated; this is why six joints use the stronger servo. The head is 10% and head plus neck 17.2% of design mass (brief 02 asks for a head of no more than about 20%). Named savings if the weigh-in is over: Compute Module in place of the Pi 5 (estimate) 25 g; drop the pelvis shroud 40 g; nylon leg frames from a bureau (estimate) 30 g. Centre of mass about 201 mm above the floor and 2 mm ahead of the ankles (estimate); standing on both feet it tips at 10.7 degrees backward, 15 degrees forward and 18 degrees sideways; falling over from standing releases 5.3 J.
@@ -758,7 +777,7 @@ Above brief 02's 2.5 kg prototype guidance and above the 2.1 kg at which hobby-s
 
 Brief 02: knee torque = m x g x l x sin(flexion / 2) with the whole robot on one leg. Servo torque assumed proportional to supply voltage. Margins are after the 80% firmware cap.
 
-- m x g x l = 2.66 x 9.81 x 0.065 = 1.696 N-m
+- m x g x l = 2.66 x 9.81 x 0.065 = 1.696 N-m (revision A's 2.66 kg is kept here; revision B's 2.64 kg makes every figure below about 1% more favourable)
 - **Knee**, deep crouch at 90 degrees (the working worst case): 1.696 x sin 45 = **1.199 N-m**. Ready stance at 60 degrees: 0.848 N-m
 - STS3250 (unverified) with the 80% cap: 3.92 N-m at 12 V, 3.53 at 10.8 V, 3.33 at 10.2 V. Usable margin **3.27 times at 12 V, 2.94 at 10.8 V, 2.78 at 10.2 V** (the uncapped figure, 4.09 times, is not the one to quote). The robot sits at 10.2 V under load, so it never walks below that
 - At the 2.8 kg hard cap: 1.262 N-m static; 3.11 / 2.8 / 2.64 times
@@ -809,7 +828,7 @@ One complete leg under a ballasted carriage on a vertical linear rail, loaded to
 | GL6 | Safety week for legs | Every Wade limit demonstrated by fault injection; pinch force at the booted knee under 50 N, achieved by stall detection within 100 ms and the non-scissoring knee (the torque cap alone allows about 63 N at the end of a link) |
 | GL7 | Field and conformity | 500 hours across 10 homes; conformity review of the legged configuration; owner-run calibration of joint zeros and inertial sensor with the jig in the kit |
 
-Cost: prototype kit parts about USD 1,340 with spares and the rig (STS3250 price unverified). At reseller list prices the six STS3250 alone are USD 582-750 (unverified), which would put kit materials near USD 850-1,000 and retail above USD 2,000 by the 2.5 times rule. The kit only makes sense at factory-direct servo pricing, which brief 02 says is far lower but did not check: at an assumed USD 45 a servo (assumption), materials are about USD 500 and retail about USD 1,250. The kit is never pre-sold and legs are not mentioned in public until gate GL5 is passed.
+Cost: prototype kit parts about USD 1,340 with spares and the rig (STS3250 price unverified). At reseller list prices the six STS3250 alone are USD 582-750 (unverified), which would put kit materials near USD 850-1,000 and retail above USD 2,000 by the 2.5 times rule. The kit only makes sense at factory-direct servo pricing, which brief 02 says is far lower but did not check: at an assumed USD 45 a servo (assumption), materials are about USD 500 and retail about USD 1,250. The kit is never pre-sold and legs are not mentioned in public until gate GL5 is passed. This rule takes precedence over the week-12 film: the leg segment stays internal unless the founder decides otherwise (open decision 1).
 
 | Wade prototype kit item | Qty | Unit USD | Line USD | Basis |
 |---|---|---|---|---|
@@ -852,18 +871,18 @@ One MCP server, `body`. In product mode it is loaded in process and marked alway
 
 | Tool | What it does | Arguments | Limits |
 |---|---|---|---|
-| `look` | Point the gaze | target: person / sound / place:NAME / angles; yaw_deg: -150..150; pitch_deg: -45..40 | Head joints only. Head speed at most 300 deg/s, 60 deg/s while a person is speaking |
+| `look` | Point the gaze | target: person / sound / place:NAME / angles; yaw_deg: -150..150; pitch_deg: -30..35 | Head joints only. Head speed at most the joint caps (H1 300, H2 and H3 240 deg/s); while a person is speaking each head joint at most 20% of its cap (H1 60, H2 and H3 48 deg/s). Targets outside the neck and head envelope (safety_limits.neck_head_keepout) are refused by the spine; the tool clamps to the envelope first and says so |
 | `express` | Play one of the built-in expression states | name: attention / listening / thinking / working / joy / doubt / ask / refuse / sleepy / proud / sorry / yes / no; intensity: 0..1 | At most 6 s. Large joints stay frozen while a person is speaking |
 | `posture` | Change the whole-body posture | pose: sit / stand / tall / tuck | Stand and tall are refused when held, when the stop is latched, below 15% battery, or on the pad unless the owner asked. Sits by itself after 20 s without motion |
-| `go` | Relative move | distance_cm: -30..100; turn_deg: -180..180; pace: slow / normal | 0.20 m/s (0.35 m/s only while the depth sensor confirms 300 mm of floor ahead); reverse 0.10 m/s; 1.0 m per call; runs under a 2 s lease that only bodyd can renew; returns the distance covered and why it stopped |
-| `go_to` | Go to the pad, a named place marker, or the last voice | target: pad / place:NAME / voice | Line of sight only; pad from up to 1.5 m, voice from up to 2 m, stops 35 cm from a person; at most 3 m of path; stops and asks if stuck for 3 s |
-| `knock` | Tap the surface with the soft bill tip | taps: 1..5 | Only when sitting; tip force under about 8 N (servo limit plus the weight of the neck); refused if the depth sensor shows no surface in reach |
-| `play` | Play a motion clip that an installed skill carries | clip: path inside a skill folder | Schema check, kinematic dry run in bodyd, then validated again against the spine's limit table; at most 20 s; clips cannot command the wheels |
+| `go` | Relative move | distance_cm: -30..100; turn_deg: -180..180; pace: slow / normal (slow = half the cap in force and half the yaw rate; normal = the cap in force) | 0.20 m/s (0.25 m/s only while the depth sensor confirms 300 mm of floor ahead, safety_limits.wheels.floor_confirmation); reverse 0.05 m/s; 1.0 m per call; runs under a 2 s lease that only bodyd can renew; returns the distance covered and why it stopped; refused while seated ('posture stand first') |
+| `go_to` | Go to the pad, a named place marker, or the last voice | target: pad / place:NAME / voice | Line of sight only; pad from up to 1.5 m, voice from up to 2 m, stops 35 cm from a person; at most 3 m of path; stops and asks if stuck for 3 s; stands up by itself first |
+| `knock` | Tap the surface with the soft bill tip | taps: 1..5 | Only when sitting; held tip force at most 8 N and impact at most 12 N (final 10 mm at 10 deg/s on N1, silicone-capped tip); refused unless the depth sensor confirms a surface 150 mm ahead; at most 5 taps |
+| `play` | Play a motion clip that an installed skill carries | clip: path inside a skill folder: <skill>/moves/<name>.json, {version 1, frames [{t_ms, joints}]}; joint units normalised, -1 = soft minimum, +1 = soft maximum | Schema check, kinematic dry run in bodyd, then validated again against the spine's limit table; at most 20 s; clips cannot command the wheels |
 | `stop` | Stop everything and sit | none | Always allowed |
 | `see` | Take a photo and return it to Claude | mode: glance (640x480) / detail (1024x768) | Returns 'shutter closed' unless the crest is up. In a remote session the camera must first be enabled by a person at the robot. Frames are dropped from history after the turn |
 | `hear_direction` | Bearing of the last voice | none | Returns 'microphones off' when the crest is flat |
 | `say` | Speak text through the robot | text: up to 600 characters; style: plain / soft / bright | For typed, remote and owner-mode sessions. Volume cap and quiet hours apply |
-| `light` | Show a pattern on the speculum strips | pattern: one of 10 named patterns; colour: teal / white / amber | Cannot touch the hard-wired privacy LEDs. Violet is reserved for remote sessions |
+| `light` | Show a pattern on the speculum strips | pattern: solid / level_bar / travel / fill / ripple / flicker / blink / pulse / rear_bar / slow_pulse (or off); colour: teal / white / amber | Cannot touch the hard-wired privacy LEDs. Violet is reserved for remote sessions |
 | `show` | Show something in one eye | kind: timer / code / qr / icon / progress; payload: up to 120 characters | One eye only, at most 10 minutes |
 | `task` | Report a background task so the tail can tick while it runs | state: start / progress / done / failed; label: up to 40 characters; progress: 0..1 | Tail ticks at 0.5 Hz while a task is open and pauses while a person speaks; expires after 30 minutes without an update |
 | `status` | Read the robot's state | none | Read-only: battery, posture, on pad, crest position, body identity, temperatures, last fault, mode, unlock state |
@@ -882,22 +901,26 @@ Spine firmware on the RP2350. Linux, the network and Claude are not in this loop
 | Limit | Value | Action |
 |---|---|---|
 | Joint range | Joint table less 2 degrees | Clamp |
-| Joint speed (deg/s) | N1 150, N2 150, H1 300, H2 240, H3 240, T1 400, hips 90 | Clamp |
+| Joint speed (deg/s) | N1 150, N2 150, H1 300, H2 240, H3 240, T1 400, hips 60; commanded sit, stand and tall move the hips at 29.5 deg/s, reflex sits at 45 deg/s | Clamp |
 | Torque | Neck STS3215 at 50% of stall; hips 60% standing and 25% retracting; XL330 at 0.6 A | Clamp; stall for 100 ms means limp |
-| Servo temperature | 55 C / 62 C / 68 C | Slow / sit and say so / cut that servo |
-| Wheel speed, acceleration, yaw | 0.2 m/s (0.35 m/s with 300 mm of floor confirmed); reverse 0.1 m/s; 0.6 m/s2; 90 deg/s | Clamp |
-| Travel per command | 1.0 m | Stop, wait |
+| Servo temperature | 55 C / 62 C / 68 C (3 C hysteresis); hub motors: Read the hub motors' temperature and fault flags if their bus reports them (unverified); thresholds set at gate G0 from the bench run. Until then the 1.0 m travel cap and the 20 s idle rule bound wheel duty | Slow (speed caps x 0.5) / sit and say so / cut that servo |
+| Wheel speed, acceleration, yaw | 0.2 m/s (0.25 m/s with 300 mm of floor confirmed by the depth sensor, see below); reverse 0.05 m/s; 0.6 m/s2; 65 deg/s | Clamp |
+| Floor confirmation | Speed above 0.20 m/s (up to 0.25 m/s) only while the last two depth frames, each under 100 ms old, show flat floor (every zone within 10 mm or 3% of the range expected for the current pose) out to at least 300 mm ahead of the drive-wheel contact. When the confirmation is lost the spine brakes to 0.20 m/s at the brake rate (2.0 m/s2), not the planned slowing rate | Drop to 0.2 m/s at the brake rate |
+| Braking | Every wheel deceleration the spine commands is capped at 2.0 m/s2, on every path including emergency stops, whatever torque the fitted motor can make (the listing figure, 0.85 N-m, could brake at about 5.6 m/s2 and pitch the robot onto its bow). Emergency stops (cliff, tilt, slope, stop button, brain lost) apply 2.0 m/s2 at once; planned stops ramp the brake rate up over 0.2 s. No new neck gesture starts during an emergency stop | Step for emergency stops; ramp over 0.2 s for planned stops |
+| Travel per command | 1 m | Stop, wait |
 | Command expiry | Spine frames 250 ms; bodyd lease 2 s, renewable by bodyd local behaviours only | Stop |
-| Cliff | Any of the four sensors reads more than 20 mm beyond the floor distance expected for the current hip pose, for 10 ms (expected on a flat floor: bow 24 mm seated, 48 standing, 70 tall; stern 24, 22, 20) | Brake at 2 m/s2, back off up to 20 mm, sit. A sensor that returns no floor (glass, glossy black) blocks travel |
-| Tilt | More than 15 degrees off the commanded attitude for 100 ms | Stop, sit |
-| Free fall, pick-up, held | Low acceleration for 60 ms, wheel load gone, or a grip touched | Wheels off, neck soft, hips hold |
+| Cliff | Any of the four sensors reads more than 20 mm beyond the floor distance expected for the current hip pose, or no reading, for 10 ms (two consecutive readings 10 ms apart) (expected on a flat floor: bow 24 mm seated, 48 standing, 68 tall; stern 24, 22, 20). Sampled every 10 ms, 5 ms latency, 20 ms reaction: 45 ms worst case from edge to brake | Brake at 2 m/s2, back off up to 20 mm, sit. A sensor that returns no floor (glass, glossy black) is treated as a cliff (reason NO_FLOOR): brake, back off, sit |
+| Tilt | More than 15 degrees off the commanded attitude for 100 ms: stop and sit | Stop, sit |
+| Slope | Floor slope measured by the IMU (any direction) above 7 degrees for 0.5 s: stop, sit, refuse travel and standing until the slope is under 6 degrees. The day-one rating stays 5 degrees | Stop, sit, refuse travel |
+| Free fall, pick-up, held | Acceleration under 0.5 g for 60 ms, wheel load gone (both hip servos' load readings reverse sign, arm hanging, for 60 ms), or a grip touched: wheels off, neck soft (N1 and N2 limited to 15% of stall), hips hold; released after 1 s with no cause | Wheels off, neck soft, hips hold |
 | Hand on the back | Back touch zone | Sit |
-| Brain heartbeat lost | 100 ms of silence | Stop wheels; sit within 1.5 s; neck to rest; eyes keep idling |
-| Battery | 15%, or 10.2 V under load | Sit; only go to the pad is accepted. Rails off at 9.6 V; pack protection at 9.0 V |
-| Unknown body | Identity not recognised or checksum bad | MOTOR_ENABLE stays low |
-| Stop button | Hardware | opens MOTOR_ENABLE and both core servo rail gates (the 5 V small-servo rail and the pack-voltage neck-servo rail). No firmware in the path |
+| Brain heartbeat lost | 100 ms of silence (heartbeat 20 Hz). The brain keeps heartbeat gaps under 80 ms; if bring-up on the Pi shows pauses over 50 ms, the heartbeat moves to a real-time helper thread or native process. The 100 ms limit is not raised. Measured at gate M1 | Stop wheels; sit within 1.5 s; neck to rest; eyes keep idling (budget 1283 of 1500 ms) |
+| Battery | 15%, or 10.2 V under load, for 1 s; BATTERY_LOW releases at 20% or on pad power | Sit; only go to the pad is accepted. Rails off at 9.6 V; pack protection at 9 V |
+| Knock | Held force at most 8 N, impact at most 12 N. Move at the normal caps to the knock pose with the bill tip 10 mm above the surface (the spine knows the head pose and the depth sensor's range to the surface); the last 10 mm at N1 10 deg/s or less (tip 0.025 m/s); press at most 3 deg past first contact with N1 capped at 0.48 N-m; lift at once at the normal caps; at most 5 taps | Refused unless the depth sensor confirms a surface at least 150 mm ahead of the bow, within 10 mm of the knock pose's reach |
+| Unknown body | Body identity not recognised or checksum bad: MOTOR_ENABLE stays low. Protocol 1.x recognises Wade and never drives it: MOTOR_ENABLE stays low on Wade until the gait-controller protocol exists | MOTOR_ENABLE stays low |
+| Stop button | Hardware | Hardware: opens MOTOR_ENABLE and both core servo rail gates (the 5 V small-servo rail and the pack-voltage neck-servo rail). No firmware in the path. A second contact on the same button is sensed by the spine (GPIO, low while pressed); it latches fault STOP_BUTTON so that releasing the button does not restore motion until FAULT_CLEAR. The sense input is not in the power path |
 | Battery hatch | Hatch switch | Sit before the pack can be withdrawn; hold-up capacitors cover one sit |
-| Idle | 20 s without motion | Sit |
+| Idle | Sit after 20 s without hip or wheel motion (head-only motion does not count) | Sit |
 | Firmware update |  | Physical button on the prototype; signed image in production |
 
 When the network or Claude is lost, bodyd finishes the current gesture, sits, and the offline behaviours take over. This maps to Anthropic's requirements for mobile robots (brief 04): a human can stop it (stop button, back touch, picking it up), it reaches a safe state when the connection is lost, and limits are enforced by a controller independent of model output. Whether a robot this small falls under the usage policy's consumer-device exclusion is unverified, so the design meets the stricter reading anyway. Untrusted text that Claude reads in mail or web pages cannot do harm through the body tools by design, and anything that writes to the outside world needs an unlocked owner's yes.
@@ -933,7 +956,7 @@ When the network or Claude is lost, bodyd finishes the current gesture, sits, an
 | Always-on ambient behaviour | No. Plan limits assume ordinary, individual usage (brief 01) | Yes |
 | Who is billed | The owner, by Anthropic, directly | The owner's key, or our plan |
 | Environment | No API key and no gateway address in its environment, or Remote Control is refused and connectors do not load | API key or gateway address set for the risha user only |
-| Things to manage | The login expires; the robot reads the 'Sign-in ends' line of claude auth status --text and reminds the owner a week ahead. Remote Control exits after about 10 minutes offline and is restarted by the service | Haiku's price step at 100,000 prompt tokens; spend caps |
+| Things to manage | The login expires; the robot reads the 'Sign-in ends' line of claude auth status --text and reminds the owner a week ahead. Remote Control exits after about 10 minutes offline and is restarted by the service | the small fast model's price step at 100,000 prompt tokens; spend caps |
 
 - Never built: our own 'Sign in with Claude' screen, any flow that collects or relays a Claude account credential, or payment for a customer's subscription usage.
 - Marketing does not say 'sign in with your Claude account' until Anthropic approves the onboarding flow in writing. The written question, with flow diagrams, goes out in week 1.
@@ -954,14 +977,14 @@ With no internet Risha keeps: wake word, on-device speech (Moonshine v2 streamin
 
 ### 10.8 Voice loop and latency budget
 
-Path: wake phrase ('Hey Risha' or 'Ya Risha', our own model), voice activity detection, Smart Turn v3.2 for end of turn, streaming speech to text, Claude Haiku 5.5 streaming with effort low or thinking disabled, sentence-chunked streaming text to speech, playback through the microphone DSP. Anthropic has no public speech API (briefs 03 and 04), so speech is chained around Claude. Arabic and English are both intended; Arabic quality on every engine named is unverified and is tested in week 1.
+Path: wake phrase ('Hey Risha' or 'Ya Risha', our own model), voice activity detection, Smart Turn v3.2 for end of turn, streaming speech to text, the small fast model streaming with effort low or thinking disabled, sentence-chunked streaming text to speech, playback through the microphone DSP. Anthropic has no public speech API (briefs 03 and 04), so speech is chained around Claude. Arabic and English are both intended; Arabic quality on every engine named is unverified and is tested in week 1.
 
 | Stage | Budget (ms) | Basis |
 |---|---|---|
 | Physical acknowledgement (blink, tilt, 'mm') | 150 | Local, waits for nothing |
 | End-of-turn decision | 280 | Deepgram Flux median 260 ms (unverified), or silence timer plus Smart Turn at 50-100 ms on a Pi 5 (estimate) |
 | Final transcript | 30 | Streaming partials already exist |
-| Claude first token | 650 | Third-party figures of 0.6-1.0 s for the previous Haiku (unverified); Haiku 5.5 unmeasured. Persona and tools cached |
+| Claude first token | 650 | Third-party figures of 0.6-1.0 s for the previous the small fast model (unverified); the small fast model 5.5 unmeasured. Persona and tools cached |
 | First speakable clause | 150 | Estimate |
 | Speech synthesis first audio | 180 | 130-250 ms (unverified) |
 | Playback buffer | 60 | Estimate |
@@ -974,10 +997,10 @@ Estimate, not measured: a sum of unverified stage figures. Starting the Claude r
 
 | Model | ID | Job | Guard |
 |---|---|---|---|
-| Claude Haiku 5.5 | `claude-haiku-5-5` | Voice reflex loop, camera glances, routine tool tasks (timers, lights, lookups) | Rolling context under 30,000 tokens so it never nears the 100,000-token price step; never attached to the long session |
-| Claude Sonnet 5.5 | `claude-sonnet-5-5` | The long-lived agent session: multi-step tasks, connectors, writing skills | Session recycled nightly; per-task budget cap; tool choice auto with strict schemas |
-| Claude Opus 5.5 | `claude-opus-5-5` | On request ('think hard about this'): hard planning and code | Spoken confirmation of the cost class; per-task cap |
-| Claude Fable 5.2 | `claude-fable-5-2` | Not used by default (cost; 30-day retention requirement) | Owner mode can select whatever the owner's plan offers |
+| the small fast model | `set in the brain configuration` | Voice reflex loop, camera glances, routine tool tasks (timers, lights, lookups) | Rolling context under 30,000 tokens so it never nears the 100,000-token price step; never attached to the long session |
+| the mid-size model | `set in the brain configuration` | The long-lived agent session: multi-step tasks, connectors, writing skills | Session recycled nightly; per-task budget cap; tool choice auto with strict schemas |
+| the large model | `set in the brain configuration` | On request ('think hard about this'): hard planning and code | Spoken confirmation of the cost class; per-task cap |
+| the largest model | `set in the brain configuration` | Not used by default (cost; 30-day retention requirement) | Owner mode can select whatever the owner's plan offers |
 
 ### 10.10 Monthly usage cost per owner
 
@@ -986,8 +1009,8 @@ Claude at list prices, using brief 04's token model.
 | Profile | Claude per month (USD) | Basis |
 |---|---|---|
 | Light, one adult | about 4 | Brief 04 |
-| Typical owner: 40 voice turns, 10 conversation starts, 3 routine tasks on Haiku and 1 on Sonnet a day, 30 glances, 5 detailed looks, 40 searches a month | about 6 (about 7 with cold caches) | 0.28 + 0.23 + 0.63 + 3.48 + 0.04 + 0.31 + 0.40 + 0.30 = 5.67, same unit costs as brief 04 |
-| Family of four | about 13 with routine tasks on Haiku; about 26 unrouted; about 31 with cold caches | Brief 04, with 4 of 6 daily tasks moved to Haiku |
+| Typical owner: 40 voice turns, 10 conversation starts, 3 routine tasks on the small fast model and 1 on the mid-size model a day, 30 glances, 5 detailed looks, 40 searches a month | about 6 (about 7 with cold caches) | 0.28 + 0.23 + 0.63 + 3.48 + 0.04 + 0.31 + 0.40 + 0.30 = 5.67, same unit costs as brief 04 |
+| Family of four | about 13 with routine tasks on the small fast model; about 26 unrouted; about 31 with cold caches | Brief 04, with 4 of 6 daily tasks moved to the small fast model |
 | Heavy developer use | about 153 | Brief 04; capped, or moved to owner mode |
 
 - Speech: nothing with on-device speech. With cloud speech at 10 hours of talk a month, about 4.60 for recognition plus 1-9 for synthesis (unverified prices, brief 03)
@@ -1117,12 +1140,12 @@ Roles: M = mechanical and industrial design, E = electronics and firmware, S = s
 | Week | Body: core and Glide | Brain | Leg track | Exit test |
 |---|---|---|---|---|
 | 1 | E: servo IDs, baud, zero return delay. Hub motor on the bench at 18 V: torque constant, continuous torque with case temperature, speed, noise, protocol. STS3215 12 V: stall torque and a 30-minute hold at 0.4 N-m. M: head and neck CAD; test brackets. Real purchasing basket; the bill of materials is reissued from it | S: Pi 5 set up; Claude Code and the Agent SDK run on the default 16K-page kernel (fallback 4K); founder signs in; Remote Control from a phone; a 'hello' body tool toggles an LED; account-skill sync tested. Arabic and English speech bake-off. Written question to Anthropic on owner-mode onboarding and the voice bridge | mjlab 1.6.1 pinned; an open duck gait reproduced in simulation to learn train, export, run. Four STS3250 samples ordered before week 1 (resellers were out of stock, unverified) | Claude runs on the board; hub motor measured |
-| 2 | M and E: the mule. Hub motors, omni tail wheel, spine, inertial and cliff sensors on a flat plate with a 2.5 kg dummy at the true centre of mass: edges, cables, braking, cliff stop, noise. E: spine firmware v0 with two buses at 100 Hz, limit table, heartbeat, limp. M: neck rig on a bench plate | S: bodyd v0 with the kinematic model; voice loop v0 (wake by touch, cloud speech, Haiku); first latency log | BAM bench built; STS3215 12 V fitted; STS3250 stall and rated torque checked on the bench as soon as samples are in hand | Gate G0: motor accepted or fallback declared; five-joint neck follows a pose; first-word latency measured |
+| 2 | M and E: the mule. Hub motors, omni tail wheel, spine, inertial and cliff sensors on a flat plate with a 2.5 kg dummy at the true centre of mass: edges, cables, braking, cliff stop, noise. E: spine firmware v0 with two buses at 100 Hz, limit table, heartbeat, limp. M: neck rig on a bench plate | S: bodyd v0 with the kinematic model; voice loop v0 (wake by touch, cloud speech, the small fast model); first latency log | BAM bench built; STS3215 12 V fitted; STS3250 stall and rated torque checked on the bench as soon as samples are in hand | Gate G0: motor accepted or fallback declared; five-joint neck follows a pose; first-word latency measured |
 | 3 | M: head v1 printed and assembled; crest lever, shutter, rail switches. E: eye firmware (gaze, lids, third eyelid, chimes); microphones and speaker in the head. Trunk cable flex rig started: 20,000 cycles through +/-150 degrees | S: sound-direction gaze; wake-word data including recordings of our own servos | Wade skeleton model in MuJoCo with estimated duck masses; parametric reference gait | M1: a talking head on a neck. Head balance gate: centre of mass within 20 mm of the pitch axis |
 | 4 | M: torso v1 and the chassis tub (battery tunnel, keel plates, pads, belly contacts, no drive yet). E: power board; first run on battery; power table measured; low-battery sag test. Speaker sweep and fan noise measured | S: echo-cancel tuning; barge-in test with head servos moving; freeze-while-listening; gesture library v1 (12 gestures) | First policy in simulation on the fitted STS3215 model | 30-minute conversation on battery with no thermal throttle; barge-in pass or fallback chosen |
 | 5 | M and E: pad v1 with contacts, magnet check and e-fuse; seated charging. Every group weighed; mass ledger and centre of mass updated | S: mindd (agent session plus reflex path), body tools, hook with on_failure=block, spoken confirmations, owner unlock, memory files, three skills, owner mode with the body server in .mcp.json, offline mode v0, custom wake word | Weighed duck masses into the model; retrain with neck-pose randomisation | M2: the duck on its tub is a finished-feeling seated companion in both modes |
 | 6 | M: hips, arms, fenders, tail wheel, stern skeg. E: hub motor bus, 18 V boost and MOTOR_ENABLE; cliff sensors on the spine; body-identity chip. First tethered sit, stand and glide | S: go, posture and stop through leases; remote-session disclosure; show-in-eye | M: one leg and the rig printed. STS3250 samples fitted with BAM | Sits and stands 50 times |
-| 7 | E and S: speed control, odometry, waddle and bank generator, steady-gaze loop. Edge programme on a desk: square, 30, 60 and 80 degree approaches, edge-parallel runs, reversing and turning in place at the edge, at three speeds | S: come-to-voice, place markers, stuck detection | Rig: 30 minutes of squats under the true one-leg load, 5-minute hold, temperatures logged | Zero falls in at least 400 approaches. Steady gaze holds while carried |
+| 7 | E and S: speed control, odometry, steady-gaze loop (waddle and bank deferred). Edge programme on a desk: square, 30, 60 and 80 degree approaches, edge-parallel runs, reversing and turning in place at the edge, at three speeds | S: come-to-voice, place markers, stuck detection | Rig: 30 minutes of squats under the true one-leg load, 5-minute hold, temperatures logged | Zero falls in at least 400 approaches. Steady gaze holds while carried |
 | 8 | M and E: pad groove tuning; reed marker; charging while seated. Obstacle course: cables, rug edges, 4, 6, 8 and 10 mm edges. Two-hour closed-shell thermal run | S: go-to-pad; the knock end to end with the laptop hook | Gate GL1 decision (may slip to week 10) | M3 and gate G1: 50 unattended sit, stand, glide 1 m, turn, dock cycles at 95% or better; thresholds measured; servo cases under 55 C; mixed-use runtime of at least 4 h. Each miss has a named fallback in the risk register |
 | 9 | Safety week. Fault injection: kill bodyd, kill Wi-Fi, unplug a servo, stall each joint, sag the supply, pull the pack while standing, present an unknown body-identity chip. Force measurements at bill, elbow, clutch, wheel arch and under a pad | Limit sweep through the tool interface, including asking Claude to drive off the desk. Privacy check with a meter and the USB device list. Hallway test of the motion with ten people | Standing and walking policies with pushes in simulation | M4: every row of the safety table demonstrated and logged. This becomes the risk-assessment file |
 | 10 | M: looks-like shell v2, sanded and painted; knit sleeve; smoked domes; speculum windows. Images to counsel for a design-rights review before anything is shown publicly | S: sound set v1 (24 sounds); voice chosen. The robot starts living in the founder's home around the clock with a failure log | Pelvis CAD around the keel plate, the S pack and the gait controller | The robot looks like the drawings |
@@ -1171,8 +1194,8 @@ Roles: M = mechanical and industrial design, E = electronics and firmware, S = s
 | 10 | First word later than 2 s feels dead | The latency budget is a sum of unverified figures | Week 2 measurement with thinking disabled and cached prompts | Speculative start; shorter first clauses; the 150 ms physical acknowledgement carries the gap |
 | 11 | Classified as a toy or caught by child-directed rules because it is a cute duck | Toy testing, child privacy law, a stricter cyber class (brief 05) | Adult palette, voice and marketing; 18+ account; lawyer review of the look and the marketing before any sale | Sell first where counsel is comfortable |
 | 12 | Price and margin: USD 1,499 is above the USD 600-1,000 band brief 01 recommends, and many cost lines are unverified | Business survival at low thousands of units | Real basket in week 1; volume quotes for computer, servos, hub motors, pack, eyes and boards in month 4; founders' batch before tooling | Cost-down path to about USD 500 of materials at 5,000 units; hold price; LCD eyes |
-| 13 | Mass creep: 2.54 kg design against a 2.75 kg cap on wheels; 2.66 kg against 2.80 kg on legs | Every 500 g moves the actuator class (brief 02) | One mass ledger updated weekly; weigh-in at week 5 | Named savings: Compute Module, thinner shells in nylon, drop the pelvis shroud |
-| 14 | The Wade legs never reach living-room grade, or the STS3250 is not what its unverified figures say | It is the founder's walking promise; the kit is 2.66 kg, above the 2.1 kg at which hobby-servo walking is demonstrated | Four servo samples and the single-leg rig before the legs are drawn; gates GL1-GL7; the kit is never pre-sold | Risha is complete without it. A lighter walking duck (audio in the chest, Compute Module) or quasi-direct-drive knees are the next steps |
+| 13 | Mass creep: 2.505 kg design against a 2.75 kg cap on wheels; 2.64 kg against 2.80 kg on legs | Every 500 g moves the actuator class (brief 02) | One mass ledger updated weekly; weigh-in at week 5 | Named savings: Compute Module, thinner shells in nylon, drop the pelvis shroud |
+| 14 | The Wade legs never reach living-room grade, or the STS3250 is not what its unverified figures say | It is the founder's walking promise; the kit with the duck is 2.64 kg, above the 2.1 kg at which hobby-servo walking is demonstrated | Four servo samples and the single-leg rig before the legs are drawn; gates GL1-GL7; the kit is never pre-sold | Risha is complete without it. A lighter walking duck (audio in the chest, Compute Module) or quasi-direct-drive knees are the next steps |
 | 15 | The production battery: a custom 3S cartridge needs its own UN 38.3 and IEC 62133-2 work (about USD 11,000-17,000, unverified) | Cost and schedule; shipping | Pack decision in month 4 with two pack-maker quotes and one catalogue smart-pack sample | Redesign the bay around a catalogue certified 3S pack. The hand-built prototype pack is never shipped or left charging unattended, and nothing is soldered or welded to a cell (cell holders or factory-tabbed cells; a ready-made protected 3S pack is the alternative) |
 | 16 | Homes defeat a three-point roller: cables, rug fringes, hair in the omni wheel | 'It got stuck' returns | Week 8 obstacle course; stuck detection stops and asks instead of grinding | Snap-out tail wheel; 'stay on this surface' default |
 | 17 | Remote driving and photographs upset other people in the home | Trust and privacy law | Designed in: violet ring, spoken announcement, local enable for the remote camera, crest always wins; privacy notice and impact assessment drafted before any unit leaves the founder's home | Remote camera stays off by default |
@@ -1192,7 +1215,7 @@ Panel totals out of 300: contrarian 213, useful 202, walker 142. Where the judge
 | 5 | 3S pack carried in the undercarriage | 2S NP-F camera pack in the duck's back | All three judges liked the camera pack, but the legs need 12 V servos at about 7 A peaks, the hub motors need a boost stage either way, a 2S pack was the smallest energy of the three, and the old plan left the leg kit unable to charge on the dock it shipped with. One 3S system gives one charger and one pad for both bodies, a lower centre of mass and a right-sized pack per body. Cost: the pack is no longer an off-the-shelf format (see open decisions) |
 | 6 | Microphones and speaker together in the head; fixed bill; 40 mm driver in 60 cc | Moving bill with a 32 mm driver in 32 cc; or a 70 cc chest speaker with head microphones | Brief 03 says to keep speaker and microphones in one rigid part and the judges rated head microphones best. A bill that moved with every syllable changed the echo path and ran a servo beside the microphones during barge-in. The chest module is the named fallback. The chamber sits in the rear of a head lengthened to 120 mm, because the neck sweeps the lower half of the head (audit correction) |
 | 7 | Three-position crest lever with LEDs wired to the rails, plus an amber microphones-off LED | One all-or-nothing slider; or two separate switches | Lead's direction. It adds the camera-off, microphones-on state and is readable in silhouette. Camera-on with microphones-off is left out on purpose. The speaker path stays alive for chimes |
-| 8 | Cliff sensors outboard and 40 mm ahead of the wheels, two more beside the tail wheel, yaw rate capped at 90 deg/s | Three sensors inboard of the wheels | For edges approached at more than about 42 degrees a wheel reached the edge first. The stern pair also guards the tail as it swings in a turn |
+| 8 | Cliff sensors outboard and 40 mm ahead of the wheels, two more beside the tail wheel, yaw rate capped at 90 deg/s (65 deg/s in revision B, so the stern pair stops the tail swing with the 45 ms worst-case timing) | Three sensors inboard of the wheels | For edges approached at more than about 42 degrees a wheel reached the edge first. The stern pair also guards the tail as it swings in a turn |
 | 9 | Sitting as home and safe state; the head turns to face speakers while charging | Turning the whole body on the dock while charging | Sitting puts every large motor off and the robot on friction pads. A body that turns while charging needs powered wheels on live contacts |
 | 10 | Annular wheel groove on the pad plus camera alignment | A concave dish that the belly slides into | The judges doubted silicone pads sliding in a dish. Wheels roll into a groove; pads then come down on a flat surface |
 | 11 | Fixed wing strakes that are the lifting grips; breakaway clutches at N1 and N2 | Moving wings; a neck with no protection | The lead asked for carry points so the neck is not a handle. One fewer actuator and mechanism; the clutch protects a 1:345 gearbox that cannot be back-driven |
@@ -1240,7 +1263,7 @@ Panel totals out of 300: contrarian 213, useful 202, walker 142. Where the judge
 2. Name: confirm Risha (alternates Wanis, Sila, Taj, Labib) and commission the trademark search before anything is printed.
 3. Price: USD 1,499 (2.61 times materials, 24-35% contribution depending on freight and duty), USD 1,399 (2.43 times, under the 2.5 floor), or hold launch until materials reach about USD 500. Size of the founders' batch (200-300).
 4. Production battery: our own 3S cartridge from a pack maker (about USD 11,000-17,000 of pack testing, unverified) or a catalogue certified 3S smart pack with the bay redesigned around it. Decide in month 4.
-5. Wade mass: accept 2.66 kg with six STS3250 servos (unverified figures, about USD 660-880 of servos in the prototype), or fund a lighter walking duck (audio in the chest, Compute Module) before leg hardware is built.
+5. Wade mass: accept 2.64 kg with six STS3250 servos (unverified figures, about USD 660-880 of servos in the prototype), or fund a lighter walking duck (audio in the chest, Compute Module) before leg hardware is built.
 6. Owner mode at launch: accept SSH-only sign-in for developers until Anthropic answers in writing, and decide who sends the written question in week 1.
 7. Do we run a gateway at all at launch? It is needed for the USD 5 starter allowance and the USD 19 optional plan, and it is the only recurring cost we would carry.
 8. Run the Reachy Mini brain-adapter experiment in month 4 to measure retention before tooling?
@@ -1278,9 +1301,9 @@ Still open after the audit:
 
 - STS3250 torque, rating and supply range (brief 02 lists 6-12 V; a full 3S pack is 12.6 V): bench gate before the legs are drawn
 - Hub motor data: bench gate G0
-- Head packaging is checked as boxes only: neck sweep through +/-45 degrees of pitch and a rear-firing speaker need CAD and the week-3 and week-4 gates; the chest audio module remains the fallback
+- Head packaging is checked in the revision B CAD (cad/check.py head sweep over H1 -150..150, H2 -30..35, H3 -20..20; cad/keepout.py for the neck and head envelope); the rear-firing speaker (61.4 cc net chamber) still needs the week-3 and week-4 gates; the chest audio module remains the fallback
 - Wade is 160 g over brief 02 guidance for hobby-servo walking and its rear tip margin on both feet is 10.7 degrees
-- At 0.35 m/s the bow cliff sensors alone cannot stop the robot at an edge; that speed depends on the depth sensor
+- At 0.35 m/s the bow cliff sensors alone cannot stop the robot at an edge (simulated -1.6 mm in the single-fault case); revision B caps the floor-confirmed speed at 0.25 m/s
 - The longer Wade pelvis frame and shroud are not yet in the mass table: about 12 g, inside the 203 g contingency, to be settled at weigh-in gate GL2
 
 ## What could not be verified

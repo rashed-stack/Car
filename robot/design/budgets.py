@@ -43,6 +43,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(HERE, "spec.json"), encoding="utf-8") as fh:
     S = json.load(fh)
 MD_PATH = os.path.join(HERE, "MASTER_SPEC.md")
+PROSE_IS_REV_A = not os.path.exists(MD_PATH)
+if PROSE_IS_REV_A:
+    # Revision B has no rewritten MASTER_SPEC.md yet: compare with the revision A prose one level up.
+    MD_PATH = os.path.join(HERE, "..", "MASTER_SPEC.md")
 MD = open(MD_PATH, encoding="utf-8").read() if os.path.exists(MD_PATH) else ""
 
 G = 9.81
@@ -392,7 +396,7 @@ R.near("upper neck link length from joint origins", float(re.match(r"[\d.]+", lk
 N1_REF = -math.degrees(math.atan2(n1o[0] - n2o[0], n2o[1] - n1o[1]))
 up_abs = math.degrees(math.atan2(wrist[0] - n2o[0], wrist[1] - n2o[1]))
 N2_REF = up_abs - N1_REF
-R.p("  reference pose from the joint origins: N1 = %.1f deg, N2 = %+.1f deg (stated neutral S-pose: -15, +30)" % (N1_REF, N2_REF))
+R.p("  reference pose from the joint origins: N1 = %.1f deg, N2 = %+.1f deg (stated neutral S-pose: %s, %s)" % (N1_REF, N2_REF, JOINT["N1"]["zero"].split("is ")[-1], JOINT["N2"]["zero"].split("is ")[-1]))
 head_parts = [q for q in PARTS if q["group"] == "head"]
 neck_parts = [q for q in PARTS if q["group"] == "neck"]
 ds_n2 = [q for q in neck_parts if q["name"] in ("neck_upper_link", "servo_H1_head_yaw", "servo_H2_head_pitch")] + head_parts
@@ -489,7 +493,11 @@ for pname in ("seated", "standing", "tall"):
     share = (P["com"][0] - x_tail) / (P["wheel"][0] - x_tail)
     load = share * W_N / 2.0
     lever = abs(P["wheel"][0] - P["hip"][0])
-    tq = load * lever / 1000.0
+    # Revision B: the hub motor hangs on the swing arm, so its weight does not load the hip servo; the arm's own weight acts at
+    # mid-lever and also unloads it (sim SPEC_ISSUES 6). Revision A multiplied the whole contact load by the lever.
+    w_hub = part("hub_motor_left")["mass_g"] / 1000.0 * G
+    w_arm = part("swing_arm_left")["mass_g"] / 1000.0 * G
+    tq = ((load - w_hub) * lever - w_arm * lever / 2.0) / 1000.0
     hip_results[pname] = (share, load, lever, tq)
     R.p("  %-9s hip %+5.1f deg, body pitch %4.1f deg, wheels carry %4.1f%%, %.2f N per wheel, lever %.1f mm -> %.3f N-m"
         % (pname if pname != "seated" else "lift-off", math.degrees(P["phi"]), math.degrees(P["th"]), 100 * share, load, lever, tq))
@@ -500,6 +508,15 @@ R.near("wheel load share, standing", TC["wheels"]["front_share"], hip_results["s
 R.near("hip lever, standing", TC["hips"]["lever_mm"], hip_results["standing"][2], tol_abs=0.5, tol_rel=0, unit="mm")
 hub_reaction = HUB["bench_gate_requirements"]["peak_torque_2s_Nm_min"]
 hip_peak = max(NONLEG_DYNAMIC * hip_static, hip_static + hub_reaction)
+HSIM = TC["hips"].get("dynamic_simulated")
+if HSIM:
+    # Revision B: the simulated sit-stand-tall-sit at the hip speed cap, hard-cap mass, sets the dynamic peak (output torque) and the
+    # peak command (which includes the motor's speed-dependent drag); the command must fit under the cap at the lowest pack voltage.
+    hip_peak = max(hip_peak, HSIM["peak_output_Nm_at_speed_cap"])
+    R.ok("simulated hip peak command at the %d deg/s cap fits under the 60%% cap at %.1f V" % (S["safety_limits"]["joint_speed_deg_s"]["hips"], V_OFF),
+         HSIM["peak_command_Nm_at_speed_cap"] <= sts_usable(STS15, V_OFF, caph), "%.2f N-m against %.2f N-m"
+         % (HSIM["peak_command_Nm_at_speed_cap"], sts_usable(STS15, V_OFF, caph)))
+    R.ok("hip speed cap in the joint table equals the limit table", JOINT["HL"]["speed_cap_deg_s"] == S["safety_limits"]["joint_speed_deg_s"]["hips"])
 for v in (V_NOM, V_SIT, V_OFF):
     trow("HL/HR", "worst of lift-off/stand/tall, %.1f V" % v, hip_static, hip_peak, sts_usable(STS15, v, caph), STS15["rated_torque_Nm"], hip_static)
 cap_static = hip_static * CAP_KG / DESIGN_KG
@@ -527,7 +544,7 @@ R.near("friction needed on the %d mm edge" % edge, row6["friction_needed_at_edge
 R.ok("rated edge needs no more than the assumed tyre friction", mu_edge <= TW["assumed_tyre_friction"],
      "needs %.2f, assumed %.2f" % (mu_edge, TW["assumed_tyre_friction"]))
 rpm = S["safety_limits"]["wheels"]["speed_floor_confirmed_m_s"] / (RW / 1000.0) * 60 / (2 * math.pi)
-R.near("wheel speed for the top speed", TW["speed_needed_rpm_at_0.35"], rpm, tol_rel=0.02, unit="rpm")
+R.near("wheel speed for the top speed", TW.get("speed_needed_rpm_at_top_speed", TW.get("speed_needed_rpm_at_0.35")), rpm, tol_rel=0.02, unit="rpm")
 gate = HUB["bench_gate_requirements"]
 trow("DL/DR", "gate minimum vs rug + slope / %d mm edge" % edge, t_rug, t_edge, gate["peak_torque_2s_Nm_min"], gate["continuous_torque_Nm_min"], t_rug,
      "usable = bench-gate minimum, not a datasheet value")
@@ -825,21 +842,110 @@ share_pads = (c_sit[0] - TAIL_AXLE[0]) / (pads[0][0] - TAIL_AXLE[0])
 R.near("pad load share sitting", ST["pad_load_share_sitting"], share_pads, tol_abs=0.01, tol_rel=0)
 a_pitch = G * (POSES["standing"]["wheel"][0] - c_std[0]) / c_std[2]
 R.near("deceleration that pitches it onto its bow", ST["pitch_over_limit_m_s2"], a_pitch, tol_rel=0.02, unit="m/s2")
-R.near("brake margin", ST["brake_margin"], a_pitch / brk, tol_rel=0.02)
+if "brake_margin_quasi_static" in ST:
+    # Revision B: the closed form is the quasi-static margin; brake_margin is the simulated step (dynamic) margin, which must meet the rule.
+    R.near("brake margin, quasi-static (closed form)", ST["brake_margin_quasi_static"], a_pitch / brk, tol_rel=0.02)
+    R.ok("brake margin for a step brake (simulated) meets the rule", ST["brake_margin"] >= ST["brake_margin_min_rule"],
+         "%.2f (rule %.1f; tail lifts at %.2f m/s2 under a step)" % (ST["brake_margin"], ST["brake_margin_min_rule"], ST["pitch_over_step_m_s2"]))
+    R.ok("step margin is below the quasi-static margin (overshoot can only reduce it)", ST["brake_margin"] <= ST["brake_margin_quasi_static"])
+else:
+    R.near("brake margin", ST["brake_margin"], a_pitch / brk, tol_rel=0.02)
 R.near("centre of mass inboard of the wheel line, standing", ST["com_inboard_of_wheel_line_mm"], POSES["standing"]["wheel"][0] - c_std[0], tol_abs=1.0, tol_rel=0, unit="mm")
 R.ok("firmware brake deceleration at least 2 x below pitch-over", a_pitch / brk >= 2.0, "%.2f x" % (a_pitch / brk))
-for vkey, v in (("0.20", 0.20), ("0.35", 0.35)):
+if "sit_budget_ms" in S["safety_limits"]["brain_heartbeat"]:
+    SB = S["safety_limits"]["brain_heartbeat"]["sit_budget_ms"]
+    vb = S["safety_limits"]["wheels"]["speed_floor_confirmed_m_s"]
+    sit_ms = (JOINT["HL"]["poses_deg"]["tall"] - ST["hip_arm_deg"]["seated_float"]) / S["safety_limits"]["brain_heartbeat"]["reflex_sit_rate_deg_s"] * 1000
+    R.near("brain-lost sit budget: tall to sit at the reflex rate", SB["hips_tall_to_sit_at_45_deg_s"], sit_ms, tol_abs=1.0, tol_rel=0, unit="ms")
+    R.near("brain-lost sit budget: brake from the floor-confirmed cap", SB["brake_from_floor_confirmed_cap"], 1000 * vb / brk, tol_abs=1.0, tol_rel=0, unit="ms")
+    tot = SB["brake_from_floor_confirmed_cap"] + SB["hips_tall_to_sit_at_45_deg_s"] + SB["motor_enable_off_after_sit"]
+    R.ok("brain-lost sit (brake + tall-to-sit + motor-enable off) inside the deadline", tot <= SB["deadline"] and SB["total"] == tot,
+         "%d ms of %d ms" % (tot, SB["deadline"]))
+if "slope" in S["safety_limits"]:
+    SLP = S["safety_limits"]["slope"]
+    R.ok("slope stop-and-sit angle is above the day-one rating", SLP["stop_and_sit_deg"] > S["undercarriages"]["glide"]["day_one_rating"]["slope_deg"])
+    if SLP.get("first_failure_simulated_deg"):
+        R.ok("slope stop-and-sit angle leaves a factor of 2 to the first simulated failure", SLP["first_failure_simulated_deg"] >= 2 * SLP["stop_and_sit_deg"],
+             "first failure %.1f deg, rule %d deg" % (SLP["first_failure_simulated_deg"], SLP["stop_and_sit_deg"]))
+    if SLP.get("first_failure_by_friction_deg"):
+        _lo = min(SLP["first_failure_by_friction_deg"], key=float)
+        R.ok("slope stop-and-sit angle is below the first simulated failure at the lowest friction tried (%s)" % _lo,
+             SLP["first_failure_by_friction_deg"][_lo] > SLP["stop_and_sit_deg"],
+             "first failure %.1f deg at friction %s, rule %d deg (%.1f times)" % (SLP["first_failure_by_friction_deg"][_lo], _lo, SLP["stop_and_sit_deg"],
+                                                                              SLP["first_failure_by_friction_deg"][_lo] / SLP["stop_and_sit_deg"]))
+for vkey in sorted(set(["0.20", "0.35"]) | set(ST["kinetic_energy_J"])):
+    v = float(vkey)
     R.near("kinetic energy at %s m/s" % vkey, ST["kinetic_energy_J"][vkey], 0.5 * DESIGN_KG * v * v, tol_abs=0.002, tol_rel=0, unit="J")
 R.near("fall energy from a 0.75 m desk", ST["fall_energy_from_0.75m_desk_J"], DESIGN_KG * G * 0.75, tol_rel=0.01, unit="J")
-react = 0.020
-for key, v in (("forward_0.20", 0.20), ("forward_0.35", 0.35), ("reverse_0.10", 0.10)):
-    R.near("stopping distance " + key, ST["stop_distance_mm"][key], 1000 * (v * react + v * v / (2 * brk)), tol_abs=0.3, tol_rel=0, unit="mm")
+# Revision B (after audit, AF1): stopping distances use the stated worst-case edge-to-brake time when the spec gives one
+_cl0 = S["safety_limits"]["cliff"]
+react = _cl0["worst_case_edge_to_brake_ms"] / 1000.0 if "worst_case_edge_to_brake_ms" in _cl0 else 0.020
+_stop_keys = [("forward_0.20", 0.20), ("forward_0.35", 0.35), ("reverse_0.10", 0.10)] + [
+    (k, float(k.split("_")[1])) for k in ST["stop_distance_mm"] if k.split("_")[0] in ("forward", "reverse") and k not in ("forward_0.20", "forward_0.35", "reverse_0.10")]
+for key, v in _stop_keys:
+    R.near("stopping distance %s (%.0f ms to brake)" % (key, 1000 * react), ST["stop_distance_mm"][key], 1000 * (v * react + v * v / (2 * brk)), tol_abs=0.3, tol_rel=0, unit="mm")
+if "worst_case_edge_to_brake_ms" in _cl0:
+    _yaw = S["safety_limits"]["wheels"]["yaw_rate_deg_s"]
+    if "tail_swing_radius_mm" in ST:
+        _vt = ST["tail_swing_radius_mm"] / 1000.0 * math.radians(_yaw)
+        R.near("tail swing speed at the yaw cap (%.0f deg/s)" % _yaw, ST["tail_swing_speed_m_s_at_yaw_cap"], _vt, tol_abs=0.002, tol_rel=0, unit="m/s")
+    else:
+        _vt = ST["tail_swing_speed_m_s_at_yaw_cap"]
+    _st = 1000 * (_vt * react + _vt * _vt / (2 * brk))
+    R.near("tail swing stopping distance at the yaw cap (%.0f ms to brake)" % (1000 * react), ST["stop_distance_mm"]["tail_swing_at_yaw_cap"], _st, tol_abs=0.3, tol_rel=0, unit="mm")
+    _ls = ST["sensor_lead_mm"]["stern_outboard_of_tail_contact"]
+    R.ok("stern cliff sensors stop the tail swing at the yaw cap with the reversing margin", _ls - _st >= _cl0["min_axle_to_edge_mm_reversing"],
+         "lead %.0f mm, closed-form stop %.1f mm, margin %.1f mm, rule %d mm" % (_ls, _st, _ls - _st, _cl0["min_axle_to_edge_mm_reversing"]))
+    _sw = ST.get("tail_swing_simulated_mm", {})
+    if _sw.get("worst_at_yaw_cap") is not None:
+        R.ok("simulated turn on the spot beside a desk edge at the yaw cap meets the reversing margin", _sw["worst_at_yaw_cap"] >= _cl0["min_axle_to_edge_mm_reversing"]
+             and not _sw.get("any_fell"), "worst %.1f mm over %s runs (rule %d mm)" % (_sw["worst_at_yaw_cap"], _sw.get("runs_each"), _cl0["min_axle_to_edge_mm_reversing"]))
 lead = ST["sensor_lead_mm"]["bow_ahead_of_wheel_contact"]
-R.ok("bow cliff lead covers the stop from the default speed with a 40 ms reaction", lead >= 1000 * (0.20 * 0.040 + 0.04 / (2 * brk)),
-     "lead %.0f mm, stop %.1f mm" % (lead, 1000 * (0.20 * 0.040 + 0.04 / (2 * brk))))
-R.ok("bow cliff lead alone covers the stop from 0.35 m/s with a 40 ms reaction", lead >= 1000 * (0.35 * 0.040 + 0.35 ** 2 / (2 * brk)),
-     "lead %.0f mm, stop %.1f mm: the top speed depends on the depth sensor's floor confirmation, as the specification says"
-     % (lead, 1000 * (0.35 * 0.040 + 0.35 ** 2 / (2 * brk))), level="WARN")
+CL = S["safety_limits"]["cliff"]
+WL_ = S["safety_limits"]["wheels"]
+if "worst_case_edge_to_brake_ms" in CL:
+    # Revision B: the cliff timing is stated; check it adds up, and that the closed-form stop from each cap leaves the rule's margin.
+    t_edge_brake = CL["sensor_sample_period_ms"] * CL["confirm_readings"] + CL["sensor_latency_ms"] + CL["reaction_ms"]
+    R.near("cliff edge-to-brake time (sampling x readings + latency + reaction)", CL["worst_case_edge_to_brake_ms"], t_edge_brake, tol_abs=0.01, tol_rel=0, unit="ms")
+    tw = t_edge_brake / 1000.0
+    v0 = WL_["speed_m_s"]
+    stop0 = 1000 * (v0 * tw + v0 * v0 / (2 * brk))
+    R.ok("bow cliff lead covers the stop from the cliff-only cap (%.2f m/s) with the worst-case timing and the rule margin" % v0,
+         lead - stop0 >= CL["min_axle_to_edge_mm_worst_case"], "lead %.0f mm, closed-form stop %.1f mm, margin %.1f mm, rule %d mm"
+         % (lead, stop0, lead - stop0, CL["min_axle_to_edge_mm_worst_case"]))
+    vc = WL_["speed_floor_confirmed_m_s"]
+    stopc = 1000 * (vc * tw + vc * vc / (2 * brk))
+    R.ok("bow cliff lead alone covers the stop from the floor-confirmed cap (%.2f m/s) with the single-fault margin (depth sensor wrongly confirming)" % vc,
+         lead - stopc >= CL["min_axle_to_edge_mm_single_fault"], "lead %.0f mm, closed-form stop %.1f mm, margin %.1f mm, rule %d mm"
+         % (lead, stopc, lead - stopc, CL["min_axle_to_edge_mm_single_fault"]))
+    vr = WL_["reverse_m_s"]
+    stopr = 1000 * (vr * tw + vr * vr / (2 * brk))
+    leadr = ST["sensor_lead_mm"]["stern_behind_tail_contact"]
+    R.ok("stern cliff lead covers the stop from the reverse cap (%.2f m/s) with the reversing margin" % vr,
+         leadr - stopr >= CL["min_axle_to_edge_mm_reversing"], "lead %.0f mm, closed-form stop %.1f mm, margin %.1f mm, rule %d mm"
+         % (leadr, stopr, leadr - stopr, CL["min_axle_to_edge_mm_reversing"]))
+    fc = WL_["floor_confirmation"]
+    t_conf = (fc["consecutive_frames"] / fc["frame_rate_hz"]) + tw
+    d_slow = 1000 * (vc * t_conf + (vc * vc - v0 * v0) / (2 * brk))
+    R.ok("depth confirmation distance covers slowing to the cliff-only cap before the confirmed floor ends",
+         fc["distance_ahead_of_wheel_contact_mm"] - d_slow >= lead, "confirm %d mm ahead; slowing takes %.1f mm; %.1f mm left (must be at least the %d mm lead)"
+         % (fc["distance_ahead_of_wheel_contact_mm"], d_slow, fc["distance_ahead_of_wheel_contact_mm"] - d_slow, lead))
+    sem = ST.get("edge_stop_margin_mm", {})
+    if sem.get("cliff_only_worst") is not None:
+        R.ok("simulated worst-case edge margin at the cliff-only cap meets the rule", sem["cliff_only_worst"] >= CL["min_axle_to_edge_mm_worst_case"],
+             "%.1f mm (rule %d)" % (sem["cliff_only_worst"], CL["min_axle_to_edge_mm_worst_case"]))
+        R.ok("simulated worst-case edge margin with the depth rule meets the rule", sem["depth_rule_worst"] >= CL["min_axle_to_edge_mm_worst_case"],
+             "%.1f mm (rule %d)" % (sem["depth_rule_worst"], CL["min_axle_to_edge_mm_worst_case"]))
+        R.ok("simulated worst-case reversing edge margin meets the rule", sem["reversing_worst"] >= CL["min_axle_to_edge_mm_reversing"],
+             "%.1f mm (rule %d)" % (sem["reversing_worst"], CL["min_axle_to_edge_mm_reversing"]))
+        R.ok("simulated single-fault edge margin at the floor-confirmed cap meets the rule", sem["depth_fault_worst"] >= CL["min_axle_to_edge_mm_single_fault"],
+             "%.1f mm (rule %d)" % (sem["depth_fault_worst"], CL["min_axle_to_edge_mm_single_fault"]))
+else:
+    R.ok("bow cliff lead covers the stop from the default speed with a 40 ms reaction", lead >= 1000 * (0.20 * 0.040 + 0.04 / (2 * brk)),
+         "lead %.0f mm, stop %.1f mm" % (lead, 1000 * (0.20 * 0.040 + 0.04 / (2 * brk))))
+    R.ok("bow cliff lead alone covers the stop from 0.35 m/s with a 40 ms reaction", lead >= 1000 * (0.35 * 0.040 + 0.35 ** 2 / (2 * brk)),
+         "lead %.0f mm, stop %.1f mm: the top speed depends on the depth sensor's floor confirmation, as the specification says"
+         % (lead, 1000 * (0.35 * 0.040 + 0.35 ** 2 / (2 * brk))), level="WARN")
 
 R.sub("Wade with the duck, ready stance")
 c_w, m_w = com_of([(m, r) for m, r, _, _ in W_ALL])
@@ -943,8 +1049,21 @@ R.near("turning circle about the axle midpoint", ENV["notes"]["turning_circle_di
        2 * max(abs(X_MIN - POSES["standing"]["wheel"][0]), abs(X_MAX - POSES["standing"]["wheel"][0])), tol_abs=2.0, tol_rel=0, unit="mm")
 rise = lambda name: (body_to_world(n1o, POSES[name]["th"])[1] - n1o[1])
 R.near("rise at the collar, standing", ST["rise_at_collar_mm"]["stand"], rise("standing"), tol_abs=0.5, tol_rel=0, unit="mm")
-R.near("height standing, crest up", ENV["notes"]["height_standing_crest_up"], ENV["height"] + rise("standing"), tol_abs=1.5, tol_rel=0, unit="mm")
-R.near("height tall pose, crest up", ENV["notes"]["height_tall_pose_crest_up"], ENV["height"] + rise("tall"), tol_abs=3.5, tol_rel=0, unit="mm")
+# Revision B: the height is the crest tip carried round the tail-wheel axle with the body (rigid rotation), not the
+# sitting height plus the rise at the collar (revision A method, which overstated it by 10 to 17 mm; cad CHECK_REPORT).
+_C1 = JOINT["C1"]
+if "blade_mm" in _C1:
+    _a = (max(_C1["range_deg"]) - _C1["crown_reference_deg_below_horizontal"]) * RAD
+    _tip = np.array([_C1["origin_mm"][0] - _C1["blade_mm"]["length_pivot_to_tip"] * math.cos(_a),
+                     _C1["origin_mm"][2] + _C1["blade_mm"]["length_pivot_to_tip"] * math.sin(_a)])
+    R.near("height sitting, crest up (crest tip of the straight top edge)", ENV["height"], _tip[1], tol_abs=1.0, tol_rel=0, unit="mm")
+    R.near("height standing, crest up (crest tip turned about the tail-wheel axle)", ENV["notes"]["height_standing_crest_up"],
+           body_to_world(_tip, POSES["standing"]["th"])[1], tol_abs=1.0, tol_rel=0, unit="mm")
+    R.near("height tall pose, crest up (crest tip turned about the tail-wheel axle)", ENV["notes"]["height_tall_pose_crest_up"],
+           body_to_world(_tip, POSES["tall"]["th"])[1], tol_abs=1.0, tol_rel=0, unit="mm")
+else:
+    R.near("height standing, crest up", ENV["notes"]["height_standing_crest_up"], ENV["height"] + rise("standing"), tol_abs=1.5, tol_rel=0, unit="mm")
+    R.near("height tall pose, crest up", ENV["notes"]["height_tall_pose_crest_up"], ENV["height"] + rise("tall"), tol_abs=3.5, tol_rel=0, unit="mm")
 wade_h = WADE_KEEL_Z + (ENV["height"] - KEEL_Z)
 R.near("Wade height with the duck, ready stance, crest up", WADE["envelope_with_duck_mm"]["height_ready_stance"], wade_h, tol_abs=1.0, tol_rel=0, unit="mm")
 
@@ -1065,6 +1184,30 @@ R.ok("all three wheels sit in the pad groove", abs(r_drive - groove["radius_mm"]
 R.ok("pad is wider than the wheel circle", dk["size_mm"]["diameter"] / 2 >= groove["radius_mm"] + groove["width_mm"] / 2 + 10)
 
 R.sub("Tables that must agree with each other")
+# Revision B (after audit, AF3): the keel interface is a hard limit. Every value revision A gave must be unchanged
+_reva_path = os.path.join(HERE, "..", "spec.json")
+if os.path.basename(os.path.abspath(HERE)) == "rev-b" and os.path.exists(_reva_path):
+    with open(_reva_path, encoding="utf-8") as _fh:
+        _KA = json.load(_fh)["keel_interface"]
+    _diffs = []
+
+    def _cmp(a, b, path):
+        if isinstance(a, dict):
+            if not isinstance(b, dict):
+                _diffs.append(path); return
+            for k in a:
+                _cmp(a[k], b.get(k, "<absent>"), path + "." + k)
+        elif isinstance(a, list):
+            if not isinstance(b, list) or len(a) != len(b):
+                _diffs.append(path); return
+            for i, (x, y) in enumerate(zip(a, b)):
+                _cmp(x, y, "%s[%d]" % (path, i))
+        elif a != b:
+            _diffs.append(path)
+    _cmp(_KA, S["keel_interface"], "keel_interface")
+    _added = sorted(set(S["keel_interface"]) - set(_KA)) + ["mechanical." + k for k in sorted(set(S["keel_interface"]["mechanical"]) - set(_KA["mechanical"]))]
+    R.ok("keel interface: every revision A value unchanged (hard limit)", not _diffs,
+         ("changed: " + ", ".join(_diffs)) if _diffs else "0 of revision A's values changed; additions for the lead to approve: %s" % (", ".join(_added) or "none"))
 gl = S["undercarriages"]["glide"]
 R.ok("Glide part list matches the parts table", sorted(gl["parts"]) == sorted(q["name"] for q in PARTS if q["assembly"] == "glide"))
 R.ok("Glide joint list matches the joint table", sorted(gl["joints"]) == sorted(j["name"] for j in S["joints"] if j["assembly"] == "glide"))
@@ -1263,9 +1406,14 @@ R.h("7. spec.json AGAINST MASTER_SPEC.md (headline figures)")
 if not MD:
     R.chk("MASTER_SPEC.md found", "FAIL")
 else:
+    if PROSE_IS_REV_A:
+        R.p("  NOTE: revision B has no MASTER_SPEC.md of its own yet; the prose checks below compare with revision A and are")
+        R.p("  reported as WARN. Each WARN marks a figure the documentation builder must carry into the revision B prose.")
+    PL = "WARN" if PROSE_IS_REV_A else "FAIL"
+
     def has(label, *needles):
         miss = [n for n in needles if n not in MD]
-        R.ok("document states " + label, not miss, "missing: " + " | ".join(miss) if miss else "")
+        R.ok("document states " + label, not miss, "missing: " + " | ".join(miss) if miss else "", level=PL)
     has("design mass and cap", "%d g design" % MR["design_mass"], "hard cap %d g" % MR["hard_cap"], "%d g roll-up" % MR["rollup"])
     has("pack energy", "%.1f Wh" % PWR["capacity_Wh"])
     has("runtime figures", "%.1f h mixed" % PWR["runtime_h"]["mixed_60_30_10"], "%.1f h idle" % PWR["runtime_h"]["idle"], "%.1f h gliding" % PWR["runtime_h"]["moving"])
@@ -1289,13 +1437,13 @@ else:
         cell = "| %s x %s x %s | (%s, %s, %s) | %s |" % tuple("%g" % v for v in (b[0], b[1], b[2], c[0], c[1], c[2], q["mass_g"]))
         if not re.search(r"^\| %s \|.*%s\s*$" % (re.escape(q["name"]), re.escape(cell)), MD, flags=re.M):
             miss.append(q["name"])
-    R.ok("every part row (box, centre, mass) is identical in both files", not miss, ", ".join(miss))
+    R.ok("every part row (box, centre, mass) is identical in both files", not miss, ", ".join(miss), level=PL)
     miss = []
     for j in S["joints"] + WADE["joints"]:
         o = j["origin_mm"]
         if not re.search(r"^\| %s \|.*\(%s, %s, %s\)" % (re.escape(j["name"]), "%g" % o[0], "%g" % o[1], "%g" % o[2]), MD, flags=re.M):
             miss.append(j["name"])
-    R.ok("every joint origin is identical in both files", not miss, ", ".join(miss))
+    R.ok("every joint origin is identical in both files", not miss, ", ".join(miss), level=PL)
     banned = [w for w in ("Claude", "Anthropic") if w.lower() in S["name"].lower()]
     R.ok("product name carries neither 'Claude' nor 'Anthropic' (constraint 8)", not banned)
     R.ok("brand line follows '{Name}, Powered by Claude'", S["brand_line"] == "%s, Powered by Claude" % S["name"])
