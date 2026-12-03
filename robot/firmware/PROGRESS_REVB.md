@@ -29,3 +29,10 @@ Scratch: /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scrat
   results apply-work/mutation.txt): 14 rule-breaking edits, each makes its test fail. Sim gained
   depth_bow_bias_mm (camera/cliff disagreement).
 - Next: host_smoke.py to 2.0, then sanitized full ctest, fuzz x2, soak, RP2350, brain-lost x20, docs.
+- 5. host_smoke.py to 2.0 (HELLO retry over the 300 ms boot, GET_SAFETY_LIMITS) passes. Sanitized ctest
+  106/106 (before the soak additions). Soak gained slope/floor/frames hazards and poses 0..7.
+  Brain lost x20: Rig 1395 ms all runs; TCP host 1400.4/1400.8/1404.8 ms (apply-work/brain_lost_tcp.txt).
+  RP2350 target moved to the new HAL (identity bytes, stop-edge IRQ, cliff seq, depth stub, DOCK_POWER
+  GPIO 7); cross-compile exit 0, 0 warnings, bin 107,316 B.
+- Next: Release soak timing, final sanitized ctest, scenarios x3, then docs (SPEC_ISSUES, README,
+  VERIFICATION, SAFETY_CASE).

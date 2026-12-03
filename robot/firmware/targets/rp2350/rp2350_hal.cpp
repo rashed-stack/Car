@@ -32,6 +32,12 @@ int32_t cdeg_to_steps(int j, int16_t cdeg) {
 int16_t steps_to_cdeg(int j, int32_t steps) {
   return (int16_t)lroundf((float)(kDir[j] * (steps - 2048 - kZeroSteps[j])) * 36000.0f / 4096.0f);
 }
+// Stop-button sense contact (PROTOCOL.md 17, spec D5e): a press shorter than one 5 ms tick must not
+// be lost, so the falling edge (pressed) is latched in an interrupt and read once by read().
+volatile bool g_stop_edge = false;
+void stop_edge_irq(uint gpio, uint32_t events) {
+  if (gpio == pins::STOP_SENSE && (events & GPIO_IRQ_EDGE_FALL)) g_stop_edge = true;
+}
 void out_pin(uint8_t p) { gpio_init(p); gpio_set_dir(p, GPIO_OUT); gpio_put(p, 0); }
 void in_pin(uint8_t p, bool pull_up) { gpio_init(p); gpio_set_dir(p, GPIO_IN); if (pull_up) gpio_pull_up(p); else gpio_pull_down(p); }
 }  // namespace
@@ -45,6 +51,8 @@ void SpineHal::init() {
   in_pin(pins::BRAIN_ALIVE, false);
   in_pin(pins::BODY_PRESENT, true);
   in_pin(pins::DEV_JUMPER, true);
+  in_pin(pins::DOCK_POWER, true);  // charger power-good, open drain, low = power present (spec D5f)
+  gpio_set_irq_enabled_with_callback(pins::STOP_SENSE, GPIO_IRQ_EDGE_FALL, true, &stop_edge_irq);
   adc_init();
   adc_gpio_init(pins::PACK_NTC_ADC);
   adc_gpio_init(pins::VBAT_ADC);
@@ -68,14 +76,11 @@ void SpineHal::init() {
 
 uint32_t SpineHal::now_ms() { return to_ms_since_boot(get_absolute_time()); }
 
-void SpineHal::read_identity(Identity& id) {
-  id.present = !gpio_get(pins::BODY_PRESENT);  // tied to ground in the undercarriage
-  if (!id.present) {
-    id.status = msg::identity_status::NOT_PRESENT;
-    id.body_type = msg::body_type::NONE;
-    return;
-  }
-  dev::read_identity(i2c1, i2c_addr::EEPROM, id);
+bool SpineHal::body_present_pin() { return !gpio_get(pins::BODY_PRESENT); }  // tied to ground in the undercarriage
+
+// The raw identity bytes; the core checks the magic, layout, CRC-32 and type (risha::parse_identity).
+int SpineHal::read_identity_memory(uint8_t* buf, unsigned max) {
+  return dev::read_identity_memory(i2c1, i2c_addr::EEPROM, buf, max);
 }
 
 bool SpineHal::self_test() {
@@ -127,9 +132,20 @@ void SpineHal::read(Inputs& in) {
   in.pitch_cdeg = imu_.pitch_cdeg;
   in.roll_cdeg = imu_.roll_cdeg;
   in.accel_mg = imu_.accel_mg;
-  // Cliff sensors every tick (cliff_persist_ms is 10 ms)
-  cliffs_.read(in.cliff_mm, in.cliff_ok);
-  in.depth_floor_mm = dev::depth_floor_mm();
+  // Cliff sensors: one reading of each every cliff_sample_period_ms (10 ms, every other tick), numbered
+  // so that the core can apply the two-reading rule to readings, not ticks.
+  if (tick_ % 2 == 0) {
+    cliffs_.read(cliff_mm_, cliff_ok_);
+    for (int i = 0; i < 4; ++i) ++cliff_seq_[i];
+  }
+  for (int i = 0; i < 4; ++i) {
+    in.cliff_mm[i] = cliff_mm_[i];
+    in.cliff_ok[i] = cliff_ok_[i];
+    in.cliff_seq[i] = cliff_seq_[i];
+  }
+  // Depth sensor: no driver yet. seq 0 means no frame, so the floor is never confirmed and forward
+  // speed stays at wheel_speed_fwd_mm_s; KNOCK is refused (no surface).
+  in.depth = DepthFrame{};
   // Touch and the undercarriage expander every other tick, battery every 20 ticks
   if (tick_ % 2 == 1) {
     touch_ok_ = touch_.read(&touch_bits_);
@@ -152,12 +168,15 @@ void SpineHal::read(Inputs& in) {
   (void)adc_read();  // pack NTC: conversion to C not written yet
   in.pack_temp_C = -128;
   // Lines
-  in.stop_button = !gpio_get(pins::STOP_SENSE);
+  // pressed now, or pressed at any moment since the last read (the edge latch)
+  const bool edge = g_stop_edge;
+  g_stop_edge = false;
+  in.stop_button = !gpio_get(pins::STOP_SENSE) || edge;
   in.brain_alive = gpio_get(pins::BRAIN_ALIVE);
   in.body_present = !gpio_get(pins::BODY_PRESENT);
   in.dev_jumper = !gpio_get(pins::DEV_JUMPER);
-  in.dock_power = false;  // charger status input not in the pin map yet
-  in.charging = false;
+  in.dock_power = !gpio_get(pins::DOCK_POWER);
+  in.charging = false;  // charge-current sensing not written yet (the INA226 current sign could serve)
 }
 
 void SpineHal::write(const Outputs& out) {

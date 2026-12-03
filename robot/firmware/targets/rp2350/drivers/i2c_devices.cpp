@@ -2,6 +2,7 @@
 #include "drivers/i2c_devices.h"
 
 #include "risha/codec.h"
+#include "risha_gen/limits.h"
 
 namespace dev {
 namespace {
@@ -76,30 +77,10 @@ bool Pca9555::read(uint16_t* bits) {
   return true;
 }
 
-bool read_identity(i2c_inst_t* i2c, uint8_t addr, risha::Identity& id) {
-  uint8_t b[15];
-  using namespace risha::msg;
-  if (!rd_reg(i2c, addr, 0x00, b, sizeof b)) {
-    id.status = identity_status::READ_ERROR;
-    id.body_type = body_type::UNKNOWN;
-    return false;
-  }
-  uint16_t crc = (uint16_t)(b[13] | b[14] << 8);
-  if (b[0] != 'R' || b[1] != 'B' || b[2] != 1 || risha::crc16(b, 13) != crc) {
-    id.status = identity_status::BAD_CHECKSUM;
-    id.body_type = body_type::UNKNOWN;
-    return true;
-  }
-  if (b[3] != body_type::GLIDE && b[3] != body_type::WADE) {
-    id.status = identity_status::UNKNOWN_TYPE;
-    id.body_type = body_type::UNKNOWN;
-    return true;
-  }
-  id.status = identity_status::OK;
-  id.body_type = b[3];
-  id.hw_rev = b[4];
-  for (int i = 0; i < 8; ++i) id.serial[i] = b[5 + i];
-  return true;
+int read_identity_memory(i2c_inst_t* i2c, uint8_t addr, uint8_t* buf, unsigned max) {
+  const unsigned n = max < (unsigned)risha::lim::k_id_header_len ? max : (unsigned)risha::lim::k_id_header_len;
+  if (!rd_reg(i2c, addr, 0x00, buf, n)) return -1;
+  return (int)n;
 }
 
 }  // namespace dev

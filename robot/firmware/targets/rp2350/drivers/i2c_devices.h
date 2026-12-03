@@ -38,11 +38,8 @@ struct Pca9555 {
   bool read(uint16_t* bits);  // proposal: 0 bumper L, 1 bumper R, 2 hatch open, 3 wheel load gone
 };
 
-// Identity memory layout (proposal, PROTOCOL.md 17 leaves it open): 0-1 'R''B', 2 layout version (1),
-// 3 body_type (enum body_type), 4 hardware revision, 5-12 serial, 13-14 CRC-16/CCITT-FALSE of 0-12,
-// low byte first.
-bool read_identity(i2c_inst_t* i2c, uint8_t addr, risha::Identity& id);
-
-inline uint16_t depth_floor_mm() { return 65535; }
+// Identity memory (PROTOCOL.md 17.1): reads up to max raw bytes from address 0. Returns the number
+// read, or -1 if nothing answered. The core parses and checks them (CRC-32).
+int read_identity_memory(i2c_inst_t* i2c, uint8_t addr, uint8_t* buf, unsigned max);
 
 }  // namespace dev

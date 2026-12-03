@@ -60,11 +60,15 @@ TEST(soak_one_hour_random_valid_commands) {
       r.hal.sim_bits &= (1u << sim_inputs::DOCK_POWER);
       for (int i = 0; i < 4; ++i) r.hal.cliff_mm[i] = 0;
       r.hal.pitch_err_cdeg = 0;
+      r.hal.roll_err_cdeg = 0;
+      r.hal.depth_floor_mm = (uint16_t)kSimDefaultDepthFloorMm;
+      r.hal.depth_present = true;
       hazard_end = -1;
     }
     if (hazard_end < 0 && g() % 4000 == 0) {
       ++hazards;
-      switch (rnd(0, 8)) {
+      long len = rnd(10, 80);
+      switch (rnd(0, 11)) {
         case 0: r.hal.sim_bits |= 1u << sim_inputs::BUMPER_LEFT; break;
         case 1: r.hal.cliff_mm[rnd(0, 3)] = (uint8_t)rnd(100, 255); break;
         case 2: r.hal.pitch_err_cdeg = (int16_t)(rnd(0, 1) ? 2000 : -2000); break;
@@ -74,8 +78,16 @@ TEST(soak_one_hour_random_valid_commands) {
         case 6: r.hal.sim_bits |= 1u << sim_inputs::LOW_ACCELERATION; break;
         case 7: if (g() % 4 == 0) r.hal.sim_bits |= 1u << sim_inputs::STOP_BUTTON; break;
         case 8: r.stop_heartbeat(); break;  // the brain stalls; it says HELLO again later
+        // revision B: a slope of 7.5 to 12 deg for 0.6 to 1.5 s (R24), the floor ahead lost, frames stop
+        case 9:
+          r.hal.pitch_err_cdeg = (int16_t)rnd(750, 1200);
+          r.hal.roll_err_cdeg = (int16_t)rnd(-300, 300);
+          len = rnd(120, 300);
+          break;
+        case 10: r.hal.depth_floor_mm = (uint16_t)(rnd(0, 1) ? 65535 : rnd(100, 290)); break;
+        case 11: r.hal.depth_present = false; break;
       }
-      hazard_end = tk + rnd(10, 80);
+      hazard_end = tk + len;
     }
     // ---- brain: a new behaviour every 0.5 to 4 s
     if (tk >= next_action && r.c.link_up()) {
@@ -89,8 +101,9 @@ TEST(soak_one_hour_random_valid_commands) {
         mask = 0xC0;
         r.lease(mask);
         Posture p;
-        p.pose = (uint8_t)(pick == 0 ? rnd(1, 2) : rnd(0, 3));
-        if (p.pose == pose::TUCK) { mask = 0xFF; r.lease(mask); }
+        // revision B: 0..7 (TUCK, PREEN_LEFT and PREEN_RIGHT are spine-owned; 4 and 5 are refused)
+        p.pose = (uint8_t)(pick == 0 ? rnd(1, 2) : rnd(0, 7));
+        if (p.pose >= pose::TUCK) { mask = 0xFF; r.lease(mask); }
         p.ttl_ms = 250;
         p.flags = dock_until >= 0 ? 1 : 0;
         res = r.cmd(p);

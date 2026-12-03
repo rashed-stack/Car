@@ -1,6 +1,8 @@
 // Revision B behaviour (design/rev-b CHANGES.md, protocol 2.0). One test per new rule; each one
 // asserts the revision B number or behaviour, so it fails on the revision A firmware. The behaviour
 // scenarios of vectors.json are also run end to end over TCP by tools/run_scenarios.py.
+#include <algorithm>
+
 #include "harness.h"
 
 using namespace risha;
@@ -770,4 +772,50 @@ TEST(revb_i8_host_boot_300_ms) {
   while (c->state() == state::BOOT && ticks < 1000) { h.advance(5); c->tick(); ++ticks; }
   CHECK_EQ(ticks * 5, 300);
   delete c;
+}
+
+// ---------------------------------------------------------------- brain lost from tall at top speed, 20 runs
+// From the last heartbeat the spine received to seated with MOTOR_ENABLE low, against brain_lost_sit_ms.
+// The runs differ in where the last heartbeat falls against the 10 ms sensor readings, the 50 ms
+// heartbeat period and the 100 ms intent renewals (0 to 95 ms in 5 ms steps).
+TEST(revb_brain_lost_from_tall_250_20_runs) {
+  std::vector<int> total;
+  for (int run = 0; run < 20; ++run) {
+    t::Rig r;
+    up(r);
+    r.stand(pose::TALL);
+    REQUIRE(r.c.posture() == posture::TALL);
+    r.lease(0xC0);
+    const int top = lim::k_wheel_speed_fwd_confirmed_mm_s;
+    int i = 0;
+    for (; i < 200 + run; ++i) {
+      if (i % 20 == 0) { WheelVelocity wv; wv.v_mm_s = (int16_t)top; wv.ttl_ms = 250; r.post(wv); }
+      r.tick();
+    }
+    REQUIRE(body_speed(r) >= top - 2);
+    uint32_t t_last = r.last_hb;
+    r.stop_heartbeat();
+    int done = -1, t_lost = -1, t_wheels0 = -1, t_hip0 = -1, t_hip1 = -1;
+    const int hip_start = r.out().target_cdeg[6];
+    for (int k = 0; k < 800 && done < 0; ++k, ++i) {
+      if (i % 20 == 0) { WheelVelocity wv; wv.v_mm_s = (int16_t)top; wv.ttl_ms = 250; r.post(wv); }  // the brain's
+      r.tick();                                                                // motion stream carries on
+      const int el = (int)(r.hal.now_ms() - t_last);
+      if (t_lost < 0 && !r.c.link_up()) t_lost = el;
+      if (t_lost >= 0 && t_wheels0 < 0 && body_speed(r) == 0) t_wheels0 = el;
+      if (t_hip0 < 0 && r.out().target_cdeg[6] != hip_start) t_hip0 = el;
+      if (t_hip1 < 0 && r.out().target_cdeg[6] == lim::k_hip_sit_cdeg) t_hip1 = el;
+      if (seated(r)) done = (int)(r.hal.now_ms() - t_last);
+    }
+    if (run == 0)
+      fprintf(stderr, "  where the time goes (ms from the last heartbeat): link lost %d, wheels at 0 mm/s %d, hips start %d, "
+              "hips at the sit angle %d (%.1f deg at %d deg/s), MOTOR_ENABLE low %d\n", t_lost, t_wheels0, t_hip0, t_hip1,
+              (hip_start - lim::k_hip_sit_cdeg) / 100.0, (int)lim::k_hip_reflex_sit_dps, done);
+    CHECK(done > 0 && done <= (int)lim::k_brain_lost_sit_ms);
+    CHECK_EQ(r.inv.violations, 0);
+    total.push_back(done);
+  }
+  std::sort(total.begin(), total.end());
+  fprintf(stderr, "  last heartbeat to seated, motors off: min %d ms, median %d ms, max %d ms (limit %d ms)\n",
+          total.front(), (total[9] + total[10]) / 2, total.back(), (int)lim::k_brain_lost_sit_ms);
 }

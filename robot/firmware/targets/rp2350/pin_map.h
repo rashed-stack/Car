@@ -30,6 +30,8 @@ constexpr uint8_t STOP_SENSE = 19;      // low while the stop button is pressed 
 constexpr uint8_t BRAIN_ALIVE = 20;     // from a Pi GPIO; high = alive
 constexpr uint8_t BODY_PRESENT = 21;    // keel pin 12, tied to ground in the undercarriage; pull-up here
 constexpr uint8_t DEV_JUMPER = 22;      // fitted = low
+constexpr uint8_t DOCK_POWER = 7;       // charger power-good (spec D5f: GPIO 7); low = pad power present
+                                        // (assumed open drain, active low: to confirm with the charger part)
 constexpr uint8_t IMU_INT = 28;
 // ADC
 constexpr uint8_t PACK_NTC_ADC = 26;    // keel pin 14 through a divider
