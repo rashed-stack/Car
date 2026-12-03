@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LIMITS = os.path.join(HERE, "limits.json")
 OUT = os.path.join(HERE, "messages.json")
 
-PROTO_MAJOR = 1
+PROTO_MAJOR = 2
 PROTO_MINOR = 0
 DEFAULT_TCP_PORT = 27182
 MAX_PAYLOAD = 120
@@ -53,6 +53,54 @@ def F(name, typ, meaning, unit="", scale=1, rng=None, enum=None, bits=None, coun
     return f
 
 
+# SAFETY_LIMITS payload: (name, type, unit, scale, count, meaning). Order and names equal limits.json "safety".
+SAFETY_FIELDS = [
+    ("env_n1_min_cdeg", "i16", "deg", 0.01, None, "Envelope: lowest N1."),
+    ("env_n1_max_cdeg", "i16", "deg", 0.01, None, "Envelope: highest N1."),
+    ("env_n2_min_cdeg", "i16", "deg", 0.01, None, "Envelope: lowest N2."),
+    ("env_n2_max_cdeg", "i16", "deg", 0.01, None, "Envelope: highest N2."),
+    ("env_n1_n2_sum_max_cdeg", "i16", "deg", 0.01, None, "Envelope: highest N1 + N2."),
+    ("env_h1_min_cdeg", "i16", "deg", 0.01, None, "Envelope: lowest H1."),
+    ("env_h1_max_cdeg", "i16", "deg", 0.01, None, "Envelope: highest H1."),
+    ("env_h2_min_cdeg", "i16", "deg", 0.01, None, "Envelope: lowest H2."),
+    ("env_h2_max_base_cdeg", "i16", "deg", 0.01, None, "Envelope: highest H2 with the head straight and level."),
+    ("env_h2_per_abs_h1_permille", "u16", "", 0.001, None, "Envelope: highest H2 falls by this times abs(H1)."),
+    ("env_h2_per_abs_h3_permille", "u16", "", 0.001, None, "Envelope: highest H2 falls by this times abs(H3)."),
+    ("env_h3_min_cdeg", "i16", "deg", 0.01, None, "Envelope: lowest H3."),
+    ("env_h3_max_cdeg", "i16", "deg", 0.01, None, "Envelope: highest H3."),
+    ("hip_pose_rate_cdps", "u16", "deg/s", 0.01, None, "Hip rate of commanded sit, stand and tall."),
+    ("hip_reflex_sit_dps", "u8", "deg/s", 1, None, "Hip rate of every reflex sit (not slowed at thermal step SLOW)."),
+    ("sit_stand_ms", "u16", "ms", 1, None, "Commanded sit to stand time."),
+    ("cliff_sample_period_ms", "u8", "ms", 1, None, "Each cliff sensor is read once per this period."),
+    ("cliff_confirm_readings", "u8", "", 1, None, "Consecutive readings beyond the trigger (or with no reading) that confirm a cliff."),
+    ("cliff_reaction_ms", "u8", "ms", 1, None, "Longest time from the confirming reading to the start of braking."),
+    ("cliff_edge_to_brake_ms", "u8", "ms", 1, None, "Worst-case time from the edge to braking that the edge margins assume."),
+    ("floor_frames", "u8", "", 1, None, "Consecutive depth frames that must show flat floor to confirm it."),
+    ("floor_frame_age_max_ms", "u8", "ms", 1, None, "Oldest depth frame that may count."),
+    ("floor_tolerance_mm", "u8", "mm", 1, None, "Each zone within this of the expected range (or the fraction below, whichever is larger)."),
+    ("floor_tolerance_permille", "u8", "", 0.001, None, "Each zone within this fraction of the expected range."),
+    ("floor_bow_agree_mm", "u8", "mm", 1, None, "The two bow zones must agree with the bow cliff sensors within this."),
+    ("slope_stop_cdeg", "u16", "deg", 0.01, None, "Floor slope above this for slope_persist_ms: stop and sit."),
+    ("slope_clear_cdeg", "u16", "deg", 0.01, None, "Travel and standing stay refused until the slope is under this."),
+    ("slope_persist_ms", "u16", "ms", 1, None, "Time the slope must persist to trigger, and to clear."),
+    ("planned_stop_ramp_ms", "u16", "ms", 1, None, "A planned stop ramps the deceleration up to the brake cap over this time."),
+    ("knock_approach_dps", "u8", "deg/s", 1, None, "Highest N1 speed on the knock's final approach and press."),
+    ("knock_approach_cdeg", "u16", "deg", 0.01, None, "N1 travel of the final approach (the last 10 mm of the tip)."),
+    ("knock_press_cdeg", "u16", "deg", 0.01, None, "Most N1 travel past first contact."),
+    ("knock_contact_lag_cdeg", "u16", "deg", 0.01, None, "N1 lag behind its command that counts as first contact."),
+    ("knock_n1_torque_permille", "u16", "", 0.001, None, "N1 torque cap during the final approach and press, as thousandths of stall."),
+    ("knock_surface_min_mm", "u16", "mm", 1, None, "A surface must be confirmed at least this far ahead of the bow."),
+    ("knock_reach_tolerance_mm", "u8", "mm", 1, None, "The surface must be within this of the knock pose's reach."),
+    ("knock_held_force_dN", "u8", "N", 0.1, None, "Held tip force limit (for the force-plate test; bounded by the N1 cap)."),
+    ("knock_impact_force_dN", "u8", "N", 0.1, None, "Impact tip force limit (for the force-plate test; bounded by the approach speed)."),
+    ("pose_rest_cdeg", "i16", "deg", 0.01, 5, "Rest pose N1, N2, H1, H2, H3: start and end of every spine-owned neck sequence."),
+    ("pose_tuck_cdeg", "i16", "deg", 0.01, 5, "TUCK pose N1, N2, H1, H2, H3."),
+    ("pose_preen_left_cdeg", "i16", "deg", 0.01, 5, "PREEN_LEFT pose N1, N2, H1, H2, H3."),
+    ("pose_preen_right_cdeg", "i16", "deg", 0.01, 5, "PREEN_RIGHT pose N1, N2, H1, H2, H3."),
+    ("pose_knock_cdeg", "i16", "deg", 0.01, 5, "KNOCK pose N1, N2, H1, H2, H3 (nominal contact)."),
+]
+
+
 def build(lim):
     m = lim["motion"]
     link = lim["link"]
@@ -69,9 +117,10 @@ def build(lim):
             "BOOT": 0, "SAFE_SIT": 1, "READY": 2, "MOVING": 3, "HELD": 4, "DOCKED": 5, "FAULT": 6, "ESTOP": 7,
         },
         "posture": {
-            "SIT": 0, "STAND": 1, "TALL": 2, "TUCK": 3, "TRANSITION": 4, "UNKNOWN": 5,
+            "SIT": 0, "STAND": 1, "TALL": 2, "TUCK": 3, "TRANSITION": 4, "UNKNOWN": 5, "PREEN_LEFT": 6, "PREEN_RIGHT": 7,
         },
-        "pose": {"SIT": 0, "STAND": 1, "TALL": 2, "TUCK": 3},
+        # pose values equal the posture values they lead to; 4 and 5 are not poses (POSTURE refuses them, ERR_RANGE)
+        "pose": {"SIT": 0, "STAND": 1, "TALL": 2, "TUCK": 3, "PREEN_LEFT": 6, "PREEN_RIGHT": 7},
         "body_type": dict((k.upper(), v) for k, v in lim["body_types"].items()),
         "identity_status": {"OK": 0, "NOT_PRESENT": 1, "READ_ERROR": 2, "BAD_CHECKSUM": 3, "UNKNOWN_TYPE": 4},
         "reset_reason": {"POWER_ON": 0, "WATCHDOG": 1, "BROWN_OUT": 2, "SOFTWARE": 3, "HOST_BUILD": 4},
@@ -80,7 +129,7 @@ def build(lim):
             "ERR_NO_LINK": 0x10, "ERR_VERSION": 0x11, "ERR_RANGE": 0x12, "ERR_STATE": 0x13,
             "ERR_INHIBIT": 0x14, "ERR_NO_LEASE": 0x15, "ERR_BUSY": 0x16, "ERR_UNSUPPORTED_BODY": 0x17,
             "ERR_DEV_ONLY": 0x18, "ERR_FAULT_ACTIVE": 0x19, "ERR_POSTURE": 0x1A, "ERR_NO_SURFACE": 0x1B,
-            "ERR_BAD_LENGTH": 0x1C, "ERR_UNKNOWN_ID": 0x1D, "ERR_INTERNAL": 0x1E,
+            "ERR_BAD_LENGTH": 0x1C, "ERR_UNKNOWN_ID": 0x1D, "ERR_INTERNAL": 0x1E, "ERR_OUT_OF_ENVELOPE": 0x1F,
         },
         "event": {
             "MOTION_END": 1, "REFLEX": 2, "FAULT_RAISED": 3, "FAULT_CLEARED": 4,
@@ -90,7 +139,7 @@ def build(lim):
             "NONE": 0, "DONE": 1, "SUPERSEDED": 2, "INTENT_EXPIRED": 3, "LEASE_EXPIRED": 4, "HALTED": 5,
             "STOPPED": 6, "LINK_LOST": 7, "CLIFF": 8, "NO_FLOOR": 9, "BUMPER": 10, "TILT": 11, "HELD": 12,
             "BACK_TOUCH": 13, "HATCH": 14, "TRAVEL_CAP": 15, "FAULT": 16, "BATTERY": 17, "THERMAL": 18,
-            "ESTOP": 19, "IDLE": 20, "BRAIN_ALIVE_LINE": 21,
+            "ESTOP": 19, "IDLE": 20, "BRAIN_ALIVE_LINE": 21, "SLOPE": 22, "OUT_OF_ENVELOPE": 23,
         },
         "thermal_step": {"NORMAL": 0, "SLOW": 1, "SIT": 2, "CUT": 3},
         "battery_step": {"NORMAL": 0, "LOW": 1, "CRITICAL": 2},
@@ -111,7 +160,7 @@ def build(lim):
         "inhibit": {
             "NO_LINK": 0, "BODY_UNKNOWN": 1, "BATTERY_LOW": 2, "ON_PAD": 3, "CLIFF_BOW": 4, "CLIFF_STERN": 5,
             "BUMPER": 6, "TILT": 7, "BACK_TOUCH": 8, "HATCH_OPEN": 9, "THERMAL_SLOW": 10, "THERMAL_SIT": 11,
-            "HELD": 12, "FAULT": 13, "ESTOP": 14, "BOOTING": 15,
+            "HELD": 12, "FAULT": 13, "ESTOP": 14, "SLOPE": 15, "BOOTING": 16,
         },
         "faults": {
             "STOP_BUTTON": 0, "SERVO_OVERTEMP": 1, "SERVO_STALL": 2, "SERVO_BUS": 3, "WHEEL_BUS": 4, "IMU": 5,
@@ -127,6 +176,10 @@ def build(lim):
         "clamp_detail_wheels": {"SPEED": 0, "YAW_RATE": 1},
         "clamp_detail_joints": {"N1": 0, "N2": 1, "H1": 2, "H2": 3, "H3": 4, "T1": 5, "DURATION": 8},
         "clamp_detail_hips": {"LEFT": 0, "RIGHT": 1, "DURATION": 8},
+        "envelope_violation": {
+            "N1_RANGE": 0, "N2_RANGE": 1, "N1_N2_SUM": 2, "H1_RANGE": 3, "H2_LOW": 4, "H2_HIGH": 5, "H3_RANGE": 6,
+            "CURRENT_OUTSIDE": 8,
+        },
         "cliff_sensors": {"BOW_LEFT": 0, "BOW_RIGHT": 1, "STERN_LEFT": 2, "STERN_RIGHT": 3},
         "bumpers": {"LEFT": 0, "RIGHT": 1},
         "held_cause": {"LOW_ACCELERATION": 0, "WHEEL_LOAD_GONE": 1, "GRIP_LEFT": 2, "GRIP_RIGHT": 3},
@@ -182,6 +235,10 @@ def build(lim):
         response="JOINT_LIMITS", needs_link=False)
     msg(0x05, "GET_MOTION_LIMITS", B2S, "command", "Read back the motion, timing and reflex limits in force.", [],
         response="MOTION_LIMITS", needs_link=False)
+    msg(0x06, "GET_SAFETY_LIMITS", B2S, "command",
+        "Read back the revision B safety limits in force: neck and head envelope, spine-owned poses, posture rates, cliff "
+        "timing, floor confirmation, slope rule, brake ramp and knock profile.", [],
+        response="SAFETY_LIMITS", needs_link=False)
     msg(0x10, "LEASE", B2S, "command",
         "Grant or renew the motion lease on the named resources. A lease permits motion; it does not start any.",
         [F("mask", "u8", "Resources the lease covers.", rng=(1, 255), bits="resource_mask"),
@@ -195,7 +252,8 @@ def build(lim):
          F("ttl_ms", "u8", "New intent time-to-live, counted from acceptance.", "ms", 1, (1, ttl_max))],
         response="ACK", retry=False)
     msg(0x12, "JOINT_MOVE", B2S, "command",
-        "Move neck, head and tail joints to targets over a duration. Targets are clamped to the soft range; speed is capped.",
+        "Move neck, head and tail joints to targets over a duration. Targets are clamped to the soft range; speed is capped; "
+        "a neck or head target outside the envelope is refused (ERR_OUT_OF_ENVELOPE).",
         [F("mask", "u8", "Joints commanded (bits 0 to 5 only).", rng=(1, 0x3F), bits="joint_mask"),
          F("flags", "u8", "WORLD_HOLD: after arrival hold the head orientation fixed in space (steady gaze). "
            "Valid only when the mask contains H1, H2 and H3.", rng=(0, 1), bits="joint_move_flags"),
@@ -206,8 +264,11 @@ def build(lim):
            "deg", 0.01, (-18000, 18000), count=6)],
         response="ACK")
     msg(0x13, "POSTURE", B2S, "command",
-        "Change the whole-body posture. The spine owns the sequence. SIT needs no lease.",
-        [F("pose", "u8", "Target posture.", rng=(0, 3), enum="pose"), mflags(), ttl()],
+        "Change the whole-body posture, or run a spine-owned neck posture (TUCK, PREEN_LEFT, PREEN_RIGHT). The spine owns the "
+        "sequence. SIT needs no lease.",
+        [F("pose", "u8", "Target posture. Values 4 and 5 are not poses and are refused (ERR_RANGE, detail 1). TUCK, PREEN_LEFT and "
+           "PREEN_RIGHT are spine-owned sequences outside the neck and head envelope.", rng=(0, max(enums["pose"].values())),
+           enum="pose"), mflags(), ttl()],
         response="ACK")
     msg(0x14, "WHEEL_MOVE", B2S, "command",
         "Bounded relative move: turn in place by turn_cdeg, then drive straight by distance_mm.",
@@ -226,7 +287,7 @@ def build(lim):
          mflags(), ttl()],
         response="ACK", retry=False)
     msg(0x16, "KNOCK", B2S, "command",
-        "Tap the surface with the bill tip. Only when sitting.",
+        "Tap the surface with the bill tip along the spine-owned knock profile. Only when sitting.",
         [F("taps", "u8", "Number of taps.", rng=(1, m["knock_taps_max"])), ttl()],
         response="ACK")
     msg(0x17, "HALT", B2S, "command",
@@ -276,12 +337,12 @@ def build(lim):
     msg(0x80, "ACK", S2B, "response",
         "Answer to every command that has no dedicated response. The header seq echoes the command's seq.",
         [F("cmd_id", "u8", "Message id of the command being answered."),
-         F("result", "u8", "0x00 OK, 0x01 OK_CLAMPED, 0x10 and above refused.", rng=(0, 0x1E), enum="result"),
+         F("result", "u8", "0x00 OK, 0x01 OK_CLAMPED, 0x10 and above refused.", rng=(0, max(enums["result"].values())), enum="result"),
          F("detail", "u16", "Depends on result and command; see PROTOCOL.md section 7.2.")])
     msg(0x81, "HELLO_ACK", S2B, "response",
         "Answer to HELLO: versions, build, and the body read from the keel identity chip.",
         [F("result", "u8", "OK, ERR_VERSION (major versions differ) or ERR_NO_LINK (brain-alive line low). The link is up only after OK.",
-           rng=(0, 0x1E), enum="result"),
+           rng=(0, max(enums["result"].values())), enum="result"),
          F("proto_major", "u8", "Protocol major version the spine implements."),
          F("proto_minor", "u8", "Protocol minor version the spine implements."),
          F("fw_major", "u8", "Firmware version, major."),
@@ -298,8 +359,8 @@ def build(lim):
     msg(0x82, "STATUS", S2B, "response",
         "Snapshot for the status tool and for resynchronising after a lost event.",
         [F("state", "u8", "Controller state.", rng=(0, 7), enum="state"),
-         F("posture", "u8", "Body posture.", rng=(0, 5), enum="posture"),
-         F("inhibit", "u16", "Inhibit conditions in force.", bits="inhibit"),
+         F("posture", "u8", "Body posture.", rng=(0, max(enums["posture"].values())), enum="posture"),
+         F("inhibit", "u32", "Inhibit conditions in force.", rng=(0, (1 << len(bitfields["inhibit"])) - 1), bits="inhibit"),
          F("faults", "u16", "Latched faults.", rng=(0, fault_all), bits="faults"),
          F("fault_joints", "u8", "Joints that are limp or cut (bit = joint index).", ),
          F("body_type", "u8", "Body type.", enum="body_type"),
@@ -310,7 +371,7 @@ def build(lim):
          F("thermal_step", "u8", "Step of the thermal ladder.", rng=(0, 3), enum="thermal_step"),
          F("max_servo_temp_C", "i8", "Hottest servo; -128 = not known.", "C"),
          F("last_fault", "u8", "Bit index of the most recent fault raised since boot; 255 = none."),
-         F("last_reflex", "u8", "Reason code of the most recent reflex since boot; 0 = none.", rng=(0, 21), enum="reason"),
+         F("last_reflex", "u8", "Reason code of the most recent reflex since boot; 0 = none.", rng=(0, max(enums["reason"].values())), enum="reason"),
          F("uptime_s", "u32", "Spine time since boot.", "s"),
          F("rx_errors", "u16", "Frames dropped since boot for CRC, stuffing, size or length errors (saturates)."),
          F("lease_ms_left", "u16", "Lease time left per resource (bit order of resource_mask); 0 = no lease.", "ms", 1,
@@ -360,14 +421,20 @@ def build(lim):
          F("battery_protect_mV", "u16", "Pack protection voltage (hardware in the pack; for display).", "V", 0.001),
          F("thermal_slow_pct", "u8", "Speed caps are multiplied by this at the SLOW thermal step.", "%"),
          F("knock_taps_max", "u8", "Most taps per KNOCK.")])
+    msg(0x85, "SAFETY_LIMITS", S2B, "response",
+        "Revision B safety limits in force. Field names match limits.json 'safety'.",
+        [F(name, typ, meaning, unit, scale, count=count) for (name, typ, unit, scale, count, meaning) in SAFETY_FIELDS])
+    got = [f[0] for f in SAFETY_FIELDS]
+    if got != list(lim["safety"]):
+        raise SystemExit("SAFETY_FIELDS in gen_messages.py and limits.json 'safety' differ: %r vs %r" % (got, list(lim["safety"])))
 
     # ----------------------------------------------- spine to brain: unsolicited
     msg(0xA0, "STATE", S2B, "telemetry",
         "Fast state, every %d ms while the link is up." % link["state_period_ms"],
         [F("t_ms", "u32", "Spine time since boot (wraps).", "ms"),
          F("state", "u8", "Controller state.", rng=(0, 7), enum="state"),
-         F("posture", "u8", "Body posture.", rng=(0, 5), enum="posture"),
-         F("inhibit", "u16", "Inhibit conditions in force.", bits="inhibit"),
+         F("posture", "u8", "Body posture.", rng=(0, max(enums["posture"].values())), enum="posture"),
+         F("inhibit", "u32", "Inhibit conditions in force.", rng=(0, (1 << len(bitfields["inhibit"])) - 1), bits="inhibit"),
          F("faults", "u16", "Latched faults.", rng=(0, fault_all), bits="faults"),
          F("active_mask", "u8", "Resources with a motion in progress.", bits="resource_mask"),
          F("lease_mask", "u8", "Resources with an unexpired lease.", bits="resource_mask"),
@@ -399,7 +466,7 @@ def build(lim):
         "Something happened: a motion ended, a reflex fired, a fault was raised or cleared, the state changed.",
         [F("t_ms", "u32", "Spine time since boot (wraps).", "ms"),
          F("event", "u8", "Event code.", rng=(1, 8), enum="event"),
-         F("reason", "u8", "Reason code.", rng=(0, 21), enum="reason"),
+         F("reason", "u8", "Reason code.", rng=(0, max(enums["reason"].values())), enum="reason"),
          F("mask", "u8", "Resources concerned.", bits="resource_mask"),
          F("cmd_id", "u8", "MOTION_END: message id of the command that started the motion; otherwise 0."),
          F("cmd_seq", "u8", "MOTION_END: seq of the command that started the motion; otherwise 0."),
@@ -432,6 +499,8 @@ def build(lim):
         "sim_default_battery_pct": 76,
         "sim_default_servo_temp_C": 30,
         "log_max_per_s": link["log_max_per_s"],
+        "host_boot_ms": link["host_boot_ms"],
+        "heartbeat_gap_max_ms": link["heartbeat_gap_max_ms"],
     }
     return {
         "about": "Message catalogue for the Risha brain-to-spine link, generated by gen_messages.py. Do not edit by hand.",

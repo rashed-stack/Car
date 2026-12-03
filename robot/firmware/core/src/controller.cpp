@@ -1,4 +1,6 @@
 // Link layer, command checks (PROTOCOL.md 6, 7, 8), telemetry (10) and the transmit queue.
+#include <math.h>
+
 #include "risha/controller.h"
 
 namespace risha {
@@ -9,6 +11,8 @@ namespace {
 inline bool expired(uint32_t now, uint32_t end) { return (int32_t)(now - end) >= 0; }
 inline uint16_t bits_of(uint8_t m) { return m; }
 constexpr uint16_t B(unsigned b) { return (uint16_t)(1u << b); }
+constexpr uint32_t B32(unsigned b) { return 1u << b; }
+namespace ev = risha::msg::envelope_violation;
 }  // namespace
 
 void Controller::begin(Hal* hal, const BuildConfig& cfg, SimSink* sim) {
@@ -24,17 +28,12 @@ void Controller::begin(Hal* hal, const BuildConfig& cfg, SimSink* sim) {
   hal_->write(out_);
   for (auto& m : mot_) m = Motion();
   for (auto& o : owner_) o = -1;
-  // Identity is read once, in BOOT.
-  hal_->read_identity(id_);
-  if (!id_.present) {
-    id_.status = identity_status::NOT_PRESENT;
-    id_.body_type = body_type::NONE;
-  } else if (id_.status != identity_status::OK) {
-    id_.body_type = body_type::UNKNOWN;
-  }
-  if (id_.status != identity_status::OK) {
-    id_.hw_rev = 0;
-    for (auto& b : id_.serial) b = 0;
+  // Identity is read once, in BOOT, and parsed here (PROTOCOL.md 17.1, CRC-32).
+  {
+    bool present = hal_->body_present_pin();
+    uint8_t img[32] = {};
+    int n = present ? hal_->read_identity_memory(img, sizeof(img)) : -1;
+    parse_identity(present, n < 0 ? nullptr : img, n < 0 ? 0u : (unsigned)n, id_);
   }
   body_present_boot_ = id_.present;
   // limits_crc32 over the table as reported for this body (section 9.3)
@@ -50,7 +49,11 @@ void Controller::begin(Hal* hal, const BuildConfig& cfg, SimSink* sim) {
   motion_limits(ml);
   uint8_t buf[kMaxPayload];
   size_t n = pack(ml, buf);
-  limits_crc_ = crc32(buf, n, c);
+  c = crc32(buf, n, c);
+  SafetyLimits sl;
+  safety_limits(sl);
+  n = pack(sl, buf);
+  limits_crc_ = crc32(buf, n, c);  // 8 x 18 + 52 + 112 = 308 bytes (PROTOCOL.md 9.3)
   if (!hal_->self_test()) {
     // Latched once boot is done (T2); recorded here.
     faults_ |= B(faults::SELF_TEST);
@@ -109,6 +112,77 @@ void Controller::motion_limits(MotionLimits& m) {
   m.knock_taps_max = (uint8_t)lim::k_knock_taps_max;
 }
 
+void Controller::safety_limits(SafetyLimits& m) {
+  m = SafetyLimits();
+#define RISHA_S(f) m.f = (decltype(m.f))lim::k_##f;
+  RISHA_S(env_n1_min_cdeg) RISHA_S(env_n1_max_cdeg) RISHA_S(env_n2_min_cdeg) RISHA_S(env_n2_max_cdeg)
+  RISHA_S(env_n1_n2_sum_max_cdeg) RISHA_S(env_h1_min_cdeg) RISHA_S(env_h1_max_cdeg) RISHA_S(env_h2_min_cdeg)
+  RISHA_S(env_h2_max_base_cdeg) RISHA_S(env_h2_per_abs_h1_permille) RISHA_S(env_h2_per_abs_h3_permille)
+  RISHA_S(env_h3_min_cdeg) RISHA_S(env_h3_max_cdeg) RISHA_S(hip_pose_rate_cdps) RISHA_S(hip_reflex_sit_dps)
+  RISHA_S(sit_stand_ms) RISHA_S(cliff_sample_period_ms) RISHA_S(cliff_confirm_readings) RISHA_S(cliff_reaction_ms)
+  RISHA_S(cliff_edge_to_brake_ms) RISHA_S(floor_frames) RISHA_S(floor_frame_age_max_ms) RISHA_S(floor_tolerance_mm)
+  RISHA_S(floor_tolerance_permille) RISHA_S(floor_bow_agree_mm) RISHA_S(slope_stop_cdeg) RISHA_S(slope_clear_cdeg)
+  RISHA_S(slope_persist_ms) RISHA_S(planned_stop_ramp_ms) RISHA_S(knock_approach_dps) RISHA_S(knock_approach_cdeg)
+  RISHA_S(knock_press_cdeg) RISHA_S(knock_contact_lag_cdeg) RISHA_S(knock_n1_torque_permille)
+  RISHA_S(knock_surface_min_mm) RISHA_S(knock_reach_tolerance_mm) RISHA_S(knock_held_force_dN)
+  RISHA_S(knock_impact_force_dN)
+#undef RISHA_S
+  for (int i = 0; i < 5; ++i) {
+    m.pose_rest_cdeg[i] = lim::k_pose_rest_cdeg[i];
+    m.pose_tuck_cdeg[i] = lim::k_pose_tuck_cdeg[i];
+    m.pose_preen_left_cdeg[i] = lim::k_pose_preen_left_cdeg[i];
+    m.pose_preen_right_cdeg[i] = lim::k_pose_preen_right_cdeg[i];
+    m.pose_knock_cdeg[i] = lim::k_pose_knock_cdeg[i];
+  }
+}
+
+uint16_t Controller::envelope_violation(const int32_t* p) {
+  using namespace ev;
+  const int64_t n1 = p[0], n2 = p[1], h1 = p[2], h2 = p[3], h3 = p[4];
+  uint16_t v = 0;
+  if (n1 < lim::k_env_n1_min_cdeg || n1 > lim::k_env_n1_max_cdeg) v |= B(N1_RANGE);
+  if (n2 < lim::k_env_n2_min_cdeg || n2 > lim::k_env_n2_max_cdeg) v |= B(N2_RANGE);
+  if (n1 + n2 > lim::k_env_n1_n2_sum_max_cdeg) v |= B(N1_N2_SUM);
+  if (h1 < lim::k_env_h1_min_cdeg || h1 > lim::k_env_h1_max_cdeg) v |= B(H1_RANGE);
+  if (h2 < lim::k_env_h2_min_cdeg) v |= B(H2_LOW);
+  const int64_t a1 = h1 < 0 ? -h1 : h1, a3 = h3 < 0 ? -h3 : h3;
+  if (1000 * h2 > 1000 * (int64_t)lim::k_env_h2_max_base_cdeg - (int64_t)lim::k_env_h2_per_abs_h1_permille * a1 -
+                      (int64_t)lim::k_env_h2_per_abs_h3_permille * a3)
+    v |= B(H2_HIGH);
+  if (h3 < lim::k_env_h3_min_cdeg || h3 > lim::k_env_h3_max_cdeg) v |= B(H3_RANGE);
+  return v;
+}
+
+uint16_t Controller::envelope_violation_now() const {
+  int32_t p[5];
+  for (int j = 0; j < 5; ++j) p[j] = (int32_t)lroundf(cmd_[j]);
+  return envelope_violation(p);
+}
+
+// Check C14 (PROTOCOL.md 8.12): the present commanded point, then the check point built from the
+// clamped named targets and, for the other joints, the end target of what runs on them.
+uint16_t Controller::check_envelope_cmd(const JointMove& c) const {
+  int32_t cur[5], pt[5];
+  for (int j = 0; j < 5; ++j) {
+    float v = has_cmd_[j] ? cmd_[j] : (float)in_.servo_pos_cdeg[j];
+    cur[j] = (int32_t)lroundf(v);
+  }
+  if (envelope_violation(cur)) return (uint16_t)(1u << ev::CURRENT_OUTSIDE);
+  for (int j = 0; j < 5; ++j) {
+    if (c.mask & (1u << j)) {
+      int32_t t = c.target_cdeg[j];
+      if (t < lim::kJoints[j].min_cdeg) t = lim::kJoints[j].min_cdeg;
+      if (t > lim::kJoints[j].max_cdeg) t = lim::kJoints[j].max_cdeg;
+      pt[j] = t;
+    } else if (owner_[j] >= 0 || ((neck_rest_mask_ & (1u << j)) && neck_rest_)) {
+      pt[j] = (int32_t)lroundf(seg_to_[j]);
+    } else {
+      pt[j] = cur[j];
+    }
+  }
+  return envelope_violation(pt);
+}
+
 void Controller::rx(const uint8_t* p, size_t n) {
   for (size_t i = 0; i < n; ++i) {
     size_t next = (rx_head_ + 1) % sizeof(rxbuf_);
@@ -158,7 +232,7 @@ void Controller::on_frame(const Frame& f) {
     return;
   }
   bool dup_eligible = f.info->retry && f.id != ID_HELLO && f.id != ID_GET_STATUS && f.id != ID_GET_JOINT_LIMITS &&
-                      f.id != ID_GET_MOTION_LIMITS;
+                      f.id != ID_GET_MOTION_LIMITS && f.id != ID_GET_SAFETY_LIMITS;
   if (dup_eligible && dup_.valid && dup_.id == f.id && dup_.seq == f.seq && dup_.len == f.payload_len &&
       (now_ - dup_.t) <= (uint32_t)lim::k_dup_window_ms) {
     bool same = true;
@@ -168,8 +242,13 @@ void Controller::on_frame(const Frame& f) {
       return;
     }
   }
+  // Events of earlier causes go out before this command's response; the events this command causes
+  // follow its response (PROTOCOL.md 10.3), after the state is recomputed (7.3, I-1).
+  flush_events();
   handle_command(f, resp, &rn);
   if (rn) queue(0, 0, resp, rn, 0xFF);
+  after_command();
+  flush_events();
   if (dup_eligible && rn) {
     dup_.valid = true;
     dup_.id = f.id;
@@ -199,6 +278,7 @@ struct MotionReq {
   uint16_t block = 0;
   uint8_t posture = 0;  // 0 any, 1 STAND or TALL, 2 SIT
   bool knock = false;
+  bool neck_gesture = false;  // C13: JOINT_MOVE on N1..H3, KNOCK, POSTURE TUCK/PREEN
 };
 
 void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
@@ -215,14 +295,14 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
   uint8_t bad = 0;
   MotionReq req;
   bool is_motion = false;
-  const uint16_t kStandBlock = B(inhibit::HELD) | B(inhibit::TILT) | B(inhibit::BACK_TOUCH) |
+  const uint16_t kStandBlock = B(inhibit::HELD) | B(inhibit::TILT) | B(inhibit::SLOPE) | B(inhibit::BACK_TOUCH) |
                                B(inhibit::HATCH_OPEN) | B(inhibit::THERMAL_SIT);
   // Parsed commands (only one is used).
   Hello hello; GetJointLimits gjl; Lease lease; Renew renew; JointMove jm; Posture pos; WheelMove wm;
   WheelVelocity wv; Knock kn; Halt halt; Lights lights; FaultClear fc; DevHipMove dh; SimInput si;
   switch (id) {
     case ID_HELLO: unpack(p, n, hello); bad = check_range(hello); break;
-    case ID_GET_STATUS: case ID_GET_MOTION_LIMITS: case ID_STOP: break;
+    case ID_GET_STATUS: case ID_GET_MOTION_LIMITS: case ID_GET_SAFETY_LIMITS: case ID_STOP: break;
     case ID_GET_JOINT_LIMITS: unpack(p, n, gjl); bad = check_range(gjl); break;
     case ID_LEASE: unpack(p, n, lease); bad = check_range(lease); break;
     case ID_RENEW: unpack(p, n, renew); bad = check_range(renew); break;
@@ -241,17 +321,22 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
       is_motion = true;
       req.uses = req.leases = jm.mask;
       req.block = B(inhibit::HELD);
+      req.neck_gesture = (jm.mask & kResNeckHead) != 0;
       break;
     case ID_POSTURE:
       unpack(p, n, pos);
       bad = check_range(pos);
+      // 4 and 5 are posture readings (TRANSITION, UNKNOWN), not poses (PROTOCOL.md 8.4)
+      if (!bad && (pos.pose == posture::TRANSITION || pos.pose == posture::UNKNOWN)) bad = 1;
       is_motion = true;
       req.block = B(inhibit::HELD);
       if (pos.pose == pose::SIT) {
         req.uses = kResHips | kResWheels;
-      } else if (pos.pose == pose::TUCK) {
+        if (owned_path_) req.uses |= kResNeckHead;  // brings the neck back to rest first, no lease
+      } else if (pos.pose == pose::TUCK || pos.pose == pose::PREEN_LEFT || pos.pose == pose::PREEN_RIGHT) {
         req.uses = kResHips | kResWheels | kResNeckHead;
         req.leases = kResNeckHead;
+        req.neck_gesture = true;
       } else {
         req.uses = req.leases = kResHips | kResWheels;
         req.glide = true;
@@ -292,6 +377,7 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
       req.block = B(inhibit::HELD);
       req.posture = 2;
       req.knock = true;
+      req.neck_gesture = true;
       break;
     case ID_DEV_HIP_MOVE:
       unpack(p, n, dh);
@@ -299,6 +385,7 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
       is_motion = true;
       req.uses = req.leases = kResHips | kResWheels;
       req.glide = true;
+      // SLOPE also blocks it: the spec refuses standing until the slope is under 6 deg (SPEC_ISSUES B-5).
       req.block = kStandBlock | B(inhibit::BATTERY_LOW) | B(inhibit::ON_PAD);
       break;
     default:
@@ -316,7 +403,7 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
     // C6
     if (faults_) return reply(result::ERR_FAULT_ACTIVE, faults_);
     // C8
-    uint16_t blk = inhibit_ & req.block;
+    uint16_t blk = (uint16_t)(inhibit_ & req.block);
     if (blk) return reply(result::ERR_INHIBIT, blk);
     // C9
     if (req.posture == 1 && posture_ != posture::STAND && posture_ != posture::TALL)
@@ -330,13 +417,27 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
     // C11
     uint8_t busy = 0;
     if (sit_.running || sit_.pending) busy |= kResHips | kResWheels;
-    if (neck_rest_ || neck_rest_pending_) busy |= kResCore;
+    if (neck_rest_ || neck_rest_pending_) busy |= neck_rest_mask_;
     busy &= req.uses;
     if (body_type() != body_type::GLIDE) busy &= (uint8_t)~(kResHips | kResWheels);
     if (busy) return reply(result::ERR_BUSY, busy);
-    // C12
-    if (req.knock && (in_.depth_floor_mm == 65535 || in_.depth_floor_mm < (uint16_t)lim::k_knock_surface_min_mm))
-      return reply(result::ERR_NO_SURFACE, in_.depth_floor_mm);
+    // C12: a fresh depth frame shows a surface at least knock_surface_min_mm ahead of the bow and
+    // within knock_reach_tolerance_mm of the knock pose's reach.
+    if (req.knock) {
+      const DepthFrame& d = in_.depth;
+      bool fresh = d.seq != 0 && depth_rec_[0].valid && now_ - depth_rec_[0].captured < (uint32_t)lim::k_floor_frame_age_max_ms;
+      uint16_t ahead = fresh ? d.surface_ahead_mm : 65535;
+      if (ahead == 65535 || ahead < (uint16_t)lim::k_knock_surface_min_mm ||
+          d.surface_reach_err_mm > (uint16_t)lim::k_knock_reach_tolerance_mm)
+        return reply(result::ERR_NO_SURFACE, ahead);
+    }
+    // C13: no new neck or head gesture during an emergency wheel stop
+    if (req.neck_gesture && estop_wheels_) return reply(result::ERR_BUSY, kResWheels);
+    // C14: the neck and head envelope (skipped only with DEV_BUILD and DEV_JUMPER)
+    if (id == ID_JOINT_MOVE && (jm.mask & kResNeckHead) && !(cfg_.dev_build && in_.dev_jumper)) {
+      uint16_t v = check_envelope_cmd(jm);
+      if (v) return reply(result::ERR_OUT_OF_ENVELOPE, v);
+    }
   }
   // C7
   if (id == ID_LEASE && state_ != state::READY && state_ != state::MOVING && state_ != state::DOCKED)
@@ -345,7 +446,11 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
   // ---- execute
   switch (id) {
     case ID_HELLO: {
-      if (link_) link_lost(reason::LINK_LOST);  // a HELLO while the link is up is a restart
+      if (link_) {
+        link_lost(reason::LINK_LOST);  // a HELLO while the link is up is a restart
+        flush_events();                // LINK_LOST goes out under the old link's numbering
+        noted_reason_ = reason::NONE;  // the restart is the command's doing (I-1)
+      }
       HelloAck ha;
       ha.proto_major = kProtoMajor;
       ha.proto_minor = kProtoMinor;
@@ -409,6 +514,14 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
       *rn = encode_frame(ID_MOTION_LIMITS, seq, pl, ln, resp);
       return;
     }
+    case ID_GET_SAFETY_LIMITS: {
+      SafetyLimits sl;
+      safety_limits(sl);
+      uint8_t pl[kMaxPayload];
+      size_t ln = pack(sl, pl);
+      *rn = encode_frame(ID_SAFETY_LIMITS, seq, pl, ln, resp);
+      return;
+    }
     case ID_LEASE:
       for (unsigned r = 0; r < kResources; ++r)
         if (lease.mask & (1u << r)) {
@@ -420,16 +533,15 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
       for (unsigned r = 0; r < kResources; ++r)
         if ((renew.mask & (1u << r)) && owner_[r] >= 0) {
           Motion& m = mot_[owner_[r]];
-          if (m.intent_applies) m.intent_end = now_ + renew.ttl_ms;
+          if (m.intent_applies && !m.ending) m.intent_end = now_ + renew.ttl_ms;
         }
       return reply(result::OK, 0);
     case ID_HALT:
       for (unsigned r = 0; r < kResources; ++r)
-        if ((halt.mask & (1u << r)) && owner_[r] >= 0) {
+        if ((halt.mask & (1u << r)) && owner_[r] >= 0 && !mot_[owner_[r]].ending) {
           int mi = owner_[r];
           uint8_t m = (uint8_t)(mot_[mi].mask & halt.mask);
-          end_resources(mi, m, reason::HALTED);
-          stop_resource(m, true);
+          end_resources(mi, m, reason::HALTED);  // wheels: a planned stop, MOTION_END at rest
         }
       for (unsigned r = 0; r < kResources; ++r)
         if (halt.mask & (1u << r)) lease_valid_[r] = false;
@@ -437,6 +549,7 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
     case ID_STOP:
       if (state_ != state::FAULT && state_ != state::ESTOP) {
         abort(0xFF, reason::STOPPED, true);
+        if (owned_path_) start_neck_return(kResNeckHead);  // 8.4: STOP takes the neck back to rest
         start_reflex_sit(false, 0);
       }
       return reply(result::OK, 0);
@@ -546,10 +659,22 @@ size_t Controller::tx_pop(uint8_t* out, size_t max) {
   return n;
 }
 
-void Controller::event(uint8_t ev, uint8_t why, uint8_t mask, uint8_t cmd_id, uint8_t cmd_seq, int32_t a, int32_t b) {
+// Events are staged and sent by flush_events(): at the end of the tick, and before and after each
+// command, so that a command's response comes after the events of earlier causes and before the
+// events it causes (PROTOCOL.md 10.3). fix_posture: `a` is the posture after the tick's actions (I-6).
+void Controller::event(uint8_t ev, uint8_t why, uint8_t mask, uint8_t cmd_id, uint8_t cmd_seq, int32_t a, int32_t b,
+                       bool fix_posture) {
   if (ev == event::REFLEX) last_reflex_ = why;
+  // Causes for STATE_CHANGE `reason` (I-1). The reasons a command gives (SUPERSEDED, HALTED, STOPPED)
+  // are not causes: a change a command causes has reason NONE.
+  if ((ev == event::MOTION_END || ev == event::REFLEX || ev == event::FAULT_RAISED || ev == event::LINK_LOST) &&
+      why != reason::SUPERSEDED && why != reason::HALTED && why != reason::STOPPED)
+    note_reason(why);
   if (!link_) return;
-  Event e;
+  if (nstage_ >= kStage) flush_events();  // cannot fill in one tick; keeps the order if it ever does
+  Staged& st = stage_[nstage_++];
+  Event& e = st.e;
+  e = Event();
   e.t_ms = now_ - boot_t_;
   e.event = ev;
   e.reason = why;
@@ -558,9 +683,25 @@ void Controller::event(uint8_t ev, uint8_t why, uint8_t mask, uint8_t cmd_id, ui
   e.cmd_seq = cmd_seq;
   e.a = (int16_t)(a > 32767 ? 32767 : (a < -32768 ? -32768 : a));
   e.b = (int16_t)(b > 32767 ? 32767 : (b < -32768 ? -32768 : b));
-  uint8_t pl[kMaxPayload];
-  size_t n = pack(e, pl);
-  queue(ID_EVENT, seq_event_++, pl, n, 2);
+  st.fix_posture = fix_posture;
+}
+
+void Controller::flush_events() {
+  for (unsigned i = 0; i < nstage_; ++i) {
+    Event& e = stage_[i].e;
+    if (stage_[i].fix_posture) e.a = posture_;
+    uint8_t pl[kMaxPayload];
+    size_t n = pack(e, pl);
+    queue(ID_EVENT, seq_event_++, pl, n, 2);
+  }
+  nstage_ = 0;
+}
+
+void Controller::after_command() {
+  // 7.3 / I-1: the state is recomputed right after each command; a change it causes has reason NONE.
+  compute_inhibit();
+  compute_posture();
+  compute_state(true);
 }
 
 uint16_t Controller::io_bits() const {
@@ -574,7 +715,7 @@ uint16_t Controller::io_bits() const {
   if (in_.stop_button) v |= B(io::STOP_BUTTON);
   if (in_.dock_power) v |= B(io::DOCK_POWER);
   if (in_.charging) v |= B(io::CHARGING);
-  if (in_.depth_floor_mm != 65535 && in_.depth_floor_mm >= (uint16_t)lim::k_floor_confirm_mm) v |= B(io::FLOOR_CONFIRMED);
+  if (floor_ok_) v |= B(io::FLOOR_CONFIRMED);
   if (in_.brain_alive) v |= B(io::BRAIN_ALIVE_LINE);
   if (out_.motor_enable) v |= B(io::MOTOR_ENABLE);
   if (out_.neck_rail) v |= B(io::NECK_RAIL_ON);
@@ -682,7 +823,7 @@ void Controller::send_sensors() {
     s.servo_load_pct[j] = ok ? in_.servo_load_pct[j] : (int8_t)-128;
   }
   for (int i = 0; i < 4; ++i) s.cliff_mm[i] = in_.cliff_mm[i];
-  s.depth_floor_mm = in_.depth_floor_mm;
+  s.depth_floor_mm = floor_ahead_mm_;
   s.io = io_bits();
   s.thermal_step = thermal_step_;
   uint8_t pl[kMaxPayload];
@@ -698,12 +839,12 @@ void Controller::tick() {
   now_ = t;
   hal_->read(in_);
   if (overrun) raise_fault(faults::INTERNAL, -1);
-  if (state_ == state::BOOT) {
-    boot_step();
-  }
+  if (state_ == state::BOOT) boot_step();
   if (boot_done_) {
-    // Link timers (section 11.1) before commands, so a frame that arrives after the deadline is
-    // processed with the link already down.
+    // Rows that must act before any command of this tick is looked at: R21, BODY_CHANGED, R23, R4,
+    // R19, R14 (section 13.2 order), then the link timers (R17, section 11.1), so that a frame that
+    // arrives after the deadline is processed with the link already down.
+    safety_step_early();
     if (link_) {
       bool alive = in_.brain_alive || (cfg_.dev_build && in_.dev_jumper);
       if (!alive) {
@@ -720,7 +861,10 @@ void Controller::tick() {
       }
     }
     transport_closed_ = false;
+    depth_step();
   }
+  // Events of these rows stay staged: the first command of the tick flushes them ahead of its response
+  // (on_frame), otherwise they go out at the end of the tick in row order (PROTOCOL.md 10.3).
   process_rx();
   if (boot_done_) {
     safety_step();
@@ -728,9 +872,11 @@ void Controller::tick() {
   }
   output_guard();
   hal_->write(out_);
+  if (boot_done_) emit_steps();
   compute_inhibit();
   compute_posture();
-  compute_state(reason::NONE);
+  compute_state(false);
+  flush_events();
   // lights
   if (light_timed_ && expired(now_, light_end_)) {
     light_timed_ = false;

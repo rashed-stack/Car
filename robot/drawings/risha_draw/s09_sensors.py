@@ -1,6 +1,6 @@
 """Sheet 09: sensor placement and fields of view."""
 import math
-from .draft import Sheet, View, V, S, SN, LAYOUT, MIN_FONT
+from .draft import Sheet, View, V, S, SN, MIN_FONT
 
 CL = 'S["safety_limits"]["cliff"]'
 
@@ -19,7 +19,7 @@ def cone(sh, v, o, d_pitch_deg, half_deg, L, cls="fov"):
 
 def build():
     sh = Sheet("09", "Sensor placement and fields of view", "1:2.5")
-    fov = LAYOUT.get("fov_deg_assumed", {"camera": 70, "depth": 45})
+    cf, df = SN("camera")["fov_deg"], SN("depth_8x8")["fov_deg"]     # revision B: stated in the spec, marked as assumptions there
     k = 0.4
     gy = 150
     sv = View("side_left", 136, gy, k)
@@ -29,14 +29,14 @@ def build():
     sh.line(sv((180, 0, 0))[0], gy, sv((-150, 0, 0))[0], gy, "thin")
     # camera: forward (page left = 180 deg in the side view)
     cam = SN("camera")["position_mm"]
-    e = cone(sh, sv, cam, 180, fov["camera"] / 2, 34)
-    sh.leader(e[0] + 2, e[1] - 4, 30, 24, "Camera, brow aperture, FOV drawn %d deg (assumed)" % fov["camera"], anchor="start", width=60)
-    cone(sh, tv, cam, 180, fov["camera"] / 2, 34)
+    e = cone(sh, sv, cam, 180, cf["vertical"] / 2, 34)
+    sh.leader(e[0] + 2, e[1] - 4, e[0] + 1, 24, "Camera, brow aperture, FOV %g x %g deg (spec; assumed until the module is chosen)" % (cf["horizontal"], cf["vertical"]), anchor="end", width=40)
+    cone(sh, tv, cam, 180, cf["horizontal"] / 2, 34)
     # depth sensor: forward, tilted 25 deg down (page: 180 - 25 measured clockwise -> 180 - (-25))
     dp = SN("depth_8x8")["position_mm"]
-    e = cone(sh, sv, dp, 180 - 25, fov["depth"] / 2, 34)
-    sh.leader(e[0] + 2, e[1] - 3, 74, 98, "Depth 8x8 ToF, 25 deg down, FOV drawn %d deg (assumed)" % fov["depth"], anchor="end", width=46)
-    cone(sh, tv, dp, 180, fov["depth"] / 2, 30)
+    e = cone(sh, sv, dp, 180 - 25, df["vertical"] / 2, 34)
+    sh.leader(e[0] + 2, e[1] - 3, 74, 98, "Depth 8x8 ToF, 25 deg down, FOV %g x %g deg (spec; from memory, unverified)" % (df["horizontal"], df["vertical"]), anchor="end", width=46)
+    cone(sh, tv, dp, 180, df["horizontal"] / 2, 30)
     # cliff sensors: straight down
     for nm in ("cliff_bow_left", "cliff_stern_left"):
         p = SN(nm)["position_mm"]
@@ -59,7 +59,7 @@ def build():
         sh.circle(x, y, 1.2, "accf")
     cx, cy = tv(mc)
     sh.circle(cx, cy, r * k, "accd")
-    sh.leader(cx + 6, cy - 6, cx + 18, cy - 24, "4 microphone ports on a 26 mm radius ring", anchor="start")
+    sh.leader(cx + 6, cy - 6, cx + 18, 24, "4 microphone ports on a 26 mm radius ring", anchor="start")
     x, y = sv(mc)
     sh.circle(x, y, 1.2, "accf")
     # touch zones

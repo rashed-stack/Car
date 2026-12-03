@@ -1,0 +1,42 @@
+{
+ "generated_by": "cad/keepout.py check",
+ "part": "1/3",
+ "envelope_deg": {
+  "N1": [
+   -48,
+   73
+  ],
+  "N2": [
+   10,
+   60
+  ],
+  "N1_plus_N2_max": 110,
+  "H1": [
+   -148,
+   148
+  ],
+  "H3": [
+   -18,
+   18
+  ],
+  "H2": [
+   -28,
+   33
+  ],
+  "H2_max_base": 33,
+  "H2_per_abs_H1": 0.2,
+  "H2_per_abs_H3": 0.5
+ },
+ "step_deg": {
+  "N1": 10.0,
+  "N2": 5.0
+ },
+ "head_settings": 63,
+ "cells": 48,
+ "samples": 3024,
+ "blocked": [],
+ "envelope_free": true,
+ "named_pose_paths": {},
+ "seconds": 428,
+ "note": "Sampled: N1 every 10 deg, N2 every 5 deg, plus the sloping edge every 5 deg; 63 head settings per cell (H1 7 values, H3 3, H2 at its minimum, 0 and the coupled maximum); tail at both clamp ends against the head. Samples cannot prove the space between them is free"
+}

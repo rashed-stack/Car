@@ -24,14 +24,20 @@ def rail_text(name, with_a=True):
 def build():
     sh = Sheet("08", "Power tree and safety chain", "n/a", mech=False)
     p = S["power"]
-    region(sh, 24, 13, 234, 98, "CORE")
+    region(sh, 24, 13, 234, 97, "CORE")
     region(sh, 24, 120, 234, 82, "GLIDE UNDERCARRIAGE")
     sh.line(24, 115.5, 258, 115.5, "thick")
-    sh.text(141, 119, "KEEL: pins 1-2 VBAT, 3-4 GND, 5 DOCK_IN, 9 MOTOR_ENABLE, 14 PACK_NTC", MIN_FONT, "middle", cls="ta")
+    sh.text(128, 114.0, "KEEL: pins 1-2 VBAT, 3-4 GND, 5 DOCK_IN, 9 MOTOR_ENABLE, 14 PACK_NTC", MIN_FONT, "start", cls="ta")
     # --- core
     usbc = block(sh, 28, 22, 44, 14, "USB-C port (stern)", "PD sink")
     chg = block(sh, 28, 44, 44, 22, "Charger", "IP2368 class, %s A, %s to %s C" % (p["charger"]["charge_current_A"], *p["charger"]["temperature_window_C"]))
     wire(sh, [(50, 36), (50, 44)])
+    # charger power-good line to the spine (revision B, electronics.block_diagram)
+    wire(sh, [(32, 66), (32, 76)], cls="wired")
+    pg = S["electronics"]["block_diagram"][0].split("; ")[-1]          # "charger power-good line -> spine GPIO 7 (DOCK_POWER)"
+    gp = pg.split("-> ")[-1]
+    sh.text(34, 72, "power-good to the spine", MIN_FONT, cls="tsm")
+    sh.text(34, 76.4, gp.replace("spine ", ""), MIN_FONT, cls="tsm")
     sh.pline([(124, 24), (124, 104)], "wirea")
     sh.text(125.5, 108, None, MIN_FONT, cls="ta", val=V('S["power"]["rails"][0]["V"]', "VBAT {} V"))
     wire(sh, [(72, 55), (124, 55)], cls="wirea", arrow=False)
@@ -51,7 +57,7 @@ def build():
         if load:
             block(sh, 192, y, 62, 14, load, None, cls="blkg")
             wire(sh, [(182, y + 7), (192, y + 7)])
-    sh.text(193, 36.5, "* through the crest switches (sheet 10)", MIN_FONT, cls="tsm")
+    sh.text(193, 37.1, "* through the crest switches (sheet 10)", MIN_FONT, cls="tsm")
     g1 = block(sh, 192, 58, 30, 18, "Gate G1", "spine switch")
     block(sh, 226, 58, 28, 18, "H1, H2, H3, T1", None, cls="blkg")
     wire(sh, [(182, 67), (192, 67)]); wire(sh, [(222, 67), (226, 67)])

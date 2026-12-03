@@ -36,16 +36,32 @@ SimHal::SimHal(const char* body, bool dev_jumper) : dev_jumper_(dev_jumper) {
   } else {
     body_type_ = body_type::GLIDE;
   }
+  // The identity memory image of section 17.1: 'R' 'B', layout 1, type, hw rev 1, serial 10..17,
+  // CRC-32 of bytes 0..12 low byte first. "unknown" gets a wrong CRC (BAD_CHECKSUM).
+  if (body_present_) {
+    uint8_t* m = id_image;
+    m[0] = lim::k_id_magic[0];
+    m[1] = lim::k_id_magic[1];
+    m[lim::k_id_offset_layout_version] = (uint8_t)lim::k_id_layout_version;
+    m[lim::k_id_offset_body_type] = body_type_ == body_type::UNKNOWN ? body_type::GLIDE : body_type_;
+    m[lim::k_id_offset_hw_rev] = 1;
+    for (unsigned i = 0; i < lim::k_id_serial_len; ++i) m[lim::k_id_offset_serial + i] = (uint8_t)(0x10 + i);
+    uint32_t crc = crc32(m, lim::k_id_offset_crc32, 0);
+    if (body_type_ == body_type::UNKNOWN) crc ^= 0xFFu;
+    for (int i = 0; i < 4; ++i) m[lim::k_id_offset_crc32 + i] = (uint8_t)(crc >> (8 * i));
+    id_len = (int)lim::k_id_header_len;
+  } else {
+    id_len = -1;
+  }
   for (unsigned j = 0; j < kCoreJoints; ++j) pos_cdeg[j] = lim::k_neck_rest_cdeg[j];
   pos_cdeg[6] = pos_cdeg[7] = (float)lim::k_hip_sit_cdeg;
 }
 
-void SimHal::read_identity(Identity& id) {
-  id.present = body_present_;
-  id.status = id_status_;
-  id.body_type = body_type_;
-  id.hw_rev = id_status_ == identity_status::OK ? 1 : 0;
-  for (int i = 0; i < 8; ++i) id.serial[i] = id_status_ == identity_status::OK ? (uint8_t)(0x10 + i) : 0;
+int SimHal::read_identity_memory(uint8_t* buf, unsigned max) {
+  if (id_len < 0) return -1;
+  unsigned n = (unsigned)id_len < max ? (unsigned)id_len : max;
+  for (unsigned i = 0; i < n; ++i) buf[i] = id_image[i];
+  return (int)n;
 }
 
 float SimHal::hip_mean() const {
@@ -91,26 +107,66 @@ void SimHal::read(Inputs& in) {
                             pitch_err_cdeg);
   in.roll_cdeg = roll_err_cdeg;
   in.accel_mg = (sim_bits & (1u << sim_inputs::LOW_ACCELERATION)) ? 0 : 1000;
+  // Cliff readings and depth frames arrive every cliff_sample_period_ms (PROTOCOL.md 18, 4a): in
+  // every tick whose time since start is a multiple of 10 ms. In between, the last reading stays.
+  const bool sample = (t_ms_ - t0_) % (uint32_t)lim::k_cliff_sample_period_ms == 0 || !sampled_;
   for (int s = 0; s < 4; ++s) {
     int row = s < 2 ? 0 : 1;
     in.cliff_ok[s] = glide && !inject_cliff_silent[s];
-    if (cliff_mm[s] == 0) {
-      const int32_t* t = &lim::k_cliff_trigger_dmm[row * 3];
-      int32_t trig = interp3(hip, t[0], t[1], t[2]);
-      int32_t flat = (int32_t)lroundf((float)trig / 10.0f) - lim::k_cliff_drop_mm;
-      in.cliff_mm[s] = (uint8_t)(flat < 1 ? 1 : flat);
-    } else {
-      in.cliff_mm[s] = cliff_mm[s];
+    if (sample && in.cliff_ok[s]) {
+      if (cliff_mm[s] == 0) {
+        const int32_t* t = &lim::k_cliff_trigger_dmm[row * 3];
+        int32_t trig = interp3(hip, t[0], t[1], t[2]);
+        int32_t flat = (int32_t)lroundf((float)trig / 10.0f) - lim::k_cliff_drop_mm;
+        cliff_reading_[s] = (uint8_t)(flat < 1 ? 1 : flat);
+      } else {
+        cliff_reading_[s] = cliff_mm[s];
+      }
+      ++cliff_seq_[s];
     }
+    in.cliff_mm[s] = cliff_reading_[s];
+    in.cliff_seq[s] = cliff_seq_[s];
   }
-  in.depth_floor_mm = depth_floor_mm;
+  if (sample && glide && depth_present) {
+    // A frame whose zones look 50, 100, ... 300 mm ahead and then at depth_floor_mm: every zone reads
+    // the range a flat floor gives (plus depth_zone_bias_mm) out to depth_floor_mm, and no return
+    // beyond it. 65535 = no floor seen. The bow zones read what the bow cliff sensors read.
+    DepthFrame& f = frame_;
+    f = DepthFrame();
+    f.seq = ++depth_seq_;
+    f.age_ms = 0;
+    const uint16_t D = depth_floor_mm;
+    unsigned z = 0;
+    for (uint16_t ahead = 50; ahead <= 300 && z < kDepthZones; ahead = (uint16_t)(ahead + 50)) {
+      if (D == 65535 || ahead > D) break;
+      f.zone_ahead_mm[z] = ahead;
+      f.zone_expected_mm[z] = (uint16_t)(200 + ahead);  // slant range of an imagined mounting
+      f.zone_mm[z] = (uint16_t)(f.zone_expected_mm[z] + depth_zone_bias_mm);
+      ++z;
+    }
+    if (D != 65535 && D > 300 && z < kDepthZones) {
+      f.zone_ahead_mm[z] = D;
+      f.zone_expected_mm[z] = (uint16_t)(D > 60000 ? 60000 : 200 + D);
+      f.zone_mm[z] = (uint16_t)(f.zone_expected_mm[z] + depth_zone_bias_mm);
+      ++z;
+    }
+    f.nzones = (uint8_t)z;
+    f.bow_floor_mm[0] = (uint16_t)(cliff_reading_[0] + depth_bow_bias_mm);
+    f.bow_floor_mm[1] = (uint16_t)(cliff_reading_[1] + depth_bow_bias_mm);
+    f.surface_ahead_mm = D;  // the host build does not model the reach (18, 4a)
+    f.surface_reach_err_mm = D == 65535 ? 65535 : 0;
+  }
+  if (!depth_present || !glide) frame_ = DepthFrame();
+  in.depth = frame_;
+  sampled_ = true;
   in.bumper[0] = sim_bits & (1u << sim_inputs::BUMPER_LEFT);
   in.bumper[1] = sim_bits & (1u << sim_inputs::BUMPER_RIGHT);
   in.touch_back = sim_bits & (1u << sim_inputs::TOUCH_BACK);
   in.grip[0] = sim_bits & (1u << sim_inputs::GRIP_LEFT);
   in.grip[1] = sim_bits & (1u << sim_inputs::GRIP_RIGHT);
   in.hatch_open = sim_bits & (1u << sim_inputs::HATCH_OPEN);
-  in.stop_button = sim_bits & (1u << sim_inputs::STOP_BUTTON);
+  in.stop_button = (sim_bits & (1u << sim_inputs::STOP_BUTTON)) || (latch_stop_edges && stop_latch_);
+  stop_latch_ = false;
   in.dock_power = sim_bits & (1u << sim_inputs::DOCK_POWER);
   in.charging = in.dock_power;
   in.wheel_load_gone = sim_bits & (1u << sim_inputs::WHEEL_LOAD_GONE);

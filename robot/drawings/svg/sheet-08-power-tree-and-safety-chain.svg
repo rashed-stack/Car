@@ -27,12 +27,12 @@ text{font-family:Liberation Sans, Arial, Helvetica, sans-serif;fill:#000}.td{fil
 </style>
 <defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><rect width="2" height="2" fill="#fff"/><line x1="0" y1="0" x2="0" y2="2" stroke="#000" stroke-width=".18"/></pattern></defs>
 <rect width="420" height="297" fill="#fff"/>
-<rect class="accd" x="24.00" y="13.00" width="234.00" height="98.00"/>
+<rect class="accd" x="24.00" y="13.00" width="234.00" height="97.00"/>
 <text class="t" x="26.00" y="18.00" font-size="4.00" text-anchor="start" style="font-weight:bold;fill:#0B5FA5;">CORE</text>
 <rect class="accd" x="24.00" y="120.00" width="234.00" height="82.00"/>
 <text class="t" x="26.00" y="125.00" font-size="4.00" text-anchor="start" style="font-weight:bold;fill:#0B5FA5;">GLIDE UNDERCARRIAGE</text>
 <line class="thick" x1="24.00" y1="115.50" x2="258.00" y2="115.50"/>
-<text class="ta" x="141.00" y="119.00" font-size="3.50" text-anchor="middle">KEEL: pins 1-2 VBAT, 3-4 GND, 5 DOCK_IN, 9 MOTOR_ENABLE, 14 PACK_NTC</text>
+<text class="ta" x="128.00" y="114.00" font-size="3.50" text-anchor="start">KEEL: pins 1-2 VBAT, 3-4 GND, 5 DOCK_IN, 9 MOTOR_ENABLE, 14 PACK_NTC</text>
 <rect class="blk" x="28.00" y="22.00" width="44.00" height="14.00"/>
 <text class="t" x="50.00" y="27.95" font-size="3.50" text-anchor="middle" style="font-weight:bold;">USB-C port (stern)</text>
 <text class="tsm" x="50.00" y="31.98" font-size="3.50" text-anchor="middle">PD sink</text>
@@ -42,6 +42,10 @@ text{font-family:Liberation Sans, Arial, Helvetica, sans-serif;fill:#000}.td{fil
 <text class="tsm" x="50.00" y="59.99" font-size="3.50" text-anchor="middle">45 C</text>
 <polyline class="wire" points="50.00,36.00 50.00,44.00"/>
 <polygon class="ahk" points="50.00,44.00 49.30,41.80 50.70,41.80"/>
+<polyline class="wired" points="32.00,66.00 32.00,76.00"/>
+<polygon class="ahk" points="32.00,76.00 31.30,73.80 32.70,73.80"/>
+<text class="tsm" x="34.00" y="72.00" font-size="3.50" text-anchor="start">power-good to the spine</text>
+<text class="tsm" x="34.00" y="76.40" font-size="3.50" text-anchor="start">GPIO 7 (DOCK_POWER)</text>
 <polyline class="wirea" points="124.00,24.00 124.00,104.00"/>
 <text class="ta" x="125.50" y="108.00" font-size="3.50" text-anchor="start" data-expr="S[&quot;power&quot;][&quot;rails&quot;][0][&quot;V&quot;]" data-fmt="VBAT {} V" data-nd="1">VBAT 9.0-12.6 V</text>
 <polyline class="wirea" points="72.00,55.00 124.00,55.00"/>
@@ -77,7 +81,7 @@ text{font-family:Liberation Sans, Arial, Helvetica, sans-serif;fill:#000}.td{fil
 <text class="tsm" x="157.00" y="71.00" font-size="3.50" text-anchor="middle" data-expr="fnum(S[&quot;power&quot;][&quot;rails&quot;][2][&quot;V&quot;]) + &quot; V, &quot; + fnum(S[&quot;power&quot;][&quot;rails&quot;][2][&quot;A&quot;]) + &quot; A&quot;" data-fmt="{}" data-nd="1">5 V, 3 A</text>
 <polyline class="wire" points="124.00,67.00 132.00,67.00"/>
 <polygon class="ahk" points="132.00,67.00 129.80,67.70 129.80,66.30"/>
-<text class="tsm" x="193.00" y="36.50" font-size="3.50" text-anchor="start">* through the crest switches (sheet 10)</text>
+<text class="tsm" x="193.00" y="37.10" font-size="3.50" text-anchor="start">* through the crest switches (sheet 10)</text>
 <rect class="blk" x="192.00" y="58.00" width="30.00" height="18.00"/>
 <text class="t" x="207.00" y="65.95" font-size="3.50" text-anchor="middle" style="font-weight:bold;">Gate G1</text>
 <text class="tsm" x="207.00" y="69.98" font-size="3.50" text-anchor="middle">spine switch</text>
@@ -272,8 +276,11 @@ text{font-family:Liberation Sans, Arial, Helvetica, sans-serif;fill:#000}.td{fil
 <text class="t" x="264.00" y="118.55" font-size="3.50" text-anchor="start">Computer figures follow the project lead's 4 to 5 W listening budget; actuator rows are</text>
 <text class="t" x="264.00" y="123.10" font-size="3.50" text-anchor="start">estimates to be measured in weeks 4 and 8</text>
 <text class="t" x="264.00" y="131.65" font-size="3.50" text-anchor="start">Stop button: Hardware: opens MOTOR_ENABLE and both core servo rail gates (the 5 V</text>
-<text class="t" x="264.00" y="136.20" font-size="3.50" text-anchor="start">small-servo rail and the pack-voltage neck-servo rail). No firmware in the path. The spine</text>
-<text class="t" x="264.00" y="140.75" font-size="3.50" text-anchor="start">opens the same gates on any fault, and keeps MOTOR_ENABLE low for an unknown body.</text>
+<text class="t" x="264.00" y="136.20" font-size="3.50" text-anchor="start">small-servo rail and the pack-voltage neck-servo rail). No firmware in the path. A second</text>
+<text class="t" x="264.00" y="140.75" font-size="3.50" text-anchor="start">contact on the same button is sensed by the spine (GPIO, low while pressed); it latches fault</text>
+<text class="t" x="264.00" y="145.30" font-size="3.50" text-anchor="start">STOP_BUTTON so that releasing the button does not restore motion until FAULT_CLEAR.</text>
+<text class="t" x="264.00" y="149.85" font-size="3.50" text-anchor="start">The sense input is not in the power path. The spine opens the same gates on any fault, and</text>
+<text class="t" x="264.00" y="154.40" font-size="3.50" text-anchor="start">keeps MOTOR_ENABLE low for an unknown body.</text>
 <rect class="border" x="20.00" y="10.00" width="390.00" height="277.00"/>
 <line class="thin" x1="68.75" y1="4.00" x2="68.75" y2="10.00"/>
 <line class="thin" x1="68.75" y1="287.00" x2="68.75" y2="293.00"/>
@@ -351,10 +358,10 @@ text{font-family:Liberation Sans, Arial, Helvetica, sans-serif;fill:#000}.td{fil
 <text class="t" x="291.50" y="265.60" font-size="3.50" text-anchor="start">mm</text>
 <line class="thin" x1="305.00" y1="257.00" x2="305.00" y2="267.00"/>
 <text class="tsm" x="306.50" y="261.00" font-size="3.50" text-anchor="start">REV</text>
-<text class="t" x="306.50" y="265.60" font-size="3.50" text-anchor="start">A</text>
+<text class="t" x="306.50" y="265.60" font-size="3.50" text-anchor="start" data-role="rev">B</text>
 <line class="thin" x1="317.00" y1="257.00" x2="317.00" y2="267.00"/>
 <text class="tsm" x="318.50" y="261.00" font-size="3.50" text-anchor="start">DATE</text>
-<text class="t" x="318.50" y="265.60" font-size="3.50" text-anchor="start">2026-12-01</text>
+<text class="t" x="318.50" y="265.60" font-size="3.50" text-anchor="start">2026-12-03</text>
 <line class="thin" x1="342.00" y1="257.00" x2="342.00" y2="267.00"/>
 <text class="tsm" x="343.50" y="261.00" font-size="3.50" text-anchor="start">SPEC</text>
 <text class="t" x="343.50" y="265.60" font-size="3.50" text-anchor="start">spec.json 1.0</text>

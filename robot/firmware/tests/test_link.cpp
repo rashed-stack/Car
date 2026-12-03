@@ -31,17 +31,22 @@ TEST(boot_answers_only_get_status) {
 TEST(s4_hello_ack_report_and_version) {
   t::Rig r;
   r.boot();
-  CHECK_EQ(r.hello(2), result::ERR_VERSION);
+  // Protocol 2.0: a brain speaking major version 1 (revision A) is refused; 3 likewise.
+  CHECK_EQ(r.hello(1), result::ERR_VERSION);
+  CHECK(!r.c.link_up());
+  CHECK_EQ(r.hello(3), result::ERR_VERSION);
   CHECK(!r.c.link_up());
   const t::Rx* a = r.last(ID_HELLO_ACK);
   REQUIRE(a);
-  CHECK_EQ(a->f("proto_major"), 1);
-  CHECK_EQ(a->f("limits_crc32"), 0x9BA889B9u);
+  CHECK_EQ(a->f("proto_major"), kProtoMajor);
+  CHECK_EQ(kProtoMajor, 2);
+  CHECK_EQ(a->f("limits_crc32"), lim::kExpectedCrcGlide);  // revision A quoted 0x9BA889B9
+  CHECK_EQ(a->f("limits_crc32"), 0xCC2DDD83u);             // protocol 2.0, PROTOCOL.md 9.3
   CHECK_EQ(a->f("body_type"), body_type::GLIDE);
   CHECK_EQ(a->f("identity_status"), identity_status::OK);
   CHECK_EQ(a->f("build_flags"), (1 << build_flags::DEV_BUILD) | (1 << build_flags::HOST_BUILD));
   CHECK_EQ(a->f("reset_reason"), reset_reason::HOST_BUILD);
-  CHECK_EQ(r.hello(1), result::OK);
+  CHECK_EQ(r.hello(kProtoMajor), result::OK);
   CHECK(r.c.link_up());
   CHECK_EQ(r.c.state(), state::READY);
 }

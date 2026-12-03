@@ -1,80 +1,250 @@
 {
- "pose": {
-  "N1_deg": 68.00000234667934,
-  "N2_deg": 64.99997584166775,
-  "H2_deg": 36.999975841667826,
-  "tip_xyz_mm": [
-   154.65403652982144,
-   -7.5738596361161224e-06,
-   7.827660089853861
-  ]
- },
- "rows": {
-  "knock_cap_0.48": {
-   "N1_speed_deg_s": 150.00000699057244,
-   "N1_force_limit_Nm": 0.48,
-   "peak_N": 31.403498730250316,
-   "steady_N": 9.068509397579295,
-   "body_lifted": false
-  },
-  "neck_default_cap_50pct": {
-   "N1_speed_deg_s": 150.00000699057244,
-   "N1_force_limit_Nm": 1.47,
-   "peak_N": 51.65981525793531,
-   "steady_N": 12.97362598747269,
-   "body_lifted": false
-  },
-  "knock_cap_0.48_at_20pct_speed": {
-   "N1_speed_deg_s": 30.000001398114488,
-   "N1_force_limit_Nm": 0.48,
-   "peak_N": 17.82773109350218,
-   "steady_N": 7.639445934642997,
-   "body_lifted": false
-  }
- },
  "spec": {
   "where": "Bill tip during a knock",
-  "limit": "N1 torque-limited to 0.48 N-m during the tap, plus up to 0.47 N-m from the weight of the outstretched neck",
+  "limit": "N1 torque-limited to 0.48 N-m during the tap, plus up to 0.47 N-m from the weight of the outstretched neck (held force); impact limited by the final-approach speed (10 deg/s at N1) and the silicone cap",
   "lever_mm": 117,
-  "force_N": 8.0
+  "force_N": 8.0,
+  "impact_force_N": 12.0,
+  "simulated_N": {
+   "held_N": 6.4,
+   "impact_N": 6.5,
+   "impact_worst_sensitivity_N": 8.4,
+   "impact_without_soft_cap_N": 21.4,
+   "impact_at_full_N1_speed_N": 18.0,
+   "revA_method_impact_N": 32.3,
+   "revA_method_impact_TPU_N": 93.6,
+   "effective_mass_at_tip_kg": 2.09,
+   "lever_mm": 129.1,
+   "basis": "design/rev-b/sim exp_glide.py knock; contact stiffness and damping are estimates"
+  }
  },
- "note": "Peak depends on the bill contact stiffness (TPU tip modelled with a 10 ms contact time constant, an estimate).",
+ "rule": {
+  "pose": "expressive_poses_deg.knock (N2 52, H2 32); N1 finds the surface",
+  "held_force_max_N": 8.0,
+  "impact_force_max_N": 12.0,
+  "final_approach_mm": 10,
+  "final_approach_n1_deg_s": 10,
+  "tip_speed_max_m_s": 0.025,
+  "press_past_contact_deg": 3.0,
+  "n1_cap_Nm": 0.48,
+  "taps_max": 5,
+  "profile": "Move at the normal caps to the knock pose with the bill tip 10 mm above the surface (the spine knows the head pose and the depth sensor's range to the surface); the last 10 mm at N1 10 deg/s or less (tip 0.025 m/s); press at most 3 deg past first contact with N1 capped at 0.48 N-m; lift at once at the normal caps; at most 5 taps",
+  "surface_rule": "Refused unless the depth sensor confirms a surface at least 150 mm ahead of the bow, within 10 mm of the knock pose's reach",
+  "basis": "A torque cap bounds the held force but not the impact: the head and the servo's reflected rotor inertia (effective mass at the tip about 2 kg in the model, unverified) arrive with momentum. Revision A's 8 N was the held figure; the simulated revision A tap peaked at 32 N (model contact) and about 90 N with a TPU 95A tip stiffness estimate. Limits to be measured on a force plate at the safety week (M4)"
+ },
+ "revA_n1_tap_full_speed_model_contact": {
+  "pose_deg": {
+   "N1": 60.00000234667933,
+   "N2": 70.99997584166773,
+   "H2": 32.00001091819278
+  },
+  "N1_speed_deg_s": 150.00000699057244,
+  "N1_force_limit_Nm": 0.48,
+  "effective_mass_kg": 2.914115575842989,
+  "tip_stiffness_N_m": null,
+  "contact_timeconst_s": null,
+  "peak_N": 32.30686614811606,
+  "steady_N": 9.790115384175747
+ },
+ "revA_n1_tap_full_speed_TPU_stiffness": {
+  "pose_deg": {
+   "N1": 60.00000234667933,
+   "N2": 70.99997584166773,
+   "H2": 32.00001091819278
+  },
+  "N1_speed_deg_s": 150.00000699057244,
+  "N1_force_limit_Nm": 0.48,
+  "effective_mass_kg": 2.914115575842989,
+  "tip_stiffness_N_m": 1000000.0,
+  "contact_timeconst_s": 0.0035938485923265144,
+  "peak_N": 93.59271915847063,
+  "steady_N": 9.71394846026138
+ },
+ "rows": {
+  "rule": {
+   "pose_deg": {
+    "N1_contact": 72.60000000000029,
+    "N2": 52,
+    "H2": 32
+   },
+   "tip_mm": [
+    167.07825660060675,
+    0.0035157281659645937,
+    -0.12870432410222454
+   ],
+   "lever_mm": 129.090641317399,
+   "lift_deg": 4.438414661850466,
+   "approach_deg_s": 10,
+   "tip_speed_at_contact_m_s": 0.0222654317342108,
+   "n1_cap_Nm": 0.48,
+   "tip_stiffness_N_m": 30000.0,
+   "dampratio": 0.5,
+   "effective_mass_kg": 2.0932046684769445,
+   "n1_joint_inertia_kgm2": 0.03406584772834211,
+   "contact_timeconst_s": 0.0175853740473271,
+   "peak_N": 6.4663209250034015,
+   "steady_N": 6.446593070389793
+  },
+  "rule_tip_3x_stiffer": {
+   "pose_deg": {
+    "N1_contact": 72.60000000000029,
+    "N2": 52,
+    "H2": 32
+   },
+   "tip_mm": [
+    167.07825660060675,
+    0.0035157281659645937,
+    -0.12870432410222454
+   ],
+   "lever_mm": 129.090641317399,
+   "lift_deg": 4.438414661850466,
+   "approach_deg_s": 10,
+   "tip_speed_at_contact_m_s": 0.0222654317342108,
+   "n1_cap_Nm": 0.48,
+   "tip_stiffness_N_m": 90000.0,
+   "dampratio": 0.5,
+   "effective_mass_kg": 2.0932046684769445,
+   "n1_joint_inertia_kgm2": 0.03406584772834211,
+   "contact_timeconst_s": 0.01015292044002456,
+   "peak_N": 8.394102978006575,
+   "steady_N": 6.574744361180825
+  },
+  "rule_light_damping": {
+   "pose_deg": {
+    "N1_contact": 72.60000000000029,
+    "N2": 52,
+    "H2": 32
+   },
+   "tip_mm": [
+    167.07825660060675,
+    0.0035157281659645937,
+    -0.12870432410222454
+   ],
+   "lever_mm": 129.090641317399,
+   "lift_deg": 4.438414661850466,
+   "approach_deg_s": 10,
+   "tip_speed_at_contact_m_s": 0.0222654317342108,
+   "n1_cap_Nm": 0.48,
+   "tip_stiffness_N_m": 30000.0,
+   "dampratio": 0.15,
+   "effective_mass_kg": 2.0932046684769445,
+   "n1_joint_inertia_kgm2": 0.03406584772834211,
+   "contact_timeconst_s": 0.05861791349109033,
+   "peak_N": 6.859965650104418,
+   "steady_N": 6.502701836186654
+  },
+  "rule_without_soft_cap_TPU": {
+   "pose_deg": {
+    "N1_contact": 72.60000000000029,
+    "N2": 52,
+    "H2": 32
+   },
+   "tip_mm": [
+    167.07825660060675,
+    0.0035157281659645937,
+    -0.12870432410222454
+   ],
+   "lever_mm": 129.090641317399,
+   "lift_deg": 4.438414661850466,
+   "approach_deg_s": 10,
+   "tip_speed_at_contact_m_s": 0.0222654317342108,
+   "n1_cap_Nm": 0.48,
+   "tip_stiffness_N_m": 1000000.0,
+   "dampratio": 0.5,
+   "effective_mass_kg": 2.0932046684769445,
+   "n1_joint_inertia_kgm2": 0.03406584772834211,
+   "contact_timeconst_s": 0.0030458761320073685,
+   "peak_N": 21.376813843216453,
+   "steady_N": 6.629092114380052
+  },
+  "fault_full_n1_speed": {
+   "pose_deg": {
+    "N1_contact": 72.60000000000029,
+    "N2": 52,
+    "H2": 32
+   },
+   "tip_mm": [
+    167.07825660060675,
+    0.0035157281659645937,
+    -0.12870432410222454
+   ],
+   "lever_mm": 129.090641317399,
+   "lift_deg": 4.438414661850466,
+   "approach_deg_s": 150,
+   "tip_speed_at_contact_m_s": 0.33398147601316197,
+   "n1_cap_Nm": 0.48,
+   "tip_stiffness_N_m": 30000.0,
+   "dampratio": 0.5,
+   "effective_mass_kg": 2.0932046684769445,
+   "n1_joint_inertia_kgm2": 0.03406584772834211,
+   "contact_timeconst_s": 0.0175853740473271,
+   "peak_N": 17.9947218196499,
+   "steady_N": 6.224247444326103
+  }
+ },
  "claims": [
   {
-   "claim": "Knock: bill tip force, steady press with N1 capped at 0.48 N-m (N)",
+   "claim": "Knock, revision A method (N1 at 150 deg/s, 0.48 N-m cap, model contact 10 ms): impact peak (N)",
    "spec": 8.0,
-   "sim": 9.068509397579295,
+   "sim": 32.30686614811606,
    "unit": "",
-   "diff": 0.13356367469741182,
+   "diff": 3.038358268514507,
+   "verdict": "disagrees",
+   "reason": "not permitted in revision B; with the TPU 95A stiffness estimate the same tap peaks at 94 N"
+  },
+  {
+   "claim": "Knock (rev B): held force at the bill tip (N)",
+   "spec": 8.0,
+   "sim": 6.446593070389793,
+   "unit": "",
+   "diff": -0.19417586620127592,
+   "verdict": "agrees",
+   "reason": "spec = held-force limit; N1 capped at 0.48 N-m, 3.0 deg past contact"
+  },
+  {
+   "claim": "Knock (rev B): impact peak at the final-approach speed, soft cap (N)",
+   "spec": 12.0,
+   "sim": 6.4663209250034015,
+   "unit": "",
+   "diff": -0.4611399229163832,
+   "verdict": "agrees",
+   "reason": "spec = impact limit; tip stiffness 30000 N/m and damping ratio 0.50 are estimates; effective mass at the tip 2.09 kg (reflected rotor inertia 0.028 kg m2, unverified)"
+  },
+  {
+   "claim": "Knock (rev B): impact peak, worst of tip 3x stiffer and light damping (N)",
+   "spec": 12.0,
+   "sim": 8.394102978006575,
+   "unit": "",
+   "diff": -0.30049141849945205,
+   "verdict": "agrees",
+   "reason": "sensitivity to the two contact estimates"
+  },
+  {
+   "claim": "Knock (rev B): bill tip speed at contact (m/s)",
+   "spec": 0.025,
+   "sim": 0.0222654317342108,
+   "unit": "",
+   "diff": -0.10938273063156811,
    "verdict": "agrees",
    "reason": ""
   },
   {
-   "claim": "Knock: bill tip peak force at the tap (N)",
-   "spec": 8.0,
-   "sim": 31.403498730250316,
+   "claim": "Knock without the soft cap (TPU 95A tip, rev B approach) (N)",
+   "spec": null,
+   "sim": 21.376813843216453,
    "unit": "",
-   "diff": 2.9254373412812895,
-   "verdict": "disagrees",
-   "reason": "impact at the 150 deg/s N1 speed cap; the torque cap does not limit the momentum of the head and the reflected rotor inertia (0.028 kg m2, unverified); contact stiffness assumed"
+   "diff": null,
+   "verdict": "not comparable",
+   "reason": "why the soft cap is required"
   },
   {
-   "claim": "Knock peak force with N1 slowed to 30 deg/s for the tap (N)",
-   "spec": 8.0,
-   "sim": 17.82773109350218,
+   "claim": "Knock fault case: final approach at the 150 deg/s N1 cap, soft cap (N)",
+   "spec": null,
+   "sim": 17.9947218196499,
    "unit": "",
-   "diff": 1.2284663866877725,
-   "verdict": "disagrees",
-   "reason": "same cap, 20% of the speed cap"
-  },
-  {
-   "claim": "Knock without the 0.48 N-m knock cap (50% neck cap): steady force (N)",
-   "spec": 8.0,
-   "sim": 12.97362598747269,
-   "unit": "",
-   "diff": 0.6217032484340863,
-   "verdict": "disagrees",
-   "reason": ""
+   "diff": null,
+   "verdict": "not comparable",
+   "reason": "if the gesture speed cap were not applied; the spine enforces it"
   }
  ]
 }

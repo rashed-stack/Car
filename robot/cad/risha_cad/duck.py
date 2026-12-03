@@ -98,10 +98,12 @@ def crest_geometry():
     """Blade outline in world x-z at the three detents, and the pocket outlines."""
     j = joint("C1")
     piv = np.array([j["origin_mm"][0], j["origin_mm"][2]])
-    L, hr, ht = CP["length"], CP["height_root"], CP["height_tip"]
+    bl = j.get("blade_mm", {})
+    L = bl.get("length_pivot_to_tip", CP["length"])
+    hr = bl.get("height_root", CP["height_root"])
+    ht = bl.get("height_tip", CP["height_tip"])
     prof = Polygon([(-6, -3), (-3, 1.6), (6, 2.0), (L - 8, 1.2), (L, 0.0), (L - 1, -ht), (L * 0.55, -0.62 * hr), (7, -hr), (-3, -0.75 * hr), (-7, -8)])
     prof = prof.buffer(-1.6, 16).buffer(1.6, 16)
-    z_tip = float(re.findall(r"tip at (\d+\.?\d*)", landmark("Crest")["z"])[0])
     up = max(j["range_deg"])
 
     def placed(beta_deg):
@@ -109,18 +111,24 @@ def crest_geometry():
         # xi axis (-cos b, sin b), eta axis (sin b, cos b)
         return affinity.affine_transform(prof, [-math.cos(b), math.sin(b), math.sin(b), math.cos(b), piv[0], piv[1]])
 
-    lo, hi = -30.0, 80.0
-    for _ in range(60):
-        mid = 0.5 * (lo + hi)
-        if placed(mid).bounds[3] < z_tip:
-            lo = mid
-        else:
-            hi = mid
-    beta_up = 0.5 * (lo + hi)
-    offset = up - beta_up          # crown reference line slopes this far below horizontal
+    if "crown_reference_deg_below_horizontal" in j:
+        # revision B: the crown reference line is stated in the spec
+        offset = float(j["crown_reference_deg_below_horizontal"])
+        beta_up = up - offset
+    else:
+        z_tip = float(re.findall(r"tip at (\d+\.?\d*)", landmark("Crest")["z"])[0])
+        lo, hi = -30.0, 80.0
+        for _ in range(60):
+            mid = 0.5 * (lo + hi)
+            if placed(mid).bounds[3] < z_tip:
+                lo = mid
+            else:
+                hi = mid
+        beta_up = 0.5 * (lo + hi)
+        offset = up - beta_up          # crown reference line slopes this far below horizontal
     detents = sorted(set([min(j["range_deg"]), 35.0, up]))
     sweep = unary_union([placed(q - offset) for q in np.arange(min(j["range_deg"]), up + 0.01, 2.5)])
-    return {"pivot": piv, "placed": placed, "offset_deg": offset, "beta_up": beta_up, "sweep": sweep, "detents": detents}
+    return {"pivot": piv, "placed": placed, "length": L, "height_root": hr, "offset_deg": offset, "beta_up": beta_up, "sweep": sweep, "detents": detents}
 
 
 def build_head(ctx) -> list[Part]:
@@ -167,16 +175,23 @@ def build_head(ctx) -> list[Part]:
     h2, h3, h1 = joint("H2"), joint("H3"), joint("H1")
     ax = np.array(h1["axis"], float)
     zero_dir = math.degrees(math.atan2(-ax[2], -ax[0]))
-    q0, q1 = HP["neck_opening_h2_range_deg"]
+    _m2 = max(abs(v) for v in h2["range_deg"])
+    q0, q1 = -_m2, _m2
     poly = swept_rect_polygon((h2["origin_mm"][0], h2["origin_mm"][2]), list(np.arange(q0, q1 + 0.01, 2.5)), HP["neck_opening_radius"], 4.0, 80.0, zero_dir_deg=zero_dir)
     base_tool = prism_poly_xz(poly, -HP["neck_opening_radius"], HP["neck_opening_radius"], tol=0.1)
-    r0, r1 = HP["neck_opening_h3_range_deg"]
+    _m3 = max(abs(v) for v in h3["range_deg"])
+    r0, r1 = -_m3, _m3
     clamp = half_space_below(HP["neck_opening_max_z"])
     tools = []
     for r in (r0, 0.0, r1):
         tl = common(name, rot_shape(base_tool, h3["axis"], h3["origin_mm"], r), clamp, op="neck opening tool")
         if tl is not None:
             tools.append(tl)
+    # revision B: the same sweep, unclamped and 1.5 mm larger, is the neck keep-out that the speaker chamber is cut to
+    _kr = HP["neck_opening_radius"] + HP.get("chamber_neck_clearance", 1.5)
+    _kpoly = swept_rect_polygon((h2["origin_mm"][0], h2["origin_mm"][2]), list(np.arange(q0, q1 + 0.01, 2.5)), _kr, 4.0, 80.0, zero_dir_deg=zero_dir)
+    _kbase = prism_poly_xz(_kpoly, -_kr, _kr, tol=0.1)
+    ctx["neck_keepout"] = [rot_shape(_kbase, h3["axis"], h3["origin_mm"], r) for r in (r0, 0.0, r1)]
     closed = shell
     for i, tl in enumerate(tools):
         shell = cut(name, shell, tl, op="neck opening %d" % i)
@@ -230,7 +245,7 @@ def build_head(ctx) -> list[Part]:
         pcb = cyl(pc - n * 11.0, n, Rb - 0.5, 9.0)
         face = cyl(pc - n * 2.0, n, Rb - 1.0, 1.0)
         ring = cut("eye_module_" + side, cyl(pc - n * 1.0, n, 9.5, 0.4), cyl(pc - n * 1.5, n, 7.6, 2.0))
-        hl = cyl(pc - n * 1.0 + np.array([0.0, 0.0, 4.0]) + np.cross(n, [0, 0, 1]) * 2.5, n, 1.6, 0.5)
+        hl = cyl(pc - n * 1.0 + np.array([0.0, 0.0, 4.0]) + np.cross(n, [0, 0, 1]) * 2.5, n, 1.5, 0.6)  # rev B: 1.5 x 0.6 (1.6 x 0.5 did not survive STEP rounding)
         parts.append(Part("eye_module_" + side, [Body(pcb, "pcb_dark", "board and panel"), Body(face, "lens", "display face", "gloss"),
                                                 Body(ring, "Amber", "iris ring (display image)", "light"), Body(hl, "white_led", "highlight (display image)", "light")],
                           "purchased", "head", "core", spec_part="eye_module_" + side, material=spec_part("eye_module_" + side)["material"],
@@ -238,13 +253,14 @@ def build_head(ctx) -> list[Part]:
                           notes=["round display module on the eye axis; the spec box is the extent of the tilted module"]))
 
     # crest blade and lever housing
-    blade = prism_poly_xz(cg["placed"](cg["beta_up"]), -CP["thickness"] / 2, CP["thickness"] / 2, tol=0.05)
+    bt = joint("C1").get("blade_mm", {}).get("thickness", CP["thickness"])
+    blade = prism_poly_xz(cg["placed"](cg["beta_up"]), -bt / 2, bt / 2, tol=0.05)
     pj = joint("C1")["origin_mm"]
     pin = cyl_c(pj, (0, 1, 0), 1.5, 11.0)
     parts.append(Part("crest_blade", [Body(blade, "Saffron", "blade", "satin"), Body(pin, "steel", "pivot pin", "metal")], "printed", "crest", "core",
                       spec_part="crest_lever_assembly", material="TPU 95A", exterior=True, printable=True,
                       notes=["prototype blade printed in TPU in place of the silicone part; drawn at the 65 degree (up) detent",
-                             "crown reference line taken %.1f deg below horizontal so the blade top is at z = 300 when up" % cg["offset_deg"]]))
+                             "crown reference line %.1f deg below horizontal (spec C1); blade %.0f long, %.0f tall at the root" % (cg["offset_deg"], cg["length"], cg["height_root"])]))
     housing = common("crest_lever_assembly", spec_box("crest_lever_assembly"), Ei)
     if housing is not None:
         housing = cut("crest_lever_assembly", housing, grown, op="pocket relief")
@@ -257,6 +273,12 @@ def build_head(ctx) -> list[Part]:
     wall = 1.6
     region = common(nm, spec_box(nm), Ei)
     inner_region = common(nm, spec_box(nm, -wall), egg(c0, a - t - wall, b - t - wall, c - t - wall, k, exponent=ex))
+    if ctx.get("neck_keepout"):
+        region = cut(nm, region, *ctx["neck_keepout"], op="neck keep-out")
+        grown_ko = [rot_shape(prism_poly_xz(Polygon(), 0, 1), (1, 0, 0), (0, 0, 0), 0)] if False else None
+        inner_region = cut(nm, inner_region, *[q for q in ctx["neck_keepout"]], op="neck keep-out (inner)")
+        inner_region = biggest_solid(inner_region)
+        region = biggest_solid(region)
     drv = spec_part("speaker_driver")
     dpos = drv["position_mm"]
     drv_r = drv["bbox_mm"][1] / 2.0
@@ -285,7 +307,9 @@ def build_head(ctx) -> list[Part]:
     cp_ = spec_part("camera_module")
     lens = cyl((cp_["position_mm"][0] + cp_["bbox_mm"][0] / 2, 0, cam["position_mm"][2]), (1, 0, 0), 4.0, 2.0)
     parts.append(envelope_part("camera_module", "pcb", "head", "core", host="head", extra=[Body(lens, "lens", "lens", "gloss")]))
-    parts.append(servo_part("servo_H3_head_roll", "H3", -1, "head", "core", "head", flush=True))
+    if any(q["name"] == "camera_bridge_board" for q in SPEC["parts"]):
+        parts.append(envelope_part("camera_bridge_board", "pcb", "head", "core", host="head", notes=["USB bridge board of the split camera, on the left inner wall"]))
+    parts.append(servo_part("servo_H3_head_roll", "H3", -1, "head", "core", "head", flush=False))
     return parts
 
 
@@ -357,7 +381,8 @@ def build_neck(ctx) -> list[Part]:
     name = "neck_lower_link"
     hd = NK["lower_body_half_depth"]
     prof = Polygon([pt(P1, u1, v1, s0, -hd), pt(P1, u1, v1, s0, hd), pt(P1, u1, v1, L1 + 12, hd), pt(P1, u1, v1, L1 + 12, -hd)])
-    prof = prof.intersection(sbox(-200, 0, 200, P2[2] + 6.0))
+    from shapely.geometry import Point as _Pt
+    prof = prof.intersection(sbox(-200, 0, 200, P2[2])).union(prof.intersection(_Pt(P2[0], P2[2]).buffer(NK.get("lower_top_radius", 15.5), 32)))
     s = fuse(name, prism_poly_xz(prof, -hw, hw), *ears(P1, u1, v1, s0 + 9.0), op="ears")
     s = cut(name, s, through_pocket("servo_N2_neck_elbow"), cyl_c(P1, (0, 1, 0), 4.6, 60), op="servo pocket and pivot bore")
     parts.append(Part(name, [Body(biggest_solid(s), "frame")], "printed", "neck_lower", "core", spec_part=name, material="PETG", printable=True,
@@ -367,14 +392,15 @@ def build_neck(ctx) -> list[Part]:
     # upper link
     name = "neck_upper_link"
     hd = NK["upper_body_half_depth"]
-    top = 34.5
+    _h1lo, _h1hi = part_extent(spec_part("servo_H1_head_yaw"))
+    top = (_h1hi[2] - 0.5 - P2[2]) / u2[1]   # link clamps the H1 servo up to 0.5 mm below its top face
     prof = Polygon([pt(P2, u2, v2, s0, -hd), pt(P2, u2, v2, s0, hd), pt(P2, u2, v2, top, hd), pt(P2, u2, v2, top, -hd)])
     s = fuse(name, prism_poly_xz(prof, -hw, hw), *ears(P2, u2, v2, s0 + 6.0), op="ears")
     s = cut(name, s, through_pocket("servo_H1_head_yaw"), cyl_c(P2, (0, 1, 0), 4.6, 60), op="servo pocket and pivot bore")
     sol = sorted(solids_of(s), key=lambda q: -q.Volume())
     parts.append(Part(name, [Body(compound(sol), "frame")], "printed", "neck_upper", "core", spec_part=name, material="PETG", printable=True,
                       notes=["ears straddle the N2 servo; clamp around the H1 servo; clutch K2 not detailed"] + (["%d solids: the servo pocket separates the clamp walls, which bolt to the servo" % len(sol)] if len(sol) > 1 else [])))
-    parts.append(servo_part("servo_H1_head_yaw", "H1", +1, "neck_upper", "core", None, flush=True))
+    parts.append(servo_part("servo_H1_head_yaw", "H1", +1, "neck_upper", "core", None, flush=False))
 
     # wrist bracket and H2 servo
     lo, hi = part_extent(spec_part("servo_H2_head_pitch"))

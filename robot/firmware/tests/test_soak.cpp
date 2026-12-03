@@ -101,15 +101,15 @@ TEST(soak_one_hour_random_valid_commands) {
         wm.distance_mm = (int16_t)rnd(-400, 800);
         wm.turn_cdeg = (int16_t)(rnd(0, 2) ? 0 : rnd(-18000, 18000));
         wm.speed_mm_s = (uint16_t)rnd(1, 350);
-        wm.yaw_rate_dps = (uint8_t)rnd(1, 90);
+        wm.yaw_rate_dps = (uint8_t)rnd(1, lim::k_yaw_rate_dps);
         wm.ttl_ms = 250;
         res = r.cmd(wm);
       } else if (pick <= 5) {
         mask = 0xC0;
         r.lease(mask);
         vel_run = true;
-        vel_v = (int16_t)rnd(-100, 350);
-        vel_w = (int16_t)rnd(-9000, 9000);
+        vel_v = (int16_t)rnd(-100, lim::k_wheel_speed_fwd_confirmed_mm_s);  // revision A: up to 350
+        vel_w = (int16_t)rnd(-lim::k_yaw_rate_dps * 100, lim::k_yaw_rate_dps * 100);  // revision A: 9000
         res = 0;
       } else if (pick <= 8) {
         mask = (uint8_t)rnd(1, 63);

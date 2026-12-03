@@ -45,6 +45,20 @@ text{font-family:Liberation Sans, Arial, Helvetica, sans-serif;fill:#000}.td{fil
 <circle class="acc" cx="62.00" cy="72.00" r="2.00"/>
 <path class="acc" d="M120.50 70.00 h3 a2 2 0 0 1 0 4 h-3 a2 2 0 0 1 0 -4 Z"/>
 <rect class="acc" x="80.00" y="92.00" width="24.00" height="12.00"/>
+<circle class="ahk" cx="83.00" cy="96.50" r="0.45"/>
+<circle class="ahk" cx="86.00" cy="96.50" r="0.45"/>
+<circle class="ahk" cx="89.00" cy="96.50" r="0.45"/>
+<circle class="ahk" cx="92.00" cy="96.50" r="0.45"/>
+<circle class="ahk" cx="95.00" cy="96.50" r="0.45"/>
+<circle class="ahk" cx="98.00" cy="96.50" r="0.45"/>
+<circle class="ahk" cx="101.00" cy="96.50" r="0.45"/>
+<circle class="ahk" cx="83.00" cy="99.50" r="0.45"/>
+<circle class="ahk" cx="86.00" cy="99.50" r="0.45"/>
+<circle class="ahk" cx="89.00" cy="99.50" r="0.45"/>
+<circle class="ahk" cx="92.00" cy="99.50" r="0.45"/>
+<circle class="ahk" cx="95.00" cy="99.50" r="0.45"/>
+<circle class="ahk" cx="98.00" cy="99.50" r="0.45"/>
+<circle class="ahk" cx="101.00" cy="99.50" r="0.45"/>
 <line class="dimx" x1="44.00" y1="39.00" x2="44.00" y2="24.00"/>
 <line class="dimx" x1="140.00" y1="39.00" x2="140.00" y2="24.00"/>
 <line class="dimx" x1="44.00" y1="26.00" x2="140.00" y2="26.00"/>
@@ -74,19 +88,19 @@ text{font-family:Liberation Sans, Arial, Helvetica, sans-serif;fill:#000}.td{fil
 <line class="dimx" x1="62.00" y1="114.00" x2="92.00" y2="114.00"/>
 <polygon class="ah" points="62.00,114.00 65.00,113.50 65.00,114.50"/>
 <polygon class="ah" points="92.00,114.00 89.00,114.50 89.00,113.50"/>
-<text class="td" x="77.00" y="113.00" font-size="3.50" text-anchor="middle" data-expr="float(S[&quot;keel_interface&quot;][&quot;mechanical&quot;][&quot;dowels&quot;].split(&quot;x = +&quot;)[1].split(&quot; &quot;)[0])" data-fmt="{}" data-nd="1">30</text>
+<text class="td" x="77.00" y="113.00" font-size="3.50" text-anchor="middle" data-expr="S[&quot;keel_interface&quot;][&quot;mechanical&quot;][&quot;numbers&quot;][&quot;dowel_x_mm&quot;][0]" data-fmt="{}" data-nd="1">30</text>
 <line class="dimx" x1="92.00" y1="73.00" x2="92.00" y2="116.00"/>
 <line class="dimx" x1="122.00" y1="73.00" x2="122.00" y2="116.00"/>
 <line class="dimx" x1="92.00" y1="114.00" x2="122.00" y2="114.00"/>
 <polygon class="ah" points="92.00,114.00 95.00,113.50 95.00,114.50"/>
 <polygon class="ah" points="122.00,114.00 119.00,114.50 119.00,113.50"/>
-<text class="td" x="107.00" y="113.00" font-size="3.50" text-anchor="middle" data-expr="abs(float(S[&quot;keel_interface&quot;][&quot;mechanical&quot;][&quot;dowels&quot;].split(&quot;x = &quot;)[2].split(&quot; &quot;)[0]))" data-fmt="{}" data-nd="1">30</text>
+<text class="td" x="107.00" y="113.00" font-size="3.50" text-anchor="middle" data-expr="abs(S[&quot;keel_interface&quot;][&quot;mechanical&quot;][&quot;numbers&quot;][&quot;dowel_x_mm&quot;][1])" data-fmt="{}" data-nd="1">30</text>
 <line class="dimx" x1="91.00" y1="98.00" x2="34.00" y2="98.00"/>
 <line class="dimx" x1="91.00" y1="72.00" x2="34.00" y2="72.00"/>
 <line class="dimx" x1="36.00" y1="72.00" x2="36.00" y2="98.00"/>
 <polygon class="ah" points="36.00,72.00 36.50,75.00 35.50,75.00"/>
 <polygon class="ah" points="36.00,98.00 35.50,95.00 36.50,95.00"/>
-<text class="td" x="35.00" y="85.00" font-size="3.50" text-anchor="middle" transform="rotate(-90.0 35.00 85.00)" data-expr="S[&quot;keel_interface&quot;][&quot;mechanical&quot;][&quot;connector_window&quot;].split(&quot;y = +&quot;)[1]" data-fmt="{}" data-nd="1">26</text>
+<text class="td" x="35.00" y="85.00" font-size="3.50" text-anchor="middle" transform="rotate(-90.0 35.00 85.00)" data-expr="S[&quot;keel_interface&quot;][&quot;mechanical&quot;][&quot;numbers&quot;][&quot;connector_window_mm&quot;][3]" data-fmt="{}" data-nd="1">26</text>
 <line class="lead" x1="53.60" y1="95.40" x2="64.00" y2="126.00"/>
 <line class="lead" x1="64.00" y1="126.00" x2="67.00" y2="126.00"/>
 <circle class="dot" cx="53.60" cy="95.40" r="0.60"/>
@@ -94,11 +108,11 @@ text{font-family:Liberation Sans, Arial, Helvetica, sans-serif;fill:#000}.td{fil
 <line class="lead" x1="62.00" y1="74.00" x2="26.00" y2="18.00"/>
 <line class="lead" x1="26.00" y1="18.00" x2="29.00" y2="18.00"/>
 <circle class="dot" cx="62.00" cy="74.00" r="0.60"/>
-<text class="tl" x="30.00" y="19.20" font-size="3.50" text-anchor="start">Ø4 dowel, round hole x = +30</text>
+<text class="tl" x="30.00" y="19.20" font-size="3.50" text-anchor="start" data-expr="S[&quot;keel_interface&quot;][&quot;mechanical&quot;][&quot;numbers&quot;][&quot;dowel_d_mm&quot;]" data-fmt="Ø{} dowel, round hole x = +30" data-nd="1">Ø4 dowel, round hole x = +30</text>
 <line class="lead" x1="122.00" y1="74.00" x2="128.00" y2="18.00"/>
 <line class="lead" x1="128.00" y1="18.00" x2="131.00" y2="18.00"/>
 <circle class="dot" cx="122.00" cy="74.00" r="0.60"/>
-<text class="tl" x="132.00" y="19.20" font-size="3.50" text-anchor="start">Ø4 dowel, slot x = -30</text>
+<text class="tl" x="132.00" y="19.20" font-size="3.50" text-anchor="start" data-expr="S[&quot;keel_interface&quot;][&quot;mechanical&quot;][&quot;numbers&quot;][&quot;dowel_d_mm&quot;]" data-fmt="Ø{} dowel, slot x = -30" data-nd="1">Ø4 dowel, slot x = -30</text>
 <line class="lead" x1="104.00" y1="101.00" x2="132.00" y2="111.00"/>
 <line class="lead" x1="132.00" y1="111.00" x2="135.00" y2="111.00"/>
 <circle class="dot" cx="104.00" cy="101.00" r="0.60"/>
@@ -108,7 +122,7 @@ text{font-family:Liberation Sans, Arial, Helvetica, sans-serif;fill:#000}.td{fil
 <rect class="cut" x="44.00" y="171.00" width="96.00" height="4.00"/>
 <rect class="cut" x="44.00" y="175.00" width="96.00" height="3.00"/>
 <line class="ctr" x1="30.00" y1="175.00" x2="154.00" y2="175.00"/>
-<text class="t" x="30.00" y="179.80" font-size="3.50" text-anchor="start">keel plane</text>
+<text class="t" x="30.00" y="182.50" font-size="3.50" text-anchor="start">keel plane</text>
 <rect class="boxg" x="50.00" y="168.00" width="4.00" height="10.00"/>
 <rect class="box" x="48.50" y="180.50" width="7.00" height="2.50"/>
 <rect class="boxg" x="130.00" y="168.00" width="4.00" height="10.00"/>
@@ -122,7 +136,7 @@ text{font-family:Liberation Sans, Arial, Helvetica, sans-serif;fill:#000}.td{fil
 <polygon class="ah" points="150.00,175.00 150.50,178.00 149.50,178.00"/>
 <line class="dimx" x1="150.00" y1="165.00" x2="150.00" y2="171.00"/>
 <line class="dimx" x1="150.00" y1="175.00" x2="150.00" y2="181.00"/>
-<text class="td" x="149.00" y="164.00" font-size="3.50" text-anchor="start" transform="rotate(-90.0 149.00 164.00)" data-expr="S[&quot;keel_interface&quot;][&quot;mechanical&quot;][&quot;core_plate&quot;].split(&quot;, &quot;)[1].split(&quot; x &quot;)[2].split(&quot; &quot;)[0]" data-fmt="{}" data-nd="1">4</text>
+<text class="td" x="149.00" y="164.00" font-size="3.50" text-anchor="start" transform="rotate(-90.0 149.00 164.00)" data-expr="S[&quot;keel_interface&quot;][&quot;mechanical&quot;][&quot;numbers&quot;][&quot;core_plate_t_mm&quot;]" data-fmt="{}" data-nd="1">4</text>
 <line class="dimx" x1="141.00" y1="175.00" x2="160.00" y2="175.00"/>
 <line class="dimx" x1="141.00" y1="178.00" x2="160.00" y2="178.00"/>
 <line class="dimx" x1="158.00" y1="175.00" x2="158.00" y2="178.00"/>
@@ -130,44 +144,66 @@ text{font-family:Liberation Sans, Arial, Helvetica, sans-serif;fill:#000}.td{fil
 <polygon class="ah" points="158.00,178.00 158.50,181.00 157.50,181.00"/>
 <line class="dimx" x1="158.00" y1="169.00" x2="158.00" y2="175.00"/>
 <line class="dimx" x1="158.00" y1="178.00" x2="158.00" y2="184.00"/>
-<text class="td" x="157.00" y="185.00" font-size="3.50" text-anchor="end" transform="rotate(-90.0 157.00 185.00)" data-expr="S[&quot;keel_interface&quot;][&quot;mechanical&quot;][&quot;undercarriage_plate&quot;].split(&quot;, &quot;)[1].split(&quot; x &quot;)[2].split(&quot; &quot;)[0]" data-fmt="{}" data-nd="1">3</text>
+<text class="td" x="157.00" y="185.00" font-size="3.50" text-anchor="end" transform="rotate(-90.0 157.00 185.00)" data-expr="S[&quot;keel_interface&quot;][&quot;mechanical&quot;][&quot;numbers&quot;][&quot;undercarriage_plate_t_mm&quot;]" data-fmt="{}" data-nd="1">3</text>
 <line class="lead" x1="135.00" y1="181.00" x2="162.00" y2="186.00"/>
 <line class="lead" x1="162.00" y1="186.00" x2="165.00" y2="186.00"/>
 <circle class="dot" cx="135.00" cy="181.00" r="0.60"/>
 <text class="tl" x="166.00" y="187.20" font-size="3.50" text-anchor="start" data-expr="S[&quot;keel_interface&quot;][&quot;mechanical&quot;][&quot;screws&quot;]" data-fmt="{}" data-nd="1">M4 x 10 captive, 2.0 N-m</text>
 <text class="t" x="92.00" y="192.00" font-size="4.00" text-anchor="middle" style="font-weight:bold;">EDGE VIEW, CORE PLATE ON GLIDE PLATE</text>
 <text class="t" x="92.00" y="197.00" font-size="3.50" text-anchor="middle">1:1. Screws from below through the undercarriage plate</text>
-<rect class="thick" x="50.00" y="224.00" width="84.00" height="24.00"/>
-<rect class="thin" x="52.00" y="226.00" width="8.00" height="8.00"/>
-<text class="t" x="56.00" y="231.30" font-size="3.50" text-anchor="middle">1</text>
-<rect class="thin" x="64.00" y="226.00" width="8.00" height="8.00"/>
-<text class="t" x="68.00" y="231.30" font-size="3.50" text-anchor="middle">2</text>
-<rect class="thin" x="76.00" y="226.00" width="8.00" height="8.00"/>
-<text class="t" x="80.00" y="231.30" font-size="3.50" text-anchor="middle">3</text>
-<rect class="thin" x="88.00" y="226.00" width="8.00" height="8.00"/>
-<text class="t" x="92.00" y="231.30" font-size="3.50" text-anchor="middle">4</text>
-<rect class="thin" x="100.00" y="226.00" width="8.00" height="8.00"/>
-<text class="t" x="104.00" y="231.30" font-size="3.50" text-anchor="middle">5</text>
-<rect class="thin" x="112.00" y="226.00" width="8.00" height="8.00"/>
-<text class="t" x="116.00" y="231.30" font-size="3.50" text-anchor="middle">6</text>
-<rect class="thin" x="124.00" y="226.00" width="8.00" height="8.00"/>
-<text class="t" x="128.00" y="231.30" font-size="3.50" text-anchor="middle">7</text>
-<rect class="thin" x="52.00" y="238.00" width="8.00" height="8.00"/>
-<text class="t" x="56.00" y="243.30" font-size="3.50" text-anchor="middle">8</text>
-<rect class="thin" x="64.00" y="238.00" width="8.00" height="8.00"/>
-<text class="t" x="68.00" y="243.30" font-size="3.50" text-anchor="middle">9</text>
-<rect class="thin" x="76.00" y="238.00" width="8.00" height="8.00"/>
-<text class="t" x="80.00" y="243.30" font-size="3.50" text-anchor="middle">10</text>
-<rect class="thin" x="88.00" y="238.00" width="8.00" height="8.00"/>
-<text class="t" x="92.00" y="243.30" font-size="3.50" text-anchor="middle">11</text>
-<rect class="thin" x="100.00" y="238.00" width="8.00" height="8.00"/>
-<text class="t" x="104.00" y="243.30" font-size="3.50" text-anchor="middle">12</text>
-<rect class="thin" x="112.00" y="238.00" width="8.00" height="8.00"/>
-<text class="t" x="116.00" y="243.30" font-size="3.50" text-anchor="middle">13</text>
-<rect class="thin" x="124.00" y="238.00" width="8.00" height="8.00"/>
-<text class="t" x="128.00" y="243.30" font-size="3.50" text-anchor="middle">14</text>
-<text class="t" x="52.00" y="221.00" font-size="3.50" text-anchor="start">Connector mating face (pin numbering assumed: row 1 = pins 1-7)</text>
-<text class="t" x="94.00" y="260.00" font-size="4.00" text-anchor="middle" style="font-weight:bold;">KEEL CONNECTOR, 4:1</text>
+<rect class="acc" x="48.00" y="212.00" width="96.00" height="48.00"/>
+<line class="ctr" x1="96.00" y1="208.00" x2="96.00" y2="216.00"/>
+<line class="ctr" x1="96.00" y1="256.00" x2="96.00" y2="264.00"/>
+<rect class="thin" x="56.00" y="238.00" width="8.00" height="8.00"/>
+<text class="t" x="60.00" y="243.30" font-size="3.50" text-anchor="middle">1</text>
+<rect class="thin" x="68.00" y="238.00" width="8.00" height="8.00"/>
+<text class="t" x="72.00" y="243.30" font-size="3.50" text-anchor="middle">2</text>
+<rect class="thin" x="80.00" y="238.00" width="8.00" height="8.00"/>
+<text class="t" x="84.00" y="243.30" font-size="3.50" text-anchor="middle">3</text>
+<rect class="thin" x="92.00" y="238.00" width="8.00" height="8.00"/>
+<text class="t" x="96.00" y="243.30" font-size="3.50" text-anchor="middle">4</text>
+<rect class="thin" x="104.00" y="238.00" width="8.00" height="8.00"/>
+<text class="t" x="108.00" y="243.30" font-size="3.50" text-anchor="middle">5</text>
+<rect class="thin" x="116.00" y="238.00" width="8.00" height="8.00"/>
+<text class="t" x="120.00" y="243.30" font-size="3.50" text-anchor="middle">6</text>
+<rect class="thin" x="128.00" y="238.00" width="8.00" height="8.00"/>
+<text class="t" x="132.00" y="243.30" font-size="3.50" text-anchor="middle">7</text>
+<rect class="thin" x="56.00" y="226.00" width="8.00" height="8.00"/>
+<text class="t" x="60.00" y="231.30" font-size="3.50" text-anchor="middle">8</text>
+<rect class="thin" x="68.00" y="226.00" width="8.00" height="8.00"/>
+<text class="t" x="72.00" y="231.30" font-size="3.50" text-anchor="middle">9</text>
+<rect class="thin" x="80.00" y="226.00" width="8.00" height="8.00"/>
+<text class="t" x="84.00" y="231.30" font-size="3.50" text-anchor="middle">10</text>
+<rect class="thin" x="92.00" y="226.00" width="8.00" height="8.00"/>
+<text class="t" x="96.00" y="231.30" font-size="3.50" text-anchor="middle">11</text>
+<rect class="thin" x="104.00" y="226.00" width="8.00" height="8.00"/>
+<text class="t" x="108.00" y="231.30" font-size="3.50" text-anchor="middle">12</text>
+<rect class="thin" x="116.00" y="226.00" width="8.00" height="8.00"/>
+<text class="t" x="120.00" y="231.30" font-size="3.50" text-anchor="middle">13</text>
+<rect class="thin" x="128.00" y="226.00" width="8.00" height="8.00"/>
+<text class="t" x="132.00" y="231.30" font-size="3.50" text-anchor="middle">14</text>
+<line class="dimx" x1="60.00" y1="247.00" x2="60.00" y2="268.00"/>
+<line class="dimx" x1="72.00" y1="247.00" x2="72.00" y2="268.00"/>
+<line class="dimx" x1="60.00" y1="266.00" x2="72.00" y2="266.00"/>
+<polygon class="ah" points="60.00,266.00 63.00,265.50 63.00,266.50"/>
+<polygon class="ah" points="72.00,266.00 69.00,266.50 69.00,265.50"/>
+<text class="td" x="53.00" y="265.00" font-size="3.50" text-anchor="end" data-expr="S[&quot;keel_interface&quot;][&quot;connector_layout&quot;][&quot;pitch_mm&quot;]" data-fmt="{} pitch" data-nd="1">3 pitch</text>
+<line class="dimx" x1="96.00" y1="261.00" x2="96.00" y2="275.00"/>
+<line class="dimx" x1="60.00" y1="247.00" x2="60.00" y2="275.00"/>
+<line class="dimx" x1="60.00" y1="273.00" x2="96.00" y2="273.00"/>
+<polygon class="ah" points="60.00,273.00 63.00,272.50 63.00,273.50"/>
+<polygon class="ah" points="96.00,273.00 93.00,273.50 93.00,272.50"/>
+<text class="td" x="103.00" y="272.00" font-size="3.50" text-anchor="start" data-expr="S[&quot;keel_interface&quot;][&quot;connector_layout&quot;][&quot;pin_1_mm&quot;][0]" data-fmt="pin 1 x = {}" data-nd="1">pin 1 x = 9</text>
+<line class="dimx" x1="137.00" y1="230.00" x2="154.00" y2="230.00"/>
+<line class="dimx" x1="137.00" y1="242.00" x2="154.00" y2="242.00"/>
+<line class="dimx" x1="152.00" y1="230.00" x2="152.00" y2="242.00"/>
+<polygon class="ah" points="152.00,230.00 152.50,233.00 151.50,233.00"/>
+<polygon class="ah" points="152.00,242.00 151.50,239.00 152.50,239.00"/>
+<text class="td" x="151.00" y="223.00" font-size="3.50" text-anchor="start" transform="rotate(-90.0 151.00 223.00)" data-expr="S[&quot;keel_interface&quot;][&quot;connector_layout&quot;][&quot;row_spacing_mm&quot;]" data-fmt="{}" data-nd="1">3</text>
+<text class="t" x="156.00" y="243.20" font-size="3.50" text-anchor="start" data-expr="S[&quot;keel_interface&quot;][&quot;connector_layout&quot;][&quot;pin_1_mm&quot;][1]" data-fmt="row 1, y = {}" data-nd="1">row 1, y = 24.5</text>
+<text class="t" x="156.00" y="231.20" font-size="3.50" text-anchor="start" data-expr="S[&quot;keel_interface&quot;][&quot;connector_layout&quot;][&quot;pin_8_mm&quot;][1]" data-fmt="row 2, y = {}" data-nd="1">row 2, y = 27.5</text>
+<text class="t" x="48.00" y="207.00" font-size="3.50" text-anchor="start">Pin positions seen from below the core plate, x forward to the left (spec connector_layout)</text>
+<text class="t" x="96.00" y="281.00" font-size="4.00" text-anchor="middle" style="font-weight:bold;">KEEL CONNECTOR PINS, FROM BELOW, 4:1</text>
 <rect class="thead" x="196.00" y="16.00" width="212.00" height="4.82"/>
 <text class="th" x="201.00" y="19.53" font-size="3.50" text-anchor="middle" style="font-weight:bold;">Pin</text>
 <text class="th" x="206.80" y="19.53" font-size="3.50" text-anchor="start" style="font-weight:bold;">Name</text>
@@ -250,17 +286,21 @@ text{font-family:Liberation Sans, Arial, Helvetica, sans-serif;fill:#000}.td{fil
 <line class="tgrid" x1="280.00" y1="16.00" x2="280.00" y2="92.22"/>
 <text class="t" x="196.00" y="97.22" font-size="3.50" text-anchor="start">Connector: 14-way, two rows of seven, Molex Micro-Fit 3.0 class in the prototype (current rating from memory, unverified; no pin carries</text>
 <text class="t" x="196.00" y="101.77" font-size="3.50" text-anchor="start">more than 5 A)</text>
-<text class="t" x="196.00" y="109.32" font-size="4.00" text-anchor="start" style="font-weight:bold;">Identity chip</text>
-<text class="t" x="196.00" y="114.32" font-size="3.50" text-anchor="start">I2C EEPROM with a factory serial number (24AA02E64 class, from memory) at address 0x50; an authenticated chip is the production</text>
-<text class="t" x="196.00" y="118.87" font-size="3.50" text-anchor="start">option. Contents: body type (0x01 Glide, 0x02 Wade); hardware revision; serial number; pack types allowed and charge current;</text>
-<text class="t" x="196.00" y="123.42" font-size="3.50" text-anchor="start">calibration: wheel radius, hip zero offsets or leg joint zeros; CRC-32.</text>
-<text class="t" x="196.00" y="128.47" font-size="3.50" text-anchor="start">Rule: The limit tables live in the spine's own firmware; the chip only selects one. Unknown type or bad checksum: MOTOR_ENABLE</text>
-<text class="t" x="196.00" y="133.02" font-size="3.50" text-anchor="start">stays low and the duck works as a seated talker</text>
-<text class="t" x="196.00" y="140.57" font-size="4.00" text-anchor="start" style="font-weight:bold;">Power rule</text>
-<text class="t" x="196.00" y="145.57" font-size="3.50" text-anchor="start">Each undercarriage carries its own pack and powers its own actuators through a rail switch gated by MOTOR_ENABLE. The core draws</text>
-<text class="t" x="196.00" y="150.12" font-size="3.50" text-anchor="start">at most 5.5 A from VBAT for a moment (computer at full load with both neck servos and all four small servos at their caps) and under 1.5</text>
-<text class="t" x="196.00" y="154.67" font-size="3.50" text-anchor="start">A on average, and holds the charger</text>
-<text class="t" x="196.00" y="160.22" font-size="3.50" text-anchor="start" data-expr="S[&quot;keel_interface&quot;][&quot;plane_z_mm&quot;][&quot;wade_ready_stance&quot;]" data-fmt="Keel plane: z = 44 on Glide sitting; z = {} on Wade, ready stance." data-nd="1">Keel plane: z = 44 on Glide sitting; z = 200 on Wade, ready stance.</text>
+<text class="t" x="196.00" y="107.32" font-size="3.50" text-anchor="start">Pin layout: Seen from below the core plate, x forward: row 1 (inboard, y = +24.5) pins 1 to 7 from front to back; row 2 (outboard, y =</text>
+<text class="t" x="196.00" y="111.87" font-size="3.50" text-anchor="start">+27.5) pins 8 to 14 from front to back. Revision B addition: revision A named the 14 pins and the 24 x 12 window but not the pin</text>
+<text class="t" x="196.00" y="116.42" font-size="3.50" text-anchor="start">positions. The pitch is from memory; check it against a real Micro-Fit 3.0 housing and header before the plates are cut. Needs the lead's</text>
+<text class="t" x="196.00" y="120.97" font-size="3.50" text-anchor="start">approval as an addition to the keel interface.</text>
+<text class="t" x="196.00" y="128.52" font-size="4.00" text-anchor="start" style="font-weight:bold;">Identity chip</text>
+<text class="t" x="196.00" y="133.52" font-size="3.50" text-anchor="start">I2C EEPROM with a factory serial number (24AA02E64 class, from memory) at address 0x50; an authenticated chip is the production</text>
+<text class="t" x="196.00" y="138.07" font-size="3.50" text-anchor="start">option. Contents: body type (0x01 Glide, 0x02 Wade); hardware revision; serial number; pack types allowed and charge current;</text>
+<text class="t" x="196.00" y="142.62" font-size="3.50" text-anchor="start">calibration: wheel radius, hip zero offsets or leg joint zeros; CRC-32.</text>
+<text class="t" x="196.00" y="147.67" font-size="3.50" text-anchor="start">Rule: The limit tables live in the spine's own firmware; the chip only selects one. Unknown type or bad checksum: MOTOR_ENABLE</text>
+<text class="t" x="196.00" y="152.22" font-size="3.50" text-anchor="start">stays low and the duck works as a seated talker</text>
+<text class="t" x="196.00" y="159.77" font-size="4.00" text-anchor="start" style="font-weight:bold;">Power rule</text>
+<text class="t" x="196.00" y="164.77" font-size="3.50" text-anchor="start">Each undercarriage carries its own pack and powers its own actuators through a rail switch gated by MOTOR_ENABLE. The core draws</text>
+<text class="t" x="196.00" y="169.32" font-size="3.50" text-anchor="start">at most 5.5 A from VBAT for a moment (computer at full load with both neck servos and all four small servos at their caps) and under 1.5</text>
+<text class="t" x="196.00" y="173.87" font-size="3.50" text-anchor="start">A on average, and holds the charger</text>
+<text class="t" x="196.00" y="179.42" font-size="3.50" text-anchor="start" data-expr="S[&quot;keel_interface&quot;][&quot;plane_z_mm&quot;][&quot;wade_ready_stance&quot;]" data-fmt="Keel plane: z = 44 on Glide sitting; z = {} on Wade, ready stance." data-nd="1">Keel plane: z = 44 on Glide sitting; z = 200 on Wade, ready stance.</text>
 <rect class="border" x="20.00" y="10.00" width="390.00" height="277.00"/>
 <line class="thin" x1="68.75" y1="4.00" x2="68.75" y2="10.00"/>
 <line class="thin" x1="68.75" y1="287.00" x2="68.75" y2="293.00"/>
@@ -338,10 +378,10 @@ text{font-family:Liberation Sans, Arial, Helvetica, sans-serif;fill:#000}.td{fil
 <text class="t" x="291.50" y="265.60" font-size="3.50" text-anchor="start">mm</text>
 <line class="thin" x1="305.00" y1="257.00" x2="305.00" y2="267.00"/>
 <text class="tsm" x="306.50" y="261.00" font-size="3.50" text-anchor="start">REV</text>
-<text class="t" x="306.50" y="265.60" font-size="3.50" text-anchor="start">A</text>
+<text class="t" x="306.50" y="265.60" font-size="3.50" text-anchor="start" data-role="rev">B</text>
 <line class="thin" x1="317.00" y1="257.00" x2="317.00" y2="267.00"/>
 <text class="tsm" x="318.50" y="261.00" font-size="3.50" text-anchor="start">DATE</text>
-<text class="t" x="318.50" y="265.60" font-size="3.50" text-anchor="start">2026-12-01</text>
+<text class="t" x="318.50" y="265.60" font-size="3.50" text-anchor="start">2026-12-03</text>
 <line class="thin" x1="342.00" y1="257.00" x2="342.00" y2="267.00"/>
 <text class="tsm" x="343.50" y="261.00" font-size="3.50" text-anchor="start">SPEC</text>
 <text class="t" x="343.50" y="265.60" font-size="3.50" text-anchor="start">spec.json 1.0</text>

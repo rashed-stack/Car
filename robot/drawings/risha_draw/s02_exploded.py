@@ -63,6 +63,7 @@ def build():
     sh.ballooned = sorted(tgt)
     # parts list
     rows = []
+    shortened = []
     for asm, title in (("core", "CORE (head, neck, torso)"), ("glide", "GLIDE UNDERCARRIAGE")):
         rows.append([" ", title, " ", " ", " "])
         for p in parts:
@@ -71,6 +72,7 @@ def build():
             i = item[p["name"]]
             mat = p["material"]
             if len(mat) > 48:
+                shortened.append((item[p["name"]], p["name"], mat))
                 mat = mat[:46].rstrip(" ,(") + "..."
             rows.append([str(i) + ("" if p["name"] in tgt else "*"), p["name"], str(qty(p["name"])), mat,
                          V('P("%s")["mass_g"]' % p["name"])])
@@ -87,7 +89,7 @@ def build():
     notes = ["Notes",
              "1. Items are the rows of spec.json parts, in spec order; masses are spec estimates (g). Quantity is 1 unless the name ends in _xN, where the row mass covers the set.",
              "2. * : no balloon. The row is a distributed item (wiring, fasteners, light strips, electrodes, trunk cable) with no solid in the CAD model.",
-             "3. Material texts longer than the column are shortened; spec.json holds the full text.",
+             "3. Material texts longer than the column are shortened; the full texts are listed on the right of this sheet.",
              "4. The CAD splits some rows into several bodies (head shell upper and lower, bill core and tip, eye dome and module, sleeve halves and gaiters, battery hatch and liner); the balloon points at the largest body. The head cradle and wrist bracket are CAD additions with no spec row.",
              "5. Mass total is the spec parts roll-up before the 6%% contingency (design mass %d g)." % S["mass_rollup_g"]["design_mass"]]
     yy = y2 + 10
@@ -95,4 +97,9 @@ def build():
     yy += 6
     for n in notes[1:]:
         yy = sh2.mtext(BL + 6, yy, n, 190) + 1.5
+    xr, yr = 232, 20
+    sh2.text(xr, yr, "Full material texts of the shortened rows", 4.0, bold=True)
+    yr += 6
+    for i, n, mat in shortened:
+        yr = sh2.mtext(xr, yr, "%d %s: %s" % (i, n, mat), 172) + 1.5
     return [sh, sh2]

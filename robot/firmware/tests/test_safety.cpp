@@ -50,7 +50,7 @@ void drive_forward(t::Rig& r, Keeper& k, uint16_t speed = 200, uint8_t pose_ = p
   WheelMove wm;
   wm.distance_mm = 1000;
   wm.speed_mm_s = speed;
-  wm.yaw_rate_dps = 90;
+  wm.yaw_rate_dps = (uint8_t)lim::k_yaw_rate_dps;  // revision A asked 90; the wire now stops at the table value
   wm.ttl_ms = 250;
   r.cmd(wm);
   k.mask = 0xC0;
@@ -66,7 +66,11 @@ int last_reflex_reason(t::Rig& r) {
 
 // ---------------------------------------------------------------- joint_range (R1)
 TEST(joint_range_soft_clamp) {
-  t::Rig r;
+  // Every joint at once to 2 deg past its soft maximum. That point is outside the neck and head
+  // envelope (revision B, check C14), so the clamp is tested with the development jumper, where C14
+  // and the envelope guard are off by rule (PROTOCOL.md 8.12) and only R1 stands between the command
+  // and the servos.
+  t::Rig r("glide", true);
   r.boot();
   r.hello();
   REQUIRE(r.lease(0x3F) == result::OK);
@@ -256,8 +260,8 @@ TEST(wheel_speed_capped_without_floor_confirmation) {
   r.lease(0xC0);
   WheelMove wm;
   wm.distance_mm = 1000;
-  wm.speed_mm_s = 350;
-  wm.yaw_rate_dps = 90;
+  wm.speed_mm_s = (uint16_t)lim::k_wheel_speed_fwd_confirmed_mm_s;  // the most the wire allows (revision A: 350)
+  wm.yaw_rate_dps = (uint8_t)lim::k_yaw_rate_dps;  // revision A asked 90; the wire now stops at the table value
   wm.ttl_ms = 250;
   int d = 0;
   CHECK_EQ(r.cmd(wm, &d), result::OK_CLAMPED);
@@ -273,7 +277,7 @@ TEST(wheel_speed_capped_without_floor_confirmation) {
 TEST(wheel_speed_floor_confirmed_cap) {
   t::Rig r;  // sim default: floor confirmed 1000 mm ahead
   Keeper k{r, 0};
-  drive_forward(r, k, 350);
+  drive_forward(r, k, (uint16_t)lim::k_wheel_speed_fwd_confirmed_mm_s);  // revision A asked 350
   int top = 0;
   for (int i = 0; i < 300; ++i) { k.tick(); top = std::max(top, body_speed(r)); }
   CHECK(top <= lim::k_wheel_speed_fwd_confirmed_mm_s);
@@ -295,8 +299,8 @@ TEST(wheel_reverse_capped) {
   r.lease(0xC0);
   WheelMove wm;
   wm.distance_mm = -800;
-  wm.speed_mm_s = 350;
-  wm.yaw_rate_dps = 90;
+  wm.speed_mm_s = (uint16_t)lim::k_wheel_speed_fwd_confirmed_mm_s;  // the most the wire allows (revision A: 350)
+  wm.yaw_rate_dps = (uint8_t)lim::k_yaw_rate_dps;  // revision A asked 90; the wire now stops at the table value
   wm.ttl_ms = 250;
   r.cmd(wm);
   k.mask = 0xC0;
@@ -318,7 +322,7 @@ TEST(wheel_acceleration_capped) {
   WheelMove wm;
   wm.distance_mm = 1000;
   wm.speed_mm_s = 200;
-  wm.yaw_rate_dps = 90;
+  wm.yaw_rate_dps = (uint8_t)lim::k_yaw_rate_dps;  // revision A asked 90; the wire now stops at the table value
   wm.ttl_ms = 250;
   r.cmd(wm);
   k.mask = 0xC0;
@@ -358,7 +362,7 @@ TEST(wheel_yaw_rate_capped) {
   r.lease(0xC0);
   WheelMove wm;
   wm.turn_cdeg = 18000;
-  wm.yaw_rate_dps = 90;
+  wm.yaw_rate_dps = (uint8_t)lim::k_yaw_rate_dps;  // revision A asked 90; the wire now stops at the table value
   wm.speed_mm_s = 100;
   wm.ttl_ms = 250;
   r.cmd(wm);
@@ -413,11 +417,17 @@ TEST(intent_expiry_brakes) {
   drive_forward(r, k);
   r.clear();
   k.mask = 0;  // stop renewing
+  // Revision B: intent expiry is a planned stop. Braking starts within the 250 ms intent, the
+  // deceleration ramps from 0 to the brake rate over planned_stop_ramp_ms, and MOTION_END comes when
+  // the wheels are at rest (PROTOCOL.md 8.1, 11.3).
+  int tb = k.until([&] { return body_speed(r) < 199; }, 1000);
+  CHECK(tb >= 0 && tb <= 250 + 10);
   int t = k.until([&] { return r.motion_end_count(0x80) > 0; }, 1000);
-  CHECK(t >= 0 && t <= 250);
-  CHECK_EQ(r.events(event::MOTION_END).back().f("reason"), reason::INTENT_EXPIRED);
-  int ts = k.until([&] { return wheels_stopped(r); }, 500);
-  CHECK(ts >= 0 && ts <= 110);
+  CHECK(t >= 0 && t <= (int)lim::k_planned_stop_ramp_ms + 10);
+  auto me = r.events(event::MOTION_END);
+  REQUIRE(!me.empty());
+  CHECK_EQ(me.back().f("reason"), reason::INTENT_EXPIRED);
+  CHECK(wheels_stopped(r));
   CHECK(r.out().motor_enable);  // intent expiry brakes; it does not sit
   CHECK_EQ(r.inv.violations, 0);
 }
@@ -433,7 +443,7 @@ TEST(lease_expiry_ends_motion) {
   WheelMove wm;
   wm.distance_mm = 1000;
   wm.speed_mm_s = 200;
-  wm.yaw_rate_dps = 90;
+  wm.yaw_rate_dps = (uint8_t)lim::k_yaw_rate_dps;  // revision A asked 90; the wire now stops at the table value
   wm.ttl_ms = 250;
   r.cmd(wm);
   r.clear();
@@ -444,9 +454,9 @@ TEST(lease_expiry_ends_motion) {
     for (auto& e : r.events(event::MOTION_END))
       if (e.f("reason") == reason::LEASE_EXPIRED) ended = (int)(r.hal.now_ms() - t_lease);
   }
-  CHECK(ended >= 2000 && ended <= 2010);
+  // Revision B: a planned stop from 200 mm/s; MOTION_END at rest, planned_stop_ramp_ms after expiry.
+  CHECK(ended >= 2000 && ended <= 2000 + (int)lim::k_planned_stop_ramp_ms + 10);
   CHECK_EQ(r.c.lease_mask(), 0);
-  r.tick(30);
   CHECK(wheels_stopped(r));
   fprintf(stderr, "  lease ran out %d ms after LEASE\n", ended);
 }
@@ -473,7 +483,7 @@ TEST(cliff_bow_stops_backs_off_and_sits) {
   WheelMove wm;
   wm.distance_mm = 100;
   wm.speed_mm_s = 100;
-  wm.yaw_rate_dps = 90;
+  wm.yaw_rate_dps = (uint8_t)lim::k_yaw_rate_dps;  // revision A asked 90; the wire now stops at the table value
   wm.ttl_ms = 250;
   CHECK(r.cmd(wm) != result::OK);
   CHECK_EQ(r.inv.violations, 0);
@@ -625,9 +635,10 @@ TEST(bumper_stops_forward_drive_without_sit) {
 TEST(heartbeat_loss_sits_within_1500ms_from_tall) {
   t::Rig r;
   Keeper k{r, 0};
-  drive_forward(r, k, 350, pose::TALL);
+  const int top = lim::k_wheel_speed_fwd_confirmed_mm_s;  // revision A: 350 mm/s
+  drive_forward(r, k, (uint16_t)top, pose::TALL);
   REQUIRE(r.c.posture() == posture::TALL);
-  REQUIRE(body_speed(r) >= 340);
+  REQUIRE(body_speed(r) >= top - 2);
   r.clear();
   uint32_t t_last = r.last_hb;
   r.stop_heartbeat();
@@ -635,9 +646,11 @@ TEST(heartbeat_loss_sits_within_1500ms_from_tall) {
   int tl = k.until([&] { return !r.c.link_up(); }, 500);
   int lost_after = (int)(r.hal.now_ms() - t_last);
   CHECK(lost_after >= (int)lim::k_heartbeat_lost_ms && lost_after <= (int)lim::k_heartbeat_lost_ms + 5);
-  CHECK(body_speed(r) < 350);  // braking in the detecting tick
+  CHECK(body_speed(r) < top);  // braking in the detecting tick
   int ts = k.until([&] { return seated(r); }, 3000);
   CHECK(ts >= 0 && ts <= (int)lim::k_brain_lost_sit_ms);
+  // and from the last heartbeat itself (the stricter clock): seated with MOTOR_ENABLE low
+  CHECK(ts >= 0 && lost_after + ts <= (int)lim::k_brain_lost_sit_ms);
   CHECK_EQ(r.c.state(), state::SAFE_SIT);
   k.ms(1500);
   for (int j = 0; j < 6; ++j) CHECK_EQ(r.out().target_cdeg[j], lim::k_neck_rest_cdeg[j]);

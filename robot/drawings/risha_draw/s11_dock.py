@@ -1,19 +1,37 @@
 """Sheet 11: charging pad (dock)."""
-import math
+import math, re
 from .draft import Sheet, View, V, S, MIN_FONT, cad_views, _cad_paths
 
 D = 'S["dock"]'
 
 
 def profile(r):
-    d = S["dock"]["size_mm"]
-    R = d["diameter"] / 2
-    run = (d["height_at_centre"] - d["rim_height"]) / math.tan(math.radians(d["rim_ramp_deg"]))
-    z = d["height_at_centre"] if r <= R - run else d["height_at_centre"] - (r - (R - run)) * math.tan(math.radians(d["rim_ramp_deg"]))
+    """Pad top height z (mm) at radius r, from dock.profile (revision B)."""
+    pr = S["dock"]["profile"]
+    top, r_flat, rim_r, rim_h = pr["top_z_mm"], pr["flat_top_to_radius_mm"], pr["rim_radius_mm"], pr["rim_height_mm"]
+    t = math.tan(math.radians(pr["rim_ramp_deg"]))
+    z = top if r <= r_flat else max(rim_h, top - (r - r_flat) * t)
     g = S["dock"]["wheel_groove"]
-    if abs(r - g["radius_mm"]) <= g["width_mm"] / 2:
-        z -= g["depth_mm"]
+    g0, g1 = g["radius_mm"] - g["width_mm"] / 2, g["radius_mm"] + g["width_mm"] / 2
+    ch = float(re.search(r"(\d+(?:\.\d+)?) mm chamfers", pr["groove"]).group(1))
+    if g0 - ch <= r <= g1 + ch:
+        # groove floor depth below the top, with chamfers of ch at both edges
+        dd = g["depth_mm"]
+        if r < g0:
+            z -= (r - (g0 - ch)) / ch * min(ch, dd) if dd else 0
+        elif r > g1:
+            z -= ((g1 + ch) - r) / ch * min(ch, dd) if dd else 0
+        else:
+            z -= dd
     return z
+
+
+def contacts():
+    """(disc radius, ring inner, ring outer) from dock.contacts.on_pad text."""
+    t = S["dock"]["contacts"]["on_pad"]
+    d = float(re.search(r"disc (\d+(?:\.\d+)?) mm across", t).group(1))
+    a, b = re.search(r"from (\d+(?:\.\d+)?) to (\d+(?:\.\d+)?) mm radius", t).groups()
+    return d / 2, float(a), float(b)
 
 
 def build():
@@ -24,11 +42,13 @@ def build():
     cx, cy = 96, 96
     # plan
     sh.circle(cx, cy, R * k, "thick")
+    sh.circle(cx, cy, d["profile"]["flat_top_to_radius_mm"] * k, "hair")      # start of the rim ramp
     g = d["wheel_groove"]
     for rr in (g["radius_mm"] - g["width_mm"] / 2, g["radius_mm"] + g["width_mm"] / 2):
         sh.circle(cx, cy, rr * k, "thin")
-    sh.circle(cx, cy, 12 * k, "accf"); sh.circle(cx, cy, 20 * k, "acc"); sh.circle(cx, cy, 44 * k, "acc")
-    r1, r2 = 44 * k, 20 * k
+    rd, ri, ro = contacts()
+    sh.circle(cx, cy, rd * k, "accf"); sh.circle(cx, cy, ri * k, "acc"); sh.circle(cx, cy, ro * k, "acc")
+    r1, r2 = ro * k, ri * k
     sh.path("M%.2f %.2f A%.2f %.2f 0 1 0 %.2f %.2f A%.2f %.2f 0 1 0 %.2f %.2f Z M%.2f %.2f A%.2f %.2f 0 1 0 %.2f %.2f A%.2f %.2f 0 1 0 %.2f %.2f Z"
             % (cx + r1, cy, r1, r1, cx - r1, cy, r1, r1, cx + r1, cy, cx + r2, cy, r2, r2, cx - r2, cy, r2, r2, cx + r2, cy), "accf", ' fill-rule="evenodd"')
     sh.cross(cx, cy, R * k + 3)
@@ -50,7 +70,7 @@ def build():
     sh.leader(p1[0], p1[1], p1[0] + 18, p1[1] - 18, None, val=V(D + '["wheel_groove"]["radius_mm"]', "Wheel groove R{} x %g wide x %g deep" % (g["width_mm"], g["depth_mm"])), anchor="start")
     a = math.radians(-150)
     p2 = (cx + 32 * k * math.cos(a), cy + 32 * k * math.sin(a))
-    sh.leader(cx - 8 * k, cy + 6 * k, 40, cy + R * k + 30, "Centre disc Ø24 and ring R20-R44, raised 3 on a boss", anchor="start")
+    sh.leader(cx - 8 * k, cy + 6 * k, 40, cy + R * k + 30, "Centre disc Ø%g and ring R%g-R%g, 3 mm proud of the flat top (no boss)" % (2 * rd, ri, ro), anchor="start")
     sh.mtext(26, cy + R * k + 42, "Black dots: wheel contacts. Glide footprint at two headings (blue 0 deg, grey 130 deg); every wheel sits on R96 about the dock point, so any heading docks.", 180)
     sh.view_label(cx, 17, "PLAN, ANY-HEADING GEOMETRY (1:2)", None)
     # section, 1:1, centre to rim
@@ -59,7 +79,7 @@ def build():
     pts = [(x0, y0)] + pts + [(x0 + R, y0)]
     sh.pline(pts, "cut", close=True)
     # boss contacts
-    for r0, r1 in ((0, 12), (20, 44)):
+    for r0, r1 in ((0, rd), (ri, ro)):
         sh.rect(x0 + r0, y0 - profile(0) - 3, r1 - r0, 3, "accf")
     sh.cline(x0, y0 + 6, x0, y0 - 22)
     sh.line(x0 - 4, y0, x0 + R + 6, y0, "thin")
@@ -67,8 +87,10 @@ def build():
     sh.dim((x0 + R, y0), (x0 + R, y0 - profile(R)), x0 + R + 6, V(D + '["size_mm"]["rim_height"]'), "v", text_pos="out1")
     sh.dim((x0, y0 + 10), (x0 + g["radius_mm"], y0 + 10), y0 + 12, V(D + '["wheel_groove"]["radius_mm"]', "R{}"), ext=False)
     sh.dim((x0, y0 + 20), (x0 + R, y0 + 20), y0 + 22, V(D + '["size_mm"]["diameter"] / 2', "R{}"), ext=False)
-    sh.text(x0 + R - 26, y0 - 14, None, MIN_FONT, cls="td", val=V(D + '["size_mm"]["rim_ramp_deg"]', "rim ramp {} deg"))
-    sh.view_label(x0 + R / 2, 46, "HALF SECTION, CENTRE TO RIM", "1:1. Contacts shown raised 3 mm on the boss (blue)")
+    sh.text(x0 + R - 22, y0 - 14, None, MIN_FONT, cls="td", val=V(D + '["profile"]["rim_ramp_deg"]', "rim ramp {} deg"))
+    rf = d["profile"]["flat_top_to_radius_mm"]
+    sh.dim((x0, y0 - profile(0) - 3), (x0 + rf, y0 - profile(rf)), y0 - 20, V(D + '["profile"]["flat_top_to_radius_mm"]', "flat top to R{}"))
+    sh.view_label(x0 + R / 2, 40, "HALF SECTION, CENTRE TO RIM", "1:1. Contacts (blue) 3 mm proud of the flat top")
     # notes table
     rows = [["Contacts on the pad", d["contacts"]["on_pad"]], ["Contacts on the robot", d["contacts"]["on_robot"]],
             ["Position tolerance", V(D + '["contacts"]["position_tolerance_mm"]', "{} mm, heading any")],
@@ -76,5 +98,8 @@ def build():
             ["Wheel contact radius", V(D + '["wheel_contact_radius_mm"]["drive"]', "drive {} mm, tail %g mm" % d["wheel_contact_radius_mm"]["tail"])],
             ["Mass", V(D + '["mass_g"]', "{} g")], ["Groove", d["wheel_groove"]["purpose"]], ["Wade", d["wade"]], ["Fallback", d["fallback"]]]
     sh.table(214, 112, [("Item", 40, "l"), ("Spec", 154, "l")], rows, header=["Item", "Spec (dock)"], lead=1.1, pad=0.8)
-    sh.mtext(24, 238, "Section profile is an interpretation of the spec numbers: flat top at the centre height, a 12 deg ramp down to the rim height, the groove cut into it.", 190)
+    pr = d["profile"]
+    yy = sh.mtext(24, 230, "Section profile from the spec (dock.profile, revision B): flat top at z %g to R%g, %g deg ramp to the %g mm rim at R%g; groove %s; %s."
+                  % (pr["top_z_mm"], pr["flat_top_to_radius_mm"], pr["rim_ramp_deg"], pr["rim_height_mm"], pr["rim_radius_mm"], pr["groove"], pr["boss"]), 190)
+    sh.mtext(24, yy + 1, "The contacts row in the table still says 'raised 3 mm on a boss'. Drawn as dock.profile says: the disc and ring stand 3 mm proud of the flat top, with no boss (SPEC_ISSUES.md, revision B).", 190)
     return [sh]

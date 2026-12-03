@@ -68,6 +68,7 @@ int main(int argc, char** argv) {
   cfg.dev_build = true;
   cfg.host_build = true;
   cfg.reset_reason = msg::reset_reason::HOST_BUILD;
+  cfg.boot_settle_ms = (uint32_t)lim::k_host_boot_ms;  // section 18 item 3 and I-8: exactly 300 ms in BOOT
   g_ctrl.begin(&hal, cfg, &hal);
 
   int ls = socket(AF_INET, SOCK_STREAM, 0);

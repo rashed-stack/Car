@@ -218,21 +218,26 @@ def main():
             continue
         complete = len(est) == len(rs)
         tot = sum(q["mass_est_g"] for q in est)
+        # revision B: items the spec row names as not modelled in the CAD are added to the estimate (like with like)
+        _nm = spec_part(sp).get("mass_not_modelled_g", {}) if sp in [p["name"] for p in SPEC["parts"]] else {}
+        tot_model = tot
+        tot = tot + sum(_nm.values())
         spec_m = rs[0]["spec_mass_g"]
         dev = (tot - spec_m) / spec_m if spec_m else None
         note = PARAMS.get("mass_notes", {}).get(sp, "")
         if not complete and not note:
             note = "spec row also covers purchased or undetailed items; estimate is for the modelled printed portion only"
         row = {"spec_part": sp, "model_parts": [q["name"] for q in rs], "estimated_g": round(tot, 1), "spec_g": spec_m,
-               "deviation": None if dev is None else round(dev, 3), "complete": complete, "note": note}
+               "deviation": None if dev is None else round(dev, 3), "complete": complete, "note": note,
+               "modelled_g": round(tot_model, 1), "not_modelled_g": _nm}
         mrows.append(row)
         if dev is not None and abs(dev) > 0.25 and complete:
             flagged.append("%s %+.0f%% (%.0f g against %.0f g)" % (sp, 100 * dev, tot, spec_m))
     est_total = sum(q["estimated_g"] for q in mrows)
     spec_total = sum(q["spec_g"] for q in mrows)
     add("mass", "Estimated mass of printed, machined and moulded parts against the spec part masses", "WARN" if flagged else "PASS",
-        "%d spec rows compared; sum of estimates %.0f g against %.0f g in the spec for the same rows. Over 25%% off (rows fully modelled): %s"
-        % (len(mrows), est_total, spec_total, "; ".join(flagged) or "none"), mrows)
+        "%d spec rows compared; sum of estimates %.0f g (of which %.0f g are items the spec rows name as not modelled) against %.0f g in the spec for the same rows. Over 25%% off (rows fully modelled): %s"
+        % (len(mrows), est_total, sum(sum(q["not_modelled_g"].values()) for q in mrows), spec_total, "; ".join(flagged) or "none"), mrows)
 
     # ---------------------------------------------------------------- 5 interference (sitting)
     nest = {}
@@ -357,7 +362,16 @@ def main():
            c["body_pitch_deg"], st["tall_pitch_deg"], c["collar_rise_mm"], st["rise_at_collar_mm"]["tall"]), c)
 
     sk = {p_: clear[p_]["skeg_mm"] for p_ in ("sit", "stand", "tall")}
-    add("clearance_skeg", "Skeg underside against the spec text 'keeps 15 mm or more in every pose'", "PASS" if min(sk["stand"], sk["tall"]) >= 15.0 else "WARN",
+    _skc = spec_part("stern_skeg").get("clearance_mm")
+    if _skc:
+        # revision B states the measured skeg clearance per pose; the stated figures must match the model within 1 mm
+        # and stay at or above the audit's 4 mm limit
+        _ok = all(abs(sk[a] - _skc[b]) <= 1.0 for a, b in (("sit", "sitting"), ("stand", "standing"), ("tall", "tall"))) and min(sk.values()) >= 4.0
+        add("clearance_skeg", "Skeg underside against the spec clearance_mm (sitting %.1f, standing %.1f, tall %.1f; at least 4 mm)" % (_skc["sitting"], _skc["standing"], _skc["tall"]),
+            "PASS" if _ok else "WARN",
+            "lowest skeg point: sitting %.1f, standing %.1f, tall %.1f mm" % (sk["sit"], sk["stand"], sk["tall"]), sk)
+    else:
+      add("clearance_skeg", "Skeg underside against the spec text 'keeps 15 mm or more in every pose'", "PASS" if min(sk["stand"], sk["tall"]) >= 15.0 else "WARN",
         "lowest skeg point: sitting %.1f, standing %.1f, tall %.1f mm. The modelled skeg starts at the stern (x = -88) with the spec rake (6 mm at x = -72 to 22 mm at x = -128)"
         % (sk["sit"], sk["stand"], sk["tall"]), sk)
 
@@ -470,9 +484,12 @@ def sweep(rows, by, part_mf, host_mf, meshes):
             span = [float(a), float(b)]
         oned[jn] = {"samples": line, "free_span_through_zero_deg": span, "range_deg": [lo, hi]}
     grid = []
-    h1s = [-150, -90, -45, 0, 45, 90, 150]
-    h2s = [-45, -30, -20, -10, 0, 10, 20, 30, 40]
-    h3s = [-30, -15, 0, 15, 30]
+    # revision B: the grid spans the ranges the spec states, end points included
+    def _grid(lo, hi, n):
+        return sorted({float(round(v, 1)) for v in list(np.linspace(lo, hi, n)) + [0.0]})
+    h1s = _grid(*J["H1"], 7)
+    h2s = _grid(*J["H2"], 9)
+    h3s = _grid(*J["H3"], 5)
     nfree = 0
     blockers = {}
     for h1 in h1s:
@@ -537,9 +554,9 @@ def sweep(rows, by, part_mf, host_mf, meshes):
         % (_spans(free, 5.0), J["N2"], worst["deg"], ", ".join("%s %.0f mm3" % kv for kv in worst["hits"].items()) or "none"), {"samples": n2_line})
 
     # --- B3. N1 x N2 grid with several head settings: head and neck top against the body, the tail, the lower neck and the ground
-    n1s = [-50, -30, -15, 0, 20, 45, 65, 85]
-    n2s = [-45, -15, 0, 30, 60, 90, 120]
-    heads = [(0, 0, 0), (0, -45, 0), (0, 40, 0), (90, 0, 0), (-150, 0, 0), (0, 0, 30)]
+    n1s = _grid(*J["N1"], 8)
+    n2s = _grid(*J["N2"], 7)
+    heads = [(0, 0, 0), (0, J["H2"][0], 0), (0, J["H2"][1], 0), (90, 0, 0), (J["H1"][0], 0, 0), (0, 0, J["H3"][1])]
     cells = []
     for n1 in n1s:
         for n2 in n2s:
@@ -733,8 +750,56 @@ def write_markdown(rep):
             cs = [q for q in d["cells"] if [q["H1"], q["H2"], q["H3"]] == list(h)]
             w("- %s: %d of %d free" % (tuple(h), sum(1 for q in cs if not q["hits"]), len(cs)))
         w("")
+    _other_checks(w)
     with open(os.path.join(CAD_DIR, "CHECK_REPORT.md"), "w") as f:
         f.write("\n".join(L) + "\n")
+
+
+def _other_checks(w):
+    """Results of the two separate scripts (expressive.py, keepout.py check), copied in from their output files when
+    they exist. They are not counted in the totals above; run those scripts before check.py to have them here."""
+    import glob
+    ex = os.path.join(OUT, "expressive-poses.json")
+    kos = sorted(glob.glob(os.path.join(OUT, "keepout-check-*.json")))
+    if not os.path.exists(ex) and not kos:
+        return
+    w("## Other checks in this package (separate scripts, not counted above)")
+    w("")
+    if os.path.exists(ex):
+        d = json.load(open(ex))
+        ps = d.get("poses", {})
+        nfree = sum(1 for p in ps.values() if p.get("free"))
+        w("**`python expressive.py`** (file written %s): %d of %d named poses in `expressive_poses_deg` inside the controller clamp (range less %s deg) and free of collision (over %s mm3)."
+          % (time.strftime("%Y-%m-%d %H:%M", time.localtime(os.path.getmtime(ex))), nfree, len(ps), d.get("clamp_deg"), d.get("threshold_mm3")))
+        w("")
+        w("| Pose | Joints (deg) | Result |")
+        w("|---|---|---|")
+        for name, p in ps.items():
+            w("| %s | %s | %s |" % (name, ", ".join("%s %+g" % kv for kv in p.get("joints_deg", {}).items()) or "neutral",
+                                    "free" if p.get("free") else "; ".join("%s %s" % kv for kv in p.get("hits", {}).items())))
+        w("")
+    if kos:
+        parts = [json.load(open(f)) for f in kos]
+        cells = sum(p["cells"] for p in parts)
+        samples = sum(p["samples"] for p in parts)
+        blocked = [b for p in parts for b in p["blocked"]]
+        paths = {}
+        for p in parts:
+            paths.update(p.get("named_pose_paths", {}))
+        names = sorted(p["part"] for p in parts)
+        w("**`python keepout.py check`** (parts %s): the spine's normal-build envelope `safety_limits.neck_head_keepout`, %d (N1, N2) cells x %d head settings = %d samples, each also with the tail at both clamp ends; blocked: %d. %s."
+          % (", ".join(names), cells, parts[0]["head_settings"], samples, len(blocked), parts[0]["note"]))
+        w("")
+        if paths:
+            w("| Named pose | Inside the envelope | Straight path from neutral |")
+            w("|---|---|---|")
+            for name, q in paths.items():
+                w("| %s | %s | %s |" % (name, "yes" if q["inside_envelope"] else "no (spine posture sequence)", "free" if q["path_from_neutral_free"] else "BLOCKED"))
+            w("")
+        for b in blocked[:20]:
+            w("- BLOCKED: %s" % b)
+        if blocked:
+            w("")
 
 
 if __name__ == "__main__":

@@ -3,8 +3,9 @@
 
 Dependency-free (standard library only) and driven entirely by messages.json,
 which must sit next to this file. PROTOCOL.md is the normative text; this file
-is the executable form of its sections 3 (framing), 4 (types) and 9.3
-(limit-table checksum).
+is the executable form of its sections 3 (framing), 4 (types), 8.12 (the
+neck and head envelope test), 9.3 (limit-table checksum) and 17.1 (identity
+chip layout).
 
 Public interface
     encode(name, fields=None, strict=True) -> bytes
@@ -23,7 +24,10 @@ Public interface
     crc16(data), cobs_encode(raw), cobs_decode(stuffed)
     encode_raw(msg_id, seq, payload, check_size=True) -> bytes   (no catalogue checks)
     joint_limits_fields(limits, joint, body_type), motion_limits_fields(limits),
-    limits_crc32(limits, body_type)
+    safety_limits_fields(limits), limits_crc32(limits, body_type)
+    envelope_violation(safety, point) -> int        (0 = inside; PROTOCOL.md 8.12)
+    joint_move_envelope(limits, current, ends, fields, jumper=False) -> (result, detail, point)
+    identity_image(layout, body_type, hw_rev, serial), identity_parse(layout, image, present, answered)
     parse_transport_url(url) -> dict
 
 Run "python3 ref_codec.py --selftest" for a quick check.
@@ -227,6 +231,12 @@ def validate(name, fields):
             if x < f["range"][0] or x > f["range"][1]:
                 problems.append((idx, f["name"], "value %d outside %r" % (x, f["range"])))
                 break
+    if msg["direction"] == "brain_to_spine" and not problems:
+        # a command field with an enum must hold one of the enum's values (POSTURE pose 4 and 5 are not poses)
+        for idx, f in enumerate(msg["fields"], 1):
+            if "enum" in f and f["name"] in fields and fields[f["name"]] not in ENUMS[f["enum"]].values():
+                problems.append((idx, f["name"], "value %d is not in enum %s" % (fields[f["name"]], f["enum"])))
+                break
     if name == "JOINT_MOVE" and not problems:
         mask = fields["mask"]
         if fields["flags"] & 1 and (mask & 0x1C) != 0x1C:
@@ -374,14 +384,113 @@ def motion_limits_fields(limits):
     return dict((f["name"], limits["motion"][f["name"]]) for f in MESSAGES_BY_NAME["MOTION_LIMITS"]["fields"])
 
 
+def safety_limits_fields(limits):
+    """SAFETY_LIMITS payload fields, straight from limits.json 'safety'."""
+    return dict((f["name"], limits["safety"][f["name"]]) for f in MESSAGES_BY_NAME["SAFETY_LIMITS"]["fields"])
+
+
 def limits_crc32(limits, body_type):
-    """CRC-32 (ISO-HDLC, as zlib.crc32) over the JOINT_LIMITS payloads for joints 0..7
-    followed by the MOTION_LIMITS payload, for the given body type."""
+    """CRC-32 (ISO-HDLC, as zlib.crc32) over the JOINT_LIMITS payloads for joints 0..7,
+    then the MOTION_LIMITS payload, then the SAFETY_LIMITS payload, for the given body type."""
     blob = b""
     for j in range(len(limits["joints"])):
         blob += encode_payload("JOINT_LIMITS", joint_limits_fields(limits, j, body_type))
     blob += encode_payload("MOTION_LIMITS", motion_limits_fields(limits))
+    blob += encode_payload("SAFETY_LIMITS", safety_limits_fields(limits))
     return zlib.crc32(blob) & 0xFFFFFFFF
+
+
+# ------------------------------------------------- neck and head envelope (PROTOCOL.md 8.12)
+
+ENVELOPE_JOINTS = ("N1", "N2", "H1", "H2", "H3")   # wire indices 0 to 4
+
+
+def envelope_violation(safety, point):
+    """Bits of bitfield 'envelope_violation' that the five-joint point (cdeg: N1, N2, H1, H2, H3) breaks; 0 = inside.
+    Integer arithmetic only. safety is limits.json 'safety' (or a SAFETY_LIMITS payload as a dict)."""
+    b = BITFIELDS["envelope_violation"]
+    n1, n2, h1, h2, h3 = point
+    s = safety
+    bits = 0
+    if not s["env_n1_min_cdeg"] <= n1 <= s["env_n1_max_cdeg"]:
+        bits |= 1 << b["N1_RANGE"]
+    if not s["env_n2_min_cdeg"] <= n2 <= s["env_n2_max_cdeg"]:
+        bits |= 1 << b["N2_RANGE"]
+    if n1 + n2 > s["env_n1_n2_sum_max_cdeg"]:
+        bits |= 1 << b["N1_N2_SUM"]
+    if not s["env_h1_min_cdeg"] <= h1 <= s["env_h1_max_cdeg"]:
+        bits |= 1 << b["H1_RANGE"]
+    if h2 < s["env_h2_min_cdeg"]:
+        bits |= 1 << b["H2_LOW"]
+    if 1000 * h2 > 1000 * s["env_h2_max_base_cdeg"] - s["env_h2_per_abs_h1_permille"] * abs(h1) \
+            - s["env_h2_per_abs_h3_permille"] * abs(h3):
+        bits |= 1 << b["H2_HIGH"]
+    if not s["env_h3_min_cdeg"] <= h3 <= s["env_h3_max_cdeg"]:
+        bits |= 1 << b["H3_RANGE"]
+    return bits
+
+
+def joint_move_envelope(limits, current, ends, fields, jumper=False):
+    """Reference for check C14 of PROTOCOL.md section 7.3 on a JOINT_MOVE that passed C1 to C13.
+
+    current: commanded positions of N1, N2, H1, H2, H3 (cdeg) in the tick the command is processed.
+    ends:    for each of those joints, the target its running motion ends at (equal to current when none runs).
+    fields:  the JOINT_MOVE fields. jumper: True when both DEV_BUILD and DEV_JUMPER are set.
+    Returns (result name, detail, check point). The check point is what the test was applied to."""
+    mask = fields["mask"]
+    joints = limits["joints"]
+    point = []
+    clamped = 0
+    for i in range(5):
+        if (mask >> i) & 1:
+            t = fields["target_cdeg"][i]
+            c = max(joints[i]["min_cdeg"], min(joints[i]["max_cdeg"], t))
+            if c != t:
+                clamped |= 1 << i
+            point.append(c)
+        else:
+            point.append(ends[i])
+    if mask & 0x1F and not jumper:
+        if envelope_violation(limits["safety"], current):
+            return "ERR_OUT_OF_ENVELOPE", 1 << BITFIELDS["envelope_violation"]["CURRENT_OUTSIDE"], point
+        bad = envelope_violation(limits["safety"], point)
+        if bad:
+            return "ERR_OUT_OF_ENVELOPE", bad, point
+    t1 = fields["target_cdeg"][5]
+    if mask & 0x20 and t1 != max(joints[5]["min_cdeg"], min(joints[5]["max_cdeg"], t1)):
+        clamped |= 1 << 5
+    return ("OK_CLAMPED" if clamped else "OK"), clamped, point
+
+
+# ------------------------------------------------- keel identity memory (PROTOCOL.md section 17)
+
+def identity_image(layout, body_type, hw_rev, serial, magic=None, version=None, crc_xor=0):
+    """Header bytes 0 to 16 of a keel identity memory. magic, version and crc_xor let tests build bad images."""
+    head = bytes(magic if magic is not None else layout["magic"])
+    head += bytes([layout["layout_version"] if version is None else version, body_type, hw_rev]) + bytes(serial)
+    assert len(head) == layout["offset_crc32"]
+    crc = (zlib.crc32(head) & 0xFFFFFFFF) ^ crc_xor
+    return head + struct.pack("<I", crc)
+
+
+def identity_parse(layout, image, present=True, answered=True):
+    """What HELLO_ACK reports for an identity memory: dict identity_status, body_type, body_hw_rev, body_serial."""
+    none = {"body_hw_rev": 0, "body_serial": [0] * layout["serial_len"]}
+    if not present:
+        return dict(none, identity_status="NOT_PRESENT", body_type=0)
+    if not answered or image is None or len(image) < layout["header_len"]:
+        return dict(none, identity_status="READ_ERROR", body_type=255)
+    image = bytes(image)
+    n = layout["offset_crc32"]
+    crc_ok = struct.unpack("<I", image[n:n + 4])[0] == (zlib.crc32(image[:n]) & 0xFFFFFFFF)
+    if list(image[:2]) != list(layout["magic"]) or image[layout["offset_layout_version"]] != layout["layout_version"] or not crc_ok:
+        return dict(none, identity_status="BAD_CHECKSUM", body_type=255)
+    t = image[layout["offset_body_type"]]
+    if t not in (1, 2):
+        return dict(none, identity_status="UNKNOWN_TYPE", body_type=255)
+    o = layout["offset_serial"]
+    return {"identity_status": "OK", "body_type": t, "body_hw_rev": image[layout["offset_hw_rev"]],
+            "body_serial": list(image[o:o + layout["serial_len"]])}
 
 
 # -------------------------------------------------------------- transport

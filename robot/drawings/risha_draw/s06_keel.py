@@ -20,13 +20,23 @@ def build():
         p = tv((x, y))
         sh.circle(p[0], p[1], 2.25, "acc")
         sh.cross(p[0], p[1], 4)
+    num = m["numbers"]
     # dowels
-    pr, ps = tv((30, 0)), tv((-30, 0))
+    pr, ps = tv((num["dowel_x_mm"][0], 0)), tv((num["dowel_x_mm"][1], 0))
     sh.circle(pr[0], pr[1], 2.0, "acc")
     sh.path("M%.2f %.2f h3 a2 2 0 0 1 0 4 h-3 a2 2 0 0 1 0 -4 Z" % (ps[0] - 1.5, ps[1] - 2), "acc")
-    # connector window 24 x 12 at (0, +26)
-    c = tv((0, 26))
-    sh.rect(c[0] - 12, c[1] - 6, 24, 12, "acc")
+    # connector window and pin positions (revision B numbers)
+    cw_, ch_, cxw, cyw = num["connector_window_mm"]
+    c = tv((cxw, cyw))
+    sh.rect(c[0] - cw_ / 2 * k, c[1] - ch_ / 2 * k, cw_ * k, ch_ * k, "acc")
+    cl = ki["connector_layout"]
+    pins = []
+    for r_, p0 in enumerate((cl["pin_1_mm"], cl["pin_8_mm"])):
+        for i in range(cl["per_row"]):
+            pins.append((r_ * cl["per_row"] + i + 1, p0[0] - i * cl["pitch_mm"], p0[1]))
+    for n_, x_, y_ in pins:
+        q = tv((x_, y_))
+        sh.circle(q[0], q[1], 0.45, "ahk")
     # dims: plate size
     a, b = tv((48, 32)), tv((-48, 32))
     sh.dim(tv((48, -32)), tv((-48, -32)), tv((0, -32))[1] - 14, V('P("keel_plate_core")["bbox_mm"][0]'))
@@ -35,51 +45,65 @@ def build():
     sh.dim(tv((40, -25)), tv((-40, -25)), tv((0, -32))[1] - 7, V(K + '["mechanical"]["bolt_pattern_mm"]["x"]'))
     sh.dim(tv((-40, 25)), tv((-40, -25)), tv((-48, 0))[0] + 8, V(K + '["mechanical"]["bolt_pattern_mm"]["y"]'), "v")
     # dowels from centre
-    dw = 'float(S["keel_interface"]["mechanical"]["dowels"].split("x = +")[1].split(" ")[0])'
-    dws = 'abs(float(S["keel_interface"]["mechanical"]["dowels"].split("x = ")[2].split(" ")[0]))'
-    sh.dim(tv((30, 0)), tv((0, 0)), tv((0, 32))[1] + 10, V(dw))
-    sh.dim(tv((0, 0)), tv((-30, 0)), tv((0, 32))[1] + 10, V(dws))
-    sh.dim(tv((0, 26)), tv((0, 0)), tv((48, 0))[0] - 8, V(K + '["mechanical"]["connector_window"].split("y = +")[1]'), "v")
+    dw = K + '["mechanical"]["numbers"]["dowel_x_mm"][0]'
+    dws = 'abs(%s["mechanical"]["numbers"]["dowel_x_mm"][1])' % K
+    sh.dim(pr, tv((0, 0)), tv((0, 32))[1] + 10, V(dw))
+    sh.dim(tv((0, 0)), ps, tv((0, 32))[1] + 10, V(dws))
+    sh.dim(tv((0, cyw)), tv((0, 0)), tv((48, 0))[0] - 8, V(K + '["mechanical"]["numbers"]["connector_window_mm"][3]'), "v")
     # leaders
     p = tv(pos[0])
     sh.leader(p[0] + 1.6, p[1] - 1.6, p[0] + 12, tv((0, 32))[1] + 22, "4x M4 tapped (core plate); 4.5 clearance (undercarriage plate)", width=None)
-    sh.leader(pr[0], pr[1] + 2, 26, tv((0, -32))[1] - 22, "Ø4 dowel, round hole x = +30", anchor="start")
-    sh.leader(ps[0], ps[1] + 2, ps[0] + 6, tv((0, -32))[1] - 22, "Ø4 dowel, slot x = -30", anchor="start")
+    sh.leader(pr[0], pr[1] + 2, 26, tv((0, -32))[1] - 22, None, val=V(K + '["mechanical"]["numbers"]["dowel_d_mm"]', "Ø{} dowel, round hole x = +%g" % num["dowel_x_mm"][0]), anchor="start")
+    sh.leader(ps[0], ps[1] + 2, ps[0] + 6, tv((0, -32))[1] - 22, None, val=V(K + '["mechanical"]["numbers"]["dowel_d_mm"]', "Ø{} dowel, slot x = %g" % num["dowel_x_mm"][1]), anchor="start")
     sh.leader(c[0] + 12, c[1] + 3, c[0] + 40, c[1] + 13, None, val=V(K + '["mechanical"]["connector_window"]', "window {}"))
     sh.view_label(tv.ox, 136, "KEEL PLATE, CORE, FROM ABOVE", "1:1. Outline, lightening windows and M3 holes from the CAD (design choices)")
     # ---- edge view (side from left), 1:1, offset below
     ev = View("side_left", 92, 219, 1.0)
-    for name, z0, t in (("keel_plate_core", 44, 4), ("keel_plate_glide", 41, 3)):
+    zk = ki["plane_z_mm"]["glide_sitting"]
+    tcore, tuc = num["core_plate_t_mm"], num["undercarriage_plate_t_mm"]
+    for name, z0, t in (("keel_plate_core", zk, tcore), ("keel_plate_glide", zk - tuc, tuc)):
         p0, p1 = ev((48, 0, z0 + t)), ev((-48, 0, z0))
         sh.rect(p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1], "cut")
     zp = ki["plane_z_mm"]["glide_sitting"]
     l0, l1 = ev((62, 0, zp)), ev((-62, 0, zp))
     sh.line(l0[0], l0[1], l1[0], l1[1], "ctr")
-    sh.text(l0[0], l0[1] + 4.8, "keel plane", MIN_FONT)
-    for x in (40, -40):
-        a, b = ev((x, 0, 41)), ev((x, 0, 51))
+    sh.text(l0[0], l0[1] + 7.5, "keel plane", MIN_FONT)
+    bx_ = m["bolt_pattern_mm"]["x"] / 2
+    for x in (bx_, -bx_):
+        a, b = ev((x, 0, zk - tuc)), ev((x, 0, zk - tuc + 10))
         sh.rect(a[0] - 2, b[1], 4, a[1] - b[1], "boxg")
-        h0 = ev((x, 0, 38.5))
+        h0 = ev((x, 0, zk - tuc - 2.5))
         sh.rect(h0[0] - 3.5, h0[1] - 0, 7, 2.5, "box")      # screw head, from below
-    for x in (30, -30):
-        a, b = ev((x, 0, 40)), ev((x, 0, 50))
+    for x in num["dowel_x_mm"]:
+        a, b = ev((x, 0, zk - tuc - 1)), ev((x, 0, zk - tuc + 9))
         sh.rect(a[0] - 2, b[1], 4, a[1] - b[1], "box")
     xr = ev((-48, 0, 0))[0]
-    sh.dim(ev((-48, 0, 48)), ev((-48, 0, 44)), xr + 10, V('S["keel_interface"]["mechanical"]["core_plate"].split(", ")[1].split(" x ")[2].split(" ")[0]'), "v", text_pos="out1")
-    sh.dim(ev((-48, 0, 44)), ev((-48, 0, 41)), xr + 18, V('S["keel_interface"]["mechanical"]["undercarriage_plate"].split(", ")[1].split(" x ")[2].split(" ")[0]'), "v", text_pos="out2")
+    sh.dim(ev((-48, 0, zk + tcore)), ev((-48, 0, zk)), xr + 10, V(K + '["mechanical"]["numbers"]["core_plate_t_mm"]'), "v", text_pos="out1")
+    sh.dim(ev((-48, 0, zk)), ev((-48, 0, zk - tuc)), xr + 18, V(K + '["mechanical"]["numbers"]["undercarriage_plate_t_mm"]'), "v", text_pos="out2")
     sh.leader(ev((-40, 0, 39))[0] + 3, ev((-40, 0, 39))[1] + 1, ev((-40, 0, 39))[0] + 30, ev((-40, 0, 39))[1] + 6, None,
               val=V(K + '["mechanical"]["screws"]'), anchor="start")
     sh.view_label(ev.ox, 192, "EDGE VIEW, CORE PLATE ON GLIDE PLATE", "1:1. Screws from below through the undercarriage plate")
-    # ---- connector face, 4:1, two rows of seven (pitch 3.0 mm, Micro-Fit 3.0 class)
-    kx, x0, y0 = 4.0, 52, 226
-    sh.rect(x0 - 2, y0 - 2, 6 * 3 * kx + 12, 3 * kx + 12, "thick")
-    for i in range(14):
-        row, col = divmod(i, 7)
-        cx, cy = x0 + 4 + col * 3 * kx, y0 + 4 + row * 3 * kx
-        sh.rect(cx - 4, cy - 4, 8, 8, "thin")
-        sh.text(cx, cy + 1.3, str(i + 1), MIN_FONT, "middle", box=False)
-    sh.text(x0, y0 - 5, "Connector mating face (pin numbering assumed: row 1 = pins 1-7)", MIN_FONT)
-    sh.view_label(x0 + 42, y0 + 34, "KEEL CONNECTOR, 4:1", None)
+    # ---- connector pin positions, 4:1, seen from below the core plate (x forward to the page left, +y up)
+    kc, cx0, cy0 = 4.0, 96.0, 236.0
+    def cp(x_, y_):
+        return (cx0 - kc * (x_ - cxw), cy0 - kc * (y_ - cyw))
+    a0, a1 = cp(cw_ / 2, cyw + ch_ / 2), cp(-cw_ / 2, cyw - ch_ / 2)
+    sh.rect(a0[0], a0[1], a1[0] - a0[0], a1[1] - a0[1], "acc")
+    sh.cline(cx0, a0[1] - 4, cx0, a0[1] + 4); sh.cline(cx0, a1[1] - 4, cx0, a1[1] + 4)
+    for n_, x_, y_ in pins:
+        q = cp(x_, y_)
+        sh.rect(q[0] - 4, q[1] - 4, 8, 8, "thin")
+        sh.text(q[0], q[1] + 1.3, str(n_), MIN_FONT, "middle", box=False)
+    p1, p2, p8 = cp(*cl["pin_1_mm"]), cp(cl["pin_1_mm"][0] - cl["pitch_mm"], cl["pin_1_mm"][1]), cp(*cl["pin_8_mm"])
+    CL_ = K + '["connector_layout"]'
+    sh.dim((p1[0], p1[1] + 4), (p2[0], p2[1] + 4), a1[1] + 6, V(CL_ + '["pitch_mm"]', "{} pitch"), text_pos="out1")
+    sh.dim((cx0, a1[1]), (p1[0], p1[1] + 4), a1[1] + 13, V(CL_ + '["pin_1_mm"][0]', "pin 1 x = {}"), text_pos="out2")
+    p7, p14 = cp(cl["pin_1_mm"][0] - 6 * cl["pitch_mm"], cl["pin_1_mm"][1]), cp(cl["pin_8_mm"][0] - 6 * cl["pitch_mm"], cl["pin_8_mm"][1])
+    sh.dim((p14[0] + 4, p14[1]), (p7[0] + 4, p7[1]), a1[0] + 8, V(CL_ + '["row_spacing_mm"]'), "v", text_pos="out1")
+    sh.text(a1[0] + 12, p7[1] + 1.2, None, MIN_FONT, val=V(CL_ + '["pin_1_mm"][1]', "row 1, y = {}"))
+    sh.text(a1[0] + 12, p14[1] + 1.2, None, MIN_FONT, val=V(CL_ + '["pin_8_mm"][1]', "row 2, y = {}"))
+    sh.text(a0[0], a0[1] - 5, "Pin positions seen from below the core plate, x forward to the left (spec connector_layout)", MIN_FONT)
+    sh.view_label(cx0, a1[1] + 21, "KEEL CONNECTOR PINS, FROM BELOW, 4:1", None)
     # ---- pin table
     rows = []
     for i, p in enumerate(ki["pins"]):
@@ -87,7 +111,8 @@ def build():
         rows.append([V(q + '["pin"]'), p["name"], p["dir"], p["detail"] or "-"])
     y = sh.table(196, 16, [("Pin", 10, "c"), ("Name", 30, "l"), ("Direction", 44, "l"), ("Detail", 128, "l")], rows,
                  header=["Pin", "Name", "Direction", "Detail"], lead=1.12, pad=0.8)
-    y = sh.mtext(196, y + 5, "Connector: " + ki["connector"], 212) + 2
+    y = sh.mtext(196, y + 5, "Connector: " + ki["connector"], 212) + 1
+    y = sh.mtext(196, y, "Pin layout: " + ki["connector_layout"]["numbering"] + ". " + ki["connector_layout"]["status"] + ".", 212) + 2
     idc = ki["identity_chip"]
     sh.text(196, y + 1, "Identity chip", 4.0, bold=True)
     y = sh.mtext(196, y + 6, idc["part"] + ". Contents: " + "; ".join(idc["contents"]) + ".", 212)

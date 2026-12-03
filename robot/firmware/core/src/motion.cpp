@@ -23,9 +23,16 @@ inline float minf(float a, float b) { return a < b ? a : b; }
 inline float maxf(float a, float b) { return a > b ? a : b; }
 inline float soft_clamp(int j, float v) { return clampf(v, lim::kJoints[j].min_cdeg, lim::kJoints[j].max_cdeg); }
 enum : uint8_t {
-  kPhPower = 0, kPhMove = 1, kPhSitBrake = 10, kPhSitHips = 11, kPhSitMe = 12, kPhTuckNeck = 20,
-  kKnApproach = 0, kKnDown = 1, kKnUp = 2, kKnReturn = 3,
+  kPhPower = 0, kPhMove = 1, kPhSitBrake = 10, kPhSitHips = 11, kPhSitMe = 12, kPhNeckRet = 20, kPhOwnedPath = 21,
+  kKnApproach = 0, kKnFinal = 1, kKnPress = 2, kKnLift = 3, kKnReturn = 4,
 };
+inline bool planned_reason(uint8_t why) {
+  return why == reason::HALTED || why == reason::INTENT_EXPIRED || why == reason::LEASE_EXPIRED;
+}
+inline bool owned_pose(uint8_t p) { return p == pose::TUCK || p == pose::PREEN_LEFT || p == pose::PREEN_RIGHT; }
+const int16_t* owned_pose_cdeg(uint8_t p) {
+  return p == pose::TUCK ? lim::k_pose_tuck_cdeg : p == pose::PREEN_LEFT ? lim::k_pose_preen_left_cdeg : lim::k_pose_preen_right_cdeg;
+}
 }  // namespace
 
 // ------------------------------------------------------------------ caps in force
@@ -36,8 +43,8 @@ float Controller::joint_cap_cdps(int j) const {
   return c;
 }
 float Controller::wheel_v_cap_fwd() const {
-  bool confirmed = in_.depth_floor_mm != 65535 && in_.depth_floor_mm >= (uint16_t)lim::k_floor_confirm_mm;
-  float c = (float)(confirmed ? lim::k_wheel_speed_fwd_confirmed_mm_s : lim::k_wheel_speed_fwd_mm_s);
+  // 250 mm/s only while the floor is confirmed (PROTOCOL.md 8.5), else 200 mm/s.
+  float c = (float)(floor_ok_ ? lim::k_wheel_speed_fwd_confirmed_mm_s : lim::k_wheel_speed_fwd_mm_s);
   if (thermal_step_ >= thermal_step::SLOW) c *= (float)lim::k_thermal_slow_pct / 100.0f;
   return c;
 }
@@ -61,12 +68,20 @@ int Controller::alloc_motion() {
 }
 
 void Controller::take_over(uint8_t mask) {
+  takeover_mask_ = mask;
   for (unsigned r = 0; r < kResources; ++r)
     if ((mask & (1u << r)) && owner_[r] >= 0) {
       int mi = owner_[r];
       end_resources(mi, (uint8_t)(mot_[mi].mask & mask), reason::SUPERSEDED);
     }
-  if (mask & 0x07) tuck_ = false;  // N1, N2 or H1
+  takeover_mask_ = 0;
+  if (mask & kResNeckHead) {
+    // An accepted command that moves N1 to H3 ends a spine-owned posture (PROTOCOL.md 8.4). The
+    // command that starts a new spine-owned sequence sets these again.
+    owned_posture_ = 0;
+    owned_path_ = 0;
+    seq_path_.active = false;
+  }
 }
 
 int32_t Controller::motion_a(const Motion& m) const {
@@ -77,49 +92,105 @@ int32_t Controller::motion_a(const Motion& m) const {
       if (m.phase == 0xFF) return m.pose;  // finished
       return posture_;
     }
-    case MotionType::Knock: return m.taps_done;
+    case MotionType::Knock: return m.contacts;  // taps in which contact was found
     default: return 0;
   }
 }
 
-void Controller::stop_resource(uint8_t mask, bool hips_hold) {
+void Controller::stop_resource(uint8_t mask, uint8_t why) {
   for (int j = 0; j < 6; ++j)
     if (mask & (1u << j)) seg_active_[j] = false;  // stop within one tick, hold the commanded position
-  if ((mask & kResHips) && hips_hold) {
-    seg_active_[HL] = seg_active_[HR] = false;
-  }
+  if (mask & kResHips) seg_active_[HL] = seg_active_[HR] = false;  // the hips stop where they are and hold
   if (mask & kResWheels) {
-    if (wmode_ == WheelMode::Move || wmode_ == WheelMode::Vel || wmode_ == WheelMode::Comp) wmode_ = WheelMode::Brake;
+    // Section 8.1: planned stop (HALT, expiry; and a POSTURE taking the wheels over), planned slowing
+    // (end of a move, TRAVEL_CAP), emergency stop for everything else.
+    StopKind k = StopKind::Emergency;
+    if (planned_reason(why) || why == reason::SUPERSEDED) k = StopKind::Planned;
+    else if (why == reason::DONE || why == reason::TRAVEL_CAP) k = StopKind::Slowing;
+    if (wmode_ != WheelMode::Idle && wmode_ != WheelMode::Backoff) brake(k);
   }
+}
+
+void Controller::brake(StopKind k) {
+  if (wmode_ == WheelMode::Backoff) return;  // the reflex sit's own sequence
+  const bool moving = v_c_ != 0 || w_c_ != 0;
+  if (wmode_ != WheelMode::Brake) {
+    wmode_ = WheelMode::Brake;
+    stop_kind_ = k;
+    stop_t0_ = now_;
+  } else if ((int)k < (int)stop_kind_) {  // Emergency < Planned < Slowing: only ever harder
+    stop_kind_ = k;
+    stop_t0_ = now_;
+  }
+  if (k == StopKind::Emergency && moving) estop_wheels_ = true;
+}
+
+void Controller::finish_wheels(int mi) {
+  Motion& m = mot_[mi];
+  int32_t b = (int32_t)lroundf(m.meas_heading * 5729.578f);
+  event(event::MOTION_END, m.ending, m.mask, m.cmd_id, m.cmd_seq, motion_a(m), b);
+  for (unsigned r = 0; r < kResources; ++r)
+    if (m.mask & (1u << r)) owner_[r] = -1;
+  m.mask = 0;
+  m.used = false;
 }
 
 void Controller::end_resources(int mi, uint8_t mask, uint8_t why) {
   Motion& m = mot_[mi];
   uint8_t em = (uint8_t)(m.mask & mask);
   if (!em) return;
+  const bool wheel = m.type == MotionType::WheelMove || m.type == MotionType::WheelVel;
+  uint8_t ev_why = why;
+  if (wheel && m.ending) {
+    ev_why = m.ending;  // ended already (planned stop); anything else now just reports it
+  } else if (wheel && planned_reason(why) && (v_c_ != 0 || w_c_ != 0)) {
+    // A planned stop: the brake rate ramps up over planned_stop_ramp_ms and MOTION_END comes when the
+    // wheels are at rest (scn_b_planned_stop_ramp). The motion keeps the wheels until then.
+    m.ending = why;
+    m.intent_applies = false;
+    brake(StopKind::Planned);
+    return;
+  }
   int32_t b = 0;
-  if (m.type == MotionType::WheelMove || m.type == MotionType::WheelVel) b = (int32_t)lroundf(m.meas_heading * 5729.578f);
-  event(event::MOTION_END, why, em, m.cmd_id, m.cmd_seq, motion_a(m), b);
+  if (wheel) b = (int32_t)lroundf(m.meas_heading * 5729.578f);
+  // I-6: an abandoned posture change reports the posture after the tick's actions.
+  const bool fix = m.type == MotionType::Posture && m.phase != 0xFF;
+  event(event::MOTION_END, ev_why, em, m.cmd_id, m.cmd_seq, motion_a(m), b, fix);
   for (unsigned r = 0; r < kResources; ++r)
     if (em & (1u << r)) owner_[r] = -1;
   m.mask = (uint8_t)(m.mask & ~em);
-  if (why != reason::DONE) stop_resource(em, true);
+  if (why != reason::DONE) stop_resource(em, why);
+  if (why != reason::DONE && (m.type == MotionType::Knock || (m.type == MotionType::Posture && owned_pose(m.pose)))) {
+    seq_path_.active = false;
+    if (m.type == MotionType::Knock) {
+      // 8.7: a knock that ends early returns the neck to rest along the line it came by (the joints a
+      // new command takes over excepted).
+      knock_soft_ = false;
+      uint8_t ret = (uint8_t)(em & kResNeckHead & ~takeover_mask_);
+      if (ret) start_neck_return(ret);
+    }
+    // An interrupted TUCK or PREEN holds the neck where it is on its CAD-checked line (SPEC_ISSUES B-8);
+    // POSTURE SIT, STOP or R17 bring it back.
+  }
   if (!m.mask) m.used = false;
 }
 
 uint8_t Controller::abort(uint8_t mask, uint8_t why, bool revoke) {
   uint8_t stopped = 0;
-  for (int mi = 0; mi < 8; ++mi) {
-    if (!mot_[mi].used) continue;
-    uint8_t em = (uint8_t)(mot_[mi].mask & mask);
-    if (!em) continue;
+  // oldest motion first
+  for (;;) {
+    int best = -1;
+    for (int mi = 0; mi < 8; ++mi)
+      if (mot_[mi].used && (mot_[mi].mask & mask) && (best < 0 || mot_[mi].order < mot_[best].order)) best = mi;
+    if (best < 0) break;
+    uint8_t em = (uint8_t)(mot_[best].mask & mask);
     stopped |= em;
-    end_resources(mi, em, why);
+    // A planned stop in progress is reported now with its own reason; the wheels brake as `why` says.
+    end_resources(best, em, why);
   }
   if (revoke)
     for (unsigned r = 0; r < kResources; ++r)
       if (mask & (1u << r)) lease_valid_[r] = false;
-  tick_reason_ = why;
   return stopped;
 }
 
@@ -127,14 +198,11 @@ void Controller::expire(int mi, uint8_t mask, uint8_t why) {
   Motion& m = mot_[mi];
   bool posture_change = m.type == MotionType::Posture && (mask & kResHips);
   end_resources(mi, mask, why);
-  tick_reason_ = why;
-  if (posture_change) start_reflex_sit(false, 0);  // 8.4: abandon the change and sit
+  // 8.4: abandon the change and sit (a no-op when already seated)
+  if (posture_change) start_reflex_sit(false, 0);
 }
 
-void Controller::reflex(uint8_t why, uint8_t mask, int32_t a, int32_t b) {
-  event(event::REFLEX, why, mask, 0, 0, a, b);
-  tick_reason_ = why;
-}
+void Controller::reflex(uint8_t why, uint8_t mask, int32_t a, int32_t b) { event(event::REFLEX, why, mask, 0, 0, a, b); }
 
 // ------------------------------------------------------------------ joints
 
@@ -193,15 +261,81 @@ void Controller::step_joints() {
         desired = seg_from_[j] + (seg_to_[j] - seg_from_[j]) * ((float)el / (float)seg_dur_[j]);
       }
     }
-    float cap = seg_rate_[j] > 0 ? maxf(seg_rate_[j], joint_cap_cdps(j)) : joint_cap_cdps(j);
-    if (cap > (float)lim::kJoints[j].speed_cap_dps * 100.0f) cap = (float)lim::kJoints[j].speed_cap_dps * 100.0f;
+    // The rate limit of this tick: the segment's own rate when it has one (reflex sit 45 deg/s, not
+    // slowed by the thermal step; posture hip rate, halved at SLOW; knock final approach 10 deg/s),
+    // else the cap in force. Never above the table cap (R2).
+    const float table = (float)lim::kJoints[j].speed_cap_dps * 100.0f;
+    float cap = seg_rate_[j] > 0 ? minf(seg_rate_[j], table) : joint_cap_cdps(j);
     float step = cap * kDt;
     float d = clampf(desired - cmd_[j], -step, step);
     cmd_[j] = soft_clamp(j, cmd_[j] + d);
-    if (!seg_active_[j] && fabsf_(cmd_[j] - seg_to_[j]) > 0.5f && fabsf_(desired - seg_to_[j]) < 0.01f)
-      seg_active_[j] = false;  // still converging under the rate limit; joints_at_targets() waits
   }
   hip_vel_ = (cmd_[HL] - new_hip) / kDt;
+}
+
+// Per-tick envelope guard (PROTOCOL.md 8.12): if the commanded N1..H3 point has left the envelope,
+// every JOINT_MOVE running on N1..H3 ends (reason OUT_OF_ENVELOPE, oldest first) and those joints hold
+// the last point, which was inside. Not for spine-owned sequences, R17's return or with the jumper.
+void Controller::envelope_guard(const float* prev) {
+  if (cfg_.dev_build && in_.dev_jumper) return;
+  if (owned_path_ || neck_rest_ || seq_path_.active) return;
+  bool any = false;
+  for (const Motion& m : mot_)
+    if (m.used && m.type == MotionType::Joint && (m.mask & kResNeckHead)) any = true;
+  if (!any) return;
+  int32_t p[5];
+  for (int j = 0; j < 5; ++j) p[j] = (int32_t)lroundf(cmd_[j]);
+  if (!envelope_violation(p)) return;
+  for (int j = 0; j < 5; ++j) {
+    cmd_[j] = prev[j];
+    seg_active_[j] = false;
+  }
+  for (;;) {
+    int best = -1;
+    for (int mi = 0; mi < 8; ++mi) {
+      const Motion& m = mot_[mi];
+      if (m.used && m.type == MotionType::Joint && (m.mask & kResNeckHead) && (best < 0 || m.order < mot_[best].order))
+        best = mi;
+    }
+    if (best < 0) break;
+    end_resources(best, mot_[best].mask, reason::OUT_OF_ENVELOPE);
+  }
+}
+
+// ------------------------------------------------------------------ neck paths
+
+void Controller::path_start(NeckPath& p, const int32_t* to, bool via_approach, uint8_t jmask) {
+  p = NeckPath();
+  p.active = true;
+  p.jmask = jmask;
+  bool at_rest = true;
+  for (int j = 0; j < 5; ++j)
+    if ((jmask & (1u << j)) && fabsf_(cmd_[j] - (float)lim::k_pose_rest_cdeg[j]) > 0.5f) at_rest = false;
+  if (via_approach && !at_rest) {
+    for (int j = 0; j < 5; ++j) p.wp[p.n][j] = lim::k_pose_rest_cdeg[j];
+    p.wp[p.n][5] = (int32_t)cmd_[5];
+    ++p.n;
+  }
+  for (int j = 0; j < 5; ++j) p.wp[p.n][j] = to[j];
+  p.wp[p.n][5] = (int32_t)cmd_[5];
+  ++p.n;
+  p.i = 0;
+  int32_t t[kJoints] = {};
+  for (int j = 0; j < 6; ++j) t[j] = p.wp[0][j];
+  plan_joints(jmask, t, 0, false, 0);
+}
+
+bool Controller::path_step(NeckPath& p) {
+  if (!p.active) return true;
+  if (!joints_at_targets(p.jmask)) return false;
+  if (++p.i < p.n) {
+    int32_t t[kJoints] = {};
+    for (int j = 0; j < 6; ++j) t[j] = p.wp[p.i][j];
+    plan_joints(p.jmask, t, 0, false, 0);
+    return false;
+  }
+  p.active = false;
+  return true;
 }
 
 // ------------------------------------------------------------------ wheels
@@ -222,12 +356,38 @@ void Controller::ramp_wheels(float tv, float td, float accel) {
 }
 
 void Controller::step_wheels() {
-  const float brake = (float)lim::k_wheel_brake_mm_s2;
+  const float brake_r = (float)lim::k_wheel_brake_mm_s2;
+  // Odometry from the measured wheel speeds, which are the result of last tick's output. Posture
+  // compensation is not odometry (section 19, I-3).
+  {
+    float v = 0.5f * (in_.wheel_mm_s[0] + in_.wheel_mm_s[1]);
+    float w = (in_.wheel_mm_s[1] - in_.wheel_mm_s[0]) / kTrack;
+    if (!comp_out_) {
+      odom_h_ += w * kDt;
+      odom_x_ += v * cosf(odom_h_) * kDt;
+      odom_y_ += v * sinf(odom_h_) * kDt;
+      for (auto& m : mot_)
+        if (m.used && (m.type == MotionType::WheelMove || m.type == MotionType::WheelVel)) {
+          m.meas_dist += v * kDt;
+          m.meas_heading += w * kDt;
+          m.path += fabsf_(v) * kDt;
+        }
+    }
+  }
   if (held_ || !out_.motor_enable || id_.body_type != body_type::GLIDE) {
     v_c_ = w_c_ = 0;
     if (wmode_ != WheelMode::Move && wmode_ != WheelMode::Vel) wmode_ = WheelMode::Idle;
   } else if (wmode_ == WheelMode::Idle || wmode_ == WheelMode::Brake) {
-    ramp_wheels(0, 0, brake);
+    float a = brake_r;
+    if (wmode_ == WheelMode::Brake && stop_kind_ == StopKind::Planned) {
+      // the deceleration rises in a straight line from 0 to the brake rate over planned_stop_ramp_ms
+      float el = (float)(now_ - stop_t0_ + kTickMs);
+      float k = el / (float)lim::k_planned_stop_ramp_ms;
+      a = brake_r * (k > 1.0f ? 1.0f : k);
+    } else if (wmode_ == WheelMode::Brake && stop_kind_ == StopKind::Slowing) {
+      a = (float)lim::k_wheel_accel_mm_s2;
+    }
+    ramp_wheels(0, 0, a);
     if (v_c_ == 0 && w_c_ == 0) wmode_ = WheelMode::Idle;
   } else if (wmode_ == WheelMode::Comp) {
     // Hip-swing compensation: keep the body still while the arms swing (MASTER_SPEC 8.1).
@@ -240,21 +400,14 @@ void Controller::step_wheels() {
   // Move, Vel and Backoff set v_c_/w_c_ in their own step.
   wheel_v_[0] = v_c_ - w_c_;
   wheel_v_[1] = v_c_ + w_c_;
-  // odometry from measured wheel speeds
-  float v = 0.5f * (in_.wheel_mm_s[0] + in_.wheel_mm_s[1]);
-  float w = (in_.wheel_mm_s[1] - in_.wheel_mm_s[0]) / kTrack;
-  odom_h_ += w * kDt;
-  odom_x_ += v * cosf(odom_h_) * kDt;
-  odom_y_ += v * sinf(odom_h_) * kDt;
-  for (auto& m : mot_)
-    if (m.used && (m.type == MotionType::WheelMove || m.type == MotionType::WheelVel)) {
-      m.meas_dist += v * kDt;
-      m.meas_heading += w * kDt;
-      m.path += fabsf_(v) * kDt;
-    }
+  if (wmode_ == WheelMode::Comp) comp_out_ = true;
+  else if (wmode_ == WheelMode::Move || wmode_ == WheelMode::Vel || wmode_ == WheelMode::Backoff) comp_out_ = false;
+  else if (v_c_ == 0 && w_c_ == 0) comp_out_ = false;
+  // (Brake after a compensation keeps comp_out_ until rest: that motion is still the posture's.)
 }
 
-// One trapezoid step on a scalar speed: returns the next speed magnitude.
+// One trapezoid step on a scalar speed: returns the next speed magnitude. Above the cap (a cap that
+// dropped: floor lost, thermal step) it comes down at the brake rate; it slows for the end at accel.
 static float trap_next(float cur, float cap, float accel, float brake, float s_rem, float dt) {
   if (s_rem <= 0) return maxf(0.0f, cur - accel * dt);
   if (cur > cap) return maxf(cap, cur - brake * dt);
@@ -279,6 +432,7 @@ uint16_t Controller::start_joint_move(const JointMove& c, uint8_t seq) {
   Motion& m = mot_[mi];
   m = Motion();
   m.used = true;
+  m.order = ++motion_order_;
   m.type = MotionType::Joint;
   m.cmd_id = ID_JOINT_MOVE;
   m.cmd_seq = seq;
@@ -294,13 +448,16 @@ uint16_t Controller::start_joint_move(const JointMove& c, uint8_t seq) {
 }
 
 void Controller::start_posture(const Posture& c, uint8_t seq) {
+  const bool was_owned = owned_path_ != 0;
+  const bool own = owned_pose(c.pose);
   uint8_t uses = kResHips | kResWheels;
-  if (c.pose == pose::TUCK) uses |= kResNeckHead;
+  if (own || (c.pose == pose::SIT && was_owned)) uses |= kResNeckHead;
   take_over(uses);
   int mi = alloc_motion();
   Motion& m = mot_[mi];
   m = Motion();
   m.used = true;
+  m.order = ++motion_order_;
   m.type = MotionType::Posture;
   m.cmd_id = ID_POSTURE;
   m.cmd_seq = seq;
@@ -311,28 +468,35 @@ void Controller::start_posture(const Posture& c, uint8_t seq) {
   m.phase_t = now_;
   for (unsigned r = 0; r < kResources; ++r)
     if (uses & (1u << r)) owner_[r] = (int8_t)mi;
-  bool glide = id_.body_type == body_type::GLIDE;
-  bool seated = !glide || !out_.motor_enable;
-  switch (c.pose) {
-    case pose::SIT:
-      m.intent_applies = false;  // a change to SIT needs no renewal
+  const bool glide = id_.body_type == body_type::GLIDE;
+  const bool seated = !glide || !out_.motor_enable;
+  if (c.pose == pose::SIT) {
+    m.intent_applies = false;  // a change to SIT needs no renewal
+    if (was_owned) {
+      // 8.4: N1..H3 back to rest along the line the posture came by, then sit
+      start_neck_return(kResNeckHead);
+      m.phase = kPhNeckRet;
+    } else if (seated) {
+      m.phase = 0xFF;
+      end_resources(mi, m.mask, reason::DONE);
+    } else {
       m.phase = kPhSitBrake;
-      if (seated) { m.phase = 0xFF; end_resources(mi, m.mask, reason::DONE); }
-      break;
-    case pose::TUCK:
-      m.lease_mask = kResNeckHead;
-      m.phase = seated ? kPhTuckNeck : kPhSitBrake;
-      if (seated) {
-        int32_t t[kJoints] = {};
-        for (int j = 0; j < 6; ++j) t[j] = lim::k_tuck_cdeg[j];
-        plan_joints(kResNeckHead, t, 0, false, 0);
-      }
-      break;
-    default:
-      m.lease_mask = kResHips | kResWheels;
-      m.hip_target = c.pose == pose::TALL ? lim::k_hip_tall_cdeg : lim::k_hip_stand_cdeg;
-      m.phase = kPhPower;
-      break;
+    }
+  } else if (own) {
+    m.lease_mask = kResNeckHead;
+    if (seated) {
+      m.phase = kPhOwnedPath;
+      int32_t to[5];
+      for (int j = 0; j < 5; ++j) to[j] = owned_pose_cdeg(c.pose)[j];
+      path_start(seq_path_, to, true, kResNeckHead);
+      owned_path_ = c.pose;
+    } else {
+      m.phase = kPhSitBrake;
+    }
+  } else {
+    m.lease_mask = kResHips | kResWheels;
+    m.hip_target = c.pose == pose::TALL ? lim::k_hip_tall_cdeg : lim::k_hip_stand_cdeg;
+    m.phase = kPhPower;
   }
 }
 
@@ -347,6 +511,7 @@ uint16_t Controller::start_wheel_move(const WheelMove& c, uint8_t seq) {
   Motion& m = mot_[mi];
   m = Motion();
   m.used = true;
+  m.order = ++motion_order_;
   m.type = MotionType::WheelMove;
   m.cmd_id = ID_WHEEL_MOVE;
   m.cmd_seq = seq;
@@ -372,8 +537,9 @@ uint16_t Controller::start_wheel_vel(const WheelVelocity& c, uint8_t seq) {
   int yaw = c.yaw_rate_cdps < 0 ? -c.yaw_rate_cdps : c.yaw_rate_cdps;
   if ((float)yaw > wheel_yaw_cap_dps() * 100.0f) det |= (uint16_t)(1u << clamp_detail_wheels::YAW_RATE);
   int mi = owner_[7];
-  if (mi >= 0 && mot_[mi].type == MotionType::WheelVel) {
-    // A later frame of the same run: new set-point, new intent.
+  if (mi >= 0 && mot_[mi].type == MotionType::WheelVel && !mot_[mi].ending) {
+    // A later frame of the same run: new set-point, new intent (while slowing for the travel cap it
+    // cannot raise the speed: step_motion keeps slowing).
     Motion& m = mot_[mi];
     m.v_set = (float)c.v_mm_s;
     m.w_set = (float)c.yaw_rate_cdps / 100.0f * kDegToRad * kTrack * 0.5f;
@@ -386,6 +552,7 @@ uint16_t Controller::start_wheel_vel(const WheelVelocity& c, uint8_t seq) {
   Motion& m = mot_[mi];
   m = Motion();
   m.used = true;
+  m.order = ++motion_order_;
   m.type = MotionType::WheelVel;
   m.cmd_id = ID_WHEEL_VELOCITY;
   m.cmd_seq = seq;
@@ -405,6 +572,7 @@ void Controller::start_knock(const Knock& c, uint8_t seq) {
   Motion& m = mot_[mi];
   m = Motion();
   m.used = true;
+  m.order = ++motion_order_;
   m.type = MotionType::Knock;
   m.cmd_id = ID_KNOCK;
   m.cmd_seq = seq;
@@ -413,10 +581,12 @@ void Controller::start_knock(const Knock& c, uint8_t seq) {
   m.taps = c.taps;
   m.phase = kKnApproach;
   for (unsigned r = 0; r < 5; ++r) owner_[r] = (int8_t)mi;
-  int32_t t[kJoints] = {};
-  for (int j = 0; j < 6; ++j) t[j] = lim::k_knock_cdeg[j];
-  t[1] -= lim::k_knock_lift_cdeg;  // N2 15 deg short of the knock angle
-  plan_joints(kResNeckHead, t, 0, false, 0);
+  // 8.7 step 2: one straight line (via rest) to the approach point, the knock pose with N1 short.
+  int32_t to[5];
+  for (int j = 0; j < 5; ++j) to[j] = lim::k_pose_knock_cdeg[j];
+  to[0] -= lim::k_knock_approach_cdeg;
+  path_start(seq_path_, to, true, kResNeckHead);
+  owned_path_ = 0xFE;
 }
 
 uint16_t Controller::start_dev_hip(const DevHipMove& c, uint8_t seq) {
@@ -436,6 +606,7 @@ uint16_t Controller::start_dev_hip(const DevHipMove& c, uint8_t seq) {
   Motion& m = mot_[mi];
   m = Motion();
   m.used = true;
+  m.order = ++motion_order_;
   m.type = MotionType::DevHip;
   m.cmd_id = ID_DEV_HIP_MOVE;
   m.cmd_seq = seq;
@@ -463,18 +634,30 @@ void Controller::start_reflex_sit(bool backoff_allowed, int dir) {
   sit_.t = now_;
   sit_.backoff_dir = backoff_allowed ? dir : 0;
   sit_.row = dir > 0 ? 1 : 0;  // a forward back-off means the stern row triggered
-  wmode_ = WheelMode::Brake;
+  if (wmode_ == WheelMode::Backoff) wmode_ = WheelMode::Brake;
+  brake(StopKind::Emergency);  // 13.1 step 1: an emergency stop
+  if (sit_.backoff_dir) estop_wheels_ = true;  // the back-off is part of the emergency stop (8.1)
   seg_active_[HL] = seg_active_[HR] = false;
 }
 
-void Controller::start_neck_rest() {
-  if (held_) { neck_rest_pending_ = true; return; }
+void Controller::start_neck_return(uint8_t jmask) {
+  owned_posture_ = 0;  // a command or reflex that moves N1..H3 ends the reported spine-owned posture
+  if (held_) {
+    neck_rest_pending_ = true;
+    neck_rest_pending_mask_ |= jmask;
+    return;
+  }
   neck_rest_ = true;
-  neck_rest_pending_ = false;
+  neck_rest_mask_ |= jmask;
   int32_t t[kJoints] = {};
   for (int j = 0; j < 6; ++j) t[j] = lim::k_neck_rest_cdeg[j];
-  plan_joints(kResCore, t, 0, false, 0);
-  tuck_ = false;
+  plan_joints(jmask, t, 0, false, 0);  // one straight line, all joints arriving together
+}
+
+void Controller::start_neck_rest() {
+  seq_path_.active = false;
+  knock_soft_ = false;
+  start_neck_return(kResCore);
 }
 
 void Controller::step_reflex_sit() {
@@ -486,8 +669,8 @@ void Controller::step_reflex_sit() {
   if (held_) return;  // hips hold; the sit waits
   const float accel = (float)lim::k_wheel_accel_mm_s2;
   switch (sit_.phase) {
-    case 0:  // brake
-      wmode_ = WheelMode::Brake;
+    case 0:  // brake (emergency)
+      if (wmode_ != WheelMode::Brake && wmode_ != WheelMode::Idle) brake(StopKind::Emergency);
       if (v_c_ == 0 && w_c_ == 0) {
         sit_.phase = sit_.backoff_dir ? 1 : 2;
         sit_.backoff_done = 0;
@@ -501,7 +684,7 @@ void Controller::step_reflex_sit() {
       if (!(cliff_row_bits_ & trig_row) || (cliff_row_bits_ & other)) rem = 0;
       float cur = fabsf_(v_c_);
       float nx = trap_next(cur, (float)lim::k_wheel_speed_rev_mm_s, accel, (float)lim::k_wheel_brake_mm_s2, rem, kDt);
-      ramp_wheels((float)sit_.backoff_dir * nx, 0, accel);
+      ramp_wheels((float)sit_.backoff_dir * nx, 0, rem <= 0 ? (float)lim::k_wheel_brake_mm_s2 : accel);
       sit_.backoff_done += fabsf_(v_c_) * kDt;
       if (rem <= 0 && v_c_ == 0) { sit_.phase = 2; wmode_ = WheelMode::Idle; }
       break;
@@ -531,7 +714,7 @@ void Controller::step_reflex_sit() {
 void Controller::step_motion(int mi) {
   Motion& m = mot_[mi];
   const float accel = (float)lim::k_wheel_accel_mm_s2;
-  const float brake = (float)lim::k_wheel_brake_mm_s2;
+  const float brake_r = (float)lim::k_wheel_brake_mm_s2;
   switch (m.type) {
     case MotionType::Joint: {
       if (m.phase == 0 && expired(now_, m.t_end) && joints_at_targets(m.mask)) {
@@ -590,12 +773,22 @@ void Controller::step_motion(int mi) {
         bool arrived = m.type == MotionType::Posture ? hips_at(m.hip_target)
                                                      : joints_at_targets(kJHips);
         if (arrived) {
-          if (wmode_ == WheelMode::Comp) wmode_ = WheelMode::Brake;
+          if (wmode_ == WheelMode::Comp) brake(StopKind::Settle);
           m.phase = 0xFF;
           end_resources(mi, m.mask, reason::DONE);
         }
+      } else if (m.phase == kPhNeckRet) {
+        if (!neck_rest_ && !neck_rest_pending_) {
+          bool seated = id_.body_type != body_type::GLIDE || !out_.motor_enable;
+          if (seated) {
+            m.phase = 0xFF;
+            end_resources(mi, m.mask, reason::DONE);
+          } else {
+            m.phase = kPhSitBrake;
+          }
+        }
       } else if (m.phase == kPhSitBrake) {
-        if (wmode_ != WheelMode::Idle) wmode_ = WheelMode::Brake;
+        if (wmode_ != WheelMode::Idle) brake(StopKind::Planned);
         if (v_c_ == 0 && w_c_ == 0) {
           m.phase = kPhSitHips;
           int32_t t[kJoints] = {};
@@ -609,30 +802,32 @@ void Controller::step_motion(int mi) {
       } else if (m.phase == kPhSitMe) {
         if (now_ - m.phase_t >= (uint32_t)lim::k_motor_enable_off_after_sit_ms) {
           me_cmd_ = false;
-          if (m.pose == pose::TUCK) {
-            m.phase = kPhTuckNeck;
-            int32_t t[kJoints] = {};
-            for (int j = 0; j < 6; ++j) t[j] = lim::k_tuck_cdeg[j];
-            plan_joints(kResNeckHead, t, 0, false, 0);
+          if (owned_pose(m.pose)) {
+            m.phase = kPhOwnedPath;
+            int32_t to[5];
+            for (int j = 0; j < 5; ++j) to[j] = owned_pose_cdeg(m.pose)[j];
+            path_start(seq_path_, to, true, kResNeckHead);
+            owned_path_ = m.pose;
           } else {
-            m.phase = 0xFF;
+            m.phase = 0xFF;  // I-2: the sit ends in the tick MOTOR_ENABLE goes low
             end_resources(mi, m.mask, reason::DONE);
           }
         }
-      } else if (m.phase == kPhTuckNeck) {
-        if (joints_at_targets(kResNeckHead)) {
+      } else if (m.phase == kPhOwnedPath) {
+        if (path_step(seq_path_)) {
           m.phase = 0xFF;
-          tuck_ = true;
+          owned_posture_ = m.pose;
           end_resources(mi, m.mask, reason::DONE);
         }
       }
       break;
     }
     case MotionType::WheelMove: {
+      if (m.ending) break;  // planned stop: step_wheels brakes, motion_step reports it at rest
       if (m.phase == 0) {  // turn in place
         float ycap = minf(m.yaw_cap_req, wheel_yaw_cap_dps()) * kDegToRad * kTrack * 0.5f;
         float cur = fabsf_(w_c_);
-        float nx = trap_next(cur, ycap, accel, brake, m.turn_total - m.s_done, kDt);
+        float nx = trap_next(cur, ycap, accel, brake_r, m.turn_total - m.s_done, kDt);
         w_c_ = (float)m.turn_sign * nx;
         v_c_ = 0;
         m.s_done += nx * kDt;
@@ -640,7 +835,7 @@ void Controller::step_motion(int mi) {
       } else if (m.phase == 1) {  // straight
         float vcap = minf(m.v_cap_req, m.dist_sign < 0 ? wheel_v_cap_rev() : wheel_v_cap_fwd());
         float cur = fabsf_(v_c_);
-        float nx = trap_next(cur, vcap, accel, brake, m.dist_total - m.s_done, kDt);
+        float nx = trap_next(cur, vcap, accel, brake_r, m.dist_total - m.s_done, kDt);
         v_c_ = (float)m.dist_sign * nx;
         w_c_ = 0;
         m.s_done += nx * kDt;
@@ -653,38 +848,85 @@ void Controller::step_motion(int mi) {
       break;
     }
     case MotionType::WheelVel: {
+      if (m.ending) break;
+      const float cap_mm = (float)lim::k_travel_per_command_mm;
+      if (!m.capping) {
+        // I-4: start slowing when the path plus the distance needed to stop at wheel_accel reaches the
+        // cap (with two ticks of margin for the discrete steps), so the robot rests at or under it.
+        float v = fabsf_(v_c_);
+        if (m.path + v * v / (2.0f * accel) + 2.0f * v * kDt >= cap_mm) m.capping = true;
+      }
+      if (m.capping) {
+        ramp_wheels(0, 0, accel);
+        if (v_c_ == 0 && w_c_ == 0) {
+          end_resources(mi, m.mask, reason::TRAVEL_CAP);  // R7 at rest; leases stay
+          wmode_ = WheelMode::Idle;
+        }
+        break;
+      }
       float vmax = wheel_v_cap_fwd(), vmin = -wheel_v_cap_rev();
       float dmax = wheel_yaw_cap_dps() * kDegToRad * kTrack * 0.5f;
       float tv = clampf(m.v_set, vmin, vmax), td = clampf(m.w_set, -dmax, dmax);
       bool over = v_c_ > vmax + 0.01f || v_c_ < vmin - 0.01f || fabsf_(w_c_) > dmax + 0.01f;
-      ramp_wheels(tv, td, over ? brake : accel);
-      if (m.path >= (float)lim::k_travel_per_command_mm) {
-        abort(kResWheels, reason::TRAVEL_CAP, false);  // R7: brake and wait
-      }
+      ramp_wheels(tv, td, over ? brake_r : accel);
       break;
     }
     case MotionType::Knock: {
-      if (!joints_at_targets(kResNeckHead)) break;
-      int32_t t[kJoints] = {};
-      for (int j = 0; j < 6; ++j) t[j] = (int32_t)cmd_[j];
-      uint32_t half = (uint32_t)lim::k_knock_tap_period_ms / 2;
-      if (m.phase == kKnApproach || m.phase == kKnUp) {
-        if (m.phase == kKnUp) ++m.taps_done;
-        if (m.taps_done < m.taps) {
-          t[1] = lim::k_knock_cdeg[1];
-          plan_joints(1u << 1, t, half, false, 0);
-          m.phase = kKnDown;
-        } else {
-          for (int j = 0; j < 6; ++j) t[j] = lim::k_neck_rest_cdeg[j];
-          plan_joints(kResNeckHead, t, 0, false, 0);
-          m.phase = kKnReturn;
+      const int32_t n1_max = lim::k_env_n1_max_cdeg;
+      const int32_t approach_n1 = lim::k_pose_knock_cdeg[0] - lim::k_knock_approach_cdeg;
+      auto lift = [&]() {
+        knock_soft_ = false;
+        int32_t t[kJoints] = {};
+        t[0] = approach_n1;
+        plan_joints(1u << 0, t, 0, false, 0);  // at the normal cap, with the normal torque cap
+        ++m.taps_done;
+        m.phase = kKnLift;
+      };
+      auto final_approach = [&]() {
+        knock_soft_ = true;  // N1 torque cap knock_n1_torque_permille
+        m.contact = false;
+        int32_t t[kJoints] = {};
+        t[0] = n1_max;
+        plan_joints(1u << 0, t, 0, true, (float)lim::k_knock_approach_dps * 100.0f);
+        m.phase = kKnFinal;
+      };
+      if (m.phase == kKnApproach) {
+        if (path_step(seq_path_)) final_approach();
+      } else if (m.phase == kKnFinal) {
+        // Contact: N1's measured position lags its command by knock_contact_lag_cdeg. The host build's
+        // ideal plant never lags: contact is taken when the command reaches the knock pose (18.4).
+        bool contact = (float)cmd_[0] - (float)in_.servo_pos_cdeg[0] >= (float)lim::k_knock_contact_lag_cdeg;
+        if (cfg_.host_build && cmd_[0] >= (float)lim::k_pose_knock_cdeg[0] - 0.5f) contact = true;
+        if (contact) {
+          ++m.contacts;
+          int32_t to = (int32_t)lroundf(cmd_[0]) + lim::k_knock_press_cdeg;
+          if (to > n1_max) to = n1_max;
+          int32_t t[kJoints] = {};
+          t[0] = to;
+          plan_joints(1u << 0, t, 0, true, (float)lim::k_knock_approach_dps * 100.0f);
+          m.phase = kKnPress;
+        } else if (cmd_[0] >= (float)n1_max - 0.5f) {
+          m.missed = true;  // reached 73.00 deg with no contact: no further taps
+          lift();
         }
-      } else if (m.phase == kKnDown) {
-        t[1] = lim::k_knock_cdeg[1] - lim::k_knock_lift_cdeg;
-        plan_joints(1u << 1, t, half, false, 0);
-        m.phase = kKnUp;
+      } else if (m.phase == kKnPress) {
+        if (joints_at_targets(1u << 0)) lift();
+      } else if (m.phase == kKnLift) {
+        if (joints_at_targets(1u << 0)) {
+          if (m.taps_done < m.taps && !m.missed) {
+            final_approach();
+          } else {
+            int32_t to[5];
+            for (int j = 0; j < 5; ++j) to[j] = lim::k_pose_rest_cdeg[j];
+            path_start(seq_path_, to, false, kResNeckHead);
+            m.phase = kKnReturn;
+          }
+        }
       } else if (m.phase == kKnReturn) {
-        end_resources(mi, m.mask, reason::DONE);
+        if (path_step(seq_path_)) {
+          owned_path_ = 0;
+          end_resources(mi, m.mask, reason::DONE);
+        }
       }
       break;
     }
@@ -697,12 +939,37 @@ void Controller::motion_step() {
   for (int mi = 0; mi < 8; ++mi)
     if (mot_[mi].used) step_motion(mi);
   step_reflex_sit();
-  if (neck_rest_pending_ && !held_) start_neck_rest();
-  if (neck_rest_ && !held_ && joints_at_targets(kResCore)) neck_rest_ = false;
-  if (held_ && neck_rest_) { neck_rest_ = false; neck_rest_pending_ = true; }
+  if (neck_rest_pending_ && !held_) {
+    neck_rest_pending_ = false;
+    uint8_t m = neck_rest_pending_mask_;
+    neck_rest_pending_mask_ = 0;
+    if (m) start_neck_return(m);
+  }
+  if (neck_rest_ && !held_ && joints_at_targets(neck_rest_mask_)) {
+    neck_rest_ = false;
+    if ((neck_rest_mask_ & kResNeckHead) == kResNeckHead) owned_path_ = 0;
+    neck_rest_mask_ = 0;
+  }
+  if (held_ && neck_rest_) {
+    neck_rest_ = false;
+    neck_rest_pending_ = true;
+    neck_rest_pending_mask_ |= neck_rest_mask_;
+    neck_rest_mask_ = 0;
+  }
+  float prev[5];
+  for (int j = 0; j < 5; ++j) prev[j] = cmd_[j];
   step_joints();
-  if (wmode_ == WheelMode::Backoff && !sit_.running) wmode_ = WheelMode::Brake;
+  envelope_guard(prev);
+  if (wmode_ == WheelMode::Backoff && !sit_.running) brake(StopKind::Emergency);
   step_wheels();
+  // Planned stops: MOTION_END when the wheels are at rest.
+  if (v_c_ == 0 && w_c_ == 0)
+    for (int mi = 0; mi < 8; ++mi)
+      if (mot_[mi].used && mot_[mi].ending) finish_wheels(mi);
+  // An emergency stop lasts until the wheels are at rest, including the cliff back-off (8.1).
+  if (estop_wheels_ && v_c_ == 0 && w_c_ == 0 && wmode_ != WheelMode::Backoff && !(sit_.running && sit_.phase <= 1))
+    estop_wheels_ = false;
+  if (!out_.motor_enable || held_) estop_wheels_ = estop_wheels_ && (v_c_ != 0 || w_c_ != 0);
   if (owner_[6] >= 0 || owner_[7] >= 0 || sit_.running) last_hw_motion_ = now_;
 }
 
@@ -730,6 +997,8 @@ void Controller::output_guard() {
     uint16_t tc = L.torque_cap_permille;
     if (j >= 6 && hip_vel_ < -0.5f) tc = L.torque_cap_retract_permille;  // hips retracting
     if (held_ && j < 2) tc = (uint16_t)lim::k_neck_soft_torque_permille;  // R14: neck soft
+    if (knock_soft_ && j == 0 && tc > (uint16_t)lim::k_knock_n1_torque_permille)
+      tc = (uint16_t)lim::k_knock_n1_torque_permille;  // 8.7: final approach and press
     out_.torque_cap_permille[j] = tc;
   }
   // Wheels: centre speed and yaw rate inside the table caps, rim acceleration inside the brake rate.

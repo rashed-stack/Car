@@ -207,6 +207,7 @@ JL_FIELDS = ["min_cdeg", "max_cdeg", "speed_cap_dps", "torque_cap_permille", "to
 
 
 def limits_crc32(cat, lim, glide):
+    """CRC-32 over JOINT_LIMITS x 8, MOTION_LIMITS and SAFETY_LIMITS (PROTOCOL.md 9.3, 308 bytes)."""
     msgs = {m["name"]: m for m in cat["messages"]}
     blob = b""
     for j in lim["joints"]:
@@ -219,11 +220,55 @@ def limits_crc32(cat, lim, glide):
             else:
                 v = j[f["name"]] if present else 0
             blob += struct.pack(FMT[f["type"]], v)
-    for f in msgs["MOTION_LIMITS"]["fields"]:
-        v = lim["motion"][f["name"]]
-        for x in (v if isinstance(v, list) else [v]):
-            blob += struct.pack(FMT[f["type"]], x)
-    return zlib.crc32(blob) & 0xFFFFFFFF
+    for blk, mname in (("motion", "MOTION_LIMITS"), ("safety", "SAFETY_LIMITS")):
+        for f in msgs[mname]["fields"]:
+            v = lim[blk][f["name"]]
+            vals = v if isinstance(v, list) else [v]
+            assert len(vals) == f.get("count", 1), "%s.%s: %d values" % (blk, f["name"], len(vals))
+            for x in vals:
+                blob += struct.pack(FMT[f["type"]], x)
+    return zlib.crc32(blob) & 0xFFFFFFFF, len(blob)
+
+
+def spec_checks(lim, spec):
+    """Numbers the firmware relies on, compared with design/spec.json itself (revision B). The build
+    stops if limits.json and the spec disagree, so a stale limit table cannot be compiled in."""
+    sl = spec["safety_limits"]
+    w = sl["wheels"]
+    m = lim["motion"]
+    s = lim["safety"]
+    pairs = [
+        ("wheel_speed_fwd_mm_s", m["wheel_speed_fwd_mm_s"], round(w["speed_m_s"] * 1000)),
+        ("wheel_speed_fwd_confirmed_mm_s", m["wheel_speed_fwd_confirmed_mm_s"], round(w["speed_floor_confirmed_m_s"] * 1000)),
+        ("wheel_speed_rev_mm_s", m["wheel_speed_rev_mm_s"], round(w["reverse_m_s"] * 1000)),
+        ("wheel_brake_mm_s2", m["wheel_brake_mm_s2"], round(w["brake_m_s2"] * 1000)),
+        ("wheel_accel_mm_s2", m["wheel_accel_mm_s2"], round(w["accel_m_s2"] * 1000)),
+        ("yaw_rate_dps", m["yaw_rate_dps"], round(w["yaw_rate_deg_s"])),
+        ("planned_stop_ramp_ms", s["planned_stop_ramp_ms"], round(w["planned_stop_ramp_s"] * 1000)),
+        ("floor_frames", s["floor_frames"], w["floor_confirmation"]["consecutive_frames"]),
+        ("floor_frame_age_max_ms", s["floor_frame_age_max_ms"], w["floor_confirmation"]["max_frame_age_ms"]),
+        ("floor_tolerance_mm", s["floor_tolerance_mm"], w["floor_confirmation"]["tolerance_mm"]),
+        ("floor_tolerance_permille", s["floor_tolerance_permille"], round(w["floor_confirmation"]["tolerance_fraction"] * 1000)),
+        ("cliff_confirm_readings", s["cliff_confirm_readings"], sl["cliff"]["confirm_readings"]),
+        ("cliff_sample_period_ms", s["cliff_sample_period_ms"], sl["cliff"]["sensor_sample_period_ms"]),
+        ("slope_stop_cdeg", s["slope_stop_cdeg"], round(sl["slope"]["stop_and_sit_deg"] * 100)),
+        ("slope_persist_ms", s["slope_persist_ms"], sl["slope"]["persistence_ms"]),
+        ("hip_reflex_sit_dps", s["hip_reflex_sit_dps"], sl["posture"]["reflex_sit_rate_deg_s"]),
+        ("hip_pose_rate_cdps", s["hip_pose_rate_cdps"], round(sl["posture"]["posture_rate_deg_s"] * 100)),
+        ("knock_approach_dps", s["knock_approach_dps"], sl["knock"]["final_approach_n1_deg_s"]),
+        ("knock_press_cdeg", s["knock_press_cdeg"], round(sl["knock"]["press_past_contact_deg"] * 100)),
+        ("knock_taps_max", m["knock_taps_max"], sl["knock"]["taps_max"]),
+        ("brain_lost_sit_ms", m["brain_lost_sit_ms"], sl["brain_heartbeat"]["sit_budget_ms"]["deadline"]),
+        ("env_n1_max_cdeg", s["env_n1_max_cdeg"], round(sl["neck_head_keepout"]["envelope_deg"]["N1"][1] * 100)),
+        ("env_n2_min_cdeg", s["env_n2_min_cdeg"], round(sl["neck_head_keepout"]["envelope_deg"]["N2"][0] * 100)),
+        ("env_n2_max_cdeg", s["env_n2_max_cdeg"], round(sl["neck_head_keepout"]["envelope_deg"]["N2"][1] * 100)),
+        ("env_n1_n2_sum_max_cdeg", s["env_n1_n2_sum_max_cdeg"], round(sl["neck_head_keepout"]["envelope_deg"]["N1_plus_N2_max"] * 100)),
+    ]
+    out = []
+    for name, have, want in pairs:
+        assert have == want, "limits.json %s = %r but design/spec.json says %r" % (name, have, want)
+        out.append("constexpr int32_t kSpec_%s = %d;  // read from design/spec.json" % (name, want))
+    return out
 
 
 def gen_limits(cat, lim, spec):
@@ -251,12 +296,25 @@ def gen_limits(cat, lim, spec):
     for blk in ("link", "reflex"):
         for k, v in lim[blk].items():
             h.append("constexpr int32_t k_%s = %d;  // %s.%s" % (k, v, blk, k))
+    # Revision B safety block (also sent as SAFETY_LIMITS): scalars, and the five-joint pose arrays.
+    for k, v in lim["safety"].items():
+        if isinstance(v, list):
+            h.append("constexpr int16_t k_%s[%d] = {%s};  // safety.%s (N1 N2 H1 H2 H3)" % (k, len(v), ", ".join(str(x) for x in v), k))
+        else:
+            h.append("constexpr int32_t k_%s = %d;  // safety.%s" % (k, v, k))
+    ic = lim["identity_chip"]
+    h.append("// Identity memory layout (PROTOCOL.md 17.1), from limits.json identity_chip.")
+    h.append("constexpr uint8_t k_id_i2c_address = %d;" % ic["i2c_address"])
+    h.append("constexpr uint8_t k_id_magic[2] = {%d, %d};" % tuple(ic["magic"]))
+    for k in ("layout_version", "offset_layout_version", "offset_body_type", "offset_hw_rev", "offset_serial",
+              "serial_len", "offset_crc32", "records_from", "header_len"):
+        h.append("constexpr unsigned k_id_%s = %d;" % (k, ic[k]))
+    assert ic["crc32_covers_bytes"] == [0, ic["offset_crc32"] - 1], "identity CRC coverage changed"
     p = lim["poses"]
     for k, v in p["hips"].items():
         h.append("constexpr int32_t k_hip_%s = %d;" % (k, v))
-    for k in ("neck_rest_cdeg", "tuck_cdeg", "knock_cdeg"):
+    for k in ("neck_rest_cdeg", "tuck_cdeg", "knock_cdeg", "preen_left_cdeg", "preen_right_cdeg"):
         h.append("constexpr int16_t k_%s[6] = {%s};" % (k, ", ".join(str(x) for x in p[k])))
-    h.append("constexpr int32_t k_knock_lift_cdeg = %d;" % p["knock_lift_cdeg"])
     for k, v in p["body_pitch_cdeg"].items():
         h.append("constexpr int32_t k_body_pitch_%s_cdeg = %d;" % (k, v))
     g = lim["bodies"]["glide"]
@@ -267,8 +325,13 @@ def gen_limits(cat, lim, spec):
     for k, v in lim["body_types"].items():
         h.append("constexpr uint8_t k_body_%s = %d;" % (k, v))
     h.append("// Computed by the generator with zlib.crc32, independently of the firmware's own CRC code.")
-    h.append("constexpr uint32_t kExpectedCrcGlide = 0x%08X;" % limits_crc32(cat, lim, True))
-    h.append("constexpr uint32_t kExpectedCrcNoHips = 0x%08X;" % limits_crc32(cat, lim, False))
+    cg, ng = limits_crc32(cat, lim, True)
+    cn, nn = limits_crc32(cat, lim, False)
+    assert ng == nn == 308, "limits_crc32 must cover 308 bytes (PROTOCOL.md 9.3), got %d" % ng
+    h.append("constexpr uint32_t kExpectedCrcGlide = 0x%08X;" % cg)
+    h.append("constexpr uint32_t kExpectedCrcNoHips = 0x%08X;" % cn)
+    h.append("constexpr unsigned kLimitsCrcBytes = %d;" % ng)
+    h += spec_checks(lim, spec)
     h.append("}}  // namespace risha::lim")
     return "\n".join(h) + "\n"
 
@@ -349,6 +412,50 @@ def gen_vectors(cat, vec):
                " const StreamExpect* expect; unsigned nexpect; unsigned pending; };")
     out.append("static const StreamVec kStreams[] = {")
     out += srows
+    out.append("};")
+    # envelope vectors (K9)
+    res = cat["enums"]["result"]
+    erows = []
+    for v in vec["vectors"]:
+        if v["kind"] != "envelope":
+            continue
+        cmdv = v.get("command")
+        if cmdv:
+            cur = v["current_cdeg"]
+            ends = v["ends_cdeg"]
+            tg = cmdv["target_cdeg"]
+            erows.append('  {"%s", {%s}, %d, true, {%s}, {%s}, %s, %d, %d, %d, %d, {%s}, %d, %d},' % (
+                v["name"], ", ".join(str(x) for x in v["point_cdeg"]), v["violation"],
+                ", ".join(str(x) for x in cur), ", ".join(str(x) for x in ends),
+                "true" if v["jumper"] else "false", cmdv["mask"], cmdv["flags"], cmdv["duration_ms"], cmdv["ttl_ms"],
+                ", ".join(str(x) for x in tg), res[v["expect_result"]], v["expect_detail"]))
+        else:
+            erows.append('  {"%s", {%s}, %d, false, {0}, {0}, false, 0, 0, 0, 0, {0}, 0, 0},' % (
+                v["name"], ", ".join(str(x) for x in v["point_cdeg"]), v["violation"]))
+    out.append("struct EnvVec { const char* name; int32_t point[5]; uint16_t violation; bool has_cmd; int32_t current[5];"
+               " int32_t ends[5]; bool jumper; uint8_t mask; uint8_t flags; uint16_t duration_ms; uint8_t ttl_ms;"
+               " int16_t target[6]; int expect_result; int expect_detail; };")
+    out.append("static const EnvVec kEnvVectors[] = {")
+    out += erows
+    out.append("};")
+    # identity vectors (K10)
+    st = cat["enums"]["identity_status"]
+    irows = []
+    for i, v in enumerate(vec["vectors"]):
+        if v["kind"] != "identity":
+            continue
+        img = bytes.fromhex(v["image_hex"]) if v["image_hex"] is not None else None
+        if img is not None:
+            out.append("static const uint8_t kI%d_img[] = {%s};" % (i, ", ".join("0x%02X" % b for b in img)))
+        e = v["expect"]
+        irows.append('  {"%s", %s, %s, %s, %d, %d, %d, %d, {%s}},' % (
+            v["name"], "true" if v["present"] else "false", "true" if img is not None else "false",
+            ("kI%d_img" % i) if img is not None else "nullptr", len(img) if img is not None else 0,
+            st[v["expect_status_name"]], e["body_type"], e["body_hw_rev"], ", ".join(str(x) for x in e["body_serial"])))
+    out.append("struct IdVec { const char* name; bool present; bool answered; const uint8_t* img; unsigned n;"
+               " int status; int body_type; int hw_rev; uint8_t serial[8]; };")
+    out.append("static const IdVec kIdVectors[] = {")
+    out += irows
     out.append("};")
     return "\n".join(out) + "\n"
 

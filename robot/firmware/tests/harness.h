@@ -82,12 +82,12 @@ class Rig {
         if (detail) *detail = (int)r.v[2];
         return (int)r.v[1];
       }
-      if (r.id >= 0x81 && r.id <= 0x84) { if (detail) *detail = 0; return r.id == risha::msg::ID_HELLO_ACK ? (int)r.v[0] : 0; }
+      if (r.id >= 0x81 && r.id <= 0x85) { if (detail) *detail = 0; return r.id == risha::msg::ID_HELLO_ACK ? (int)r.v[0] : 0; }
     }
     if (detail) *detail = -1;
     return -1;
   }
-  int hello(uint8_t major = 1);
+  int hello(uint8_t major = risha::msg::kProtoMajor);
   int lease(uint8_t mask, uint16_t ms = 2000);
   void stop_heartbeat() { hb_running = false; }
   void clear() { rx.clear(); }
@@ -104,6 +104,7 @@ class Rig {
   risha::Outputs prev_{};
   bool have_prev_ = false;
   uint8_t prev_thermal_ = 0;
+  bool prev_reflex_sit_ = false;
   void check_outputs();
 };
 

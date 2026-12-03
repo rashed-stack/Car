@@ -2,7 +2,10 @@
 import copy
 import json
 import os
+import random
 import re
+import struct
+import zlib
 
 import pytest
 
@@ -11,7 +14,7 @@ import gen_messages
 import gen_vectors
 import ref_codec as rc
 
-from conftest import PROSE, ROOT, SPEC
+from conftest import ROOT, SPEC
 
 
 # ------------------------------------------------------------- files are up to date
@@ -23,8 +26,8 @@ def test_generated_files_are_up_to_date():
 
 
 def test_generators_are_deterministic(spec, limits):
-    a = gen_limits.render(gen_limits.build(copy.deepcopy(spec), PROSE))
-    b = gen_limits.render(gen_limits.build(copy.deepcopy(spec), PROSE))
+    a = gen_limits.render(gen_limits.build(copy.deepcopy(spec)))
+    b = gen_limits.render(gen_limits.build(copy.deepcopy(spec)))
     assert a == b
     assert gen_messages.render(gen_messages.build(limits)) == gen_messages.render(gen_messages.build(limits))
     assert gen_vectors.render(gen_vectors.build(limits)) == gen_vectors.render(gen_vectors.build(limits))
@@ -69,17 +72,17 @@ def test_motion_limits_match_spec(spec, limits):
     assert m["idle_sit_s"] == 20
     w = sl["wheels"]
     assert m["wheel_speed_fwd_mm_s"] == round(w["speed_m_s"] * 1000) == 200
-    assert m["wheel_speed_fwd_confirmed_mm_s"] == round(w["speed_floor_confirmed_m_s"] * 1000) == 350
-    assert m["wheel_speed_rev_mm_s"] == round(w["reverse_m_s"] * 1000) == 100
+    assert m["wheel_speed_fwd_confirmed_mm_s"] == round(w["speed_floor_confirmed_m_s"] * 1000) == 250
+    assert m["wheel_speed_rev_mm_s"] == round(w["reverse_m_s"] * 1000) == 50
     assert m["wheel_accel_mm_s2"] == round(w["accel_m_s2"] * 1000) == 600
     assert m["wheel_brake_mm_s2"] == round(w["brake_m_s2"] * 1000) == 2000
-    assert m["yaw_rate_dps"] == w["yaw_rate_deg_s"] == 90
+    assert m["yaw_rate_dps"] == w["yaw_rate_deg_s"] == 65
     assert m["travel_per_command_mm"] == round(w["travel_per_command_m"] * 1000) == 1000
     assert m["floor_confirm_mm"] == w["floor_confirm_mm"] == 300
     exp = sl["cliff"]["expected_floor_distance_mm"]
     want = [round((exp[e][p] + sl["cliff"]["drop_beyond_expected_mm"]) * 10)
             for e in ("bow", "stern") for p in ("seated", "standing", "tall")]
-    assert m["cliff_trigger_dmm"] == want == [440, 684, 901, 440, 418, 398]
+    assert m["cliff_trigger_dmm"] == want == [440, 684, 882, 440, 418, 400]
     assert limits["cliff_trigger_order"] == ["bow_sit", "bow_stand", "bow_tall", "stern_sit", "stern_stand", "stern_tall"]
     assert (m["cliff_drop_mm"], m["cliff_persist_ms"], m["cliff_backoff_mm"]) == (20, 10, 20)
     assert (m["tilt_limit_cdeg"], m["tilt_persist_ms"], m["pickup_persist_ms"]) == (1500, 100, 60)
@@ -89,6 +92,7 @@ def test_motion_limits_match_spec(spec, limits):
     assert m["battery_rails_off_mV"] == round(b["rails_off_V"] * 1000) == 9600
     assert m["battery_protect_mV"] == round(b["pack_protection_V"] * 1000) == 9000
     assert m["knock_taps_max"] == 5
+    assert m["thermal_slow_pct"] == 50
 
 
 def test_link_rates_and_bodies(spec, limits):
@@ -101,25 +105,33 @@ def test_link_rates_and_bodies(spec, limits):
     assert spec["undercarriages"]["wade"]["body_type_code"] == "0x02"
     assert limits["bodies"]["glide"]["wheel_radius_um"] == 36000 and limits["bodies"]["glide"]["track_um"] == 144000
     assert limits["poses"]["hips"]["sit_cdeg"] == -1010 and limits["poses"]["hips"]["stand_cdeg"] == 1350
-    # the tall pose of the spec (35.00) is outside the soft range and is clamped; this is reported, not hidden
-    assert limits["poses"]["hips"]["tall_cdeg"] == 3300 and limits["poses"]["hips"]["spec_tall_cdeg"] == 3500
-    assert any("tall" in s for s in limits["spec_inconsistencies"])
-    assert limits["poses"]["body_pitch_cdeg"] == {"sit": 0, "stand": 700, "tall": 1330}
+    # revision B moved the tall pose to 33.00, inside the soft range: nothing is clamped and nothing is reported
+    assert limits["poses"]["hips"]["tall_cdeg"] == 3300 and limits["poses"]["hips"]["spec_tall_cdeg"] == 3300
+    assert limits["spec_inconsistencies"] == []
+    assert limits["poses"]["body_pitch_cdeg"] == {"sit": 0, "stand": 701, "tall": 1276}
     assert limits["wheel_modes"]["forward"]["speed_mm_s"] == 200
-    assert limits["wheel_modes"]["forward_floor_confirmed"]["speed_mm_s"] == 350
-    assert limits["wheel_modes"]["reverse"]["speed_mm_s"] == 100
+    assert limits["wheel_modes"]["forward_floor_confirmed"]["speed_mm_s"] == 250
+    assert limits["wheel_modes"]["reverse"]["speed_mm_s"] == 50
+    for mode in ("forward", "forward_floor_confirmed", "reverse"):
+        assert limits["wheel_modes"][mode]["yaw_rate_dps"] == 65
     for mode in ("forward", "forward_floor_confirmed", "reverse"):
         assert limits["wheel_modes"][mode]["accel_mm_s2"] == 600 and limits["wheel_modes"][mode]["brake_mm_s2"] == 2000
 
 
-def test_reflex_sit_fits_the_brain_lost_deadline(limits):
-    r, m, hips = limits["reflex"], limits["motion"], limits["poses"]["hips"]
+def test_reflex_sit_fits_the_brain_lost_deadline(spec, limits):
+    r, m, s, hips = limits["reflex"], limits["motion"], limits["safety"], limits["poses"]["hips"]
     brake_ms = m["wheel_speed_fwd_confirmed_mm_s"] * 1000.0 / m["wheel_brake_mm_s2"]
-    sit_ms = (hips["tall_cdeg"] - hips["sit_cdeg"]) * 10.0 / r["hip_reflex_sit_dps"]
-    assert round(brake_ms + sit_ms) == r["worst_case_reflex_sit_ms"] <= m["brain_lost_sit_ms"]
-    assert r["hip_reflex_sit_dps"] <= limits["joints"][6]["speed_cap_dps"]
-    assert r["hip_pose_rate_cdps"] == round((hips["stand_cdeg"] - hips["sit_cdeg"]) * 1000 / r["sit_stand_ms"]) == 2950
-    assert r["hip_pose_rate_cdps"] <= limits["joints"][6]["speed_cap_dps"] * 100
+    sit_ms = (hips["tall_cdeg"] - hips["sit_cdeg"]) * 10.0 / s["hip_reflex_sit_dps"]
+    assert round(brake_ms) == 125 and round(sit_ms) == 958
+    assert round(brake_ms) + round(sit_ms) == r["worst_case_reflex_sit_hips_ms"] == 1083
+    total = r["worst_case_reflex_sit_hips_ms"] + r["motor_enable_off_after_sit_ms"]
+    assert total == r["worst_case_reflex_sit_ms"] == 1283 <= m["brain_lost_sit_ms"]
+    assert spec["safety_limits"]["brain_heartbeat"]["sit_budget_ms"]["total"] == total
+    # the reflex sit runs at 45 deg/s, which is under the 60 deg/s hip cap
+    assert s["hip_reflex_sit_dps"] == spec["safety_limits"]["brain_heartbeat"]["reflex_sit_rate_deg_s"] == 45
+    assert s["hip_reflex_sit_dps"] <= limits["joints"][6]["speed_cap_dps"] == 60
+    assert s["hip_pose_rate_cdps"] == round((hips["stand_cdeg"] - hips["sit_cdeg"]) * 1000 / s["sit_stand_ms"]) == 2950
+    assert s["hip_pose_rate_cdps"] <= limits["joints"][6]["speed_cap_dps"] * 100
 
 
 def test_every_decision_names_a_real_key(limits):
@@ -142,7 +154,7 @@ def test_all_limit_values_are_integers(limits):
                 walk(v, "%s[%d]" % (path, i))
         else:
             assert not isinstance(o, float), path
-    for key in ("joints", "poses", "motion", "link", "reflex", "wheel_modes"):
+    for key in ("joints", "poses", "motion", "link", "reflex", "wheel_modes", "safety"):
         walk(limits[key], key)
 
 
@@ -151,7 +163,7 @@ def test_spec_changes_flow_through_at_run_time(spec):
     s["safety_limits"]["wheels"]["speed_m_s"] = 0.15
     s["safety_limits"]["command_expiry"]["spine_frame_ms"] = 200
     s["safety_limits"]["joint_speed_deg_s"]["H1"] = 250
-    lim = gen_limits.build(s, PROSE)
+    lim = gen_limits.build(s)
     assert lim["motion"]["wheel_speed_fwd_mm_s"] == 150
     assert lim["motion"]["intent_ttl_max_ms"] == 200
     assert lim["joints"][2]["speed_cap_dps"] == 250
@@ -165,15 +177,15 @@ def test_generator_fails_loudly_when_a_spec_sentence_changes(spec):
     s = copy.deepcopy(spec)
     s["safety_limits"]["tilt"] = "Too much tilt: stop and sit"
     with pytest.raises(gen_limits.SpecError):
-        gen_limits.build(s, PROSE)
+        gen_limits.build(s)
     s = copy.deepcopy(spec)
     s["safety_limits"]["wheels"]["speed_m_s"] = 0.2004      # not a whole number of mm/s
     with pytest.raises(gen_limits.SpecError):
-        gen_limits.build(s, PROSE)
+        gen_limits.build(s)
     s = copy.deepcopy(spec)
     s["safety_limits"]["brain_heartbeat"]["action"] = "Stop wheels; sit within 0.9 s; neck to rest"
     with pytest.raises(gen_limits.SpecError):                # the reflex sit no longer fits the deadline
-        gen_limits.build(s, PROSE)
+        gen_limits.build(s)
 
 
 # --------------------------------------------------------------- messages.json
@@ -281,6 +293,8 @@ def test_vectors_carry_the_real_limits(vectors, limits):
     assert v["motion_limits"]["fields"]["lease_max_ms"] == 2000
     assert v["joint_limits_h1_glide"]["fields"]["speed_cap_dps"] == 300
     assert vectors["counts"]["total"] == len(vectors["vectors"]) >= 60
+    assert dict((k, x) for k, x in v["safety_limits"]["fields"].items() if k != "seq") == rc.safety_limits_fields(limits)
+    assert v["hello_ack_glide"]["fields"]["proto_major"] == 2
     assert os.path.getsize(os.path.join(ROOT, "vectors.json")) < 5 * 1024 * 1024
 
 

@@ -1,6 +1,6 @@
 """Sheet 05: Glide undercarriage."""
 import math
-from .draft import Sheet, View, V, S, J, SN, MIN_FONT, BL
+from .draft import Sheet, View, V, S, J, P, SN, MIN_FONT, BL
 from .partview import PARTS, draw_parts, centre
 from .s02_exploded import spaced
 
@@ -41,9 +41,9 @@ def build():
     tv = View("top", 130, 182, k)
     draw_parts(sh, tv, [n for n in glide if n not in ("keel_plate_glide",)])
     lab = [("hub_motor_left", "Hub motor L"), ("swing_arm_left", "Swing arm L"), ("servo_HL_hip_left", "Hip servo HL"),
-           ("battery_L", "L pack 3S1P 54 Wh"), ("battery_hatch", "Battery hatch, left flank"), ("stern_skeg", "Stern skeg"),
+           ("battery_L", "%s %s %g Wh" % (S["power"]["pack_name"], S["power"]["cells"], S["power"]["capacity_Wh"])), ("battery_hatch", "Battery hatch, left flank"), ("stern_skeg", "Stern skeg"),
            ("tail_wheel", "Tail wheel"), ("bow_skirt_bumper", "Bow skirt bumper"), ("glide_board", "Glide board"),
-           ("boost_18v_and_motor_switch", "18 V boost, motor switch"), ("belly_contact_board", "Belly contacts"), ("fender_right", "Fender R")]
+           ("boost_18v_and_motor_switch", "18 V boost, floor"), ("belly_contact_board", "Belly contacts"), ("fender_right", "Fender R")]
     pts = []
     for n, t in lab:
         x, y = tv(centre(n))
@@ -66,7 +66,7 @@ def build():
         sh.rect(x - 1.5, y - 3, 3, 6, "acc")
     w1, w2 = tv((wc[0], 72, 0)), tv((wc[0], -72, 0))
     sh.cline(w1[0] - 0, w1[1] + 6, w2[0], w2[1] - 6)
-    sh.dim(w1, w2, tv((112, 0))[0], V('S["stability"]["track_mm"]', "track {}"), "v")
+    sh.dim(w1, w2, w1[0], V('S["stability"]["track_mm"]', "track {}"), "v", ext=False, text_pos="out2")     # on the axle line, clear of the label leaders
     sh.view_label(tv.ox, 244, "GLIDE PLAN (CORE REMOVED)", None)
     # ---- pose overlay 1:4
     kp = 0.25
@@ -82,11 +82,12 @@ def build():
         sh.text(384, yy, t, MIN_FONT)
     sh.view_label(ox, oy + 9, "SIT, STAND AND TALL OVERLAID", "1:4. Rigid pitch about the tail-wheel axle")
     # ---- tables
-    rows = [["Seated (float)", V('J("HL_hip_left")["poses_deg"]["seated_float"]'), "0", V('S["stability"]["belly_clearance_sitting_mm"]', "belly {}")],
-            ["Stand", V('J("HL_hip_left")["poses_deg"]["stand"]'), V('S["stability"]["stand_pitch_deg"]'), V('S["stability"]["ground_clearance_standing_mm"]["stern"]', "stern {}")],
-            ["Tall", V('J("HL_hip_left")["poses_deg"]["tall"]'), V('S["stability"]["tall_pitch_deg"]'), V('S["stability"]["rise_at_collar_mm"]["tall"]', "collar +{}")]]
-    y = sh.table(252, 136, [("Pose", 34, "l"), ("Hip deg", 22, "r"), ("Pitch deg", 24, "r"), ("Clearance / rise mm", 40, "l")], rows,
-                 header=["Pose", "Hip deg", "Pitch deg", "Clearance / rise mm"])
+    SK = 'P("stern_skeg")["clearance_mm"]'
+    rows = [["Seated (float)", V('J("HL_hip_left")["poses_deg"]["seated_float"]'), "0", V('S["stability"]["belly_clearance_sitting_mm"]', "belly {}"), V(SK + '["sitting"]')],
+            ["Stand", V('J("HL_hip_left")["poses_deg"]["stand"]'), V('S["stability"]["stand_pitch_deg"]'), V('S["stability"]["ground_clearance_standing_mm"]["stern"]', "stern {}"), V(SK + '["standing"]')],
+            ["Tall", V('J("HL_hip_left")["poses_deg"]["tall"]'), V('S["stability"]["tall_pitch_deg"]'), V('S["stability"]["rise_at_collar_mm"]["tall"]', "collar +{}"), V(SK + '["tall"]')]]
+    y = sh.table(252, 136, [("Pose", 30, "l"), ("Hip deg", 20, "r"), ("Pitch deg", 22, "r"), ("Clearance / rise mm", 38, "l"), ("Skeg mm", 20, "r")], rows,
+                 header=["Pose", "Hip deg", "Pitch deg", "Clearance / rise mm", "Skeg mm"])
     r = 'S["undercarriages"]["glide"]["day_one_rating"]'
     rows = [["Square edge", V(r + '["square_edge_mm"]', "{} mm")], ["Rounded threshold", V(r + '["rounded_threshold_mm"]', "{} mm")],
             ["With run-up", V(r + '["attempt_with_run_up_mm"]', "{} mm")], ["Slope", V(r + '["slope_deg"]', "{} deg")],
@@ -94,5 +95,7 @@ def build():
             ["Refuses", "; ".join(S["undercarriages"]["glide"]["day_one_rating"]["refuses"])]]
     y = sh.table(252, y + 9, [("Day-one surface rating (estimate)", 46, "l"), ("Value", 108, "l")], rows,
                  header=["Day-one rating (estimate)", "Value"], lead=1.15, pad=0.9)
-    sh.mtext(252, y + 5, "Ratings are estimates from the step table and unverified motor data; measured at gate G1.", 160)
+    y = sh.mtext(252, y + 5, "Ratings are estimates from the step table and unverified motor data; measured at gate G1.", 154)
+    sl = S["safety_limits"]["slope"]
+    sh.mtext(252, y + 1, "Slope rule (revision B): " + (sl["rule"] if isinstance(sl, dict) and "rule" in sl else str(sl)), 154)
     return [sh]

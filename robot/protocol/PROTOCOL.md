@@ -1,4 +1,4 @@
-# Risha spine link, protocol 1.0
+# Risha spine link, protocol 2.0
 
 The wire protocol between the brain (`bodyd`, Python, on the Raspberry Pi) and the safety controller
 ("the spine", C++ on the RP2350). The spine owns every motor and enforces every limit by itself; the
@@ -12,9 +12,12 @@ How to read this document:
 - `limits.json` is normative for every limit and timing number. Numbers quoted here are the values in
   the current `limits.json` (generated from `design/spec.json`); if they ever disagree, `limits.json` wins.
   A name in `code font` such as `heartbeat_lost_ms` is a key in `limits.json` (blocks `motion`, `link`,
-  `reflex`, `poses`).
-- `vectors.json` holds 163 golden frames and streams; `ref_codec.py` is the reference codec.
-- Nothing here has been run on hardware. Section 17 lists what the spec left open and what was decided.
+  `reflex`, `safety`, `poses`).
+- `vectors.json` holds 262 golden frames, streams, envelope cases, identity images and behaviour
+  scenarios; `ref_codec.py` is the reference codec.
+- Nothing here has been run on hardware. Section 17 lists what the spec left open and what was decided;
+  section 19 settles the questions I-1 to I-8 that the integration run raised.
+- Revision B of the design (protocol 2.0) is listed change by change in `CHANGES_REVB.md`.
 
 ## 1. Terms
 
@@ -168,16 +171,16 @@ one that fails names the error. The names are `ref_codec.ERROR_CODES`.
 
 ### 3.6 Worked examples
 
-**HELLO, seq 1, protocol 1.0** (vector `hello_v1_0`):
+**HELLO, seq 1, protocol 2.0** (vector `hello_v2_0`):
 
 | Step | Bytes (hex) |
 |---|---|
-| id, seq, payload (`proto_major` 1, `proto_minor` 0) | `01 01 01 00` |
-| CRC-16 of those four bytes | 0xF675 |
-| Raw frame, CRC low byte first | `01 01 01 00 75 F6` |
-| Cut at the zero: pieces `01 01 01` and `75 F6` | |
-| Stuffed: code 04, piece, code 03, piece | `04 01 01 01 03 75 F6` |
-| On the wire, with delimiter | `04 01 01 01 03 75 F6 00` |
+| id, seq, payload (`proto_major` 2, `proto_minor` 0) | `01 01 02 00` |
+| CRC-16 of those four bytes | 0xA326 |
+| Raw frame, CRC low byte first | `01 01 02 00 26 A3` |
+| Cut at the zero: pieces `01 01 02` and `26 A3` | |
+| Stuffed: code 04, piece, code 03, piece | `04 01 01 02 03 26 A3` |
+| On the wire, with delimiter | `04 01 01 02 03 26 A3 00` |
 
 **LIGHTS, seq 26, everything zero** (vector `lights_off`), to show runs of zeros:
 
@@ -212,18 +215,30 @@ wire `04 80 06 10 01 01 03 12 0C 00`.
 
 ### 5.1 Version rule
 
-The protocol version is `major.minor`, now 1.0. Within one major version a later minor version may
+The protocol version is `major.minor`, now 2.0. Within one major version a later minor version may
 only add message ids, enum values and bits in positions that were unused. It never changes the
 payload of an existing message. Different major versions do not talk to each other.
+
+Why revision B is 2.0 and not 1.1:
+
+1. The payloads of STATE and STATUS changed: `inhibit` grew from u16 to u32 (STATE 47 to 49 bytes,
+   STATUS 48 to 50 bytes), because the new SLOPE bit needed a sixteenth inhibit bit. A minor version
+   may not change an existing payload.
+2. The meaning of an existing field changed: `limits_crc32` now also covers the new SAFETY_LIMITS
+   payload (section 9.3), and the bit number of BOOTING moved from 15 to 16.
+3. Safety: a 1.x spine has no envelope check, no slope rule, a 90 deg/s yaw cap and 350 mm/s speed
+   cap. A brain built for revision B must never drive it as if it had them, and a 1.x brain must not
+   drive a revision B spine whose posture and refusal codes it cannot read. ERR_VERSION (section 5.2)
+   guarantees both; a minor step would have let them talk.
 
 ### 5.2 Exchange
 
 1. The brain raises the brain-alive line, sends one 0x00, then HELLO with the version it implements.
 2. The spine answers within `ack_deadline_ms` = 20 ms:
-   - in BOOT: ACK with result ERR_STATE (section 7.3, check C1);
+   - in BOOT: ACK with result ERR_STATE, detail 0 (section 7.3, check C1);
    - otherwise HELLO_ACK.
-3. The brain repeats HELLO every `hello_retry_ms` = 250 ms until a HELLO_ACK arrives. HELLO is the
-   only command retried without limit.
+3. The brain repeats HELLO every `hello_retry_ms` = 250 ms until a HELLO_ACK arrives, including
+   while it gets ACK ERR_STATE (section 19, I-8). HELLO is the only command retried without limit.
 
 HELLO_ACK always carries the full report, whatever its `result`:
 
@@ -248,7 +263,7 @@ a lost link (section 13, row R17, reason LINK_LOST), then answers and brings the
 reflex sit keeps running; until it ends, commands for the hips and wheels get ERR_BUSY.
 
 After HELLO_ACK OK the brain should read the limits (GET_JOINT_LIMITS for joints 0 to 7, then
-GET_MOTION_LIMITS) and check them against `limits_crc32`.
+GET_MOTION_LIMITS, then GET_SAFETY_LIMITS) and check them against `limits_crc32`.
 
 ## 6. Sequence numbers, acknowledgements, retries
 
@@ -270,7 +285,8 @@ GET_MOTION_LIMITS) and check them against `limits_crc32`.
 ### 6.2 Acknowledgement and retry
 
 - Every command gets exactly one response: the one named in its `response` key (ACK, HELLO_ACK,
-  STATUS, JOINT_LIMITS or MOTION_LIMITS), or an ACK carrying an error result. HEARTBEAT gets none.
+  STATUS, JOINT_LIMITS, MOTION_LIMITS or SAFETY_LIMITS), or an ACK carrying an error result.
+  HEARTBEAT gets none.
 - The spine must put the response in its transmit buffer within `ack_deadline_ms` = 20 ms of
   receiving the command's delimiter. ACK means "accepted, started" or "refused"; it never waits for a
   motion to finish. Completion is reported by an EVENT (section 10.3).
@@ -290,8 +306,8 @@ GET_MOTION_LIMITS) and check them against `limits_crc32`.
 The spine keeps one entry: the id, `seq`, payload and response of the most recent `retry: true`
 command it answered, and the time it arrived. A command is a duplicate when all of these hold:
 
-- its catalogue entry has `retry: true`, and it is not HELLO, GET_STATUS, GET_JOINT_LIMITS or
-  GET_MOTION_LIMITS (those four are always executed afresh);
+- its catalogue entry has `retry: true`, and it is not HELLO, GET_STATUS, GET_JOINT_LIMITS,
+  GET_MOTION_LIMITS or GET_SAFETY_LIMITS (those five are always executed afresh);
 - its id, `seq` and payload bytes are all equal to the entry's;
 - it arrives within `dup_window_ms` = 500 ms of the entry's command.
 
@@ -312,7 +328,7 @@ when the link comes up and when it is lost.
 | 0x13 | ERR_STATE | The command is not accepted in this state | The state (enum `state`) |
 | 0x14 | ERR_INHIBIT | An inhibit condition blocks this command | The inhibit bits that block it |
 | 0x15 | ERR_NO_LEASE | A resource the command needs has no lease | The resources without a lease |
-| 0x16 | ERR_BUSY | A reflex sequence holds a resource the command needs | The resources held |
+| 0x16 | ERR_BUSY | A reflex sequence holds a resource the command needs (C11), or an emergency wheel stop is running (C13) | The resources held; for C13, 0x80 (WHEELS) |
 | 0x17 | ERR_UNSUPPORTED_BODY | The identified body cannot do this | `body_type` |
 | 0x18 | ERR_DEV_ONLY | Needs a development build with the jumper fitted (DEV_HIP_MOVE), or the host build (SIM_INPUT) | 0 |
 | 0x19 | ERR_FAULT_ACTIVE | A latched fault blocks this command; for FAULT_CLEAR, some named faults could not be cleared | The latched fault bits; for FAULT_CLEAR, the named bits still latched |
@@ -321,6 +337,7 @@ when the link comes up and when it is lost.
 | 0x1C | ERR_BAD_LENGTH | Wrong payload length | The payload length received |
 | 0x1D | ERR_UNKNOWN_ID | The id is not a brain-to-spine message | 0 |
 | 0x1E | ERR_INTERNAL | The spine could not process the command | 0 |
+| 0x1F | ERR_OUT_OF_ENVELOPE | JOINT_MOVE: the target, or the present position, is outside the neck and head envelope (C14, section 8.12) | `envelope_violation` bits |
 
 ### 7.2 `detail` for OK_CLAMPED
 
@@ -352,7 +369,9 @@ starts no motion, refreshes no intent and resets no timer.
 | C9 | Motion command in the wrong posture (table below) | ERR_POSTURE |
 | C10 | Motion command and a needed resource has no unexpired lease | ERR_NO_LEASE |
 | C11 | Motion command and a needed resource is held by a reflex sequence | ERR_BUSY |
-| C12 | KNOCK and the floor confirmed ahead by the depth sensor is not available or under `knock_surface_min_mm` = 150 mm | ERR_NO_SURFACE |
+| C12 | KNOCK and the depth sensor does not show a surface at least `knock_surface_min_mm` = 150 mm ahead of the bow and within `knock_reach_tolerance_mm` = 10 mm of the knock pose's reach (section 8.7) | ERR_NO_SURFACE |
+| C13 | An emergency wheel stop is running (section 8.1) and the command is a JOINT_MOVE naming any of N1, N2, H1, H2, H3, a KNOCK, or a POSTURE TUCK, PREEN_LEFT or PREEN_RIGHT | ERR_BUSY, detail 0x80 |
+| C14 | JOINT_MOVE naming any of N1, N2, H1, H2, H3, without DEV_BUILD and DEV_JUMPER both set, and the present commanded point or the new end point is outside the envelope (section 8.12) | ERR_OUT_OF_ENVELOPE |
 
 "Motion command" means JOINT_MOVE, POSTURE, WHEEL_MOVE, WHEEL_VELOCITY, KNOCK and DEV_HIP_MOVE.
 
@@ -360,21 +379,24 @@ starts no motion, refreshes no intent and resets no timer.
 |---|---|---|---|---|---|
 | JOINT_MOVE | The joints in `mask` | The same | no | HELD | any |
 | POSTURE SIT | HIPS, WHEELS | none | no | HELD | any |
-| POSTURE STAND, TALL | HIPS, WHEELS | HIPS, WHEELS | yes | HELD, TILT, BACK_TOUCH, HATCH_OPEN, THERMAL_SIT; BATTERY_LOW unless flag DOCK_APPROACH; ON_PAD unless flag LEAVE_DOCK | any |
-| POSTURE TUCK | HIPS, WHEELS, N1, N2, H1, H2, H3 | N1, N2, H1, H2, H3 | no | HELD | any |
-| WHEEL_MOVE, WHEEL_VELOCITY | WHEELS | WHEELS | yes | HELD, TILT, BACK_TOUCH, HATCH_OPEN, THERMAL_SIT; BATTERY_LOW unless flag DOCK_APPROACH; ON_PAD unless flag LEAVE_DOCK; and by direction: forward (distance > 0 or v > 0) is blocked by CLIFF_BOW and BUMPER; reverse (distance < 0 or v < 0) and any turn (turn or yaw rate not 0) are blocked by CLIFF_STERN | STAND or TALL |
+| POSTURE STAND, TALL | HIPS, WHEELS | HIPS, WHEELS | yes | HELD, TILT, SLOPE, BACK_TOUCH, HATCH_OPEN, THERMAL_SIT; BATTERY_LOW unless flag DOCK_APPROACH; ON_PAD unless flag LEAVE_DOCK | any |
+| POSTURE TUCK, PREEN_LEFT, PREEN_RIGHT | HIPS, WHEELS, N1, N2, H1, H2, H3 | N1, N2, H1, H2, H3 | no | HELD | any |
+| WHEEL_MOVE, WHEEL_VELOCITY | WHEELS | WHEELS | yes | HELD, TILT, SLOPE, BACK_TOUCH, HATCH_OPEN, THERMAL_SIT; BATTERY_LOW unless flag DOCK_APPROACH; ON_PAD unless flag LEAVE_DOCK; and by direction: forward (distance > 0 or v > 0) is blocked by CLIFF_BOW and BUMPER; reverse (distance < 0 or v < 0) and any turn (turn or yaw rate not 0) are blocked by CLIFF_STERN | STAND or TALL |
 | KNOCK | N1, N2, H1, H2, H3 | The same | no | HELD | SIT |
 | DEV_HIP_MOVE | HIPS, WHEELS | HIPS, WHEELS | yes | HELD, TILT, BACK_TOUCH, HATCH_OPEN, THERMAL_SIT, BATTERY_LOW, ON_PAD | any |
 
-On a body that is not GLIDE the posture is always SIT (or TUCK), POSTURE SIT succeeds at once, and
-POSTURE TUCK moves the neck only.
+POSTURE SIT uses N1, N2, H1, H2, H3 as well when the posture is TUCK, PREEN_LEFT or PREEN_RIGHT (it
+brings the neck back to rest, section 8.4), still with no lease.
+
+On a body that is not GLIDE the posture is always SIT (or TUCK, PREEN_LEFT, PREEN_RIGHT), POSTURE SIT
+succeeds at once, and POSTURE TUCK, PREEN_LEFT and PREEN_RIGHT move the neck only.
 
 What each state lets through (a summary of the checks above; "checks" means C3 to C12 decide):
 
 | Command | BOOT | SAFE_SIT | READY, MOVING | DOCKED | HELD | FAULT, ESTOP |
 |---|---|---|---|---|---|---|
 | GET_STATUS | answered | answered | answered | answered | answered | answered |
-| HELLO, GET_JOINT_LIMITS, GET_MOTION_LIMITS, SIM_INPUT | ERR_STATE | answered | answered | answered | answered | answered |
+| HELLO, GET_JOINT_LIMITS, GET_MOTION_LIMITS, GET_SAFETY_LIMITS, SIM_INPUT | ERR_STATE | answered | answered | answered | answered | answered |
 | STOP | ERR_STATE | OK | OK | OK | OK | OK |
 | HEARTBEAT | ignored | ignored | resets the timer | resets the timer | resets the timer if the link is up | resets the timer if the link is up |
 | LEASE | ERR_STATE | ERR_NO_LINK | checks | checks | ERR_STATE | ERR_STATE |
@@ -382,6 +404,9 @@ What each state lets through (a summary of the checks above; "checks" means C3 t
 | Motion commands | ERR_STATE | ERR_NO_LINK | checks | checks (ON_PAD) | ERR_INHIBIT (HELD) | ERR_FAULT_ACTIVE |
 
 (In HELD, FAULT and ESTOP the link may be up or down; when it is down, C2 answers ERR_NO_LINK first.)
+
+The state is recomputed right after each accepted command, in the same tick, so a STATE_CHANGE that a
+command causes follows that command's response (section 19, I-1).
 
 ## 8. Message catalogue and what each command does
 
@@ -392,6 +417,7 @@ What each state lets through (a summary of the checks above; "checks" means C3 t
 | 0x03 | GET_STATUS | brain to spine | 0 | STATUS | no | yes |
 | 0x04 | GET_JOINT_LIMITS | brain to spine | 1 | JOINT_LIMITS | no | yes |
 | 0x05 | GET_MOTION_LIMITS | brain to spine | 0 | MOTION_LIMITS | no | yes |
+| 0x06 | GET_SAFETY_LIMITS | brain to spine | 0 | SAFETY_LIMITS | no | yes |
 | 0x10 | LEASE | brain to spine | 3 | ACK | yes | yes |
 | 0x11 | RENEW | brain to spine | 2 | ACK | yes | no |
 | 0x12 | JOINT_MOVE | brain to spine | 17 | ACK | yes | yes |
@@ -407,10 +433,11 @@ What each state lets through (a summary of the checks above; "checks" means C3 t
 | 0x70 | SIM_INPUT | brain to spine | 16 | ACK | no | yes |
 | 0x80 | ACK | spine to brain | 4 | - | - | - |
 | 0x81 | HELLO_ACK | spine to brain | 27 | - | - | - |
-| 0x82 | STATUS | spine to brain | 48 | - | - | - |
+| 0x82 | STATUS | spine to brain | 50 | - | - | - |
 | 0x83 | JOINT_LIMITS | spine to brain | 18 | - | - | - |
 | 0x84 | MOTION_LIMITS | spine to brain | 52 | - | - | - |
-| 0xA0 | STATE | spine to brain | 47 | - | - | - |
+| 0x85 | SAFETY_LIMITS | spine to brain | 112 | - | - | - |
+| 0xA0 | STATE | spine to brain | 49 | - | - | - |
 | 0xA1 | SENSORS | spine to brain | 35 | - | - | - |
 | 0xA2 | EVENT | spine to brain | 13 | - | - | - |
 | 0xA3 | LOG | spine to brain | 1 to 101 | - | - | - |
@@ -437,11 +464,28 @@ privacy LEDs are hard-wired and nothing can command them.
   (LEASE_EXPIRED), HALT (HALTED), STOP (STOPPED), a lost link (LINK_LOST), a fault (FAULT or ESTOP)
   or a reflex (the reflex's reason).
 - How a resource stops when its motion ends early: a joint stops within one tick and holds its
-  commanded position; the wheels brake at `wheel_brake_mm_s2` = 2000 mm/s2 and then hold zero speed;
-  the hips are covered in section 8.4.
+  commanded position; the wheels stop as the braking rules below say and then hold zero speed; the
+  hips are covered in section 8.4.
+- Braking (spec `wheels.brake_rule`). No wheel deceleration the spine commands is ever above
+  `wheel_brake_mm_s2` = 2000 mm/s2, on any path. There are three kinds of wheel stop:
+
+  | Kind | When | Deceleration |
+  |---|---|---|
+  | Emergency stop | Every reflex of section 13.2 that stops the wheels (R10 to R16, R18, R24, R5 at step SIT, R22), every fault, STOP, a lost link (R17) | 2000 mm/s2 from the first tick |
+  | Planned stop | HALT, INTENT_EXPIRED, LEASE_EXPIRED | Rises in a straight line from 0 to 2000 mm/s2 over `planned_stop_ramp_ms` = 200 ms, then stays at 2000 mm/s2 |
+  | Planned slowing | The end of a WHEEL_MOVE; TRAVEL_CAP (section 8.6) | `wheel_accel_mm_s2` = 600 mm/s2 |
+
+  Losing floor confirmation while above `wheel_speed_fwd_mm_s` = 200 mm/s is not a stop: the speed
+  is brought down to 200 mm/s at 2000 mm/s2 from the first tick, and the motion carries on (section 8.5).
+  An emergency stop lasts from the tick it starts until the wheels are at rest, including any cliff
+  back-off (section 13.2). While it lasts no new neck or head gesture starts (check C13); motions of
+  N1 to H3 that were already running carry on.
 - A joint with no motion running holds its last commanded position within its torque or current cap.
 - At thermal step SLOW every joint speed cap, the hip pose rate, the wheel speed caps and the yaw
   rate cap are multiplied by `thermal_slow_pct` / 100 = 0.5. Reflex sits are not slowed.
+- Odometry (STATE `odom_x_mm`, `odom_y_mm`) and MOTION_END `a`, `b` count only wheel travel that a
+  wheel command or a reflex back-off asked for. The wheel motion the spine makes during a posture
+  change to keep the tyre contact in place is left out of both (section 19, I-3).
 
 ### 8.2 LEASE, RENEW, HALT, STOP
 
@@ -468,6 +512,8 @@ Cross-field rules (ERR_RANGE): a target for a joint that is not in `mask` must b
 against field 5); WORLD_HOLD needs H1, H2 and H3 all in `mask` (reported against field 2).
 
 1. Each target is clamped to the joint's soft range `min_cdeg` to `max_cdeg` (clamp bits 0 to 5).
+   Then check C14 (section 8.12) tests the clamped end point against the neck and head envelope; a
+   point outside is refused, never moved into the envelope.
 2. Each joint starts from its commanded position (from its measured position if it has none yet).
 3. One duration T applies to all joints in the command: the largest of `duration_ms` and, for each
    joint, the distance to its target divided by its speed cap in force, rounded up to a whole tick.
@@ -479,28 +525,45 @@ against field 5); WORLD_HOLD needs H1, H2 and H3 all in `mask` (reported against
    orientation in space it had at T, using the torso inertial sensor and the neck geometry, inside
    the soft ranges and speed caps (steady gaze, spec section 8.1). This part has no natural end: it
    runs until superseded, halted, or until its intent or lease runs out. Other joints in the same
-   command finish at T as usual.
+   command finish at T as usual. WORLD_HOLD never takes the head out of the envelope: the per-tick
+   guard of section 8.12 applies to it too.
 
 The 60 deg/s head limit while a person is speaking is a `bodyd` rule; the spine does not know about speech.
 
 ### 8.4 POSTURE
 
-`pose` SIT, STAND, TALL or TUCK; `flags` DOCK_APPROACH (bit 0), LEAVE_DOCK (bit 1); `ttl_ms`.
+`pose` SIT (0), STAND (1), TALL (2), TUCK (3), PREEN_LEFT (6) or PREEN_RIGHT (7); `flags`
+DOCK_APPROACH (bit 0), LEAVE_DOCK (bit 1); `ttl_ms`. Pose values 4 and 5 are posture readings
+(TRANSITION, UNKNOWN), not poses: a POSTURE with them is refused with ERR_RANGE, detail 1.
 
-Hip targets come from `poses.hips`: sit -10.10 deg, stand 13.50 deg, tall 33.00 deg (the spec's
-35.00 deg lies outside the soft range; see `SPEC_ISSUES.md`).
+Hip targets come from `poses.hips`: sit -10.10 deg, stand 13.50 deg, tall 33.00 deg.
 
 - **STAND, TALL**: the spine raises MOTOR_ENABLE if it is low, waits until both hip servos and both
   hub motors answer (at most 500 ms; otherwise fault SERVO_BUS or WHEEL_BUS), then moves both hips
   together at `hip_pose_rate_cdps` = 29.50 deg/s (0.8 s from sit to stand) to the target, controlling
   the wheels as the change needs. Going from SIT to TALL does not pause at the stand angle.
 - **SIT**: the wheels brake to rest, the hips move to the sit angle at the same rate, and
-  `motor_enable_off_after_sit_ms` = 200 ms later MOTOR_ENABLE goes low.
-- **TUCK**: the SIT sequence if not seated, then N1, N2, H1, H2, H3 move to `poses.tuck_cdeg` in a
-  straight line at their speed caps.
-- STAND, TALL and SIT never move a core joint. If WORLD_HOLD is running, it keeps the head level
-  through the change.
-- MOTION_END for a posture command has `a` = the posture reached.
+  `motor_enable_off_after_sit_ms` = 200 ms later MOTOR_ENABLE goes low. The command ends then, not
+  when the hips arrive: MOTION_END comes in the tick MOTOR_ENABLE goes low, and HIPS and WHEELS stay
+  in `active_mask` until then (section 19, I-2). From stand that is 800 + 200 = 1000 ms. If the
+  posture is TUCK, PREEN_LEFT or PREEN_RIGHT, SIT first brings N1 to H3 back to `safety.pose_rest_cdeg`
+  along the straight line the posture came by, then sits.
+- **TUCK, PREEN_LEFT, PREEN_RIGHT** (spine-owned postures, outside the envelope of section 8.12): the
+  SIT sequence if not seated; then N1, N2, H1, H2, H3 move in one straight line, all joints arriving
+  together at their speed caps, to `safety.pose_rest_cdeg` (skipped when already there); then in a
+  second straight line to the pose (`safety.pose_tuck_cdeg`, `safety.pose_preen_left_cdeg`,
+  `safety.pose_preen_right_cdeg`). The paths from rest to these poses are the ones checked in the CAD;
+  no other path is used. From rest to preen_left takes 460 ms (N2, 68.30 deg at 150 deg/s, is the
+  slowest joint).
+- Leaving a spine-owned posture: only POSTURE SIT (no lease needed), STOP or a lost link (R17) take
+  the neck back to rest. While the present point is outside the envelope a JOINT_MOVE naming N1 to H3
+  is refused (ERR_OUT_OF_ENVELOPE, detail CURRENT_OUTSIDE); a JOINT_MOVE on T1 alone is accepted. A
+  reflex does not move the neck out of a spine-owned posture except R17, which returns it along the
+  same straight line.
+- STAND, TALL and SIT never move a core joint (except SIT from a spine-owned posture, above). If
+  WORLD_HOLD is running, it keeps the head level through the change.
+- MOTION_END for a posture command has `a` = the posture reached; if the command was abandoned, `a` =
+  the posture STATE reports in that tick (section 19, I-6).
 - If the intent or the lease on HIPS or WHEELS runs out during a change to STAND or TALL, the spine
   abandons the change and runs a reflex sit (MOTION_END reason INTENT_EXPIRED or LEASE_EXPIRED). A
   change to SIT, once started, needs no renewal.
@@ -512,7 +575,7 @@ Posture reported in STATE and STATUS:
 |---|---|
 | SIT | MOTOR_ENABLE is low, or the hips are within `hip_pose_tolerance_cdeg` = 3.00 deg of the sit angle and no posture sequence is running. Always, on a body that is not GLIDE |
 | STAND, TALL | The hips are within the tolerance of that angle and no posture sequence is running |
-| TUCK | A POSTURE TUCK has finished, until the next accepted motion command or reflex that uses N1, N2 or H1 |
+| TUCK, PREEN_LEFT, PREEN_RIGHT | That POSTURE has finished, until the next accepted command or reflex that moves N1 to H3 |
 | TRANSITION | A posture sequence or a reflex sit is running |
 | UNKNOWN | None of the above (for example after HALT in mid-change, or after DEV_HIP_MOVE) |
 
@@ -523,13 +586,22 @@ While MOTOR_ENABLE is low the hip servos have no power and `joint_pos_cdeg` for 
 Turn in place by `turn_cdeg`, then drive straight by `distance_mm` (either may be 0).
 
 - Speed: `speed_mm_s` is clamped to the cap in force for the direction of travel: forward
-  `wheel_speed_fwd_mm_s` = 200, or `wheel_speed_fwd_confirmed_mm_s` = 350 while the depth sensor
-  confirms at least `floor_confirm_mm` = 300 mm of floor ahead (`io` bit FLOOR_CONFIRMED); reverse
-  `wheel_speed_rev_mm_s` = 100. `yaw_rate_dps` is clamped to `yaw_rate_dps` = 90.
+  `wheel_speed_fwd_mm_s` = 200 mm/s, or `wheel_speed_fwd_confirmed_mm_s` = 250 mm/s while the floor is
+  confirmed (`io` bit FLOOR_CONFIRMED, below); reverse `wheel_speed_rev_mm_s` = 50 mm/s. The turn rate
+  is clamped to `yaw_rate_dps` = 65 deg/s. A field above the table value is refused (ERR_RANGE), so
+  the most the wire can ask for is 250 mm/s and 65 deg/s.
+- Floor confirmation (spec `wheels.floor_confirmation`): FLOOR_CONFIRMED is set only while the last
+  `floor_frames` = 2 depth frames, each under `floor_frame_age_max_ms` = 100 ms old, both show flat
+  floor (every zone within `floor_tolerance_mm` = 10 mm, or `floor_tolerance_permille` = 3 % of the
+  range, of the range expected for the present pose) out to at least `floor_confirm_mm` = 300 mm
+  ahead of the drive-wheel contact, and the two zones nearest the bow agree with the bow cliff
+  sensors within `floor_bow_agree_mm` = 10 mm. When it clears while the wheels run above 200 mm/s,
+  the spine brings them down to 200 mm/s at 2000 mm/s2 from the first tick (section 8.1); later
+  commands asking for more get OK_CLAMPED with SPEED.
 - Acceleration: neither wheel's rim speed changes faster than `wheel_accel_mm_s2` = 600 mm/s2, in
   the turn and in the straight, speeding up and in the planned slowing at the end.
 - The path of the body centre in one command cannot exceed `travel_per_command_mm` = 1000 mm: the
-  field range already prevents it.
+  field range already prevents it. The turn in place is not part of that path.
 - MOTION_END: `a` = distance covered along the heading in mm (signed), `b` = heading change in
   cdeg (signed), measured. Both are reported whatever the reason, so the caller always learns how far
   the robot got and why it stopped.
@@ -543,8 +615,13 @@ wheel motion is running starts a run; each later accepted frame replaces the set
 intent to its own `ttl_ms`. `v_mm_s` and `yaw_rate_cdps` are clamped to the caps in force, and the
 acceleration rule of section 8.5 applies.
 
-The run ends when its intent or lease runs out, on HALT, STOP, a reflex, or when the path of the
-body centre since the run began reaches `travel_per_command_mm` (reason TRAVEL_CAP: brake and wait).
+The run ends when its intent or lease runs out, on HALT, STOP, a reflex, or at the travel cap
+(reason TRAVEL_CAP). The travel cap is met at standstill (section 19, I-4): the spine plans the stop
+at `wheel_accel_mm_s2` = 600 mm/s2 so that the body comes to rest with the path of the body centre since
+the run began at or under `travel_per_command_mm` = 1000 mm, and never more. It starts slowing when
+the path plus the distance needed to stop at 600 mm/s2 reaches 1000 mm. Frames that arrive while it
+slows are accepted and refresh the intent, but cannot raise the speed. MOTION_END TRAVEL_CAP comes
+when the wheels are at rest, and its `a` is measured then.
 A set-point of zero does not end the run. MOTION_END carries `cmd_seq` = the `seq` of the frame that
 started the run, `a` = signed distance along the path in mm, `b` = net heading change in cdeg.
 
@@ -553,11 +630,32 @@ as it was and does not refresh its intent.
 
 ### 8.7 KNOCK
 
-Only when seated. Sequence: N1, N2, H1, H2, H3 move in a straight line at their speed caps to
-`poses.knock_cdeg` with N2 `poses.knock_lift_cdeg` = 15.00 deg short; then for each tap N2 goes down
-to the knock angle in half of `knock_tap_period_ms` = 400 ms and back up in the other half; then all
-five joints return to `poses.neck_rest_cdeg`. The tip force is bounded by the servo torque caps, not
-by this sequence. MOTION_END has `a` = taps completed.
+Only when seated. KNOCK is a spine-owned posture sequence: the knock pose (`safety.pose_knock_cdeg`:
+N1 72, N2 52, H2 32 deg) is outside the envelope of section 8.12, and the spine alone moves the neck
+there and back. The profile (spec `safety_limits.knock`):
+
+1. Surface check (C12): refused unless the depth sensor shows a surface at least
+   `knock_surface_min_mm` = 150 mm ahead of the bow and within `knock_reach_tolerance_mm` = 10 mm of
+   the knock pose's reach. `detail` is the depth reading in mm (65535 = none).
+2. Approach: N1, N2, H1, H2, H3 move in one straight line at their speed caps from rest to the
+   approach point: the knock pose with N1 `knock_approach_cdeg` = 4.00 deg short.
+3. Final approach: N1 alone moves on at no more than `knock_approach_dps` = 10 deg/s (tip about
+   25 mm/s), with the N1 torque cap lowered to `knock_n1_torque_permille` = 16.3 % of stall (0.48 N-m).
+4. Contact is first detected when N1's measured position lags its commanded position by
+   `knock_contact_lag_cdeg` = 1.00 deg. The press goes on at the same rate to at most
+   `knock_press_cdeg` = 3.00 deg past the commanded position at contact, and never past
+   `env_n1_max_cdeg` = 73.00 deg. If N1 reaches 73.00 deg with no contact the tap is counted as missed
+   and no further taps are made.
+5. Lift: N1 back to the approach point at once, at the normal cap, with the normal torque cap.
+6. Steps 3 to 5 repeat for each further tap (at most `knock_taps_max` = 5), then all five joints
+   return to rest in one straight line.
+
+The revision A lift of N2 by 15 deg between taps is gone: the spec's revision B profile lifts N1 back
+to the approach point instead (`SPEC_ISSUES.md`, B-1). Held and impact force limits
+(8.0 N held and 12.0 N impact; `knock_held_force_dN` and `knock_impact_force_dN` in tenths of a newton) are bounded by this
+profile and the torque cap, not measured by the spine; they are to be measured on a force plate.
+MOTION_END has `a` = taps in which contact was found. A STOP, HALT, expiry or reflex during the knock
+ends it and returns the neck to rest along the line it came by.
 
 ### 8.8 LIGHTS
 
@@ -581,13 +679,55 @@ development builds with a jumper fitted"). Targets are still clamped to the soft
 cap; rules 1 to 5 of section 8.3 apply with the two hips as the joints. The posture reads UNKNOWN
 afterwards unless the hips end on a named pose.
 
-### 8.11 GET_STATUS, GET_JOINT_LIMITS, GET_MOTION_LIMITS
+### 8.11 GET_STATUS, GET_JOINT_LIMITS, GET_MOTION_LIMITS, GET_SAFETY_LIMITS
 
 Answered in every state except BOOT (GET_STATUS also in BOOT), with or without the link. STATUS
 repeats the state, posture, inhibit and fault bits of STATE and adds: body identity, battery, `io`,
 the thermal step and hottest servo, the last fault and last reflex since boot, the receive error
 count, and the time left on every lease and intent. In BOOT, STATUS has state BOOT, inhibit bit
-BOOTING, `body_type` 0 and `identity_status` NOT_PRESENT until the identity has been read.
+BOOTING (bit 16), `body_type` 0 and `identity_status` NOT_PRESENT until the identity has been read.
+
+### 8.12 Neck and head envelope
+
+Spec `safety_limits.neck_head_keepout`, CAD-checked, not yet checked on the neck rig. A point is the
+five commanded angles N1, N2, H1, H2, H3 in cdeg (H3 is the head roll). It is inside when all of these
+hold, computed in integers exactly as written (no division, no rounding, no floating point), so that
+the spine and the brain agree bit for bit:
+
+| Test | Values | Bit of `envelope_violation` if broken |
+|---|---|---|
+| `env_n1_min_cdeg` <= N1 <= `env_n1_max_cdeg` | -48.00 to 73.00 deg | 0 N1_RANGE |
+| `env_n2_min_cdeg` <= N2 <= `env_n2_max_cdeg` | 10.00 to 60.00 deg | 1 N2_RANGE |
+| N1 + N2 <= `env_n1_n2_sum_max_cdeg` | 110.00 deg | 2 N1_N2_SUM |
+| `env_h1_min_cdeg` <= H1 <= `env_h1_max_cdeg` | -148.00 to 148.00 deg | 3 H1_RANGE |
+| H2 >= `env_h2_min_cdeg` | -28.00 deg | 4 H2_LOW |
+| 1000 * H2 <= 1000 * env_h2_max_base_cdeg - env_h2_per_abs_h1_permille * \|H1\| - env_h2_per_abs_h3_permille * \|H3\| | H2 at most 33 - \|H1\|/5 - \|H3\|/2 deg | 5 H2_HIGH |
+| `env_h3_min_cdeg` <= H3 <= `env_h3_max_cdeg` | -18.00 to 18.00 deg | 6 H3_RANGE |
+
+In one line: 1000 * H2 <= 1000 * env_h2_max_base_cdeg - env_h2_per_abs_h1_permille * |H1| - env_h2_per_abs_h3_permille * |H3|.
+Every broken test sets its bit; the bits are reported together. Bit 8 CURRENT_OUTSIDE is described
+below. `ref_codec.envelope_violation(safety, point)` is the reference; the `envelope` vectors pin the
+edges (for example H1 0.01 deg with H2 33.00 deg is outside, H2 32.99 deg inside).
+
+Check C14 on a JOINT_MOVE that names any of N1 to H3 (skipped only when DEV_BUILD and DEV_JUMPER are
+both set):
+
+1. Clamp each named target to its soft range (rule 1 of section 8.3).
+2. Build the check point: named joints take their clamped target; the other four take the end target
+   of the motion running on them, or their present commanded position if nothing runs.
+3. If the present commanded point is outside: ERR_OUT_OF_ENVELOPE, detail CURRENT_OUTSIDE (bit 8,
+   value 256). This is the case after a spine-owned posture (section 8.4).
+4. If the check point is outside: ERR_OUT_OF_ENVELOPE, detail = its violation bits.
+5. Otherwise the command goes on and is answered OK or OK_CLAMPED.
+
+The envelope is convex, so a straight move between two points inside stays inside. Several motions on
+different joints can still combine into a path that leaves it, so the spine also checks every tick:
+if the next commanded point would be outside, every JOINT_MOVE running on N1 to H3 ends at once with
+reason OUT_OF_ENVELOPE (23), and those joints hold their last commanded point (which is inside).
+The guard does not apply to spine-owned posture sequences, to R17's return to rest, or with the
+development jumper. The named poses tuck, preen_left, preen_right and knock are outside (they run as
+spine-owned sequences); the other expressive poses of the spec and the two extra frames are inside
+(`limits.json` `envelope_check`).
 
 ## 9. Limits
 
@@ -598,7 +738,10 @@ holds, with the unit in every key name: per joint the hard range, the soft range
 2 degrees), the speed cap, the torque or current cap and the temperature ladder; the wheel speed,
 acceleration, braking and yaw caps (also grouped per mode in `wheel_modes`); lease, intent and
 heartbeat times; cliff trigger distances per sensor row and pose; tilt and battery thresholds; the
-named poses; and the timing decisions of this protocol (`link`, `reflex`).
+named poses; the timing decisions of this protocol (`link`, `reflex`); and, new in revision B, the
+`safety` block: the neck and head envelope, the hip pose and reflex-sit rates, cliff reading timing,
+floor confirmation, the slope rule, the planned-stop ramp, the knock profile and the rest and
+spine-owned poses. `identity_chip` gives the layout of the keel identity memory (section 17.1).
 
 The identity chip selects which joints exist; it never changes a number:
 
@@ -606,28 +749,30 @@ The identity chip selects which joints exist; it never changes a number:
 |---|---|---|---|
 | GLIDE (1) | 0 to 7 | Raised by the spine when a posture needs it | Accepted |
 | NONE (0), UNKNOWN (255) | 0 to 5 | Stays low | ERR_UNSUPPORTED_BODY |
-| WADE (2) | 0 to 5 | Stays low in protocol 1.x | ERR_UNSUPPORTED_BODY |
+| WADE (2) | 0 to 5 | Stays low in protocol 2.x | ERR_UNSUPPORTED_BODY |
 
-Wade is recognised and reported, but protocol 1.x does not drive it (section 17).
+Wade is recognised and reported, but protocol 2.x does not drive it (section 17).
 
 ### 9.2 Reading the limits back
 
-GET_JOINT_LIMITS (one joint) returns JOINT_LIMITS, GET_MOTION_LIMITS returns MOTION_LIMITS. Every
-field of both has the same name as its key in `limits.json` (`joints[i]` and `motion`), so a spine
-fills them straight from the table and a brain can show them as they are. For a joint the body does
-not have, `present` is 0 and every other field except `joint` is 0. The vectors
-`joint_limits_*_glide` and `motion_limits` are the exact payloads a conforming spine returns for the
-current table.
+GET_JOINT_LIMITS (one joint) returns JOINT_LIMITS, GET_MOTION_LIMITS returns MOTION_LIMITS and
+GET_SAFETY_LIMITS returns SAFETY_LIMITS (112 bytes, 43 fields; the five pose arrays are five values
+each). Every field has the same name as its key in `limits.json` (`joints[i]`, `motion`, `safety`),
+in the same order, so a spine fills them straight from the table and a brain can show them as they
+are. For a joint the body does not have, `present` is 0 and every other field except `joint` is 0.
+The vectors `joint_limits_*_glide`, `motion_limits` and `safety_limits` are the exact payloads a
+conforming spine returns for the current table. SAFETY_LIMITS is the same for every body.
 
 ### 9.3 Limit-table checksum
 
 `limits_crc32` in HELLO_ACK is CRC-32 (ISO-HDLC, the one in zlib: reflected polynomial 0xEDB88320,
-initial value 0xFFFFFFFF, final XOR 0xFFFFFFFF, check value of `123456789` 0xCBF43926) over 196
+initial value 0xFFFFFFFF, final XOR 0xFFFFFFFF, check value of `123456789` 0xCBF43926) over 308
 bytes: the JOINT_LIMITS payloads for joints 0 to 7 in order (18 bytes each, as the spine would
-report them for the identified body), followed by the MOTION_LIMITS payload (52 bytes).
+report them for the identified body), followed by the MOTION_LIMITS payload (52 bytes), followed by
+the SAFETY_LIMITS payload (112 bytes). (Protocol 1.0 covered only the first 196 bytes.)
 
-For the current `limits.json`: Glide 0x9BA889B9; any body without hips (none, unknown, Wade)
-0x76DA83AB. `ref_codec.limits_crc32(limits, body_type)` computes it.
+For the current `limits.json`: Glide 0xCC2DDD83; any body without hips (none, unknown, Wade)
+0x44414F60. `ref_codec.limits_crc32(limits, body_type)` computes it.
 
 ### 9.4 The brain can never raise a limit
 
@@ -640,6 +785,7 @@ For the current `limits.json`: Glide 0x9BA889B9; any body without hips (none, un
 - A lease or an intent cannot be longer than the table allows, and nothing the brain sends extends
   a heartbeat deadline.
 - Development messages do not lift a limit either: DEV_HIP_MOVE is clamped like any other move.
+  The development jumper lifts only the envelope check of section 8.12, never a soft range or cap.
 
 ## 10. Telemetry and events
 
@@ -649,8 +795,9 @@ Unsolicited frames are sent only while the link is up.
 
 State, posture, inhibit bits, fault bits, `active_mask` (resources with a motion or a reflex
 sequence running), `lease_mask` (resources with an unexpired lease), the eight joint positions
-(32767 = not available), body speed and turn rate, odometry since boot (not reset by HELLO), torso
-pitch and roll, and `hb_age_ms`, the age of the last HEARTBEAT.
+(32767 = not available), body speed and turn rate, odometry since boot (not reset by HELLO; posture
+changes do not move it, section 8.1), torso pitch and roll, and `hb_age_ms`, the age of the last
+HEARTBEAT. `inhibit` is u32 from protocol 2.0.
 
 ### 10.2 SENSORS: every `sensors_period_ms` = 100 ms (10 Hz)
 
@@ -670,17 +817,20 @@ Fields: `t_ms`, `event`, `reason`, `mask`, `cmd_id`, `cmd_seq`, `a`, `b`. `cmd_i
 
 | `event` | Sent when | `reason` | `mask` | `a` | `b` |
 |---|---|---|---|---|---|
-| 1 MOTION_END | Resources of an accepted motion command have ended (section 8.1). `cmd_id`, `cmd_seq` name the command | DONE, SUPERSEDED, INTENT_EXPIRED, LEASE_EXPIRED, HALTED, STOPPED, LINK_LOST, TRAVEL_CAP, FAULT, ESTOP, or a reflex reason | The resources that ended | WHEEL_MOVE, WHEEL_VELOCITY: distance in mm. POSTURE: posture reached. KNOCK: taps done. Otherwise 0 | WHEEL_MOVE, WHEEL_VELOCITY: heading change in cdeg. Otherwise 0 |
-| 2 REFLEX | A reflex of section 13.2 fired | CLIFF, NO_FLOOR, BUMPER, TILT, HELD, BACK_TOUCH, HATCH, BATTERY, THERMAL, IDLE | The resources it stopped or took | CLIFF, NO_FLOOR: sensors involved (`cliff_sensors` bits). BUMPER: `bumpers` bits. TILT: pitch error in cdeg. HELD: `held_cause` bits. BATTERY: charge in percent. THERMAL: index of the hottest joint. Otherwise 0 | CLIFF: largest reading in mm. TILT: roll error in cdeg. BATTERY: pack voltage in mV. THERMAL: its temperature in C. Otherwise 0 |
-| 3 FAULT_RAISED | A fault bit latched | FAULT, or ESTOP for the stop button | The resources it stopped | Fault bit number | Joint index, or -1 |
+| 1 MOTION_END | Resources of an accepted motion command have ended (section 8.1). `cmd_id`, `cmd_seq` name the command | DONE, SUPERSEDED, INTENT_EXPIRED, LEASE_EXPIRED, HALTED, STOPPED, LINK_LOST, TRAVEL_CAP, FAULT, ESTOP, OUT_OF_ENVELOPE, or a reflex reason | The resources that ended | WHEEL_MOVE, WHEEL_VELOCITY: distance in mm. POSTURE: posture reached, or for an abandoned change the posture STATE reports in that tick. KNOCK: taps with contact. Otherwise 0 | WHEEL_MOVE, WHEEL_VELOCITY: heading change in cdeg. Otherwise 0 |
+| 2 REFLEX | A reflex of section 13.2 fired | CLIFF, NO_FLOOR, BUMPER, TILT, SLOPE, HELD, BACK_TOUCH, HATCH, BATTERY, THERMAL, IDLE | The resources it stopped or took (0 if none) | CLIFF, NO_FLOOR: every sensor that meets the condition in that tick (`cliff_sensors` bits). BUMPER: `bumpers` bits. TILT, SLOPE: pitch error in cdeg. HELD: `held_cause` bits. BATTERY: charge in percent. THERMAL: index of the hottest joint. Otherwise 0 | CLIFF: largest reading in mm (255 for no reading). TILT, SLOPE: roll error in cdeg. BATTERY: pack voltage in mV. THERMAL: its temperature in C. Otherwise 0 |
+| 3 FAULT_RAISED | A fault bit latched | FAULT, or ESTOP for the stop button | The resources it stopped (0 if none) | Fault bit number | The joint index if exactly one joint is concerned, otherwise -1 |
 | 4 FAULT_CLEARED | FAULT_CLEAR cleared something | NONE | 0 | The fault bits cleared | 0 |
-| 5 STATE_CHANGE | The state changed (section 12) | The reason of the cause, or NONE | 0 | Old state | New state |
-| 6 THERMAL_STEP | The thermal step changed | THERMAL | The resource of the hottest joint | New step (enum `thermal_step`) | Hottest servo temperature in C |
+| 5 STATE_CHANGE | The state changed (section 12) | The reason of the highest-priority cause in that tick (section 19, I-1); NONE when a command caused it | 0 | Old state | New state |
+| 6 THERMAL_STEP | The thermal step changed | THERMAL | The resource of the hottest joint (ties: the lowest joint index) | New step (enum `thermal_step`) | Hottest servo temperature in C |
 | 7 BATTERY_STEP | The battery step changed | BATTERY | 0 | New step (enum `battery_step`) | Pack voltage in mV |
 | 8 LINK_LOST | The link was lost (the frame is sent although the link is now down; nothing follows it) | LINK_LOST (heartbeat, restart, closed connection) or BRAIN_ALIVE_LINE | 0xFF | Age of the last HEARTBEAT in ms | 0 |
 
 When one cause produces several events they are sent in this order: MOTION_END, then REFLEX or
-FAULT_RAISED or LINK_LOST, then THERMAL_STEP or BATTERY_STEP, then STATE_CHANGE.
+FAULT_RAISED or LINK_LOST, then THERMAL_STEP or BATTERY_STEP, then STATE_CHANGE. When several causes
+act in one tick, their MOTION_END, REFLEX and FAULT_RAISED events come in the row order of section
+13.2, then one THERMAL_STEP and one BATTERY_STEP (each with the step finally reached in that tick),
+then one STATE_CHANGE. A command's response always comes before the events the command causes.
 
 ### 10.4 LOG
 
@@ -700,7 +850,7 @@ after its limit.
 ### 11.1 Heartbeat and link loss
 
 - The brain sends HEARTBEAT every `heartbeat_period_ms` = 50 ms (20 Hz) and must keep the gap
-  between two heartbeats under 80 ms. HEARTBEAT has no payload and no response.
+  between two heartbeats under `heartbeat_gap_max_ms` = 80 ms. HEARTBEAT has no payload and no response.
 - Only a valid HEARTBEAT frame resets the timer. No other message does: a brain that still sends
   commands but no heartbeats is lost. A HEARTBEAT that arrives while the link is down is ignored,
   with no answer.
@@ -710,8 +860,10 @@ after its limit.
 - On loss the spine does row R17 of section 13.2. The link stays down until the next HELLO.
 - Timing the spine must meet, measured from the tick in which the loss is detected: the wheels start
   braking and the core joints start toward rest in that tick; the robot is seated within
-  `brain_lost_sit_ms` = 1500 ms. With the numbers in `limits.json` the worst case (350 mm/s, tall
-  pose) is `worst_case_reflex_sit_ms` = 1133 ms.
+  `brain_lost_sit_ms` = 1500 ms. With the numbers in `limits.json` the worst case (250 mm/s, tall
+  pose) is `worst_case_reflex_sit_ms` = 1283 ms: braking 125 ms, hips from tall to sit at 45 deg/s
+  958 ms (`worst_case_reflex_sit_hips_ms` = 1083 ms so far), then 200 ms until MOTOR_ENABLE is low.
+  The spec's own budget (`sit_budget_ms`, total 1283 ms) agrees, and the generator stops if it does not.
 
 ### 11.2 Lease
 
@@ -737,7 +889,8 @@ after its limit.
   in which the command was accepted.
 - RENEW sets the intent of the motions running on the named resources to its own `ttl_ms`. Each
   accepted WHEEL_VELOCITY frame does the same for its run.
-- When the intent runs out the motion ends with reason INTENT_EXPIRED and stops as in section 8.1.
+- When the intent runs out the motion ends with reason INTENT_EXPIRED and stops as in section 8.1
+  (for the wheels, a planned stop with the 200 ms ramp).
 - `bodyd` should send RENEW at twice the rate the intent needs (every 100 ms for a 250 ms intent),
   so that one lost frame does not stop a motion.
 
@@ -787,7 +940,10 @@ can be left for any other except BOOT, which is entered only by a reset.
 | T7 | READY | `boot_done`, `faults` = 0, not `held`, `link`, not `on_pad`, not `active` | any | Nothing |
 
 On every transition while the link is up the spine sends EVENT STATE_CHANGE (`a` old state, `b` new
-state). Entering a state never starts a motion by itself; the actions belong to the cause.
+state). Entering a state never starts a motion by itself; the actions belong to the cause. The state
+is computed at the end of every tick and again right after each accepted command. At most one
+STATE_CHANGE is sent per computation, from the state before to the state after; its `reason` is
+chosen as section 19, I-1 says.
 
 What each state means for the robot:
 
@@ -816,13 +972,15 @@ off.
 
 Used by STOP and by every row below that says "sit":
 
-1. The wheels brake at `wheel_brake_mm_s2` = 2000 mm/s2 to rest.
+1. The wheels brake at `wheel_brake_mm_s2` = 2000 mm/s2 to rest (an emergency stop, section 8.1).
 2. The hips move to the sit angle at `hip_reflex_sit_dps` = 45 deg/s. This rate is not reduced by the
    thermal step.
-3. `motor_enable_off_after_sit_ms` = 200 ms after the hips arrive, MOTOR_ENABLE goes low.
+3. `motor_enable_off_after_sit_ms` = 200 ms after the hips arrive, MOTOR_ENABLE goes low. The reflex
+   sit ends in that tick (section 19, I-2).
 
 While it runs, HIPS and WHEELS are in `active_mask`, the posture reads TRANSITION and commands that
-use HIPS or WHEELS get ERR_BUSY. It cannot be halted or superseded. If the robot is already seated
+use HIPS or WHEELS get ERR_BUSY (detail 0xC0). From stand it lasts 524 + 200 = 724 ms; from tall
+958 + 200 = 1158 ms. It cannot be halted or superseded. If the robot is already seated
 (MOTOR_ENABLE low) or the body is not GLIDE, it does nothing. While inhibit bit HELD is set the hips
 do not move: the sit is remembered and runs when HELD clears.
 
@@ -834,7 +992,7 @@ and revoke their leases. Persistence times are continuous time with the conditio
 | # | Condition | The spine does | Reason, inhibit bit | Ends when |
 |---|---|---|---|---|
 | R1 | A joint target is outside the soft range (hard range less 2 deg) | Clamps it | - | - |
-| R2 | A motion would exceed a joint speed cap (N1, N2 150; H1 300; H2, H3 240; T1 400; hips 90 deg/s) | Caps the speed | - | - |
+| R2 | A motion would exceed a joint speed cap (N1, N2 150; H1 300; H2, H3 240; T1 400; hips 60 deg/s) | Caps the speed | - | - |
 | R3 | Always | Programs each servo's torque or current cap: N1, N2 50 % of stall; hips 60 %, and 25 % while retracting; H1, H2, H3, T1 600 mA. Written at boot and after every rail power-up | - | - |
 | R4 | A servo is at its cap and its position changes by less than 0.5 deg for `stall_ms` = 100 ms | That joint goes limp. Fault SERVO_STALL | FAULT | FAULT_CLEAR |
 | R5 | Hottest servo at or above 55 / 62 / 68 C | 55: thermal step SLOW, caps halved (section 8.1). 62: step SIT: abort HIPS and WHEELS, sit. 68: step CUT: torque off for that servo, fault SERVO_OVERTEMP. EVENT THERMAL_STEP at each change | THERMAL; THERMAL_SLOW, THERMAL_SIT | A step is left when the hottest servo is `thermal_hysteresis_C` = 3 C below its threshold |
@@ -842,20 +1000,21 @@ and revoke their leases. Persistence times are continuous time with the conditio
 | R7 | A velocity run has covered `travel_per_command_mm` = 1000 mm | Abort WHEELS (brake, wait) | TRAVEL_CAP | - |
 | R8 | An intent has run out | That motion ends (section 11.3) | INTENT_EXPIRED | - |
 | R9 | A lease has run out under a running motion | That motion ends (section 11.2) | LEASE_EXPIRED | - |
-| R10 | GLIDE: a cliff sensor reads more than the trigger distance for its row and the pose (`cliff_trigger_dmm`: bow 44.0 / 68.4 / 90.1 mm, stern 44.0 / 41.8 / 39.8 mm for sit / stand / tall) for `cliff_persist_ms` = 10 ms | Sets the row's bit. In the tick the bit sets, if the posture is not SIT or TUCK: abort HIPS and WHEELS, brake, back off (below), sit. While the bit stays set it blocks commands as in section 7.3 and nothing more | CLIFF; CLIFF_BOW or CLIFF_STERN | The bit clears as soon as both sensors of the row read under the trigger |
-| R11 | GLIDE: a cliff sensor returns no reading (glass, gloss black) for 10 ms | As R10 | NO_FLOOR; CLIFF_BOW or CLIFF_STERN | As R10 |
+| R10 | GLIDE: two consecutive readings of one cliff sensor (two readings 10 ms apart, `cliff_sample_period_ms` = 10 ms, `cliff_confirm_readings` = 2) are each beyond the trigger distance for its row and the pose (`cliff_trigger_dmm`: bow 44.0 / 68.4 / 88.2 mm, stern 44.0 / 41.8 / 40.0 mm for sit / stand / tall), or a mix of beyond-trigger and no reading | Sets the row's bit. In the tick the bit sets: EVENT REFLEX (also when seated, mask 0); if the posture is not SIT, TUCK, PREEN_LEFT or PREEN_RIGHT: abort HIPS and WHEELS, emergency brake, back off (below), sit. While the bit stays set it blocks commands as in section 7.3 and nothing more | CLIFF; CLIFF_BOW or CLIFF_STERN | The bit clears as soon as the latest reading of both sensors of the row is under the trigger |
+| R11 | GLIDE: two consecutive readings of one cliff sensor are both "no reading" (glass, gloss black) | As R10 | NO_FLOOR; CLIFF_BOW or CLIFF_STERN | As R10 |
 | R12 | A bumper is pressed | Sets the bit. If the wheels are driving forward: abort WHEELS (brake; no sit) | BUMPER; BUMPER | Both bumpers released |
-| R13 | Torso pitch differs from the pitch commanded for the pose (`poses.body_pitch_cdeg`: 0 / 7.00 / 13.30 deg), or roll differs from 0, by more than `tilt_limit_cdeg` = 15.00 deg for `tilt_persist_ms` = 100 ms. Not evaluated while HELD | Abort HIPS and WHEELS, sit | TILT; TILT | Inside the limit for `tilt_clear_ms` = 1000 ms |
+| R13 | Torso pitch differs from the pitch commanded for the pose (`poses.body_pitch_cdeg`: 0 / 7.01 / 12.76 deg), or roll differs from 0, by more than `tilt_limit_cdeg` = 15.00 deg for `tilt_persist_ms` = 100 ms. Not evaluated while HELD | Abort HIPS and WHEELS, sit | TILT; TILT | Inside the limit for `tilt_clear_ms` = 1000 ms |
 | R14 | Measured acceleration under `pickup_accel_mg` = 0.5 g for `pickup_persist_ms` = 60 ms, or wheel load gone while standing, or a grip touched | Abort everything. Wheels off (no torque). N1 and N2 limited to `neck_soft_torque_permille` = 15 % of stall. Hips hold. While the bit is set the spine drives no joint anywhere: sits, and R17's move to rest, wait until it clears | HELD; HELD | All causes gone for `held_clear_ms` = 1000 ms. Then: neck caps restored, joints hold where they are, a deferred sit runs |
 | R15 | The back touch zone is touched | Abort HIPS and WHEELS, sit | BACK_TOUCH; BACK_TOUCH | Released |
 | R16 | The battery hatch switch opens | Abort HIPS and WHEELS, sit | HATCH; HATCH_OPEN | Closed |
-| R17 | The link is lost (section 11.1) | EVENT LINK_LOST. Abort everything (reason LINK_LOST). Wheels brake. All six core joints go to `poses.neck_rest_cdeg` at their speed caps. Sit. Lights off. Telemetry stops | LINK_LOST or BRAIN_ALIVE_LINE; NO_LINK | The next HELLO answered OK |
+| R17 | The link is lost (section 11.1) | EVENT LINK_LOST. Abort everything (reason LINK_LOST). Wheels brake. All six core joints go to `poses.neck_rest_cdeg` at their speed caps, in one straight line (from TUCK, PREEN or a knock this is the line the posture came by). Sit. Lights off. Telemetry stops | LINK_LOST or BRAIN_ALIVE_LINE; NO_LINK | The next HELLO answered OK |
 | R18 | Charge at or under `battery_dock_only_pct` = 15 %, or voltage at or under `battery_sit_mV` = 10200 mV, for `battery_persist_ms` = 1000 ms | Battery step LOW. Abort HIPS and WHEELS and sit, unless the running wheel or posture motion carries flag DOCK_APPROACH. From then on only commands with DOCK_APPROACH may stand or drive | BATTERY; BATTERY_LOW | Charge at or over `battery_low_clear_pct` = 20 % and voltage over 10200 mV, or DOCK_POWER present |
 | R19 | Voltage at or under `battery_rails_off_mV` = 9600 mV for 1000 ms | Battery step CRITICAL. Fault BATTERY_CRITICAL: MOTOR_ENABLE low, both core servo rails off. (The pack's own protection opens at 9000 mV; that is not the spine.) | FAULT | FAULT_CLEAR, section 14.1 |
 | R20 | The body is not recognised or its checksum is bad (`identity_status` not OK) | MOTOR_ENABLE stays low. The core works as a seated talker | -; BODY_UNKNOWN | Reset with a good body |
 | R21 | The stop button is pressed. The button itself opens MOTOR_ENABLE and both core servo rail gates; no firmware is in that path | Fault STOP_BUTTON: abort everything, drive MOTOR_ENABLE and both rail switches off so that releasing the button does not restore power | ESTOP; ESTOP | FAULT_CLEAR with the button released |
 | R22 | The posture is not SIT or TUCK and neither HIPS nor WHEELS has had a motion running for `idle_sit_s` = 20 s | Sit | IDLE | - |
 | R23 | A servo, a hub motor, the inertial sensor or a cliff sensor stops answering for `servo_silent_fault_ms` = 50 ms | The matching fault (section 14.1): abort everything, sit | FAULT | FAULT_CLEAR |
+| R24 | Floor slope (spec `safety_limits.slope`): with e_p = torso pitch less the pitch commanded for the pose and e_r = torso roll, both in cdeg, e_p * e_p + e_r * e_r > `slope_stop_cdeg` squared (7.00 deg) continuously for `slope_persist_ms` = 500 ms. Not evaluated while HELD | Abort HIPS and WHEELS, emergency brake, sit. EVENT REFLEX `a` = e_p, `b` = e_r | SLOPE; SLOPE | e_p * e_p + e_r * e_r < `slope_clear_cdeg` squared (6.00 deg) continuously for 500 ms |
 
 Back-off after a cliff stop (R10, R11): only if the wheels were moving toward the row that
 triggered. After braking, drive the other way at up to `wheel_speed_rev_mm_s`, for at most
@@ -864,14 +1023,24 @@ triggers. If both rows have triggered there is no back-off. Then sit.
 
 Cliff trigger distance while the posture is TRANSITION or UNKNOWN: interpolated in a straight line
 on the mean hip angle between the two nearest named poses, and held at the end values beyond them.
-The tilt reference pitch is interpolated the same way.
+The tilt and slope reference pitch is interpolated the same way. TUCK, PREEN_LEFT and PREEN_RIGHT
+are seated postures: the sit values apply.
 
 When several rows fire in the same tick they are handled in the order R21, R23/R4/R19, R14, R17,
-R10/R11, R12, R13, R15, R16, R18, R5, R22, R7, R8, R9. Every one sends its events; a sit asked for
-twice runs once.
+R10/R11, R12, R13, R24, R15, R16, R18, R5, R22, R7, R8, R9. Every one sends its events; a sit asked
+for twice runs once. This order is also the priority order for STATE_CHANGE `reason` (section 19, I-1).
 
-Every REFLEX row (R10 to R16, R18, R5 at step SIT, R22) sends EVENT REFLEX after its MOTION_END
-events. R17 sends EVENT LINK_LOST instead; fault rows send FAULT_RAISED.
+Every REFLEX row (R10 to R16, R18, R24, R5 at step SIT, R22) sends EVENT REFLEX after its MOTION_END
+events, in the tick its inhibit bit sets (or, for R5 and R22, the tick it acts), whatever the posture,
+with `mask` 0 when it stopped nothing. One REFLEX per row and reason per tick: when both cliff rows set
+in one tick for the same reason there is one REFLEX whose `a` names every sensor (section 19, I-5).
+R17 sends EVENT LINK_LOST instead; fault rows send FAULT_RAISED.
+
+Cliff reading timing: each cliff sensor gives one reading every `cliff_sample_period_ms` = 10 ms; the
+spine evaluates R10 and R11 when a new reading arrives, within `cliff_reaction_ms` = 20 ms. From
+crossing the edge to the start of braking the worst case is `cliff_edge_to_brake_ms` = 45 ms (the
+edge crossed just after a reading 10 ms, a second reading 10 ms, 5 ms sensor latency, 20 ms
+reaction). A sensor that answers but reports no convergence within 5 ms is "no reading".
 
 ## 14. Faults and inhibits
 
@@ -916,15 +1085,20 @@ Inhibit bits are live conditions, not latches. Which command each one blocks is 
 | 12 | HELD | R14 |
 | 13 | FAULT | Any fault bit other than STOP_BUTTON is latched |
 | 14 | ESTOP | Fault bit STOP_BUTTON is latched |
-| 15 | BOOTING | The state is BOOT |
+| 15 | SLOPE | R24 |
+| 16 | BOOTING | The state is BOOT |
+
+`inhibit` is u32 in STATE and STATUS. Every bit that can block a command (section 7.3) is below 16,
+so ERR_INHIBIT's u16 `detail` always holds the blocking bits. BOOTING (16) blocks nothing by itself;
+check C1 refuses commands in BOOT.
 
 ## 15. The 16 body tools and this link
 
 | Body tool | On this link | Notes |
 |---|---|---|
-| `look` | LEASE (H1, H2, H3), JOINT_MOVE, RENEW | WORLD_HOLD for steady gaze. The 60 deg/s limit while a person speaks is applied by `bodyd` through `duration_ms` |
-| `express` | LEASE, JOINT_MOVE (a stream of short moves from the gesture engine), LIGHTS | Eyes and sound go elsewhere |
-| `posture` | LEASE (HIPS, WHEELS; plus neck and head for tuck), POSTURE, RENEW | `bodyd` sets LEAVE_DOCK only when the owner asked |
+| `look` | LEASE (H1, H2, H3), JOINT_MOVE, RENEW | WORLD_HOLD for steady gaze. The 60 deg/s limit while a person speaks is applied by `bodyd` through `duration_ms`. `bodyd` clamps to the envelope first (spec), with `ref_codec.envelope_violation` as the reference; the spine refuses what is still outside |
+| `express` | LEASE, JOINT_MOVE (a stream of short moves from the gesture engine), LIGHTS | Eyes and sound go elsewhere. Every target must be inside the envelope (section 8.12) |
+| `posture` | LEASE (HIPS, WHEELS; plus neck and head for tuck and preen), POSTURE, RENEW | `bodyd` sets LEAVE_DOCK only when the owner asked. Tuck and preen are POSTURE TUCK, PREEN_LEFT, PREEN_RIGHT; POSTURE SIT ends them |
 | `go` | LEASE (HIPS, WHEELS), WHEEL_MOVE, RENEW; result from MOTION_END | `pace` slow or normal is mapped to `speed_mm_s` by `bodyd`; the spec gives no figure for slow |
 | `go_to` | LEASE, WHEEL_VELOCITY stream from the navigation behaviour | DOCK_APPROACH for the pad |
 | `knock` | LEASE (N1, N2, H1, H2, H3), KNOCK, RENEW | |
@@ -932,7 +1106,7 @@ Inhibit bits are live conditions, not latches. Which command each one blocks is 
 | `stop` | STOP | Always allowed |
 | `light` | LIGHTS | |
 | `task` | LEASE (T1), JOINT_MOVE on T1 for the tail tick | |
-| `status` | GET_STATUS, the latest STATE and SENSORS, GET_JOINT_LIMITS, GET_MOTION_LIMITS | Crest position, mode and unlock state come from other parts of `bodyd` |
+| `status` | GET_STATUS, the latest STATE and SENSORS, GET_JOINT_LIMITS, GET_MOTION_LIMITS, GET_SAFETY_LIMITS | Crest position, mode and unlock state come from other parts of `bodyd` |
 | `see`, `hear_direction`, `say`, `show`, `places` | Nothing | Camera, microphones, speaker, eyes and place memory are not on this link |
 
 ## 16. Conformance checklist
@@ -946,17 +1120,19 @@ Both implementations:
 - [ ] K5. Every `range` vector decodes, and is refused with ERR_RANGE and the `expect_detail` given (the spine answers it; the brain refuses to send it).
 - [ ] K6. The receive buffer is bounded at 125 bytes; an endless run of non-zero bytes gives one OVERSIZE and no memory growth.
 - [ ] K7. After any bad frame the next good frame is decoded.
-- [ ] K8. Limits come from `limits.json`; `limits_crc32` for Glide is 0x9BA889B9 and without hips 0x76DA83AB for the current file.
+- [ ] K8. Limits come from `limits.json`; `limits_crc32` for Glide is 0xCC2DDD83 and without hips 0x44414F60 for the current file.
+- [ ] K9. Every `envelope` vector gives its `violation` bits, and every one with a `command` gives `expect_result` and `expect_detail` (section 8.12).
+- [ ] K10. Every `identity` vector gives exactly its `expect` (section 17.1).
 
 Spine:
 
 - [ ] S1. Answers every command within 20 ms, with the response named in the catalogue or an ACK with an error result; HEARTBEAT gets no answer.
 - [ ] S2. Applies the frame checks in the order of section 3.5 and the command checks in the order of section 7.3; a refused command changes nothing.
 - [ ] S3. A repeated command (same id, `seq` and payload, within 500 ms) gets the stored response and is not executed twice (try it with LEASE and WHEEL_MOVE); the same bytes after 500 ms, or with another payload, are executed.
-- [ ] S4. HELLO_ACK reports protocol, firmware, build flags, body type, identity status and `limits_crc32`; a HELLO with another major version gets ERR_VERSION and the link stays down.
-- [ ] S5. JOINT_LIMITS for joints 0 to 7 and MOTION_LIMITS equal the vectors `joint_limits_*_glide` and `motion_limits` apart from `seq`.
+- [ ] S4. HELLO_ACK reports protocol 2.0, firmware, build flags, body type, identity status and `limits_crc32`; a HELLO 1.0 (vector `hello_v1_0_old_brain`) gets ERR_VERSION and the link stays down.
+- [ ] S5. JOINT_LIMITS for joints 0 to 7, MOTION_LIMITS and SAFETY_LIMITS equal the vectors `joint_limits_*_glide`, `motion_limits` and `safety_limits` apart from `seq`.
 - [ ] S6. No motion command is accepted without the link, without a lease on each needed resource, with a fault latched, or with a blocking inhibit bit set.
-- [ ] S7. With heartbeats stopped the wheels start braking within 105 ms of the last HEARTBEAT and the robot is seated within 1500 ms of detection, from 350 mm/s in the tall pose.
+- [ ] S7. With heartbeats stopped the wheels start braking within 105 ms of the last HEARTBEAT and the robot is seated (MOTOR_ENABLE low) within 1500 ms of detection, from 250 mm/s in the tall pose (expected 1283 ms).
 - [ ] S8. Commands other than HEARTBEAT do not keep the link alive.
 - [ ] S9. A motion stops within 5 ms after its intent runs out (at most 250 ms) and after its lease runs out (at most 2000 ms); LEASE with 2001 ms and any `ttl_ms` of 0 or 251 are refused.
 - [ ] S10. No joint is ever commanded outside its soft range or faster than its cap, and the wheels never exceed the speed, acceleration, yaw and travel caps, whatever the brain sends (fuzz the command fields).
@@ -968,10 +1144,16 @@ Spine:
 - [ ] S16. STATE is sent every 10 ms and SENSORS every 100 ms while the link is up and not at all while it is down; the per-id `seq` counters go up by one.
 - [ ] S17. DEV_HIP_MOVE is refused without a development build and jumper; SIM_INPUT is refused outside the host build.
 - [ ] S18. No dynamic memory; no message, field or sequence of messages changes a limit.
+- [ ] S19. Without the jumper no commanded N1 to H3 point is ever outside the envelope except inside a spine-owned posture sequence (TUCK, PREEN_LEFT, PREEN_RIGHT, KNOCK) or R17's return from one; check C14 and the per-tick guard act as section 8.12 says.
+- [ ] S20. Every wheel deceleration is at most 2000 mm/s2; emergency stops reach it in the first tick, planned stops ramp over 200 ms, end-of-move and TRAVEL_CAP slowing uses 600 mm/s2; no neck or head gesture starts during an emergency stop (C13).
+- [ ] S21. Above 200 mm/s only while FLOOR_CONFIRMED; losing it brings the speed to 200 mm/s at 2000 mm/s2.
+- [ ] S22. R10 and R11 need two consecutive readings 10 ms apart; R24 (slope) fires after 500 ms over 7 deg and clears after 500 ms under 6 deg.
+- [ ] S23. KNOCK follows the profile of section 8.7: N1 at most 10 deg/s over the last 4 deg, torque cap 16.3 %, never more than 3 deg past contact or past 73 deg.
+- [ ] S24. The host build passes every `scenario` vector (section 16.1), and its boot lasts 300 ms.
 
 Brain (`bodyd`):
 
-- [ ] B1. Opens the device raw, sends 0x00 then HELLO, repeats HELLO every 250 ms, and refuses to run on ERR_VERSION.
+- [ ] B1. Opens the device raw, sends 0x00 then HELLO 2.0, repeats HELLO every 250 ms (also while it gets ERR_STATE), and refuses to run on ERR_VERSION.
 - [ ] B2. Sends HEARTBEAT every 50 ms from a path that stops if the motion loop hangs; never lets the gap reach 80 ms in normal running.
 - [ ] B3. Uses the two `seq` counters of section 6.1, waits 50 ms, retries twice with the same bytes, keeps at most one retried command outstanding, and never retries a command after sending STOP.
 - [ ] B4. On three failed attempts stops the heartbeat and starts again with HELLO.
@@ -981,6 +1163,22 @@ Brain (`bodyd`):
 - [ ] B8. Tolerates unknown enum values and bits from the spine, and unknown message ids (drops them).
 - [ ] B9. Reads the limits after HELLO, checks `limits_crc32`, and shows the limits the spine reports, not its own copy.
 - [ ] B10. Accepts a serial device path and `tcp://host:port` (default port 27182).
+- [ ] B11. Never sends a JOINT_MOVE whose end point is outside the envelope (checks with the same integer test), and uses POSTURE TUCK, PREEN_LEFT, PREEN_RIGHT and SIT for the spine-owned postures.
+- [ ] B12. Treats ERR_OUT_OF_ENVELOPE, ERR_BUSY with detail 0x80, REFLEX SLOPE and MOTION_END OUT_OF_ENVELOPE as normal outcomes, not link errors.
+
+### 16.1 Behaviour scenarios
+
+The `scenario` vectors are scripts for the host build. Each names a `setup` (defined in
+`vectors.json` `scenario_setups`), a list of `steps` the client sends at given times, the
+frames it must see in order inside time windows (`expect`), and frames it must see an exact number of
+times (`counts`). The rules for reading them are in `scenario_rules`. Windows allow for the 5 ms
+tick, the 20 ms answer time and localhost TCP; they are not hardware timings.
+
+The scenarios pin down I-1 to I-8 (section 19) and the revision B rules: the envelope refusals and
+the per-tick guard, preen and the way back, the knock profile, the slope rule, two-reading cliff
+timing, no neck gesture during an emergency stop, floor confirmation lost at 250 mm/s, and the
+planned-stop ramp. They have not been run: this package has no host build. A firmware builder runs
+them against the host build and reports each as passed, failed or not run.
 
 ## 17. Decisions and open points
 
@@ -1009,12 +1207,49 @@ are in `SPEC_ISSUES.md`. The main protocol decisions:
 8. The crest position is not on this link: the eye boards report it to the brain directly.
 9. SIM_INPUT and the host-build rules of section 18, so that reflexes can be tested over the wire.
 
-Open, for the hardware bring-up: the GPIO pins of the brain-alive line; the layout of the identity
-memory (the spec lists its contents, not the bytes); how "wheel load gone" is measured; USB latency
+10. Revision B: the envelope test in integers (section 8.12), spine-owned postures, the knock
+    profile, the slope rule, braking kinds, the identity memory layout (17.1), and the answers to
+    I-1 to I-8 (section 19).
+
+Open, for the hardware bring-up: the GPIO pins of the brain-alive line; the records after the identity
+header (17.1); how "wheel load gone" is measured; how knock contact is sensed on the real servo
+(section 8.7 assumes a 1 deg lag); USB latency
 under load (the 20 ms answer time has not been measured on a Pi); and heartbeat jitter. The spec's
 100 ms loss limit with a 50 ms period forgives one late heartbeat and no more. A Python process on
 Linux can pause for longer than 50 ms, and each such pause would sit the robot. The heartbeat
 sender probably needs a real-time thread or a small native helper; measure before relying on it.
+
+### 17.1 Identity memory layout
+
+The keel interface lists what the identity memory holds (body type, hardware revision, serial number,
+pack types, calibration, CRC-32) but not the bytes. The layout below is the spec's firmware proposal
+(`realtime_controller.identity_chip_layout_proposed`, read by `gen_limits.py` into `limits.json`
+`identity_chip`). It is not part of the keel interface until the lead approves it. The memory answers
+at I2C address 0x50.
+
+| Bytes | Content |
+|---|---|
+| 0 to 1 | Magic: ASCII `R` `B` (0x52 0x42) |
+| 2 | Layout version: 1 |
+| 3 | Body type: 0x01 Glide, 0x02 Wade |
+| 4 | Hardware revision |
+| 5 to 12 | Serial number, 8 bytes, reported as `body_serial` in that order |
+| 13 to 16 | CRC-32 (ISO-HDLC, as zlib) of bytes 0 to 12, low byte first |
+| 17 to 19 | Reserved, 0 |
+| 20 onward | Pack and calibration records, each ending in its own CRC-32; their format is not fixed yet and the spine does not need them to report the body |
+
+The spine reads it once in BOOT and reports in HELLO_ACK:
+
+| Case | `identity_status` | `body_type` |
+|---|---|---|
+| BODY_PRESENT not grounded (memory not read) | NOT_PRESENT | 0 |
+| No answer at 0x50, or fewer than 17 bytes read | READ_ERROR | 255 |
+| Wrong magic, layout version not 1, or CRC wrong | BAD_CHECKSUM | 255 |
+| Good header, body type not 0x01 or 0x02 | UNKNOWN_TYPE | 255 |
+| Otherwise | OK | Byte 3 |
+
+`body_hw_rev` and `body_serial` are 0 unless the status is OK. `ref_codec.identity_parse` is the
+reference and the `identity` vectors pin each case.
 
 ## 18. Host build
 
@@ -1027,10 +1262,20 @@ as this document says in every respect that does not need hardware, plus:
 2. Command line: `--port N` (default 27182); `--body glide|wade|none|unknown` (default `glide`;
    `unknown` behaves as a chip with a bad checksum); `--dev-jumper` (sets DEV_JUMPER; the host build
    always reports DEV_BUILD and HOST_BUILD). `reset_reason` is HOST_BUILD.
-3. It runs in real time: one tick every 5 ms of wall-clock time.
+3. It runs in real time: one tick every 5 ms of wall-clock time. It accepts the TCP connection at
+   once and stays in BOOT for exactly `host_boot_ms` = 300 ms after it starts; HELLO in that time gets
+   ACK ERR_STATE (section 19, I-8).
 4. The plant is ideal: a joint's measured position equals its commanded position; the wheels have
    exactly the commanded speed; odometry integrates it; torso pitch equals the pitch commanded for
-   the pose plus `pitch_err_cdeg`; roll equals `roll_err_cdeg`.
+   the pose plus `pitch_err_cdeg`; roll equals `roll_err_cdeg`. The slope rule (R24) and the tilt rule
+   (R13) both read these errors. Since the measured position always equals the commanded one, knock
+   contact (section 8.7) is taken to happen when N1's command reaches the knock pose's N1 (72.00 deg);
+   the press then runs to 73.00 deg.
+4a. Cliff sensors give a reading in every tick where `t_ms` (time since start) is a multiple of 10.
+   Depth frames come at the same instants. FLOOR_CONFIRMED holds while the last two frames show
+   `depth_floor_mm` of at least `floor_confirm_mm` (65535 = no floor seen). The knock surface check
+   (C12) passes when `depth_floor_mm` is at least `knock_surface_min_mm` and not 65535; the host build
+   does not model the reach.
 5. Sensors start as: no switch active, every cliff sensor reading the flat-floor distance for the
    pose (the trigger distance less `cliff_drop_mm`, rounded to whole mm), floor ahead 1000 mm (so
    FLOOR_CONFIRMED is set), battery 11800 mV and 76 %, every servo at 30 C.
@@ -1042,3 +1287,58 @@ as this document says in every respect that does not need hardware, plus:
    floor, 1 to 254 = that reading, 255 = no reading. The other fields are the values to report. The
    vector `sim_input_defaults` holds the starting values.
 7. Real firmware answers SIM_INPUT with ERR_DEV_ONLY.
+
+## 19. Rulings on the integration questions I-1 to I-8
+
+`integration/PROTOCOL_ISSUES.md` found eight places where two correct readings of protocol 1.0 gave
+different frames. Each is settled here; this text is binding for protocol 2.0, and the `scenario`
+vectors named in brackets test it (section 16.1). Where two readings were equally safe, the one
+that is simpler to build and test the same way on both controllers was chosen.
+
+**I-1 STATE_CHANGE reason.** The `reason` of a STATE_CHANGE is the reason of the highest-priority
+cause that acted in that computation of the state, in the row order of section 13.2 (R21 first, then
+R23, R4, R19, R14, R17, R10, R11, R12, R13, R24, R15, R16, R18, R5, R22, R7, R8, R9). A motion that
+ends normally gives its MOTION_END reason (for example DONE when the last motion ends and the state
+goes from MOVING to READY). A change caused by an accepted command (a motion starting, HALT, STOP,
+FAULT_CLEAR, HELLO) gives NONE. The state is recomputed right after each accepted command, so a
+command's response always comes before the STATE_CHANGE it causes. Example: a battery that is both
+LOW and CRITICAL in one tick gives FAULT_RAISED, REFLEX BATTERY, one BATTERY_STEP (CRITICAL) and one
+STATE_CHANGE READY to FAULT with reason FAULT (`scn_i1_halt_ends_move_reason_none`,
+`scn_i1_two_causes_one_tick`).
+
+**I-2 The end of a sit.** A commanded sit (POSTURE SIT) and a reflex sit end in the tick MOTOR_ENABLE
+goes low, `motor_enable_off_after_sit_ms` = 200 ms after the hips arrive, not when the hips arrive.
+MOTION_END is sent then, and HIPS and WHEELS stay in `active_mask` (and busy, for a reflex sit) until
+then. Worst case from tall at 250 mm/s: 1283 ms (hips seated at 1083 ms), inside the 1500 ms deadline
+(`scn_i2_commanded_sit_ends_with_motors_off`, `scn_i2_reflex_sit_busy_until_motors_off`).
+
+**I-3 Odometry during posture changes.** The wheel motion the spine makes during a sit, stand or
+tall change, to keep the tyre contact in place, is not odometry: it does not move `odom_x_mm`,
+`odom_y_mm` or the heading, and it is not in any MOTION_END `a` or `b`
+(`scn_i3_posture_change_leaves_odometry`).
+
+**I-4 Travel cap.** "Never exceeds", measured at standstill. A WHEEL_VELOCITY run plans its stop at
+`wheel_accel_mm_s2` = 600 mm/s2 so that the body comes to rest with at most `travel_per_command_mm`
+= 1000 mm of path since the run began. Frames during that slowing are accepted and refresh the intent
+but cannot raise the speed. MOTION_END TRAVEL_CAP is sent at rest; `a` is measured then
+(`scn_i4_travel_cap_never_exceeded`).
+
+**I-5 Cliff REFLEX events.** R10 and R11 send one EVENT REFLEX per row reason in the tick the row's
+inhibit bit sets, also when seated (then `mask` 0). When rows set in the same tick for the same
+reason, one REFLEX covers them: `a` = every sensor that meets the condition in that tick, `b` = the
+largest reading. No REFLEX is sent while a bit stays set (`scn_i5_cliff_while_seated`,
+`scn_i5_both_rows_one_tick`).
+
+**I-6 MOTION_END `a` for an abandoned posture change.** `a` = the posture STATE reports in that tick,
+after the tick's actions. For a stand abandoned on intent or lease expiry the reflex sit is then
+running, so `a` = TRANSITION (4) (`scn_i6_abandoned_stand_reports_transition`).
+
+**I-7 Which joint.** FAULT_RAISED `b` is the joint index when exactly one joint is concerned, and -1
+otherwise (for example the whole servo bus silent). For the hottest joint (REFLEX THERMAL `a`,
+THERMAL_STEP `mask`), ties go to the lowest joint index (`scn_i7_servo_bus_silent_whole_bus`,
+`scn_i7_thermal_tie_lowest_index`).
+
+**I-8 Boot.** The brain repeats HELLO every `hello_retry_ms` = 250 ms for as long as it gets ACK
+ERR_STATE or no answer. The host build accepts the TCP connection at once and stays in BOOT for
+exactly `host_boot_ms` = 300 ms; the real spine takes at most `boot_max_ms` = 2000 ms
+(`scn_i8_hello_during_boot`).

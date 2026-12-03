@@ -60,6 +60,10 @@ def build():
             sz = r["bbox_mm"]["size"]
             yy = sh.mtext(x0 + 2, yy, "%s; %s; size %s x %s x %s" % (r["material"], ("wall %s mm" % r["wall_mm"]) if r.get("wall_mm") else "solid",
                                                                     *(("%g" % round(a, 1)) for a in sz)), cw - 6, lead=1.15)
+            sp = [q for q in S["parts"] if q["name"] == r.get("spec_part")]
+            if sp and "silicone cap" in sp[0]["material"] and n.endswith("_tip"):
+                # revision B (CHANGES D2b): the bill tip gets a bonded silicone cap; not modelled in the CAD
+                yy = sh.mtext(x0 + 2, yy, "After printing: " + sp[0]["material"].split("with a ")[-1] + " (spec; not modelled).", cw - 6, lead=1.15)
             lines = wrap("Print: " + ori, cw - 6, MIN_FONT)
             if len(lines) > 2:
                 lines = lines[:2]

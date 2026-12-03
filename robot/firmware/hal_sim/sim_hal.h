@@ -17,7 +17,8 @@ class SimHal : public Hal, public SimSink {
 
   // ---- Hal
   uint32_t now_ms() override { return t_ms_; }
-  void read_identity(Identity& id) override;
+  bool body_present_pin() override { return body_present_; }
+  int read_identity_memory(uint8_t* buf, unsigned max) override;
   bool self_test() override { return !inject_self_test_fail; }
   void read(Inputs& in) override;
   void write(const Outputs& out) override;
@@ -46,6 +47,18 @@ class SimHal : public Hal, public SimSink {
   bool inject_stall[kJoints] = {};      // servo at its cap and not following its target
   int16_t inject_temp_C[kJoints] = {-999, -999, -999, -999, -999, -999, -999, -999};  // per joint override
   bool brain_alive = true;              // the line (in addition to SIM_INPUT bit 10)
+  // A press of the stop button shorter than a tick: the sense contact's edge is latched until the
+  // next read, as the RP2350 HAL does with a GPIO edge interrupt (CHANGES D5e).
+  void press_stop_briefly() { stop_latch_ = true; }
+  void set_dev_jumper(bool on) { dev_jumper_ = on; }  // tests: fit or remove the jumper
+  bool latch_stop_edges = true;         // tests: false imitates a HAL without the latch
+  // Identity memory image (PROTOCOL.md 17.1), built from --body; tests may replace it.
+  uint8_t id_image[32] = {};
+  int id_len = 0;                       // -1: nothing answers
+  // Depth sensor: frames with the cliff readings (every cliff_sample_period_ms); false = no sensor.
+  bool depth_present = true;
+  int16_t depth_zone_bias_mm = 0;       // added to every zone (a floor that is not where it should be)
+  int16_t depth_bow_bias_mm = 0;        // added to the bow floor ranges (camera and cliff sensors disagree)
 
   // ---- optional battery and servo temperature models (off by default; SIM_INPUT then sets both).
   // Battery: 5.0 Ah pack (spec power.capacity_Ah), drained by the spine's load estimate plus
@@ -73,6 +86,13 @@ class SimHal : public Hal, public SimSink {
   uint8_t id_status_;
   bool dev_jumper_;
   int16_t prev_target_[kJoints] = {};
+  bool stop_latch_ = false;
+  uint16_t cliff_seq_[4] = {};
+  uint32_t depth_seq_ = 0;
+  bool sampled_ = false;
+  uint32_t t0_ = 1000;
+  uint8_t cliff_reading_[4] = {};
+  DepthFrame frame_;
   float hip_mean() const;
 };
 

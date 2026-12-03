@@ -23,7 +23,7 @@ def build():
     # geometry check: spec envelope against the drawn extent of the CAD views
     cv = cad_views()
     ext = cv["risha_glide_sit_side_left.svg"]["drawn_extent_page_mm"]
-    sh.geom = [("height 300 vs side view extent", Hh, ext["max"][1]), ("depth vs side view extent", Dd, ext["max"][0] - ext["min"][0]),
+    sh.geom = [("height vs side view extent", Hh, ext["max"][1]), ("depth vs side view extent", Dd, ext["max"][0] - ext["min"][0]),
                ("width vs front view extent", Ww, cv["risha_glide_sit_front.svg"]["drawn_extent_page_mm"]["max"][0] * 2)]
     # ground lines and centre lines
     for v_, a, b in ((fv, -100, 100), (sv, -145, 145)):
@@ -93,7 +93,10 @@ def build():
         sh.text(ox, oy + 38, None, MIN_FONT, "middle", val=V('S["stability"]["%s"]' % ("stand_pitch_deg" if i == 0 else "tall_pitch_deg"), "pitch {} deg"))
     # stand wheelbase
     ox = 300
-    sh.dim((ox - 0.2 * 60.0, 82), (ox + 0.2 * 100, 82), 82 + 8, V('S["stability"]["wheelbase_mm"]', "{} wheelbase, standing"))
+    wx_st = S["stability"]["wheel_contact_x_mm"]
+    wx_st = wx_st.get("standing", 60.0) if isinstance(wx_st, dict) else 60.0
+    tw_x = J("TW_tail_wheel")["origin_mm"][0]
+    sh.dim((ox - 0.2 * wx_st, 82), (ox - 0.2 * tw_x, 82), 82 + 8, V('S["stability"]["wheelbase_mm"]', "{} wheelbase, standing"))
     # ---- tables (right column)
     x0, y0 = 252, 136
     mr = S["mass_rollup_g"]
@@ -108,11 +111,15 @@ def build():
             ["Under front pads, standing", V('S["stability"]["ground_clearance_standing_mm"]["under_front_pads"]')]]
     sh.table(x0 + 80, y0, [("Ground clearance", 58, "l"), ("mm", 18, "r")], rows, header=["Ground clearance", "mm"])
     y = max(y, y0 + 30) + 5
+    n1z, n2z = (J(n)["zero"].split("neutral S-pose is ")[1].strip() for n in ("N1_neck_base_pitch", "N2_neck_elbow_pitch"))
+    cv_st = cv["risha_glide_stand_side_left.svg"]["drawn_extent_page_mm"]["max"][1]
+    cv_tl = cv["risha_glide_tall_side_left.svg"]["drawn_extent_page_mm"]["max"][1]
     notes = [
-        "1. Reference pose: sitting on the two front pads and the tail wheel, neck in the neutral S-pose (N1 -15, N2 +30), crest up (65 deg).",
+        "1. Reference pose: sitting on the two front pads and the tail wheel, neck in the neutral S-pose (N1 %s, N2 %s), crest up (%g deg)." % (n1z, n2z, J("C1_crest_privacy_lever")["detents_deg"]["up"]),
         "2. Centre of mass (marker) is an estimate from the parts table, to be weighed in week 5.",
-        "3. Standing and tall heights are spec values. The CAD poses (rigid pitch about the tail-wheel axle) measure 306.3 and 314.8 mm; see SPEC_ISSUES.md.",
-        "4. Line views from cad/out/views (hidden lines removed, internal parts not drawn).",
+        "3. Heights are spec values, measured in the CAD with the whole body turned about the tail-wheel axle. The CAD views here measure %.1f standing and %.1f tall (check.py compares them)." % (cv_st, cv_tl),
+        "4. " + S["stability"]["ground_clearance_standing_note"].split(". The skeg")[0] + ".",
+        "5. Line views from cad/out/views (hidden lines removed, internal parts not drawn).",
     ]
     for n in notes:
         y = sh.mtext(x0, y + 1, n, 156) + 0.5

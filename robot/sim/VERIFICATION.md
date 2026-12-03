@@ -1,112 +1,131 @@
-# Verification log (sim)
+# Verification log (sim, revision B)
 
 Everything below was run in this container (Linux x86-64, no GPU, EGL software rendering) on
-2026-12-02, in the provided Python environment (mujoco 4.0.1, numpy, scipy, matplotlib; pytest was
-already available to that interpreter). Output is trimmed. **Nothing was tested on hardware.**
+2026-12-03, in the provided Python environment (mujoco 4.0.1, numpy, scipy, matplotlib, pytest), against
+`design/spec.json` revision B. Output is trimmed. **Nothing was tested on hardware.**
 
-## 1. Model generation and checks
+## 0. Sources brought up to revision B
 
-```
-$ python gen_mjcf.py --all --check
-wrote models/risha_glide.xml  (16597 bytes; glide, mass mode design)
-  total_mass_g                 2540.0          (spec design mass 2540)
-  com_reference_pose_mm        [12.66, -0.43, 80.66]   spec sitting [12.7, -0.4, 80.7]
-  com_standing_mm              [5.29, -0.43, 89.73]    spec standing [5.3, -0.4, 89.7]
-  settle_max_penetration_mm    0.024
-  settle_speed_m_s             0.0
-  contacts_at_rest             ['pad_left', 'pad_right', 'tail_roller', 'tyre_left', 'tyre_right']
-wrote models/risha_glide_rollup.xml (glide, mass mode rollup)   total_mass_g 2392.0 (spec roll-up 2392)
-wrote models/risha_wade.xml (wade, design)   total_mass_g 2660.0; com z 201.43 (spec estimate 201.0);
-  settle_max_penetration_mm 0.018; contacts_at_rest ['sole_left', 'sole_right']
-wrote models/risha_wade_leg_rig.xml   total 2661.3 g (carriage 2.33 kg + hip cross + leg); contacts ['sole_left']
-```
+- `diff -rq sim design/rev-b/sim` (ignoring results, media, models and caches) listed five changed
+  sources: `exp_glide.py`, `gen_mjcf.py`, `make_report.py`, `media.py`, `report_text.py` (the tests and
+  the other sources were already the same). All five were copied. `exp_glide.py` brings the new
+  `spin_edge` experiment (turn on the spot beside a desk edge).
+- `gen_mjcf.py` spec path set back to `design/spec.json` (the working copy pointed at
+  `design/rev-b/spec.json`); `cmp design/spec.json design/rev-b/spec.json`: identical.
+- Added: experiments `lowmu_cliff` and `lowmu_tilt` in `exp_glide.py` (from the audit's
+  `evidence/audit/lowmu.py` and `lowmu_tilt.py`, plus turning on the spot at friction 0.3 and 0.4),
+  `tests/test_lowmu.py` (7 tests), the two experiments in the report order, and in `media.py` the glide
+  clip at the 0.25 m/s top speed, a spin-at-desk-edge clip, poster JPEGs and a 3 MB size check.
+- Removed `results/glide_035.*` (revision A speed; no experiment writes it any more).
 
-Passed: mass equals the spec to 0.05 g in all modes (asserted), centre of mass within 0.6 mm sitting
-and 0.8 mm standing (asserted), the robot settles sitting on both pads and the tail wheel with under
-1 mm penetration and no drift (asserted). Note: the standing centre-of-mass check uses the core rigid
-(neck at its reference angle), which is how budgets.py computes it; the `stand` keyframe used for
-driving levels the head instead.
+## 1. Reproduction of the revision B working copy
 
-The earlier interrupted run's check failed here (standing centre of mass 7.66 vs 5.3 mm) because it
-compared a head-levelled pose with the spec's rigid-core figure; fixed by comparing like with like.
-
-## 2. Experiments, tests, report
+First full `./run_all.sh` with only the copied sources (before the low-friction experiments were added):
 
 ```
-$ time ./run_all.sh          (gen --all --check; exp_glide.py; exp_wade.py; smoke test; pytest; make_report.py)
-== sit_stand (0.5 s wall) ... == static (0.2 s wall)      11 Glide experiments
-== ready ... == tilt (1.9 s wall)                          4 Wade experiments
-15 passed in 0.23s
-wrote SIM_REPORT.md: {'agrees': 34, 'disagrees': 17, 'not comparable': 15, 'agrees (exceeds rating)': 1}
-real 0m43.8s
+models 2505.0 / 2360.0 / 2640.0 g; 15 passed
+wrote SIM_REPORT.md: {'agrees': 51, 'not comparable': 20, 'agrees (exceeds rating)': 1, 'disagrees': 8}
+real 2m19.5s
 ```
 
-The claims table in SIM_REPORT.md is generated from `results/*.json` of this run. Headline rows
-(spec / simulated): stop from 0.20 m/s 14.0 / 14.5 mm; from 0.35 m/s 37.6 / 40.0 mm; quasi-static
-pitch-over 5.98 / 5.65 m/s2; step pitch-over 5.98 / 5.0 m/s2; wheel axle to desk edge after a 0.35 m/s
-stop 2.4 / 0.7 mm; knock steady 8 / 9.1 N, peak 8 / 31.4 N; hip static standing 0.392 / 0.244 N-m;
-N1 worst static 0.488 / 0.498 N-m; Wade tip rear/front/side 10.7/15.0/18.1 vs 10.8/15.3/18.7 deg.
+The 80-row claims table is line-for-line identical to `design/rev-b/evidence/final/sim-claims-table.md`,
+and every `results/*.json` is byte-identical to `design/rev-b/sim/results/`. So the expected counts
+(80 rows: 51 / 20 / 1 / 8) are met exactly.
+
+## 2. Full run with the low-friction experiments (the numbers in SIM_REPORT.md)
+
+```
+$ time ./run_all.sh
+wrote models/risha_glide.xml          total_mass_g 2505.0 (expected 2505)
+  com_reference_pose_mm [13.06, -0.05, 80.1]  spec sitting  [13.1, -0.1, 80.1]
+  com_standing_mm       [5.78, -0.05, 89.0]   spec standing [5.8, -0.1, 89.0]
+  settle_max_penetration_mm 0.024; contacts_at_rest pad_left, pad_right, tail_roller, tyre_left, tyre_right
+wrote models/risha_glide_rollup.xml   total_mass_g 2360.0 (expected 2360)
+wrote models/risha_wade.xml           total_mass_g 2640.0; com z 200.29 (spec estimate 201.0); contacts sole_left, sole_right
+wrote models/risha_wade_leg_rig.xml   total_mass_g 2660.5; contacts sole_left
+== sit_stand .. static: 14 Glide experiments (cliff 59.8 s, lowmu_cliff 27.7 s, lowmu_tilt 17.0 s, spin_edge 14.7 s wall)
+spin at edge 65 deg/s: 40 runs, worst 17.2 mm, fell False
+spin at edge 90 deg/s: 40 runs, worst 9.5 mm, fell False
+low friction edge forward_stand_square 25.6 / forward_tall_square 36.5 / forward_stand_70deg 20.1 /
+  depth_fault_stand_square 17.4 / reverse_stand_square 10.1 / reverse_stand_30deg 22.7 mm, none fell
+low friction spin at edge 65 deg/s: 40 runs, worst 16.6 mm, fell False
+== ready, squat, rig, tilt: 4 Wade experiments
+22 passed in 2.14s
+wrote SIM_REPORT.md: {'agrees': 60, 'not comparable': 20, 'agrees (exceeds rating)': 1, 'disagrees': 8}
+real 3m0.5s
+```
+
+89 rows: the 80 rows above (unchanged) and 9 low-friction rows, all "agrees". Headline rows (spec /
+simulated): stop from 0.20 m/s with the 45 ms edge-to-brake time 19.0 / 19.2 mm; tail lift under a step
+brake 4.75 / 5.0 m/s2 (quasi-static 5.98 / 5.63); edge margin worst forward 15 (rule) / 20.1 mm, reversing
+10 / 10.1 mm, depth-sensor fault 10 / 17.5 mm; turning beside an edge at 65 deg/s 11.6 (closed form) /
+17.2 mm; slope first failure at friction 0.3 / 0.4 / 0.5: 10.0 / 12.0 / 14.0 deg in both.
+
+Low-friction tilt (`results/lowmu_tilt.json`): first failure always tall pose, side slope; ratio to the
+7 deg rule 1.43 / 1.71 / 2.00; nose-up lift-off from 11.6 / 13.3 / 14.9 deg.
+
+Checked by eye: `results/cliff.png` (every revision B bar right of the 15 mm line except reversing, 10.1,
+and the depth-fault case, 17.5; the two 0.35 m/s bars that fail are left of zero); `results/sit_stand.png`
+(title "hips at the 60 deg/s cap"); `results/lowmu_tilt.png` (three points 10 / 12 / 14 deg above the
+7 deg line, meeting the twice-the-rule line only at 0.5).
 
 "Disagrees" rows are results, not test failures: the model was not tuned to make them pass.
 
-### Problems found and fixed during the run (so the numbers above are not artefacts)
+## 3. Tests
 
-- Tail wheel chatter: with rolling friction (condim 6) the ball-joint tail sphere bounced off the floor
-  (30% of samples at zero load while cruising). Changed the tail roller to condim 3; load then stays
-  6.5 to 10.1 N while cruising (500 samples at 0.35 m/s).
-- Pitch-over sweep: a first version imposed decelerations by ramping the wheel speed, which runs out of
-  speed before high decelerations are reached; replaced by tilting gravity (equivalent steady
-  deceleration in the robot frame) with the wheels held.
-- Side tilt: the first lift-off detector fired on single-sample contact bounces; now needs 30 ms. The
-  remaining early failure was traced (contact forces printed at each degree) to the uphill tyre reaching
-  its friction limit and the robot yawing about the free tail wheel; reported as a finding, and the
-  static tip angle is reported separately.
-- Knock: the first pose search put N1 at its clamp, leaving no room to press (0 N measured); the search
-  now leaves 12 deg of travel.
+22 passed: `tests/test_gen.py` 15 (mass, centre of mass, joints, ranges, actuators, settling) and
+`tests/test_lowmu.py` 7 (tall side-slope first failure at friction 0.3 within 1 deg of the spec's 10.0
+and below the 0.5 figure; a reversing edge stop at friction 0.3, hard-cap mass, at least 10 mm; every
+comparable claim in `lowmu_cliff`, `lowmu_tilt` and `spin_edge` agrees; nothing fell; spin at the yaw
+cap at least 10 mm). No test was removed, skipped or loosened.
 
-## 3. Learning scaffold
+## 4. Learning scaffold
 
 ```
 $ python wade_rl/smoke_test.py 1500
- "zero_action_no_randomisation": {"stood_s": 5.0, "terminated": false, "final_tilt_deg": 0.44},
- "policy_steps_per_s": 550.7, "sim_seconds_per_wall_second": 11.01, "obs_dim": 46, "act_dim": 10,
- "substeps": 20, "episodes_ended": 30, "mean_episode_len_steps": ~49
+ zero action: stood 5.0 s, not terminated, final tilt 0.45 deg
+ 1500 policy steps, 2.57 s wall, 583 steps/s, 11.7 sim s per wall s, obs 46, act 10, 27 episodes ended
 ```
 
-Passed: the environment steps, observations and rewards are finite, zero action holds the ready stance
-for 5 s. Random actions fall within about a second, as expected. Rates vary between runs (550 to 600
-steps/s) because the CPUs are shared. **No policy was trained.**
+Rates vary between runs because the CPUs are shared. **No policy was trained.**
 
-## 4. Media
+## 5. Media
 
 ```
-$ MUJOCO_GL=egl python media.py           (then media.py glide cliff wade, and media.py knock, after camera fixes)
-$ ffprobe ...  (codec, size, frames, duration s, bytes)
-desk_edge_stop.mp4        h264 1280x720  70 frames  2.3 s   51,664
-knock_half_speed.mp4      h264 1280x720 198 frames  6.6 s   70,014
-stand_and_glide.mp4       h264 1280x720 180 frames  6.0 s  196,220
-threshold_6mm_square.mp4  h264 1280x720 100 frames  3.3 s   98,827
-turn_on_the_spot.mp4      h264 1280x720 161 frames  5.4 s  192,571
-wade_squat_sim.mp4        h264 1280x720 154 frames  5.1 s   96,558
+$ MUJOCO_GL=egl python media.py           (then media.py spin_edge after changing its camera and geometry)
+clip                      codec  size      frames  s     bytes    poster bytes
+desk_edge_stop.mp4        h264 1280x720    85   2.8   60,868   21,973
+knock_half_speed.mp4      h264 1280x720   213   7.1   71,261   24,673
+spin_at_desk_edge.mp4     h264 1280x720   167   5.6  160,274   45,770
+stand_and_glide.mp4       h264 1280x720   180   6.0  214,924   28,461
+threshold_6mm_square.mp4  h264 1280x720    99   3.3  100,874   25,334
+turn_on_the_spot.mp4      h264 1280x720   211   7.0  229,482   25,568
+wade_squat_sim.mp4        h264 1280x720   154   5.1  100,045   27,996
 ```
 
-All clips are H.264, 720p, under 4 MB. Stills: six PNGs (Glide sit, stand, tall three-quarter; stand
-side and front; Wade ready). I looked at every still, every plot in `results/`, and frame sheets
-from every clip. Fixed after looking: rangefinder rays drawn as yellow lines (hidden), shadow speckle
-at the far floor (shadow clip distance), camera views from behind and too far away, the cliff clip
-cutting off the robot, the knock clip's slow-motion running at double speed, a brake plot whose two
-panels shared an x axis in different units, a tilt-plot legend over the bars. Directory size 2.9 MB;
-no file over 4 MB.
+Every clip is under 3 MB (largest 0.23 MB) and has a poster JPEG. Revision B limits: the glide clip
+drives at 0.25 m/s (measured cruise 0.244 m/s), the turn clip at 65 deg/s (peak 65.4 deg/s, 6.0 s from
+start to the stop command), the knock clip uses the revision B slow final approach (10 deg/s for the last
+10 mm), the desk-edge clip stops from 0.20 m/s on the cliff sensors alone. The spin clip turns at 65 deg/s
+beside an edge 115 mm from the turn centre; the stern right cliff sensor triggers and 18.6 mm remains.
+The first spin clip (the worst-case geometry, 90 mm and 30 degrees) lasted 1.6 s and the edge was hard to
+see, so it was re-rendered from above, in half-speed slow motion, with a longer turn.
 
-## 5. Not done or not verified
+I looked at a 3 x 3 frame sheet from every clip: wheels and pads stay on the surface, the poses are right
+(sit, stand, glide, sit; a full turn; the neck folding to knock the bill on the floor; climbing the 6 mm
+edge; stopping before the desk edge; the tail swinging towards the edge and stopping; the Wade squat), and
+nothing comes apart. Stills: six PNGs, re-rendered at revision B. `media/` is 1.8 MB, `results/` 1.0 MB.
+
+## 6. Not done or not verified
 
 - Nothing tested on hardware; every servo and hub-motor dynamic figure is a placeholder (see
   `gen_mjcf.ASSUMED`, SPEC_ISSUES.md item 9).
-- The depth sensor, the IMU tilt rule, pick-up detection and bumper switches are not modelled; the cliff
-  test exercises only the cliff-sensor rule.
+- The IMU slope and tilt rules, pick-up detection and bumper switches are not modelled; the slope results
+  are tilt-table runs, not the robot reacting to its IMU.
+- Floor friction 0.3 and 0.4 are assumptions, not measured surfaces. The spec's low-friction slope
+  figures come from this same model (SPEC_ISSUES B1).
 - Waddle and bank gestures, docking, cable crossing and rugs were not simulated.
-- Wade: no walking, no stepping, no single-leg standing on the full robot; the learning scaffold has
-  no backlash model and no bench servo fits; its reference gait is a stand-in. The spec's GPU training
-  stack (mjlab on MuJoCo Warp) was not installed or run (no GPU here).
-- The knock peak force and the hip speed results depend on the assumed reflected rotor inertia
+- Wade: no walking, no stepping; the learning scaffold has no backlash model and no bench servo fits.
+  The GPU training stack was not installed or run (no GPU here).
+- The knock impact and the hip speed results depend on the assumed reflected rotor inertia
   (0.028 kg m2) and contact stiffness; they are not measurements.

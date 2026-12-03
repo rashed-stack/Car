@@ -2,179 +2,1302 @@
  "rows": [
   {
    "speed": 0.2,
+   "peak_speed": 0.20531839319454814,
    "pose": "stand",
    "edge_angle_deg": 0,
    "reverse": false,
+   "mass": "design",
+   "floor_friction": null,
+   "phase_ms": 0.0,
+   "depth_rule": false,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_bow_left",
-   "travel_after_trigger_mm": null,
+   "slowed_by_depth_at_s": null,
+   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
-    "tyre_left": 27.581062867345352,
-    "tyre_right": 27.553775489503163,
-    "tail_roller": 187.68108038433812
+    "tyre_left": 25.935738895584535,
+    "tyre_right": 25.999808363039335,
+    "tail_roller": 186.07836628082026
    },
-   "min_axle_to_edge_mm": 27.553775489503163,
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)"
+   "min_axle_to_edge_mm": 25.935738895584535,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "case": "nominal: design mass, tyre friction 0.7, cliff sensors only"
   },
   {
    "speed": 0.35,
+   "peak_speed": 0.3518715886260223,
    "pose": "stand",
    "edge_angle_deg": 0,
    "reverse": false,
+   "mass": "design",
+   "floor_friction": null,
+   "phase_ms": 0.0,
+   "depth_rule": false,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_bow_left",
-   "travel_after_trigger_mm": null,
+   "slowed_by_depth_at_s": null,
+   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
-    "tyre_left": 0.6902435868179069,
-    "tyre_right": 1.0449816159152636,
-    "tail_roller": 160.97832415790847
+    "tyre_left": -3.620992393916056,
+    "tyre_right": -3.6121411896003486,
+    "tail_roller": 156.50438988549664
    },
-   "min_axle_to_edge_mm": 0.6902435868179069,
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)"
+   "min_axle_to_edge_mm": -3.620992393916056,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "case": "nominal: design mass, tyre friction 0.7, cliff sensors only"
   },
   {
    "speed": 0.35,
+   "peak_speed": 0.3459276881611876,
    "pose": "tall",
    "edge_angle_deg": 0,
    "reverse": false,
+   "mass": "design",
+   "floor_friction": null,
+   "phase_ms": 0.0,
+   "depth_rule": false,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_bow_left",
-   "travel_after_trigger_mm": null,
+   "slowed_by_depth_at_s": null,
+   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
-    "tyre_left": 11.932561667075959,
-    "tyre_right": 12.175466514767585,
-    "tail_roller": 167.26006370964424
+    "tyre_left": 10.32781192962695,
+    "tyre_right": 9.941282016285747,
+    "tail_roller": 165.33507131852704
    },
-   "min_axle_to_edge_mm": 11.932561667075959,
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)"
+   "min_axle_to_edge_mm": 9.941282016285747,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "case": "nominal: design mass, tyre friction 0.7, cliff sensors only"
   },
   {
    "speed": 0.2,
+   "peak_speed": 0.20162570836216331,
    "pose": "tall",
    "edge_angle_deg": 0,
    "reverse": false,
+   "mass": "design",
+   "floor_friction": null,
+   "phase_ms": 0.0,
+   "depth_rule": false,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_bow_left",
-   "travel_after_trigger_mm": null,
+   "slowed_by_depth_at_s": null,
+   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
-    "tyre_left": 38.51343290370129,
-    "tyre_right": 38.422410276042704,
-    "tail_roller": 193.67628460742893
+    "tyre_left": 37.42939622717434,
+    "tyre_right": 37.42141766123558,
+    "tail_roller": 192.62850771885158
    },
-   "min_axle_to_edge_mm": 38.422410276042704,
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)"
+   "min_axle_to_edge_mm": 37.42141766123558,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "case": "nominal: design mass, tyre friction 0.7, cliff sensors only"
   },
   {
    "speed": 0.2,
+   "peak_speed": 0.20530172420876236,
    "pose": "stand",
    "edge_angle_deg": 45,
    "reverse": false,
+   "mass": "design",
+   "floor_friction": null,
+   "phase_ms": 0.0,
+   "depth_rule": false,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_bow_left",
-   "travel_after_trigger_mm": null,
+   "slowed_by_depth_at_s": null,
+   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
-    "tyre_left": 27.897641790895033,
-    "tyre_right": 129.7059374437921,
-    "tail_roller": 192.03482175517618
+    "tyre_left": 26.160042375868965,
+    "tyre_right": 128.01614500424816,
+    "tail_roller": 190.26696632555797
    },
-   "min_axle_to_edge_mm": 27.897641790895033,
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)"
-  },
-  {
-   "speed": 0.35,
-   "pose": "stand",
-   "edge_angle_deg": 45,
-   "reverse": false,
-   "fell": false,
-   "triggered": true,
-   "trigger_sensor": "cliff_bow_left",
-   "travel_after_trigger_mm": null,
-   "axle_to_edge_mm": {
-    "tyre_left": 8.831879592850257,
-    "tyre_right": 110.54681109656747,
-    "tail_roller": 173.02476195544176
+   "min_axle_to_edge_mm": 26.160042375868965,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
    },
-   "min_axle_to_edge_mm": 8.831879592850257,
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)"
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "case": "nominal: design mass, tyre friction 0.7, cliff sensors only"
   },
   {
    "speed": 0.2,
+   "peak_speed": 0.20415257341448084,
    "pose": "stand",
    "edge_angle_deg": 70,
    "reverse": false,
+   "mass": "design",
+   "floor_friction": null,
+   "phase_ms": 0.0,
+   "depth_rule": false,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_bow_left",
-   "travel_after_trigger_mm": null,
+   "slowed_by_depth_at_s": null,
+   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
-    "tyre_left": 20.753065478723528,
-    "tyre_right": 156.04574028169347,
-    "tail_roller": 143.2310772530524
+    "tyre_left": 19.72629785191885,
+    "tyre_right": 155.05233430356265,
+    "tail_roller": 142.1190683510262
    },
-   "min_axle_to_edge_mm": 20.753065478723528,
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)"
+   "min_axle_to_edge_mm": 19.72629785191885,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "case": "nominal: design mass, tyre friction 0.7, cliff sensors only"
   },
   {
-   "speed": 0.35,
-   "pose": "stand",
-   "edge_angle_deg": 70,
-   "reverse": false,
-   "fell": false,
-   "triggered": true,
-   "trigger_sensor": "cliff_bow_left",
-   "travel_after_trigger_mm": null,
-   "axle_to_edge_mm": {
-    "tyre_left": 14.633578175118375,
-    "tyre_right": 149.8294303669451,
-    "tail_roller": 137.35633630523017
-   },
-   "min_axle_to_edge_mm": 14.633578175118375,
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)"
-  },
-  {
-   "speed": 0.1,
+   "speed": 0.05,
+   "peak_speed": 0.061084789700787276,
    "pose": "stand",
    "edge_angle_deg": 0,
    "reverse": true,
+   "mass": "design",
+   "floor_friction": null,
+   "phase_ms": 0.0,
+   "depth_rule": false,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_stern_left",
-   "travel_after_trigger_mm": null,
+   "slowed_by_depth_at_s": null,
+   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
-    "tyre_left": 167.07806242715202,
-    "tyre_right": 167.12530184690618,
-    "tail_roller": 6.981778107501224
+    "tyre_left": 170.04808654463977,
+    "tyre_right": 170.03774404162903,
+    "tail_roller": 9.928204957068033
    },
-   "min_axle_to_edge_mm": 6.981778107501224,
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)"
+   "min_axle_to_edge_mm": 9.928204957068033,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "case": "nominal: design mass, tyre friction 0.7, cliff sensors only"
   },
   {
-   "speed": 0.1,
+   "speed": 0.05,
+   "peak_speed": 0.06107263950714106,
    "pose": "stand",
    "edge_angle_deg": 30,
    "reverse": true,
+   "mass": "design",
+   "floor_friction": null,
+   "phase_ms": 0.0,
+   "depth_rule": false,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_stern_right",
-   "travel_after_trigger_mm": null,
+   "slowed_by_depth_at_s": null,
+   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
-    "tyre_left": 194.66591476759834,
-    "tyre_right": 122.67730525730656,
-    "tail_roller": 19.9966993762594
+    "tyre_left": 197.2925090628964,
+    "tyre_right": 125.28653817730479,
+    "tail_roller": 22.627965589406127
    },
-   "min_axle_to_edge_mm": 19.9966993762594,
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)"
+   "min_axle_to_edge_mm": 22.627965589406127,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "case": "nominal: design mass, tyre friction 0.7, cliff sensors only"
   }
  ],
- "logic": "Spec safety_limits.cliff: any sensor reads more than 20 mm beyond the pose's expected floor distance for 10 ms; then 20 ms reaction; then brake at 2 m/s2.  Rangefinder = ray from each cliff sensor position straight down.",
+ "worst": [
+  {
+   "speed": 0.2,
+   "peak_speed": 0.20791275442209162,
+   "pose": "stand",
+   "edge_angle_deg": 0,
+   "reverse": false,
+   "mass": "design",
+   "floor_friction": 0.7,
+   "phase_ms": 3.3,
+   "depth_rule": false,
+   "fell": false,
+   "triggered": true,
+   "trigger_sensor": "cliff_bow_left",
+   "slowed_by_depth_at_s": null,
+   "depth_confirmed_mm_log": [],
+   "axle_to_edge_mm": {
+    "tyre_left": 25.598735084967682,
+    "tyre_right": 25.600064934175272,
+    "tail_roller": 185.7195828075563
+   },
+   "min_axle_to_edge_mm": 25.598735084967682,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "cases_tried": {
+    "masses": [
+     "design",
+     "cap"
+    ],
+    "floor_friction": [
+     0.5,
+     0.7,
+     1.0
+    ],
+    "phases_ms": [
+     0.0,
+     3.3,
+     6.7
+    ]
+   },
+   "all_margins_mm": [
+    26.2,
+    25.6,
+    27.0,
+    26.2,
+    25.6,
+    27.0,
+    26.2,
+    25.6,
+    27.0,
+    26.2,
+    25.6,
+    27.0,
+    26.2,
+    25.6,
+    27.0,
+    26.2,
+    25.6,
+    27.0
+   ],
+   "any_fell": false,
+   "case": "worst over design and hard-cap mass, floor friction 0.5/0.7/1.0 and sampling phase; cliff sensors only"
+  },
+  {
+   "speed": 0.2,
+   "peak_speed": 0.20498291715716785,
+   "pose": "tall",
+   "edge_angle_deg": 0,
+   "reverse": false,
+   "mass": "cap",
+   "floor_friction": 1.0,
+   "phase_ms": 3.3,
+   "depth_rule": false,
+   "fell": false,
+   "triggered": true,
+   "trigger_sensor": "cliff_bow_left",
+   "slowed_by_depth_at_s": null,
+   "depth_confirmed_mm_log": [],
+   "axle_to_edge_mm": {
+    "tyre_left": 36.543410609559125,
+    "tyre_right": 36.54468792256077,
+    "tail_roller": 191.7764962059545
+   },
+   "min_axle_to_edge_mm": 36.543410609559125,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "cases_tried": {
+    "masses": [
+     "design",
+     "cap"
+    ],
+    "floor_friction": [
+     0.5,
+     0.7,
+     1.0
+    ],
+    "phases_ms": [
+     0.0,
+     3.3,
+     6.7
+    ]
+   },
+   "all_margins_mm": [
+    37.1,
+    36.5,
+    37.9,
+    37.1,
+    36.5,
+    37.9,
+    37.1,
+    36.5,
+    37.9,
+    37.1,
+    36.5,
+    37.9,
+    37.1,
+    36.5,
+    37.9,
+    37.1,
+    36.5,
+    37.9
+   ],
+   "any_fell": false,
+   "case": "worst over design and hard-cap mass, floor friction 0.5/0.7/1.0 and sampling phase; cliff sensors only"
+  },
+  {
+   "speed": 0.2,
+   "peak_speed": 0.20791275442209195,
+   "pose": "stand",
+   "edge_angle_deg": 45,
+   "reverse": false,
+   "mass": "design",
+   "floor_friction": 0.5,
+   "phase_ms": 3.3,
+   "depth_rule": false,
+   "fell": false,
+   "triggered": true,
+   "trigger_sensor": "cliff_bow_left",
+   "slowed_by_depth_at_s": null,
+   "depth_confirmed_mm_log": [],
+   "axle_to_edge_mm": {
+    "tyre_left": 26.578371685188557,
+    "tyre_right": 128.40247619548256,
+    "tail_roller": 190.71135326278798
+   },
+   "min_axle_to_edge_mm": 26.578371685188557,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "cases_tried": {
+    "masses": [
+     "design",
+     "cap"
+    ],
+    "floor_friction": [
+     0.5,
+     0.7,
+     1.0
+    ],
+    "phases_ms": [
+     0.0,
+     3.3,
+     6.7
+    ]
+   },
+   "all_margins_mm": [
+    27.0,
+    26.6,
+    27.6,
+    27.0,
+    26.6,
+    27.6,
+    27.0,
+    26.6,
+    27.6,
+    27.0,
+    26.6,
+    27.6,
+    27.0,
+    26.6,
+    27.6,
+    27.0,
+    26.6,
+    27.6
+   ],
+   "any_fell": false,
+   "case": "worst over design and hard-cap mass, floor friction 0.5/0.7/1.0 and sampling phase; cliff sensors only"
+  },
+  {
+   "speed": 0.2,
+   "peak_speed": 0.20791275442209173,
+   "pose": "stand",
+   "edge_angle_deg": 70,
+   "reverse": false,
+   "mass": "design",
+   "floor_friction": 0.5,
+   "phase_ms": 0.0,
+   "depth_rule": false,
+   "fell": false,
+   "triggered": true,
+   "trigger_sensor": "cliff_bow_left",
+   "slowed_by_depth_at_s": null,
+   "depth_confirmed_mm_log": [],
+   "axle_to_edge_mm": {
+    "tyre_left": 20.092699895620875,
+    "tyre_right": 155.40858312157204,
+    "tail_roller": 142.51388261093874
+   },
+   "min_axle_to_edge_mm": 20.092699895620875,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "cases_tried": {
+    "masses": [
+     "design",
+     "cap"
+    ],
+    "floor_friction": [
+     0.5,
+     0.7,
+     1.0
+    ],
+    "phases_ms": [
+     0.0,
+     3.3,
+     6.7
+    ]
+   },
+   "all_margins_mm": [
+    20.1,
+    20.5,
+    20.3,
+    20.1,
+    20.5,
+    20.3,
+    20.1,
+    20.5,
+    20.3,
+    20.1,
+    20.5,
+    20.3,
+    20.1,
+    20.5,
+    20.3,
+    20.1,
+    20.5,
+    20.3
+   ],
+   "any_fell": false,
+   "case": "worst over design and hard-cap mass, floor friction 0.5/0.7/1.0 and sampling phase; cliff sensors only"
+  },
+  {
+   "speed": 0.05,
+   "peak_speed": 0.05786772198249723,
+   "pose": "stand",
+   "edge_angle_deg": 0,
+   "reverse": true,
+   "mass": "design",
+   "floor_friction": 1.0,
+   "phase_ms": 6.7,
+   "depth_rule": false,
+   "fell": false,
+   "triggered": true,
+   "trigger_sensor": "cliff_stern_left",
+   "slowed_by_depth_at_s": null,
+   "depth_confirmed_mm_log": [],
+   "axle_to_edge_mm": {
+    "tyre_left": 170.2185544570157,
+    "tyre_right": 170.2189572833352,
+    "tail_roller": 10.097828170843925
+   },
+   "min_axle_to_edge_mm": 10.097828170843925,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "cases_tried": {
+    "masses": [
+     "design",
+     "cap"
+    ],
+    "floor_friction": [
+     0.5,
+     0.7,
+     1.0
+    ],
+    "phases_ms": [
+     0.0,
+     3.3,
+     6.7
+    ]
+   },
+   "all_margins_mm": [
+    10.4,
+    10.2,
+    10.1,
+    10.4,
+    10.2,
+    10.1,
+    10.4,
+    10.2,
+    10.1,
+    10.4,
+    10.2,
+    10.6,
+    10.4,
+    10.2,
+    10.6,
+    10.4,
+    10.2,
+    10.6
+   ],
+   "any_fell": false,
+   "case": "worst over design and hard-cap mass, floor friction 0.5/0.7/1.0 and sampling phase; cliff sensors only"
+  },
+  {
+   "speed": 0.05,
+   "peak_speed": 0.05786772198249719,
+   "pose": "stand",
+   "edge_angle_deg": 30,
+   "reverse": true,
+   "mass": "design",
+   "floor_friction": 1.0,
+   "phase_ms": 3.3,
+   "depth_rule": false,
+   "fell": false,
+   "triggered": true,
+   "trigger_sensor": "cliff_stern_right",
+   "slowed_by_depth_at_s": null,
+   "depth_confirmed_mm_log": [],
+   "axle_to_edge_mm": {
+    "tyre_left": 197.39769540493168,
+    "tyre_right": 125.39803444873188,
+    "tail_roller": 22.72889611513121
+   },
+   "min_axle_to_edge_mm": 22.72889611513121,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "cases_tried": {
+    "masses": [
+     "design",
+     "cap"
+    ],
+    "floor_friction": [
+     0.5,
+     0.7,
+     1.0
+    ],
+    "phases_ms": [
+     0.0,
+     3.3,
+     6.7
+    ]
+   },
+   "all_margins_mm": [
+    22.9,
+    22.7,
+    23.0,
+    22.9,
+    22.7,
+    23.0,
+    22.9,
+    22.7,
+    23.0,
+    22.9,
+    23.1,
+    23.0,
+    22.9,
+    23.1,
+    23.0,
+    22.9,
+    23.1,
+    23.0
+   ],
+   "any_fell": false,
+   "case": "worst over design and hard-cap mass, floor friction 0.5/0.7/1.0 and sampling phase; cliff sensors only"
+  }
+ ],
+ "depth_rule": [
+  {
+   "speed": 0.25,
+   "peak_speed": 0.25822261687408204,
+   "pose": "stand",
+   "edge_angle_deg": 0.0,
+   "reverse": false,
+   "mass": "cap",
+   "floor_friction": 0.5,
+   "phase_ms": 0.0,
+   "depth_rule": true,
+   "fell": false,
+   "triggered": true,
+   "trigger_sensor": "cliff_bow_left",
+   "slowed_by_depth_at_s": 0.0010000000000000009,
+   "depth_confirmed_mm_log": [
+    [
+     0.0010000000000000009,
+     617.6863831124144
+    ],
+    [
+     0.20000000000000012,
+     617.5693149308038
+    ],
+    [
+     0.4000000000000003,
+     617.4225821830294
+    ],
+    [
+     0.6000000000000003,
+     617.260431058751
+    ],
+    [
+     0.8009999999999782,
+     617.1838170776902
+    ],
+    [
+     1.0009999999999561,
+     617.1214803414473
+    ],
+    [
+     1.2009999999999341,
+     617.0711292714468
+    ],
+    [
+     1.400999999999912,
+     617.0304789815111
+    ],
+    [
+     1.6009999999998903,
+     616.9976589597485
+    ],
+    [
+     1.8009999999998683,
+     616.9711603433924
+    ],
+    [
+     2.0009999999998462,
+     616.9497651892599
+    ],
+    [
+     2.200999999999824,
+     616.9324903795765
+    ],
+    [
+     2.400999999999802,
+     387.932433843866
+    ],
+    [
+     2.60099999999978,
+     387.92740207827273
+    ],
+    [
+     2.800999999999758,
+     387.9233392111413
+    ],
+    [
+     3.000999999999736,
+     387.9200586702182
+    ],
+    [
+     3.200999999999714,
+     387.91740982250883
+    ],
+    [
+     3.400999999999692,
+     279.88825490412137
+    ],
+    [
+     3.6009999999996705,
+     279.883300161966
+    ],
+    [
+     3.8009999999997373,
+     216.01799504571264
+    ],
+    [
+     4.000999999999804,
+     216.0173743032907
+    ],
+    [
+     4.200999999999871,
+     173.14859317841413
+    ],
+    [
+     4.400999999999938,
+     141.86609863273264
+    ],
+    [
+     4.600000000000004,
+     0.0
+    ],
+    [
+     4.800000000000071,
+     0.0
+    ]
+   ],
+   "axle_to_edge_mm": {
+    "tyre_left": 25.486716245396444,
+    "tyre_right": 25.49018130736269,
+    "tail_roller": 185.61610382387283
+   },
+   "min_axle_to_edge_mm": 25.486716245396444,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "cases_tried": {
+    "masses": [
+     "design",
+     "cap"
+    ],
+    "floor_friction": [
+     0.5,
+     0.7,
+     1.0
+    ],
+    "phases_ms": [
+     0.0,
+     3.3,
+     6.7
+    ]
+   },
+   "all_margins_mm": [
+    27.5,
+    26.5,
+    25.7,
+    27.5,
+    26.5,
+    25.7,
+    27.5,
+    26.5,
+    25.7,
+    25.5,
+    26.5,
+    25.7,
+    25.5,
+    26.5,
+    25.7,
+    25.5,
+    26.5,
+    25.7
+   ],
+   "any_fell": false,
+   "case": "worst, floor-confirmed cap commanded with the depth-sensor floor-confirmation rule (edge 1.2 m ahead)"
+  },
+  {
+   "speed": 0.25,
+   "peak_speed": 0.25378716694164133,
+   "pose": "tall",
+   "edge_angle_deg": 0.0,
+   "reverse": false,
+   "mass": "cap",
+   "floor_friction": 0.7,
+   "phase_ms": 0.0,
+   "depth_rule": true,
+   "fell": false,
+   "triggered": true,
+   "trigger_sensor": "cliff_bow_left",
+   "slowed_by_depth_at_s": 0.0010000000000000009,
+   "depth_confirmed_mm_log": [
+    [
+     0.0010000000000000009,
+     720.8596634122299
+    ],
+    [
+     0.20000000000000012,
+     720.6645099405821
+    ],
+    [
+     0.4000000000000003,
+     720.432422660284
+    ],
+    [
+     0.6000000000000003,
+     720.2333811210519
+    ],
+    [
+     0.8009999999999782,
+     720.1545553373005
+    ],
+    [
+     1.0009999999999561,
+     720.0902561254335
+    ],
+    [
+     1.2009999999999341,
+     720.0382881116908
+    ],
+    [
+     1.400999999999912,
+     719.9963208172809
+    ],
+    [
+     1.6009999999998903,
+     719.9624279516485
+    ],
+    [
+     1.8009999999998683,
+     719.9350555718062
+    ],
+    [
+     2.0009999999998462,
+     448.28922703846507
+    ],
+    [
+     2.200999999999824,
+     448.2814042742425
+    ],
+    [
+     2.400999999999802,
+     448.2750863119003
+    ],
+    [
+     2.60099999999978,
+     448.2699837028751
+    ],
+    [
+     2.800999999999758,
+     448.265862690452
+    ],
+    [
+     3.000999999999736,
+     441.325546686241
+    ],
+    [
+     3.200999999999714,
+     321.1817947155732
+    ],
+    [
+     3.400999999999692,
+     321.1805332054783
+    ],
+    [
+     3.6009999999996705,
+     246.3724384424445
+    ],
+    [
+     3.8009999999997373,
+     246.38067741618573
+    ],
+    [
+     4.000999999999804,
+     196.2961770805704
+    ],
+    [
+     4.200999999999871,
+     0.0
+    ],
+    [
+     4.400999999999938,
+     0.0
+    ],
+    [
+     4.600000000000004,
+     0.0
+    ],
+    [
+     4.800000000000071,
+     0.0
+    ]
+   ],
+   "axle_to_edge_mm": {
+    "tyre_left": 37.074866192168486,
+    "tyre_right": 37.07834433989721,
+    "tail_roller": 192.30901206806993
+   },
+   "min_axle_to_edge_mm": 37.074866192168486,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "cases_tried": {
+    "masses": [
+     "design",
+     "cap"
+    ],
+    "floor_friction": [
+     0.5,
+     0.7,
+     1.0
+    ],
+    "phases_ms": [
+     0.0,
+     3.3,
+     6.7
+    ]
+   },
+   "all_margins_mm": [
+    37.1,
+    38.1,
+    37.3,
+    37.1,
+    38.1,
+    37.3,
+    37.1,
+    38.1,
+    37.3,
+    37.1,
+    38.1,
+    37.3,
+    37.1,
+    38.1,
+    37.3,
+    37.1,
+    38.1,
+    37.3
+   ],
+   "any_fell": false,
+   "case": "worst, floor-confirmed cap commanded with the depth-sensor floor-confirmation rule (edge 1.2 m ahead)"
+  }
+ ],
+ "depth_fault": {
+  "speed": 0.25,
+  "peak_speed": 0.2582226168740825,
+  "pose": "stand",
+  "edge_angle_deg": 0.0,
+  "reverse": false,
+  "mass": "cap",
+  "floor_friction": 0.5,
+  "phase_ms": 0.0,
+  "depth_rule": false,
+  "fell": false,
+  "triggered": true,
+  "trigger_sensor": "cliff_bow_left",
+  "slowed_by_depth_at_s": null,
+  "depth_confirmed_mm_log": [],
+  "axle_to_edge_mm": {
+   "tyre_left": 17.476320205122576,
+   "tyre_right": 17.47776427031622,
+   "tail_roller": 177.6044808075756
+  },
+  "min_axle_to_edge_mm": 17.476320205122576,
+  "params": {
+   "sample_ms": 10,
+   "latency_ms": 5,
+   "confirm": 2,
+   "reaction_ms": 20,
+   "depth_hz": 15,
+   "depth_latency_ms": 0.0,
+   "depth_ahead_mm": 300,
+   "depth_tol_mm": 10,
+   "depth_tol_frac": 0.03,
+   "depth_frames": 2,
+   "v_cliff_only": 0.2,
+   "v_confirmed": 0.25,
+   "brake": 2.0
+  },
+  "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+  "cases_tried": {
+   "masses": [
+    "design",
+    "cap"
+   ],
+   "floor_friction": [
+    0.5,
+    0.7,
+    1.0
+   ],
+   "phases_ms": [
+    0.0,
+    3.3,
+    6.7
+   ]
+  },
+  "all_margins_mm": [
+   20.0,
+   19.3,
+   18.5,
+   20.0,
+   19.3,
+   18.5,
+   20.0,
+   19.3,
+   18.5,
+   17.5,
+   19.2,
+   18.5,
+   17.5,
+   19.2,
+   18.5,
+   17.5,
+   19.2,
+   18.5
+  ],
+  "any_fell": false,
+  "case": "worst, at the floor-confirmed cap with the depth sensor wrongly confirming floor (single fault): cliff sensors only"
+ },
+ "depth_fault_at_0_35": {
+  "speed": 0.35,
+  "peak_speed": 0.35683057181898986,
+  "pose": "stand",
+  "edge_angle_deg": 0.0,
+  "reverse": false,
+  "mass": "design",
+  "floor_friction": 1.0,
+  "phase_ms": 3.3,
+  "depth_rule": false,
+  "fell": false,
+  "triggered": true,
+  "trigger_sensor": "cliff_bow_left",
+  "slowed_by_depth_at_s": null,
+  "depth_confirmed_mm_log": [],
+  "axle_to_edge_mm": {
+   "tyre_left": -1.6245525388089987,
+   "tyre_right": -1.624316073604526,
+   "tail_roller": 158.49470249641243
+  },
+  "min_axle_to_edge_mm": -1.6245525388089987,
+  "params": {
+   "sample_ms": 10,
+   "latency_ms": 5,
+   "confirm": 2,
+   "reaction_ms": 20,
+   "depth_hz": 15,
+   "depth_latency_ms": 0.0,
+   "depth_ahead_mm": 300,
+   "depth_tol_mm": 10,
+   "depth_tol_frac": 0.03,
+   "depth_frames": 2,
+   "v_cliff_only": 0.2,
+   "v_confirmed": 0.25,
+   "brake": 2.0
+  },
+  "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+  "cases_tried": {
+   "masses": [
+    "design",
+    "cap"
+   ],
+   "floor_friction": [
+    0.5,
+    0.7,
+    1.0
+   ],
+   "phases_ms": [
+    0.0,
+    3.3,
+    6.7
+   ]
+  },
+  "all_margins_mm": [
+   -0.3,
+   -1.6,
+   1.2,
+   -0.3,
+   -1.6,
+   1.2,
+   -0.3,
+   -1.6,
+   1.2,
+   -0.3,
+   -1.6,
+   1.3,
+   -0.3,
+   -1.6,
+   1.3,
+   -0.3,
+   -1.6,
+   1.3
+  ],
+  "any_fell": false,
+  "case": "worst, 0.35 m/s (revision A floor-confirmed cap) with the depth sensor wrongly confirming floor: cliff sensors only"
+ },
+ "params": {
+  "sample_ms": 10,
+  "latency_ms": 5,
+  "confirm": 2,
+  "reaction_ms": 20,
+  "depth_hz": 15,
+  "depth_latency_ms": 0.0,
+  "depth_ahead_mm": 300,
+  "depth_tol_mm": 10,
+  "depth_tol_frac": 0.03,
+  "depth_frames": 2,
+  "v_cliff_only": 0.2,
+  "v_confirmed": 0.25,
+  "brake": 2.0
+ },
+ "logic": "Revision B safety_limits.cliff: the four cliff sensors range together every 10 ms (latency 5 ms); 2 consecutive readings more than 20 mm beyond the pose's expected floor distance trigger; 20 ms reaction; brake at 2.0 m/s2. Speed above 0.20 m/s needs the depth sensor to confirm flat floor 300 mm ahead of the wheel contact; on loss the spine brakes to 0.20 m/s. Depth sensor modelled as 8 x 4 rays (15 Hz frames).",
  "claims": [
   {
-   "claim": "Edge stop, forward/reverse/angled approaches at the spec speeds",
+   "claim": "Edge stop at the revision B speed rules, every approach, nominal and worst case",
    "spec": "stops on the desk",
    "sim": "stops on the desk in every case",
    "unit": "",
@@ -183,22 +1306,67 @@
    "reason": "see results/cliff.json"
   },
   {
-   "claim": "Wheel axle to desk edge after a square-on stop from 0.20 m/s (mm)",
-   "spec": 26.0,
-   "sim": 27.553775489503163,
+   "claim": "Wheel axle to desk edge, square-on stop from 0.20 m/s, cliff sensors only, nominal (mm)",
+   "spec": 25.9,
+   "sim": 25.935738895584535,
    "unit": "",
-   "diff": 0.059760595750121666,
+   "diff": 0.0013798801383990958,
    "verdict": "agrees",
-   "reason": "spec value = sensor lead 40 mm less the stated stop distance"
+   "reason": ""
   },
   {
-   "claim": "Wheel axle to desk edge after a square-on stop from 0.35 m/s (mm)",
-   "spec": 2.3999999999999986,
-   "sim": 0.6902435868179069,
+   "claim": "Wheel axle to desk edge, square-on stop from 0.35 m/s, cliff sensors only, nominal (mm)",
+   "spec": 2.4,
+   "sim": -3.620992393916056,
    "unit": "",
-   "diff": -0.7123985054925386,
+   "diff": -2.5087468307983567,
    "verdict": "disagrees",
-   "reason": "spec value = sensor lead 40 mm less the stated stop distance"
+   "reason": "revision A's figure (40 mm lead less the 37.6 mm stop); 0.35 m/s is no longer a permitted speed in revision B"
+  },
+  {
+   "claim": "Edge margin, worst case forward at the cliff-only cap (design/cap mass, friction 0.5-1.0, worst phase, square/45/70 deg) (mm)",
+   "spec": 15,
+   "sim": 20.092699895620875,
+   "unit": "",
+   "diff": 0.339513326374725,
+   "verdict": "agrees",
+   "reason": "spec = rule minimum; worst: stand 0.20 m/s 70 deg"
+  },
+  {
+   "claim": "Edge margin, worst case reversing at the reverse cap (mm)",
+   "spec": 10,
+   "sim": 10.097828170843925,
+   "unit": "",
+   "diff": 0.009782817084392548,
+   "verdict": "agrees",
+   "reason": "spec = rule minimum (stern lead 18 mm); worst: 0.05 m/s 0 deg"
+  },
+  {
+   "claim": "Edge margin, worst case at the floor-confirmed cap with the depth-sensor rule (mm)",
+   "spec": 15,
+   "sim": 25.486716245396444,
+   "unit": "",
+   "diff": 0.6991144163597629,
+   "verdict": "agrees",
+   "reason": "spec = rule minimum; pose stand; depth sensor modelled as rays, figures assumed"
+  },
+  {
+   "claim": "Edge margin at the floor-confirmed cap (0.25 m/s) if the depth sensor wrongly confirms floor (single fault), worst case (mm)",
+   "spec": 10,
+   "sim": 17.476320205122576,
+   "unit": "",
+   "diff": 0.7476320205122576,
+   "verdict": "agrees",
+   "reason": "spec = rule minimum; cliff sensors alone; at 0.35 m/s (revision A) the same case gives -1.6 mm"
   }
- ]
+ ],
+ "summary_mm": {
+  "cliff_only_0.20_nominal": 25.935738895584535,
+  "cliff_only_worst": 20.092699895620875,
+  "reversing_worst": 10.097828170843925,
+  "depth_rule_worst": 25.486716245396444,
+  "depth_fault_worst": 17.476320205122576,
+  "depth_fault_at_0.35_worst": -1.6245525388089987,
+  "reversing_at_0.10_worst": 6.2564408173758075
+ }
 }

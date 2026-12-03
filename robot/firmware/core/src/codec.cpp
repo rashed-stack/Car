@@ -1,5 +1,8 @@
 #include "risha/codec.h"
 
+#include "risha/hal.h"
+#include "risha_gen/limits.h"
+
 namespace risha {
 
 uint16_t crc16(const uint8_t* p, size_t n) {
@@ -138,6 +141,47 @@ int decode_values(const msg::MsgInfo& info, const uint8_t* p, size_t n, int64_t*
     }
   }
   return nv;
+}
+
+}  // namespace risha
+
+// ------------------------------------------------------------------ identity memory (PROTOCOL.md 17.1)
+
+namespace risha {
+
+void parse_identity(bool present, const uint8_t* img, unsigned n, Identity& id) {
+  id = Identity();
+  id.present = present;
+  id.hw_rev = 0;
+  for (auto& b : id.serial) b = 0;
+  if (!present) {
+    id.status = msg::identity_status::NOT_PRESENT;
+    id.body_type = msg::body_type::NONE;
+    return;
+  }
+  id.body_type = msg::body_type::UNKNOWN;
+  if (img == nullptr || n < lim::k_id_header_len) {
+    id.status = msg::identity_status::READ_ERROR;
+    return;
+  }
+  const unsigned c = lim::k_id_offset_crc32;
+  uint32_t stored = (uint32_t)img[c] | ((uint32_t)img[c + 1] << 8) | ((uint32_t)img[c + 2] << 16) |
+                    ((uint32_t)img[c + 3] << 24);
+  bool crc_ok = stored == crc32(img, c, 0);
+  if (img[0] != lim::k_id_magic[0] || img[1] != lim::k_id_magic[1] ||
+      img[lim::k_id_offset_layout_version] != lim::k_id_layout_version || !crc_ok) {
+    id.status = msg::identity_status::BAD_CHECKSUM;
+    return;
+  }
+  uint8_t t = img[lim::k_id_offset_body_type];
+  if (t != msg::body_type::GLIDE && t != msg::body_type::WADE) {
+    id.status = msg::identity_status::UNKNOWN_TYPE;
+    return;
+  }
+  id.status = msg::identity_status::OK;
+  id.body_type = t;
+  id.hw_rev = img[lim::k_id_offset_hw_rev];
+  for (unsigned i = 0; i < lim::k_id_serial_len && i < 8; ++i) id.serial[i] = img[lim::k_id_offset_serial + i];
 }
 
 }  // namespace risha

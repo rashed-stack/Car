@@ -129,7 +129,7 @@ TEST(wheel_move_bounded_relative_distance) {
   WheelMove wm;
   wm.distance_mm = 300;
   wm.speed_mm_s = 200;
-  wm.yaw_rate_dps = 90;
+  wm.yaw_rate_dps = (uint8_t)lim::k_yaw_rate_dps;  // revision A asked 90; the wire now stops at the table value
   wm.ttl_ms = 250;
   CHECK_EQ(r.cmd(wm), result::OK);
   for (int i = 0; i < 800 && r.motion_end_count(0x80) == 0; ++i) renew_ticks(r, 1);

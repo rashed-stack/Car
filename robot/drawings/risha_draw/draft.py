@@ -23,6 +23,7 @@ ACC = LAYOUT.get("accent", "#0B5FA5")
 FONT = "Liberation Sans, Arial, Helvetica, sans-serif"
 MIN_FONT = 3.5                                        # mm; cap height 0.73 em = 2.55 mm
 TB_W, TB_H = 190.0, 40.0                              # title block
+REV = str(S.get("revision", "A")).strip()[:1]            # spec revision letter ("B (part 1 ...)" -> "B")
 NOTE = "Prototype design intent. Not for manufacture. Dimensions from spec.json"
 
 
@@ -470,12 +471,15 @@ class Sheet:
         self.text(x0 + 32, y0 + 8.6, t, sz, bold=True, box=False)
         # field row
         fields = [("SHEET", "%s  (%d of %d)" % (self.key, self.n, self.of), 36), ("SCALE", self.scale, 34),
-                  ("UNITS", "mm", 15), ("REV", LAYOUT.get("revision", "A"), 12), ("DATE", S.get("date", "2026-12-01"), 25),
+                  ("UNITS", "mm", 15), ("REV", REV, 12), ("DATE", S.get("date", "2026-12-01"), 25),
                   ("SPEC", "spec.json " + S.get("schema_version", ""), 30)]
         xx = x0
         for name, v, wd in fields:
             self.text(xx + 1.5, y0 + 14, name, MIN_FONT, cls="tsm", box=False)
-            self.text(xx + 1.5, y0 + 18.6, v, MIN_FONT, box=False)
+            if name == "REV":
+                self.add('<text class="t" x="%.2f" y="%.2f" font-size="%.2f" text-anchor="start" data-role="rev">%s</text>' % (xx + 1.5, y0 + 18.6, MIN_FONT, esc(v)))
+            else:
+                self.text(xx + 1.5, y0 + 18.6, v, MIN_FONT, box=False)
             xx += wd
             self.line(xx, y0 + 10, xx, y0 + 20, "thin")
         # projection symbol box

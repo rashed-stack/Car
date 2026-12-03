@@ -22,19 +22,21 @@
 | Connector (claude.ai) | A link from a Claude account to an outside service such as mail or calendar |
 | Contribution | What each sale leaves after materials, freight, fees, warranty, support and update costs |
 | Counsel | A lawyer, here a product-compliance and trademark lawyer |
-| Crest | The lever on top of the head; its three positions control camera and microphone power |
 | CRA (Cyber Resilience Act) | The EU law requiring secure design and security updates for connected products |
+| Crest | The lever on top of the head; its three positions control camera and microphone power |
 | Depth sensor | A forward-looking sensor that measures distance over a small grid; it confirms floor ahead |
-| Design mass | The planned mass with a contingency added: 2,540 g on wheels |
+| Design mass | The planned mass with a contingency added: 2,505 g on wheels (the parts add to 2,360 g, plus 6%) |
 | Dock / pad | The flat round charging pad the robot drives onto and sits on |
 | DVT, EVT, PVT | Engineering, design and production validation builds, in that order, before mass production |
 | E-fuse | An electronic fuse that cuts current above a limit and can reset |
+| Edge-to-brake time | The time from a wheel crossing a desk edge to the brake starting; assumed 45 ms in revision B, to be measured in week 7 |
 | EN 18031 | The EU standard for the cybersecurity of radio products |
 | Estimate | A figure worked out on paper, not measured; it will change |
 | Ex-works | The factory's price before freight, duty and tax |
 | Fault injection | Breaking something on purpose (pulling a cable, killing a program) to prove the safe reaction |
 | FCC | The US regulator for radio and electronic emissions |
 | Firmware | Software that runs on a small chip inside the product, such as the safety controller |
+| Floor confirmation | The depth sensor showing flat floor at least 300 mm ahead; only then may the robot go faster than 0.20 m/s |
 | Gate | A milestone with a pass or fail measurement; on a fail, a named fallback is used |
 | Gateway | Our own server between robots and Anthropic that holds our key and meters use |
 | Glide | The wheeled undercarriage: two hub wheels on hip arms and a tail wheel; the default body |
@@ -47,8 +49,8 @@
 | Identity chip | A memory chip in each undercarriage that tells the duck which body it is on |
 | Keel | The bolted plate and 14-pin connector where the duck meets its undercarriage |
 | Knock | Risha tapping the desk twice with its bill to get your attention |
-| Landed cost | The cost of one robot delivered to our warehouse, including freight, duty and tariff |
 | L pack | Risha's 54 Wh battery cartridge in the Glide body |
+| Landed cost | The cost of one robot delivered to our warehouse, including freight, duty and tariff |
 | Leg rig | A bench fixture that tests one leg under the load it will carry |
 | Long-lead item | A part that takes weeks to arrive, so it is ordered early |
 | MCP server | A standard plug-in that gives Claude access to a tool or service, such as Home Assistant |
@@ -64,18 +66,22 @@
 | Product mode | Risha's own agent with our brand, paid for by the owner's API key or our optional plan |
 | Remote Control | A Claude app feature that lets the owner drive their Claude Code session from a phone |
 | Return delay | A servo setting; set to zero so the bus runs fast |
+| Revision A, revision B | The first design specification, and the corrected one now in force; revision B fixed the conflicts the 3D model and the simulation found |
 | RP2350 / spine | The small safety controller that owns every motion limit |
+| Safe range (neck and head) | The set of neck and head positions the 3D model found free of collisions; the spine refuses any position outside it in normal use |
 | Servo | A motor with its own position control, used in the neck, head, tail and hips |
+| Shutter slide | A thin plate behind the camera window that the crest pulls open; a spring closes it, so a broken wire leaves the camera covered |
 | Simulation | A physics model of the robot on a computer; useful, but not a test on hardware |
 | Skill | A folder of instructions and files that teaches Claude a new task |
+| Slope rule | On a floor tilted more than 7 degrees for half a second the robot stops and sits |
 | SSH | A way to open a text terminal on the robot from another computer |
 | Stall torque | The most turning force a motor gives when held still; it cannot sustain it |
 | STS3215, STS3250, XL330 | Model names of the hobby servos used: neck and hips, Wade legs, head and tail |
 | Swing arm | The arm that carries each wheel and swings to make the robot sit or stand |
-| Toy classification | When regulators treat a product as a toy; it brings extra testing and child-privacy rules |
 | Torque margin | How many times stronger a motor is than the load it must hold |
+| Toy classification | When regulators treat a product as a toy; it brings extra testing and child-privacy rules |
 | UN 38.3 | The transport test every lithium battery needs before it can be shipped |
 | Unverified | A figure from memory or a search summary that nobody has checked at the source |
+| Waddle and bank | Small side-to-side and tilting body moves while gliding, for character. Deferred in revision B: not on day one |
 | Wade | The two-legged undercarriage, designed but not built; a second body |
 | Wake word | The phrase that makes the robot start listening: "Hey Risha" or "Ya Risha" |
-| Waddle and bank | Small side-to-side and tilting body moves while gliding, for character |

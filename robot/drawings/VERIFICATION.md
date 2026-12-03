@@ -1,30 +1,33 @@
-# Verification (drawing set)
+# Verification (drawing set, revision B)
 
-Everything below was run in this container (Linux x86-64, no display) on 2026-12-02. Nothing here involves hardware; nothing on the sheets has been built, printed or tested on hardware.
+Everything below was run in this container (Linux x86-64, no display) on 2026-12-03, against `design/spec.json` revision B and the CAD builder's revision B outputs in `cad/out/`. **Nothing here runs on hardware.** Nothing on the sheets has been built, printed or tested. The drawings show design intent only.
 
 ## Commands and output (trimmed)
 
-Environment: the CAD builder's Python environment (CadQuery/OCP, trimesh, shapely, numpy, Pillow); `networkx` was added to it with `uv pip install networkx` because trimesh's section code needs it. Node with the pre-installed Playwright Chromium.
+Environment: the CAD builder's Python environment (CadQuery/OCP, trimesh with networkx, shapely, numpy, Pillow) and Node with the pre-installed Playwright Chromium.
+
+Full rebuild, with the part views made again from scratch:
 
 ```
 $ rm -f views/partviews.json.gz && time python make_all.py
-  torso_shell                      2.5 s  tris  21236
-  ... (66 parts)
-gen_views: 66 parts, 12 s, .../drawings/views/partviews.json.gz 0.16 MB
-sheets: 15 written (14.3 s)
-png sheet-01-general-arrangement-risha-on-glide.svg  ... (15 PNG)
+gen_views: 67 parts, 13 s, .../drawings/views/partviews.json.gz 0.17 MB
+sheets: 15 written (15.5 s)
+png ... (15 PNG, 3000 px wide)
 pdf .../drawings/risha-drawing-set.pdf 15 pages
 index.html: 15 sheets
-check.py: 123 passed, 0 failed, 1 warnings
-  WARN geometry standing height (known spec issue): spec 316, CAD view 306.3 (recorded in SPEC_ISSUES.md)
-real 0m20.1s          exit status 0
+check.py: 141 passed, 0 failed, 0 warnings
+real 0m21.7s          exit status 0
 ```
 
+Revision A ended with 123 passed and 1 warning (the standing height). That warning is now a real check, and new checks were added. No check was loosened, skipped or removed.
+
 ```
-$ python check.py -v | grep PASS | grep -E "geometry|spec value|parts list|PDF|5 MB"
-  PASS spec value texts: 388 checked, 0 differ
-  PASS parts list holds all 61 spec parts (missing: none)
-  PASS geometry overall height: spec 300, CAD 300
+$ python check.py -v | grep -E "revision|geometry|spec value|parts list|PDF|5 MB"
+  PASS 01: title block revision ['B'] matches the spec revision B      (one line per sheet, 15 sheets)
+  PASS layout.json revision B = spec revision B
+  PASS spec value texts: 407 checked, 0 differ
+  PASS parts list holds all 62 spec parts (missing: none)
+  PASS geometry overall height: spec 309, CAD 308.76
   PASS geometry overall depth: spec 262, CAD 262
   PASS geometry overall width: spec 176, CAD 176
   PASS geometry keel plate core 96 long: spec 96, CAD 96
@@ -34,46 +37,170 @@ $ python check.py -v | grep PASS | grep -E "geometry|spec value|parts list|PDF|5
   PASS geometry hub wheel diameter: spec 72, CAD 72
   PASS geometry tail wheel centre x: spec -100, CAD -100
   PASS geometry tail wheel diameter: spec 48, CAD 48
-  PASS geometry track (wheel centres): spec 144, CAD 144.6     (bounding-box centre of the hub model; within the 0.6 mm tolerance)
-  PASS geometry Wade height with duck: spec 456, CAD 456
-  PASS PDF exists / PDF pages 15 = sheets 15 / PDF size 2.41 MB under 5 MB / no file over 5 MB
+  PASS geometry track (wheel centres): spec 144, CAD 144.6
+  PASS geometry Wade height with duck: spec 465, CAD 464.76
+  PASS geometry standing height: spec 316, CAD 315.63
+  PASS geometry tall height: spec 318.2, CAD 318.06
+  PASS PDF exists / PDF pages 15 = sheets 15 / PDF size 2.56 MB under 5 MB / no file over 5 MB (none)
 ```
 
-The other passes are per sheet: A3 viewBox in mm, title-block note, "n of N", project and date, no text under 3.5 mm, PNG present and 3000 px wide.
+The geometry checks allow 0.6 mm. The track is 144.6 because the CAD hub model's bounding box is not centred on the wheel.
 
-Negative test (the check catches a stale sheet): a copy of the spec with `envelope_mm.height` set to 301 and one part renamed, without regenerating:
+New checks in this revision:
+- Every title block must show the spec's revision letter (15 checks).
+- `layout.json` must carry the same letter (1 check).
+- Standing and tall heights are measured on the CAD views and compared with the spec (2 checks; revision A only warned).
+
+Negative test. This proves the checks catch a stale sheet. I used a scratch copy of the spec with three changes: height 310, one part renamed, revision C. The sheets were not regenerated:
 
 ```
 $ RISHA_SPEC=<scratch>/spec_mut.json python check.py      exit status 1
-check.py: 120 passed, 5 failed, 1 warnings
-  FAIL 01: text '300' != '301' from S["envelope_mm"]["height"]
-  FAIL 02: text '20': expression P("mic_array")["mass_g"] no longer evaluates (KeyError: 'parts mic_array')
-  FAIL spec value texts: 388 checked, 2 differ
-  FAIL parts list holds all 61 spec parts (missing: mic_array_renamed)
-  FAIL geometry overall height: spec 301, CAD 300
+check.py: 122 passed, 21 failed, 0 warnings
+  FAIL 01: title block revision ['B'] matches the spec revision C      (and the same for the other 14 sheets)
+  FAIL 01: text '309' != '310' from S["envelope_mm"]["height"]
+  FAIL 02: text '5': expression P("camera_bridge_board")["mass_g"] no longer evaluates (KeyError)
+  FAIL layout.json revision B = spec revision C
+  FAIL spec value texts: 407 checked, 2 differ
+  FAIL parts list holds all 62 spec parts (missing: camera_bridge_board_renamed)
+  FAIL geometry overall height: spec 310, CAD 308.76
 ```
 
-PDF: `pdfinfo` reports 15 pages, A3 (1191 x 842 pt), 2.4 MB; `pdffonts` shows Liberation Sans and Liberation Sans Bold embedded (vector text, not images). Page 4 was rendered back with `pdftoppm` and looked at: it matches the SVG.
+After the test, `check.py` was run again on the real spec: 141 passed, 0 failed.
 
-Size: the directory is about 17 MB (PNG 13 MB, SVG 1.5 MB, PDF 2.4 MB); largest file 2.4 MB.
+PDF: `pdfinfo` reports 15 pages, A3 (1191 x 842 pt), 2.56 MB. `pdffonts` shows Liberation Sans and Liberation Sans Bold embedded, so the text is real text, not pictures. I rendered page 7 (sheet 06) back with `pdftoppm` and looked at it; it matches the PNG.
+
+Size: the folder is about 18 MB in total: PNG 14 MB, SVG 1.5 MB, PDF 2.5 MB, part views 0.17 MB. The largest file is the PDF at 2.5 MB. No file is over 5 MB. The package's rule on generated files is unchanged: SVG, PNG, thumbnails, PDF, index.html, part views and check-report.json are kept; caches are ignored.
 
 ## Looked at
 
-Every sheet PNG was opened with the image viewer (mostly as 1400 to 1900 px reductions of the 3000 px files) after each round of fixes. Fixed during review: overlapping labels and leaders (sheets 01, 03, 04, 05, 07, 09, 10), text outside the border (04, 05, 06, 09), views placed off the sheet (04 head, 06 edge view, 10 head panels), dimension text clashing with view labels (01), wrong ring fill on the dock plan (11), wiring routes crossing blocks (07, 08), notes running into the title block (11, 13). The final round was checked on the reductions, not at full size.
+I opened every sheet as a 1800 px wide reduction of the 3000 px PNG (about 60% of full size), then fixed what I saw. I opened the changed sheets (02b, 05, 06, 07, 08, 09, 11, 13) again after the fixes. Fixed in this revision:
+- Labels off the border: 03 crest lever label, 05 boost label.
+- The new envelope table on 03 ran into the title block; it was moved to the right-hand column.
+- On 06, the pin text overlapped a leader, and extension lines crossed the pins.
+- 05: the track dimension crossed leaders.
+- 07: labels crossed wires.
+- 08: KEEL text sat on a dashed line; the power-good text touched a wire.
+- 09: the camera leader crossed its label.
+- 11: a dimension touched the view label.
 
-`check.py` also estimates every text box and warns on overlaps and on text outside the border or inside the title block; the final run has none. It cannot see text that crosses linework, so that was judged by eye.
+In the final round no text overlaps, no dimension is off the sheet and nothing is too small to read. `check.py` also estimates every text box and warns on overlaps, text outside the border and text in the title block. The final run has none. It cannot see text crossing lines, so that was judged by eye on the reductions, not at full size.
+
+## Hand spot checks against spec.json (67 values)
+
+Each row was checked like this:
+- A short script read the spec value by its path, written out by hand. It does not use the sheet's own `data-expr`.
+- I wrote the text the sheet should show.
+- The script confirmed that exact text is on the sheet's SVG.
+- Where the text is a substring of a longer note, it says so.
+
+The script is in the session's scratch folder, not in the package. All 67 agree. One first attempt failed because "0.2 / 0.25 m/s" wraps over two lines in the table cell. The value is right, and the row checks the first line.
+
+| Sheet | Spec path | Spec value | Text on the sheet | Result |
+|---|---|---|---|---|
+| 01 | `envelope_mm.height` | 309.0 | 309 | agrees |
+| 01 | `envelope_mm.notes.height_sitting_crest_flat` | 290 | 290 crest flat | agrees |
+| 01 | `envelope_mm.notes.height_standing_crest_up` | 316.0 | 316 | agrees |
+| 01 | `envelope_mm.notes.height_tall_pose_crest_up` | 318.2 | 318.2 | agrees |
+| 01 | `stability.rise_at_collar_mm.tall` | 28.3 | collar +28.3 | agrees |
+| 01 | `joints HL poses_deg.tall` | 33.0 | hip 33 deg | agrees |
+| 01 | `stability.tall_pitch_deg` | 12.76 | pitch 12.8 deg | agrees |
+| 01 | `stability.wheelbase_sitting_mm` | 160.9 | 160.9 wheel to tail wheel, sitting | agrees |
+| 01 | `mass_rollup_g.design_mass` | 2505 | 2505 | agrees |
+| 01 | `mass_rollup_g.rollup` | 2360 | 2360 | agrees |
+| 01 | `centre_of_mass_mm.sitting` | [13.1, -0.1, 80.1] | (13.1, -0.1, 80.1) | agrees |
+| 01 | `N1 zero text 'neutral S-pose is -13.3' (note 1)` | lower link vertical; positive leans forward; neutral S-pose  | (N1 -13.3, N2 +25.3) | agrees |
+| 02 | `parts.camera_bridge_board.mass_g` | 5 | 5 | agrees |
+| 02 | `parts.head_shell.mass_g` | 70 | 70 | agrees |
+| 02b | `parts.hub_motor_left.mass_g` | 260 | 260 | agrees |
+| 02b | `parts.bill.material (full text)` | PETG core, TPU 95A tip with a bonded silicone cap (Shore 30A | bonded silicone cap (Shore 30A, 4 mm thick over the tip) | agrees |
+| 02b | `sum of parts mass_g` | 2360 | 2360 | agrees |
+| 03 | `joints N2 origin_mm` | [23.6, 0, 173.9] | (23.6, 0, 173.9) | agrees |
+| 03 | `joints N1 origin_mm` | [38, 0, 113] | (38, 0, 113) | agrees |
+| 03 | `joints N1 range_deg` | [-50, 75] | N1 -50 to +75 deg | agrees |
+| 03 | `joints N2 range_deg` | [-45, 90] | N2 -45 to +90 deg | agrees |
+| 03 | `joints H2 range_deg` | [-30, 35] | H2 -30 to +35 deg | agrees |
+| 03 | `joints H3 range_deg` | [-20, 20] | -20 to +20 | agrees |
+| 03 | `joints HL range_deg` | [-14, 35] | HL/HR hips -14 to +35 deg | agrees |
+| 03 | `joints HL speed_cap_deg_s` | 60 | 60 deg/s | agrees |
+| 03 | `joints DL speed caps` | (0.2, 0.25) | 0.2 / 0.25 | agrees |
+| 03 | `joints C1 origin_mm` | [6, 0, 287] | (6, 0, 287) | agrees |
+| 03 | `safety_limits.neck_head_keepout.envelope_deg.N2` | [10, 60] | +10 to +60 | agrees |
+| 03 | `safety_limits.neck_head_keepout.envelope_deg (H2 rule)` | N1 -48 to 73, N2 10 to 60, N1 + N2 at most 110; H1 -148 to 1 | 33 - 0.2 |H1| - 0.5 |H3| | agrees |
+| 04 | `CAD check speaker chamber net cc (cad/out/check-report.json)` | 61.4 | 61.4 cc after the driver, against 60 cc in the spec | agrees |
+| 05 | `parts.stern_skeg.clearance_mm.standing` | 11.36 | 11.4 | agrees |
+| 05 | `parts.stern_skeg.clearance_mm.tall` | 13.28 | 13.3 | agrees |
+| 05 | `stability.track_mm` | 144.0 | track 144 | agrees |
+| 05 | `joints HL origin x` | 13.6 | 13.6 | agrees |
+| 05 | `power capacity_Wh / cells / pack_name` | ('L pack', '3S1P', 54.0) | L pack 3S1P 54 Wh | agrees |
+| 05 | `safety_limits.slope.stop_and_sit_deg` | 7 | above 7 degrees for 0.5 s | agrees |
+| 06 | `keel_interface.mechanical.numbers.dowel_x_mm[0]` | 30 | 30 | agrees |
+| 06 | `keel_interface.mechanical.numbers.dowel_d_mm` | 4 | Ø4 dowel, round hole x = +30 | agrees |
+| 06 | `keel_interface.connector_layout.pitch_mm` | 3.0 | 3 pitch | agrees |
+| 06 | `keel_interface.connector_layout.pin_1_mm` | [9.0, 24.5] | pin 1 x = 9 | agrees |
+| 06 | `keel_interface.connector_layout.pin_1_mm[1]` | 24.5 | row 1, y = 24.5 | agrees |
+| 06 | `keel_interface.connector_layout.pin_8_mm[1]` | 27.5 | row 2, y = 27.5 | agrees |
+| 06 | `keel_interface.mechanical.numbers.core_plate_t_mm` | 4 | 4 | agrees |
+| 06 | `keel_interface.identity_chip.contents[5]` | CRC-32 | CRC-32 | agrees |
+| 07 | `realtime_controller.pin_map_rp2350_proposed.charger_power_good` | 7 | 7 charger power good | agrees |
+| 07 | `sensors.cliff_bow_left.part` | Single-zone time-of-flight, VL6180X class behind a TCA9548A  | VL6180X class, TCA9548A | agrees |
+| 08 | `electronics.block_diagram[0] (power-good)` | PAD (15 V; dead until magnet and identity check) -> belly co | GPIO 7 (DOCK_POWER) | agrees |
+| 08 | `power.rails 5V1_PI` | {'name': '5V1_PI', 'V': 5.1, 'A': 5, 'feeds': 'Raspberry Pi' | 5.1 V, 5 A | agrees |
+| 08 | `power.budget_W.moving` | 19.2 | 19.2 | agrees |
+| 09 | `sensors.camera.fov_deg` | {'horizontal': 80, 'vertical': 60, 'basis': 'Assumed for a w | FOV 80 x 60 deg | agrees |
+| 09 | `sensors.depth_8x8.fov_deg` | {'horizontal': 45, 'vertical': 45, 'diagonal': 65, 'basis':  | FOV 45 x 45 deg | agrees |
+| 09 | `safety_limits.cliff.expected_floor_distance_mm.bow.tall` | 68.2 | 68.2 | agrees |
+| 09 | `safety_limits.cliff.expected_floor_distance_mm.stern.standing` | 21.8 | 21.8 | agrees |
+| 09 | `sensors.camera.position_mm` | [89, 0, 255] | (89, 0, 255) | agrees |
+| 10 | `joints C1 blade_mm` | {'length_pivot_to_tip': 40, 'height_root': 12, 'height_tip': | Blade 40 long, 12 tall at the root, 4 at the tip | agrees |
+| 10 | `landmarks Head x/z (130 x 88)` | Smooth egg 130 long, | egg 130 x 88 | agrees |
+| 10 | `landmarks Crest z 'tip at 309.4 when up'` | 287; tip at 309.4 when up | Tip z = 309.4 when up | agrees |
+| 11 | `dock.profile.rim_ramp_deg` | 16 | rim ramp 16 deg | agrees |
+| 11 | `dock.profile.flat_top_to_radius_mm` | 105.6 | flat top to R105.6 | agrees |
+| 11 | `dock.size_mm.diameter` | 260 | Ø260 | agrees |
+| 11 | `dock.wheel_groove.radius_mm` | 96 | R96 | agrees |
+| 12 | `undercarriages.wade.envelope_with_duck_mm.height_ready_stance` | 465.0 | 465 ready stance | agrees |
+| 12 | `undercarriages.wade.envelope_with_duck_mm.height_ready_stance_crest_flat` | 446.0 | 446 mm | agrees |
+| 12 | `undercarriages.wade.mass_g.design_mass_with_duck` | 2640 | 2640 g | agrees |
+| 12 | `undercarriages.wade.mass_g.kit` | 1372.0 | 1372 g | agrees |
+| 13 | `CAD parts.json head_shell_upper size x (cad builder)` | 130 | 130 | agrees |
+| 13 | `parts.bill.material (silicone cap note on bill_tip)` | PETG core, TPU 95A tip with a bonded silicone cap (Shore 30A | After printing: bonded silicone cap | agrees |
+
+Several rows are not plain spec numbers:
+- "egg 130 x 88" and "Tip z = 309.4" come from the spec landmark text.
+- 61.4 cc is the CAD check-report figure.
+- 130 on sheet 13 is the CAD bounding size of the upper head shell, from `cad/out/parts.json`.
 
 ## What is checked and what is not
 
-- Checked by script: every spec number shown (388 texts) equals the spec now; all 61 spec part rows are in the parts list; 12 spec dimensions agree with the CAD geometry within 0.6 mm; sheet format items; file counts and sizes.
-- The standing height (316 spec against 306.3 CAD) is a known spec conflict; the sheets show the spec value with a note (SPEC_ISSUES.md 1). The tall height has the same issue and is noted on sheet 01, not checked by script.
-- Not checked: that dimension lines land exactly on CAD edges (they are placed from spec coordinates; the views use the same frame and scale, and the 12 geometry checks cover the main ones). Text overlapping drawn lines is checked only by eye.
-- Not tested: opening the SVG or PDF in CAD or drawing-office software; printing on paper.
+- **Checked by script:**
+  - Every spec number shown (407 texts) equals the spec now.
+  - All 62 spec part rows are in the parts list.
+  - 14 dimensions agree with the CAD geometry within 0.6 mm, now including the standing and tall heights.
+  - Every title block shows revision B.
+  - Sheet format, file counts and sizes.
+- **Not checked by script:**
+  - That dimension lines land exactly on CAD edges. They are placed from spec coordinates in the same frame and scale.
+  - Text crossing drawn lines (checked by eye only).
+- **Not tested:**
+  - Opening the SVG or PDF in CAD or drawing-office software.
+  - Printing on paper.
+
+## Assumptions a bench test must confirm
+
+These are drawn as the spec states them. None has been measured on a real part:
+- **Fields of view:** camera 80 x 60 deg, depth sensor 45 x 45 deg (sheet 09). The spec marks both as assumed until the parts are chosen.
+- **Camera module:** split lens head and bridge board (sheets 04, 07, 13). Size, 3 + 5 g mass and field of view are assumptions. The camera shutter is described only in words.
+- **Keel connector:** 3.0 mm pitch and the pin positions (sheet 06). Check them against a real Micro-Fit 3.0 class housing before plates are cut. The connector current rating is from memory; no pin should carry more than 5 A.
+- **Dock groove:** whether it centres the robot (sheet 11, gate G1). The contacts stand 3 mm proud of the flat top.
+- **Cliff sensors:** the trigger distances by pose (sheet 09) and the 10 ms trigger timing. Glossy black floors read as "no floor".
+- **Neck and head envelope (sheet 03):** it comes from the CAD collision map. A neck rig must confirm it before the spine enforces it.
+- **Hub motor figures:** 260 g, rated and locked torque. These are listing figures, not measured; bench gate on sheet 03.
+- **Tall pose:** hip 33 deg is exactly the controller clamp, with no margin (CHANGES.md "Not resolved").
+- **Measured heights:** they assume the body pitches rigidly about the tail-wheel axle.
 
 ## Dropped or simplified
 
-- Sheet 04 internals and sheet 12 legs are drawn from spec boxes and CAD envelopes; no wiring or fasteners are drawn (they have no solids).
-- The fields of view on sheet 09 are assumptions (not in the spec), labelled as such.
-- The dock section (sheet 11) and keel connector pin layout (sheet 06) are interpretations, labelled on the sheets and listed in SPEC_ISSUES.md.
-- The head on sheet 10 is a schematic ellipse, not the CAD head.
-- No separate thumbnails beyond `png/thumbs/` and no per-sheet PDF files.
+- Sheet 04 internals and sheet 12 legs are drawn from spec boxes and CAD envelopes. No wiring or fasteners are drawn, because those spec rows have no solids (SPEC_ISSUES 11).
+- The Wade walking-carriage heights (406 / 392 mm) are still revision A figures, marked on sheet 12 (SPEC_ISSUES B2).
+- The head cradle and wrist bracket have no part rows (SPEC_ISSUES 12).
+- There are no per-sheet PDF files; thumbnails are in `png/thumbs/`.

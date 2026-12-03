@@ -73,12 +73,14 @@ def build():
     m = w["mass_g"]
     rows = [["Kit mass", V(W + '["mass_g"]["kit"]', "{} g")], ["Duck core", V(W + '["mass_g"]["duck_core"]', "{} g")],
             ["Design mass with duck", V(W + '["mass_g"]["design_mass_with_duck"]', "{} g")], ["Hard cap with duck", V(W + '["mass_g"]["hard_cap_with_duck"]', "{} g")],
-            ["Height, walking carriage", V(W + '["envelope_with_duck_mm"]["height_walking_carriage"]', "{} mm")],
+            ["Height, ready stance, crest flat", V(W + '["envelope_with_duck_mm"]["height_ready_stance_crest_flat"]', "{} mm")],
+            ["Height, walking carriage (rev. A figure *)", V(W + '["envelope_with_duck_mm"]["height_walking_carriage"]', "{} mm")],
             ["Centre of mass height (estimate)", V(W + '["centre_of_mass_height_mm_estimate"]', "{} mm")],
             ["Pack", V(W + '["power"]["capacity_Wh"]', "S pack {} Wh, 3S1P 18650")],
             ["Speed limit forward", V(W + '["limits"]["speed_m_s"]["forward"]', "{} m/s", 2)]]
     y = sh.table(226, y + 8, [("Envelope and mass", 76, "l"), ("Value", 104, "l")], rows, header=["Envelope and mass", "Value"])
-    y = sh.mtext(226, y + 5, "Method: " + tc["method"] + ". STS3250 figures are unverified. Leg boxes from spec.json; hip cross brackets, battery bay, harness and boots are not drawn.", 180)
+    y = sh.mtext(226, y + 4, "* Revision A figure, unconfirmed: the spec does not say what neck pose 'walking carriage' means, so the rebuilt CAD could not measure it (cad/SPEC_ISSUES.md B2; drawings SPEC_ISSUES.md).", 180)
+    y = sh.mtext(226, y + 1, "Method: " + tc["method"] + ". STS3250 figures are unverified. Leg boxes from spec.json; hip cross brackets, battery bay, harness and boots are not drawn.", 180)
     sh.rect(226, y + 1, 180, 12, "thick")
     sh.text(316, y + 9.2, "STATUS: SPECIFIED, NOT BUILT", 5.0, "middle", bold=True)
     sh.mtext(226, y + 19, w["status"], 180)

@@ -10,6 +10,8 @@ import ref_codec as rc
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 with open(os.path.join(ROOT, "vectors.json")) as _f:
     VECTORS = json.load(_f)["vectors"]
+with open(os.path.join(ROOT, "limits.json")) as _f:
+    LIMITS = json.load(_f)
 
 
 def by_kind(kind):
@@ -235,10 +237,16 @@ def test_error_carries_id_and_seq_when_crc_was_good():
 
 
 def test_little_endian_and_signed_fields():
-    wire = rc.encode("WHEEL_MOVE", {"seq": 7, "distance_mm": -2, "turn_cdeg": 0x0102, "speed_mm_s": 0x0122,
+    # revision B: the speed cap is 250 mm/s (one byte), so the two-byte order is shown by turn_cdeg and the cap value
+    cap = LIMITS["motion"]["wheel_speed_fwd_confirmed_mm_s"]
+    assert cap == 250
+    wire = rc.encode("WHEEL_MOVE", {"seq": 7, "distance_mm": -2, "turn_cdeg": 0x0102, "speed_mm_s": cap,
                                     "yaw_rate_dps": 5, "flags": 0, "ttl_ms": 9})
     raw = rc.cobs_decode(wire[:-1])
-    assert raw[:11] == bytes([0x14, 7, 0xFE, 0xFF, 0x02, 0x01, 0x22, 0x01, 5, 0, 9])
+    assert raw[:11] == bytes([0x14, 7, 0xFE, 0xFF, 0x02, 0x01, cap & 0xFF, cap >> 8, 5, 0, 9])
+    with pytest.raises(ValueError):
+        rc.encode("WHEEL_MOVE", {"seq": 7, "distance_mm": -2, "turn_cdeg": 0, "speed_mm_s": cap + 1,
+                                 "yaw_rate_dps": 5, "flags": 0, "ttl_ms": 9})
     wire = rc.encode("HELLO_ACK", dict(rc.decode(bytes.fromhex(
         next(v["hex"] for v in VECTORS if v["name"] == "hello_ack_glide")))[1], limits_crc32=0x11223344, uptime_ms=1))
     raw = rc.cobs_decode(wire[:-1])

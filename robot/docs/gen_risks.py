@@ -27,20 +27,48 @@ out = ["# Risk register", "",
        f"- The design carries {len(risks)} named risks. Each has a cheap early test and a fallback, so no single failure stops the project.",
        "- The four to watch first: the unmeasured wheel motor (week 1-2), conversation spoiled by servo noise (weeks 3-4), Anthropic's answer on owner mode (letter in week 1), and the price (real basket in week 1).",
        "- Two risks are about the legs: that customers want walking now, and that the leg servos are weaker than listed. The wheeled robot is complete without legs.",
-       "- The simulation added evidence to three risks (desk fall, knock force, braking); see the notes after the table.", "",
+       "- The simulation added evidence to three risks (desk fall, knock force, braking); see the notes after the table. Two spec risk texts still quote revision A figures; the revision B figure is added in brackets.", "",
        "| # | Risk | Why it matters | Early test | Week tested | Fallback |",
        "|---|---|---|---|---|---|"]
 for i, (r, w) in enumerate(zip(risks, WEEK), 1):
     cells = [r["risk"], r["why"], r["early_test"], w, r["fallback"]]
     cells = [c.replace("|", "/") for c in cells]
     out.append(f"| {i} | " + " | ".join(cells) + " |")
+# Spec risk texts that still quote a revision A figure. The table keeps the spec's words and adds the
+# revision B figure in brackets. The script fails if a phrase is no longer in the spec, so the note
+# cannot outlive the fix. See SPEC_ISSUES.md, "Revision B".
+CORRECTIONS = {
+    "18.7 J from 0.75 m": "[revision B: 18.4 J, spec stability.fall_energy_from_0.75m_desk_J]",
+    "the kit is 2.66 kg": "[revision B: 2.64 kg, spec undercarriages.wade.mass_g.design_mass_with_duck]",
+}
+rows = out[:]
+joined = "\n".join(rows)
+for phrase, note in CORRECTIONS.items():
+    assert phrase in joined, f"spec no longer says {phrase!r}: remove the correction"
+    joined = joined.replace(phrase, f"{phrase} {note}")
+out = joined.split("\n")
+fe = spec["stability"]["fall_energy_from_0.75m_desk_J"]
+wd = spec["undercarriages"]["wade"]["mass_g"]["design_mass_with_duck"]
+assert fe == 18.4 and wd == 2640, "spec figures changed: re-read the corrections above"
 out += ["",
-        "## Notes from the simulation ([SIM_REPORT.md](../sim/SIM_REPORT.md); not tested on hardware)", "",
-        "- **Risk 6, desk fall.** At 0.35 m/s the model stops 0.7 mm from the edge (spec arithmetic 2.4 mm). At 0.20 m/s it stops 27.6 mm from the edge. Keep the 0.20 m/s default, and allow 0.35 m/s only where the depth sensor confirms floor ahead.",
-        "- **Knock force (not a separate risk in the spec).** Steady press 9.1 N against the spec's 8 N; impact peak 18-31 N. Add a force-plate measurement to the week-9 safety week.",
-        "- **Braking.** A brake applied all at once lifts the tail at 5.0 m/s2, so the margin over the 2.0 m/s2 brake is 2.5, not the spec's 2.99. Ramp the brake.",
-        "- **Risk 2, wheel motor.** Brief 06 listings give 0.25 N-m rated and 0.85 N-m locked-rotor (better than the spec), 260 g (10 g heavier each) and up to 48 dB(A) (worse than the 35 dBA gate). Noise is now the likeliest reason to fail gate G0.",
-        "- **Risk 14, leg servos.** Brief 06 listings agree with the spec's STS3250 torque and mass. The supply range is still listed as 6-12 V against a full pack at 12.6 V.",
+        "## Notes from the simulation (revision B; [SIM_REPORT.md](../sim/SIM_REPORT.md); not tested on hardware)", "",
+        "- **Risk 6, desk fall.** Revision B lowered the speeds so the model stops on the desk in every case it tried. "
+        "Worst gap left between the wheel centre and the edge: 20.1 mm going forward at 0.20 m/s (rule: at least 15 mm), "
+        "25.5 mm at 0.25 m/s with the floor confirmed, 17.5 mm at 0.25 m/s if the depth sensor wrongly confirms floor "
+        "(rule: at least 10 mm), 10.1 mm reversing at 0.05 m/s (rule: at least 10 mm), and 17.2 mm turning on the spot "
+        "at 65 deg/s. These rest on an assumed sensor timing (45 ms from edge to brake) that the week-7 bench must measure.",
+        "- **Knock force (not a separate risk in the spec).** Revision B separates the held press (limit 8 N) from the "
+        "impact (limit 12 N), slows the last 10 mm and adds a soft silicone cap to the bill tip. Simulated: 6.4 N held, "
+        "6.5 N impact, 8.4 N in the worst sensitivity case. The force plate in the week-9 safety week decides.",
+        "- **Braking.** Revision B states the brake margin for a brake applied all at once: 2.38 against the 2.0 m/s2 brake "
+        "(the tail lifts at 4.75 m/s2 in the tall pose; rule: at least 2.0). The 2.0 m/s2 cap applies on every path, and planned stops ramp "
+        "the brake over 0.2 s.",
+        "- **Risk 2, wheel motor.** The spec now uses the listed 260 g. Brief 06 listings give 0.25 N-m rated and 0.85 N-m "
+        "locked-rotor (better than the spec's assumed figures, which are kept) and up to 48 dB(A) (worse than the 35 dB(A) "
+        "gate). Gate G0 adds a run without the 18 V boost at 9.0, 10.8 and 12.6 V and a noise test at 0.20 m/s. Noise is "
+        "the likeliest reason to fail gate G0.",
+        "- **Risk 14, leg servos.** Brief 06 listings agree with the spec's STS3250 torque and mass. The supply range is "
+        "still listed as 6-12 V against a full pack at 12.6 V.",
         ""]
 (HERE / "RISKS.md").write_text("\n".join(out))
 print(f"wrote RISKS.md with {len(risks)} risks")

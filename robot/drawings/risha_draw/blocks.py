@@ -32,6 +32,8 @@ def wire(sh, pts, cls="wire", label=None, at=0, dx=1.0, dy=-1.0, anchor="start",
             sh.text(mx + dx, my + dy, label, size, anchor, cls="ta", val=val)
 
 
-def region(sh, x, y, w, h, title):
+def region(sh, x, y, w, h, title, at=None):
+    """Dashed region with its title at the top left, or at page point at=(x, y) (baseline) to keep it clear of wires."""
     sh.rect(x, y, w, h, "accd")
-    sh.text(x + 2, y + 5, title, 4.0, bold=True, fill="#0B5FA5")
+    tx, ty = at if at else (x + 2, y + 5)
+    sh.text(tx, ty, title, 4.0, bold=True, fill="#0B5FA5")

@@ -3,19 +3,23 @@
  "source": {
   "file": "design/spec.json",
   "schema_version": "1.0",
-  "date": "2026-12-01"
+  "date": "2026-12-03",
+  "revision": "B (part 1: mechanical; part 2: dynamics, limits and conventions)"
  },
  "units": {
   "_cdeg": "0.01 degree",
+  "_cdps": "0.01 degree per second",
   "_dps": "degree per second",
-  "_permille": "thousandths of the servo stall torque",
+  "_permille": "thousandths (of the servo stall torque, or of a distance)",
   "_mA": "milliampere",
   "_mV": "millivolt",
+  "_mg": "thousandths of standard gravity",
   "_C": "degree Celsius",
   "_ms": "millisecond",
   "_s": "second",
   "_mm": "millimetre",
   "_dmm": "0.1 millimetre",
+  "_dN": "0.1 newton",
   "_um": "micrometre",
   "_mm_s": "millimetre per second",
   "_mm_s2": "millimetre per second squared",
@@ -32,6 +36,13 @@
   "HL",
   "HR"
  ],
+ "envelope_joint_order": [
+  "N1",
+  "N2",
+  "H1",
+  "H2",
+  "H3"
+ ],
  "body_types": {
   "none": 0,
   "glide": 1,
@@ -47,9 +58,9 @@
    "bus": "A (Feetech)",
    "present": 1,
    "hard_min_cdeg": -5000,
-   "hard_max_cdeg": 8500,
+   "hard_max_cdeg": 7500,
    "min_cdeg": -4800,
-   "max_cdeg": 8300,
+   "max_cdeg": 7300,
    "speed_cap_dps": 150,
    "torque_cap_permille": 500,
    "torque_cap_retract_permille": 0,
@@ -58,7 +69,7 @@
    "temp_sit_C": 62,
    "temp_cut_C": 68,
    "stall_ms": 100,
-   "rest_cdeg": -1500
+   "rest_cdeg": -1330
   },
   {
    "joint": 1,
@@ -68,9 +79,9 @@
    "bus": "A (Feetech)",
    "present": 1,
    "hard_min_cdeg": -4500,
-   "hard_max_cdeg": 12000,
+   "hard_max_cdeg": 9000,
    "min_cdeg": -4300,
-   "max_cdeg": 11800,
+   "max_cdeg": 8800,
    "speed_cap_dps": 150,
    "torque_cap_permille": 500,
    "torque_cap_retract_permille": 0,
@@ -79,7 +90,7 @@
    "temp_sit_C": 62,
    "temp_cut_C": 68,
    "stall_ms": 100,
-   "rest_cdeg": 3000
+   "rest_cdeg": 2530
   },
   {
    "joint": 2,
@@ -109,10 +120,10 @@
    "assembly": "core",
    "bus": "B (Dynamixel)",
    "present": 1,
-   "hard_min_cdeg": -4500,
-   "hard_max_cdeg": 4000,
-   "min_cdeg": -4300,
-   "max_cdeg": 3800,
+   "hard_min_cdeg": -3000,
+   "hard_max_cdeg": 3500,
+   "min_cdeg": -2800,
+   "max_cdeg": 3300,
    "speed_cap_dps": 240,
    "torque_cap_permille": 0,
    "torque_cap_retract_permille": 0,
@@ -130,10 +141,10 @@
    "assembly": "core",
    "bus": "B (Dynamixel)",
    "present": 1,
-   "hard_min_cdeg": -3000,
-   "hard_max_cdeg": 3000,
-   "min_cdeg": -2800,
-   "max_cdeg": 2800,
+   "hard_min_cdeg": -2000,
+   "hard_max_cdeg": 2000,
+   "min_cdeg": -1800,
+   "max_cdeg": 1800,
    "speed_cap_dps": 240,
    "torque_cap_permille": 0,
    "torque_cap_retract_permille": 0,
@@ -172,11 +183,11 @@
    "assembly": "glide",
    "bus": "A (Feetech)",
    "present": 1,
-   "hard_min_cdeg": -2000,
+   "hard_min_cdeg": -1400,
    "hard_max_cdeg": 3500,
-   "min_cdeg": -1800,
+   "min_cdeg": -1200,
    "max_cdeg": 3300,
-   "speed_cap_dps": 90,
+   "speed_cap_dps": 60,
    "torque_cap_permille": 600,
    "torque_cap_retract_permille": 250,
    "current_cap_mA": 0,
@@ -193,11 +204,11 @@
    "assembly": "glide",
    "bus": "A (Feetech)",
    "present": 1,
-   "hard_min_cdeg": -2000,
+   "hard_min_cdeg": -1400,
    "hard_max_cdeg": 3500,
-   "min_cdeg": -1800,
+   "min_cdeg": -1200,
    "max_cdeg": 3300,
-   "speed_cap_dps": 90,
+   "speed_cap_dps": 60,
    "torque_cap_permille": 600,
    "torque_cap_retract_permille": 250,
    "current_cap_mA": 0,
@@ -213,37 +224,52 @@
    "sit_cdeg": -1010,
    "stand_cdeg": 1350,
    "tall_cdeg": 3300,
-   "spec_tall_cdeg": 3500
+   "spec_tall_cdeg": 3300
   },
   "neck_rest_cdeg": [
-   -1500,
-   3000,
+   -1330,
+   2530,
    0,
    0,
    0,
    0
   ],
   "tuck_cdeg": [
-   -4800,
-   -4300,
+   -4000,
+   -2000,
    14800,
+   -2000,
    0,
+   0
+  ],
+  "preen_left_cdeg": [
+   -1600,
+   -4300,
+   12000,
+   -2800,
+   0,
+   0
+  ],
+  "preen_right_cdeg": [
+   -1600,
+   -4300,
+   -12000,
+   -2800,
    0,
    0
   ],
   "knock_cdeg": [
-   8300,
-   4500,
+   7200,
+   5200,
    0,
-   -4000,
+   3200,
    0,
    0
   ],
-  "knock_lift_cdeg": 1500,
   "body_pitch_cdeg": {
    "sit": 0,
-   "stand": 700,
-   "tall": 1330
+   "stand": 701,
+   "tall": 1276
   }
  },
  "motion": {
@@ -254,12 +280,12 @@
   "brain_lost_sit_ms": 1500,
   "idle_sit_s": 20,
   "wheel_speed_fwd_mm_s": 200,
-  "wheel_speed_fwd_confirmed_mm_s": 350,
+  "wheel_speed_fwd_confirmed_mm_s": 250,
   "floor_confirm_mm": 300,
-  "wheel_speed_rev_mm_s": 100,
+  "wheel_speed_rev_mm_s": 50,
   "wheel_accel_mm_s2": 600,
   "wheel_brake_mm_s2": 2000,
-  "yaw_rate_dps": 90,
+  "yaw_rate_dps": 65,
   "travel_per_command_mm": 1000,
   "cliff_drop_mm": 20,
   "cliff_persist_ms": 10,
@@ -267,10 +293,10 @@
   "cliff_trigger_dmm": [
    440,
    684,
-   901,
+   882,
    440,
    418,
-   398
+   400
   ],
   "tilt_limit_cdeg": 1500,
   "tilt_persist_ms": 100,
@@ -282,26 +308,101 @@
   "thermal_slow_pct": 50,
   "knock_taps_max": 5
  },
+ "safety": {
+  "env_n1_min_cdeg": -4800,
+  "env_n1_max_cdeg": 7300,
+  "env_n2_min_cdeg": 1000,
+  "env_n2_max_cdeg": 6000,
+  "env_n1_n2_sum_max_cdeg": 11000,
+  "env_h1_min_cdeg": -14800,
+  "env_h1_max_cdeg": 14800,
+  "env_h2_min_cdeg": -2800,
+  "env_h2_max_base_cdeg": 3300,
+  "env_h2_per_abs_h1_permille": 200,
+  "env_h2_per_abs_h3_permille": 500,
+  "env_h3_min_cdeg": -1800,
+  "env_h3_max_cdeg": 1800,
+  "hip_pose_rate_cdps": 2950,
+  "hip_reflex_sit_dps": 45,
+  "sit_stand_ms": 800,
+  "cliff_sample_period_ms": 10,
+  "cliff_confirm_readings": 2,
+  "cliff_reaction_ms": 20,
+  "cliff_edge_to_brake_ms": 45,
+  "floor_frames": 2,
+  "floor_frame_age_max_ms": 100,
+  "floor_tolerance_mm": 10,
+  "floor_tolerance_permille": 30,
+  "floor_bow_agree_mm": 10,
+  "slope_stop_cdeg": 700,
+  "slope_clear_cdeg": 600,
+  "slope_persist_ms": 500,
+  "planned_stop_ramp_ms": 200,
+  "knock_approach_dps": 10,
+  "knock_approach_cdeg": 400,
+  "knock_press_cdeg": 300,
+  "knock_contact_lag_cdeg": 100,
+  "knock_n1_torque_permille": 163,
+  "knock_surface_min_mm": 150,
+  "knock_reach_tolerance_mm": 10,
+  "knock_held_force_dN": 80,
+  "knock_impact_force_dN": 120,
+  "pose_rest_cdeg": [
+   -1330,
+   2530,
+   0,
+   0,
+   0
+  ],
+  "pose_tuck_cdeg": [
+   -4000,
+   -2000,
+   14800,
+   -2000,
+   0
+  ],
+  "pose_preen_left_cdeg": [
+   -1600,
+   -4300,
+   12000,
+   -2800,
+   0
+  ],
+  "pose_preen_right_cdeg": [
+   -1600,
+   -4300,
+   -12000,
+   -2800,
+   0
+  ],
+  "pose_knock_cdeg": [
+   7200,
+   5200,
+   0,
+   3200,
+   0
+  ]
+ },
  "wheel_modes": {
   "forward": {
    "speed_mm_s": 200,
    "accel_mm_s2": 600,
    "brake_mm_s2": 2000,
-   "yaw_rate_dps": 90
+   "yaw_rate_dps": 65
   },
   "forward_floor_confirmed": {
-   "speed_mm_s": 350,
+   "speed_mm_s": 250,
    "accel_mm_s2": 600,
    "brake_mm_s2": 2000,
-   "yaw_rate_dps": 90
+   "yaw_rate_dps": 65
   },
   "reverse": {
-   "speed_mm_s": 100,
+   "speed_mm_s": 50,
    "accel_mm_s2": 600,
    "brake_mm_s2": 2000,
-   "yaw_rate_dps": 90
+   "yaw_rate_dps": 65
   },
-  "note": "Same numbers as 'motion', grouped per mode. accel is the cap on speeding up and on planned slowing; brake is the deceleration of every stop that is not the planned end of a move. At the SLOW thermal step speed and yaw_rate are multiplied by motion.thermal_slow_pct / 100."
+  "note": "Same numbers as 'motion', grouped per mode. accel is the cap on speeding up and on the planned slowing at the end of a move; brake is the cap on every other deceleration, reached at once for an emergency stop and over safety.planned_stop_ramp_ms for a planned stop (PROTOCOL.md section 8.1). At the SLOW thermal step speed and yaw_rate are multiplied by motion.thermal_slow_pct / 100."
  },
  "cliff_trigger_order": [
   "bow_sit",
@@ -320,9 +421,11 @@
   "ack_timeout_ms": 50,
   "max_retries": 2,
   "brain_alive_low_ms": 20,
+  "heartbeat_gap_max_ms": 80,
   "joint_move_max_ms": 10000,
   "lights_max_ms": 60000,
   "boot_max_ms": 2000,
+  "host_boot_ms": 300,
   "hello_retry_ms": 250,
   "dup_window_ms": 500,
   "log_max_per_s": 10
@@ -334,16 +437,55 @@
   "held_clear_ms": 1000,
   "tilt_clear_ms": 1000,
   "servo_silent_fault_ms": 50,
-  "knock_tap_period_ms": 400,
-  "sit_stand_ms": 800,
   "motor_enable_off_after_sit_ms": 200,
-  "hip_pose_rate_cdps": 2950,
-  "hip_reflex_sit_dps": 45,
   "hip_pose_tolerance_cdeg": 300,
   "pickup_accel_mg": 500,
   "neck_soft_torque_permille": 150,
-  "knock_surface_min_mm": 150,
-  "worst_case_reflex_sit_ms": 1133
+  "worst_case_reflex_sit_hips_ms": 1083,
+  "worst_case_reflex_sit_ms": 1283
+ },
+ "identity_chip": {
+  "i2c_address": 80,
+  "magic": [
+   82,
+   66
+  ],
+  "layout_version": 1,
+  "offset_layout_version": 2,
+  "offset_body_type": 3,
+  "offset_hw_rev": 4,
+  "offset_serial": 5,
+  "serial_len": 8,
+  "offset_crc32": 13,
+  "crc32_covers_bytes": [
+   0,
+   12
+  ],
+  "records_from": 20,
+  "header_len": 17,
+  "crc": "CRC-32/ISO-HDLC (IEEE 802.3, as zlib.crc32), stored low byte first",
+  "status_rule": "BODY_PRESENT not grounded: NOT_PRESENT. No answer at the address: READ_ERROR. Wrong magic, layout version or CRC: BAD_CHECKSUM. Good CRC but body type not 0x01 or 0x02: UNKNOWN_TYPE. Otherwise OK."
+ },
+ "envelope_check": {
+  "inside": [
+   "attention",
+   "doubt",
+   "head_shake",
+   "listening",
+   "look_down",
+   "look_up",
+   "neutral",
+   "nod",
+   "scrutiny_side_on",
+   "sleepy_droop",
+   "thinking"
+  ],
+  "outside_spine_owned": [
+   "knock",
+   "preen_left",
+   "preen_right",
+   "tuck"
+  ]
  },
  "bodies": {
   "glide": {
@@ -364,8 +506,8 @@
   },
   "wade": {
    "body_type": 2,
-   "locomotion": "none in protocol 1.x",
-   "note": "Wade is recognised in HELLO_ACK. Its ten leg joints belong to the gait controller in the pelvis and are not addressed by protocol 1.x: POSTURE stand/tall, WHEEL_* and DEV_HIP_MOVE answer ERR_UNSUPPORTED_BODY. The figures below are copied from the spec for display only.",
+   "locomotion": "none in protocol 2.x",
+   "note": "Wade is recognised in HELLO_ACK. Its ten leg joints belong to the gait controller in the pelvis and are not addressed by protocol 2.x: POSTURE stand/tall, WHEEL_* and DEV_HIP_MOVE answer ERR_UNSUPPORTED_BODY. The figures below are copied from the spec for display only.",
    "display_only": {
     "speed_fwd_mm_s": 140,
     "speed_back_mm_s": 80,
@@ -377,28 +519,16 @@
  },
  "decisions": [
   {
-   "key": "poses.knock_lift_cdeg",
-   "why": "Not in the spec. Between taps the elbow N2 lifts 15.00 degrees off the knock pose."
-  },
-  {
    "key": "poses.body_pitch_cdeg.sit",
-   "why": "Spec gives the chest-up pitch standing and tall (stability.stand_pitch_deg, tall_pitch_deg); seated is taken as 0. These are the commanded attitudes the tilt reflex compares against."
-  },
-  {
-   "key": "poses.tuck_cdeg",
-   "why": "Spec section 8.1 says the head yaws 150 degrees and both neck links lean back; it gives no angles. Provisional: H1 at its soft maximum, N1 and N2 at their soft minimum. Confirm on the neck rig."
-  },
-  {
-   "key": "poses.knock_cdeg",
-   "why": "Spec section 8.1: N1 leans to its limit, the elbow adds about 45 degrees and the head pitches about 40 degrees down. Encoded as N1 soft maximum, N2 = 45.00, H2 = -40.00. Estimate in the spec; confirm on the neck rig."
-  },
-  {
-   "key": "motion.thermal_slow_pct",
-   "why": "Spec says 'slow' at the first temperature step without a figure. Decision: every joint speed cap and the wheel speed and yaw caps are multiplied by 50 percent."
+   "why": "Spec gives the chest-up pitch standing and tall (stability.stand_pitch_deg, tall_pitch_deg); seated is taken as 0. These are the commanded attitudes the tilt and slope reflexes compare against."
   },
   {
    "key": "link.boot_max_ms",
    "why": "Not in the spec. The spine leaves BOOT within 2000 ms of reset."
+  },
+  {
+   "key": "link.host_boot_ms",
+   "why": "Not in the spec. The host build stays in BOOT for exactly 300 ms (it leaves BOOT in the first tick at or after 300 ms from start), so that a client's HELLO retry path is exercised in every host-build test and two host controllers boot alike (PROTOCOL.md section 19, I-8)."
   },
   {
    "key": "link.dup_window_ms",
@@ -413,26 +543,6 @@
    "why": "Not in the spec. The spine sends at most 10 LOG frames per second."
   },
   {
-   "key": "link.sensors_period_ms",
-   "why": "Spec fixes 100 Hz state only. Slow sensor telemetry (battery, temperatures, cliff) is sent at 10 Hz."
-  },
-  {
-   "key": "link.ack_deadline_ms",
-   "why": "Not in the spec. The spine answers every command within 20 ms (four control ticks)."
-  },
-  {
-   "key": "link.ack_timeout_ms",
-   "why": "Not in the spec. The brain waits 50 ms for a response before retrying."
-  },
-  {
-   "key": "link.max_retries",
-   "why": "Not in the spec. Two retries, three attempts in total, same sequence number."
-  },
-  {
-   "key": "link.brain_alive_low_ms",
-   "why": "Spec names a hardware brain-alive line but no timing. Low for 20 ms counts as brain lost."
-  },
-  {
    "key": "link.joint_move_max_ms",
    "why": "Not in the spec. Longest duration field accepted by JOINT_MOVE."
   },
@@ -441,64 +551,33 @@
    "why": "Not in the spec. Longest timed light pattern; 0 means until replaced."
   },
   {
-   "key": "reflex.thermal_hysteresis_C",
-   "why": "Not in the spec. A thermal step is left when the hottest servo is 3 C below the step's threshold."
-  },
-  {
-   "key": "reflex.battery_persist_ms",
-   "why": "Not in the spec. Battery thresholds must hold for 1000 ms before the spine acts."
-  },
-  {
-   "key": "reflex.battery_low_clear_pct",
-   "why": "Not in the spec. BATTERY_LOW clears at 20 percent or when pad power is present."
-  },
-  {
-   "key": "reflex.held_clear_ms",
-   "why": "Not in the spec. HELD clears after grips released and wheel load back for 1000 ms."
-  },
-  {
    "key": "reflex.tilt_clear_ms",
-   "why": "Not in the spec. TILT clears after attitude within the limit for 1000 ms."
+   "why": "Not in the spec. TILT clears after the attitude is within the limit for 1000 ms."
   },
   {
    "key": "reflex.servo_silent_fault_ms",
    "why": "Not in the spec. A servo silent for five bus cycles (50 ms) raises SERVO_BUS."
   },
   {
-   "key": "reflex.knock_tap_period_ms",
-   "why": "Not in the spec. One tap of the KNOCK sequence takes 400 ms."
-  },
-  {
-   "key": "reflex.motor_enable_off_after_sit_ms",
-   "why": "Spec: hips and hub motors are off when seated. Decision: MOTOR_ENABLE drops 200 ms after the sit completes."
-  },
-  {
-   "key": "reflex.hip_pose_rate_cdps",
-   "why": "Derived, not a free choice: (stand - sit) / sit_stand_ms. Commanded posture changes move the hips at this rate."
-  },
-  {
-   "key": "reflex.hip_reflex_sit_dps",
-   "why": "Not in the spec. Reflex sits and STOP retract the hips at 45 deg/s (half the hip speed cap) so that braking from the top speed and sitting from the tall pose fit inside brain_lost_sit_ms; see reflex.worst_case_reflex_sit_ms."
-  },
-  {
    "key": "reflex.hip_pose_tolerance_cdeg",
    "why": "Not in the spec. The hips count as being at a named pose within 3.00 degrees of it."
   },
   {
-   "key": "reflex.pickup_accel_mg",
-   "why": "Spec says 'low acceleration' without a figure. Below 0.5 g measured for pickup_persist_ms counts as free fall or pick-up."
+   "key": "safety.knock_contact_lag_cdeg",
+   "why": "Spec says 'press at most 3 deg past first contact' without saying how contact is seen. Decision: first contact is the first servo read in which N1's measured angle lags its commanded angle by 1.00 deg or more; in the host build (ideal plant) contact is the tick the commanded N1 reaches the knock pose's N1. Bench to confirm."
   },
   {
-   "key": "reflex.neck_soft_torque_permille",
-   "why": "Spec says 'neck soft' without a figure. While held, N1 and N2 are limited to 15 percent of stall torque."
+   "key": "safety.knock_approach_cdeg",
+   "why": "Derived, not a free choice: the final 10 mm at the tip speed limit 25 mm/s takes 0.4 s, which is 4.00 deg of N1 at 10 deg/s. The approach point is 4.00 deg of N1 short of the knock pose along the straight line from rest to the knock pose."
   },
   {
-   "key": "reflex.knock_surface_min_mm",
-   "why": "Spec refuses a knock when the depth sensor shows no surface in reach, without a figure. KNOCK needs at least 150 mm of surface confirmed ahead."
+   "key": "safety.knock_n1_torque_permille",
+   "why": "Derived: 0.48 N-m / 2.94 N-m (N1 stall, actuators) = 0.1633, rounded down to 163 per mille."
+  },
+  {
+   "key": "safety.slope_persist_ms",
+   "why": "Spec gives 0.5 s to trigger. Decision: the slope rule also clears only after the slope has been under slope_clear_cdeg for the same 500 ms, so that it does not chatter at 6 degrees."
   }
  ],
- "spec_inconsistencies": [
-  "hip pose tall = 3500 cdeg lies outside the soft range [-1800, 3300] cdeg (joint table less 2 degrees); the pose is clamped to the soft limit in limits.json",
-  "sit-to-stand time (reflex.sit_stand_ms) is given only in MASTER_SPEC.md section 8.1, not in spec.json; read from the prose"
- ]
+ "spec_inconsistencies": []
 }

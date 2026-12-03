@@ -2,7 +2,7 @@
 """Still renders and short H.264 clips of the experiments (MUJOCO_GL=egl, 1280x720, 30 fps).
 
     python media.py             # everything
-    python media.py stills glide turn threshold cliff knock wade
+    python media.py stills glide turn threshold cliff spin_edge knock wade
 """
 from __future__ import annotations
 
@@ -21,13 +21,15 @@ from simlib import Camera, Sim, Video  # noqa: E402
 
 MEDIA = S.MEDIA
 FPS = 30
+MAX_CLIP_BYTES = 3_000_000       # every clip kept in the repository stays under 3 MB
 
 
 class Recorder:
     """Hook for the experiment functions: renders a frame every 1/FPS s of simulated time / slow."""
 
-    def __init__(self, path, slow=1.0, max_s=None, **cam):
+    def __init__(self, path, slow=1.0, max_s=None, poster_frac=0.5, **cam):
         self.path, self.slow, self.cam_kw = path, slow, cam
+        self.poster_frac = poster_frac
         self.video = Video(path, FPS)
         self.cam = None
         self.next_t = None
@@ -51,7 +53,19 @@ class Recorder:
             self.cam.close()
         p = self.video.close()
         print("  wrote %s (%d frames, %.2f MB)" % (p, self.video.n, p.stat().st_size / 1e6))
+        if p.stat().st_size >= MAX_CLIP_BYTES:
+            raise RuntimeError("%s is %.2f MB, over the %.0f MB limit for clips kept in the repository" % (p.name, p.stat().st_size / 1e6, MAX_CLIP_BYTES / 1e6))
+        poster(p, self.poster_frac * self.video.n / FPS)
         return p
+
+
+def poster(mp4, t_s):
+    """Poster JPEG beside the clip: one frame at t_s seconds of video time."""
+    import subprocess
+    jpg = mp4.with_suffix(".jpg")
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", "%.3f" % t_s, "-i", str(mp4), "-frames:v", "1", "-q:v", "3", str(jpg)], check=True)
+    print("  wrote %s (poster at %.2f s)" % (jpg, t_s))
+    return jpg
 
 
 def still(sim, name, **cam):
@@ -80,13 +94,13 @@ def stills():
 
 
 def clip_glide():
-    rec = Recorder(MEDIA / "stand_and_glide.mp4", distance=0.55, azimuth=135, elevation=-12, lookat=[0.03, 0, 0.13])
+    rec = Recorder(MEDIA / "stand_and_glide.mp4", poster_frac=0.45, distance=0.55, azimuth=135, elevation=-12, lookat=[0.03, 0, 0.13])
     s = Sim(pose="sit")
     s.hooks.append(E.hip_cap_logic)
     s.hooks.append(rec)
     s.run(0.6)
     s.pose_target("stand"); s.run(0.8)
-    s.drive(0.20); s.run(3.0)
+    s.drive(E.SL["wheels"]["speed_floor_confirmed_m_s"]); s.run(3.0)      # revision B top speed (floor confirmed), 0.25 m/s
     s.drive(0.0); s.run(0.6)
     s.pose_target("sit"); s.run(1.0)
     rec.close()
@@ -122,6 +136,24 @@ def clip_knock():
     rec.close()
 
 
+def clip_spin_edge():
+    """Turn on the spot at the yaw cap beside a desk edge (the revision B spin_edge experiment), in half-speed slow
+    motion seen from above: the tail swings towards the edge, the stern cliff sensor sees the drop and the spine
+    brakes.  Edge 115 mm from the turn centre, crossed by the tail after 90 degrees of
+    turn, so the turn is long enough to see; the worst case in results/spin_edge.json is a 90 mm edge at 30 degrees."""
+    cap = E.SL["wheels"]["yaw_rate_deg_s"]
+    d_mm, th = 115.0, 90.0
+    rec = Recorder(MEDIA / "spin_at_desk_edge.mp4", slow=0.5, poster_frac=0.85, distance=0.62, azimuth=180, elevation=-62,
+                   lookat=[0.0, 0.0, 0.03], track=False)
+    r = E.spin_edge_run(cap, d_mm, th, record=rec)
+    s = rec.cam.sim
+    for _ in range(int(1.0 / s.dt)):
+        s.step(); rec(s)
+    rec.close()
+    print("  spin at %g deg/s, edge %g mm from the turn centre, theta %g: min contact-to-edge %.1f mm, triggered %s by %s, fell %s"
+          % (cap, d_mm, th, r["min_contact_to_edge_mm"], r["triggered"], r["trigger_sensor"], r["fell"]))
+
+
 def clip_wade():
     import exp_wade as W
     rec = Recorder(MEDIA / "wade_squat_sim.mp4", distance=0.7, azimuth=125, elevation=-8, lookat=[0, 0, 0.19], track=False)
@@ -129,7 +161,7 @@ def clip_wade():
     rec.close()
 
 
-JOBS = dict(stills=stills, glide=clip_glide, turn=clip_turn, threshold=clip_threshold, cliff=clip_cliff, knock=clip_knock, wade=clip_wade)
+JOBS = dict(stills=stills, glide=clip_glide, turn=clip_turn, threshold=clip_threshold, cliff=clip_cliff, spin_edge=clip_spin_edge, knock=clip_knock, wade=clip_wade)
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or list(JOBS):

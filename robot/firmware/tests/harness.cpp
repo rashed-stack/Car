@@ -103,7 +103,13 @@ void Rig::check_outputs() {
       int d = o.target_cdeg[j] - prev_.target_cdeg[j];
       if (d < 0) d = -d;
       double pct = (c.thermal_step() >= thermal_step::SLOW && prev_thermal_ >= thermal_step::SLOW) ? lim::k_thermal_slow_pct / 100.0 : 1.0;
-      int cap = (int)ceil(L.speed_cap_dps * 100.0 * pct * kTickMs / 1000.0) + 1;
+      double dps = L.speed_cap_dps * pct;
+      // The reflex sit runs the hips at hip_reflex_sit_dps at every thermal step (PROTOCOL.md 13.1:
+      // "not reduced by the thermal step"); it is under the table cap, never over it.
+      if (j >= 6 && (c.reflex_sit_running() || prev_reflex_sit_) && dps < lim::k_hip_reflex_sit_dps)
+        dps = lim::k_hip_reflex_sit_dps;
+      if (dps > L.speed_cap_dps) dps = L.speed_cap_dps;
+      int cap = (int)ceil(dps * 100.0 * kTickMs / 1000.0) + 1;
       if (d > cap) { snprintf(b, sizeof b, "joint %u moved %d cdeg in one tick (cap %d)", j, d, cap); inv.fail(b); }
     }
     uint16_t tc = o.torque_cap_permille[j];
@@ -130,6 +136,7 @@ void Rig::check_outputs() {
   }
   prev_ = o;
   prev_thermal_ = c.thermal_step();
+  prev_reflex_sit_ = c.reflex_sit_running();
   have_prev_ = true;
 }
 

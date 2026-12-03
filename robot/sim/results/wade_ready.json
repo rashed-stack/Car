@@ -1,28 +1,28 @@
 {
- "knee_flexion_deg": 59.48334903597409,
+ "knee_flexion_deg": 59.48450566652519,
  "holding_torque_Nm": {
-  "hip_yaw_left": 2.4781811094883398e-05,
-  "hip_roll_left": 0.0003620477164644993,
-  "hip_pitch_left": 0.019380523770204904,
-  "knee_left": 0.3742558213696627,
-  "ankle_pitch_left": 0.010882920167054238,
-  "hip_yaw_right": 2.3898204326282693e-06,
-  "hip_roll_right": 0.0003638088905552044,
-  "hip_pitch_right": 0.01977741038801925,
-  "knee_right": 0.3733949775366721,
-  "ankle_pitch_right": 0.010603528788792956
+  "hip_yaw_left": 1.5140422888949001e-05,
+  "hip_roll_left": 5.050025994869094e-05,
+  "hip_pitch_left": 0.02362188389200588,
+  "knee_left": 0.3752443519335128,
+  "ankle_pitch_left": 0.006338679637306183,
+  "hip_yaw_right": 1.0681175954443427e-05,
+  "hip_roll_right": 5.232034993550042e-05,
+  "hip_pitch_right": 0.02368451330604934,
+  "knee_right": 0.37510836668033987,
+  "ankle_pitch_right": 0.006295707493872822
  },
  "fraction_of_cap": {
-  "hip_yaw_left": 1.0536484309049064e-05,
-  "hip_roll_left": 9.235911134298453e-05,
-  "hip_pitch_left": 0.004944011165868598,
-  "knee_left": 0.0954734238187915,
-  "ankle_pitch_left": 0.004627091907761156,
-  "hip_yaw_right": 1.0160801159133798e-06,
-  "hip_roll_right": 9.280839044775624e-05,
-  "hip_pitch_right": 0.005045257752045727,
-  "knee_right": 0.09525382080017146,
-  "ankle_pitch_right": 0.0045083030564595904
+  "hip_yaw_left": 6.437254629655188e-06,
+  "hip_roll_left": 1.2882719374666056e-05,
+  "hip_pitch_left": 0.00602599078877701,
+  "knee_left": 0.09572559998303898,
+  "ankle_pitch_left": 0.0026950168525961666,
+  "hip_yaw_right": 4.541316307161321e-06,
+  "hip_roll_right": 1.3347028044770515e-05,
+  "hip_pitch_right": 0.0060419676801146275,
+  "knee_right": 0.09569090986743364,
+  "ankle_pitch_right": 0.0026767463834493294
  },
  "cap_Nm": {
   "hip_yaw_left": 2.352,
@@ -36,8 +36,8 @@
   "knee_right": 3.92,
   "ankle_pitch_right": 2.352
  },
- "torso_height_change_mm": 0.0011932854308294985,
- "torso_pitch_deg": 0.43628753242510887,
+ "torso_height_change_mm": 0.0011611911136586014,
+ "torso_pitch_deg": 0.4515282034708592,
  "feet_in_contact": [
   true,
   true
@@ -46,7 +46,7 @@
   {
    "claim": "Wade ready stance holds, every joint inside its 80% cap (largest fraction of cap)",
    "spec": null,
-   "sim": 0.0954734238187915,
+   "sim": 0.09572559998303898,
    "unit": "",
    "diff": null,
    "verdict": "not comparable",
@@ -55,9 +55,9 @@
   {
    "claim": "Wade knee torque in the ready stance, per knee, double support (N-m)",
    "spec": 0.424,
-   "sim": 0.3738253994531674,
+   "sim": 0.37517635930692633,
    "unit": "",
-   "diff": -0.11833632204441649,
+   "diff": -0.11515009597423033,
    "verdict": "agrees",
    "reason": "spec gives 0.848 N-m for the whole robot on one knee (brief 02 formula); half of it is the even double-support share"
   }

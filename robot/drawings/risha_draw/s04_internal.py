@@ -6,18 +6,19 @@ from .s02_exploded import spaced
 CUT_KINDS = ("printed", "machined", "moulded", "soft")
 SIDE_LABELS = [  # (cad part, label, side)
     ("mic_array", "Microphone array", "L"),
-    ("camera_module", "Camera", "L"),
+    ("camera_module", "Camera lens head", "L"),
     ("eye_module_right", "Right eye module", "L"),
     ("servo_H3_head_roll", "H3 head roll servo", "L"),
     ("servo_H2_head_pitch", "H2 head pitch servo", "L"),
     ("servo_H1_head_yaw", "H1 head yaw servo", "L"),
-    ("servo_N2_neck_elbow", "N2 neck elbow servo", "L"),
+    ("servo_N2_neck_elbow", "N2 elbow servo", "L"),
     ("servo_N1_neck_base", "N1 neck base servo", "L"),
     ("depth_sensor", "Depth sensor", "L"),
     ("spine_controller_imu", "Spine + IMU", "L"),
     ("keel_plate_core", "Keel plate, core", "L"),
     ("crest_lever_assembly", "Crest lever, switches", "R"),
-    ("usb_hub_head", "Head USB hub", "R"),
+    ("usb_hub_head", "Head USB hub, right wall", "R"),
+    ("amplifier", "Amplifier, right wall", "R"),
     ("speaker_driver", "Speaker driver 40 mm", "R"),
     ("head_frame_speaker_chamber", "Speaker chamber, rear of head", "R"),
     ("servo_T1_tail", "T1 tail servo", "R"),
@@ -107,8 +108,16 @@ def build():
             for i, (x, y, it) in enumerate(grp):
                 xb = ox - w + (2 * w) * (i + 0.5) / max(n, 1)
                 sh.balloon(x, y, xb, yb, it)
-    notes = ["Positions are spec part boxes as modelled in cad/. Known fit findings (cad/SPEC_ISSUES.md): camera box 59% and microphone board 13% outside the head; "
-             "speaker chamber 51.2 cc gross, 29.2 cc net against 60 cc in the spec; N2 and H1 servo boxes overlap; tail servo and power board overlap the fan.",
+    import json, os
+    from .draft import CAD
+    chk = {c["id"]: c for c in json.load(open(os.path.join(CAD, "out", "check-report.json")))["checks"]}
+    ch = chk["speaker_chamber"]["data"]
+    st = lambda i: chk[i]["status"]
+    notes = ["Positions are spec part boxes as modelled in cad/. Revision B fit, from the CAD check (cad/out/check-report.json): purchased parts overlap %s, "
+             "internal parts inside their shells %s, head sweep %s; speaker chamber %g cc inside its walls, %g cc after the driver, against %g cc in the spec."
+             % (st("interference_purchased"), st("containment"), st("sweep_head"), ch["gross_cc"], ch["net_cc"], ch["spec_cc"]),
+             "The camera is a split module: a 10 mm lens head behind the brow aperture and a USB bridge board on the left inner wall (off the centre plane, not shown). "
+             "The amplifier and head USB hub stand on edge on the right inner wall.",
              "The trunk cable has no solid; its route (dashed) follows the spec text: through the collar, both clutches and the hollow H1 horn to the head hub."]
     y = 206
     for t in notes:

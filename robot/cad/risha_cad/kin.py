@@ -25,14 +25,22 @@ HIP_SEATED = -math.degrees(math.asin((RW - HIP_XZ[1]) / ARM))
 
 # reference (sitting) joint angles.  N1/N2 neutral S-pose and the crest-up
 # detent are stated in the joint table; the rest are zero.
-REFERENCE = {"N1": -15.0, "N2": 30.0, "H1": 0.0, "H2": 0.0, "H3": 0.0, "T1": 0.0, "C1": 65.0,
+def _neutral(short, default):
+    import re as _re
+    m = _re.search(r"neutral S-pose is ([-+]?\d+\.?\d*)", joint(short)["zero"])
+    return float(m.group(1)) if m else default
+
+
+REFERENCE = {"N1": _neutral("N1", -15.0), "N2": _neutral("N2", 30.0), "H1": 0.0, "H2": 0.0, "H3": 0.0, "T1": 0.0,
+             "C1": float(max(joint("C1")["range_deg"])),
              "HL": HIP_SEATED, "HR": HIP_SEATED, "DL": 0.0, "DR": 0.0, "TW": 0.0}
 
 # sense of each joint about its spec axis.  All follow the right-hand rule
 # about the stated axis except H2: the spec gives axis (0, 1, 0) and "positive
 # looks up", which is the left-hand sense (see SPEC_ISSUES.md).
 SIGN = {k: 1.0 for k in REFERENCE}
-SIGN["H2"] = -1.0
+# revision B states the H2 axis as (0, -1, 0), so the right-hand rule and "positive looks up" agree
+SIGN["H2"] = 1.0 if joint("H2")["axis"][1] < 0 else -1.0
 
 # link tree: link -> (parent link, joint short name or None for a fixed mount)
 TREE = {

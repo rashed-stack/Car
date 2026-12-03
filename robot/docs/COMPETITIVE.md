@@ -15,7 +15,7 @@ Sources: research brief [01](../research/01-market-and-competitors.md) (all rows
 
 | Robot | Price (USD) | Size and body | Mobility | Brain | Openness | Availability |
 |---|---|---|---|---|---|---|
-| **Risha** (this design) | 1,499 (open decision) | Duck, about 300 mm tall, 2.54 kg; 8 servos and 2 hub motors | Glides on two hub wheels and a tail wheel on desks and hard floors; legs (Wade) later | Claude: our agent (product mode) or the owner's own account (owner mode) | Body protocol, spine firmware, keel interface and skills format published; owner can enrol their own update key | Prototype at week 12; not for sale |
+| **Risha** (this design) | 1,499 (open decision) | Duck, about 310 mm tall sitting, 2,505 g design mass; 8 servos and 2 hub motors | Glides on two hub wheels and a tail wheel on desks and hard floors; legs (Wade) later | Claude: our agent (product mode) or the owner's own account (owner mode) | Body protocol, spine firmware, keel interface and skills format published; owner can enrol their own update key | Prototype at week 12; not for sale |
 | Vector 2.0 | About 380-400 (date unclear) | Tracked desk bot, 4 motors (from memory) | Desk | Cloud voice; community Wire-Pod server can replace it | Python SDK; Wire-Pod open source | Current sales status unverified |
 | Cozmo | 180 at launch | Tracked toy | Desk | Phone, scripted | SDK | Legacy (unverified) |
 | EMO | 279; 369 with home station | Desk walker, 4 servos, screen face | Desk | Cloud ChatGPT | Closed (unverified) | Shipping |

@@ -1,6 +1,6 @@
 """Sheet 03: joint and motion layout."""
 import math
-from .draft import Sheet, View, V, S, J, MIN_FONT, BL, BR, BB, TB_H
+from .draft import Sheet, View, V, S, J, MIN_FONT, BL, BR, BB, TB_H, fnum
 
 
 def axis_mark(sh, x, y, r=2.2):
@@ -35,9 +35,10 @@ def build():
     # zero directions in page degrees (0 = page right = robot -x, -90 = up)
     n1 = -90.0
     pitch("N1_neck_base_pitch", n1, -1, 12, 1, -30, 10)
-    pitch("N2_neck_elbow_pitch", n1 + 15, -1, 9, 1, 30, -6)            # in line with the lower link (N1 at -15)
+    n1_neutral = float(J("N1_neck_base_pitch")["zero"].split("neutral S-pose is ")[1])
+    pitch("N2_neck_elbow_pitch", n1 - n1_neutral, -1, 9, 1, 30, -6)   # in line with the lower link (N1 in the neutral S-pose)
     pitch("H2_head_pitch", 180.0, 1, 16, 1, -45, 18)
-    pitch("C1_crest_privacy_lever", 0.0, -1, 10, 1, 24, -16, "C1 crest")
+    pitch("C1_crest_privacy_lever", 0.0, -1, 10, 1, 30, 4, "C1 crest")
     pitch("HL_hip_left", 180.0, -1, 13, 1, -34, 16, "HL/HR hips")
     # wheels: continuous
     for nm, lab, dx, dy in (("DL_wheel_left", "DL/DR wheels, continuous", -20, 4), ("TW_tail_wheel", "TW tail wheel, passive", 20, 12)):
@@ -48,7 +49,7 @@ def build():
     j1 = J("H1_head_yaw"); o = j1["origin_mm"]; a = j1["axis"]
     p0, p1 = sv([o[i] - 22 * a[i] for i in range(3)]), sv([o[i] + 60 * a[i] for i in range(3)])
     sh.line(p0[0], p0[1], p1[0], p1[1], "ctr")
-    sh.leader(p1[0], p1[1], p1[0] - 22, p1[1] - 6, "H1 yaw axis (0.259, 0, 0.966)")
+    sh.leader(p1[0], p1[1], p1[0] - 22, p1[1] - 6, None, val=V('J("H1_head_yaw")["axis"]', "H1 yaw axis {}", 3))
     j3 = J("H3_head_roll"); o3 = j3["origin_mm"]
     q0, q1 = sv((o3[0] - 30, 0, o3[2])), sv((o3[0] + 75, 0, o3[2]))
     sh.line(q0[0], q0[1], q1[0], q1[1], "ctr")
@@ -88,6 +89,8 @@ def build():
         q = 'J("%s")' % n
         if "speed_cap_deg_s" in j:
             sp = V(q + '["speed_cap_deg_s"]', "{} deg/s")
+        elif "speed_cap_floor_confirmed_m_s" in j:
+            sp = V('fnum(%s["speed_cap_m_s"], 2) + " / " + fnum(%s["speed_cap_floor_confirmed_m_s"], 2)' % (q, q), "{} m/s")
         elif "speed_cap_m_s" in j:
             sp = V(q + '["speed_cap_m_s"]', "{} m/s", 2)
         else:
@@ -105,6 +108,16 @@ def build():
             ("Range deg", 24, "l"), ("Speed cap", 22, "l"), ("Torque cap", 30, "l"), ("Req. peak", 18, "r"), ("Req. cont.", 18, "r")]
     y0 = 160
     yb = sh.table(BL + 4, y0, cols, rows, header=[c[0] for c in cols], size=MIN_FONT, lead=1.15, pad=0.9)
-    sh.mtext(BL + 4, yb + 5, "Senses: right-hand about the spec axis except H2 (positive looks up, as the spec text says; see SPEC_ISSUES.md). "
-             "Required torques are spec estimates; the wheel figures are bench-gate requirements, not datasheet values.", 190)
+    yn = sh.mtext(BL + 4, yb + 5, "Senses: right-hand about the spec axis for every joint. H2's axis points to the robot's right, so positive H2 looks up. "
+                  "Required torques are spec estimates; the wheel figures are bench-gate requirements, not datasheet values. "
+                  "Wheel speed cap: cliff sensors only / with the depth sensor confirming floor.", 192)
+    # neck and head envelope (revision B): what the spine accepts in a normal build
+    kx = 346
+    sh.text(kx, 164, "NECK AND HEAD ENVELOPE", 4.0, bold=True)
+    env = 'S["safety_limits"]["neck_head_keepout"]["envelope_deg"]'
+    rows = [["N1", V('RG(%s["N1"])' % env)], ["N2", V('RG(%s["N2"])' % env)], ["N1 + N2", V(env + '["N1_plus_N2_max"]', "at most {}")],
+            ["H1", V('RG(%s["H1"])' % env)], ["H3", V('RG(%s["H3"])' % env)],
+            ["H2 from", V(env + '["H2"][0]')], ["H2 up to", V('fnum(%s["H2_max_base"]) + " - " + fnum(%s["H2_per_abs_H1"]) + " |H1| - " + fnum(%s["H2_per_abs_H3"]) + " |H3|"' % (env, env, env))]]
+    yy = sh.table(kx, 167, [("Joint", 16, "l"), ("Accepted, deg", 45, "l")], rows, header=["Joint", "Accepted, deg"], lead=1.12, pad=0.8)
+    sh.mtext(kx, yy + 4.5, "Normal builds: the spine refuses a neck or head target outside this box (OUT_OF_ENVELOPE). Tuck, preen and knock run only as spine posture sequences. Sampled in the CAD, not on hardware.", 61)
     return [sh]

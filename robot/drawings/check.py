@@ -4,7 +4,7 @@
 1. Every text carrying data-expr equals the value re-computed now from spec.json
    (or, for printed-part bounding sizes, from cad/out/parts.json).
 2. Every row of spec.json parts appears in the parts list (sheets 02 and 02b).
-3. Every sheet is A3 landscape in mm, has the title-block note, revision, date and
+3. Every sheet is A3 landscape in mm, has the title-block note, the spec's revision letter, date and
    "n of N", and no text smaller than 3.5 mm (cap height 2.5 mm).
 4. Spec dimensions against CAD geometry (views.json extents, parts.json boxes), 0.6 mm.
 5. Files: PDF page count equals the sheet count, PNGs about 3000 px wide, no file over 5 MB.
@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from risha_draw.draft import ev, fnum, S, CADP, cad_views, NOTE, BL, BT, BR, BB, TB_W, TB_H  # noqa: E402
+from risha_draw.draft import ev, fnum, S, CADP, cad_views, NOTE, BL, BT, BR, BB, TB_W, TB_H, REV, LAYOUT  # noqa: E402
 
 NS = "{http://www.w3.org/2000/svg}"
 fails, warns, passes = [], [], []
@@ -45,6 +45,8 @@ def main():
         ok(NOTE in joined, "%s: title-block note present" % m["key"])
         ok("(%d of %d)" % (m["n"], m["of"]) in joined, "%s: sheet %d of %d" % (m["key"], m["n"], m["of"]))
         ok(S["date"] in joined and "Risha" in joined, "%s: project and date" % m["key"])
+        rev = [text_of(t) for t in root.iter(NS + "text") if t.get("data-role") == "rev"]
+        ok(rev == [REV], "%s: title block revision %s matches the spec revision %s" % (m["key"], rev, REV))
         small = [t.get("font-size") for t in root.iter(NS + "text") if float(t.get("font-size", "0")) < 3.5 - 1e-6]
         ok(not small, "%s: no text under 3.5 mm (%d found)" % (m["key"], len(small)))
         for t in root.iter(NS + "text"):
@@ -77,6 +79,7 @@ def main():
                 if ix > 0.6 and iy > 0.6:
                     over += 1
                     warns.append("%s: text boxes overlap: %r / %r" % (m["key"], a[4], b[4]))
+    ok(LAYOUT.get("revision") == REV, "layout.json revision %s = spec revision %s" % (LAYOUT.get("revision"), REV))
     ok(n_bad == 0, "spec value texts: %d checked, %d differ" % (n_expr, n_bad))
     # parts list
     pl = set()
@@ -105,12 +108,10 @@ def main():
            ("tail wheel diameter", S["undercarriages"]["glide"]["geometry_mm"]["tail_wheel_diameter"], box("tail_wheel")["size"][2]),
            ("track (wheel centres)", S["stability"]["track_mm"], centre("hub_motor_left", 1) - centre("hub_motor_right", 1)),
            ("Wade height with duck", S["undercarriages"]["wade"]["envelope_with_duck_mm"]["height_ready_stance"], cv["risha_wade_ready_side_left.svg"]["drawn_extent_page_mm"]["max"][1]),
-           ("standing height (known spec issue)", S["envelope_mm"]["notes"]["height_standing_crest_up"], cv["risha_glide_stand_side_left.svg"]["drawn_extent_page_mm"]["max"][1])]
+           ("standing height", S["envelope_mm"]["notes"]["height_standing_crest_up"], cv["risha_glide_stand_side_left.svg"]["drawn_extent_page_mm"]["max"][1]),
+           ("tall height", S["envelope_mm"]["notes"]["height_tall_pose_crest_up"], cv["risha_glide_tall_side_left.svg"]["drawn_extent_page_mm"]["max"][1])]
     for name, sv, cvv in geo:
         good = abs(sv - cvv) <= 0.6
-        if "known spec issue" in name:
-            warns.append("geometry %s: spec %s, CAD view %s (recorded in SPEC_ISSUES.md)" % (name, fnum(sv), fnum(cvv)))
-            continue
         ok(good, "geometry %s: spec %s, CAD %s" % (name, fnum(sv), fnum(cvv, 2)))
     # files
     pdf = os.path.join(HERE, "risha-drawing-set.pdf")

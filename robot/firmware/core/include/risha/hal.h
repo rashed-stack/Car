@@ -18,6 +18,29 @@ struct Identity {
   uint8_t serial[8] = {};
 };
 
+// Parses the keel identity memory (PROTOCOL.md 17.1: 'R' 'B', layout 1, type, hardware revision,
+// 8 serial bytes, CRC-32 of bytes 0..12 low byte first). present: the BODY_PRESENT pin is grounded.
+// img == nullptr: no answer at the memory's address. n: bytes read. Fills every field of id.
+void parse_identity(bool present, const uint8_t* img, unsigned n, Identity& id);
+
+// One depth-sensor frame, as the driver hands it over. The driver knows the sensor's mounting and
+// gives, per zone that looks at the floor ahead, the measured range, the range a flat floor would
+// give in the present pose, and how far ahead of the drive-wheel contact the zone looks. The core
+// applies the floor-confirmation rule (PROTOCOL.md 8.5) to these numbers.
+constexpr unsigned kDepthZones = 8;
+struct DepthFrame {
+  uint32_t seq = 0;                         // +1 per new frame; 0 = no frame yet (no sensor or driver)
+  uint16_t age_ms = 0;                      // from capture to this read
+  uint8_t nzones = 0;                       // zones in use, nearest first
+  uint16_t zone_mm[kDepthZones] = {};       // measured range; 0 = no return
+  uint16_t zone_expected_mm[kDepthZones] = {};
+  uint16_t zone_ahead_mm[kDepthZones] = {}; // floor distance ahead of the drive-wheel contact
+  uint8_t bow_floor_mm[2] = {};             // the two zones nearest the bow, as floor distance below the
+                                            // bow cliff sensors (left, right), for the cross-check
+  uint16_t surface_ahead_mm = 65535;        // knock: nearest surface ahead of the bow; 65535 none
+  uint16_t surface_reach_err_mm = 65535;    // knock: distance between that surface and the knock pose's reach
+};
+
 struct Inputs {
   // Servo buses (A: N1 N2 HL HR Feetech; B: H1 H2 H3 T1 Dynamixel)
   bool servo_ok[kJoints] = {};        // answered in the last bus cycle
@@ -34,14 +57,16 @@ struct Inputs {
   uint16_t accel_mg = 1000;            // magnitude of measured acceleration
   // Cliff sensors (bow L, bow R, stern L, stern R) and depth sensor
   bool cliff_ok[4] = {};
-  uint8_t cliff_mm[4] = {};            // 254 = 254 or more, 255 = no reading
-  uint16_t depth_floor_mm = 65535;     // floor confirmed ahead; 65535 = not available
+  uint8_t cliff_mm[4] = {};            // latest reading; 254 = 254 or more, 255 = no reading
+  uint16_t cliff_seq[4] = {};          // +1 per new reading (one every cliff_sample_period_ms)
+  DepthFrame depth;                    // latest depth frame
   // Switches and lines (true = active)
   bool bumper[2] = {};
   bool touch_back = false;
   bool grip[2] = {};
   bool hatch_open = false;
-  bool stop_button = false;            // pressed
+  bool stop_button = false;            // pressed now, or pressed at any moment since the last read
+                                       // (the HAL latches the sense contact's edge between reads)
   bool dock_power = false;
   bool charging = false;
   bool brain_alive = false;            // line high
@@ -73,7 +98,10 @@ class Hal {
  public:
   virtual ~Hal() = default;
   virtual uint32_t now_ms() = 0;                 // monotonic
-  virtual void read_identity(Identity& id) = 0;  // once, in BOOT
+  // Identity memory, once, in BOOT: the BODY_PRESENT pin, then (if grounded) the raw bytes from the
+  // memory. Returns the number of bytes read, or -1 if nothing answered. The core parses them.
+  virtual bool body_present_pin() = 0;
+  virtual int read_identity_memory(uint8_t* buf, unsigned max) = 0;
   virtual bool self_test() = 0;                  // once, in BOOT
   virtual void read(Inputs& in) = 0;             // once per tick
   virtual void write(const Outputs& out) = 0;    // once per tick

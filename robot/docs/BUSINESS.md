@@ -36,9 +36,9 @@ Every figure here is an estimate unless marked otherwise. Sources: [spec.json](.
 | Security updates, 5 years | 90 | 90 | 90 |
 | **Contribution** | **528 (35%)** | **464 (31%)** | **367 (24%)** |
 
-### At USD 1,399 (derived; the spec does not compute it)
+### At USD 1,399 (spec `price.contribution_usd_at_1399`)
 
-With fees and warranty at the same percentages (USD 42 and 84) and the other per-unit lines unchanged, contribution is about USD 437 / 373 / 276 at low, middle and high freight. The multiple is 2.43, under the 2.5 floor.
+With fees and warranty at the same percentages (USD 42 and 84) and the other per-unit lines unchanged, contribution is USD 437 / 373 / 276 at low, middle and high freight (revision B puts these figures in the spec; they match our earlier arithmetic). The multiple is 2.43, under the 2.5 floor.
 
 ### The prototype is not the product
 
@@ -48,11 +48,11 @@ The first hand-built robot costs USD 1,360.84 in parts (budget about USD 1,565).
 
 The first 200-300 units, at the same price. Shells are dyed MJF nylon (a 3D-printing process), with a flame-rated battery-bay liner and electronics tray. Steel tooling comes only after the return rate is measured. They are sold only when built with production-intent parts, only into certified regions, and only to adults. Engineering is never funded from pre-orders.
 
-| Founders' batch (derived) | 200 units | 300 units |
+| Founders' batch | 200 units | 300 units |
 |---|---:|---:|
 | Revenue at USD 1,499 | 299,800 | 449,700 |
 | Contribution at USD 464 (middle) | 92,800 | 139,200 |
-| Cash tied up at landed cost USD 706-867 | 141,200-173,400 | 211,800-260,100 |
+| Cash tied up at landed cost USD 706-867 (spec `price.founders_batch_inventory_cash_usd`) | 141,200-173,400 | 211,800-260,100 |
 
 Caution: the spec's landed cost assumes 1,000 units with moulded parts. Printed shells for the founders' batch are not costed in the spec, so the batch's real unit cost is likely higher. Get quotes.
 
@@ -113,4 +113,4 @@ End to end, brief 05 estimates 17-24 months and roughly USD 0.3M-0.7M of outside
 | It is not classed as a toy | Toy testing, child-privacy law and a stricter cyber class (brief 05) |
 | A certified battery path | Own cartridge testing about USD 11,000-17,000 (unverified) and 6-8 weeks |
 | Volume of low thousands in year one | Brief 01's expectation. One-off costs are spread over fewer units if sales are lower |
-| Price holds at USD 1,499 above the recommended band | If the market will not pay, USD 1,399 drops contribution to about USD 373 (derived) and goes under the 2.5 floor |
+| Price holds at USD 1,499 above the recommended band | If the market will not pay, USD 1,399 drops contribution to about USD 373 (spec) and goes under the 2.5 floor |

@@ -117,6 +117,8 @@ def main():
         ("rear_three_quarter", "sit", {"exterior_only": True}, 142, 16, {}),
         ("standing_three_quarter_front", "stand", {"pose": "stand", "exterior_only": True}, 38, 11, {}),
         ("standing_side_left", "stand", {"pose": "stand", "exterior_only": True}, 90, 3, {}),
+        ("tall_three_quarter_front", "tall", {"pose": "tall", "exterior_only": True}, 38, 11, {}),
+        ("tall_side_left", "tall", {"pose": "tall", "exterior_only": True}, 90, 3, {}),
         ("exploded", "exploded", {"explode": True}, 40, 12, {"width": 1600, "height": 2160, "ground": False}),
         ("cutaway_left", "cutaway", {"cutaway": True}, 78, 8, {}),
         ("cutaway_three_quarter", "cutaway", {"cutaway": True}, 52, 16, {}),

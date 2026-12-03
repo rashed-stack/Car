@@ -1,76 +1,42 @@
 # Founder decisions
 
-**What this means for you.** Twelve questions are open in the design (spec `open_decisions`, MASTER_SPEC section 17). Three of them block week 1 and need an answer before work starts: the week-12 proof (1), who asks Anthropic about owner mode (2), and how the leg track gets its computing (3). The other nine have a latest date, set by when the plan needs the answer. For each one below: the question, the options with money and weeks, a recommendation, and what happens if nobody decides.
+**What this means for you.**
+- Twelve questions were already open in the design (spec `open_decisions`, MASTER_SPEC section 17). Revision B of the design gives each one a decide-by date and names you as the owner. It also adds six new questions that only you can answer. That makes eighteen.
+- Four are due in week 1: the name (2), owner mode and the letter to Anthropic (6), renting computer time for the legs (9), and approving the slower, safer duck (13).
+- The biggest change revision B asks you to accept: the duck is slower than first promised. Top speed is 0.25 m/s (was 0.35), reversing 0.05 m/s (was 0.10), and a full turn on the spot takes about 5.5 s (was about 4 s). The physics model showed the faster figures could let a wheel go over a desk edge.
+- The old conflict about showing legs in public is settled the strict way: legs are not mentioned in public until the legs pass gate GL5 (robust walking, estimated months 6-9). Only you can loosen that (decision 1).
+- For each decision below: the question, the options with money and weeks, a recommendation, and what happens if nobody decides by the date.
 
-Sources: [spec.json](../design/spec.json), [MASTER_SPEC.md](../design/MASTER_SPEC.md) sections 8, 9, 10, 13, 14, 17, research briefs [01](../research/01-market-and-competitors.md), [04](../research/04-claude-integration.md), [05](../research/05-regulatory-and-manufacturing.md), [06](../research/06-actuator-and-price-spot-check.md), and the simulation report [SIM_REPORT.md](../sim/SIM_REPORT.md). The spec does not give a deadline for each decision; the "decide by" dates below are read from the twelve-week plan (see [SPEC_ISSUES.md](SPEC_ISSUES.md), item 1). Money figures are estimates unless a source says otherwise. Where the sources give no figure, this document says so instead of guessing.
+Sources: [spec.json](../design/spec.json) `open_decisions`, `safety_limits`, `keel_interface`, `brain.skills`; [MASTER_SPEC.md](../design/MASTER_SPEC.md) sections 8, 9, 10, 13, 14, 17; the revision B change record [CHANGES.md](../design/rev-b/CHANGES.md) and audit [AUDIT.md](../design/rev-b/AUDIT.md); research briefs [01](../research/01-market-and-competitors.md), [04](../research/04-claude-integration.md), [05](../research/05-regulatory-and-manufacturing.md), [06](../research/06-actuator-and-price-spot-check.md); the simulation report [SIM_REPORT.md](../sim/SIM_REPORT.md). Decisions 1-12 use the spec's own numbering and its decide-by dates. Decisions 13-18 are new in revision B; their dates are our reading of the twelve-week plan and are marked so. Money figures are estimates unless a source says otherwise. Where the sources give no figure, this document says so instead of guessing. Nothing here has been tested on hardware.
 
-## Summary
+## Summary, by decide-by date
 
 | # | Decision | Decide by | Recommendation |
 |---|---|---|---|
-| 1 | Is the week-12 film (duck glides, docks, talks; legs in simulation and one leg on a rig) the first public proof? | Before week 1 | Yes |
-| 2 | Owner mode at launch, and who sends the written question to Anthropic | Week 1 | Accept typed/SSH-only owner mode; the founder sends the letter in week 1 |
-| 3 | Leg-track computing: rent GPU time or buy a workstation | Week 1 | Rent |
-| 4 | Name: confirm Risha and commission the trademark search | Week 6 (before the week-10 shell and anything printed) | Confirm Risha, search all five names |
-| 5 | Wade mass: accept 2.66 kg with six STS3250, or fund a lighter walking duck | Week 6 (before leg hardware is built) | Accept 2.66 kg for the prototype, gated by the leg rig |
-| 6 | First markets and counsel budget | Week 10 (counsel review of the look) | EU first, as brief 05 advises |
-| 7 | Run a gateway at launch? | Week 11 (real cost per day is measured) | Yes, small and capped |
-| 8 | Production battery: own cartridge or catalogue certified pack | Month 4 (spec) | Get both quotes; lean to the catalogue pack |
-| 9 | Reachy Mini brain-adapter experiment in month 4 | Month 4 | Yes, if the team has slack after demo day |
-| 10 | Navigation: fund the month-4 navigation plan, or sell a one-surface robot | Month 4 | Sell one-surface first; fund the plan |
-| 11 | Price (USD 1,499, 1,399, or wait for USD 500 materials) and founders' batch size (200-300) | Month 4, before any pre-sale | USD 1,499, 200 units |
-| 12 | Head revision: fixed bill for good, or plan a moving bill | After barge-in is proven (week 4), before tooling | Keep the fixed bill for the founders' batch |
+| 2 | Name: confirm Risha and commission the trademark search | Week 1 (spec) | Confirm Risha, search all five names |
+| 6 | Owner mode at launch, and who sends the written question to Anthropic | Week 1 (spec) | Accept typed/SSH-only owner mode; you send the letter in week 1 |
+| 9 | Leg-track computing: rent GPU time or buy a workstation | Week 1 (spec) | Rent |
+| 13 | Accept the slower duck, or fund faster edge sensing (revision B) | Week 1 (ours: the mule is built in week 2) | Accept now; re-derive the limits after the week-7 edge bench |
+| 15 | Allow neck and head moves in normal use inside the checked safe range (revision B) | Week 2 (ours: the neck rig) | Accept, on condition that the week-2 neck rig confirms the range |
+| 14 | Approve the keel connector pin layout after checking a real housing (revision B) | Week 3 (ours: before the keel plates are cut in week 4) | Buy one housing and header now; approve if it fits |
+| 1 | Is the week-12 film (duck glides, docks, talks; legs in simulation and on a rig) the first public proof? | Week 4 (spec) | Yes for the wheeled duck; keep the leg segment internal |
+| 5 | Wade mass: accept 2.64 kg with six STS3250, or fund a lighter walking duck | Week 6 (spec) | Accept 2.64 kg for the prototype, gated by the leg rig |
+| 17 | Identity-chip checksum: keep CRC-32 and change the firmware (revision B) | Week 6 (ours: the identity chip is fitted in week 6) | Keep CRC-32, as the spec says |
+| 16 | Six skills at launch, or twelve (revision B) | Week 10 (ours: before the robot lives in your home) | Six at launch; the other six after the alpha |
+| 18 | Default monthly spend cap for Claude use: USD 30 (revision B) | Week 5 (ours: owner mode and spoken confirmations, M2) | Keep USD 30 with a warning at 80% |
+| 3 | Price (USD 1,499, 1,399, or wait for USD 500 materials) and founders' batch size (200-300) | Month 4 (spec) | USD 1,499, 200 units |
+| 4 | Production battery: own cartridge or catalogue certified pack | Month 4 (spec) | Get both quotes; lean to the catalogue pack |
+| 7 | Run a gateway at launch? | Month 4 (spec) | Yes, small and capped, once week 11 has measured the cost per day |
+| 8 | Reachy Mini brain-adapter experiment in month 4 | Month 4 (spec) | Yes, if the team has slack after demo day |
+| 10 | First markets and counsel budget | Month 4 (spec); a lawyer is needed by week 10 | EU first, as brief 05 advises |
+| 11 | Navigation: fund the month-4 navigation plan, or sell a one-surface robot | Month 4 (spec) | Sell one-surface first; fund the plan |
+| 12 | Head revision: fixed bill for good, or plan a moving bill | Month 6 (spec) | Keep the fixed bill for the founders' batch |
 
 ---
 
-## The three that block week 1
+## Due in week 1
 
-### 1. Is the week-12 film an acceptable first public proof?
-
-**The question.** The week-12 film shows the real duck sitting, standing, gliding on wheels, docking and talking, plus the legs walking in simulation and one physical leg on a test rig. It does not show the physical robot walking. Is that enough as the first public proof?
-
-| Option | Money | Weeks | What you get |
-|---|---|---|---|
-| A. Accept the film as planned | Inside the first-robot budget of about USD 1,565 plus the leg-track parts (Wade prototype parts about USD 1,337, estimate, STS3250 price unverified) | Demo at week 12 | A finished wheeled duck. First free steps on hardware are estimated for weeks 18-22 (gate L3) |
-| B. Physical walking must come first | The base design changes; no costed plan exists in the sources | Unknown. The engineering judge put the chance of a walking demo at week 12 at about one in three | Possibly a walking duck; very likely no finished wheeled product at week 12 |
-
-**Recommendation.** Option A. Nothing is thrown away: the duck, the brain and the keel are the same for both bodies, and the leg track runs alongside. The risk register's early test for "no legs is not enough wow" is a week-9 test with ten people (see [RISKS.md](RISKS.md)).
-
-**Note.** The spec also says legs are not mentioned in public until gate GL5 (robust flat-floor walking, estimated months 6-9). That conflicts with showing simulated legs in a public film. Decide which rule wins (see [SPEC_ISSUES.md](SPEC_ISSUES.md), item 2).
-
-**If not decided by week 1.** The team starts the wheeled mule in week 2 by default. Changing to "walking first" later wastes the mule and chassis work.
-
-### 2. Owner mode at launch, and who sends the written question
-
-**The question.** "Owner mode" lets an owner run their own Claude account on the robot (see [PRD.md](PRD.md)). Anthropic has not confirmed in writing that the sign-in flow or a voice front end driving the owner's session is allowed (brief 04, unverified). Do we accept that owner mode ships only for developers, signed in through a terminal over SSH and driven by typing or the Claude app, until Anthropic answers? And who sends the question?
-
-| Option | Money | Weeks | Effect |
-|---|---|---|---|
-| A. Accept SSH-only owner mode; send the letter in week 1 | None beyond your time | Letter drafted in [ANTHROPIC_QUESTIONS.md](ANTHROPIC_QUESTIONS.md); the reply time is not known | Product mode (our API-key agent) ships regardless; owner mode is typed and app-driven for developers; marketing waits |
-| B. Wait for the answer before building owner mode | None | Owner mode slips by however long the reply takes | Loses the week-5 milestone M2, which requires both modes |
-
-**Recommendation.** Option A, and the founder sends the letter: it is a commercial relationship, not an engineering ticket. Never build a "Sign in with Claude" screen, and never say "sign in with your Claude account" in marketing until the answer is in writing (spec `brain.mode_notes`).
-
-**If not decided by week 1.** The week-1 plan includes the written question. Without it the answer arrives later than the alpha decision (weeks 13-16), and owner mode stays developer-only into the first sale.
-
-### 3. Leg-track computing: rent or buy
-
-**The question.** The Wade legs learn to walk in simulation. Training needs a GPU. Rent time, or buy one workstation?
-
-| Option | Money | Weeks | Notes |
-|---|---|---|---|
-| A. Rent GPU time | About USD 150 (estimate, spec) | Available in days | Brief 02: a usable gait takes 1-2 hours on one GPU (Microduck's README). An independent reproduction reports about 40 hours for one "paper-scale" run on one high-end card |
-| B. Buy a workstation | Not priced in our sources; get a quote | Delivery time unknown | Brief 02 lists "one GPU workstation" in a reference budget |
-
-**Recommendation.** Rent for the twelve weeks. Revisit if training runs become daily after week 12 (weeks 16-22 plan a daily train-and-try cycle). No GPU is needed for the wheeled robot.
-
-**If not decided by week 1.** The week-1 leg task (reproduce an open duck gait in simulation) cannot start, and gate L2 at week 12 is at risk. The simulation builder's learning scaffold runs on a CPU but no walking policy has been trained ([sim/wade_rl/](../sim/wade_rl/)).
-
----
-
-## The others, in date order
-
-### 4. Name: confirm Risha and commission the trademark search
+### 2. Name: confirm Risha and commission the trademark search
 
 **The question.** Keep "Risha" (Arabic for "feather; also a quill")? Alternates: Wanis, Sila, Taj, Labib. See [NAME.md](NAME.md).
 
@@ -81,53 +47,183 @@ Sources: [spec.json](../design/spec.json), [MASTER_SPEC.md](../design/MASTER_SPE
 
 **Recommendation.** Confirm Risha and search all five at once, so a fallback is ready.
 
-**If not decided by week 6.** The week-10 looks-like shell, any printed matter and the week-12 film carry an unchecked name. The risk register calls an injunction "fatal".
+**If not decided by week 1.** The spec's date is week 1, "before anything is printed". Later, the week-10 looks-like shell, any printed matter and the week-12 film carry an unchecked name. The risk register calls an injunction "fatal".
 
-### 5. Wade mass: accept 2.66 kg, or fund a lighter walking duck
+### 6. Owner mode at launch, and who sends the written question
 
-**The question.** With the duck on top, the Wade leg kit makes a 2.66 kg robot (hard cap 2.80 kg). That is above the 2.1 kg at which hobby-servo walking has been shown (brief 02). Six STS3250 servos carry it.
+**The question.** "Owner mode" lets an owner run their own Claude account on the robot (see [PRD.md](PRD.md)). Anthropic has not confirmed in writing that the sign-in flow or a voice front end driving the owner's session is allowed (brief 04, unverified). Do we accept that owner mode ships only for developers, signed in through a terminal over SSH and driven by typing or the Claude app, until Anthropic answers? And who sends the question?
+
+| Option | Money | Weeks | Effect |
+|---|---|---|---|
+| A. Accept SSH-only owner mode; send the letter in week 1 | None beyond your time | Letter drafted in [ANTHROPIC_QUESTIONS.md](ANTHROPIC_QUESTIONS.md); the reply time is not known | Product mode (our API-key agent) ships regardless; owner mode is typed and app-driven for developers; marketing waits |
+| B. Wait for the answer before building owner mode | None | Owner mode slips by however long the reply takes | Loses the week-5 milestone M2, which requires both modes |
+
+**Recommendation.** Option A, and you send the letter: it is a commercial relationship, not an engineering ticket. Never build a "Sign in with Claude" screen, and never say "sign in with your Claude account" in marketing until the answer is in writing (spec `brain.mode_notes`).
+
+**If not decided by week 1.** The week-1 plan includes the written question. Without it the answer arrives later than the alpha decision (weeks 13-16), and owner mode stays developer-only into the first sale.
+
+### 9. Leg-track computing: rent or buy
+
+**The question.** The Wade legs learn to walk in simulation. Training needs a GPU. Rent time, or buy one workstation?
+
+| Option | Money | Weeks | Notes |
+|---|---|---|---|
+| A. Rent GPU time | About USD 150 (estimate, spec) | Available in days | Brief 02: a usable gait takes 1-2 hours on one GPU (Microduck's README). An independent reproduction reports about 40 hours for one "paper-scale" run on one high-end card |
+| B. Buy a workstation | Not priced in our sources; get a quote | Delivery time unknown | Brief 02 lists "one GPU workstation" in a reference budget |
+
+**Recommendation.** Rent for the twelve weeks. Revisit if training runs become daily after week 12 (weeks 16-22 plan a daily train-and-try cycle). No GPU is needed for the wheeled robot.
+
+**If not decided by week 1.** The spec says "simulation starts in week 2". The week-1 leg task (reproduce an open duck gait in simulation) cannot start, and gate L2 at week 12 is at risk. The simulation builder's learning scaffold runs on a CPU but no walking policy has been trained ([sim/wade_rl/](../sim/wade_rl/)).
+
+### 13. Accept the slower duck, or fund faster edge sensing (new in revision B)
+
+**The question.** The physics model of revision A found that at its top speeds a wheel could end up over a desk edge. Revision B fixed it by slowing the duck down, not by changing the sensors. Do you accept the slower duck?
+
+| | Revision A | Revision B (now in the spec) |
+|---|---|---|
+| Normal speed | 0.20 m/s | 0.20 m/s (unchanged) |
+| Top speed, only where the depth sensor confirms 300 mm of flat floor ahead | 0.35 m/s | 0.25 m/s |
+| Reversing | 0.10 m/s | 0.05 m/s |
+| Turning on the spot | 90 deg/s, a full turn in about 4 s | 65 deg/s, a full turn in about 5.5 s |
+
+Why, in the model (simulation only): at the old top speed, if the depth sensor wrongly reported floor, the wheel stopped 1.6 mm past the edge. At 0.25 m/s the same fault leaves 17.5 mm. Reversing at the old speed left 6.3 mm; at 0.05 m/s it leaves 10.1 mm (rule: at least 10 mm). Turning beside an edge at the old rate left 9.5 mm; at 65 deg/s it leaves 17.2 mm. All of these assume the cliff sensors react within 45 ms of the edge, which nobody has measured.
+
+| Option | Money | Weeks | What you get |
+|---|---|---|---|
+| A. Accept the slower duck | None | None | Every edge case in the model stops on the desk. The duck feels calmer; demos take a little longer |
+| B. Fund faster edge sensing (cliff sensors further ahead of the wheels, or faster sensors) | Not costed in the sources. It means new bow and stern sensor positions in the CAD, a new edge simulation and new bench tests | Adds design time before the week-6 undercarriage | Possibly the old speeds back, if the bench and the model both agree |
+
+**Recommendation.** Option A. The duck is a desk companion; 0.20 m/s is its normal speed either way. The week-7 edge programme measures the real time from edge to brake. If it is shorter than 45 ms, the speed limits can be re-derived upward with evidence; if it is longer, the reverse speed must come down further (each extra 10 ms costs 0.5 mm at 0.05 m/s).
+
+**If not decided by week 1.** Our date: the mule (week 2) and the undercarriage (week 6) fix the sensor positions. The spec already carries option A, so the team builds the slower duck by default.
+
+---
+
+## Due in weeks 2-6
+
+### 15. Neck and head moves in normal use, inside the checked safe range (new in revision B)
+
+**The question.** Revision A allowed direct neck, head and tail moves only on a development robot with a jumper fitted. Revision B lets Claude's `look` and `play` tools send neck, head and tail positions on every robot, because the character needs them. That is a loosening of a safety rule. Revision B makes up for it: the safety controller (the spine) refuses any neck or head position outside a "safe range" that the 3D model shows free of collisions, and the poses outside it (tuck, preen, knock) run only as fixed sequences the spine owns. Do you accept this?
+
+The safe range, in plain words: the neck base leans between -48 and 73 degrees, the neck elbow folds between 10 and 60 degrees, the two together at most 110; the head turns up to 148 degrees each way and rolls up to 18; the head pitches between -28 degrees and an upper limit that falls as the head turns or rolls. The CAD checked 9,135 positions in this range and found 0 collisions. It is a sample, not a proof: a thin collision between two sampled positions cannot be ruled out.
+
+| Option | Money | Weeks | Effect |
+|---|---|---|---|
+| A. Accept, conditional on the week-2 neck rig | Firmware work for the safe-range check (estimate: a few days of the electronics and firmware engineer; not costed in the spec). The neck rig is already in the plan | Week 2 rig; the firmware check before the first gesture library (week 4) | Gestures and gaze work on every robot; every one is checked by the spine first |
+| B. Keep revision A's rule | None | None | Neck and head move only through fixed postures in normal use; the 12-gesture library, expressions and skills that move the head lose most of their range |
+
+**Recommendation.** Option A, on condition that the week-2 neck rig drives the real neck through the edges of the safe range and finds no contact. If the rig finds a collision, the range shrinks; it is never widened without a new CAD check.
+
+**If not decided by week 2.** The brain and character packages are written to option A. Without a decision the neck rig runs without a pass rule, and the week-4 gesture library is built on an unconfirmed range.
+
+### 14. Keel connector pin layout (new in revision B)
+
+**The question.** The keel is the one joint between the duck and any body it rides on. Revision A named the 14 connector pins but not where they sit. Revision B writes the positions down: 3.0 mm between pins, two rows of seven, pin 1 at (9.0, 24.5) mm seen from below. The 3.0 mm figure is from memory (Micro-Fit 3.0 class), and the keel interface is meant to be fixed and published. Do you approve the layout after it is checked against a real connector?
+
+| Option | Money | Weeks | Effect |
+|---|---|---|---|
+| A. Buy one real housing and header, check the pitch and the 24 x 12 mm window, then approve | A few dollars of samples (not priced in the spec) | Order in week 0; check by week 3 | The keel plates are cut once |
+| B. Approve from the drawing now | None | None | If the pitch is wrong, both aluminium keel plates are cut again and the published interface changes |
+
+**Recommendation.** Option A. It is cheap, and the keel interface is the one thing every future body must match.
+
+**If not decided by week 3.** The keel plates are cut and drilled in week 4 with an unchecked window.
+
+### 1. Is the week-12 film an acceptable first public proof?
+
+**The question.** The week-12 film shows the real duck sitting, standing, gliding on wheels, docking and talking, plus the legs walking in simulation and one physical leg on a test rig. It does not show the physical robot walking. Is that enough as the first public proof?
+
+**The old conflict, now resolved.** The spec used to offer the leg segment as part of a public film, while another rule said legs are not mentioned in public until gate GL5. Revision B (CHANGES.md row AF13) settles it the strict way: until you decide otherwise, legs are not mentioned in public until gate GL5 is passed, so the leg segment of the film stays internal. "Waddles" is also off the film list, because waddle and bank are deferred.
+
+| Option | Money | Weeks | What you get |
+|---|---|---|---|
+| A. Accept the film as planned, leg segment internal | Inside the first-robot budget of about USD 1,565 plus the leg-track parts (Wade prototype parts about USD 1,337, estimate, STS3250 price unverified) | Demo at week 12 | A finished wheeled duck shown publicly; the leg progress shown only to investors and the team. First free steps on hardware are estimated for weeks 18-22 (gate L3) |
+| A2. As A, and release the leg segment publicly | Same | Same | More "wow", against the strict rule. A public leg clip promises walking before gate GL5 (estimated months 6-9) |
+| B. Physical walking must come first | The base design changes; no costed plan exists in the sources | Unknown. The engineering judge put the chance of a walking demo at week 12 at about one in three | Possibly a walking duck; very likely no finished wheeled product at week 12 |
+
+**Recommendation.** Option A. Nothing is thrown away: the duck, the brain and the keel are the same for both bodies, and the leg track runs alongside. The risk register's early test for "no legs is not enough wow" is a week-9 test with ten people (see [RISKS.md](RISKS.md)).
+
+**If not decided by week 4.** Option A with the leg segment internal is the default. Changing to "walking first" later wastes the mule and chassis work.
+
+### 5. Wade mass: accept 2.64 kg, or fund a lighter walking duck
+
+**The question.** With the duck on top, the Wade leg kit makes a 2,640 g robot (spec `undercarriages.wade.mass_g`; hard cap 2,800 g). That is above the 2.1 kg at which hobby-servo walking has been shown (brief 02). Six STS3250 servos carry it. (The spec's decision text still says 2.66 kg, the revision A figure; see [SPEC_ISSUES.md](SPEC_ISSUES.md), "Revision B".)
 
 | Option | Money | Weeks |
 |---|---|---|
-| A. Accept 2.66 kg with six STS3250 | STS3250 lines in the Wade prototype list: 8 servos (six plus two spare) at USD 110 = USD 880 (unverified; brief 02 range USD 97-125). The open decision text quotes USD 660-880 | Leg rig gate L1 at week 8 |
+| A. Accept 2.64 kg with six STS3250 | STS3250 lines in the Wade prototype list: 8 servos (six plus two spare) at USD 110 = USD 880 (unverified; brief 02 range USD 97-125). The open decision text quotes USD 660-880 | Leg rig gate L1 at week 8 |
 | B. Fund a lighter walking duck (audio in the chest, Compute Module in place of the Pi 5) | Not costed in the sources | Not planned; adds design work before the legs are drawn |
 
-The listing check (brief 06) agrees with the spec's STS3250 torque and mass; the supply range is still listed as 6-12 V against a full pack at 12.6 V, which the bench must settle. The simulation found the capped knee has 4.5 times its static load on the single-leg rig (pass rule 2.5) ([SIM_REPORT.md](../sim/SIM_REPORT.md)); not tested on hardware.
+The listing check (brief 06) agrees with the spec's STS3250 torque and mass; the supply range is still listed as 6-12 V against a full pack at 12.6 V, which the bench must settle. On the simulated single-leg rig the capped knee has a margin of 4.49 over its static load (pass rule: at least 2.5) ([SIM_REPORT.md](../sim/SIM_REPORT.md)); not tested on hardware.
 
 **Recommendation.** Option A for the prototype; let the single-leg rig (L1) and the week-13 weigh-in (GL2) decide. The named savings (Compute Module 25 g, drop the pelvis shroud 40 g, nylon leg frames 30 g, all estimates) are the first fallback.
 
 **If not decided by week 6.** One leg and the rig are printed in week 6 around the STS3250. Changing after that re-does the leg CAD.
 
-### 6. First markets and the counsel budget
+### 17. Identity-chip checksum: keep CRC-32 (new in revision B)
 
-**The question.** Certify the EU first, as brief 05 advises (the Gulf and UK then follow largely on the same reports), or sell a US developer batch first?
+**The question.** Each body (wheels or legs) carries a small memory chip that tells the duck which body it is on. A checksum proves the contents are intact; if it fails, the motors stay off. The spec says the checksum is CRC-32. The first firmware used a different one (CRC-16). An early draft of revision B changed the spec to match the firmware; the audit pointed out that this changed the keel interface, which is meant to stay fixed. Revision B now keeps CRC-32, and the firmware must change.
 
-| Option | Money (estimates, brief 05) | Time (estimates) |
+| Option | Money | Weeks | Effect |
+|---|---|---|---|
+| A. Keep CRC-32; change the firmware | Firmware and test changes (estimate: about a day of the electronics and firmware engineer; not costed in the spec) | Before the identity chip is programmed in week 6 | The published keel interface stays exactly as revision A wrote it |
+| B. Change the keel interface to CRC-16 | None in firmware | Needs a formal interface change | Every future body, and anyone building one from the published interface, must follow the change |
+
+**Recommendation.** Option A. It is cheaper to change one firmware routine than a published interface.
+
+**If not decided by week 6.** The spec already says CRC-32. A body programmed with the other checksum fails the check, and its motors stay off (the safe failure).
+
+### 18. Default monthly spend cap: USD 30 (new in revision B)
+
+**The question.** The owner sets a monthly cap on Claude usage, with a spoken warning at 80%. Revision B puts the default in the spec as USD 30 a month (`brain.policy_defaults`). The brain package had used USD 20. Which default ships?
+
+| Option | Effect |
+|---|---|
+| A. USD 30 (spec) | Covers the typical owner (about USD 6 a month) and a family of four (about USD 13-31), so the cap rarely interrupts a household |
+| B. USD 20 | Safer for the owner's wallet; a family with cold caches (about USD 31) would hit it |
+
+**Recommendation.** Option A, USD 30, with the 80% warning. The owner can lower it.
+
+**If not decided by week 5.** The spec's USD 30 applies.
+
+---
+
+## Due in weeks 7-12
+
+### 16. Six skills at launch, or twelve (new in revision B)
+
+**The question.** A skill is a folder of instructions that teaches Risha a task. The spec says six ship: morning brief, focus keeper, agent concierge (the knock), home control, house messenger, wind-down. The character package has written six more as small built-in skills: low-battery pad, show-and-tell, guest welcome, quiet hours, read message, teach a place. Revision B says the founder decides.
+
+| Option | Money | Weeks | Effect |
+|---|---|---|---|
+| A. Six at launch | None | None | Less to test before the alpha |
+| B. Twelve at launch | Testing time for six more skills (not costed in the sources). Every move in a skill is checked three times before a motor moves: schema, dry run, then the spine's limits and safe range | Weeks 9-11 | A richer first week for owners |
+
+**Recommendation.** Option A for the alpha in your home; add the other six one at a time after each has been run for a week without a fault.
+
+**If not decided by week 10.** Six ship, as the spec says.
+
+---
+
+## Due in month 4 or later
+
+### 3. Price and founders' batch size
+
+**The question.** USD 1,499, USD 1,399, or hold the launch until materials reach about USD 500? And 200 or 300 units in the founders' batch?
+
+| Option | Multiple of materials (USD 575) | Contribution per unit (spec) |
 |---|---|---|
-| A. EU first | CE radio, EMC, safety, RF exposure EUR 10,000-25,000; EN 18031 cybersecurity EUR 6,000-15,000 plus notified body EUR 3,000-8,000 if needed; EU representative EUR 500-2,000 a year; WEEE registration EUR 1,000-3,000 per country per year | 4-8 weeks testing, plus 3-6 (+4-8) for EN 18031 |
-| B. US developer batch first | FCC with a pre-certified radio module USD 3,000-10,000 | 2-4 weeks |
-| Both plus UK | About USD 50,000-110,000 for US + EU + UK | About 3-4 months |
+| USD 1,499 | 2.61 | USD 528 / 464 / 367 at 10% / 20% / 35% freight and duty (35% / 31% / 24%) |
+| USD 1,399 | 2.43, under brief 05's 2.5 floor | USD 437 / 373 / 276 (spec `price.contribution_usd_at_1399`) |
+| Wait for about USD 500 materials | Spec: about USD 1,299 at 2.6 times, at 5,000 units (estimate) | Needs volume first |
 
-Counsel fees are not priced in the sources. Brief 05 says to book a product-compliance lawyer and a test-lab scoping call before the design freezes.
+Cash tied up in the founders' batch at landed cost (spec `price.founders_batch_inventory_cash_usd`): USD 141,200-173,400 for 200 units, USD 211,800-260,100 for 300.
 
-**Recommendation.** EU first, as brief 05 advises, with a counsel budget agreed before the week-10 look review. See [SAFETY_AND_COMPLIANCE.md](SAFETY_AND_COMPLIANCE.md).
+**Recommendation.** USD 1,499 and 200 units, sold only after units are built with production-intent parts, only into certified regions, to adults. Engineering is never funded from pre-orders. See [BUSINESS.md](BUSINESS.md).
 
-**If not decided by week 10.** The week-10 design-rights review and the toy-classification opinion have no lawyer, and the alpha (weeks 13-16) cannot be lent out under a privacy notice and impact assessment.
+**If not decided by month 4.** Volume quotes (weeks 13-16) cannot be turned into a launch plan, and pre-orders cannot open.
 
-### 7. Do we run a gateway at launch?
-
-**The question.** A gateway is our own server that holds our Anthropic API key and meters use. It is needed for the USD 5 starter allowance (so the robot talks in its first five minutes) and the optional USD 19-a-month plan. It is the only recurring cost we would carry.
-
-| Option | Money | Effect |
-|---|---|---|
-| A. Run a gateway | Running cost not given in the sources. Our API organisation starts on an evaluation tier; the Build tier caps spend at USD 1,000 a month, about 38 family-profile robots (brief 04) | Robot talks out of the box; optional plan possible |
-| B. No gateway | None | Owner must paste their own API key or use owner mode before the robot talks |
-
-**Recommendation.** Yes, small and capped, after week 11 measures the real cost per day. Whether a bundled capped plan counts as reselling under Anthropic's Commercial Terms is in the letter ([ANTHROPIC_QUESTIONS.md](ANTHROPIC_QUESTIONS.md)).
-
-**If not decided by week 11.** The ten-unit alpha (weeks 13-16) ships with "bring your own key" only.
-
-### 8. Production battery
+### 4. Production battery
 
 **The question.** Our own 3S cartridge built by a pack maker, or a catalogue certified 3S smart pack with the battery bay redesigned around it?
 
@@ -140,7 +236,20 @@ Counsel fees are not priced in the sources. Brief 05 says to book a product-comp
 
 **If not decided by month 4.** Battery testing becomes the longest item before certification and holds up the founders' batch.
 
-### 9. Reachy Mini brain-adapter experiment
+### 7. Do we run a gateway at launch?
+
+**The question.** A gateway is our own server that holds our Anthropic API key and meters use. It is needed for the USD 5 starter allowance (so the robot talks in its first five minutes) and the optional USD 19-a-month plan. It is the only recurring cost we would carry.
+
+| Option | Money | Effect |
+|---|---|---|
+| A. Run a gateway | Running cost not given in the sources (revision B leaves it open: get a quote). Our API organisation starts on an evaluation tier; the Build tier caps spend at USD 1,000 a month, about 38 family-profile robots (brief 04) | Robot talks out of the box; optional plan possible |
+| B. No gateway | None | Owner must paste their own API key or use owner mode before the robot talks |
+
+**Recommendation.** Yes, small and capped, after week 11 measures the real cost per day. Whether a bundled capped plan counts as reselling under Anthropic's Commercial Terms is in the letter ([ANTHROPIC_QUESTIONS.md](ANTHROPIC_QUESTIONS.md)).
+
+**If not decided by month 4.** The spec's date is "before launch pricing". The ten-unit alpha (weeks 13-16) ships with "bring your own key" only.
+
+### 8. Reachy Mini brain-adapter experiment
 
 **The question.** In month 4, build a body adapter so Risha's brain runs on Reachy Mini Wireless (4 GB, public API only), to measure whether owners keep using it after six months, before paying for tooling?
 
@@ -153,7 +262,23 @@ Counsel fees are not priced in the sources. Brief 05 says to book a product-comp
 
 **If not decided by month 4.** Tooling decisions are made without retention data.
 
-### 10. Navigation
+### 10. First markets and the counsel budget
+
+**The question.** Certify the EU first, as brief 05 advises (the Gulf and UK then follow largely on the same reports), or sell a US developer batch first?
+
+| Option | Money (estimates, brief 05) | Time (estimates) |
+|---|---|---|
+| A. EU first | CE radio, EMC, safety, RF exposure EUR 10,000-25,000; EN 18031 cybersecurity EUR 6,000-15,000 plus notified body EUR 3,000-8,000 if needed; EU representative EUR 500-2,000 a year; WEEE registration EUR 1,000-3,000 per country per year | 4-8 weeks testing, plus 3-6 (+4-8) for EN 18031 |
+| B. US developer batch first | FCC with a pre-certified radio module USD 3,000-10,000 | 2-4 weeks |
+| Both plus UK | About USD 50,000-110,000 for US + EU + UK | About 3-4 months |
+
+Counsel fees are not priced in the sources. Brief 05 says to book a product-compliance lawyer and a test-lab scoping call before the design freezes.
+
+**Recommendation.** EU first, as brief 05 advises. The spec's date for the market decision is month 4, but the week-10 design-rights review needs a lawyer, so agree a counsel budget by week 10. See [SAFETY_AND_COMPLIANCE.md](SAFETY_AND_COMPLIANCE.md).
+
+**If not decided by month 4.** The alpha (weeks 13-16) cannot be lent out under a privacy notice and impact assessment, and certification cannot be booked.
+
+### 11. Navigation
 
 **The question.** Fund the month-4 costed plan for room-to-room navigation, or sell the first batch as a one-surface robot (one desk or one floor, line of sight to its pad)?
 
@@ -166,20 +291,6 @@ Counsel fees are not priced in the sources. Brief 05 says to book a product-comp
 
 **If not decided by month 4.** The founders' batch is one-surface by default.
 
-### 11. Price and founders' batch size
-
-**The question.** USD 1,499, USD 1,399, or hold the launch until materials reach about USD 500? And 200 or 300 units in the founders' batch?
-
-| Option | Multiple of materials (USD 575) | Contribution per unit (spec) |
-|---|---|---|
-| USD 1,499 | 2.61 | USD 528 / 464 / 367 at 10% / 20% / 35% freight and duty (35% / 31% / 24%) |
-| USD 1,399 | 2.43, under brief 05's 2.5 floor | Not given in the spec |
-| Wait for about USD 500 materials | Spec: about USD 1,299 at 2.6 times, at 5,000 units (estimate) | Needs volume first |
-
-**Recommendation.** USD 1,499 and 200 units, sold only after units are built with production-intent parts, only into certified regions, to adults. Engineering is never funded from pre-orders. See [BUSINESS.md](BUSINESS.md).
-
-**If not decided by month 4.** Volume quotes (weeks 13-16) cannot be turned into a launch plan.
-
 ### 12. Head revision
 
 **The question.** Keep the fixed bill for good, or plan a moving bill once barge-in (talking over the robot while its servos move) is proven?
@@ -189,6 +300,8 @@ Counsel fees are not priced in the sources. Brief 05 says to book a product-comp
 | A. Keep the fixed bill | None | None |
 | B. Plan a moving bill | Not costed in the sources | After the week-4 barge-in test |
 
+Revision B already changed the bill: its tip now carries a soft silicone cap so the knock stays gentle. A moving bill would need the knock re-checked.
+
 **Recommendation.** Keep the fixed bill for the founders' batch; reopen after real-home use.
 
-**If not decided before tooling.** The head shell is tooled as it is.
+**If not decided by month 6.** The head shell is tooled as it is.

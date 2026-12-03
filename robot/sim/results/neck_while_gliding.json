@@ -1,28 +1,28 @@
 {
  "baseline": {
-  "pitch_range_deg": 0.0027700824383645184,
-  "tail_min_N": 7.487633060714831,
-  "tail_max_N": 10.001883738729664,
-  "speed_range_m_s": 0.0047577161461355155,
-  "yaw_drift_deg": 0.014374662830913163
+  "pitch_range_deg": 0.003411100436383485,
+  "tail_min_N": 7.3299158169212975,
+  "tail_max_N": 9.708182573437202,
+  "speed_range_m_s": 0.00474403160333306,
+  "yaw_drift_deg": -0.009012852495863503
  },
  "fast_nod": {
-  "pitch_range_deg": 0.08334801045959672,
-  "tail_min_N": 1.4655254432628104,
-  "tail_max_N": 13.977895705384194,
-  "speed_range_m_s": 0.046353533403917846,
-  "yaw_drift_deg": 0.021681834300361035
+  "pitch_range_deg": 0.08561970916706407,
+  "tail_min_N": 1.0251360844238302,
+  "tail_max_N": 13.827782594227443,
+  "speed_range_m_s": 0.04681440265185213,
+  "yaw_drift_deg": -0.00651801939344576
  },
  "gesture": "N1 -10/+25 deg and H2 +25/-30 deg about the cruise pose, flipped every 0.3 s, at the spec speed caps, while gliding at 0.20 m/s",
  "claims": [
   {
    "claim": "Fast nod while gliding: body pitch disturbance (deg)",
    "spec": null,
-   "sim": 0.08334801045959672,
+   "sim": 0.08561970916706407,
    "unit": "",
    "diff": null,
    "verdict": "not comparable",
-   "reason": "spec states the gesture is allowed but gives no figure; tail load min 1.5 N (never lifts if > 0)"
+   "reason": "spec states the gesture is allowed but gives no figure; tail load min 1.0 N (never lifts if > 0)"
   }
  ]
 }

@@ -33,7 +33,7 @@ def test_sections_referenced_from_code_exist(doc):
     for heading in ("### 3.5 Receiving, and the order of checks", "### 3.6 Worked examples", "## 4. Types and byte order",
                     "### 7.2 `detail` for OK_CLAMPED", "### 9.3 Limit-table checksum", "### 10.3 EVENT"):
         assert heading in doc, heading
-    for n in range(1, 19):
+    for n in range(1, 20):
         section(doc, n)
 
 
@@ -55,7 +55,7 @@ def _lookup(limits, key):
         for part in key.split("."):
             node = node[part]
         return node
-    for block in ("motion", "link", "reflex"):
+    for block in ("motion", "link", "reflex", "safety"):
         if key in limits[block]:
             return limits[block][key]
     if key in limits["joints"][0]:
@@ -86,15 +86,16 @@ def test_every_quoted_limit_matches_limits_json(doc, limits):
 
 def test_other_quoted_numbers(doc, limits, vectors, catalogue):
     m = limits["motion"]
-    assert "bow 44.0 / 68.4 / 90.1 mm, stern 44.0 / 41.8 / 39.8 mm" in doc
-    assert [x / 10.0 for x in m["cliff_trigger_dmm"]] == [44.0, 68.4, 90.1, 44.0, 41.8, 39.8]
-    assert "(`poses.body_pitch_cdeg`: 0 / 7.00 / 13.30 deg)" in doc
+    assert "bow 44.0 / 68.4 / 88.2 mm, stern 44.0 / 41.8 / 40.0 mm" in doc
+    assert [x / 10.0 for x in m["cliff_trigger_dmm"]] == [44.0, 68.4, 88.2, 44.0, 41.8, 40.0]
+    assert "(`poses.body_pitch_cdeg`: 0 / 7.01 / 12.76 deg)" in doc
+    assert limits["poses"]["body_pitch_cdeg"] == {"sit": 0, "stand": 701, "tall": 1276}
     assert "sit -10.10 deg, stand 13.50 deg, tall 33.00 deg" in doc
     h = limits["poses"]["hips"]
     assert (h["sit_cdeg"], h["stand_cdeg"], h["tall_cdeg"]) == (-1010, 1350, 3300)
     assert "`thermal_slow_pct` / 100 = 0.5" in doc and m["thermal_slow_pct"] == 50
-    assert "(N1, N2 150; H1 300; H2, H3 240; T1 400; hips 90 deg/s)" in doc
-    assert [j["speed_cap_dps"] for j in limits["joints"]] == [150, 150, 300, 240, 240, 400, 90, 90]
+    assert "(N1, N2 150; H1 300; H2, H3 240; T1 400; hips 60 deg/s)" in doc
+    assert [j["speed_cap_dps"] for j in limits["joints"]] == [150, 150, 300, 240, 240, 400, 60, 60]
     assert "N1, N2 50 % of stall; hips 60 %, and 25 % while retracting; H1, H2, H3, T1 600 mA" in doc
     assert "at or above 55 / 62 / 68 C" in doc
     assert "holds %d golden frames" % vectors["counts"]["total"] in doc
@@ -106,20 +107,38 @@ def test_other_quoted_numbers(doc, limits, vectors, catalogue):
     assert (fr["max_payload"], fr["max_raw_frame"], fr["max_stuffed_frame"], fr["max_wire_frame"]) == (120, 124, 125, 126)
     sizes = dict((r[0], r[1]) for r in rows(section(doc, 3)) if len(r) == 2)
     assert sizes["Largest payload"] == "120" and sizes["Largest frame on the wire, with delimiter"] == "126"
-    assert "over 196\nbytes" in doc
+    assert "over 308\nbytes" in doc
     jl = [x for x in catalogue["messages"] if x["name"] == "JOINT_LIMITS"][0]["payload_size_max"]
     ml = [x for x in catalogue["messages"] if x["name"] == "MOTION_LIMITS"][0]["payload_size_max"]
-    assert 8 * jl + ml == 196 and jl == 18 and ml == 52
+    sf = [x for x in catalogue["messages"] if x["name"] == "SAFETY_LIMITS"][0]["payload_size_max"]
+    assert 8 * jl + ml + sf == 308 and jl == 18 and ml == 52 and sf == 112
+
+
+def test_rev_b_figures_are_quoted(doc, limits):
+    """The figures a builder must not miss are written out in the sections where they apply."""
+    m, s, r = limits["motion"], limits["safety"], limits["reflex"]
+    s8, s11, s13 = section(doc, 8), section(doc, 11), section(doc, 13)
+    assert "%d mm/s" % m["wheel_speed_fwd_confirmed_mm_s"] in s8 and m["wheel_speed_fwd_confirmed_mm_s"] == 250
+    assert "%d mm/s" % m["wheel_speed_rev_mm_s"] in s8 and "%d deg/s" % m["yaw_rate_dps"] in s8
+    assert "%d ms" % r["worst_case_reflex_sit_ms"] in s11 and r["worst_case_reflex_sit_ms"] == 1283
+    assert "two readings %d ms apart" % s["cliff_sample_period_ms"] in s13
+    assert "%d ms" % s["cliff_edge_to_brake_ms"] in s13 and s["cliff_edge_to_brake_ms"] == 45
+    assert "### 8.12 Neck and head envelope" in doc
+    assert "1000 * H2 <= 1000 * env_h2_max_base_cdeg - env_h2_per_abs_h1_permille * |H1| - env_h2_per_abs_h3_permille * |H3|" in doc
+    s19 = section(doc, 19)
+    for i in range(1, 9):
+        assert "**I-%d" % i in s19, i
+    assert "### 16.1 Behaviour scenarios" in doc and "### 17.1 Identity memory layout" in doc
 
 
 def test_worked_examples_match_the_vectors(doc, vectors):
     v = dict((x["name"], x) for x in vectors["vectors"])
     def spaced(h):
         return " ".join(h[i:i + 2] for i in range(0, len(h), 2)).upper()
-    for name in ("hello_v1_0", "lights_off", "ack_ok"):
+    for name in ("hello_v2_0", "lights_off", "ack_ok"):
         assert spaced(v[name]["hex"]) in doc, name
         assert spaced(v[name]["raw_hex"]) in doc, name
-    assert "0xF675" in doc and rc.crc16(bytes.fromhex("01010100")) == 0xF675
+    assert "0xA326" in doc and rc.crc16(bytes.fromhex("01010200")) == 0xA326
     assert "0x91B6" in doc and rc.crc16(bytes.fromhex("191a000000000000")) == 0x91B6
     assert "0x29B1" in doc
 

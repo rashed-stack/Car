@@ -97,8 +97,8 @@ def derived():
     for r in SPEC["undercarriages"]["wade"]["bom_prototype"]:
         if "STS3250" in r["item"]:
             d[r["line_usd"]] = "STS3250 line"
-    # brief 06: wheel motor 260 g vs 250 g, two motors -> about 20 g
-    d[20.0] = "2 x (260 - 250) g, brief 06 vs spec"
+    # (revision A had "2 x (260 - 250) g, brief 06 vs spec" here; revision B's spec
+    # uses the listed 260 g, so that difference no longer exists and the entry is gone)
     return {float(k): v for k, v in d.items()}
 
 
@@ -237,10 +237,34 @@ KEY = [
     (r"[Mm]aterials[^\n.|]{0,30}?USD (%s)" % NUM, lambda: {g("price.production_bom_usd_at_1k"), 500.0, 850.0}, {}),  # 500 cost-down or Wade at USD 45 servos; 850 Wade at list (spec text)
     (r"(?:parts|total)[^\n.]{0,30}?USD (1,3\d\d\.\d\d)",
      lambda: {g("price.prototype_bom_usd"), g("undercarriages.wade.bom_prototype_usd")}, {}),
-    (r"[Bb]rake margin[^\n.]{0,40}?(%s)" % NUM, lambda: {g("stability.brake_margin"), 2.5}, {}),
+    # revision A allowed 2.5 here (the revision A simulation's step-brake figure); revision B's
+    # spec states the step-brake margin itself (2.38) and the rule (at least 2.0)
+    (r"[Bb]rake margin[^\n.]{0,40}?(%s)" % NUM,
+     lambda: {g("stability.brake_margin"), g("stability.brake_margin_min_rule")}, {}),
     (r"[Cc]ontribution[^\n.|`]{0,40}?(?<!at )(?<!for )USD (%s)" % NUM,
-     lambda: set(g("price.contribution_usd").values()) | {437.0, 373.0, 276.0}, {}),
+     lambda: set(g("price.contribution_usd").values()) | set(g("price.contribution_usd_at_1399").values()), {}),
     (r"2\.61|2\.43", lambda: None, {}),
+    # Revision B labelled figures (added in revision B; each must equal its named spec field)
+    (r"(%s)\s?m/s (?:only )?(?:where|while) (?:the depth sensor|300 mm of floor)" % NUM,
+     lambda: {g("safety_limits.wheels.speed_floor_confirmed_m_s")}, {}),
+    (r"[Tt]op speed[^\n.|]{0,25}?(%s)\s?m/s" % NUM,
+     lambda: {g("safety_limits.wheels.speed_floor_confirmed_m_s")}, {}),
+    (r"[Rr]evers(?:e|ing)(?: speed)?(?: cap)?[^\n.|0-9]{0,20}(%s)\s?m/s" % NUM,
+     lambda: {g("safety_limits.wheels.reverse_m_s")}, {}),
+    (r"(?:[Tt]urn(?:ing)?(?: on the spot)?(?: rate)?|[Yy]aw rate|[Yy]aw cap)[^\n.|0-9]{0,25}(%s)\s?deg/s" % NUM,
+     lambda: {g("safety_limits.wheels.yaw_rate_deg_s")}, {}),
+    (r"[Hh]ips?(?: speed)?(?: cap)?[^\n.|0-9]{0,20}(%s)\s?deg/s" % NUM,
+     lambda: {g("safety_limits.joint_speed_deg_s.hips"), g("safety_limits.posture.posture_rate_deg_s"),
+              g("safety_limits.posture.reflex_sit_rate_deg_s")}, {}),
+    (r"(%s)\s?N held" % NUM, lambda: {g("safety_limits.knock.held_force_max_N"),
+                                       g("contact_forces_N.0.simulated_N.held_N")}, {}),
+    (r"(%s)\s?N (?:at )?impact" % NUM, lambda: {g("safety_limits.knock.impact_force_max_N"),
+                                                g("contact_forces_N.0.simulated_N.impact_N")}, {}),
+    (r"[Ss]lope (?:rule|limit)[^\n.|0-9]{0,30}(%s)\s?deg" % NUM,
+     lambda: {float(g("safety_limits.slope.stop_and_sit_deg"))}, {}),
+    (r"(?:[Ww]ade mass|[Ww]ith the duck(?: on top)?)[^\n.|0-9]{0,30}(%s)\s?(?:g|kg)" % NUM,
+     lambda: {g("undercarriages.wade.mass_g.design_mass_with_duck"), g("undercarriages.wade.mass_g.hard_cap_with_duck"),
+              g("undercarriages.wade.mass_g.rollup_with_duck")}, {"kg": 1000}),
 ]
 
 

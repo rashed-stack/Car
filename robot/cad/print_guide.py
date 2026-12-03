@@ -7,9 +7,10 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from risha_cad.core import PARAMS, CAD_DIR  # noqa: E402
+from risha_cad.core import PARAMS, CAD_DIR, SPEC  # noqa: E402
 
 PR = PARAMS["print"]
+BILL_MATERIAL = next((p["material"] for p in SPEC["parts"] if p["name"] == "bill"), "the material in the spec bill row")
 MAT = PARAMS["materials"]
 NOTES = PARAMS["print_notes"]
 
@@ -66,12 +67,15 @@ def main():
         w("- Post-processing: %s." % n.get("post", "none listed"))
         for note in r["notes"]:
             w("- Model note: %s." % note.rstrip("."))
+        if r["name"] == "bill_tip":
+            w("- Revision B: the spec bill row says \"%s\". The cap is not modelled and not printed; the knock impact limit (12 N) depends on it, so do not run the knock without it." % BILL_MATERIAL)
         w("")
     w("## Parts in the model that are not printed")
     w("")
     w("- Keel plates (`keel_plate_core`, `keel_plate_glide`): 6061 aluminium, 4 mm and 3 mm, cut and drilled from the STEP files. The six M3 hole positions and the two lightening windows are CAD choices, not spec values.")
     w("- Eye domes: 40 mm smoked polycarbonate domes, purchased or thermoformed. The STEP is a solid cap for appearance only.")
     w("- Front pads: silicone 40A, cast or cut from sheet.")
+    w("- Bill tip cap: silicone, Shore 30A, 4 mm thick over the printed TPU tip, bonded on (spec bill row; revision B). Cast or dip-moulded; not modelled.")
     w("- Neck sleeve, neck gaiter and chin gaiter: knit over foam, sewn. The STEP shows their envelope only.")
     w("- Wade kit: envelope model only; nothing in `out/step` for Wade is ready to print.")
     with open(os.path.join(CAD_DIR, "PRINT_GUIDE.md"), "w") as f:

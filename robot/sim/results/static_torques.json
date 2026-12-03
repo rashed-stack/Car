@@ -1,30 +1,30 @@
 {
  "worst_N1": {
-  "Nm": 0.49797706413358456,
+  "Nm": 0.5042032564445337,
   "pose_deg": [
-   85.00000778104302,
-   10.0000042857568
+   75.00000349528622,
+   20.45454119909811
   ]
  },
  "worst_N2": {
-  "Nm": 0.22128995048389774,
+  "Nm": 0.23769242455363873,
   "pose_deg": [
-   -17.000014288604056,
-   109.99999505625247
+   69.44444683199423,
+   24.545449438917736
   ]
  },
  "worst_H2": {
-  "Nm": 0.026287794266142084,
+  "Nm": 0.02637683613481978,
   "pose_deg": [
-   82.00000713193573,
-   25.00000290133115,
-   -2.4999867474943227
+   55.555555173764205,
+   85.90907303621205,
+   18.74998654987667
   ]
  },
- "N1_neutral_Nm": 0.02367251864120519,
- "N1_lean20_Nm": 0.14353998165119294,
- "head_com_offset_from_H2_axis_mm": 9.451517693647348,
- "head_mass_g": 283.52,
+ "N1_neutral_Nm": 0.031613063349548665,
+ "N1_lean20_Nm": 0.1426830379128894,
+ "head_com_offset_from_H2_axis_mm": 9.487387641182114,
+ "head_mass_g": 283.4047,
  "usable_N1_after_cap_12V": 1.47,
  "usable_xl_at_0p6A": 0.212245,
  "method": "Gravity torque (qfrc_bias, zero velocity) over a grid of N1 x N2 (x H2) inside the joint ranges, torso sitting",
@@ -32,54 +32,54 @@
   {
    "claim": "N1 worst static torque (N-m)",
    "spec": 0.488,
-   "sim": 0.49797706413358456,
+   "sim": 0.5042032564445337,
    "unit": "",
-   "diff": 0.020444803552427393,
+   "diff": 0.033203394353552636,
    "verdict": "agrees",
    "reason": ""
   },
   {
    "claim": "N2 worst static torque (N-m)",
    "spec": 0.224,
-   "sim": 0.22128995048389774,
+   "sim": 0.23769242455363873,
    "unit": "",
-   "diff": -0.012098435339742251,
+   "diff": 0.06112689532874432,
    "verdict": "agrees",
    "reason": ""
   },
   {
    "claim": "N1 torque at the neutral S-pose (N-m)",
-   "spec": 0.01,
-   "sim": 0.02367251864120519,
+   "spec": 0.03,
+   "sim": 0.031613063349548665,
    "unit": "",
-   "diff": 1.367251864120519,
-   "verdict": "disagrees",
+   "diff": 0.05376877831828886,
+   "verdict": "agrees",
    "reason": "small number; agrees if within 0.01 N-m"
   },
   {
    "claim": "N1 torque, 20 deg lean (N-m)",
    "spec": 0.167,
-   "sim": 0.14353998165119294,
+   "sim": 0.1426830379128894,
    "unit": "",
-   "diff": -0.14047915178926385,
+   "diff": -0.14561055141982407,
    "verdict": "agrees",
    "reason": ""
   },
   {
    "claim": "H2 worst static torque (N-m) vs spec at a 15 mm offset",
    "spec": 0.039,
-   "sim": 0.026287794266142084,
+   "sim": 0.02637683613481978,
    "unit": "",
-   "diff": -0.325953993175844,
+   "diff": -0.32367086833795433,
    "verdict": "agrees",
    "reason": "model head centre of mass is 9.5 mm from the H2 axis (parts table)"
   },
   {
    "claim": "N1 margin after the 50% cap at 12 V",
    "spec": 3.01,
-   "sim": 2.9519431834829764,
+   "sim": 2.9154908882698014,
    "unit": "",
-   "diff": -0.019287978909310114,
+   "diff": -0.031398375990099134,
    "verdict": "agrees",
    "reason": ""
   }

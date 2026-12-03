@@ -19,3 +19,6 @@ Run with: `RISHA_TMP=<scratch>/cache RISHA_SCRATCH=<scratch>/scenes RISHA_THREE_
 ## Next (if someone continues)
 - repack the head (SPEC_ISSUES entries 1, 2, 5, 6) once the spec changes, then rerun build and check
 - detail the placeholders (torso frame, battery liner, wrist bracket, head cradle), add bosses and insert pockets
+
+## Revision B (2026-12-03)
+- Done: see PROGRESS_REVB.md (sources at revision B, full build with Wade, checks, renders, print guide, documents).

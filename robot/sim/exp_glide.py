@@ -1376,8 +1376,123 @@ def spin_edge(record=None):
     return res
 
 
+# =====================================================================================
+# Low floor friction (0.3 and 0.4).  Adopted from the revision B audit (design/rev-b/evidence/audit/lowmu.py and
+# lowmu_tilt.py): the worst cases above stop at floor friction 0.5.  Polished wood, tile with dust or a glossy desk
+# can be lower.  Floor friction is an assumption here; it has not been measured on any real surface.
+LOW_MUS = (0.3, 0.4)
+
+
+def lowmu_cliff(record=None):
+    """Desk-edge stop at floor friction 0.3 and 0.4: the same worst-case search as cliff_worst (design and hard-cap
+    mass, three sampling phases), at the revision B speed caps."""
+    P = _cliff_params()
+    CLs = SL["cliff"]
+    vrev = SL["wheels"]["reverse_m_s"]
+    cases = [("forward_stand_square", P["v_cliff_only"], "stand", 0, False),
+             ("forward_tall_square", P["v_cliff_only"], "tall", 0, False),
+             ("forward_stand_70deg", P["v_cliff_only"], "stand", 70, False),
+             ("depth_fault_stand_square", P["v_confirmed"], "stand", 0, False),
+             ("reverse_stand_square", vrev, "stand", 0, True),
+             ("reverse_stand_30deg", vrev, "stand", 30, True)]
+    rows = {}
+    for name, v, pose, ang, rev in cases:
+        w = cliff_worst(v, pose, ang, rev, mus=LOW_MUS, masses=("design", "cap"))
+        rows[name] = dict(speed_m_s=v, pose=pose, edge_angle_deg=ang, reverse=rev, min_axle_to_edge_mm=round(w["min_axle_to_edge_mm"], 1),
+                          all_margins_mm=w["all_margins_mm"], any_fell=w["any_fell"], worst_floor_friction=w["floor_friction"],
+                          worst_mass=w["mass"], worst_phase_ms=w.get("phase_ms"))
+        print("low friction edge %-26s worst %.1f mm (fell %s)" % (name, rows[name]["min_axle_to_edge_mm"], rows[name]["any_fell"]), flush=True)
+    # turning on the spot beside the edge at the yaw cap (the spin_edge geometry) at the low frictions
+    cap = SL["wheels"]["yaw_rate_deg_s"]
+    sp = [q for th in (30.0, 60.0) for dd in (90.0, 115.0, 140.0) for m in ("design", "cap") for mu in LOW_MUS for ph in (0.0, 5.0)
+          for q in [spin_edge_run(cap, dd, th, mass=m, mu=mu, phase_ms=ph)] if q is not None]
+    spw = min(sp, key=lambda q: q["min_contact_to_edge_mm"])
+    spin = dict(yaw_deg_s=cap, runs=len(sp), min_contact_to_edge_mm=round(spw["min_contact_to_edge_mm"], 1), any_fell=any(q["fell"] for q in sp),
+                all_triggered=all(q["triggered"] for q in sp), all_margins_mm=[round(q["min_contact_to_edge_mm"], 1) for q in sp],
+                worst=dict(theta_deg=spw["theta_deg"], edge_from_turn_centre_mm=spw["edge_from_turn_centre_mm"], mass=spw["mass"],
+                           floor_friction=spw["floor_friction"], phase_ms=spw["phase_ms"]))
+    print("low friction spin at edge %g deg/s: %d runs, worst %.1f mm (fell %s)" % (cap, spin["runs"], spin["min_contact_to_edge_mm"], spin["any_fell"]), flush=True)
+    fwd = min((rows[k] for k in rows if k.startswith("forward")), key=lambda r: r["min_axle_to_edge_mm"])
+    rv = min((rows[k] for k in rows if k.startswith("reverse")), key=lambda r: r["min_axle_to_edge_mm"])
+    df = rows["depth_fault_stand_square"]
+    fell = any(r["any_fell"] for r in rows.values()) or spin["any_fell"]
+    res = dict(rows=rows, spin_at_yaw_cap=spin, floor_friction=list(LOW_MUS), params=P,
+               method="cliff_worst over design and hard-cap mass, floor friction 0.3 and 0.4, three sensor sampling phases; cliff sensors only")
+    res["claims"] = [
+        dict(claim="Edge stop at floor friction 0.3 and 0.4, revision B speed caps: does the robot stay on the desk", spec="stops on the desk",
+             sim="stops on the desk in every case" if not fell else "falls in at least one case", unit="", diff=None,
+             verdict="agrees" if not fell else "disagrees", reason="%d straight-line runs and %d turning runs; see results/lowmu_cliff.json"
+             % (sum(len(r["all_margins_mm"]) for r in rows.values()), spin["runs"])),
+        claim("Edge margin at floor friction 0.3-0.4, worst forward at the cliff-only cap (mm)", CLs.get("min_axle_to_edge_mm_worst_case"),
+              fwd["min_axle_to_edge_mm"], direction="sim>=spec", reason="spec = rule minimum; worst: %s %d deg" % (fwd["pose"], fwd["edge_angle_deg"])),
+        claim("Edge margin at floor friction 0.3-0.4, worst reversing at the reverse cap (mm)", CLs.get("min_axle_to_edge_mm_reversing"),
+              rv["min_axle_to_edge_mm"], direction="sim>=spec", reason="spec = rule minimum; worst: %d deg" % rv["edge_angle_deg"]),
+        claim("Edge margin at floor friction 0.3-0.4, depth sensor wrongly confirming floor at the floor-confirmed cap (mm)",
+              CLs.get("min_axle_to_edge_mm_single_fault"), df["min_axle_to_edge_mm"], direction="sim>=spec", reason="spec = single-fault rule minimum"),
+        claim("Turn on the spot at the %g deg/s yaw cap over a desk edge at floor friction 0.3-0.4: worst contact-to-edge margin (mm)" % cap,
+              CLs.get("min_axle_to_edge_mm_reversing"), spin["min_contact_to_edge_mm"], direction="sim>=spec",
+              reason="spec = reversing rule (the tail swing uses it); worst of %d runs" % spin["runs"]),
+    ]
+    jdump("lowmu_cliff", res)
+    return res
+
+
+def lowmu_tilt(record=None):
+    """Tilt table at floor friction 0.3, 0.4 and 0.5, every pose and direction (contact-centre model).  First failure =
+    the lower of lift-off and yaw slip.  Compared with safety_limits.slope.first_failure_by_friction_deg and the
+    7 degree stop-and-sit rule."""
+    SLP = SL.get("slope", {})
+    rule = SLP.get("stop_and_sit_deg")
+    spec_by_mu = SLP.get("first_failure_by_friction_deg", {})
+    rows = []
+    for mu in LOW_MUS + (0.5,):
+        for pose in ("sit", "stand", "tall"):
+            for d in ("side", "front", "rear"):
+                r = tilt_run(pose, d, "centre", mu=mu)
+                rows.append({k: v for k, v in r.items() if k != "history"})
+    first = {}
+    for mu in LOW_MUS + (0.5,):
+        best = None
+        for x in rows:
+            if abs(x["floor_friction"] - mu) > 1e-9:
+                continue
+            for key in ("lift_off_deg", "yaw_slip_deg"):
+                if x[key] is not None and (best is None or x[key] < best[0]):
+                    best = (x[key], x["pose"], x["direction"], key)
+        first["%.1f" % mu] = dict(deg=round(best[0], 1), pose=best[1], direction=best[2], kind=best[3])
+    rear_lift = {"%.1f" % mu: round(min(x["lift_off_deg"] for x in rows if abs(x["floor_friction"] - mu) < 1e-9 and x["direction"] == "rear"
+                                         and x["lift_off_deg"] is not None), 1) for mu in LOW_MUS + (0.5,)}
+    res = dict(rows=rows, first_failure=first, rear_lift_off_min_deg=rear_lift, rule_deg=rule,
+               ratio_to_rule={k: round(v["deg"] / rule, 2) for k, v in first.items()} if rule else None,
+               method="Gravity rotated at 3 deg/s; wheels braked; contact-centre model; first failure = lower of lift-off (uphill supports "
+                      "under 0.05 N for 30 ms) and yaw slip (heading moves 2 deg)")
+    claims = []
+    for k in sorted(first):
+        claims.append(claim("Slope: first failure on the tilt table at floor friction %s, any pose and direction (deg)" % k, spec_by_mu.get(k), first[k]["deg"],
+                            reason="%s pose, %s slope, %s; %.1fx the %g deg rule" % (first[k]["pose"], first[k]["direction"],
+                                                                                     "yaw slip" if first[k]["kind"] == "yaw_slip_deg" else "lift-off",
+                                                                                     first[k]["deg"] / rule, rule)))
+    lo = min(first, key=float)
+    claims.append(claim("Slope rule below the first failure at the lowest friction tried (%s) (deg)" % lo, rule, first[lo]["deg"], direction="sim>=spec",
+                        reason="spec = the stop-and-sit slope; a factor of 2 holds only at friction 0.5 and above"))
+    res["claims"] = claims
+    jdump("lowmu_tilt", res)
+    f, ax = fig(1, 3.4, 7.0)
+    a = ax[0]
+    mus = sorted(first, key=float)
+    a.plot([float(m) for m in mus], [first[m]["deg"] for m in mus], "o-", color=C["blue"], label="first failure (sim)")
+    if spec_by_mu:
+        a.plot([float(m) for m in mus], [spec_by_mu.get(m) for m in mus], "_", ms=22, color=C["orange"], label="spec figure")
+    a.axhline(rule, color=C["red"], ls="--", label="stop-and-sit rule (%g deg)" % rule)
+    a.axhline(2 * rule, color=C["grey"], ls=":", label="twice the rule")
+    a.set_xlabel("floor friction coefficient (assumed)"); a.set_ylabel("slope at first failure (deg)")
+    a.set_ylim(0, 18); a.legend(frameon=False, fontsize=8, loc="lower right")
+    save(f, "lowmu_tilt", "Slope at first failure against floor friction (tall pose, side slope is worst)")
+    return res
+
+
 EXPERIMENTS = dict(sit_stand=sit_stand, glide20=lambda: glide_straight(0.20), glide25=lambda: glide_straight(SL["wheels"]["speed_floor_confirmed_m_s"]), turn=turn, brake=brake,
-                   thresholds=thresholds, tilt=tilt, cliff=cliff, spin_edge=spin_edge, neck=neck_while_gliding, knock=knock, static=static_torques)
+                   thresholds=thresholds, tilt=tilt, cliff=cliff, spin_edge=spin_edge, lowmu_cliff=lowmu_cliff, lowmu_tilt=lowmu_tilt, neck=neck_while_gliding, knock=knock, static=static_torques)
 
 if __name__ == "__main__":
     names = sys.argv[1:] or list(EXPERIMENTS)

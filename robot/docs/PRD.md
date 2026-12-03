@@ -6,12 +6,13 @@
 - It connects to Claude in two ways. In **product mode** our own agent talks out loud, using an API key the owner provides or our optional plan; this works for everyone. In **owner mode** the owner's own Claude account runs on the robot; this is for developers, typed rather than spoken, until Anthropic confirms the details in writing.
 - With on-device speech, running costs the owner about USD 6 a month in Claude usage. With cloud voice it is about USD 12-20 (estimates, unverified until measured in week 11).
 - Every promise below has a test. The prototype has passed none of them yet; the robot does not exist yet.
+- Revision B of the design made the duck slower and its knock gentler, so that the physics model never lets it fall off a desk: 0.20 m/s normally, 0.25 m/s at most, 0.05 m/s reversing, about 5.5 s for a full turn on the spot. Waddling is deferred.
 
 Sources: [spec.json](../design/spec.json) (`audience`, `mobility`, `brain`, `privacy_crest`, `power`, `safety_limits`, `everyday_uses`, `demonstrations`), [MASTER_SPEC.md](../design/MASTER_SPEC.md) sections 2, 3, 8, 10, 11; briefs [03](../research/03-compute-sensors-audio-power.md) and [04](../research/04-claude-integration.md).
 
 ## 1. The product in one paragraph
 
-Risha is a small duck-like companion with Claude running inside it. It sits beside you and works through your own tools. It glides across a desk or a hard floor to knock when something matters, and parks itself on its pad. Later the same brain can move onto a pair of walking legs. On the box: "Risha, Powered by Claude". The robot is about 300 mm tall, 176 mm wide and 262 mm deep, and has a design mass of 2,540 g on wheels.
+Risha is a small duck-like companion with Claude running inside it. It sits beside you and works through your own tools. It glides across a desk or a hard floor to knock when something matters, and parks itself on its pad. Later the same brain can move onto a pair of walking legs. On the box: "Risha, Powered by Claude". The robot is about 309 mm tall sitting with the crest up, 176 mm wide and 262 mm deep, and has a design mass of 2,505 g on wheels.
 
 ## 2. Who it is for, and who it is not for
 
@@ -39,17 +40,18 @@ Risha is a small duck-like companion with Claude running inside it. It sits besi
 | P9 | It cannot be bricked by us | Sets up and runs with no account with us. The body protocol, spine firmware, keel interface and skills format are published. Keys and memory stay on the robot. Updates are signed with rollback | Week 12 internal release |
 | P10 | You can read everything it remembers | Memory is plain text files on the robot. The owner can list, open, edit or say "forget that" | Week 5 |
 | P11 | It is quiet enough to talk over | Barge-in works with head servos moving, or the fallback is chosen | Week 4 |
-| P12 | Its touch is gentle | Contact forces measured at bill, elbow, clutch, wheel arch and under a pad, against the spec table (knock 8 N steady; see [SAFETY_AND_COMPLIANCE.md](SAFETY_AND_COMPLIANCE.md)) | Week 9 |
+| P12 | Its touch is gentle | Contact forces measured at bill, elbow, clutch, wheel arch and under a pad, against the spec table (knock at most 8 N held and 12 N at impact; see [SAFETY_AND_COMPLIANCE.md](SAFETY_AND_COMPLIANCE.md)) | Week 9 |
 
 ## 4. Day one against later
 
 | Day one (wheeled robot) | Later |
 |---|---|
 | Sit, stand, tall, tuck; sit and stand 50 times unattended | True legged walking: the Wade body, on its own milestones |
-| Glide at 0.20 m/s, and 0.35 m/s where the depth sensor confirms 300 mm of floor; turn on the spot at up to 90 deg/s; waddle and bank | Thresholds above 10 mm; deep-pile carpet (it asks to be carried). Stairs never |
-| Desks, tables, wood, tile, laminate, low-pile rugs up to about 8 mm pile; 5 degree slopes | Glass and glossy black surfaces, where the cliff sensors see no floor. Today it refuses to travel there, which is the safe failure |
+| Glide at 0.20 m/s, and 0.25 m/s where the depth sensor confirms 300 mm of floor; reverse at 0.05 m/s; turn on the spot at up to 65 deg/s (a full turn in about 5.5 s) | Thresholds above 10 mm; deep-pile carpet (it asks to be carried). Stairs never |
+| Desks, tables, wood, tile, laminate, low-pile rugs up to about 8 mm pile; 5 degree slopes (on a steeper floor, above 7 degrees, it stops and sits) | Glass and glossy black surfaces, where the cliff sensors see no floor. Today it refuses to travel there, which is the safe failure |
 | Cables up to about 6 mm, square edges up to 6 mm, rounded thresholds up to 8 mm (estimates, measured at gate G1) | Room-to-room navigation, mapping, finding the pad from another room. A costed plan is a month-4 deliverable |
 | Edge stop on desks and at stair heads, forward, reversing and turning; bump stop; pick-up and held detection | Moving bill; a robot-triggered crest drop |
+| | Waddle and bank (side-to-side moves while gliding): deferred in revision B, because the first body protocol has no command for them and the safety margins were not checked with them running |
 | Come to a voice from up to 2 m; go to a place marker; return to the pad from up to 1.5 m in line of sight | |
 | Steady gaze while driving and while carried; knock, dabble, preen, tuck to sleep | |
 | Conversation in English and Arabic (Arabic quality unverified, tested in week 1) | |
@@ -93,7 +95,7 @@ The crest on the head is the privacy control: a hand-operated lever with three p
 | Crest position | Camera | Microphones | Lights |
 |---|---|---|---|
 | Up (65 degrees) | Uncovered and powered | Powered | White camera-live and microphones-live lights on |
-| Half (35 degrees) | Covered by a blade and unpowered; the USB device disappears | Powered | Camera light dark; microphone light on |
+| Half (35 degrees) | Covered by a spring-closed shutter slide and unpowered; the USB device disappears | Powered | Camera light dark; microphone light on |
 | Flat (5 degrees) | Covered and unpowered | Unpowered; the USB device disappears | Both white lights dark; amber microphones-off light on |
 
 Other rules (spec `brain.memory`, MASTER_SPEC 13): people are known by what they say ("it's Omar"), not by face or voice. No voiceprints, no face templates, no emotion recognition. Audio is deleted after transcription. Camera frames are dropped from history after each turn. One radio only (the computer's Wi-Fi), no Bluetooth. Unique per-device password on a card; no default or skippable password.
@@ -124,24 +126,25 @@ Estimates from the spec and brief 04. Token and usage counts are unverified unti
 
 | Figure | Value |
 |---|---|
-| Height, sitting with crest flat / standing crest up / tall | 286 / 316 / 332 mm |
+| Height: sitting crest flat / sitting crest up / standing / tall (crest up) | 290 / 309 / 316 / 318.2 mm (revision B CAD; the body tips back as it rises, so tall adds only 2 mm over standing) |
 | Width, depth | 176 mm, 262 mm |
-| Design mass (wheeled) / hard cap | 2,540 g / 2,750 g |
+| Design mass (wheeled) / hard cap | 2,505 g / 2,750 g (parts 2,360 g plus 6%) |
 | Battery | 54 Wh lithium-ion pack, 245 g, removable by the owner with a coin |
 | Runtime: idle / conversing / moving / mixed | 6.2 / 3.7 / 2.4 / 4.3 h |
 | Full charge | About 3.1 h, only between 0 and 45 C |
-| Speed | 0.20 m/s default; 0.35 m/s where the depth sensor confirms 300 mm of floor |
+| Speed | 0.20 m/s default; 0.25 m/s where the depth sensor confirms 300 mm of floor; reverse 0.05 m/s; turning on the spot 65 deg/s |
+| Slope | Rated for 5 degrees; above 7 degrees for half a second it stops and sits |
 | Pad | 260 mm across, 320 g, any heading; powered by a third-party certified 45 W USB-C adapter |
 
 ## 10. Acceptance criteria for the week-12 prototype
 
 The prototype is accepted at demo day (M5) when all of these are measured and logged:
 
-1. G0: hub motor at 18 V meets 0.10 N-m continuous, 0.25 N-m for 2 s, 120 rpm, 35 dBA, or the fallback is declared.
+1. G0: hub motor at 18 V meets 0.10 N-m continuous, 0.25 N-m for 2 s, 120 rpm, 35 dBA, or the fallback is declared. Revision B adds: mass at most 260 g, a run without the 18 V boost at 9.0, 10.8 and 12.6 V, and a noise test at 1 m while gliding at 0.20 m/s.
 2. M1: head centre of mass within 20 mm of the pitch axis; it answers questions and looks at the speaker.
 3. M2: seated companion in both modes: voice, body tools, memory, three skills, crest lever, offline mode.
-4. M3 / G1: 50 unattended cycles with at least 95% docking; zero falls in the edge programme; thresholds measured; servo cases under 55 C in a two-hour soak; mixed-use runtime at least 4 h.
-5. M4: every row of the safety table demonstrated by fault injection and logged; contact forces measured.
+4. M3 / G1: 50 unattended cycles with at least 95% docking; zero falls in the edge programme; thresholds measured; servo cases under 55 C in a two-hour soak; mixed-use runtime at least 4 h. Revision B adds the measured time from desk edge to brake (assumed 45 ms) and the floor friction behind the slope rule.
+5. M4: every row of the safety table demonstrated by fault injection and logged; contact forces measured, including the knock's held force (limit 8 N) and impact (limit 12 N) on a force plate.
 6. P1 latency measured over 200 turns; memory use after 8-hour sessions; real cost per day from the usage log.
 7. Six demonstrations filmed on the wheeled robot ([WEEK_12_FILM.md](WEEK_12_FILM.md)); a one-page sheet of measured figures, saying what is proven and what is deferred.
 8. Leg track: simulation video with the real duck's mass and rig video (L2), or a written reason for the slip.

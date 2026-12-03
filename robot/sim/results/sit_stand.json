@@ -1,124 +1,188 @@
 {
  "reach_times_s": {
   "sit@0.0": null,
-  "stand@0.4": 0.3110000000000002,
-  "tall@1.6": null,
-  "sit@2.8": 0.5479999999999396
+  "stand@0.4": 0.43600000000000033,
+  "tall@1.6": 0.3659999999999597,
+  "sit@2.8": 0.734999999999919
  },
  "stand": {
-  "pitch": 6.8749272795026375,
-  "hip_static": 0.24296197110248485,
-  "hip_angle": 13.038317226140695,
-  "tyre_N": 8.2030386576735,
-  "tail_N": 8.511365750169608,
+  "pitch": 6.882805703168324,
+  "hip_static": 0.22931110917606645,
+  "hip_angle": 13.063080143019086,
+  "tyre_N": 8.125945598793162,
+  "tail_N": 8.322213813537498,
   "pads_N": 0.0
  },
  "tall": {
-  "pitch": 12.65598238785347,
-  "hip_static": 0.21192941876581628,
-  "hip_angle": 32.59768366455042
+  "pitch": 12.662568738538692,
+  "hip_static": 0.20023190700729288,
+  "hip_angle": 32.61858938581605
  },
- "hip_peak_command_Nm": 1.6871580108942492,
- "hip_peak_output_Nm": 1.102998707229256,
+ "hip_peak_command_Nm": 1.2284385394241881,
+ "hip_peak_output_Nm": 0.8364457986844048,
  "hip_command_note": "Command = duty-equivalent torque that the firmware cap limits; output = command less the motor's speed-dependent drag (stall / no-load speed, spec figures 2.94 N-m and 45 rpm, unverified).  At the 90 deg/s hip speed cap the drag alone is 0.98 N-m.",
  "hip_cap_standing_Nm": 1.764,
  "collar_rise_mm": {
-  "stand": 15.803130340014803,
-  "tall": 27.87509725159714
+  "stand": 15.870678202146792,
+  "tall": 28.058244284965184
  },
- "wheel_assembly_mass_kg": 0.2654682,
- "note": "The spec's hip static torque is the wheel contact load times the lever.  In the model the wheel's own weight (hub motor 265 g) hangs on the arm and does not load the hip, so the servo carries (contact load - wheel weight) x lever.",
- "sit_to_stand_time_at_speed_cap_s": 0.26189066857795273,
+ "wheel_assembly_mass_kg": 0.2759746,
+ "note": "The spec's hip static torque is the wheel contact load times the lever.  In the model the wheel's own weight (hub motor 276 g) hangs on the arm and does not load the hip, so the servo carries (contact load - wheel weight) x lever.",
+ "sit_to_stand_time_at_speed_cap_s": 0.3928360028669291,
+ "rate_sweep": {
+  "posture": {
+   "rate_deg_s": 29.5,
+   "mass": "cap",
+   "peak_command_Nm": 0.7990753668452202,
+   "peak_output_Nm": 0.6041898936326473,
+   "times_s": {
+    "stand": 0.8319999999999748,
+    "tall": 0.6909999999999241,
+    "sit_from_tall": 1.448000000000306
+   }
+  },
+  "reflex": {
+   "rate_deg_s": 45,
+   "mass": "cap",
+   "peak_command_Nm": 1.0324564747833187,
+   "peak_output_Nm": 0.7374160239299107,
+   "times_s": {
+    "stand": 0.5650000000000004,
+    "tall": 0.47199999999994824,
+    "sit_from_tall": 0.963000000000144
+   }
+  },
+  "cap": {
+   "rate_deg_s": 60,
+   "mass": "cap",
+   "peak_command_Nm": 1.258336693777832,
+   "peak_output_Nm": 0.8665372210837852,
+   "times_s": {
+    "stand": 0.43800000000000033,
+    "tall": 0.3679999999999597,
+    "sit_from_tall": 0.7340000000000675
+   }
+  },
+  "90": {
+   "rate_deg_s": 90,
+   "mass": "cap",
+   "peak_command_Nm": 1.7101284413747415,
+   "peak_output_Nm": 1.1248626853600512,
+   "times_s": {
+    "stand": 0.3120000000000002,
+    "tall": 0.26399999999997115,
+    "sit_from_tall": 0.5400000000000027
+   }
+  }
+ },
+ "revb_summary": {
+  "peak_output_cap": 0.87,
+  "peak_command_cap": 1.26,
+  "peak_command_posture": 0.8,
+  "peak_command_reflex": 1.03,
+  "peak_command_90": 1.71,
+  "reflex_sit_from_tall_s": 0.96,
+  "static_standing": 0.229
+ },
  "claims": [
   {
    "claim": "Stand pitch (deg)",
-   "spec": 7.0,
-   "sim": 6.8749272795026375,
+   "spec": 7.01,
+   "sim": 6.882805703168324,
    "unit": "",
-   "diff": -0.017867531499623217,
+   "diff": -0.01814469284332039,
    "verdict": "agrees",
    "reason": ""
   },
   {
    "claim": "Tall pitch (deg)",
-   "spec": 13.3,
-   "sim": 12.65598238785347,
+   "spec": 12.76,
+   "sim": 12.662568738538692,
    "unit": "",
-   "diff": -0.0484223768531226,
+   "diff": -0.007635678797908149,
    "verdict": "agrees",
    "reason": ""
   },
   {
    "claim": "Hip static torque standing (N-m)",
-   "spec": 0.392,
-   "sim": 0.24296197110248485,
+   "spec": 0.261,
+   "sim": 0.22931110917606645,
    "unit": "",
-   "diff": -0.38019905330998766,
-   "verdict": "disagrees",
-   "reason": "spec counts the whole wheel contact load on the hip lever; the wheel's own weight does not load the hip"
+   "diff": -0.12141337480434312,
+   "verdict": "agrees",
+   "reason": "revision B formula: (contact load - hub motor weight) x lever - arm weight x lever / 2"
   },
   {
    "claim": "Wheel contact load standing, per wheel (N)",
-   "spec": 8.22,
-   "sim": 8.2030386576735,
+   "spec": 8.12,
+   "sim": 8.125945598793162,
    "unit": "",
-   "diff": -0.0020634236406934085,
+   "diff": 0.0007322166001432443,
    "verdict": "agrees",
    "reason": ""
   },
   {
-   "claim": "Hip peak output torque in sit-stand-tall-sit vs spec dynamic (2x static) (N-m)",
-   "spec": 0.784,
-   "sim": 1.102998707229256,
+   "claim": "Hip peak output torque, sit-stand-tall-sit at the 60 deg/s hip cap, hard-cap mass (N-m)",
+   "spec": 0.87,
+   "sim": 0.8665372210837852,
    "unit": "",
-   "diff": 0.4068861061597652,
-   "verdict": "disagrees",
-   "reason": "spec dynamic is a 2x factor; agrees if the simulated peak is at or under it"
+   "diff": -0.003980205650821639,
+   "verdict": "agrees",
+   "reason": ""
   },
   {
-   "claim": "Hip peak command (duty-equivalent) vs 60% cap at 12 V (N-m)",
-   "spec": 1.764,
-   "sim": 1.6871580108942492,
+   "claim": "Hip peak command at the 60 deg/s cap, hard-cap mass, vs the 60% cap at 9.6 V (N-m)",
+   "spec": 1.4112,
+   "sim": 1.258336693777832,
    "unit": "",
-   "diff": -0.04356121831391768,
+   "diff": -0.10832150384223925,
    "verdict": "agrees",
-   "reason": "the command includes the back-EMF drag at the 90 deg/s speed cap; close to the cap means the speed cap is near what the motor can do"
+   "reason": "the command includes the motor's speed-dependent drag; at 90 deg/s it is 1.71 N-m (revision A cap)"
+  },
+  {
+   "claim": "Reflex sit from tall at 45 deg/s (s)",
+   "spec": null,
+   "sim": 0.963000000000144,
+   "unit": "",
+   "diff": null,
+   "verdict": "not comparable",
+   "reason": "input to the 1.5 s brain-lost budget (safety_limits.brain_heartbeat)"
   },
   {
    "claim": "Tall pose reached (hip deg)",
-   "spec": 35.0,
-   "sim": 32.59768366455042,
+   "spec": 33.0,
+   "sim": 32.61858938581605,
    "unit": "",
-   "diff": -0.06863760958427362,
-   "verdict": "disagrees",
-   "reason": "tall = 35 deg is the top of the hip range; the spine clamps to range less 2 deg"
+   "diff": -0.0115578973995136,
+   "verdict": "agrees",
+   "reason": "revision B: tall = 33 deg, the last angle inside the spine's clamp"
   },
   {
    "claim": "Rise at collar, stand (mm)",
    "spec": 16.1,
-   "sim": 15.803130340014803,
+   "sim": 15.870678202146792,
    "unit": "",
-   "diff": -0.018439109315850813,
+   "diff": -0.014243589928770796,
    "verdict": "agrees",
    "reason": ""
   },
   {
    "claim": "Rise at collar, tall (mm)",
-   "spec": 29.3,
-   "sim": 27.87509725159714,
+   "spec": 28.3,
+   "sim": 28.058244284965184,
    "unit": "",
-   "diff": -0.04863149311955157,
+   "diff": -0.008542604771548291,
    "verdict": "agrees",
    "reason": ""
   },
   {
    "claim": "Sit to stand time (s)",
    "spec": null,
-   "sim": 0.3110000000000002,
+   "sim": 0.43600000000000033,
    "unit": "",
    "diff": null,
    "verdict": "not comparable",
-   "reason": "spec gives no time; hip speed cap 90 deg/s implies 0.26 s"
+   "reason": "at the hip speed cap; commanded posture changes take 0.8 s (safety_limits.posture); cap implies 0.39 s"
   }
  ]
 }

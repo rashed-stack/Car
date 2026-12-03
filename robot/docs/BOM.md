@@ -172,7 +172,9 @@ This plan is our recommendation, derived from the spec's week plan and risk regi
 
 ### 4.3 Long-lead items
 
-- **Hub motors**: every figure is unverified and the whole Glide body depends on the week-1 bench. Listings (brief 06) look better than the spec on torque, worse on noise and mass.
+- **Camera**: revision B needs a *split* camera module: a small sensor-and-lens head (about 10 x 10 x 10 mm) on a flex cable to a separate USB bridge board (about 32 x 32 mm), because a one-piece board does not fit inside the head. No listing has been chosen; the price line is the revision A estimate (unverified). Order two candidates in week 0 and check the flex length and the field of view (assumed 80 x 60 degrees).
+- **Bill tip cap**: revision B adds a soft silicone cap (Shore 30A, 4 mm) bonded to the bill tip so the knock stays under its impact limit. It is not a separate line in the parts list; buy a small kit of Shore 30A casting silicone with the paint (estimate, not priced in the spec).
+- **Hub motors**: every figure is unverified and the whole Glide body depends on the week-1 bench. Listings (brief 06) look better than the spec on torque and worse on noise. The spec now carries the listed mass, 260 g each.
 - **STS3250 leg servos**: resellers were out of stock (unverified). Without samples the leg rig (gate L1, week 8) cannot run.
 - **Small head servos (XL330-M288-T)**: sold out at the maker's US store when checked (brief 06).
 - **Robot computer**: brief 06 reports three memory-driven price rises in 2026. The spec lists USD 155; listings give USD 175 (most reports) or USD 130 (one table).

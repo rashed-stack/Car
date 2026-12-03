@@ -1,30 +1,43 @@
 """Sheet 10: privacy crest."""
 import math
-from .draft import Sheet, View, V, S, J, DS, MIN_FONT, wrap
+from .draft import Sheet, View, V, S, J, DS, SN, MIN_FONT, wrap
 from .blocks import block, wire
 
-CROWN_DEG = 31.0   # crown line below horizontal at the pivot, toward the rear (CAD choice, see SPEC_ISSUES)
+C1 = J("C1_crest_privacy_lever")
+CROWN_DEG = C1["crown_reference_deg_below_horizontal"]     # revision B: a stated spec number (was a CAD choice)
+BLADE = C1["blade_mm"]
+
+
+def _lm(feature):
+    return [l for l in S["landmarks"] if l["feature"].startswith(feature)][0]
+
+
+def _rng(t):
+    a, b = t.replace("+", "").split(" to ")
+    return float(a), float(b)
 
 
 def head_panel(sh, ox, oy, k, ang, lit):
     v = View("side_left", ox, oy, k)
-    # egg outline: x -28..92, z 202..286 (landmarks), blunt end to the rear
+    # egg outline from the head landmark box (schematic ellipse), blunt end to the rear
+    hx, hz = _rng(_lm("Head")["x"]), _rng(_lm("Head")["z"])
+    xc, zc, ax_, az_ = (hx[0] + hx[1]) / 2, (hz[0] + hz[1]) / 2, (hx[1] - hx[0]) / 2, (hz[1] - hz[0]) / 2
     pts = []
     for i in range(73):
         t = 2 * math.pi * i / 72
-        x = 32 + 60 * math.cos(t)
-        z = 244 + 42 * math.sin(t)
-        pts.append(v((x, 0, z)))
+        pts.append(v((xc + ax_ * math.cos(t), 0, zc + az_ * math.sin(t))))
     sh.pline(pts, "thin", close=True)
-    b0, b1 = v((92, 0, 238)), v((132, 0, 240))
-    sh.pline([v((92, 0, 246)), v((132, 0, 241)), v((132, 0, 235)), v((92, 0, 230))], "thin")
-    piv = J("C1_crest_privacy_lever")["origin_mm"]
-    a = math.radians(ang - CROWN_DEG)            # above the crown line, sweeping back (-x)
-    L, T = 44, 5
+    bx, bz = _rng(_lm("Bill")["x"]), _rng(_lm("Bill")["z"])
+    sh.pline([v((bx[0], 0, bz[1])), v((bx[1], 0, bz[1] - 5)), v((bx[1], 0, bz[0] + 5)), v((bx[0], 0, bz[0]))], "thin")
+    piv = C1["origin_mm"]
+    a = math.radians(ang - CROWN_DEG)            # blade top edge, above the crown line, sweeping back (-x)
+    L = BLADE["length_pivot_to_tip"]
     d = (-math.cos(a), math.sin(a))
-    n = (-d[1], d[0])
-    corners = [(piv[0] + n[0] * T / 2, piv[2] + n[1] * T / 2), (piv[0] + d[0] * L + n[0] * T / 2, piv[2] + d[1] * L + n[1] * T / 2),
-               (piv[0] + d[0] * L - n[0] * T / 2, piv[2] + d[1] * L - n[1] * T / 2), (piv[0] - n[0] * T / 2, piv[2] - n[1] * T / 2)]
+    n = (math.sin(a), math.cos(a))               # upward normal to the top edge
+    P = (piv[0], piv[2])
+    T = (P[0] + d[0] * L, P[1] + d[1] * L)
+    corners = [P, T, (T[0] - n[0] * BLADE["height_tip"], T[1] - n[1] * BLADE["height_tip"]),
+               (P[0] - n[0] * BLADE["height_root"], P[1] - n[1] * BLADE["height_root"])]
     sh.pline([v((x, 0, z)) for x, z in corners], "thick", close=True)
     px, py = v(piv)
     sh.circle(px, py, 1.0, "ahk")
@@ -33,7 +46,7 @@ def head_panel(sh, ox, oy, k, ang, lit):
     cx, cy = v(c)
     sh.line(px, py, cx, cy, "ctr")
     a0 = math.degrees(math.atan2(cy - py, cx - px))
-    tip = v((piv[0] + d[0] * L, 0, piv[2] + d[1] * L))
+    tip = v((T[0], 0, T[1]))
     a1 = math.degrees(math.atan2(tip[1] - py, tip[0] - px))
     sh.arc_range(px, py, 14, min(a0, a1), max(a0, a1), cls="dimx", arrows=True)
     # LEDs: camera-live, microphones-live (white), microphones-off (amber)
@@ -43,15 +56,16 @@ def head_panel(sh, ox, oy, k, ang, lit):
             sh.circle(x, y, 2.0, "accf", ' style="fill-opacity:1"')
         else:
             sh.circle(x, y, 2.0, "thin", ' style="fill:#fff"')
-    cam = v((87, 0, 262))
-    sh.rect(cam[0] - 1, cam[1] - 2, 2, 4, "ahk")
-    return v
+    cam = v(SN("camera")["position_mm"])
+    ap = float(SN("camera")["note"].split(" mm aperture")[0]) * k      # "10 mm aperture on the brow ..."
+    sh.rect(cam[0] - 1, cam[1] - ap / 2, 2, ap, "ahk" if "cam" in lit else "thin")
+    return v, T
 
 
 def build():
     sh = Sheet("10", "Privacy crest", "1:2")
     pc = S["privacy_crest"]
-    det = [65, 35, 5]
+    det = [C1["detents_deg"][k_] for k_ in ("up", "half", "flat")]
     lits = [("cam", "mic"), ("mic",), ("off",)]
     for i, (p, ang, lit) in enumerate(zip(pc, det, lits)):
         ox = 78 + i * 112
@@ -60,7 +74,9 @@ def build():
         y = 126
         for lab, key in (("Camera", "camera"), ("Microphones", "microphones"), ("Indicators", "indicators")):
             y = sh.mtext(ox - 44, y, lab + ": " + p[key], 92) + 0.6
-    sh.text(26, 22, "Head outline schematic (egg 120 x 84). Lever angle above the crown line; three detents. Filled circle: LED lit. Open circle: LED dark. Black bar: camera aperture.", MIN_FONT)
+    hx, hz = _rng(_lm("Head")["x"]), _rng(_lm("Head")["z"])
+    sh.text(26, 22, "Head outline schematic (egg %g x %g from the head landmark). Blade %g long, %g tall at the root, %g at the tip. Filled circle: LED lit. Open circle: LED dark. Bar: camera aperture (black: open)."
+            % (hx[1] - hx[0], hz[1] - hz[0], BLADE["length_pivot_to_tip"], BLADE["height_root"], BLADE["height_tip"]), MIN_FONT)
     sh.text(26, 27, None, MIN_FONT, val=V('J("C1_crest_privacy_lever")["note"]', "{}."))
     # wiring
     y0 = 200
@@ -89,8 +105,8 @@ def build():
     block(sh, 136, y0 + 40, 50, 12, "Mics-off LED (amber)", "off throw", cls="blkg")
     sh.text(100, y0 + 50.5, "off throw", MIN_FONT, cls="tsm")
     notes = ["Chimes: " + S["audio"]["chime_path"], "Neck: " + S["electronics"]["trunk_cable"]["note"].split(". ")[-1] + ".",
-             "Crest: %s; the crown line is drawn %g deg below horizontal at the pivot so the tip is at z = 300 when up (cad/SPEC_ISSUES.md)." % (
-                 [l for l in S["landmarks"] if l["feature"].startswith("Crest")][0]["note"].split(".")[0].lower(), CROWN_DEG)]
+             "Crest: " + _lm("Crest")["note"] + ". Tip z = " + _lm("Crest")["z"].split("tip at ")[1] + ".",
+             "Camera shutter: " + C1["shutter"] + "."]
     yy = y0 - 2
     for t in notes:
         yy = sh.mtext(196, yy, t, 210) + 1

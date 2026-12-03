@@ -1,141 +1,155 @@
 # Verification
 
 Everything below was run in the build container (Linux x86-64, Python 3.13.18, g++ 13.3.0) on
-2026-12-01. Output is copied from the terminal and trimmed where marked. Nothing was run on a
-Raspberry Pi, an RP2350, a USB link or any motor: **not tested on hardware**.
+2026-12-03, for protocol 2.0 (design revision B). Output is copied from the terminal and trimmed
+where marked. Scratch copies and build output went to a scratch folder outside the repository.
+Nothing was run on a Raspberry Pi, an RP2350, a USB link or any motor: **not tested on hardware**.
 
 ## 1. Generators are reproducible and up to date
 
 ```
 $ sha256sum limits.json messages.json MESSAGES.md vectors.json | cut -c1-16,65-
-e763e9306b650e6d  limits.json
-dbf42da4eac8ee9d  messages.json
-f273fb668cada240  MESSAGES.md
-14e84aa5ef55387c  vectors.json
+9c12151587b83b6f  limits.json
+996c148679329235  messages.json
+ef9c4c89b886858f  MESSAGES.md
+df0c7db95f59a014  vectors.json
 $ python3 gen_limits.py && python3 gen_messages.py && python3 gen_vectors.py
-wrote /home/user/Car/robot/protocol/limits.json: 8 joints, 27 motion fields, 30 decisions, 2 spec inconsistencies
-  spec inconsistency: hip pose tall = 3500 cdeg lies outside the soft range [-1800, 3300] cdeg (joint table less 2 degrees); the pose is clamped to the soft limit in limits.json
-  spec inconsistency: sit-to-stand time (reflex.sit_stand_ms) is given only in MASTER_SPEC.md section 8.1, not in spec.json; read from the prose
-wrote /home/user/Car/robot/protocol/messages.json: 27 messages (18 brain to spine, 9 spine to brain)
-wrote /home/user/Car/robot/protocol/vectors.json: 163 vectors error 21, frame 116, range 14, stream 12
+wrote .../limits.json: 8 joints, 27 motion fields, 43 safety fields, 15 decisions, 0 spec inconsistencies
+wrote .../messages.json: 29 messages (19 brain to spine, 10 spine to brain)
+wrote .../vectors.json: 262 vectors envelope 35, error 21, frame 143, identity 11, range 19, scenario 21, stream 12
 $ sha256sum limits.json messages.json MESSAGES.md vectors.json | cut -c1-16,65-
-e763e9306b650e6d  limits.json
-dbf42da4eac8ee9d  messages.json
-f273fb668cada240  MESSAGES.md
-14e84aa5ef55387c  vectors.json
+9c12151587b83b6f  limits.json
+996c148679329235  messages.json
+ef9c4c89b886858f  MESSAGES.md
+df0c7db95f59a014  vectors.json
 $ python3 gen_limits.py --check && python3 gen_messages.py --check && python3 gen_vectors.py --check
 limits.json is up to date
 messages.json and MESSAGES.md are up to date
 vectors.json is up to date
+$ cd / && python3 /home/user/Car/robot/protocol/gen_limits.py --check
+limits.json is up to date
 ```
 
-Passed: regenerating gives byte-identical files. The generators also work when started from another
-directory (`cd / && python3 /home/user/Car/robot/protocol/gen_limits.py --check` printed
-`limits.json is up to date`).
+Passed: regenerating gives byte-identical files. The spec now gives every figure the package needs,
+so the generator no longer reads `MASTER_SPEC.md` and reports 0 spec inconsistencies (revision A had 2).
 
-## 2. Reference codec self-test
+## 2. Limit-table checksum per body (`limits_crc32`, 308 bytes)
+
+```
+$ python3 -c "...print('0x%08X' % rc.limits_crc32(limits, b)) for each body type"
+none     0x44414F60
+glide    0xCC2DDD83
+wade     0x44414F60
+unknown  0x44414F60
+```
+
+Glide has hips and wheels, so its table differs; the other three bodies have the same joints and the
+same checksum. Revision A was Glide 0x9BA889B9, others 0x76DA83AB.
+
+## 3. Reference codec self-test
 
 ```
 $ python3 ref_codec.py --selftest
-ref_codec selftest ok: protocol 1.0, 27 messages, HELLO frame 040101010375f600
+ref_codec selftest ok: protocol 2.0, 29 messages, HELLO frame 040101020326a300
 ```
 
-## 3. Test suite
+## 4. Test suite
 
 ```
 $ python3 -m pytest tests -q
-........................................................................ [ 34%]
-........................................................................ [ 69%]
-...............................................................          [100%]
-207 passed in 0.66s
+........................................................................ [ 83%]   (trimmed)
+258 passed in 0.76s
 ```
 
-Tests per file: `test_codec.py` 182 (163 of them are one test per golden vector), `test_generators.py`
-16, `test_docs.py` 8, `test_cpp_crosscheck.py` 1. Failed: none. Skipped: none.
+Tests per file: `test_codec.py` 214 (one per frame, range, error and stream vector, plus the codec
+tests), `test_generators.py` 16, `test_revb.py` 18 (new), `test_docs.py` 9, `test_cpp_crosscheck.py` 1.
+Failed: none. Skipped: none. No test was removed or loosened. Tests that quoted a revision A number
+now quote the revision B value and, where possible, read it from the generated file: speed cap
+350 to 250 mm/s, reverse 100 to 50 mm/s, yaw 90 to 65 deg/s, hips 90 to 60 deg/s, tall-pose bow
+cliff trigger 90.1 to 88.2 mm, tall body pitch 13.30 to 12.76 deg, worst-case sit 1133 to 1283 ms.
+One codec test used a speed of 290 mm/s to show byte order; it now uses the 250 mm/s cap and also
+checks that 251 mm/s is refused.
 
-What the suite covers:
+What the new tests cover:
 
-- CRC-16: the check value 0x29B1, and agreement with a second, table-driven implementation on random data.
-- COBS: known cases, round trip for every raw length 0 to 124 at four zero densities, agreement with
-  a second implementation written differently, no zero byte in the output, exactly one byte of overhead.
-- Every `frame` vector: `encode` gives the exact bytes, `decode` gives the exact fields, the raw frame
-  re-checked with the independent CRC and COBS.
-- Every `range` vector: decodes, `validate` names the expected field index, strict `encode` refuses it.
-- Every `error` vector: rejected with the expected code (CRC, TRUNCATED, OVERSIZE, UNKNOWN_ID,
-  BAD_LENGTH, STUFFING, TOO_SHORT, WRONG_DIRECTION).
-- Every `stream` vector, including two and three frames in one chunk, a frame split in two, a frame
-  delivered a byte at a time, garbage before a frame, and oversize input.
-- `FrameReader`: all 116 valid frames concatenated and fed in chunks of 1, 2, 3, 7, 64, 125, 126,
-  127, 4096 bytes and 20 random chunkings give the same frames; recovery after every kind of damaged
-  frame; 10 000 non-zero bytes give one OVERSIZE and an empty buffer.
-- Single-bit errors: every single flipped bit in 37 frames (6512 cases) is rejected.
-- `limits.json` against `spec.json`, value by value: joint ranges less 2 degrees, speed caps, torque
-  and current caps, temperature ladder, wheel caps, lease, intent, heartbeat, cliff trigger distances
-  per pose, tilt and battery thresholds, body type codes.
-- The generator reads the spec at run time (a changed copy of the spec changes the output) and stops
-  with an error when a spec sentence it parses no longer matches, or when the reflex sit would no
-  longer fit the brain-lost deadline.
-- The catalogue: unique ids and names, id ranges by direction, payload sizes, ranges inside their
-  types, enum and bit tables; no command field can express a value above its limit; there is no
-  message that sets a limit; lights are on this link and eyes are not, as the spec routes them.
-- `PROTOCOL.md` against the json files: the catalogue table, 64 quoted limit values, result codes,
-  fault, inhibit, io and simulated-input bit numbers, state and event numbers, the worked examples,
-  the limit-table checksums, the vector count and the default port.
+- Every new limit against `spec.json`, value by value: envelope, cliff timing, floor confirmation,
+  slope, planned-stop ramp, knock profile and forces, the named poses.
+- The sit budget: 125 ms braking + 958 ms hips = 1083 ms, + 200 ms = 1283 ms, equal to the spec's
+  own total and under the 1500 ms deadline.
+- The envelope: 20 000 random points give the same answer from `gen_limits.in_envelope` and
+  `ref_codec.envelope_violation`; all 35 envelope vectors; every expressive pose in the spec is inside
+  except tuck, preen_left, preen_right and knock.
+- The generator stops when the spec states one figure twice with two values, or when a spine-owned
+  pose moves inside the envelope.
+- SAFETY_LIMITS: field list equals `limits.json` `safety` in order; 112 bytes; the checksum covers
+  exactly 196 + 112 = 308 bytes and changes when a safety value changes.
+- Identity memory: all 11 images, with the CRC checked by a second, independent call to zlib.
+- Version 2.0, ERR_VERSION for a 1.0 brain, `inhibit` u32 with every blocking bit under 16, the pose
+  gaps 4 and 5, the new codes, yaw and speed refused above the cap.
+- Scenarios: every step is a valid command, every matched field exists, every setup is defined, and
+  I-1 to I-8 each have at least one scenario.
+- `PROTOCOL.md`: 90 quoted limit values match `limits.json`; the 250 mm/s cap, 1283 ms, "two readings
+  10 ms apart" and 45 ms appear where they apply; section 8.12 has the integer test; section 19 has
+  I-1 to I-8.
+- Single-bit errors: every single flipped bit in 50 frames (9568 cases) is rejected.
 
-## 4. C++17 cross-check of the framing rules
-
-`tests/cpp/crosscheck.cpp` uses the CRC function printed in `PROTOCOL.md` section 3.2 and a COBS
-encoder and decoder written from section 3.3, with fixed-size arrays and no heap.
+## 5. C++17 cross-check of the framing rules
 
 ```
 $ g++ -std=c++17 -O1 -Wall -Wextra -Werror -fno-exceptions -o crosscheck tests/cpp/crosscheck.cpp
 $ python3 -c "(prints 'wire_hex raw_hex' for every frame vector)" | ./crosscheck
-ok 116
+ok 143
 ```
 
-Passed: all 116 valid frames decode, check and re-encode identically in C++. This checks framing
+Passed: all 143 valid frames decode, check and re-encode identically in C++. This checks framing
 only; it is not the controller.
 
-## 5. The tests notice changes (run on a scratch copy, not on this directory)
+## 6. The tests notice when a revision B rule is taken out (run on a scratch copy)
 
-```
-== A: one hex digit changed in vectors.json
-FAILED tests/test_codec.py::test_vector_frame[lease_head_2s] - AssertionError...
-FAILED tests/test_codec.py::test_reader_any_chunking_gives_the_same_frames - ...
-FAILED tests/test_cpp_crosscheck.py::test_cpp_framing_matches_every_frame_vector
-FAILED tests/test_generators.py::test_generated_files_are_up_to_date - Assert...
-4 failed, 203 passed in 0.71s
-== B: spec wheel speed 0.20 -> 0.25 without regenerating
-limits.json is OUT OF DATE
-exit 1
-FAILED tests/test_generators.py::test_generated_files_are_up_to_date - Assert...
-FAILED tests/test_generators.py::test_motion_limits_match_spec - assert 200 =...
-2 failed, 205 passed in 0.64s
-== C: regenerate in the copy, limit follows the spec
-wheel_speed_fwd_mm_s = 250
-```
+Each line is one deliberate break, then the full suite.
 
-After a real spec change: regenerate (README), then update the numbers quoted in `PROTOCOL.md` and
-pinned in `tests/test_generators.py`. The failing tests name each one.
+| Break | Result |
+|---|---|
+| A. Envelope test always says "inside" | 5 failed, 253 passed |
+| B. Spec yaw cap set back to 90 deg/s, files regenerated | 6 failed, 252 passed |
+| C. Checksum leaves out SAFETY_LIMITS | 4 failed, 254 passed |
+| D. Identity reader ignores the CRC | 3 failed, 255 passed |
+| E. Section 19 (I-1 to I-8) deleted from `PROTOCOL.md` | 2 failed, 256 passed |
+| F. The I-5 scenarios deleted from the vectors | 3 failed, 255 passed |
+| G. Spec knock pose moved inside the envelope | generator stops; 6 failed, 252 passed |
 
-## 6. Not tested, and why
+## 7. Not tested, and why
 
 | What | Why |
 |---|---|
-| Anything on hardware: USB CDC on a Pi and an RP2350, the brain-alive line, answer time under load, heartbeat jitter of a Python process, the reflexes themselves | No hardware in this container. **Not tested on hardware** |
-| The behaviour sections of `PROTOCOL.md` (state machine, lease and intent timing, reflex table, command checks) | They are a specification. No controller exists yet; the C++ builder implements them and the checklist in section 16 is how they get tested. Only framing, layout, ranges and the numbers quoted are machine-checked here |
-| A serial device or a TCP socket | `ref_codec.py` does no input or output; `parse_transport_url` only parses. The stream tests feed byte chunks directly |
-| C++ beyond framing | Field packing in C++ is the C++ builder's job; the vectors give the expected bytes |
-| Burst errors | CRC-16 detects every single-bit error and every burst up to 16 bits in the raw frame; one flipped bit on the wire can change more than one raw byte after unstuffing, so detection there is tested (section 3), not proven |
+| Anything on hardware | No hardware in this container. **Not tested on hardware** |
+| The 21 behaviour scenarios (I-1 to I-8 and the revision B rules) | They need the host build, which is not in this package. They are checked for form only. The firmware builder must run them and report each as passed, failed or not run |
+| The behaviour sections of `PROTOCOL.md` (state machine, timers, reflexes, braking, knock) | Specification only; the controller implements them. Only layout, ranges, envelope arithmetic, identity parsing, checksums and the quoted numbers are machine-checked here |
+| Scenario time windows | Worked out by hand from the limits (for example rest to preen_left 460 ms; HALT ramp from 200 mm/s stops in 200 ms after about 27 mm). Not run |
 
-## 7. Dropped or left open
+## 8. What a bench test must confirm
 
-- No separate formal model of the state machine: the state is defined as a priority table over six
-  inputs (section 12), which is small enough to implement directly.
-- The identity memory layout, the brain-alive GPIO pins and the way wheel load is sensed are left
-  open (`PROTOCOL.md` section 17, `SPEC_ISSUES.md`).
-- Wade is recognised but not driven in protocol 1.x.
-- Housekeeping for the project lead: `__pycache__/ref_codec.cpython-313.pyc` was committed before
-  this run and is still tracked by git. `.gitignore` now excludes `__pycache__/`; untrack the file
-  with `git rm --cached robot/protocol/__pycache__/ref_codec.cpython-313.pyc` (not done here, because
-  this builder does not run git commands that change the index).
+These are assumptions in the protocol that only hardware can settle:
+
+1. The envelope is safe on the real neck: no part touches with N1, N2, H1, H2, H3 anywhere inside it,
+   and the tuck, preen and knock paths from rest are clear (week-2 neck rig).
+2. Knock contact shows as a 1 deg lag of N1 behind its command, and the 16.3 % torque cap (0.48 N-m)
+   keeps the tip under 8 N held and 12 N at impact (force plate).
+3. Each cliff sensor gives a reading every 10 ms with at most 5 ms latency, and "no floor" shows as no
+   convergence; edge to brake at most 45 ms.
+4. Braking at 2000 mm/s2 does not pitch the robot onto its bow, and the 200 ms planned-stop ramp
+   feels smooth.
+5. The IMU measures slope well enough that 7 deg for 0.5 s does not fire on normal floors, and that
+   pose pitch is subtracted correctly while standing and tall.
+6. The depth sensor's floor confirmation (two frames, 10 mm or 3 %) is reliable at 250 mm/s.
+7. USB answer time under 20 ms on the Pi, and heartbeat gaps under 80 ms from `bodyd`.
+8. The identity memory reads in the 17.1 layout with CRC-32 (the lead must still approve the layout).
+9. The worst-case sit from tall at 250 mm/s finishes in 1283 ms or less.
+
+## 9. Dropped or left open
+
+- The identity memory records after byte 20, the brain-alive GPIO pins and how wheel load is sensed
+  stay open (`PROTOCOL.md` section 17, `SPEC_ISSUES.md` B-7).
+- Wade is recognised but not driven in protocol 2.x.
+- Files outside this package that must follow are listed in `CHANGES_REVB.md` section 7 (for example
+  `firmware/tools/gen_headers.py`, which still reads keys that moved or were removed).

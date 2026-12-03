@@ -24,7 +24,7 @@ struct BuildConfig {
   bool host_build = false;
   uint8_t reset_reason = 0;  // enum reset_reason
   uint8_t fw_major = 0, fw_minor = 1, fw_patch = 0;
-  uint32_t boot_settle_ms = 50;  // self-test time; must be under boot_max_ms
+  uint32_t boot_settle_ms = 50;  // self-test time; must be under boot_max_ms (host build: host_boot_ms)
 };
 
 // Receives SIM_INPUT payloads (host build only).
@@ -36,10 +36,24 @@ class SimSink {
 
 enum class MotionType : uint8_t { None, Joint, Posture, WheelMove, WheelVel, Knock, DevHip };
 
+// How the wheels stop (PROTOCOL.md 8.1): emergency at the brake rate from the first tick; planned
+// with the brake rate ramped from 0 over planned_stop_ramp_ms; planned slowing at wheel_accel_mm_s2.
+// Settle: the end of a posture change's wheel compensation, at the brake rate but not an emergency stop.
+enum class StopKind : uint8_t { Emergency, Settle, Planned, Slowing };
+
+// A straight-line path of N1..H3 through at most two points (spine-owned postures, knock, return).
+struct NeckPath {
+  bool active = false;
+  uint8_t n = 0, i = 0;
+  uint8_t jmask = 0x1F;       // joints moved (N1..H3; R17 adds T1)
+  int32_t wp[2][6] = {};
+};
+
 struct Motion {
   bool used = false;
   MotionType type = MotionType::None;
   uint8_t cmd_id = 0, cmd_seq = 0;
+  uint32_t order = 0;        // start order (older first when several end in one tick)
   uint8_t mask = 0;          // resources it still owns
   uint8_t lease_mask = 0;    // resources whose lease it needs (R9 applies to these)
   uint8_t flags = 0;
@@ -62,7 +76,15 @@ struct Motion {
   float v_set = 0, w_set = 0;            // WheelVel set-points (centre mm/s, rim mm/s difference)
   float meas_dist = 0, meas_heading = 0, path = 0;
   // Knock
-  uint8_t taps = 0, taps_done = 0;
+  uint8_t taps = 0, taps_done = 0, contacts = 0;
+  int32_t press_to = 0;       // N1 limit of the present press (cdeg)
+  bool contact = false;
+  bool missed = false;        // N1 reached env_n1_max with no contact: no further taps
+  // Wheels: a planned stop in progress; MOTION_END with this reason when the wheels are at rest
+  uint8_t ending = 0;
+  bool capping = false;       // WHEEL_VELOCITY: stopping for the travel cap (I-4)
+  // Spine-owned posture or knock: which pose (0 none)
+  uint8_t owned_pose = 0;
 };
 
 class Controller {
@@ -81,7 +103,12 @@ class Controller {
   // ---- observers (tests, host tools)
   uint8_t state() const { return state_; }
   uint8_t posture() const { return posture_; }
-  uint16_t inhibit() const { return inhibit_; }
+  uint32_t inhibit() const { return inhibit_; }
+  bool reflex_sit_running() const { return sit_.running; }
+  bool emergency_stop_running() const { return estop_wheels_; }
+  bool floor_confirmed() const { return floor_ok_; }
+  float joint_cmd(int j) const { return cmd_[j]; }
+  uint16_t envelope_violation_now() const;  // of the present commanded N1..H3 point
   uint16_t faults() const { return faults_; }
   bool link_up() const { return link_; }
   uint8_t active_mask() const;
@@ -100,9 +127,13 @@ class Controller {
   uint32_t transitions(int from, int to) const { return trans_[from][to]; }
   uint32_t max_tick_us_hint = 0;  // filled by the host program, not by the core
 
-  // JOINT_LIMITS / MOTION_LIMITS payload builders (also used for the CRC).
+  // JOINT_LIMITS / MOTION_LIMITS / SAFETY_LIMITS payload builders (also used for the CRC).
   void joint_limits(uint8_t joint, msg::JointLimits& m) const;
   static void motion_limits(msg::MotionLimits& m);
+  static void safety_limits(msg::SafetyLimits& m);
+  // PROTOCOL.md 8.12, in integers exactly as written: the envelope_violation bits of a point
+  // (N1, N2, H1, H2, H3 in cdeg); 0 = inside.
+  static uint16_t envelope_violation(const int32_t* p);
 
  private:
   // ---- link and commands (controller.cpp)
@@ -113,7 +144,10 @@ class Controller {
   uint8_t check_motion(uint8_t id, const Frame& f, uint16_t* detail);
   void link_lost(uint8_t reason);
   void queue(uint8_t id, uint8_t seq, const uint8_t* payload, size_t n, uint8_t cls);
-  void event(uint8_t ev, uint8_t reason, uint8_t mask, uint8_t cmd_id, uint8_t cmd_seq, int32_t a, int32_t b);
+  void event(uint8_t ev, uint8_t reason, uint8_t mask, uint8_t cmd_id, uint8_t cmd_seq, int32_t a, int32_t b,
+             bool fix_posture = false);
+  void flush_events();
+  void after_command();
   void send_state();
   void send_sensors();
   void fill_status(msg::Status& s) const;
@@ -121,13 +155,19 @@ class Controller {
 
   // ---- safety monitor (safety.cpp)
   void boot_step();
+  void safety_step_early();
   void safety_step();
+  void emit_steps();
+  void note_reason(uint8_t why);
+  void depth_step();
+  bool depth_frame_flat(const DepthFrame& f, uint16_t* flat_ahead) const;
+  bool seated_posture() const;
   void raise_fault(unsigned bit, int joint);
   void clear_faults(uint16_t named, uint16_t* still);
   void restore_power_after_fault();
   void compute_inhibit();
   void compute_posture();
-  void compute_state(uint8_t reason);
+  void compute_state(bool command_caused);
   int32_t cliff_trigger_dmm(int row) const;  // row 0 bow, 1 stern, for the current hip angle
   int32_t pitch_reference() const;
   float hip_mean() const;
@@ -137,7 +177,14 @@ class Controller {
   int alloc_motion();
   void take_over(uint8_t mask);
   void end_resources(int mi, uint8_t mask, uint8_t reason);
+  void finish_wheels(int mi);
   uint8_t abort(uint8_t mask, uint8_t reason, bool revoke = true);
+  void brake(StopKind k);
+  uint16_t check_envelope_cmd(const msg::JointMove& m) const;
+  void path_start(NeckPath& p, const int32_t* to, bool via_approach, uint8_t jmask);
+  bool path_step(NeckPath& p);
+  void start_neck_return(uint8_t jmask);
+  void envelope_guard(const float* prev);
   void expire(int mi, uint8_t mask, uint8_t reason);
   uint16_t start_joint_move(const msg::JointMove& m, uint8_t seq);
   void start_posture(const msg::Posture& m, uint8_t seq);
@@ -147,7 +194,7 @@ class Controller {
   uint16_t start_dev_hip(const msg::DevHipMove& m, uint8_t seq);
   void ramp_wheels(float tv, float td, float accel);
   void reflex(uint8_t why, uint8_t mask, int32_t a, int32_t b);
-  void stop_resource(uint8_t mask, bool hips_hold);
+  void stop_resource(uint8_t mask, uint8_t why);
   void start_reflex_sit(bool backoff_allowed, int backoff_dir);
   void start_neck_rest();
   float plan_joints(uint8_t jmask, const int32_t* target, uint32_t duration_ms, bool rate_override, float rate_cdps);
@@ -214,7 +261,7 @@ class Controller {
   // state
   uint8_t state_ = 0;
   uint8_t posture_ = 5;
-  uint16_t inhibit_ = 0;
+  uint32_t inhibit_ = 0;
   uint16_t faults_ = 0;
   uint8_t fault_joints_ = 0;
   uint8_t last_fault_ = 255, last_reflex_ = 0;
@@ -225,8 +272,32 @@ class Controller {
   uint32_t lowacc_since_ = 0;
   bool lowacc_ = false;
   uint8_t cliff_row_bits_ = 0;  // bit0 bow, bit1 stern
-  uint32_t cliff_since_[4] = {};
-  bool cliff_cond_[4] = {};
+  uint16_t cliff_seq_seen_[4] = {};
+  bool cliff_seq_valid_[4] = {};
+  uint8_t cliff_cls_[4][2] = {};  // last two readings: 0 under, 1 beyond, 2 no reading ([0] newest)
+  uint8_t cliff_n_[4] = {};       // readings seen (up to 2)
+  uint8_t cliff_last_mm_[4] = {};
+  // slope (R24)
+  bool slope_ = false;
+  bool slope_cond_ = false, slope_clear_cond_ = false;
+  uint32_t slope_since_ = 0, slope_clear_since_ = 0;
+  // floor confirmation (PROTOCOL.md 8.5)
+  uint32_t depth_seq_seen_ = 0;
+  struct DepthRec { bool valid = false; bool ok = false; uint32_t captured = 0; uint16_t flat = 0; } depth_rec_[2];
+  bool floor_ok_ = false;
+  uint16_t floor_ahead_mm_ = 65535;
+  bool estop_wheels_ = false;   // an emergency wheel stop is running (C13)
+  StopKind stop_kind_ = StopKind::Emergency;
+  uint32_t stop_t0_ = 0;
+  uint32_t motion_order_ = 0;
+  // events staged in this tick (sent in order by flush_events)
+  struct Staged { msg::Event e; bool fix_posture; };
+  static constexpr unsigned kStage = 24;
+  Staged stage_[kStage];
+  uint8_t nstage_ = 0;
+  int hot_joint_ = -1;
+  int hot_C_ = -128;
+  uint8_t thermal_reported_ = 0;
   bool tilt_ = false;
   uint32_t tilt_since_ = 0, tilt_ok_since_ = 0;
   bool tilt_cond_ = false;
@@ -235,7 +306,8 @@ class Controller {
   uint32_t batt_low_since_ = 0, batt_crit_since_ = 0;
   bool batt_low_cond_ = false, batt_crit_cond_ = false;
   bool bumper_ = false, back_ = false, hatch_ = false;
-  bool tuck_ = false;
+  uint8_t owned_posture_ = 0;   // TUCK, PREEN_LEFT or PREEN_RIGHT once that POSTURE has finished
+  uint8_t owned_path_ = 0;      // the neck is on a spine-owned path (pose value; KNOCK uses 0xFE)
   uint32_t last_hw_motion_ = 0;
   uint32_t silent_since_[kJoints + 2 + 1 + 4] = {};  // servos, wheels, imu, cliffs
   bool silent_[kJoints + 2 + 1 + 4] = {};
@@ -275,6 +347,12 @@ class Controller {
     uint8_t row = 0;
   } sit_;
   bool neck_rest_ = false, neck_rest_pending_ = false;
+  uint8_t neck_rest_mask_ = 0;   // joints the return to rest moves (busy for commands)
+  uint8_t neck_rest_pending_mask_ = 0;
+  NeckPath seq_path_;            // the path of the running spine-owned posture or knock
+  bool knock_soft_ = false;      // N1 torque cap lowered (knock final approach and press)
+  uint8_t takeover_mask_ = 0;    // resources the command being started takes over
+  uint8_t noted_reason_ = 0;     // highest-priority cause since the last state computation (I-1)
   // wheels
   enum class WheelMode : uint8_t { Idle, Brake, Move, Vel, Comp, Backoff };
   WheelMode wmode_ = WheelMode::Idle;
@@ -282,6 +360,7 @@ class Controller {
   float prev_wheel_out_[2] = {};
   float v_c_ = 0, w_c_ = 0;     // commanded centre speed and rim difference (mm/s)
   float odom_x_ = 0, odom_y_ = 0, odom_h_ = 0;  // mm, mm, rad
+  bool comp_out_ = false;        // the last wheel output was posture compensation (not odometry, I-3)
   bool me_cmd_ = false;          // motor enable wanted by the sequencer
   bool rails_cmd_ = false;
   // lights

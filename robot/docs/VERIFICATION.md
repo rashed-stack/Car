@@ -1,6 +1,6 @@
-# Verification
+# Verification (revision B)
 
-Everything below was run in this container (Linux x86-64, Python 3.13.18, standard library only), from `robot/docs/`. No image was produced, so no visual check was needed. Nothing here involves hardware; every robot figure quoted in the documents is a spec estimate, a research-brief figure, or a simulation result, labelled as such. Not tested on hardware.
+Everything below was run in this container (Linux x86-64, Python 3.13, standard library only), from `robot/docs/`, on 2026-12-03, against `design/spec.json` revision B. No image was produced here, so no visual check was needed. Nothing here involves hardware; every robot figure in the documents is a spec estimate, a research-brief figure, a simulation result or a CAD measurement, labelled as such. **Not tested on hardware.**
 
 ## 1. Commands and their real output (trimmed)
 
@@ -18,7 +18,7 @@ contribution at three landed costs matches spec: OK; unverified lines 37/37
 wrote BOM.csv and BOM.md
 ```
 
-These assertions passed. Each of the 37 prototype lines and 10 Wade lines equals quantity times unit price. The lines add to the four spec group totals and to `price.prototype_bom_usd`. The first-unit budget of USD 1,565 equals the total plus 15% (within USD 1). The 17 production lines add to USD 575, and subtotal and ex-works follow. Contribution equals retail less landed less the per-unit costs at all three freight cases.
+Exit code 0. Revision B changed part masses but no price line, so the totals are the same as revision A's. The long-lead text in `bom.py` was updated: the hub motor mass is now the listed 260 g in the spec, and two notes were added (the split camera module and the silicone bill-tip cap).
 
 ### `python3 gen_risks.py`
 
@@ -26,64 +26,79 @@ These assertions passed. Each of the 37 prototype lines and 10 Wade lines equals
 wrote RISKS.md with 19 risks
 ```
 
+Exit code 0. The simulation notes under the table were rewritten from the revision B simulation report. Two spec risk texts still quote revision A figures (18.7 J; 2.66 kg). The script copies them as written, adds the revision B figure in brackets (18.4 J; 2.64 kg), and fails if either phrase disappears from the spec ([SPEC_ISSUES.md](SPEC_ISSUES.md), items 14 and 15).
+
 ### `python3 check_docs.py`
 
-```
-spec numbers indexed: 554; source numbers: 991; derived: 21
-...
-TOTAL figures: 412  spec 356  source 55  derived 1  spec/source 0  FAIL 0
-labelled key figures checked against named spec fields: 28, mismatches 0
-RESULT: PASS
-```
-
-What the per-document lines mean is in the README's description of `check_docs.py`. On the first run it reported 1 figure failure, 6 text failures and 8 key-figure mismatches. The fixes:
-
-- The million-unit range "USD 0.5M-3M" was read as 500,000. The parser was fixed, because the sources use the same short form.
-- The model-identifier test matched the research brief's file name `04-claude-integration.md` inside links. Link targets are now ignored.
-- Eight key-figure mismatches were all false positives of loose patterns. Examples: "section 3.3 What" read as 3.3 Wh; "hard cap | 2,540 g" across a table cell; "contribution only at USD 1,499". The patterns were tightened.
-- Allowed values were added only where the spec itself states them: the Wade kit's USD 1,250, USD 2,000 and USD 850, the USD 1,299 cost-down price, and the open decision's USD 1,399.
-
-No document figure was changed to make the check pass. After this file was written, the checker flagged the deliberate errors quoted in the negative test below. VERIFICATION.md is therefore excluded from the figure and key-figure scans; its links and text are still checked. The final run printed `RESULT: PASS` with exit code 0.
-
-### Negative test of the checker
-
-A scratch file (outside this directory) with deliberate errors: design mass 2,610 g, hard cap 2,900 g, mixed-use runtime 5.1 h, retail USD 1,599, 61 Wh, contribution USD 480, brake margin 3.4, USD 12,345, a link to `../nowhere/`, and a model name. Output:
+First run against revision B, before any document was changed:
 
 ```
-labelled key figures checked against named spec fields: 7, mismatches 7
-FAIL figure: BAD.md: price 12345  in 'USD 12,345'
-FAIL link: BAD.md: ../nowhere/file.md
-FAIL text: BAD.md:2: model identifier: ...
+TOTAL figures: 412  spec 351  source 57  derived 0  spec/source 0  FAIL 4
+labelled key figures checked against named spec fields: 28, mismatches 2
+FAIL key figure: PRD.md: 'design mass of ... g' not in [2505, 2640]
+FAIL key figure: SAFETY_AND_COMPLIANCE.md: 'Brake margin against pitching over | ...' not in [2.38, 2.5]
 RESULT: FAIL
 ```
 
-All 7 labelled errors, the unknown price, the bad link and the model name were caught. **The broad figure scan is weak.** Three errors were not flagged by it, because the same number occurs somewhere among the 554 spec and 991 source numbers or after a g/kg conversion: 2,610 g (matches the 2.61 price multiple read as kg), 3,333 g and 0.777 N-m. The labelled key-figure check is the strong one. The broad scan only catches numbers that occur nowhere in the sources.
+(The four figure failures were the revision A design mass in COMPETITIVE, GLOSSARY and PRD.) That first run missed most stale speeds and heights: the broad scan accepts any number found anywhere in the spec, and revision B keeps revision A's speeds as comparison figures. So the labelled checks were extended (section 2), and every document was read end to end.
 
-### Table and header checks (one-off script, not kept)
-
-- Every Markdown table row has the same number of cells as its header: 0 mismatches in 15 files.
-- Each of the 13 documents contains "What this means for you" once.
-
-### Size
+Final run, after the documents were corrected:
 
 ```
-du -sh robot/docs  ->  220K   (largest file BUILD_GUIDE.md, 20 kB)
+spec numbers indexed: 653; source numbers: 1043; derived: 20
+...
+TOTAL figures: 573  spec 518  source 55  derived 0  spec/source 0  FAIL 0
+labelled key figures checked against named spec fields: 90, mismatches 0
+RESULT: PASS
 ```
 
-## 2. What passed
+Exit code 0. `python3 bom.py --check` also passes.
 
-- All `bom.py` assertions: totals equal the spec totals.
-- `check_docs.py`: 412 figures found (356 in spec.json, 55 only in the briefs, MASTER_SPEC or the sim report, 1 derived, 0 unmatched). 28 labelled key figures match their named spec fields. All relative links resolve or point to sibling builders' directories. No model identifiers. Every legal date line in the four checked documents carries "confirm with counsel".
+## 2. Changes to `check_docs.py`
 
-## 3. What was not checked, and why
+Rules that quoted a revision A number, updated from the spec:
 
-- **Figures in table cells without a unit or "USD" prefix** are not extracted. Examples: the unit-economics table in BUSINESS.md, and the founders'-batch revenue and cash figures. Those were computed by hand from spec values. `check_docs.py` holds the same arithmetic in its `DERIVED` table, but cannot tie a bare table number to it.
-- **Prose claims** (who does what, what a rule says) are checked only by reading against the sources while writing. No script checks them.
-- **Legal dates and costs** are copied from research brief 05, which itself could not open most legal texts. They carry "confirm with counsel" and the brief's markers. Nothing legal was verified here; this is not legal advice.
-- **Competitor prices and dates** are copied from briefs 01 and 06, with their markers. Nothing was re-checked online.
-- **Sibling directories.** `firmware/` did not exist when the checks ran; links to it are accepted as sibling links. Their contents are not described, by design.
-- **The ordering plan, the first-power-on order and the "decide by" dates** are this document set's recommendations, derived from the spec's plan. They are labelled as such and are not spec facts.
+| Rule | Revision A | Revision B |
+|---|---|---|
+| Brake margin label | allowed the spec value or 2.5 (the revision A simulation's step-brake figure) | allowed `stability.brake_margin` (2.38) or `stability.brake_margin_min_rule` (2.0) only |
+| Derived-value table | held "2 x (260 - 250) g", the revision A wheel-motor mass gap | removed: the spec now uses 260 g, so the gap no longer exists |
+| Contribution label | allowed the hand-typed 437 / 373 / 276 for USD 1,399 | reads `price.contribution_usd_at_1399` (same numbers, now in the spec) |
 
-## 4. What was dropped
+New labelled checks added for revision B (each must equal its named spec field; none loosens anything): floor-confirmed and top speed (`speed_floor_confirmed_m_s`), reverse speed (`reverse_m_s`), turn rate (`yaw_rate_deg_s`), hip speed (`joint_speed_deg_s.hips` and the two posture rates), knock held and impact force (limits and the simulated figures stored in the spec), slope rule (`slope.stop_and_sit_deg`), and Wade mass with the duck (design, roll-up and hard cap). No rule was removed or loosened. No document figure was changed to make a check pass; where a sentence quotes a revision A figure on purpose (the history in SPEC_ISSUES.md, comparisons in FOUNDER_DECISIONS.md and SAFETY_AND_COMPLIANCE.md), it was worded so that a labelled check does not mistake it for a current value, and it says "revision A" or "was".
 
-Nothing from the brief's list of 13 documents was dropped. Every hand-written document copies some spec figures, so after any change to `spec.json` the documents need a manual pass guided by `check_docs.py`.
+### Negative test of the new checks
+
+A scratch copy of the checker, in a folder outside this directory, with one file of revision A figures (top speed 0.35 m/s, 0.35 m/s where the depth sensor confirms floor, reverse 0.10 m/s, turn 90 deg/s, hip 90 deg/s, knock 9.1 N held and 31 N impact, slope rule 5 degrees, Wade mass 2.66 kg, brake margin 2.5, design mass 2,540 g):
+
+```
+labelled key figures checked against named spec fields: 11, mismatches 11
+...
+RESULT: FAIL
+```
+
+All 11 were caught. The revision A negative test (design mass, hard cap, runtime, retail, battery, contribution, brake margin, unknown price, bad link, model name) still applies; its rules were not changed except as listed above. **The broad figure scan is still weak**: it accepts any number that appears anywhere in the spec or the sources, and revision B keeps several revision A figures for comparison. The labelled checks and the manual read are what catch stale values.
+
+### Scratch scan for revision A phrases (one-off script, not kept)
+
+A list of revision A figures and words (2,540 g, 2.66 kg, 0.35 m/s, 0.10 m/s, 90 deg/s, 332 mm, 286 mm, 2.99, 18.7 J, 22.3 degrees, blade, waddle, 9.1 N, 18-31 N, CRC-16, "input e-fuse" and others) was searched in every document. Every remaining hit was read: each is either a deliberate comparison labelled "revision A" or "was", a spec text quoted with its correction, the brain-to-spine link's own CRC-16 (which revision B keeps), or an unrelated number (for example the brief 05 2.5 price floor).
+
+## 3. One-off checks (scripts not kept)
+
+- Every Markdown table row has the same number of cells as its header: 0 mismatches.
+- Each of the 14 founder documents (the 13 before plus STATUS.md) contains "What this means for you" exactly once.
+- No model tier name or model identifier appears in any document (the only hits for the search are research-brief file names inside links, which the checker ignores).
+- Size: the folder is 304 kB; the largest file is BUILD_GUIDE.md at 28.7 kB.
+
+## 4. Where the STATUS.md figures come from
+
+STATUS.md quotes each package's latest result as that package states it. The figures for design, cad, drawings and sim are from their revision B runs (cad: 23 pass, 1 warning, 0 fail; heights 308.8 / 315.6 / 318.1 mm; drawings: 141 passed; sim: 22 tests passed, 89 claims with 60 agree). Protocol, firmware, brain, persona and integration were being updated at the same time; their lines say "as of this writing" and were read from their own README, VERIFICATION or progress files late on 2026-12-03. The character's unseen-test score, 145 of 216 scenario-trials (67 percent) on set r7, is from persona/README.md.
+
+## 5. What was not checked, and why
+
+- **Figures in table cells without a unit or "USD" prefix** are not extracted (for example the unit-economics table in BUSINESS.md). They were checked by hand against the spec.
+- **Prose claims** (who does what, what a rule says) are checked only by reading against the spec, CHANGES.md and the sibling packages. No script checks them.
+- **Decide-by dates for decisions 13-18** are our reading of the twelve-week plan; the spec gives none ([SPEC_ISSUES.md](SPEC_ISSUES.md), item 20).
+- **The week-2 neck rig pass rule** and the other bench-test pass rules in BUILD_GUIDE.md section 6.1 are our proposals where the spec gives no rule (item 21).
+- **Legal dates and costs** are copied from research brief 05 and carry "confirm with counsel". Not legal advice.
+- **Sibling packages being updated in parallel** (protocol, firmware, brain, persona, integration) were not re-run here.
+- **Hardware.** Nothing. The assumptions a bench must confirm are listed in SAFETY_AND_COMPLIANCE.md section A7 and BUILD_GUIDE.md section 6.1.

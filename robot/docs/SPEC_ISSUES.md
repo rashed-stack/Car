@@ -2,26 +2,58 @@
 
 Each item: what the sources say, the evidence, and what these documents did instead. Nothing in `design/` was edited.
 
-1. **Open decisions have no dates or owners.** `spec.json` `open_decisions` is a list of plain strings. The task asks for "what happens if it is not decided by its date". Used: dates read from the twelve-week plan (`plan.weeks`) and the decision text itself (e.g. "Decide in month 4", "in week 1", "before leg hardware is built", "before anything is printed"). Each date in FOUNDER_DECISIONS.md is marked as read from the plan.
+## Revision A entries and what revision B did with them
 
-2. **Legs in public: two rules conflict.** `open_decisions[0]` and `mobility.week_12_video` treat the week-12 film, with Wade walking in simulation and a leg on the rig, as a candidate "first public proof". `undercarriages.wade.cost` (MASTER_SPEC 9.9) says "legs are not mentioned in public until gate GL5 is passed". Used: both quoted; the founder decides (FOUNDER_DECISIONS.md item 1). WEEK_12_FILM.md marks the leg segment "internal unless the founder decides otherwise".
+Status refers to the rows of [design/rev-b/CHANGES.md](../design/rev-b/CHANGES.md).
 
-3. **Wheel motor figures.** Spec: rated 0.2 N-m, stall 0.25 N-m (placeholder), 250 g. Research brief 06 (listings): 0.25 N-m rated, 0.85 N-m locked-rotor, about 260 g; noise up to 48 dB(A) against the 35 dB(A) gate; supply range conflicts (11-22 V or 9-28 V). Used: spec figures in all budgets; brief 06 quoted beside them; noise and the low-voltage test added to the gate G0 checklist in BUILD_GUIDE.md as brief 06 suggests.
+1. **Open decisions have no dates or owners.** **Resolved in revision B, row D7e:** every open decision now ends with a decide-by date and "Owner: founder". FOUNDER_DECISIONS.md uses the spec's dates. *Revision A text:* `spec.json` `open_decisions` was a list of plain strings; dates were read from the twelve-week plan.
 
-4. **Desk-edge margin at 0.35 m/s.** Spec stop distance 37.6 mm against a 40 mm sensor lead (2.4 mm margin). Simulation: 0.7 mm. Used: day-one default stays 0.20 m/s; 0.35 m/s only where the depth sensor confirms 300 mm of floor (spec rule), and the sim finding listed in SAFETY_AND_COMPLIANCE.md and RISKS.md.
+2. **Legs in public: two rules conflicted.** **Resolved in revision B, row AF13:** the stricter rule takes precedence. Legs are not mentioned in public until gate GL5; the leg segment of the week-12 film stays internal unless the founder decides open decision 1 otherwise. "Waddles" was also removed from the film list. FOUNDER_DECISIONS.md (decision 1), WEEK_12_FILM.md and BUILD_GUIDE.md section 8 follow this. *Revision A text:* `open_decisions[0]` and `mobility.week_12_video` offered the leg film as public proof while MASTER_SPEC 9.9 said legs are not mentioned in public until GL5.
 
-5. **Knock force.** Spec `contact_forces_N`: 8 N at the bill tip. Simulation: 9.1 N steady but 18-31 N peak at impact, because a torque cap does not bound an impact. Used: 8 N quoted as the spec's steady figure, the sim peak quoted beside it, and a force-plate measurement added to the safety checks.
+3. **Wheel motor figures.** **Resolved in revision B, row D6:** the spec now records the brief 06 listing figures beside its assumed ones, uses the listed 260 g in the mass roll-up, keeps the conservative torque assumptions (0.2 N-m rated, 0.25 N-m placeholder) until gate G0, and adds to the gate a run without the 18 V boost at 9.0, 10.8 and 12.6 V and a noise test (at most 35 dB(A) at 1 m at 0.20 m/s). The supply-range conflict between listings stays open until the bench. *Revision A text:* spec 250 g and assumed torque; brief 06 listings 0.25 N-m rated, 0.85 N-m locked-rotor, about 260 g, up to 48 dB(A).
 
-6. **Brake margin.** Spec 2.99 (pitch-over 5.98 m/s2 / brake 2.0 m/s2). Simulation: 2.5 when the brake is applied as a step. Used: both quoted; the sim's ramp recommendation added to the first-motion checks.
+4. **Desk-edge margin at the old floor-confirmed speed.** **Resolved in revision B, rows D1a-D1f** (cliff timing stated, margin rules added, floor-confirmed cap 0.35 -> 0.25 m/s, reverse 0.10 -> 0.05 m/s, floor-confirmation rule defined) **and AF1** (turn rate 90 -> 65 deg/s). Simulated worst cases are in SAFETY_AND_COMPLIANCE.md section A6. *Revision A text:* spec stop distance 37.6 mm against a 40 mm sensor lead at the 0.35 m/s cap, which applied only while the depth sensor confirmed floor; the simulation left 0.7 mm.
 
-7. **Gateway running cost is missing.** `open_decisions[6]` calls the gateway "the only recurring cost we would carry", but no figure is given anywhere in the spec or briefs. Used: "not given in the sources" in FOUNDER_DECISIONS.md and BUSINESS.md.
+5. **Knock force.** **Resolved in revision B, rows D2a, D2b and D2c:** separate limits, 8 N held and 12 N at impact; slow last 10 mm; silicone cap on the bill tip; a numeric surface rule. *Revision A text:* one 8 N figure; the simulation found 9.1 N steady and an 18-31 N peak on contact.
 
-8. **Trademark search, counsel and workstation costs are missing.** Needed for decisions 2, 9 and 10. Used: "not in our sources; get a quote".
+6. **Brake margin.** **Resolved in revision B, rows D3a and D3b:** the spec now states the step-brake margin (2.38, rule at least 2.0), keeps the quasi-static figure separately, caps braking at 2.0 m/s2 on every path and ramps planned stops over 0.2 s. *Revision A text:* spec 2.99 quasi-static only; simulation 2.5 for a step.
 
-9. **Model identifiers in the spec and briefs.** The spec and briefs name specific model tiers and versions (e.g. in `brain.model_routing`, `plan.weeks`). The document rules forbid model identifiers in these files. Used: "the small fast model" and "a larger model" in every document.
+7. **Gateway running cost is missing.** **Not resolved; deferred in revision B, row AF13c:** no source gives a figure; the founder must get quotes. FOUNDER_DECISIONS.md (decision 7) and BUSINESS.md still say "not given in the sources".
 
-10. **Gulf certification figure.** Brief 05 gives USD 8,000-20,000 for three Gulf countries in its headline and USD 1,000-3,000 per country in section 2.4, and flags the mismatch itself. Used: both, with the brief's own note.
+8. **Trademark search, counsel and workstation costs are missing.** **Not resolved; deferred in revision B, row AF13c:** not in any source; get quotes. Still "not in our sources; get a quote" in decisions 2, 9 and 10.
 
-11. **Founders' batch inventory cash is not stated.** The spec gives landed cost per unit and the batch size (200-300) but no cash figure. Used: the product, computed in BUSINESS.md by `check_docs.py`'s derived-value table and labelled as arithmetic on spec estimates.
+9. **Model identifiers in the spec and briefs.** **Resolved in revision B, row D7f:** the spec now says "the small fast model", "the mid-size model" and so on. The research briefs still name model tiers; these documents do not quote them.
 
-12. **Spec `price.contribution_usd` for USD 1,399 is not given.** Decision 3 offers USD 1,399 but the spec computes contribution only at USD 1,499. Used: computed in BUSINESS.md with the same per-unit costs and labelled as derived.
+10. **Gulf certification figure.** **Not resolved; deferred in revision B, row AF13c:** it is an inconsistency inside research brief 05, not the spec. SAFETY_AND_COMPLIANCE.md B1 still quotes both figures with the brief's own note.
+
+11. **Founders' batch inventory cash was not stated.** **Resolved in revision B, row D7e:** `price.founders_batch_inventory_cash_usd` (landed cost x 200 and x 300). The figures equal our earlier arithmetic; BUSINESS.md now cites the spec.
+
+12. **Contribution at USD 1,399 was not given.** **Resolved in revision B, row D7e:** `price.contribution_usd_at_1399` (437 / 373 / 276). The figures equal our earlier arithmetic; BUSINESS.md and FOUNDER_DECISIONS.md now cite the spec.
+
+## Revision B
+
+New issues found while bringing the documents up to revision B. In each case the documents use the safer or the more specific reading.
+
+13. **Turn rate in the day-one list.** `mobility.day_one[1]` still lets the robot turn on the spot at up to 90 degrees a second, while `safety_limits.wheels.yaw_rate_deg_s` is 65 (row AF1) and `decision_log[7]` says 65. Used: 65 deg/s everywhere (the limit the spine enforces).
+
+14. **Wade mass in three spec texts.** `open_decisions[4]` ("accept 2.66 kg"), `risks[13].why` ("the kit is 2.66 kg") and `decision_log[13].why` still quote the revision A figure; `undercarriages.wade.mass_g.design_mass_with_duck` is 2640 (row M22). Used: 2,640 g. `gen_risks.py` copies the risk text as written and adds the revision B figure in brackets; it fails if the spec text changes, so the note cannot outlive a fix.
+
+15. **Fall energy in the risk list.** `risks[5]` says "18.7 J from 0.75 m"; `stability.fall_energy_from_0.75m_desk_J` is 18.4 (row M23). Used: 18.4 J; RISKS.md annotates as in item 14.
+
+16. **Waddle and bank in the week plan.** `plan.weeks[6].body` still lists a "waddle and bank generator" in week 7, while row D7g defers waddle and bank (no protocol message; margins not checked with it running) and `mobility.day_one[1]` marks it deferred. Used: deferred; BUILD_GUIDE.md week 7 says so.
+
+17. **Head size in the links table.** `links` (Head) and MASTER_SPEC's link table still say "120 x 98 x 84, plus 40 bill"; the revision B head is 130 x 98 x 88 (row M4; CAD). Used: 130 x 98 x 88 mm in BUILD_GUIDE.md.
+
+18. **Crest wording in the demonstration script.** `demonstrations[2].script` and the BOM line "shutter blade" still speak of a blade closing over the camera; row AF8 says the camera is covered by the shutter slide. Used: "the shutter closes" in WEEK_12_FILM.md and PRD.md. The BOM line keeps the spec's item name.
+
+19. **Dock ramp in MASTER_SPEC prose.** MASTER_SPEC section 10 still says the pad rim has "a 12 degree ramp"; `dock.size_mm.rim_ramp_deg` is 16 (row M26). These documents do not quote the ramp; if quoted, use 16.
+
+20. **The new revision B decisions have no decide-by dates in the spec.** Revision B asks the founder to approve the keel connector layout (`keel_interface.connector_layout.status`), to accept neck and head moves in normal use (row AF2), to choose six or twelve skills (`brain.skills[3]`, row AF13b) and to confirm CRC-32 (row AF3), but these are not in `open_decisions`, so they carry no date. Used: dates read from the twelve-week plan, marked "ours" in FOUNDER_DECISIONS.md (decisions 13-18).
+
+21. **The week-2 neck rig has no pass rule in the spec.** `safety_limits.neck_head_keepout` says the envelope is to be confirmed "on the week-2 neck rig", and `plan.weeks[1]` names the rig, but no pass rule or method is given. Used: BUILD_GUIDE.md section 6.1 proposes one (drive the real neck slowly along the edges of the range with contact paint or a feeler; no contact allowed; shrink the range, never widen it, on a fail). It is our proposal, not a spec figure.
+
+22. **Tall pose has no margin.** Hip 33 degrees is exactly the clamp (35 less 2); CHANGES.md lists it as not resolved. Used: stated as such in BUILD_GUIDE.md section 6; no figure changed.
+
+23. **Wade walking-carriage heights.** `undercarriages.wade.envelope_with_duck_mm` keeps revision A's 406 / 392 mm because the Wade CAD was not rebuilt in revision B. These documents do not quote them. The CAD package rebuilt the Wade model in this round (ready stance 464.8 mm, spec 465); the walking-carriage heights are still to be recomputed by the CAD builder.
+
+24. **Checker rule added for revision B.** Not a spec issue, recorded for traceability: `check_docs.py` had two rules that quoted revision A numbers (an allowance of 2.5 for the brake margin, taken from the revision A simulation, and a derived 20 g wheel-motor difference against the old 250 g). Both now follow the spec. Ten labelled revision B checks were added (top speed, reverse, turn rate, hip speed, knock held and impact, slope rule, Wade mass); see VERIFICATION.md.

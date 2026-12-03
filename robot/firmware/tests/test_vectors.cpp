@@ -85,7 +85,7 @@ TEST(k2_frame_vectors_encode_and_decode) {
     CHECK(typed_roundtrip(v.id, f.payload, f.payload_len));
   }
   fprintf(stderr, "  %d frame vectors\n", n);
-  CHECK_EQ(n, 116);
+  CHECK_EQ(n, 143);  // vectors.json counts.frame (protocol 2.0; revision A had 116)
 }
 
 TEST(k3_error_vectors_rejected_with_named_error) {
@@ -206,7 +206,7 @@ TEST(k5_range_vectors_refused_with_detail) {
     CHECK_EQ(ack->f("detail"), v.expect_detail);
     CHECK_EQ(ack->seq, v.seq);
   }
-  CHECK_EQ(n, 14);
+  CHECK_EQ(n, 19);  // vectors.json counts.range (protocol 2.0; revision A had 14)
 }
 
 TEST(k6_receive_buffer_bounded_one_oversize) {
@@ -230,11 +230,11 @@ TEST(k6_receive_buffer_bounded_one_oversize) {
 
 TEST(k8_limits_crc32) {
   t::Rig g("glide");
-  CHECK_EQ(g.c.limits_crc(), 0x9BA889B9u);
+  CHECK_EQ(g.c.limits_crc(), 0xCC2DDD83u);  // PROTOCOL.md 9.3, 308 bytes (revision A: 0x9BA889B9)
   CHECK_EQ(g.c.limits_crc(), lim::kExpectedCrcGlide);
   for (const char* b : {"none", "unknown", "wade"}) {
     t::Rig r(b);
-    CHECK_EQ(r.c.limits_crc(), 0x76DA83ABu);
+    CHECK_EQ(r.c.limits_crc(), 0x44414F60u);  // revision A: 0x76DA83AB
     CHECK_EQ(r.c.limits_crc(), lim::kExpectedCrcNoHips);
   }
 }
@@ -244,17 +244,20 @@ TEST(s5_limit_readback_equals_vectors) {
   r.boot();
   int n = 0;
   for (const Vec& v : kVectors) {
-    if (v.kind != 0 || (v.id != ID_JOINT_LIMITS && v.id != ID_MOTION_LIMITS)) continue;
+    if (v.kind != 0 || (v.id != ID_JOINT_LIMITS && v.id != ID_MOTION_LIMITS && v.id != ID_SAFETY_LIMITS)) continue;
     if (v.id == ID_JOINT_LIMITS && !strstr(v.name, "glide")) continue;
     if (v.id == ID_MOTION_LIMITS && strcmp(v.name, "motion_limits") != 0) continue;  // layout-only vectors
+    if (v.id == ID_SAFETY_LIMITS && strcmp(v.name, "safety_limits") != 0) continue;
     ++n;
     r.clear();
     if (v.id == ID_JOINT_LIMITS) {
       GetJointLimits g;
       g.joint = (uint8_t)v.vals[0];
       r.cmd(g);
-    } else {
+    } else if (v.id == ID_MOTION_LIMITS) {
       r.cmd(GetMotionLimits());
+    } else {
+      r.cmd(GetSafetyLimits());  // revision B: the safety block read back (PROTOCOL.md 8.11)
     }
     const t::Rx* resp = r.last(v.id);
     REQUIRE(resp);
@@ -263,7 +266,7 @@ TEST(s5_limit_readback_equals_vectors) {
     CHECK(same);
   }
   fprintf(stderr, "  %d limit vectors compared\n", n);
-  CHECK(n >= 2);
+  CHECK(n >= 3);
 }
 
 TEST(k1_catalogue_matches_generated_layout) {
@@ -281,5 +284,111 @@ TEST(k1_catalogue_matches_generated_layout) {
     CHECK(m.payload_max <= kMaxPayload);
     CHECK((m.id < 0x80) == (m.dir == Dir::BrainToSpine));
   }
-  CHECK_EQ(kNumMessages, 27);
+  CHECK_EQ(kNumMessages, 29);  // + GET_SAFETY_LIMITS 0x06 and SAFETY_LIMITS 0x85 (revision A: 27)
+}
+
+// ---------------------------------------------------------------- K9: neck and head envelope
+// Every `envelope` vector: the integer test of PROTOCOL.md 8.12 bit for bit; and for the command
+// vectors, check C14 end to end: the joints are first put at `current_cdeg` (with the jumper, as only
+// a spine-owned posture gets there otherwise), motions are left running toward `ends_cdeg`, the jumper
+// is set as the vector says, and the JOINT_MOVE is sent.
+TEST(k9_envelope_vectors) {
+  int n = 0, ncmd = 0;
+  for (const EnvVec& v : kEnvVectors) {
+    ++n;
+    uint16_t got = Controller::envelope_violation(v.point);
+    if (got != v.violation) fprintf(stderr, "  %s: violation %u want %u\n", v.name, got, v.violation);
+    CHECK_EQ(got, v.violation);
+    if (!v.has_cmd) continue;
+    ++ncmd;
+    t::Rig r("glide", true);
+    r.boot();
+    REQUIRE(r.hello() == result::OK);
+    REQUIRE(r.lease(0x3F, 2000) == result::OK);
+    auto run = [&](int ms) {
+      for (int i = 0; i < ms / 5; ++i) {
+        if (i % 20 == 0) { Renew rn; rn.mask = 0x3F; rn.ttl_ms = 250; r.post(rn); }
+        r.tick();
+      }
+    };
+    JointMove a;
+    a.mask = 0x1F;
+    a.ttl_ms = 250;
+    for (int j = 0; j < 5; ++j) a.target_cdeg[j] = (int16_t)v.current[j];
+    REQUIRE(r.cmd(a) == result::OK);
+    run(800);
+    uint8_t moving = 0;
+    JointMove b;
+    b.ttl_ms = 250;
+    b.duration_ms = 10000;  // the longest the field allows: still running when the vector command comes
+    for (int j = 0; j < 5; ++j)
+      if (v.ends[j] != v.current[j]) { moving |= (uint8_t)(1u << j); b.target_cdeg[j] = (int16_t)v.ends[j]; }
+    if (moving) { b.mask = moving; REQUIRE(r.cmd(b) == result::OK); run(20); }
+    r.hal.set_dev_jumper(v.jumper);
+    r.tick();
+    JointMove c;
+    c.mask = v.mask;
+    c.flags = v.flags;
+    c.duration_ms = v.duration_ms;
+    c.ttl_ms = v.ttl_ms;
+    for (int j = 0; j < 6; ++j) c.target_cdeg[j] = v.target[j];
+    int det = -1;
+    int res = r.cmd(c, &det);
+    if (res != v.expect_result || det != v.expect_detail)
+      fprintf(stderr, "  %s: result %d detail %d, want %d %d\n", v.name, res, det, v.expect_result, v.expect_detail);
+    CHECK_EQ(res, v.expect_result);
+    CHECK_EQ(det, v.expect_detail);
+  }
+  fprintf(stderr, "  %d envelope vectors, %d through check C14\n", n, ncmd);
+  CHECK_EQ(n, 35);  // vectors.json counts.envelope
+}
+
+// ---------------------------------------------------------------- K10: identity memory (CRC-32)
+TEST(k10_identity_vectors) {
+  int n = 0;
+  for (const IdVec& v : kIdVectors) {
+    ++n;
+    Identity id;
+    parse_identity(v.present, v.answered ? v.img : nullptr, v.answered ? v.n : 0, id);
+    bool ok = id.status == v.status && id.body_type == v.body_type && id.hw_rev == v.hw_rev &&
+              memcmp(id.serial, v.serial, 8) == 0;
+    if (!ok) fprintf(stderr, "  %s: status %u type %u rev %u\n", v.name, id.status, id.body_type, id.hw_rev);
+    CHECK(ok);
+    // and end to end: the image in the simulated memory and the pin as the vector says; HELLO_ACK
+    // reports what the parser found, and BODY_UNKNOWN follows the status (R20).
+    risha::SimHal h(v.present ? "glide" : "none");
+    h.id_len = v.answered ? (int)v.n : -1;
+    for (unsigned i = 0; i < v.n && i < sizeof(h.id_image); ++i) h.id_image[i] = v.img ? v.img[i] : 0;
+    Controller* cc = new Controller();
+    BuildConfig cfg;
+    cfg.dev_build = cfg.host_build = true;
+    cc->begin(&h, cfg, &h);
+    for (int i = 0; i < 100 && cc->state() == state::BOOT; ++i) { h.advance(5); cc->tick(); }
+    Hello hl;
+    hl.proto_major = kProtoMajor;
+    uint8_t pl[kMaxPayload], f[kMaxWireFrame];
+    size_t fl = encode_frame(ID_HELLO, 1, pl, pack(hl, pl), f);
+    cc->rx(f, fl);
+    h.advance(5);
+    cc->tick();
+    FrameReader rd(true, Dir::SpineToBrain);
+    uint8_t out[kMaxWireFrame];
+    size_t on;
+    bool seen = false;
+    while ((on = cc->tx_pop(out, sizeof(out))) > 0)
+      for (size_t i = 0; i < on; ++i)
+        if (rd.push(out[i]) && rd.frame().error == FrameError::None && rd.frame().id == ID_HELLO_ACK) {
+          HelloAck ha;
+          unpack(rd.frame().payload, rd.frame().payload_len, ha);
+          seen = true;
+          CHECK_EQ(ha.identity_status, v.status);
+          CHECK_EQ(ha.body_type, v.body_type);
+          CHECK_EQ(ha.body_hw_rev, v.hw_rev);
+          CHECK(memcmp(ha.body_serial, v.serial, 8) == 0);
+        }
+    CHECK(seen);
+    CHECK_EQ(((cc->inhibit() >> inhibit::BODY_UNKNOWN) & 1), v.status != identity_status::OK ? 1 : 0);
+    delete cc;
+  }
+  CHECK_EQ(n, 11);  // vectors.json counts.identity
 }
