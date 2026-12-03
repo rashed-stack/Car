@@ -109,7 +109,7 @@ def clip_threshold():
 
 def clip_cliff():
     rec = Recorder(MEDIA / "desk_edge_stop.mp4", distance=0.85, azimuth=35, elevation=-18, lookat=[0.24, 0, 0.06], track=False)
-    E.cliff_run(0.35, "stand", 0, False, record=rec)
+    E.cliff_run(0.20, "stand", 0, False, record=rec)
     s = rec.cam.sim
     for _ in range(int(0.8 / s.dt)):
         s.step(); rec(s)

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ORDER = ["sit_stand", "glide_020", "glide_035", "turn", "brake", "thresholds", "tilt", "cliff", "neck_while_gliding", "knock",
+ORDER = ["sit_stand", "glide_020", "glide_025", "turn", "brake", "thresholds", "tilt", "cliff", "spin_edge", "neck_while_gliding", "knock",
          "static_torques", "wade_ready", "wade_squat_double", "wade_squat_rig", "wade_tilt"]
 
 

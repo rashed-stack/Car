@@ -61,6 +61,11 @@ ASSUMED = {
     "sole_friction": 0.8,               # Wade TPU sole (estimate; training randomises 0.5-1.0)
     "contact_solref": (0.005, 1.0),     # contact time constant 5 ms, critically damped
     "bill_solref": (0.010, 1.0),        # softer: TPU 95A tip (estimate)
+    # Revision B knock: physical tip stiffness estimates (order of magnitude; E x contact patch / depth).  The knock experiment sets
+    # the bill contact's time constant from these and the effective mass at the tip.
+    "tip_stiffness_tpu95a_N_m": 1.0e6,  # TPU 95A (E about 25 MPa), 6 x 20 mm patch, 3 mm deep (estimate)
+    "tip_stiffness_soft_cap_N_m": 3.0e4,  # silicone cap Shore 30A (E about 1 MPa), 6 x 20 mm patch, 4 mm thick (estimate)
+    "tip_dampratio": 0.5,               # lossy elastomer (estimate)
     "timestep_s": 0.001,
 }
 
@@ -380,7 +385,9 @@ class Builder:
         n1, n2, wr = o("N1"), o("N2"), o("H1")
         n1_ref = -math.degrees(math.atan2(n1[0] - n2[0], n2[2] - n1[2]))
         n2_ref = math.degrees(math.atan2(wr[0] - n2[0], wr[2] - n2[2])) - n1_ref
-        assert abs(n1_ref + 15) < 0.5 and abs(n2_ref - 30) < 0.5, (n1_ref, n2_ref)
+        # revision B: compare with the neutral S-pose stated in the joint table ('neutral S-pose is -13.3')
+        stated = [float(re.search(r"neutral S-pose is ([-+\d.]+)", J[k]["zero"]).group(1)) for k in ("N1", "N2")]
+        assert abs(n1_ref - stated[0]) < 0.5 and abs(n2_ref - stated[1]) < 0.5, (n1_ref, n2_ref, stated)
         self.ref = {"N1": n1_ref, "N2": n2_ref, "H1": 0.0, "H2": 0.0, "H3": 0.0, "T1": 0.0}
         crest_up = max(J["C1"]["range_deg"])
         self.crest_deg = crest_up
@@ -394,7 +401,9 @@ class Builder:
         # H2: the spec gives axis (0,1,0) and "positive looks up".  With x forward and z up a
         # positive right-hand rotation about +y tips the bill down, so the axis is negated to keep
         # the stated sense and range (SPEC_ISSUES.md, item 1).
-        h2_axis = [-a for a in J["H2"]["axis"]]
+        # Revision B states the axis as (0, -1, 0) so that the right-hand rule gives 'positive looks up';
+        # the model uses the spec axis as written.
+        h2_axis = list(J["H2"]["axis"])
         self.add_body("head_cradle", "wrist", o("H2"), self._servo_joint(J["H2"], "xl330", 0.0, axis=h2_axis))
         self.add_body("head", "head_cradle", o("H3"), self._servo_joint(J["H3"], "xl330", 0.0))
         self.add_body("crest", "head", o("C1"), None)    # manual lever: no degree of freedom in the model
@@ -459,10 +468,16 @@ class Builder:
             knee_ref = thigh_fwd + shank_fwd
             # yaw and roll: the spec gives both legs the same range about the same axis, which is not
             # mirror-symmetric.  The right leg's range is mirrored here (SPEC_ISSUES.md, item 4).
-            mir = (lambda r: r) if sgn > 0 else (lambda r: [-r[1], -r[0]])
+            # Revision B states the right leg's yaw and roll ranges mirrored in the spec; check, then use as written.
+            mir = lambda r: r
+            if sgn < 0:
+                for stem in ("hip_yaw", "hip_roll"):
+                    l, r_ = wj[stem + "_left"]["range_deg"], g(stem)["range_deg"]
+                    assert [-l[1], -l[0]] == list(r_), (stem, l, r_)
             # hip pitch: range -45..95 only makes sense with flexion (thigh forward) positive, which is a
             # rotation about -y (SPEC_ISSUES.md, item 3).  Knee and ankle are right-handed about +y.
-            hp_axis = [-a for a in g("hip_pitch")["axis"]]
+            hp_axis = list(g("hip_pitch")["axis"])      # revision B: (0, -1, 0), flexion positive
+            assert hp_axis == [0, -1, 0], hp_axis
             self.ref["hip_yaw_" + side] = 0.0
             self.ref["hip_roll_" + side] = 0.0
             self.ref["hip_pitch_" + side] = thigh_fwd
@@ -520,7 +535,9 @@ class Builder:
         for sgn, side in ((1, "left"), (-1, "right")):
             self.geom("torso", "ellipsoid", "wing_" + side, c("Limestone", scale=0.93), cls="vis", pos=[-19, sgn * 63, 94 + up[2]], size=[41, 6.5, 24])
             self.geom("torso", "box", "speculum_" + side, c("Teal"), cls="vis", pos=[-40, sgn * 68.4, 82.5 + up[2]], size=[18, 1.2, 4.5], material="glow_teal")
-        self.geom("torso", "sphere", "stop_button", saffron, cls="vis", pos=[-70, 0, 111 + up[2]], size=[6])
+        sb = next(cp for cp in self.spec["controls_and_ports"] if cp["item"].lower().startswith("stop"))
+        sbp = np.array(sb.get("position_mm", [-55, 0, 129]), float) + up
+        self.geom("torso", "sphere", "stop_button", saffron, cls="vis", pos=sbp - [0, 0, 6], size=[6])
         # ---- tail --------------------------------------------------------------------
         tl = P("tail")
         self.geom("tail", "box", "tail", lime, pos=tl, size=[24, 21, 4], quat=quat_y(30.0))
@@ -540,11 +557,12 @@ class Builder:
             self.geom("head", "ellipsoid", "eye_" + side, c("Gloss black"), cls="vis", pos=ec, size=[9, 20, 20], quat=quat_between([1, 0, 0], axis), material="gloss")
             self.geom("head", "cylinder", "iris_" + side, c("Amber"), cls="vis", pos=ec + axis * 8.3, size=[11, 0.6], quat=quat_between([0, 0, 1], axis))
             self.geom("head", "cylinder", "pupil_" + side, c("Gloss black"), cls="vis", pos=ec + axis * 8.9, size=[7, 0.6], quat=quat_between([0, 0, 1], axis))
-        # crest: drawn to the envelope height (tip at z = 300 sitting), see SPEC_ISSUES.md item 5
+        # crest (revision B): blade length and crown reference line from the joint table; 'up' detent
         piv = o("C1")
-        top = self.spec["envelope_mm"]["height"] + up[2]
-        length, half_t = 44.0, 5.0
-        elev = math.degrees(math.asin(max(0.0, min(1.0, (top - half_t - piv[2]) / length))))
+        c1 = J["C1"]
+        length, half_t = float(c1["blade_mm"]["length_pivot_to_tip"]), c1["blade_mm"]["height_root"] / 2.0
+        elev = c1["detents_deg"]["up"] - c1["crown_reference_deg_below_horizontal"]
+        top = piv[2] + length * math.sin(elev * RAD)
         mid = piv + 0.5 * length * np.array([-math.cos(elev * RAD), 0, math.sin(elev * RAD)])
         self.geom("crest", "box", "crest", saffron, pos=mid, size=[length / 2, 2.5, half_t], quat=quat_y(elev))
 
@@ -623,7 +641,21 @@ class Builder:
         for s in self.spec["sensors"]:
             if s["name"].startswith("cliff_"):
                 self.site("torso", s["name"], s["position_mm"], quat=[0, 1, 0, 0])
-        self.site("torso", "depth", [80, 0, 84])
+        dsens = next(s for s in self.spec["sensors"] if s["name"].startswith("depth"))
+        self.site("torso", "depth", dsens["position_mm"])
+        # revision B: the depth sensor's zones as rays (8 rows across the vertical field, the 4 central columns),
+        # pointing out of the chest window tilted down by the stated angle.  Field of view from the spec (assumed figures).
+        self.depth_rays = []
+        tilt = float(re.search(r"tilted (\d+) degrees down", dsens.get("note", "")).group(1)) if "tilted" in dsens.get("note", "") else 25.0
+        fv = dsens.get("fov_deg", {"horizontal": 45, "vertical": 45})
+        for r in range(8):
+            dep = tilt + fv["vertical"] * (r - 3.5) / 8.0
+            for cidx, c in enumerate(range(2, 6)):
+                az = fv["horizontal"] * (c - 3.5) / 8.0
+                d = np.array([math.cos(dep * RAD) * math.cos(az * RAD), math.cos(dep * RAD) * math.sin(az * RAD), -math.sin(dep * RAD)])
+                nm = "depth_r%d_c%d" % (r, cidx)
+                self.site("torso", nm, dsens["position_mm"], quat=quat_between([0, 0, 1], d))
+                self.depth_rays.append(dict(name=nm, row=r, col=cidx, depression_deg=dep, azimuth_deg=az))
 
     def _wade_geoms(self):
         c = self.col
@@ -762,6 +794,8 @@ class Builder:
                 for s in self.spec["sensors"]:
                     if s["name"].startswith("cliff_"):
                         ET.SubElement(sensor, "rangefinder", name=s["name"], site=s["name"])
+                for r in getattr(self, "depth_rays", []):
+                    ET.SubElement(sensor, "rangefinder", name=r["name"], site=r["name"])
         for a in self.emitted_actuators:
             ET.SubElement(sensor, "actuatorfrc", name="frc_" + a["name"], actuator=a["name"])
 
