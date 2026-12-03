@@ -138,7 +138,7 @@ TEST(s3_duplicates_lease_and_wheel_move) {
   Lease l;
   l.mask = 0x80;
   l.lease_ms = 300;
-  uint8_t pl[8];
+  uint8_t pl[120];
   size_t n = pack(l, pl);
   r.send(ID_LEASE, 200, pl, n);
   r.tick();
