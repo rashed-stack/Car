@@ -195,6 +195,8 @@ def gen_msgs(cat):
     c.append("const MsgInfo* find(uint8_t id) { for (const MsgInfo& m : kCatalogue) if (m.id == id) return &m; return nullptr; }")
     c.append("}}  // namespace risha::msg")
     h.append("}}  // namespace risha::msg")
+    h.append("// X(StructName) for every message in the catalogue")
+    h.append("#define RISHA_FOR_EACH_MESSAGE(X) " + " ".join("X(%s)" % camel(m["name"]) for m in msgs))
     return "\n".join(h) + "\n", "\n".join(c) + "\n"
 
 

@@ -470,9 +470,12 @@ def sweep(rows, by, part_mf, host_mf, meshes):
             span = [float(a), float(b)]
         oned[jn] = {"samples": line, "free_span_through_zero_deg": span, "range_deg": [lo, hi]}
     grid = []
-    h1s = [-150, -90, -45, 0, 45, 90, 150]
-    h2s = [-45, -30, -20, -10, 0, 10, 20, 30, 40]
-    h3s = [-30, -15, 0, 15, 30]
+    # revision B: the grid spans the ranges the spec states, end points included
+    def _grid(lo, hi, n):
+        return sorted({float(round(v, 1)) for v in list(np.linspace(lo, hi, n)) + [0.0]})
+    h1s = _grid(*J["H1"], 7)
+    h2s = _grid(*J["H2"], 9)
+    h3s = _grid(*J["H3"], 5)
     nfree = 0
     blockers = {}
     for h1 in h1s:
@@ -537,9 +540,9 @@ def sweep(rows, by, part_mf, host_mf, meshes):
         % (_spans(free, 5.0), J["N2"], worst["deg"], ", ".join("%s %.0f mm3" % kv for kv in worst["hits"].items()) or "none"), {"samples": n2_line})
 
     # --- B3. N1 x N2 grid with several head settings: head and neck top against the body, the tail, the lower neck and the ground
-    n1s = [-50, -30, -15, 0, 20, 45, 65, 85]
-    n2s = [-45, -15, 0, 30, 60, 90, 120]
-    heads = [(0, 0, 0), (0, -45, 0), (0, 40, 0), (90, 0, 0), (-150, 0, 0), (0, 0, 30)]
+    n1s = _grid(*J["N1"], 8)
+    n2s = _grid(*J["N2"], 7)
+    heads = [(0, 0, 0), (0, J["H2"][0], 0), (0, J["H2"][1], 0), (90, 0, 0), (J["H1"][0], 0, 0), (0, 0, J["H3"][1])]
     cells = []
     for n1 in n1s:
         for n2 in n2s:

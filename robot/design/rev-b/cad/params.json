@@ -191,7 +191,7 @@
     "saddle_scoop_centre_abs_y_offset": 3.5,
     "collar_slot_n1_range_deg": [
       -50,
-      45
+      75
     ],
     "collar_slot_half_width": 24.0,
     "collar_link_half_depth": 20.0,
@@ -244,7 +244,7 @@
     "grille_holes_d": 3.0,
     "grille_pitch": 5.2,
     "mic_port_d": 2.0,
-    "camera_aperture_d": 7.0,
+    "camera_aperture_d": 10.0,
     "neck_opening_max_z": 228.0,
     "_opening_note": "The neck opening in the lower head shell is the neck top (radius neck_opening_radius about the H1 axis) swept over these shares of the H2 and H3 ranges, kept below neck_opening_max_z. A knit chin gaiter closes it. check.py reports what the full joint ranges would need.",
     "section_exponent": 2.4,
@@ -278,7 +278,8 @@
     "body_start_from_pivot": 18.5,
     "pocket_clearance": 0.4,
     "sleeve_radius_x": 25.0,
-    "sleeve_radius_y": 26.0
+    "sleeve_radius_y": 26.0,
+    "lower_top_radius": 15.5
   },
   "glide": {
     "arm_recess_y": 49.8,
@@ -300,7 +301,7 @@
     ],
     "fender_tyre_clearance": 1.6,
     "fender_hip_range_deg": [
-      -13.0,
+      -14.0,
       35.0
     ],
     "tyre_thickness": 6.0,
@@ -436,7 +437,8 @@
       "swing_arm_left": 1.0,
       "swing_arm_right": 1.0,
       "torso_frame": 0.4,
-      "crest_blade": 1.0
+      "crest_blade": 1.0,
+      "tail": 0.6
     },
     "_infill_note": "Structural parts are estimated at the infill listed in infill_by_part; everything else modelled solid uses 'infill'."
   },

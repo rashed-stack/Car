@@ -16,6 +16,7 @@ constexpr float kRadius = (float)lim::k_wheel_radius_um / 1000.0f;
 constexpr float kArm = (float)lim::k_swing_arm_um / 1000.0f;
 constexpr float kDegToRad = 0.017453292f;
 constexpr int HL = 6, HR = 7;
+constexpr uint8_t kJHips = 0xC0;  // joint mask of HL and HR (not the HIPS resource bit)
 inline float fabsf_(float x) { return x < 0 ? -x : x; }
 inline float clampf(float x, float lo, float hi) { return x < lo ? lo : (x > hi ? hi : x); }
 inline float minf(float a, float b) { return a < b ? a : b; }
@@ -508,7 +509,7 @@ void Controller::step_reflex_sit() {
       wmode_ = WheelMode::Idle;
       int32_t t[kJoints] = {};
       t[HL] = t[HR] = lim::k_hip_sit_cdeg;
-      plan_joints(kResHips, t, 0, true, (float)lim::k_hip_reflex_sit_dps * 100.0f);
+      plan_joints(kJHips, t, 0, true, (float)lim::k_hip_reflex_sit_dps * 100.0f);
       sit_.phase = 3;
       break;
     }
@@ -573,12 +574,12 @@ void Controller::step_motion(int mi) {
             t[HL] = t[HR] = m.hip_target;
             float rate = (float)lim::k_hip_pose_rate_cdps;
             if (thermal_step_ >= thermal_step::SLOW) rate *= (float)lim::k_thermal_slow_pct / 100.0f;
-            plan_joints(kResHips, t, 0, true, rate);
+            plan_joints(kJHips, t, 0, true, rate);
             wmode_ = WheelMode::Comp;
           } else {
             t[HL] = m.hold_h2;
             t[HR] = m.hold_h3;
-            plan_joints(kResHips, t, m.t_end, false, 0);
+            plan_joints(kJHips, t, m.t_end, false, 0);
           }
         } else if (now_ - m.phase_t > 500) {
           raise_fault((in_.servo_ok[HL] && in_.servo_ok[HR]) ? faults::WHEEL_BUS : faults::SERVO_BUS,
@@ -586,7 +587,7 @@ void Controller::step_motion(int mi) {
         }
       } else if (m.phase == kPhMove) {
         bool arrived = m.type == MotionType::Posture ? hips_at(m.hip_target)
-                                                     : joints_at_targets(kResHips);
+                                                     : joints_at_targets(kJHips);
         if (arrived) {
           if (wmode_ == WheelMode::Comp) wmode_ = WheelMode::Brake;
           m.phase = 0xFF;
@@ -600,7 +601,7 @@ void Controller::step_motion(int mi) {
           t[HL] = t[HR] = lim::k_hip_sit_cdeg;
           float rate = (float)lim::k_hip_pose_rate_cdps;
           if (thermal_step_ >= thermal_step::SLOW) rate *= (float)lim::k_thermal_slow_pct / 100.0f;
-          plan_joints(kResHips, t, 0, true, rate);
+          plan_joints(kJHips, t, 0, true, rate);
         }
       } else if (m.phase == kPhSitHips) {
         if (hips_at(lim::k_hip_sit_cdeg)) { m.phase = kPhSitMe; m.phase_t = now_; }

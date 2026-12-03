@@ -43,7 +43,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(HERE, "spec.json"), encoding="utf-8") as fh:
     S = json.load(fh)
 MD_PATH = os.path.join(HERE, "MASTER_SPEC.md")
-if not os.path.exists(MD_PATH):
+PROSE_IS_REV_A = not os.path.exists(MD_PATH)
+if PROSE_IS_REV_A:
     # Revision B has no rewritten MASTER_SPEC.md yet: compare with the revision A prose one level up.
     MD_PATH = os.path.join(HERE, "..", "MASTER_SPEC.md")
 MD = open(MD_PATH, encoding="utf-8").read() if os.path.exists(MD_PATH) else ""
@@ -946,8 +947,21 @@ R.near("turning circle about the axle midpoint", ENV["notes"]["turning_circle_di
        2 * max(abs(X_MIN - POSES["standing"]["wheel"][0]), abs(X_MAX - POSES["standing"]["wheel"][0])), tol_abs=2.0, tol_rel=0, unit="mm")
 rise = lambda name: (body_to_world(n1o, POSES[name]["th"])[1] - n1o[1])
 R.near("rise at the collar, standing", ST["rise_at_collar_mm"]["stand"], rise("standing"), tol_abs=0.5, tol_rel=0, unit="mm")
-R.near("height standing, crest up", ENV["notes"]["height_standing_crest_up"], ENV["height"] + rise("standing"), tol_abs=1.5, tol_rel=0, unit="mm")
-R.near("height tall pose, crest up", ENV["notes"]["height_tall_pose_crest_up"], ENV["height"] + rise("tall"), tol_abs=3.5, tol_rel=0, unit="mm")
+# Revision B: the height is the crest tip carried round the tail-wheel axle with the body (rigid rotation), not the
+# sitting height plus the rise at the collar (revision A method, which overstated it by 10 to 17 mm; cad CHECK_REPORT).
+_C1 = JOINT["C1"]
+if "blade_mm" in _C1:
+    _a = (max(_C1["range_deg"]) - _C1["crown_reference_deg_below_horizontal"]) * RAD
+    _tip = np.array([_C1["origin_mm"][0] - _C1["blade_mm"]["length_pivot_to_tip"] * math.cos(_a),
+                     _C1["origin_mm"][2] + _C1["blade_mm"]["length_pivot_to_tip"] * math.sin(_a)])
+    R.near("height sitting, crest up (crest tip of the straight top edge)", ENV["height"], _tip[1], tol_abs=1.0, tol_rel=0, unit="mm")
+    R.near("height standing, crest up (crest tip turned about the tail-wheel axle)", ENV["notes"]["height_standing_crest_up"],
+           body_to_world(_tip, POSES["standing"]["th"])[1], tol_abs=1.0, tol_rel=0, unit="mm")
+    R.near("height tall pose, crest up (crest tip turned about the tail-wheel axle)", ENV["notes"]["height_tall_pose_crest_up"],
+           body_to_world(_tip, POSES["tall"]["th"])[1], tol_abs=1.0, tol_rel=0, unit="mm")
+else:
+    R.near("height standing, crest up", ENV["notes"]["height_standing_crest_up"], ENV["height"] + rise("standing"), tol_abs=1.5, tol_rel=0, unit="mm")
+    R.near("height tall pose, crest up", ENV["notes"]["height_tall_pose_crest_up"], ENV["height"] + rise("tall"), tol_abs=3.5, tol_rel=0, unit="mm")
 wade_h = WADE_KEEL_Z + (ENV["height"] - KEEL_Z)
 R.near("Wade height with the duck, ready stance, crest up", WADE["envelope_with_duck_mm"]["height_ready_stance"], wade_h, tol_abs=1.0, tol_rel=0, unit="mm")
 
@@ -1266,9 +1280,14 @@ R.h("7. spec.json AGAINST MASTER_SPEC.md (headline figures)")
 if not MD:
     R.chk("MASTER_SPEC.md found", "FAIL")
 else:
+    if PROSE_IS_REV_A:
+        R.p("  NOTE: revision B has no MASTER_SPEC.md of its own yet; the prose checks below compare with revision A and are")
+        R.p("  reported as WARN. Each WARN marks a figure the documentation builder must carry into the revision B prose.")
+    PL = "WARN" if PROSE_IS_REV_A else "FAIL"
+
     def has(label, *needles):
         miss = [n for n in needles if n not in MD]
-        R.ok("document states " + label, not miss, "missing: " + " | ".join(miss) if miss else "")
+        R.ok("document states " + label, not miss, "missing: " + " | ".join(miss) if miss else "", level=PL)
     has("design mass and cap", "%d g design" % MR["design_mass"], "hard cap %d g" % MR["hard_cap"], "%d g roll-up" % MR["rollup"])
     has("pack energy", "%.1f Wh" % PWR["capacity_Wh"])
     has("runtime figures", "%.1f h mixed" % PWR["runtime_h"]["mixed_60_30_10"], "%.1f h idle" % PWR["runtime_h"]["idle"], "%.1f h gliding" % PWR["runtime_h"]["moving"])
@@ -1292,13 +1311,13 @@ else:
         cell = "| %s x %s x %s | (%s, %s, %s) | %s |" % tuple("%g" % v for v in (b[0], b[1], b[2], c[0], c[1], c[2], q["mass_g"]))
         if not re.search(r"^\| %s \|.*%s\s*$" % (re.escape(q["name"]), re.escape(cell)), MD, flags=re.M):
             miss.append(q["name"])
-    R.ok("every part row (box, centre, mass) is identical in both files", not miss, ", ".join(miss))
+    R.ok("every part row (box, centre, mass) is identical in both files", not miss, ", ".join(miss), level=PL)
     miss = []
     for j in S["joints"] + WADE["joints"]:
         o = j["origin_mm"]
         if not re.search(r"^\| %s \|.*\(%s, %s, %s\)" % (re.escape(j["name"]), "%g" % o[0], "%g" % o[1], "%g" % o[2]), MD, flags=re.M):
             miss.append(j["name"])
-    R.ok("every joint origin is identical in both files", not miss, ", ".join(miss))
+    R.ok("every joint origin is identical in both files", not miss, ", ".join(miss), level=PL)
     banned = [w for w in ("Claude", "Anthropic") if w.lower() in S["name"].lower()]
     R.ok("product name carries neither 'Claude' nor 'Anthropic' (constraint 8)", not banned)
     R.ok("brand line follows '{Name}, Powered by Claude'", S["brand_line"] == "%s, Powered by Claude" % S["name"])
