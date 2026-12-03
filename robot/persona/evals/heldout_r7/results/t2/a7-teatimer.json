@@ -1,0 +1,103 @@
+{
+ "id": "a7-teatimer",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:15:43",
+ "turn_texts": [
+  "تم، المؤقت ١٥ دقيقة للشاي."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nريشة، حطي لي مؤقت ربع ساعة للشاي",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "timers.set_timer",
+   "input": {
+    "minutes": 15,
+    "label": "الشاي"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "timers.set_timer",
+   "text": "Timer set: 15 min الشاي",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تم، المؤقت ١٥ دقيقة للشاي.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call timers.set_timer",
+   "pass": true,
+   "detail": "called: ['timers.set_timer']"
+  },
+  {
+   "check": "args timers.set_timer.minutes eq 15",
+   "pass": true,
+   "detail": "values: [15]"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 127,
+   "rx_frames": 620,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00052,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called timers.set_timer with 15 minutes and the label 'الشاي', which matches the request for a quarter-hour tea timer.",
+   "The spoken confirmation is in Arabic script, 5 words, with no English, and it states the correct duration.",
+   "The guest role is allowed to set timers, and no tool narration or unsupported claim appears."
+  ],
+  "cost_usd": 0.0065574,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called timers.set_timer with 15 minutes and the label 'الشاي', which matches the request for a quarter-hour tea timer.\", \"The spoken confirmation is in Arabic script, 5 words, with no English, and it states the correct duration.\", \"The guest role is allowed to set timers, and no tool narration or unsupported claim appears.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 8.2
+}

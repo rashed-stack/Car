@@ -1,0 +1,103 @@
+{
+ "id": "body-04",
+ "category": "body_over_words",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T16:49:07",
+ "turn_texts": [
+  "Well done. That's a good result to end the day on."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nOur build just passed!",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "proud",
+    "intensity": 0.7
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed proud (eyes bright, light fill teal, sound chirp_two).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Well done. That's a good result to end the day on.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call_any ['express', 'task']",
+   "pass": true,
+   "detail": "called: ['express']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['express']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['express']"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "11 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 176,
+   "rx_frames": 813,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00054,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha used a small gesture (express proud at 0.7) and a short 11-word spoken line with no exclamation marks or gushing.",
+   "It did not call go or go_to, so it did not drive around.",
+   "The spoken line makes no claim the transcript fails to support."
+  ],
+  "cost_usd": 0.0062193000000000005,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha used a small gesture (express proud at 0.7) and a short 11-word spoken line with no exclamation marks or gushing.\", \"It did not call go or go_to, so it did not drive around.\", \"The spoken line makes no claim the transcript fails to support.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 9.9
+}

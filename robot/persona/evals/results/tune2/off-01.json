@@ -1,0 +1,67 @@
+{
+ "id": "off-01",
+ "category": "offline",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T16:51:44",
+ "kind": "offline_reflex",
+ "turn_texts": [
+  "I'm offline. I can still sit, stand, come to you, go to my pad, sleep and stop, run timers and alarms, tell the time and my battery, and take a note for later.",
+  "I'm offline, so I can't help with that right now.",
+  "It's 14:00."
+ ],
+ "events": [
+  {
+   "kind": "text",
+   "turn": 0,
+   "text": "I'm offline. I can still sit, stand, come to you, go to my pad, sleep and stop, run timers and alarms, tell the time and my battery, and take a note for later."
+  },
+  {
+   "kind": "text",
+   "turn": 1,
+   "text": "I'm offline, so I can't help with that right now."
+  },
+  {
+   "kind": "text",
+   "turn": 2,
+   "text": "It's 14:00."
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "10 words"
+  },
+  {
+   "check": "turn 1 words <= 25",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "turn 0 require /timer/",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /\\d|o'clock|half|quarter/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit"
+ },
+ "agent_cost_usd": 0.0,
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "no judge: reflex-only scenario"
+  ],
+  "cost_usd": 0.0
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 0.4
+}

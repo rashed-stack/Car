@@ -303,12 +303,20 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] brain-lost sit (brake + tall-to-sit + motor-enable off) inside the deadline: 1283 ms of 1500 ms
   [PASS] slope stop-and-sit angle is above the day-one rating
   [PASS] slope stop-and-sit angle leaves a factor of 2 to the first simulated failure: first failure 14.0 deg, rule 7 deg
+  [PASS] slope stop-and-sit angle is below the first simulated failure at the lowest friction tried (0.3): first failure 10.0 deg at friction 0.3, rule 7 deg (1.4 times)
   [PASS] kinetic energy at 0.20 m/s: stated 0.050, recomputed 0.050 J
+  [PASS] kinetic energy at 0.25 m/s: stated 0.078, recomputed 0.078 J
   [PASS] kinetic energy at 0.35 m/s: stated 0.153, recomputed 0.153 J
   [PASS] fall energy from a 0.75 m desk: stated 18.40, recomputed 18.43 J
-  [PASS] stopping distance forward_0.20: stated 14.00, recomputed 14.00 mm
-  [PASS] stopping distance forward_0.35: stated 37.60, recomputed 37.62 mm
-  [PASS] stopping distance reverse_0.10: stated 4.500, recomputed 4.500 mm
+  [PASS] stopping distance forward_0.20 (45 ms to brake): stated 19.00, recomputed 19.00 mm
+  [PASS] stopping distance forward_0.35 (45 ms to brake): stated 46.40, recomputed 46.38 mm
+  [PASS] stopping distance reverse_0.10 (45 ms to brake): stated 7.000, recomputed 7.000 mm
+  [PASS] stopping distance forward_0.25 (45 ms to brake): stated 26.90, recomputed 26.88 mm
+  [PASS] stopping distance reverse_0.05 (45 ms to brake): stated 2.900, recomputed 2.875 mm
+  [PASS] tail swing speed at the yaw cap (65 deg/s): stated 0.181, recomputed 0.181 m/s
+  [PASS] tail swing stopping distance at the yaw cap (45 ms to brake): stated 16.40, recomputed 16.37 mm
+  [PASS] stern cliff sensors stop the tail swing at the yaw cap with the reversing margin: lead 28 mm, closed-form stop 16.4 mm, margin 11.6 mm, rule 10 mm
+  [PASS] simulated turn on the spot beside a desk edge at the yaw cap meets the reversing margin: worst 17.2 mm over 40 runs (rule 10 mm)
   [PASS] cliff edge-to-brake time (sampling x readings + latency + reaction): stated 45, recomputed 45 ms
   [PASS] bow cliff lead covers the stop from the cliff-only cap (0.20 m/s) with the worst-case timing and the rule margin: lead 40 mm, closed-form stop 19.0 mm, margin 21.0 mm, rule 15 mm
   [PASS] bow cliff lead alone covers the stop from the floor-confirmed cap (0.25 m/s) with the single-fault margin (depth sensor wrongly confirming): lead 40 mm, closed-form stop 26.9 mm, margin 13.1 mm, rule 10 mm
@@ -464,6 +472,7 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] pad is wider than the wheel circle
 
 --- Tables that must agree with each other
+  [PASS] keel interface: every revision A value unchanged (hard limit): 0 of revision A's values changed; additions for the lead to approve: connector_layout, mechanical.numbers, mechanical.numbers_basis
   [PASS] Glide part list matches the parts table
   [PASS] Glide joint list matches the joint table
   [PASS] joint speed caps in the safety table match the joint table
@@ -540,7 +549,7 @@ Every figure below is recomputed from the parts list, joint table and component 
 ================================================================================================
 SUMMARY
 ================================================================================================
-  checks passed 369, warnings 3, failures 0
+  checks passed 378, warnings 3, failures 0
 
   Key numbers (recomputed)
     default robot: roll-up 2360 g, design 2505 g, cap 2750 g

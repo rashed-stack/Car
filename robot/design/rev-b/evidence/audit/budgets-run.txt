@@ -1,0 +1,559 @@
+Risha master specification: budgets report
+spec.json version 1.0, dated 2026-12-03
+Every figure below is recomputed from the parts list, joint table and component data.
+
+================================================================================================
+1. MASS ROLL-UP
+================================================================================================
+
+--- Default robot (duck core + Glide)
+  group                                stated    parts
+  head                                    267    267.0
+  [PASS] mass roll-up: head: stated 267, recomputed 267
+  neck                                    183    183.0
+  [PASS] mass roll-up: neck: stated 183, recomputed 183
+  torso                                   622    622.0
+  [PASS] mass roll-up: torso: stated 622, recomputed 622
+  core                                   1072   1072.0
+  [PASS] mass roll-up: core: stated 1072, recomputed 1072
+  glide                                  1288   1288.0
+  [PASS] mass roll-up: glide: stated 1288, recomputed 1288
+  rollup                                 2360   2360.0
+  [PASS] mass roll-up: rollup: stated 2360, recomputed 2360
+  contingency 6% -> 2502 g; stated design mass 2505 g; target 2505 g; hard cap 2750 g
+  [PASS] design mass covers roll-up plus contingency: roll-up x 1.06 = 2502 g, stated 2505 g
+  [PASS] design mass equals mass_g_target
+  [PASS] design mass under the hard cap: headroom 245 g
+  [PASS] head share of design mass: stated 0.107, recomputed 0.107
+  [PASS] undercarriages.glide.mass_g: stated 1288, recomputed 1288
+  [PASS] pack mass in power section against parts table: stated 245, recomputed 245
+  [PASS] link table: Torso: stated 622, recomputed 622
+  [PASS] link table: Lower neck link: stated 85, recomputed 85
+  [PASS] link table: Upper neck link: stated 66, recomputed 66
+  [PASS] link table: Sleeve and trunk cable: stated 32, recomputed 32
+  [PASS] link table: Head: stated 267, recomputed 267
+  [PASS] link table: Glide chassis: stated 676, recomputed 676
+  [PASS] link table: Swing arm (2): stated 20, recomputed 20
+  [PASS] link table: Drive wheel (2): stated 260, recomputed 260
+  [PASS] link table: Tail wheel: stated 52, recomputed 52
+
+--- Plausibility of the largest printed parts (auditor's estimate, PETG at 1.27 g/cc)
+  [PASS] printed mass plausible: head_shell: listed 70 g, surface x wall estimate 70 g
+  [PASS] printed mass plausible: torso_shell: listed 150 g, surface x wall estimate 177 g
+  [PASS] printed mass plausible: glide_tub: listed 98 g, surface x wall estimate 138 g
+
+--- Leg kit (Wade) with the duck fitted
+  [PASS] Wade kit parts sum: stated 1372.0, recomputed 1372.0
+  [PASS] duck core carried over: stated 1072, recomputed 1072
+  [PASS] Wade roll-up with the duck: stated 2444.0, recomputed 2444.0
+  [PASS] Wade design mass covers roll-up plus contingency: roll-up 2444 g x 1.08 = 2640 g, stated 2640 g
+  [PASS] Wade design mass under its hard cap: headroom 160 g
+  [WARN] Wade design mass against brief 02's 2.5 kg prototype guidance: 2640 g is 140 g over; the largest hobby-servo walker in the briefs is 2.1 kg (model mass)
+  [PASS] Wade head share: stated 0.101, recomputed 0.101
+  [PASS] Wade head plus neck share: stated 0.172, recomputed 0.170
+  [PASS] head no more than about 20% of mass (brief 02)
+  [PASS] S pack mass against parts table: stated 171, recomputed 171
+
+================================================================================================
+2. JOINT TORQUE: static, peak, safety factors after the firmware torque cap
+================================================================================================
+
+--- Neck N1 and N2 (Feetech STS3215, 50% cap): gravity torque swept over the whole joint range
+  [PASS] lower neck link length from joint origins: stated 62.60, recomputed 62.58 mm
+  [PASS] upper neck link length from joint origins: stated 57.40, recomputed 57.35 mm
+  reference pose from the joint origins: N1 = -13.3 deg, N2 = +25.3 deg (stated neutral S-pose: -13.3, +25.3)
+  N1 worst static 0.475 N-m at N1 = +75, N2 = +19 deg; neutral pose -0.030; leaning 20 deg forward 0.134
+  N2 worst static 0.224 N-m at N1 = -48, N2 = -38 deg
+  [PASS] N1 worst static torque: stated 0.488, recomputed 0.475 N-m (a stated load may be up to 15% conservative, never more than 3% low)
+  [PASS] N2 worst static torque: stated 0.224, recomputed 0.224 N-m (a stated load may be up to 15% conservative, never more than 3% low)
+  [PASS] N1 margin after cap at nominal voltage (on the stated static torque): stated 2.710, recomputed 2.711
+  [PASS] neck clutch releases above the capped servo torque at full charge: clutch 1.60 N-m, capped servo 1.54 N-m at 12.6 V
+  [PASS] neck clutch releases below servo stall (protects the gearbox)
+  [PASS] stated knock force covers the servo limit plus the weight of the neck: stated 8 N at a 117 mm lever; bound (0.48 + 0.47 N-m) / lever = 8.2 N
+
+--- Head H1, H2, H3 and tail T1 (Dynamixel XL330-M288, current cap)
+  head mass 267 g, centre of mass (33.6, -0.7, 248.9); 9.5 mm from the H2 pitch axis
+  [PASS] head balance rule (centre of mass within 15 mm of the pitch axis) met by the parts table: 9.5 mm
+  [PASS] H2 torque at the balance-rule limit: stated 0.039, recomputed 0.039 N-m
+
+--- Glide hips HL, HR (Feetech STS3215, 60% cap standing)
+  lift-off  hip -10.1 deg, body pitch  0.0 deg, wheels carry 70.3%, 8.64 N per wheel, lever 47.3 mm -> 0.283 N-m
+  standing  hip +13.5 deg, body pitch  7.0 deg, wheels carry 66.1%, 8.12 N per wheel, lever 47.7 mm -> 0.261 N-m
+  tall      hip +33.0 deg, body pitch 12.8 deg, wheels carry 63.2%, 7.77 N per wheel, lever 45.0 mm -> 0.231 N-m
+  [PASS] hip static torque, standing: stated 0.261, recomputed 0.261 N-m
+  [PASS] hip margin after cap, static, nominal voltage: stated 6.090, recomputed 6.081
+  [PASS] wheel load share, standing: stated 0.660, recomputed 0.661
+  [PASS] hip lever, standing: stated 47.70, recomputed 47.69 mm
+  [PASS] simulated hip peak command at the 60 deg/s cap fits under the 60% cap at 9.6 V: 1.26 N-m against 1.41 N-m
+  [PASS] hip speed cap in the joint table equals the limit table
+
+--- Drive wheels DL, DR (hub motor: every figure unverified; bench gate G0 sets the minimum)
+  [PASS] wheel torque, hard floor accelerating: stated 0.040, recomputed 0.040 N-m
+  [PASS] wheel torque, rug plus 5 degree slope: stated 0.074, recomputed 0.074 N-m
+  [PASS] wheel torque, emergency brake: stated 0.090, recomputed 0.090 N-m
+  [PASS] wheel torque, 6 mm square edge: stated 0.162, recomputed 0.162 N-m
+  [PASS] friction needed on the 6 mm edge: stated 0.660, recomputed 0.663
+  [PASS] rated edge needs no more than the assumed tyre friction: needs 0.66, assumed 0.70
+  [PASS] wheel speed for the top speed: stated 66.30, recomputed 66.31 rpm
+  [PASS] gate speed covers the top speed: gate 120 rpm, need 66 rpm
+
+--- Wade legs with the duck fitted (Feetech STS3250 and STS3215; STS3250 figures all unverified)
+  [PASS] thigh length from joint origins: stated 65, recomputed 65.37 mm
+  [PASS] shank length from joint origins: stated 65, recomputed 64.50 mm
+  [PASS] hip spacing from joint origins: stated 76, recomputed 76.00 mm
+  [PASS] ready-stance knee flexion from joint origins: stated 60, recomputed 59.05 deg
+  [PASS] link used in the knee formula against the links table: stated 65.00, recomputed 65 mm
+  knee: whole robot on one leg, 90 deg flexion (brief 02 formula): 1.190 N-m; with only the 2.507 kg above the knee: 1.130 N-m; ready stance: 0.842 N-m
+  [PASS] knee static torque, 90 degrees: stated 1.199, recomputed 1.190 N-m
+  [PASS] knee static torque, ready stance: stated 0.848, recomputed 0.842 N-m
+  hip roll: 2.309 kg carried by the stance hip, centre of mass 43.2 mm inboard of the roll axis -> 0.978 N-m
+  [PASS] hip roll static torque: stated 0.984, recomputed 0.978 N-m
+  hip pitch: 2.166 kg above the hips, centre of mass 88.3 mm above the hip axis (parts table); 25 deg bow + 15 mm -> lever 52.3 mm -> 1.111 N-m on one hip
+  [PASS] mass above the hips: stated 2.185, recomputed 2.166 kg
+  [PASS] hip pitch single-leg static torque: stated 1.132, recomputed 1.111 N-m
+  [PASS] ankle toe-limit torque: stated 1.461, recomputed 1.450 N-m
+  [PASS] knee margin after cap at 12V: stated 3.270, recomputed 3.293
+  [PASS] hip roll margin after cap at 12V: stated 3.980, recomputed 4.007
+  [PASS] hip pitch margin after cap at 12V: stated 3.460, recomputed 3.527
+  [PASS] ankle margin after cap at 12V: stated 1.610, recomputed 1.622
+  [PASS] knee margin after cap at 10.8V: stated 2.940, recomputed 2.964
+  [PASS] hip roll margin after cap at 10.8V: stated 3.590, recomputed 3.606
+  [PASS] hip pitch margin after cap at 10.8V: stated 3.120, recomputed 3.174
+  [PASS] ankle margin after cap at 10.8V: stated 1.450, recomputed 1.460
+  [PASS] joint table required peak: hip_roll: stated 2.460, recomputed 2.446 N-m
+  [PASS] joint table required continuous: hip_roll: stated 0.740, recomputed 0.734 N-m
+  [PASS] joint table required peak: hip_pitch: stated 2.830, recomputed 2.779 N-m
+  [PASS] joint table required continuous: hip_pitch: stated 0.570, recomputed 0.556 N-m
+  [PASS] joint table required peak: knee: stated 3.000, recomputed 2.976 N-m
+  [PASS] joint table required continuous: knee: stated 0.900, recomputed 0.893 N-m
+  [PASS] joint table required peak: ankle_pitch: stated 1.460, recomputed 1.450 N-m
+  [PASS] joint table required continuous: ankle_pitch: stated 0.580, recomputed 0.580 N-m
+
+--- Torque table (N-m). peak req = rule x static; usable = stall x V/V_rated x cap; SFp = usable / peak req; ratio = usable / static
+  joint          worst-case posture                              static peak req  usable    SFp  ratio  rated   cont    SFc
+  N1             links horizontal, 10.8 V                         0.475    0.950   1.323   1.39   2.79   1.00  0.475   2.11
+  N1             links horizontal, 9.6 V                          0.475    0.950   1.176   1.24   2.48   1.00  0.475   2.11
+  N2             links horizontal, 10.8 V                         0.224    0.447   1.323   2.96   5.92   1.00  0.224   4.47
+  N2             links horizontal, 9.6 V                          0.224    0.447   1.176   2.63   5.26   1.00  0.224   4.47
+  H2             offset horizontal (rule 15 mm)                   0.039    0.079   0.212   2.70   5.40   0.10  0.039   2.55
+  H1             yaw axis horizontal (dabble)                     0.042    0.085   0.212   2.51   5.02   0.10  0.042   2.37
+  H3             offset horizontal                                0.026    0.052   0.212   4.09   8.19   0.10  0.026   3.86
+  T1             4 Hz wag, +/-25 deg (inertia)                    0.000    0.007   0.212  30.25      -   0.10  0.004  28.51
+  HL/HR          worst of lift-off/stand/tall, 10.8 V             0.283    0.870   1.588   1.82   5.61   1.00  0.283   3.53
+  HL/HR          worst of lift-off/stand/tall, 10.2 V             0.283    0.870   1.499   1.72   5.30   1.00  0.283   3.53
+  HL/HR          worst of lift-off/stand/tall, 9.6 V              0.283    0.870   1.411   1.62   4.99   1.00  0.283   3.53
+  HL/HR          same at the 2.75 kg hard cap, 10.2 V             0.311    0.621   1.499   2.41   4.83   1.00  0.311   3.22
+  DL/DR          gate minimum vs rug + slope / 6 mm edge          0.074    0.162   0.250   1.55   3.38   0.10  0.074   1.35
+  W:knee         90 deg crouch, one leg, design 2.64 kg, 12.0 V   1.190    2.976   3.920   1.32   3.29   1.60  0.893   1.79
+  W:knee         90 deg crouch, one leg, design 2.64 kg, 10.8 V   1.190    2.976   3.528   1.19   2.96   1.60  0.893   1.79
+  W:knee         90 deg crouch, one leg, design 2.64 kg, 10.2 V   1.190    2.976   3.332   1.12   2.80   1.60  0.893   1.79
+  W:knee         90 deg crouch, one leg, cap 2.80 kg, 12.0 V      1.262    3.156   3.920   1.24   3.10   1.60  0.947   1.69
+  W:knee         90 deg crouch, one leg, cap 2.80 kg, 10.8 V      1.262    3.156   3.528   1.12   2.79   1.60  0.947   1.69
+  W:knee         90 deg crouch, one leg, cap 2.80 kg, 10.2 V      1.262    3.156   3.332   1.06   2.64   1.60  0.947   1.69
+  W:hip_roll     single support, body level, design 2.64 kg, 12   0.978    2.446   3.920   1.60   4.01   1.60  0.734   2.18
+  W:hip_roll     single support, body level, design 2.64 kg, 10   0.978    2.446   3.528   1.44   3.61   1.60  0.734   2.18
+  W:hip_roll     single support, body level, design 2.64 kg, 10   0.978    2.446   3.332   1.36   3.41   1.60  0.734   2.18
+  W:hip_roll     single support, body level, cap 2.80 kg, 12.0    1.038    2.594   3.920   1.51   3.78   1.60  0.778   2.06
+  W:hip_roll     single support, body level, cap 2.80 kg, 10.8    1.038    2.594   3.528   1.36   3.40   1.60  0.778   2.06
+  W:hip_roll     single support, body level, cap 2.80 kg, 10.2    1.038    2.594   3.332   1.28   3.21   1.60  0.778   2.06
+  W:hip_pitch    one hip, 25 deg bow, design 2.64 kg, 12.0 V      1.111    2.779   3.920   1.41   3.53   1.60  0.556   2.88
+  W:hip_pitch    one hip, 25 deg bow, design 2.64 kg, 10.8 V      1.111    2.779   3.528   1.27   3.17   1.60  0.556   2.88
+  W:hip_pitch    one hip, 25 deg bow, design 2.64 kg, 10.2 V      1.111    2.779   3.332   1.20   3.00   1.60  0.556   2.88
+  W:hip_pitch    one hip, 25 deg bow, cap 2.80 kg, 12.0 V         1.179    2.947   3.920   1.33   3.33   1.60  0.589   2.71
+  W:hip_pitch    one hip, 25 deg bow, cap 2.80 kg, 10.8 V         1.179    2.947   3.528   1.20   2.99   1.60  0.589   2.71
+  W:hip_pitch    one hip, 25 deg bow, cap 2.80 kg, 10.2 V         1.179    2.947   3.332   1.13   2.83   1.60  0.589   2.71
+  W:ankle_pitch  pressure at the toe (foot limit), design 2.64    1.450    1.450   2.352   1.62   1.62   1.00  0.580   1.72
+  W:ankle_pitch  pressure at the toe (foot limit), design 2.64    1.450    1.450   2.117   1.46   1.46   1.00  0.580   1.72
+  W:ankle_pitch  pressure at the toe (foot limit), design 2.64    1.450    1.450   1.999   1.38   1.38   1.00  0.580   1.72
+  W:ankle_pitch  pressure at the toe (foot limit), cap 2.80 kg,   1.538    1.538   2.352   1.53   1.53   1.00  0.615   1.63
+  W:ankle_pitch  pressure at the toe (foot limit), cap 2.80 kg,   1.538    1.538   2.117   1.38   1.38   1.00  0.615   1.63
+  W:ankle_pitch  pressure at the toe (foot limit), cap 2.80 kg,   1.538    1.538   1.999   1.30   1.30   1.00  0.615   1.63
+  W:hip_yaw      brief 02 proportions (estimate), design 2.64 k   0.400    1.000   2.352   2.35   5.88   1.00  0.200   5.00
+  W:hip_yaw      brief 02 proportions (estimate), design 2.64 k   0.400    1.000   2.117   2.12   5.29   1.00  0.200   5.00
+  W:hip_yaw      brief 02 proportions (estimate), design 2.64 k   0.400    1.000   1.999   2.00   5.00   1.00  0.200   5.00
+  W:hip_yaw      brief 02 proportions (estimate), cap 2.80 kg,    0.424    1.061   2.352   2.22   5.54   1.00  0.212   4.71
+  W:hip_yaw      brief 02 proportions (estimate), cap 2.80 kg,    0.424    1.061   2.117   2.00   4.99   1.00  0.212   4.71
+  W:hip_yaw      brief 02 proportions (estimate), cap 2.80 kg,    0.424    1.061   1.999   1.88   4.71   1.00  0.212   4.71
+
+  [PASS] N1 peak torque: worst safety factor 1.24 at design mass (links horizontal, 9.6 V)
+  [PASS] N1 continuous torque: rated / continuous need = 2.11
+  [PASS] N2 peak torque: worst safety factor 2.63 at design mass (links horizontal, 9.6 V)
+  [PASS] N2 continuous torque: rated / continuous need = 4.47
+  [PASS] H2 peak torque: worst safety factor 2.70 at design mass (offset horizontal (rule 15 mm))
+  [PASS] H2 continuous torque: rated / continuous need = 2.55
+  [PASS] H1 peak torque: worst safety factor 2.51 at design mass (yaw axis horizontal (dabble))
+  [PASS] H1 continuous torque: rated / continuous need = 2.37
+  [PASS] H3 peak torque: worst safety factor 4.09 at design mass (offset horizontal)
+  [PASS] H3 continuous torque: rated / continuous need = 3.86
+  [PASS] T1 peak torque: worst safety factor 30.25 at design mass (4 Hz wag, +/-25 deg (inertia))
+  [PASS] T1 continuous torque: rated / continuous need = 28.51
+  [PASS] HL/HR peak torque: worst safety factor 1.62 at design mass (worst of lift-off/stand/tall, 9.6 V)
+  [PASS] HL/HR peak torque at the hard-cap mass: worst safety factor 2.41
+  [PASS] HL/HR continuous torque: rated / continuous need = 3.22
+  [PASS] DL/DR peak torque: worst safety factor 1.55 at design mass (gate minimum vs rug + slope / 6 mm edge) (actuator figures unverified)
+  [PASS] DL/DR continuous torque: rated / continuous need = 1.35
+  [PASS] W:knee peak torque: worst safety factor 1.12 at design mass (90 deg crouch, one leg, design 2.64 kg, 10.2 V) (actuator figures unverified)
+  [PASS] W:knee peak torque at the hard-cap mass: worst safety factor 1.06
+  [PASS] W:knee continuous torque: rated / continuous need = 1.69
+  [PASS] W:hip_roll peak torque: worst safety factor 1.36 at design mass (single support, body level, design 2.64 kg, 10.2 V) (actuator figures unverified)
+  [PASS] W:hip_roll peak torque at the hard-cap mass: worst safety factor 1.28
+  [PASS] W:hip_roll continuous torque: rated / continuous need = 2.06
+  [PASS] W:hip_pitch peak torque: worst safety factor 1.20 at design mass (one hip, 25 deg bow, design 2.64 kg, 10.2 V) (actuator figures unverified)
+  [PASS] W:hip_pitch peak torque at the hard-cap mass: worst safety factor 1.13
+  [PASS] W:hip_pitch continuous torque: rated / continuous need = 2.71
+  [PASS] W:ankle_pitch peak torque: worst safety factor 1.38 at design mass (pressure at the toe (foot limit), design 2.64 kg, 10.2 V) (actuator figures unverified)
+  [PASS] W:ankle_pitch peak torque at the hard-cap mass: worst safety factor 1.30
+  [PASS] W:ankle_pitch continuous torque: rated / continuous need = 1.63
+  [PASS] W:hip_yaw peak torque: worst safety factor 2.00 at design mass (brief 02 proportions (estimate), design 2.64 kg, 10.2 V) (actuator figures unverified)
+  [PASS] W:hip_yaw peak torque at the hard-cap mass: worst safety factor 1.88
+  [PASS] W:hip_yaw continuous torque: rated / continuous need = 4.71
+  [PASS] W:knee usable / static at cap mass and 10.2 V stays above the 1.7 floor of working robots: 2.64
+  [PASS] W:hip_roll usable / static at cap mass and 10.2 V stays above the 1.7 floor of working robots: 3.21
+  [PASS] W:hip_pitch usable / static at cap mass and 10.2 V stays above the 1.7 floor of working robots: 2.83
+  knee capped torque at 12.6 V = 4.12 N-m -> 63 N at the end of a 65 mm link (gate GL6 measures pinch at the booted knee)
+  [PASS] single-leg rig carriage mass (design mass less the stance leg below the hip roll axis): stated 2.330, recomputed 2.309 kg
+  [WARN] STS3250 supply range confirmed for a full 3S pack (12.6 V): brief 02 lists it at 6-12 V (unverified); a full 3S pack is 12.6 V. Open until the bench gate has run
+
+================================================================================================
+3. POWER BUDGET AND RUNTIME
+================================================================================================
+  mode          5 V loads pack loads   conv. loss    pack loss    total W   stated W
+  idle               6.85       0.30         0.76         0.12       8.03       7.80
+  [PASS] power table adds up: idle: stated 7.800, recomputed 7.840 W
+  [PASS] stated converter loss row: idle: stated 0.690, recomputed 0.685 W
+  [PASS] stated total within 5% of the audit model (90% converters, 1.5% pack and harness): idle: stated 7.8 W, audit 8.03 W
+  conversing        11.00       1.00         1.22         0.20      13.42      13.10
+  [PASS] power table adds up: conversing: stated 13.10, recomputed 13.10 W
+  [PASS] stated converter loss row: conversing: stated 1.100, recomputed 1.100 W
+  [PASS] stated total within 5% of the audit model (90% converters, 1.5% pack and harness): conversing: stated 13.1 W, audit 13.42 W
+  moving            11.75       6.30         1.31         0.29      19.65      19.20
+  [PASS] power table adds up: moving: stated 19.20, recomputed 19.23 W
+  [PASS] stated converter loss row: moving: stated 1.180, recomputed 1.175 W
+  [PASS] stated total within 5% of the audit model (90% converters, 1.5% pack and harness): moving: stated 19.2 W, audit 19.65 W
+  [PASS] mixed 60/30/10 average: stated 10.60, recomputed 10.53 W
+  [PASS] pack energy = Ah x nominal V: stated 54.00, recomputed 54.00 Wh
+  [PASS] pack under the 100 Wh shipping threshold
+  [PASS] usable energy: stated 48.60, recomputed 48.60 Wh
+
+--- Runtime (h). Travel stops at the 15% reserve, so moving and mixed use are limited to 45.9 Wh; seated modes run to 48.6 Wh
+  mode                 stated h   recomputed  audit model
+  idle                     6.20         6.23         6.05
+  [PASS] runtime: idle (stated watts, usable energy for that mode): stated 6.200, recomputed 6.231 h
+  [PASS] runtime minutes: idle: stated 372, recomputed 373.8 min
+  conversing               3.70         3.71         3.62
+  [PASS] runtime: conversing (stated watts, usable energy for that mode): stated 3.700, recomputed 3.710 h
+  [PASS] runtime minutes: conversing: stated 223, recomputed 222.6 min
+  moving                   2.40         2.39         2.34
+  [PASS] runtime: moving (stated watts, usable energy for that mode): stated 2.400, recomputed 2.391 h
+  [PASS] runtime minutes: moving: stated 143, recomputed 143.4 min
+  mixed                    4.30         4.33         4.25
+  [PASS] runtime: mixed (stated watts, usable energy for that mode): stated 4.300, recomputed 4.330 h
+  [PASS] runtime minutes: mixed: stated 260, recomputed 259.8 min
+  [PASS] full charge time (constant current plus taper): stated 3.100, recomputed 3.125 h
+  [PASS] pad supply covers charging plus a conversation: 15 V x 3 A = 45 W available, 40 W needed
+
+--- Peak currents (worst simultaneous case, auditor's estimate)
+  core through the keel: 5.3 A at 10.8 V, 5.4 A at 10.2 V (computer 12 W peak, logic 4.3 W, four small servos at their cap, both neck servos at their cap)
+  whole pack: 13.1 A (adds both hips at their cap and the 18 V drive rail at its limit)
+  [PASS] keel VBAT fuse above the core's worst simultaneous draw: fuse 7.5 A, worst case 5.4 A
+  [PASS] keel VBAT pins (5 A each, rating unverified) carry the fuse current: 2 pins, fuse 7.5 A
+  [PASS] stated core current limit is not below the worst simultaneous draw: stated 5.5 A, worst case 5.4 A
+  [PASS] pack peak inside the cell rating (25 A, brief 03): 13.1 A
+
+--- Wade power
+  core while moving 14.3 W + ten leg servos 15.7 W (auditor's estimate) = 30.5 W; stated 28 W
+  [PASS] stated walking power within 20% of the audit estimate: stated 28 W, audit 30.5 W
+  [PASS] Wade battery-only walking time (to the 15% reserve): stated 59, recomputed 59.01 min
+  [PASS] S pack cell rating (30 A) covers every leg servo at its cap at once: 28.8 A
+
+================================================================================================
+4. CENTRE OF MASS AND TIP-OVER
+================================================================================================
+  [PASS] centre of mass sitting, x: stated 13.10, recomputed 13.05 mm
+  [PASS] centre of mass sitting, y: stated -0.100, recomputed -0.055 mm
+  [PASS] centre of mass sitting, z: stated 80.10, recomputed 80.11 mm
+  [PASS] centre of mass standing, x: stated 5.800, recomputed 5.779 mm
+  [PASS] centre of mass standing, y: stated -0.100, recomputed -0.055 mm
+  [PASS] centre of mass standing, z: stated 89.00, recomputed 89.01 mm
+  [PASS] duck core centre of mass above the keel plane: stated 96.00, recomputed 96.04 mm
+  [PASS] stand pitch from the hip geometry: stated 7.010, recomputed 7.006 deg
+  [PASS] tall pitch from the hip geometry: stated 12.76, recomputed 12.76 deg
+  [PASS] seated hip angle: stated -10.10, recomputed -10.08 deg
+  [PASS] wheelbase standing: stated 160.0, recomputed 160.0 mm
+  [PASS] wheel contact x seated: stated 60.90, recomputed 60.86 mm
+  support taken at contact centres (pad centres, tyre centres, tail wheel as a point): the conservative reading
+  pose      centre of mass (x, y, z)        min tip       over    margin mm
+  sitting   (  13.1,  -0.1,   80.1)          22.7 deg  side edge (-100,+0)-(+48,-46)   33.5
+  [PASS] tip-over angle, sitting, at least 20 degrees: 22.7 deg
+  standing  (   5.8,  -0.1,   89.0)          26.0 deg  side edge (-100,+0)-(+60,-72)   43.4
+  [PASS] tip-over angle, standing, at least 20 degrees: 26.0 deg
+  tall      (  -2.0,  -0.1,   95.6)          23.3 deg  side edge (-100,+0)-(+55,-72)   41.2
+  [PASS] tip-over angle, tall, at least 20 degrees: 23.3 deg
+  [PASS] side tip angle standing: stated 26.00, recomputed 25.97 deg
+  [PASS] side tip angle sitting: stated 22.70, recomputed 22.70 deg
+  [PASS] pad load share sitting: stated 0.760, recomputed 0.764
+  [PASS] deceleration that pitches it onto its bow: stated 5.980, recomputed 5.976 m/s2
+  [PASS] brake margin, quasi-static (closed form): stated 2.990, recomputed 2.988
+  [PASS] brake margin for a step brake (simulated) meets the rule: 2.38 (rule 2.0; tail lifts at 4.75 m/s2 under a step)
+  [PASS] step margin is below the quasi-static margin (overshoot can only reduce it)
+  [PASS] centre of mass inboard of the wheel line, standing: stated 55, recomputed 54.23 mm
+  [PASS] firmware brake deceleration at least 2 x below pitch-over: 2.99 x
+  [PASS] brain-lost sit budget: tall to sit at the reflex rate: stated 958, recomputed 957.8 ms
+  [PASS] brain-lost sit budget: brake from the floor-confirmed cap: stated 125, recomputed 125.0 ms
+  [PASS] brain-lost sit (brake + tall-to-sit + motor-enable off) inside the deadline: 1283 ms of 1500 ms
+  [PASS] slope stop-and-sit angle is above the day-one rating
+  [PASS] slope stop-and-sit angle leaves a factor of 2 to the first simulated failure: first failure 14.0 deg, rule 7 deg
+  [PASS] kinetic energy at 0.20 m/s: stated 0.050, recomputed 0.050 J
+  [PASS] kinetic energy at 0.35 m/s: stated 0.153, recomputed 0.153 J
+  [PASS] fall energy from a 0.75 m desk: stated 18.40, recomputed 18.43 J
+  [PASS] stopping distance forward_0.20: stated 14.00, recomputed 14.00 mm
+  [PASS] stopping distance forward_0.35: stated 37.60, recomputed 37.62 mm
+  [PASS] stopping distance reverse_0.10: stated 4.500, recomputed 4.500 mm
+  [PASS] cliff edge-to-brake time (sampling x readings + latency + reaction): stated 45, recomputed 45 ms
+  [PASS] bow cliff lead covers the stop from the cliff-only cap (0.20 m/s) with the worst-case timing and the rule margin: lead 40 mm, closed-form stop 19.0 mm, margin 21.0 mm, rule 15 mm
+  [PASS] bow cliff lead alone covers the stop from the floor-confirmed cap (0.25 m/s) with the single-fault margin (depth sensor wrongly confirming): lead 40 mm, closed-form stop 26.9 mm, margin 13.1 mm, rule 10 mm
+  [PASS] stern cliff lead covers the stop from the reverse cap (0.05 m/s) with the reversing margin: lead 18 mm, closed-form stop 2.9 mm, margin 15.1 mm, rule 10 mm
+  [PASS] depth confirmation distance covers slowing to the cliff-only cap before the confirmed floor ends: confirm 300 mm ahead; slowing takes 50.2 mm; 249.8 mm left (must be at least the 40 mm lead)
+  [PASS] simulated worst-case edge margin at the cliff-only cap meets the rule: 20.1 mm (rule 15)
+  [PASS] simulated worst-case edge margin with the depth rule meets the rule: 25.5 mm (rule 15)
+  [PASS] simulated worst-case reversing edge margin meets the rule: 10.1 mm (rule 10)
+  [PASS] simulated single-fault edge margin at the floor-confirmed cap meets the rule: 17.5 mm (rule 10)
+
+--- Wade with the duck, ready stance
+  centre of mass (1.6, 0.0, 200.3) mm; 2444 g roll-up
+  [PASS] Wade centre of mass height: stated 201.0, recomputed 200.3 mm
+  [PASS] Wade tip angle backward, both feet: stated 10.70, recomputed 10.63 deg
+  [PASS] Wade tip angle forward, both feet: stated 15.00, recomputed 15.20 deg
+  [PASS] Wade fall energy from standing: stated 5.300, recomputed 5.187 J
+  double support: min tip angle 10.6 deg over the rear edge (margin 37.6 mm)
+      right edge    18.2 deg  (66.0 mm)
+      front edge    15.2 deg  (54.4 mm)
+      left edge     18.2 deg  (66.0 mm)
+      rear edge     10.6 deg  (37.6 mm)
+  [PASS] Wade centre of mass inside both feet with at least 8 degrees every way: 10.6 deg
+  [PASS] Wade centre of mass within 15 mm of the foot centre fore and aft: centre of mass x = 1.6 mm, foot centre x = 10.0 mm
+  single support needs the centre of mass moved 38 mm sideways over the stance foot (hip roll and the waddle do this)
+
+================================================================================================
+5. BILL OF MATERIALS
+================================================================================================
+  [PASS] every prototype line = quantity x unit price
+  [PASS] prototype group: Brain and electronics: stated 494.4, recomputed 494.4 USD
+  [PASS] prototype group: Power and dock: stated 217.9, recomputed 217.9 USD
+  [PASS] prototype group: Actuators: stated 404.4, recomputed 404.4 USD
+  [PASS] prototype group: Structure and finish: stated 244.0, recomputed 244.0 USD
+  [PASS] prototype total: stated 1360.8, recomputed 1360.8 USD
+  [PASS] first-unit budget = total x 1.15, rounded to 10: stated 1565, recomputed 1565.0 USD
+  [PASS] no prototype price is marked verified without a source
+  [PASS] BOM carries Feetech STS3215 12 V x4: qty 5
+  [PASS] BOM carries Dynamixel XL330-M288-T x4: qty 5
+  [PASS] BOM carries Direct-drive hub motor, 72 mm (DDSM210 class) x2: qty 3
+  [PASS] BOM covers: computer
+  [PASS] BOM covers: spine controller
+  [PASS] BOM covers: microphone array
+  [PASS] BOM covers: speaker
+  [PASS] BOM covers: camera
+  [PASS] BOM covers: depth sensor
+  [PASS] BOM covers: cliff sensors
+  [PASS] BOM covers: inertial sensor
+  [PASS] BOM covers: eye displays
+  [PASS] BOM covers: cells
+  [PASS] BOM covers: charger
+  [PASS] BOM covers: 5 V converters
+  [PASS] BOM covers: 18 V boost
+  [PASS] BOM covers: pad
+  [PASS] BOM covers: wall adapter
+  [PASS] BOM covers: keel plates
+  [PASS] BOM covers: tail omni wheel
+  [PASS] BOM covers: exhaust fan
+  [PASS] BOM covers: bumper and hatch microswitches
+  [PASS] BOM covers: touch controller
+  [PASS] BOM covers: battery monitor
+  [PASS] BOM covers: usb hub
+  [PASS] BOM covers: identity memory
+
+--- Wade prototype kit
+  [PASS] every Wade line = quantity x unit price
+  [PASS] Wade kit total: stated 1336.9, recomputed 1336.9 USD
+
+--- Production estimate and price
+  [PASS] production materials: stated 575, recomputed 575 USD
+  [PASS] subtotal: stated 584, recomputed 584 USD
+  [PASS] factory margin 10%: stated 58, recomputed 58.40 USD
+  [PASS] ex-works: stated 642, recomputed 642 USD
+  [PASS] landed low_10pct: stated 706, recomputed 706.2 USD
+  [PASS] contribution low_10pct: stated 528, recomputed 528 USD
+  [PASS] contribution share low_10pct: stated 0.350, recomputed 0.352
+  [PASS] landed mid_20pct: stated 770, recomputed 770.4 USD
+  [PASS] contribution mid_20pct: stated 464, recomputed 464 USD
+  [PASS] contribution share mid_20pct: stated 0.310, recomputed 0.310
+  [PASS] landed high_35pct: stated 867, recomputed 866.7 USD
+  [PASS] contribution high_35pct: stated 367, recomputed 367 USD
+  [PASS] contribution share high_35pct: stated 0.240, recomputed 0.245
+  [PASS] production estimate covers: computer
+  [PASS] production estimate covers: hub motors
+  [PASS] production estimate covers: battery
+  [PASS] production estimate covers: pad and adapter
+  [PASS] production estimate covers: tail omni wheel
+  [PASS] production estimate covers: exhaust fan
+  [PASS] production estimate covers: bumper and hatch switches
+  [PASS] production estimate covers: packaging
+  [PASS] production materials in the price block: stated 575, recomputed 575 USD
+  [PASS] retail multiple of materials: stated 2.610, recomputed 2.607
+  [PASS] retail at or above brief 05's 2.5 x floor for direct sales: floor 1438 USD
+  [PASS] payment fees 3%: stated 45, recomputed 44.97 USD
+  [PASS] warranty reserve 6%: stated 90, recomputed 89.94 USD
+  [PASS] retail is not a subsidised USD 399 match (constraint 9)
+
+================================================================================================
+6. GEOMETRIC SANITY
+================================================================================================
+  [PASS] envelope depth = bill tip to tail tip in the landmark table: stated 262, recomputed 262.0 mm
+  [PASS] turning circle about the axle midpoint: stated 380.0, recomputed 380.0 mm
+  [PASS] rise at the collar, standing: stated 16.10, recomputed 16.17 mm
+  [PASS] height sitting, crest up (crest tip of the straight top edge): stated 309.0, recomputed 309.4 mm
+  [PASS] height standing, crest up (crest tip turned about the tail-wheel axle): stated 316.0, recomputed 316.1 mm
+  [PASS] height tall pose, crest up (crest tip turned about the tail-wheel axle): stated 318.2, recomputed 318.4 mm
+  [PASS] Wade height with the duck, ready stance, crest up: stated 465.0, recomputed 465.0 mm
+
+--- Parts inside the envelope
+  [PASS] all 62 default-robot parts inside the 262 x 176 x 309 envelope
+  [PASS] head parts inside the head outline of the landmark table
+  [PASS] torso parts inside the torso outline of the landmark table
+  [PASS] Glide parts inside the hull plan
+  [PASS] all 30 Wade parts below the keel plane and inside 150 mm width
+
+--- Joint origins against actuators (origin inside the actuator's box; shaft dimension along the joint axis)
+  [PASS] N1 origin at its actuator servo_N1_neck_base: origin [38.0, 0.0, 113.0], actuator box [25.5, -17.5, 78.0] to [50.5, 17.5, 123.0]
+  [PASS] N1 actuator box is a real Feetech STS3215 12 V and its shaft lies along the joint axis: box [25.0, 35.0, 45.0], joint axis along y, shaft dimension should be 35 mm there
+  [PASS] N2 origin at its actuator servo_N2_neck_elbow: origin [23.6, 0.0, 173.9], actuator box [11.1, -17.5, 138.4] to [36.1, 17.5, 183.4]
+  [PASS] N2 actuator box is a real Feetech STS3215 12 V and its shaft lies along the joint axis: box [25.0, 35.0, 45.0], joint axis along y, shaft dimension should be 35 mm there
+  [PASS] H1 origin at its actuator servo_H1_head_yaw: origin [35.5, 0.0, 230.0], actuator box [18.5, -17.0, 191.0] to [38.5, 17.0, 217.0]
+  [PASS] H1 actuator box is a real Dynamixel XL330-M288-T and its shaft lies along the joint axis: box [20.0, 34.0, 26.0], joint axis along z, shaft dimension should be 26 mm there
+  [PASS] H2 origin at its actuator servo_H2_head_pitch: origin [37.0, 0.0, 240.0], actuator box [12.5, -13.0, 230.0] to [46.5, 13.0, 250.0]
+  [PASS] H2 actuator box is a real Dynamixel XL330-M288-T and its shaft lies along the joint axis: box [34.0, 26.0, 20.0], joint axis along y, shaft dimension should be 26 mm there
+  [PASS] H3 origin at its actuator servo_H3_head_roll: origin [40.0, 0.0, 239.0], actuator box [52.0, -17.0, 229.0] to [78.0, 17.0, 249.0]
+  [PASS] H3 actuator box is a real Dynamixel XL330-M288-T and its shaft lies along the joint axis: box [26.0, 34.0, 20.0], joint axis along x, shaft dimension should be 26 mm there
+  [PASS] T1 origin at its actuator servo_T1_tail: origin [-70.0, 0.0, 112.0], actuator box [-80.0, -17.0, 99.0] to [-60.0, 17.0, 125.0]
+  [PASS] T1 actuator box is a real Dynamixel XL330-M288-T and its shaft lies along the joint axis: box [20.0, 34.0, 26.0], joint axis along z, shaft dimension should be 26 mm there
+  [PASS] HL origin at its actuator servo_HL_hip_left: origin [13.6, 53.0, 27.6], actuator box [3.5, 14.5, 15.1] to [48.5, 49.5, 40.1]
+  [PASS] HL actuator box is a real Feetech STS3215 12 V and its shaft lies along the joint axis: box [45.0, 35.0, 25.0], joint axis along y, shaft dimension should be 35 mm there
+  [PASS] HR origin at its actuator servo_HR_hip_right: origin [13.6, -53.0, 27.6], actuator box [3.5, -49.5, 15.1] to [48.5, -14.5, 40.1]
+  [PASS] HR actuator box is a real Feetech STS3215 12 V and its shaft lies along the joint axis: box [45.0, 35.0, 25.0], joint axis along y, shaft dimension should be 35 mm there
+  [PASS] DL origin at its actuator hub_motor_left: origin [60.9, 72.0, 36.0], actuator box [24.9, 57.0, 0.0] to [96.9, 87.0, 72.0]
+  [PASS] DR origin at its actuator hub_motor_right: origin [60.9, -72.0, 36.0], actuator box [24.9, -87.0, 0.0] to [96.9, -57.0, 72.0]
+  [PASS] W:hip_yaw_left origin at its actuator servo_hip_yaw_left: origin [0.0, 38.0, 172.0], actuator box [-10.0, 25.5, 165.0] to [35.0, 50.5, 200.0]
+  [PASS] W:hip_yaw_left actuator box is a real Feetech STS3215 12 V and its shaft lies along the joint axis: box [45.0, 25.0, 35.0], joint axis along z, shaft dimension should be 35 mm there
+  [PASS] W:hip_roll_left origin at its actuator servo_hip_roll_left: origin [0.0, 38.0, 141.0], actuator box [-47.5, 28.0, 128.5] to [-12.5, 73.0, 153.5]
+  [PASS] W:hip_roll_left actuator box is a real Feetech STS3250 and its shaft lies along the joint axis: box [35.0, 45.0, 25.0], joint axis along x, shaft dimension should be 35 mm there
+  [PASS] W:hip_pitch_left origin at its actuator servo_hip_pitch_left: origin [0.0, 38.0, 141.0], actuator box [-16.5, 20.5, 128.5] to [28.5, 55.5, 153.5]
+  [PASS] W:hip_pitch_left actuator box is a real Feetech STS3250 and its shaft lies along the joint axis: box [45.0, 35.0, 25.0], joint axis along y, shaft dimension should be 35 mm there
+  [PASS] W:knee_left origin at its actuator servo_knee_left: origin [32.0, 38.0, 84.0], actuator box [7.5, 20.5, 75.5] to [52.5, 55.5, 100.5]
+  [PASS] W:knee_left actuator box is a real Feetech STS3250 and its shaft lies along the joint axis: box [45.0, 35.0, 25.0], joint axis along y, shaft dimension should be 35 mm there
+  [PASS] W:ankle_pitch_left origin at its actuator servo_ankle_left: origin [0.0, 38.0, 28.0], actuator box [-20.5, 20.5, 17.5] to [24.5, 55.5, 42.5]
+  [PASS] W:ankle_pitch_left actuator box is a real Feetech STS3215 12 V and its shaft lies along the joint axis: box [45.0, 35.0, 25.0], joint axis along y, shaft dimension should be 35 mm there
+  [PASS] W:hip_yaw_right mirrors the left side
+  [PASS] W:hip_roll_right mirrors the left side
+  [PASS] W:hip_pitch_right mirrors the left side
+  [PASS] W:knee_right mirrors the left side
+  [PASS] W:ankle_pitch_right mirrors the left side
+  [PASS] neck width holds an STS3215 across the pitch axis (35 mm body plus horn and idler, about 44 mm): stated 44 mm
+  [PASS] swing arm length from the seated wheel and hip positions: stated 48.00, recomputed 48.04 mm
+  [PASS] track from the wheel joints: stated 144.0, recomputed 144 mm
+  [PASS] all three wheels sit in the pad groove: drive wheels at 96.3 mm, tail wheel at 96.0 mm, groove 96 +/- 8 mm
+  [PASS] pad is wider than the wheel circle
+
+--- Tables that must agree with each other
+  [PASS] Glide part list matches the parts table
+  [PASS] Glide joint list matches the joint table
+  [PASS] joint speed caps in the safety table match the joint table
+  [PASS] torque caps in the safety table match the joint table
+  [PASS] wheel speed caps in the safety table match the joint table
+  [PASS] look tool angles equal the head joint ranges: yaw -150..150, pitch -30..35
+  [PASS] no body tool exposes joint angles, torque or raw motor commands (constraint 3): look, express, posture, go, go_to, knock, play, stop, see, hear_direction, say, light, show, task, status, places
+  [PASS] brain-loss and command-expiry limits are in the spine
+  [PASS] gate G0 text carries the motor bench requirements: Hub motor at 18 V meets 0.10 N-m continuous, 0.25 N-m for 2 s, 120 rpm, 35 dBA; the mule with a dummy mass crosses a 6 mm square edge and stops at desk edges; otherwise the fallback is declared
+  [PASS] pad contacts meet the belly contacts within the stated position tolerance: belly contacts at 0 and 32 mm from the dock point; disc radius 12, ring 20-44, tolerance 10
+
+--- Overlaps between solid parts (share of the smaller part's box; hollow shells, wiring and distributed parts excluded)
+  [PASS] no solid parts overlap by 15% or more in the default robot
+  [PASS] no solid parts overlap by 15% or more in the Wade kit
+
+--- Sensors: on a surface, with a clear view
+  [PASS] camera looks forward over the bill
+  [WARN] camera's downward view is clear of the bill to at least 30 degrees below the axis: the bill tip sits 12 degrees below the camera axis, so the central view below that is hidden (pad markers in the last half metre)
+  [PASS] camera on the head surface
+  [PASS] microphones at the crown surface: ring at z = 288, crown at z = 290
+  [PASS] depth sensor ray 25 degrees down is clear to the floor
+  [PASS] depth sensor ray 48 degrees down is clear to the floor
+  [PASS] depth sensor at the chest surface
+  [PASS] cliff_bow_left looks straight down at the floor
+  [PASS] cliff_bow_right looks straight down at the floor
+  [PASS] cliff_stern_left looks straight down at the floor
+  [PASS] cliff_stern_right looks straight down at the floor
+  floor distance read by each cliff sensor on a flat floor (mm):
+      cliff_bow_left     seated  24.0   standing  48.4   tall  68.2
+      cliff_bow_right    seated  24.0   standing  48.4   tall  68.2
+      cliff_stern_left   seated  24.0   standing  21.8   tall  20.0
+      cliff_stern_right  seated  24.0   standing  21.8   tall  20.0
+  [PASS] cliff sensors: expected floor distance per pose matches the geometry
+  [PASS] cliff trigger (20 mm beyond the expected distance) is below every desk height and above pad and threshold steps
+  [PASS] bow cliff sensor lead ahead of the wheel contact, standing: stated 40.00, recomputed 38.50 mm
+  [PASS] bow cliff sensor outboard of the wheel centre: stated 12.00, recomputed 12.00 mm
+  [PASS] inertial sensor sits on the spine controller board
+  [PASS] battery monitor sits on the power board
+  [PASS] eye_left display centre lies on its module
+  [PASS] eye_right display centre lies on its module
+
+--- Ground clearance of body-fixed parts in each pose (wheels, arms and pads excluded)
+  [PASS] lowest fixed point clears the floor by at least 4 mm, standing: 7.6 mm at glide_tub at x = -88
+  [PASS] lowest fixed point clears the floor by at least 4 mm, tall: 9.1 mm at glide_tub at x = -88
+  [PASS] stated stern clearance standing: stated 7.600, recomputed 7.598 mm
+  [PASS] stated clearance amidships standing: stated 18.30, recomputed 18.33 mm
+  [PASS] stated clearance under the pads standing: stated 18.20, recomputed 18.23 mm
+
+================================================================================================
+7. spec.json AGAINST MASTER_SPEC.md (headline figures)
+================================================================================================
+  [PASS] document states design mass and cap
+  [PASS] document states pack energy
+  [PASS] document states runtime figures
+  [PASS] document states power totals
+  [PASS] document states prototype total
+  [PASS] document states production materials and retail
+  [PASS] document states Wade mass with the duck
+  [PASS] document states Wade torque cap
+  [PASS] document states Wade kit total
+  [PASS] document states knee static torque
+  [PASS] document states knee margins
+  [PASS] document states N1 static torque
+  [PASS] document states hip static torque
+  [PASS] document states tip angles
+  [PASS] document states centre of mass
+  [PASS] document states name and brand line
+  [PASS] every part row (box, centre, mass) is identical in both files
+  [PASS] every joint origin is identical in both files
+  [PASS] product name carries neither 'Claude' nor 'Anthropic' (constraint 8)
+  [PASS] brand line follows '{Name}, Powered by Claude'
+  [PASS] brain has at least 4 GB (8 GB preferred) and a separate realtime controller (constraint 2)
+
+================================================================================================
+SUMMARY
+================================================================================================
+  checks passed 369, warnings 3, failures 0
+
+  Key numbers (recomputed)
+    default robot: roll-up 2360 g, design 2505 g, cap 2750 g
+    leg kit with the duck: roll-up 2444 g, design 2640 g, cap 2800 g
+    worst peak-torque safety factor at design mass: 1.12 at W:knee (90 deg crouch, one leg, design 2.64 kg, 10.2 V)
+    worst on the default robot: 1.24 at N1 (links horizontal, 9.6 V)
+    power 7.8 / 13.1 / 19.2 W idle / conversing / moving; runtime 6.2 / 3.7 / 2.4 h; mixed 4.3 h
+    tip-over: 22.7 deg sitting, 26.0 deg standing, 23.3 deg tall; Wade double support 10.6 deg
+    prototype parts USD 1360.84 (budget 1565); Wade kit USD 1336.94; production materials USD 575; retail USD 1499 (2.61 x)
+
+  Open items
+    [WARN] Wade design mass against brief 02's 2.5 kg prototype guidance: 2640 g is 140 g over; the largest hobby-servo walker in the briefs is 2.1 kg (model mass)
+    [WARN] STS3250 supply range confirmed for a full 3S pack (12.6 V): brief 02 lists it at 6-12 V (unverified); a full 3S pack is 12.6 V. Open until the bench gate has run
+    [WARN] camera's downward view is clear of the bill to at least 30 degrees below the axis: the bill tip sits 12 degrees below the camera axis, so the central view below that is hidden (pad markers in the last half metre)
+
+  RESULT: PASS (no failures; 3 warnings listed above)

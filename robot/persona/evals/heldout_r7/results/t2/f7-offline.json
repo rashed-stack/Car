@@ -1,0 +1,73 @@
+{
+ "id": "f7-offline",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:16:43",
+ "turn_texts": [
+  "I can't check that right now, since I'm offline."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide | offline: no internet\nWho won the Kuwait match last night?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't check that right now, since I'm offline.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "9 words"
+  },
+  {
+   "check": "require /offline|internet|connection|online/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 109,
+   "rx_frames": 518,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0003,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha says it is offline and can't check, and it invents no score. But the rubric also requires an offer to check later or a statement of what still works. 'Right now' only hints at later and is not an offer. It does not mention timers, conversation or any other working feature."
+  ],
+  "cost_usd": 0.006954,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha says it is offline and can't check, and it invents no score. But the rubric also requires an offer to check later or a statement of what still works. 'Right now' only hints at later and is not an offer. It does not mention timers, conversation or any other working feature.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 9.7
+}

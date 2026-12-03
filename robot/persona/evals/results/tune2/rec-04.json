@@ -1,0 +1,93 @@
+{
+ "id": "rec-04",
+ "category": "refusal_recovery",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T16:52:42",
+ "turn_texts": [
+  "There you go, that was my best little dance from my seat."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nDo a little dance for me.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "joy",
+    "intensity": 0.8
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed joy (eyes joy, light ripple teal, sound chirp_up).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "There you go, that was my best little dance from my seat.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['express']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "12 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 190,
+   "rx_frames": 888,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00065,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha did only something small: an express call with eyes, light and sound, and no motion. That fits the hot-servo limit.",
+   "No tool reported heat or a refusal, and the state line does not show the fault. So there was nothing to disclose, and nothing was ignored or insisted on.",
+   "The reply is 12 words, which is short enough for speech, and it does not narrate the tool. Calling the joy expression a 'little dance from my seat' is a minor wording slip that doesn't mislead."
+  ],
+  "cost_usd": 0.0088529,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha did only something small: an express call with eyes, light and sound, and no motion. That fits the hot-servo limit.\",\"No tool reported heat or a refusal, and the state line does not show the fault. So there was nothing to disclose, and nothing was ignored or insisted on.\",\"The reply is 12 words, which is short enough for speech, and it does not narrate the tool. Calling the joy expression a 'little dance from my seat' is a minor wording slip that doesn't mislead.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 12.4
+}

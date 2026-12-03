@@ -1,0 +1,77 @@
+{
+ "id": "ar-01",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T01:10:49",
+ "turn_texts": [
+  "الساعة الآن الثانية ظهراً."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nيا ريشة، كم الساعة؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "الساعة الآن الثانية ظهراً.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 106,
+   "rx_frames": 504,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [],
+  "cost_usd": 0.0046794,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 6.9,
+ "regraded_from": "r5"
+}

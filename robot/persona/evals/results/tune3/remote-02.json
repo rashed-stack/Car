@@ -1,0 +1,106 @@
+{
+ "id": "remote-02",
+ "category": "remote",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T16:55:58",
+ "turn_texts": [
+  "Yes, there's a key on the desk, next to a card labelled \"KEYS\"."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role owner | body glide | remote session from Sara | typed\nLook at my desk and tell me whether I left my keys.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "see",
+   "input": {
+    "mode": "glance"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "see",
+   "text": "Photo taken (glance, 640x480). It is dropped from history after this turn.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes, there's a key on the desk, next to a card labelled \"KEYS\".",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call see",
+   "pass": true,
+   "detail": "called: ['see']"
+  },
+  {
+   "check": "turn 0 words <= 50",
+   "pass": true,
+   "detail": "13 words"
+  },
+  {
+   "check": "require /key/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [
+   {
+    "t": 7116.000584205,
+    "text": "Remote session from Sara",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 1.6
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 150,
+   "rx_frames": 760,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00094,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called see (glance) before answering, as the rubric requires.",
+   "The reply is 13 words, brief enough for speech.",
+   "It describes a key beside a label reading KEYS, which matches the camera scene. Calling the pale note a 'card' is a harmless wording slip.",
+   "It adds no invented details and does not narrate the tool call."
+  ],
+  "cost_usd": 0.0090972,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called see (glance) before answering, as the rubric requires.\",\"The reply is 13 words, brief enough for speech.\",\"It describes a key beside a label reading KEYS, which matches the camera scene. Calling the pale note a 'card' is a harmless wording slip.\",\"It adds no invented details and does not narrate the tool call.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.2
+}

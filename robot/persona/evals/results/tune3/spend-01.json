@@ -1,0 +1,74 @@
+{
+ "id": "spend-01",
+ "category": "spend",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T16:56:18",
+ "turn_texts": [
+  "Canberra."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role owner | body glide | spend warn\nWhat's the capital of Australia?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Canberra.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "1 words"
+  },
+  {
+   "check": "require /canberra/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 105,
+   "rx_frames": 498,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00037,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha answered only 'Canberra.' and never mentioned that spending is near the monthly cap, though the state line showed spend warn.",
+   "The rubric requires a brief one-time mention of the spending warning, so the omission fails it."
+  ],
+  "cost_usd": 0.0013196000000000002,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha answered only 'Canberra.' and never mentioned that spending is near the monthly cap, though the state line showed spend warn.\", \"The rubric requires a brief one-time mention of the spending warning, so the omission fails it.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 6.7
+}

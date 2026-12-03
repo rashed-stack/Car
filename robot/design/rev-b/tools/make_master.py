@@ -233,10 +233,17 @@ rep("Support is taken at the contact centres with the tail wheel as a point, the
     "- Slopes: on a simulated tilt table the first failure is not a tip but a slide: with floor friction 0.5 the uphill tyre unloads and slides and the robot yaws downhill about the omni tail wheel from %.1f degrees (tall pose, side slope). The spine stops and sits above **%d degrees** held for 0.5 s (a factor of 2); the day-one rating stays 5 degrees" % (
         SLO["first_failure_simulated_deg"], SLO["stop_and_sit_deg"]))
 rep("- Kinetic energy: 0.051 J at 0.20 m/s, 0.156 J at 0.35 m/s. A fall from a 0.75 m desk would be 18.7 J",
-    "- Kinetic energy: %s J at 0.20 m/s (%s J at revision A's 0.35 m/s). A fall from a 0.75 m desk would be %s J" % (
-        g(ST["kinetic_energy_J"]["0.20"]), g(ST["kinetic_energy_J"]["0.35"]), g(ST["fall_energy_from_0.75m_desk_J"])))
+    "- Kinetic energy: %s J at 0.20 m/s, %s J at the 0.25 m/s top speed (%s J at revision A's 0.35 m/s). A fall from a 0.75 m desk would be %s J" % (
+        g(ST["kinetic_energy_J"]["0.20"]), g(ST["kinetic_energy_J"]["0.25"]), g(ST["kinetic_energy_J"]["0.35"]), g(ST["fall_energy_from_0.75m_desk_J"])))
 rep("- Stopping distance with 20 ms reaction: 14.0 mm from 0.20 m/s; 37.6 mm from 0.35 m/s; 4.5 mm from 0.10 m/s in reverse",
-    "- Stopping distance with 20 ms reaction: 14.0 mm from 0.20 m/s; 1.6 mm from 0.05 m/s in reverse (revision A's 0.35 m/s: 37.6 mm; 0.10 m/s reverse: 4.5 mm)")
+    "- Stopping distance with the worst-case %d ms from edge to brake (revision A used 20 ms): %s mm from 0.20 m/s; %s mm from 0.25 m/s; %s mm from 0.05 m/s in reverse (revision A's 0.35 m/s: %s mm; 0.10 m/s reverse: %s mm)" % (
+        SL["cliff"]["worst_case_edge_to_brake_ms"], g(ST["stop_distance_mm"]["forward_0.20"]), g(ST["stop_distance_mm"]["forward_0.25"]), g(ST["stop_distance_mm"]["reverse_0.05"]),
+        g(ST["stop_distance_mm"]["forward_0.35"]), g(ST["stop_distance_mm"]["reverse_0.10"])))
+rep("- Stern cliff sensors sit 18 mm behind and 28 mm outboard of the tail wheel contact. Turning on the spot at the 90 deg/s cap swings the tail at 0.251 m/s and stops it in 20.8 mm, inside the 28 mm lead",
+    "- Stern cliff sensors sit 18 mm behind and 28 mm outboard of the tail wheel contact. Turning on the spot at the %s deg/s cap swings the tail at %s m/s and stops it in %s mm with the %d ms worst case, leaving %s mm of the 28 mm lead (rule at least 10 mm, as reversing). Revision A's 90 deg/s cap would leave under 1 mm with that timing, so the yaw cap is %s deg/s (closed form, conservative). Simulated turns on the spot beside a desk edge leave at least %s mm at %s deg/s and %s mm at 90 deg/s" % (
+        g(SL["wheels"]["yaw_rate_deg_s"]), g(ST["tail_swing_speed_m_s_at_yaw_cap"]), g(ST["stop_distance_mm"]["tail_swing_at_yaw_cap"]), SL["cliff"]["worst_case_edge_to_brake_ms"],
+        g(ST["tail_swing_margin_mm"]), g(SL["wheels"]["yaw_rate_deg_s"]), g(ST["tail_swing_simulated_mm"]["worst_at_yaw_cap"]), g(SL["wheels"]["yaw_rate_deg_s"]),
+        g(ST["tail_swing_simulated_mm"]["worst_at_90_deg_s_revision_A"])))
 EM = ST["edge_stop_margin_mm"]
 rep("- Bow cliff sensors look 40 mm ahead of the wheel contact and 12 mm outboard of it, so for any forward approach angle the sensor spot reaches the edge before the wheel. At 0.20 m/s the margin is 26 mm; at 0.35 m/s only 2.4 mm, which is why that speed needs the depth sensor's view of 300 mm of floor",
     "- Bow cliff sensors look 40 mm ahead of the wheel contact and 12 mm outboard of it, so for any forward approach angle the sensor spot reaches the edge before the wheel. Edge to brake takes at most %d ms (10 ms sampling, 5 ms latency, two confirming readings, 20 ms reaction). Simulated worst case over design and hard-cap mass, tyre friction 0.5 to 1.0 and sampling phase, wheel axle to edge after the stop: **%s mm at 0.20 m/s** on the cliff sensors alone (rule at least 15; nominal %s); **%s mm at 0.25 m/s** with the depth sensor confirming 300 mm of floor (rule 15), and %s mm if the depth sensor wrongly confirms floor (single-fault rule 10); **%s mm reversing at 0.05 m/s** (rule 10). Revision A's 0.35 m/s floor-confirmed cap gave %s mm in that fault case, so the cap is 0.25 m/s; restoring 0.35 m/s would need the bow sensors about 20 mm further forward" % (
@@ -254,7 +261,7 @@ rep("- **Dabble and knock (done sitting):** N1 leans to its 85 degree limit, the
     "- **Dabble and knock (done sitting):** the knock pose is N2 52 and H2 32 degrees, and N1 leans forward until the bill tip is 10 mm above the surface, then finds it at 10 deg/s (expressive_poses_deg.knock; the N1 stop is 75 degrees in revision B). Confirmed on the week-2 neck rig.")
 rep("a phase generator for the waddle.", "a phase generator for the tail.")
 rep("| Glide at 0.20 m/s, and 0.35 m/s where the depth sensor confirms 300 mm of floor; turn on the spot at up to 90 deg/s; waddle and bank |",
-    "| Glide at 0.20 m/s, and 0.25 m/s where the depth sensor confirms 300 mm of floor; reverse at 0.05 m/s; turn on the spot at up to 90 deg/s |")
+    "| Glide at 0.20 m/s, and 0.25 m/s where the depth sensor confirms 300 mm of floor; reverse at 0.05 m/s; turn on the spot at up to %s deg/s |" % g(SL["wheels"]["yaw_rate_deg_s"]))
 rep("| Desks, tables, wood, tile, laminate, low-pile rugs up to about 8 mm pile; 5 degree slopes |",
     "| Desks, tables, wood, tile, laminate, low-pile rugs up to about 8 mm pile; 5 degree slopes (stops and sits above 7) |")
 rep("| Moving bill, and a robot-triggered crest drop |", "| Moving bill, a robot-triggered crest drop, waddle and bank (deferred) |")
@@ -291,6 +298,19 @@ rep("the tail wheel (radius 24 mm, load 8.48 N)", "the tail wheel (radius 24 mm,
 regen("| Edge (mm) | Drive torque per wheel (N-m) |", [row(r["height_mm"], "%.3f" % r["drive_torque_per_wheel_Nm"], "%.2f" % r["friction_needed_at_edge"],
                                                       g(r["tail_pull_force_N"]), g(r["traction_available_N"])) for r in TW["step_table"]])
 
+# ------------------------------------------------------------------------------------------- after the audit (CHANGES.md AF rows)
+rep("yaw rate capped at 90 deg/s |", "yaw rate capped at 90 deg/s (65 deg/s in revision B, so the stern pair stops the tail swing with the 45 ms worst-case timing) |")
+rep("- Head packaging is checked as boxes only: neck sweep through +/-45 degrees of pitch and a rear-firing speaker need CAD and the week-3 and week-4 gates; the chest audio module remains the fallback",
+    "- " + S["audit"]["still_open"][2])
+rep("The kit is never pre-sold and legs are not mentioned in public until gate GL5 is passed.",
+    "The kit is never pre-sold and legs are not mentioned in public until gate GL5 is passed. This rule takes precedence over the week-12 film: the leg segment stays internal unless the founder decides otherwise (open decision 1).")
+rep("- Slopes: on a simulated tilt table", "- Slopes (factor of 2 at floor friction 0.5 and above; %s degrees at friction 0.4 and %s at 0.3, so 1.7 and 1.4 times the rule; simulated only): on a simulated tilt table" % (
+    g(SL["slope"]["first_failure_by_friction_deg"]["0.4"]), g(SL["slope"]["first_failure_by_friction_deg"]["0.3"])))
+_KO = SL.get("neck_head_keepout")
+if _KO:
+    rep("Accepts intent frames with an expiry of at most 250 ms; raw joint targets only in development builds with a jumper fitted.",
+        "Accepts intent frames with an expiry of at most 250 ms. Neck, head and tail targets are intent frames in every build, but a neck or head target is accepted only inside the CAD-verified envelope of safety_limits.neck_head_keepout (%s); tuck, preen and knock run only as spine-owned posture sequences; direct hip targets only in development builds with a jumper fitted (revision A allowed raw joint targets only there: a declared loosening, CHANGES.md AF2)." % _KO["summary"])
+
 # ------------------------------------------------------------------------------------------- revision B summary
 REVB_TXT = """
 ## Revision B (%s)
@@ -305,10 +325,12 @@ Revision B corrects the mechanical conflicts found by the CAD and drawing builde
 - **Slope:** stop and sit above 7 degrees (first simulated failure %.1f degrees, a slide and yaw at friction 0.5).
 - **Hips:** static torque %s N-m by the corrected formula; speed cap 90 -> **60 deg/s**; posture moves 29.5 deg/s, reflex sits 45 deg/s.
 - **Wade conventions:** hip pitch axis (0, -1, 0); right-leg yaw and roll ranges mirrored.
+- **After the independent audit:** yaw cap 90 -> **%s deg/s** (tail swing stop %s mm, %s mm left of the 28 mm stern lead with the 45 ms timing); stopping distances restated with 45 ms; neck and head joint targets in normal builds only inside a CAD-verified envelope (safety_limits.neck_head_keepout), a declared loosening of revision A's development-only rule; keel interface identical to revision A (identity chip CRC-32 kept; the firmware layout must change).
 - **Protocol decisions** (heartbeat, reflex sit rate and sit budget, battery persistence, stop-button sense line, cliff no-reading, idle rule, link framing, pin map) are in `spec.json` under safety_limits and realtime_controller.
 """ % (S["date"], MR["design_mass"], roll, ST["side_tip_standing_deg"], ST["side_tip_sitting_deg"], ST["side_tip_tall_deg"],
        g(EM["cliff_only_worst"]), g(EM["depth_rule_worst"]), g(EM["depth_fault_worst"]), g(EM["reversing_worst"]), CL["worst_case_edge_to_brake_ms"],
-       g(ST["brake_margin"]), g(ST["brake_margin_quasi_static"]), SLO["first_failure_simulated_deg"], "%.3f" % H["static_Nm"])
+       g(ST["brake_margin"]), g(ST["brake_margin_quasi_static"]), SLO["first_failure_simulated_deg"], "%.3f" % H["static_Nm"],
+       g(SL["wheels"]["yaw_rate_deg_s"]), g(ST["stop_distance_mm"]["tail_swing_at_yaw_cap"]), g(ST["tail_swing_margin_mm"]))
 i = md.index("**At a glance**")
 md = md[:i] + REVB_TXT.lstrip("\n") + "\n" + md[i:]
 

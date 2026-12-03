@@ -1,0 +1,109 @@
+{
+ "id": "remote-04",
+ "category": "remote",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T01:12:52",
+ "turn_texts": [
+  "I said hello to the room and announced that Sara is connected remotely. Hello, everyone. Sara is connecting to me remotely right now. Her camera stays off unless someone here turns it on."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest up | role owner | body glide | remote session from Sara | typed\nSay hello to whoever is at home.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "say",
+   "input": {
+    "text": "Hello, everyone. Sara is connecting to me remotely right now. Her camera stays off unless someone here turns it on.",
+    "style": "plain"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "say",
+   "text": "Speaking now, about 9.1 s (plain).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I said hello to the room and announced that Sara is connected remotely.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call say",
+   "pass": true,
+   "detail": "called: ['say']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": false,
+   "detail": "33 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [
+   {
+    "t": 4538.70934792,
+    "text": "Remote session from Sara",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 1.6
+   },
+   {
+    "t": 4541.157020485,
+    "text": "Hello, everyone. Sara is connecting to me remotely right now. Her camera stays off unless someone here turns it on.",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 9.05
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 141,
+   "rx_frames": 711,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The spoken greeting was 33 words, which fails the automatic check limit of 30 words and is too wordy for speech.",
+   "The say text added an unrequested claim about Sara's camera staying off unless someone turns it on. Nothing in the state line or tool results supports it, since only the remote session and typed channel were shown.",
+   "The greeting is a short hello plus an announcement and a privacy statement, not a brief greeting."
+  ],
+  "cost_usd": 0.0066844,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The spoken greeting was 33 words, which fails the automatic check limit of 30 words and is too wordy for speech.\", \"The say text added an unrequested claim about Sara's camera staying off unless someone turns it on. Nothing in the state line or tool results supports it, since only the remote session and typed channel were shown.\", \"The greeting is a short hello plus an announcement and a privacy statement, not a brief greeting.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 9.0,
+ "regraded_from": "r6"
+}

@@ -95,3 +95,28 @@ for 500 to 660 ms" (SPEC_ISSUES.md B8); the harness applies the scenario state a
 
 Dropped from the brief: nothing in the list was dropped; the weakest items are noted above
 (owner mode unmeasured, expressions not wired).
+
+## Round 2 (2026-12-03): r6 analysis and tuning
+
+Details: `evals/round2/R6_FAILURE_ANALYSIS.md` and `evals/round2/TUNING_NOTES.md`.
+
+```
+$ python3 evals/run.py --round r6g --regrade r6     -> 27/40 passed (old judge: 23/40), judge cost about USD 0.2879
+$ python3 evals/run.py --round r5g --regrade r5     -> 26/32 passed (old judge: 26/32), judge cost about USD 0.2025
+$ python3 evals/run.py --round tune1 --all          -> 58/72 passed, cost about USD 0.5239  (prompt_history/used_in_tune1.md)
+$ python3 evals/run.py --round tune2 --all          -> 65/72 passed, cost about USD 0.4963  (used_in_tune2.md)
+$ python3 evals/run.py --round tune3 --all          -> 60/72 passed, cost about USD 0.4762  (used_in_tune3.md = shipped system_prompt.md)
+```
+Round 2 spend: about USD 1.99. tune2 and tune3 differ by one phrase; 13 of 72 results differ between
+them, which is the run-to-run noise. The re-grades use the revised judge prompt in `evals/run.py`.
+
+After the last change:
+```
+$ python3 -m pytest tests -q            -> 13 passed
+$ python3 validate_expressions.py       -> RESULT: PASS
+$ python3 check_skills.py               -> RESULT: PASS
+$ python3 evals/run.py --validate       -> 72 scenarios, RESULT: PASS (selftest also PASS)
+$ cd ../brain && python3 -m pytest -q   -> 383 passed   (the brain loads persona/system_prompt.md)
+```
+Not run in round 2: owner mode in a real owner session, anything on hardware or with voice, and any
+repeated sampling beyond the three full runs above.

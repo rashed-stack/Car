@@ -64,3 +64,7 @@ PROGRESS.md             build log for interrupted runs
 Final prompt: 26/32 (81 %) on the scenarios it was revised against (r5), 23/32 and 28/32 on two
 identical earlier runs (r4a, r4b), and **23/40 (58 %) on 40 held-out scenarios** (r6). Details and
 every failure: `EVAL_REPORT.md`.
+
+Round 2 (2026-12-03) re-graded r6 with a corrected judge (27/40), changed the prompt by cause and
+re-ran all 72: 60 to 65 of 72 over two runs of the final prompt; r6 is now a seen set (35/40). Details:
+`evals/round2/TUNING_NOTES.md`.

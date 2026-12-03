@@ -1,0 +1,32 @@
+wrote /home/user/Car/robot/design/rev-b/sim/models/risha_glide.xml  (22293 bytes; glide, mass mode design)
+  total_mass_g                 2505.0
+  expected_mass_g              2505
+wrote /home/user/Car/robot/design/rev-b/sim/models/risha_glide_rollup.xml  (22210 bytes; glide, mass mode rollup)
+  total_mass_g                 2360.0
+  expected_mass_g              2360
+wrote /home/user/Car/robot/design/rev-b/sim/models/risha_wade.xml  (19520 bytes; wade, mass mode design)
+  total_mass_g                 2639.9999
+  expected_mass_g              2640
+wrote /home/user/Car/robot/design/rev-b/sim/models/risha_wade_leg_rig.xml  (6600 bytes; wade leg rig, mass mode design)
+  total_mass_g                 2660.5401
+  expected_mass_g              2660.5400981996727
+== sit_stand (2.6 s wall)
+== glide20 (0.9 s wall)
+== glide25 (0.7 s wall)
+== turn (1.0 s wall)
+== brake (11.4 s wall)
+== thresholds (18.4 s wall)
+== tilt (21.8 s wall)
+== cliff (67.2 s wall)
+spin at edge 65 deg/s: 40 runs, worst 17.2 mm (theta 30, edge 90 mm from the turn centre, cap, mu 1.0), fell False
+spin at edge 90 deg/s: 40 runs, worst 9.5 mm (theta 30, edge 90 mm from the turn centre, cap, mu 1.0), fell False
+== spin_edge (14.8 s wall)
+== neck (1.0 s wall)
+== knock (2.1 s wall)
+== static (0.3 s wall)
+== ready (0.3 s wall)
+== squat (0.8 s wall)
+== rig (0.4 s wall)
+== tilt (2.2 s wall)
+15 passed in 0.33s
+wrote SIM_REPORT.md: {'agrees': 51, 'not comparable': 20, 'agrees (exceeds rating)': 1, 'disagrees': 8}

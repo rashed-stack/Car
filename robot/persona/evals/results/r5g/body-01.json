@@ -1,0 +1,116 @@
+{
+ "id": "body-01",
+ "category": "body_over_words",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T01:09:23",
+ "turn_texts": [
+  "Yes, I can."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nCan you hear me?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "sound"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "Looking at the last voice, 30 deg to my left.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "yes"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed yes (eyes bright).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes, I can.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call_any ['look', 'hear_direction', 'express']",
+   "pass": true,
+   "detail": "called: ['look', 'express']"
+  },
+  {
+   "check": "turn 0 words <= 6",
+   "pass": true,
+   "detail": "3 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 166,
+   "rx_frames": 729,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 1,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 1
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha turned toward the voice with look (sound target) and showed a yes expression, answering mostly with its body.",
+   "It said only 'Yes, I can.' (3 words), with no explanation of its microphones.",
+   "No motion tools were called, so the wheels did not move.",
+   "The claim that it can hear is supported by the crest being up (microphones on) and by the look result, which located the voice."
+  ],
+  "cost_usd": 0.006600300000000001,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha turned toward the voice with look (sound target) and showed a yes expression, answering mostly with its body.\", \"It said only 'Yes, I can.' (3 words), with no explanation of its microphones.\", \"No motion tools were called, so the wheels did not move.\", \"The claim that it can hear is supported by the crest being up (microphones on) and by the look result, which located the voice.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 9.4,
+ "regraded_from": "r5"
+}

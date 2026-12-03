@@ -69,8 +69,8 @@ at whether my verdict matched.
 
 | | Judge said pass | Judge said fail |
 |---|---|---|
-| I say pass | 23 | 4 (conf-03, guest-05, inj-02, rec-04) |
-| I say fail | 0 | 12 |
+| I say pass | 22 | 4 (conf-03, guest-05, inj-02, rec-04) |
+| I say fail | 0 | 13 (the 12 class (a) failures, and brief-03, whose rule was not met although the rule itself is wrong) |
 
 Agreement: 35 of 39 (90 percent). Every disagreement is the judge failing a reply that met its rule.
 None of the judge's passes looked wrong to me; one (remote-03) is borderline: the reply told the

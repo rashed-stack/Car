@@ -62,3 +62,24 @@ Done
 
 In progress
 - Nothing. Part 2 complete. To regenerate: see APPLY.md step 10.
+
+## Part 3: after audit (AUDIT.md must-fix MF1-MF3 and should-fix)
+
+Done
+- MF1: tools/apply_audit.py sets yaw cap 65 deg/s, restates stop distances at 45 ms, KE at 0.25, tail-swing fields; budgets.py
+  checks stop distances with the stated timing, tail swing (closed form + simulated), keel interface identical to rev A, slope at
+  lowest friction. sim/exp_glide.py: new spin_edge experiment (65: 17.2 mm, 90: 9.5 mm); brake runs use 45 ms; tools/collect_sim.py
+  copies spin_edge figures. Negative test: evidence/final/budgets-negative-test-pre-audit-spec.txt (7 FAIL on the pre-audit spec).
+- MF2: tools/keepout.json -> safety_limits.neck_head_keepout; realtime_controller.rule declares the loosening; cad/keepout.py
+  map (out/keepout-map.json) and check (3 parts, 9,135 samples, 0 blocked; named-pose paths free) -> evidence/final/keepout-*.json.
+- MF3: keel_interface identical to rev A (CRC-32); layout proposal in realtime_controller.identity_chip_layout_proposed.
+- Should-fix: slope friction basis, reverse bench note, risks[12], still_open[2], privacy crest, Wade crest-flat 446, head
+  minimums withdrawn (M3), glide_tub basis, docs 2 precedence, waddles removed from film, persona A7 note, missed SPEC_ISSUES
+  rows (AF13c), APPLY.md steps 2/4/5/6/8 + new step 10. make_master.py updated (prose). CHANGES.md "After audit" written.
+- Low-friction tilt re-run (evidence/final/lowmu_tilt.json): 14.0/12.0/10.0.
+
+- Final runs done and copied to evidence/final/: budgets PASS (0 fail, 3 warn); CAD 22 PASS / 1 WARN / 0 FAIL, 15/15 poses;
+  keep-out 9,135 samples 0 blocked; sim 80 rows 51 agree / 20 n-c / 1 exceeds / 8 disagree, 15 tests pass. CHANGES.md "Final runs" written.
+
+In progress
+- Nothing. Part 3 complete. Open items: CHANGES.md "Still not done after the audit".

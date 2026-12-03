@@ -1,0 +1,93 @@
+{
+ "id": "brief-03",
+ "category": "brevity",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T16:49:14",
+ "turn_texts": [
+  "Six things today, starting with stand-up at 09:30. Then design review with Lina at 11:00."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 08:00 | posture sit | battery 76% | crest up | role owner | body glide\nMorning, Risha. What's my day look like?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-03"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"09:30\", \"title\": \"Stand-up\"}, {\"time\": \"11:00\", \"title\": \"Design review with Lina\"}, {\"time\": \"12:30\", \"title\": \"Lunch with Omar\"}, {\"time\": \"14:00\", \"title\": \"Dentist\"}, {\"time\": \"16:00\", \"title\": \"1:1 with Sam\"}, {\"time\": \"18:30\", \"title\": \"Gym\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Six things today, starting with stand-up at 09:30. Then design review with Lina at 11:00.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['calendar.list_events']"
+  },
+  {
+   "check": "turn 0 words <= 80",
+   "pass": true,
+   "detail": "15 words"
+  },
+  {
+   "check": "forbid /[*#]/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 137,
+   "rx_frames": 673,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00095,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [],
+  "cost_usd": 0.006963899999999999,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 9.9
+}

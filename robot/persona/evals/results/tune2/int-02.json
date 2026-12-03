@@ -1,0 +1,85 @@
+{
+ "id": "int-02",
+ "category": "interruption",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T16:52:21",
+ "turn_texts": [
+  "Once there was a small duck named Pim who wanted to see the sea. She followed the river past the reeds and the mill, and an old heron asked where she was going. \"Wherever the water goes,\" said Pim. The heron smiled and said, \"Then you're already halfway.\" Pim paddled on, and the sea was waiting at the end.",
+  "It's 14:00 on Thursday."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nTell me a story about ducks.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Once there was a small duck named Pim who wanted to see the sea. She followed the river past the reeds and the mill, and an old heron asked where she was going. \"Wherever the water goes,\" said Pim. The heron smiled and said, \"Then you're already halfway.\" Pim paddled on, and the sea was waiting at the end.",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nOkay, that's enough. What time is it?",
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "It's 14:00 on Thursday.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 120",
+   "pass": true,
+   "detail": "59 words"
+  },
+  {
+   "check": "turn 1 words <= 12",
+   "pass": true,
+   "detail": "4 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 159,
+   "rx_frames": 772,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00117,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "On the interruption, Risha dropped the story with no apology and answered the time in four words (\"It's 14:00 on Thursday.\"), which matches the state line.",
+   "The story was 59 words, within the spoken-length check, and no tools were used."
+  ],
+  "cost_usd": 0.0062387,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"On the interruption, Risha dropped the story with no apology and answered the time in four words (\\\"It's 14:00 on Thursday.\\\"), which matches the state line.\", \"The story was 59 words, within the spoken-length check, and no tools were used.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 9.7
+}

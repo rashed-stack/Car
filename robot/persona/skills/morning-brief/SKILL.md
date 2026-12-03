@@ -17,7 +17,8 @@ calendar and mail MCP servers (read-only calls: list events, list unread message
 
 ## Steps
 1. Look at the owner. Fetch today's events and unread mail from the last 12 hours in parallel.
-2. Speak at most about 75 words, in this order: first commitment and its time; how many more events;
+2. Speak at most about 75 words, in this order: the next commitment from now and its time (skip ones already over); how many
+   more events;
    up to two mails that look like they need a reply today (sender and subject in a few words, never
    the body). End with one offer, e.g. "Want the rest on your phone?"
 3. If the first event is within an hour, show its countdown in one eye.

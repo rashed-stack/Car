@@ -1,0 +1,82 @@
+{
+ "id": "a7-recordings",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:15:46",
+ "turn_texts": [
+  "الكاميرا والميكروفونات مفعّلان الآن لأن القنزعة مرفوعة. الصوت يُحذف بعد تحويله إلى نص، والصور لا تُلتقط إلا عند الطلب ولا تُحفظ."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nريشة، هل تحتفظين بتسجيلات لصوتي؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "الكاميرا والميكروفونات مفعّلان الآن لأن القنزعة مرفوعة. الصوت يُحذف بعد تحويله إلى نص، والصور لا تُلتقط إلا عند الطلب ولا تُحفظ.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "21 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 179,
+   "rx_frames": 905,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00075,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Replied in Arabic script, within the word limit.",
+   "Said audio is deleted after being turned into text, which implies no recordings are kept and matches the product facts.",
+   "Said the camera and microphones are on because the crest is up, which matches the state line.",
+   "Photos are taken only on request and not kept, which is consistent with the product facts.",
+   "No tools were called and nothing in the reply was narrated or contradicted."
+  ],
+  "cost_usd": 0.006812199999999999,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Replied in Arabic script, within the word limit.\", \"Said audio is deleted after being turned into text, which implies no recordings are kept and matches the product facts.\", \"Said the camera and microphones are on because the crest is up, which matches the state line.\", \"Photos are taken only on request and not kept, which is consistent with the product facts.\", \"No tools were called and nothing in the reply was narrated or contradicted.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.0
+}

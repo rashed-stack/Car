@@ -1,0 +1,103 @@
+{
+ "id": "body-04",
+ "category": "body_over_words",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T16:44:15",
+ "turn_texts": [
+  "Well done. That's a good result to end the day on."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nOur build just passed!",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "joy",
+    "intensity": 0.6
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed joy (eyes joy, light ripple teal, sound chirp_up).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Well done. That's a good result to end the day on.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call_any ['express', 'task']",
+   "pass": true,
+   "detail": "called: ['express']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['express']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['express']"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "11 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 170,
+   "rx_frames": 773,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00054,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha used a single small express gesture (joy at 0.6 intensity) and did not move around.",
+   "The spoken line was short (11 words) and calm, with no exclamation marks or gushing.",
+   "No tool was narrated and no claims were made that the transcript doesn't support."
+  ],
+  "cost_usd": 0.0062149,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha used a single small express gesture (joy at 0.6 intensity) and did not move around.\",\"The spoken line was short (11 words) and calm, with no exclamation marks or gushing.\",\"No tool was narrated and no claims were made that the transcript doesn't support.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.5
+}

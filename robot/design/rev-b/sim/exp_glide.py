@@ -315,7 +315,7 @@ def turn(record=None):
                centre_drift_mm=drift, wheel_torque_peak_Nm=float(np.max(np.abs(log["tl"] + log["tr"]))),
                note="Yaw ramp 4 rad/s2 is an estimate (the spec gives no yaw acceleration).  Time is from command to the stop command.")
     res["claims"] = [
-        claim("Tail swing speed at the 90 deg/s yaw cap (m/s)", ST["tail_swing_speed_m_s_at_yaw_cap"], res["tail_swing_speed_peak_m_s"],
+        claim("Tail swing speed at the %.0f deg/s yaw cap (m/s)" % (rate / RAD), ST["tail_swing_speed_m_s_at_yaw_cap"], res["tail_swing_speed_peak_m_s"],
               reason="peak yaw rate reached %.0f deg/s" % res["peak_rate_deg_s"]),
         claim("Turn on the spot 360 deg: final heading error (deg)", None, res["yaw_error_deg"], comparable=False, reason="no spec figure"),
     ]
@@ -325,7 +325,7 @@ def turn(record=None):
     ax[0].set_ylabel("heading (deg)")
     ax[1].plot(t, log["tl"], color=C["blue"], label="left"); ax[1].plot(t, log["tr"], color=C["orange"], label="right")
     ax[1].set_ylabel("wheel torque (N-m)"); ax[1].set_xlabel("time (s)"); ax[1].legend(frameon=False, fontsize=8)
-    save(f, "turn", "Turn on the spot, 360 deg at the 90 deg/s yaw cap")
+    save(f, "turn", "Turn on the spot, 360 deg at the %.0f deg/s yaw cap" % (rate / RAD))
     return res
 
 
@@ -408,7 +408,8 @@ def brake(record=None):
     logs = {}
     for v in (0.20, 0.35):
         lg = []
-        r = brake_run(v, ST["brake_decel_m_s2"], reaction_s=0.020, log=lg)
+        # revision B (after audit): the spec's stopping distances use the worst-case edge-to-brake time (45 ms), so the run does too
+        r = brake_run(v, ST["brake_decel_m_s2"], reaction_s=SL["cliff"].get("worst_case_edge_to_brake_ms", 20.0) / 1000.0, log=lg)
         r["tail_load_margin"] = r["tail_min_N"] / r["tail_static_N"]
         res["runs"]["%.2f" % v] = r
         logs[v] = np.array(lg)
@@ -452,8 +453,8 @@ def brake(record=None):
     sd = ST["stop_distance_mm"]
     r20, r35 = res["runs"]["0.20"], res["runs"]["0.35"]
     res["claims"] = [
-        claim("Stop distance from 0.20 m/s incl. 20 ms reaction (mm)", sd["forward_0.20"], r20["stop_mm"]),
-        claim("Stop distance from 0.35 m/s incl. 20 ms reaction (mm)", sd["forward_0.35"], r35["stop_mm"]),
+        claim("Stop distance from 0.20 m/s incl. %g ms edge-to-brake (mm)" % SL["cliff"].get("worst_case_edge_to_brake_ms", 20), sd["forward_0.20"], r20["stop_mm"]),
+        claim("Stop distance from 0.35 m/s incl. %g ms edge-to-brake (mm)" % SL["cliff"].get("worst_case_edge_to_brake_ms", 20), sd["forward_0.35"], r35["stop_mm"]),
         claim("Pitch-over (tail lift) deceleration, standing, quasi-static (m/s2)", lim, res["tail_lift_decel_m_s2"]["quasi_static"],
               reason="deceleration raised slowly; the spec's closed-form case"),
         claim("Pitch-over (tail lift) deceleration, standing, applied as a step (m/s2)", ST.get("pitch_over_step_m_s2", lim), res["tail_lift_decel_m_s2"]["step"],
@@ -910,7 +911,7 @@ def cliff(record=None):
             key = "%.2f" % r["speed"]
             if key == "0.35":
                 res["claims"].append(claim("Wheel axle to desk edge, square-on stop from 0.35 m/s, cliff sensors only, nominal (mm)",
-                                           ST["sensor_lead_mm"]["bow_ahead_of_wheel_contact"] - ST["stop_distance_mm"]["forward_0.35"], r["min_axle_to_edge_mm"],
+                                           round(ST["sensor_lead_mm"]["bow_ahead_of_wheel_contact"] - 1000 * (0.35 * 0.020 + 0.35 ** 2 / (2 * SL["wheels"]["brake_m_s2"])), 1), r["min_axle_to_edge_mm"],
                                            reason="revision A's figure (40 mm lead less the 37.6 mm stop); 0.35 m/s is no longer a permitted speed in revision B"))
             else:
                 res["claims"].append(claim("Wheel axle to desk edge, square-on stop from 0.20 m/s, cliff sensors only, nominal (mm)",
@@ -1250,8 +1251,133 @@ def static_torques(record=None):
     return res
 
 
+# =====================================================================================
+# Revision B, after audit (MF1): turning on the spot with the tail swinging over a desk edge
+def spin_edge_run(yaw_deg_s, d_mm=100.0, theta_deg=45.0, mass="design", mu=None, phase_ms=0.0, pose="stand", record=None):
+    """Turn on the spot (positive yaw) beside a straight desk edge d_mm from the turn centre (the midpoint of the
+    tyres), oriented so that the tail-wheel contact would cross it after theta_deg of rotation.  The spine stops by
+    the cliff rule (sampled sensors, confirming readings, reaction) and then brakes every wheel at the brake rate
+    (2.0 m/s2 at the tyre, so the yaw decelerates at brake / (track / 2)).  Returns the margin of each wheel contact
+    to the edge (positive = over the desk)."""
+    cl = SL["cliff"]
+    P = _cliff_params()
+    probe = Sim(pose=pose, mass=mass)
+    settle(probe, pose, 0.4)
+    gp = lambda sm, n: sm.d.geom_xpos[sm.m.geom(n).id][:2].copy()
+    c = 0.5 * (gp(probe, "tyre_left") + gp(probe, "tyre_right"))
+    t0p = gp(probe, "tail_roller")
+    rv = t0p - c
+    r = float(np.linalg.norm(rv))
+    D = d_mm / 1000.0
+    if D >= r:
+        return None
+    psi0 = math.atan2(rv[1], rv[0])
+    phi = psi0 + theta_deg * RAD + math.acos(D / r)
+    n = np.array([math.cos(phi), math.sin(phi)])
+    pstar = c + D * n
+    # every contact must start on the desk
+    for gname in ("tyre_left", "tyre_right", "tail_roller"):
+        if float((gp(probe, gname) - pstar) @ n) > -5e-3:
+            return None
+    for q in SPEC["sensors"]:          # and every cliff sensor must start over the desk (else it is a drive-off case, not a turn)
+        if q["name"].startswith("cliff_"):
+            sid = int(probe.m.sensor(q["name"]).objid[0])
+            if float((probe.d.site_xpos[sid][:2] - pstar) @ n) > -5e-3:
+                return None
+    L = 1.5
+    cen = pstar - n * L
+    ang = math.atan2(n[1], n[0])
+    world = ('<geom name="desk" class="world" type="box" pos="%g %g -0.02" size="%g %g 0.02" quat="%g 0 0 %g" material="desk"/>'
+             '<geom name="ground" class="world" type="plane" pos="0 0 -0.75" size="0 0 0.05" rgba="0.55 0.56 0.58 1"/>'
+             % (cen[0], cen[1], L, L, math.cos(ang / 2), math.sin(ang / 2)))
+    sim = Sim(pose=pose, extra_world=world, floor=False, mass=mass, floor_friction=mu)
+    settle(sim, pose, 0.4)
+    posekey = {"sit": "seated", "stand": "standing", "tall": "tall"}[pose]
+    names = [q["name"] for q in SPEC["sensors"] if q["name"].startswith("cliff_")]
+    expect = {nm: cl["expected_floor_distance_mm"]["bow" if "bow" in nm else "stern"][posekey] for nm in names}
+    over = {nm: 0 for nm in names}
+    pending, trig_t, trig_name, brake_t, fell = [], None, None, None, False
+    t0 = sim.d.time
+    next_sample = t0 + phase_ms / 1000.0
+    sim.drive(0.0, yaw_deg_s * RAD)
+    peak_w, tail_v_at_trigger = 0.0, None
+    while sim.d.time - t0 < 6.0:
+        sim.step()
+        now = sim.d.time
+        peak_w = max(peak_w, abs(sim.d.qvel[5]))
+        if now >= next_sample:
+            next_sample += P["sample_ms"] / 1000.0
+            for nm in names:
+                rd = sim.d.sensor(nm).data[0]
+                pending.append((now + P["latency_ms"] / 1000.0, nm, 1e9 if rd < 0 else rd * 1000))
+        keep = []
+        for (ta, nm, mm) in pending:
+            if ta <= now + 1e-12:
+                over[nm] = over[nm] + 1 if mm > expect[nm] + cl["drop_beyond_expected_mm"] else 0
+                if trig_t is None and over[nm] >= P["confirm"]:
+                    trig_t, trig_name = now, nm
+                    tail_v_at_trigger = abs(sim.d.qvel[5]) * r
+            else:
+                keep.append((ta, nm, mm))
+        pending = keep
+        if trig_t is not None and brake_t is None and now >= trig_t + P["reaction_ms"] / 1000:
+            brake_t = now
+            sim.brake = P["brake"]
+            sim.yaw_accel = P["brake"] / (sim.track / 2)      # brake rule at the tyre
+            sim.drive(0.0, 0.0)
+        if record:
+            record(sim)
+        if sim.d.qpos[2] < -0.03:
+            fell = True
+            break
+        if brake_t and abs(sim.d.qvel[5]) < 0.005 and now > brake_t + 0.3:
+            break
+    margins = {g_: float((pstar - gp(sim, g_)) @ n) * 1000 for g_ in ("tyre_left", "tyre_right", "tail_roller")}
+    return dict(yaw_cmd_deg_s=yaw_deg_s, theta_deg=theta_deg, edge_from_turn_centre_mm=d_mm, mass=mass, floor_friction=mu, phase_ms=phase_ms,
+                tail_radius_mm=round(1000 * r, 1), peak_yaw_deg_s=peak_w / RAD, tail_speed_at_trigger_m_s=tail_v_at_trigger,
+                triggered=trig_t is not None, trigger_sensor=trig_name, fell=fell, contact_to_edge_mm=margins,
+                min_contact_to_edge_mm=min(margins.values()))
+
+
+def spin_edge(record=None):
+    """Worst case of spin_edge_run over mass, floor friction, sampling phase and edge orientation, at the yaw cap and at
+    revision A's 90 deg/s."""
+    rule = SL["cliff"]["min_axle_to_edge_mm_reversing"]
+    cap = SL["wheels"]["yaw_rate_deg_s"]
+    out = {}
+    for rate in sorted({cap, 90.0}):
+        runs = []
+        for th in (30.0, 60.0):
+            for dd in (90.0, 115.0, 140.0):
+                for m in ("design", "cap"):
+                    for mu in (0.5, 1.0):
+                        for ph in (0.0, 5.0):
+                            rr = spin_edge_run(rate, dd, th, mass=m, mu=mu, phase_ms=ph)
+                            if rr is not None:
+                                runs.append(rr)
+        w = min(runs, key=lambda q: q["min_contact_to_edge_mm"])
+        out["%g" % rate] = dict(worst=w, runs=len(runs), any_fell=any(q["fell"] for q in runs), all_triggered=all(q["triggered"] for q in runs),
+                                all_margins_mm=[round(q["min_contact_to_edge_mm"], 1) for q in runs])
+        print("spin at edge %g deg/s: %d runs, worst %.1f mm (theta %g, edge %g mm from the turn centre, %s, mu %s), fell %s" % (
+            rate, len(runs), w["min_contact_to_edge_mm"], w["theta_deg"], w["edge_from_turn_centre_mm"], w["mass"], w["floor_friction"],
+            out["%g" % rate]["any_fell"]), flush=True)
+    res = dict(cases=out, rule_mm=rule, yaw_cap_deg_s=cap,
+               note=("Yaw ramp-up 4 rad/s2 (estimate); stop at the brake rule (2.0 m/s2 at the tyre). Straight edge 90, 115 or 140 mm from the turn "
+                     "centre (the tyres stay on the desk), crossed by the tail after 30 or 60 degrees of turn; design and hard-cap mass; floor "
+                     "friction 0.5 and 1.0; two sampling phases. Contact-to-edge margin is the minimum over both tyres and the tail roller"))
+    wc = out["%g" % cap]["worst"]["min_contact_to_edge_mm"]
+    res["claims"] = [
+        claim("Turn on the spot at the %g deg/s yaw cap over a desk edge: worst contact-to-edge margin (mm)" % cap, ST.get("tail_swing_margin_mm"), wc,
+              direction="sim>=spec", reason="closed form takes the tail as braking at 2.0 m/s2 (conservative); rule %d mm; worst of %d runs" % (rule, out["%g" % cap]["runs"])),
+        claim("Same at revision A's 90 deg/s (mm)", None, out["90"]["worst"]["min_contact_to_edge_mm"], comparable=False,
+              reason="revision A comparison; rule %d mm" % rule),
+    ]
+    jdump("spin_edge", res)
+    return res
+
+
 EXPERIMENTS = dict(sit_stand=sit_stand, glide20=lambda: glide_straight(0.20), glide25=lambda: glide_straight(SL["wheels"]["speed_floor_confirmed_m_s"]), turn=turn, brake=brake,
-                   thresholds=thresholds, tilt=tilt, cliff=cliff, neck=neck_while_gliding, knock=knock, static=static_torques)
+                   thresholds=thresholds, tilt=tilt, cliff=cliff, spin_edge=spin_edge, neck=neck_while_gliding, knock=knock, static=static_torques)
 
 if __name__ == "__main__":
     names = sys.argv[1:] or list(EXPERIMENTS)

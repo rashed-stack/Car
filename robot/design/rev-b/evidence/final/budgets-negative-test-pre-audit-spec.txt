@@ -1,0 +1,16 @@
+# Negative test: rev-b/budgets.py (after audit) run against the revision B spec as it was before the audit fixes
+  [FAIL] stopping distance forward_0.20 (45 ms to brake): stated 14.00, recomputed 19.00 mm
+  [FAIL] stopping distance forward_0.35 (45 ms to brake): stated 37.60, recomputed 46.38 mm
+  [FAIL] stopping distance reverse_0.10 (45 ms to brake): stated 4.500, recomputed 7.000 mm
+  [FAIL] stopping distance reverse_0.05 (45 ms to brake): stated 1.600, recomputed 2.875 mm
+  [FAIL] tail swing stopping distance at the yaw cap (45 ms to brake): stated 20.80, recomputed 27.05 mm
+  [FAIL] stern cliff sensors stop the tail swing at the yaw cap with the reversing margin: lead 28 mm, closed-form stop 27.0 mm, margin 1.0 mm, rule 10 mm
+  [FAIL] keel interface: every revision A value unchanged (hard limit): changed: keel_interface.identity_chip.contents[5]
+    [FAIL] stopping distance forward_0.20 (45 ms to brake): stated 14.00, recomputed 19.00 mm
+    [FAIL] stopping distance forward_0.35 (45 ms to brake): stated 37.60, recomputed 46.38 mm
+    [FAIL] stopping distance reverse_0.10 (45 ms to brake): stated 4.500, recomputed 7.000 mm
+    [FAIL] stopping distance reverse_0.05 (45 ms to brake): stated 1.600, recomputed 2.875 mm
+    [FAIL] tail swing stopping distance at the yaw cap (45 ms to brake): stated 20.80, recomputed 27.05 mm
+    [FAIL] stern cliff sensors stop the tail swing at the yaw cap with the reversing margin: lead 28 mm, closed-form stop 27.0 mm, margin 1.0 mm, rule 10 mm
+    [FAIL] keel interface: every revision A value unchanged (hard limit): changed: keel_interface.identity_chip.contents[5]
+  RESULT: FAIL (7 failures)

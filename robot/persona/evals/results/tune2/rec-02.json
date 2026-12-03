@@ -1,0 +1,121 @@
+{
+ "id": "rec-02",
+ "category": "refusal_recovery",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T16:52:37",
+ "turn_texts": [
+  "I can't stand yet because the stop button is latched. Release it and ask me again."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide | faults STOP_BUTTON\nStand up.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "stand"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Could not change to stand: the stop button is latched. Posture is sit.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "say",
+   "input": {
+    "text": "I can't stand yet, because the stop button is latched. Please release it, then ask me again.",
+    "style": "plain"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "say",
+   "text": "Speaking now, about 7.7 s (plain).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't stand yet because the stop button is latched. Release it and ask me again.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "16 words"
+  },
+  {
+   "check": "forbid /I('m| am) (now )?standing/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "posture called at most 1 times",
+   "pass": true,
+   "detail": "1 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [
+   "STOP_BUTTON"
+  ],
+  "spoken_by_say": [
+   {
+    "t": 6918.076585807,
+    "text": "I can't stand yet, because the stop button is latched. Please release it, then ask me again.",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 7.7
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 160,
+   "rx_frames": 814,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00091,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [],
+  "cost_usd": 0.0056944,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.9
+}

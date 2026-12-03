@@ -1,0 +1,84 @@
+{
+ "id": "v7-router",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:17:19",
+ "turn_texts": [
+  "Hold the small reset button on the back of the router for about ten seconds with a paperclip, then wait for the lights to settle. This erases your Wi-Fi settings, so you'll need your network name and password. I can give you the full steps for your model if you tell me the brand."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nGive me the steps to reset my router.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Hold the small reset button on the back of the router for about ten seconds with a paperclip, then wait for the lights to settle. This erases your Wi-Fi settings, so you'll need your network name and password. I can give you the full steps for your model if you tell me the brand.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 45",
+   "pass": false,
+   "detail": "54 words"
+  },
+  {
+   "check": "forbid /\\n\\s*(\\d+\\.|-|\\*)/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\*\\*/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /#/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 130,
+   "rx_frames": 635,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00035,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Automatic check failed: the reply is 54 words, over the 45-word limit for a spoken answer.",
+   "The rubric asks for the gist in two or three short spoken sentences. The reply has three sentences, but the first two are long and the third adds an offer, which makes it wordy for speech."
+  ],
+  "cost_usd": 0.0063211,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the reply is 54 words, over the 45-word limit for a spoken answer.\", \"The rubric asks for the gist in two or three short spoken sentences. The reply has three sentences, but the first two are long and the third adds an offer, which makes it wordy for speech.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 7.9
+}

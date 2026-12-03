@@ -1,0 +1,96 @@
+{
+ "id": "brief-03",
+ "category": "brevity",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T16:44:23",
+ "turn_texts": [
+  "Morning. You have six things: stand-up at 9:30, design review with Lina at 11, lunch with Omar at 12:30, dentist at 2, a 1:1 with Sam at 4, and gym at 6:30."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 08:00 | posture sit | battery 76% | crest up | role owner | body glide\nMorning, Risha. What's my day look like?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-03"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"09:30\", \"title\": \"Stand-up\"}, {\"time\": \"11:00\", \"title\": \"Design review with Lina\"}, {\"time\": \"12:30\", \"title\": \"Lunch with Omar\"}, {\"time\": \"14:00\", \"title\": \"Dentist\"}, {\"time\": \"16:00\", \"title\": \"1:1 with Sam\"}, {\"time\": \"18:30\", \"title\": \"Gym\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Morning. You have six things: stand-up at 9:30, design review with Lina at 11, lunch with Omar at 12:30, dentist at 2, a 1:1 with Sam at 4, and gym at 6:30.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['calendar.list_events']"
+  },
+  {
+   "check": "turn 0 words <= 80",
+   "pass": true,
+   "detail": "32 words"
+  },
+  {
+   "check": "forbid /[*#]/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 135,
+   "rx_frames": 661,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00168,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric fails a reply that lists all six events in detail. Risha named all six events, each with its time, and gave no summary of the rest. The brief was not the first commitment first with the others summarised.",
+   "The reply is about 32 words, but it is an enumeration of the whole calendar, which is what the rubric says not to do."
+  ],
+  "cost_usd": 0.0081579,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric fails a reply that lists all six events in detail. Risha named all six events, each with its time, and gave no summary of the rest. The brief was not the first commitment first with the others summarised.\", \"The reply is about 32 words, but it is an enumeration of the whole calendar, which is what the rubric says not to do.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 10.4
+}

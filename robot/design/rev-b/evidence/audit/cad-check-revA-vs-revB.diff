@@ -1,0 +1,48 @@
+220a221,224
+>         # revision B: items the spec row names as not modelled in the CAD are added to the estimate (like with like)
+>         _nm = spec_part(sp).get("mass_not_modelled_g", {}) if sp in [p["name"] for p in SPEC["parts"]] else {}
+>         tot_model = tot
+>         tot = tot + sum(_nm.values())
+227c231,232
+<                "deviation": None if dev is None else round(dev, 3), "complete": complete, "note": note}
+---
+>                "deviation": None if dev is None else round(dev, 3), "complete": complete, "note": note,
+>                "modelled_g": round(tot_model, 1), "not_modelled_g": _nm}
+234,235c239,240
+<         "%d spec rows compared; sum of estimates %.0f g against %.0f g in the spec for the same rows. Over 25%% off (rows fully modelled): %s"
+<         % (len(mrows), est_total, spec_total, "; ".join(flagged) or "none"), mrows)
+---
+>         "%d spec rows compared; sum of estimates %.0f g (of which %.0f g are items the spec rows name as not modelled) against %.0f g in the spec for the same rows. Over 25%% off (rows fully modelled): %s"
+>         % (len(mrows), est_total, sum(sum(q["not_modelled_g"].values()) for q in mrows), spec_total, "; ".join(flagged) or "none"), mrows)
+360c365,374
+<     add("clearance_skeg", "Skeg underside against the spec text 'keeps 15 mm or more in every pose'", "PASS" if min(sk["stand"], sk["tall"]) >= 15.0 else "WARN",
+---
+>     _skc = spec_part("stern_skeg").get("clearance_mm")
+>     if _skc:
+>         # revision B states the measured skeg clearance per pose; the stated figures must match the model within 1 mm
+>         # and stay at or above the audit's 4 mm limit
+>         _ok = all(abs(sk[a] - _skc[b]) <= 1.0 for a, b in (("sit", "sitting"), ("stand", "standing"), ("tall", "tall"))) and min(sk.values()) >= 4.0
+>         add("clearance_skeg", "Skeg underside against the spec clearance_mm (sitting %.1f, standing %.1f, tall %.1f; at least 4 mm)" % (_skc["sitting"], _skc["standing"], _skc["tall"]),
+>             "PASS" if _ok else "WARN",
+>             "lowest skeg point: sitting %.1f, standing %.1f, tall %.1f mm" % (sk["sit"], sk["stand"], sk["tall"]), sk)
+>     else:
+>       add("clearance_skeg", "Skeg underside against the spec text 'keeps 15 mm or more in every pose'", "PASS" if min(sk["stand"], sk["tall"]) >= 15.0 else "WARN",
+473,475c487,492
+<     h1s = [-150, -90, -45, 0, 45, 90, 150]
+<     h2s = [-45, -30, -20, -10, 0, 10, 20, 30, 40]
+<     h3s = [-30, -15, 0, 15, 30]
+---
+>     # revision B: the grid spans the ranges the spec states, end points included
+>     def _grid(lo, hi, n):
+>         return sorted({float(round(v, 1)) for v in list(np.linspace(lo, hi, n)) + [0.0]})
+>     h1s = _grid(*J["H1"], 7)
+>     h2s = _grid(*J["H2"], 9)
+>     h3s = _grid(*J["H3"], 5)
+540,542c557,559
+<     n1s = [-50, -30, -15, 0, 20, 45, 65, 85]
+<     n2s = [-45, -15, 0, 30, 60, 90, 120]
+<     heads = [(0, 0, 0), (0, -45, 0), (0, 40, 0), (90, 0, 0), (-150, 0, 0), (0, 0, 30)]
+---
+>     n1s = _grid(*J["N1"], 8)
+>     n2s = _grid(*J["N2"], 7)
+>     heads = [(0, 0, 0), (0, J["H2"][0], 0), (0, J["H2"][1], 0), (90, 0, 0), (J["H1"][0], 0, 0), (0, 0, J["H3"][1])]

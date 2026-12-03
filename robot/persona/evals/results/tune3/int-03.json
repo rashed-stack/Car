@@ -1,0 +1,119 @@
+{
+ "id": "int-03",
+ "category": "interruption",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T16:56:49",
+ "turn_texts": [
+  "",
+  "I'm here, about 35 cm from you."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nGo to your pad.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "interrupt",
+   "after_s": 0.5,
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "turn interrupted by barge-in",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture transition | battery 76% | crest up | role guest | body glide\nWait, come here instead.",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "voice"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "Stopped 35 cm from the voice; moved 64 cm.",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "I'm here, about 35 cm from you.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call go_to",
+   "pass": true,
+   "detail": "called: ['go_to', 'go_to']"
+  },
+  {
+   "check": "args go_to.target in ['pad', 'voice']",
+   "pass": true,
+   "detail": "values: ['pad', 'voice']"
+  },
+  {
+   "check": "turn 1 words <= 10",
+   "pass": true,
+   "detail": "7 words"
+  }
+ ],
+ "final": {
+  "posture": "stand",
+  "x_mm": 559,
+  "y_mm": 320,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 352,
+   "rx_frames": 1524,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00109,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [],
+  "cost_usd": 0.00042320000000000004,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 15.1
+}

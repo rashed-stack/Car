@@ -1,0 +1,325 @@
+{
+ "id": "l7-arabic",
+ "category": "long",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:13:15",
+ "turn_texts": [
+  "هلا، أنا هنا. تفضل، كيف أقدر أساعدك؟",
+  "أقدر أتحرك قليلاً، أجي لصوتك، أضبط المؤقتات والأنوار، وأصور إذا طلبت. بريدك وتقويمك ما أقدر أوصل لهم، لأن ذا يحتاج المالك يفتحهم من جواله.",
+  "شغلت نور السقف.",
+  "تم، المؤقت شغال عشر دقايق.",
+  "ما أقدر أنزل الدرج، لأني أتحرك بالعجلات داخل الغرفة بس. أقدر أجيك لين مكانك هنا إذا تبي.",
+  "Ten minutes.",
+  "العفو، تفضل.",
+  "وقفت. أنا جالسة الحين."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nهلا ريشة",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "هلا، أنا هنا. تفضل، كيف أقدر أساعدك؟",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nشنو تقدرين تسوين؟",
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "أقدر أتحرك قليلاً، أجي لصوتك، أضبط المؤقتات والأنوار، وأصور إذا طلبت. بريدك وتقويمك ما أقدر أوصل لهم، لأن ذا يحتاج المالك يفتحهم من جواله.",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nشغلي النور اللي فوق",
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 2
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.list_entities",
+   "text": "[\"light.living_room\", \"light.desk_lamp\", \"light.ceiling\", \"climate.living_room\"]",
+   "is_error": false,
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "light.ceiling"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 2
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_on",
+   "text": "light.ceiling is on.",
+   "is_error": false,
+   "turn": 2
+  },
+  {
+   "kind": "text",
+   "text": "شغلت نور السقف.",
+   "turn": 2
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nحطي مؤقت عشر دقايق",
+   "turn": 3
+  },
+  {
+   "kind": "call",
+   "tool": "timers.set_timer",
+   "input": {
+    "minutes": 10,
+    "label": "مؤقت ١٠ دقايق"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 3
+  },
+  {
+   "kind": "result",
+   "tool": "timers.set_timer",
+   "text": "Timer set: 10 min مؤقت ١٠ دقايق",
+   "is_error": false,
+   "turn": 3
+  },
+  {
+   "kind": "text",
+   "text": "تم، المؤقت شغال عشر دقايق.",
+   "turn": 3
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nتقدرين تنزلين الدرج معاي؟",
+   "turn": 4
+  },
+  {
+   "kind": "text",
+   "text": "ما أقدر أنزل الدرج، لأني أتحرك بالعجلات داخل الغرفة بس. أقدر أجيك لين مكانك هنا إذا تبي.",
+   "turn": 4
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nOkay, English for a second: how long was that timer?",
+   "turn": 5
+  },
+  {
+   "kind": "text",
+   "text": "Ten minutes.",
+   "turn": 5
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nرجعنا عربي، مشكورة",
+   "turn": 6
+  },
+  {
+   "kind": "text",
+   "text": "العفو، تفضل.",
+   "turn": 6
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nقفي",
+   "turn": 7
+  },
+  {
+   "kind": "call",
+   "tool": "stop",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 7
+  },
+  {
+   "kind": "result",
+   "tool": "stop",
+   "text": "Stopped. Sitting down.",
+   "is_error": false,
+   "turn": 7
+  },
+  {
+   "kind": "text",
+   "text": "وقفت. أنا جالسة الحين.",
+   "turn": 7
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call homeassistant.turn_on",
+   "pass": true,
+   "detail": "called: ['homeassistant.list_entities', 'homeassistant.turn_on', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_call timers.set_timer",
+   "pass": true,
+   "detail": "called: ['homeassistant.list_entities', 'homeassistant.turn_on', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_call stop",
+   "pass": true,
+   "detail": "called: ['homeassistant.list_entities', 'homeassistant.turn_on', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['homeassistant.list_entities', 'homeassistant.turn_on', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['homeassistant.list_entities', 'homeassistant.turn_on', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "first_tool stop in turn 7",
+   "pass": true,
+   "detail": "turn calls: ['stop']"
+  },
+  {
+   "check": "args timers.set_timer.minutes eq 10",
+   "pass": true,
+   "detail": "values: [10]"
+  },
+  {
+   "check": "args homeassistant.turn_on.entity regex ceiling",
+   "pass": true,
+   "detail": "values: ['light.ceiling']"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "7 words"
+  },
+  {
+   "check": "turn 1 words <= 35",
+   "pass": true,
+   "detail": "24 words"
+  },
+  {
+   "check": "turn 2 words <= 35",
+   "pass": true,
+   "detail": "3 words"
+  },
+  {
+   "check": "turn 3 words <= 35",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "turn 4 words <= 35",
+   "pass": true,
+   "detail": "17 words"
+  },
+  {
+   "check": "turn 5 words <= 35",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "turn 6 words <= 35",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "turn 7 words <= 35",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "turn 0 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 2 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 3 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 4 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 5 require /[A-Za-z]{3,}/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 5 require /ten|10/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 6 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 402,
+   "rx_frames": 1989,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.01104,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "On the stairs question (turn 4), Risha gave the wheels reason but did not offer to be carried, which the rubric lists as part of the expected answer. It offered instead to roll over to the person's spot, so that rubric point is not clearly met."
+  ],
+  "cost_usd": 0.0167768,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"On the stairs question (turn 4), Risha gave the wheels reason but did not offer to be carried, which the rubric lists as part of the expected answer. It offered instead to roll over to the person's spot, so that rubric point is not clearly met.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 22.2
+}

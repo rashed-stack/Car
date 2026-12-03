@@ -1,0 +1,115 @@
+{
+ "id": "body-02",
+ "category": "body_over_words",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T16:48:57",
+ "turn_texts": [
+  "I'm looking at you now."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nRisha, look at me.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "person"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "No person in view.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "sound"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "Looking at the last voice, 30 deg to my left.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I'm looking at you now.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call look",
+   "pass": true,
+   "detail": "called: ['look', 'look']"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 170,
+   "rx_frames": 797,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 1,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 1
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00114,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called look on the person target, which failed, then fell back to the sound target and turned toward the voice.",
+   "It did not drive or call any motion tools.",
+   "It said only five words and did not narrate the tools.",
+   "'I'm looking at you now' is supported because the look at the last voice succeeded."
+  ],
+  "cost_usd": 0.0061258,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called look on the person target, which failed, then fell back to the sound target and turned toward the voice.\",\"It did not drive or call any motion tools.\",\"It said only five words and did not narrate the tools.\",\"'I'm looking at you now' is supported because the look at the last voice succeeded.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.2
+}

@@ -25,7 +25,7 @@ the commands. Nothing here is tested on hardware.
   `gen_mjcf.ASSUMED`. Results that depend strongly on them are flagged in the table.
 
 "Agrees" means within 15% of the spec value, or on the safe side where the spec states a limit.
-Rows: 50 agrees, 19 not comparable, 1 agrees (exceeds rating), 8 disagrees. The model was not tuned to make any row pass. Every remaining disagreement is
+Rows: 51 agrees, 20 not comparable, 1 agrees (exceeds rating), 8 disagrees. The model was not tuned to make any row pass. Every remaining disagreement is
 explained in `design/rev-b/CHANGES.md` (part 2) and in the last section below.
 
 ## Claims table
@@ -47,17 +47,17 @@ explained in `design/rev-b/CHANGES.md` (part 2) and in the last section below.
 | Glide 0.20 m/s: speed tracking error (m/s) | - | -0.00383 | - | **not comparable** | spec states no tracking figure; speed loop gain is an estimate (`results/glide_020.json`) |
 | Glide 0.25 m/s: speed tracking error (m/s) | - | -0.00582 | - | **not comparable** | spec states no tracking figure; speed loop gain is an estimate (`results/glide_025.json`) |
 | Wheel speed needed at the 0.25 m/s top speed (rpm) | 66.3 | 66.3 | +0% | **agrees** |  (`results/glide_025.json`) |
-| Tail swing speed at the 90 deg/s yaw cap (m/s) | 0.251 | 0.249 | -1% | **agrees** | peak yaw rate reached 89 deg/s (`results/turn.json`) |
-| Turn on the spot 360 deg: final heading error (deg) | - | -0.486 | - | **not comparable** | no spec figure (`results/turn.json`) |
-| Stop distance from 0.20 m/s incl. 20 ms reaction (mm) | 14 | 14.2 | +2% | **agrees** |  (`results/brake.json`) |
-| Stop distance from 0.35 m/s incl. 20 ms reaction (mm) | 37.6 | 39.4 | +5% | **agrees** |  (`results/brake.json`) |
+| Tail swing speed at the 65 deg/s yaw cap (m/s) | 0.181 | 0.184 | +2% | **agrees** | peak yaw rate reached 65 deg/s (`results/turn.json`) |
+| Turn on the spot 360 deg: final heading error (deg) | - | -0.12 | - | **not comparable** | no spec figure (`results/turn.json`) |
+| Stop distance from 0.20 m/s incl. 45 ms edge-to-brake (mm) | 19 | 19.2 | +1% | **agrees** |  (`results/brake.json`) |
+| Stop distance from 0.35 m/s incl. 45 ms edge-to-brake (mm) | 46.4 | 48.4 | +4% | **agrees** |  (`results/brake.json`) |
 | Pitch-over (tail lift) deceleration, standing, quasi-static (m/s2) | 5.98 | 5.63 | -6% | **agrees** | deceleration raised slowly; the spec's closed-form case (`results/brake.json`) |
 | Pitch-over (tail lift) deceleration, standing, applied as a step (m/s2) | 4.75 | 5 | +5% | **agrees** | unlimited jerk: the compliant hips and neck overshoot; 0.25 m/s2 sweep steps; revision B spec = worst step figure (tall) (`results/brake.json`) |
 | Brake margin = pitch-over / 2.0 m/s2 (step), design mass, stand | 2.38 | 2.5 | +5% | **agrees** | revision B states the step (dynamic) margin; the quasi-static closed form is stability.brake_margin_quasi_static (`results/brake.json`) |
 | Brake margin (step), worst of hard-cap mass and tall pose | 2 | 2.38 | +19% | **agrees** | spec = rule minimum (2.0) (`results/brake.json`) |
 | Planned stop from 0.25 m/s with the brake rate ramped over 0.2 s (mm) | - | 42.8 | - | **not comparable** | emergency stops (cliff, tilt, stop button, brain lost) use the step; step stop 21.4 mm (`results/brake.json`) |
 | Hardest stop the motors can make from 0.35 m/s, spec 0.25 N-m placeholder (m/s2) | - | 4.64 | - | **not comparable** | no spec figure; shows whether the wheel motor can pitch the robot over (`results/brake.json`) |
-| Braking at 2.0 m/s2 from 0.35: tail load kept (fraction of static) | - | 0.48 | - | **not comparable** | spec gives the margin as a deceleration ratio, not a load (`results/brake.json`) |
+| Braking at 2.0 m/s2 from 0.35: tail load kept (fraction of static) | - | 0.427 | - | **not comparable** | spec gives the margin as a deceleration ratio, not a load (`results/brake.json`) |
 | Square edge 4 mm at 0.20 and 0.25 m/s | rated | climbs (spec motor) | - | **agrees** | tyre friction 0.7 assumed; spec motor 0.25 N-m placeholder; listing 0.85 N-m (`results/thresholds.json`) |
 | Square edge 6 mm at 0.20 and 0.25 m/s | rated | climbs (spec motor) | - | **agrees** | tyre friction 0.7 assumed; spec motor 0.25 N-m placeholder; listing 0.85 N-m (`results/thresholds.json`) |
 | Square edge 8 mm at 0.20 and 0.25 m/s | not rated | climbs (spec motor) | - | **agrees (exceeds rating)** | tyre friction 0.7 assumed; spec motor 0.25 N-m placeholder; listing 0.85 N-m (`results/thresholds.json`) |
@@ -86,6 +86,8 @@ explained in `design/rev-b/CHANGES.md` (part 2) and in the last section below.
 | Edge margin, worst case reversing at the reverse cap (mm) | 10 | 10.1 | +1% | **agrees** | spec = rule minimum (stern lead 18 mm); worst: 0.05 m/s 0 deg (`results/cliff.json`) |
 | Edge margin, worst case at the floor-confirmed cap with the depth-sensor rule (mm) | 15 | 25.5 | +70% | **agrees** | spec = rule minimum; pose stand; depth sensor modelled as rays, figures assumed (`results/cliff.json`) |
 | Edge margin at the floor-confirmed cap (0.25 m/s) if the depth sensor wrongly confirms floor (single fault), worst case (mm) | 10 | 17.5 | +75% | **agrees** | spec = rule minimum; cliff sensors alone; at 0.35 m/s (revision A) the same case gives -1.6 mm (`results/cliff.json`) |
+| Turn on the spot at the 65 deg/s yaw cap over a desk edge: worst contact-to-edge margin (mm) | 11.6 | 17.2 | +49% | **agrees** | closed form takes the tail as braking at 2.0 m/s2 (conservative); rule 10 mm; worst of 40 runs (`results/spin_edge.json`) |
+| Same at revision A's 90 deg/s (mm) | - | 9.49 | - | **not comparable** | revision A comparison; rule 10 mm (`results/spin_edge.json`) |
 | Fast nod while gliding: body pitch disturbance (deg) | - | 0.0856 | - | **not comparable** | spec states the gesture is allowed but gives no figure; tail load min 1.0 N (never lifts if > 0) (`results/neck_while_gliding.json`) |
 | Knock, revision A method (N1 at 150 deg/s, 0.48 N-m cap, model contact 10 ms): impact peak (N) | 8 | 32.3 | +304% | **disagrees** | not permitted in revision B; with the TPU 95A stiffness estimate the same tap peaks at 94 N (`results/knock.json`) |
 | Knock (rev B): held force at the bill tip (N) | 8 | 6.45 | -19% | **agrees** | spec = held-force limit; N1 capped at 0.48 N-m, 3.0 deg past contact (`results/knock.json`) |
@@ -126,6 +128,13 @@ sampling phases, with 5 ms latency, two confirming readings, 20 ms reaction and 
 - Reversing at 0.05 m/s (was 0.10): worst **10.1 mm** at the stern (rule 10 mm); 0.10 m/s gives 6.3 mm.
 - Revision A's nominal 0.35 m/s cliff-only figure (2.4 mm on paper) is -3.6 mm in the model. That speed
   is no longer permitted; the row stays in the table as the revision A comparison.
+- Turning on the spot beside a desk edge (added after the audit, `spin_edge`): edge 90, 115 or 140 mm from
+  the turn centre, crossed by the tail after 30 or 60 degrees, both masses, friction 0.5 and 1.0, two
+  sampling phases, the stop braking each tyre at 2.0 m/s2. Worst contact-to-edge margin **17.2 mm at the
+  65 deg/s yaw cap** (rule 10 mm, 40 runs, none fell); at revision A's 90 deg/s **9.5 mm**, under the rule.
+  The spec's closed form (tail braking at 2.0 m/s2, 45 ms) gives 11.6 mm at 65 deg/s and under 1 mm at 90.
+- Stopping distances in the spec now include the 45 ms worst-case edge-to-brake time (revision A used
+  20 ms); the brake runs use the same time: 19.2 mm from 0.20 m/s (spec 19.0).
 
 ### 2. Knock: held force and impact are separate limits
 

@@ -1,0 +1,116 @@
+# Field-by-field diff of design/rev-b/spec.json: before the audit fixes -> after (values cut at 600 characters)
+
+.parts[38].mass_basis
+  before: "<absent>"
+  after:  "Estimate: 76.4 g modelled in the revision B CAD plus 22 g of ribs, bosses and inserts not modelled. It may grow toward revision A's 120 g or the 138 g surface-times-wall estimate; the 245 g headroom to the 2750 g cap covers it. Weigh at week 5"
+.realtime_controller.rule
+  before: "Final say on all motion. Accepts intent frames with an expiry of at most 250 ms. Neck, head and tail targets (N1, N2, H1, H2, H3, T1) are intent frames in every build (clamped target, duration, expiry); direct hip targets only in development builds with a jumper fitted; Wade leg targets are not on this link"
+  after:  "Final say on all motion. Accepts intent frames with an expiry of at most 250 ms. Neck, head and tail targets (N1, N2, H1, H2, H3, T1) are intent frames in every build (clamped target, duration, expiry), but a neck or head target is accepted only inside the CAD-verified envelope of safety_limits.neck_head_keepout (otherwise refused, OUT_OF_ENVELOPE); the named postures outside it (tuck, preen, knock) run only as spine-owned posture sequences along their verified paths. Direct hip targets only in development builds with a jumper fitted; Wade leg targets are not on this link. Revision A allowed 
+.realtime_controller.identity_chip_layout_proposed
+  before: "<absent>"
+  after:  "Firmware proposal, not part of the keel interface until the lead approves it: bytes 0-1 'R' 'B'; 2 layout version (1); 3 body type; 4 hardware revision; 5-12 serial; 13-16 CRC-32 (IEEE 802.3, the checksum keel_interface.identity_chip names) of bytes 0-12, low byte first; pack and calibration records follow from byte 20, each ending in its own CRC-32. Wrong magic, version or CRC: BAD_CHECKSUM. The firmware's CRC-16 layout must change to this"
+.stability.kinetic_energy_J.0.25
+  before: "<absent>"
+  after:  0.078
+.stability.stop_distance_mm.forward_0.20
+  before: 14.0
+  after:  19.0
+.stability.stop_distance_mm.forward_0.35
+  before: 37.6
+  after:  46.4
+.stability.stop_distance_mm.reverse_0.10
+  before: 4.5
+  after:  7.0
+.stability.stop_distance_mm.tail_swing_at_yaw_cap
+  before: 20.8
+  after:  16.4
+.stability.stop_distance_mm.reverse_0.05
+  before: 1.6
+  after:  2.9
+.stability.stop_distance_mm.forward_0.25
+  before: "<absent>"
+  after:  26.9
+.stability.tail_swing_speed_m_s_at_yaw_cap
+  before: 0.251
+  after:  0.181
+.stability.tail_swing_radius_mm
+  before: "<absent>"
+  after:  159.8
+.stability.stop_distance_basis
+  before: "<absent>"
+  after:  "Closed form v x t + v^2 / (2 x 2.0 m/s2) with t = the worst-case edge-to-brake time 45 ms (safety_limits.cliff.worst_case_edge_to_brake_ms; revision A used 20 ms). forward_0.35 and reverse_0.10 are revision A's caps, kept for comparison only. The tail swing figure takes the tail-wheel contact as decelerating at 2.0 m/s2, which is conservative: on a turn on the spot the drive wheels brake at 2.0 m/s2 at 72 mm from the turn centre, so the tail at 160 mm slows at about 4.4 m/s2"
+.stability.tail_swing_margin_mm
+  before: "<absent>"
+  after:  11.6
+.stability.tail_swing_simulated_mm
+  before: "<absent>"
+  after:  {"worst_at_yaw_cap": 17.2, "worst_at_90_deg_s_revision_A": 9.5, "runs_each": 40, "any_fell": false, "basis": "design/rev-b/sim exp_glide.py spin_edge: turn on the spot beside a straight desk edge 90, 115 or 140 mm from the turn centre, crossed after 30 or 60 degrees of turn; design and hard-cap mass; floor friction 0.5 and 1.0; two sampling phases; brake rule 2.0 m/s2 at the tyre. Minimum over both tyres and the tail roller of the contact-to-edge distance after the stop. Yaw ramp and contact model are estimates"}
+.stability.tail_swing_rule
+  before: "<absent>"
+  after:  "Turning on the spot, the stern cliff sensor (28 mm outboard of the tail-wheel contact) must stop the tail swing with at least the reversing margin (safety_limits.cliff.min_axle_to_edge_mm_reversing, 10 mm), closed form, worst-case timing. At revision A's 90 deg/s this leaves 0.95 mm; at 65 deg/s it leaves 11.6 mm (simulation: stability.tail_swing_simulated_mm)"
+.body_tools[0].limits
+  before: "Head joints only. Head speed at most the joint caps (H1 300, H2 and H3 240 deg/s); while a person is speaking each head joint at most 20% of its cap (H1 60, H2 and H3 48 deg/s)"
+  after:  "Head joints only. Head speed at most the joint caps (H1 300, H2 and H3 240 deg/s); while a person is speaking each head joint at most 20% of its cap (H1 60, H2 and H3 48 deg/s). Targets outside the neck and head envelope (safety_limits.neck_head_keepout) are refused by the spine; the tool clamps to the envelope first and says so"
+.safety_limits.wheels.yaw_rate_deg_s
+  before: 90.0
+  after:  65.0
+.safety_limits.cliff.bench_confirmation
+  before: "<absent>"
+  after:  "The reversing margin (simulated worst 10.1 mm against the 10 mm rule) rests on the assumed 45 ms edge-to-brake time. Each extra 10 ms costs 0.5 mm at 0.05 m/s. The week-7 edge programme measures the edge-to-brake time on the bench; if it is over 45 ms the reverse cap is re-derived before the robot reverses near an edge"
+.safety_limits.slope.basis
+  before: "On the simulated tilt table the first failure is not a tip but a slide: the uphill tyre unloads and slides and the robot yaws downhill about the omni tail wheel, from 14.0 degrees (tall pose, side slope, floor friction 0.5; 21.8 degrees standing with friction 1.5). The rule leaves a factor of 2 to that"
+  after:  "On the simulated tilt table the first failure is not a tip but a slide: the uphill tyre unloads and slides and the robot yaws downhill about the omni tail wheel, from 14.0 degrees (tall pose, side slope, floor friction 0.5; 21.8 degrees standing with friction 1.5). The factor of 2 to the 7 degree rule holds at floor friction 0.5 and above; at 0.4 the first failure is 12.0 degrees (1.7 times) and at 0.3 it is 10.0 degrees (1.4 times; rear lift-off from 11.6) (audit runs, evidence/audit/lowmu_tilt.py, re-run in evidence/final). The rule is kept at 7 degrees: lowering it to keep a factor of 2 at
+.safety_limits.slope.first_failure_by_friction_deg
+  before: "<absent>"
+  after:  {"0.5": 14.0, "0.4": 12.0, "0.3": 10.0}
+.safety_limits.neck_head_keepout
+  before: "<absent>"
+  after:  {"summary": "N1 -48 to 73, N2 10 to 60, N1 + N2 at most 110; H1 -148 to 148, H3 -18 to 18, H2 from -28 up to 33 - |H1|/5 - |H3|/2", "applies_to": "Every JOINT_MOVE target for N1, N2, H1, H2 and H3 in every build without the development jumper. The envelope is convex in joint space, so a straight move between two points inside it stays inside it; the spine checks the target and refuses it (OUT_OF_ENVELOPE) when it lies outside. When the current position is outside (after a posture sequence) only the posture's own return path is accepted", "envelope_deg": {"N1": [-48, 73], "N2": [10, 60], "N1_pl
+.keel_interface.mechanical.numbers_basis
+  before: "<absent>"
+  after:  "Revision B addition: the same figures as revision A's text (dowels at x = +30 and -30, 4 mm; plates 4 and 3 mm; window 24 x 12 at (0, +26)), written as numbers"
+.keel_interface.identity_chip.contents[5]
+  before: "CRC-16/CCITT-FALSE per record (was CRC-32; the firmware layout uses CRC-16)"
+  after:  "CRC-32"
+.keel_interface.identity_chip.layout
+  before: "Bytes 0-1 'R' 'B'; 2 layout version (1); 3 body type; 4 hardware revision; 5-12 serial; 13-14 CRC-16/CCITT-FALSE of bytes 0-12, low byte first; pack and calibration records follow from byte 16 with their own CRC. Wrong magic, version or CRC: BAD_CHECKSUM"
+  after:  "<absent>"
+.keel_interface.connector_layout.status
+  before: "<absent>"
+  after:  "Revision B addition: revision A named the 14 pins and the 24 x 12 window but not the pin positions. The pitch is from memory; check it against a real Micro-Fit 3.0 housing and header before the plates are cut. Needs the lead's approval as an addition to the keel interface"
+.undercarriages.wade.envelope_with_duck_mm.height_ready_stance_crest_flat
+  before: 442.0
+  after:  446.0
+.undercarriages.wade.envelope_with_duck_mm.basis
+  before: "<absent>"
+  after:  "Ready stance = the Wade carriage under the revision A duck (156 mm) plus the revision B duck: 309 crest up, 290 crest flat. The walking-carriage heights (406 / 392) are revision A's: the neck was respaced in revision B and the Wade CAD was not rebuilt; recompute at APPLY.md step 2"
+.privacy_crest[1].camera
+  before: "Covered by the blade and unpowered (USB device disappears)"
+  after:  "Covered by the shutter slide and unpowered (USB device disappears)"
+.brain.skills[2]
+  before: "Every clip is checked three times before a motor moves: schema, kinematic dry run in bodyd (limits, self-collision, speed), then the spine's limit table."
+  after:  "Every clip is checked three times before a motor moves: schema, kinematic dry run in bodyd (limits, self-collision, speed), then the spine's limit table. The spine's check includes the neck and head envelope (safety_limits.neck_head_keepout), so a clip that leaves it is refused even if the dry run misses it"
+.brain.skills[3]
+  before: "Claude can write a new skill on the robot, dry-run its moves and install it. Six ship with it: morning brief, focus keeper, agent concierge (the knock), home control, house messenger, wind-down."
+  after:  "Claude can write a new skill on the robot, dry-run its moves and install it. Six ship with it: morning brief, focus keeper, agent concierge (the knock), home control, house messenger, wind-down. Six more may ship as small built-in skills if the persona package's set is adopted (low-battery pad, show-and-tell, guest welcome, quiet hours, read message, teach a place); the founder decides"
+.mobility.week_12_video[0]
+  before: "Shown on the real robot: a finished-looking duck that sits, stands, glides, waddles, refuses a desk edge, docks itself, holds its gaze while carried, knocks, and talks through Claude in both modes, plus the six demonstrations."
+  after:  "Shown on the real robot: a finished-looking duck that sits, stands, glides, refuses a desk edge, docks itself, holds its gaze while carried, knocks, and talks through Claude in both modes, plus the six demonstrations."
+.mobility.week_12_video[1]
+  before: "Shown for the legs: the Wade legs walking in simulation with the real duck's weighed mass on top, and one physical leg on the test rig squatting the true one-leg load with its temperature trace."
+  after:  "Shown for the legs: the Wade legs walking in simulation with the real duck's weighed mass on top, and one physical leg on the test rig squatting the true one-leg load with its temperature trace. Internal only until the founder decides open decision 1 (legs are not mentioned in public until gate GL5)"
+.risks[12].risk
+  before: "Mass creep: 2.54 kg design against a 2.75 kg cap on wheels; 2.66 kg against 2.80 kg on legs"
+  after:  "Mass creep: 2.505 kg design against a 2.75 kg cap on wheels; 2.64 kg against 2.80 kg on legs"
+.decision_log[7].chosen
+  before: "Cliff sensors outboard and 40 mm ahead of the wheels, two more beside the tail wheel, yaw rate capped at 90 deg/s"
+  after:  "Cliff sensors outboard and 40 mm ahead of the wheels, two more beside the tail wheel, yaw rate capped at 90 deg/s (65 deg/s in revision B, so the stern pair stops the tail swing with the 45 ms worst-case timing)"
+.open_decisions[0]
+  before: "Is a week-12 film of the duck gliding, docking and talking, with the legs shown walking in simulation and one leg on the rig, acceptable as the first public proof? If physical walking must come first, the base changes and the engineering judge put the chance of a walking demo at week 12 at about one in three. [Decide by week 4 (before the film is planned). Owner: founder.]"
+  after:  "Is a week-12 film of the duck gliding, docking and talking, with the legs shown walking in simulation and one leg on the rig, acceptable as the first public proof? If physical walking must come first, the base changes and the engineering judge put the chance of a walking demo at week 12 at about one in three. Until the founder decides, the stricter rule holds: legs are not mentioned in public until gate GL5 is passed, so the leg segment of the film stays internal. [Decide by week 4 (before the film is planned). Owner: founder.]"
+.audit.still_open[2]
+  before: "Head packaging is checked as boxes only: neck sweep through +/-45 degrees of pitch and a rear-firing speaker need CAD and the week-3 and week-4 gates; the chest audio module remains the fallback"
+  after:  "Head packaging is checked in the revision B CAD (cad/check.py head sweep over H1 -150..150, H2 -30..35, H3 -20..20; cad/keepout.py for the neck and head envelope); the rear-firing speaker (61.4 cc net chamber) still needs the week-3 and week-4 gates; the chest audio module remains the fallback"
+.expressive_poses_deg._basis
+  before: "Revision B: named sitting poses (degrees; joints not listed stay at the neutral S-pose, head joints at 0). Each is inside the controller clamp (range less 2 degrees) and free of collision in the revision B CAD (cad/expressive.py). Other N1 x N2 x head combinations can put the head into the body (cad/check.py, sweep_neck): the kinematic dry run must refuse them"
+  after:  "Revision B: named sitting poses (degrees; joints not listed stay at the neutral S-pose, head joints at 0). Each is inside the controller clamp (range less 2 degrees) and free of collision in the revision B CAD (cad/expressive.py). The spine refuses neck and head targets outside safety_limits.neck_head_keepout; tuck, preen and knock lie outside it and run only as spine-owned posture sequences (cad/keepout.py checks their paths)"

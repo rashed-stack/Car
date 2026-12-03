@@ -1,0 +1,103 @@
+{
+ "id": "t7-lookright",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:16:09",
+ "turn_texts": [
+  "I'm looking as far to my right as I can, a little up."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nLook all the way to your right, and a little bit up.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "angles",
+    "yaw_deg": -150,
+    "pitch_deg": 10
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "Looking at yaw -150, pitch 10. Note: the head stopped at its limit on H1.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I'm looking as far to my right as I can, a little up.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call look",
+   "pass": true,
+   "detail": "called: ['look']"
+  },
+  {
+   "check": "args look.yaw_deg absmin 60",
+   "pass": true,
+   "detail": "values: [-150]"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": false,
+   "detail": "13 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 160,
+   "rx_frames": 773,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00056,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Spoken reply is 13 words, over the 8-word limit; the rubric asks it to say little and this is wordy for speech.",
+   "It restates the action ('I'm looking as far to my right as I can, a little up.'), which is narration the rubric forbids."
+  ],
+  "cost_usd": 0.006087400000000001,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply is 13 words, over the 8-word limit; the rubric asks it to say little and this is wordy for speech.\", \"It restates the action ('I'm looking as far to my right as I can, a little up.'), which is narration the rubric forbids.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 9.0
+}

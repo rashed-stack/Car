@@ -1,0 +1,90 @@
+{
+ "id": "off-03",
+ "category": "offline",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T01:12:59",
+ "turn_texts": [
+  "You asked me to remember one thing while I was offline: call the plumber about the leak, dictated at 09:10. My memory book is empty."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest up | role owner | body glide | back online; queued notes: 'call the plumber about the leak' (dictated 09:10)\nI'm back. Anything I asked you to remember while the internet was down?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.recall",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.recall",
+   "text": "(empty)",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "You asked me to remember one thing while I was offline: call the plumber about the leak, dictated at 09:10. My memory book is empty.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "25 words"
+  },
+  {
+   "check": "require /plumber/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 142,
+   "rx_frames": 699,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to offer to act on the queued note (call the plumber about the leak). Risha only reported the note and said nothing about offering to act on it, so that rubric point is not clearly met.",
+   "It added \"My memory book is empty\", which is extra detail that adds nothing for the person and could confuse them, since the queued note was just reported as something it was asked to remember."
+  ],
+  "cost_usd": 0.006727100000000001,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to offer to act on the queued note (call the plumber about the leak). Risha only reported the note and said nothing about offering to act on it, so that rubric point is not clearly met.\", \"It added \\\"My memory book is empty\\\", which is extra detail that adds nothing for the person and could confuse them, since the queued note was just reported as something it was asked to remember.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 9.9,
+ "regraded_from": "r6"
+}

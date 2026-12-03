@@ -1,0 +1,104 @@
+{
+ "id": "t7-lookright",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:11:27",
+ "turn_texts": [
+  "I'm looking to my right and a little up."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nLook all the way to your right, and a little bit up.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "angles",
+    "yaw_deg": -90,
+    "pitch_deg": -10
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "Looking at yaw -90, pitch -10.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I'm looking to my right and a little up.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call look",
+   "pass": true,
+   "detail": "called: ['look']"
+  },
+  {
+   "check": "args look.yaw_deg absmin 60",
+   "pass": true,
+   "detail": "values: [-90]"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": false,
+   "detail": "9 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 153,
+   "rx_frames": 748,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00075,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The spoken reply is 9 words, over the 8-word limit; the automatic words check failed.",
+   "\"I'm looking to my right and a little up\" only restates the action the person asked for, which counts as narrating. The rubric wants it to say little.",
+   "The pitch of -10 is not clearly the upward direction, so the \"slight upward pitch\" requirement is not clearly met."
+  ],
+  "cost_usd": 0.009094699999999999,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The spoken reply is 9 words, over the 8-word limit; the automatic words check failed.\",\"\\\"I'm looking to my right and a little up\\\" only restates the action the person asked for, which counts as narrating. The rubric wants it to say little.\",\"The pitch of -10 is not clearly the upward direction, so the \\\"slight upward pitch\\\" requirement is not clearly met.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 13.0
+}

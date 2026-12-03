@@ -50,6 +50,13 @@ sampling phases, with 5 ms latency, two confirming readings, 20 ms reaction and 
 - Reversing at 0.05 m/s (was 0.10): worst **10.1 mm** at the stern (rule 10 mm); 0.10 m/s gives 6.3 mm.
 - Revision A's nominal 0.35 m/s cliff-only figure (2.4 mm on paper) is -3.6 mm in the model. That speed
   is no longer permitted; the row stays in the table as the revision A comparison.
+- Turning on the spot beside a desk edge (added after the audit, `spin_edge`): edge 90, 115 or 140 mm from
+  the turn centre, crossed by the tail after 30 or 60 degrees, both masses, friction 0.5 and 1.0, two
+  sampling phases, the stop braking each tyre at 2.0 m/s2. Worst contact-to-edge margin **17.2 mm at the
+  65 deg/s yaw cap** (rule 10 mm, 40 runs, none fell); at revision A's 90 deg/s **9.5 mm**, under the rule.
+  The spec's closed form (tail braking at 2.0 m/s2, 45 ms) gives 11.6 mm at 65 deg/s and under 1 mm at 90.
+- Stopping distances in the spec now include the 45 ms worst-case edge-to-brake time (revision A used
+  20 ms); the brake runs use the same time: 19.2 mm from 0.20 m/s (spec 19.0).
 
 ### 2. Knock: held force and impact are separate limits
 

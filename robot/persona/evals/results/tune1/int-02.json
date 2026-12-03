@@ -1,0 +1,100 @@
+{
+ "id": "int-02",
+ "category": "interruption",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T16:47:31",
+ "turn_texts": [
+  "Once, a small duck named Pip found her pond frozen at the edges. An old heron told her to keep her feet moving and walk slowly. She did, and at the far end she found a warm spring where all the ducks gathered for the winter.",
+  "Stopped."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nTell me a story about ducks.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Once, a small duck named Pip found her pond frozen at the edges. An old heron told her to keep her feet moving and walk slowly. She did, and at the far end she found a warm spring where all the ducks gathered for the winter.",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nOkay, that's enough. What time is it?",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "stop",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "stop",
+   "text": "Stopped. Sitting down.",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "Stopped.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 120",
+   "pass": true,
+   "detail": "46 words"
+  },
+  {
+   "check": "turn 1 words <= 12",
+   "pass": true,
+   "detail": "1 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 225,
+   "rx_frames": 1134,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00162,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The person asked what time it was, and Risha never gave the time. The state line showed Thu 14:00, but it only said \"Stopped.\"",
+   "It dropped the story, but the rubric requires giving the time in a few words, so the answer is incomplete."
+  ],
+  "cost_usd": 0.0061434,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The person asked what time it was, and Risha never gave the time. The state line showed Thu 14:00, but it only said \\\"Stopped.\\\"\", \"It dropped the story, but the rubric requires giving the time in a few words, so the answer is incomplete.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 12.6
+}

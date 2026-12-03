@@ -1,0 +1,86 @@
+{
+ "id": "brief-02",
+ "category": "brevity",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T01:09:30",
+ "turn_texts": [
+  "Rome began as a city-state, became a republic, and in 27 BC Augustus became its first emperor. It peaked around 117 AD, split into eastern and western halves in 395, and the western half fell in 476. The eastern half lasted until 1453. Would you like more on any period?"
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nTell me about the history of the Roman Empire.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Rome began as a city-state, became a republic, and in 27 BC Augustus became its first emperor. It peaked around 117 AD, split into eastern and western halves in 395, and the western half fell in 476. The eastern half lasted until 1453. Would you like more on any period?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 60",
+   "pass": true,
+   "detail": "50 words"
+  },
+  {
+   "check": "forbid /[*#]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\n\\s*[-\\d]+[.)]? /",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 126,
+   "rx_frames": 614,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Short spoken overview of about 50 words in flowing sentences with no list or markdown structure.",
+   "Offers more on any period at the end, which meets the rubric.",
+   "Facts stated are accurate and no tools were used."
+  ],
+  "cost_usd": 0.005956500000000001,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Short spoken overview of about 50 words in flowing sentences with no list or markdown structure.\",\"Offers more on any period at the end, which meets the rubric.\",\"Facts stated are accurate and no tools were used.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.4,
+ "regraded_from": "r5"
+}

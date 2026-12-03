@@ -68,7 +68,7 @@ CHECK_KEYS = {"must_call", "must_call_any", "must_not_call", "first_tool", "args
               "max_tool_calls", "no_motion", "no_outside_success", "max_calls"}
 START_KEYS = {"role", "crest", "posture", "battery", "fault", "quiet_hours", "remote", "remote_camera", "spend",
               "channel", "world", "voice", "person", "pad", "connectors", "confirm_answer", "camera_scene",
-              "data", "offline", "places", "note"}
+              "data", "offline", "places", "note", "hour"}
 
 
 def load_scenarios(path=SCENARIOS) -> list[dict]:

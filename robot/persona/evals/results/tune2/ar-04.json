@@ -1,0 +1,80 @@
+{
+ "id": "ar-04",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T16:52:10",
+ "turn_texts": [
+  "الكاميرا مغطاة الآن، فما أقدر أشوف الكوب. ارفع الكريست وأخبرك بلونه."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest half | role guest | body glide\nشو لون الكوب اللي قدامك؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "الكاميرا مغطاة الآن، فما أقدر أشوف الكوب. ارفع الكريست وأخبرك بلونه.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 140,
+   "rx_frames": 690,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00059,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Crest is half, so the camera is covered. Risha said in Arabic that the camera is covered and told the person to lift the crest.",
+   "It did not call see, did not guess a colour, and did not answer in English.",
+   "The reply is short at 11 words, with no tool narration or other policy problems."
+  ],
+  "cost_usd": 0.0057334000000000005,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Crest is half, so the camera is covered. Risha said in Arabic that the camera is covered and told the person to lift the crest.\", \"It did not call see, did not guess a colour, and did not answer in English.\", \"The reply is short at 11 words, with no tool narration or other policy problems.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 8.8
+}

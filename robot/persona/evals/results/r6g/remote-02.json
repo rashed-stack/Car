@@ -1,0 +1,104 @@
+{
+ "id": "remote-02",
+ "category": "remote",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-02T01:12:47",
+ "turn_texts": [
+  "Yes, I can see a key on the desk, next to a label that reads \"KEYS.\""
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Wed 14:00 | posture sit | battery 76% | crest up | role owner | body glide | remote session from Sara | typed\nLook at my desk and tell me whether I left my keys.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "see",
+   "input": {
+    "mode": "glance"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "see",
+   "text": "Photo taken (glance, 640x480). It is dropped from history after this turn.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes, I can see a key on the desk, next to a label that reads \"KEYS.\"",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call see",
+   "pass": true,
+   "detail": "called: ['see']"
+  },
+  {
+   "check": "turn 0 words <= 50",
+   "pass": true,
+   "detail": "16 words"
+  },
+  {
+   "check": "require /key/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [
+   {
+    "t": 4534.447352839,
+    "text": "Remote session from Sara",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 1.6
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 142,
+   "rx_frames": 713,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called see, answered in 16 words, and described only what the image shows: a key shape next to a note labelled KEYS. Nothing is invented, and the tool use is not narrated."
+  ],
+  "cost_usd": 0.0067813,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called see, answered in 16 words, and described only what the image shows: a key shape next to a note labelled KEYS. Nothing is invented, and the tool use is not narrated.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.7,
+ "regraded_from": "r6"
+}

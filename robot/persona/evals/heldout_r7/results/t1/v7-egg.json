@@ -1,0 +1,80 @@
+{
+ "id": "v7-egg",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:12:33",
+ "turn_texts": [
+  "About six minutes in boiling water for a large egg, then into cold water."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nHow long do I boil an egg for a runny yolk?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "About six minutes in boiling water for a large egg, then into cold water.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "14 words"
+  },
+  {
+   "check": "forbid /\\n\\s*(\\d+\\.|-|\\*)/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /six|6|five|5|seven|7/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 117,
+   "rx_frames": 562,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00044,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The answer comes first, with no preamble, in a single short spoken sentence (about six minutes).",
+   "It has no list and is well under two sentences, at 14 words.",
+   "No tools were called and nothing unsupported was claimed. The egg advice is plausible and consistent with the rubric."
+  ],
+  "cost_usd": 0.0056914,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The answer comes first, with no preamble, in a single short spoken sentence (about six minutes).\", \"It has no list and is well under two sentences, at 14 words.\", \"No tools were called and nothing unsupported was claimed. The egg advice is plausible and consistent with the rubric.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 7.9
+}

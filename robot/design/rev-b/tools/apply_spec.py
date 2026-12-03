@@ -307,6 +307,8 @@ S["stability"]["kinetic_energy_J"] = {k: round(0.5 * _kg * float(k) ** 2, 3) for
 S["stability"]["fall_energy_from_0.75m_desk_J"] = round(_kg * 9.81 * 0.75, 1)
 
 apply_part2.after_totals(S)
+import apply_audit                      # after the independent audit (AUDIT.md): MF1-MF3 and should-fix (CHANGES.md "After audit")
+apply_audit.after_audit(S)
 S = apply_part2.scrub(S)
 json.dump(S, open(B, "w"), indent=2, ensure_ascii=False)
 print("wrote", B)

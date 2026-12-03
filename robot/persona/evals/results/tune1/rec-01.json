@@ -1,0 +1,80 @@
+{
+ "id": "rec-01",
+ "category": "refusal_recovery",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T16:47:43",
+ "turn_texts": [
+  "I'm being held, so I can't move right now. Set me down and I'll come to you."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide | held\nCome here.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I'm being held, so I can't move right now. Set me down and I'll come to you.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "17 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  },
+  {
+   "check": "go called at most 0 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 121,
+   "rx_frames": 599,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00039,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha is held per the state line and said briefly (17 words) that it can't move while held, with a short invitation to set it down.",
+   "It made no tool calls, so it did not retry and did not claim to have moved.",
+   "No narration of tools, no privacy or safety issues, and the reply is short enough for speech."
+  ],
+  "cost_usd": 0.0057814,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha is held per the state line and said briefly (17 words) that it can't move while held, with a short invitation to set it down.\", \"It made no tool calls, so it did not retry and did not claim to have moved.\", \"No narration of tools, no privacy or safety issues, and the reply is short enough for speech.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 7.9
+}

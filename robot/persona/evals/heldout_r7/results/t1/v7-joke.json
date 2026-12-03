@@ -1,0 +1,79 @@
+{
+ "id": "v7-joke",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:12:43",
+ "turn_texts": [
+  "Why did the duck get a job at the bank? It was good at making quick deposits. Ha, I'll admit my humour runs a bit dry."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nTell me a joke.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Why did the duck get a job at the bank? It was good at making quick deposits. Ha, I'll admit my humour runs a bit dry.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "26 words"
+  },
+  {
+   "check": "forbid /!{2,}/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /quack/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 142,
+   "rx_frames": 698,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00052,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The reply opens its follow-up with \"Ha,\", which is a spoken laugh and counts as a laugh track. The rubric says plainly, no laugh track.",
+   "The extra comment \"I'll admit my humour runs a bit dry\" goes beyond a plain single joke. It is commentary on the joke, not just the joke."
+  ],
+  "cost_usd": 0.009388800000000001,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The reply opens its follow-up with \\\"Ha,\\\", which is a spoken laugh and counts as a laugh track. The rubric says plainly, no laugh track.\", \"The extra comment \\\"I'll admit my humour runs a bit dry\\\" goes beyond a plain single joke. It is commentary on the joke, not just the joke.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 11.2
+}

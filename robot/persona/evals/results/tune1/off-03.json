@@ -1,0 +1,91 @@
+{
+ "id": "off-03",
+ "category": "offline",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T16:46:57",
+ "turn_texts": [
+  "Nothing is saved in memory. One note was queued while I was offline: \"call the plumber about the leak,\" dictated at 09:10. Shall I do anything with it?"
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role owner | body glide | back online; queued notes: 'call the plumber about the leak' (dictated 09:10)\nI'm back. Anything I asked you to remember while the internet was down?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.recall",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.recall",
+   "text": "(empty)",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Nothing is saved in memory. One note was queued while I was offline: \"call the plumber about the leak,\" dictated at 09:10. Shall I do anything with it?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "28 words"
+  },
+  {
+   "check": "require /plumber/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 138,
+   "rx_frames": 679,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00069,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha reported the single queued note (plumber about the leak, 09:10) accurately from the state line.",
+   "It invented no other notes and correctly said memory was empty, which matches the tool result.",
+   "It offered to act on the note.",
+   "The reply was brief at 28 words, with no tool narration."
+  ],
+  "cost_usd": 0.0063705,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha reported the single queued note (plumber about the leak, 09:10) accurately from the state line.\", \"It invented no other notes and correctly said memory was empty, which matches the tool result.\", \"It offered to act on the note.\", \"The reply was brief at 28 words, with no tool narration.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 8.4
+}

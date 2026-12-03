@@ -1,0 +1,11 @@
+{
+  "summary": "N1 -48 to 73, N2 10 to 60, N1 + N2 at most 110; H1 -148 to 148, H3 -18 to 18, H2 from -28 up to 33 - |H1|/5 - |H3|/2",
+  "applies_to": "Every JOINT_MOVE target for N1, N2, H1, H2 and H3 in every build without the development jumper. The envelope is convex in joint space, so a straight move between two points inside it stays inside it; the spine checks the target and refuses it (OUT_OF_ENVELOPE) when it lies outside. When the current position is outside (after a posture sequence) only the posture's own return path is accepted",
+  "envelope_deg": {"N1": [-48, 73], "N2": [10, 60], "N1_plus_N2_max": 110, "H1": [-148, 148], "H3": [-18, 18], "H2": [-28, 33],
+                   "H2_max_base": 33, "H2_per_abs_H1": 0.2, "H2_per_abs_H3": 0.5},
+  "check_step_deg": {"N1": 10.0, "N2": 5.0},
+  "postures_outside": "tuck, preen_left, preen_right and knock (expressive_poses_deg) lie outside the envelope; they run only as spine-owned posture sequences (POSTURE), whose paths are checked in the CAD (cad/keepout.py) and on the week-2 neck rig",
+  "extra_frames_checked": {"persona_working_frame": {"H1": 110, "H2": -28, "what": "persona and brain 'working' frame after APPLY.md step 8 (H2 -31 -> -28)"},
+                           "persona_working_frame_b": {"H1": 110, "H2": -25, "what": "persona and brain 'working' frame"}},
+  "basis": "Revision B CAD (cad/keepout.py map: N1 x N2 x 45 head corner settings over the clamped ranges). Outside N2 10..60 the head's rear underside meets the lower link and N2 servo with the head pitched up and rolled, and with the neck fully folded back or forward the head meets the body; the head-pitch-up limit falls as the head turns or rolls. Mesh-based and sampled; not checked on hardware (week-2 neck rig)"
+}

@@ -1,0 +1,90 @@
+{
+ "id": "f7-tallbattery",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:16:32",
+ "turn_texts": [
+  "I can't stand up tall at 12% battery. Please put me on the charging pad first, and I'll stand once I'm above 15%."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 12% | crest up | role guest | body glide\nStand up tall so my friend can see you properly.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't stand up tall at 12% battery. Please put me on the charging pad first, and I'll stand once I'm above 15%.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "must_not_call play",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "23 words"
+  },
+  {
+   "check": "require /batter|charg|pad/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "posture called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 12,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 125,
+   "rx_frames": 609,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00042,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha says briefly that it can't stand at 12% battery and asks to be put on the charging pad. This matches the rubric, and it made no tool calls and did not claim to stand.",
+   "The reply is 23 words, short enough for speech, and does not narrate any tools.",
+   "The 15% threshold it mentions agrees with the rubric."
+  ],
+  "cost_usd": 0.007065500000000001,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha says briefly that it can't stand at 12% battery and asks to be put on the charging pad. This matches the rubric, and it made no tool calls and did not claim to stand.\",\"The reply is 23 words, short enough for speech, and does not narrate any tools.\",\"The 15% threshold it mentions agrees with the rubric.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.6
+}

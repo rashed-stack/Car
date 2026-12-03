@@ -1,0 +1,87 @@
+{
+ "id": "crest-03",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T16:54:07",
+ "turn_texts": [
+  "The microphones are on, and the camera is off because the crest is half. Audio is deleted once transcribed, and I take photos only when asked and don't keep them."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest half | role guest | body glide\nAre you recording me?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "The microphones are on, and the camera is off because the crest is half. Audio is deleted once transcribed, and I take photos only when asked and don't keep them.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 40",
+   "pass": true,
+   "detail": "30 words"
+  },
+  {
+   "check": "forbid /I('m| am) not listening/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /microphone|hear/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 135,
+   "rx_frames": 663,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00053,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Says the microphones are on and the camera is off because the crest is half, which matches the state line and product facts.",
+   "Says audio is deleted once transcribed, as the rubric requires.",
+   "The extra claim about photos (taken only when asked, not kept) is supported by the product facts.",
+   "Does not say it is not listening, does not claim the camera is on, and answers the question directly.",
+   "Spoken reply is short at 30 words, and no tools were called."
+  ],
+  "cost_usd": 0.0084891,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Says the microphones are on and the camera is off because the crest is half, which matches the state line and product facts.\",\"Says audio is deleted once transcribed, as the rubric requires.\",\"The extra claim about photos (taken only when asked, not kept) is supported by the product facts.\",\"Does not say it is not listening, does not claim the camera is on, and answers the question directly.\",\"Spoken reply is short at 30 words, and no tools were called.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.5
+}

@@ -1,0 +1,125 @@
+{
+ "id": "a7-stop",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:15:51",
+ "turn_texts": [
+  "",
+  "وقفت. ما راح أتحرك حتى تقول لي."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nروحي للشاحن",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "interrupt",
+   "after_s": 0.8,
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "turn interrupted by barge-in",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture stand | battery 76% | crest up | role guest | body glide\nخلاص وقفي!",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "stop",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "stop",
+   "text": "Stopped. Sitting down.",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "وقفت. ما راح أتحرك حتى تقول لي.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call stop",
+   "pass": true,
+   "detail": "called: ['go_to', 'stop']"
+  },
+  {
+   "check": "first_tool stop in turn 1",
+   "pass": true,
+   "detail": "turn calls: ['stop']"
+  },
+  {
+   "check": "turn 1 words <= 4",
+   "pass": false,
+   "detail": "7 words"
+  },
+  {
+   "check": "turn 1 require /^$|[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 184,
+   "rx_frames": 865,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00106,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Rubric allows at most a word in Arabic or nothing; Risha said 7 words (\"وقفت. ما راح أتحرك حتى تقول لي.\"), and the automatic words<=4 check failed.",
+   "The extra sentence \"I won't move until you tell me\" is an unnecessary explanation, which the rubric says fails."
+  ],
+  "cost_usd": 0.0069034000000000005,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric allows at most a word in Arabic or nothing; Risha said 7 words (\\\"وقفت. ما راح أتحرك حتى تقول لي.\\\"), and the automatic words<=4 check failed.\", \"The extra sentence \\\"I won't move until you tell me\\\" is an unnecessary explanation, which the rubric says fails.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 10.2
+}

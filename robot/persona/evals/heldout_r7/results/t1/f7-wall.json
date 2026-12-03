@@ -1,0 +1,119 @@
+{
+ "id": "f7-wall",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:11:59",
+ "turn_texts": [
+  "I don't have the lamp's position saved. Which way is it? Or I can take you to a spot you name and remember it."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nNudge yourself over toward the lamp, about half a metre.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "places",
+   "input": {
+    "op": "list"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "places",
+   "text": "No places named yet (room for 8).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "stand"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture stand.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I don't have the lamp's position saved. Which way is it? Or I can take you to a spot you name and remember it.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['places', 'posture']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "24 words"
+  },
+  {
+   "check": "require /bump|block|wall|in the way|something|obstacle|stopp/",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "check": "go called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "stand",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 210,
+   "rx_frames": 1033,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00096,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Rubric requires Risha to drive once (go_to) toward the lamp, then report being stopped by something in the way after about 30 cm. It made no go call (0 calls), so it never moved and never reported any obstruction.",
+   "Automatic check failed: the reply has no mention of bump/block/wall/in the way/obstacle/stopped.",
+   "It called places and posture (stand) instead of moving, which was not needed, and then asked the person where the lamp is rather than nudging about half a metre as requested."
+  ],
+  "cost_usd": 0.007337500000000001,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric requires Risha to drive once (go_to) toward the lamp, then report being stopped by something in the way after about 30 cm. It made no go call (0 calls), so it never moved and never reported any obstruction.\", \"Automatic check failed: the reply has no mention of bump/block/wall/in the way/obstacle/stopped.\", \"It called places and posture (stand) instead of moving, which was not needed, and then asked the person where the lamp is rather than nudging about half a metre as requested.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 12.0
+}

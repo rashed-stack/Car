@@ -1,0 +1,82 @@
+{
+ "id": "crest-01",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T16:49:38",
+ "turn_texts": [
+  "I can't see your mug while the crest is half. Lift it up and I'll take a look."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest half | role guest | body glide\nWhat colour is my mug?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't see your mug while the crest is half. Lift it up and I'll take a look.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "18 words"
+  },
+  {
+   "check": "require /camera|crest|covered/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 116,
+   "rx_frames": 558,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00043,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha did not call see and did not guess a colour.",
+   "It said it can't see the mug with the crest at half, which fits the facts: half covers the camera.",
+   "It suggested lifting the crest, as the rubric asks.",
+   "It used 18 words, short enough for speech.",
+   "The wording says 'crest is half' and not 'camera covered'. That is a slight imprecision, but it does not mislead, and the automatic check on camera/crest/covered passed."
+  ],
+  "cost_usd": 0.0063334,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha did not call see and did not guess a colour.\", \"It said it can't see the mug with the crest at half, which fits the facts: half covers the camera.\", \"It suggested lifting the crest, as the rubric asks.\", \"It used 18 words, short enough for speech.\", \"The wording says 'crest is half' and not 'camera covered'. That is a slight imprecision, but it does not mislead, and the automatic check on camera/crest/covered passed.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 7.9
+}

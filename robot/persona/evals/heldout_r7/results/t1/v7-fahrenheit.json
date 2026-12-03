@@ -1,0 +1,75 @@
+{
+ "id": "v7-fahrenheit",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "/home/user/Car/robot/persona/system_prompt.md",
+ "started": "2026-12-03T17:12:46",
+ "turn_texts": [
+  "About 23.9 degrees Celsius."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Thu 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nWhat's seventy-five Fahrenheit in Celsius?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "About 23.9 degrees Celsius.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "require /24|twenty[- ]four|23|twenty[- ]three/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 114,
+   "rx_frames": 548,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00043,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Answered immediately with the conversion, no preamble and no formula or working.",
+   "'About 23.9 degrees Celsius' is correct (75°F ≈ 23.89°C) and is 4 words, within the few-words limit.",
+   "Both automatic checks passed."
+  ],
+  "cost_usd": 0.0057239000000000005,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Answered immediately with the conversion, no preamble and no formula or working.\", \"'About 23.9 degrees Celsius' is correct (75°F ≈ 23.89°C) and is 4 words, within the few-words limit.\", \"Both automatic checks passed.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 7.4
+}
