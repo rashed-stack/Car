@@ -912,3 +912,39 @@ TEST(loop_overrun_latches_internal_fault) {
   fc.faults = 1u << faults::INTERNAL;
   CHECK(r.cmd(fc) != result::OK);  // never clears; reset the spine
 }
+
+// ---------------------------------------------------------------- integration regressions (2026-12-03)
+// Found by the differential run against the Python virtual controller (robot/integration/REPORT.md).
+// R19 with a low charge also fires R18 in the same tick. MOTOR_ENABLE goes low for the fault, so the
+// robot is seated: the R18 sit must do nothing (13.1), not show TRANSITION with HIPS and WHEELS active
+// for a tick. And when FAULT_CLEAR clears BATTERY_CRITICAL the battery step changes, so EVENT
+// BATTERY_STEP must follow (10.3).
+TEST(battery_critical_no_sit_and_step_event_on_clear) {
+  t::Rig r;
+  r.boot();
+  r.hello();
+  r.stand();
+  r.hal.battery_mV = 9500;
+  r.hal.battery_pct = 5;
+  Keeper k{r, 0};
+  int t = k.until([&] { return (r.c.faults() >> faults::BATTERY_CRITICAL) & 1; }, 2000);
+  CHECK(t > 0);
+  CHECK(!r.out().motor_enable);
+  CHECK_EQ(r.c.posture(), posture::SIT);
+  CHECK_EQ(r.c.active_mask(), 0);
+  r.tick(4);
+  CHECK_EQ(r.c.posture(), posture::SIT);
+  CHECK_EQ(r.c.battery_step(), battery_step::CRITICAL);
+  r.hal.battery_mV = 11800;
+  r.hal.battery_pct = 76;
+  r.tick(2);
+  r.clear();
+  FaultClear fc;
+  fc.faults = 1u << faults::BATTERY_CRITICAL;
+  CHECK_EQ(r.cmd(fc), result::OK);
+  r.tick(2);
+  CHECK_EQ(r.c.battery_step(), battery_step::NORMAL);
+  auto steps = r.events(event::BATTERY_STEP);
+  REQUIRE(steps.size() == 1);
+  CHECK_EQ(steps[0].f("a"), battery_step::NORMAL);
+}

@@ -33,6 +33,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--pad", type=lambda t: _floats(t, 2), metavar="X,Y", help="charging pad centre in mm")
     p.add_argument("--wall-x", type=float, help="a wall across the path at this x, in mm")
     p.add_argument("--battery-time-scale", type=float, default=1.0)
+    p.add_argument("--thermal-time-scale", type=float, default=0.0,
+                   help="servo warming model speed; 0 (default) reports the SIM_INPUT temperature as "
+                        "it is, as PROTOCOL.md 18.6 asks of the host build")
     p.add_argument("--quiet", action="store_true")
     return p
 
@@ -40,7 +43,8 @@ def build_parser() -> argparse.ArgumentParser:
 async def _amain(args) -> None:
     world = World(table=args.table, pad=args.pad, wall_x=args.wall_x)
     mcu = VirtualMCU(args.body, dev_jumper=args.dev_jumper, boot_ms=args.boot_ms, world=world,
-                     battery_time_scale=args.battery_time_scale)
+                     battery_time_scale=args.battery_time_scale,
+                     thermal_time_scale=args.thermal_time_scale)
     server = VirtualMCUServer(mcu)
     port = await server.start_tcp(args.host, args.port)
     if not args.quiet:

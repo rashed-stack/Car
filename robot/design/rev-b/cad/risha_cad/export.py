@@ -150,4 +150,5 @@ def assembly_step(path, parts, poses, name=None):
         for pz in poses:
             assy.add(one(*pz), name=pz[0])
     n = sum(len(b.shape.Solids()) for p in parts for b in p.bodies) * len(poses)
-    return compact_verified(path, lambda: assy.export(path, write_pcurves=PARAMS["step"]["write_pcurves"]), n)
+    return compact_verified(path, lambda: assy.export(path, write_pcurves=PARAMS["step"]["write_pcurves"]), n,
+                            PARAMS["step"].get("assembly_round_decimals"))

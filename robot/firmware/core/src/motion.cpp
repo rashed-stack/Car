@@ -453,7 +453,8 @@ uint16_t Controller::start_dev_hip(const DevHipMove& c, uint8_t seq) {
 // ------------------------------------------------------------------ reflex sequences
 
 void Controller::start_reflex_sit(bool backoff_allowed, int dir) {
-  if (id_.body_type != body_type::GLIDE || !out_.motor_enable) return;  // already seated
+  // already seated; !me_cmd_: MOTOR_ENABLE goes low this tick (a fault turned the outputs off)
+  if (id_.body_type != body_type::GLIDE || !out_.motor_enable || !me_cmd_) return;
   if (held_) { sit_.pending = true; return; }
   if (sit_.running) return;  // a sit asked for twice runs once
   sit_ = Sit();

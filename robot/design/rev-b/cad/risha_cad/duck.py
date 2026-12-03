@@ -245,7 +245,7 @@ def build_head(ctx) -> list[Part]:
         pcb = cyl(pc - n * 11.0, n, Rb - 0.5, 9.0)
         face = cyl(pc - n * 2.0, n, Rb - 1.0, 1.0)
         ring = cut("eye_module_" + side, cyl(pc - n * 1.0, n, 9.5, 0.4), cyl(pc - n * 1.5, n, 7.6, 2.0))
-        hl = cyl(pc - n * 1.0 + np.array([0.0, 0.0, 4.0]) + np.cross(n, [0, 0, 1]) * 2.5, n, 1.6, 0.5)
+        hl = cyl(pc - n * 1.0 + np.array([0.0, 0.0, 4.0]) + np.cross(n, [0, 0, 1]) * 2.5, n, 1.5, 0.6)  # rev B: 1.5 x 0.6 (1.6 x 0.5 did not survive STEP rounding)
         parts.append(Part("eye_module_" + side, [Body(pcb, "pcb_dark", "board and panel"), Body(face, "lens", "display face", "gloss"),
                                                 Body(ring, "Amber", "iris ring (display image)", "light"), Body(hl, "white_led", "highlight (display image)", "light")],
                           "purchased", "head", "core", spec_part="eye_module_" + side, material=spec_part("eye_module_" + side)["material"],

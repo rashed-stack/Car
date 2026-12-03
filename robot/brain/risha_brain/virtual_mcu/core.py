@@ -304,10 +304,20 @@ class PostureMotion(Motion):
             rate = min(m.L["reflex"]["hip_pose_rate_cdps"] * m.slow_factor(), m.joint_cap_dps(6) * 100.0)
             if m.drive_hips(self.hip_target, rate):
                 if self.pose in (POSE["SIT"], POSE["TUCK"]):
-                    m.motor_off_at = m.now + m.L["reflex"]["motor_enable_off_after_sit_ms"]
-                self.phase = "neck" if self.pose == POSE["TUCK"] else "done"
+                    # 8.4 SIT: MOTOR_ENABLE goes low 200 ms after the hips arrive; that is part of
+                    # the sequence (posture TRANSITION, HIPS and WHEELS active until then)
+                    self.off_at = m.now + m.L["reflex"]["motor_enable_off_after_sit_ms"]
+                    self.phase = "motor_off"
+                else:
+                    self.phase = "done"
             else:
                 return
+        if self.phase == "motor_off":
+            if m.now < self.off_at:
+                return
+            if m.hips_down():
+                m.set_motor_enable(False)
+            self.phase = "neck" if self.pose == POSE["TUCK"] else "done"
         if self.phase == "neck":
             if self.neck is None:
                 self.neck = Seg(m, dict(enumerate(m.L["poses"]["tuck_cdeg"][:5])))
@@ -320,7 +330,7 @@ class PostureMotion(Motion):
             m.end(self, self.mask, RE["DONE"])
 
     def on_end(self, m, mask, reason):
-        mid_change = self.needs_hips and self.phase in ("enable", "brake", "hips")
+        mid_change = self.needs_hips and self.phase in ("enable", "brake", "hips", "motor_off")
         if mid_change and reason in (RE["INTENT_EXPIRED"], RE["LEASE_EXPIRED"]):
             m.request_sit()
         elif mid_change and reason == RE["SUPERSEDED"] and not m.taking_hips:
@@ -543,6 +553,7 @@ class VirtualMCU:
         self.rest_deferred = False
         self.wheel_brake = False
         self.motor_off_at = None
+        self.tick_reason = 0
         self.tuck_latched = False
         self.taking_hips = False
         self.lights = {"pattern": 0, "colour": 0, "brightness_pct": 0, "param": 0, "until_ms": None}
@@ -836,6 +847,8 @@ class VirtualMCU:
         if not motion.mask and motion in self.motions:
             self.motions.remove(motion)
         motion.on_end(self, mask, reason)
+        if reason not in (RE["DONE"], RE["SUPERSEDED"]):
+            self.tick_reason = reason            # 10.3: STATE_CHANGE names the reason of its cause
 
     def flush_ends(self):
         pending, self._pending_ends = self._pending_ends, {}
@@ -845,6 +858,7 @@ class VirtualMCU:
     def abort(self, mask: int, reason: int, keep_flag: int = 0) -> int:
         """End the running motions on `mask` and revoke those leases. Returns the resources stopped."""
         stopped = kept = 0
+        self.tick_reason = reason
         for mo in list(self.motions):
             if not mo.mask & mask:
                 continue
@@ -873,6 +887,7 @@ class VirtualMCU:
 
     def _reflex(self, reason: str, mask: int, a: int = 0, b: int = 0):
         self.last_reflex = RE[reason]
+        self.tick_reason = RE[reason]
         self._event("REFLEX", RE[reason], mask, a=a, b=b)
 
     def raise_fault(self, bit: int, joint: int = -1):
@@ -1304,6 +1319,7 @@ class VirtualMCU:
         """One control period."""
         self.t += 1
         now = self.now
+        self.tick_reason = RE["NONE"]
         if not self.boot_done:
             if now < self.boot_ms:
                 return
@@ -1617,8 +1633,12 @@ class VirtualMCU:
         if rs.phase == "hips":
             sit = float(self.L["poses"]["hips"]["sit_cdeg"])
             if self.drive_hips(sit, self.L["reflex"]["hip_reflex_sit_dps"] * 100.0):
-                self.rsit = None
-                self.motor_off_at = self.now + self.L["reflex"]["motor_enable_off_after_sit_ms"]
+                rs.phase = "motor_off"
+                rs.off_at = self.now + self.L["reflex"]["motor_enable_off_after_sit_ms"]
+        if rs.phase == "motor_off" and self.now >= rs.off_at:
+            # step 3 is part of the sit: HIPS and WHEELS stay busy, posture TRANSITION, until here
+            self.set_motor_enable(False)
+            self.rsit = None
 
     # ---- plant
 
@@ -1673,7 +1693,7 @@ class VirtualMCU:
             new = ST["READY"]
         if new != self.state:
             old, self.state = self.state, new
-            self._event("STATE_CHANGE", RE["NONE"], 0, a=old, b=new)
+            self._event("STATE_CHANGE", self.tick_reason, 0, a=old, b=new)
 
     def joint_pos_fields(self) -> list[int]:
         out = []

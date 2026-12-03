@@ -1,0 +1,60 @@
+{
+ "rig_supported_mass_kg": 2.6605400981996725,
+ "carriage_mass_kg": 2.33,
+ "hold_90": {
+  "flex": 91.00015547422052,
+  "knee": 0.8730459995189506,
+  "ankle": 0.5866354116182393,
+  "hip": 0.10806617293940235
+ },
+ "peak_knee_Nm": 1.9607389548279812,
+ "peak_ankle_Nm": 1.120061532758374,
+ "peak_hip_Nm": 1.121806091809713,
+ "knee_cap_12V_Nm": 3.92,
+ "peak_knee_output_Nm": 1.244893556078281,
+ "note": "Torques are servo commands (duty-equivalent, what the 80% cap limits); they include the motor's speed-dependent drag (stall / no-load speed; STS3250 no-load 75 rpm unverified).  'output' = command less drag.  At 90 deg the hip, knee and ankle share the load (closed chain: foot held by friction, hip on the rail), so the knee alone carries less than the spec formula, which puts the whole load on the knee.",
+ "hold_sum_Nm": 1.5677475840765922,
+ "knee_flexion_reached_deg": [
+  30.45437544998771,
+  90.99148813988047
+ ],
+ "cap_over_static_90": 4.490026873910338,
+ "claims": [
+  {
+   "claim": "Single-leg rig: knee static torque at 90 deg (N-m)",
+   "spec": 1.199,
+   "sim": 0.8730459995189506,
+   "unit": "",
+   "diff": -0.27185487946709713,
+   "verdict": "disagrees",
+   "reason": "rig load 2.66 kg; spec formula puts it all on the knee; in the sim hip 0.11 and ankle 0.59 N-m share it"
+  },
+  {
+   "claim": "Single-leg rig: knee capped peak / static at 90 deg (pass if >= 2.5)",
+   "spec": 2.5,
+   "sim": 4.490026873910338,
+   "unit": "",
+   "diff": 0.7960107495641353,
+   "verdict": "agrees",
+   "reason": "rig pass rule; sim cap at 12 V (80% of the STS3250 stall in the spec)"
+  },
+  {
+   "claim": "Single-leg rig: ankle peak torque in the 0.5 Hz squat (N-m)",
+   "spec": 1.461,
+   "sim": 1.120061532758374,
+   "unit": "",
+   "diff": -0.23335966272527447,
+   "verdict": "agrees",
+   "reason": "spec max demand includes toe loading; agrees if at or under"
+  },
+  {
+   "claim": "Single-leg rig: knee peak command in the 0.5 Hz squat (N-m)",
+   "spec": 1.199,
+   "sim": 1.9607389548279812,
+   "unit": "",
+   "diff": 0.6353118889307598,
+   "verdict": "disagrees",
+   "reason": "command includes the motor drag at speed; output peak 1.24 N-m"
+  }
+ ]
+}

@@ -593,26 +593,32 @@ _REAL = re.compile(r"(?<![A-Za-z#_'])(-?\d+\.\d*(?:E[-+]?\d+)?)")
 
 
 def compact_step_file(path: str, decimals: int | None = None) -> int:
-    """Round the reals in the DATA section of a STEP file in place; returns the new size."""
+    """Round the reals in the DATA section of a STEP file in place; returns the new size.
+    Revision B: point coordinates are rounded to `decimals`; every other real (B-spline knots and weights, which are
+    parameter values, radii, directions) to 5 decimals.  Rounding knots to 3 decimals merged close knots on the
+    revision B head shells.  The uncertainty lines are left as written."""
     decimals = PARAMS["step"]["round_decimals"] if decimals is None else decimals
-    fmt = "%%.%df" % decimals
 
-    def rnd(m):
-        r = (fmt % float(m.group(1))).rstrip("0")
-        return "0." if r in ("-0.", "0.") else r
+    def mk(d):
+        fmt = "%%.%df" % d
+
+        def rnd(m):
+            r = (fmt % float(m.group(1))).rstrip("0")
+            return "0." if r in ("-0.", "0.") else r
+        return rnd
+    rnd_pt, rnd_other = mk(decimals), mk(max(5, decimals))
 
     with open(path) as f:
         txt = f.read()
     head, data = txt.split("DATA;", 1)
     out = []
     for line in data.split("\n"):
-        # revision B: only point coordinates are rounded.  Rounding every real also rounded B-spline knots and weights
-        # (parameter values, not millimetres), which merged close knots on the revision B head shells
-        # and the stated model uncertainty is set to twice the rounding step, so a reader gives the rounded vertices a
-        # matching tolerance
-        if "UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(" in line:
-            line = re.sub(r"LENGTH_MEASURE\([^)]*\)", "LENGTH_MEASURE(%.0E)" % (2 * 10 ** -decimals), line)
-        out.append(_REAL.sub(rnd, line) if "CARTESIAN_POINT" in line else line)
+        if "UNCERTAINTY" in line or ("'" in line and ("PRODUCT" in line or "NAMED_UNIT" in line or "CONVERSION" in line or "MEASURE" in line)):
+            out.append(line)
+        elif "CARTESIAN_POINT" in line:
+            out.append(_REAL.sub(rnd_pt, line))
+        else:
+            out.append(_REAL.sub(rnd_other, line))
     with open(path, "w") as f:
         f.write(head + "DATA;" + "\n".join(out))
     return os.path.getsize(path)
@@ -627,10 +633,10 @@ def step_reimports(path: str, n_solids: int) -> bool:
         return False
 
 
-def compact_verified(path: str, write, n_solids: int) -> int:
+def compact_verified(path: str, write, n_solids: int, d0: int | None = None) -> int:
     """Revision B: write the file, round its reals, and confirm it re-imports; if the rounding broke it (seen on the
     larger head shells at 0.001 mm), write it again with one more decimal, up to 6."""
-    d0 = PARAMS["step"]["round_decimals"]
+    d0 = PARAMS["step"]["round_decimals"] if d0 is None else d0
     for d in range(d0, 7):
         write()
         size = compact_step_file(path, d)

@@ -1,0 +1,14 @@
+== ready (0.3 s wall)
+   Wade ready stance holds, every joint inside its 80% cap (largest fract spec None     sim 0.0957    not comparable
+   Wade knee torque in the ready stance, per knee, double support (N-m)   spec 0.424    sim 0.375    -12% agrees
+== squat (0.8 s wall)
+   Wade double-leg squat to 91 deg: knee torque per knee (N-m)            spec 0.6      sim 0.539    -10% agrees
+== rig (0.6 s wall)
+   Single-leg rig: knee static torque at 90 deg (N-m)                     spec 1.2      sim 0.873    -27% disagrees
+   Single-leg rig: knee capped peak / static at 90 deg (pass if >= 2.5)   spec 2.5      sim 4.49     +80% agrees
+   Single-leg rig: ankle peak torque in the 0.5 Hz squat (N-m)            spec 1.46     sim 1.12     -23% agrees
+   Single-leg rig: knee peak command in the 0.5 Hz squat (N-m)            spec 1.2      sim 1.96     +64% disagrees
+== tilt (2.3 s wall)
+   Wade rear tip angle, double support (deg)                              spec 10.7     sim 10.8     +1% agrees
+   Wade front tip angle, double support (deg)                             spec 15       sim 15.4     +3% agrees
+   Wade side tip angle, double support (deg)                              spec 18.1     sim 18.8     +4% agrees

@@ -101,10 +101,13 @@ def test_worst_case_brain_loss_sits_within_deadline():
     h.run_until(lambda: not h.m.link_up, renew=WHEELS)
     detected = h.m.now
     assert detected - h.m.hb_ms <= 105
-    took = h.run_until(lambda: h.m.rsit is None and h.posture_name() == "SIT")
+    # hips at the sit angle (what the 1133 ms worst case counts); the sit then waits 200 ms and drops
+    # MOTOR_ENABLE as its own step 3 (13.1), still inside the 1500 ms deadline
+    took = h.run_until(lambda: h.m.rsit is None or h.m.rsit.phase == "motor_off")
     assert took <= M["brain_lost_sit_ms"] and took <= L["reflex"]["worst_case_reflex_sit_ms"] + 2 * TICK
-    h.run(L["reflex"]["motor_enable_off_after_sit_ms"] + TICK)
-    assert not h.m.motor_enable
+    took += h.run_until(lambda: h.m.rsit is None and h.posture_name() == "SIT")
+    assert not h.m.motor_enable and took <= M["brain_lost_sit_ms"]
+    assert took <= L["reflex"]["worst_case_reflex_sit_ms"] + L["reflex"]["motor_enable_off_after_sit_ms"] + 2 * TICK
 
 
 def test_tcp_close_is_a_link_loss():
@@ -321,10 +324,13 @@ def test_posture_cycle_and_reported_values():
     assert h.m.now - t0 == pytest.approx(L["reflex"]["sit_stand_ms"], abs=40)
     assert h.m.motor_enable and h.m.joint_pos_fields()[6:] == [1350, 1350] and h.m.pitch_cdeg == 700
     assert h.posture("TALL")["a"] == PO["TALL"] and h.m.cmd[6] == 3300 and h.m.pitch_cdeg == 1330
+    t0 = h.m.now
     assert h.posture("SIT")["a"] == PO["SIT"] and h.posture_name() == "SIT"
-    assert h.m.motor_enable
-    h.run(L["reflex"]["motor_enable_off_after_sit_ms"] + TICK)
+    # 8.4: MOTOR_ENABLE goes low 200 ms after the hips arrive, as the last step of the SIT sequence,
+    # so MOTION_END comes after it (integration 2026-12-03: the C++ controller does the same)
     assert not h.m.motor_enable
+    hips_s = (3300 - L["poses"]["hips"]["sit_cdeg"]) / L["reflex"]["hip_pose_rate_cdps"]
+    assert h.m.now - t0 == pytest.approx(hips_s * 1000 + L["reflex"]["motor_enable_off_after_sit_ms"], abs=20)
     e = h.posture("SIT")                                                # already seated: done at once
     assert h.reason(e) == "DONE" and e["a"] == PO["SIT"]
 
@@ -1020,3 +1026,64 @@ def test_fuzz_limits_hold_whatever_the_brain_sends():
     ended = {(e["cmd_id"], e["cmd_seq"]) for e in h.ends()}
     missing = [k for k in accepted if k[0] != "run" and k not in ended]
     assert not missing
+
+
+# ---------------------------------------------------------------------------------------------
+# Regression tests from the integration run against the C++ controller (2026-12-03,
+# robot/integration/REPORT.md). Each one failed before the matching fix in virtual_mcu.
+
+
+def test_reflex_sit_stays_busy_until_motor_enable_is_low():
+    """13.1: the reflex sit's step 3 (MOTOR_ENABLE low 200 ms after the hips arrive) is part of the
+    sit; until then HIPS and WHEELS are active, the posture is TRANSITION and a stand gets ERR_BUSY."""
+    h = H()
+    h.stand()
+    h.sim(battery_pct=12)
+    h.run_until(lambda: any(e["name"] == "REFLEX" for e in h.m.event_log), renew=HW)
+    h.run_until(lambda: h.m.rsit is not None and h.m.rsit.phase == "motor_off")
+    assert h.m.motor_enable and h.posture_name() == "TRANSITION" and h.m.active_mask & HW == HW
+    h.lease(HW)
+    assert h.ack("POSTURE", pose=POSE["STAND"], flags=1, ttl_ms=250) == ("ERR_BUSY", HW)
+    took = h.run_until(lambda: h.m.rsit is None)
+    assert 190 <= took <= 210 and not h.m.motor_enable and h.posture_name() == "SIT"
+    assert h.state() == "READY"
+
+
+def test_state_change_carries_the_reason_of_its_cause():
+    """10.3: STATE_CHANGE reason is the reason of the cause (here a reflex, an expiry, a fault)."""
+    h = H()
+    h.stand()
+    n = len(h.m.event_log)
+    h.sim(bits=["HATCH_OPEN"])
+    h.run(50)
+    ch = [e for e in h.events("STATE_CHANGE", n)]
+    assert ch and h.reason(ch[0]) == "HATCH" and (ch[0]["a"], ch[0]["b"]) == (ST["READY"], ST["MOVING"])
+    h.sim(bits=[])
+    h.run_until(lambda: h.state() == "READY")
+    assert h.reason(h.events("STATE_CHANGE")[-1]) == "NONE"          # the sit simply finished
+    h.stand()
+    h.wheel_move(distance=500)
+    n = len(h.m.event_log)
+    h.run(400)                                                          # no RENEW: the intent runs out
+    ch = h.events("STATE_CHANGE", n)
+    assert ch and h.reason(ch[-1]) == "INTENT_EXPIRED"
+    n = len(h.m.event_log)
+    h.sim(bits=["SERVO_BUS_SILENT"])
+    h.run(100)
+    ch = h.events("STATE_CHANGE", n)
+    assert ch and h.reason(ch[0]) == "FAULT" and ch[0]["b"] == ST["FAULT"]
+
+
+def test_served_host_build_reports_the_sim_input_temperature():
+    """18.6: the host build reports the SIM_INPUT values; the warming model is off on the command
+    line by default (it stays available with --thermal-time-scale)."""
+    from risha_brain.virtual_mcu.__main__ import build_parser
+    from risha_brain.virtual_mcu.core import VirtualMCU
+    args = build_parser().parse_args([])
+    assert args.thermal_time_scale == 0.0
+    m = VirtualMCU("glide", thermal_time_scale=args.thermal_time_scale)
+    m.set_inputs(servo_temp_C=56)
+    for _ in range(2000):                                               # 10 s of ticks
+        m.tick()
+    assert m.temps() == [56.0] * 8
+    assert m.hottest()[0] == 0                                          # a tie: the first joint, like the C++ core

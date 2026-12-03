@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "name": "Risha",
   "name_arabic": "ريشة",
   "name_meaning": "feather; also a quill",
@@ -69,48 +69,48 @@
     "keel_plane_z_mm": 44.0
   },
   "envelope_mm": {
-    "height": 309.4,
+    "height": 309.0,
     "width": 176,
     "depth": 262,
     "notes": {
       "height_sitting_crest_flat": 290,
       "height_standing_crest_up": 316.0,
-      "height_tall_pose_crest_up": 332.0,
+      "height_tall_pose_crest_up": 318.2,
       "turning_circle_diameter_about_axle_midpoint": 380.0,
       "head_width_across_eye_bezels": 114,
       "height_basis": "Measured in the revision B CAD: the whole body turns about the tail-wheel axle; neck and head in the neutral pose; crest up"
     }
   },
-  "mass_g_target": 2540,
+  "mass_g_target": 2505,
   "mass_rollup_g": {
     "head": 267,
-    "neck": 191,
-    "torso": 627,
-    "core": 1085,
-    "glide": 1307,
-    "rollup": 2392,
+    "neck": 183,
+    "torso": 622,
+    "core": 1072,
+    "glide": 1288,
+    "rollup": 2360,
     "contingency_fraction": 0.06,
-    "design_mass": 2540,
+    "design_mass": 2505,
     "hard_cap": 2750,
-    "head_share_of_design_mass": 0.105
+    "head_share_of_design_mass": 0.107
   },
   "centre_of_mass_mm": {
     "sitting": [
-      12.7,
-      -0.4,
-      80.7
+      13.1,
+      -0.1,
+      80.1
     ],
     "standing": [
-      5.3,
-      -0.4,
-      89.7
+      5.8,
+      -0.1,
+      89.0
     ],
     "core_only_sitting_frame": [
       8.9,
       0.2,
       141.5
     ],
-    "core_height_above_keel_plane": 97.5,
+    "core_height_above_keel_plane": 96.0,
     "basis": "Computed from the parts table and recomputed by budgets.py; estimate until parts are weighed in week 5"
   },
   "parts": [
@@ -136,8 +136,8 @@
       "name": "bill",
       "assembly": "core",
       "group": "head",
-      "role": "Fixed bill with soft tip used for the desk knock; no actuator",
-      "material": "PETG core, TPU 95A tip",
+      "role": "Fixed bill with a soft silicone-capped tip used for the desk knock; no actuator",
+      "material": "PETG core, TPU 95A tip with a bonded silicone cap (Shore 30A, 4 mm thick over the tip)",
       "bbox_mm": [
         40,
         44,
@@ -288,7 +288,7 @@
         32
       ],
       "position_mm": [
-        21,
+        20,
         36,
         244
       ],
@@ -388,17 +388,17 @@
       "name": "neck_lower_link",
       "assembly": "core",
       "group": "neck",
-      "role": "Lower neck link, 55.8 mm pivot to pivot, with breakaway clutch K1 at the collar",
+      "role": "Lower neck link, 62.6 mm pivot to pivot, with breakaway clutch K1 at the collar",
       "material": "PETG print, steel detent balls",
       "bbox_mm": [
         36,
         44,
-        56
+        63
       ],
       "position_mm": [
         30.8,
         0,
-        147
+        143.5
       ],
       "mass_g": 30
     },
@@ -657,7 +657,7 @@
       "position_mm": [
         38,
         0,
-        107.5
+        100.5
       ],
       "mass_g": 55
     },
@@ -673,7 +673,7 @@
         26
       ],
       "position_mm": [
-        -74,
+        -70,
         0,
         112
       ],
@@ -755,7 +755,7 @@
       "name": "stop_button_power_usbc",
       "assembly": "core",
       "group": "torso",
-      "role": "Hardware stop button (on the back at x = -58), power switch and USB-C port (stern panel, this box); the box bounds the stern panel only",
+      "role": "Hardware stop button (on the back at x = -55), power switch and USB-C port (stern panel, this box); the box bounds the stern panel only",
       "material": "Panel parts",
       "bbox_mm": [
         12,
@@ -821,9 +821,10 @@
         0,
         25
       ],
-      "mass_g": 90,
+      "mass_g": 98,
       "mass_not_modelled_g": {
-        "ribs, hip-mount and battery-rail bosses (estimate)": 10,
+        "ribs and hip-mount bosses (estimate)": 14,
+        "battery-rail bosses (estimate)": 4,
         "12 M3 heat-set inserts": 4
       }
     },
@@ -990,7 +991,7 @@
       "assembly": "glide",
       "group": "glide",
       "role": "Direct-drive hub motor with tyre, integrated drive and encoder",
-      "material": "DDSM210 class (all figures from memory, unverified)",
+      "material": "DDSM210 class (listing mass 260 g; torque figures unverified)",
       "bbox_mm": [
         72,
         30,
@@ -1001,14 +1002,14 @@
         72,
         36
       ],
-      "mass_g": 250
+      "mass_g": 260
     },
     {
       "name": "hub_motor_right",
       "assembly": "glide",
       "group": "glide",
       "role": "Direct-drive hub motor with tyre, integrated drive and encoder",
-      "material": "DDSM210 class (all figures from memory, unverified)",
+      "material": "DDSM210 class (listing mass 260 g; torque figures unverified)",
       "bbox_mm": [
         72,
         30,
@@ -1019,7 +1020,7 @@
         -72,
         36
       ],
-      "mass_g": 250
+      "mass_g": 260
     },
     {
       "name": "tail_wheel",
@@ -1062,8 +1063,8 @@
       ],
       "clearance_mm": {
         "sitting": 9.2,
-        "standing": 11.4,
-        "tall": 13.3,
+        "standing": 11.36,
+        "tall": 13.28,
         "basis": "lowest skeg point measured in the revision B CAD; the revision A text '15 mm or more in every pose' was wrong"
       }
     },
@@ -1092,16 +1093,19 @@
       "role": "Battery tunnel liner (0.5 mm flame-rated sheet), latch, coin-turn hatch and hatch switch",
       "material": "Flame-rated liner, PETG hatch",
       "bbox_mm": [
-        74.6,
-        106.3,
+        72.6,
+        105.8,
         27.2
       ],
       "position_mm": [
-        -36,
-        12.85,
+        -37,
+        13.1,
         24.3
       ],
-      "mass_g": 22
+      "mass_g": 22,
+      "mass_not_modelled_g": {
+        "hatch latch spring and pin, hatch switch (estimate)": 3
+      }
     },
     {
       "name": "boost_18v_and_motor_switch",
@@ -1134,7 +1138,7 @@
       ],
       "position_mm": [
         -28,
-        -47,
+        -45,
         22
       ],
       "mass_g": 10
@@ -1280,7 +1284,7 @@
       "origin_mm": [
         38,
         0,
-        120
+        113
       ],
       "range_deg": [
         -50,
@@ -1289,7 +1293,7 @@
       "actuator": "Feetech STS3215 12 V",
       "required_peak_torque_Nm": 0.73,
       "required_continuous_torque_Nm": 0.17,
-      "zero": "lower link vertical; positive leans forward; neutral S-pose is -15",
+      "zero": "lower link vertical; positive leans forward; neutral S-pose is -13.3",
       "speed_cap_deg_s": 150,
       "torque_cap_fraction": 0.5,
       "clutch_release_Nm": 1.6
@@ -1316,7 +1320,7 @@
       "actuator": "Feetech STS3215 12 V",
       "required_peak_torque_Nm": 0.34,
       "required_continuous_torque_Nm": 0.08,
-      "zero": "upper link in line with lower link; positive folds forward; neutral S-pose is +27",
+      "zero": "upper link in line with lower link; positive folds forward; neutral S-pose is +25.3",
       "speed_cap_deg_s": 150,
       "torque_cap_fraction": 0.5,
       "clutch_release_Nm": 1.6
@@ -1411,7 +1415,7 @@
         1
       ],
       "origin_mm": [
-        -74,
+        -70,
         0,
         112
       ],
@@ -1484,15 +1488,15 @@
         35
       ],
       "actuator": "Feetech STS3215 12 V",
-      "required_peak_torque_Nm": 0.78,
-      "required_continuous_torque_Nm": 0.39,
+      "required_peak_torque_Nm": 0.87,
+      "required_continuous_torque_Nm": 0.26,
       "zero": "arm along body +x; positive lowers the wheel",
       "poses_deg": {
         "seated_float": -10.1,
         "stand": 13.5,
         "tall": 33.0
       },
-      "speed_cap_deg_s": 90,
+      "speed_cap_deg_s": 60,
       "torque_cap_fraction": 0.6,
       "torque_cap_fraction_retracting": 0.25
     },
@@ -1516,15 +1520,15 @@
         35
       ],
       "actuator": "Feetech STS3215 12 V",
-      "required_peak_torque_Nm": 0.78,
-      "required_continuous_torque_Nm": 0.39,
+      "required_peak_torque_Nm": 0.87,
+      "required_continuous_torque_Nm": 0.26,
       "zero": "arm along body +x; positive lowers the wheel",
       "poses_deg": {
         "seated_float": -10.1,
         "stand": 13.5,
         "tall": 33.0
       },
-      "speed_cap_deg_s": 90,
+      "speed_cap_deg_s": 60,
       "torque_cap_fraction": 0.6,
       "torque_cap_fraction_retracting": 0.25
     },
@@ -1553,7 +1557,7 @@
       "continuous": true,
       "note": "Bench-gate requirements, not datasheet values",
       "speed_cap_m_s": 0.2,
-      "speed_cap_floor_confirmed_m_s": 0.35
+      "speed_cap_floor_confirmed_m_s": 0.25
     },
     {
       "name": "DR_wheel_right",
@@ -1580,7 +1584,7 @@
       "continuous": true,
       "note": "Bench-gate requirements, not datasheet values",
       "speed_cap_m_s": 0.2,
-      "speed_cap_floor_confirmed_m_s": 0.35
+      "speed_cap_floor_confirmed_m_s": 0.25
     },
     {
       "name": "TW_tail_wheel",
@@ -1657,10 +1661,10 @@
       "stall_torque_note": "Placeholder equal to the bench-gate peak requirement; the real stall torque is not known",
       "rated_torque_Nm": 0.2,
       "voltage_V": 18.0,
-      "mass_g": 250,
+      "mass_g": 260,
       "unit_usd": 40,
       "verified": false,
-      "verification_note": "Every figure is from memory and unverified: rated torque about 0.2 N-m, about 210 rpm no-load at 18 V, supply range 12-24 V, about 250 g. Real stall torque not known (the listed value is the bench-gate peak requirement). Bench gate G0 in weeks 1-2 replaces these",
+      "verification_note": "Torque and speed are from memory (rated about 0.2 N-m, stall placeholder 0.25 N-m = the bench-gate peak, about 210 rpm no-load at 18 V); listings (research brief 06) give 0.25 N-m rated, 0.85 N-m locked rotor, 260 g. Mass 260 g (listing) is used in the roll-up. Bench gate G0 in weeks 1-2 replaces every figure",
       "no_load_rpm": 210,
       "bus": "Serial command bus with integrated field-oriented drive (unverified)",
       "bench_gate_requirements": {
@@ -1668,7 +1672,34 @@
         "peak_torque_2s_Nm_min": 0.25,
         "no_load_rpm_min": 120,
         "mass_g_max": 260,
-        "noise_dBA_at_1m_at_0.2m_s_max": 35
+        "noise_dBA_at_1m_at_0.2m_s_max": 35,
+        "low_voltage_test_V": [
+          9.0,
+          10.8,
+          12.6
+        ],
+        "low_voltage_test": "Run each motor without the 18 V boost stage at 9.0, 10.8 and 12.6 V: record no-load rpm, rpm at 0.10 N-m, whether the drive faults; the boost stage may be removed only if 0.25 m/s (66 rpm) holds at 10.2 V under 0.10 N-m",
+        "noise_test": "A-weighted sound level at 1 m, robot gliding at 0.20 m/s on a hard floor, background under 25 dB(A); gate 35 dB(A)"
+      },
+      "listing_figures_research_06": {
+        "source": "research/06-actuator-and-price-spot-check.md (search-result summaries of listings, 1 December 2026; no datasheet read)",
+        "rated_torque_Nm": 0.25,
+        "locked_rotor_torque_Nm": 0.85,
+        "no_load_rpm": "210 +/- 10 at 14.4 V; 14 rpm/V",
+        "rated_rpm_at_14.4V": 98,
+        "rated_voltage_V": 14.4,
+        "supply_range_V": "11-22 (Waveshare table) or 9-28 (reseller): sources conflict",
+        "rated_current_A": "0.5 (product page) or 1.1 (wiki): sources conflict",
+        "mass_g": "260 (one page says 240)",
+        "noise_dBA": "at most 48 (product page) or 40 (reseller), conditions unstated",
+        "wheel_diameter_mm": "not returned"
+      },
+      "assumed_figures_used_in_budgets": {
+        "stall_torque_Nm": 0.25,
+        "rated_torque_Nm": 0.2,
+        "no_load_rpm": 210,
+        "mass_g": 260,
+        "basis": "Revision B keeps the conservative torque figures (the bench gate decides) and uses the heavier listed mass"
       }
     }
   ],
@@ -1718,12 +1749,64 @@
     ],
     "loop_hz": 200,
     "servo_bus_hz": 100,
-    "link_to_brain": "USB serial, framed and checksummed, 20 Hz heartbeat, plus one hardware brain-alive line",
-    "rule": "Final say on all motion. Accepts intent frames with an expiry of at most 250 ms; raw joint targets only in development builds with a jumper fitted",
+    "link_to_brain": "USB serial: COBS framing, CRC-16/CCITT-FALSE, one-byte sequence numbers, answer within 20 ms, 50 ms time-out, two retries; 20 Hz heartbeat and 100 Hz state, sensor summary at 10 Hz; plus one hardware brain-alive line (active high, pulled down at the spine, 20 ms low = brain lost; ignored only in a hardware development build with the jumper fitted; the host and simulated builds always act on it)",
+    "rule": "Final say on all motion. Accepts intent frames with an expiry of at most 250 ms. Neck, head and tail targets (N1, N2, H1, H2, H3, T1) are intent frames in every build (clamped target, duration, expiry); direct hip targets only in development builds with a jumper fitted; Wade leg targets are not on this link",
     "other_controllers": [
       "Two ESP32-S3 on the eye boards (radios off): eye rendering at 60 fps, crown touch",
       "Wade only: RP2350 gait controller in the pelvis"
-    ]
+    ],
+    "protocol_decisions": [
+      "The controller recomputes posture and state after every accepted command, so LEASE right after HELLO_ACK is not refused",
+      "MOTION_END reports the distance after the wheels are at rest (braking and any back-off included)",
+      "A velocity run ends early enough that braking finishes inside the 1.0 m travel cap",
+      "OK_CLAMPED bits are not set for an axis the command does not use",
+      "A response is sent before the events the command causes",
+      "Sequence counters restart at the HELLO_ACK frame itself",
+      "A posture sequence ends as a whole when any of its resources is taken; after HALT of the hips they hold and the idle rule sits later",
+      "When a cap falls during a motion (floor no longer confirmed) the wheels slow at the brake rate; when the thermal step changes, at the planned rate",
+      "All joint positions read 32767 while the core rails are off",
+      "Motor start waits until both hip servos and both hub motors answer, at most 500 ms, then faults",
+      "Wheels compensate during sit and stand so the tyre contact stays put: wheel speed = -(L sin(theta) + r) x d(theta)/dt (to be checked on the bench)",
+      "Steady gaze stage 1: H2 cancels torso pitch and H3 torso roll; yaw and the full neck geometry come later",
+      "Waddle and bank have no message in protocol 1.0 and are deferred"
+    ],
+    "pin_map_rp2350_proposed": {
+      "basis": "Firmware proposal (firmware/targets/rp2350/pin_map.h), adopted for revision B; unverified against a board layout",
+      "bus_A_tx_rx_dir": [
+        0,
+        1,
+        2
+      ],
+      "lights_data": 3,
+      "bus_B_tx_rx_dir": [
+        4,
+        5,
+        6
+      ],
+      "undercarriage_uart_pio_tx_rx": [
+        8,
+        9
+      ],
+      "i2c_spine_sda_scl": [
+        12,
+        13
+      ],
+      "i2c_keel_sda_scl": [
+        14,
+        15
+      ],
+      "motor_enable": 16,
+      "neck_rail_en": 17,
+      "servo5v_rail_en": 18,
+      "stop_sense": 19,
+      "brain_alive": 20,
+      "body_present": 21,
+      "dev_jumper": 22,
+      "charger_power_good": 7,
+      "imu_int": 28,
+      "adc_pack_ntc": 26,
+      "adc_vbat": 27
+    }
   },
   "sensors": [
     {
@@ -1775,7 +1858,7 @@
     },
     {
       "name": "cliff_bow_left",
-      "part": "Single-zone time-of-flight",
+      "part": "Single-zone time-of-flight, VL6180X class behind a TCA9548A multiplexer (class choice; verify the private register settings)",
       "position_mm": [
         100,
         84,
@@ -1787,7 +1870,7 @@
     },
     {
       "name": "cliff_bow_right",
-      "part": "Single-zone time-of-flight",
+      "part": "Single-zone time-of-flight, VL6180X class behind a TCA9548A multiplexer (class choice; verify the private register settings)",
       "position_mm": [
         100,
         -84,
@@ -1799,7 +1882,7 @@
     },
     {
       "name": "cliff_stern_left",
-      "part": "Single-zone time-of-flight",
+      "part": "Single-zone time-of-flight, VL6180X class behind a TCA9548A multiplexer (class choice; verify the private register settings)",
       "position_mm": [
         -118,
         28,
@@ -1811,7 +1894,7 @@
     },
     {
       "name": "cliff_stern_right",
-      "part": "Single-zone time-of-flight",
+      "part": "Single-zone time-of-flight, VL6180X class behind a TCA9548A multiplexer (class choice; verify the private register settings)",
       "position_mm": [
         -118,
         -28,
@@ -1869,7 +1952,7 @@
       "name": "touch_back",
       "part": "Capacitive electrode, 60 x 60 mm",
       "position_mm": [
-        -20,
+        -15,
         0,
         130
       ],
@@ -2257,7 +2340,7 @@
   },
   "torque_checks": {
     "gravity": 9.81,
-    "design_mass_kg": 2.54,
+    "design_mass_kg": 2.505,
     "cap_mass_kg": 2.75,
     "N1": {
       "terms_kg_m": [
@@ -2312,8 +2395,9 @@
         "9.6V": 2.41
       },
       "lean_20deg_Nm": 0.167,
-      "neutral_pose_Nm": 0.01,
-      "clutch_release_Nm": 1.6
+      "neutral_pose_Nm": 0.03,
+      "clutch_release_Nm": 1.6,
+      "neutral_pose_basis": "Simulated gravity torque at the revision B neutral S-pose (N1 -13.3, N2 +25.3): 0.032 N-m; revision A stated 0.01"
     },
     "N2": {
       "worst_static_Nm": 0.224,
@@ -2328,83 +2412,92 @@
       "stall_Nm": 0.52
     },
     "hips": {
-      "wheel_load_N": 8.22,
+      "wheel_load_N": 8.12,
       "lever_mm": 47.7,
-      "static_Nm": 0.392,
-      "dynamic_x2_Nm": 0.784,
+      "static_Nm": 0.261,
+      "dynamic_x2_Nm": 0.522,
       "torque_cap_fraction": 0.6,
       "usable_after_cap_Nm": {
         "12V": 1.76,
         "10.8V": 1.59,
         "9.6V": 1.41
       },
-      "margin_static_after_cap_10.8V": 4.05,
-      "margin_dynamic_after_cap_10.8V": 2.03,
-      "margin_dynamic_after_cap_9.6V": 1.8,
-      "static_at_cap_mass_Nm": 0.424,
-      "margin_dynamic_at_cap_mass_10.8V": 1.87,
-      "share_of_stall_standing": 0.148
+      "margin_static_after_cap_10.8V": 6.09,
+      "margin_dynamic_after_cap_10.8V": 1.83,
+      "margin_dynamic_after_cap_9.6V": 1.62,
+      "static_at_cap_mass_Nm": 0.287,
+      "margin_dynamic_at_cap_mass_10.8V": 1.83,
+      "share_of_stall_standing": 0.089,
+      "static_formula": "(wheel contact load - hub motor weight) x horizontal lever - swing arm weight x lever / 2: the hub motor hangs on the arm, so its weight does not load the hip servo (revision A multiplied the whole contact load by the lever)",
+      "dynamic_simulated": {
+        "peak_output_Nm_at_speed_cap": 0.87,
+        "peak_command_Nm_at_speed_cap": 1.26,
+        "peak_command_Nm_at_posture_rate": 0.8,
+        "peak_command_Nm_at_reflex_rate": 1.03,
+        "peak_command_Nm_at_90_deg_s": 1.71,
+        "basis": "design/rev-b/sim sit > stand > tall > sit at each rate, hard-cap mass; the command includes the motor's speed-dependent drag (stall / no-load speed, unverified). At 90 deg/s the command (1.71 N-m) exceeded the 60% cap at 10.2 V (1.50 N-m), so the hip speed cap is 60 deg/s"
+      }
     },
     "wheels": {
-      "weight_N": 24.92,
+      "weight_N": 24.57,
       "front_share": 0.66,
-      "load_per_wheel_N": 8.22,
-      "tail_load_N": 8.48,
+      "load_per_wheel_N": 8.12,
+      "tail_load_N": 8.33,
       "radius_mm": 36.0,
-      "hard_floor_accel_Nm": 0.041,
-      "rug_plus_5deg_ramp_Nm": 0.075,
-      "emergency_brake_Nm": 0.091,
+      "hard_floor_accel_Nm": 0.04,
+      "rug_plus_5deg_ramp_Nm": 0.074,
+      "emergency_brake_Nm": 0.09,
       "assumed_rated_Nm_unverified": 0.2,
-      "margin_rated_over_worst_continuous": 2.67,
-      "margin_rated_over_hard_floor": 4.89,
+      "margin_rated_over_worst_continuous": 2.7,
+      "margin_rated_over_hard_floor": 5.0,
       "bench_gate": {
         "continuous_Nm_min": 0.1,
         "peak_2s_Nm_min": 0.25,
-        "margin_gate_continuous_over_worst": 1.33
+        "margin_gate_continuous_over_worst": 1.35
       },
-      "speed_needed_rpm_at_0.35": 92.8,
       "step_table": [
         {
           "height_mm": 4,
-          "drive_torque_per_wheel_Nm": 0.136,
+          "drive_torque_per_wheel_Nm": 0.134,
           "friction_needed_at_edge": 0.52,
-          "tail_pull_force_N": 5.6,
-          "tail_pull_torque_per_wheel_Nm": 0.101,
-          "traction_available_N": 11.5
+          "tail_pull_force_N": 5.5,
+          "tail_pull_torque_per_wheel_Nm": 0.099,
+          "traction_available_N": 11.4
         },
         {
           "height_mm": 6,
-          "drive_torque_per_wheel_Nm": 0.164,
+          "drive_torque_per_wheel_Nm": 0.162,
           "friction_needed_at_edge": 0.66,
-          "tail_pull_force_N": 7.5,
-          "tail_pull_torque_per_wheel_Nm": 0.135,
-          "traction_available_N": 11.5
+          "tail_pull_force_N": 7.4,
+          "tail_pull_torque_per_wheel_Nm": 0.133,
+          "traction_available_N": 11.4
         },
         {
           "height_mm": 8,
-          "drive_torque_per_wheel_Nm": 0.186,
+          "drive_torque_per_wheel_Nm": 0.184,
           "friction_needed_at_edge": 0.81,
-          "tail_pull_force_N": 9.5,
-          "tail_pull_torque_per_wheel_Nm": 0.171,
-          "traction_available_N": 11.5
+          "tail_pull_force_N": 9.3,
+          "tail_pull_torque_per_wheel_Nm": 0.168,
+          "traction_available_N": 11.4
         },
         {
           "height_mm": 10,
-          "drive_torque_per_wheel_Nm": 0.205,
+          "drive_torque_per_wheel_Nm": 0.202,
           "friction_needed_at_edge": 0.96,
-          "tail_pull_force_N": 11.8,
-          "tail_pull_torque_per_wheel_Nm": 0.213,
-          "traction_available_N": 11.5
+          "tail_pull_force_N": 11.6,
+          "tail_pull_torque_per_wheel_Nm": 0.209,
+          "traction_available_N": 11.4
         }
       ],
-      "assumed_tyre_friction": 0.7
+      "assumed_tyre_friction": 0.7,
+      "speed_needed_rpm_at_top_speed": 66.3
     }
   },
   "stability": {
     "wheelbase_mm": 160.0,
     "track_mm": 144.0,
-    "stand_pitch_deg": 7.0,
-    "tall_pitch_deg": 13.3,
+    "stand_pitch_deg": 7.01,
+    "tall_pitch_deg": 12.76,
     "hip_arm_deg": {
       "seated_float": -10.1,
       "stand": 13.5,
@@ -2422,24 +2515,25 @@
     "belly_clearance_sitting_mm": 6,
     "rise_at_collar_mm": {
       "stand": 16.1,
-      "tall": 29.3
+      "tall": 28.3
     },
     "brake_decel_m_s2": 2.0,
     "pitch_over_limit_m_s2": 5.98,
-    "brake_margin": 2.99,
-    "side_tip_standing_deg": 25.5,
-    "side_tip_sitting_deg": 22.3,
+    "brake_margin": 2.38,
+    "side_tip_standing_deg": 26.0,
+    "side_tip_sitting_deg": 22.7,
     "pad_load_share_sitting": 0.76,
     "kinetic_energy_J": {
-      "0.20": 0.051,
-      "0.35": 0.156
+      "0.20": 0.05,
+      "0.35": 0.153
     },
-    "fall_energy_from_0.75m_desk_J": 18.7,
+    "fall_energy_from_0.75m_desk_J": 18.4,
     "stop_distance_mm": {
       "forward_0.20": 14.0,
       "forward_0.35": 37.6,
       "reverse_0.10": 4.5,
-      "tail_swing_at_yaw_cap": 20.8
+      "tail_swing_at_yaw_cap": 20.8,
+      "reverse_0.05": 1.6
     },
     "sensor_lead_mm": {
       "bow_ahead_of_wheel_contact": 40.0,
@@ -2449,17 +2543,46 @@
     },
     "tail_swing_speed_m_s_at_yaw_cap": 0.251,
     "com_inboard_of_wheel_line_mm": 55,
-    "side_tip_tall_deg": 22.6,
+    "side_tip_tall_deg": 23.3,
     "side_tip_basis": "Support taken at the contact centres (pad centres, tyre centres, tail wheel as a point): the conservative reading",
     "wheelbase_note": "Tail-wheel axle to drive-wheel axle along x: 160.0 mm standing (wheel_contact_x 60.0), 160.9 mm sitting (60.9). wheelbase_mm is the standing figure",
-    "wheelbase_sitting_mm": 160.9
+    "wheelbase_sitting_mm": 160.9,
+    "ground_clearance_standing_note": "Stern 7.6 mm is for a square stern corner at z = 6; the CAD stern is rounded and measures 9.1 mm standing (11.7 tall). The skeg figures are in parts[stern_skeg].clearance_mm",
+    "edge_stop_margin_mm": {
+      "cliff_only_0.20_nominal": 25.9,
+      "cliff_only_worst": 20.1,
+      "depth_rule_worst": 25.5,
+      "depth_fault_worst": 17.5,
+      "depth_fault_at_0.35_worst": -1.6,
+      "reversing_worst": 10.1,
+      "reversing_at_0.10_worst": 6.3,
+      "basis": "Simulated (design/rev-b/sim, exp_glide.py cliff): wheel centre to the edge after the stop; sensor timing and the depth sensor model are assumptions; not tested on hardware"
+    },
+    "brake_margin_quasi_static": 2.99,
+    "pitch_over_step_m_s2": 4.75,
+    "brake_margin_min_rule": 2.0,
+    "brake_margin_basis": "Revision B states the margin for a brake applied as a step (unlimited jerk): the compliant hips and neck overshoot and the tail wheel lifts at 4.75 m/s2 in the worst simulated case (tall pose; 5.00 standing at design and hard-cap mass), against 5.98 m/s2 when the deceleration is raised slowly (the closed form, brake_margin_quasi_static). Rule: at least 2.0",
+    "sensor_lead_note": "The 40 mm bow lead covers the stop from 0.20 m/s with the worst-case 45 ms edge-to-brake time; it does not cover 0.35 m/s (revision A's floor-confirmed cap), which simulated at -1 to -5 mm when the cliff sensors act alone"
   },
   "contact_forces_N": [
     {
       "where": "Bill tip during a knock",
-      "limit": "N1 torque-limited to 0.48 N-m during the tap, plus up to 0.47 N-m from the weight of the outstretched neck",
+      "limit": "N1 torque-limited to 0.48 N-m during the tap, plus up to 0.47 N-m from the weight of the outstretched neck (held force); impact limited by the final-approach speed (10 deg/s at N1) and the silicone cap",
       "lever_mm": 117,
-      "force_N": 8.0
+      "force_N": 8.0,
+      "impact_force_N": 12.0,
+      "simulated_N": {
+        "held_N": 6.4,
+        "impact_N": 6.5,
+        "impact_worst_sensitivity_N": 8.4,
+        "impact_without_soft_cap_N": 21.4,
+        "impact_at_full_N1_speed_N": 18.0,
+        "revA_method_impact_N": 32.3,
+        "revA_method_impact_TPU_N": 93.6,
+        "effective_mass_at_tip_kg": 2.09,
+        "lever_mm": 129.1,
+        "basis": "design/rev-b/sim exp_glide.py knock; contact stiffness and damping are estimates"
+      }
     },
     {
       "where": "Neck elbow at the 50% cap, nominal voltage, inside sleeve and foam",
@@ -2501,7 +2624,7 @@
         "yaw_deg": "-150..150",
         "pitch_deg": "-30..35"
       },
-      "limits": "Head joints only. Head speed at most 300 deg/s, 60 deg/s while a person is speaking"
+      "limits": "Head joints only. Head speed at most the joint caps (H1 300, H2 and H3 240 deg/s); while a person is speaking each head joint at most 20% of its cap (H1 60, H2 and H3 48 deg/s)"
     },
     {
       "name": "express",
@@ -2510,7 +2633,23 @@
         "name": "attention | listening | thinking | working | joy | doubt | ask | refuse | sleepy | proud | sorry | yes | no",
         "intensity": "0..1"
       },
-      "limits": "At most 6 s. Large joints stay frozen while a person is speaking"
+      "limits": "At most 6 s. Large joints stay frozen while a person is speaking",
+      "state_map": {
+        "attention": "Attention",
+        "listening": "Listening",
+        "thinking": "Thinking (under 3 s)",
+        "working": "Working (background task)",
+        "joy": "Joy",
+        "doubt": "Doubt",
+        "ask": "Asking permission",
+        "refuse": "Refusal or limit reached",
+        "sleepy": "Low battery",
+        "proud": "Task finished",
+        "sorry": "gesture: head droop and slow blink",
+        "yes": "gesture: nod",
+        "no": "gesture: head shake",
+        "note": "The other expression states are driven by the body's own state, not by the express tool"
+      }
     },
     {
       "name": "posture",
@@ -2526,9 +2665,9 @@
       "args": {
         "distance_cm": "-30..100",
         "turn_deg": "-180..180",
-        "pace": "slow | normal"
+        "pace": "slow | normal (slow = half the cap in force and half the yaw rate; normal = the cap in force)"
       },
-      "limits": "0.20 m/s (0.35 m/s only while the depth sensor confirms 300 mm of floor ahead); reverse 0.10 m/s; 1.0 m per call; runs under a 2 s lease that only bodyd can renew; returns the distance covered and why it stopped"
+      "limits": "0.20 m/s (0.25 m/s only while the depth sensor confirms 300 mm of floor ahead, safety_limits.wheels.floor_confirmation); reverse 0.05 m/s; 1.0 m per call; runs under a 2 s lease that only bodyd can renew; returns the distance covered and why it stopped; refused while seated ('posture stand first')"
     },
     {
       "name": "go_to",
@@ -2536,7 +2675,7 @@
       "args": {
         "target": "pad | place:NAME | voice"
       },
-      "limits": "Line of sight only; pad from up to 1.5 m, voice from up to 2 m, stops 35 cm from a person; at most 3 m of path; stops and asks if stuck for 3 s"
+      "limits": "Line of sight only; pad from up to 1.5 m, voice from up to 2 m, stops 35 cm from a person; at most 3 m of path; stops and asks if stuck for 3 s; stands up by itself first"
     },
     {
       "name": "knock",
@@ -2544,13 +2683,13 @@
       "args": {
         "taps": "1..5"
       },
-      "limits": "Only when sitting; tip force under about 8 N (servo limit plus the weight of the neck); refused if the depth sensor shows no surface in reach"
+      "limits": "Only when sitting; held tip force at most 8 N and impact at most 12 N (final 10 mm at 10 deg/s on N1, silicone-capped tip); refused unless the depth sensor confirms a surface 150 mm ahead; at most 5 taps"
     },
     {
       "name": "play",
       "description": "Play a motion clip that an installed skill carries",
       "args": {
-        "clip": "path inside a skill folder"
+        "clip": "path inside a skill folder: <skill>/moves/<name>.json, {version 1, frames [{t_ms, joints}]}; joint units normalised, -1 = soft minimum, +1 = soft maximum"
       },
       "limits": "Schema check, kinematic dry run in bodyd, then validated again against the spine's limit table; at most 20 s; clips cannot command the wheels"
     },
@@ -2587,7 +2726,7 @@
       "name": "light",
       "description": "Show a pattern on the speculum strips",
       "args": {
-        "pattern": "one of 10 named patterns",
+        "pattern": "solid | level_bar | travel | fill | ripple | flicker | blink | pulse | rear_bar | slow_pulse (or off)",
         "colour": "teal | white | amber"
       },
       "limits": "Cannot touch the hard-wired privacy LEDs. Violet is reserved for remote sessions"
@@ -2637,7 +2776,7 @@
       "H2": 240,
       "H3": 240,
       "T1": 400,
-      "hips": 90
+      "hips": 60
     },
     "torque": {
       "neck_STS3215_fraction_of_stall": 0.5,
@@ -2650,17 +2789,34 @@
     "servo_temperature_C": {
       "slow": 55,
       "sit": 62,
-      "cut": 68
+      "cut": 68,
+      "slow_factor": 0.5,
+      "hysteresis_C": 3,
+      "hub_motors": "Read the hub motors' temperature and fault flags if their bus reports them (unverified); thresholds set at gate G0 from the bench run. Until then the 1.0 m travel cap and the 20 s idle rule bound wheel duty"
     },
     "wheels": {
       "speed_m_s": 0.2,
-      "speed_floor_confirmed_m_s": 0.35,
+      "speed_floor_confirmed_m_s": 0.25,
       "floor_confirm_mm": 300,
-      "reverse_m_s": 0.1,
+      "reverse_m_s": 0.05,
       "accel_m_s2": 0.6,
       "brake_m_s2": 2.0,
       "yaw_rate_deg_s": 90.0,
-      "travel_per_command_m": 1.0
+      "travel_per_command_m": 1.0,
+      "floor_confirmation": {
+        "sensor": "depth_8x8",
+        "frame_rate_hz": 15,
+        "max_frame_age_ms": 100,
+        "consecutive_frames": 2,
+        "distance_ahead_of_wheel_contact_mm": 300,
+        "tolerance_mm": 10,
+        "tolerance_fraction": 0.03,
+        "rule": "Speed above 0.20 m/s (up to 0.25 m/s) only while the last two depth frames, each under 100 ms old, show flat floor (every zone within 10 mm or 3% of the range expected for the current pose) out to at least 300 mm ahead of the drive-wheel contact. When the confirmation is lost the spine brakes to 0.20 m/s at the brake rate (2.0 m/s2), not the planned slowing rate",
+        "cross_check": "The two zones nearest the bow must agree with the bow cliff sensors' floor reading within 10 mm, or the frame does not confirm",
+        "residual_risk": "If the depth sensor wrongly confirms floor, the cliff sensors alone stop the robot from 0.25 m/s; the cap is set so that this single fault still leaves at least 10 mm (simulated worst case in stability.edge_stop_margin_mm)"
+      },
+      "planned_stop_ramp_s": 0.2,
+      "brake_rule": "Every wheel deceleration the spine commands is capped at 2.0 m/s2, on every path including emergency stops, whatever torque the fitted motor can make (the listing figure, 0.85 N-m, could brake at about 5.6 m/s2 and pitch the robot onto its bow). Emergency stops (cliff, tilt, slope, stop button, brain lost) apply 2.0 m/s2 at once; planned stops ramp the brake rate up over 0.2 s. No new neck gesture starts during an emergency stop"
     },
     "command_expiry": {
       "spine_frame_ms": 250,
@@ -2668,41 +2824,93 @@
       "renewable_by": "bodyd local behaviours only"
     },
     "cliff": {
-      "trigger": "Any of the four sensors reads more than 20 mm beyond the floor distance expected for the current hip pose, for 10 ms (expected on a flat floor: bow 24 mm seated, 48 standing, 70 tall; stern 24, 22, 20)",
+      "trigger": "Any of the four sensors returns two consecutive readings more than 20 mm beyond the floor distance expected for the current hip pose, or no reading (expected on a flat floor: bow 24 mm seated, 48 standing, 68 tall; stern 24, 22, 20)",
       "action": "Brake at 2 m/s2, back off up to 20 mm, sit",
-      "no_reading": "A sensor that returns no floor (glass, glossy black) blocks travel",
+      "no_reading": "A sensor that returns no floor (glass, glossy black) is treated as a cliff (reason NO_FLOOR): brake, back off, sit",
       "drop_beyond_expected_mm": 20,
       "expected_floor_distance_mm": {
         "bow": {
           "seated": 24.0,
           "standing": 48.4,
-          "tall": 70.1
+          "tall": 68.2
         },
         "stern": {
           "seated": 24.0,
           "standing": 21.8,
-          "tall": 19.8
+          "tall": 20.0
         }
-      }
+      },
+      "sensor_sample_period_ms": 10,
+      "sensor_latency_ms": 5,
+      "confirm_readings": 2,
+      "reaction_ms": 20,
+      "worst_case_edge_to_brake_ms": 45,
+      "timing_basis": "Assumed for a VL6180X-class single-zone sensor ranging continuously at 100 Hz with a 5 ms maximum convergence time (a lost floor reports as no convergence after that time); worst case: the edge is crossed just after a reading (10 ms), a second reading confirms (10 ms), 5 ms latency, 20 ms spine reaction. Unverified until the cliff sensor is on the bench",
+      "min_axle_to_edge_mm_worst_case": 15,
+      "min_axle_to_edge_mm_reversing": 10,
+      "min_axle_to_edge_mm_single_fault": 10,
+      "worst_case_basis": "Drive-wheel centre to the edge after the stop, worst over design and hard-cap mass, floor friction 0.5, 0.7 and 1.0, and the sensor sampling phase, every approach (square, 45 and 70 degrees; reversing square and at 30 degrees, with its own minimum because the stern lead is 18 mm); single fault = the depth sensor wrongly confirming floor at the floor-confirmed cap, so only the cliff sensors stop the robot",
+      "pose_interpolation": "Between named poses the expected floor distances (and tilt references) are interpolated linearly on the hip angle"
     },
     "tilt": "More than 15 degrees off the commanded attitude for 100 ms: stop and sit",
-    "free_fall_or_pick_up": "Low acceleration for 60 ms, wheel load gone, or a grip touched: wheels off, neck soft, hips hold",
+    "free_fall_or_pick_up": "Acceleration under 0.5 g for 60 ms, wheel load gone (both hip servos' load readings reverse sign, arm hanging, for 60 ms), or a grip touched: wheels off, neck soft (N1 and N2 limited to 15% of stall), hips hold; released after 1 s with no cause",
     "hand_on_back": "Sit",
     "brain_heartbeat": {
       "lost_ms": 100,
-      "action": "Stop wheels; sit within 1.5 s; neck to rest; eyes keep idling"
+      "action": "Stop wheels; sit within 1.5 s; neck to rest; eyes keep idling",
+      "heartbeat_hz": 20,
+      "reflex_sit_rate_deg_s": 45,
+      "sit_budget_ms": {
+        "brake_from_floor_confirmed_cap": 125,
+        "hips_tall_to_sit_at_45_deg_s": 958,
+        "motor_enable_off_after_sit": 200,
+        "total": 1283,
+        "deadline": 1500,
+        "simulated_sit_from_tall_s": 0.96
+      },
+      "jitter_rule": "The brain keeps heartbeat gaps under 80 ms; if bring-up on the Pi shows pauses over 50 ms, the heartbeat moves to a real-time helper thread or native process. The 100 ms limit is not raised. Measured at gate M1",
+      "reflex_sits_and_thermal_slow": "Reflex sits run at 45 deg/s even at thermal step SLOW (which halves the 60 deg/s hip cap to 30): a sit is the safety action and at 30 deg/s the tall-to-sit budget would be 1.76 s, over the 1.5 s deadline"
     },
     "battery": {
       "sit_and_dock_only_percent": 15,
       "sit_under_load_V": 10.2,
       "rails_off_V": 9.6,
-      "pack_protection_V": 9.0
+      "pack_protection_V": 9.0,
+      "persistence_s": 1,
+      "low_release": "BATTERY_LOW releases at 20% or on pad power"
     },
-    "unknown_body": "Body identity not recognised or checksum bad: MOTOR_ENABLE stays low",
-    "stop_button": "Hardware: opens MOTOR_ENABLE and both core servo rail gates (the 5 V small-servo rail and the pack-voltage neck-servo rail). No firmware in the path",
+    "unknown_body": "Body identity not recognised or checksum bad: MOTOR_ENABLE stays low. Protocol 1.x recognises Wade and never drives it: MOTOR_ENABLE stays low on Wade until the gait-controller protocol exists",
+    "stop_button": "Hardware: opens MOTOR_ENABLE and both core servo rail gates (the 5 V small-servo rail and the pack-voltage neck-servo rail). No firmware in the path. A second contact on the same button is sensed by the spine (GPIO, low while pressed); it latches fault STOP_BUTTON so that releasing the button does not restore motion until FAULT_CLEAR. The sense input is not in the power path",
     "hatch_switch": "Sit before the pack can be withdrawn; hold-up capacitors cover one sit",
-    "idle_rule": "Sit after 20 s without motion",
-    "firmware_update": "Physical button on the prototype; signed image in production"
+    "idle_rule": "Sit after 20 s without hip or wheel motion (head-only motion does not count)",
+    "firmware_update": "Physical button on the prototype; signed image in production",
+    "knock": {
+      "pose": "expressive_poses_deg.knock (N2 52, H2 32); N1 finds the surface",
+      "held_force_max_N": 8.0,
+      "impact_force_max_N": 12.0,
+      "final_approach_mm": 10,
+      "final_approach_n1_deg_s": 10,
+      "tip_speed_max_m_s": 0.025,
+      "press_past_contact_deg": 3.0,
+      "n1_cap_Nm": 0.48,
+      "taps_max": 5,
+      "profile": "Move at the normal caps to the knock pose with the bill tip 10 mm above the surface (the spine knows the head pose and the depth sensor's range to the surface); the last 10 mm at N1 10 deg/s or less (tip 0.025 m/s); press at most 3 deg past first contact with N1 capped at 0.48 N-m; lift at once at the normal caps; at most 5 taps",
+      "surface_rule": "Refused unless the depth sensor confirms a surface at least 150 mm ahead of the bow, within 10 mm of the knock pose's reach",
+      "basis": "A torque cap bounds the held force but not the impact: the head and the servo's reflected rotor inertia (effective mass at the tip about 2 kg in the model, unverified) arrive with momentum. Revision A's 8 N was the held figure; the simulated revision A tap peaked at 32 N (model contact) and about 90 N with a TPU 95A tip stiffness estimate. Limits to be measured on a force plate at the safety week (M4)"
+    },
+    "posture": {
+      "sit_stand_time_s": 0.8,
+      "posture_rate_deg_s": 29.5,
+      "reflex_sit_rate_deg_s": 45,
+      "note": "Commanded sit, stand and tall move the hips at 23.6 deg in 0.8 s (29.5 deg/s); reflex sits (brain lost, cliff, tilt, stop) at 45 deg/s; the 60 deg/s cap is the limit the spine never exceeds"
+    },
+    "slope": {
+      "stop_and_sit_deg": 7,
+      "persistence_ms": 500,
+      "rule": "Floor slope measured by the IMU (any direction) above 7 degrees for 0.5 s: stop, sit, refuse travel and standing until the slope is under 6 degrees. The day-one rating stays 5 degrees",
+      "first_failure_simulated_deg": 14.019999999999904,
+      "basis": "On the simulated tilt table the first failure is not a tip but a slide: the uphill tyre unloads and slides and the robot yaws downhill about the omni tail wheel, from 14.019999999999904 degrees (tall pose, side slope, floor friction 0.5; 21.820000000000086 degrees standing with friction 1.5). The rule leaves a factor of 2 to that"
+    }
   },
   "colours": [
     {
@@ -3228,7 +3436,25 @@
     },
     "founders_batch": "First 200-300 units with dyed MJF nylon shells and a flame-rated battery bay liner and electronics tray, same price; steel tooling only after the return rate is measured",
     "optional_plan_usd_per_month": 19,
-    "wade_kit": "No price is published until its parts list is real; see undercarriages.wade.cost"
+    "wade_kit": "No price is published until its parts list is real; see undercarriages.wade.cost",
+    "contribution_usd_at_1399": {
+      "low_10pct": 437,
+      "mid_20pct": 373,
+      "high_35pct": 276
+    },
+    "founders_batch_inventory_cash_usd": {
+      "200_units": {
+        "low_10pct": 141200,
+        "mid_20pct": 154000,
+        "high_35pct": 173400
+      },
+      "300_units": {
+        "low_10pct": 211800,
+        "mid_20pct": 231000,
+        "high_35pct": 260100
+      },
+      "basis": "landed cost per unit x batch size; arithmetic on spec estimates"
+    }
   },
   "milestones": [
     {
@@ -3455,9 +3681,10 @@
         "serial number",
         "pack types allowed and charge current",
         "calibration: wheel radius, hip zero offsets or leg joint zeros",
-        "CRC-32"
+        "CRC-16/CCITT-FALSE per record (was CRC-32; the firmware layout uses CRC-16)"
       ],
-      "rule": "The limit tables live in the spine's own firmware; the chip only selects one. Unknown type or bad checksum: MOTOR_ENABLE stays low and the duck works as a seated talker"
+      "rule": "The limit tables live in the spine's own firmware; the chip only selects one. Unknown type or bad checksum: MOTOR_ENABLE stays low and the duck works as a seated talker",
+      "layout": "Bytes 0-1 'R' 'B'; 2 layout version (1); 3 body type; 4 hardware revision; 5-12 serial; 13-14 CRC-16/CCITT-FALSE of bytes 0-12, low byte first; pack and calibration records follow from byte 16 with their own CRC. Wrong magic, version or CRC: BAD_CHECKSUM"
     },
     "power_rule": "Each undercarriage carries its own pack and powers its own actuators through a rail switch gated by MOTOR_ENABLE. The core draws at most 5.5 A from VBAT for a moment (computer at full load with both neck servos and all four small servos at their caps) and under 1.5 A on average, and holds the charger",
     "connector_layout": {
@@ -3529,7 +3756,7 @@
       "status": "Day-one default. Built in weeks 4 to 8",
       "body_type_code": "0x01",
       "summary": "Sit-stand wheel base: two direct-drive hub wheels on hip swing arms, a 48 mm omni tail wheel, the battery, the 18 V boost stage, four cliff sensors, the charging contacts",
-      "mass_g": 1307,
+      "mass_g": 1288,
       "parts": [
         "glide_tub",
         "fender_left",
@@ -3622,7 +3849,7 @@
       "summary": "Ten-joint leg undercarriage for the same duck: five joints per leg, forward knees, 65 mm links, its own pack and gait controller in the pelvis",
       "frame_note": "Same axis convention. Positions are for the ready stance (knees bent 60 degrees) with the origin on the ground under the keel plate centre; keel plane at z = 200",
       "envelope_with_duck_mm": {
-        "height_ready_stance": 465.4,
+        "height_ready_stance": 465.0,
         "height_walking_carriage": 406.0,
         "height_ready_stance_crest_flat": 442.0,
         "height_walking_carriage_crest_flat": 392.0,
@@ -4187,7 +4414,8 @@
           "actuator": "Feetech STS3215 12 V",
           "required_peak_torque_Nm": 1.0,
           "required_continuous_torque_Nm": 0.2,
-          "note": "Peak from brief 02's proportions table (estimate)"
+          "note": "Peak from brief 02's proportions table (estimate)",
+          "zero": "foot pointing forward; positive turns the toe to the robot's left (right-hand rule about +z)"
         },
         {
           "name": "hip_roll_left",
@@ -4210,7 +4438,8 @@
           ],
           "actuator": "Feetech STS3250",
           "required_peak_torque_Nm": 2.46,
-          "required_continuous_torque_Nm": 0.74
+          "required_continuous_torque_Nm": 0.74,
+          "zero": "leg vertical in the front view; positive swings the foot to the robot's left (right-hand rule about +x)"
         },
         {
           "name": "hip_pitch_left",
@@ -4219,7 +4448,7 @@
           "child": "thigh_left",
           "axis": [
             0,
-            1,
+            -1,
             0
           ],
           "origin_mm": [
@@ -4233,7 +4462,8 @@
           ],
           "actuator": "Feetech STS3250",
           "required_peak_torque_Nm": 2.83,
-          "required_continuous_torque_Nm": 0.57
+          "required_continuous_torque_Nm": 0.57,
+          "zero": "thigh vertical; positive flexes the hip (thigh swings forward, right-hand rule about the stated axis, which points to the robot's right)"
         },
         {
           "name": "knee_left",
@@ -4257,7 +4487,8 @@
           "actuator": "Feetech STS3250",
           "required_peak_torque_Nm": 3.0,
           "required_continuous_torque_Nm": 0.9,
-          "note": "Bends forward; 60 degrees in the ready stance"
+          "note": "Bends forward; 60 degrees in the ready stance",
+          "zero": "shank in line with the thigh; positive bends the knee (foot moves back)"
         },
         {
           "name": "ankle_pitch_left",
@@ -4281,7 +4512,8 @@
           "actuator": "Feetech STS3215 12 V",
           "required_peak_torque_Nm": 1.46,
           "required_continuous_torque_Nm": 0.58,
-          "note": "Peak is the most the foot can ask for before the heel lifts"
+          "note": "Peak is the most the foot can ask for before the heel lifts",
+          "zero": "foot square to the shank; positive points the toe down (right-hand rule about +y)"
         },
         {
           "name": "hip_yaw_right",
@@ -4299,13 +4531,14 @@
             172
           ],
           "range_deg": [
-            -25,
-            40
+            -40,
+            25
           ],
           "actuator": "Feetech STS3215 12 V",
           "required_peak_torque_Nm": 1.0,
           "required_continuous_torque_Nm": 0.2,
-          "note": "Peak from brief 02's proportions table (estimate)"
+          "note": "Peak from brief 02's proportions table (estimate)",
+          "zero": "foot pointing forward; positive turns the toe to the robot's left (right-hand rule about +z)"
         },
         {
           "name": "hip_roll_right",
@@ -4323,12 +4556,13 @@
             141
           ],
           "range_deg": [
-            -20,
-            30
+            -30,
+            20
           ],
           "actuator": "Feetech STS3250",
           "required_peak_torque_Nm": 2.46,
-          "required_continuous_torque_Nm": 0.74
+          "required_continuous_torque_Nm": 0.74,
+          "zero": "leg vertical in the front view; positive swings the foot to the robot's left (right-hand rule about +x)"
         },
         {
           "name": "hip_pitch_right",
@@ -4337,7 +4571,7 @@
           "child": "thigh_right",
           "axis": [
             0,
-            1,
+            -1,
             0
           ],
           "origin_mm": [
@@ -4351,7 +4585,8 @@
           ],
           "actuator": "Feetech STS3250",
           "required_peak_torque_Nm": 2.83,
-          "required_continuous_torque_Nm": 0.57
+          "required_continuous_torque_Nm": 0.57,
+          "zero": "thigh vertical; positive flexes the hip (thigh swings forward, right-hand rule about the stated axis, which points to the robot's right)"
         },
         {
           "name": "knee_right",
@@ -4375,7 +4610,8 @@
           "actuator": "Feetech STS3250",
           "required_peak_torque_Nm": 3.0,
           "required_continuous_torque_Nm": 0.9,
-          "note": "Bends forward; 60 degrees in the ready stance"
+          "note": "Bends forward; 60 degrees in the ready stance",
+          "zero": "shank in line with the thigh; positive bends the knee (foot moves back)"
         },
         {
           "name": "ankle_pitch_right",
@@ -4399,7 +4635,8 @@
           "actuator": "Feetech STS3215 12 V",
           "required_peak_torque_Nm": 1.46,
           "required_continuous_torque_Nm": 0.58,
-          "note": "Peak is the most the foot can ask for before the heel lifts"
+          "note": "Peak is the most the foot can ask for before the heel lifts",
+          "zero": "foot square to the shank; positive points the toe down (right-hand rule about +y)"
         }
       ],
       "actuators": [
@@ -4442,12 +4679,12 @@
       ],
       "mass_g": {
         "kit": 1372.0,
-        "duck_core": 1085,
-        "rollup_with_duck": 2457.0,
+        "duck_core": 1072,
+        "rollup_with_duck": 2444.0,
         "contingency_fraction": 0.08,
-        "design_mass_with_duck": 2660,
+        "design_mass_with_duck": 2640,
         "hard_cap_with_duck": 2800,
-        "head_share": 0.1,
+        "head_share": 0.101,
         "head_plus_neck_share": 0.172,
         "note": "Above brief 02's 2.5 kg prototype guidance and above the 2.1 kg at which hobby-servo walking is demonstrated; this is why six joints use the stronger servo",
         "named_savings_g": {
@@ -4733,7 +4970,8 @@
         "front": 15.0,
         "side": 18.1,
         "basis": "Centre of mass from the parts tables against the outline of both feet, ready stance"
-      }
+      },
+      "joint_convention": "Every joint follows the right-hand rule about its stated axis (x forward, y left, z up). The right leg's yaw and roll ranges are the left leg's mirrored (negated and swapped), so both legs turn out and in by the same amount"
     }
   },
   "decision_inputs": {
@@ -4797,7 +5035,7 @@
       "feature": "Neck collar, joint N1",
       "x": "+38",
       "y": "0",
-      "z": "120",
+      "z": "113",
       "note": "Pitch axis along y. The collar slot runs forward down the chest (48 wide) so the lower link can lean to +75 degrees; a knit gaiter closes it"
     },
     {
@@ -4805,7 +5043,7 @@
       "x": "+23.6",
       "y": "0",
       "z": "173.9",
-      "note": "Lower link 55.8 long, leaning 15 degrees back"
+      "note": "Lower link 62.6 long, leaning 13.3 degrees back"
     },
     {
       "feature": "Wrist, joints H1 and H2",
@@ -4882,19 +5120,19 @@
     {
       "link": "Torso",
       "size_mm": "170 x 132 x 86",
-      "mass_g": 627,
+      "mass_g": 622,
       "contents": "Shell and wing strakes, frame, keel plate, computer, power board, spine and inertial sensor, N1 servo, tail servo and tail, fan, sensors, wiring"
     },
     {
       "link": "Lower neck link",
-      "size_mm": "55.8 pivot to pivot",
+      "size_mm": "62.6 pivot to pivot",
       "mass_g": 85,
       "contents": "Structure with clutch K1; N2 servo at its top"
     },
     {
       "link": "Upper neck link",
       "size_mm": "57.4 pivot to pivot",
-      "mass_g": 74,
+      "mass_g": 66,
       "contents": "Structure with clutch K2, wrist bracket, H1 and H2 servos"
     },
     {
@@ -4912,7 +5150,7 @@
     {
       "link": "Glide chassis",
       "size_mm": "170 x 132 x 38 hull band",
-      "mass_g": 715,
+      "mass_g": 676,
       "contents": "Tub, fenders, keel plate, two hip servos, battery and bay, boost stage, board, sensors, contacts, pads, skeg"
     },
     {
@@ -4924,7 +5162,7 @@
     {
       "link": "Drive wheel (2)",
       "size_mm": "72 diameter x 30",
-      "mass_g": 250,
+      "mass_g": 260,
       "contents": "Each; hub motor with tyre (mass unverified)"
     },
     {
@@ -5051,7 +5289,7 @@
     {
       "item": "Stop button",
       "position_mm": [
-        -58,
+        -55,
         0,
         129
       ],
@@ -5132,7 +5370,7 @@
     {
       "item": "Back touch zone",
       "position_mm": [
-        -20,
+        -15,
         0,
         130
       ],
@@ -5150,9 +5388,9 @@
   ],
   "electronics": {
     "block_diagram": [
-      "PAD (15 V; dead until magnet and identity check) -> belly contacts -> DOCK_IN (keel pin 5) -> CHARGER (core) <- USB-C port (stern)",
+      "PAD (15 V; dead until magnet and identity check) -> belly contacts -> DOCK_IN (keel pin 5) -> CHARGER (core) <- USB-C port (stern); charger power-good line -> spine GPIO 7 (DOCK_POWER)",
       "CHARGER <-> VBAT (keel pins 1-2) <-> L PACK 3S1P 54 Wh (Glide; 7.5 A fuse toward the core; thermistor on pin 14)",
-      "VBAT -> input e-fuse -> 5V1_PI converter -> Raspberry Pi 5",
+      "VBAT -> Pi-branch e-fuse -> 5V1_PI converter -> Raspberry Pi 5 (the e-fuse guards the Pi branch only)",
       "VBAT -> 5V_LOGIC converter -> head hub, XVF3800 board (through the crest switch), camera (through the crest switch), amplifier, eyes, sensors, LEDs",
       "VBAT -> 5V_SERVO converter -> spine-controlled switch, in series with the stop button -> H1, H2, H3, T1 (Dynamixel bus B)",
       "VBAT -> spine-controlled switch, in series with the stop button -> N1, N2 (Feetech bus A)",
@@ -5160,7 +5398,7 @@
       "L PACK -> same rail switch -> 18 V boost -> hub motors DL, DR (serial through keel pins 7-8)",
       "Raspberry Pi 5 --USB--> spine (RP2350), plus one hardware brain-alive line",
       "Raspberry Pi 5 --USB through the neck trunk--> head hub -> XVF3800 board, camera, left eye, right eye",
-      "spine --I2C--> inertial sensor, depth sensor, battery monitor, touch controller; --keel I2C--> identity memory, cliff sensors (multiplexer), GPIO expander (bumpers, hatch)",
+      "spine --I2C--> inertial sensor, depth sensor, battery monitor, touch controller; --keel I2C--> identity memory, cliff sensors (multiplexer), GPIO expander (bumpers, hatch; bit 3 reserved)",
       "spine --MOTOR_ENABLE, in series with the stop button--> undercarriage rail switch",
       "XVF3800 output -> amplifier -> speaker; left eye controller -> filtered PWM chimes -> amplifier"
     ],
@@ -5271,7 +5509,8 @@
     "Nothing moves in time with speech except light and small nods. The bill is fixed.",
     "The eyes never lie: when the camera is covered the lids drop and the gaze stops following people, because it cannot see them.",
     "Risha reacts to words, touch, sound direction and the presence of a person. It never infers a person's emotion from face or voice, in any mode.",
-    "Sounds are its own: a designed adult voice and about 24 short synthesised sounds (soft clucks, murmurs, two-note chirps). No cartoon duck voice, no sampled animal or film sounds."
+    "Sounds are its own: a designed adult voice and about 24 short synthesised sounds (soft clucks, murmurs, two-note chirps). No cartoon duck voice, no sampled animal or film sounds.",
+    "Arabic: Risha uses the masculine form for itself (agreeing with robot) and never guesses a listener's gender: it uses the person's own form, or neutral or plural forms"
   ],
   "expression": [
     {
@@ -5319,7 +5558,7 @@
     {
       "state": "Joy",
       "eyes": "Lower lids rise",
-      "posture": "Tail wag at 4 Hz, +/-25 degrees; small bounce on the hips if standing",
+      "posture": "Tail wag at 3 Hz, +/-20 degrees (a sine peaks at 377 deg/s, under the 400 deg/s tail cap; revision A's 4 Hz +/-25 sat on the cap); no hip bounce (no posture message for it)",
       "sound": "Rising two-note chirp",
       "light": "Teal ripple"
     },
@@ -5503,7 +5742,7 @@
       "idle life"
     ],
     "safety_layers": [
-      "Policy gate in mindd: a PreToolUse hook on every mcp__body__* call with on_failure=\"block\" and a 2 s timeout (hooks otherwise fail open, brief 04). It applies house rules such as quiet hours. Manners, not safety.",
+      "Policy gate in mindd: a PreToolUse hook on every mcp__body__* call with on_failure=\"block\" and a 2 s timeout (hooks otherwise fail open, brief 04). It applies house rules such as quiet hours. Manners, not safety.. Until the agent SDK offers the block-on-failure option (brief 04: version 0.2.177 or later), the policy hook and can_use_tool deny on any error themselves (fail closed)",
       "bodyd: validates arguments again, runs the kinematic dry run, refuses motion when held, when the stop is latched or on live charging contacts unless asked. It grants motion in 2 s leases that only its own local behaviours can renew; Claude cannot renew or hold one.",
       "The spine: independent of the model, of Linux and of the network. It accepts only intent frames with an expiry of at most 250 ms and enforces the limit table for the body it has identified. This is the safety system."
     ],
@@ -5571,7 +5810,7 @@
       {
         "item": "Things to manage",
         "owner_mode": "The login expires; the robot reads the 'Sign-in ends' line of claude auth status --text and reminds the owner a week ahead. Remote Control exits after about 10 minutes offline and is restarted by the service",
-        "product_mode": "Haiku's price step at 100,000 prompt tokens; spend caps"
+        "product_mode": "the small fast model's price step at 100,000 prompt tokens; spend caps"
       }
     ],
     "mode_notes": [
@@ -5603,7 +5842,7 @@
       "Updates are signed with rollback. The owner can enrol their own signing key with a physical action; our key is held in escrow for release if security updates stop.",
       "The owner's own API key, or owner mode, needs none of our servers."
     ],
-    "voice_path": "Wake phrase ('Hey Risha' or 'Ya Risha', our own model), voice activity detection, Smart Turn v3.2 for end of turn, streaming speech to text, Claude Haiku 5.5 streaming with effort low or thinking disabled, sentence-chunked streaming text to speech, playback through the microphone DSP.",
+    "voice_path": "Wake phrase ('Hey Risha' or 'Ya Risha', our own model), voice activity detection, Smart Turn v3.2 for end of turn, streaming speech to text, the small fast model streaming with effort low or thinking disabled, sentence-chunked streaming text to speech, playback through the microphone DSP.",
     "latency_budget": [
       {
         "stage": "Physical acknowledgement (blink, tilt, 'mm')",
@@ -5623,7 +5862,7 @@
       {
         "stage": "Claude first token",
         "budget_ms": 650,
-        "basis": "Third-party figures of 0.6-1.0 s for the previous Haiku (unverified); Haiku 5.5 unmeasured. Persona and tools cached"
+        "basis": "Third-party figures of 0.6-1.0 s for the previous the small fast model (unverified); the small fast model 5.5 unmeasured. Persona and tools cached"
       },
       {
         "stage": "First speakable clause",
@@ -5654,26 +5893,26 @@
     },
     "model_routing": [
       {
-        "model": "Claude Haiku 5.5",
-        "id": "claude-haiku-5-5",
+        "model": "the small fast model",
+        "id": "set in the brain configuration",
         "job": "Voice reflex loop, camera glances, routine tool tasks (timers, lights, lookups)",
         "guard": "Rolling context under 30,000 tokens so it never nears the 100,000-token price step; never attached to the long session"
       },
       {
-        "model": "Claude Sonnet 5.5",
-        "id": "claude-sonnet-5-5",
+        "model": "the mid-size model",
+        "id": "set in the brain configuration",
         "job": "The long-lived agent session: multi-step tasks, connectors, writing skills",
         "guard": "Session recycled nightly; per-task budget cap; tool choice auto with strict schemas"
       },
       {
-        "model": "Claude Opus 5.5",
-        "id": "claude-opus-5-5",
+        "model": "the large model",
+        "id": "set in the brain configuration",
         "job": "On request ('think hard about this'): hard planning and code",
         "guard": "Spoken confirmation of the cost class; per-task cap"
       },
       {
-        "model": "Claude Fable 5.2",
-        "id": "claude-fable-5-2",
+        "model": "the largest model",
+        "id": "set in the brain configuration",
         "job": "Not used by default (cost; 30-day retention requirement)",
         "guard": "Owner mode can select whatever the owner's plan offers"
       }
@@ -5686,14 +5925,14 @@
           "basis": "Brief 04"
         },
         {
-          "profile": "Typical owner: 40 voice turns, 10 conversation starts, 3 routine tasks on Haiku and 1 on Sonnet a day, 30 glances, 5 detailed looks, 40 searches a month",
+          "profile": "Typical owner: 40 voice turns, 10 conversation starts, 3 routine tasks on the small fast model and 1 on the mid-size model a day, 30 glances, 5 detailed looks, 40 searches a month",
           "usd": "about 6 (about 7 with cold caches)",
           "basis": "0.28 + 0.23 + 0.63 + 3.48 + 0.04 + 0.31 + 0.40 + 0.30 = 5.67, same unit costs as brief 04"
         },
         {
           "profile": "Family of four",
-          "usd": "about 13 with routine tasks on Haiku; about 26 unrouted; about 31 with cold caches",
-          "basis": "Brief 04, with 4 of 6 daily tasks moved to Haiku"
+          "usd": "about 13 with routine tasks on the small fast model; about 26 unrouted; about 31 with cold caches",
+          "basis": "Brief 04, with 4 of 6 daily tasks moved to the small fast model"
         },
         {
           "profile": "Heavy developer use",
@@ -5707,7 +5946,22 @@
       "our_costs": "We pay for nobody's Claude usage out of the hardware price. Optional plan at about USD 19 a month (cloud voice and capped usage of Risha's own agent through our gateway; no API key is resold or handed to the owner) is priced at stated cost and is a convenience, not the business. A starter allowance of USD 5 of usage through our gateway in the first 14 days is recommended so the robot talks in its first five minutes (founder decision). Security updates for at least five years are reserved at USD 90 a unit (brief 05: USD 1-3 a month)",
       "caveat": "Token and usage counts are assumptions and unverified until measured on a real session in week 11",
       "gateway_scale": "Gateway usage runs on our own API organisation. A new organisation may start on an evaluation tier, the Build tier caps spend at USD 1,000 a month (about 38 family-profile robots) and at the cap the API refuses requests until the next month (brief 04), so a higher tier is requested before any pilot of that size. Whether a bundled, capped usage plan counts as reselling under the Commercial Terms goes into the written question to Anthropic"
-    }
+    },
+    "policy_defaults": {
+      "monthly_spend_cap_usd": 30,
+      "spend_warning_fraction": 0.8,
+      "quiet_hours": "22:00-07:00 local (say forced soft at 30% volume; knock refused)",
+      "confirmation_valid_s": 30,
+      "guests": "conversation, timers, house controls and every body tool except changing the named places; leaving the pad needs the owner",
+      "confirmation_prompt": "Says what will be sent and to whom (recipient and first words) before asking",
+      "sensitive_tools": "Send, delete, share and payment rules are applied from a per-connector table before any real account is attached; word matching on tool names is a fallback only"
+    },
+    "process_rule": "bodyd is its own process; the agent SDK client never shares bodyd's event loop (an SDK start stalled a shared loop for 0.5 s in the brain prototype, long enough to lose the link)",
+    "connection_loss_s": 12,
+    "photo_frames": "After a turn with a photo the session is recycled between turns (fresh session, short text recap), so frames leave the history",
+    "voice_session_hidden_tools": [
+      "say"
+    ]
   },
   "demonstrations": [
     {
@@ -5766,7 +6020,7 @@
   "mobility": {
     "day_one": [
       "Sit, stand, tall, tuck; sit and stand 50 times unattended",
-      "Glide at 0.20 m/s, and 0.35 m/s where the depth sensor confirms 300 mm of floor; turn on the spot at up to 90 deg/s; waddle and bank",
+      "Glide at 0.20 m/s, and 0.25 m/s where the depth sensor confirms 300 mm of floor; turn on the spot at up to 90 deg/s; waddle and bank (deferred: no protocol message in 1.0)",
       "Desks, tables, wood, tile, laminate, low-pile rugs up to about 8 mm pile; 5 degree slopes",
       "Cables up to about 6 mm, square edges up to 6 mm, rounded thresholds up to 8 mm (estimates, measured at gate G1)",
       "Edge stop on desks and at stair heads, forward, reversing and turning; bump stop; pick-up and held detection",
@@ -5800,7 +6054,7 @@
       {
         "week": 2,
         "body": "M and E: the mule. Hub motors, omni tail wheel, spine, inertial and cliff sensors on a flat plate with a 2.5 kg dummy at the true centre of mass: edges, cables, braking, cliff stop, noise. E: spine firmware v0 with two buses at 100 Hz, limit table, heartbeat, limp. M: neck rig on a bench plate",
-        "brain": "S: bodyd v0 with the kinematic model; voice loop v0 (wake by touch, cloud speech, Haiku); first latency log",
+        "brain": "S: bodyd v0 with the kinematic model; voice loop v0 (wake by touch, cloud speech, the small fast model); first latency log",
         "legs": "BAM bench built; STS3215 12 V fitted; STS3250 stall and rated torque checked on the bench as soon as samples are in hand",
         "exit": "Gate G0: motor accepted or fallback declared; five-joint neck follows a pose; first-word latency measured"
       },
@@ -6127,18 +6381,18 @@
     }
   ],
   "open_decisions": [
-    "Is a week-12 film of the duck gliding, docking and talking, with the legs shown walking in simulation and one leg on the rig, acceptable as the first public proof? If physical walking must come first, the base changes and the engineering judge put the chance of a walking demo at week 12 at about one in three.",
-    "Name: confirm Risha (alternates Wanis, Sila, Taj, Labib) and commission the trademark search before anything is printed.",
-    "Price: USD 1,499 (2.61 times materials, 24-35% contribution depending on freight and duty), USD 1,399 (2.43 times, under the 2.5 floor), or hold launch until materials reach about USD 500. Size of the founders' batch (200-300).",
-    "Production battery: our own 3S cartridge from a pack maker (about USD 11,000-17,000 of pack testing, unverified) or a catalogue certified 3S smart pack with the bay redesigned around it. Decide in month 4.",
-    "Wade mass: accept 2.66 kg with six STS3250 servos (unverified figures, about USD 660-880 of servos in the prototype), or fund a lighter walking duck (audio in the chest, Compute Module) before leg hardware is built.",
-    "Owner mode at launch: accept SSH-only sign-in for developers until Anthropic answers in writing, and decide who sends the written question in week 1.",
-    "Do we run a gateway at all at launch? It is needed for the USD 5 starter allowance and the USD 19 optional plan, and it is the only recurring cost we would carry.",
-    "Run the Reachy Mini brain-adapter experiment in month 4 to measure retention before tooling?",
-    "Leg-track computing: rent GPU time (about USD 150, estimate) or buy one workstation.",
-    "First markets and the counsel budget: EU first as brief 05 advises, or a US developer batch first.",
-    "Navigation: fund the month-4 costed plan for room-to-room navigation, or sell the first batch as a one-surface robot.",
-    "Head revision later: keep the fixed bill for good, or plan a moving bill once barge-in is proven."
+    "Is a week-12 film of the duck gliding, docking and talking, with the legs shown walking in simulation and one leg on the rig, acceptable as the first public proof? If physical walking must come first, the base changes and the engineering judge put the chance of a walking demo at week 12 at about one in three. [Decide by week 4 (before the film is planned). Owner: founder.]",
+    "Name: confirm Risha (alternates Wanis, Sila, Taj, Labib) and commission the trademark search before anything is printed. [Decide by week 1 (before anything is printed). Owner: founder.]",
+    "Price: USD 1,499 (2.61 times materials, 24-35% contribution depending on freight and duty), USD 1,399 (2.43 times, under the 2.5 floor), or hold launch until materials reach about USD 500. Size of the founders' batch (200-300). [Decide by month 4 (before founders' batch pre-orders). Owner: founder.]",
+    "Production battery: our own 3S cartridge from a pack maker (about USD 11,000-17,000 of pack testing, unverified) or a catalogue certified 3S smart pack with the bay redesigned around it. Decide in month 4. [Decide by month 4. Owner: founder.]",
+    "Wade mass: accept 2.66 kg with six STS3250 servos (unverified figures, about USD 660-880 of servos in the prototype), or fund a lighter walking duck (audio in the chest, Compute Module) before leg hardware is built. [Decide by week 6 (before leg hardware is built). Owner: founder.]",
+    "Owner mode at launch: accept SSH-only sign-in for developers until Anthropic answers in writing, and decide who sends the written question in week 1. [Decide by week 1. Owner: founder.]",
+    "Do we run a gateway at all at launch? It is needed for the USD 5 starter allowance and the USD 19 optional plan, and it is the only recurring cost we would carry. [Decide by month 4 (before launch pricing; running cost not yet quoted). Owner: founder.]",
+    "Run the Reachy Mini brain-adapter experiment in month 4 to measure retention before tooling? [Decide by month 4. Owner: founder.]",
+    "Leg-track computing: rent GPU time (about USD 150, estimate) or buy one workstation. [Decide by week 1 (simulation starts in week 2). Owner: founder.]",
+    "First markets and the counsel budget: EU first as brief 05 advises, or a US developer batch first. [Decide by month 4. Owner: founder.]",
+    "Navigation: fund the month-4 costed plan for room-to-room navigation, or sell the first batch as a one-surface robot. [Decide by month 4. Owner: founder.]",
+    "Head revision later: keep the fixed bill for good, or plan a moving bill once barge-in is proven. [Decide by month 6 (after barge-in is proven). Owner: founder.]"
   ],
   "audit": {
     "date": "2026-12-01",
@@ -6223,10 +6477,114 @@
       "Hub motor data: bench gate G0",
       "Head packaging is checked as boxes only: neck sweep through +/-45 degrees of pitch and a rear-firing speaker need CAD and the week-3 and week-4 gates; the chest audio module remains the fallback",
       "Wade is 160 g over brief 02 guidance for hobby-servo walking and its rear tip margin on both feet is 10.7 degrees",
-      "At 0.35 m/s the bow cliff sensors alone cannot stop the robot at an edge; that speed depends on the depth sensor",
+      "Resolved in revision B: the floor-confirmed cap is 0.25 m/s, from which the cliff sensors alone still stop with at least 10 mm (simulated worst case); 0.35 m/s would need a longer bow sensor lead",
       "The longer Wade pelvis frame and shroud are not yet in the mass table: about 12 g, inside the 203 g contingency, to be settled at weigh-in gate GL2"
     ]
   },
-  "revision": "B (part 1: mechanical)",
-  "expressive_poses_deg": {}
+  "revision": "B (part 1: mechanical; part 2: dynamics, limits and conventions)",
+  "expressive_poses_deg": {
+    "neutral": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "what": "Idle, speaking: neutral S-neck, head level"
+    },
+    "attention": {
+      "N1": -5,
+      "N2": 20,
+      "H2": 5,
+      "what": "Attention: neck extends, head 12 mm forward and 1 mm up (the straight neck can gain only 3 mm of height)"
+    },
+    "listening": {
+      "N1": -5,
+      "N2": 12,
+      "H3": 8,
+      "what": "Listening: neck tall (2 mm), 8 degree tilt"
+    },
+    "thinking": {
+      "H1": 20,
+      "H2": 15,
+      "H3": 12,
+      "what": "Thinking: 12 degree tilt, gaze up and to one side"
+    },
+    "doubt": {
+      "H1": 60,
+      "H3": 18,
+      "what": "Doubt: 18 degree tilt, one-eyed look"
+    },
+    "scrutiny_side_on": {
+      "H1": 90,
+      "H3": -10,
+      "what": "Scrutiny: side-on, looks with one eye"
+    },
+    "look_up": {
+      "H2": 33,
+      "what": "Looks up (clamp limit)"
+    },
+    "look_down": {
+      "H2": -28,
+      "what": "Looks down (clamp limit)"
+    },
+    "nod": {
+      "H2": -10,
+      "what": "Small nod on stress"
+    },
+    "head_shake": {
+      "H1": 25,
+      "what": "Small head shake (refusal), +/-25 degrees"
+    },
+    "sleepy_droop": {
+      "N2": 55,
+      "H2": -25,
+      "what": "Low battery: slow head droop"
+    },
+    "preen_left": {
+      "N1": -16,
+      "N2": -43,
+      "H1": 120,
+      "H2": -28,
+      "what": "Working: preens, head turned back, bill pointed at the left wing from about 30 mm above it"
+    },
+    "preen_right": {
+      "N1": -16,
+      "N2": -43,
+      "H1": -120,
+      "H2": -28,
+      "what": "Working: preens, mirror of preen_left"
+    },
+    "knock": {
+      "N1": 72,
+      "N2": 52,
+      "H2": 32,
+      "touches_surface": true,
+      "what": "Knock (sitting): soft bill tip on the surface about 169 mm ahead of the origin; between taps N2 lifts 15 degrees"
+    },
+    "tuck": {
+      "N1": -40,
+      "N2": -20,
+      "H1": 148,
+      "H2": -20,
+      "what": "Tuck (full privacy): head turned back and laid over the back between the wings; the head then rests on the felt pad when the neck servos relax (contact not modelled)"
+    },
+    "_basis": "Revision B: named sitting poses (degrees; joints not listed stay at the neutral S-pose, head joints at 0). Each is inside the controller clamp (range less 2 degrees) and free of collision in the revision B CAD (cad/expressive.py). Other N1 x N2 x head combinations can put the head into the body (cad/check.py, sweep_neck): the kinematic dry run must refuse them"
+  },
+  "body_tools_defaults": {
+    "look": {
+      "target": "angles",
+      "yaw_deg": 0,
+      "pitch_deg": 0
+    },
+    "go": {
+      "distance_cm": 0,
+      "turn_deg": 0,
+      "pace": "normal"
+    },
+    "knock": {
+      "taps": 2
+    },
+    "express": {
+      "intensity": 0.6
+    },
+    "rule": "An argument without a default is required",
+    "schema_note": "Ranges are stated in the tool descriptions and enforced (clamped, with a note) by the tool layer, not as JSON Schema bounds"
+  }
 }

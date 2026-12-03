@@ -4,6 +4,9 @@
     python3 e2e/run_e2e.py                 # all scenarios
     python3 e2e/run_e2e.py look stop       # some of them (ids below)
     python3 e2e/run_e2e.py --list
+    python3 e2e/run_e2e.py --controller-url tcp://127.0.0.1:27182 --out /some/dir stop edge
+                                           # against another controller (for example the C++ host
+                                           # build); transcripts and REPORT.md go to --out
 
 Each scenario starts a fresh simulated robot (virtual controller over TCP, Body, policy, reflexes,
 application with its own empty memory directory) and a fresh model session. The transcript of every
@@ -33,6 +36,8 @@ from risha_brain.virtual_mcu import VirtualMCUServer, World  # noqa: E402
 from risha_brain.app.stack import DESK  # noqa: E402
 
 OUT = HERE / "transcripts"
+REPORT = HERE / "REPORT.md"
+CONTROLLER_URL = None          # --controller-url: use this controller instead of a virtual one per scenario
 
 
 def say_out(s):
@@ -41,8 +46,63 @@ def say_out(s):
 
 async def new_stack(**kw):
     mem = tempfile.mkdtemp(prefix="risha-e2e-mem-")
+    if CONTROLLER_URL:
+        kw = dict(kw, controller_url=CONTROLLER_URL, skills_dirs=[])
     return await make_stack(memory_dir=mem, tts=ConsoleTTS(out=say_out, simulate_time=False),
                             time_of_day="10:30", **kw)
+
+
+class SimInputWorld:
+    """For a controller without a world model (the C++ host build): plays the desk of make_stack
+    (DESK) into SIM_INPUT. From each STATE frame's odometry it works out what the four cliff sensors
+    and the depth sensor would see, with the same geometry as the virtual controller, and sends
+    SIM_INPUT when that changes (cliff off the table 254 mm, on it 0 = flat floor; depth_floor_mm the
+    floor ahead up to 1000 mm, sent when it crosses 150 or 300 mm). It reacts one STATE frame and one
+    command round trip later than a built-in world would (about 10 to 20 ms)."""
+
+    def __init__(self, body, world):
+        from risha_brain.virtual_mcu.core import VirtualMCU
+        geo = VirtualMCU("glide")                    # sensor positions only; never ticked
+        self.cliff_xy, self.depth_x = geo.cliff_xy, geo.depth_x
+        self.body, self.world = body, world
+        self.want = self.sent = None
+        self.sends = 0
+        self._busy = False
+        self._unsub = body.link.subscribe(self._on)
+
+    def _pos(self, f, sx, sy):
+        import math
+        h = math.radians(f["odom_heading_cdeg"] / 100.0)
+        return f["odom_x_mm"] + sx * math.cos(h) - sy * math.sin(h), f["odom_y_mm"] + sx * math.sin(h) + sy * math.cos(h)
+
+    def _on(self, name, f):
+        if name != "STATE":
+            return
+        cliff = [0 if self.world.on_surface(*self._pos(f, sx, sy)) else 254 for sx, sy in self.cliff_xy]
+        ahead = self.world.floor_ahead(*self._pos(f, self.depth_x, 0.0), f["odom_heading_cdeg"] / 100.0, 1000.0)
+        depth = int(min(1000.0, ahead))
+        self.want = (tuple(cliff), depth)
+        key = lambda w: None if w is None else (w[0], w[1] >= 150, w[1] >= 300)  # noqa: E731
+        if key(self.want) != key(self.sent) and not self._busy:
+            self._busy = True
+            asyncio.get_running_loop().create_task(self._send())
+
+    async def _send(self):
+        try:
+            while self.want is not None and self.want != self.sent:
+                w = self.want
+                await self.body.sim_input(cliff_mm=list(w[0]), depth_floor_mm=w[1])
+                self.sent = w
+                self.sends += 1
+                if (w[0], w[1] >= 150, w[1] >= 300) == (self.want[0], self.want[1] >= 150, self.want[1] >= 300):
+                    break
+        except Exception:  # noqa: BLE001 - the link may be down; the next STATE frame tries again
+            pass
+        finally:
+            self._busy = False
+
+    def close(self):
+        self._unsub()
 
 
 def tools_of(turn):
@@ -215,12 +275,17 @@ async def run_one(sid: str) -> dict:
     print(f"== {sid}: {title}", flush=True)
     t0 = time.monotonic()
     s = await new_stack(**kw)
+    world = SimInputWorld(s.body, World(**DESK)) if CONTROLLER_URL else None
+    if world:
+        await asyncio.sleep(0.1)                     # the desk is in place before the first words
     try:
         expected, observed, ok, extra = await fn(s)
         err = None
     except Exception as e:  # noqa: BLE001
         expected, observed, ok, extra, err = "", f"runner error {type(e).__name__}: {e}", False, {}, repr(e)
     await s.app.speech_done(5)
+    if world:
+        world.close()
     total = time.monotonic() - t0
     turns = [t.as_dict() for t in s.app.turns]
     model_turns = [t for t in turns if not t.get("local")]
@@ -235,7 +300,7 @@ async def run_one(sid: str) -> dict:
         "loop_lags_ms": s.app.loop_lags, "extra": extra, "turns": turns,
         "events": [e for e in s.app.events if e["kind"] not in ("loop_lag",)],
         "audit": [dict(e) for e in list(s.policy.audit.entries)[-40:]],
-        "persona": s.app.persona.sources,
+        "persona": s.app.persona.sources, "controller": CONTROLLER_URL or "virtual (in this process)",
         "when": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
     }
     await s.close()
@@ -245,12 +310,15 @@ async def run_one(sid: str) -> dict:
     return rec
 
 
-def run_brain_child(port: int):
+def run_brain_child(target: str):
     """Child process for the pull-the-plug run: the whole brain on its own, killed by the parent."""
+    url = target if target.startswith("tcp://") else f"tcp://127.0.0.1:{target}"
+
     async def main():
         s = await make_stack(memory_dir=tempfile.mkdtemp(prefix="risha-e2e-mem-"),
                              tts=ConsoleTTS(out=say_out, simulate_time=False), time_of_day="10:30",
-                             controller_url=f"tcp://127.0.0.1:{port}")
+                             controller_url=url, skills_dirs=[])
+        world = SimInputWorld(s.body, World(**DESK)) if CONTROLLER_URL else None  # noqa: F841
         s.app.on_event(lambda e: print("EVENT " + json.dumps({k: e[k] for k in ("kind", "name") if k in e}),
                                        flush=True) if e["kind"] == "tool_start" else None)
         await s.app.hear("Please stand up and roll forward 60 centimetres.")
@@ -263,9 +331,15 @@ async def sc_pull_plug() -> dict:
     must reach its safe state on heartbeat loss with nothing on the brain side helping."""
     print("== pull_plug: Brain process killed during a move", flush=True)
     t0 = time.monotonic()
-    server = VirtualMCUServer(body="glide", world=World(**DESK))
-    port = await server.start_tcp(host="127.0.0.1", port=0)
-    proc = await asyncio.create_subprocess_exec(sys.executable, str(Path(__file__).resolve()), "--child", str(port),
+    if CONTROLLER_URL:
+        server = None
+        target = CONTROLLER_URL
+        child_args = ["--child", target, "--controller-url", target]
+    else:
+        server = VirtualMCUServer(body="glide", world=World(**DESK))
+        port = await server.start_tcp(host="127.0.0.1", port=0)
+        child_args = ["--child", str(port)]
+    proc = await asyncio.create_subprocess_exec(sys.executable, str(Path(__file__).resolve()), *child_args,
                                                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
     lines = []
     t_kill = None
@@ -282,18 +356,26 @@ async def sc_pull_plug() -> dict:
                 break
     except asyncio.TimeoutError:
         pass
-    mcu = server.mcu
     t_seated = None
     from risha_brain.link import codec
-    while t_kill and time.monotonic() - t_kill < 5:
-        if mcu.posture in (codec.ENUMS["posture"]["SIT"],) and abs(getattr(mcu, "v_body", 0.0) or 0.0) < 1:
-            t_seated = time.monotonic()
-            break
-        await asyncio.sleep(0.005)
+    if server is not None:
+        mcu = server.mcu
+        while t_kill and time.monotonic() - t_kill < 5:
+            if mcu.posture in (codec.ENUMS["posture"]["SIT"],) and abs(getattr(mcu, "v_body", 0.0) or 0.0) < 1:
+                t_seated = time.monotonic()
+                break
+            await asyncio.sleep(0.005)
+        evs = [e for e in mcu.event_log][-12:]
+    else:
+        # another process owns the controller: watch it from a new connection with GET_STATUS, which
+        # needs no link (the killed brain's connection closes, so the controller takes a new client)
+        evs = []
+        if t_kill:
+            t_seated, evs = await _watch_external_sit(t_kill)
     seated_ms = (t_seated - t_kill) * 1000 if t_seated and t_kill else None
-    evs = [e for e in mcu.event_log][-12:]
     await proc.wait()
-    await server.close()
+    if server is not None:
+        await server.close()
     ok = seated_ms is not None and seated_ms <= 1500
     rec = {"id": "pull_plug", "title": "Brain process killed during a move (controller alone)",
            "expected": "controller sees heartbeat loss and sits within 1.5 s (spec demonstration 'Pull the plug')",
@@ -304,6 +386,38 @@ async def sc_pull_plug() -> dict:
     (OUT / "pull_plug.json").write_text(json.dumps(rec, indent=1, default=str), encoding="utf-8")
     print(f"   -> {'PASS' if ok else 'FAIL'}: {rec['observed']}", flush=True)
     return rec
+
+
+async def _watch_external_sit(t_kill):
+    from risha_brain.link import codec
+    p = codec.parse_transport_url(CONTROLLER_URL)
+    seen = []
+    w = None
+    while time.monotonic() - t_kill < 5:
+        try:
+            r, w = await asyncio.open_connection(p["host"], p["port"])
+            reader = codec.FrameReader(codec.SPINE_TO_BRAIN)
+            seq = 0
+            while time.monotonic() - t_kill < 5:
+                seq = (seq + 1) & 0xFF
+                w.write(codec.encode("GET_STATUS", {"seq": seq}))
+                data = await asyncio.wait_for(r.read(4096), 0.5)
+                if not data:
+                    raise ConnectionError("closed")
+                for item in reader.feed(data):
+                    if isinstance(item, tuple) and item[0] == "STATUS":
+                        f = item[1]
+                        seen.append({"t_ms": round((time.monotonic() - t_kill) * 1000), "state": f["state"],
+                                     "posture": f["posture"], "motor_enable": (f["io"] >> 11) & 1})
+                        if f["posture"] == 0 and not (f["io"] >> 11) & 1:
+                            w.close()
+                            return time.monotonic(), seen[-12:]
+                await asyncio.sleep(0.01)
+        except (ConnectionError, OSError, asyncio.TimeoutError):
+            if w is not None:
+                w.close()
+            await asyncio.sleep(0.02)
+    return None, seen[-12:]
 
 
 def write_report():
@@ -331,7 +445,9 @@ def write_report():
     tail = HERE / "REPORT_TAIL.md"
     if tail.exists():
         text += "\n" + tail.read_text()
-    (HERE / "REPORT.md").write_text(text, encoding="utf-8")
+    if CONTROLLER_URL:
+        text = text.replace("# ", f"# (controller {CONTROLLER_URL}) ", 1)
+    REPORT.write_text(text, encoding="utf-8")
 
 
 async def main(argv):
@@ -341,6 +457,7 @@ async def main(argv):
         print("pull_plug    Brain process killed during a move (controller alone)")
         return
     ids = [a for a in argv if not a.startswith("-")] or list(SCENARIOS) + ["pull_plug"]
+    ids = [a for a in ids if a not in (CONTROLLER_URL, str(OUT))]
     for sid in ids:
         if sid == "pull_plug":
             await sc_pull_plug()
@@ -349,9 +466,23 @@ async def main(argv):
     write_report()
 
 
+def _take_option(argv, name):
+    if name in argv:
+        i = argv.index(name)
+        val = argv[i + 1]
+        del argv[i:i + 2]
+        return val
+    return None
+
+
 if __name__ == "__main__":
+    CONTROLLER_URL = _take_option(sys.argv, "--controller-url")
+    _out = _take_option(sys.argv, "--out")
+    if _out:
+        OUT = Path(_out).resolve() / "transcripts"
+        REPORT = Path(_out).resolve() / "REPORT.md"
     if len(sys.argv) > 2 and sys.argv[1] == "--child":
-        run_brain_child(int(sys.argv[2]))
+        run_brain_child(sys.argv[2])
     elif "--report" in sys.argv:
         write_report()
     else:

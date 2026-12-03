@@ -1,0 +1,308 @@
+"""Shared test rig: start a controller (the C++ host build or the Python virtual controller) as a
+separate process on a free TCP port, and talk to it with a small raw client that records every frame.
+
+Both controllers run in their own process in real time, so neither shares an event loop with the
+client that drives it.
+"""
+from __future__ import annotations
+
+import asyncio
+import os
+import signal
+import socket
+import subprocess
+import sys
+import time
+from dataclasses import dataclass, field
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROBOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+BRAIN = os.path.join(ROBOT, "brain")
+FIRMWARE = os.path.join(ROBOT, "firmware")
+if BRAIN not in sys.path:
+    sys.path.insert(0, BRAIN)
+
+from risha_brain.link import codec  # noqa: E402
+from risha_brain.link.codec import BITFIELDS, CONSTANTS, ENUMS  # noqa: E402
+
+WORK = os.environ.get(
+    "RISHA_INTEGRATION_WORK",
+    "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/integration-work")
+HOST_BIN = os.environ.get("RISHA_MCU_HOST", os.path.join(WORK, "build", "risha_mcu_host"))
+
+ENUM_NAMES = {t: {v: k for k, v in e.items()} for t, e in ENUMS.items()}
+
+
+def bits(table: str, value: int) -> list[str]:
+    names = {v: k for k, v in BITFIELDS[table].items()}
+    return [names.get(i, f"BIT{i}") for i in range(16) if (value >> i) & 1]
+
+
+def mask(table: str, names) -> int:
+    return sum(1 << BITFIELDS[table][n] for n in names)
+
+
+def free_port() -> int:
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
+@dataclass
+class Controller:
+    kind: str            # "cpp" or "py"
+    port: int
+    proc: subprocess.Popen
+    log_path: str
+
+    @property
+    def url(self) -> str:
+        return f"tcp://127.0.0.1:{self.port}"
+
+    def alive(self) -> bool:
+        return self.proc.poll() is None
+
+    def stop(self):
+        if self.proc.poll() is None:
+            self.proc.send_signal(signal.SIGTERM)
+            try:
+                self.proc.wait(5)
+            except subprocess.TimeoutExpired:
+                self.proc.kill()
+                self.proc.wait(5)
+
+    def log(self) -> str:
+        try:
+            with open(self.log_path) as f:
+                return f.read()
+        except OSError:
+            return ""
+
+
+def start_controller(kind: str, body: str = "glide", *, speed: int = 1, dev_jumper: bool = False,
+                     extra: list[str] | None = None, timeout: float = 10.0) -> Controller:
+    """Start one controller process on a free port and wait until it listens."""
+    os.makedirs(os.path.join(WORK, "logs"), exist_ok=True)
+    port = free_port()
+    if kind == "cpp":
+        if not os.path.exists(HOST_BIN):
+            raise RuntimeError(f"{HOST_BIN} not built; run integration/run_all.sh or set RISHA_MCU_HOST")
+        cmd = [HOST_BIN, "--port", str(port), "--body", body]
+        if speed != 1:
+            cmd += ["--speed", str(speed)]
+    elif kind == "py":
+        if speed != 1:
+            raise ValueError("the virtual controller runs in real time only")
+        cmd = [sys.executable, "-m", "risha_brain.virtual_mcu", "--port", str(port), "--body", body]
+    else:
+        raise ValueError(kind)
+    if dev_jumper:
+        cmd.append("--dev-jumper")
+    cmd += extra or []
+    log_path = os.path.join(WORK, "logs", f"{kind}-{port}.log")
+    logf = open(log_path, "w")
+    env = dict(os.environ, PYTHONPATH=BRAIN + os.pathsep + os.environ.get("PYTHONPATH", ""),
+               PYTHONUNBUFFERED="1")
+    proc = subprocess.Popen(cmd, stdout=logf, stderr=subprocess.STDOUT, cwd=BRAIN, env=env)
+    logf.close()
+    c = Controller(kind, port, proc, log_path)
+    t_end = time.monotonic() + timeout
+    while time.monotonic() < t_end:
+        if "listening" in c.log():
+            return c
+        if proc.poll() is not None:
+            break
+        time.sleep(0.02)
+    c.stop()
+    raise RuntimeError(f"{kind} controller did not start: {c.log()}")
+
+
+# --------------------------------------------------------------------------- raw client
+
+@dataclass
+class Rec:
+    t: float               # wall time since the client connected, s
+    name: str
+    f: dict
+
+
+@dataclass
+class RawClient:
+    """A deliberately small brain: its own heartbeat, its own sequence counters, no retries, no
+    reconnect. Everything received is kept in `frames` with its arrival time."""
+    port: int
+    frames: list = field(default_factory=list)
+    marks: list = field(default_factory=list)       # (t, label, last STATE t_ms) set by mark()
+    acks: list = field(default_factory=list)        # (t, command, result name, detail)
+    rx_errors: int = 0
+
+    async def open(self):
+        self._r, self._w = await asyncio.open_connection("127.0.0.1", self.port)
+        sock = self._w.get_extra_info("socket")
+        sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        self.t0 = time.monotonic()
+        self._reader = codec.FrameReader(codec.SPINE_TO_BRAIN)
+        self._cmd_seq = 0
+        self._stream_seq = 0
+        self._waiters: list = []
+        self._hb_task = None
+        self.closed = False
+        self.last_state = None
+        self._rx_task = asyncio.get_running_loop().create_task(self._rx())
+        return self
+
+    def now(self) -> float:
+        return time.monotonic() - self.t0
+
+    async def _rx(self):
+        try:
+            while True:
+                data = await self._r.read(4096)
+                if not data:
+                    break
+                t = self.now()
+                for item in self._reader.feed(data):
+                    if isinstance(item, codec.ProtocolError):
+                        self.rx_errors += 1
+                        continue
+                    name, f = item
+                    self.frames.append(Rec(t, name, f))
+                    if name == "STATE":
+                        self.last_state = f
+                    for w in list(self._waiters):
+                        pred, fut = w
+                        if not fut.done() and pred(name, f):
+                            fut.set_result((name, f))
+                            self._waiters.remove(w)
+        except (ConnectionError, asyncio.CancelledError):
+            pass
+        self.closed = True
+
+    def write(self, data: bytes):
+        self._w.write(data)
+
+    async def wait_for(self, pred, timeout: float):
+        fut = asyncio.get_running_loop().create_future()
+        w = (pred, fut)
+        self._waiters.append(w)
+        try:
+            return await asyncio.wait_for(fut, timeout)
+        except asyncio.TimeoutError:
+            if w in self._waiters:
+                self._waiters.remove(w)
+            return None
+
+    # ---- commands
+
+    def next_seq(self, stream: bool = False) -> int:
+        if stream:
+            self._stream_seq = (self._stream_seq + 1) & 0xFF
+            return self._stream_seq
+        self._cmd_seq = (self._cmd_seq + 1) & 0xFF
+        return self._cmd_seq
+
+    async def send(self, name: str, timeout: float = 0.2, seq: int | None = None, quiet: bool = False, **fields):
+        """Send one command; return (response name, fields) or None. Records ACKs."""
+        msg = codec.MESSAGES_BY_NAME[name]
+        stream = not msg.get("retry", True)
+        if seq is None:
+            seq = self.next_seq(stream)
+        fields["seq"] = seq
+        want = msg.get("response")
+        mid = msg["id"]
+
+        def pred(n, f):
+            if f.get("seq") != seq:
+                return False
+            if n == "ACK":
+                return f["cmd_id"] == mid
+            return n == want
+
+        fut = asyncio.get_running_loop().create_task(self.wait_for(pred, timeout))
+        await asyncio.sleep(0)
+        self.write(codec.encode(name, fields, strict=False))
+        r = await fut
+        if quiet:
+            return r
+        if r is not None and r[0] == "ACK":
+            self.acks.append((round(self.now(), 3), name, ENUM_NAMES["result"][r[1]["result"]], r[1]["detail"]))
+        elif r is None and want is not None:
+            self.acks.append((round(self.now(), 3), name, "NO_RESPONSE", 0))
+        return r
+
+    async def cmd(self, name: str, quiet: bool = False, **fields) -> tuple[str, int]:
+        r = await self.send(name, quiet=quiet, **fields)
+        if r is None:
+            return ("NO_RESPONSE", 0)
+        if r[0] == "ACK":
+            return (ENUM_NAMES["result"][r[1]["result"]], r[1]["detail"])
+        return (r[0], r[1].get("result", 0))
+
+    async def hello(self, major: int = 1, minor: int = 0, heartbeat: bool = True):
+        """0x00, then HELLO every 250 ms until HELLO_ACK (an ACK ERR_STATE means BOOT: try again)."""
+        self.write(b"\x00")
+        self.hello_tries = 0
+        r = None
+        for _ in range(40):
+            self.hello_tries += 1
+            r = await self.send("HELLO", proto_major=major, proto_minor=minor, timeout=0.25, quiet=True)
+            if r is not None and r[0] == "HELLO_ACK":
+                break
+            if r is not None:
+                await asyncio.sleep(0.25)
+        if r is None or r[0] != "HELLO_ACK":
+            return None
+        if r and r[1]["result"] == 0 and heartbeat:
+            self.start_heartbeat()
+        return r[1] if r else None
+
+    def start_heartbeat(self):
+        if self._hb_task is None or self._hb_task.done():
+            self._hb_task = asyncio.get_running_loop().create_task(self._hb())
+
+    def stop_heartbeat(self):
+        if self._hb_task is not None:
+            self._hb_task.cancel()
+            self._hb_task = None
+
+    async def _hb(self):
+        loop = asyncio.get_running_loop()
+        nxt = loop.time()
+        while not self.closed:
+            self.write(codec.encode("HEARTBEAT", {"seq": self.next_seq(True)}))
+            nxt += CONSTANTS["heartbeat_period_ms"] / 1000.0
+            await asyncio.sleep(max(0.0, nxt - loop.time()))
+
+    async def sim(self, bits_=(), **kw):
+        f = {"inputs": mask("sim_inputs", bits_), "cliff_mm": [0, 0, 0, 0],
+             "depth_floor_mm": CONSTANTS["sim_default_depth_floor_mm"],
+             "battery_mV": CONSTANTS["sim_default_battery_mV"],
+             "battery_pct": CONSTANTS["sim_default_battery_pct"],
+             "servo_temp_C": CONSTANTS["sim_default_servo_temp_C"], "pitch_err_cdeg": 0, "roll_err_cdeg": 0}
+        f.update(kw)
+        return await self.cmd("SIM_INPUT", **f)
+
+    def mark(self, label: str):
+        """Note a stimulus: wall time and the controller's clock (last STATE t_ms)."""
+        st = self.last_state["t_ms"] if self.last_state else None
+        self.marks.append((self.now(), label, st))
+
+    async def close(self):
+        self.stop_heartbeat()
+        try:
+            self._w.close()
+            await self._w.wait_closed()
+        except (ConnectionError, OSError):
+            pass
+        await asyncio.sleep(0.05)
+        self._rx_task.cancel()
+
+    # ---- views
+
+    def states(self) -> list[dict]:
+        return [r.f for r in self.frames if r.name == "STATE"]
+
+    def events(self) -> list[Rec]:
+        return [r for r in self.frames if r.name == "EVENT"]

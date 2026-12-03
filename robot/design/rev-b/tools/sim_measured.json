@@ -1,0 +1,46 @@
+{
+ "edge": {
+  "cliff_only_0.20_nominal": 25.9,
+  "cliff_only_worst": 20.1,
+  "reversing_worst": 10.1,
+  "depth_rule_worst": 25.5,
+  "depth_fault_worst": 17.5,
+  "depth_fault_at_0.35_worst": -1.6,
+  "reversing_at_0.10_worst": 6.3
+ },
+ "knock": {
+  "held_N": 6.4,
+  "impact_N": 6.5,
+  "impact_worst_sensitivity_N": 8.4,
+  "impact_without_soft_cap_N": 21.4,
+  "impact_at_full_N1_speed_N": 18.0,
+  "revA_method_impact_N": 32.3,
+  "revA_method_impact_TPU_N": 93.6,
+  "effective_mass_at_tip_kg": 2.09,
+  "lever_mm": 129.1,
+  "basis": "design/rev-b/sim exp_glide.py knock; contact stiffness and damping are estimates"
+ },
+ "brake": {
+  "step_lift_design": 5.0,
+  "step_lift_cap_mass": 5.0,
+  "step_lift_tall": 4.75,
+  "quasi_static_lift": 5.627499999999593,
+  "stop_0.25_step_mm": 21.39071262174322,
+  "stop_0.25_ramped_mm": 42.75430469266503,
+  "tail_min_N_0.25_step": 3.910812882163277
+ },
+ "tilt": {
+  "first_failure_any_deg": 14.019999999999904,
+  "first_failure_friction_0.5_deg": 14.019999999999904,
+  "first_failure_side_stand_1.5_deg": 21.820000000000086
+ },
+ "sit_stand": {
+  "peak_output_cap": 0.87,
+  "peak_command_cap": 1.26,
+  "peak_command_posture": 0.8,
+  "peak_command_reflex": 1.03,
+  "peak_command_90": 1.71,
+  "reflex_sit_from_tall_s": 0.96,
+  "static_standing": 0.229
+ }
+}

@@ -362,7 +362,16 @@ def main():
            c["body_pitch_deg"], st["tall_pitch_deg"], c["collar_rise_mm"], st["rise_at_collar_mm"]["tall"]), c)
 
     sk = {p_: clear[p_]["skeg_mm"] for p_ in ("sit", "stand", "tall")}
-    add("clearance_skeg", "Skeg underside against the spec text 'keeps 15 mm or more in every pose'", "PASS" if min(sk["stand"], sk["tall"]) >= 15.0 else "WARN",
+    _skc = spec_part("stern_skeg").get("clearance_mm")
+    if _skc:
+        # revision B states the measured skeg clearance per pose; the stated figures must match the model within 1 mm
+        # and stay at or above the audit's 4 mm limit
+        _ok = all(abs(sk[a] - _skc[b]) <= 1.0 for a, b in (("sit", "sitting"), ("stand", "standing"), ("tall", "tall"))) and min(sk.values()) >= 4.0
+        add("clearance_skeg", "Skeg underside against the spec clearance_mm (sitting %.1f, standing %.1f, tall %.1f; at least 4 mm)" % (_skc["sitting"], _skc["standing"], _skc["tall"]),
+            "PASS" if _ok else "WARN",
+            "lowest skeg point: sitting %.1f, standing %.1f, tall %.1f mm" % (sk["sit"], sk["stand"], sk["tall"]), sk)
+    else:
+      add("clearance_skeg", "Skeg underside against the spec text 'keeps 15 mm or more in every pose'", "PASS" if min(sk["stand"], sk["tall"]) >= 15.0 else "WARN",
         "lowest skeg point: sitting %.1f, standing %.1f, tall %.1f mm. The modelled skeg starts at the stern (x = -88) with the spec rake (6 mm at x = -72 to 22 mm at x = -128)"
         % (sk["sit"], sk["stand"], sk["tall"]), sk)
 

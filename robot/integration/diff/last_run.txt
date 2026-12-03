@@ -1,0 +1,100 @@
+hello_limits_glide                       agree  [py 0.21 s, cpp 0.52 s]
+body_none                                known: py-4  [py 0.51 s, cpp 0.81 s]
+    - state_seq: py=['SAFE_SIT>READY', 'READY>MOVING', 'MOVING>READY', 'READY>MOVING', 'MOVING>READY'] cpp=['SAFE_SIT>READY', 'READY>MOVING', 'MOVING>READY']
+    - state_change_reasons: py=['NONE', 'NONE', 'NONE', 'NONE', 'NONE'] cpp=['NONE', 'NONE', 'NONE']
+body_wade                                known: py-4  [py 0.51 s, cpp 0.82 s]
+    - state_seq: py=['SAFE_SIT>READY', 'READY>MOVING', 'MOVING>READY', 'READY>MOVING', 'MOVING>READY'] cpp=['SAFE_SIT>READY', 'READY>MOVING', 'MOVING>READY']
+    - state_change_reasons: py=['NONE', 'NONE', 'NONE', 'NONE', 'NONE'] cpp=['NONE', 'NONE', 'NONE']
+body_unknown                             known: py-4  [py 0.51 s, cpp 0.81 s]
+    - state_seq: py=['SAFE_SIT>READY', 'READY>MOVING', 'MOVING>READY', 'READY>MOVING', 'MOVING>READY'] cpp=['SAFE_SIT>READY', 'READY>MOVING', 'MOVING>READY']
+    - state_change_reasons: py=['NONE', 'NONE', 'NONE', 'NONE', 'NONE'] cpp=['NONE', 'NONE', 'NONE']
+hello_wrong_version_and_no_link          agree  [py 0.2 s, cpp 0.29 s]
+malformed_frames                         agree  [py 0.46 s, cpp 0.73 s]
+out_of_range_and_duplicates              agree  [py 0.92 s, cpp 1.28 s]
+refusals_by_state                        known: py-4  [py 0.31 s, cpp 0.6 s]
+    - state_seq: py=['SAFE_SIT>READY', 'READY>MOVING', 'MOVING>READY'] cpp=['SAFE_SIT>READY']
+    - state_change_reasons: py=['NONE', 'NONE', 'NONE'] cpp=['NONE']
+stand_then_sit                           known: I-3  [py 2.57 s, cpp 2.85 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+tall_then_tuck                           known: I-3, T-2  [py 4.9 s, cpp 5.2 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-29 mm
+    - reaction tall/seated_motor_off: py=4000 ms cpp=4030 ms
+go_forward_600                           known: I-3  [py 4.53 s, cpp 4.78 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+turn_then_go                             known: I-3, T-1  [py 3.98 s, cpp 4.23 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+    - reaction go/MOTION_END:DONE: py=2815 ms cpp=2785 ms
+reverse_speed_cap                        known: I-3  [py 3.36 s, cpp 3.62 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+intent_expiry                            known: I-3  [py 1.82 s, cpp 2.09 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+lease_expiry                             known: I-3  [py 2.17 s, cpp 2.45 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+halt_mid_move                            known: I-1, I-3  [py 2.57 s, cpp 2.85 s]
+    - state_change_reasons: py=['NONE', 'NONE', 'NONE', 'NONE', 'HALTED', 'NONE'] cpp=['NONE', 'NONE', 'NONE', 'NONE', 'NONE', 'NONE']
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+stop_mid_move                            known: I-3  [py 4.64 s, cpp 4.92 s]
+    - odometry during posture changes (known, issue I-3): py=1 cpp=-28 mm
+hello_restart_mid_move                   known: I-3  [py 3.58 s, cpp 3.87 s]
+    - odometry during posture changes (known, issue I-3): py=1 cpp=-16 mm
+heartbeat_loss_mid_move                  known: I-3  [py 4.77 s, cpp 5.04 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-29 mm
+tcp_close_mid_move                       known: I-3  [py 3.98 s, cpp 4.26 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+    - obs.after_reconnect.x_mm: py=177 cpp=162
+brain_alive_line_low                     known: I-3  [py 3.08 s, cpp 3.36 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+cliff_bow_while_driving                  known: I-6, I-3  [py 4.8 s, cpp 5.1 s]
+    - event MOTION_END/INTENT_EXPIRED a,b: py=5,0 cpp=4,0
+    - odometry during posture changes (known, issue I-3): py=-1 cpp=-20 mm
+no_floor_stern_while_reversing           known: I-3  [py 3.59 s, cpp 3.88 s]
+    - odometry during posture changes (known, issue I-3): py=2 cpp=-13 mm
+cliff_while_seated                       known: I-5  [py 0.71 s, cpp 0.98 s]
+    - events: py=REFLEX/CLIFF/0x0 | cpp=
+    - reaction cliff/REFLEX:CLIFF: py=15 cpp=None
+both_rows_cliff                          known: I-5, I-3  [py 3.57 s, cpp 3.86 s]
+    - events: py=MOTION_END/DONE/0xc0 MOTION_END/CLIFF/0x80 REFLEX/CLIFF/0x80 REFLEX/CLIFF/0x0 | cpp=MOTION_END/DONE/0xc0 MOTION_END/CLIFF/0x80 REFLEX/CLIFF/0x80
+    - odometry during posture changes (known, issue I-3): py=1 cpp=-14 mm
+bumper_while_driving                     known: I-3  [py 3.26 s, cpp 3.53 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+tilt_while_standing                      known: I-3  [py 3.87 s, cpp 4.16 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+pickup_while_moving                      known: I-3  [py 4.97 s, cpp 5.26 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+grip_while_standing                      known: I-3  [py 3.88 s, cpp 4.15 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+wheel_load_gone                          known: I-3  [py 3.87 s, cpp 4.15 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+back_touch_while_driving                 known: I-3  [py 3.28 s, cpp 3.57 s]
+    - odometry during posture changes (known, issue I-3): py=1 cpp=-14 mm
+hatch_open_while_standing                known: I-3  [py 3.34 s, cpp 3.62 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-29 mm
+battery_low_while_standing               known: I-3  [py 4.98 s, cpp 5.27 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+battery_critical                         known: I-3  [py 3.98 s, cpp 4.26 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+thermal_steps                            known: I-3  [py 5.51 s, cpp 5.78 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+stop_button_while_driving                known: I-3  [py 2.68 s, cpp 2.98 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+servo_bus_silent                         known: I-7, I-3  [py 2.98 s, cpp 3.27 s]
+    - event FAULT_RAISED/FAULT a,b: py=3,-1 cpp=3,0
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+wheel_bus_silent                         known: I-3  [py 3.08 s, cpp 3.36 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+body_removed                             agree  [py 0.71 s, cpp 0.99 s]
+idle_sit_after_20s                       known: I-3  [py 22.18 s, cpp 22.45 s]
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+velocity_travel_cap                      known: I-4, I-6, I-3  [py 5.22 s, cpp 5.6 s]
+    - event MOTION_END/TRAVEL_CAP a,b: py=968,0 cpp=1001,0
+    - event MOTION_END/INTENT_EXPIRED a,b: py=62,0 cpp=56,0
+    - odometry during posture changes (known, issue I-3): py=0 cpp=-15 mm
+    - final.x_mm without posture drift: py=1097 cpp=1124
+    - reaction run/MOTION_END:INTENT_EXPIRED: py=3390 ms cpp=3510 ms
+    - reaction run/MOTION_END:TRAVEL_CAP: py=3060 ms cpp=3160 ms
+dock_and_leave                           known: I-3  [py 2.83 s, cpp 3.12 s]
+    - odometry during posture changes (known, issue I-3): py=1 cpp=-15 mm
+knock_and_no_surface                     agree  [py 2.65 s, cpp 2.94 s]
+lights_and_stop_when_seated              agree  [py 0.51 s, cpp 0.78 s]
+
+7 of 44 agree exactly, 37 differ only in known, recorded ways, 0 have unexplained differences; results in /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/integration-work/diff/results.json

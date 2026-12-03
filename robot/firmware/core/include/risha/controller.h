@@ -247,6 +247,7 @@ class Controller {
   uint32_t me_on_since_ = 0;
   uint32_t rail_on_since_ = 0;
   uint8_t tick_reason_ = 0;
+  uint8_t batt_step_reported_ = 0;  // battery step last sent in EVENT BATTERY_STEP (0 NORMAL)
   uint8_t prev_batt_step_ = 0;
   bool me_was_on_ = false;
   bool rails_were_on_ = false;

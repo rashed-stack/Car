@@ -1,0 +1,501 @@
+{
+ "runs": {
+  "0.20": {
+   "stop_mm": 14.228760119561784,
+   "tail_static_N": 7.397362843604903,
+   "tail_min_N": 4.065475868394229,
+   "tail_off_ms": 0,
+   "pitch_drop_deg": 0.007887390656495796,
+   "nose_hit": false,
+   "final_speed": -2.1409421021930177e-05,
+   "tail_load_margin": 0.5495844876541206
+  },
+  "0.35": {
+   "stop_mm": 39.419164449626784,
+   "tail_static_N": 7.362502623776839,
+   "tail_min_N": 3.531945533364575,
+   "tail_off_ms": 0,
+   "pitch_drop_deg": 0.0020769872264727596,
+   "nose_hit": false,
+   "final_speed": -2.547856265929564e-05,
+   "tail_load_margin": 0.47972078433742504
+  },
+  "0.25_ramped": {
+   "stop_mm": 42.75430469266503,
+   "tail_static_N": 9.662161433505336,
+   "tail_min_N": 4.438048985459278,
+   "tail_off_ms": 0,
+   "pitch_drop_deg": 0.00022564942769154328,
+   "nose_hit": false,
+   "final_speed": -1.6396393648897923e-05
+  },
+  "0.25_step": {
+   "stop_mm": 21.39071262174322,
+   "tail_static_N": 9.662161433505336,
+   "tail_min_N": 3.910812882163277,
+   "tail_off_ms": 0,
+   "pitch_drop_deg": 0.0,
+   "nose_hit": false,
+   "final_speed": -2.1265276630543322e-05
+  },
+  "0.25_listing_motor_capped": {
+   "stop_mm": 21.39071262174322,
+   "tail_static_N": 9.662161433505336,
+   "tail_min_N": 3.910812882163277,
+   "tail_off_ms": 0,
+   "pitch_drop_deg": 0.0,
+   "nose_hit": false,
+   "final_speed": -2.1265276630543322e-05
+  }
+ },
+ "sweep": {
+  "quasi_static_ramp": {
+   "lift_decel": 5.627499999999593,
+   "rate_m_s2_per_s": 0.5
+  },
+  "step": [
+   {
+    "decel": 1.5,
+    "tail_off_ms": 0,
+    "pitch_drop_deg": 0.002867487139367242,
+    "recovered": true
+   },
+   {
+    "decel": 1.75,
+    "tail_off_ms": 0,
+    "pitch_drop_deg": 0.003289365785121845,
+    "recovered": true
+   },
+   {
+    "decel": 2.0,
+    "tail_off_ms": 0,
+    "pitch_drop_deg": 0.0037118111443428248,
+    "recovered": true
+   },
+   {
+    "decel": 2.25,
+    "tail_off_ms": 0,
+    "pitch_drop_deg": 0.004134046978161443,
+    "recovered": true
+   },
+   {
+    "decel": 2.5,
+    "tail_off_ms": 0,
+    "pitch_drop_deg": 0.004555886912934959,
+    "recovered": true
+   },
+   {
+    "decel": 2.75,
+    "tail_off_ms": 0,
+    "pitch_drop_deg": 0.004958668489654983,
+    "recovered": true
+   },
+   {
+    "decel": 3.0,
+    "tail_off_ms": 0,
+    "pitch_drop_deg": 0.0053047892000970265,
+    "recovered": true
+   },
+   {
+    "decel": 3.25,
+    "tail_off_ms": 0,
+    "pitch_drop_deg": 0.00563956580128,
+    "recovered": true
+   },
+   {
+    "decel": 3.5,
+    "tail_off_ms": 0,
+    "pitch_drop_deg": 0.005969537257047186,
+    "recovered": true
+   },
+   {
+    "decel": 3.75,
+    "tail_off_ms": 0,
+    "pitch_drop_deg": 0.006281625585419448,
+    "recovered": true
+   },
+   {
+    "decel": 4.0,
+    "tail_off_ms": 0,
+    "pitch_drop_deg": 0.006589508634562868,
+    "recovered": true
+   },
+   {
+    "decel": 4.25,
+    "tail_off_ms": 7,
+    "pitch_drop_deg": 0.008135940096416938,
+    "recovered": true
+   },
+   {
+    "decel": 4.5,
+    "tail_off_ms": 16,
+    "pitch_drop_deg": 0.013239902175644858,
+    "recovered": true
+   },
+   {
+    "decel": 4.75,
+    "tail_off_ms": 23,
+    "pitch_drop_deg": 0.02157204622319675,
+    "recovered": true
+   },
+   {
+    "decel": 5.0,
+    "tail_off_ms": 32,
+    "pitch_drop_deg": 0.033770381845405595,
+    "recovered": true
+   },
+   {
+    "decel": 5.25,
+    "tail_off_ms": 55,
+    "pitch_drop_deg": 0.05083827183998402,
+    "recovered": true
+   },
+   {
+    "decel": 5.5,
+    "tail_off_ms": 237,
+    "pitch_drop_deg": 0.1680205246776918,
+    "recovered": true
+   },
+   {
+    "decel": 5.75,
+    "tail_off_ms": 992,
+    "pitch_drop_deg": 91.39350086133823,
+    "recovered": false
+   },
+   {
+    "decel": 6.0,
+    "tail_off_ms": 993,
+    "pitch_drop_deg": 95.50906717793576,
+    "recovered": false
+   },
+   {
+    "decel": 6.25,
+    "tail_off_ms": 993,
+    "pitch_drop_deg": 101.96874008297253,
+    "recovered": false
+   },
+   {
+    "decel": 6.5,
+    "tail_off_ms": 993,
+    "pitch_drop_deg": 102.16456544081254,
+    "recovered": false
+   },
+   {
+    "decel": 6.75,
+    "tail_off_ms": 994,
+    "pitch_drop_deg": 109.67134411852568,
+    "recovered": false
+   },
+   {
+    "decel": 7.0,
+    "tail_off_ms": 994,
+    "pitch_drop_deg": 107.91257024355396,
+    "recovered": false
+   }
+  ],
+  "step_cap_mass": [
+   {
+    "decel": 3.5,
+    "tail_off_ms": 0,
+    "pitch_drop_deg": 0.005665391497021943,
+    "recovered": true
+   },
+   {
+    "decel": 3.75,
+    "tail_off_ms": 0,
+    "pitch_drop_deg": 0.005961568901043712,
+    "recovered": true
+   },
+   {
+    "decel": 4.0,
+    "tail_off_ms": 0,
+    "pitch_drop_deg": 0.006256990596773093,
+    "recovered": true
+   },
+   {
+    "decel": 4.25,
+    "tail_off_ms": 5,
+    "pitch_drop_deg": 0.007184201886992092,
+    "recovered": true
+   },
+   {
+    "decel": 4.5,
+    "tail_off_ms": 14,
+    "pitch_drop_deg": 0.011309662115311703,
+    "recovered": true
+   },
+   {
+    "decel": 4.75,
+    "tail_off_ms": 21,
+    "pitch_drop_deg": 0.018877215640666023,
+    "recovered": true
+   },
+   {
+    "decel": 5.0,
+    "tail_off_ms": 30,
+    "pitch_drop_deg": 0.030130799371617556,
+    "recovered": true
+   },
+   {
+    "decel": 5.25,
+    "tail_off_ms": 51,
+    "pitch_drop_deg": 0.045568648852017724,
+    "recovered": true
+   },
+   {
+    "decel": 5.5,
+    "tail_off_ms": 234,
+    "pitch_drop_deg": 0.14445184789358567,
+    "recovered": true
+   },
+   {
+    "decel": 5.75,
+    "tail_off_ms": 992,
+    "pitch_drop_deg": 91.01567393738033,
+    "recovered": false
+   },
+   {
+    "decel": 6.0,
+    "tail_off_ms": 993,
+    "pitch_drop_deg": 92.65934850754478,
+    "recovered": false
+   },
+   {
+    "decel": 6.25,
+    "tail_off_ms": 993,
+    "pitch_drop_deg": 97.13239137240562,
+    "recovered": false
+   },
+   {
+    "decel": 6.5,
+    "tail_off_ms": 993,
+    "pitch_drop_deg": 98.81722913502658,
+    "recovered": false
+   },
+   {
+    "decel": 6.75,
+    "tail_off_ms": 994,
+    "pitch_drop_deg": 105.41131297191386,
+    "recovered": false
+   },
+   {
+    "decel": 7.0,
+    "tail_off_ms": 994,
+    "pitch_drop_deg": 102.94352285086518,
+    "recovered": false
+   }
+  ],
+  "step_tall": [
+   {
+    "decel": 3.5,
+    "tail_off_ms": 0,
+    "pitch_drop_deg": 0.005898689653323075,
+    "recovered": true
+   },
+   {
+    "decel": 3.75,
+    "tail_off_ms": 0,
+    "pitch_drop_deg": 0.006167168237293907,
+    "recovered": true
+   },
+   {
+    "decel": 4.0,
+    "tail_off_ms": 6,
+    "pitch_drop_deg": 0.007233670421923577,
+    "recovered": true
+   },
+   {
+    "decel": 4.25,
+    "tail_off_ms": 16,
+    "pitch_drop_deg": 0.011628762684026128,
+    "recovered": true
+   },
+   {
+    "decel": 4.5,
+    "tail_off_ms": 23,
+    "pitch_drop_deg": 0.019231121896954306,
+    "recovered": true
+   },
+   {
+    "decel": 4.75,
+    "tail_off_ms": 35,
+    "pitch_drop_deg": 0.03075001604005756,
+    "recovered": true
+   },
+   {
+    "decel": 5.0,
+    "tail_off_ms": 68,
+    "pitch_drop_deg": 0.04746879767610146,
+    "recovered": true
+   },
+   {
+    "decel": 5.25,
+    "tail_off_ms": 992,
+    "pitch_drop_deg": 45.51293236791565,
+    "recovered": false
+   },
+   {
+    "decel": 5.5,
+    "tail_off_ms": 993,
+    "pitch_drop_deg": 92.38899044760778,
+    "recovered": false
+   },
+   {
+    "decel": 5.75,
+    "tail_off_ms": 993,
+    "pitch_drop_deg": 93.4291276018758,
+    "recovered": false
+   },
+   {
+    "decel": 6.0,
+    "tail_off_ms": 993,
+    "pitch_drop_deg": 94.60826327506672,
+    "recovered": false
+   },
+   {
+    "decel": 6.25,
+    "tail_off_ms": 993,
+    "pitch_drop_deg": 98.00616873933971,
+    "recovered": false
+   },
+   {
+    "decel": 6.5,
+    "tail_off_ms": 994,
+    "pitch_drop_deg": 99.76098962801234,
+    "recovered": false
+   },
+   {
+    "decel": 6.75,
+    "tail_off_ms": 994,
+    "pitch_drop_deg": 99.8341797486076,
+    "recovered": false
+   },
+   {
+    "decel": 7.0,
+    "tail_off_ms": 994,
+    "pitch_drop_deg": 98.46658967722384,
+    "recovered": false
+   }
+  ]
+ },
+ "motor_limited": {
+  "spec_placeholder_0.25": {
+   "stop_mm": 10.533849701954201,
+   "tail_static_N": 7.045282607909925,
+   "tail_min_N": 0.0,
+   "tail_off_ms": 17,
+   "pitch_drop_deg": 0.009034977486966689,
+   "nose_hit": false,
+   "final_speed": -3.0411808593229524e-05,
+   "achieved_decel_m_s2": 4.63677907012451
+  },
+  "listing_locked_rotor_0.85": {
+   "stop_mm": 5.924919998191669,
+   "tail_static_N": 7.045282607909925,
+   "tail_min_N": 0.0,
+   "tail_off_ms": 82,
+   "pitch_drop_deg": 0.35611877739890474,
+   "nose_hit": false,
+   "final_speed": -1.9929314690914676e-05,
+   "achieved_decel_m_s2": 5.893677384608884
+  }
+ },
+ "revb_summary": {
+  "step_lift_design": 5.0,
+  "step_lift_cap_mass": 5.0,
+  "step_lift_tall": 4.75,
+  "quasi_static_lift": 5.627499999999593,
+  "stop_0.25_step_mm": 21.39071262174322,
+  "stop_0.25_ramped_mm": 42.75430469266503,
+  "tail_min_N_0.25_step": 3.910812882163277
+ },
+ "tail_lift_decel_m_s2": {
+  "quasi_static": 5.627499999999593,
+  "step": 5.0
+ },
+ "tail_lift_criterion": "tail wheel carries < 0.05 N for at least 30 ms",
+ "note": "Pitch-over found by tilting gravity (equivalent to a steady deceleration in the robot frame), wheels held, floor friction 1.5.  'step' applies the deceleration at once (unlimited jerk), as the spine rule is written.",
+ "claims": [
+  {
+   "claim": "Stop distance from 0.20 m/s incl. 20 ms reaction (mm)",
+   "spec": 14.0,
+   "sim": 14.228760119561784,
+   "unit": "",
+   "diff": 0.01634000854012742,
+   "verdict": "agrees",
+   "reason": ""
+  },
+  {
+   "claim": "Stop distance from 0.35 m/s incl. 20 ms reaction (mm)",
+   "spec": 37.6,
+   "sim": 39.419164449626784,
+   "unit": "",
+   "diff": 0.04838203323475486,
+   "verdict": "agrees",
+   "reason": ""
+  },
+  {
+   "claim": "Pitch-over (tail lift) deceleration, standing, quasi-static (m/s2)",
+   "spec": 5.98,
+   "sim": 5.627499999999593,
+   "unit": "",
+   "diff": -0.05894648829438256,
+   "verdict": "agrees",
+   "reason": "deceleration raised slowly; the spec's closed-form case"
+  },
+  {
+   "claim": "Pitch-over (tail lift) deceleration, standing, applied as a step (m/s2)",
+   "spec": 4.75,
+   "sim": 5.0,
+   "unit": "",
+   "diff": 0.05263157894736842,
+   "verdict": "agrees",
+   "reason": "unlimited jerk: the compliant hips and neck overshoot; 0.25 m/s2 sweep steps; revision B spec = worst step figure (tall)"
+  },
+  {
+   "claim": "Brake margin = pitch-over / 2.0 m/s2 (step), design mass, stand",
+   "spec": 2.38,
+   "sim": 2.5,
+   "unit": "",
+   "diff": 0.05042016806722694,
+   "verdict": "agrees",
+   "reason": "revision B states the step (dynamic) margin; the quasi-static closed form is stability.brake_margin_quasi_static"
+  },
+  {
+   "claim": "Brake margin (step), worst of hard-cap mass and tall pose",
+   "spec": 2.0,
+   "sim": 2.375,
+   "unit": "",
+   "diff": 0.1875,
+   "verdict": "agrees",
+   "reason": "spec = rule minimum (2.0)"
+  },
+  {
+   "claim": "Planned stop from 0.25 m/s with the brake rate ramped over 0.2 s (mm)",
+   "spec": null,
+   "sim": 42.75430469266503,
+   "unit": "",
+   "diff": null,
+   "verdict": "not comparable",
+   "reason": "emergency stops (cliff, tilt, stop button, brain lost) use the step; step stop 21.4 mm"
+  },
+  {
+   "claim": "Hardest stop the motors can make from 0.35 m/s, spec 0.25 N-m placeholder (m/s2)",
+   "spec": null,
+   "sim": 4.63677907012451,
+   "unit": "",
+   "diff": null,
+   "verdict": "not comparable",
+   "reason": "no spec figure; shows whether the wheel motor can pitch the robot over"
+  },
+  {
+   "claim": "Braking at 2.0 m/s2 from 0.35: tail load kept (fraction of static)",
+   "spec": null,
+   "sim": 0.47972078433742504,
+   "unit": "",
+   "diff": null,
+   "verdict": "not comparable",
+   "reason": "spec gives the margin as a deceleration ratio, not a load"
+  }
+ ]
+}

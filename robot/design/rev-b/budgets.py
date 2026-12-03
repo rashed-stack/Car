@@ -396,7 +396,7 @@ R.near("upper neck link length from joint origins", float(re.match(r"[\d.]+", lk
 N1_REF = -math.degrees(math.atan2(n1o[0] - n2o[0], n2o[1] - n1o[1]))
 up_abs = math.degrees(math.atan2(wrist[0] - n2o[0], wrist[1] - n2o[1]))
 N2_REF = up_abs - N1_REF
-R.p("  reference pose from the joint origins: N1 = %.1f deg, N2 = %+.1f deg (stated neutral S-pose: -15, +30)" % (N1_REF, N2_REF))
+R.p("  reference pose from the joint origins: N1 = %.1f deg, N2 = %+.1f deg (stated neutral S-pose: %s, %s)" % (N1_REF, N2_REF, JOINT["N1"]["zero"].split("is ")[-1], JOINT["N2"]["zero"].split("is ")[-1]))
 head_parts = [q for q in PARTS if q["group"] == "head"]
 neck_parts = [q for q in PARTS if q["group"] == "neck"]
 ds_n2 = [q for q in neck_parts if q["name"] in ("neck_upper_link", "servo_H1_head_yaw", "servo_H2_head_pitch")] + head_parts
@@ -493,7 +493,11 @@ for pname in ("seated", "standing", "tall"):
     share = (P["com"][0] - x_tail) / (P["wheel"][0] - x_tail)
     load = share * W_N / 2.0
     lever = abs(P["wheel"][0] - P["hip"][0])
-    tq = load * lever / 1000.0
+    # Revision B: the hub motor hangs on the swing arm, so its weight does not load the hip servo; the arm's own weight acts at
+    # mid-lever and also unloads it (sim SPEC_ISSUES 6). Revision A multiplied the whole contact load by the lever.
+    w_hub = part("hub_motor_left")["mass_g"] / 1000.0 * G
+    w_arm = part("swing_arm_left")["mass_g"] / 1000.0 * G
+    tq = ((load - w_hub) * lever - w_arm * lever / 2.0) / 1000.0
     hip_results[pname] = (share, load, lever, tq)
     R.p("  %-9s hip %+5.1f deg, body pitch %4.1f deg, wheels carry %4.1f%%, %.2f N per wheel, lever %.1f mm -> %.3f N-m"
         % (pname if pname != "seated" else "lift-off", math.degrees(P["phi"]), math.degrees(P["th"]), 100 * share, load, lever, tq))
@@ -504,6 +508,15 @@ R.near("wheel load share, standing", TC["wheels"]["front_share"], hip_results["s
 R.near("hip lever, standing", TC["hips"]["lever_mm"], hip_results["standing"][2], tol_abs=0.5, tol_rel=0, unit="mm")
 hub_reaction = HUB["bench_gate_requirements"]["peak_torque_2s_Nm_min"]
 hip_peak = max(NONLEG_DYNAMIC * hip_static, hip_static + hub_reaction)
+HSIM = TC["hips"].get("dynamic_simulated")
+if HSIM:
+    # Revision B: the simulated sit-stand-tall-sit at the hip speed cap, hard-cap mass, sets the dynamic peak (output torque) and the
+    # peak command (which includes the motor's speed-dependent drag); the command must fit under the cap at the lowest pack voltage.
+    hip_peak = max(hip_peak, HSIM["peak_output_Nm_at_speed_cap"])
+    R.ok("simulated hip peak command at the %d deg/s cap fits under the 60%% cap at %.1f V" % (S["safety_limits"]["joint_speed_deg_s"]["hips"], V_OFF),
+         HSIM["peak_command_Nm_at_speed_cap"] <= sts_usable(STS15, V_OFF, caph), "%.2f N-m against %.2f N-m"
+         % (HSIM["peak_command_Nm_at_speed_cap"], sts_usable(STS15, V_OFF, caph)))
+    R.ok("hip speed cap in the joint table equals the limit table", JOINT["HL"]["speed_cap_deg_s"] == S["safety_limits"]["joint_speed_deg_s"]["hips"])
 for v in (V_NOM, V_SIT, V_OFF):
     trow("HL/HR", "worst of lift-off/stand/tall, %.1f V" % v, hip_static, hip_peak, sts_usable(STS15, v, caph), STS15["rated_torque_Nm"], hip_static)
 cap_static = hip_static * CAP_KG / DESIGN_KG
@@ -531,7 +544,7 @@ R.near("friction needed on the %d mm edge" % edge, row6["friction_needed_at_edge
 R.ok("rated edge needs no more than the assumed tyre friction", mu_edge <= TW["assumed_tyre_friction"],
      "needs %.2f, assumed %.2f" % (mu_edge, TW["assumed_tyre_friction"]))
 rpm = S["safety_limits"]["wheels"]["speed_floor_confirmed_m_s"] / (RW / 1000.0) * 60 / (2 * math.pi)
-R.near("wheel speed for the top speed", TW["speed_needed_rpm_at_0.35"], rpm, tol_rel=0.02, unit="rpm")
+R.near("wheel speed for the top speed", TW.get("speed_needed_rpm_at_top_speed", TW.get("speed_needed_rpm_at_0.35")), rpm, tol_rel=0.02, unit="rpm")
 gate = HUB["bench_gate_requirements"]
 trow("DL/DR", "gate minimum vs rug + slope / %d mm edge" % edge, t_rug, t_edge, gate["peak_torque_2s_Nm_min"], gate["continuous_torque_Nm_min"], t_rug,
      "usable = bench-gate minimum, not a datasheet value")
@@ -829,9 +842,31 @@ share_pads = (c_sit[0] - TAIL_AXLE[0]) / (pads[0][0] - TAIL_AXLE[0])
 R.near("pad load share sitting", ST["pad_load_share_sitting"], share_pads, tol_abs=0.01, tol_rel=0)
 a_pitch = G * (POSES["standing"]["wheel"][0] - c_std[0]) / c_std[2]
 R.near("deceleration that pitches it onto its bow", ST["pitch_over_limit_m_s2"], a_pitch, tol_rel=0.02, unit="m/s2")
-R.near("brake margin", ST["brake_margin"], a_pitch / brk, tol_rel=0.02)
+if "brake_margin_quasi_static" in ST:
+    # Revision B: the closed form is the quasi-static margin; brake_margin is the simulated step (dynamic) margin, which must meet the rule.
+    R.near("brake margin, quasi-static (closed form)", ST["brake_margin_quasi_static"], a_pitch / brk, tol_rel=0.02)
+    R.ok("brake margin for a step brake (simulated) meets the rule", ST["brake_margin"] >= ST["brake_margin_min_rule"],
+         "%.2f (rule %.1f; tail lifts at %.2f m/s2 under a step)" % (ST["brake_margin"], ST["brake_margin_min_rule"], ST["pitch_over_step_m_s2"]))
+    R.ok("step margin is below the quasi-static margin (overshoot can only reduce it)", ST["brake_margin"] <= ST["brake_margin_quasi_static"])
+else:
+    R.near("brake margin", ST["brake_margin"], a_pitch / brk, tol_rel=0.02)
 R.near("centre of mass inboard of the wheel line, standing", ST["com_inboard_of_wheel_line_mm"], POSES["standing"]["wheel"][0] - c_std[0], tol_abs=1.0, tol_rel=0, unit="mm")
 R.ok("firmware brake deceleration at least 2 x below pitch-over", a_pitch / brk >= 2.0, "%.2f x" % (a_pitch / brk))
+if "sit_budget_ms" in S["safety_limits"]["brain_heartbeat"]:
+    SB = S["safety_limits"]["brain_heartbeat"]["sit_budget_ms"]
+    vb = S["safety_limits"]["wheels"]["speed_floor_confirmed_m_s"]
+    sit_ms = (JOINT["HL"]["poses_deg"]["tall"] - ST["hip_arm_deg"]["seated_float"]) / S["safety_limits"]["brain_heartbeat"]["reflex_sit_rate_deg_s"] * 1000
+    R.near("brain-lost sit budget: tall to sit at the reflex rate", SB["hips_tall_to_sit_at_45_deg_s"], sit_ms, tol_abs=1.0, tol_rel=0, unit="ms")
+    R.near("brain-lost sit budget: brake from the floor-confirmed cap", SB["brake_from_floor_confirmed_cap"], 1000 * vb / brk, tol_abs=1.0, tol_rel=0, unit="ms")
+    tot = SB["brake_from_floor_confirmed_cap"] + SB["hips_tall_to_sit_at_45_deg_s"] + SB["motor_enable_off_after_sit"]
+    R.ok("brain-lost sit (brake + tall-to-sit + motor-enable off) inside the deadline", tot <= SB["deadline"] and SB["total"] == tot,
+         "%d ms of %d ms" % (tot, SB["deadline"]))
+if "slope" in S["safety_limits"]:
+    SLP = S["safety_limits"]["slope"]
+    R.ok("slope stop-and-sit angle is above the day-one rating", SLP["stop_and_sit_deg"] > S["undercarriages"]["glide"]["day_one_rating"]["slope_deg"])
+    if SLP.get("first_failure_simulated_deg"):
+        R.ok("slope stop-and-sit angle leaves a factor of 2 to the first simulated failure", SLP["first_failure_simulated_deg"] >= 2 * SLP["stop_and_sit_deg"],
+             "first failure %.1f deg, rule %d deg" % (SLP["first_failure_simulated_deg"], SLP["stop_and_sit_deg"]))
 for vkey, v in (("0.20", 0.20), ("0.35", 0.35)):
     R.near("kinetic energy at %s m/s" % vkey, ST["kinetic_energy_J"][vkey], 0.5 * DESIGN_KG * v * v, tol_abs=0.002, tol_rel=0, unit="J")
 R.near("fall energy from a 0.75 m desk", ST["fall_energy_from_0.75m_desk_J"], DESIGN_KG * G * 0.75, tol_rel=0.01, unit="J")
@@ -839,11 +874,51 @@ react = 0.020
 for key, v in (("forward_0.20", 0.20), ("forward_0.35", 0.35), ("reverse_0.10", 0.10)):
     R.near("stopping distance " + key, ST["stop_distance_mm"][key], 1000 * (v * react + v * v / (2 * brk)), tol_abs=0.3, tol_rel=0, unit="mm")
 lead = ST["sensor_lead_mm"]["bow_ahead_of_wheel_contact"]
-R.ok("bow cliff lead covers the stop from the default speed with a 40 ms reaction", lead >= 1000 * (0.20 * 0.040 + 0.04 / (2 * brk)),
-     "lead %.0f mm, stop %.1f mm" % (lead, 1000 * (0.20 * 0.040 + 0.04 / (2 * brk))))
-R.ok("bow cliff lead alone covers the stop from 0.35 m/s with a 40 ms reaction", lead >= 1000 * (0.35 * 0.040 + 0.35 ** 2 / (2 * brk)),
-     "lead %.0f mm, stop %.1f mm: the top speed depends on the depth sensor's floor confirmation, as the specification says"
-     % (lead, 1000 * (0.35 * 0.040 + 0.35 ** 2 / (2 * brk))), level="WARN")
+CL = S["safety_limits"]["cliff"]
+WL_ = S["safety_limits"]["wheels"]
+if "worst_case_edge_to_brake_ms" in CL:
+    # Revision B: the cliff timing is stated; check it adds up, and that the closed-form stop from each cap leaves the rule's margin.
+    t_edge_brake = CL["sensor_sample_period_ms"] * CL["confirm_readings"] + CL["sensor_latency_ms"] + CL["reaction_ms"]
+    R.near("cliff edge-to-brake time (sampling x readings + latency + reaction)", CL["worst_case_edge_to_brake_ms"], t_edge_brake, tol_abs=0.01, tol_rel=0, unit="ms")
+    tw = t_edge_brake / 1000.0
+    v0 = WL_["speed_m_s"]
+    stop0 = 1000 * (v0 * tw + v0 * v0 / (2 * brk))
+    R.ok("bow cliff lead covers the stop from the cliff-only cap (%.2f m/s) with the worst-case timing and the rule margin" % v0,
+         lead - stop0 >= CL["min_axle_to_edge_mm_worst_case"], "lead %.0f mm, closed-form stop %.1f mm, margin %.1f mm, rule %d mm"
+         % (lead, stop0, lead - stop0, CL["min_axle_to_edge_mm_worst_case"]))
+    vc = WL_["speed_floor_confirmed_m_s"]
+    stopc = 1000 * (vc * tw + vc * vc / (2 * brk))
+    R.ok("bow cliff lead alone covers the stop from the floor-confirmed cap (%.2f m/s) with the single-fault margin (depth sensor wrongly confirming)" % vc,
+         lead - stopc >= CL["min_axle_to_edge_mm_single_fault"], "lead %.0f mm, closed-form stop %.1f mm, margin %.1f mm, rule %d mm"
+         % (lead, stopc, lead - stopc, CL["min_axle_to_edge_mm_single_fault"]))
+    vr = WL_["reverse_m_s"]
+    stopr = 1000 * (vr * tw + vr * vr / (2 * brk))
+    leadr = ST["sensor_lead_mm"]["stern_behind_tail_contact"]
+    R.ok("stern cliff lead covers the stop from the reverse cap (%.2f m/s) with the reversing margin" % vr,
+         leadr - stopr >= CL["min_axle_to_edge_mm_reversing"], "lead %.0f mm, closed-form stop %.1f mm, margin %.1f mm, rule %d mm"
+         % (leadr, stopr, leadr - stopr, CL["min_axle_to_edge_mm_reversing"]))
+    fc = WL_["floor_confirmation"]
+    t_conf = (fc["consecutive_frames"] / fc["frame_rate_hz"]) + tw
+    d_slow = 1000 * (vc * t_conf + (vc * vc - v0 * v0) / (2 * brk))
+    R.ok("depth confirmation distance covers slowing to the cliff-only cap before the confirmed floor ends",
+         fc["distance_ahead_of_wheel_contact_mm"] - d_slow >= lead, "confirm %d mm ahead; slowing takes %.1f mm; %.1f mm left (must be at least the %d mm lead)"
+         % (fc["distance_ahead_of_wheel_contact_mm"], d_slow, fc["distance_ahead_of_wheel_contact_mm"] - d_slow, lead))
+    sem = ST.get("edge_stop_margin_mm", {})
+    if sem.get("cliff_only_worst") is not None:
+        R.ok("simulated worst-case edge margin at the cliff-only cap meets the rule", sem["cliff_only_worst"] >= CL["min_axle_to_edge_mm_worst_case"],
+             "%.1f mm (rule %d)" % (sem["cliff_only_worst"], CL["min_axle_to_edge_mm_worst_case"]))
+        R.ok("simulated worst-case edge margin with the depth rule meets the rule", sem["depth_rule_worst"] >= CL["min_axle_to_edge_mm_worst_case"],
+             "%.1f mm (rule %d)" % (sem["depth_rule_worst"], CL["min_axle_to_edge_mm_worst_case"]))
+        R.ok("simulated worst-case reversing edge margin meets the rule", sem["reversing_worst"] >= CL["min_axle_to_edge_mm_reversing"],
+             "%.1f mm (rule %d)" % (sem["reversing_worst"], CL["min_axle_to_edge_mm_reversing"]))
+        R.ok("simulated single-fault edge margin at the floor-confirmed cap meets the rule", sem["depth_fault_worst"] >= CL["min_axle_to_edge_mm_single_fault"],
+             "%.1f mm (rule %d)" % (sem["depth_fault_worst"], CL["min_axle_to_edge_mm_single_fault"]))
+else:
+    R.ok("bow cliff lead covers the stop from the default speed with a 40 ms reaction", lead >= 1000 * (0.20 * 0.040 + 0.04 / (2 * brk)),
+         "lead %.0f mm, stop %.1f mm" % (lead, 1000 * (0.20 * 0.040 + 0.04 / (2 * brk))))
+    R.ok("bow cliff lead alone covers the stop from 0.35 m/s with a 40 ms reaction", lead >= 1000 * (0.35 * 0.040 + 0.35 ** 2 / (2 * brk)),
+         "lead %.0f mm, stop %.1f mm: the top speed depends on the depth sensor's floor confirmation, as the specification says"
+         % (lead, 1000 * (0.35 * 0.040 + 0.35 ** 2 / (2 * brk))), level="WARN")
 
 R.sub("Wade with the duck, ready stance")
 c_w, m_w = com_of([(m, r) for m, r, _, _ in W_ALL])

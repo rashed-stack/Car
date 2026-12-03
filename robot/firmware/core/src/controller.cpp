@@ -19,6 +19,7 @@ void Controller::begin(Hal* hal, const BuildConfig& cfg, SimSink* sim) {
   boot_t_ = now_;
   state_ = state::BOOT;
   posture_ = posture::SIT;
+  batt_step_reported_ = battery_step::NORMAL;
   out_ = Outputs();  // T0: all outputs off
   hal_->write(out_);
   for (auto& m : mot_) m = Motion();

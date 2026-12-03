@@ -342,3 +342,53 @@ this change.
   exist while building and its format is not specified); only its names are read.
 - No Home Assistant or other owner MCP servers are attached in product mode; the policy rules for them
   are the core's.
+
+## 2026-12-03: changes from the integration work (robot/integration)
+
+These changes came from the differential test of the virtual controller against the C++ host build.
+Each one is backed by a test that fails on the code before the change. Full details are in
+`robot/integration/REPORT.md` (ids py-1 to py-3).
+
+**Changes:**
+
+- `risha_brain/virtual_mcu/core.py`
+  - STATE_CHANGE carries the reason of its cause (PROTOCOL 10.3). Before, it was always NONE.
+    New field `tick_reason`, set by reflexes, by motion ends other than DONE or SUPERSEDED, and by
+    aborts.
+  - The reflex sit and the SIT/TUCK motion keep running, and stay busy, until MOTOR_ENABLE is low
+    200 ms after the hips arrive (PROTOCOL 13.1, 8.4). Before, they ended when the hips arrived, so
+    a STAND sent in the next 200 ms was accepted while the motors were about to go off.
+- `risha_brain/virtual_mcu/__main__.py`: new option `--thermal-time-scale`, default 0. The served
+  host build reports the SIM_INPUT temperatures as they are (PROTOCOL 18.6). The library default of
+  `VirtualMCU` is unchanged.
+- `e2e/run_e2e.py` (test tooling): new options `--controller-url URL` and `--out DIR`. With them it
+  runs against an external controller. `SimInputWorld` plays the desk into that controller through
+  SIM_INPUT, and the pull-plug scenario watches the external controller. Without the options its
+  behaviour is unchanged.
+
+**Tests:**
+
+- Three tests added to `tests/test_virtual_mcu.py`:
+  - `test_reflex_sit_stays_busy_until_motor_enable_is_low`
+  - `test_state_change_carries_the_reason_of_its_cause`
+  - `test_served_host_build_reports_the_sim_input_temperature`
+- Two existing tests changed, because they asserted the old, deviating behaviour:
+  - `test_posture_cycle_and_reported_values` now asserts that MOTOR_ENABLE is low at the SIT
+    MOTION_END, and that the duration is the hip time plus 200 ms.
+  - `test_worst_case_brain_loss_sits_within_deadline` now checks the hips' arrival against the same
+    1133 ms + 2 ticks bound. It adds a check that seated with MOTOR_ENABLE low is within 1500 ms and
+    within 1133 + 200 ms + 2 ticks.
+- With the old core.py and __main__.py: 5 failed, 72 passed in test_virtual_mcu.py.
+
+**Result:**
+
+```
+$ cd robot/brain && python3 -m pytest -q -p no:cacheprovider
+383 passed in 47.20s
+```
+
+Before these changes the suite had 380 tests, all passing.
+
+**Model runs:** the e2e motion and failure scenarios (stop, model_lost, edge, pull_plug, go_knock)
+ran with the real model against the C++ host. All 5 passed, total USD 0.0038. See
+`robot/integration/e2e/REPORT.md`. Nothing ran on hardware.

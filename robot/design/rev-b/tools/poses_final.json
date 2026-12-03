@@ -1,0 +1,16 @@
+{"neutral": {"N1": -13.3, "N2": 25.3, "what": "Idle, speaking: neutral S-neck, head level"},
+ "attention": {"N1": -5, "N2": 20, "H2": 5, "what": "Attention: neck extends, head 12 mm forward and 1 mm up (the straight neck can gain only 3 mm of height)"},
+ "listening": {"N1": -5, "N2": 12, "H3": 8, "what": "Listening: neck tall (2 mm), 8 degree tilt"},
+ "thinking": {"H1": 20, "H2": 15, "H3": 12, "what": "Thinking: 12 degree tilt, gaze up and to one side"},
+ "doubt": {"H1": 60, "H3": 18, "what": "Doubt: 18 degree tilt, one-eyed look"},
+ "scrutiny_side_on": {"H1": 90, "H3": -10, "what": "Scrutiny: side-on, looks with one eye"},
+ "look_up": {"H2": 33, "what": "Looks up (clamp limit)"},
+ "look_down": {"H2": -28, "what": "Looks down (clamp limit)"},
+ "nod": {"H2": -10, "what": "Small nod on stress"},
+ "head_shake": {"H1": 25, "what": "Small head shake (refusal), +/-25 degrees"},
+ "sleepy_droop": {"N2": 55, "H2": -25, "what": "Low battery: slow head droop"},
+ "preen_left": {"N1": -16, "N2": -43, "H1": 120, "H2": -28, "what": "Working: preens, head turned back, bill pointed at the left wing from about 30 mm above it"},
+ "preen_right": {"N1": -16, "N2": -43, "H1": -120, "H2": -28, "what": "Working: preens, mirror of preen_left"},
+ "knock": {"N1": 72, "N2": 52, "H2": 32, "touches_surface": true, "what": "Knock (sitting): soft bill tip on the surface about 169 mm ahead of the origin; between taps N2 lifts 15 degrees"},
+ "tuck": {"N1": -40, "N2": -20, "H1": 148, "H2": -20, "what": "Tuck (full privacy): head turned back and laid over the back between the wings; the head then rests on the felt pad when the neck servos relax (contact not modelled)"}
+}

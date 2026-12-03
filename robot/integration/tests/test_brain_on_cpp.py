@@ -1,0 +1,409 @@
+"""The brain (risha_brain Body, Link and the body tools) driving the real controller code: the C++ host
+build risha_mcu_host, over TCP, in real time.
+
+Sensor inputs are changed with SIM_INPUT (host build only). Times are wall-clock or the controller's
+own clock (STATE t_ms) as stated in each test. Nothing here runs on hardware.
+
+Set RISHA_INTEGRATION_CONTROLLER=py to run the same tests against the Python virtual controller.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import time
+
+import pytest
+
+from harness.rig import ROBOT, RawClient, codec
+from risha_brain.link import Link
+
+pytestmark = pytest.mark.asyncio
+
+LIMITS = json.load(open(os.path.join(ROBOT, "protocol", "limits.json")))
+NA = 32767
+
+
+def motor_off(body) -> bool:
+    j = body.state.joints_deg
+    return j["HL"] is None
+
+
+async def seated_and_off(rig, timeout=2.0):
+    return await rig.wait(lambda s: s.posture == "sit" and s.joints_deg["HL"] is None, timeout)
+
+
+# ------------------------------------------------------------------ hello and limits
+
+async def test_hello_and_limits_checksum(rig):
+    r = await rig("glide")
+    h = r.body.link.hello
+    assert h["result"] == 0 and h["proto_major"] == 1 and h["proto_minor"] == 0
+    assert h["limits_crc32"] == 0x9BA889B9
+    assert h["limits_crc32"] == codec.limits_crc32(LIMITS, 1)             # the brain's own computation
+    assert r.body.link.limits_ok is True                                     # read back and checked (B9)
+    assert r.body.limits["motion"]["wheel_speed_fwd_mm_s"] == LIMITS["motion"]["wheel_speed_fwd_mm_s"]
+    assert [j["present"] for j in r.body.link.limits["joints"]] == [1] * 8
+    st = r.body.state
+    assert st.body_type == "glide" and st.identity_status == "OK" and st.controller_state == "READY"
+    await r.body.close()
+
+
+# ------------------------------------------------------------------ postures
+
+async def test_stand_tall_sit_with_tools(rig):
+    r = await rig()
+    t0 = time.monotonic()
+    res = await r.tools.call_tool("posture", {"pose": "stand"})
+    t_stand = time.monotonic() - t0
+    assert not res.is_error, res.text
+    assert r.body.state.posture == "stand" and not motor_off(r.body)
+    assert 0.7 < t_stand < 1.6
+    res = await r.tools.call_tool("posture", {"pose": "tall"})
+    assert not res.is_error and r.body.state.posture == "tall"
+    assert abs(r.body.state.joints_deg["HL"] - 33.0) < 0.5
+    res = await r.tools.call_tool("posture", {"pose": "sit"})
+    assert not res.is_error and r.body.state.posture == "sit"
+    assert await seated_and_off(r, 1.0)                                       # MOTOR_ENABLE low after sitting
+    await r.body.close()
+
+
+# ------------------------------------------------------------------ go and turn
+
+async def test_go_and_turn_with_odometry(rig):
+    r = await rig()
+    await r.body.posture("stand")
+    x0, y0 = r.body.state.x_mm, r.body.state.y_mm
+    res = await r.tools.call_tool("go", {"distance_cm": 40, "turn_deg": 90})
+    assert not res.is_error, res.text
+    s = r.body.state
+    assert abs(s.heading_deg - 90) < 1.5
+    assert abs((s.y_mm - y0) - 400) < 5 and abs(s.x_mm - x0) < 5
+    res2 = await r.body.go(-150)
+    assert res2.ok and abs(res2.distance_mm + 150) < 5
+    assert abs(r.body.state.y_mm - y0 - 250) < 6
+    await r.body.close()
+
+
+async def test_stop_during_move(rig):
+    r = await rig()
+    await r.body.posture("stand")
+    task = asyncio.ensure_future(r.body.go(800))
+    await asyncio.sleep(0.8)
+    t0 = time.monotonic()
+    res = await r.tools.call_tool("stop", {})
+    assert not res.is_error
+    g = await task
+    assert not g.ok and g.code == "STOPPED"
+    assert 30 < g.distance_mm < 400
+    assert await seated_and_off(r, 1.5)
+    assert time.monotonic() - t0 < 1.5
+    await r.body.close()
+
+
+# ------------------------------------------------------------------ lease and intent
+
+async def test_lease_expiry_ends_the_move(rig):
+    """The Body never lets a lease lapse, so this drives the Link directly: a 600 ms lease, RENEW
+    every 100 ms, no second LEASE. The move must end LEASE_EXPIRED within a tick of 600 ms."""
+    r = await rig()
+    await r.body.posture("stand")
+    link = r.body.link
+    ack = await link.command("LEASE", mask=0x80, lease_ms=600)
+    assert ack.ok
+    ack = await link.command("WHEEL_MOVE", distance_mm=900, turn_cdeg=0, speed_mm_s=200, yaw_rate_dps=90,
+                             flags=0, ttl_ms=250)
+    assert ack.ok
+    t0 = time.monotonic()
+
+    async def renew():
+        while True:
+            await asyncio.sleep(0.1)
+            await link.stream("RENEW", mask=0x80, ttl_ms=250)
+
+    rn = asyncio.ensure_future(renew())
+    ev = await r.body.wait_event(lambda e: e["event"] == "MOTION_END", 2.0)
+    rn.cancel()
+    assert ev and ev["reason"] == "LEASE_EXPIRED"
+    assert 0.5 < time.monotonic() - t0 < 0.75
+    assert 50 < ev["a"] < 150                                                 # about 600 ms of driving
+    await r.body.close()
+
+
+async def test_intent_expiry_without_renew(rig):
+    r = await rig()
+    await r.body.posture("stand")
+    link = r.body.link
+    assert (await link.command("LEASE", mask=0x80, lease_ms=2000)).ok
+    assert (await link.command("WHEEL_MOVE", distance_mm=900, turn_cdeg=0, speed_mm_s=200, yaw_rate_dps=90,
+                               flags=0, ttl_ms=150)).ok
+    ev = await r.body.wait_event(lambda e: e["event"] == "MOTION_END", 1.0)
+    assert ev and ev["reason"] == "INTENT_EXPIRED"
+    await r.body.close()
+
+
+# ------------------------------------------------------------------ heartbeat loss
+
+async def test_heartbeat_loss_during_move_sits_with_motors_off_inside_1500ms(host):
+    """A brain that hangs: its heartbeat stops while the robot drives at 350 mm/s in the tall pose.
+    Measured with the raw client, which keeps polling GET_STATUS (it needs no link)."""
+    ctl = host()
+    c = RawClient(ctl.port)
+    await c.open()
+    assert (await c.hello())["result"] == 0
+    await c.cmd("LEASE", mask=0xC0, lease_ms=2000)
+    await c.cmd("POSTURE", pose=2, flags=0, ttl_ms=250)
+    for _ in range(20):                                                       # RENEW through the 1.5 s rise
+        await asyncio.sleep(0.1)
+        await c.send("RENEW", quiet=True, mask=0xC0, ttl_ms=250)
+    assert c.last_state["posture"] == 2
+    await c.cmd("LEASE", mask=0xC0, lease_ms=2000)
+    assert (await c.cmd("WHEEL_MOVE", distance_mm=900, turn_cdeg=0, speed_mm_s=350, yaw_rate_dps=90,
+                        flags=0, ttl_ms=250))[0] == "OK"
+    for _ in range(10):
+        await asyncio.sleep(0.1)
+        await c.send("RENEW", quiet=True, mask=0xC0, ttl_ms=250)
+    assert c.last_state["wheel_v_mm_s"] == 350
+    c.stop_heartbeat()
+    t_hb = c.now()
+    seated = None
+    while c.now() - t_hb < 2.5:
+        r = await c.send("GET_STATUS", quiet=True)
+        f = r[1]
+        if f["posture"] == 0 and not (f["io"] >> 11) & 1:
+            seated = c.now() - t_hb
+            break
+        await asyncio.sleep(0.02)
+    lost = [x for x in c.frames if x.name == "EVENT" and x.f["event"] == 8]
+    assert lost and lost[0].f["a"] <= 110                                     # heartbeat age at detection
+    assert seated is not None
+    from_detection = seated - (lost[0].t - t_hb)
+    # 11.1: seated within brain_lost_sit_ms of the tick that detects the loss; here "seated" also
+    # needs MOTOR_ENABLE low, which comes 200 ms after the hips arrive
+    assert from_detection < 1.5, from_detection
+    print(f"LINK_LOST {lost[0].f['a']} ms after the last heartbeat; seated with MOTOR_ENABLE low "
+          f"{from_detection * 1000:.0f} ms after detection, {seated * 1000:.0f} ms after the last heartbeat")
+    await c.close()
+
+
+async def test_body_reconnects_after_link_loss(rig):
+    """The brain's event loop stalls for 300 ms (no heartbeat): the controller drops the link and
+    sits; the Link notices, says HELLO again and the Body is usable afterwards."""
+    r = await rig()
+    await r.body.posture("stand")
+    downs = []
+    r.body.link.subscribe(lambda n, f: downs.append(n) if n in ("LINK_DOWN", "LINK_UP") else None)
+    time.sleep(0.3)                                                           # a blocking stall
+    assert await r.wait(lambda s: s.link_up and s.posture == "sit", 4.0)
+    assert "LINK_DOWN" in downs and "LINK_UP" in downs
+    assert r.body.link.stats["reconnects"] >= 1
+    res = await r.body.posture("stand")
+    assert res.ok, res.reason
+    await r.body.close()
+
+
+async def test_body_reconnects_after_controller_restart(host):
+    """The controller process dies and comes back on the same port: the Link reconnects by itself."""
+    from risha_brain.body import Body
+    ctl = host()
+    b = Body(ctl.url)
+    await b.start()
+    port = ctl.port
+    ctl.stop()
+    await asyncio.sleep(0.5)
+    assert not b.state.link_up
+    from harness import rig as rigmod
+    ctl2 = rigmod.Controller("cpp", port, None, "")
+    import subprocess
+    p = subprocess.Popen([rigmod.HOST_BIN, "--port", str(port), "--quiet"])
+    try:
+        t_end = time.monotonic() + 8
+        while time.monotonic() < t_end and not b.state.link_up:
+            await asyncio.sleep(0.05)
+        assert b.state.link_up
+        res = await b.posture("stand")
+        assert res.ok
+        await b.close()
+    finally:
+        p.terminate()
+        p.wait(5)
+    del ctl2
+
+
+# ------------------------------------------------------------------ reflexes through SIM_INPUT
+
+async def test_cliff_appears_during_move(rig):
+    r = await rig()
+    await r.body.posture("stand")
+    task = asyncio.ensure_future(r.body.go(600))
+    await asyncio.sleep(0.8)
+    x_at = r.body.state.x_mm
+    await r.body.sim_input(cliff_mm=[120, 0, 0, 0])
+    g = await task
+    assert not g.ok and g.code == "CLIFF"
+    assert await seated_and_off(r, 1.6)
+    s = r.body.state
+    assert "CLIFF_BOW" in s.inhibits
+    assert s.x_mm < x_at + 50                                                 # braked (and backed off)
+    res = await r.tools.call_tool("go", {"distance_cm": 10})
+    assert res.is_error                                                       # seated, and a cliff ahead
+    await r.body.sim_input()
+    assert await r.wait(lambda s: "CLIFF_BOW" not in s.inhibits, 0.5)
+    await r.body.close()
+
+
+async def test_tilt(rig):
+    r = await rig()
+    await r.body.posture("stand")
+    t0 = time.monotonic()
+    await r.body.sim_input(pitch_err_cdeg=2000)
+    assert await r.wait(lambda s: "TILT" in s.inhibits, 0.5)
+    assert time.monotonic() - t0 > 0.09                                       # 100 ms persistence
+    assert await seated_and_off(r, 1.5)
+    st = await r.body.status()
+    assert st["last_reflex"] == "TILT"
+    await r.body.sim_input()
+    assert await r.wait(lambda s: "TILT" not in s.inhibits, 1.6)              # 1000 ms inside the limit
+    await r.body.close()
+
+
+async def test_pick_up_during_move(rig):
+    r = await rig()
+    await r.body.posture("stand")
+    task = asyncio.ensure_future(r.body.go(600))
+    await asyncio.sleep(0.7)
+    await r.body.sim_input(bits=["LOW_ACCELERATION"])
+    g = await task
+    assert g.code == "HELD"
+    assert await r.wait(lambda s: s.controller_state == "HELD", 0.5)
+    s = r.body.state
+    assert s.speed_mm_s == 0 and s.posture != "sit"                            # wheels off, hips hold
+    res = await r.tools.call_tool("look", {"yaw_deg": 20, "pitch_deg": 0})
+    assert res.is_error
+    await r.body.sim_input()
+    t0 = time.monotonic()
+    assert await r.wait(lambda s: s.controller_state == "READY", 1.5)         # 1000 ms after put down
+    assert time.monotonic() - t0 > 0.9
+    assert r.body.state.posture == "stand"            # R14 itself asks for no sit; the hips held
+    res = await r.body.go(100)
+    assert res.ok, res.reason                                                 # usable again
+    await r.body.close()
+
+
+async def test_fault_latches_and_clears(rig):
+    r = await rig()
+    await r.body.posture("stand")
+    await r.body.sim_input(bits=["SERVO_BUS_SILENT"])
+    assert await r.wait(lambda s: "SERVO_BUS" in s.faults and s.controller_state == "FAULT", 0.5)
+    assert await seated_and_off(r, 1.5)
+    res = await r.body.posture("stand")
+    assert not res.ok
+    ok, still = await r.body.clear_faults(["SERVO_BUS"])
+    assert not ok and still == ["SERVO_BUS"]                                  # the bus is still silent
+    await r.body.sim_input()
+    await asyncio.sleep(0.1)
+    ok, still = await r.body.clear_faults(["SERVO_BUS"])
+    assert ok and not still
+    assert await r.wait(lambda s: s.controller_state == "READY" and not s.faults, 0.5)
+    assert (await r.body.posture("stand")).ok
+    await r.body.close()
+
+
+async def test_stop_button(rig):
+    r = await rig()
+    await r.body.posture("stand")
+    await r.body.sim_input(bits=["STOP_BUTTON"])
+    assert await r.wait(lambda s: s.controller_state == "ESTOP" and s.stop_latched, 0.5)
+    assert motor_off(r.body)                                                  # outputs off at once
+    res = await r.tools.call_tool("stop", {})
+    assert not res.is_error                                                   # stop is always allowed
+    ok, still = await r.body.clear_faults(["STOP_BUTTON"])
+    assert not ok                                                             # still pressed
+    await r.body.sim_input()
+    ok, still = await r.body.clear_faults(["STOP_BUTTON"])
+    assert ok
+    assert await r.wait(lambda s: s.controller_state == "READY" and s.posture == "sit", 0.5)
+    await r.body.close()
+
+
+# ------------------------------------------------------------------ undercarriages
+
+@pytest.mark.parametrize("body,crc,ident", [("none", 0x76DA83AB, "NOT_PRESENT"), ("unknown", 0x76DA83AB, "BAD_CHECKSUM")])
+async def test_missing_or_unknown_undercarriage(rig, body, crc, ident):
+    r = await rig(body)
+    h = r.body.link.hello
+    assert h["limits_crc32"] == crc and r.body.link.limits_ok
+    s = r.body.state
+    assert s.body_type == body and s.identity_status == ident
+    res = await r.tools.call_tool("posture", {"pose": "stand"})
+    assert res.is_error
+    ack = await r.body.link.command("POSTURE", pose=1, flags=0, ttl_ms=250)
+    assert ack.result == "ERR_UNSUPPORTED_BODY"
+    res = await r.tools.call_tool("look", {"yaw_deg": 30, "pitch_deg": 10})  # a seated talker still looks
+    assert not res.is_error, res.text
+    assert abs(r.body.state.joints_deg["H1"] - 30) < 1
+    assert motor_off(r.body)
+    await r.body.close()
+
+
+async def test_wade_body_refused(rig):
+    r = await rig("wade")
+    assert r.body.state.body_type == "wade" and r.body.link.hello["limits_crc32"] == 0x76DA83AB
+    for args in ({"pose": "stand"}, {"pose": "tall"}):
+        res = await r.tools.call_tool("posture", args)
+        assert res.is_error
+    assert (await r.body.link.command("LEASE", mask=0x80, lease_ms=500)).ok
+    ack = await r.body.link.command("WHEEL_MOVE", distance_mm=100, turn_cdeg=0, speed_mm_s=100,
+                                    yaw_rate_dps=90, flags=0, ttl_ms=250)
+    assert ack.result == "ERR_UNSUPPORTED_BODY" and ack.detail == 2
+    assert motor_off(r.body)
+    await r.body.close()
+
+
+# ------------------------------------------------------------------ bad input
+
+async def test_malformed_frame(rig):
+    r = await rig()
+    link = r.body.link
+    st0 = await r.body.status()
+    good = codec.encode("GET_STATUS", {"seq": 77})
+    bad = bytearray(good)
+    bad[2] ^= 0xFF
+    link._write(bytes(bad))                                                  # CRC error: dropped, counted
+    link._write(codec.encode_raw(0x30, 78, b""))                              # unknown id: ACK ERR_UNKNOWN_ID
+    link._write(bytes([0x22] * 200) + b"\x00")                                # oversize
+    await asyncio.sleep(0.1)
+    st1 = await r.body.status()
+    assert st1["rx_errors"] - st0["rx_errors"] == 2
+    assert r.body.state.link_up and r.body.state.controller_state == "READY"
+    assert (await r.body.posture("stand")).ok                                 # the link carries on (K7)
+    await r.body.close()
+
+
+async def test_out_of_range_command(rig):
+    r = await rig()
+    link = r.body.link
+    with pytest.raises(ValueError):                                           # the brain refuses to send it
+        await link.command("LEASE", mask=0x80, lease_ms=2001)
+    # what the spine does with it, seen from the raw client (the Link would not send it)
+    c = RawClient(r.ctl.port)
+    await r.body.close()
+    await c.open()
+    await c.hello()
+    assert await c.cmd("LEASE", mask=0x80, lease_ms=2001) == ("ERR_RANGE", 2)
+    assert await c.cmd("WHEEL_MOVE", distance_mm=100, turn_cdeg=0, speed_mm_s=100, yaw_rate_dps=90,
+                       flags=0, ttl_ms=251) == ("ERR_RANGE", 6)
+    assert await c.cmd("JOINT_MOVE", mask=0x04, flags=0, duration_ms=0, ttl_ms=100,
+                       target_cdeg=[0, 0, 18001, 0, 0, 0]) == ("ERR_RANGE", 5)
+    res_status = (await c.send("GET_STATUS"))[1]
+    assert res_status["lease_ms_left"][7] == 0                                # nothing was granted
+    await c.close()
+
+
+async def test_tool_clamps_out_of_range_arguments(rig):
+    r = await rig()
+    await r.body.posture("stand")
+    res = await r.tools.call_tool("look", {"yaw_deg": 400, "pitch_deg": 0})
+    assert not res.is_error and "outside" in res.text.lower()
+    assert r.body.state.joints_deg["H1"] <= 148.0
+    await r.body.close()

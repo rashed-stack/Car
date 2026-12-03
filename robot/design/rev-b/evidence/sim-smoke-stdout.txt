@@ -1,0 +1,25 @@
+{
+ "zero_action_no_randomisation": {
+  "stood_s": 5.0,
+  "terminated": false,
+  "final_tilt_deg": 0.45
+ },
+ "policy_steps": 1500,
+ "wall_s": 3.4,
+ "policy_steps_per_s": 440.7,
+ "sim_seconds_per_wall_second": 8.81,
+ "obs_dim": 46,
+ "act_dim": 10,
+ "substeps": 20,
+ "episodes_ended": 27,
+ "mean_episode_len_steps": 51.18518518518518,
+ "mean_reward_terms": {
+  "track_lin": 0.1045,
+  "track_yaw": 0.0656,
+  "imitation": 0.2392,
+  "torque": -0.0443,
+  "action_rate": -0.3276,
+  "alive": 0.2
+ },
+ "note": "Random actions on one CPU core: episodes end quickly because the robot falls.  No policy has been trained."
+}

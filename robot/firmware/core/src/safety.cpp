@@ -164,7 +164,6 @@ void Controller::safety_step() {
   tick_reason_ = reason::NONE;
   const bool glide = id_.body_type == body_type::GLIDE;
   const uint8_t prev_thermal = thermal_step_;
-  const uint8_t prev_batt = battery_step();
   // Deferred SELF_TEST fault from begin(): latched at boot, report it once.
   // R21: stop button
   if (in_.stop_button) raise_fault(faults::STOP_BUTTON, -1);
@@ -400,7 +399,12 @@ void Controller::safety_step() {
         event(event::THERMAL_STEP, reason::THERMAL, hj < 6 ? (uint8_t)(1u << hj) : kResHips, 0, 0, thermal_step_, hot);
     }
   }
-  if (battery_step() != prev_batt) event(event::BATTERY_STEP, reason::BATTERY, 0, 0, 0, battery_step(), in_.battery_mV > 32767 ? 32767 : in_.battery_mV);
+  // Compared with the step last reported, not the step at the start of this tick: FAULT_CLEAR (handled
+  // before safety_step) can change the step too (BATTERY_CRITICAL cleared), and that needs its event.
+  if (battery_step() != batt_step_reported_) {
+    batt_step_reported_ = battery_step();
+    event(event::BATTERY_STEP, reason::BATTERY, 0, 0, 0, batt_step_reported_, in_.battery_mV > 32767 ? 32767 : in_.battery_mV);
+  }
   // R22: idle sit
   if (glide && out_.motor_enable && posture_ != posture::SIT && posture_ != posture::TUCK && !sit_.running &&
       owner_[6] < 0 && owner_[7] < 0 && now_ - last_hw_motion_ >= (uint32_t)lim::k_idle_sit_s * 1000u) {

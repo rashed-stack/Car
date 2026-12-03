@@ -197,3 +197,41 @@ move to DMA- or interrupt-driven transfers, or to core 1.
   - Full-geometry steady gaze; a simplified WORLD_HOLD is implemented and tested.
   - The simulated plant is ideal: joints and wheels follow commands exactly. Its battery and
     temperature models are rough, and noise, slip and servo lag are not modelled.
+
+## 2026-12-03: changes from the integration work (robot/integration)
+
+These changes came from the differential test of `risha_mcu_host` against the brain's virtual
+controller. Each one is backed by a test that fails on the code before the change. Full details are
+in `robot/integration/REPORT.md` (ids cpp-1, cpp-2).
+
+**Changes:**
+
+- `core/src/safety.cpp`, `core/include/risha/controller.h`, `core/src/controller.cpp`: BATTERY_STEP
+  is sent whenever the reported battery step changes (PROTOCOL 10.3). This includes the step back
+  to NORMAL when FAULT_CLEAR clears BATTERY_CRITICAL. The new member `batt_step_reported_` (set to
+  NORMAL in `begin()`) replaces the local `prev_batt`. Before, no event was sent on that clear.
+- `core/src/motion.cpp`, `start_reflex_sit`: does nothing when MOTOR_ENABLE is being dropped in
+  this tick (`!me_cmd_`, PROTOCOL 13.1). Before, in the tick BATTERY_CRITICAL latched, a reflex sit
+  started while the motors went off. For one tick the posture was TRANSITION with active_mask 0xC0,
+  where the test expects SIT with no active joints.
+
+**Test:** `tests/test_safety.cpp`, new test `battery_critical_no_sit_and_step_event_on_clear`.
+Before the fix:
+
+```
+  FAIL /home/user/Car/robot/firmware/tests/test_safety.cpp:933: r.c.posture() == posture::SIT (4 vs 0)
+  FAIL /home/user/Car/robot/firmware/tests/test_safety.cpp:934: r.c.active_mask() == 0 (192 vs 0)
+  FAIL /home/user/Car/robot/firmware/tests/test_safety.cpp:948: steps.size() == 1 (stopping test)
+```
+
+**Result after the fix** (build in a scratch directory, sanitizers on):
+
+```
+100% tests passed, 0 tests failed out of 78
+```
+
+There were 77 tests before. `tools/host_smoke.py` still passes.
+
+**Integration:** the brain's Body and tools passed 20 of 20 integration tests against the host. The
+brain app with the real model passed 5 of 5 motion and failure scenarios against it. See
+`robot/integration/REPORT.md`. Nothing ran on hardware.
