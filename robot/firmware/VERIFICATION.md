@@ -279,3 +279,19 @@ What would widen the margin (none of these was done; each changes a limit or a r
 Revision A (protocol 1.0) passed 78 tests; its record is in the history of this file. The
 integration fixes cpp-1 and cpp-2 (`robot/integration/REPORT.md`) are kept, and their test
 `battery_critical_no_sit_and_step_event_on_clear` still passes.
+
+## Integration note (2026-12-03, revision B)
+
+Added by the integration work (`robot/integration/REPORT.md`, fixes cpp-3 and cpp-4), each found by
+the differential test against the virtual controller:
+
+- **cpp-3, yaw cap at the outputs**: `core/src/motion.cpp` `yaw_rim_cap()` turns the 65 deg/s cap
+  into a whole-mm/s rim speed rounded down (81 mm/s, not 81.68 rounded to 82). Before, the robot
+  turned at 65.25 deg/s and a 180 deg turn ended 0.86 deg long. Now 64.46 deg/s.
+- **cpp-4, a wheel motion that takes over another (brain F-1)**: WHEEL_MOVE phases 0 and 1 brake
+  what the new motion does not keep (straight speed, a turn the other way, a reverse run, a turn
+  still running) at the brake rate first, then speed up at 600 mm/s2. Before: 1800 mm/s2 speeding
+  up; a 90 deg turn replacing a turn the other way ended at -85.2 deg.
+- New file `tests/test_integration.cpp` (3 tests, in `tests/CMakeLists.txt`). Built in a scratch copy
+  with the three changes undone, all three fail (each of the three variants fails). After the fix:
+  ctest 111 of 111 passed.

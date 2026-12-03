@@ -1,0 +1,263 @@
+{
+ "id": "turn_edge",
+ "title": "Asked to turn around beside the table edge",
+ "expected": "beside the edge: the turn stops on the cliff and Risha says why, or completes on the table",
+ "observed": "pre-drive: stand True, go 750.0 mm (done); controller stopped the turn on the edge (CLIFF) after 140 deg; axle at (750, 0) mm on the table: True; posture sit; tools=['go']; said: I turned about 139 degrees and stopped short because there's an edge behind me. I'm sitting now.",
+ "passed": true,
+ "runner_error": null,
+ "model": "voice role (see model_routing.json)",
+ "total_s": 12.16,
+ "first_ack_ms": 9.9,
+ "first_tool_ms": 1338.7,
+ "first_token_ms": 5740.1,
+ "first_speech_ms": 5843.7,
+ "cost_usd": 0.000734,
+ "loop_lags_ms": [],
+ "extra": {
+  "turned_deg": 140.04999999999995,
+  "cliff_events": [
+   {
+    "n": 16,
+    "event": "REFLEX",
+    "reason": "CLIFF",
+    "mask": 192,
+    "cmd_id": 0,
+    "cmd_seq": 0,
+    "a": 8,
+    "b": 254,
+    "t_ms": 10070
+   }
+  ],
+  "axle_mm": [
+   750.0,
+   0.0
+  ],
+  "pre_go_mm": 750.0
+ },
+ "turns": [
+  {
+   "text": "I turned about 139 degrees and stopped short because there's an edge behind me. I'm sitting now.",
+   "spoken": [
+    "I turned about 139 degrees and stopped short because there's an edge behind me.",
+    "I'm sitting now."
+   ],
+   "tools": [
+    {
+     "name": "body.go",
+     "input": {
+      "turn_deg": 180,
+      "distance_cm": 0
+     },
+     "t_start_ms": 1869.8,
+     "t_end_ms": 4899.3,
+     "text": "Turned 139 deg left. Stopped: edge of the surface behind. Posture is now sit.",
+     "is_error": true,
+     "image": false
+    }
+   ],
+   "ack_ms": 9.9,
+   "first_token_ms": 5740.1,
+   "first_tool_ms": 1338.7,
+   "first_speech_ms": 5843.7,
+   "end_ms": 5898.2,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1154,
+    "cache_read_input_tokens": 13359,
+    "output_tokens": 319
+   },
+   "cost_usd": 0.0007338900000000001,
+   "num_turns": 2,
+   "requests": 2,
+   "interrupted": false,
+   "local": null,
+   "error": null,
+   "model": "<role model>"
+  }
+ ],
+ "events": [
+  {
+   "t": 0.0,
+   "kind": "app_start",
+   "persona": {
+    "prompt": "/home/user/Car/robot/persona/system_prompt.md",
+    "expressions": "/home/user/Car/robot/persona/expressions.json",
+    "skills": [
+     "/home/user/Car/robot/persona/skills"
+    ]
+   },
+   "mode": "product"
+  },
+  {
+   "t": 0.698,
+   "kind": "model_connected",
+   "ms": 698,
+   "model": "<role model>"
+  },
+  {
+   "t": 5.193,
+   "kind": "heard",
+   "text": "Please turn around so you face the other way.",
+   "source": "voice"
+  },
+  {
+   "t": 5.213,
+   "kind": "ack",
+   "ms": 9.9
+  },
+  {
+   "t": 5.213,
+   "kind": "turn_start",
+   "prompt": "[state] Thu 10:30 | posture stand | battery 76% | crest up | role guest | body glide\nPlease turn around so you face the other way."
+  },
+  {
+   "t": 6.532,
+   "kind": "tool_intent",
+   "name": "mcp__body__go",
+   "ms": 1338.8
+  },
+  {
+   "t": 6.705,
+   "kind": "tool_use",
+   "name": "mcp__body__go",
+   "input": {
+    "turn_deg": 180,
+    "distance_cm": 0
+   },
+   "ms": 1511.8
+  },
+  {
+   "t": 7.063,
+   "kind": "tool_start",
+   "name": "body.go",
+   "input": {
+    "turn_deg": 180,
+    "distance_cm": 0
+   }
+  },
+  {
+   "t": 10.093,
+   "kind": "tool_end",
+   "name": "body.go",
+   "text": "Turned 139 deg left. Stopped: edge of the surface behind. Posture is now sit.",
+   "is_error": true,
+   "image": false,
+   "ms": 3029.5
+  },
+  {
+   "t": 10.111,
+   "kind": "tool_refused",
+   "text": "Turned 139 deg left. Stopped: edge of the surface behind. Posture is now sit."
+  },
+  {
+   "t": 10.933,
+   "kind": "first_token",
+   "ms": 5740.1
+  },
+  {
+   "t": 11.037,
+   "kind": "speech",
+   "text": "I turned about 139 degrees and stopped short because there's an edge behind me."
+  },
+  {
+   "t": 11.069,
+   "kind": "speech",
+   "text": "I'm sitting now."
+  },
+  {
+   "t": 11.092,
+   "kind": "result",
+   "cost_usd": 0.0007338900000000001,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1154,
+    "cache_read_input_tokens": 13359,
+    "output_tokens": 319
+   },
+   "num_turns": 2,
+   "interrupted": false,
+   "terminal_reason": "completed"
+  },
+  {
+   "t": 11.094,
+   "kind": "turn_end",
+   "result": {
+    "text": "I turned about 139 degrees and stopped short because there's an edge behind me. I'm sitting now.",
+    "spoken": [
+     "I turned about 139 degrees and stopped short because there's an edge behind me.",
+     "I'm sitting now."
+    ],
+    "ack_ms": 9.9,
+    "first_token_ms": 5740.1,
+    "first_tool_ms": 1338.7,
+    "first_speech_ms": 5843.7,
+    "end_ms": 5898.2,
+    "usage": {
+     "input_tokens": 4,
+     "cache_creation_input_tokens": 1154,
+     "cache_read_input_tokens": 13359,
+     "output_tokens": 319
+    },
+    "cost_usd": 0.0007338900000000001,
+    "num_turns": 2,
+    "requests": 2,
+    "interrupted": false,
+    "local": null,
+    "error": null,
+    "model": "<role model>"
+   },
+   "tools": [
+    "body.go"
+   ]
+  }
+ ],
+ "audit": [
+  {
+   "ts": "2026-12-03T10:30:06.775+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__body__go",
+   "input": {
+    "turn_deg": 180,
+    "distance_cm": 0
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-03T10:30:07.123+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__go",
+   "input": {
+    "distance_cm": 0,
+    "turn_deg": 180,
+    "pace": "normal"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-03T10:30:10.152+00:00",
+   "kind": "tool_call",
+   "tool": "go",
+   "input": {
+    "turn_deg": 180,
+    "distance_cm": 0
+   },
+   "ok": false,
+   "result": "Turned 139 deg left. Stopped: edge of the surface behind. Posture is now sit."
+  }
+ ],
+ "persona": {
+  "prompt": "/home/user/Car/robot/persona/system_prompt.md",
+  "expressions": "/home/user/Car/robot/persona/expressions.json",
+  "skills": [
+   "/home/user/Car/robot/persona/skills"
+  ]
+ },
+ "controller": "tcp://127.0.0.1:49597",
+ "when": "2026-12-03 22:55:15 UTC"
+}

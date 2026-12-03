@@ -38,3 +38,15 @@ not the distance the wheels measured. PROTOCOL.md allows this. So a move whose w
 MOTION_END DONE while the measured distance `a` is near 0. The virtual controller does the same. The
 brain's `Body.go` therefore checks the measured distance itself and reports STUCK when a move ends more
 than max(50 mm, 20 %) or 10 deg short (SPEC_ISSUES.md R-B3; test `test_wheel_slip_is_reported_as_stuck`).
+
+### F-1 status (2026-12-03, integration revision B run)
+
+Fixed in `firmware/core/src/motion.cpp` by the integration work (`integration/REPORT.md`, cpp-4).
+WHEEL_MOVE phase 0 now brakes a straight speed, or a turn the other way, at the brake rate first and
+counts none of it as turn; phase 1 does the same for a reverse run and a turn still running. Then the
+new motion speeds up at 600 mm/s2. Regression tests: `firmware/tests/test_integration.cpp`
+(`integ_opposite_turn_brakes_first_then_turns`, `integ_straight_superseded_by_turn_or_reversal`);
+all fail on the old code. The differential scenario `b_opposite_turn_supersedes` agrees on both
+controllers. The virtual controller had the mirror fault for a turn replaced by a straight move
+(py-5), fixed in `risha_brain/virtual_mcu/core.py` with
+`tests/test_virtual_mcu.py::test_turn_replaced_by_straight_move_keeps_both_wheel_rules`.

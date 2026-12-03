@@ -278,6 +278,7 @@ class RawClient:
                 self.hb_gap_max_ms = max(getattr(self, "hb_gap_max_ms", 0.0), (now - last) * 1000.0)
             last = now
             self.write(codec.encode("HEARTBEAT", {"seq": self.next_seq(True)}))
+            self.last_hb = (self.now(), self.last_state["t_ms"] if self.last_state else None)
             nxt += CONSTANTS["heartbeat_period_ms"] / 1000.0
             await asyncio.sleep(max(0.0, nxt - loop.time()))
 
@@ -289,6 +290,13 @@ class RawClient:
              "servo_temp_C": CONSTANTS["sim_default_servo_temp_C"], "pitch_err_cdeg": 0, "roll_err_cdeg": 0}
         f.update(kw)
         return await self.cmd("SIM_INPUT", **f)
+
+    def mark_last_heartbeat(self, label: str):
+        """Note a heartbeat stop at the time the LAST heartbeat was sent (wall time and the controller's
+        clock then). The link-loss timer runs from that heartbeat (11.1), so a mark taken when the
+        heartbeat task is cancelled would add the client's own heartbeat phase (0 to 50 ms)."""
+        wall, st = getattr(self, "last_hb", (self.now(), None))
+        self.marks.append((wall, label, st))
 
     def mark(self, label: str):
         """Note a stimulus: wall time and the controller's clock (last STATE t_ms)."""

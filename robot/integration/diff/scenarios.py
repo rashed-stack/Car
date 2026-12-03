@@ -374,8 +374,8 @@ async def hb_loss(c):
     await asyncio.sleep(1.0)
     k.cancel()
     c.stop_heartbeat()
-    t_last_hb = c.now()
-    c.mark("hb_stopped")
+    t_last_hb = c.last_hb[0]                  # the link-loss timer runs from the last heartbeat sent
+    c.mark_last_heartbeat("hb_stopped")
     # keep sending commands: they must not keep the link alive (S8)
     for _ in range(3):
         await c.send("GET_STATUS", quiet=True)

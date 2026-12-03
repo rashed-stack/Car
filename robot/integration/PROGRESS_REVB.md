@@ -36,3 +36,18 @@ Scratch: /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scrat
   C++ 20 runs: last heartbeat -> STATUS shows SIT + MOTOR_ENABLE low: min 1403.8 / median 1408.8 /
   max 1409.1 ms (lower bounds 1388.9 / 1393.95 / 1394.2). py 5 runs: 1385.5 / 1389.6 / 1392.6. Limit 1500.
   Output: $WORK/brain_lost.json, brain_lost_py.json.
+- 1 (full). run_all.sh (pipefail added: before, `| tail` hid failures) at 22:07-22:43: build, ctest 111/111,
+  smoke, quickstart, run_scenarios 21/21, brain 509, integ 20/20 cpp + 20/20 py, diff 71/71 agree, 0 known,
+  0 retries. The script was killed after the diff (another builder's process cleanup, not ours); the
+  brain_lost step was rerun alone: 1400.8 / 1408.5 / 1413.5 ms (lower 1386.0 / 1391.6 / 1395.8).
+- Mutation check: firmware copy with cpp-3/cpp-4 undone -> all 3 integ tests fail (each variant).
+  $WORK/firmware_mutation_check.txt
+- 4. e2e: 7/7 pass on C++ (stop, model_lost, edge, pull_plug, go_knock, turn_edge, look_outside),
+  e2e/run_e2e_revb.py adds the 2 new ones. look_outside first pass: 2nd look REFUSED by the spine
+  (brain clamp used the present H3, the spine the end target of a running head roll; 8.12 C14 step 2).
+  FIX py-6 in brain body.py (_joint_goals) + tests/test_body.py::test_look_clamp_counts_a_head_roll_still_running
+  (fails on old code: ERR_OUT_OF_ENVELOPE h2_high). Brain pytest 510. Rerun look_outside: pass, H1 148.
+  Spend USD 0.0065 total.
+- 5 (partial). PROTOCOL_ISSUES (I-1..I-8 decided, I-9, I-10 new), SPEC_ISSUES.md (new), diff/RESULTS.md,
+  results.json, last_run.txt, brain FIRMWARE_FINDINGS F-1 status, brain + firmware VERIFICATION notes.
+- Next: full run_all again (brain change), then REPORT.md, VERIFICATION.md, README.md.

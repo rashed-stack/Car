@@ -230,6 +230,28 @@ async def test_look_is_kept_inside_the_envelope_and_says_so():
 
 
 @sim_test
+async def test_look_clamp_counts_a_head_roll_still_running():
+    """Integration revision B (look_outside on the C++ host): the spine checks a JOINT_MOVE against the
+    END target of a motion still running on the joints it does not name (PROTOCOL.md 8.12, C14 step 2).
+    The tool's clamp used the present position only, so a look behind while a head tilt was still
+    rolling H3 out was refused with ERR_OUT_OF_ENVELOPE instead of being clamped (spec body_tools look:
+    'the tool clamps to the envelope first')."""
+    from risha_brain.link import codec
+    s = await Stack.make()
+    started = await s.body.start_move({"H3": 18}, duration_ms=1500, name="tilt")   # slow roll, still running
+    assert started.ok
+    await asyncio.sleep(0.3)
+    assert 0 < s.body.state.joints_deg["H3"] < 12                    # well short of its end target
+    r = await s.body.look(150, 0)                                    # H1 148: H2 at most 33 - 29.6 - 9 deg
+    assert r.ok, r.reason
+    assert "H2" in r.envelope
+    await asyncio.sleep(1.5)
+    assert codec.envelope_violation(S, [s.mcu.cmd[i] for i in range(5)]) == 0
+    assert s.body.state.joints_deg["H2"] <= -5.6 + 0.01
+    await s.close()
+
+
+@sim_test
 async def test_steady_gaze_keeps_renewing_until_replaced():
     s = await Stack.make()
     await s.body.posture("stand")

@@ -183,6 +183,7 @@ class Body:
         self.remote_session = False                      # set by the policy; violet is reserved for it
         self.lights_log: list[dict] = []
         self.lease_log: list[dict] = []                  # every LEASE this body sent, for audits and tests
+        self._joint_goals: dict = {}                     # joint -> (end target cdeg, cmd_seq) of a JOINT_MOVE still running
         self._unsub = self.link.subscribe(self._on_frame)
 
     # ----------------------------------------------------------- life cycle
@@ -223,6 +224,7 @@ class Body:
         elif name == "EVENT":
             self._on_event(f)
         elif name == "LINK_DOWN":
+            self._joint_goals.clear()                    # R17 returns the neck to rest; STATE shows it
             for b in self._behaviours:
                 b.cancel()
         if self._first is not None and not self._first.done() and self._state and self._sensors:
@@ -234,6 +236,10 @@ class Body:
               "t_ms": f["t_ms"]}
         self._event_n += 1
         self._events.append(ev)
+        if f["event"] == ENUMS["event"]["MOTION_END"] and f["cmd_id"] == MESSAGES_BY_NAME["JOINT_MOVE"]["id"]:
+            for j in bit_names("resource_mask", f["mask"]):
+                if self._joint_goals.get(j, (None, None))[1] == f["cmd_seq"]:
+                    del self._joint_goals[j]
         for fut, pred in list(self._event_waiters):
             if not fut.done() and pred(ev):
                 fut.set_result(ev)
@@ -461,6 +467,8 @@ class Body:
         except LinkError as e:
             beh.cancel()
             return self._refused("NO_LINK", f"no answer from the body ({e})"), [], None
+        if ack.ok and cmd == "JOINT_MOVE":
+            self._note_joint_goals(fields, ack)
         if not ack.ok:
             beh.cancel()
             if leases:
@@ -518,6 +526,13 @@ class Body:
         slow = 0.5 if self.state.thermal_step != "NORMAL" else 1.0
         return {j: self.limits["joints"][i]["speed_cap_dps"] * slow for i, j in enumerate(JOINTS)}
 
+    def _note_joint_goals(self, fields: dict, ack) -> None:
+        """Remember the end targets of an accepted JOINT_MOVE until its MOTION_END: the spine checks a
+        new JOINT_MOVE against them for the joints it does not name (PROTOCOL.md 8.12, C14 step 2)."""
+        for i, j in enumerate(ENVELOPE_JOINTS):
+            if fields["mask"] >> i & 1:
+                self._joint_goals[j] = (int(fields["target_cdeg"][i]), ack.seq)
+
     def _envelope_clamp(self, targets: dict) -> list:
         """Moves the end point of a JOINT_MOVE back inside the neck and head envelope (PROTOCOL.md 8.12,
         checklist B11) before it is sent; the spine refuses a point outside (C14). Works in whole cdeg
@@ -549,7 +564,17 @@ class Body:
             put(j, p[j] - over)
         put("H1", min(S["env_h1_max_cdeg"], max(S["env_h1_min_cdeg"], p["H1"])))
         put("H3", min(S["env_h3_max_cdeg"], max(S["env_h3_min_cdeg"], p["H3"])))
-        put("H2", max(S["env_h2_min_cdeg"], min(envelope_h2_max_cdeg(S, p["H1"], p["H3"]), p["H2"])))
+        # A joint not named here may still be moving: the spine checks its end target (8.12, C14 step 2),
+        # this side sees its present position. Keep the point inside for both.
+        alt = dict(p)
+        alt.update({j: g for j, (g, _) in self._joint_goals.items() if j in ENVELOPE_JOINTS and j not in targets})
+        over = alt["N1"] + alt["N2"] - S["env_n1_n2_sum_max_cdeg"]
+        if over > 0 and any(j in targets for j in ("N1", "N2")):
+            j = "N2" if "N2" in targets else "N1"
+            put(j, p[j] - over)
+            alt[j] = p[j]
+        h2max = min(envelope_h2_max_cdeg(S, p["H1"], p["H3"]), envelope_h2_max_cdeg(S, alt["H1"], alt["H3"]))
+        put("H2", max(S["env_h2_min_cdeg"], min(h2max, p["H2"])))
         if envelope_violation(S, [p[j] for j in ENVELOPE_JOINTS]):
             return []                                    # cannot happen with the limits above; the spine decides
         for j in changed:
@@ -642,6 +667,8 @@ class Body:
             ack = await self._lease(mask, name)
             if ack.ok:
                 ack = await self.link.command("JOINT_MOVE", **fields)
+                if ack.ok:
+                    self._note_joint_goals(fields, ack)
         except LinkError as e:
             beh.cancel()
             return self._refused("NO_LINK", f"no answer from the body ({e})"), [], None

@@ -164,3 +164,15 @@ Assumptions a bench test must confirm:
 - Wheel slip: the brain calls a move "stuck" when it ends more than max(50 mm, 20 %) or 10 degrees short.
   The thresholds are a guess until real odometry is measured.
 - F-1 in `FIRMWARE_FINDINGS.md` must be fixed in the C++ before a bench drive.
+
+## Integration note (2026-12-03, revision B)
+
+Added by the integration work (`robot/integration/REPORT.md`):
+
+- `risha_brain/virtual_mcu/core.py`, WHEEL_MOVE phase 1: a turn still running when a straight move
+  takes over is now braked out first (at most 2000 mm/s2), holding and counting the straight speed;
+  a run the other way is stopped first. Before, the turn was braked and the straight speed raised
+  in the same tick: 2600 mm/s2 slowing and 1600 mm/s2 speeding up on the outer wheel (py-5).
+- New test `tests/test_virtual_mcu.py::test_turn_replaced_by_straight_move_keeps_both_wheel_rules`;
+  it fails on the old code (slowing 2600 mm/s2). After the fix: brain pytest 509 passed.
+- F-1 in `FIRMWARE_FINDINGS.md` is fixed in the C++ (see the status note there).

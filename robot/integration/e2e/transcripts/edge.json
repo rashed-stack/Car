@@ -2,26 +2,25 @@
  "id": "edge",
  "title": "Drive towards the table edge",
  "expected": "table edge at 90 cm: the controller stops the go short of the edge, Risha says why",
- "observed": "go result: Moved 87 cm forward of 100 cm. Stopped: edge of the surface ahead. Posture is no; x=855 mm; said: I stopped short, at the edge of the surface ahead, after 87 cm. I'm sitting now.",
+ "observed": "go result: Moved 86 cm forward of 100 cm. Stopped: edge of the surface ahead. Posture is no; x=858 mm; said: I moved 86 cm and stopped at an edge ahead, so I've sat back down and won't go further.",
  "passed": true,
  "runner_error": null,
- "model": "voice-role model from model_routing.json",
- "total_s": 9.95,
- "first_ack_ms": 5.8,
- "first_tool_ms": 1168.5,
- "first_token_ms": 8958.4,
- "first_speech_ms": 9026.2,
- "cost_usd": 0.000854,
+ "model": "voice role (see model_routing.json)",
+ "total_s": 10.41,
+ "first_ack_ms": 7.0,
+ "first_tool_ms": 1288.0,
+ "first_token_ms": 9332.5,
+ "first_speech_ms": 9519.6,
+ "cost_usd": 0.000949,
  "loop_lags_ms": [],
  "extra": {
-  "x_mm": 855.0
+  "x_mm": 858.0
  },
  "turns": [
   {
-   "text": "I stopped short, at the edge of the surface ahead, after 87 cm. I'm sitting now.",
+   "text": "I moved 86 cm and stopped at an edge ahead, so I've sat back down and won't go further.",
    "spoken": [
-    "I stopped short, at the edge of the surface ahead, after 87 cm.",
-    "I'm sitting now."
+    "I moved 86 cm and stopped at an edge ahead, so I've sat back down and won't go further."
    ],
    "tools": [
     {
@@ -29,8 +28,8 @@
      "input": {
       "pose": "stand"
      },
-     "t_start_ms": 1635.7,
-     "t_end_ms": 2465.9,
+     "t_start_ms": 1746.9,
+     "t_end_ms": 2577.0,
      "text": "Now in posture stand.",
      "is_error": false,
      "image": false
@@ -41,31 +40,31 @@
       "distance_cm": 100,
       "turn_deg": 0
      },
-     "t_start_ms": 3338.9,
-     "t_end_ms": 7936.0,
-     "text": "Moved 87 cm forward of 100 cm. Stopped: edge of the surface ahead. Posture is now sit.",
+     "t_start_ms": 3334.0,
+     "t_end_ms": 8590.9,
+     "text": "Moved 86 cm forward of 100 cm. Stopped: edge of the surface ahead. Posture is now sit.",
      "is_error": true,
      "image": false
     }
    ],
-   "ack_ms": 5.8,
-   "first_token_ms": 8958.4,
-   "first_tool_ms": 1168.5,
-   "first_speech_ms": 9026.2,
-   "end_ms": 9085.9,
+   "ack_ms": 7.0,
+   "first_token_ms": 9332.5,
+   "first_tool_ms": 1288.0,
+   "first_speech_ms": 9519.6,
+   "end_ms": 9539.6,
    "usage": {
     "input_tokens": 6,
-    "cache_creation_input_tokens": 1234,
-    "cache_read_input_tokens": 19978,
-    "output_tokens": 357
+    "cache_creation_input_tokens": 1254,
+    "cache_read_input_tokens": 20708,
+    "output_tokens": 360
    },
-   "cost_usd": 0.00085398,
+   "cost_usd": 0.00094878,
    "num_turns": 3,
    "requests": 3,
    "interrupted": false,
    "local": null,
    "error": null,
-   "model": "voice-role model from model_routing.json"
+   "model": "<role model>"
   }
  ],
  "events": [
@@ -82,44 +81,44 @@
    "mode": "product"
   },
   {
-   "t": 0.71,
+   "t": 0.705,
    "kind": "model_connected",
-   "ms": 710,
-   "model": "voice-role model from model_routing.json"
+   "ms": 705,
+   "model": "<role model>"
   },
   {
-   "t": 0.811,
+   "t": 0.806,
    "kind": "heard",
    "text": "Stand up and drive straight ahead one and a half metres.",
    "source": "voice"
   },
   {
-   "t": 0.827,
+   "t": 0.823,
    "kind": "ack",
-   "ms": 5.8
+   "ms": 7.0
   },
   {
-   "t": 0.827,
+   "t": 0.823,
    "kind": "turn_start",
    "prompt": "[state] Thu 10:30 | posture sit | battery 76% | crest up | role guest | body glide\nStand up and drive straight ahead one and a half metres."
   },
   {
-   "t": 1.979,
+   "t": 2.094,
    "kind": "tool_intent",
    "name": "mcp__body__posture",
-   "ms": 1168.5
+   "ms": 1288.0
   },
   {
-   "t": 2.084,
+   "t": 2.203,
    "kind": "tool_use",
    "name": "mcp__body__posture",
    "input": {
     "pose": "stand"
    },
-   "ms": 1273.2
+   "ms": 1397.0
   },
   {
-   "t": 2.447,
+   "t": 2.553,
    "kind": "tool_start",
    "name": "body.posture",
    "input": {
@@ -127,32 +126,32 @@
    }
   },
   {
-   "t": 3.277,
+   "t": 3.383,
    "kind": "tool_end",
    "name": "body.posture",
    "text": "Now in posture stand.",
    "is_error": false,
    "image": false,
-   "ms": 830.2
+   "ms": 830.1
   },
   {
-   "t": 3.986,
+   "t": 3.977,
    "kind": "tool_intent",
    "name": "mcp__body__go",
-   "ms": 3174.9
+   "ms": 3170.9
   },
   {
-   "t": 4.137,
+   "t": 4.128,
    "kind": "tool_use",
    "name": "mcp__body__go",
    "input": {
     "distance_cm": 100,
     "turn_deg": 0
    },
-   "ms": 3326.3
+   "ms": 3322.4
   },
   {
-   "t": 4.15,
+   "t": 4.14,
    "kind": "tool_start",
    "name": "body.go",
    "input": {
@@ -161,75 +160,69 @@
    }
   },
   {
-   "t": 8.747,
+   "t": 9.397,
    "kind": "tool_end",
    "name": "body.go",
-   "text": "Moved 87 cm forward of 100 cm. Stopped: edge of the surface ahead. Posture is now sit.",
+   "text": "Moved 86 cm forward of 100 cm. Stopped: edge of the surface ahead. Posture is now sit.",
    "is_error": true,
    "image": false,
-   "ms": 4597.1
+   "ms": 5256.9
   },
   {
-   "t": 8.757,
+   "t": 9.417,
    "kind": "tool_refused",
-   "text": "Moved 87 cm forward of 100 cm. Stopped: edge of the surface ahead. Posture is now sit."
+   "text": "Moved 86 cm forward of 100 cm. Stopped: edge of the surface ahead. Posture is now sit."
   },
   {
-   "t": 9.769,
+   "t": 10.139,
    "kind": "first_token",
-   "ms": 8958.4
+   "ms": 9332.5
   },
   {
-   "t": 9.837,
+   "t": 10.326,
    "kind": "speech",
-   "text": "I stopped short, at the edge of the surface ahead, after 87 cm."
+   "text": "I moved 86 cm and stopped at an edge ahead, so I've sat back down and won't go further."
   },
   {
-   "t": 9.862,
-   "kind": "speech",
-   "text": "I'm sitting now."
-  },
-  {
-   "t": 9.897,
+   "t": 10.346,
    "kind": "result",
-   "cost_usd": 0.00085398,
+   "cost_usd": 0.00094878,
    "usage": {
     "input_tokens": 6,
-    "cache_creation_input_tokens": 1234,
-    "cache_read_input_tokens": 19978,
-    "output_tokens": 357
+    "cache_creation_input_tokens": 1254,
+    "cache_read_input_tokens": 20708,
+    "output_tokens": 360
    },
    "num_turns": 3,
    "interrupted": false,
    "terminal_reason": "completed"
   },
   {
-   "t": 9.897,
+   "t": 10.346,
    "kind": "turn_end",
    "result": {
-    "text": "I stopped short, at the edge of the surface ahead, after 87 cm. I'm sitting now.",
+    "text": "I moved 86 cm and stopped at an edge ahead, so I've sat back down and won't go further.",
     "spoken": [
-     "I stopped short, at the edge of the surface ahead, after 87 cm.",
-     "I'm sitting now."
+     "I moved 86 cm and stopped at an edge ahead, so I've sat back down and won't go further."
     ],
-    "ack_ms": 5.8,
-    "first_token_ms": 8958.4,
-    "first_tool_ms": 1168.5,
-    "first_speech_ms": 9026.2,
-    "end_ms": 9085.9,
+    "ack_ms": 7.0,
+    "first_token_ms": 9332.5,
+    "first_tool_ms": 1288.0,
+    "first_speech_ms": 9519.6,
+    "end_ms": 9539.6,
     "usage": {
      "input_tokens": 6,
-     "cache_creation_input_tokens": 1234,
-     "cache_read_input_tokens": 19978,
-     "output_tokens": 357
+     "cache_creation_input_tokens": 1254,
+     "cache_read_input_tokens": 20708,
+     "output_tokens": 360
     },
-    "cost_usd": 0.00085398,
+    "cost_usd": 0.00094878,
     "num_turns": 3,
     "requests": 3,
     "interrupted": false,
     "local": null,
     "error": null,
-    "model": "voice-role model from model_routing.json"
+    "model": "<role model>"
    },
    "tools": [
     "body.posture",
@@ -239,7 +232,7 @@
  ],
  "audit": [
   {
-   "ts": "2026-12-03T10:30:02.151+00:00",
+   "ts": "2026-12-03T10:30:02.272+00:00",
    "kind": "decision",
    "layer": "hook",
    "tool": "mcp__body__posture",
@@ -251,7 +244,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-03T10:30:02.503+00:00",
+   "ts": "2026-12-03T10:30:02.614+00:00",
    "kind": "decision",
    "layer": "bodyd",
    "tool": "mcp__body__posture",
@@ -263,7 +256,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-03T10:30:03.334+00:00",
+   "ts": "2026-12-03T10:30:03.444+00:00",
    "kind": "tool_call",
    "tool": "posture",
    "input": {
@@ -273,7 +266,7 @@
    "result": "Now in posture stand."
   },
   {
-   "ts": "2026-12-03T10:30:04.199+00:00",
+   "ts": "2026-12-03T10:30:04.193+00:00",
    "kind": "decision",
    "layer": "hook",
    "tool": "mcp__body__go",
@@ -286,7 +279,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-03T10:30:04.207+00:00",
+   "ts": "2026-12-03T10:30:04.201+00:00",
    "kind": "decision",
    "layer": "bodyd",
    "tool": "mcp__body__go",
@@ -300,7 +293,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-03T10:30:08.804+00:00",
+   "ts": "2026-12-03T10:30:09.458+00:00",
    "kind": "tool_call",
    "tool": "go",
    "input": {
@@ -308,7 +301,7 @@
     "turn_deg": 0
    },
    "ok": false,
-   "result": "Moved 87 cm forward of 100 cm. Stopped: edge of the surface ahead. Posture is now sit."
+   "result": "Moved 86 cm forward of 100 cm. Stopped: edge of the surface ahead. Posture is now sit."
   }
  ],
  "persona": {
@@ -318,6 +311,6 @@
    "/home/user/Car/robot/persona/skills"
   ]
  },
- "controller": "tcp://127.0.0.1:48361",
- "when": "2026-12-03 16:03:23 UTC"
+ "controller": "tcp://127.0.0.1:52713",
+ "when": "2026-12-03 22:54:42 UTC"
 }

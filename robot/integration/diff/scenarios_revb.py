@@ -228,7 +228,7 @@ async def b_preen_left(c):
 async def b_preen_right(c):
     ck, i, obs = await _owned(c, "PREEN_RIGHT", from_stand=True)
     c.stop_heartbeat()
-    c.mark("hb_stopped")
+    c.mark_last_heartbeat("hb_stopped")
     await asyncio.sleep(1.0)
     polls = []
     for _ in range(3):
