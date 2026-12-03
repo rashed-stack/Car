@@ -9,8 +9,8 @@ the protocol package: another team owns it.
 ("Rulings on the integration questions I-1 to I-8") settles each one, and the sections named in
 each entry below now carry the rule. Both controllers follow every ruling: the differential test has
 one scenario per ruling (`diff/scenarios_revb.py`, `i1_*` to `i8_*`), each with protocol checks run
-on each side, and its table of known differences (`KNOWN` in `diff/run_diff.py`) is now empty.
-I-9 and I-10 are new, found in this run; they are open.
+on each side, and its table of known differences (`KNOWN` in `diff/run_diff.py`) holds only I-11 (below).
+I-9, I-10 and I-11 are new, found in this run; they are open.
 
 The text under each decided entry is the original finding (protocol 1.0), kept for the record.
 
@@ -184,6 +184,25 @@ The text under each decided entry is the original finding (protocol 1.0), kept f
   The differential test checks the next tick on both sides (`i4_travel_cap_at_standstill`).
 - **Proposal**: say that `wheel_v_mm_s` is the measured speed at the start of the tick, and that "at
   rest" for MOTION_END is judged on the commanded speed.
+
+## I-11 (new, open) In which tick a SIM_INPUT takes effect in the host build
+
+- **Text**: section 18 item 6 says SIM_INPUT "replaces all simulated inputs at once"; item 4a says
+  cliff readings and depth frames come in every tick whose `t_ms` is a multiple of 10. It does not
+  say whether a SIM_INPUT that arrives between two ticks is seen by the next tick's readings.
+- **C++**: the tick reads the simulated inputs first and handles received commands after, so a
+  SIM_INPUT is seen from the tick after the one that handled it.
+- **Virtual**: applies SIM_INPUT on receipt, so the next tick sees it.
+- **Effect**: with readings only every 10 ms, a cliff or no-floor stimulus is sometimes judged one
+  10 ms sample later on the C++ side. Measured over 10 repeats of `b_no_floor_bow_while_driving`
+  and `b_cliff_two_readings`: reflex 15 to 25 ms after the stimulus on the virtual controller, 20
+  to 25 ms on the C++ one; seated with motors off 1330 to 1340 vs 1350 ms. In one full run in four
+  the seated time differed by 30 ms (1330 vs 1360), over the 25 ms tolerance of the differential
+  test. Both sides meet every protocol rule (the reflex within the 45 ms edge-to-brake budget).
+- **Classification**: the differential test reports a reaction-time gap of 26 to 35 ms as "known:
+  I-11" (25 ms plus one 10 ms sample); anything larger is still unexplained.
+- **Proposal**: say in section 18 that a SIM_INPUT takes effect at the next tick that reads inputs
+  (the virtual controller's reading), so that both host builds sample the same values.
 
 ## Smaller timing differences, inside what the protocol allows (not protocol issues)
 

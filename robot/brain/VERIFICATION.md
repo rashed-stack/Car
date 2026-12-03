@@ -174,5 +174,14 @@ Added by the integration work (`robot/integration/REPORT.md`):
   a run the other way is stopped first. Before, the turn was braked and the straight speed raised
   in the same tick: 2600 mm/s2 slowing and 1600 mm/s2 speeding up on the outer wheel (py-5).
 - New test `tests/test_virtual_mcu.py::test_turn_replaced_by_straight_move_keeps_both_wheel_rules`;
-  it fails on the old code (slowing 2600 mm/s2). After the fix: brain pytest 509 passed.
+  it fails on the old code (a wheel slowing at 2500 to 2600 mm/s2).
+- `risha_brain/body/body.py` (py-6, found by the paid run `look_outside` on the C++ host): the
+  envelope clamp used only the present joint positions, but the spine checks a JOINT_MOVE against
+  the end targets of moves still running (PROTOCOL.md 8.12, C14 step 2). A look behind sent while
+  the acknowledgement head tilt was still rolling H3 was refused (ERR_OUT_OF_ENVELOPE, H2_HIGH)
+  instead of clamped. The Body now remembers the end targets of its own accepted JOINT_MOVEs until
+  their MOTION_END (matched by cmd_seq; cleared on LINK_DOWN) and keeps the clamped point inside for
+  both. New test `tests/test_body.py::test_look_clamp_counts_a_head_roll_still_running`; it fails on
+  the old code.
+- Brain pytest after both: 510 passed.
 - F-1 in `FIRMWARE_FINDINGS.md` is fixed in the C++ (see the status note there).

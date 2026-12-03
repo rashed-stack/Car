@@ -24,6 +24,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import sys
 import time
 
@@ -199,13 +200,27 @@ KNOWN: list = [
     # and the 44 revision A scenarios agree without any entry here. py-4 was fixed by the brain
     # builder. T-1 (turn end) and T-2 (tuck timing) no longer cross the tolerances. An entry is added
     # here only with a reason PROTOCOL.md allows, and is listed in REPORT.md.
+    #
+    # I-11 (PROTOCOL_ISSUES.md): section 18 does not say in which tick a SIM_INPUT takes effect. The
+    # virtual controller applies it on receipt, the C++ host build in the tick after it is read, and
+    # both sample cliff and depth readings only every 10 ms. So a sensor stimulus can be seen one
+    # 10 ms sample later on one side, and a reaction time measured from STATE frames (10 ms apart)
+    # can then differ by up to 25 + 10 = 35 ms. Only that window is accepted, and it is reported as
+    # "known: I-11", never as agreement.
+    (None, "reaction ", "I-11", lambda x: 25 < _reaction_gap(x) <= 35),
 ]
+
+
+def _reaction_gap(text: str) -> float:
+    m = re.search(r"py=(-?\d+) ms cpp=(-?\d+) ms", text)
+    return abs(int(m.group(1)) - int(m.group(2))) if m else float("inf")
 
 
 def classify(name: str, diffs: list[str]) -> tuple[str, list[str]]:
     tags, unknown = [], []
     for x in diffs:
-        t = next((tag for sc, pre, tag in KNOWN if (sc is None or sc == name) and x.startswith(pre)), None)
+        t = next((k[2] for k in KNOWN if (k[0] is None or k[0] == name) and x.startswith(k[1])
+                  and (len(k) < 4 or k[3](x))), None)
         if t is None:
             unknown.append(x)
         elif t not in tags:

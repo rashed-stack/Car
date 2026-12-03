@@ -6,7 +6,7 @@ against the firmware's host build `risha_mcu_host`. Nothing here runs on hardwar
 ## One command
 
 ```
-robot/integration/run_all.sh                # build and every free check, about 17 minutes
+robot/integration/run_all.sh                # build and every free check, about 15 minutes
 robot/integration/run_all.sh --with-model   # also the paid end-to-end runs with the real model
 ```
 
@@ -34,14 +34,14 @@ requirements).
 | `harness/rig.py` | starts a controller (`cpp` = risha_mcu_host, `py` = the brain's virtual controller over TCP) on a free port; `RawClient`, a protocol client with its own heartbeat and no retries that records every frame |
 | `harness/scen.py` | scenario helpers (lease keeper, stand, go) and `summarize()`: state sequence, events, final pose, reaction times |
 | `tests/` | pytest: the brain's real Body, Policy and ToolBox against the C++ host (20 tests). `RISHA_INTEGRATION_CONTROLLER=py` runs them on the virtual controller |
-| `diff/scenarios.py`, `diff/scenarios_revb.py`, `diff/run_diff.py` | differential test: 71 scenarios (27 for revision B and the rulings I-1 to I-8) on both controllers, compared with stated tolerances, plus protocol checks (braking, speeding up, caps, each scenario's `checks`) on each side; the table of known differences `KNOWN` is empty |
+| `diff/scenarios.py`, `diff/scenarios_revb.py`, `diff/run_diff.py` | differential test: 71 scenarios (27 for revision B and the rulings I-1 to I-8) on both controllers, compared with stated tolerances, plus protocol checks (braking, speeding up, caps, each scenario's `checks`) on each side; the table of known differences `KNOWN` holds only I-11 |
 | `diff/RESULTS.md`, `diff/results.json`, `diff/last_run.txt` | output of the last full differential run |
 | `e2e/run_e2e_cpp.py`, `e2e/run_e2e_revb.py` | paid: the brain app's motion and failure scenarios with the real model, a fresh C++ host per scenario; `run_e2e_revb.py` adds `turn_edge` and `look_outside` |
 | `e2e/REPORT.md`, `e2e/transcripts/` | output of the paid run |
 | `tools/quickstart_url.py` | the brain quickstart against any controller URL |
 | `tools/brain_lost.py` | brain lost through the whole stack: last heartbeat to seated with the motors off, N runs |
 | `REPORT.md` | results, per-scenario table, every difference and fix |
-| `PROTOCOL_ISSUES.md` | protocol questions: I-1 to I-8 (decided by PROTOCOL.md section 19), I-9 and I-10 (new, open) |
+| `PROTOCOL_ISSUES.md` | protocol questions: I-1 to I-8 (decided by PROTOCOL.md section 19), I-9 to I-11 (new, open) |
 | `SPEC_ISSUES.md` | spec questions and the reading taken (revision B) |
 | `VERIFICATION.md` | exact commands and their output |
 | `PROGRESS.md`, `PROGRESS_REVB.md` | work logs for resuming an interrupted run (revision A, revision B) |

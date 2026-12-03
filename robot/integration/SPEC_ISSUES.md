@@ -20,8 +20,9 @@ open, so none needed marking as resolved.
   detected (100 ms later). The budget total (1283 ms) leaves out the 100 ms detection.
 - **Reading taken (the safer one)**: from the last heartbeat. The whole-stack test
   (`tools/brain_lost.py`) times from the moment the brain sent its last heartbeat to the first
-  STATUS that shows the robot seated with MOTOR_ENABLE low. Measured: at most 1409.1 ms in 20 runs
-  on the C++ host, so it passes under either reading (91 ms of margin under the stricter one).
+  STATUS that shows the robot seated with MOTOR_ENABLE low. Measured in the final run: at most
+  1412.1 ms in 20 runs on the C++ host, so it passes under either reading (87.9 ms of margin under
+  the stricter one).
 - **Proposal**: write "1.5 s from the last heartbeat (detection 100 ms + budget 1283 ms = 1383 ms)".
 
 ### SI-B2 The `look` tool's argument ranges are wider than the head envelope

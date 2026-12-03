@@ -6,14 +6,14 @@ Revision B (protocol 2.0) works end to end in simulation. The brain (`robot/brai
 controller firmware (`robot/firmware`, host build `risha_mcu_host`) agree with each other and with
 PROTOCOL.md on every check that ran.
 
-- **Everything free, in one command** (`run_all.sh`): {RUNALL_VERDICT}
-- **Differential test**: 71 scenarios on both controllers. **71 agree exactly. 0 known differences
-  (before: 37 known). 0 unexplained.** 27 scenarios are new, one or more for each revision B
+- **Everything free, in one command** (`run_all.sh`): **ALL PASSED** (10 steps: build, firmware tests, smoke test, quickstart, protocol scenarios, brain tests, integration tests on both controllers, differential test, brain-lost timing).
+- **Differential test**: 71 scenarios on both controllers. **71 agree exactly. 0 known differences. 0 unexplained.** (revision A: 7 exact,
+  37 known, 0 unexplained). 27 scenarios are new, one or more for each revision B
   behaviour and one for each ruling I-1 to I-8. They also carry 124 protocol checks that each side
   must pass on its own: all 248 passed.
 - **Brain lost, whole stack, 20 runs from TALL at 250 mm/s**: from the brain's last heartbeat to
-  seated with the motors off took {BL_MIN} / {BL_MED} / {BL_MAX} ms (min / median / max). The
-  limit is 1500 ms. The worst run left {BL_MARGIN} ms of margin.
+  seated with the motors off took 1403.8 / 1408.7 / 1412.1 ms (min / median / max). The
+  limit is 1500 ms. The worst run left 87.9 ms of margin.
 - **Real model on the real controller code**: 7 of 7 scenarios passed on the C++ host (the 5 earlier
   ones plus "turn around beside an edge" and "look somewhere outside the safe range"). Total model
   spend for this task: USD 0.0065 (limit USD 0.30).
@@ -27,8 +27,8 @@ Four real deviations turned up and were fixed. Each fix has a test that fails on
 | py-5 | brain, virtual controller | A straight move that took over a turn braked at 2600 mm/s2 (rule: 2000) and sped up at 1600 mm/s2 | 8.1, 8.5 |
 | py-6 | brain, Body | The look tool's safe-range clamp ignored a head roll still running. The controller refused the look instead of the brain clamping it | spec `look`, 8.12 |
 
-I-1 to I-8 are all decided by PROTOCOL.md section 19. Both controllers follow every ruling. Two new
-open questions are recorded (I-9, I-10) in [PROTOCOL_ISSUES.md](PROTOCOL_ISSUES.md), and two spec
+I-1 to I-8 are all decided by PROTOCOL.md section 19. Both controllers follow every ruling. Three new
+open questions are recorded (I-9 to I-11) in [PROTOCOL_ISSUES.md](PROTOCOL_ISSUES.md), and two spec
 questions in [SPEC_ISSUES.md](SPEC_ISSUES.md). The protocol and design packages were not edited.
 
 **Nothing here ran on hardware.** The "C++ controller" is the firmware core compiled for Linux, with
@@ -46,11 +46,11 @@ time, so the controller cannot run faster than real time.
 | Host smoke test | `firmware/tools/host_smoke.py` | passed (HELLO 2.0, limits_crc32 0xCC2DDD83) |
 | Brain quickstart on the C++ host | `tools/quickstart_url.py` | passed: stand, turn 90 deg, go 40 cm, ends at (0, 400) mm, 90 deg |
 | Protocol scenarios on the C++ host | `firmware/tools/run_scenarios.py` | 21 of 21 passed |
-| Brain tests | `cd brain && python3 -m pytest` | {BRAIN_TESTS} |
+| Brain tests | `cd brain && python3 -m pytest` | 510 passed |
 | Integration tests on the C++ host | `python3 -m pytest` | 20 of 20 passed |
 | Same tests on the virtual controller | `RISHA_INTEGRATION_CONTROLLER=py python3 -m pytest` | 20 of 20 passed |
-| Differential test | `python3 diff/run_diff.py` | 71 of 71 agree exactly |
-| Brain lost, whole stack | `python3 tools/brain_lost.py --repeat 20` | max {BL_MAX} ms, limit 1500 ms |
+| Differential test | `python3 diff/run_diff.py` | 71 agree exactly, 0 known, 0 unexplained |
+| Brain lost, whole stack | `python3 tools/brain_lost.py --repeat 20` | max 1412.1 ms, limit 1500 ms |
 | Real model on the C++ host (paid) | `python3 e2e/run_e2e_cpp.py` | 7 of 7 passed, USD 0.0065 |
 
 `run_all.sh` runs every row except the paid one. The exact commands and their output are in
@@ -96,8 +96,11 @@ New in this revision, checked on each side on its own, in every scenario:
 A failed check counts as a difference even when both sides fail the same way. So these scenarios
 test both controllers against the protocol, not only against each other.
 
-The table of known differences (`KNOWN` in `run_diff.py`) is now empty. Every difference must be
-fixed or explained.
+The table of known differences (`KNOWN` in `run_diff.py`) had 9 tags in revision A. It now has one
+entry, I-11: a reaction time that differs by 26 to 35 ms after a simulated sensor input. Section 18
+does not say in which tick a SIM_INPUT takes effect, the two controllers take different readings,
+and sensors are read only every 10 ms, so one side can see a stimulus one reading later. Such a gap is
+reported as "known: I-11", never as agreement; a larger gap is still unexplained.
 
 ### Result
 
@@ -110,8 +113,13 @@ fixed or explained.
 | Protocol checks failed | (not checked) | 0 of 248 |
 
 The full table is in [diff/RESULTS.md](diff/RESULTS.md). The runner retries a scenario once if the
-test client's own heartbeat was late (80 ms or more), because other builders share this machine. No
-scenario needed it; the worst client heartbeat gap was 54 ms.
+test client's own heartbeat was late (80 ms or more), because other builders share this machine.
+In the final run no scenario needed it; the worst client heartbeat gap was 55 ms.
+
+Three full runs came before the final one. The first agreed on all 71. The second and third each
+had one timing difference, both now understood: a link-loss time that included the test client's
+own heartbeat phase (fixed in the test harness), and the sensor-input timing of I-11 (30 ms against
+the 25 ms tolerance). Ten repeats of the two sensor scenarios all agreed.
 
 ### The 27 new scenarios and what they show
 
@@ -160,6 +168,7 @@ over-current field in protocol 2.0 either. It is left to each package's own unit
 | scripts | several | Measurement faults in the test scripts: a timer racing the end of a run; a check that read the STATE of the same tick (see I-10); a link-loss time taken from when the test stopped its heartbeat task, not from its last heartbeat, which added the client's own 0 to 50 ms phase (seen once, `b_preen_right_from_stand_link_lost`, 50 vs 95 ms); and reactions timed from an earlier stimulus after a later one had happened, which measured the script's pacing | test scripts and `harness/` | Fixed in the scripts; no tolerance was widened |
 | I-3 | 32 of 44 before | C++ odometry moved about -15 mm per stand | ruled by I-3 | Now 0 on both sides (checked as a rule) |
 | I-1, I-4 to I-8, py-4 | see the revision A report | the earlier known differences | ruled by section 19 | Both sides now follow the rulings and agree |
+| I-11 | sensor scenarios, now and then | seated 1330 vs 1360 ms after a no-floor stimulus (one full run in four; not in the final run) | neither: section 18 does not say when a SIM_INPUT takes effect | Recorded as a new open question; reported as "known: I-11" when the gap is 26 to 35 ms |
 
 The old timing notes T-1 and T-2 (turn end, tuck end) did not show in this run: every reaction time
 agreed within 25 ms.
@@ -179,8 +188,8 @@ gives a lower bound.
 
 | | Min | Median | Max |
 |---|---|---|---|
-| Last heartbeat to seated, motors off (upper bound) | {BL_MIN} ms | {BL_MED} ms | {BL_MAX} ms |
-| Lower bound | {BL_LO_MIN} ms | {BL_LO_MED} ms | {BL_LO_MAX} ms |
+| Last heartbeat to seated, motors off (upper bound) | 1403.8 ms | 1408.7 ms | 1412.1 ms |
+| Lower bound | 1388.8 ms | 1393.4 ms | 1395.5 ms |
 | Controller declared the link lost (LINK_LOST `a`) | 100 ms | 100 ms | 100 ms |
 
 Limit: 1500 ms (spec `sit_budget_ms` deadline). Every run passed. The spec's own budget is 100 ms to
@@ -237,7 +246,7 @@ Each is backed by a test that fails on the code before it. Dated notes are appen
    scratch copy with both changes undone, all 3 fail, and each of the 3 variants in the third test
    fails too.
 
-**Brain** (pytest 509 at the start of this task, {BRAIN_N} now):
+**Brain** (pytest 509 at the start of this task, 510 now):
 
 1. `risha_brain/virtual_mcu/core.py`, WHEEL_MOVE phase 1: a turn still running is braked out first
    while the straight speed is held; a run the other way is stopped first (py-5). Test
@@ -267,16 +276,19 @@ exactly what the test sets. These must be checked on the real robot:
 - **Neck and head safe range**: sampled in CAD only. The neck rig must check that no collision hides
   between samples. The knock force (under 8 N held, 12 N impact) needs a force plate.
 - **Floor confirmation** with the real depth sensor: two frames, 300 mm of flat floor.
-- **Heartbeat gaps** on the Raspberry Pi with speech and vision running (here: at most 54 ms).
+- **Heartbeat gaps** on the Raspberry Pi with speech and vision running (here: at most 55 ms on
+  this shared machine).
 - **Stop-button latch** as a real edge interrupt.
 
 ## Not done
 
 - **Hardware**: nothing ran on hardware.
 - **Stall (R4)**: cannot be injected through SIM_INPUT, so it is not in the differential test.
-- {RUNALL_NOTDONE}
-- **I-9 and I-10**: new protocol questions, recorded, not decided (the protocol team owns them).
-  Both controllers already take the same reading.
+- **A green run_all.sh on the first try**: the final run (the fourth) passed every step. The second and
+  third each had one differential timing difference, explained in section 2 and in VERIFICATION.md.
+- **I-9, I-10 and I-11**: new protocol questions, recorded, not decided (the protocol team owns
+  them). For I-9 and I-10 both controllers already take the same reading. For I-11 they do not, and
+  neither side was changed: the protocol must say which reading is right first.
 - **Repeat runs of the differential test**: each scenario ran once per side in the final run.
 - **Other paid scenarios**: only the 7 motion and failure scenarios ran with the model on the C++
   host.

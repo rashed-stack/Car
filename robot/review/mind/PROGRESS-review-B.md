@@ -1,0 +1,2 @@
+- 2026-12-03 23:53 started; no robot/app package exists; private copy made at scratchpad/review-mind/brain/robot
+- 2026-12-03 23:55 baseline: 510 passed in 49 s (README says 508)
