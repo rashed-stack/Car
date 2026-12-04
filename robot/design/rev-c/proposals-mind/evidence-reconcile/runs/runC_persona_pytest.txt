@@ -1,0 +1,56 @@
+F..............FF..................                                      [100%]
+=================================== FAILURES ===================================
+____________________________ test_expressions_pass _____________________________
+
+    def test_expressions_pass():
+        r = run(["validate_expressions.py", "--quiet"])
+>       assert r.returncode == 0, r.stdout
+E       AssertionError: ERROR: state full_privacy: ends at N1=-40 deg but its pose_ref is the spine-owned pose N1=-38 deg that the spine actually runs
+E         RESULT: FAIL (1 errors)
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/local/bin/python3', 'validate_expressions.py', '--quiet'], returncode=1, stdout='ERROR: s...ut its pose_ref is the spine-owned pose N1=-38 deg that the spine actually runs\nRESULT: FAIL (1 errors)\n', stderr='').returncode
+
+tests/test_persona.py:22: AssertionError
+_____________ test_i9_spine_owned_state_must_end_at_the_spine_pose _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-461/test_i9_spine_owned_state_must0')
+
+    def test_i9_spine_owned_state_must_end_at_the_spine_pose(tmp_path):
+        """The old full_privacy frames (N1 -48, N2 -43, H2 0) were not the tuck pose the spine runs."""
+        doc = expressions()
+        s = state(doc, "full_privacy")
+        s["frames"][1]["joints"] = {"N1": -48, "N2": -43}
+        s["frames"][2]["joints"] = {"N1": -48, "N2": -43, "H1": 148}
+        r = run(["validate_expressions.py", str(write(tmp_path, doc)), "--quiet"])
+        assert r.returncode == 1 and "spine-owned pose" in r.stdout, r.stdout
+        tuck = json.loads((ROBOT / "protocol" / "limits.json").read_text())["safety"]["pose_tuck_cdeg"]
+        end = expressions()
+        last = state(end, "full_privacy")["frames"][-1]["joints"]
+>       assert [round(last[j] * 100) for j in ("N1", "N2", "H1", "H2")] == tuck[:4]
+E       assert [-4000, -2000, 14800, -2000] == [-3800, -2000, 14800, -2000]
+E         
+E         At index 0 diff: -4000 != -3800
+E         Use -v to get more diff
+
+tests/test_review_fixes.py:82: AssertionError
+_____ test_i9_head_pitch_beyond_the_collision_free_range_is_warned_by_name _____
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-461/test_i9_head_pitch_beyond_the_0')
+
+    def test_i9_head_pitch_beyond_the_collision_free_range_is_warned_by_name(tmp_path):
+        """Expressions beyond the revision B H2 range wait for revision C: a warning naming Q19, not an error."""
+        r = run(["validate_expressions.py", "--quiet"])
+>       assert r.returncode == 0, r.stdout
+E       AssertionError: ERROR: state full_privacy: ends at N1=-40 deg but its pose_ref is the spine-owned pose N1=-38 deg that the spine actually runs
+E         RESULT: FAIL (1 errors)
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/local/bin/python3', 'validate_expressions.py', '--quiet'], returncode=1, stdout='ERROR: s...ut its pose_ref is the spine-owned pose N1=-38 deg that the spine actually runs\nRESULT: FAIL (1 errors)\n', stderr='').returncode
+
+tests/test_review_fixes.py:88: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_persona.py::test_expressions_pass - AssertionError: ERROR: ...
+FAILED tests/test_review_fixes.py::test_i9_spine_owned_state_must_end_at_the_spine_pose
+FAILED tests/test_review_fixes.py::test_i9_head_pitch_beyond_the_collision_free_range_is_warned_by_name
+3 failed, 32 passed in 8.62s

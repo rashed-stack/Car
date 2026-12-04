@@ -1,0 +1,1688 @@
+..F.....F.............F....F....F..................................F.... [ 10%]
+........................................................................ [ 20%]
+.......FFF.............................................................. [ 31%]
+...........................FF.........F................................. [ 41%]
+......F....................F............................................ [ 52%]
+........................................................................ [ 62%]
+...............................FF.............F......................... [ 73%]
+..............................FF.........F..FFF...........F............. [ 83%]
+..............F..F......F..F...F........................FF.FFF.....F.... [ 94%]
+.FFF.F....FF.F.F...FFF.FFF..........F.F.                                 [100%]
+=================================== FAILURES ===================================
+______________________ test_stdio_server_lists_and_calls _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-460/test_stdio_server_lists_and_ca0')
+
+    def test_stdio_server_lists_and_calls(tmp_path):
+        out = asyncio.run(asyncio.wait_for(_session_run(tmp_path), 60))
+        assert len(out["names"]) == 16 and out["names"][0] == "look" and "stop" in out["names"]
+        assert all(m is True for m in out["meta"])
+        assert "Mode: owner" in _text(out["status"]) and not _err(out["status"])
+        assert "stand" in _text(out["posture"]) and not _err(out["posture"])
+        go = _text(out["go"])
+>       assert "100 cm" in go or "clamped" in go.lower() or "edge" in go.lower(), go     # 5 m is clamped to the cap
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Refused: distance_cm must be text.
+E       assert ('100 cm' in 'Refused: distance_cm must be text.' or 'clamped' in 'refused: distance_cm must be text.' or 'edge' in 'refused: distance_cm must be text.')
+E        +  where 'refused: distance_cm must be text.' = <built-in method lower of str object at 0x7f3c169a40d0>()
+E        +    where <built-in method lower of str object at 0x7f3c169a40d0> = 'Refused: distance_cm must be text.'.lower
+E        +  and   'refused: distance_cm must be text.' = <built-in method lower of str object at 0x7f3c169a40d0>()
+E        +    where <built-in method lower of str object at 0x7f3c169a40d0> = 'Refused: distance_cm must be text.'.lower
+
+tests/test_app_mcp_stdio.py:51: AssertionError
+----------------------------- Captured stderr call -----------------------------
+risha.mcp_stdio: open spec proposal Q13: retention: journal 365 days, forgotten notes 30 days, audit log 90 days are package choices
+risha.mcp_stdio: open spec proposal Q14: slow pace is fixed when a move starts (125 mm/s) and does not follow a lower cap mid-move
+risha.mcp_stdio: open spec proposal Q15: developer switch: developer tools run as the user whose environment holds the API key
+risha.mcp_stdio: open spec proposal Q16: the spine's knock pose holds H2 at 32 deg, outside the revision B head pitch range -20..22.5 deg
+risha.mcp_stdio: open spec proposal Q17: per-connector table: unknown outside tools are asked; where the owner edits the table is unspecified
+risha.mcp_stdio: open spec proposal Q18: owner mode has no body without bodyd, and no way for the owner to enable the camera remotely
+____________ test_local_stop_during_go_stops_at_once_and_interrupts ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-460/test_local_stop_during_go_stop0')
+
+    def test_local_stop_during_go_stops_at_once_and_interrupts(tmp_path):
+        async def main():
+            s = await stack(tmp_path, [[("tool", "body.posture", {"pose": "stand"}),
+                                        ("tool", "body.go", {"distance_cm": 60}), ("text", "Done.")]])
+            task = s.app.submit("go forward")
+            while not any(e["kind"] == "tool_start" and e["name"] == "body.go" for e in s.app.events):
+                await asyncio.sleep(0.02)
+            await asyncio.sleep(0.8)
+            t = time.monotonic()
+            r = await s.app.hear("Stop!")
+            ms = (time.monotonic() - t) * 1000
+            await asyncio.wait_for(task, 20)
+            await asyncio.sleep(1.0)
+            st = s.body.state
+            out = (r, ms, st.x_mm, st.posture, FakeClient.instances[0].interrupts)
+            await s.close()
+            return out
+        r, ms, x, posture, interrupts = run(main())
+        assert r.local == "stop" and ms < 200
+>       assert x < 400 and posture == "sit" and interrupts >= 1
+E       AssertionError: assert (0.0 < 400 and 'sit' == 'sit'
+E         
+E           sit and 0 >= 1)
+
+tests/test_app_session.py:101: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q13: retention: journal 365 days, forgotten notes 30 days, audit log 90 days are package choices
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q14: slow pace is fixed when a move starts (125 mm/s) and does not follow a lower cap mid-move
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q15: developer switch: developer tools run as the user whose environment holds the API key
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q16: the spine's knock pose holds H2 at 32 deg, outside the revision B head pitch range -20..22.5 deg
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q17: per-connector table: unknown outside tools are asked; where the owner edits the table is unspecified
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q18: owner mode has no body without bodyd, and no way for the owner to enable the camera remotely
+____________________ test_snapshot_has_what_the_brain_needs ____________________
+
+    @sim_test
+    async def test_snapshot_has_what_the_brain_needs():
+        s = await Stack.make()
+        st = s.body.state
+        assert (st.link_up, st.controller_state, st.posture, st.body_type, st.identity_status) == \
+            (True, "READY", "sit", "glide", "OK")
+        assert st.joints_deg["N1"] == N1_REST and st.joints_deg["HL"] is None and st.pose == (0.0, 0.0, 0.0)
+        assert (st.battery_pct, st.battery_mV, st.charging, st.on_pad, st.crest) == (76, 11800, False, False, "up")
+        assert st.faults == () and st.inhibits == () and st.floor_confirmed and st.cliff_mm == (24, 24, 24, 24)
+        assert st.age_ms is not None and st.age_ms <= 10.5 and st.seated and not st.held
+>       assert s.body.limits["motion"]["wheel_speed_fwd_mm_s"] == 200 and s.link.limits_ok
+E       assert (150 == 200)
+
+tests/test_body.py:27: AssertionError
+________ test_pace_slow_is_half_the_cap_in_force_and_half_the_yaw_rate _________
+
+    @sim_test
+    async def test_pace_slow_is_half_the_cap_in_force_and_half_the_yaw_rate():
+        """Spec body_tools go (revision B): normal = the cap in force; slow = half of it and half the yaw rate
+        (65 / 2 = 32.5 deg/s, sent as 32 because WHEEL_MOVE carries whole deg/s)."""
+        s = await Stack.make()
+        await s.body.posture("stand")
+        sent = []
+        real = s.link.command
+    
+        async def spy(name, **f):
+            if name == "WHEEL_MOVE":
+                sent.append(f)
+            return await real(name, **f)
+        s.link.command = spy
+        assert (await s.body.go(0, 90, pace="slow")).ok
+        assert (await s.body.go(0, -90)).ok
+        assert (await s.body.go(-100, 0, pace="slow")).ok
+        await s.body.sim_input(depth_floor_mm=M["floor_confirm_mm"] - 1)   # floor no longer confirmed ahead
+        await asyncio.sleep(0.3)
+        assert not s.body.state.floor_confirmed
+        assert (await s.body.go(100, 0, pace="slow")).ok
+>       assert [(f["speed_mm_s"], f["yaw_rate_dps"]) for f in sent] == [
+            (M["wheel_speed_fwd_confirmed_mm_s"] // 2, 32), (M["wheel_speed_fwd_confirmed_mm_s"], 65),
+            (M["wheel_speed_rev_mm_s"] // 2, 32), (M["wheel_speed_fwd_mm_s"] // 2, 32)]
+E       assert [(90, 25), (1...25), (75, 25)] == [(90, 32), (1...32), (75, 32)]
+E         
+E         At index 0 diff: (90, 25) != (90, 32)
+E         Use -v to get more diff
+
+tests/test_body.py:132: AssertionError
+______________ test_look_is_kept_inside_the_envelope_and_says_so _______________
+
+    @sim_test
+    async def test_look_is_kept_inside_the_envelope_and_says_so():
+        """Spec body_tools look: targets outside the neck and head envelope are refused by the spine; the
+        tool clamps to the envelope first (H2 at most 33 deg - 0.2 x |H1| - 0.5 x |H3|)."""
+        from risha_brain.link import codec
+        s = await Stack.make()
+        r = await s.body.look(100, 30)                                     # H2 limit at H1 100 deg: 13 deg
+        j = s.body.state.joints_deg
+        assert r.ok and r.envelope == ["H2"] and j["H1"] == 100.0 and j["H2"] == 13.0
+        assert codec.envelope_violation(S, [s.mcu.cmd[i] for i in range(5)]) == 0
+        r = await s.body.look(-60, 20)                                     # inside: nothing changed
+        assert r.ok and r.envelope == [] and s.body.state.joints_deg["H2"] == 20.0
+        r = await s.body.move_joints({"N1": 70, "N2": 55})                 # N1 + N2 at most 110 deg
+>       assert r.ok and r.envelope == ["N2"] and s.body.state.joints_deg["N2"] == 40.0
+E       AssertionError: assert (True and ['N2'] == ['N2']
+E        +  where True = MotionResult(ok=True, reason='done', code='DONE', clamped=[], distance_mm=None, turn_deg=None, posture=None, taps=None, envelope=['N2']).ok
+E         
+E         Use -v to get more diff and 36.0 == 40.0)
+
+tests/test_body.py:230: AssertionError
+__________________ test_frame_vector[wheel_move_forward_300] ___________________
+
+v = {'name': 'wheel_move_forward_300', 'kind': 'frame', 'message': 'WHEEL_MOVE', 'direction': 'brain_to_spine', ...}
+
+    @pytest.mark.parametrize("v", _of("frame"))
+    def test_frame_vector(v):
+        wire = bytes.fromhex(v["hex"])
+>       assert codec.encode(v["message"], v["fields"]) == wire
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_codec_vectors.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 200, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+______________________ test_frame_vector[max_wheel_move] _______________________
+
+v = {'name': 'max_wheel_move', 'kind': 'frame', 'message': 'WHEEL_MOVE', 'direction': 'brain_to_spine', ...}
+
+    @pytest.mark.parametrize("v", _of("frame"))
+    def test_frame_vector(v):
+        wire = bytes.fromhex(v["hex"])
+>       assert codec.encode(v["message"], v["fields"]) == wire
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_codec_vectors.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 250, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 250 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+____________________ test_frame_vector[min_wheel_velocity] _____________________
+
+v = {'name': 'min_wheel_velocity', 'kind': 'frame', 'message': 'WHEEL_VELOCITY', 'direction': 'brain_to_spine', ...}
+
+    @pytest.mark.parametrize("v", _of("frame"))
+    def test_frame_vector(v):
+        wire = bytes.fromhex(v["hex"])
+>       assert codec.encode(v["message"], v["fields"]) == wire
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_codec_vectors.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'yaw_rate_cdps', 'type': 'i16', 'unit': 'deg/s', 'scale': 0.01, ...}
+v = -6500, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field yaw_rate_cdps value -6500 outside catalogue range [-5000, 5000]
+
+risha_brain/link/codec.py:165: ValueError
+____________________ test_frame_vector[max_wheel_velocity] _____________________
+
+v = {'name': 'max_wheel_velocity', 'kind': 'frame', 'message': 'WHEEL_VELOCITY', 'direction': 'brain_to_spine', ...}
+
+    @pytest.mark.parametrize("v", _of("frame"))
+    def test_frame_vector(v):
+        wire = bytes.fromhex(v["hex"])
+>       assert codec.encode(v["message"], v["fields"]) == wire
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_codec_vectors.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'v_mm_s', 'type': 'i16', 'unit': 'mm/s', 'scale': 1, ...}, v = 250
+strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field v_mm_s value 250 outside catalogue range [-50, 180]
+
+risha_brain/link/codec.py:165: ValueError
+_________________ test_limits_crc32_matches_protocol_document __________________
+
+    def test_limits_crc32_matches_protocol_document():
+        # protocol 2.0 (PROTOCOL.md 9.3): JOINT_LIMITS x8 + MOTION_LIMITS + SAFETY_LIMITS, 308 bytes
+        limits = load_limits()
+>       assert codec.limits_crc32(limits, 1) == 0xCC2DDD83
+E       AssertionError: assert 1156221831 == 3425557891
+E        +  where 1156221831 = <function limits_crc32 at 0x7f3c16ea56c0>({'about': 'Limit table for the Risha safety controller, generated by gen_limits.py from design/spec.json. Do not edit ...hs (of the servo stall torque, or of a distance)', ...}, 'joint_order': ['N1', 'N2', 'H1', 'H2', 'H3', 'T1', ...], ...}, 1)
+E        +    where <function limits_crc32 at 0x7f3c16ea56c0> = codec.limits_crc32
+
+tests/test_codec_vectors.py:94: AssertionError
+____________ test_safety_limits_payload_is_112_bytes_and_in_the_crc ____________
+
+    def test_safety_limits_payload_is_112_bytes_and_in_the_crc():
+        limits = load_limits()
+        blob = codec.encode_payload("SAFETY_LIMITS", codec.safety_limits_fields(limits))
+        assert len(blob) == 112
+        joints = [codec.joint_limits_fields(limits, j, 1) for j in range(8)]
+        motion = codec.motion_limits_fields(limits)
+        safety = codec.safety_limits_fields(limits)
+>       assert codec.reported_limits_crc32(joints, motion, safety) == 0xCC2DDD83
+E       AssertionError: assert 1156221831 == 3425557891
+E        +  where 1156221831 = <function reported_limits_crc32 at 0x7f3c16ea5760>([{'joint': 0, 'present': 1, 'min_cdeg': -4800, 'max_cdeg': 7300, ...}, {'joint': 1, 'present': 1, 'min_cdeg': -4300, '..., 'min_cdeg': -1800, 'max_cdeg': 1800, ...}, {'joint': 5, 'present': 1, 'min_cdeg': -2800, 'max_cdeg': 2800, ...}, ...], {'heartbeat_period_ms': 50, 'heartbeat_lost_ms': 100, 'intent_ttl_max_ms': 250, 'lease_max_ms': 2000, ...}, {'env_n1_min_cdeg': -4600, 'env_n1_max_cdeg': 7300, 'env_n2_min_cdeg': 1000, 'env_n2_max_cdeg': 6000, ...})
+E        +    where <function reported_limits_crc32 at 0x7f3c16ea5760> = codec.reported_limits_crc32
+
+tests/test_codec_vectors.py:106: AssertionError
+_____________________ test_envelope_vector[env_sum_at_max] _____________________
+
+v = {'name': 'env_sum_at_max', 'kind': 'envelope', 'point_cdeg': [5000, 6000, 0, 0, 0], 'violation': 0, ...}
+
+    @pytest.mark.parametrize("v", _of("envelope"))
+    def test_envelope_vector(v):
+        safety = load_limits()["safety"]
+>       assert codec.envelope_violation(safety, v["point_cdeg"]) == v["violation"]
+E       AssertionError: assert 4 == 0
+E        +  where 4 = <function envelope_violation at 0x7f3c16ea5800>({'env_n1_min_cdeg': -4600, 'env_n1_max_cdeg': 7300, 'env_n2_min_cdeg': 1000, 'env_n2_max_cdeg': 6000, ...}, [5000, 6000, 0, 0, 0])
+E        +    where <function envelope_violation at 0x7f3c16ea5800> = codec.envelope_violation
+
+tests/test_codec_vectors.py:114: AssertionError
+___________ test_single_bit_errors_never_decode_to_a_different_frame ___________
+
+    def test_single_bit_errors_never_decode_to_a_different_frame():
+>       wire = codec.encode("WHEEL_MOVE", {"seq": 9, "distance_mm": 600, "turn_cdeg": 0, "speed_mm_s": 200,
+                                           "yaw_rate_dps": load_limits()["motion"]["yaw_rate_dps"], "flags": 0, "ttl_ms": 250})
+
+tests/test_codec_vectors.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 200, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+_________ test_p13_tall_while_driving_hips_wait_for_the_wheels_at_rest _________
+
+    def test_p13_tall_while_driving_hips_wait_for_the_wheels_at_rest():
+        h = H()
+        h.stand()
+>       h.wheel_move(distance=900, speed=250)
+
+tests/test_fix_firmware_alignment.py:20: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/harness.py:119: in wheel_move
+    return self.ack("WHEEL_MOVE", distance_mm=distance, turn_cdeg=turn, speed_mm_s=speed,
+tests/harness.py:51: in ack
+    r = self.cmd(name, **f)
+        ^^^^^^^^^^^^^^^^^^^
+tests/harness.py:44: in cmd
+    new = self.raw(codec.encode(name, dict(f, seq=seq), strict=strict))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 250, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 250 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+_ test_b14_every_expression_keyframe_and_look_stay_in_the_revision_b_head_pitch_range _
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-460/test_b14_every_expression_keyf0')
+
+    def test_b14_every_expression_keyframe_and_look_stay_in_the_revision_b_head_pitch_range(tmp_path):
+        from risha_brain.body.body import H2_SAFE
+        from risha_brain.paths import load_data
+>       assert H2_SAFE == (-20.0, 22.5)
+E       assert None == (-20.0, 22.5)
+
+tests/test_fix_review_app.py:436: AssertionError
+________________ test_b15_clip_leaving_the_envelope_is_refused _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-460/test_b15_clip_leaving_the_enve0')
+
+    def test_b15_clip_leaving_the_envelope_is_refused(tmp_path):
+        async def main():
+            s = await stack(tmp_path, [])
+            from risha_brain.body.gestures import ClipError
+            g = s.toolbox.gestures
+            try:
+                g.check_clip({"version": 1, "frames": [{"t_ms": 0, "joints": {"N1": 1.0, "N2": 1.0, "H2": -1.0}}]}, "deep nod")
+                refused = None
+            except ClipError as e:
+                refused = str(e)
+            clip = g.check_clip({"version": 1, "frames": [{"t_ms": 0, "joints": {"H2": -1.0}}]}, "low")
+            await s.close()
+            return refused, clip
+        refused, clip = run(main())
+        assert refused and "envelope" in refused
+>       assert clip.frames[0][1]["H2"] == pytest.approx(-20.0)
+E       assert -28.0 == -20.0 ± 2.0e-05
+E         
+E         comparison failed
+E         Obtained: -28.0
+E         Expected: -20.0 ± 2.0e-05
+
+tests/test_fix_review_app.py:473: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q13: retention: journal 365 days, forgotten notes 30 days, audit log 90 days are package choices
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q14: slow pace is fixed when a move starts (125 mm/s) and does not follow a lower cap mid-move
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q15: developer switch: developer tools run as the user whose environment holds the API key
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q16: the spine's knock pose holds H2 at 32 deg, outside the revision B head pitch range -20..22.5 deg
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q17: per-connector table: unknown outside tools are asked; where the owner edits the table is unspecified
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q18: owner mode has no body without bodyd, and no way for the owner to enable the camera remotely
+________________ test_tcp_hello_limits_telemetry_and_heartbeat _________________
+
+    async def test_tcp_hello_limits_telemetry_and_heartbeat():
+        server, link = await _tcp()
+        seen = {}
+        link.subscribe(lambda n, f: seen.setdefault(n, []).append(f))
+        try:
+            hello = await link.connect()
+            assert hello["result"] == 0 and hello["body_type"] == 1 and link.is_up
+            assert link.limits_ok is True and len(link.limits["joints"]) == 8
+>           assert link.limits["motion"]["wheel_speed_fwd_mm_s"] == 200 and link.limits["joints"][2]["max_cdeg"] == 14800
+E           assert (150 == 200)
+
+tests/test_link.py:37: AssertionError
+_____________ test_scenario[scn_i3_posture_change_leaves_odometry] _____________
+
+v = {'name': 'scn_i3_posture_change_leaves_odometry', 'kind': 'scenario', 'issue': 'I-3', 'setup': 'seated', ...}
+
+    @pytest.mark.parametrize("v", [pytest.param(v, id=v["name"]) for v in SCENARIOS])
+    def test_scenario(v):
+>       assert run_scenario(v) == []
+               ^^^^^^^^^^^^^^^
+
+tests/test_protocol_scenarios.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_protocol_scenarios.py:127: in run_scenario
+    got = c.send(name, **fields)
+          ^^^^^^^^^^^^^^^^^^^^^^
+tests/test_protocol_scenarios.py:69: in send
+    self.m.feed(codec.encode(name, dict(fields, seq=self.seq)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 200, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+_______________ test_scenario[scn_i4_travel_cap_never_exceeded] ________________
+
+v = {'name': 'scn_i4_travel_cap_never_exceeded', 'kind': 'scenario', 'issue': 'I-4', 'setup': 'standing', ...}
+
+    @pytest.mark.parametrize("v", [pytest.param(v, id=v["name"]) for v in SCENARIOS])
+    def test_scenario(v):
+>       assert run_scenario(v) == []
+               ^^^^^^^^^^^^^^^
+
+tests/test_protocol_scenarios.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_protocol_scenarios.py:127: in run_scenario
+    got = c.send(name, **fields)
+          ^^^^^^^^^^^^^^^^^^^^^^
+tests/test_protocol_scenarios.py:69: in send
+    self.m.feed(codec.encode(name, dict(fields, seq=self.seq)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'v_mm_s', 'type': 'i16', 'unit': 'mm/s', 'scale': 1, ...}, v = 200
+strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field v_mm_s value 200 outside catalogue range [-50, 180]
+
+risha_brain/link/codec.py:165: ValueError
+______________________ test_scenario[scn_b_knock_profile] ______________________
+
+v = {'name': 'scn_b_knock_profile', 'kind': 'scenario', 'issue': 'rev B knock', 'setup': 'seated', ...}
+
+    @pytest.mark.parametrize("v", [pytest.param(v, id=v["name"]) for v in SCENARIOS])
+    def test_scenario(v):
+>       assert run_scenario(v) == []
+E       assert ['expect 1 EV... met; saw []'] == []
+E         
+E         Left contains one more item: "expect 1 EVENT {'event': 1, 'reason': 1, 'mask': 31, 'cmd_id': 22, 'a': 1} in [1630, 1710] not met; saw []"
+E         Use -v to get more diff
+
+tests/test_protocol_scenarios.py:166: AssertionError
+__________ test_scenario[scn_b_no_neck_gesture_during_emergency_stop] __________
+
+v = {'name': 'scn_b_no_neck_gesture_during_emergency_stop', 'kind': 'scenario', 'issue': 'rev B brake rule', 'setup': 'standing', ...}
+
+    @pytest.mark.parametrize("v", [pytest.param(v, id=v["name"]) for v in SCENARIOS])
+    def test_scenario(v):
+>       assert run_scenario(v) == []
+               ^^^^^^^^^^^^^^^
+
+tests/test_protocol_scenarios.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_protocol_scenarios.py:127: in run_scenario
+    got = c.send(name, **fields)
+          ^^^^^^^^^^^^^^^^^^^^^^
+tests/test_protocol_scenarios.py:69: in send
+    self.m.feed(codec.encode(name, dict(fields, seq=self.seq)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'v_mm_s', 'type': 'i16', 'unit': 'mm/s', 'scale': 1, ...}, v = 200
+strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field v_mm_s value 200 outside catalogue range [-50, 180]
+
+risha_brain/link/codec.py:165: ValueError
+__________________ test_scenario[scn_b_floor_lost_step_brake] __________________
+
+v = {'name': 'scn_b_floor_lost_step_brake', 'kind': 'scenario', 'issue': 'rev B floor confirmation', 'setup': 'standing', ...}
+
+    @pytest.mark.parametrize("v", [pytest.param(v, id=v["name"]) for v in SCENARIOS])
+    def test_scenario(v):
+>       assert run_scenario(v) == []
+               ^^^^^^^^^^^^^^^
+
+tests/test_protocol_scenarios.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_protocol_scenarios.py:127: in run_scenario
+    got = c.send(name, **fields)
+          ^^^^^^^^^^^^^^^^^^^^^^
+tests/test_protocol_scenarios.py:69: in send
+    self.m.feed(codec.encode(name, dict(fields, seq=self.seq)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'v_mm_s', 'type': 'i16', 'unit': 'mm/s', 'scale': 1, ...}, v = 250
+strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field v_mm_s value 250 outside catalogue range [-50, 180]
+
+risha_brain/link/codec.py:165: ValueError
+____________________ test_scenario[scn_b_planned_stop_ramp] ____________________
+
+v = {'name': 'scn_b_planned_stop_ramp', 'kind': 'scenario', 'issue': 'rev B brake rule', 'setup': 'standing', ...}
+
+    @pytest.mark.parametrize("v", [pytest.param(v, id=v["name"]) for v in SCENARIOS])
+    def test_scenario(v):
+>       assert run_scenario(v) == []
+               ^^^^^^^^^^^^^^^
+
+tests/test_protocol_scenarios.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_protocol_scenarios.py:127: in run_scenario
+    got = c.send(name, **fields)
+          ^^^^^^^^^^^^^^^^^^^^^^
+tests/test_protocol_scenarios.py:69: in send
+    self.m.feed(codec.encode(name, dict(fields, seq=self.seq)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'v_mm_s', 'type': 'i16', 'unit': 'mm/s', 'scale': 1, ...}, v = 200
+strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field v_mm_s value 200 outside catalogue range [-50, 180]
+
+risha_brain/link/codec.py:165: ValueError
+__________________________ test_stuck_stops_and_asks ___________________________
+
+    @sim_test
+    async def test_stuck_stops_and_asks():
+        s = await Stack.make(reflex=True)
+        await s.body.posture("stand")
+        s.mcu.inject.wheel_slip = True
+        r = await s.box.call_tool("go", {"distance_cm": 50})
+>       assert r.is_error and "stuck" in r.text
+E       AssertionError: assert (True and 'stuck' in 'Refused: distance_cm must be text.')
+E        +  where True = ToolResult(text='Refused: distance_cm must be text.', is_error=True, image=None, data={}).is_error
+E        +  and   'Refused: distance_cm must be text.' = ToolResult(text='Refused: distance_cm must be text.', is_error=True, image=None, data={}).text
+
+tests/test_reflex.py:237: AssertionError
+_________________ test_numbers_are_clamped_and_defaults_filled _________________
+
+    def test_numbers_are_clamped_and_defaults_filled():
+>       clean, notes = validate_args("go", {"distance_cm": 500, "turn_deg": "-270"})
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tools.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'go', args = {'distance_cm': 500, 'turn_deg': '-270'}
+
+    def validate_args(name: str, args: dict | None) -> tuple[dict, list[str]]:
+        """Check and tidy arguments. Returns (clean arguments with defaults, notes about clamping).
+        Raises ToolRefusal with a short plain reason."""
+        spec = SPEC_BY_NAME.get(name)
+        if spec is None:
+            raise ToolRefusal(f"there is no body tool called {name!r}")
+        if args is None:
+            args = {}
+        if not isinstance(args, dict):
+            raise ToolRefusal("arguments must be an object")
+        unknown = sorted(set(args) - set(spec.rules))
+        if unknown:
+            raise ToolRefusal(f"unknown argument {unknown[0]!r}; {name} takes: {', '.join(spec.rules) or 'no arguments'}")
+        clean, notes = {}, []
+        for arg, rule in spec.rules.items():
+            if arg not in args or args[arg] is None:
+                if arg in spec.required:
+                    raise ToolRefusal(f"{name} needs {arg!r}")
+                clean[arg] = spec.defaults.get(arg)
+                continue
+            v, kind = args[arg], rule["kind"]
+            if kind in ("number", "integer"):
+                if isinstance(v, str):
+                    try:
+                        v = float(v)
+                    except ValueError:
+                        raise ToolRefusal(f"{arg} must be a number, not {args[arg]!r}") from None
+                if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or v in (float("inf"), float("-inf")):
+                    raise ToolRefusal(f"{arg} must be a number")
+                if kind == "integer":
+                    v = int(round(v))
+                if v < rule["min"] or v > rule["max"]:
+                    lim = rule["min"] if v < rule["min"] else rule["max"]
+                    notes.append(f"{arg} {v:g} is outside {rule['min']:g}..{rule['max']:g}; used {lim:g}")
+                    v = lim
+                clean[arg] = v
+            elif kind == "enum":
+                if not isinstance(v, str) or v.strip().lower() not in rule["choices"]:
+                    raise ToolRefusal(f"{arg} must be one of: {', '.join(rule['choices'])}")
+                clean[arg] = v.strip().lower()
+            elif kind == "pattern":
+                ok = isinstance(v, str) and (v.strip().lower() in rule["choices"] or any(
+                    v.strip().lower().startswith(p + ":") and len(v.strip()) > len(p) + 1 for p in rule["prefixes"]))
+                if not ok:
+                    opts = rule["choices"] + [p + ":NAME" for p in rule["prefixes"]]
+                    raise ToolRefusal(f"{arg} must be one of: {', '.join(opts)}")
+                head, sep, tail = v.strip().partition(":")
+                clean[arg] = head.lower() + (sep + tail.strip() if sep else "")
+            else:
+                if not isinstance(v, str):
+>                   raise ToolRefusal(f"{arg} must be text")
+E                   risha_brain.tools.schema.ToolRefusal: distance_cm must be text
+
+risha_brain/tools/schema.py:151: ToolRefusal
+___________________________ test_posture_go_and_stop ___________________________
+
+    @sim_test
+    async def test_posture_go_and_stop():
+        s = await Stack.make(world=World(table=(-300, 600, -500, 500)))
+        call = s.box.call_tool
+        r = await call("go", {"distance_cm": 20})
+>       assert r.is_error and r.text == "Did not move: I have to be standing to move (now: sit). Use posture stand first."
+E       AssertionError: assert (True and 'Refused: dis...must be text.' == 'Did not move... stand first.'
+E        +  where True = ToolResult(text='Refused: distance_cm must be text.', is_error=True, image=None, data={}).is_error
+E         
+E         - Did not move: I have to be standing to move (now: sit). Use posture stand first.
+E         + Refused: distance_cm must be text.)
+
+tests/test_tools.py:161: AssertionError
+_________________ test_agent_sdk_server_exposes_the_same_tools _________________
+  + Exception Group Traceback (most recent call last):
+  |   File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/reconcile/runC/brain/tests/test_tools.py", line 360, in test_agent_sdk_server_exposes_the_same_tools
+  |     _sdk_server()
+  |     ~~~~~~~~~~~^^
+  |   File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/reconcile/runC/brain/tests/../risha_brain/simtime.py", line 71, in runner
+  |     return run_sim(f(*args, **kwargs), limit_s=limit_s)
+  |   File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/reconcile/runC/brain/tests/../risha_brain/simtime.py", line 53, in run_sim
+  |     return loop.run_until_complete(coro)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/usr/local/lib/python3.13/asyncio/tasks.py", line 514, in wait_for
+  |     return await fut
+  |            ^^^^^^^^^
+  |   File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/reconcile/runC/brain/tests/test_tools.py", line 369, in _sdk_server
+  |     async with Client(cfg["instance"]) as client:
+  |                ~~~~~~^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.13/site-packages/mcp/client/client.py", line 480, in __aexit__
+  |     await self._exit_stack.__aexit__(exc_type, exc_val, exc_tb)
+  |   File "/usr/local/lib/python3.13/contextlib.py", line 768, in __aexit__
+  |     raise exc
+  |   File "/usr/local/lib/python3.13/contextlib.py", line 751, in __aexit__
+  |     cb_suppress = await cb(*exc_details)
+  |                   ^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.13/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  |         "unhandled errors in a TaskGroup", self._exceptions
+  |     ) from None
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.13/contextlib.py", line 751, in __aexit__
+    |     cb_suppress = await cb(*exc_details)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.13/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.13/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    |         "unhandled errors in a TaskGroup", self._exceptions
+    |     ) from None
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/reconcile/runC/brain/tests/test_tools.py", line 379, in _sdk_server
+      |     assert r.is_error and "Use posture stand first" in r.content[0].text
+      | AssertionError: assert (True and 'Use posture stand first' in "Input validation error: 10 is not of type 'string'")
+      |  +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'body', 'version': '0.1.0'}}, content=[TextContent...s not of type 'string'", annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+      |  +  and   "Input validation error: 10 is not of type 'string'" = TextContent(type='text', text="Input validation error: 10 is not of type 'string'", annotations=None, meta=None).text
+      +------------------------------------
+_____________ test_hello_ack_reports_identity_and_limits_checksum ______________
+
+    def test_hello_ack_reports_identity_and_limits_checksum():
+        h = H(hello=False)
+        name, f = h.hello()
+        assert name == "HELLO_ACK" and f["result"] == 0 and f["body_type"] == 1 and f["identity_status"] == 0
+        assert (f["proto_major"], f["proto_minor"]) == (codec.PROTO_MAJOR, codec.PROTO_MINOR) == (2, 0)
+>       assert f["limits_crc32"] == codec.limits_crc32(L, 1) == 0xCC2DDD83       # protocol 2.0, section 9.3
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 1156221831 == 3425557891
+E        +  where 1156221831 = <function limits_crc32 at 0x7f3c16ea56c0>({'about': 'Limit table for the Risha safety controller, generated by gen_limits.py from design/spec.json. Do not edit ...hs (of the servo stall torque, or of a distance)', ...}, 'joint_order': ['N1', 'N2', 'H1', 'H2', 'H3', 'T1', ...], ...}, 1)
+E        +    where <function limits_crc32 at 0x7f3c16ea56c0> = codec.limits_crc32
+
+tests/test_virtual_mcu.py:39: AssertionError
+________________________ test_heartbeat_loss_makes_safe ________________________
+
+    def test_heartbeat_loss_makes_safe(  ):
+        h = H()
+        h.stand()
+>       h.wheel_move(distance=1000)
+
+tests/test_virtual_mcu.py:78: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/harness.py:119: in wheel_move
+    return self.ack("WHEEL_MOVE", distance_mm=distance, turn_cdeg=turn, speed_mm_s=speed,
+tests/harness.py:51: in ack
+    r = self.cmd(name, **f)
+        ^^^^^^^^^^^^^^^^^^^
+tests/harness.py:44: in cmd
+    new = self.raw(codec.encode(name, dict(f, seq=seq), strict=strict))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 200, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+___________________ test_limit_read_back_equals_the_vectors ____________________
+
+    def test_limit_read_back_equals_the_vectors():
+        h = H()
+        vec = {v["name"]: v for v in load_vectors()["vectors"] if v["kind"] == "frame"}
+        for j, jid in enumerate(L["joint_order"]):
+            got = h.cmd("GET_JOINT_LIMITS", joint=j)
+            want = dict(vec[f"joint_limits_{jid.lower()}_glide"]["fields"], seq=got[1]["seq"])
+            assert got == ("JOINT_LIMITS", want)
+        got = h.cmd("GET_MOTION_LIMITS")
+>       assert got == ("MOTION_LIMITS", dict(vec["motion_limits"]["fields"], seq=got[1]["seq"]))
+E       AssertionError: assert ('MOTION_LIMI...': 2000, ...}) == ('MOTION_LIMI...': 2000, ...})
+E         
+E         At index 1 diff: {'heartbeat_period_ms': 50, 'heartbeat_lost_ms': 100, 'intent_ttl_max_ms': 250, 'lease_max_ms': 2000, 'brain_lost_sit_ms': 1500, 'idle_sit_s': 20, 'wheel_speed_fwd_mm_s': 150, 'wheel_speed_fwd_confirmed_mm_s': 180, 'floor_confirm_mm': 300, 'wheel_speed_rev_mm_s': 50, 'wheel_accel_mm_s2': 600, 'wheel_brake_mm_s2': 2000, 'yaw_rate_dps': 50, 'travel_per_command_mm': 1000, 'cliff_drop_mm': 20, 'cliff_persist_ms': 10, 'cliff_backoff_mm': 20, 'cliff_trigger_dmm': [440, 684, 882, 440, 418, 400], 'tilt_limit_cdeg': 1500, 'tilt_persist_ms': 100, 'pickup_persist_...
+E         
+E         ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests/test_virtual_mcu.py:187: AssertionError
+_ test_safety_limits_read_back_equals_the_vector_and_a_repeat_is_answered_afresh _
+
+    def test_safety_limits_read_back_equals_the_vector_and_a_repeat_is_answered_afresh():
+        """Protocol 2.0: GET_SAFETY_LIMITS (0x06) answers SAFETY_LIMITS (0x85, 112 bytes); like the other
+        GET_ messages it is not a duplicate-checked command, so the same seq is answered again in full."""
+        h = H()
+        vec = {v["name"]: v for v in load_vectors()["vectors"] if v["kind"] == "frame"}["safety_limits"]
+        frame = codec.encode("GET_SAFETY_LIMITS", {"seq": 41})
+        for _ in range(2):
+            got = [x for x in h.raw(frame) if x[0] == "SAFETY_LIMITS"]
+>           assert got == [("SAFETY_LIMITS", dict(vec["fields"], seq=41))]
+E           AssertionError: assert [('SAFETY_LIM...: 6000, ...})] == [('SAFETY_LIM...: 6000, ...})]
+E             
+E             At index 0 diff: ('SAFETY_LIMITS', {'env_n1_min_cdeg': -4600, 'env_n1_max_cdeg': 7300, 'env_n2_min_cdeg': 1000, 'env_n2_max_cdeg': 6000, 'env_n1_n2_sum_max_cdeg': 10600, 'env_h1_min_cdeg': -14800, 'env_h1_max_cdeg': 14800, 'env_h2_min_cdeg': -2800, 'env_h2_max_base_cdeg': 3300, 'env_h2_per_abs_h1_permille': 200, 'env_h2_per_abs_h3_permille': 500, 'env_h3_min_cdeg': -1800, 'env_h3_max_cdeg': 1800, 'hip_pose_rate_cdps': 2950, 'hip_reflex_sit_dps': 45, 'sit_stand_ms': 800, 'cliff_sample_period_ms': 10, 'cliff_confirm_readings': 2, 'cliff_reaction_ms': 20, 'cliff_edge_to_br...
+E             
+E             ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests/test_virtual_mcu.py:198: AssertionError
+_____________ test_opposite_turn_never_brakes_harder_than_the_rule _____________
+
+    def test_opposite_turn_never_brakes_harder_than_the_rule():
+        """8.1: no wheel deceleration above wheel_brake_mm_s2 on any path, also when a turn replaces a turn
+        the other way (FIRMWARE_FINDINGS.md F-1)."""
+        h = H()
+        h.stand()
+>       assert h.wheel_move(turn=9000) == ("OK", 0)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_virtual_mcu.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/harness.py:119: in wheel_move
+    return self.ack("WHEEL_MOVE", distance_mm=distance, turn_cdeg=turn, speed_mm_s=speed,
+tests/harness.py:51: in ack
+    r = self.cmd(name, **f)
+        ^^^^^^^^^^^^^^^^^^^
+tests/harness.py:44: in cmd
+    new = self.raw(codec.encode(name, dict(f, seq=seq), strict=strict))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 200, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+__________ test_turn_replaced_by_straight_move_keeps_both_wheel_rules __________
+
+    def test_turn_replaced_by_straight_move_keeps_both_wheel_rules():
+        """8.1 and 8.5: a turn still running when a straight WHEEL_MOVE takes over. Found by the integration
+        differential test (integration/diff/scenarios_revb.py, b_opposite_turn_supersedes): the virtual
+        controller braked the turn and sped up the straight run in the same tick, so one wheel slowed at
+        2400 mm/s2 and the other sped up at about 1600 mm/s2 (limits 2000 and 600)."""
+        h = H()
+        h.stand()
+>       assert h.wheel_move(turn=18000) == ("OK", 0)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_virtual_mcu.py:247: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/harness.py:119: in wheel_move
+    return self.ack("WHEEL_MOVE", distance_mm=distance, turn_cdeg=turn, speed_mm_s=speed,
+tests/harness.py:51: in ack
+    r = self.cmd(name, **f)
+        ^^^^^^^^^^^^^^^^^^^
+tests/harness.py:44: in cmd
+    new = self.raw(codec.encode(name, dict(f, seq=seq), strict=strict))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 200, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+__________ test_duplicate_command_is_answered_but_not_executed_twice ___________
+
+    def test_duplicate_command_is_answered_but_not_executed_twice():
+        h = H()
+        h.stand()
+>       frame = codec.encode("WHEEL_MOVE", {"seq": 77, "distance_mm": 100, "turn_cdeg": 0, "speed_mm_s": 200,
+                                            "yaw_rate_dps": M["yaw_rate_dps"], "flags": 0, "ttl_ms": 250})
+
+tests/test_virtual_mcu.py:272: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 200, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+_________ test_world_hold_keeps_gaze_while_the_body_turns_and_pitches __________
+
+    def test_world_hold_keeps_gaze_while_the_body_turns_and_pitches():
+        h = H()
+        h.stand()
+        h.lease(H1 | H2 | H3)
+        assert h.joint_move({2: 2000, 3: 500, 4: 0}, flags=1, lease=False) == ("OK", 0)
+        h.run(300, renew=0x1C)
+        assert h.m.cmd[2] == 2000 and not h.ends()[1:]                      # hold has no natural end
+        h.lease(HW)
+>       h.wheel_move(turn=3000)
+
+tests/test_virtual_mcu.py:393: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/harness.py:119: in wheel_move
+    return self.ack("WHEEL_MOVE", distance_mm=distance, turn_cdeg=turn, speed_mm_s=speed,
+tests/harness.py:51: in ack
+    r = self.cmd(name, **f)
+        ^^^^^^^^^^^^^^^^^^^
+tests/harness.py:44: in cmd
+    new = self.raw(codec.encode(name, dict(f, seq=seq), strict=strict))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 200, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+_______________________ test_stop_always_works_and_sits ________________________
+
+    def test_stop_always_works_and_sits():
+        h = H()
+        h.stand()
+>       h.wheel_move(distance=500)
+
+tests/test_virtual_mcu.py:488: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/harness.py:119: in wheel_move
+    return self.ack("WHEEL_MOVE", distance_mm=distance, turn_cdeg=turn, speed_mm_s=speed,
+tests/harness.py:51: in ack
+    r = self.cmd(name, **f)
+        ^^^^^^^^^^^^^^^^^^^
+tests/harness.py:44: in cmd
+    new = self.raw(codec.encode(name, dict(f, seq=seq), strict=strict))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 200, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+____________________ test_wheel_move_protocol_example_60_cm ____________________
+
+    def test_wheel_move_protocol_example_60_cm():
+        h = H()
+        h.stand()
+        t0 = h.m.now
+>       res, e, s = _drive(h, distance=600)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_virtual_mcu.py:525: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_virtual_mcu.py:504: in _drive
+    res = h.wheel_move(**kw)
+          ^^^^^^^^^^^^^^^^^^
+tests/harness.py:119: in wheel_move
+    return self.ack("WHEEL_MOVE", distance_mm=distance, turn_cdeg=turn, speed_mm_s=speed,
+tests/harness.py:51: in ack
+    r = self.cmd(name, **f)
+        ^^^^^^^^^^^^^^^^^^^
+tests/harness.py:44: in cmd
+    new = self.raw(codec.encode(name, dict(f, seq=seq), strict=strict))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 200, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+_________________ test_wheel_speed_caps_by_direction_and_floor _________________
+
+    def test_wheel_speed_caps_by_direction_and_floor():
+        h = H()
+        h.stand()
+        fast, slow, rev = M["wheel_speed_fwd_confirmed_mm_s"], M["wheel_speed_fwd_mm_s"], M["wheel_speed_rev_mm_s"]
+>       assert (fast, slow, rev, M["yaw_rate_dps"]) == (250, 200, 50, 65)   # revision B
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert (180, 150, 50, 50) == (250, 200, 50, 65)
+E         
+E         At index 0 diff: 180 != 250
+E         Use -v to get more diff
+
+tests/test_virtual_mcu.py:536: AssertionError
+_________________ test_wheel_commands_need_a_standing_posture __________________
+
+    def test_wheel_commands_need_a_standing_posture():
+        h = H()
+        h.lease(HW)
+>       assert h.wheel_move(distance=100) == ("ERR_POSTURE", PO["SIT"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_virtual_mcu.py:565: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/harness.py:119: in wheel_move
+    return self.ack("WHEEL_MOVE", distance_mm=distance, turn_cdeg=turn, speed_mm_s=speed,
+tests/harness.py:51: in ack
+    r = self.cmd(name, **f)
+        ^^^^^^^^^^^^^^^^^^^
+tests/harness.py:44: in cmd
+    new = self.raw(codec.encode(name, dict(f, seq=seq), strict=strict))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 200, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+_____________________ test_cliff_stops_backs_off_and_sits ______________________
+
+    def test_cliff_stops_backs_off_and_sits():
+        h = H()
+        h.stand()
+>       h.wheel_move(distance=800)
+
+tests/test_virtual_mcu.py:695: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/harness.py:119: in wheel_move
+    return self.ack("WHEEL_MOVE", distance_mm=distance, turn_cdeg=turn, speed_mm_s=speed,
+tests/harness.py:51: in ack
+    r = self.cmd(name, **f)
+        ^^^^^^^^^^^^^^^^^^^
+tests/harness.py:44: in cmd
+    new = self.raw(codec.encode(name, dict(f, seq=seq), strict=strict))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 200, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+_____________ test_cliff_bit_blocks_only_its_direction_and_clears ______________
+
+    def test_cliff_bit_blocks_only_its_direction_and_clears():
+        h = H()
+        h.stand()
+        h.sim(cliff_mm=[0, 255, 0, 0])                                      # no reading: glass or gloss black
+        h.run(20 + TICK)                     # review I-11: the reading follows one tick after the SIM_INPUT
+        r = h.events("REFLEX")[-1]
+        assert (h.reason(r), r["a"]) == ("NO_FLOOR", 2)
+        h.run_until(lambda: h.posture_name() == "SIT")                      # standing: it sat
+        h.sim(cliff_mm=[0, 255, 0, 0], depth_floor_mm=1000)
+        h.lease(HW)
+        assert h.ack("POSTURE", pose=POSE["STAND"], flags=0, ttl_ms=250) == ("OK", 0)   # standing is not blocked
+        h.run_until(lambda: h.posture_name() == "STAND", renew=HW, lease=HW)
+>       assert h.wheel_move(distance=100) == ("ERR_INHIBIT", INH["CLIFF_BOW"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_virtual_mcu.py:728: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/harness.py:119: in wheel_move
+    return self.ack("WHEEL_MOVE", distance_mm=distance, turn_cdeg=turn, speed_mm_s=speed,
+tests/harness.py:51: in ack
+    r = self.cmd(name, **f)
+        ^^^^^^^^^^^^^^^^^^^
+tests/harness.py:44: in cmd
+    new = self.raw(codec.encode(name, dict(f, seq=seq), strict=strict))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 200, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+_______________ test_bumper_stops_forward_motion_without_sitting _______________
+
+    def test_bumper_stops_forward_motion_without_sitting():
+        h = H()
+        h.stand()
+>       h.wheel_move(distance=500)
+
+tests/test_virtual_mcu.py:759: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/harness.py:119: in wheel_move
+    return self.ack("WHEEL_MOVE", distance_mm=distance, turn_cdeg=turn, speed_mm_s=speed,
+tests/harness.py:51: in ack
+    r = self.cmd(name, **f)
+        ^^^^^^^^^^^^^^^^^^^
+tests/harness.py:44: in cmd
+    new = self.raw(codec.encode(name, dict(f, seq=seq), strict=strict))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 200, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+_______________________ test_pick_up_and_grip_go_to_held _______________________
+
+    def test_pick_up_and_grip_go_to_held():
+        h = H()
+        h.stand()
+>       h.wheel_move(distance=500)
+
+tests/test_virtual_mcu.py:801: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/harness.py:119: in wheel_move
+    return self.ack("WHEEL_MOVE", distance_mm=distance, turn_cdeg=turn, speed_mm_s=speed,
+tests/harness.py:51: in ack
+    r = self.cmd(name, **f)
+        ^^^^^^^^^^^^^^^^^^^
+tests/harness.py:44: in cmd
+    new = self.raw(codec.encode(name, dict(f, seq=seq), strict=strict))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 200, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+_____________________________ test_thermal_ladder ______________________________
+
+    def test_thermal_ladder():
+        h = H()
+        h.stand()
+        h.m.inject.servo_temp[6] = 55
+        h.run(TICK)
+        e = h.events("THERMAL_STEP")[-1]
+        assert (e["a"], e["b"], e["mask"]) == (TH["SLOW"], 55, HIPS) and h.m.inhibit & INH["THERMAL_SLOW"]
+        half = M["wheel_speed_fwd_confirmed_mm_s"] * M["thermal_slow_pct"] / 100    # 250 / 2 with floor confirmed
+>       assert h.wheel_move(distance=600, speed=200) == ("OK_CLAMPED", 1)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_virtual_mcu.py:876: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/harness.py:119: in wheel_move
+    return self.ack("WHEEL_MOVE", distance_mm=distance, turn_cdeg=turn, speed_mm_s=speed,
+tests/harness.py:51: in ack
+    r = self.cmd(name, **f)
+        ^^^^^^^^^^^^^^^^^^^
+tests/harness.py:44: in cmd
+    new = self.raw(codec.encode(name, dict(f, seq=seq), strict=strict))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 200, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+___________ test_battery_low_sits_and_allows_only_the_dock_approach ____________
+
+    def test_battery_low_sits_and_allows_only_the_dock_approach():
+        h = H()
+        h.stand()
+        h.sim(battery_pct=15, battery_mV=10900)
+        h.run(L["reflex"]["battery_persist_ms"] - TICK)
+        assert not h.m.inhibit & INH["BATTERY_LOW"]
+        h.run(2 * TICK)
+        r, s = h.events("REFLEX")[-1], h.events("BATTERY_STEP")[-1]
+        assert (h.reason(r), r["a"], r["b"]) == ("BATTERY", 15, 10900) and s["a"] == 1
+        h.run_until(lambda: h.posture_name() == "SIT")
+        h.lease(HW)
+        assert h.ack("POSTURE", pose=POSE["STAND"], flags=0, ttl_ms=250) == ("ERR_INHIBIT", INH["BATTERY_LOW"])
+        assert h.ack("POSTURE", pose=POSE["STAND"], flags=1, ttl_ms=250) == ("OK", 0)       # DOCK_APPROACH
+        h.run_until(lambda: h.posture_name() == "STAND", renew=HW, lease=HW)
+>       assert h.wheel_move(distance=100)[0] == "ERR_INHIBIT" and h.wheel_move(distance=100, flags=1)[0] == "OK"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_virtual_mcu.py:927: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/harness.py:119: in wheel_move
+    return self.ack("WHEEL_MOVE", distance_mm=distance, turn_cdeg=turn, speed_mm_s=speed,
+tests/harness.py:51: in ack
+    r = self.cmd(name, **f)
+        ^^^^^^^^^^^^^^^^^^^
+tests/harness.py:44: in cmd
+    new = self.raw(codec.encode(name, dict(f, seq=seq), strict=strict))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 200, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+______ test_battery_low_does_not_abort_a_dock_approach_and_voltage_counts ______
+
+    def test_battery_low_does_not_abort_a_dock_approach_and_voltage_counts():
+        h = H()
+        h.stand()
+>       h.wheel_move(distance=900, flags=1)
+
+tests/test_virtual_mcu.py:939: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/harness.py:119: in wheel_move
+    return self.ack("WHEEL_MOVE", distance_mm=distance, turn_cdeg=turn, speed_mm_s=speed,
+tests/harness.py:51: in ack
+    r = self.cmd(name, **f)
+        ^^^^^^^^^^^^^^^^^^^
+tests/harness.py:44: in cmd
+    new = self.raw(codec.encode(name, dict(f, seq=seq), strict=strict))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 200, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+__________ test_body_without_glide_is_a_seated_talker[unknown-255-3] ___________
+
+body = 'unknown', btype = 255, ident = 3
+
+    @pytest.mark.parametrize("body,btype,ident", [("unknown", 255, 3), ("none", 0, 1), ("wade", 2, 0)])
+    def test_body_without_glide_is_a_seated_talker(body, btype, ident):
+        h = H(hello=False, body=body)
+        f = h.hello()[1]
+>       assert codec.limits_crc32(L, btype) == 0x44414F60                   # revision B, bodies other than GLIDE
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 3431340388 == 1145130848
+E        +  where 3431340388 = <function limits_crc32 at 0x7f3c16ea56c0>({'about': 'Limit table for the Risha safety controller, generated by gen_limits.py from design/spec.json. Do not edit ...hs (of the servo stall torque, or of a distance)', ...}, 'joint_order': ['N1', 'N2', 'H1', 'H2', 'H3', 'T1', ...], ...}, 255)
+E        +    where <function limits_crc32 at 0x7f3c16ea56c0> = codec.limits_crc32
+
+tests/test_virtual_mcu.py:964: AssertionError
+_____________ test_body_without_glide_is_a_seated_talker[none-0-1] _____________
+
+body = 'none', btype = 0, ident = 1
+
+    @pytest.mark.parametrize("body,btype,ident", [("unknown", 255, 3), ("none", 0, 1), ("wade", 2, 0)])
+    def test_body_without_glide_is_a_seated_talker(body, btype, ident):
+        h = H(hello=False, body=body)
+        f = h.hello()[1]
+>       assert codec.limits_crc32(L, btype) == 0x44414F60                   # revision B, bodies other than GLIDE
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 3431340388 == 1145130848
+E        +  where 3431340388 = <function limits_crc32 at 0x7f3c16ea56c0>({'about': 'Limit table for the Risha safety controller, generated by gen_limits.py from design/spec.json. Do not edit ...hs (of the servo stall torque, or of a distance)', ...}, 'joint_order': ['N1', 'N2', 'H1', 'H2', 'H3', 'T1', ...], ...}, 0)
+E        +    where <function limits_crc32 at 0x7f3c16ea56c0> = codec.limits_crc32
+
+tests/test_virtual_mcu.py:964: AssertionError
+_____________ test_body_without_glide_is_a_seated_talker[wade-2-0] _____________
+
+body = 'wade', btype = 2, ident = 0
+
+    @pytest.mark.parametrize("body,btype,ident", [("unknown", 255, 3), ("none", 0, 1), ("wade", 2, 0)])
+    def test_body_without_glide_is_a_seated_talker(body, btype, ident):
+        h = H(hello=False, body=body)
+        f = h.hello()[1]
+>       assert codec.limits_crc32(L, btype) == 0x44414F60                   # revision B, bodies other than GLIDE
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 3431340388 == 1145130848
+E        +  where 3431340388 = <function limits_crc32 at 0x7f3c16ea56c0>({'about': 'Limit table for the Risha safety controller, generated by gen_limits.py from design/spec.json. Do not edit ...hs (of the servo stall torque, or of a distance)', ...}, 'joint_order': ['N1', 'N2', 'H1', 'H2', 'H3', 'T1', ...], ...}, 2)
+E        +    where <function limits_crc32 at 0x7f3c16ea56c0> = codec.limits_crc32
+
+tests/test_virtual_mcu.py:964: AssertionError
+________________ test_fuzz_limits_hold_whatever_the_brain_sends ________________
+
+    def test_fuzz_limits_hold_whatever_the_brain_sends():
+        rng = random.Random(1234)
+        h = H(dev_jumper=True)
+        msgs = [m for m in codec.CATALOGUE["messages"] if m["direction"] == codec.BRAIN_TO_SPINE
+                and m["name"] not in ("HELLO", "SIM_INPUT", "STOP", "HALT")]
+        types = codec.CATALOGUE["types"]
+        accepted = {}
+        prev = list(h.m.cmd)
+        pl, pr = h.m.vl, h.m.vr
+        brake = M["wheel_brake_mm_s2"] * TICK / 1000 + 1e-6
+        for step in range(12000):
+            if step % 3 == 0:
+                m = rng.choice(msgs)
+                fields = {}
+                for f in m["fields"]:
+                    lo, hi = (f["range"] if rng.random() < 0.8 else (types[f["type"]]["min"], types[f["type"]]["max"]))
+                    pick = lambda: rng.choice((lo, hi, rng.randint(lo, hi)))
+                    fields[f["name"]] = [pick() for _ in range(f["count"])] if "count" in f else pick()
+                if m["name"] == "LEASE" or rng.random() < 0.5:
+                    fields = dict(fields, **({"mask": 0xFF, "lease_ms": 2000} if m["name"] == "LEASE" else {}))
+                if m["name"] == "JOINT_MOVE" and rng.random() < 0.7:
+                    fields["target_cdeg"] = [t if (fields["mask"] >> j) & 1 else 0 for j, t in enumerate(fields["target_cdeg"])]
+                    fields["flags"] = 0
+                if m["name"] == "POSTURE" and rng.random() < 0.8:
+                    fields.update(pose=rng.choice((0, 1, 1, 2, 3)), flags=0, ttl_ms=250)
+                r = h.cmd(m["name"], strict=False, **fields)
+                if r and r[0] == "ACK" and r[1]["result"] in (0, 1) and m["name"] in (
+                        "JOINT_MOVE", "POSTURE", "WHEEL_MOVE", "KNOCK", "DEV_HIP_MOVE"):
+                    accepted[(m["id"], r[1]["seq"])] = 0
+                elif r and r[0] == "ACK" and r[1]["result"] in (0, 1) and m["name"] == "WHEEL_VELOCITY":
+                    accepted.setdefault(("run", 0), 0)
+            h.run(TICK, renew=0xFF if step % 500 < 400 else 0)
+            for j in range(8):
+                lim = L["joints"][j]
+                assert lim["min_cdeg"] <= h.m.cmd[j] <= lim["max_cdeg"]
+                assert abs(h.m.cmd[j] - prev[j]) <= lim["speed_cap_dps"] * 100 * TICK / 1000 + 1e-6
+            prev = list(h.m.cmd)
+            assert -M["wheel_speed_rev_mm_s"] - 1e-6 <= h.m.v_body <= M["wheel_speed_fwd_confirmed_mm_s"] + 1e-6
+            assert abs(h.m.w_body) <= M["yaw_rate_dps"] + 1e-6
+            for a, b in ((pl, h.m.vl), (pr, h.m.vr)):
+                assert abs(b - a) <= brake
+                if abs(b) > abs(a):
+>                   assert abs(b) - abs(a) <= M["wheel_accel_mm_s2"] * TICK / 1000 + 1e-6
+E                   assert (10.0235290345952 - 2.047058069190401) <= (((600 * 5) / 1000) + 1e-06)
+E                    +  where 10.0235290345952 = abs(10.0235290345952)
+E                    +  and   2.047058069190401 = abs(2.047058069190401)
+
+tests/test_virtual_mcu.py:1160: AssertionError
+______________ test_state_change_carries_the_reason_of_its_cause _______________
+
+    def test_state_change_carries_the_reason_of_its_cause():
+        """10.3: STATE_CHANGE reason is the reason of the cause (here a reflex, an expiry, a fault)."""
+        h = H()
+        h.stand()
+        n = len(h.m.event_log)
+        h.sim(bits=["HATCH_OPEN"])
+        h.run(50)
+        ch = [e for e in h.events("STATE_CHANGE", n)]
+        assert ch and h.reason(ch[0]) == "HATCH" and (ch[0]["a"], ch[0]["b"]) == (ST["READY"], ST["MOVING"])
+        h.sim(bits=[])
+        h.run_until(lambda: h.state() == "READY")
+        assert h.reason(h.events("STATE_CHANGE")[-1]) == "NONE"          # the sit simply finished
+        h.stand()
+>       h.wheel_move(distance=500)
+
+tests/test_virtual_mcu.py:1209: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/harness.py:119: in wheel_move
+    return self.ack("WHEEL_MOVE", distance_mm=distance, turn_cdeg=turn, speed_mm_s=speed,
+tests/harness.py:51: in ack
+    r = self.cmd(name, **f)
+        ^^^^^^^^^^^^^^^^^^^
+tests/harness.py:44: in cmd
+    new = self.raw(codec.encode(name, dict(f, seq=seq), strict=strict))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:270: in encode
+    return encode_raw(MESSAGES_BY_NAME[name]["id"], seq, encode_payload(name, fields, strict))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+risha_brain/link/codec.py:188: in encode_payload
+    out += struct.pack("<" + _STRUCT[f["type"]], _check_int(f, v, strict))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+v = 200, strict = True
+
+    def _check_int(f: dict, v: Any, strict: bool) -> int:
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"field {f['name']} must be an integer, got {v!r}")
+        t = _TYPES[f["type"]]
+        if not t["min"] <= v <= t["max"]:
+            raise ValueError(f"field {f['name']} value {v} does not fit {f['type']}")
+        if strict and not f["range"][0] <= v <= f["range"][1]:
+>           raise ValueError(f"field {f['name']} value {v} outside catalogue range {f['range']}")
+E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+risha_brain/link/codec.py:165: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_app_mcp_stdio.py::test_stdio_server_lists_and_calls - Asser...
+FAILED tests/test_app_session.py::test_local_stop_during_go_stops_at_once_and_interrupts
+FAILED tests/test_body.py::test_snapshot_has_what_the_brain_needs - assert (1...
+FAILED tests/test_body.py::test_pace_slow_is_half_the_cap_in_force_and_half_the_yaw_rate
+FAILED tests/test_body.py::test_look_is_kept_inside_the_envelope_and_says_so
+FAILED tests/test_codec_vectors.py::test_frame_vector[wheel_move_forward_300]
+FAILED tests/test_codec_vectors.py::test_frame_vector[max_wheel_move] - Value...
+FAILED tests/test_codec_vectors.py::test_frame_vector[min_wheel_velocity] - V...
+FAILED tests/test_codec_vectors.py::test_frame_vector[max_wheel_velocity] - V...
+FAILED tests/test_codec_vectors.py::test_limits_crc32_matches_protocol_document
+FAILED tests/test_codec_vectors.py::test_safety_limits_payload_is_112_bytes_and_in_the_crc
+FAILED tests/test_codec_vectors.py::test_envelope_vector[env_sum_at_max] - As...
+FAILED tests/test_codec_vectors.py::test_single_bit_errors_never_decode_to_a_different_frame
+FAILED tests/test_fix_firmware_alignment.py::test_p13_tall_while_driving_hips_wait_for_the_wheels_at_rest
+FAILED tests/test_fix_review_app.py::test_b14_every_expression_keyframe_and_look_stay_in_the_revision_b_head_pitch_range
+FAILED tests/test_fix_review_app.py::test_b15_clip_leaving_the_envelope_is_refused
+FAILED tests/test_link.py::test_tcp_hello_limits_telemetry_and_heartbeat - as...
+FAILED tests/test_protocol_scenarios.py::test_scenario[scn_i3_posture_change_leaves_odometry]
+FAILED tests/test_protocol_scenarios.py::test_scenario[scn_i4_travel_cap_never_exceeded]
+FAILED tests/test_protocol_scenarios.py::test_scenario[scn_b_knock_profile]
+FAILED tests/test_protocol_scenarios.py::test_scenario[scn_b_no_neck_gesture_during_emergency_stop]
+FAILED tests/test_protocol_scenarios.py::test_scenario[scn_b_floor_lost_step_brake]
+FAILED tests/test_protocol_scenarios.py::test_scenario[scn_b_planned_stop_ramp]
+FAILED tests/test_reflex.py::test_stuck_stops_and_asks - AssertionError: asse...
+FAILED tests/test_tools.py::test_numbers_are_clamped_and_defaults_filled - ri...
+FAILED tests/test_tools.py::test_posture_go_and_stop - AssertionError: assert...
+FAILED tests/test_tools.py::test_agent_sdk_server_exposes_the_same_tools - As...
+FAILED tests/test_virtual_mcu.py::test_hello_ack_reports_identity_and_limits_checksum
+FAILED tests/test_virtual_mcu.py::test_heartbeat_loss_makes_safe - ValueError...
+FAILED tests/test_virtual_mcu.py::test_limit_read_back_equals_the_vectors - A...
+FAILED tests/test_virtual_mcu.py::test_safety_limits_read_back_equals_the_vector_and_a_repeat_is_answered_afresh
+FAILED tests/test_virtual_mcu.py::test_opposite_turn_never_brakes_harder_than_the_rule
+FAILED tests/test_virtual_mcu.py::test_turn_replaced_by_straight_move_keeps_both_wheel_rules
+FAILED tests/test_virtual_mcu.py::test_duplicate_command_is_answered_but_not_executed_twice
+FAILED tests/test_virtual_mcu.py::test_world_hold_keeps_gaze_while_the_body_turns_and_pitches
+FAILED tests/test_virtual_mcu.py::test_stop_always_works_and_sits - ValueErro...
+FAILED tests/test_virtual_mcu.py::test_wheel_move_protocol_example_60_cm - Va...
+FAILED tests/test_virtual_mcu.py::test_wheel_speed_caps_by_direction_and_floor
+FAILED tests/test_virtual_mcu.py::test_wheel_commands_need_a_standing_posture
+FAILED tests/test_virtual_mcu.py::test_cliff_stops_backs_off_and_sits - Value...
+FAILED tests/test_virtual_mcu.py::test_cliff_bit_blocks_only_its_direction_and_clears
+FAILED tests/test_virtual_mcu.py::test_bumper_stops_forward_motion_without_sitting
+FAILED tests/test_virtual_mcu.py::test_pick_up_and_grip_go_to_held - ValueErr...
+FAILED tests/test_virtual_mcu.py::test_thermal_ladder - ValueError: field spe...
+FAILED tests/test_virtual_mcu.py::test_battery_low_sits_and_allows_only_the_dock_approach
+FAILED tests/test_virtual_mcu.py::test_battery_low_does_not_abort_a_dock_approach_and_voltage_counts
+FAILED tests/test_virtual_mcu.py::test_body_without_glide_is_a_seated_talker[unknown-255-3]
+FAILED tests/test_virtual_mcu.py::test_body_without_glide_is_a_seated_talker[none-0-1]
+FAILED tests/test_virtual_mcu.py::test_body_without_glide_is_a_seated_talker[wade-2-0]
+FAILED tests/test_virtual_mcu.py::test_fuzz_limits_hold_whatever_the_brain_sends
+FAILED tests/test_virtual_mcu.py::test_state_change_carries_the_reason_of_its_cause
+51 failed, 637 passed in 113.22s (0:01:53)

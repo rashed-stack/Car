@@ -1,0 +1,22 @@
+..............................F....                                      [100%]
+=================================== FAILURES ===================================
+_________ test_i13_r7b_manifest_verifies_and_catches_a_planted_change __________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-466/test_i13_r7b_manifest_verifies0')
+
+    def test_i13_r7b_manifest_verifies_and_catches_a_planted_change(tmp_path):
+        import hashlib
+        sys.path.insert(0, str(PERSONA / "evals" / "heldout_r7b"))
+        import run_r7b
+        bad = run_r7b.verify()
+>       assert [b for b in bad if b not in R7B_CHARACTER] == [], bad
+E       AssertionError: ['../../system_prompt.md', '../../expressions.json', '../../skills/agent-concierge/SKILL.md', '../../skills/focus-keeper/SKILL.md', '../../skills/home-control/SKILL.md', '../../skills/house-messenger/SKILL.md', ...]
+E       assert ['../../expressions.json'] == []
+E         
+E         Left contains one more item: '../../expressions.json'
+E         Use -v to get more diff
+
+tests/test_review_fixes.py:261: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_review_fixes.py::test_i13_r7b_manifest_verifies_and_catches_a_planted_change
+1 failed, 34 passed in 8.53s
