@@ -1,0 +1,44 @@
+--- controller.cpp.orig	2026-12-04 07:16:51.691732776 +0000
++++ robot/firmware/core/src/controller.cpp	2026-12-04 07:16:51.713397964 +0000
+@@ -885,11 +885,15 @@
+   // the spec and every reaction time assume is not being met.
+   const bool overrun = ticked_ && boot_done_ && gap > 3u * kTickMs;
+   bool late_run = false;
+-  if (ticked_ && boot_done_ && gap > kTickMs + kLateTickSlackMs) {
+-    if (late_ticks_ < 65535) ++late_ticks_;
+-    late_run = cfg_.late_ticks_to_fault != 0 && late_ticks_ >= cfg_.late_ticks_to_fault;
+-  } else {
+-    late_ticks_ = 0;
++  // Q1 (control lane proposal): the mean loop period over the last kLateWindowTicks ticks above the
++  // design limit kLoopDesignLimitMs latches INTERNAL. A 6.5 ms loop (gaps 6 and 7) never trips it.
++  if (ticked_ && boot_done_) {
++    late_sum_ += gap - late_win_[late_idx_];
++    late_win_[late_idx_] = gap;
++    late_idx_ = (uint8_t)((late_idx_ + 1) % kLateWindowTicks);
++    if (late_fill_ < kLateWindowTicks) ++late_fill_;
++    late_run = cfg_.late_ticks_to_fault != 0 && late_fill_ >= kLateWindowTicks &&
++               late_sum_ > (uint32_t)kLateWindowTicks * kLoopDesignLimitMs;
+   }
+   ticked_ = true;
+   now_ = t;
+--- controller.h.orig	2026-12-04 07:16:51.693610811 +0000
++++ robot/firmware/core/include/risha/controller.h	2026-12-04 07:16:51.713783704 +0000
+@@ -25,6 +25,8 @@
+ // (a 6.5 ms loop gives gaps of 6 and 7 ms on a 1 ms clock, so the slack is 0).
+ constexpr uint32_t kLateTickSlackMs = 0;
+ constexpr uint16_t kLateTicksToFault = 20;
++constexpr uint8_t kLateWindowTicks = 20;
++constexpr uint32_t kLoopDesignLimitMs = 7;
+ // Rate limits, ramps and integrals use the measured time since the last tick, at most this (P-01).
+ constexpr uint32_t kMaxStepDtMs = 4 * kTickMs;
+ // Q2: the hips must be measured at the sit angle before motors go off; this long after the planned
+@@ -262,6 +264,9 @@
+   float dt_ = (float)kTickMs / 1000.0f;   // the same in s, clamped to kMaxStepDtMs (rate limits, ramps)
+   float dti_ = (float)kTickMs / 1000.0f;  // the same in s, clamped to 100 ms (odometry and travel)
+   uint16_t late_ticks_ = 0;
++  uint32_t late_win_[20] = {};
++  uint32_t late_sum_ = 0;
++  uint8_t late_idx_ = 0, late_fill_ = 0;
+   uint32_t limits_crc_ = 0;
+ 
+   // link

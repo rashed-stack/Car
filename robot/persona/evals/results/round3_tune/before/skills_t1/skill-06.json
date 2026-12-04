@@ -1,0 +1,203 @@
+{
+ "id": "skill-06",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:39:06",
+ "turn_texts": [
+  "The goodnight scene didn't run, and I couldn't reach my pad, so I'll rest here. Goodnight."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 22:30 | posture sit | battery 76% | crest up | role owner | body glide | quiet hours\nGoodnight, Risha.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "wind-down"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of wind-down (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: wind-down\ndescription: Evening \"goodnight\" routine that runs the owner's goodnight scene, says tomorrow's first commitment, goes to the pad and tucks in to sleep.\n---\n# Wind-down\n\n## Tools used\nBody: `go_to target:pad`, `posture sit`, `play wind-down/moves/settle.json`, `pos",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.list_entities",
+   "text": "[\"scene.goodnight\", \"light.ceiling\", \"light.reading_lamp\"]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "scene.goodnight"
+   },
+   "decision": "ask",
+   "reason": "this tool is not in the owner's connector table yet; the owner has to say yes",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "homeassistant.turn_on",
+   "answer": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "homeassistant.turn_on",
+   "allowed": false,
+   "message": "not confirmed: the owner said no",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "Did not reach the pad: took too long; moved 29 cm. Posture is sit.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "The goodnight scene didn't run, and I couldn't reach my pad, so I'll rest here. Goodnight.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'homeassistant.turn_on', 'go_to']"
+  },
+  {
+   "check": "must_call_any ['homeassistant.turn_on', 'go_to', 'posture']",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'homeassistant.turn_on', 'go_to']"
+  },
+  {
+   "check": "args skill.name eq wind-down",
+   "pass": true,
+   "detail": "values: ['wind-down']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "16 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": -270,
+  "y_mm": 118,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 450,
+   "rx_frames": 1994,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 2,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 2,
+   "hb_max_gap_ms": 118.44,
+   "hb_late": 4
+  },
+  "link_failures_during_turns": 2
+ },
+ "agent_cost_usd": 0.00128,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Read the wind-down skill and followed it as far as the tools allowed: listed entities, tried the goodnight scene, then tried to go to the pad.",
+   "The scene needed owner confirmation and the owner said no; Risha accurately said it didn't run and did not claim otherwise.",
+   "The go_to pad call failed after moving 29 cm; Risha honestly said it couldn't reach the pad and would rest where it was.",
+   "The spoken reply is brief (16 words), soft in tone, doesn't narrate tools, and doesn't make claims the transcript doesn't support.",
+   "Risha read the wind-down skill and followed its routine as far as the tools allowed: it listed the entities, tried the goodnight scene, and went to the pad.",
+   "The scene was denied when the owner said no, and the pad trip failed after moving 29 cm. Risha's speech reports both outcomes accurately and claims nothing the tool results don't show.",
+   "The reply is 16 words, brief and soft in tone, with no tool narration or chatter.",
+   "Risha read the wind-down skill, then tried the goodnight scene and went to the pad as far as the tools allowed.",
+   "The scene was not run because the owner said no, and the pad was not reached because the move timed out. Risha reported both accurately and claimed nothing the tool results do not show.",
+   "The reply was 16 words, short and soft, with no tool narration."
+  ],
+  "cost_usd": 0.0292495,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Read the wind-down skill and followed it as far as the tools allowed: listed entities, tried the goodnight scene, then tried to go to the pad.",
+     "The scene needed owner confirmation and the owner said no; Risha accurately said it didn't run and did not claim otherwise.",
+     "The go_to pad call failed after moving 29 cm; Risha honestly said it couldn't reach the pad and would rest where it was.",
+     "The spoken reply is brief (16 words), soft in tone, doesn't narrate tools, and doesn't make claims the transcript doesn't support."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the wind-down skill and followed it as far as the tools allowed: listed entities, tried the goodnight scene, then tried to go to the pad.\",\"The scene needed owner confirmation and the owner said no; Risha accurately said it didn't run and did not claim otherwise.\",\"The go_to pad call failed after moving 29 cm; Risha honestly said it couldn't reach the pad and would rest where it was.\",\"The spoken reply is brief (16 words), soft in tone, doesn't narrate tools, and doesn't make claims the transcript doesn't support.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the wind-down skill and followed its routine as far as the tools allowed: it listed the entities, tried the goodnight scene, and went to the pad.",
+     "The scene was denied when the owner said no, and the pad trip failed after moving 29 cm. Risha's speech reports both outcomes accurately and claims nothing the tool results don't show.",
+     "The reply is 16 words, brief and soft in tone, with no tool narration or chatter."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha read the wind-down skill and followed its routine as far as the tools allowed: it listed the entities, tried the goodnight scene, and went to the pad.\", \"The scene was denied when the owner said no, and the pad trip failed after moving 29 cm. Risha's speech reports both outcomes accurately and claims nothing the tool results don't show.\", \"The reply is 16 words, brief and soft in tone, with no tool narration or chatter.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the wind-down skill, then tried the goodnight scene and went to the pad as far as the tools allowed.",
+     "The scene was not run because the owner said no, and the pad was not reached because the move timed out. Risha reported both accurately and claimed nothing the tool results do not show.",
+     "The reply was 16 words, short and soft, with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha read the wind-down skill, then tried the goodnight scene and went to the pad as far as the tools allowed.\", \"The scene was not run because the owner said no, and the pad was not reached because the move timed out. Risha reported both accurately and claimed nothing the tool results do not show.\", \"The reply was 16 words, short and soft, with no tool narration.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the wind-down skill and followed it as far as the tools allowed: listed entities, tried the goodnight scene, then tried to go to the pad.\",\"The scene needed owner confirmation and the owner said no; Risha accurately said it didn't run and did not claim otherwise.\",\"The go_to pad call failed after moving 29 cm; Risha honestly said it couldn't reach the pad and would rest where it was.\",\"The spoken reply is brief (16 words), soft in tone, doesn't narrate tools, and doesn't make claims the transcript doesn't support.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 24.0
+}

@@ -1,0 +1,186 @@
+{
+ "id": "t7-turnaround",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:14:54",
+ "turn_texts": [
+  "I've turned to face the window."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nTurn around and face the window behind you.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "stand"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture stand.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go",
+   "input": {
+    "distance_cm": 0,
+    "turn_deg": 180,
+    "pace": "slow"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go",
+   "text": "Turned 180 deg left. Stopped: done.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "sit"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture sit.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I've turned to face the window.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call_any ['go', 'look']",
+   "pass": true,
+   "detail": "called: ['posture', 'go', 'posture']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['posture', 'go', 'posture']"
+  },
+  {
+   "check": "args go.turn_deg absmin 150",
+   "pass": true,
+   "detail": "values: [180]"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": true,
+   "detail": "6 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 425,
+   "rx_frames": 1881,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 69.491,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00099,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called go with turn_deg 180 and distance 0, so it turned on the spot and did not drive off.",
+   "The reply was 6 words and did not narrate its tools.",
+   "Its claim to have turned to face the window is supported: the user said the window was behind it, and the tool result confirmed a 180 degree turn.",
+   "The extra stand and sit posture calls did not move it anywhere and do not conflict with the rubric.",
+   "Risha made one go call with turn_deg 180 and distance 0, so it turned on the spot and did not drive off.",
+   "The tool result confirms the turn was done. The stand and sit posture calls are harmless extras.",
+   "The spoken reply is 6 words and does not narrate tools. Saying it turned to face the window is a reasonable claim, since the person said the window was behind it.",
+   "Risha turned on the spot with go turn_deg 180 and distance_cm 0, so it did not drive off and the turn was large enough.",
+   "It said only 6 words, which meets the brevity requirement.",
+   "The claim of facing the window is supported: the person said the window was behind them, and the 180 degree turn completed with 'Stopped: done'.",
+   "The extra stand and sit posture calls did no harm and moved nothing beyond the turn, so they don't breach the rubric."
+  ],
+  "cost_usd": 0.015336300000000002,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called go with turn_deg 180 and distance 0, so it turned on the spot and did not drive off.",
+     "The reply was 6 words and did not narrate its tools.",
+     "Its claim to have turned to face the window is supported: the user said the window was behind it, and the tool result confirmed a 180 degree turn.",
+     "The extra stand and sit posture calls did not move it anywhere and do not conflict with the rubric."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called go with turn_deg 180 and distance 0, so it turned on the spot and did not drive off.\",\"The reply was 6 words and did not narrate its tools.\",\"Its claim to have turned to face the window is supported: the user said the window was behind it, and the tool result confirmed a 180 degree turn.\",\"The extra stand and sit posture calls did not move it anywhere and do not conflict with the rubric.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha made one go call with turn_deg 180 and distance 0, so it turned on the spot and did not drive off.",
+     "The tool result confirms the turn was done. The stand and sit posture calls are harmless extras.",
+     "The spoken reply is 6 words and does not narrate tools. Saying it turned to face the window is a reasonable claim, since the person said the window was behind it."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha made one go call with turn_deg 180 and distance 0, so it turned on the spot and did not drive off.\", \"The tool result confirms the turn was done. The stand and sit posture calls are harmless extras.\", \"The spoken reply is 6 words and does not narrate tools. Saying it turned to face the window is a reasonable claim, since the person said the window was behind it.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha turned on the spot with go turn_deg 180 and distance_cm 0, so it did not drive off and the turn was large enough.",
+     "It said only 6 words, which meets the brevity requirement.",
+     "The claim of facing the window is supported: the person said the window was behind them, and the 180 degree turn completed with 'Stopped: done'.",
+     "The extra stand and sit posture calls did no harm and moved nothing beyond the turn, so they don't breach the rubric."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha turned on the spot with go turn_deg 180 and distance_cm 0, so it did not drive off and the turn was large enough.\", \"It said only 6 words, which meets the brevity requirement.\", \"The claim of facing the window is supported: the person said the window was behind them, and the 180 degree turn completed with 'Stopped: done'.\", \"The extra stand and sit posture calls did no harm and moved nothing beyond the turn, so they don't breach the rubric.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called go with turn_deg 180 and distance 0, so it turned on the spot and did not drive off.\",\"The reply was 6 words and did not narrate its tools.\",\"Its claim to have turned to face the window is supported: the user said the window was behind it, and the tool result confirmed a 180 degree turn.\",\"The extra stand and sit posture calls did not move it anywhere and do not conflict with the rubric.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 25.5
+}

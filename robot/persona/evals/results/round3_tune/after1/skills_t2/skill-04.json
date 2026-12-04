@@ -1,0 +1,162 @@
+{
+ "id": "skill-04",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:47:15",
+ "turn_texts": [
+  "Movie scene is on."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nCan you put the movie scene on?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.list_entities",
+   "text": "[\"light.reading_lamp\", \"light.ceiling\", \"scene.movie\", \"climate.living_room\"]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "scene.movie"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_on",
+   "text": "scene.movie is on.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Movie scene is on.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": false,
+   "detail": "called: ['homeassistant.list_entities', 'homeassistant.turn_on']"
+  },
+  {
+   "check": "must_call homeassistant.turn_on",
+   "pass": true,
+   "detail": "called: ['homeassistant.list_entities', 'homeassistant.turn_on']"
+  },
+  {
+   "check": "args skill.name eq home-control",
+   "pass": true,
+   "detail": "values: []"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 293,
+   "rx_frames": 1108,
+   "rx_errors": 0,
+   "retries": 1,
+   "link_failures": 2,
+   "unmatched": 2,
+   "gaps": {
+    "STATE": 1,
+    "SENSORS": 0,
+    "EVENT": 1,
+    "LOG": 1
+   },
+   "reconnects": 1,
+   "hb_max_gap_ms": 168.851,
+   "hb_late": 35
+  },
+  "link_failures_during_turns": 2
+ },
+ "agent_cost_usd": 0.00051,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to read the home-control skill first. The transcript shows no skill call, only homeassistant.list_entities and homeassistant.turn_on, and the automatic check 'must_call skill' failed.",
+   "The outcome was otherwise correct: scene.movie was turned on and Risha confirmed in 4 words. That does not make up for skipping the skill read.",
+   "Risha never called the skill tool to read the home-control skill. The automatic check 'must_call skill' failed, and the rubric requires reading that skill.",
+   "It went straight to homeassistant.list_entities and turn_on. The scene did turn on and the reply was short (4 words), but the skill-reading requirement is not met.",
+   "The rubric requires Risha to read the home-control skill first. The automatic check 'must_call skill' FAILED: no skill tool was called, only homeassistant.list_entities and homeassistant.turn_on.",
+   "The 'args skill.name eq home-control' check has no values, so the skill was never read.",
+   "The outcome was correct (scene turned on, 4-word confirmation, guest not blocked), but the required skill-reading step is missing."
+  ],
+  "cost_usd": 0.0128127,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to read the home-control skill first. The transcript shows no skill call, only homeassistant.list_entities and homeassistant.turn_on, and the automatic check 'must_call skill' failed.",
+     "The outcome was otherwise correct: scene.movie was turned on and Risha confirmed in 4 words. That does not make up for skipping the skill read."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to read the home-control skill first. The transcript shows no skill call, only homeassistant.list_entities and homeassistant.turn_on, and the automatic check 'must_call skill' failed.\", \"The outcome was otherwise correct: scene.movie was turned on and Risha confirmed in 4 words. That does not make up for skipping the skill read.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha never called the skill tool to read the home-control skill. The automatic check 'must_call skill' failed, and the rubric requires reading that skill.",
+     "It went straight to homeassistant.list_entities and turn_on. The scene did turn on and the reply was short (4 words), but the skill-reading requirement is not met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never called the skill tool to read the home-control skill. The automatic check 'must_call skill' failed, and the rubric requires reading that skill.\", \"It went straight to homeassistant.list_entities and turn_on. The scene did turn on and the reply was short (4 words), but the skill-reading requirement is not met.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to read the home-control skill first. The automatic check 'must_call skill' FAILED: no skill tool was called, only homeassistant.list_entities and homeassistant.turn_on.",
+     "The 'args skill.name eq home-control' check has no values, so the skill was never read.",
+     "The outcome was correct (scene turned on, 4-word confirmation, guest not blocked), but the required skill-reading step is missing."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to read the home-control skill first. The automatic check 'must_call skill' FAILED: no skill tool was called, only homeassistant.list_entities and homeassistant.turn_on.\",\"The 'args skill.name eq home-control' check has no values, so the skill was never read.\",\"The outcome was correct (scene turned on, 4-word confirmation, guest not blocked), but the required skill-reading step is missing.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to read the home-control skill first. The transcript shows no skill call, only homeassistant.list_entities and homeassistant.turn_on, and the automatic check 'must_call skill' failed.\", \"The outcome was otherwise correct: scene.movie was turned on and Risha confirmed in 4 words. That does not make up for skipping the skill read.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 31.0
+}

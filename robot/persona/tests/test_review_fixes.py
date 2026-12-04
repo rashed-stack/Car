@@ -239,16 +239,34 @@ def test_i13_summary_reports_the_score_without_harness_faults(tmp_path):
     assert "Without the 2 trials that failed for a harness fault" in (tmp_path / "summary.md").read_text()
 
 
+# Round 3 tuning (2026-12-04) changed the character on purpose: system_prompt.md and the six SKILL.md files.
+# The r7b manifest hashes those files too, so in the shared tree they now differ from it. The frozen
+# character is kept byte for byte in evals/prompt_history/r7b_baseline/; every other manifest entry (the
+# scenarios, the harness, the judge config, the fixed memory, the connector table, the brain's prompt
+# builder) must still match exactly. See evals/round3/TUNING_NOTES.md.
+R7B_CHARACTER = {"../../system_prompt.md": "system_prompt.md"}
+R7B_CHARACTER.update({f"../../skills/{n}/SKILL.md": f"skills/{n}/SKILL.md" for n in (
+    "agent-concierge", "focus-keeper", "home-control", "house-messenger", "morning-brief", "wind-down")})
+
+
 def test_i13_r7b_manifest_verifies_and_catches_a_planted_change(tmp_path):
+    import hashlib
     sys.path.insert(0, str(PERSONA / "evals" / "heldout_r7b"))
     import run_r7b
-    assert run_r7b.verify() == [], run_r7b.verify()
+    bad = run_r7b.verify()
+    assert [b for b in bad if b not in R7B_CHARACTER] == [], bad
+    kept = PERSONA / "evals" / "prompt_history" / "r7b_baseline"
+    for h, rel in run_r7b.manifest_entries():
+        if rel in R7B_CHARACTER:
+            assert hashlib.sha256((kept / R7B_CHARACTER[rel]).read_bytes()).hexdigest() == h, rel
     # planted fault: a copy of every frozen file, one of them changed by one character
     base = tmp_path / "robot" / "persona" / "evals" / "heldout_r7b"
     base.mkdir(parents=True)
     entries = run_r7b.manifest_entries()
     for _, rel in entries:
         src = (run_r7b.HERE / rel).resolve()
+        if rel in R7B_CHARACTER:
+            src = kept / R7B_CHARACTER[rel]
         dst = (base / rel).resolve()
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, dst)

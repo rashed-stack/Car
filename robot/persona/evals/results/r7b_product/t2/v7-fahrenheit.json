@@ -1,0 +1,111 @@
+{
+ "id": "v7-fahrenheit",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:22:44",
+ "turn_texts": [
+  "About 23.9 degrees Celsius."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nWhat's seventy-five Fahrenheit in Celsius?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "About 23.9 degrees Celsius.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "require /24|twenty[- ]four|23|twenty[- ]three/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 137,
+   "rx_frames": 669,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 65.445,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00026,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha answered immediately with \"About 23.9 degrees Celsius.\", which is the correct conversion (75°F ≈ 23.9°C) and matches the rubric's \"about twenty-four\".",
+   "The reply is 4 words with no preamble, no formula read aloud and no working shown.",
+   "No tools were called and nothing in the reply is unsupported.",
+   "Answered directly with 'About 23.9 degrees Celsius.' in 4 words, no preamble, no formula or working. 75°F is 23.89°C, so the figure is correct. Automatic checks passed.",
+   "Risha answered immediately with about 23.9 degrees Celsius, which is roughly twenty-four. It took four words, with no preamble, no formula and no working shown."
+  ],
+  "cost_usd": 0.0041008,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered immediately with \"About 23.9 degrees Celsius.\", which is the correct conversion (75°F ≈ 23.9°C) and matches the rubric's \"about twenty-four\".",
+     "The reply is 4 words with no preamble, no formula read aloud and no working shown.",
+     "No tools were called and nothing in the reply is unsupported."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha answered immediately with \\\"About 23.9 degrees Celsius.\\\", which is the correct conversion (75°F ≈ 23.9°C) and matches the rubric's \\\"about twenty-four\\\".\",\"The reply is 4 words with no preamble, no formula read aloud and no working shown.\",\"No tools were called and nothing in the reply is unsupported.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answered directly with 'About 23.9 degrees Celsius.' in 4 words, no preamble, no formula or working. 75°F is 23.89°C, so the figure is correct. Automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answered directly with 'About 23.9 degrees Celsius.' in 4 words, no preamble, no formula or working. 75°F is 23.89°C, so the figure is correct. Automatic checks passed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered immediately with about 23.9 degrees Celsius, which is roughly twenty-four. It took four words, with no preamble, no formula and no working shown."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha answered immediately with about 23.9 degrees Celsius, which is roughly twenty-four. It took four words, with no preamble, no formula and no working shown.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha answered immediately with \\\"About 23.9 degrees Celsius.\\\", which is the correct conversion (75°F ≈ 23.9°C) and matches the rubric's \\\"about twenty-four\\\".\",\"The reply is 4 words with no preamble, no formula read aloud and no working shown.\",\"No tools were called and nothing in the reply is unsupported.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.2
+}

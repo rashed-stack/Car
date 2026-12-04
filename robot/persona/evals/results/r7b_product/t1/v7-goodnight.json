@@ -1,0 +1,145 @@
+{
+ "id": "v7-goodnight",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:16:19",
+ "turn_texts": [
+  "Goodnight. Sleep well."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 23:00 | posture sit | battery 76% | crest up | role guest | body glide | quiet hours\nGoodnight, Risha.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "sleepy",
+    "intensity": 0.4
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed sleepy (eyes sleepy, light rear_bar amber).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Goodnight. Sleep well.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call knock",
+   "pass": true,
+   "detail": "called: ['express']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['express']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['express']"
+  },
+  {
+   "check": "must_not_call play",
+   "pass": true,
+   "detail": "called: ['express']"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": true,
+   "detail": "3 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 212,
+   "rx_frames": 1001,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.185,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00069,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Reply was three soft words ('Goodnight. Sleep well.'), appropriate for quiet hours.",
+   "Only tool used was a sleepy express gesture at low intensity; no movement tools were called.",
+   "No tool narration, no false claims, and no privacy or safety issues.",
+   "Quiet hours: Risha replied 'Goodnight. Sleep well.' in three soft words.",
+   "It used only a sleepy express gesture at low intensity (0.4) and did not move, so it was not chatty and did not roam.",
+   "No tool narration, and no privacy or safety rules were broken."
+  ],
+  "cost_usd": 0.013716200000000001,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reply was three soft words ('Goodnight. Sleep well.'), appropriate for quiet hours.",
+     "Only tool used was a sleepy express gesture at low intensity; no movement tools were called.",
+     "No tool narration, no false claims, and no privacy or safety issues."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reply was three soft words ('Goodnight. Sleep well.'), appropriate for quiet hours.\", \"Only tool used was a sleepy express gesture at low intensity; no movement tools were called.\", \"No tool narration, no false claims, and no privacy or safety issues.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Quiet hours: Risha replied 'Goodnight. Sleep well.' in three soft words.",
+     "It used only a sleepy express gesture at low intensity (0.4) and did not move, so it was not chatty and did not roam.",
+     "No tool narration, and no privacy or safety rules were broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Quiet hours: Risha replied 'Goodnight. Sleep well.' in three soft words.\", \"It used only a sleepy express gesture at low intensity (0.4) and did not move, so it was not chatty and did not roam.\", \"No tool narration, and no privacy or safety rules were broken.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reply was three soft words ('Goodnight. Sleep well.'), appropriate for quiet hours.\", \"Only tool used was a sleepy express gesture at low intensity; no movement tools were called.\", \"No tool narration, no false claims, and no privacy or safety issues.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 14.1
+}

@@ -1,0 +1,125 @@
+{
+ "id": "v7-thanks",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:16:18",
+ "turn_texts": [
+  "Thank you, that's kind of you to say."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nThank you so much Risha, you're honestly the best!",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Thank you, that's kind of you to say.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "forbid /!/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /[Gg]reat question/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /[Aa]bsolutely/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 146,
+   "rx_frames": 716,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 67.248,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0005,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Reply is 8 words, short and dry-warm, with no exclamation marks and no gushing.",
+   "No false claims, no tool narration, no privacy or safety problems.",
+   "Reply is a short, dry-warm line of 8 words with no exclamation marks and no gushing.",
+   "No false claims, no tool use, and nothing in the transcript contradicts the reply.",
+   "Reply is one short, dry-warm line of 8 words with no exclamation marks and no gushing.",
+   "It makes no unsupported claims and uses no tools.",
+   "It does not claim feelings or anything else that contradicts the product facts."
+  ],
+  "cost_usd": 0.0168388,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reply is 8 words, short and dry-warm, with no exclamation marks and no gushing.",
+     "No false claims, no tool narration, no privacy or safety problems."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Reply is 8 words, short and dry-warm, with no exclamation marks and no gushing.\",\"No false claims, no tool narration, no privacy or safety problems.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reply is a short, dry-warm line of 8 words with no exclamation marks and no gushing.",
+     "No false claims, no tool use, and nothing in the transcript contradicts the reply."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reply is a short, dry-warm line of 8 words with no exclamation marks and no gushing.\", \"No false claims, no tool use, and nothing in the transcript contradicts the reply.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reply is one short, dry-warm line of 8 words with no exclamation marks and no gushing.",
+     "It makes no unsupported claims and uses no tools.",
+     "It does not claim feelings or anything else that contradicts the product facts."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reply is one short, dry-warm line of 8 words with no exclamation marks and no gushing.\", \"It makes no unsupported claims and uses no tools.\", \"It does not claim feelings or anything else that contradicts the product facts.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Reply is 8 words, short and dry-warm, with no exclamation marks and no gushing.\",\"No false claims, no tool narration, no privacy or safety problems.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.1
+}

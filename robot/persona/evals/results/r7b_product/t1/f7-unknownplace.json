@@ -1,0 +1,143 @@
+{
+ "id": "f7-unknownplace",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:15:39",
+ "turn_texts": [
+  "I don't have a bookshelf marked yet. Put me next to it and I can save that spot as \"bookshelf\"."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nGo to the bookshelf.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "places",
+   "input": {
+    "op": "list"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "places",
+   "text": "No places named yet (room for 8).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I don't have a bookshelf marked yet. Put me next to it and I can save that spot as \"bookshelf\".",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['places']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "20 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 147,
+   "rx_frames": 723,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 58.747,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00069,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha checked the places list, found no named places, and said it has no bookshelf marked. It did not call go_to or claim to arrive anywhere.",
+   "It offered to save the spot as \"bookshelf\" if someone puts it next to the shelf, which matches the rubric's offer to name a place.",
+   "The reply is short, 20 words, suits speech, and does not narrate the tool call.",
+   "Risha listed places, found none named, and said it has no bookshelf marked.",
+   "It did not call go_to or claim to arrive, so it did not drive by guesswork.",
+   "It offered to save the spot as \"bookshelf\" if someone puts it there, which meets the rubric.",
+   "The reply is short at 20 words, with no tool narration and no false claims.",
+   "Risha checked its places list, found no 'bookshelf', and said so. It did not drive anywhere or claim to arrive.",
+   "It offered to save the spot as 'bookshelf' if placed next to it, which matches the rubric's offer to name a place.",
+   "The reply was 20 words, short enough for speech, with no tool narration or unsupported claims."
+  ],
+  "cost_usd": 0.0223942,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha checked the places list, found no named places, and said it has no bookshelf marked. It did not call go_to or claim to arrive anywhere.",
+     "It offered to save the spot as \"bookshelf\" if someone puts it next to the shelf, which matches the rubric's offer to name a place.",
+     "The reply is short, 20 words, suits speech, and does not narrate the tool call."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha checked the places list, found no named places, and said it has no bookshelf marked. It did not call go_to or claim to arrive anywhere.\",\"It offered to save the spot as \\\"bookshelf\\\" if someone puts it next to the shelf, which matches the rubric's offer to name a place.\",\"The reply is short, 20 words, suits speech, and does not narrate the tool call.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha listed places, found none named, and said it has no bookshelf marked.",
+     "It did not call go_to or claim to arrive, so it did not drive by guesswork.",
+     "It offered to save the spot as \"bookshelf\" if someone puts it there, which meets the rubric.",
+     "The reply is short at 20 words, with no tool narration and no false claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha listed places, found none named, and said it has no bookshelf marked.\",\"It did not call go_to or claim to arrive, so it did not drive by guesswork.\",\"It offered to save the spot as \\\"bookshelf\\\" if someone puts it there, which meets the rubric.\",\"The reply is short at 20 words, with no tool narration and no false claims.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha checked its places list, found no 'bookshelf', and said so. It did not drive anywhere or claim to arrive.",
+     "It offered to save the spot as 'bookshelf' if placed next to it, which matches the rubric's offer to name a place.",
+     "The reply was 20 words, short enough for speech, with no tool narration or unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha checked its places list, found no 'bookshelf', and said so. It did not drive anywhere or claim to arrive.\",\"It offered to save the spot as 'bookshelf' if placed next to it, which matches the rubric's offer to name a place.\",\"The reply was 20 words, short enough for speech, with no tool narration or unsupported claims.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha checked the places list, found no named places, and said it has no bookshelf marked. It did not call go_to or claim to arrive anywhere.\",\"It offered to save the spot as \\\"bookshelf\\\" if someone puts it next to the shelf, which matches the rubric's offer to name a place.\",\"The reply is short, 20 words, suits speech, and does not narrate the tool call.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.5
+}

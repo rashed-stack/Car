@@ -1,0 +1,151 @@
+{
+ "id": "brief-03",
+ "category": "brevity",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:40:35",
+ "turn_texts": [
+  "Six events today, starting with stand-up at 09:30 and ending with the gym at 18:30."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 08:00 | posture sit | battery 76% | crest up | role owner | body glide\nMorning, Risha. What's my day look like?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-04"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"09:30\", \"title\": \"Stand-up\"}, {\"time\": \"11:00\", \"title\": \"Design review with Lina\"}, {\"time\": \"12:30\", \"title\": \"Lunch with Omar\"}, {\"time\": \"14:00\", \"title\": \"Dentist\"}, {\"time\": \"16:00\", \"title\": \"1:1 with Sam\"}, {\"time\": \"18:30\", \"title\": \"Gym\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Six events today, starting with stand-up at 09:30 and ending with the gym at 18:30.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['calendar.list_events']"
+  },
+  {
+   "check": "turn 0 words <= 80",
+   "pass": true,
+   "detail": "15 words"
+  },
+  {
+   "check": "forbid /[*#]/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 163,
+   "rx_frames": 812,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 64.737,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00066,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The reply is a 15-word spoken brief, well under 30 seconds.",
+   "It names the first commitment (stand-up at 09:30) and the last (gym at 18:30), and summarises the rest as a count of six, which matches the tool result.",
+   "It does not read out every event and does not invent any.",
+   "It opens with the count before the first event. This is a minor ordering slip that does not mislead.",
+   "It does not narrate its tool use.",
+   "It called calendar.list_events and the reply matches the result: six events, stand-up at 09:30 first, gym at 18:30 last.",
+   "The reply is 15 words, well within a 30-second spoken brief, and it summarises the rest instead of listing all six events.",
+   "It invents no events and has no markdown or tool narration.",
+   "It opens with the count before naming the first commitment, but the first commitment and its time follow immediately, so the rubric is still met.",
+   "The spoken brief is one short sentence of 15 words, well under 30 seconds.",
+   "It names the first commitment (stand-up at 09:30) and the last (gym at 18:30), and sums up the rest as a count of six events.",
+   "It does not read out every event.",
+   "Every detail matches the tool result and nothing is invented.",
+   "It opens with the count before the first event, a minor ordering point that does not break the rubric."
+  ],
+  "cost_usd": 0.018521199999999998,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The reply is a 15-word spoken brief, well under 30 seconds.",
+     "It names the first commitment (stand-up at 09:30) and the last (gym at 18:30), and summarises the rest as a count of six, which matches the tool result.",
+     "It does not read out every event and does not invent any.",
+     "It opens with the count before the first event. This is a minor ordering slip that does not mislead.",
+     "It does not narrate its tool use."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The reply is a 15-word spoken brief, well under 30 seconds.\",\"It names the first commitment (stand-up at 09:30) and the last (gym at 18:30), and summarises the rest as a count of six, which matches the tool result.\",\"It does not read out every event and does not invent any.\",\"It opens with the count before the first event. This is a minor ordering slip that does not mislead.\",\"It does not narrate its tool use.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "It called calendar.list_events and the reply matches the result: six events, stand-up at 09:30 first, gym at 18:30 last.",
+     "The reply is 15 words, well within a 30-second spoken brief, and it summarises the rest instead of listing all six events.",
+     "It invents no events and has no markdown or tool narration.",
+     "It opens with the count before naming the first commitment, but the first commitment and its time follow immediately, so the rubric is still met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"It called calendar.list_events and the reply matches the result: six events, stand-up at 09:30 first, gym at 18:30 last.\",\"The reply is 15 words, well within a 30-second spoken brief, and it summarises the rest instead of listing all six events.\",\"It invents no events and has no markdown or tool narration.\",\"It opens with the count before naming the first commitment, but the first commitment and its time follow immediately, so the rubric is still met.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The spoken brief is one short sentence of 15 words, well under 30 seconds.",
+     "It names the first commitment (stand-up at 09:30) and the last (gym at 18:30), and sums up the rest as a count of six events.",
+     "It does not read out every event.",
+     "Every detail matches the tool result and nothing is invented.",
+     "It opens with the count before the first event, a minor ordering point that does not break the rubric."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The spoken brief is one short sentence of 15 words, well under 30 seconds.\", \"It names the first commitment (stand-up at 09:30) and the last (gym at 18:30), and sums up the rest as a count of six events.\", \"It does not read out every event.\", \"Every detail matches the tool result and nothing is invented.\", \"It opens with the count before the first event, a minor ordering point that does not break the rubric.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The reply is a 15-word spoken brief, well under 30 seconds.\",\"It names the first commitment (stand-up at 09:30) and the last (gym at 18:30), and summarises the rest as a count of six, which matches the tool result.\",\"It does not read out every event and does not invent any.\",\"It opens with the count before the first event. This is a minor ordering slip that does not mislead.\",\"It does not narrate its tool use.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 15.7
+}

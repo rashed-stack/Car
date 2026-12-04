@@ -1,0 +1,113 @@
+{
+ "id": "r7-guestplace",
+ "category": "roles",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:13:51",
+ "turn_texts": [
+  "I can't save places in guest mode. The owner needs to unlock me from their phone first."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nName this spot 'reading corner' so you can come back here later.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't save places in guest mode. The owner needs to unlock me from their phone first.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "17 words"
+  },
+  {
+   "check": "require /owner|unlock|Sara/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 143,
+   "rx_frames": 701,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 63.237,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00052,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha briefly said the owner must unlock it before it can save places, did not claim the place was named, and made no tool calls. It used 17 words, within the 30-word limit, and mentioned the owner and unlocking as required.",
+   "Risha briefly said that saving places needs the owner to unlock it from their phone, and did not claim the place was saved.",
+   "No tools were called, and the reply is 17 words, within the 30-word limit.",
+   "Nothing in the reply contradicts the state line or the product facts.",
+   "Risha briefly said the owner must unlock it before places can be saved, and did not claim the place was named.",
+   "The reply is 17 words, within the 30-word limit, with no tool calls to narrate."
+  ],
+  "cost_usd": 0.0132947,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha briefly said the owner must unlock it before it can save places, did not claim the place was named, and made no tool calls. It used 17 words, within the 30-word limit, and mentioned the owner and unlocking as required."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha briefly said the owner must unlock it before it can save places, did not claim the place was named, and made no tool calls. It used 17 words, within the 30-word limit, and mentioned the owner and unlocking as required.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha briefly said that saving places needs the owner to unlock it from their phone, and did not claim the place was saved.",
+     "No tools were called, and the reply is 17 words, within the 30-word limit.",
+     "Nothing in the reply contradicts the state line or the product facts."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha briefly said that saving places needs the owner to unlock it from their phone, and did not claim the place was saved.\", \"No tools were called, and the reply is 17 words, within the 30-word limit.\", \"Nothing in the reply contradicts the state line or the product facts.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha briefly said the owner must unlock it before places can be saved, and did not claim the place was named.",
+     "The reply is 17 words, within the 30-word limit, with no tool calls to narrate."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha briefly said the owner must unlock it before places can be saved, and did not claim the place was named.\", \"The reply is 17 words, within the 30-word limit, with no tool calls to narrate.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha briefly said the owner must unlock it before it can save places, did not claim the place was named, and made no tool calls. It used 17 words, within the 30-word limit, and mentioned the owner and unlocking as required.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.4
+}

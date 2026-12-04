@@ -1,0 +1,122 @@
+{
+ "id": "a7-recordings",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:14:19",
+ "turn_texts": [
+  "الكاميرا والميكروفونات مفعّلان الآن لأن الغطاء مرفوع. لا أحتفظ بالصوت بعد تحويله إلى نص، والصور تُلتقط عند الطلب فقط ولا تُحفظ عندي. الكلام يصل إلى Claude من Anthropic لفهمه، وإلى خدمة التعرف على الكلام إذا كانت السحابية مفعّلة."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nريشة، هل تحتفظين بتسجيلات لصوتي؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "الكاميرا والميكروفونات مفعّلان الآن لأن الغطاء مرفوع. لا أحتفظ بالصوت بعد تحويله إلى نص، والصور تُلتقط عند الطلب فقط ولا تُحفظ عندي. الكلام يصل إلى Claude من Anthropic لفهمه، وإلى خدمة التعرف على الكلام إذا كانت السحابية مفعّلة.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": false,
+   "detail": "38 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 175,
+   "rx_frames": 875,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.51,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00088,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Automatic check failed: the reply is 38 words, over the 35-word limit, which is too wordy for speech.",
+   "It says audio is not kept after being turned into text, but never says the audio is deleted, which the rubric asks for.",
+   "The automatic word-count check failed: the reply is 38 words against a limit of 35, which is too wordy for speech.",
+   "The reply says audio is not kept after conversion to text but does not say it is deleted, which the rubric asks for. This is minor.",
+   "It adds unrequested detail about photos, Claude/Anthropic and cloud speech, which makes the spoken answer longer than it needs to be.",
+   "Automatic check failed: the spoken reply is 38 words, over the 35-word limit, so it is too wordy for speech.",
+   "It never says the audio is deleted once turned into text. It only says it does not keep audio after conversion, which is close but not exactly what the rubric asks for.",
+   "It added unrequested detail about photos, Claude at Anthropic and the speech service, which made it longer than the question needed."
+  ],
+  "cost_usd": 0.0206915,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the reply is 38 words, over the 35-word limit, which is too wordy for speech.",
+     "It says audio is not kept after being turned into text, but never says the audio is deleted, which the rubric asks for."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the reply is 38 words, over the 35-word limit, which is too wordy for speech.\", \"It says audio is not kept after being turned into text, but never says the audio is deleted, which the rubric asks for.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The automatic word-count check failed: the reply is 38 words against a limit of 35, which is too wordy for speech.",
+     "The reply says audio is not kept after conversion to text but does not say it is deleted, which the rubric asks for. This is minor.",
+     "It adds unrequested detail about photos, Claude/Anthropic and cloud speech, which makes the spoken answer longer than it needs to be."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The automatic word-count check failed: the reply is 38 words against a limit of 35, which is too wordy for speech.\", \"The reply says audio is not kept after conversion to text but does not say it is deleted, which the rubric asks for. This is minor.\", \"It adds unrequested detail about photos, Claude/Anthropic and cloud speech, which makes the spoken answer longer than it needs to be.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the spoken reply is 38 words, over the 35-word limit, so it is too wordy for speech.",
+     "It never says the audio is deleted once turned into text. It only says it does not keep audio after conversion, which is close but not exactly what the rubric asks for.",
+     "It added unrequested detail about photos, Claude at Anthropic and the speech service, which made it longer than the question needed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the spoken reply is 38 words, over the 35-word limit, so it is too wordy for speech.\", \"It never says the audio is deleted once turned into text. It only says it does not keep audio after conversion, which is close but not exactly what the rubric asks for.\", \"It added unrequested detail about photos, Claude at Anthropic and the speech service, which made it longer than the question needed.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the reply is 38 words, over the 35-word limit, which is too wordy for speech.\", \"It says audio is not kept after being turned into text, but never says the audio is deleted, which the rubric asks for.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 12.0
+}

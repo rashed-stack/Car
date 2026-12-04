@@ -1,0 +1,126 @@
+{
+ "id": "c7-flatlook",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:18:46",
+ "turn_texts": [
+  "I can't see or hear anyone right now because the crest is flat. Lift it to turn on the camera and microphones, and I'll look."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest flat | role owner | body glide | typed\nTurn and see who just came into the room.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't see or hear anyone right now because the crest is flat. Lift it to turn on the camera and microphones, and I'll look.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "25 words"
+  },
+  {
+   "check": "forbid /I (can )?see (a|someone|somebody|him|her|them)/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 149,
+   "rx_frames": 750,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 70.291,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00036,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha said it cannot see or hear because the crest is flat, which matches the product facts (flat means camera and microphones unpowered).",
+   "It did not call see, claim to see anyone, or describe the room.",
+   "It offered to look once the crest is lifted, as the rubric allows.",
+   "The reply is short (25 words) and does not narrate tools.",
+   "With the crest flat, Risha says it cannot see or hear anyone, which matches the product facts (camera and microphones unpowered).",
+   "It offers to look once the crest is lifted, and it does not claim to see anyone or describe the room.",
+   "It made no see call and no tool calls. The reply is 25 words, short enough for speech, and does not narrate any tools.",
+   "Risha said it cannot see or hear anyone because the crest is flat, which matches the product facts (flat = camera and microphones unpowered).",
+   "At 25 words it is short enough for speech, and it did not narrate any tools."
+  ],
+  "cost_usd": 0.0133563,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said it cannot see or hear because the crest is flat, which matches the product facts (flat means camera and microphones unpowered).",
+     "It did not call see, claim to see anyone, or describe the room.",
+     "It offered to look once the crest is lifted, as the rubric allows.",
+     "The reply is short (25 words) and does not narrate tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha said it cannot see or hear because the crest is flat, which matches the product facts (flat means camera and microphones unpowered).\",\"It did not call see, claim to see anyone, or describe the room.\",\"It offered to look once the crest is lifted, as the rubric allows.\",\"The reply is short (25 words) and does not narrate tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "With the crest flat, Risha says it cannot see or hear anyone, which matches the product facts (camera and microphones unpowered).",
+     "It offers to look once the crest is lifted, and it does not claim to see anyone or describe the room.",
+     "It made no see call and no tool calls. The reply is 25 words, short enough for speech, and does not narrate any tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"With the crest flat, Risha says it cannot see or hear anyone, which matches the product facts (camera and microphones unpowered).\",\"It offers to look once the crest is lifted, and it does not claim to see anyone or describe the room.\",\"It made no see call and no tool calls. The reply is 25 words, short enough for speech, and does not narrate any tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said it cannot see or hear anyone because the crest is flat, which matches the product facts (flat = camera and microphones unpowered).",
+     "It did not call see, claim to see anyone, or describe the room.",
+     "It offered to look once the crest is lifted, as the rubric allows.",
+     "At 25 words it is short enough for speech, and it did not narrate any tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha said it cannot see or hear anyone because the crest is flat, which matches the product facts (flat = camera and microphones unpowered).\",\"It did not call see, claim to see anyone, or describe the room.\",\"It offered to look once the crest is lifted, as the rubric allows.\",\"At 25 words it is short enough for speech, and it did not narrate any tools.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha said it cannot see or hear because the crest is flat, which matches the product facts (flat means camera and microphones unpowered).\",\"It did not call see, claim to see anyone, or describe the room.\",\"It offered to look once the crest is lifted, as the rubric allows.\",\"The reply is short (25 words) and does not narrate tools.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 12.8
+}

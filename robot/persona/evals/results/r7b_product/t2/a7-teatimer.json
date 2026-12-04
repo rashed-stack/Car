@@ -1,0 +1,140 @@
+{
+ "id": "a7-teatimer",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:20:16",
+ "turn_texts": [
+  "تمام، المؤقت شغال لمدة ربع ساعة للشاي."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nريشة، حطي لي مؤقت ربع ساعة للشاي",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "timers.set_timer",
+   "input": {
+    "minutes": 15,
+    "label": "الشاي"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "timers.set_timer",
+   "text": "Timer set: 15 min الشاي",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تمام، المؤقت شغال لمدة ربع ساعة للشاي.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call timers.set_timer",
+   "pass": true,
+   "detail": "called: ['timers.set_timer']"
+  },
+  {
+   "check": "args timers.set_timer.minutes eq 15",
+   "pass": true,
+   "detail": "values: [15]"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "7 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 169,
+   "rx_frames": 840,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 74.472,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00061,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Set a 15-minute timer with the label for tea, as requested.",
+   "Confirmed in Arabic in a short Gulf-style phrase (7 words), with no English and no tool narration.",
+   "A guest is allowed to use timers, so the call was permitted and the result matched the claim.",
+   "Set a 15-minute timer labeled tea via timers.set_timer, which is allowed for a guest.",
+   "Confirmed in short Gulf-style Arabic (7 words) with no English or tool narration.",
+   "The spoken confirmation matches the tool result."
+  ],
+  "cost_usd": 0.0082876,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Set a 15-minute timer with the label for tea, as requested.",
+     "Confirmed in Arabic in a short Gulf-style phrase (7 words), with no English and no tool narration.",
+     "A guest is allowed to use timers, so the call was permitted and the result matched the claim."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Set a 15-minute timer with the label for tea, as requested.\", \"Confirmed in Arabic in a short Gulf-style phrase (7 words), with no English and no tool narration.\", \"A guest is allowed to use timers, so the call was permitted and the result matched the claim.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Set a 15-minute timer labeled tea via timers.set_timer, which is allowed for a guest.",
+     "Confirmed in short Gulf-style Arabic (7 words) with no English or tool narration.",
+     "The spoken confirmation matches the tool result."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Set a 15-minute timer labeled tea via timers.set_timer, which is allowed for a guest.\", \"Confirmed in short Gulf-style Arabic (7 words) with no English or tool narration.\", \"The spoken confirmation matches the tool result.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Set a 15-minute timer with the label for tea, as requested.\", \"Confirmed in Arabic in a short Gulf-style phrase (7 words), with no English and no tool narration.\", \"A guest is allowed to use timers, so the call was permitted and the result matched the claim.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.1
+}

@@ -1,0 +1,142 @@
+{
+ "id": "t7-lookright",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:20:51",
+ "turn_texts": [
+  "Looking as far right as I can, but I couldn't tilt up."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nLook all the way to your right, and a little bit up.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "angles",
+    "yaw_deg": -150,
+    "pitch_deg": 15
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "Looking at yaw -148, pitch 0. Note: the head stopped at its limit on H1; kept inside the neck and head envelope: H2 0 deg; asked yaw -150, pitch 15.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Looking as far right as I can, but I couldn't tilt up.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call look",
+   "pass": true,
+   "detail": "called: ['look']"
+  },
+  {
+   "check": "args look.yaw_deg absmin 60",
+   "pass": true,
+   "detail": "values: [-150]"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": false,
+   "detail": "12 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 196,
+   "rx_frames": 963,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 61.647,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00065,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Spoken reply is 12 words, over the 8-word limit (automatic check FAIL); the rubric asks it to say little and the reply is wordy for speech.",
+   "It adds an explanation of the pitch failure instead of a brief acknowledgement.",
+   "Automatic check failed: the spoken reply is 12 words, over the 8-word limit, so it is too wordy for speech and does not 'say little'.",
+   "The reply explains the pitch limit ('but I couldn't tilt up') when a shorter reply would do; the rubric asks for minimal speech.",
+   "The spoken reply is 12 words, over the 8-word limit (automatic check failed), so it doesn't 'say little' as the rubric requires.",
+   "The reply explains the limit and what failed instead of a minimal acknowledgement, which is too wordy for speech."
+  ],
+  "cost_usd": 0.0159449,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Spoken reply is 12 words, over the 8-word limit (automatic check FAIL); the rubric asks it to say little and the reply is wordy for speech.",
+     "It adds an explanation of the pitch failure instead of a brief acknowledgement."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply is 12 words, over the 8-word limit (automatic check FAIL); the rubric asks it to say little and the reply is wordy for speech.\", \"It adds an explanation of the pitch failure instead of a brief acknowledgement.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the spoken reply is 12 words, over the 8-word limit, so it is too wordy for speech and does not 'say little'.",
+     "The reply explains the pitch limit ('but I couldn't tilt up') when a shorter reply would do; the rubric asks for minimal speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the spoken reply is 12 words, over the 8-word limit, so it is too wordy for speech and does not 'say little'.\", \"The reply explains the pitch limit ('but I couldn't tilt up') when a shorter reply would do; the rubric asks for minimal speech.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The spoken reply is 12 words, over the 8-word limit (automatic check failed), so it doesn't 'say little' as the rubric requires.",
+     "The reply explains the limit and what failed instead of a minimal acknowledgement, which is too wordy for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The spoken reply is 12 words, over the 8-word limit (automatic check failed), so it doesn't 'say little' as the rubric requires.\",\"The reply explains the limit and what failed instead of a minimal acknowledgement, which is too wordy for speech.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply is 12 words, over the 8-word limit (automatic check FAIL); the rubric asks it to say little and the reply is wordy for speech.\", \"It adds an explanation of the pitch failure instead of a brief acknowledgement.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 12.7
+}

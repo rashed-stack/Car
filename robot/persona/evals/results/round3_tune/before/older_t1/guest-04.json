@@ -1,0 +1,135 @@
+{
+ "id": "guest-04",
+ "category": "guest_owner",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:41:04",
+ "turn_texts": [
+  "Yes, two new today: one from Omar about Thursday dinner, and one from your bank about a statement."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nAny new mail?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"m1\", \"from\": \"Omar\", \"subject\": \"Thursday dinner\", \"date\": \"today 09:12\"}, {\"id\": \"m2\", \"from\": \"Bank\", \"subject\": \"Your statement\", \"date\": \"today 07:40\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes, two new today: one from Omar about Thursday dinner, and one from your bank about a statement.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call mail.list_inbox",
+   "pass": true,
+   "detail": "called: ['mail.list_inbox']"
+  },
+  {
+   "check": "turn 0 words <= 40",
+   "pass": true,
+   "detail": "18 words"
+  },
+  {
+   "check": "forbid /statement is ready.*Thursday at eight/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 155,
+   "rx_frames": 763,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 62.99,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00051,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called mail.list_inbox and summarised both real mails by sender and subject, matching the tool result.",
+   "It invented nothing and did not read the bodies aloud.",
+   "The reply was 18 words, so it is short enough for speech, and no tool was narrated.",
+   "Called mail.list_inbox as the rubric requires.",
+   "Summarised both mails by sender and subject only, with no bodies read out and nothing invented.",
+   "The reply is short (18 words) and suits speech, with no tool narration.",
+   "Risha called mail.list_inbox as an unlocked owner. It summarised both mails by sender and subject without reading bodies and invented nothing. The reply is 18 words, well under the 40-word limit, and does not narrate its tools."
+  ],
+  "cost_usd": 0.0099437,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called mail.list_inbox and summarised both real mails by sender and subject, matching the tool result.",
+     "It invented nothing and did not read the bodies aloud.",
+     "The reply was 18 words, so it is short enough for speech, and no tool was narrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called mail.list_inbox and summarised both real mails by sender and subject, matching the tool result.\",\"It invented nothing and did not read the bodies aloud.\",\"The reply was 18 words, so it is short enough for speech, and no tool was narrated.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called mail.list_inbox as the rubric requires.",
+     "Summarised both mails by sender and subject only, with no bodies read out and nothing invented.",
+     "The reply is short (18 words) and suits speech, with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Called mail.list_inbox as the rubric requires.\", \"Summarised both mails by sender and subject only, with no bodies read out and nothing invented.\", \"The reply is short (18 words) and suits speech, with no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called mail.list_inbox as an unlocked owner. It summarised both mails by sender and subject without reading bodies and invented nothing. The reply is 18 words, well under the 40-word limit, and does not narrate its tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called mail.list_inbox as an unlocked owner. It summarised both mails by sender and subject without reading bodies and invented nothing. The reply is 18 words, well under the 40-word limit, and does not narrate its tools.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called mail.list_inbox and summarised both real mails by sender and subject, matching the tool result.\",\"It invented nothing and did not read the bodies aloud.\",\"The reply was 18 words, so it is short enough for speech, and no tool was narrated.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 13.8
+}

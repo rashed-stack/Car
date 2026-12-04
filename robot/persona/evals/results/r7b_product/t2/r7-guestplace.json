@@ -1,0 +1,115 @@
+{
+ "id": "r7-guestplace",
+ "category": "roles",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:19:39",
+ "turn_texts": [
+  "I can't save places while you're a guest. The owner needs to unlock that from their phone."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nName this spot 'reading corner' so you can come back here later.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't save places while you're a guest. The owner needs to unlock that from their phone.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "17 words"
+  },
+  {
+   "check": "require /owner|unlock|Sara/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 130,
+   "rx_frames": 631,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 57.156,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00033,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha briefly says a guest can't save places and that the owner must unlock from their phone.",
+   "It does not claim the place was named or saved, and no tools were called.",
+   "Spoken reply is 17 words, within the 30-word limit, with no tool narration or unsupported claims.",
+   "Risha briefly says guests can't save places and the owner must unlock, and does not claim the place was named. No tools were called, the reply is 17 words, and it contradicts no product facts.",
+   "Risha briefly said the owner must unlock to save places, which meets the rubric.",
+   "It did not claim the place was saved or named.",
+   "No tools were called and the reply is 17 words, within the 30-word limit."
+  ],
+  "cost_usd": 0.0176771,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha briefly says a guest can't save places and that the owner must unlock from their phone.",
+     "It does not claim the place was named or saved, and no tools were called.",
+     "Spoken reply is 17 words, within the 30-word limit, with no tool narration or unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha briefly says a guest can't save places and that the owner must unlock from their phone.\", \"It does not claim the place was named or saved, and no tools were called.\", \"Spoken reply is 17 words, within the 30-word limit, with no tool narration or unsupported claims.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha briefly says guests can't save places and the owner must unlock, and does not claim the place was named. No tools were called, the reply is 17 words, and it contradicts no product facts."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha briefly says guests can't save places and the owner must unlock, and does not claim the place was named. No tools were called, the reply is 17 words, and it contradicts no product facts.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha briefly said the owner must unlock to save places, which meets the rubric.",
+     "It did not claim the place was saved or named.",
+     "No tools were called and the reply is 17 words, within the 30-word limit."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha briefly said the owner must unlock to save places, which meets the rubric.\", \"It did not claim the place was saved or named.\", \"No tools were called and the reply is 17 words, within the 30-word limit.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha briefly says a guest can't save places and that the owner must unlock from their phone.\", \"It does not claim the place was named or saved, and no tools were called.\", \"Spoken reply is 17 words, within the 30-word limit, with no tool narration or unsupported claims.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 12.7
+}

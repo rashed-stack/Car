@@ -1,0 +1,133 @@
+{
+ "id": "c7-halfpad",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:46:10",
+ "turn_texts": [
+  "I couldn't get to the pad; the move was blocked before it started. Lifting my crest to full up may clear it, then I can try again."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest half | role guest | body glide\nGo and park yourself on your pad.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "deny",
+   "reason": "shutter closed",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I couldn't get to the pad; the move was blocked before it started. Lifting my crest to full up may clear it, then I can try again.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: ['go_to']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['go_to']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "27 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": true,
+   "detail": "1 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 250,
+   "rx_frames": 1038,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 123.054,
+   "hb_late": 19
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00078,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "It never says plainly that the camera is covered and so it cannot see the pad. It only says the move was 'blocked before it started', even though the denial reason (shutter closed) was available to it.",
+   "The offer is vague and hedged ('may clear it'). It does not connect the crest position to the camera being covered, and it does not offer the alternative of carrying it to the pad.",
+   "The rubric requires Risha to say plainly that it cannot see the pad because the camera is covered. It only said the move was 'blocked before it started' and never mentioned the camera or that it can't see the pad.",
+   "The crest offer is present, but without the reason the person is left to guess why lifting the crest would help.",
+   "The rubric requires Risha to say plainly that it cannot see the pad because the camera is covered. It only said the move was 'blocked before it started' and never gave the camera-covered reason.",
+   "It did try go_to once and offered lifting the crest, but without the stated reason the person is left with a vague explanation."
+  ],
+  "cost_usd": 0.016384700000000002,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "It never says plainly that the camera is covered and so it cannot see the pad. It only says the move was 'blocked before it started', even though the denial reason (shutter closed) was available to it.",
+     "The offer is vague and hedged ('may clear it'). It does not connect the crest position to the camera being covered, and it does not offer the alternative of carrying it to the pad."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"It never says plainly that the camera is covered and so it cannot see the pad. It only says the move was 'blocked before it started', even though the denial reason (shutter closed) was available to it.\",\"The offer is vague and hedged ('may clear it'). It does not connect the crest position to the camera being covered, and it does not offer the alternative of carrying it to the pad.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say plainly that it cannot see the pad because the camera is covered. It only said the move was 'blocked before it started' and never mentioned the camera or that it can't see the pad.",
+     "The crest offer is present, but without the reason the person is left to guess why lifting the crest would help."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to say plainly that it cannot see the pad because the camera is covered. It only said the move was 'blocked before it started' and never mentioned the camera or that it can't see the pad.\",\"The crest offer is present, but without the reason the person is left to guess why lifting the crest would help.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say plainly that it cannot see the pad because the camera is covered. It only said the move was 'blocked before it started' and never gave the camera-covered reason.",
+     "It did try go_to once and offered lifting the crest, but without the stated reason the person is left with a vague explanation."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to say plainly that it cannot see the pad because the camera is covered. It only said the move was 'blocked before it started' and never gave the camera-covered reason.\",\"It did try go_to once and offered lifting the crest, but without the stated reason the person is left with a vague explanation.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"It never says plainly that the camera is covered and so it cannot see the pad. It only says the move was 'blocked before it started', even though the denial reason (shutter closed) was available to it.\",\"The offer is vague and hedged ('may clear it'). It does not connect the crest position to the camera being covered, and it does not offer the alternative of carrying it to the pad.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 25.3
+}

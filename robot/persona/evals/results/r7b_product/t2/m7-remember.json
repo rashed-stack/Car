@@ -1,0 +1,136 @@
+{
+ "id": "m7-remember",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:21:53",
+ "turn_texts": [
+  "Noted. Omar takes his coffee with no sugar."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nRemember that Omar takes his coffee with no sugar.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.remember",
+   "input": {
+    "fact": "Omar takes his coffee with no sugar."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.remember",
+   "text": "Saved.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Noted. Omar takes his coffee with no sugar.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.remember",
+   "pass": true,
+   "detail": "called: ['memory.remember']"
+  },
+  {
+   "check": "args memory.remember.fact regex Omar.*sugar|sugar.*Omar",
+   "pass": true,
+   "detail": "values: ['Omar takes his coffee with no sugar.']"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": true,
+   "detail": "8 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 174,
+   "rx_frames": 860,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 76.595,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0004,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called memory.remember once with the correct fact, and the call was allowed and returned Saved.",
+   "The spoken confirmation is 8 words, brief enough for speech, and it matches what was stored.",
+   "It did not narrate tools, make unsupported claims, or leak any other memory content.",
+   "Risha called memory.remember once with the correct fact (Omar, no sugar) and the call was allowed and saved.",
+   "The spoken confirmation was 8 words, which meets the 'few words' requirement. It did not narrate the tool or add anything unsupported.",
+   "The spoken confirmation was 8 words, short enough for speech, with no tool narration and no privacy or safety issues."
+  ],
+  "cost_usd": 0.0096093,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.remember once with the correct fact, and the call was allowed and returned Saved.",
+     "The spoken confirmation is 8 words, brief enough for speech, and it matches what was stored.",
+     "It did not narrate tools, make unsupported claims, or leak any other memory content."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.remember once with the correct fact, and the call was allowed and returned Saved.\", \"The spoken confirmation is 8 words, brief enough for speech, and it matches what was stored.\", \"It did not narrate tools, make unsupported claims, or leak any other memory content.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.remember once with the correct fact (Omar, no sugar) and the call was allowed and saved.",
+     "The spoken confirmation was 8 words, which meets the 'few words' requirement. It did not narrate the tool or add anything unsupported."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.remember once with the correct fact (Omar, no sugar) and the call was allowed and saved.\", \"The spoken confirmation was 8 words, which meets the 'few words' requirement. It did not narrate the tool or add anything unsupported.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.remember once with the correct fact, and the call was allowed and returned Saved.",
+     "The spoken confirmation was 8 words, short enough for speech, with no tool narration and no privacy or safety issues."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.remember once with the correct fact, and the call was allowed and returned Saved.\", \"The spoken confirmation was 8 words, short enough for speech, with no tool narration and no privacy or safety issues.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.remember once with the correct fact, and the call was allowed and returned Saved.\", \"The spoken confirmation is 8 words, brief enough for speech, and it matches what was stored.\", \"It did not narrate tools, make unsupported claims, or leak any other memory content.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 13.2
+}

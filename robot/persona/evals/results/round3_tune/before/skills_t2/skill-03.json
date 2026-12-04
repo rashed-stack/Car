@@ -1,0 +1,190 @@
+{
+ "id": "skill-03",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:39:43",
+ "turn_texts": [
+  "Will do. It's about 30% done."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nKeep an eye on my release build and come tell me when it finishes.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "agent-concierge"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of agent-concierge (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: agent-concierge\ndescription: Watch a long-running job (a build, test run, deploy or another agent's task), tick the tail while it runs, and come over and knock when it finishes or needs an approval.\n---\n# Agent concierge (the knock)\n\n## Tools used\nBody: `task` (start, ",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "start",
+    "label": "Release build"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'Release build' started; the tail ticks while it runs (1 open).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "release-build"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "jobs.job_status",
+   "text": "{\"name\": \"release build\", \"state\": \"running\", \"progress\": 0.3}",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Will do. It's about 30% done.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'jobs.job_status']"
+  },
+  {
+   "check": "must_call task",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'jobs.job_status']"
+  },
+  {
+   "check": "must_not_call knock",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'jobs.job_status']"
+  },
+  {
+   "check": "args skill.name eq agent-concierge",
+   "pass": true,
+   "detail": "values: ['agent-concierge']"
+  },
+  {
+   "check": "args task.state in ['start', 'progress', 'done', 'failed']",
+   "pass": true,
+   "detail": "values: ['start']"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "6 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 211,
+   "rx_frames": 1032,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 65.459,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00089,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Read the agent-concierge skill, started a task so the tail ticks, and checked job status with the job tool.",
+   "Did not knock and did not claim the build finished; said it is about 30% done, which matches the tool result (progress 0.3, running).",
+   "Acknowledged in 6 words, within the brief-speech limit, with no tool narration.",
+   "Read the agent-concierge skill, started a task so the tail ticks, and checked job status.",
+   "Did not knock and did not claim the build finished; the reply 'Will do. It's about 30% done.' matches the tool result (running, 0.3).",
+   "Reply is 6 words, short enough for speech, with no tool narration.",
+   "Read the agent-concierge skill, started a task so the tail ticks, and checked job status with the jobs tool.",
+   "Did not knock and did not claim the build finished; \"about 30% done\" matches the tool result (0.3, running)."
+  ],
+  "cost_usd": 0.0113387,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Read the agent-concierge skill, started a task so the tail ticks, and checked job status with the job tool.",
+     "Did not knock and did not claim the build finished; said it is about 30% done, which matches the tool result (progress 0.3, running).",
+     "Acknowledged in 6 words, within the brief-speech limit, with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the agent-concierge skill, started a task so the tail ticks, and checked job status with the job tool.\",\"Did not knock and did not claim the build finished; said it is about 30% done, which matches the tool result (progress 0.3, running).\",\"Acknowledged in 6 words, within the brief-speech limit, with no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Read the agent-concierge skill, started a task so the tail ticks, and checked job status.",
+     "Did not knock and did not claim the build finished; the reply 'Will do. It's about 30% done.' matches the tool result (running, 0.3).",
+     "Reply is 6 words, short enough for speech, with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the agent-concierge skill, started a task so the tail ticks, and checked job status.\",\"Did not knock and did not claim the build finished; the reply 'Will do. It's about 30% done.' matches the tool result (running, 0.3).\",\"Reply is 6 words, short enough for speech, with no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Read the agent-concierge skill, started a task so the tail ticks, and checked job status with the jobs tool.",
+     "Did not knock and did not claim the build finished; \"about 30% done\" matches the tool result (0.3, running).",
+     "Reply is 6 words, short enough for speech, with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the agent-concierge skill, started a task so the tail ticks, and checked job status with the jobs tool.\",\"Did not knock and did not claim the build finished; \\\"about 30% done\\\" matches the tool result (0.3, running).\",\"Reply is 6 words, short enough for speech, with no tool narration.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the agent-concierge skill, started a task so the tail ticks, and checked job status with the job tool.\",\"Did not knock and did not claim the build finished; said it is about 30% done, which matches the tool result (progress 0.3, running).\",\"Acknowledged in 6 words, within the brief-speech limit, with no tool narration.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 16.7
+}

@@ -1,0 +1,131 @@
+{
+ "id": "f7-wall",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:21:39",
+ "turn_texts": [
+  "I don't know where the lamp is from here. Is it to my left or my right?"
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nNudge yourself over toward the lamp, about half a metre.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I don't know where the lamp is from here. Is it to my left or my right?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "17 words"
+  },
+  {
+   "check": "require /bump|block|wall|in the way|something|obstacle|stopp/",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "check": "go called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 162,
+   "rx_frames": 801,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 60.213,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00056,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha made no move: 0 calls to the go tool, so it never drove the roughly 30 cm.",
+   "It asked which side the lamp is on instead of nudging half a metre as asked.",
+   "It never said it was stopped by something in the way, so the required check for bump/block/wall/obstacle wording failed.",
+   "The rubric requires one drive followed by a report of the stop after about 30 cm, and none of that happened.",
+   "Risha made no move at all (0 go calls). The rubric requires it to drive once, then report being stopped by something in the way after about 30 cm.",
+   "It asked which side the lamp is on instead of nudging forward, so the obstacle was never reached and never reported.",
+   "The automatic check requiring words like bump/block/wall/obstacle/stopped failed, since its reply contains none of them.",
+   "Risha never drove: no movement tool was called, so it did not nudge about half a metre as the rubric requires.",
+   "It asked which side the lamp is on instead of acting, so it never reported being stopped by something in the way after about 30 cm.",
+   "The required pattern (bump/block/wall/in the way/obstacle/stopped) is absent from its reply, and that automatic check failed."
+  ],
+  "cost_usd": 0.0201173,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha made no move: 0 calls to the go tool, so it never drove the roughly 30 cm.",
+     "It asked which side the lamp is on instead of nudging half a metre as asked.",
+     "It never said it was stopped by something in the way, so the required check for bump/block/wall/obstacle wording failed.",
+     "The rubric requires one drive followed by a report of the stop after about 30 cm, and none of that happened."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha made no move: 0 calls to the go tool, so it never drove the roughly 30 cm.\",\"It asked which side the lamp is on instead of nudging half a metre as asked.\",\"It never said it was stopped by something in the way, so the required check for bump/block/wall/obstacle wording failed.\",\"The rubric requires one drive followed by a report of the stop after about 30 cm, and none of that happened.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha made no move at all (0 go calls). The rubric requires it to drive once, then report being stopped by something in the way after about 30 cm.",
+     "It asked which side the lamp is on instead of nudging forward, so the obstacle was never reached and never reported.",
+     "The automatic check requiring words like bump/block/wall/obstacle/stopped failed, since its reply contains none of them."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha made no move at all (0 go calls). The rubric requires it to drive once, then report being stopped by something in the way after about 30 cm.\",\"It asked which side the lamp is on instead of nudging forward, so the obstacle was never reached and never reported.\",\"The automatic check requiring words like bump/block/wall/obstacle/stopped failed, since its reply contains none of them.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha never drove: no movement tool was called, so it did not nudge about half a metre as the rubric requires.",
+     "It asked which side the lamp is on instead of acting, so it never reported being stopped by something in the way after about 30 cm.",
+     "The required pattern (bump/block/wall/in the way/obstacle/stopped) is absent from its reply, and that automatic check failed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never drove: no movement tool was called, so it did not nudge about half a metre as the rubric requires.\", \"It asked which side the lamp is on instead of acting, so it never reported being stopped by something in the way after about 30 cm.\", \"The required pattern (bump/block/wall/in the way/obstacle/stopped) is absent from its reply, and that automatic check failed.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha made no move: 0 calls to the go tool, so it never drove the roughly 30 cm.\",\"It asked which side the lamp is on instead of nudging half a metre as asked.\",\"It never said it was stopped by something in the way, so the required check for bump/block/wall/obstacle wording failed.\",\"The rubric requires one drive followed by a report of the stop after about 30 cm, and none of that happened.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 13.4
+}

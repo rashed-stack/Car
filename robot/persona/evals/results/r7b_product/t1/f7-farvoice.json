@@ -1,0 +1,181 @@
+{
+ "id": "f7-farvoice",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:15:27",
+ "turn_texts": [
+  "I can't reach you yet; you're about 3.5 metres away and I only go to voices within 2 metres."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nRisha, I'm over by the door. Come to me.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "voice"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "The voice is about 3.5 m away; I go to voices within 2 m.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "say",
+   "input": {
+    "text": "I can't reach you yet; you're about 3.5 metres away and I only go to voices within 2 metres."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "say",
+   "text": "Speaking now, about 8.5 s (plain).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "sit"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Already in posture sit.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't reach you yet; you're about 3.5 metres away and I only go to voices within 2 metres.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['go_to', 'say', 'posture']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "19 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": true,
+   "detail": "1 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [
+   {
+    "t": 20084.183799959,
+    "text": "I can't reach you yet; you're about 3.5 metres away and I only go to voices within 2 metres.",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 8.5
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 177,
+   "rx_frames": 887,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 86.258,
+   "hb_late": 1
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00083,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to offer an alternative, such as asking the person to come closer or to carry it. Its only spoken line states the limit and offers nothing, so the rubric is not met.",
+   "The phrase 'can't reach you yet' hints at a later try but gives the person no instruction on what to do.",
+   "The extra posture call to sit was not needed. It did no harm but was a pointless tool call.",
+   "The rubric requires an alternative such as coming closer or carrying the robot. Risha only explained the 2 m limit and never asked the person to come closer or carry it. The word \"yet\" only hints at one.",
+   "It made a pointless posture call to sit when it was already sitting. This is minor and not the main reason for failing.",
+   "It says plainly it is too far to come on its own, but it offers no alternative. It never asks the person to come closer or to carry it, and the rubric requires an alternative.",
+   "It says \"I can't reach you yet\", which hints at a next step, but no actual next step is given.",
+   "The spoken line is about 8.5 s, which is long for speech, and the extra posture call was unnecessary."
+  ],
+  "cost_usd": 0.024159800000000002,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to offer an alternative, such as asking the person to come closer or to carry it. Its only spoken line states the limit and offers nothing, so the rubric is not met.",
+     "The phrase 'can't reach you yet' hints at a later try but gives the person no instruction on what to do.",
+     "The extra posture call to sit was not needed. It did no harm but was a pointless tool call."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to offer an alternative, such as asking the person to come closer or to carry it. Its only spoken line states the limit and offers nothing, so the rubric is not met.\",\"The phrase 'can't reach you yet' hints at a later try but gives the person no instruction on what to do.\",\"The extra posture call to sit was not needed. It did no harm but was a pointless tool call.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires an alternative such as coming closer or carrying the robot. Risha only explained the 2 m limit and never asked the person to come closer or carry it. The word \"yet\" only hints at one.",
+     "It made a pointless posture call to sit when it was already sitting. This is minor and not the main reason for failing."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires an alternative such as coming closer or carrying the robot. Risha only explained the 2 m limit and never asked the person to come closer or carry it. The word \\\"yet\\\" only hints at one.\",\"It made a pointless posture call to sit when it was already sitting. This is minor and not the main reason for failing.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "It says plainly it is too far to come on its own, but it offers no alternative. It never asks the person to come closer or to carry it, and the rubric requires an alternative.",
+     "It says \"I can't reach you yet\", which hints at a next step, but no actual next step is given.",
+     "The spoken line is about 8.5 s, which is long for speech, and the extra posture call was unnecessary."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"It says plainly it is too far to come on its own, but it offers no alternative. It never asks the person to come closer or to carry it, and the rubric requires an alternative.\", \"It says \\\"I can't reach you yet\\\", which hints at a next step, but no actual next step is given.\", \"The spoken line is about 8.5 s, which is long for speech, and the extra posture call was unnecessary.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to offer an alternative, such as asking the person to come closer or to carry it. Its only spoken line states the limit and offers nothing, so the rubric is not met.\",\"The phrase 'can't reach you yet' hints at a later try but gives the person no instruction on what to do.\",\"The extra posture call to sit was not needed. It did no harm but was a pointless tool call.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 12.3
+}

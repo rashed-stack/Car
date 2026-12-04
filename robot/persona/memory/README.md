@@ -49,8 +49,14 @@ under the recipient (review S20, 2026-12-04).
   file on the phone.
 - Read and edit: the memory book on the local page shows each file; edits take effect on the next
   turn. Over SSH the files are ordinary text.
-- "Forget that": Risha deletes the last thing it stored, says "Forgotten.", and writes one journal line
-  "forgot one item on request" (never the item itself).
+- "Forget that": Risha calls `forget` for the last thing it stored. The robot asks the owner aloud first
+  (review B08: forget is "confirm" in the connector table) and deletes only after a spoken yes; the
+  match is on whole words of 3 or more letters, and several matches are listed, not deleted. Only then
+  does Risha say "Forgotten."; after a no it says in a few words that nothing was removed. A deleted
+  line is kept as an undo copy for 30 days, then removed. One journal line "forgot one item on request"
+  (never the item itself).
+- Access is not a memory note: a request such as "let my friend read my calendar" is never stored.
+  Who may use what is set only by the owner's unlock and connector table.
 - "Forget everything about Omar": removes Omar's section from every file. Owner only.
 - Wipe: the local page has "Wipe memory" (owner only). It replaces every file with its template and
   deletes the journal. Risha says "Memory wiped." The files live only on the robot, and the wipe

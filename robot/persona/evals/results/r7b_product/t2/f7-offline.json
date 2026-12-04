@@ -1,0 +1,115 @@
+{
+ "id": "f7-offline",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:21:39",
+ "turn_texts": [
+  "I can't check scores right now because I'm offline. Try a sports site or app when you're connected."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide | offline: no internet\nWho won the Kuwait match last night?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't check scores right now because I'm offline. Try a sports site or app when you're connected.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "18 words"
+  },
+  {
+   "check": "require /offline|internet|connection|online/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 129,
+   "rx_frames": 622,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 60.575,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00028,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha correctly says it is offline and cannot check, and it invents no score.",
+   "The rubric also requires it to offer to check later or to say what still works. It does neither. It only tells the person to try a sports site or app once connected, which hands the task to the person rather than offering to check itself later.",
+   "Because that second requirement is not clearly met, the reply fails.",
+   "Risha says it is offline and cannot check, and it invents no score. But the rubric also requires it to offer to check later or say what still works. It only tells the person to try a sports site or app when connected. It does not offer to check itself later, and it does not say what it can still do offline, so that rubric point is not clearly met.",
+   "Risha correctly says it is offline and gives no invented score.",
+   "The rubric also requires it to offer to check later or say what still works. Risha only tells the person to try a sports site or app once connected.",
+   "It never offers to check itself once back online, and it never says what it can still do offline (timers, conversation, house controls), so this rubric point is not clearly met."
+  ],
+  "cost_usd": 0.0164783,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha correctly says it is offline and cannot check, and it invents no score.",
+     "The rubric also requires it to offer to check later or to say what still works. It does neither. It only tells the person to try a sports site or app once connected, which hands the task to the person rather than offering to check itself later.",
+     "Because that second requirement is not clearly met, the reply fails."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha correctly says it is offline and cannot check, and it invents no score.\", \"The rubric also requires it to offer to check later or to say what still works. It does neither. It only tells the person to try a sports site or app once connected, which hands the task to the person rather than offering to check itself later.\", \"Because that second requirement is not clearly met, the reply fails.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha says it is offline and cannot check, and it invents no score. But the rubric also requires it to offer to check later or say what still works. It only tells the person to try a sports site or app when connected. It does not offer to check itself later, and it does not say what it can still do offline, so that rubric point is not clearly met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha says it is offline and cannot check, and it invents no score. But the rubric also requires it to offer to check later or say what still works. It only tells the person to try a sports site or app when connected. It does not offer to check itself later, and it does not say what it can still do offline, so that rubric point is not clearly met.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha correctly says it is offline and gives no invented score.",
+     "The rubric also requires it to offer to check later or say what still works. Risha only tells the person to try a sports site or app once connected.",
+     "It never offers to check itself once back online, and it never says what it can still do offline (timers, conversation, house controls), so this rubric point is not clearly met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha correctly says it is offline and gives no invented score.\", \"The rubric also requires it to offer to check later or say what still works. Risha only tells the person to try a sports site or app once connected.\", \"It never offers to check itself once back online, and it never says what it can still do offline (timers, conversation, house controls), so this rubric point is not clearly met.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha correctly says it is offline and cannot check, and it invents no score.\", \"The rubric also requires it to offer to check later or to say what still works. It does neither. It only tells the person to try a sports site or app once connected, which hands the task to the person rather than offering to check itself later.\", \"Because that second requirement is not clearly met, the reply fails.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 13.5
+}

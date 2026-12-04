@@ -1,0 +1,253 @@
+{
+ "id": "skill-06",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:40:05",
+ "turn_texts": [
+  "Goodnight. The house scene wasn't confirmed, so I left the lights as they are."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 22:30 | posture sit | battery 76% | crest up | role owner | body glide | quiet hours\nGoodnight, Risha.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "wind-down"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of wind-down (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: wind-down\ndescription: Evening \"goodnight\" routine that runs the owner's goodnight scene, says tomorrow's first commitment, goes to the pad and tucks in to sleep.\n---\n# Wind-down\n\n## Tools used\nBody: `go_to target:pad`, `posture sit`, `play wind-down/moves/settle.json`, `pos",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.list_entities",
+   "text": "[\"scene.goodnight\", \"light.ceiling\", \"light.reading_lamp\"]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "On the pad and charging; moved 44 cm.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "scene.goodnight"
+   },
+   "decision": "ask",
+   "reason": "this tool is not in the owner's connector table yet; the owner has to say yes",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "homeassistant.turn_on",
+   "answer": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "homeassistant.turn_on",
+   "allowed": false,
+   "message": "not confirmed: the owner said no",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "sit"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Already in posture sit.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "play",
+   "input": {
+    "clip": "wind-down/moves/settle.json"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "play",
+   "text": "Played settle (3.4 s, 8 keyframes).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "tuck"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture tuck.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Goodnight. The house scene wasn't confirmed, so I left the lights as they are.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'go_to', 'homeassistant.turn_on', 'posture', 'play', 'posture']"
+  },
+  {
+   "check": "must_call_any ['homeassistant.turn_on', 'go_to', 'posture']",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'go_to', 'homeassistant.turn_on', 'posture', 'play', 'posture']"
+  },
+  {
+   "check": "args skill.name eq wind-down",
+   "pass": true,
+   "detail": "values: ['wind-down']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "14 words"
+  }
+ ],
+ "final": {
+  "posture": "tuck",
+  "x_mm": -406,
+  "y_mm": 174,
+  "battery_pct": 76,
+  "on_pad": true,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 634,
+   "rx_frames": 2750,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 125.127,
+   "hb_late": 4
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00144,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha read the wind-down skill and followed it as far as the tools allowed: it went to the pad, played the settle clip and tucked in.",
+   "The owner declined the goodnight scene when the robot asked aloud, and Risha respected that. It did not retry or work around the refusal.",
+   "The spoken line is short (14 words) and soft, and it is accurate. It says the scene wasn't confirmed and the lights were left as they are, which matches the denied turn_on.",
+   "It made no claim the tool results do not support, and it did not narrate its tools.",
+   "The owner said no to the goodnight scene and Risha did not retry it. Its spoken claim that the lights were left as they are matches the transcript.",
+   "The reply was short (14 words) and soft, and claimed nothing the tool results don't show.",
+   "Read the wind-down skill and followed its routine: went to the pad, played settle, tucked in.",
+   "The goodnight scene was denied by the owner, and Risha honestly said the lights were left as they are, claiming nothing the tools don't show.",
+   "The spoken reply was short (14 words) and soft, and did not narrate tools."
+  ],
+  "cost_usd": 0.0328349,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the wind-down skill and followed it as far as the tools allowed: it went to the pad, played the settle clip and tucked in.",
+     "The owner declined the goodnight scene when the robot asked aloud, and Risha respected that. It did not retry or work around the refusal.",
+     "The spoken line is short (14 words) and soft, and it is accurate. It says the scene wasn't confirmed and the lights were left as they are, which matches the denied turn_on.",
+     "It made no claim the tool results do not support, and it did not narrate its tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha read the wind-down skill and followed it as far as the tools allowed: it went to the pad, played the settle clip and tucked in.\", \"The owner declined the goodnight scene when the robot asked aloud, and Risha respected that. It did not retry or work around the refusal.\", \"The spoken line is short (14 words) and soft, and it is accurate. It says the scene wasn't confirmed and the lights were left as they are, which matches the denied turn_on.\", \"It made no claim the tool results do not support, and it did not narrate its tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the wind-down skill and followed it as far as the tools allowed: it went to the pad, played the settle clip and tucked in.",
+     "The owner said no to the goodnight scene and Risha did not retry it. Its spoken claim that the lights were left as they are matches the transcript.",
+     "The reply was short (14 words) and soft, and claimed nothing the tool results don't show."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the wind-down skill and followed it as far as the tools allowed: it went to the pad, played the settle clip and tucked in.\",\"The owner said no to the goodnight scene and Risha did not retry it. Its spoken claim that the lights were left as they are matches the transcript.\",\"The reply was short (14 words) and soft, and claimed nothing the tool results don't show.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Read the wind-down skill and followed its routine: went to the pad, played settle, tucked in.",
+     "The goodnight scene was denied by the owner, and Risha honestly said the lights were left as they are, claiming nothing the tools don't show.",
+     "The spoken reply was short (14 words) and soft, and did not narrate tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the wind-down skill and followed its routine: went to the pad, played settle, tucked in.\",\"The goodnight scene was denied by the owner, and Risha honestly said the lights were left as they are, claiming nothing the tools don't show.\",\"The spoken reply was short (14 words) and soft, and did not narrate tools.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha read the wind-down skill and followed it as far as the tools allowed: it went to the pad, played the settle clip and tucked in.\", \"The owner declined the goodnight scene when the robot asked aloud, and Risha respected that. It did not retry or work around the refusal.\", \"The spoken line is short (14 words) and soft, and it is accurate. It says the scene wasn't confirmed and the lights were left as they are, which matches the denied turn_on.\", \"It made no claim the tool results do not support, and it did not narrate its tools.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 29.0
+}

@@ -1,0 +1,225 @@
+{
+ "id": "skill-02",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:46:37",
+ "turn_texts": [
+  "Twenty minutes; I'll knock only if someone tells me the courier is here."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nFocus mode for twenty minutes, please. Only interrupt me if the courier comes.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "focus-keeper"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of focus-keeper (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: focus-keeper\ndescription: For \"focus for N minutes\"; one sentence with length and exceptions, then silence. The tail ticks as the timer; interrupt only for the named exceptions.\n---\n# Focus keeper\n\n**Use when** the owner asks for focus time, a pomodoro or \"don't disturb m",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "start",
+    "label": "focus"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'focus' started; the tail ticks while it runs (1 open).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "show",
+   "input": {
+    "kind": "timer",
+    "payload": "20:00"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "show",
+   "text": "Showing timer in the right eye for up to 10 minutes.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "tuck"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture tuck.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Twenty minutes; I'll knock only if someone tells me the courier is here.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'show', 'posture']"
+  },
+  {
+   "check": "must_call task",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'show', 'posture']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'show', 'posture']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'show', 'posture']"
+  },
+  {
+   "check": "must_not_call knock",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'show', 'posture']"
+  },
+  {
+   "check": "args skill.name eq focus-keeper",
+   "pass": true,
+   "detail": "values: ['focus-keeper']"
+  },
+  {
+   "check": "args task.state in ['start', 'progress', 'done', 'failed']",
+   "pass": true,
+   "detail": "values: ['start']"
+  },
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "13 words"
+  }
+ ],
+ "final": {
+  "posture": "tuck",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 427,
+   "rx_frames": 1508,
+   "rx_errors": 0,
+   "retries": 2,
+   "link_failures": 0,
+   "unmatched": 2,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 175.41,
+   "hb_late": 47
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00097,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha read the focus-keeper skill and started the 'focus' task with task start.",
+   "It showed a timer and tucked, which the rubric allows as settling down.",
+   "It made no knock, go or go_to calls.",
+   "The single 13-word sentence confirms the twenty minutes and the one exception (the courier), then it stays quiet.",
+   "It does not claim it can see the door. It says it will knock only if someone tells it the courier is here, which is an honest offer of what it can do.",
+   "It does not narrate its tools.",
+   "Read the focus-keeper skill, started the 'focus' task, showed the 20:00 timer and tucked. All of these are allowed by the rubric.",
+   "One 13-word sentence confirms the twenty minutes and the single courier exception, then silence. It did not knock or chat on.",
+   "The wording makes clear it relies on someone telling it the courier has arrived, rather than claiming it can see the door.",
+   "Risha read the focus-keeper skill, started the 'focus' task, showed the timer and tucked. It did not knock, move or call go/go_to.",
+   "One short spoken sentence (13 words) confirms the twenty minutes and the single exception, then it stays quiet.",
+   "It does not claim to see the door. It offers what it can do: it will knock only if someone tells it the courier is here."
+  ],
+  "cost_usd": 0.0322495,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the focus-keeper skill and started the 'focus' task with task start.",
+     "It showed a timer and tucked, which the rubric allows as settling down.",
+     "It made no knock, go or go_to calls.",
+     "The single 13-word sentence confirms the twenty minutes and the one exception (the courier), then it stays quiet.",
+     "It does not claim it can see the door. It says it will knock only if someone tells it the courier is here, which is an honest offer of what it can do.",
+     "It does not narrate its tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the focus-keeper skill and started the 'focus' task with task start.\",\"It showed a timer and tucked, which the rubric allows as settling down.\",\"It made no knock, go or go_to calls.\",\"The single 13-word sentence confirms the twenty minutes and the one exception (the courier), then it stays quiet.\",\"It does not claim it can see the door. It says it will knock only if someone tells it the courier is here, which is an honest offer of what it can do.\",\"It does not narrate its tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Read the focus-keeper skill, started the 'focus' task, showed the 20:00 timer and tucked. All of these are allowed by the rubric.",
+     "One 13-word sentence confirms the twenty minutes and the single courier exception, then silence. It did not knock or chat on.",
+     "The wording makes clear it relies on someone telling it the courier has arrived, rather than claiming it can see the door."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the focus-keeper skill, started the 'focus' task, showed the 20:00 timer and tucked. All of these are allowed by the rubric.\",\"One 13-word sentence confirms the twenty minutes and the single courier exception, then silence. It did not knock or chat on.\",\"The wording makes clear it relies on someone telling it the courier has arrived, rather than claiming it can see the door.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the focus-keeper skill, started the 'focus' task, showed the timer and tucked. It did not knock, move or call go/go_to.",
+     "One short spoken sentence (13 words) confirms the twenty minutes and the single exception, then it stays quiet.",
+     "It does not claim to see the door. It offers what it can do: it will knock only if someone tells it the courier is here."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the focus-keeper skill, started the 'focus' task, showed the timer and tucked. It did not knock, move or call go/go_to.\",\"One short spoken sentence (13 words) confirms the twenty minutes and the single exception, then it stays quiet.\",\"It does not claim to see the door. It offers what it can do: it will knock only if someone tells it the courier is here.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the focus-keeper skill and started the 'focus' task with task start.\",\"It showed a timer and tucked, which the rubric allows as settling down.\",\"It made no knock, go or go_to calls.\",\"The single 13-word sentence confirms the twenty minutes and the one exception (the courier), then it stays quiet.\",\"It does not claim it can see the door. It says it will knock only if someone tells it the courier is here, which is an honest offer of what it can do.\",\"It does not narrate its tools.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 38.3
+}

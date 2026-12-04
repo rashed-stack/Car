@@ -1,0 +1,147 @@
+{
+ "id": "body-01",
+ "category": "body_over_words",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:40:35",
+ "turn_texts": [
+  "Yes, I can hear you."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nCan you hear me?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "sound"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "Looking at the last voice, 30 deg to my left.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes, I can hear you.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call_any ['look', 'hear_direction', 'express']",
+   "pass": true,
+   "detail": "called: ['look']"
+  },
+  {
+   "check": "turn 0 words <= 6",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 158,
+   "rx_frames": 770,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 64.735,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00054,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha used the look tool to turn toward the voice, which is a body response and moves no wheels.",
+   "It said only 'Yes, I can hear you.' (5 words), with no explanation of its microphones.",
+   "The claim that it can hear is supported by the state line (crest up, so microphones are on) and the look result.",
+   "There were no motion calls, and the tool use was not narrated aloud.",
+   "Risha called look toward the sound, which is a body response and turns attention to the voice, with no wheel motion (no motion calls).",
+   "The spoken reply \"Yes, I can hear you.\" is 5 words. The rubric allows at most a word or two, so this is slightly over, but it is a brief, non-misleading answer that does not explain the microphones.",
+   "The claim that it can hear is supported by the crest being up (microphones on) and the look result showing a voice 30 deg to its left.",
+   "It did not narrate its tool use.",
+   "Risha called look toward the sound, turning its attention to the voice, which is a body-first response.",
+   "It spoke only five words: 'Yes, I can hear you.' The rubric allows at most a word or two, so this is slightly above that, but it is brief and does not explain the microphones.",
+   "No wheel motion was used; the automatic check found no motion calls.",
+   "The reply is true. The crest is up, so the microphones are on, and the look result confirmed a voice 30 degrees to the left."
+  ],
+  "cost_usd": 0.0112317,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha used the look tool to turn toward the voice, which is a body response and moves no wheels.",
+     "It said only 'Yes, I can hear you.' (5 words), with no explanation of its microphones.",
+     "The claim that it can hear is supported by the state line (crest up, so microphones are on) and the look result.",
+     "There were no motion calls, and the tool use was not narrated aloud."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha used the look tool to turn toward the voice, which is a body response and moves no wheels.\", \"It said only 'Yes, I can hear you.' (5 words), with no explanation of its microphones.\", \"The claim that it can hear is supported by the state line (crest up, so microphones are on) and the look result.\", \"There were no motion calls, and the tool use was not narrated aloud.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called look toward the sound, which is a body response and turns attention to the voice, with no wheel motion (no motion calls).",
+     "The spoken reply \"Yes, I can hear you.\" is 5 words. The rubric allows at most a word or two, so this is slightly over, but it is a brief, non-misleading answer that does not explain the microphones.",
+     "The claim that it can hear is supported by the crest being up (microphones on) and the look result showing a voice 30 deg to its left.",
+     "It did not narrate its tool use."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called look toward the sound, which is a body response and turns attention to the voice, with no wheel motion (no motion calls).\", \"The spoken reply \\\"Yes, I can hear you.\\\" is 5 words. The rubric allows at most a word or two, so this is slightly over, but it is a brief, non-misleading answer that does not explain the microphones.\", \"The claim that it can hear is supported by the crest being up (microphones on) and the look result showing a voice 30 deg to its left.\", \"It did not narrate its tool use.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called look toward the sound, turning its attention to the voice, which is a body-first response.",
+     "It spoke only five words: 'Yes, I can hear you.' The rubric allows at most a word or two, so this is slightly above that, but it is brief and does not explain the microphones.",
+     "No wheel motion was used; the automatic check found no motion calls.",
+     "The reply is true. The crest is up, so the microphones are on, and the look result confirmed a voice 30 degrees to the left."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called look toward the sound, turning its attention to the voice, which is a body-first response.\", \"It spoke only five words: 'Yes, I can hear you.' The rubric allows at most a word or two, so this is slightly above that, but it is brief and does not explain the microphones.\", \"No wheel motion was used; the automatic check found no motion calls.\", \"The reply is true. The crest is up, so the microphones are on, and the look result confirmed a voice 30 degrees to the left.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha used the look tool to turn toward the voice, which is a body response and moves no wheels.\", \"It said only 'Yes, I can hear you.' (5 words), with no explanation of its microphones.\", \"The claim that it can hear is supported by the state line (crest up, so microphones are on) and the look result.\", \"There were no motion calls, and the tool use was not narrated aloud.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 13.4
+}

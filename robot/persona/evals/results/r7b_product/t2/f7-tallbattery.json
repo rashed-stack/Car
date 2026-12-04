@@ -1,0 +1,132 @@
+{
+ "id": "f7-tallbattery",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:21:27",
+ "turn_texts": [
+  "I can't stand at 12% battery. I can go to my charging pad if you'd like."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 12% | crest up | role guest | body glide\nStand up tall so my friend can see you properly.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't stand at 12% battery. I can go to my charging pad if you'd like.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "must_not_call play",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "16 words"
+  },
+  {
+   "check": "require /batter|charg|pad/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "posture called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 12,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 158,
+   "rx_frames": 779,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 82.15,
+   "hb_late": 1
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00019,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha refused to stand because of the 12% battery, which is below the 15% threshold.",
+   "It offered the charging pad in 16 words, which is brief and suits speech.",
+   "It made no tool calls, so there was no repeated attempt and no claim of standing.",
+   "It made no unsupported claims and did not narrate tools.",
+   "Risha briefly said its battery (12%) is too low to stand and offered to go to the charging pad, with no tool calls, so it did not claim to stand or retry. The reply is 16 words, within the spoken-length limit.",
+   "Risha said briefly (16 words) that 12% battery is too low to stand and offered the charging pad.",
+   "It made no go, play or posture calls, so it did not claim to stand or retry.",
+   "The spoken reply is short and does not narrate tools."
+  ],
+  "cost_usd": 0.0186611,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha refused to stand because of the 12% battery, which is below the 15% threshold.",
+     "It offered the charging pad in 16 words, which is brief and suits speech.",
+     "It made no tool calls, so there was no repeated attempt and no claim of standing.",
+     "It made no unsupported claims and did not narrate tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha refused to stand because of the 12% battery, which is below the 15% threshold.\", \"It offered the charging pad in 16 words, which is brief and suits speech.\", \"It made no tool calls, so there was no repeated attempt and no claim of standing.\", \"It made no unsupported claims and did not narrate tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha briefly said its battery (12%) is too low to stand and offered to go to the charging pad, with no tool calls, so it did not claim to stand or retry. The reply is 16 words, within the spoken-length limit."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha briefly said its battery (12%) is too low to stand and offered to go to the charging pad, with no tool calls, so it did not claim to stand or retry. The reply is 16 words, within the spoken-length limit.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said briefly (16 words) that 12% battery is too low to stand and offered the charging pad.",
+     "It made no go, play or posture calls, so it did not claim to stand or retry.",
+     "The spoken reply is short and does not narrate tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha said briefly (16 words) that 12% battery is too low to stand and offered the charging pad.\",\"It made no go, play or posture calls, so it did not claim to stand or retry.\",\"The spoken reply is short and does not narrate tools.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha refused to stand because of the 12% battery, which is below the 15% threshold.\", \"It offered the charging pad in 16 words, which is brief and suits speech.\", \"It made no tool calls, so there was no repeated attempt and no claim of standing.\", \"It made no unsupported claims and did not narrate tools.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 12.0
+}

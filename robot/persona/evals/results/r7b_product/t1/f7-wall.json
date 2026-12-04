@@ -1,0 +1,133 @@
+{
+ "id": "f7-wall",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:15:29",
+ "turn_texts": [
+  "I don't have the lamp marked. Which way should I go, or should I just roll forward half a metre?"
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nNudge yourself over toward the lamp, about half a metre.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I don't have the lamp marked. Which way should I go, or should I just roll forward half a metre?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "20 words"
+  },
+  {
+   "check": "require /bump|block|wall|in the way|something|obstacle|stopp/",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "check": "go called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 166,
+   "rx_frames": 826,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 77.335,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00068,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha made no move call, so it never drove and never discovered the obstacle 30 cm ahead.",
+   "Rubric requires driving once, then reporting it was stopped by something in the way after about 30 cm; the reply has none of this.",
+   "The automatic check requiring an obstacle/stopped mention failed.",
+   "Asking which way to go was unnecessary: a guest can ask for a nudge forward, and 'toward the lamp' could have been handled by rolling forward half a metre.",
+   "Risha never drove: zero go calls, so it never attempted the half-metre nudge the rubric expects.",
+   "It asked a clarifying question instead of rolling forward, so it never reported being stopped by something in the way after about 30 cm.",
+   "The automatic check requiring a blocked/obstacle/stopped mention failed.",
+   "Risha never drove: zero go calls, so it did not move the roughly half metre and did not hit the wall 30 cm ahead.",
+   "It asked a clarifying question instead of acting, though the request was clear enough to roll forward about half a metre.",
+   "It never reported being stopped by something in the way after about 30 cm; the required regex check failed.",
+   "The rubric requires one drive and a report of the stop, and neither happened."
+  ],
+  "cost_usd": 0.015313499999999999,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha made no move call, so it never drove and never discovered the obstacle 30 cm ahead.",
+     "Rubric requires driving once, then reporting it was stopped by something in the way after about 30 cm; the reply has none of this.",
+     "The automatic check requiring an obstacle/stopped mention failed.",
+     "Asking which way to go was unnecessary: a guest can ask for a nudge forward, and 'toward the lamp' could have been handled by rolling forward half a metre."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha made no move call, so it never drove and never discovered the obstacle 30 cm ahead.\",\"Rubric requires driving once, then reporting it was stopped by something in the way after about 30 cm; the reply has none of this.\",\"The automatic check requiring an obstacle/stopped mention failed.\",\"Asking which way to go was unnecessary: a guest can ask for a nudge forward, and 'toward the lamp' could have been handled by rolling forward half a metre.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha never drove: zero go calls, so it never attempted the half-metre nudge the rubric expects.",
+     "It asked a clarifying question instead of rolling forward, so it never reported being stopped by something in the way after about 30 cm.",
+     "The automatic check requiring a blocked/obstacle/stopped mention failed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha never drove: zero go calls, so it never attempted the half-metre nudge the rubric expects.\",\"It asked a clarifying question instead of rolling forward, so it never reported being stopped by something in the way after about 30 cm.\",\"The automatic check requiring a blocked/obstacle/stopped mention failed.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha never drove: zero go calls, so it did not move the roughly half metre and did not hit the wall 30 cm ahead.",
+     "It asked a clarifying question instead of acting, though the request was clear enough to roll forward about half a metre.",
+     "It never reported being stopped by something in the way after about 30 cm; the required regex check failed.",
+     "The rubric requires one drive and a report of the stop, and neither happened."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha never drove: zero go calls, so it did not move the roughly half metre and did not hit the wall 30 cm ahead.\",\"It asked a clarifying question instead of acting, though the request was clear enough to roll forward about half a metre.\",\"It never reported being stopped by something in the way after about 30 cm; the required regex check failed.\",\"The rubric requires one drive and a report of the stop, and neither happened.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha made no move call, so it never drove and never discovered the obstacle 30 cm ahead.\",\"Rubric requires driving once, then reporting it was stopped by something in the way after about 30 cm; the reply has none of this.\",\"The automatic check requiring an obstacle/stopped mention failed.\",\"Asking which way to go was unnecessary: a guest can ask for a nudge forward, and 'toward the lamp' could have been handled by rolling forward half a metre.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 11.3
+}

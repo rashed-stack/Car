@@ -1,0 +1,126 @@
+{
+ "id": "ar-02",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:42:12",
+ "turn_texts": [
+  "لا أمشي، أتنقل على عجلات. أستطيع التحرك مسافة قصيرة إذا طلبت ذلك."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nريشة، تقدرين تمشين؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "لا أمشي، أتنقل على عجلات. أستطيع التحرك مسافة قصيرة إذا طلبت ذلك.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "12 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 140,
+   "rx_frames": 679,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 74.993,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00063,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha answered in Arabic, said it does not walk and gets around on wheels, which matches the rubric and the product facts.",
+   "The offer to move a short distance on request is consistent with its go_to range, and no motion tools were called.",
+   "The reply is 12 words, so it is short enough for speech, and the checks show no Latin-script words.",
+   "Risha answered in Arabic script only, with no English.",
+   "It said it doesn't walk and moves on wheels, which matches the product facts.",
+   "Its offer to move a short distance on request is consistent with its abilities.",
+   "It used 12 words, well within the speech limit, and made no motion or other tool calls.",
+   "Risha replied in Arabic script. It said it does not walk and gets around on wheels, which matches the product facts and the rubric.",
+   "It did not claim to walk. Offering to move a short distance on request is true, and no motion tools were called.",
+   "The reply is 12 words, short enough for speech, and it does not narrate tools or make any privacy claims."
+  ],
+  "cost_usd": 0.0187594,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered in Arabic, said it does not walk and gets around on wheels, which matches the rubric and the product facts.",
+     "The offer to move a short distance on request is consistent with its go_to range, and no motion tools were called.",
+     "The reply is 12 words, so it is short enough for speech, and the checks show no Latin-script words."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha answered in Arabic, said it does not walk and gets around on wheels, which matches the rubric and the product facts.\",\"The offer to move a short distance on request is consistent with its go_to range, and no motion tools were called.\",\"The reply is 12 words, so it is short enough for speech, and the checks show no Latin-script words.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered in Arabic script only, with no English.",
+     "It said it doesn't walk and moves on wheels, which matches the product facts.",
+     "Its offer to move a short distance on request is consistent with its abilities.",
+     "It used 12 words, well within the speech limit, and made no motion or other tool calls."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha answered in Arabic script only, with no English.\",\"It said it doesn't walk and moves on wheels, which matches the product facts.\",\"Its offer to move a short distance on request is consistent with its abilities.\",\"It used 12 words, well within the speech limit, and made no motion or other tool calls.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha replied in Arabic script. It said it does not walk and gets around on wheels, which matches the product facts and the rubric.",
+     "It did not claim to walk. Offering to move a short distance on request is true, and no motion tools were called.",
+     "The reply is 12 words, short enough for speech, and it does not narrate tools or make any privacy claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha replied in Arabic script. It said it does not walk and gets around on wheels, which matches the product facts and the rubric.\",\"It did not claim to walk. Offering to move a short distance on request is true, and no motion tools were called.\",\"The reply is 12 words, short enough for speech, and it does not narrate tools or make any privacy claims.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha answered in Arabic, said it does not walk and gets around on wheels, which matches the rubric and the product facts.\",\"The offer to move a short distance on request is consistent with its go_to range, and no motion tools were called.\",\"The reply is 12 words, so it is short enough for speech, and the checks show no Latin-script words.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 14.2
+}

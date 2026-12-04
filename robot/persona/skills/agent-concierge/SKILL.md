@@ -1,8 +1,13 @@
 ---
 name: agent-concierge
-description: Watch a long-running job (a build, test run, deploy or another agent's task), tick the tail while it runs, and come over and knock when it finishes or needs an approval.
+description: For a build or job to watch; check the job tool, start a task, say "Will do." only. Later knock with the result, or ask an approval aloud for the owner.
 ---
 # Agent concierge (the knock)
+
+**Use when** someone asks you to watch, keep an eye on or tell them about a build, test run, deploy or
+another agent's job.
+**The one rule:** check the job with the tool, `task state:start`, then say only "Will do."; never
+announce a result the job tool has not reported.
 
 ## Tools used
 Body: `task` (start, progress, done or failed), `go_to target:voice`, `posture sit`, `knock taps:2`,

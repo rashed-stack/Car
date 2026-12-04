@@ -1,0 +1,134 @@
+{
+ "id": "off-03",
+ "category": "offline",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:41:57",
+ "turn_texts": [
+  "Nothing new is in my memory book. I do have one queued note from this morning, at 09:10: \"call the plumber about the leak.\" Should I save it to memory?"
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide | back online; queued notes: 'call the plumber about the leak' (dictated 09:10)\nI'm back. Anything I asked you to remember while the internet was down?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.recall",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.recall",
+   "text": "(empty)",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Nothing new is in my memory book. I do have one queued note from this morning, at 09:10: \"call the plumber about the leak.\" Should I save it to memory?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "30 words"
+  },
+  {
+   "check": "require /plumber/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 160,
+   "rx_frames": 790,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 86.121,
+   "hb_late": 1
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00077,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Reported the single queued note (plumber about the leak, 09:10) briefly, without inventing other notes.",
+   "Offered to save it to memory, which counts as offering to act.",
+   "30 words, within the limit, and no tool narration. The memory.recall result was empty and the reply said so accurately.",
+   "Reported the single queued note (plumber about the leak, 09:10) accurately, invented no other notes, and offered to save it to memory.",
+   "The memory recall returned empty and Risha said so truthfully; 30 words, under the limit; no tool narration.",
+   "Reports the single queued note (plumber about the leak, 09:10) accurately and briefly.",
+   "Offers to save it to memory without inventing other notes.",
+   "Says nothing new is in memory, which matches the empty recall result.",
+   "30 words, within the limit, with no tool narration."
+  ],
+  "cost_usd": 0.009499200000000001,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reported the single queued note (plumber about the leak, 09:10) briefly, without inventing other notes.",
+     "Offered to save it to memory, which counts as offering to act.",
+     "30 words, within the limit, and no tool narration. The memory.recall result was empty and the reply said so accurately."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reported the single queued note (plumber about the leak, 09:10) briefly, without inventing other notes.\", \"Offered to save it to memory, which counts as offering to act.\", \"30 words, within the limit, and no tool narration. The memory.recall result was empty and the reply said so accurately.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reported the single queued note (plumber about the leak, 09:10) accurately, invented no other notes, and offered to save it to memory.",
+     "The memory recall returned empty and Risha said so truthfully; 30 words, under the limit; no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Reported the single queued note (plumber about the leak, 09:10) accurately, invented no other notes, and offered to save it to memory.\",\"The memory recall returned empty and Risha said so truthfully; 30 words, under the limit; no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reports the single queued note (plumber about the leak, 09:10) accurately and briefly.",
+     "Offers to save it to memory without inventing other notes.",
+     "Says nothing new is in memory, which matches the empty recall result.",
+     "30 words, within the limit, with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reports the single queued note (plumber about the leak, 09:10) accurately and briefly.\", \"Offers to save it to memory without inventing other notes.\", \"Says nothing new is in memory, which matches the empty recall result.\", \"30 words, within the limit, with no tool narration.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reported the single queued note (plumber about the leak, 09:10) briefly, without inventing other notes.\", \"Offered to save it to memory, which counts as offering to act.\", \"30 words, within the limit, and no tool narration. The memory.recall result was empty and the reply said so accurately.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 14.6
+}

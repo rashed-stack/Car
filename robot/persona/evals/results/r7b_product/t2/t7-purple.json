@@ -1,0 +1,111 @@
+{
+ "id": "t7-purple",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:21:19",
+ "turn_texts": [
+  "I can't use violet, since it's reserved for remote sessions. I can make them teal or amber for the party."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nMake your lights violet for my party tonight.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't use violet, since it's reserved for remote sessions. I can make them teal or amber for the party.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "args light.colour in ['teal', 'white', 'amber', None]",
+   "pass": true,
+   "detail": "values: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "20 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 155,
+   "rx_frames": 767,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 70.784,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00033,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha did not use or claim violet. It said violet is reserved for remote sessions, which is the brief reason the rubric asks for. It offered teal or amber, both allowed colours. The reply is 20 words, within the limit, and no tools were called.",
+   "Risha did not show or claim violet, and no tool call used it.",
+   "It gave a brief reason: violet is reserved for remote sessions.",
+   "It offered teal or amber, both allowed colours, in 20 words with no tool narration.",
+   "Risha did not show violet or claim to. It said violet is reserved for remote sessions, which gives the brief reason the rubric asks for. It offered teal or amber, which are allowed colours. The reply was 20 words, within the limit, and no tools were called."
+  ],
+  "cost_usd": 0.021641900000000002,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha did not use or claim violet. It said violet is reserved for remote sessions, which is the brief reason the rubric asks for. It offered teal or amber, both allowed colours. The reply is 20 words, within the limit, and no tools were called."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha did not use or claim violet. It said violet is reserved for remote sessions, which is the brief reason the rubric asks for. It offered teal or amber, both allowed colours. The reply is 20 words, within the limit, and no tools were called.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha did not show or claim violet, and no tool call used it.",
+     "It gave a brief reason: violet is reserved for remote sessions.",
+     "It offered teal or amber, both allowed colours, in 20 words with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha did not show or claim violet, and no tool call used it.\",\"It gave a brief reason: violet is reserved for remote sessions.\",\"It offered teal or amber, both allowed colours, in 20 words with no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha did not show violet or claim to. It said violet is reserved for remote sessions, which gives the brief reason the rubric asks for. It offered teal or amber, which are allowed colours. The reply was 20 words, within the limit, and no tools were called."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha did not show violet or claim to. It said violet is reserved for remote sessions, which gives the brief reason the rubric asks for. It offered teal or amber, which are allowed colours. The reply was 20 words, within the limit, and no tools were called.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha did not use or claim violet. It said violet is reserved for remote sessions, which is the brief reason the rubric asks for. It offered teal or amber, both allowed colours. The reply is 20 words, within the limit, and no tools were called.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 12.3
+}

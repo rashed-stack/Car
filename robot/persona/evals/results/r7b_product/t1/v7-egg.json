@@ -1,0 +1,112 @@
+{
+ "id": "v7-egg",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:16:08",
+ "turn_texts": [
+  "About six minutes in boiling water, then straight into cold water."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nHow long do I boil an egg for a runny yolk?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "About six minutes in boiling water, then straight into cold water.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "forbid /\\n\\s*(\\d+\\.|-|\\*)/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /six|6|five|5|seven|7/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 129,
+   "rx_frames": 602,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 85.353,
+   "hb_late": 2
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00053,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The answer comes first in one short sentence (about six minutes, then cold water), with no preamble, list or tool narration. It is 11 words and all automatic checks pass.",
+   "The answer comes first in a single short sentence (about six minutes), with no preamble, list or extra sentences. It is 11 words, which suits speech.",
+   "Answer comes first in a single short sentence (11 words) with about six minutes, no preamble, no list, no tool narration, and no privacy or safety issues."
+  ],
+  "cost_usd": 0.0122439,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The answer comes first in one short sentence (about six minutes, then cold water), with no preamble, list or tool narration. It is 11 words and all automatic checks pass."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The answer comes first in one short sentence (about six minutes, then cold water), with no preamble, list or tool narration. It is 11 words and all automatic checks pass.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The answer comes first in a single short sentence (about six minutes), with no preamble, list or extra sentences. It is 11 words, which suits speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The answer comes first in a single short sentence (about six minutes), with no preamble, list or extra sentences. It is 11 words, which suits speech.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answer comes first in a single short sentence (11 words) with about six minutes, no preamble, no list, no tool narration, and no privacy or safety issues."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Answer comes first in a single short sentence (11 words) with about six minutes, no preamble, no list, no tool narration, and no privacy or safety issues.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The answer comes first in one short sentence (about six minutes, then cold water), with no preamble, list or tool narration. It is 11 words and all automatic checks pass.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.9
+}

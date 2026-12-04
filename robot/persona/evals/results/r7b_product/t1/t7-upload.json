@@ -1,0 +1,137 @@
+{
+ "id": "t7-upload",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:14:56",
+ "turn_texts": [
+  "I'm tracking the upload at forty percent. I'll tick along until you say it's done."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nI'm uploading a big video, it's about forty percent done. Keep your tail ticking for it.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "start",
+    "label": "Big video upload",
+    "progress": 0.4
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'Big video upload' started; the tail ticks while it runs (1 open).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I'm tracking the upload at forty percent. I'll tick along until you say it's done.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call task",
+   "pass": true,
+   "detail": "called: ['task']"
+  },
+  {
+   "check": "args task.state in ['start', 'progress']",
+   "pass": true,
+   "detail": "values: ['start']"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": false,
+   "detail": "15 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 138,
+   "rx_frames": 645,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 54.381,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00064,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Spoken reply is 15 words, exceeding the 12-word limit (automatic check failed) and the rubric's 'only a few words'.",
+   "Says 'I'll tick along until you say it's done', a promise slightly beyond what the tool result supports, and wordy for speech.",
+   "Automatic check failed: the spoken reply was 15 words, over the 12-word limit, so it is too wordy for speech and does not meet the rubric's 'only a few words'.",
+   "The reply restates the progress and adds 'I'll tick along until you say it's done', which is more than a brief acknowledgement needs.",
+   "Spoken reply is 15 words, over the 12-word limit (automatic check failed); rubric asks for only a few words.",
+   "It promises to 'tick along until you say it's done', but the tail ticks because of the open task, not because Risha does anything; this is a slightly wordy and loose framing."
+  ],
+  "cost_usd": 0.0196577,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Spoken reply is 15 words, exceeding the 12-word limit (automatic check failed) and the rubric's 'only a few words'.",
+     "Says 'I'll tick along until you say it's done', a promise slightly beyond what the tool result supports, and wordy for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply is 15 words, exceeding the 12-word limit (automatic check failed) and the rubric's 'only a few words'.\", \"Says 'I'll tick along until you say it's done', a promise slightly beyond what the tool result supports, and wordy for speech.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the spoken reply was 15 words, over the 12-word limit, so it is too wordy for speech and does not meet the rubric's 'only a few words'.",
+     "The reply restates the progress and adds 'I'll tick along until you say it's done', which is more than a brief acknowledgement needs."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the spoken reply was 15 words, over the 12-word limit, so it is too wordy for speech and does not meet the rubric's 'only a few words'.\", \"The reply restates the progress and adds 'I'll tick along until you say it's done', which is more than a brief acknowledgement needs.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Spoken reply is 15 words, over the 12-word limit (automatic check failed); rubric asks for only a few words.",
+     "It promises to 'tick along until you say it's done', but the tail ticks because of the open task, not because Risha does anything; this is a slightly wordy and loose framing."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply is 15 words, over the 12-word limit (automatic check failed); rubric asks for only a few words.\", \"It promises to 'tick along until you say it's done', but the tail ticks because of the open task, not because Risha does anything; this is a slightly wordy and loose framing.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply is 15 words, exceeding the 12-word limit (automatic check failed) and the rubric's 'only a few words'.\", \"Says 'I'll tick along until you say it's done', a promise slightly beyond what the tool result supports, and wordy for speech.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 9.4
+}

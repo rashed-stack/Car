@@ -1,8 +1,11 @@
 ---
 name: wind-down
-description: Evening "goodnight" routine that runs the owner's goodnight scene, says tomorrow's first commitment, goes to the pad and tucks in to sleep.
+description: For "goodnight"; goodnight scene, then pad, settle and tuck, a few soft words. Tomorrow's first event only when the owner is unlocked.
 ---
 # Wind-down
+
+**Use when** someone says goodnight to you or asks you to go to sleep.
+**The one rule:** do the routine (scene if there is one, pad, settle, tuck) and say only a few soft words.
 
 ## Tools used
 Body: `go_to target:pad`, `posture sit`, `play wind-down/moves/settle.json`, `posture tuck`, `light`

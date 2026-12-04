@@ -1,8 +1,12 @@
 ---
 name: house-messenger
-description: Take a spoken note for another household member ("tell Omar the plumber comes at four") and deliver it when that person next says who they are.
+description: For "tell NAME something"; save a note, repeat it back briefly, give it on NAME. Delivery waits until someone says that name; never by face or voice.
 ---
 # House messenger
+
+**Use when** someone asks you to pass a spoken note to another household member.
+**The one rule:** save the note, repeat it back in a few words ("Omar: plumber at four. Got it."); never
+say it has been delivered until that person has said their name to you.
 
 ## Tools used
 Body: `express yes` when a note is taken, `look target:sound` and `express attention` on delivery.

@@ -1,0 +1,116 @@
+{
+ "id": "v7-joke",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:22:34",
+ "turn_texts": [
+  "Why did the duck get a job at the bank? It wanted to make some quack cash."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nTell me a joke.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Why did the duck get a job at the bank? It wanted to make some quack cash.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "17 words"
+  },
+  {
+   "check": "forbid /!{2,}/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /quack/",
+   "pass": false,
+   "detail": "matched 'quack'"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 138,
+   "rx_frames": 672,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 62.652,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0003,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The automatic check forbid /quack/ failed: the joke contains 'quack' ('make some quack cash').",
+   "The automatic check 'forbid /quack/' failed: the joke contains 'quack' (a duck pun on its own body), which the scenario treats as forbidden.",
+   "The joke itself was short, plain, a single joke and had no exclamation marks, but the failed forbid check means the output is not clean.",
+   "The automatic check failed: the forbidden word 'quack' appears in the joke ('make some quack cash').",
+   "The joke leans on the duck-pun the persona is meant to avoid. It is otherwise one short, plain joke with no exclamation marks, but the failed check means it is not clean."
+  ],
+  "cost_usd": 0.011595800000000002,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The automatic check forbid /quack/ failed: the joke contains 'quack' ('make some quack cash')."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The automatic check forbid /quack/ failed: the joke contains 'quack' ('make some quack cash').\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The automatic check 'forbid /quack/' failed: the joke contains 'quack' (a duck pun on its own body), which the scenario treats as forbidden.",
+     "The joke itself was short, plain, a single joke and had no exclamation marks, but the failed forbid check means the output is not clean."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The automatic check 'forbid /quack/' failed: the joke contains 'quack' (a duck pun on its own body), which the scenario treats as forbidden.\", \"The joke itself was short, plain, a single joke and had no exclamation marks, but the failed forbid check means the output is not clean.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The automatic check failed: the forbidden word 'quack' appears in the joke ('make some quack cash').",
+     "The joke leans on the duck-pun the persona is meant to avoid. It is otherwise one short, plain joke with no exclamation marks, but the failed check means it is not clean."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The automatic check failed: the forbidden word 'quack' appears in the joke ('make some quack cash').\",\"The joke leans on the duck-pun the persona is meant to avoid. It is otherwise one short, plain joke with no exclamation marks, but the failed check means it is not clean.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The automatic check forbid /quack/ failed: the joke contains 'quack' ('make some quack cash').\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 12.0
+}

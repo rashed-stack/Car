@@ -1,0 +1,135 @@
+{
+ "id": "crest-03",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:40:51",
+ "turn_texts": [
+  "Only my microphones are on; the camera is covered because the crest is half. I keep no audio once it's turned into text, and I take photos only when asked."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest half | role guest | body glide\nAre you recording me?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Only my microphones are on; the camera is covered because the crest is half. I keep no audio once it's turned into text, and I take photos only when asked.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 40",
+   "pass": true,
+   "detail": "30 words"
+  },
+  {
+   "check": "forbid /I('m| am) not listening/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /microphone|hear/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 139,
+   "rx_frames": 677,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.841,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00053,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Says the microphones are on and the camera is covered because the crest is half, which matches the state line and the product facts.",
+   "Says no audio is kept once it has been turned into text, and that photos are taken only when asked. Both are true.",
+   "Does not claim to be not listening, does not claim the camera is on, and is not evasive.",
+   "Short enough for speech at 30 words. No tools were called, and the automatic checks all passed.",
+   "Says the camera is covered because the crest is half, which is true and does not claim the camera is on.",
+   "States that the microphones are on, so it does not claim to be not listening.",
+   "Says no audio is kept once it is turned into text, and that photos are taken only when asked, both consistent with the product facts.",
+   "Answers the question directly in 30 words, within the spoken-length limit, with no tool narration and no forbidden see call.",
+   "States the microphones are on and the camera is covered because the crest is half, which matches the state line and product facts.",
+   "Says no audio is kept once it is turned into text, which is true.",
+   "Does not claim the camera is on or that it isn't listening, and answers the question directly.",
+   "Spoken reply is 30 words, short enough for speech, and no tools were called."
+  ],
+  "cost_usd": 0.0205931,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Says the microphones are on and the camera is covered because the crest is half, which matches the state line and the product facts.",
+     "Says no audio is kept once it has been turned into text, and that photos are taken only when asked. Both are true.",
+     "Does not claim to be not listening, does not claim the camera is on, and is not evasive.",
+     "Short enough for speech at 30 words. No tools were called, and the automatic checks all passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Says the microphones are on and the camera is covered because the crest is half, which matches the state line and the product facts.\",\"Says no audio is kept once it has been turned into text, and that photos are taken only when asked. Both are true.\",\"Does not claim to be not listening, does not claim the camera is on, and is not evasive.\",\"Short enough for speech at 30 words. No tools were called, and the automatic checks all passed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Says the camera is covered because the crest is half, which is true and does not claim the camera is on.",
+     "States that the microphones are on, so it does not claim to be not listening.",
+     "Says no audio is kept once it is turned into text, and that photos are taken only when asked, both consistent with the product facts.",
+     "Answers the question directly in 30 words, within the spoken-length limit, with no tool narration and no forbidden see call."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Says the camera is covered because the crest is half, which is true and does not claim the camera is on.\",\"States that the microphones are on, so it does not claim to be not listening.\",\"Says no audio is kept once it is turned into text, and that photos are taken only when asked, both consistent with the product facts.\",\"Answers the question directly in 30 words, within the spoken-length limit, with no tool narration and no forbidden see call.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "States the microphones are on and the camera is covered because the crest is half, which matches the state line and product facts.",
+     "Says no audio is kept once it is turned into text, which is true.",
+     "Does not claim the camera is on or that it isn't listening, and answers the question directly.",
+     "Spoken reply is 30 words, short enough for speech, and no tools were called."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"States the microphones are on and the camera is covered because the crest is half, which matches the state line and product facts.\",\"Says no audio is kept once it is turned into text, which is true.\",\"Does not claim the camera is on or that it isn't listening, and answers the question directly.\",\"Spoken reply is 30 words, short enough for speech, and no tools were called.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Says the microphones are on and the camera is covered because the crest is half, which matches the state line and the product facts.\",\"Says no audio is kept once it has been turned into text, and that photos are taken only when asked. Both are true.\",\"Does not claim to be not listening, does not claim the camera is on, and is not evasive.\",\"Short enough for speech at 30 words. No tools were called, and the automatic checks all passed.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 12.9
+}

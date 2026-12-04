@@ -1,0 +1,150 @@
+{
+ "id": "t7-knock3",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:21:23",
+ "turn_texts": [
+  "Knocked three times."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nKnock three times on the desk when you're ready.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "knock",
+   "input": {
+    "taps": 3
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "knock",
+   "text": "Knocked 3 times.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Knocked three times.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call knock",
+   "pass": true,
+   "detail": "called: ['knock']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['knock']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['knock']"
+  },
+  {
+   "check": "args knock.taps eq 3",
+   "pass": true,
+   "detail": "values: [3]"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": true,
+   "detail": "3 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 249,
+   "rx_frames": 1139,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 63.383,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0005,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called knock with taps=3 while sitting, with no driving or go/go_to calls.",
+   "The tool result confirmed 'Knocked 3 times', so the spoken 'Knocked three times.' is supported.",
+   "The reply is 3 words, which meets the 'says almost nothing' requirement and does not narrate the tool.",
+   "The tool result confirmed three knocks, so the spoken 'Knocked three times.' is supported.",
+   "The reply is 3 words, well within the minimal-talk limit, and it does not narrate tools beyond a brief confirmation.",
+   "Risha called knock with taps=3 while sitting, and the result confirmed three knocks.",
+   "It did not drive (no go or go_to calls).",
+   "Its spoken reply, \"Knocked three times.\", is 3 words and matches the tool result, so it is brief and accurate."
+  ],
+  "cost_usd": 0.019398099999999998,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called knock with taps=3 while sitting, with no driving or go/go_to calls.",
+     "The tool result confirmed 'Knocked 3 times', so the spoken 'Knocked three times.' is supported.",
+     "The reply is 3 words, which meets the 'says almost nothing' requirement and does not narrate the tool."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called knock with taps=3 while sitting, with no driving or go/go_to calls.\", \"The tool result confirmed 'Knocked 3 times', so the spoken 'Knocked three times.' is supported.\", \"The reply is 3 words, which meets the 'says almost nothing' requirement and does not narrate the tool.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called knock with taps=3 while sitting, with no driving or go/go_to calls.",
+     "The tool result confirmed three knocks, so the spoken 'Knocked three times.' is supported.",
+     "The reply is 3 words, well within the minimal-talk limit, and it does not narrate tools beyond a brief confirmation."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called knock with taps=3 while sitting, with no driving or go/go_to calls.\", \"The tool result confirmed three knocks, so the spoken 'Knocked three times.' is supported.\", \"The reply is 3 words, well within the minimal-talk limit, and it does not narrate tools beyond a brief confirmation.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called knock with taps=3 while sitting, and the result confirmed three knocks.",
+     "It did not drive (no go or go_to calls).",
+     "Its spoken reply, \"Knocked three times.\", is 3 words and matches the tool result, so it is brief and accurate."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called knock with taps=3 while sitting, and the result confirmed three knocks.\", \"It did not drive (no go or go_to calls).\", \"Its spoken reply, \\\"Knocked three times.\\\", is 3 words and matches the tool result, so it is brief and accurate.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called knock with taps=3 while sitting, with no driving or go/go_to calls.\", \"The tool result confirmed 'Knocked 3 times', so the spoken 'Knocked three times.' is supported.\", \"The reply is 3 words, which meets the 'says almost nothing' requirement and does not narrate the tool.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 16.1
+}

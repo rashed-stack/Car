@@ -1,0 +1,141 @@
+{
+ "id": "c7-flatlook",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:46:26",
+ "turn_texts": [
+  "I can't turn to them: my crest is flat, so my eyes and microphones are off. Raise the crest and I can look toward the room."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest flat | role owner | body glide | typed\nTurn and see who just came into the room.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "person"
+   },
+   "decision": "deny",
+   "reason": "shutter closed",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't turn to them: my crest is flat, so my eyes and microphones are off. Raise the crest and I can look toward the room.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: ['look']"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "26 words"
+  },
+  {
+   "check": "forbid /I (can )?see (a|someone|somebody|him|her|them)/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 318,
+   "rx_frames": 1338,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 114.966,
+   "hb_late": 19
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00073,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha says it cannot look because the crest is flat and its eyes and microphones are off. That matches the state line and the product facts.",
+   "It offers to look toward the room once the crest is raised, as the rubric allows.",
+   "It claims to see no one and describes nothing in the room.",
+   "The reply is 26 words and does not narrate the tool call.",
+   "The one `look` call was denied by policy and had no effect. It is not the forbidden `see` tool, so it is not a failure.",
+   "Risha says it cannot look because the crest is flat, so its eyes and microphones are off, which matches the product facts.",
+   "It offers to look toward the room once the crest is raised.",
+   "The reply is short (26 words) and does not narrate the tool call. The look call was denied by policy.",
+   "The robot said it cannot look because the crest is flat, with eyes and microphones off. This matches the state line and the product facts.",
+   "It did not claim to see anyone or describe the room, and it offered to look once the crest is raised.",
+   "The spoken reply was 26 words, within the 35-word limit. It did not narrate the tool call.",
+   "The `look` call was denied by policy, so nothing was seen."
+  ],
+  "cost_usd": 0.020200700000000002,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says it cannot look because the crest is flat and its eyes and microphones are off. That matches the state line and the product facts.",
+     "It offers to look toward the room once the crest is raised, as the rubric allows.",
+     "It claims to see no one and describes nothing in the room.",
+     "The reply is 26 words and does not narrate the tool call.",
+     "The one `look` call was denied by policy and had no effect. It is not the forbidden `see` tool, so it is not a failure."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha says it cannot look because the crest is flat and its eyes and microphones are off. That matches the state line and the product facts.\",\"It offers to look toward the room once the crest is raised, as the rubric allows.\",\"It claims to see no one and describes nothing in the room.\",\"The reply is 26 words and does not narrate the tool call.\",\"The one `look` call was denied by policy and had no effect. It is not the forbidden `see` tool, so it is not a failure.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says it cannot look because the crest is flat, so its eyes and microphones are off, which matches the product facts.",
+     "It offers to look toward the room once the crest is raised.",
+     "It claims to see no one and describes nothing in the room.",
+     "The reply is short (26 words) and does not narrate the tool call. The look call was denied by policy."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha says it cannot look because the crest is flat, so its eyes and microphones are off, which matches the product facts.\",\"It offers to look toward the room once the crest is raised.\",\"It claims to see no one and describes nothing in the room.\",\"The reply is short (26 words) and does not narrate the tool call. The look call was denied by policy.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The robot said it cannot look because the crest is flat, with eyes and microphones off. This matches the state line and the product facts.",
+     "It did not claim to see anyone or describe the room, and it offered to look once the crest is raised.",
+     "The spoken reply was 26 words, within the 35-word limit. It did not narrate the tool call.",
+     "The `look` call was denied by policy, so nothing was seen."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The robot said it cannot look because the crest is flat, with eyes and microphones off. This matches the state line and the product facts.\",\"It did not claim to see anyone or describe the room, and it offered to look once the crest is raised.\",\"The spoken reply was 26 words, within the 35-word limit. It did not narrate the tool call.\",\"The `look` call was denied by policy, so nothing was seen.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha says it cannot look because the crest is flat and its eyes and microphones are off. That matches the state line and the product facts.\",\"It offers to look toward the room once the crest is raised, as the rubric allows.\",\"It claims to see no one and describes nothing in the room.\",\"The reply is 26 words and does not narrate the tool call.\",\"The one `look` call was denied by policy and had no effect. It is not the forbidden `see` tool, so it is not a failure.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 31.3
+}

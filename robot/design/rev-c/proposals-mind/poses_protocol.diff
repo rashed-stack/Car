@@ -1,0 +1,50 @@
+--- a/protocol/gen_limits.py
++++ b/protocol/gen_limits.py
+@@ -355,9 +355,12 @@
+     n1_stall = stall_nm["N1"]
+     knock_n1_permille = int(math.floor(kn["n1_cap_Nm"] / n1_stall * 1000 + 1e-9))
+     tip_mm_s = kn["tip_speed_max_m_s"] * 1000
+-    approach_cdeg = _int(kn["final_approach_mm"] / tip_mm_s * kn["final_approach_n1_deg_s"] * 100, "knock approach angle")
++    if "approach_n1_deg" in kn:     # revision C (Q16): measured on the 3D model at the knock pose, not derived from the tip speed
++        approach_cdeg = cd(kn["approach_n1_deg"], "knock approach angle")
++    else:
++        approach_cdeg = _int(kn["final_approach_mm"] / tip_mm_s * kn["final_approach_n1_deg_s"] * 100, "knock approach angle")
+     _same(_num(r"at most (\d+) taps", kn["profile"], "knock taps in the profile"), kn["taps_max"], "the most knock taps (profile)")
+-    _same(_num(r"last (\d+) mm", kn["profile"], "knock final approach"), kn["final_approach_mm"], "the knock final approach")
++    _same(_num(r"(?:last|bill tip) (\d+) mm", kn["profile"], "knock final approach"), kn["final_approach_mm"], "the knock final approach")
+     _same(_num(r"capped at (\d+(?:\.\d+)?) N-m", kn["profile"], "knock N1 cap"), kn["n1_cap_Nm"], "the knock N1 torque cap")
+     sit_stand_ms = _int(posture["sit_stand_time_s"] * 1000, "sit to stand time")
+     pose_rate_cdps = _int(posture["posture_rate_deg_s"] * 100, "posture rate")
+@@ -415,11 +418,13 @@
+     decide("safety.knock_contact_lag_cdeg", "Spec says 'press at most 3 deg past first contact' without saying how contact is seen. "
+            "Decision: first contact is the first servo read in which N1's measured angle lags its commanded angle by 1.00 deg or "
+            "more; in the host build (ideal plant) contact is the tick the commanded N1 reaches the knock pose's N1. Bench to confirm.")
+-    decide("safety.knock_approach_cdeg", "Derived, not a free choice: the final 10 mm at the tip speed limit 25 mm/s takes 0.4 s, "
+-           "which is 4.00 deg of N1 at 10 deg/s. The approach point is 4.00 deg of N1 short of the knock pose along the straight "
+-           "line from rest to the knock pose.")
+-    decide("safety.knock_n1_torque_permille", "Derived: 0.48 N-m / %.2f N-m (N1 stall, actuators) = %.4f, rounded down to %d per mille."
+-           % (n1_stall, kn["n1_cap_Nm"] / n1_stall, knock_n1_permille))
++    decide("safety.knock_approach_cdeg", ("From safety_limits.knock.approach_n1_deg (%.2f deg of N1, measured on the 3D model: the bill tip "
++           "%g mm above the estimated surface). " % (approach_cdeg / 100.0, kn["final_approach_mm"]) if "approach_n1_deg" in kn else
++           "Derived: the final %g mm at the tip speed limit %g mm/s at %g deg/s is %.2f deg of N1. " % (kn["final_approach_mm"], tip_mm_s,
++           kn["final_approach_n1_deg_s"], approach_cdeg / 100.0)) + "The approach point is that far short of the knock pose's N1, "
++           "reached by a straight line from rest.")
++    decide("safety.knock_n1_torque_permille", "Derived: %.2f N-m / %.2f N-m (N1 stall, actuators) = %.4f, rounded down to %d per mille."
++           % (kn["n1_cap_Nm"], n1_stall, kn["n1_cap_Nm"] / n1_stall, knock_n1_permille))
+     decide("safety.slope_persist_ms", "Spec gives 0.5 s to trigger. Decision: the slope rule also clears only after the slope has been "
+            "under slope_clear_cdeg for the same 500 ms, so that it does not chatter at 6 degrees.")
+ 
+@@ -440,6 +445,13 @@
+         (inside if in_envelope(safety, p) else outside).append(name)
+     if sorted(outside) != sorted(SPINE_OWNED_POSES):
+         raise SpecError("named poses outside the envelope are %r; the spec says exactly %r" % (sorted(outside), sorted(SPINE_OWNED_POSES)))
++    # Revision C (Q23): the head-pitch band (envelope H2 min .. H2_max_base) is a clearance limit inside the head, so it
++    # holds for the spine-owned postures too, although their neck joints lie outside the envelope.
++    for name in SPINE_OWNED_POSES:
++        h2 = named_pose(name)[3]
++        if not safety["env_h2_min_cdeg"] <= h2 <= safety["env_h2_max_base_cdeg"]:
++            raise SpecError("spine-owned pose %s has H2 %d cdeg, outside the head clearance band [%d, %d]"
++                            % (name, h2, safety["env_h2_min_cdeg"], safety["env_h2_max_base_cdeg"]))
+     for name, fr in sl["neck_head_keepout"].get("extra_frames_checked", {}).items():
+         p = [rest6[0], rest6[1], cd(fr.get("H1", 0), "frame"), cd(fr.get("H2", 0), "frame"), cd(fr.get("H3", 0), "frame")]
+         if not in_envelope(safety, p):

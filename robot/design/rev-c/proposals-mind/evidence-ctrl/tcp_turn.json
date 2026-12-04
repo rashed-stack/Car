@@ -1,0 +1,96 @@
+{
+ "controller": "cpp",
+ "limit_ms": 1500,
+ "top_speed_mm_s": 180,
+ "pose": "TALL",
+ "yaw_cdps": 5000,
+ "poll_ms": 5.0,
+ "last_hb_to_seated_off_ms": {
+  "min": 1402.8,
+  "median": 1409.35,
+  "max": 1412.2,
+  "n": 6
+ },
+ "lower_bound_ms": {
+  "min": 1388.0,
+  "median": 1393.9499999999998,
+  "max": 1395.4,
+  "n": 6
+ },
+ "link_lost_after_ms": {
+  "min": 100,
+  "median": 100.0,
+  "max": 100,
+  "n": 6
+ },
+ "margin_ms": 87.8,
+ "pass": true,
+ "runs": [
+  {
+   "controller": "cpp",
+   "speed_at_cut_mm_s": 180.0,
+   "yaw_at_cut_cdps": 4933,
+   "peak_speed_mm_s": 180,
+   "link_lost_a_ms": 100,
+   "brain_last_hb_to_link_lost_rx_ms": 103.7,
+   "last_hb_to_seated_off_ms": 1409.5,
+   "last_hb_to_seated_off_lower_ms": 1393.8,
+   "status_polls": 138
+  },
+  {
+   "controller": "cpp",
+   "speed_at_cut_mm_s": 180.0,
+   "yaw_at_cut_cdps": -4933,
+   "peak_speed_mm_s": 180,
+   "link_lost_a_ms": 100,
+   "brain_last_hb_to_link_lost_rx_ms": 104.0,
+   "last_hb_to_seated_off_ms": 1411.4,
+   "last_hb_to_seated_off_lower_ms": 1394.2,
+   "status_polls": 139
+  },
+  {
+   "controller": "cpp",
+   "speed_at_cut_mm_s": 180.0,
+   "yaw_at_cut_cdps": 4933,
+   "peak_speed_mm_s": 180,
+   "link_lost_a_ms": 100,
+   "brain_last_hb_to_link_lost_rx_ms": 104.7,
+   "last_hb_to_seated_off_ms": 1409.2,
+   "last_hb_to_seated_off_lower_ms": 1395.4,
+   "status_polls": 137
+  },
+  {
+   "controller": "cpp",
+   "speed_at_cut_mm_s": 180.0,
+   "yaw_at_cut_cdps": -4933,
+   "peak_speed_mm_s": 180,
+   "link_lost_a_ms": 100,
+   "brain_last_hb_to_link_lost_rx_ms": 103.5,
+   "last_hb_to_seated_off_ms": 1403.5,
+   "last_hb_to_seated_off_lower_ms": 1388.4,
+   "status_polls": 137
+  },
+  {
+   "controller": "cpp",
+   "speed_at_cut_mm_s": 180.0,
+   "yaw_at_cut_cdps": 4933,
+   "peak_speed_mm_s": 180,
+   "link_lost_a_ms": 100,
+   "brain_last_hb_to_link_lost_rx_ms": 104.5,
+   "last_hb_to_seated_off_ms": 1412.2,
+   "last_hb_to_seated_off_lower_ms": 1394.1,
+   "status_polls": 139
+  },
+  {
+   "controller": "cpp",
+   "speed_at_cut_mm_s": 180.0,
+   "yaw_at_cut_cdps": -4933,
+   "peak_speed_mm_s": 180,
+   "link_lost_a_ms": 100,
+   "brain_last_hb_to_link_lost_rx_ms": 102.7,
+   "last_hb_to_seated_off_ms": 1402.8,
+   "last_hb_to_seated_off_lower_ms": 1388.0,
+   "status_polls": 136
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+Q1 P 5 ms: INTERNAL never after 2000 ticks (10000 ms)
+Q1 P 6 ms: INTERNAL never after 2000 ticks (12000 ms)
+Q1 P 7 ms: INTERNAL never after 2000 ticks (14000 ms)
+Q1 P 8 ms: INTERNAL latched after 19 ticks (152 ms)
+Q1 P 10 ms: INTERNAL latched after 19 ticks (190 ms)
+Q1 P 6/7 alternating: INTERNAL never after 4000 ticks
+Q1 P 7/9 alternating (mean 8): INTERNAL latched after 19 ticks
+CASE tall_still_q1_on P 8 ERROR stand
+CASE tall_still_q1_off P 8 off 0 v 0 yaw 0 rim 0 detect 104 brake_end 104 hips_start 128 seated_off 1280 hip -1010 internal 0
+CASE tall_still_q1_on P 10 ERROR stand
+CASE tall_still_q1_off P 10 off 0 v 0 yaw 0 rim 0 detect 100 brake_end 100 hips_start 130 seated_off 1280 hip -1010 internal 0

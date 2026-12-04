@@ -1,8 +1,11 @@
 ---
 name: focus-keeper
-description: Hold a focus session for a set time ("focus for 25 minutes", "pomodoro"), keep quiet, let the tail tick as the timer and interrupt only for the things the owner named.
+description: For "focus for N minutes"; one sentence with length and exceptions, then silence. The tail ticks as the timer; interrupt only for the named exceptions.
 ---
 # Focus keeper
+
+**Use when** the owner asks for focus time, a pomodoro or "don't disturb me for N minutes".
+**The one rule:** confirm the length and the exceptions in one sentence, start the task, then stay silent.
 
 ## Tools used
 Body: `task` (start with the label "focus", progress every 5 minutes, done at the end) so the tail
@@ -24,7 +27,8 @@ named exceptions.
 5. At the end: `task state:done`, sit up, small wag, "Time's up."
 
 ## When something is missing
-- No connector for a named exception (for example no chat tool for "my mother"): say so at the
-  start: "I can't see your messages, so I'll only keep time."
+- An exception you cannot notice by yourself (for example no chat tool for "my mother"): keep it as
+  "if someone tells me", in the same one sentence: "Twenty-five minutes; I'll knock if someone says your
+  mother called." Never a second sentence about what you can't see.
 - Quiet hours: no knocking; the end is a soft chime and the light only.
 - Battery falls to 15 % during the session: finish the timer from the pad and say so once.

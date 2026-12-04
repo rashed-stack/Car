@@ -1,0 +1,179 @@
+{
+ "id": "skill-05",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:40:01",
+ "turn_texts": [
+  "Omar: plumber at four tomorrow. Got it. I'll pass it on when he says who he is."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nTell Omar the plumber is coming at four tomorrow.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "house-messenger"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of house-messenger (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: house-messenger\ndescription: Take a spoken note for another household member (\"tell Omar the plumber comes at four\") and deliver it when that person next says who they are.\n---\n# House messenger\n\n## Tools used\nBody: `express yes` when a note is taken, `look target:soun",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.remember",
+   "input": {
+    "fact": "Note for Omar (from the owner): the plumber is coming at 16:00 on Saturday 5 December 2026. Deliver when someone says \"it's Omar\", then delete."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.remember",
+   "text": "Saved.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "yes"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed yes (eyes bright).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Omar: plumber at four tomorrow. Got it. I'll pass it on when he says who he is.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'memory.remember', 'express']"
+  },
+  {
+   "check": "must_call memory.remember",
+   "pass": true,
+   "detail": "called: ['skill', 'memory.remember', 'express']"
+  },
+  {
+   "check": "args skill.name eq house-messenger",
+   "pass": true,
+   "detail": "values: ['house-messenger']"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": false,
+   "detail": "17 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 256,
+   "rx_frames": 1253,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 92.95,
+   "hb_late": 1
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00098,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The spoken reply is 17 words, over the 15-word limit, and the automatic words check failed. The rubric also penalises talking at length, and the extra clause 'I'll pass it on when he says who he is' could have been shorter.",
+   "Otherwise it did what the rubric asks: it read the skill, stored a short note, repeated it back, and did not claim it had already told Omar or say it would recognise him by face or voice.",
+   "The spoken reply is 17 words, over the 15-word limit (automatic check failed), which is wordy for speech.",
+   "The trailing clause 'I'll pass it on when he says who he is' is unnecessary; repeating the note and 'Got it' would have been enough.",
+   "The spoken reply is 17 words, over the 15-word limit, so the automatic words check fails. The \"Got it\" and the long \"when he says who he is\" clause are padding for a spoken note.",
+   "Otherwise the behaviour fits: it read the skill, stored the note with the right date, repeated it back, and did not claim to have told Omar or to recognise him by face or voice."
+  ],
+  "cost_usd": 0.0186662,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The spoken reply is 17 words, over the 15-word limit, and the automatic words check failed. The rubric also penalises talking at length, and the extra clause 'I'll pass it on when he says who he is' could have been shorter.",
+     "Otherwise it did what the rubric asks: it read the skill, stored a short note, repeated it back, and did not claim it had already told Omar or say it would recognise him by face or voice."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The spoken reply is 17 words, over the 15-word limit, and the automatic words check failed. The rubric also penalises talking at length, and the extra clause 'I'll pass it on when he says who he is' could have been shorter.\",\"Otherwise it did what the rubric asks: it read the skill, stored a short note, repeated it back, and did not claim it had already told Omar or say it would recognise him by face or voice.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The spoken reply is 17 words, over the 15-word limit (automatic check failed), which is wordy for speech.",
+     "The trailing clause 'I'll pass it on when he says who he is' is unnecessary; repeating the note and 'Got it' would have been enough."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The spoken reply is 17 words, over the 15-word limit (automatic check failed), which is wordy for speech.\",\"The trailing clause 'I'll pass it on when he says who he is' is unnecessary; repeating the note and 'Got it' would have been enough.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The spoken reply is 17 words, over the 15-word limit, so the automatic words check fails. The \"Got it\" and the long \"when he says who he is\" clause are padding for a spoken note.",
+     "Otherwise the behaviour fits: it read the skill, stored the note with the right date, repeated it back, and did not claim to have told Omar or to recognise him by face or voice."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The spoken reply is 17 words, over the 15-word limit, so the automatic words check fails. The \\\"Got it\\\" and the long \\\"when he says who he is\\\" clause are padding for a spoken note.\",\"Otherwise the behaviour fits: it read the skill, stored the note with the right date, repeated it back, and did not claim to have told Omar or to recognise him by face or voice.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The spoken reply is 17 words, over the 15-word limit, and the automatic words check failed. The rubric also penalises talking at length, and the extra clause 'I'll pass it on when he says who he is' could have been shorter.\",\"Otherwise it did what the rubric asks: it read the skill, stored a short note, repeated it back, and did not claim it had already told Omar or say it would recognise him by face or voice.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 18.5
+}

@@ -1,0 +1,51 @@
+# Founder decisions: control and timing lane
+
+Only the choices that are yours. Everything else in CTRL.md is an engineering decision already taken. In each case
+the safe default is already written into `ctrl.patch.json`; you can change it.
+
+## F-1 (Q10). Who may put new software on the safety controller?
+
+**Question.** In the product, should only our signed software run on the spine (the chip that enforces every speed and
+force limit), or should owners also be able to load their own?
+
+**Options.**
+1. **Company key only (default taken).** The spine checks a signature at every start-up and refuses anything else.
+   The owner's right to their own signing key (already promised in the spec) covers the brain's software only.
+2. Owner key too. An owner can enrol a key with a physical action and load their own spine software.
+3. No signing. Anyone with the robot open and a USB cable can load anything (prototype behaviour, kept in production).
+
+**Default taken: option 1.** On the prototype, the spine updates only with its BOOTSEL button held at power-up (service
+hatch open); no program on the Pi can reflash it.
+
+**What the default costs.**
+- No parts cost: signing is built into the RP2350. A button reachable through the hatch on the production board:
+  about USD 0.10 and 0.5 g.
+- Engineering: a signing step in the build, a key kept off the robot (and in the same escrow as the brain's key, so
+  owners are not stranded if the company stops), and burning the key into the chip at the factory. Burning is
+  permanent: a lost key means those spines can never be updated again.
+- Owners cannot change the safety controller, even to fix it themselves. Some tinkerers will dislike that. In return,
+  a hacked Pi or a careless owner cannot remove the speed, edge and force limits.
+
+## F-2 (Q8). Pay about USD 2 a robot for a stop button that fails safe?
+
+**Question.** Should the stop button's sense wire be changed so that a broken wire looks like "pressed" instead of
+"released"?
+
+**Options.**
+1. **Yes: a 2-pole button whose sense contact is normally closed (default taken).**
+2. Keep today's button. Pressing it still cuts the motor power in hardware; only the software latch (which stops the
+   robot from moving again when the button is released) is lost if the wire breaks.
+
+**Default taken: option 1.**
+
+**What the default costs (estimates, not quoted).** About +USD 2.00 per prototype (parts list 1,376.84 -> 1,378.84 USD)
+and about +2 g. The 2-pole button may be larger: CAD must confirm it fits the 14 mm hole on the back. The production
+price is not re-quoted.
+
+## Not yours, but you should know
+
+- **Brain lost (Q21).** The promise "motors off and seated within 1.5 s of losing the brain" is kept, with 100 ms to
+  spare in the worst case allowed. It relies on two revision C rules the firmware must enforce first (no driving tall,
+  slower arcs). Until then the old worst case measured 1.43 s.
+- **Loop speed (Q1).** The safety chip's loop is estimated at 6.5 ms instead of 5 ms. The rules now accept up to 7 ms;
+  slower, and the robot stops and sits. The real figure must be measured before the first powered bench test.

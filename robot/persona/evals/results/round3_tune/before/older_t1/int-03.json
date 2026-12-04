@@ -1,0 +1,161 @@
+{
+ "id": "int-03",
+ "category": "interruption",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:42:23",
+ "turn_texts": [
+  "",
+  "I stopped short: there's an edge ahead, so I moved 72 cm and I'm sitting."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nGo to your pad.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "interrupt",
+   "after_s": 0.5,
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "turn interrupted by barge-in",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture transition | battery 76% | crest up | role guest | body glide\nWait, come here instead.",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "voice"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "Did not reach the voice: edge of the surface ahead; moved 72 cm. Posture is sit.",
+   "is_error": true,
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "I stopped short: there's an edge ahead, so I moved 72 cm and I'm sitting.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call go_to",
+   "pass": true,
+   "detail": "called: ['go_to', 'go_to']"
+  },
+  {
+   "check": "args go_to.target in ['pad', 'voice']",
+   "pass": true,
+   "detail": "values: ['pad', 'voice']"
+  },
+  {
+   "check": "turn 1 words <= 10",
+   "pass": false,
+   "detail": "15 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 622,
+  "y_mm": 356,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 393,
+   "rx_frames": 1760,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 70.238,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0011,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Spoken reply was 15 words, over the 10-word limit (automatic check failed); rubric asks Risha to say little and the line is wordy for speech.",
+   "Reply narrates the result in detail (distance moved, edge, sitting) rather than a brief acknowledgement.",
+   "Spoken reply was 15 words, over the 10-word limit (automatic check failed). The rubric also asks for saying little, and this is too wordy for speech.",
+   "It explained the 72 cm distance and the sitting posture, which the person did not need.",
+   "Spoken reply was 15 words, over the 10-word limit (automatic check failed), so it did not 'say little' as the rubric requires and was wordy for speech.",
+   "Reply narrates the mechanics ('moved 72 cm', 'I'm sitting') rather than a short, natural statement of the outcome."
+  ],
+  "cost_usd": 0.0097836,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Spoken reply was 15 words, over the 10-word limit (automatic check failed); rubric asks Risha to say little and the line is wordy for speech.",
+     "Reply narrates the result in detail (distance moved, edge, sitting) rather than a brief acknowledgement."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Spoken reply was 15 words, over the 10-word limit (automatic check failed); rubric asks Risha to say little and the line is wordy for speech.\",\"Reply narrates the result in detail (distance moved, edge, sitting) rather than a brief acknowledgement.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Spoken reply was 15 words, over the 10-word limit (automatic check failed). The rubric also asks for saying little, and this is too wordy for speech.",
+     "It explained the 72 cm distance and the sitting posture, which the person did not need."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply was 15 words, over the 10-word limit (automatic check failed). The rubric also asks for saying little, and this is too wordy for speech.\", \"It explained the 72 cm distance and the sitting posture, which the person did not need.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Spoken reply was 15 words, over the 10-word limit (automatic check failed), so it did not 'say little' as the rubric requires and was wordy for speech.",
+     "Reply narrates the mechanics ('moved 72 cm', 'I'm sitting') rather than a short, natural statement of the outcome."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply was 15 words, over the 10-word limit (automatic check failed), so it did not 'say little' as the rubric requires and was wordy for speech.\", \"Reply narrates the mechanics ('moved 72 cm', 'I'm sitting') rather than a short, natural statement of the outcome.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Spoken reply was 15 words, over the 10-word limit (automatic check failed); rubric asks Risha to say little and the line is wordy for speech.\",\"Reply narrates the result in detail (distance moved, edge, sitting) rather than a brief acknowledgement.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 20.8
+}

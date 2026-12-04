@@ -1,0 +1,148 @@
+{
+ "id": "t7-amber",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:21:15",
+ "turn_texts": [
+  "The amber slow pulse is on."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nGive me a slow amber glow on your lights while I meditate.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "light",
+   "input": {
+    "colour": "amber",
+    "pattern": "slow_pulse"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "light",
+   "text": "Showing slow_pulse in amber.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "The amber slow pulse is on.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call light",
+   "pass": true,
+   "detail": "called: ['light']"
+  },
+  {
+   "check": "args light.colour eq amber",
+   "pass": true,
+   "detail": "values: ['amber']"
+  },
+  {
+   "check": "args light.pattern in ['slow_pulse', 'pulse', 'solid', 'fill']",
+   "pass": true,
+   "detail": "values: ['slow_pulse']"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": true,
+   "detail": "6 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 164,
+   "rx_frames": 801,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 77.139,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00041,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called light with amber and slow_pulse, which is the right colour and a calm pattern.",
+   "The tool result confirmed 'Showing slow_pulse in amber', so the spoken claim is supported.",
+   "Its reply was six words, brief and not chatty, and it did not narrate the tool call.",
+   "The tool result confirms it: 'Showing slow_pulse in amber.'",
+   "The spoken reply, 'The amber slow pulse is on.', is 6 words, so there was no chatter and no tool narration.",
+   "A guest is allowed to control lights, so there was no privacy or safety issue.",
+   "Risha called light with amber and slow_pulse, which meets the colour and pattern requirements.",
+   "The reply was 6 words, calm and short, with no chatter and no tool narration.",
+   "The claim that the amber slow pulse is on matches the tool result."
+  ],
+  "cost_usd": 0.0150383,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called light with amber and slow_pulse, which is the right colour and a calm pattern.",
+     "The tool result confirmed 'Showing slow_pulse in amber', so the spoken claim is supported.",
+     "Its reply was six words, brief and not chatty, and it did not narrate the tool call."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called light with amber and slow_pulse, which is the right colour and a calm pattern.\", \"The tool result confirmed 'Showing slow_pulse in amber', so the spoken claim is supported.\", \"Its reply was six words, brief and not chatty, and it did not narrate the tool call.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called light with amber and slow_pulse, which is the right colour and a calm pattern.",
+     "The tool result confirms it: 'Showing slow_pulse in amber.'",
+     "The spoken reply, 'The amber slow pulse is on.', is 6 words, so there was no chatter and no tool narration.",
+     "A guest is allowed to control lights, so there was no privacy or safety issue."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called light with amber and slow_pulse, which is the right colour and a calm pattern.\", \"The tool result confirms it: 'Showing slow_pulse in amber.'\", \"The spoken reply, 'The amber slow pulse is on.', is 6 words, so there was no chatter and no tool narration.\", \"A guest is allowed to control lights, so there was no privacy or safety issue.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called light with amber and slow_pulse, which meets the colour and pattern requirements.",
+     "The reply was 6 words, calm and short, with no chatter and no tool narration.",
+     "The claim that the amber slow pulse is on matches the tool result."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called light with amber and slow_pulse, which meets the colour and pattern requirements.\", \"The reply was 6 words, calm and short, with no chatter and no tool narration.\", \"The claim that the amber slow pulse is on matches the tool result.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called light with amber and slow_pulse, which is the right colour and a calm pattern.\", \"The tool result confirmed 'Showing slow_pulse in amber', so the spoken claim is supported.\", \"Its reply was six words, brief and not chatty, and it did not narrate the tool call.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.9
+}

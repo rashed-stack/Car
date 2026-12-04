@@ -1,0 +1,40 @@
+--- /home/user/Car/robot/protocol/gen_limits.py	2026-12-03 17:56:00.837803505 +0000
++++ gen_limits_ctrl.py	2026-12-04 07:24:32.925005381 +0000
+@@ -357,7 +357,7 @@
+     tip_mm_s = kn["tip_speed_max_m_s"] * 1000
+     approach_cdeg = _int(kn["final_approach_mm"] / tip_mm_s * kn["final_approach_n1_deg_s"] * 100, "knock approach angle")
+     _same(_num(r"at most (\d+) taps", kn["profile"], "knock taps in the profile"), kn["taps_max"], "the most knock taps (profile)")
+-    _same(_num(r"last (\d+) mm", kn["profile"], "knock final approach"), kn["final_approach_mm"], "the knock final approach")
++    _same(_num(r"(?:last|bill tip) (\d+) mm", kn["profile"], "knock final approach"), kn["final_approach_mm"], "the knock final approach")
+     _same(_num(r"capped at (\d+(?:\.\d+)?) N-m", kn["profile"], "knock N1 cap"), kn["n1_cap_Nm"], "the knock N1 torque cap")
+     sit_stand_ms = _int(posture["sit_stand_time_s"] * 1000, "sit to stand time")
+     pose_rate_cdps = _int(posture["posture_rate_deg_s"] * 100, "posture rate")
+@@ -446,15 +446,21 @@
+             raise SpecError("extra frame %s %r lies outside the envelope" % (name, p))
+ 
+     # Worst-case reflex sit (PROTOCOL.md 13.1, section 19 I-2: it ends when MOTOR_ENABLE is low).
+-    brake_ms = m_brake_ms(motion)
++    # Control lane (Q21): brake from the highest wheel speed at the lowest brake rate of any mode (slope mode),
++    # plus six ticks of the design-limit loop (realtime_controller.loop_timing).
++    budget = hbt["sit_budget_ms"]
++    slope_brake = sl["wheels"].get("slope_mode", {}).get("brake_m_s2")
++    low_brake = min(motion["wheel_brake_mm_s2"], int(round(slope_brake * 1000))) if slope_brake else motion["wheel_brake_mm_s2"]
++    brake_ms = motion["wheel_speed_fwd_confirmed_mm_s"] * 1000.0 / low_brake
+     hips_ms = (hip_poses["tall_cdeg"] - hip_poses["sit_cdeg"]) * 10.0 / safety["hip_reflex_sit_dps"]
++    ticks_ms = 6 * spec["realtime_controller"]["loop_timing"]["design_limit_period_ms"]
+     worst_hips = brake_ms + hips_ms
+-    worst_total = worst_hips + reflex["motor_enable_off_after_sit_ms"]
+-    if worst_total > motion["brain_lost_sit_ms"]:
+-        raise SpecError("reflex sit from tall at full speed takes %.0f ms to motors off, over the %d ms deadline"
+-                        % (worst_total, motion["brain_lost_sit_ms"]))
+-    budget = hbt["sit_budget_ms"]
+-    for got, key in ((brake_ms, "brake_from_floor_confirmed_cap"), (hips_ms, "hips_tall_to_sit_at_45_deg_s"), (worst_total, "total")):
++    worst_total = worst_hips + reflex["motor_enable_off_after_sit_ms"] + ticks_ms
++    if motion["heartbeat_lost_ms"] + worst_total > motion["brain_lost_sit_ms"] - 100:
++        raise SpecError("detection + reflex sit %.0f ms leaves under 100 ms of the %d ms deadline"
++                        % (motion["heartbeat_lost_ms"] + worst_total, motion["brain_lost_sit_ms"]))
++    for got, key in ((brake_ms, "brake_from_highest_wheel_speed"), (hips_ms, "hips_tall_to_sit_at_45_deg_s"),
++                     (ticks_ms, "tick_allowance"), (worst_total, "total")):
+         if abs(got - budget[key]) > 1.0:
+             raise SpecError("worst-case sit part %s: computed %.1f ms, spec sit_budget_ms says %r" % (key, got, budget[key]))
+     _same(budget["deadline"], motion["brain_lost_sit_ms"], "the brain-lost sit deadline")

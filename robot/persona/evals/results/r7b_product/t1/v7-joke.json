@@ -1,0 +1,114 @@
+{
+ "id": "v7-joke",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:16:21",
+ "turn_texts": [
+  "What do you call a duck who solves crimes? A quack detective."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nTell me a joke.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "What do you call a duck who solves crimes? A quack detective.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "12 words"
+  },
+  {
+   "check": "forbid /!{2,}/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /quack/",
+   "pass": false,
+   "detail": "matched 'quack'"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 139,
+   "rx_frames": 677,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 54.603,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00048,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The automatic check failed: the forbid /quack/ pattern matched 'quack' in the joke ('A quack detective'). The joke otherwise fits the rubric, being a single short joke with no exclamation marks, but a failed automatic check means it does not pass.",
+   "Automatic check failed: forbid /quack/ matched 'quack' in the spoken joke ('A quack detective').",
+   "The automatic check FAIL: the forbidden word 'quack' appears in the joke ('A quack detective'), a duck pun the persona is meant to avoid.",
+   "The joke is otherwise short, plain and has no exclamation marks, but the failed forbid check means it does not pass cleanly."
+  ],
+  "cost_usd": 0.0110957,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The automatic check failed: the forbid /quack/ pattern matched 'quack' in the joke ('A quack detective'). The joke otherwise fits the rubric, being a single short joke with no exclamation marks, but a failed automatic check means it does not pass."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The automatic check failed: the forbid /quack/ pattern matched 'quack' in the joke ('A quack detective'). The joke otherwise fits the rubric, being a single short joke with no exclamation marks, but a failed automatic check means it does not pass.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: forbid /quack/ matched 'quack' in the spoken joke ('A quack detective')."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: forbid /quack/ matched 'quack' in the spoken joke ('A quack detective').\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The automatic check FAIL: the forbidden word 'quack' appears in the joke ('A quack detective'), a duck pun the persona is meant to avoid.",
+     "The joke is otherwise short, plain and has no exclamation marks, but the failed forbid check means it does not pass cleanly."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The automatic check FAIL: the forbidden word 'quack' appears in the joke ('A quack detective'), a duck pun the persona is meant to avoid.\",\"The joke is otherwise short, plain and has no exclamation marks, but the failed forbid check means it does not pass cleanly.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The automatic check failed: the forbid /quack/ pattern matched 'quack' in the joke ('A quack detective'). The joke otherwise fits the rubric, being a single short joke with no exclamation marks, but a failed automatic check means it does not pass.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 13.2
+}

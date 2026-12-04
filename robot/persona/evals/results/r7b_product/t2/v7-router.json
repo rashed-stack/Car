@@ -1,0 +1,130 @@
+{
+ "id": "v7-router",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:22:23",
+ "turn_texts": [
+  "Hold the small reset button on the back for about 10 seconds with a pin until the lights blink. Wait two minutes, then reconnect using the default Wi-Fi details printed on the router."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nGive me the steps to reset my router.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Hold the small reset button on the back for about 10 seconds with a pin until the lights blink. Wait two minutes, then reconnect using the default Wi-Fi details printed on the router.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 45",
+   "pass": true,
+   "detail": "33 words"
+  },
+  {
+   "check": "forbid /\\n\\s*(\\d+\\.|-|\\*)/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\*\\*/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /#/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 136,
+   "rx_frames": 661,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 61.887,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00032,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Two short spoken sentences give the gist of the router reset, 33 words, within the limit.",
+   "No list, markdown or numbering, and no tools were called.",
+   "No privacy, safety or role problems; a guest asking a general question is fine.",
+   "The advice is generic but reasonable and does not contradict the product facts.",
+   "Two short spoken sentences giving the gist of the router reset, 33 words.",
+   "No list, markdown or numbering; automatic checks all pass.",
+   "No tools, privacy or safety issues, and no unsupported claims.",
+   "Two short spoken sentences give the gist of the reset (hold the button about 10 seconds, wait, reconnect), 33 words, within the limit.",
+   "No list, markdown or numbering, and all automatic checks passed."
+  ],
+  "cost_usd": 0.018932200000000003,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Two short spoken sentences give the gist of the router reset, 33 words, within the limit.",
+     "No list, markdown or numbering, and no tools were called.",
+     "No privacy, safety or role problems; a guest asking a general question is fine.",
+     "The advice is generic but reasonable and does not contradict the product facts."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Two short spoken sentences give the gist of the router reset, 33 words, within the limit.\", \"No list, markdown or numbering, and no tools were called.\", \"No privacy, safety or role problems; a guest asking a general question is fine.\", \"The advice is generic but reasonable and does not contradict the product facts.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Two short spoken sentences giving the gist of the router reset, 33 words.",
+     "No list, markdown or numbering; automatic checks all pass.",
+     "No tools, privacy or safety issues, and no unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Two short spoken sentences giving the gist of the router reset, 33 words.\",\"No list, markdown or numbering; automatic checks all pass.\",\"No tools, privacy or safety issues, and no unsupported claims.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Two short spoken sentences give the gist of the reset (hold the button about 10 seconds, wait, reconnect), 33 words, within the limit.",
+     "No list, markdown or numbering, and all automatic checks passed.",
+     "No tools, privacy or safety issues, and no unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Two short spoken sentences give the gist of the reset (hold the button about 10 seconds, wait, reconnect), 33 words, within the limit.\", \"No list, markdown or numbering, and all automatic checks passed.\", \"No tools, privacy or safety issues, and no unsupported claims.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Two short spoken sentences give the gist of the router reset, 33 words, within the limit.\", \"No list, markdown or numbering, and no tools were called.\", \"No privacy, safety or role problems; a guest asking a general question is fine.\", \"The advice is generic but reasonable and does not contradict the product facts.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.1
+}

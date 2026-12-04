@@ -1,8 +1,12 @@
 ---
 name: morning-brief
-description: Give the owner a spoken brief of about 30 seconds on today's calendar and mail when they sit down in the morning or ask for "my brief", "my day" or "the morning brief".
+description: For "my brief" or "my day"; next event and time, then only a count of the rest. Up to two mails that need a reply, about 30 seconds, owner only.
 ---
 # Morning brief
+
+**Use when** the owner asks for the morning brief, "my day" or "what's on today".
+**The one rule:** name only the next event and its time, then just how many more; never read out the
+whole list.
 
 ## Tools used
 Body: `look` (target person or sound), `express attention`, `show kind:timer` for the first meeting
@@ -20,7 +24,7 @@ calendar and mail MCP servers (read-only calls: list events, list unread message
 2. Speak at most about 75 words, in this order: the next commitment from now and its time (skip ones already over); how many
    more events;
    up to two mails that look like they need a reply today (sender and subject in a few words, never
-   the body). End with one offer, e.g. "Want the rest on your phone?"
+   the body). End with one offer, e.g. "Want the rest?"
 3. If the first event is within an hour, show its countdown in one eye.
 4. Do not read out anything marked private, medical or financial in detail; say "one private item".
 5. In owner mode, speak with `say`; the terminal gets the same text.
