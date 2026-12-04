@@ -1,0 +1,272 @@
+{
+ "generated_by": "cad/expressive.py",
+ "spec_date": "2026-12-03",
+ "clamp_deg": 2.0,
+ "contact_rule": {
+  "volume_mm3": 0.5,
+  "mean_thickness_mm": 0.1
+ },
+ "poses": {
+  "neutral": {
+   "joints_deg": {
+    "N1": -13.3,
+    "N2": 25.3
+   },
+   "free": true,
+   "hits": {},
+   "head_lowest_z_mm": 202.0,
+   "bill_tip_lowest_z_mm": 230.7,
+   "bill_tip_front_x_mm": 132.0,
+   "pitch_axis_mm": [
+    34.0,
+    0.0,
+    240.0
+   ],
+   "what": "Idle, speaking: neutral S-neck, head level"
+  },
+  "attention": {
+   "joints_deg": {
+    "N1": -5.0,
+    "N2": 20.0,
+    "H2": 5.0
+   },
+   "free": true,
+   "hits": {},
+   "head_lowest_z_mm": 202.1,
+   "bill_tip_lowest_z_mm": 234.4,
+   "bill_tip_front_x_mm": 144.5,
+   "pitch_axis_mm": [
+    46.4,
+    0.0,
+    240.8
+   ],
+   "what": "Attention: neck extends, head 12 mm forward and 1 mm up (the straight neck can gain only 3 mm of height)"
+  },
+  "listening": {
+   "joints_deg": {
+    "N1": -5.0,
+    "N2": 12.0,
+    "H3": 8.0
+   },
+   "free": true,
+   "hits": {},
+   "head_lowest_z_mm": 201.7,
+   "bill_tip_lowest_z_mm": 238.8,
+   "bill_tip_front_x_mm": 135.3,
+   "pitch_axis_mm": [
+    37.1,
+    0.0,
+    242.1
+   ],
+   "what": "Listening: neck tall (2 mm), 8 degree tilt"
+  },
+  "thinking": {
+   "joints_deg": {
+    "H1": 20.0,
+    "H2": 15.0,
+    "H3": 12.0
+   },
+   "free": true,
+   "hits": {},
+   "head_lowest_z_mm": 193.4,
+   "bill_tip_lowest_z_mm": 250.6,
+   "bill_tip_front_x_mm": 128.4,
+   "pitch_axis_mm": [
+    34.2,
+    -1.4,
+    239.9
+   ],
+   "what": "Thinking: 12 degree tilt, gaze up and to one side"
+  },
+  "doubt": {
+   "joints_deg": {
+    "H1": 60.0,
+    "H3": 18.0
+   },
+   "free": true,
+   "hits": {},
+   "head_lowest_z_mm": 194.2,
+   "bill_tip_lowest_z_mm": 234.0,
+   "bill_tip_front_x_mm": 97.6,
+   "pitch_axis_mm": [
+    36.0,
+    -3.5,
+    239.5
+   ],
+   "what": "Doubt: 18 degree tilt, one-eyed look"
+  },
+  "scrutiny_side_on": {
+   "joints_deg": {
+    "H1": 90.0,
+    "H3": -10.0
+   },
+   "free": true,
+   "hits": {},
+   "head_lowest_z_mm": 194.8,
+   "bill_tip_lowest_z_mm": 250.3,
+   "bill_tip_front_x_mm": 63.9,
+   "pitch_axis_mm": [
+    37.9,
+    -4.0,
+    239.0
+   ],
+   "what": "Scrutiny: side-on, looks with one eye"
+  },
+  "look_up": {
+   "joints_deg": {
+    "H2": 33.0
+   },
+   "free": true,
+   "hits": {},
+   "head_lowest_z_mm": 187.0,
+   "bill_tip_lowest_z_mm": 278.5,
+   "bill_tip_front_x_mm": 119.6,
+   "pitch_axis_mm": [
+    34.0,
+    0.0,
+    240.0
+   ],
+   "what": "Looks up (clamp limit)"
+  },
+  "look_down": {
+   "joints_deg": {
+    "H2": -28.0
+   },
+   "free": true,
+   "hits": {},
+   "head_lowest_z_mm": 191.8,
+   "bill_tip_lowest_z_mm": 187.7,
+   "bill_tip_front_x_mm": 118.7,
+   "pitch_axis_mm": [
+    34.0,
+    0.0,
+    240.0
+   ],
+   "what": "Looks down (clamp limit)"
+  },
+  "nod": {
+   "joints_deg": {
+    "H2": -10.0
+   },
+   "free": true,
+   "hits": {},
+   "head_lowest_z_mm": 204.5,
+   "bill_tip_lowest_z_mm": 215.3,
+   "bill_tip_front_x_mm": 129.7,
+   "pitch_axis_mm": [
+    34.0,
+    0.0,
+    240.0
+   ],
+   "what": "Small nod on stress"
+  },
+  "head_shake": {
+   "joints_deg": {
+    "H1": 25.0
+   },
+   "free": true,
+   "hits": {},
+   "head_lowest_z_mm": 201.2,
+   "bill_tip_lowest_z_mm": 231.5,
+   "bill_tip_front_x_mm": 127.7,
+   "pitch_axis_mm": [
+    34.4,
+    -1.7,
+    239.9
+   ],
+   "what": "Small head shake (refusal), +/-25 degrees"
+  },
+  "sleepy_droop": {
+   "joints_deg": {
+    "N2": 55.0,
+    "H2": -25.0
+   },
+   "free": true,
+   "hits": {},
+   "head_lowest_z_mm": 151.4,
+   "bill_tip_lowest_z_mm": 142.5,
+   "bill_tip_front_x_mm": 119.7,
+   "pitch_axis_mm": [
+    65.4,
+    0.0,
+    226.2
+   ],
+   "what": "Low battery: slow head droop"
+  },
+  "preen_left": {
+   "joints_deg": {
+    "N1": -16.0,
+    "N2": -43.0,
+    "H1": 120.0,
+    "H2": -28.0
+   },
+   "free": true,
+   "hits": {},
+   "head_lowest_z_mm": 147.1,
+   "bill_tip_lowest_z_mm": 145.0,
+   "bill_tip_front_x_mm": -26.5,
+   "pitch_axis_mm": [
+    -35.0,
+    -3.5,
+    209.5
+   ],
+   "what": "Working: preens, head turned back, bill pointed at the left wing from about 30 mm above it"
+  },
+  "preen_right": {
+   "joints_deg": {
+    "N1": -16.0,
+    "N2": -43.0,
+    "H1": -120.0,
+    "H2": -28.0
+   },
+   "free": true,
+   "hits": {},
+   "head_lowest_z_mm": 147.1,
+   "bill_tip_lowest_z_mm": 145.0,
+   "bill_tip_front_x_mm": -26.5,
+   "pitch_axis_mm": [
+    -35.0,
+    3.5,
+    209.5
+   ],
+   "what": "Working: preens, mirror of preen_left"
+  },
+  "knock": {
+   "joints_deg": {
+    "N1": 72.0,
+    "N2": 52.0,
+    "H2": 32.0
+   },
+   "free": true,
+   "hits": {},
+   "head_lowest_z_mm": 12.6,
+   "bill_tip_lowest_z_mm": 0.5,
+   "bill_tip_front_x_mm": 170.8,
+   "pitch_axis_mm": [
+    154.9,
+    0.0,
+    97.9
+   ],
+   "what": "Knock (sitting): soft bill tip on the surface about 169 mm ahead of the origin; between taps N2 lifts 15 degrees"
+  },
+  "tuck": {
+   "joints_deg": {
+    "N1": -38.0,
+    "N2": -20.0,
+    "H1": 148.0,
+    "H2": -20.0
+   },
+   "free": true,
+   "hits": {},
+   "head_lowest_z_mm": 125.6,
+   "bill_tip_lowest_z_mm": 120.3,
+   "bill_tip_front_x_mm": -77.6,
+   "pitch_axis_mm": [
+    -54.8,
+    -2.1,
+    200.8
+   ],
+   "what": "Tuck (full privacy): head turned back and laid over the back between the wings; the head then rests on the felt pad when the neck servos relax (contact not modelled)"
+  }
+ }
+}

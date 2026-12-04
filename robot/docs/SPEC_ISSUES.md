@@ -57,3 +57,13 @@ New issues found while bringing the documents up to revision B. In each case the
 23. **Wade walking-carriage heights.** `undercarriages.wade.envelope_with_duck_mm` keeps revision A's 406 / 392 mm because the Wade CAD was not rebuilt in revision B. These documents do not quote them. The CAD package rebuilt the Wade model in this round (ready stance 464.8 mm, spec 465); the walking-carriage heights are still to be recomputed by the CAD builder.
 
 24. **Checker rule added for revision B.** Not a spec issue, recorded for traceability: `check_docs.py` had two rules that quoted revision A numbers (an allowance of 2.5 for the brake margin, taken from the revision A simulation, and a derived 20 g wheel-motor difference against the old 250 g). Both now follow the spec. Ten labelled revision B checks were added (top speed, reverse, turn rate, hip speed, knock held and impact, slope rule, Wade mass); see VERIFICATION.md.
+
+## After the body review (findings F1 to F11, and the regenerated model and simulation)
+
+These are recorded as spec-change proposals in `review/body/SPEC_CHANGES_PROPOSED.md`; only the spec owner can adopt them (decision 20 in [FOUNDER_DECISIONS.md](FOUNDER_DECISIONS.md), revision C). The documents state the measured figures and name the proposal wherever the spec's figure no longer holds.
+
+25. **Items 6 and 22 reopened.** Item 6, the brake margin, holds on level ground but not facing down a 7 degree slope (proposal P17). The tall pose (item 22) also loses the reversing edge margin (P12).
+26. **Edge, knock and slope figures the model contradicts.** `stability.edge_stop_margin_mm` (reversing, and the resting basis), `slope.first_failure_by_friction_deg`, the knock surface tolerance and the sitting side-tip figure: proposals P8, P11 to P18.
+27. **Head pitch range, keel screws, microphone board and part positions in the 3D model.** Proposals P1 to P7, P9 and P10.
+28. **Input e-fuse and camera "blade" wording (finding F10).** MASTER_SPEC and `parts` still say "input e-fuse" where revision B has a Pi-branch e-fuse, and the camera landmark still says "shutter blade". Proposal P19, which also covers items 15 and 18 above.
+29. **Running-cost reserve (finding F6).** `price.per_unit_usd.security_update_reserve_5_years` (USD 90) covers USD 1.50 a month, not brief 05's USD 1-3. BUSINESS.md section 5 states this; proposal P20 raises it to USD 180 or states the assumption.

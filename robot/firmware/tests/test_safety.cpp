@@ -491,7 +491,7 @@ TEST(cliff_bow_stops_backs_off_and_sits) {
 
 TEST(cliff_trigger_depends_on_pose) {
   // A reading that is floor when seated is not floor when tall: 50 mm triggers bow at sit (44.0)
-  // but not at tall (90.1).
+  // but not at tall (88.2).
   t::Rig r;
   r.boot();
   r.hello();

@@ -11,7 +11,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..paths import load_data
-from .body import CORE_JOINTS, JOINTS, Body, MotionResult
+from ..link.codec import ENVELOPE_JOINTS, envelope_violation
+from .body import CORE_JOINTS, H2_SAFE, JOINTS, Body, MotionResult
 
 EXPRESSIONS: dict = load_data("expressions.json")["expressions"]
 _CFG = load_data("tool_defaults.json")
@@ -114,6 +115,7 @@ class GestureEngine:
         if not 1 <= len(doc["frames"]) <= 400:
             raise ClipError("a clip has 1 to 400 frames")
         limits = self.body.limits["joints"]
+        safety = self.body.limits.get("safety") or self.body._own_limits["safety"]
         frames, last_t = [], -1
         pos = {j: self.body.state.joints_deg.get(j) or 0.0 for j in CORE_JOINTS}
         for i, fr in enumerate(doc["frames"]):
@@ -133,7 +135,17 @@ class GestureEngine:
                     raise ClipError(f"frame {i}: {j} must be between -1 and 1")
                 lim = limits[JOINTS.index(j)]
                 lo, hi = lim["min_cdeg"] / 100.0, lim["max_cdeg"] / 100.0
+                if j == "H2" and H2_SAFE is not None:      # review B14: -1..1 spans the safe head pitch
+                    lo, hi = max(lo, H2_SAFE[0]), min(hi, H2_SAFE[1])
                 targets[j] = lo + (v + 1.0) / 2.0 * (hi - lo)
+            # dry run part 1 (review B15, spec brain.skills): the pose must stay inside the neck and head
+            # envelope; a clip that leaves it is refused, never clamped and reported as played
+            pose = {**pos, **targets}
+            bad = envelope_violation(safety, [int(round(pose[jn] * 100)) for jn in ENVELOPE_JOINTS])
+            if bad:
+                from ..link.codec import bit_names
+                raise ClipError(f"frame {i} leaves the neck and head envelope "
+                                f"({', '.join(bit_names('envelope_violation', bad)).lower()})")
             # kinematic dry run: the speed each joint needs between keyframes must be under its cap
             dt = (t - max(last_t, 0)) / 1000.0
             for j, deg in targets.items():

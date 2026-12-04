@@ -1,0 +1,278 @@
+[
+ {
+  "op": "set",
+  "path": "parts[name=power_board].role",
+  "old": "Charger, three 5 V buck converters, input e-fuse, small-servo rail switch, battery monitor",
+  "new": "Charger, three 5 V buck converters, Pi-branch e-fuse, small-servo rail switch, battery monitor",
+  "why": "Revision B moved the e-fuse to the Pi branch (electronics.block_diagram, power); the part row still said input e-fuse.",
+  "source": "P19 (F10 item 1)"
+ },
+ {
+  "op": "set",
+  "path": "controls_and_ports[1].item",
+  "old": "Camera window and shutter blade",
+  "new": "Camera window and shutter slide",
+  "why": "The camera is covered by the wire-pulled shutter slide since revision B (AF8); the crest blade does not reach the camera.",
+  "source": "P19 (F10 item 2)"
+ },
+ {
+  "op": "set",
+  "path": "bom_prototype[13].item",
+  "old": "Crest lever kit: two slide switches, three LEDs, detent, shutter blade",
+  "new": "Crest lever kit: two slide switches, three LEDs, detent, shutter slide",
+  "why": "Same part as the shutter slide; the crest lever's own blade is a separate part row.",
+  "source": "P19; docs SPEC_ISSUES 18"
+ },
+ {
+  "op": "set",
+  "path": "demonstrations[2].script",
+  "old": "While it glides, switch off the router or kill the brain process on screen. It stops and sits within 1.5 s, eyes still alive. Say 'lamp on': the lamp turns on through the home network. Fold the crest to half: the blade closes and the camera light dies; fold it flat: the microphone light dies, the amber one comes on, and the terminal shows both devices gone from the USB list.",
+  "new": "While it glides, switch off the router or kill the brain process on screen. It stops and sits within 1.5 s, eyes still alive. Say 'lamp on': the lamp turns on through the home network. Fold the crest to half: the shutter slide closes over the camera and the camera light dies; fold it flat: the microphone light dies, the amber one comes on, and the terminal shows both devices gone from the USB list.",
+  "why": "The demo script still described the revision A blade closing over the camera.",
+  "source": "docs SPEC_ISSUES 18; P19"
+ },
+ {
+  "op": "set",
+  "path": "risks[5].risk",
+  "old": "A fall from a desk: 18.7 J from 0.75 m",
+  "new": "A fall from a desk: 18.4 J from 0.75 m",
+  "why": "The risk text kept revision A's 18.7 J; stability.fall_energy_from_0.75m_desk_J is the authority.",
+  "source": "docs SPEC_ISSUES 15; P19 (F10 item 3)"
+ },
+ {
+  "op": "set",
+  "path": "mobility.day_one[1]",
+  "old": "Glide at 0.20 m/s, and 0.25 m/s where the depth sensor confirms 300 mm of floor; turn on the spot at up to 90 deg/s; waddle and bank (deferred: no protocol message in 1.0)",
+  "new": "Glide at 0.20 m/s, and 0.25 m/s where the depth sensor confirms 300 mm of floor; reverse at 0.05 m/s; turn on the spot at up to 65 deg/s",
+  "why": "The day-one list still allowed 90 deg/s turns and listed the deferred waddle; the yaw cap is 65 deg/s (AF1) and waddle is deferred (D7g). Now the same as MASTER_SPEC 8.2.",
+  "source": "docs SPEC_ISSUES 13"
+ },
+ {
+  "op": "set",
+  "path": "mobility.day_one[2]",
+  "old": "Desks, tables, wood, tile, laminate, low-pile rugs up to about 8 mm pile; 5 degree slopes",
+  "new": "Desks, tables, wood, tile, laminate, low-pile rugs up to about 8 mm pile; 5 degree slopes (stops and sits above 7)",
+  "why": "Brings the spec into line with MASTER_SPEC 8.2 and safety_limits.slope.stop_and_sit_deg.",
+  "source": "spec/MASTER contradiction (this lane)"
+ },
+ {
+  "op": "set",
+  "path": "mobility.later[4]",
+  "old": "Moving bill, and a robot-triggered crest drop",
+  "new": "Moving bill, a robot-triggered crest drop, waddle and bank (deferred: no message in protocol 1.0 or 2.0)",
+  "why": "Waddle and bank move from the day-one list to the later list, as MASTER_SPEC 8.2 already shows.",
+  "source": "docs SPEC_ISSUES 13, 16; firmware SPEC_ISSUES 12"
+ },
+ {
+  "op": "set",
+  "path": "plan.weeks[6].body",
+  "old": "E and S: speed control, odometry, waddle and bank generator, steady-gaze loop. Edge programme on a desk: square, 30, 60 and 80 degree approaches, edge-parallel runs, reversing and turning in place at the edge, at three speeds",
+  "new": "E and S: speed control, odometry, steady-gaze loop (waddle and bank deferred). Edge programme on a desk: square, 30, 60 and 80 degree approaches, edge-parallel runs, reversing and turning in place at the edge, at three speeds",
+  "why": "Week 7 still planned the waddle generator that revision B deferred (D7g); MASTER_SPEC 14 already says deferred.",
+  "source": "docs SPEC_ISSUES 16"
+ },
+ {
+  "op": "set",
+  "path": "realtime_controller.protocol_decisions[12]",
+  "old": "Waddle and bank have no message in protocol 1.0 and are deferred",
+  "new": "Waddle and bank have no message in protocol 1.0 or 2.0 and are deferred",
+  "why": "Protocol 2.0 has no waddle message either (protocol CHANGES_REVB; firmware SPEC_ISSUES 12).",
+  "source": "firmware SPEC_ISSUES 12"
+ },
+ {
+  "op": "set",
+  "path": "links[4].size_mm",
+  "old": "120 x 98 x 84, plus 40 bill",
+  "new": "130 x 98 x 88, plus 40 bill",
+  "why": "The links table kept revision A's 120 x 98 x 84 head; the head_shell part row is the authority.",
+  "source": "docs SPEC_ISSUES 17"
+ },
+ {
+  "op": "set",
+  "path": "decision_log[5].why",
+  "old": "Brief 03 says to keep speaker and microphones in one rigid part and the judges rated head microphones best. A bill that moved with every syllable changed the echo path and ran a servo beside the microphones during barge-in. The chest module is the named fallback. The chamber sits in the rear of a head lengthened to 120 mm, because the neck sweeps the lower half of the head (audit correction)",
+  "new": "Brief 03 says to keep speaker and microphones in one rigid part and the judges rated head microphones best. A bill that moved with every syllable changed the echo path and ran a servo beside the microphones during barge-in. The chest module is the named fallback. The chamber sits in the rear of a head lengthened to 120 mm (130 mm since revision B), because the neck sweeps the lower half of the head (audit correction)",
+  "why": "Decision-log reasons are history; the bracket stops the old length being read as current.",
+  "source": "docs SPEC_ISSUES 17 (this lane, stale-text search)"
+ },
+ {
+  "op": "set",
+  "path": "open_decisions[4]",
+  "old": "Wade mass: accept 2.66 kg with six STS3250 servos (unverified figures, about USD 660-880 of servos in the prototype), or fund a lighter walking duck (audio in the chest, Compute Module) before leg hardware is built. [Decide by week 6 (before leg hardware is built). Owner: founder.]",
+  "new": "Wade mass: accept 2.64 kg with six STS3250 servos (unverified figures, about USD 660-880 of servos in the prototype), or fund a lighter walking duck (audio in the chest, Compute Module) before leg hardware is built. [Decide by week 6 (before leg hardware is built). Owner: founder.]",
+  "why": "The open decision quoted revision A's Wade mass; undercarriages.wade.mass_g.design_mass_with_duck is the authority.",
+  "source": "docs SPEC_ISSUES 14; cad SPEC_ISSUES B5"
+ },
+ {
+  "op": "set",
+  "path": "risks[13].why",
+  "old": "It is the founder's walking promise; the kit is 2.66 kg, above the 2.1 kg at which hobby-servo walking is demonstrated",
+  "new": "It is the founder's walking promise; the kit with the duck is 2.64 kg, above the 2.1 kg at which hobby-servo walking is demonstrated",
+  "why": "Same figure; the wording now matches MASTER_SPEC 15, which already says 2.64 kg with the duck.",
+  "source": "docs SPEC_ISSUES 14; cad SPEC_ISSUES B5"
+ },
+ {
+  "op": "set",
+  "path": "decision_log[13].why",
+  "old": "With the real duck fitted the legged robot is 2.66 kg, not 1.90 kg; an STS3215 knee would have under 2 times capped margin. The walker's 3.4 times headline ignored its own cap",
+  "new": "With the real duck fitted the legged robot is 2.66 kg (2.64 kg since revision B), not 1.90 kg; an STS3215 knee would have under 2 times capped margin. The walker's 3.4 times headline ignored its own cap",
+  "why": "History kept; the bracket gives the current figure.",
+  "source": "cad SPEC_ISSUES B5"
+ },
+ {
+  "op": "add",
+  "path": "undercarriages.wade.torque_checks.design_mass_basis",
+  "new": "2.66 kg is revision A's design mass with the duck, kept on purpose: it is 20 g above revision B's 2.64 kg, so every Wade torque margin here is slightly conservative. Recompute if the Wade design mass rises above 2.66 kg",
+  "why": "States why the torque checks keep 2.66 kg, so the figure is not read as stale.",
+  "source": "cad SPEC_ISSUES B5; drawings SPEC_ISSUES B3"
+ },
+ {
+  "op": "set",
+  "path": "audit.still_open[3]",
+  "old": "Wade is 160 g over brief 02 guidance for hobby-servo walking and its rear tip margin on both feet is 10.7 degrees",
+  "new": "Wade is 140 g over brief 02 guidance for hobby-servo walking and its rear tip margin on both feet is 10.7 degrees",
+  "why": "2640 g against brief 02's 2.5 kg guidance is 140 g (budgets.py says the same).",
+  "source": "cad SPEC_ISSUES B5"
+ },
+ {
+  "op": "set",
+  "path": "audit.still_open[5]",
+  "old": "The longer Wade pelvis frame and shroud are not yet in the mass table: about 12 g, inside the 203 g contingency, to be settled at weigh-in gate GL2",
+  "new": "The longer Wade pelvis frame and shroud are not yet in the mass table: about 12 g, inside the 196 g contingency, to be settled at weigh-in gate GL2",
+  "why": "The Wade contingency is design mass less roll-up (2640 - 2444 = 196 g).",
+  "source": "cad SPEC_ISSUES B5"
+ },
+ {
+  "op": "set",
+  "path": "undercarriages.wade.envelope_with_duck_mm.basis",
+  "old": "Ready stance = the Wade carriage under the revision A duck (156 mm) plus the revision B duck: 309 crest up, 290 crest flat. The walking-carriage heights (406 / 392) are revision A's: the neck was respaced in revision B and the Wade CAD was not rebuilt; recompute at APPLY.md step 2",
+  "new": "Ready stance = the Wade carriage under the revision A duck (156 mm) plus the revision B duck: 309 crest up, 290 crest flat. The walking-carriage heights (406 / 392) are revision A estimates and are unconfirmed: 'neck lowered' names no joint angles, so the CAD cannot measure them. They are 50 mm under revision A's ready heights. Nothing depends on them. They are recomputed once the walking neck pose (N1, N2, H2) is named in expressive_poses_deg (open question for the mechanical designer)",
+  "why": "The basis asked for a recompute that cannot be done: the walking neck pose is not defined.",
+  "source": "cad SPEC_ISSUES B2; drawings SPEC_ISSUES B2; docs SPEC_ISSUES 23"
+ },
+ {
+  "op": "add",
+  "path": "envelope_mm.notes.height_in_named_poses",
+  "new": "The heights above are for the neutral neck. Some named poses are taller (look_down tips the head forward and lifts the crest at the back). Anything that uses the height as a clearance (dock, shelf, carry case, doorway sensor) uses the tallest named pose, measured in the CAD (cad/expressive.py) for each revision, on Glide and on Wade",
+  "why": "The spec gave no height for the named poses; the CAD found look_down above the sitting envelope.",
+  "source": "cad SPEC_ISSUES B3; drawings SPEC_ISSUES B7"
+ },
+ {
+  "op": "set",
+  "path": "dock.contacts.on_pad",
+  "old": "Centre disc 24 mm across and a concentric ring from 20 to 44 mm radius, both raised 3 mm on a boss",
+  "new": "Centre disc 24 mm across and a concentric ring from 20 to 44 mm radius, both standing 3 mm proud of the flat top (no boss; see dock.profile)",
+  "why": "dock.profile (revision B) says there is no boss; the contacts text still described one.",
+  "source": "drawings SPEC_ISSUES B1"
+ },
+ {
+  "op": "set",
+  "path": "dock.finding",
+  "old": "A clip-on upright reed marker for finding from up to 1.5 m, four small markers on the pad top for the last 0.5 m; line of sight only on day one. The fixed bill hides the camera's central view more than about 20 degrees below its axis, so the last half metre is done with the head turned to one side (proven or not at gate G1)",
+  "new": "A clip-on upright reed marker for finding from up to 1.5 m, four small markers on the pad top for the last 0.5 m; line of sight only on day one. The fixed bill hides the camera's central view more than about 12 degrees below its axis (budgets.py: the bill tip sits 12 degrees below the camera axis), so the last half metre is done with the head turned to one side (proven or not at gate G1)",
+  "why": "Two figures (20 and 12 degrees) were given; 12 is the one budgets.py computes from the camera and bill rows and the safer one for docking.",
+  "source": "drawings SPEC_ISSUES B5"
+ },
+ {
+  "op": "set",
+  "path": "expressive_poses_deg.knock.what",
+  "old": "Knock (sitting): soft bill tip on the surface about 169 mm ahead of the origin; between taps N2 lifts 15 degrees",
+  "new": "Knock (sitting): soft bill tip on the surface about 169 mm ahead of the origin; between taps N1 lifts back to the approach point and N2 holds (safety_limits.knock.profile is the rule)",
+  "why": "Two different lifts were written; the safety rule wins, as protocol 2.0 and the firmware already do.",
+  "source": "protocol SPEC_ISSUES B-1"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.wheels.stop_kinds",
+  "new": "Emergency stop (2.0 m/s2 from the first tick): every reflex that stops the wheels (protocol 2.0 section 13.2, for example cliff, no floor, tilt, slope), every fault, STOP, the stop button and a lost brain link. Planned stop (brake rate ramped up over 0.2 s): HALT, intent expiry, lease expiry. Planned slowing (0.6 m/s2): the end of a move and the travel cap. Losing floor confirmation above 0.20 m/s is not a stop: the speed comes down to 0.20 m/s at the brake rate and the motion carries on. The brake rule's five named emergency causes are examples, not the whole list",
+  "why": "brake_rule named five emergency causes only; protocol 2.0 section 8.1 classes every stop, and the spec now says the same.",
+  "source": "protocol SPEC_ISSUES B-2; firmware SPEC_ISSUES B-4"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.slope.measurement",
+  "new": "The slope is the torso's attitude error from the pitch commanded for the present pose (pitch error and roll combined, any direction), because the torso pitches with the pose. It fires after 0.5 s above 7 degrees and clears after 0.5 s below 6 degrees. While it is set it blocks standing, travel and any hip raise, including development hip moves",
+  "why": "The rule gave no clearing time and measured 'floor slope' from a torso that pitches with the pose; protocol 2.0 (R24) and the firmware filled the gaps.",
+  "source": "protocol SPEC_ISSUES B-5, B-6; firmware SPEC_ISSUES B-5"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.wheels.floor_confirmation.rule",
+  "old": "Speed above 0.20 m/s (up to 0.25 m/s) only while the last two depth frames, each under 100 ms old, show flat floor (every zone within 10 mm or 3% of the range expected for the current pose) out to at least 300 mm ahead of the drive-wheel contact. When the confirmation is lost the spine brakes to 0.20 m/s at the brake rate (2.0 m/s2), not the planned slowing rate",
+  "new": "Speed above 0.20 m/s (up to 0.25 m/s) only while the last two depth frames, each under 100 ms old, show flat floor (every zone within the smaller of 10 mm and 3% of the range expected for the current pose) out to at least 300 mm ahead of the drive-wheel contact. When the confirmation is lost the spine brakes to 0.20 m/s at the brake rate (2.0 m/s2), not the planned slowing rate",
+  "why": "'10 mm or 3%' read as either-or passes the looser figure; the firmware takes the smaller, which is the safer reading.",
+  "source": "firmware SPEC_ISSUES B-2"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.brain_heartbeat.deadline_basis",
+  "new": "The 1.5 s runs from the last heartbeat the spine received: detection (lost_ms, 100 ms) plus sit_budget_ms.total (1283 ms) is 1383 ms, which must stay at or under the 1500 ms deadline (117 ms to spare)",
+  "why": "The deadline did not say where it starts, and the budget left out the 100 ms detection; the stricter reading is written down.",
+  "source": "integration SPEC_ISSUES SI-B1; firmware SPEC_ISSUES B-15; AUDIT section 4"
+ },
+ {
+  "op": "set",
+  "path": "realtime_controller.identity_chip_layout_proposed",
+  "old": "Firmware proposal, not part of the keel interface until the lead approves it: bytes 0-1 'R' 'B'; 2 layout version (1); 3 body type; 4 hardware revision; 5-12 serial; 13-16 CRC-32 (IEEE 802.3, the checksum keel_interface.identity_chip names) of bytes 0-12, low byte first; pack and calibration records follow from byte 20, each ending in its own CRC-32. Wrong magic, version or CRC: BAD_CHECKSUM. The firmware's CRC-16 layout must change to this",
+  "new": "Firmware proposal, not part of the keel interface until the lead approves it: bytes 0-1 'R' 'B'; 2 layout version (1); 3 body type; 4 hardware revision; 5-12 serial; 13-16 CRC-32 (IEEE 802.3, the checksum keel_interface.identity_chip names) of bytes 0-12, low byte first; pack and calibration records follow from byte 20, each ending in its own CRC-32. Wrong magic, version or CRC: BAD_CHECKSUM. The firmware reads this layout (CRC-32) since revision B. The record format from byte 20 is not fixed yet: open decision 16",
+  "why": "The firmware already changed to CRC-32 (firmware SPEC_ISSUES 4; hal_sim and the RP2350 target parse CRC-32), so the sentence was stale.",
+  "source": "protocol SPEC_ISSUES B-7; firmware SPEC_ISSUES 4"
+ },
+ {
+  "op": "set",
+  "path": "brain.monthly_cost.our_costs",
+  "old": "We pay for nobody's Claude usage out of the hardware price. Optional plan at about USD 19 a month (cloud voice and capped usage of Risha's own agent through our gateway; no API key is resold or handed to the owner) is priced at stated cost and is a convenience, not the business. A starter allowance of USD 5 of usage through our gateway in the first 14 days is recommended so the robot talks in its first five minutes (founder decision). Security updates for at least five years are reserved at USD 90 a unit (brief 05: USD 1-3 a month)",
+  "new": "We pay for nobody's Claude usage out of the hardware price. Optional plan at about USD 19 a month (cloud voice and capped usage of Risha's own agent through our gateway; no API key is resold or handed to the owner) is priced at stated cost and is a convenience, not the business. A starter allowance of USD 5 of usage through our gateway in the first 14 days is recommended so the robot talks in its first five minutes (founder decision). Security updates for at least five years are reserved at USD 90 a unit, which covers USD 1.50 a month over five years (brief 05 gives USD 1-3 a month; open decision 17)",
+  "why": "The text implied the reserve covers USD 1-3 a month; USD 90 over 60 months is USD 1.50. The amount itself is the founder's decision.",
+  "source": "P20 (F6)"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.neck_head_keepout.rig_pass_rule",
+  "new": "Week-2 neck rig: drive the real neck and head slowly along every edge and corner of the envelope and along each posture path, with contact paint or a feeler gauge on the parts the CAD names; no contact is allowed. On a fail the envelope is shrunk, never widened, and the CAD check is re-run",
+  "why": "The spec asks for confirmation on the week-2 rig but gave no pass rule; this is the documents' proposal, adopted.",
+  "source": "docs SPEC_ISSUES 21"
+ },
+ {
+  "op": "add",
+  "path": "open_decisions[+]",
+  "new": "Keel connector pin layout (keel_interface.connector_layout): approve it after a real Micro-Fit 3.0 housing and header are checked against the 3.0 mm pitch. [Decide by week 3 (before the keel plates are cut in week 4). Owner: founder.]",
+  "why": "Revision B asked for this approval but gave it no date.",
+  "source": "docs SPEC_ISSUES 20"
+ },
+ {
+  "op": "add",
+  "path": "open_decisions[+]",
+  "new": "Neck and head moves in normal use (safety_limits.neck_head_keepout): accept neck, head and tail targets in every build inside the CAD-checked envelope (a declared loosening of revision A's development-only rule), or keep revision A's rule. [Decide by week 2 (the neck rig). Owner: founder.]",
+  "why": "The loosening was declared in revision B but its acceptance had no date.",
+  "source": "docs SPEC_ISSUES 20; AUDIT MF2"
+ },
+ {
+  "op": "add",
+  "path": "open_decisions[+]",
+  "new": "Skills at launch: the six in brain.skills, or twelve with the persona package's set. [Decide by week 10 (before the robot lives in the founder's home). Owner: founder.]",
+  "why": "brain.skills says the founder decides; this gives it a date.",
+  "source": "docs SPEC_ISSUES 20; persona SPEC_ISSUES A7"
+ },
+ {
+  "op": "add",
+  "path": "open_decisions[+]",
+  "new": "Identity memory (realtime_controller.identity_chip_layout_proposed): approve the byte layout into the keel interface, and fix the format of the pack and calibration records from byte 20. [Decide by week 6 (the identity chip is fitted). Owner: founder.]",
+  "why": "The layout is still a proposal and the record format is open.",
+  "source": "protocol SPEC_ISSUES B-7; docs SPEC_ISSUES 20"
+ },
+ {
+  "op": "add",
+  "path": "open_decisions[+]",
+  "new": "Security-update reserve: keep USD 90 a unit (USD 1.50 a month over five years) or raise it to USD 180 (USD 3 a month, the top of brief 05's range; contribution falls by USD 90 a unit). [Decide by month 4 (before launch pricing). Owner: founder.]",
+  "why": "The reserve covers the bottom of brief 05's range only.",
+  "source": "P20 (F6)"
+ },
+ {
+  "op": "add",
+  "path": "open_decisions[+]",
+  "new": "Counsel and trademark-search budget for weeks 1 to 10 (the name check in week 1, the design-rights review in week 10), separate from the month-4 market choice in decision 10. [Decide by week 1. Owner: founder.]",
+  "why": "Decision 10 dates the counsel budget at month 4, after the counsel work the plan needs.",
+  "source": "F11 (docs review)"
+ }
+]

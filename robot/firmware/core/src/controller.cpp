@@ -3,6 +3,16 @@
 
 #include "risha/controller.h"
 
+// P-15: the test-only handlers exist only in builds that can use them. SIM_INPUT needs the simulated
+// hardware (host build); DEV_HIP_MOVE needs a development image (RISHA_DEV_BUILD). A production chip
+// image has neither in its code: both ids are refused with ERR_DEV_ONLY before their payload is read.
+#ifndef RISHA_WITH_SIM_INPUT
+#define RISHA_WITH_SIM_INPUT 0
+#endif
+#ifndef RISHA_WITH_DEV_HIP
+#define RISHA_WITH_DEV_HIP 0
+#endif
+
 namespace risha {
 
 using namespace msg;
@@ -299,7 +309,19 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
                                B(inhibit::HATCH_OPEN) | B(inhibit::THERMAL_SIT);
   // Parsed commands (only one is used).
   Hello hello; GetJointLimits gjl; Lease lease; Renew renew; JointMove jm; Posture pos; WheelMove wm;
-  WheelVelocity wv; Knock kn; Halt halt; Lights lights; FaultClear fc; DevHipMove dh; SimInput si;
+  WheelVelocity wv; Knock kn; Halt halt; Lights lights; FaultClear fc;
+#if RISHA_WITH_DEV_HIP
+  DevHipMove dh;
+#endif
+#if RISHA_WITH_SIM_INPUT
+  SimInput si;
+#endif
+#if !RISHA_WITH_DEV_HIP
+  if (id == ID_DEV_HIP_MOVE) return reply(result::ERR_DEV_ONLY, 0);
+#endif
+#if !RISHA_WITH_SIM_INPUT
+  if (id == ID_SIM_INPUT) return reply(result::ERR_DEV_ONLY, 0);
+#endif
   switch (id) {
     case ID_HELLO: unpack(p, n, hello); bad = check_range(hello); break;
     case ID_GET_STATUS: case ID_GET_MOTION_LIMITS: case ID_GET_SAFETY_LIMITS: case ID_STOP: break;
@@ -309,7 +331,9 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
     case ID_HALT: unpack(p, n, halt); bad = check_range(halt); break;
     case ID_LIGHTS: unpack(p, n, lights); bad = check_range(lights); break;
     case ID_FAULT_CLEAR: unpack(p, n, fc); bad = check_range(fc); break;
+#if RISHA_WITH_SIM_INPUT
     case ID_SIM_INPUT: unpack(p, n, si); bad = check_range(si); break;
+#endif
     case ID_JOINT_MOVE:
       unpack(p, n, jm);
       bad = check_range(jm);
@@ -379,6 +403,7 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
       req.knock = true;
       req.neck_gesture = true;
       break;
+#if RISHA_WITH_DEV_HIP
     case ID_DEV_HIP_MOVE:
       unpack(p, n, dh);
       bad = check_range(dh);
@@ -388,6 +413,7 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
       // SLOPE also blocks it: the spec refuses standing until the slope is under 6 deg (SPEC_ISSUES B-5).
       req.block = kStandBlock | B(inhibit::BATTERY_LOW) | B(inhibit::ON_PAD);
       break;
+#endif
     default:
       return reply(result::ERR_INTERNAL, 0);
   }
@@ -566,9 +592,11 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
       clear_faults(fc.faults, &still);
       return reply(still ? result::ERR_FAULT_ACTIVE : result::OK, still);
     }
+#if RISHA_WITH_SIM_INPUT
     case ID_SIM_INPUT:
       if (sim_) sim_->sim_input(si);
       return reply(result::OK, 0);
+#endif
     case ID_JOINT_MOVE: {
       uint16_t d = start_joint_move(jm, seq);
       return reply(d ? result::OK_CLAMPED : result::OK, d);
@@ -587,10 +615,12 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
     case ID_KNOCK:
       start_knock(kn, seq);
       return reply(result::OK, 0);
+#if RISHA_WITH_DEV_HIP
     case ID_DEV_HIP_MOVE: {
       uint16_t d = start_dev_hip(dh, seq);
       return reply(d ? result::OK_CLAMPED : result::OK, d);
     }
+#endif
     default:
       return reply(result::ERR_INTERNAL, 0);
   }
@@ -645,6 +675,14 @@ void Controller::queue(uint8_t id, uint8_t seq, const uint8_t* payload, size_t n
   s.len = (uint8_t)len;
   s.order = tx_order_++;
   for (size_t i = 0; i < len; ++i) s.bytes[i] = frame[i];
+}
+
+size_t Controller::tx_peek() const {
+  int slot = -1;
+  uint32_t best = 0xFFFFFFFFu;
+  for (unsigned i = 0; i < kTxSlots; ++i)
+    if (tx_[i].used && tx_[i].order < best) { best = tx_[i].order; slot = (int)i; }
+  return slot < 0 ? 0 : tx_[slot].len;
 }
 
 size_t Controller::tx_pop(uint8_t* out, size_t max) {
@@ -833,12 +871,30 @@ void Controller::send_sensors() {
 
 void Controller::tick() {
   const uint32_t t = hal_->now_ms();
-  // Fault INTERNAL (section 14.1): the loop overran by more than two ticks.
-  const bool overrun = ticked_ && boot_done_ && t - now_ > 3u * kTickMs;
+  // P-01: every rate limit, ramp and integral uses the measured time since the last tick, not a fixed
+  // 5 ms. Rate limits and ramps take at most kMaxStepDtMs (a longer gap raises INTERNAL below).
+  const uint32_t gap = ticked_ ? t - now_ : kTickMs;
+  dt_ms_ = gap;
+  {
+    uint32_t g = gap < 1u ? 1u : gap;
+    dt_ = (float)(g > kMaxStepDtMs ? kMaxStepDtMs : g) / 1000.0f;
+    dti_ = (float)(g > 100u ? 100u : g) / 1000.0f;
+  }
+  // Fault INTERNAL (section 14.1): the loop overran by more than two ticks; or (Q1, P-01) the loop
+  // ran late, by more than kLateTickSlackMs, on late_ticks_to_fault ticks in a row: the 200 Hz loop
+  // the spec and every reaction time assume is not being met.
+  const bool overrun = ticked_ && boot_done_ && gap > 3u * kTickMs;
+  bool late_run = false;
+  if (ticked_ && boot_done_ && gap > kTickMs + kLateTickSlackMs) {
+    if (late_ticks_ < 65535) ++late_ticks_;
+    late_run = cfg_.late_ticks_to_fault != 0 && late_ticks_ >= cfg_.late_ticks_to_fault;
+  } else {
+    late_ticks_ = 0;
+  }
   ticked_ = true;
   now_ = t;
   hal_->read(in_);
-  if (overrun) raise_fault(faults::INTERNAL, -1);
+  if (overrun || late_run) raise_fault(faults::INTERNAL, -1);
   if (state_ == state::BOOT) boot_step();
   if (boot_done_) {
     // Rows that must act before any command of this tick is looked at: R21, BODY_CHANGED, R23, R4,

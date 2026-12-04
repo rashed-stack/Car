@@ -374,7 +374,8 @@ function onItem(it) {
 function frame() { sideView(); topView(); chips(); requestAnimationFrame(frame); }
 
 // ------------------------------------------------------------------ live or replay
-function post(path, body) { if (REPLAY) return; fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
+const TOKEN = (document.querySelector('meta[name="risha-token"]') || {}).content || "";
+function post(path, body) { if (REPLAY) return; fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Risha-Token": TOKEN }, body: JSON.stringify(body) }); }
 $("askform").addEventListener("submit", e => { e.preventDefault(); const v = $("ask").value.trim(); if (v) { post("/say", { text: v }); $("ask").value = ""; } });
 $("stopbtn").addEventListener("click", () => post("/say", { text: "stop" }));
 document.querySelectorAll("#inject button").forEach(b => b.addEventListener("click", () => post("/inject", { what: b.dataset.w })));
@@ -393,7 +394,7 @@ if (REPLAY) {
     $("scrub").value = T ? Math.min(1000, 1000 * t / T) : 0; $("rtime").textContent = t.toFixed(1) + " / " + T.toFixed(1) + " s";
     setTimeout(tick, 33); })();
 } else {
-  const es = new EventSource("/events"); es.onmessage = m => onItem(JSON.parse(m.data));
+  const es = new EventSource("/events?t=" + encodeURIComponent(TOKEN)); es.onmessage = m => onItem(JSON.parse(m.data));
   es.onerror = () => { S.st && (S.st.online = false); };
 }
 requestAnimationFrame(frame);

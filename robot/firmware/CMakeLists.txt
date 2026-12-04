@@ -43,6 +43,8 @@ add_library(risha_core STATIC
 add_dependencies(risha_core risha_gen)
 target_include_directories(risha_core PUBLIC core/include ${GEN_DIR})
 target_compile_options(risha_core PRIVATE ${CORE_FLAGS})
+# P-15: the host build carries the test-only handlers (SIM_INPUT, DEV_HIP_MOVE); the chip build does not.
+target_compile_definitions(risha_core PRIVATE RISHA_WITH_SIM_INPUT=1 RISHA_WITH_DEV_HIP=1)
 
 add_library(risha_sim STATIC hal_sim/sim_hal.cpp)
 target_include_directories(risha_sim PUBLIC hal_sim)

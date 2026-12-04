@@ -22,7 +22,9 @@ set(GEN_OUT ${GEN_DIR}/risha_gen/msgs.h ${GEN_DIR}/risha_gen/msgs.cpp ${GEN_DIR}
 add_custom_command(
   OUTPUT ${GEN_OUT}
   COMMAND ${Python3_EXECUTABLE} ${FW}/tools/gen_headers.py --protocol ${PROTOCOL_DIR} --out ${GEN_DIR}
+  # P-16: gen_headers.py also reads design/spec.json (the kSpec_* cross-check) and vectors.json.
   DEPENDS ${FW}/tools/gen_headers.py ${PROTOCOL_DIR}/messages.json ${PROTOCOL_DIR}/limits.json
+          ${PROTOCOL_DIR}/vectors.json ${FW}/../design/spec.json
   COMMENT "Generating message and limit headers from the protocol package")
 
 add_executable(risha_spine
@@ -38,4 +40,32 @@ target_link_libraries(risha_spine pico_stdlib pico_unique_id hardware_uart hardw
 pico_generate_pio_header(risha_spine ${CMAKE_CURRENT_SOURCE_DIR}/drivers/uart_pio.pio)
 pico_enable_stdio_usb(risha_spine 1)
 pico_enable_stdio_uart(risha_spine 0)
+# S2: no way into the USB bootloader from Linux. pico-sdk's stdio_usb by default reboots into BOOTSEL
+# when the host sets 1200 baud and adds a vendor "reset" interface (picotool). Both are off here, so
+# reflashing needs the physical BOOTSEL button (spec safety_limits.firmware_update).
+# P-05: stdio_usb never waits for the host (the default waits up to 500 ms per write).
+target_compile_definitions(risha_spine PRIVATE
+  PICO_STDIO_USB_ENABLE_RESET_VIA_BAUD_RATE=0
+  PICO_STDIO_USB_ENABLE_RESET_VIA_VENDOR_INTERFACE=0
+  PICO_STDIO_USB_STDOUT_TIMEOUT_US=0)
+# P-15: development images (DEV_HIP_MOVE with the jumper) are a separate, explicit build.
+option(RISHA_DEV_BUILD "Development image: DEV_HIP_MOVE compiled in (refused without the jumper)" OFF)
+if(RISHA_DEV_BUILD)
+  target_compile_definitions(risha_spine PRIVATE RISHA_DEV_BUILD=1 RISHA_WITH_DEV_HIP=1)
+else()
+  target_compile_definitions(risha_spine PRIVATE RISHA_DEV_BUILD=0 RISHA_WITH_DEV_HIP=0)
+endif()
+# P-18 (proposal Q8): stop-button sense contact. OFF: normally open, low while pressed (revision B
+# wiring; a broken wire reads as released). ON: normally closed, a broken wire reads as pressed.
+option(RISHA_STOP_SENSE_NC "Stop-button sense contact is normally closed (proposal Q8)" OFF)
+if(RISHA_STOP_SENSE_NC)
+  target_compile_definitions(risha_spine PRIVATE RISHA_STOP_SENSE_NC=1)
+else()
+  target_compile_definitions(risha_spine PRIVATE RISHA_STOP_SENSE_NC=0)
+endif()
 pico_add_extra_outputs(risha_spine)
+# S2 and P-15: the build fails if the image contains the USB reset paths or a test-only handler.
+add_custom_command(TARGET risha_spine POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -DNM=${CMAKE_NM} -DELF=$<TARGET_FILE:risha_spine> -DDEV_BUILD=${RISHA_DEV_BUILD}
+          -P ${CMAKE_CURRENT_SOURCE_DIR}/check_image.cmake
+  COMMENT "Checking the image for USB reset paths and test-only handlers")

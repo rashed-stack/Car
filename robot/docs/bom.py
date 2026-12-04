@@ -42,7 +42,7 @@ ORDER_RULES = [
     ("XVF3800", "Week 0", True, "Microphones in the head in week 3; price unverified"),
     ("AMOLED", "Week 0", False, "Eye firmware in week 3"),
     ("VL53L8CX", "Week 1", False, "Depth sensor on the torso, week 4"),
-    ("camera", "Week 1", False, "Head v1 in week 3"),
+    ("camera", "Week 0", True, "Two candidate split camera modules (section 4.3); check the flex length and the field of view before head v1 in week 3"),
     ("Speaker", "Week 1", False, "Head v1 in week 3"),
     ("USB 2.0 hub", "Week 1", False, "Head v1 in week 3"),
     ("Crest lever", "Week 1", False, "Head v1 in week 3"),
@@ -185,8 +185,12 @@ def write(spec, total, groups, wsum, psum, per, unverified):
     for r in lines:
         wk, ll, why = order_for(r["item"])
         if wk == "Week 0":
-            a(f"| {r['item']} | {r['qty']} | {'yes' if ll else 'no'} | {why} |")
-    a("| Feetech STS3250 samples (leg track) | 4 | yes | Spec plan: four samples ordered before week 1; resellers were out of stock (unverified) |\n")
+            qty = r["qty"]
+            if "camera" in r["item"].lower():
+                qty = "2 (the parts list prices 1)"
+            a(f"| {r['item']} | {qty} | {'yes' if ll else 'no'} | {why} |")
+    a("| Feetech STS3250 samples (leg track) | 4 | yes | Spec plan: four samples ordered before week 1; resellers were out of stock (unverified) |")
+    a("| Micro-Fit 3.0 housing and header, one of each (not in the spec parts list; not priced) | 1 | no | Decision 14: check the 3.0 mm pitch on a real housing before the keel plates are cut in week 4 |\n")
     a("### 4.2 Later orders\n")
     a("| Item | Qty | Order by | Why |")
     a("|---|---:|---|---|")
@@ -194,11 +198,12 @@ def write(spec, total, groups, wsum, psum, per, unverified):
         wk, ll, why = order_for(r["item"])
         if wk != "Week 0":
             a(f"| {r['item']} | {r['qty']} | {wk} | {why} |")
-    a("| Rest of the Wade kit (section 2) | | Week 4-5 | One leg and the rig are printed in week 6 |\n")
+    a("| Rest of the Wade kit (section 2) | | Week 4-5 | One leg and the rig are printed in week 6 |")
+    a("| Drive for the neck-cable flex rig: a spare servo or small geared motor with a cycle counter (not in the spec parts list; not priced) | 1 | Week 2 | The flex rig starts in week 3 (20,000 cycles through +/-150 degrees) |\n")
     a("### 4.3 Long-lead items\n")
     a("- **Camera**: revision B needs a *split* camera module: a small sensor-and-lens head (about 10 x 10 x 10 mm) on a flex cable to a separate USB bridge board (about 32 x 32 mm), because a one-piece board does not fit inside the head. No listing has been chosen; the price line is the revision A estimate (unverified). Order two candidates in week 0 and check the flex length and the field of view (assumed 80 x 60 degrees).")
     a("- **Bill tip cap**: revision B adds a soft silicone cap (Shore 30A, 4 mm) bonded to the bill tip so the knock stays under its impact limit. It is not a separate line in the parts list; buy a small kit of Shore 30A casting silicone with the paint (estimate, not priced in the spec).")
-    a("- **Hub motors**: every figure is unverified and the whole Glide body depends on the week-1 bench. Listings (brief 06) look better than the spec on torque and worse on noise. The spec now carries the listed mass, 260 g each.")
+    a("- **Hub motors**: every figure is unverified and the whole Glide body depends on the week-1 bench. Listings (brief 06) look better than the spec on torque and worse on noise. The spec now carries the listed mass, 260 g each. No source gives its price: the USD 40 each is from memory (unverified) and brief 06 has none, so ask for a written quote with the week-0 order.")
     a("- **STS3250 leg servos**: resellers were out of stock (unverified). Without samples the leg rig (gate L1, week 8) cannot run.")
     a("- **Small head servos (XL330-M288-T)**: sold out at the maker's US store when checked (brief 06).")
     a("- **Robot computer**: brief 06 reports three memory-driven price rises in 2026. The spec lists USD 155; listings give USD 175 (most reports) or USD 130 (one table).")

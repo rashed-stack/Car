@@ -1,9 +1,12 @@
 """The live viewer: virtual controller + application + a local web page.
 
     cd robot/brain
-    python3 -m risha_brain.demo                          # open http://127.0.0.1:8765
-    python3 -m risha_brain.demo --script demo/hello.json --record
-    python3 -m risha_brain.demo --port 0 --no-model      # no model: offline intents only
+    python3 -m risha_brain.demo                          # open the address it prints (it carries a token)
+    python3 -m risha_brain.demo --model --script demo/hello.json --record   # with the paid model
+    python3 -m risha_brain.demo --port 0                 # no model (the default): offline intents only
+
+The viewer uses a new temporary memory folder unless --memory-dir is given, serves loopback only, and
+needs the token in the printed address (review B13).
 
 --record writes the run as a JSON timeline (demo/recordings/<script name>.json by default) that the
 page can replay without a model or a server; risha_brain.demo.export turns one into a single file.
@@ -60,17 +63,23 @@ async def run_script(stack, steps: list, log=print):
 
 
 async def main(args):
+    import tempfile
+    # review B13: the viewer never touches the real memory book or state; it uses a throw-away folder
+    # unless --memory-dir is given, and it connects the paid model only with --model
+    scratch = Path(args.memory_dir).expanduser() if args.memory_dir else Path(tempfile.mkdtemp(prefix="risha-demo-"))
+    use_model = args.model and not args.no_model
     stack = await make_stack(time_of_day=args.time, tts=ConsoleTTS(out=lambda s: print(s, flush=True)),
-                             idle=not args.no_idle, connect_model=not args.no_model)
-    if args.no_model:
+                             idle=not args.no_idle, connect_model=use_model,
+                             memory_dir=str(scratch / "memory"), state_dir=str(scratch / "state"))
+    if not use_model:
         stack.app.connected = False
         stack.app.connect = _offline_connect(stack.app)
     rec = Recorder() if args.record else None
     demo = DemoServer(stack, host=args.host, port=args.port, recorder=rec)
     stack._demo = demo
     port = await demo.start()
-    print(f"Risha viewer at http://{args.host}:{port}/  (model {'connected' if stack.app.connected else 'OFF'})",
-          flush=True)
+    print(f"Risha viewer at {demo.url}  (model {'connected' if stack.app.connected else 'OFF'}; "
+          f"memory in {scratch})", flush=True)
     try:
         if args.script:
             spec = json.loads(Path(args.script).read_text())
@@ -97,7 +106,7 @@ async def main(args):
 
 
 def _offline_connect(app):
-    async def connect(timeout: float = 0.0):
+    async def connect(timeout: float = 0.0, **_kw):
         app.emit("model_connect_failed", error="started with --no-model")
         return False
     return connect
@@ -112,7 +121,9 @@ def cli(argv=None):
     p.add_argument("--out", help="where to write the recording")
     p.add_argument("--stay", action="store_true", help="keep serving after the script")
     p.add_argument("--time", default=None, help="house clock HH:MM (quiet hours)")
-    p.add_argument("--no-model", action="store_true", help="do not connect a model (offline intents only)")
+    p.add_argument("--model", action="store_true", help="connect the paid model (default: offline intents only)")
+    p.add_argument("--no-model", action="store_true", help="do not connect a model (the default; kept for old scripts)")
+    p.add_argument("--memory-dir", help="memory and state folder for the demo (default: a new temporary folder)")
     p.add_argument("--no-idle", action="store_true", help="no idle life movements")
     args = p.parse_args(argv)
     warnings.filterwarnings("ignore")

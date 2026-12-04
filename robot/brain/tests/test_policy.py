@@ -15,6 +15,12 @@ def make(**kw):
     return Policy(devices=kw.pop("devices", Devices.simulated()), clock=clock, **kw), clock
 
 
+# An owner's connector table (review B06): read-only tools the owner has marked "allow". Without an
+# entry an outside tool asks the owner first (unknown_tool: confirm).
+OWNER_TABLE = {"connectors": {"servers": {"gmail": {"search_threads": "allow", "search": "allow"},
+                                          "mail": {"search": "allow"}, "shop": {"add_to_cart": "allow"}}}}
+
+
 def test_defaults_follow_the_spec_policy_defaults():
     """Revision B, design/spec.json brain.policy_defaults: spend cap USD 30 with a warning at 80 %,
     quiet hours 22:00-07:00 (say soft at 30 % volume, knock refused), a confirmation valid for 30 s."""
@@ -84,7 +90,7 @@ def test_guest_is_refused(tool, rule):
 
 
 def test_owner_tools_money_and_developer_switch():
-    p, _ = make()
+    p, _ = make(config=OWNER_TABLE)
     p.unlock_owner()
     assert p.decide("mcp__gmail__search_threads", {}).behavior == "allow"
     assert p.decide("mcp__shop__add_to_cart", {"item": "tea"}).behavior == "allow"       # preparing the cart is fine
@@ -93,7 +99,8 @@ def test_owner_tools_money_and_developer_switch():
         assert d.behavior == "deny" and "never moves money" in d.reason
     assert p.decide("Bash", {"command": "ls"}).behavior == "deny"
     p.developer_switch = True
-    assert p.decide("Bash", {"command": "ls"}).behavior == "allow"
+    assert p.decide("Bash", {"command": "ls"}).behavior == "ask"                         # each command asked (B17)
+    assert p.decide("Read", {"file_path": "/home/risha/memory/people.md"}).behavior == "allow"
     p.lock()
     assert p.decide("Bash", {"command": "ls"}).behavior == "deny"                       # the switch needs the owner
 
@@ -171,7 +178,7 @@ async def test_confirmation_for_anything_that_sends_deletes_or_shares():
         asked.append(req)
         return True
 
-    p, clock = make(confirm=yes)
+    p, clock = make(confirm=yes, config=OWNER_TABLE)
     p.unlock_owner()
     args = {"to": "someone", "body": "On my way"}
     assert p.decide("mcp__mail__send_email", args).behavior == "ask"
@@ -218,7 +225,7 @@ def test_spend_cap_warns_once_at_80_percent_and_stops_at_the_cap():
     warned, capped = [], []
     clock = FakeClock()
     meter = SpendMeter(10.0, 0.8, clock, on_warning=lambda m: warned.append(m.total_usd), on_cap=lambda m: capped.append(1))
-    p, _ = make(clock=clock, spend=meter)
+    p, _ = make(clock=clock, spend=meter, config=OWNER_TABLE)
     p.unlock_owner()
     assert meter.add(7.99) == "ok" and not warned and meter.may_spend()
     assert meter.add(0.02) == "warn" and warned == [pytest.approx(8.01)]
@@ -311,8 +318,8 @@ async def test_policy_in_front_of_the_tools():
     s.policy.mark_disclosed()
     r = await call("see", {})
     assert r.is_error and "until a person at the robot enables it" in r.text and s.body.devices.camera.frames == 0
-    r = await call("light", {"pattern": "solid", "colour": "white"})
-    assert "shown in violet because this is a remote session" in r.text and s.mcu.lights["colour"] == 3
+    r = await call("light", {"pattern": "solid", "colour": "white"})       # no light change in a session (B11)
+    assert r.is_error and "violet for the whole remote session" in r.text and s.mcu.lights["colour"] != 1
     s.policy.enable_remote_camera()
     assert not (await call("see", {})).is_error
     s.policy.end_remote_session()

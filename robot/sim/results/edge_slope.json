@@ -1,0 +1,261 @@
+{
+ "rows": {
+  "forward_stand": {
+   "speed_m_s": 0.2,
+   "pose": "stand",
+   "reverse": false,
+   "rule_mm": 15,
+   "by_slope_mu03": {
+    "0": {
+     "worst_mm": 23.0,
+     "at_rest_mm": 25.5,
+     "any_fell": false
+    },
+    "3": {
+     "worst_mm": 21.8,
+     "at_rest_mm": 23.8,
+     "any_fell": false
+    },
+    "5": {
+     "worst_mm": 20.3,
+     "at_rest_mm": 22.1,
+     "any_fell": false
+    },
+    "7": {
+     "worst_mm": 16.9,
+     "at_rest_mm": 18.2,
+     "any_fell": false
+    },
+    "9": {
+     "worst_mm": 9.5,
+     "at_rest_mm": 10.2,
+     "any_fell": false
+    }
+   },
+   "control_7deg_mu05_10": {
+    "worst_mm": 23.1,
+    "any_fell": false
+   }
+  },
+  "depth_fault_stand": {
+   "speed_m_s": 0.25,
+   "pose": "stand",
+   "reverse": false,
+   "rule_mm": 10,
+   "by_slope_mu03": {
+    "0": {
+     "worst_mm": 15.3,
+     "at_rest_mm": 18.0,
+     "any_fell": false
+    },
+    "3": {
+     "worst_mm": 12.4,
+     "at_rest_mm": 14.6,
+     "any_fell": false
+    },
+    "5": {
+     "worst_mm": 10.0,
+     "at_rest_mm": 11.8,
+     "any_fell": false
+    },
+    "7": {
+     "worst_mm": 4.7,
+     "at_rest_mm": 5.9,
+     "any_fell": false
+    },
+    "9": {
+     "worst_mm": -999.0,
+     "at_rest_mm": -85.8,
+     "any_fell": true
+    }
+   },
+   "control_7deg_mu05_10": {
+    "worst_mm": 15.0,
+    "any_fell": false
+   }
+  },
+  "forward_tall": {
+   "speed_m_s": 0.2,
+   "pose": "tall",
+   "reverse": false,
+   "rule_mm": 15,
+   "by_slope_mu03": {
+    "0": {
+     "worst_mm": 33.9,
+     "at_rest_mm": 36.4,
+     "any_fell": false
+    },
+    "3": {
+     "worst_mm": 32.7,
+     "at_rest_mm": 34.8,
+     "any_fell": false
+    },
+    "5": {
+     "worst_mm": 31.2,
+     "at_rest_mm": 32.9,
+     "any_fell": false
+    },
+    "7": {
+     "worst_mm": 27.7,
+     "at_rest_mm": 29.0,
+     "any_fell": false
+    },
+    "9": {
+     "worst_mm": 20.6,
+     "at_rest_mm": 21.3,
+     "any_fell": false
+    }
+   },
+   "control_7deg_mu05_10": {
+    "worst_mm": 34.0,
+    "any_fell": false
+   }
+  },
+  "depth_fault_tall": {
+   "speed_m_s": 0.25,
+   "pose": "tall",
+   "reverse": false,
+   "rule_mm": 10,
+   "by_slope_mu03": {
+    "0": {
+     "worst_mm": 26.2,
+     "at_rest_mm": 28.9,
+     "any_fell": false
+    },
+    "3": {
+     "worst_mm": 23.1,
+     "at_rest_mm": 25.3,
+     "any_fell": false
+    },
+    "5": {
+     "worst_mm": 21.0,
+     "at_rest_mm": 22.8,
+     "any_fell": false
+    },
+    "7": {
+     "worst_mm": 15.1,
+     "at_rest_mm": 16.5,
+     "any_fell": false
+    },
+    "9": {
+     "worst_mm": 5.6,
+     "at_rest_mm": 5.6,
+     "any_fell": false
+    }
+   },
+   "control_7deg_mu05_10": {
+    "worst_mm": 25.9,
+    "any_fell": false
+   }
+  },
+  "reverse_stand": {
+   "speed_m_s": 0.05,
+   "pose": "stand",
+   "reverse": true,
+   "rule_mm": 10,
+   "by_slope_mu03": {
+    "0": {
+     "worst_mm": 9.3,
+     "at_rest_mm": 10.1,
+     "any_fell": false
+    },
+    "3": {
+     "worst_mm": 9.2,
+     "at_rest_mm": 10.0,
+     "any_fell": false
+    },
+    "5": {
+     "worst_mm": 8.9,
+     "at_rest_mm": 9.6,
+     "any_fell": false
+    },
+    "7": {
+     "worst_mm": 8.2,
+     "at_rest_mm": 8.6,
+     "any_fell": false
+    },
+    "9": {
+     "worst_mm": 3.6,
+     "at_rest_mm": 3.6,
+     "any_fell": false
+    }
+   },
+   "control_7deg_mu05_10": {
+    "worst_mm": 9.3,
+    "any_fell": false
+   }
+  },
+  "reverse_tall": {
+   "speed_m_s": 0.05,
+   "pose": "tall",
+   "reverse": true,
+   "rule_mm": 10,
+   "by_slope_mu03": {
+    "0": {
+     "worst_mm": 5.3,
+     "at_rest_mm": 6.1,
+     "any_fell": false
+    },
+    "3": {
+     "worst_mm": 5.1,
+     "at_rest_mm": 5.9,
+     "any_fell": false
+    },
+    "5": {
+     "worst_mm": 4.8,
+     "at_rest_mm": 5.4,
+     "any_fell": false
+    },
+    "7": {
+     "worst_mm": 3.7,
+     "at_rest_mm": 4.2,
+     "any_fell": false
+    },
+    "9": {
+     "worst_mm": -999.0,
+     "at_rest_mm": -44.7,
+     "any_fell": true
+    }
+   },
+   "control_7deg_mu05_10": {
+    "worst_mm": 5.2,
+    "any_fell": false
+   }
+  }
+ },
+ "slopes_deg": [
+  0.0,
+  3.0,
+  5.0,
+  7.0,
+  9.0
+ ],
+ "stop_and_sit_deg": 7,
+ "method": "cliff_worst with a placed edge, square-on, design and hard-cap mass, three sampling phases, floor friction 0.3; the desk slopes down towards the edge (gravity tilted along the edge normal); figure = closest approach during the run, -999 = fell",
+ "claims": [
+  {
+   "claim": "Edge margins at floor friction 0.3 on a desk sloping down towards the edge at the 5 deg day-one rating: worst margin less its rule (mm)",
+   "spec": 0.0,
+   "sim": -5.2,
+   "unit": "",
+   "safety": true,
+   "diff": null,
+   "verdict": "disagrees",
+   "reason": "worst case reverse_tall; under the rule: reverse_stand 8.9 mm (rule 10), reverse_tall 4.8 mm (rule 10)",
+   "direction": "sim>=spec",
+   "tol": 0.0
+  },
+  {
+   "claim": "Edge margins at floor friction 0.3 on a desk sloping down towards the edge at the 7 deg stop-and-sit slope: worst margin less its rule (mm)",
+   "spec": 0.0,
+   "sim": -6.3,
+   "unit": "",
+   "safety": true,
+   "diff": null,
+   "verdict": "disagrees",
+   "reason": "worst case reverse_tall; under the rule: depth_fault_stand 4.7 mm (rule 10), reverse_stand 8.2 mm (rule 10), reverse_tall 3.7 mm (rule 10)",
+   "direction": "sim>=spec",
+   "tol": 0.0
+  }
+ ]
+}

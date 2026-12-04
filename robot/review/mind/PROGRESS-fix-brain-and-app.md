@@ -1,0 +1,3 @@
+- 2026-12-04 04:03 started; old copy of brain (git HEAD 6e0c314, brain unchanged) at $S/old
+- 2026-12-04 04:07 virtual controller aligned with firmware P-13 and P-17; tests/test_fix_firmware_alignment.py (old: 2 fail, new: 2 pass)
+- 2026-12-04 04:16 code changes for B01-B05,B08-B11,B18-B20,S6,S7,S14,S19 in policy/session/reflex/memory/body/skills; suite 512 passed; regression tests next

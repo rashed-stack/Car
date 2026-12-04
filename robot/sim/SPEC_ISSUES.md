@@ -107,6 +107,8 @@ was changed. Where the spec could be read two ways, the model uses the safer rea
 
 ## B1. The low-friction slope figures in the spec come from this same model
 
+**Superseded by R3 below (finding D3):** the figures came from a ramped tilt table that reports late; held slopes fail about 1 degree lower.
+
 - Evidence: `safety_limits.slope.first_failure_by_friction_deg` (14.0 / 12.0 / 10.0 deg at friction
   0.5 / 0.4 / 0.3) was copied from the audit's run of this simulation (`evidence/audit/lowmu_tilt.py`).
   The new `lowmu_tilt` experiment reproduces it exactly, so the three "agrees" rows show the result is
@@ -116,6 +118,8 @@ was changed. Where the spec could be read two ways, the model uses the safer rea
 
 ## B2. Spinning beside a desk edge was only stated for friction 0.5 and 1.0
 
+**Updated:** `edge_turn` now turns on the spot at every approach angle, standing and tall, at friction 0.3 / 0.5 / 0.8 (R1). The figures below were resting margins; the closest approach is lower (R9).
+
 - Evidence: `stability.tail_swing_simulated_mm` (17.2 mm at 65 deg/s) covers friction 0.5 and 1.0.
   The low-friction desk-edge results cover straight stops only.
 - Model: `lowmu_cliff` now also turns on the spot at the 65 deg/s cap at friction 0.3 and 0.4 (40 runs):
@@ -123,8 +127,103 @@ was changed. Where the spec could be read two ways, the model uses the safer rea
 
 ## B3. Reversing margin has no room for error at any friction
 
+**Superseded by R1, R2 and R9 below:** the 10.1 mm was a resting figure for the standing pose only. The closest approach is 9.3 mm standing and 5.3 mm tall square-on, and below zero at glancing angles.
+
 - Evidence: reversing at 0.05 m/s leaves 10.1 mm against the 10 mm rule at friction 0.3 to 1.0 alike
   (`cliff`, `lowmu_cliff`). The spec records this (`safety_limits.cliff.bench_confirmation`, CHANGES.md
   AF5): each extra 10 ms of sensor-to-brake time costs 0.5 mm.
 - Effect: none in the model. The bench must measure the edge-to-brake time before the reverse cap is
   trusted.
+
+# Review findings D1 to D10 (body review, 2026-12-03)
+
+The independent review (`review/body/D-findings.md`, verdicts in `D-verdicts.md`) found that several revision B figures
+were measured too narrowly. The package now measures them as the review asked, and the spec conflicts that remain are listed
+in `known_conflicts.py`, each with a proposal in `review/body/SPEC_CHANGES_PROPOSED.md` (P11 to P18). No rule, case or
+tolerance was changed to make a row pass. Figures are from the run in VERIFICATION.md.
+
+## R1 (D1). The worst-case edge search missed glancing approaches
+
+- Evidence: `edge_sweep` (48 approach angles, 0 to 88.75 deg, 1.25 deg steps from 60 deg; standing and tall; design and
+  hard-cap mass; tyre friction 0.3 / 0.5 / 0.8; three sensor sampling phases; 45 and 60 ms edge-to-brake; 10,368 runs).
+  Closest approach of a wheel centre, 45 ms: forward 12.5 mm standing and 12.7 mm tall at 88.75 deg (rule 15 mm; under it
+  from 82.5 deg standing, 85 deg tall); depth-sensor fault 12.3 / 12.6 mm (rule 10 mm, met); **reversing -0.3 mm standing
+  and -3.3 mm tall, both at 76.25 deg** (rule 10 mm). At 60 ms: forward 12.4 / 12.7, reversing -0.5 / -3.5 mm.
+  `edge_turn` arcs at the speed and yaw caps: forward standing 13.5 mm (rule 15), reversing standing 8.6 mm and tall 5.7 mm
+  (rule 10). The spec's own five basis cases still pass forward (`cliff`: 19.2 mm).
+- Cause: near parallel to the edge the first sensor over the drop is a bow sensor, 12 mm outboard of the tyre; reversing,
+  it trails the drive wheel.
+- Model: unchanged. Listed in `known_conflicts.py` (P11). Proposal P11.
+
+## R2 (D2, F1). Reversing in the tall pose
+
+- Evidence: stern sensor spot behind the tail-wheel centre, settled model: 18.0 mm seated, 15.2 standing, 13.1 tall
+  (spec: 18 for every pose). Reversing square-on at 0.05 m/s: closest 9.3 mm standing, **5.3 mm tall** (`cliff`). A lower
+  reverse cap does not restore 10 mm in tall: 0.04 / 0.03 / 0.02 m/s give 6.1 / 6.8 / 7.5 mm (`checks/slowrev.py`).
+- Model: every pose that travels (standing, tall) now reverses in `cliff`, `edge_sweep`, `edge_turn`, `edge_cone`,
+  `edge_slope` and `lowmu_cliff`. Sitting does not travel (pads down, motors off), so it is not an edge case. Proposal P12.
+
+## R3 (D3). Slope first-failure figures
+
+- Evidence: `lowmu_tilt` now bisects on slopes held 15 s (0.25 deg resolution, every pose, side slope at each friction,
+  nose-up and nose-down too at 0.3). First slide at friction 0.5 / 0.4 / 0.3: **13.0 / 11.25 / 9.0 deg** (holds at 12.75 /
+  11.0 / 8.75), always the tall pose on a side slope; spec 14.0 / 12.0 / 10.0. The ramped tilt table still gives the spec's
+  figures (14.0 / 12.0 / 10.0), which is why they were too high. 1.86 times the 7 deg rule at friction 0.5 (spec: a factor
+  of 2), 1.29 at 0.3. The 7 deg rule stays below every failure.
+- One run in the bisection set (friction 0.3, tall, nose-down, 12 deg) hit MuJoCo's unstable-acceleration warning after it
+  had slid 36 m; it is a failure either way and does not move any figure (`checks/instab.py`). Proposal P13.
+
+## R4 (D4). The cliff sensor's beam width
+
+- Evidence: `edge_cone` repeats the worst cases with a cone (15 and 25 deg full angle) that reads the desk while any part
+  of its spot is on it. Closest approach, ray / 15 deg / 25 deg: forward square 23.0 / 17.1 / 12.5 mm; forward 70 deg 19.3 /
+  12.8 / 8.4; forward 85 deg 14.0 / 7.6 / 3.3; depth-sensor fault 15.4 / 8.9 / 4.7; reversing standing 9.3 / 8.8 / 6.8;
+  reversing tall 5.3 / 5.3 / 5.0; reversing standing at 77.5 deg 0.8 / -5.0 / -9.3. Worst against its rule: 15.0 mm under
+  (15 deg cone), 19.3 mm under (25 deg cone). A cone is never allowed to read farther than the thin ray.
+- Model: the thin ray stays the default; the cone is reported beside it. Proposal P14.
+
+## R5 (D5). The knock on a surface higher than estimated
+
+- Evidence: `knock` now runs the revision B profile with the surface 10 mm lower and 0 to 12 mm higher than estimated,
+  force recorded in every phase. Impact -10 / 0 / +2.5 / +5 / +8 / +10 / +12 mm: 0.0 / 6.5 / 8.5 / 8.6 / 22.2 / **26.3** /
+  30.3 N (limit 12); held 0.00 / 6.43 / 8.47 / 8.43 / 8.28 / 8.14 / 7.85 N (limit 8). At -10 mm the bill never touches.
+  Half-speed move at +10 mm: 18.1 N. A proposed profile (slow from 25 mm above, N1 capped at 0.40 N-m, press from measured
+  contact) stays at or under 7.9 N impact and 7.86 N held over -10 to +12 mm. Tests cover the knock (`tests/test_claims.py`).
+  Proposal P15.
+
+## R6 (D6). A slippery desk sloping down towards an edge
+
+- Evidence: `edge_slope`, square-on, friction 0.3, slope 0 / 3 / 5 / 7 / 9 deg, closest approach: depth-sensor fault
+  standing 15.3 / 12.4 / 10.0 / **4.7** / fell (rule 10); reversing standing 9.3 / 9.2 / 8.9 / 8.2 / 3.6; reversing tall
+  5.3 / 5.1 / 4.8 / 3.7 / fell; forward standing 23.0 / 21.8 / 20.3 / 16.9 / 9.5 (rule 15). At 7 deg with friction 0.5 and
+  1.0 the margins are back at the level figures. Worst against its rule: 5.2 mm under at 5 deg, 6.3 mm under at 7 deg.
+  Proposal P16.
+
+## R7 (D7). Report text written by hand
+
+- Fixed in the package: `report_text.py` now builds every sentence from `results/*.json`; `make_report.py` exits 1 when a
+  safety row disagrees and is not listed in `known_conflicts.py` with a proposal, or when a listed entry no longer
+  disagrees; `run_all.sh` stops on that exit code; `tests/test_claims.py` checks the same and covers the knock limits.
+  The report opens with the list of rules the revision B design breaks (21 rows).
+
+## R8 (D8). The brake margin on a slope
+
+- Evidence: `brake`, step brake, first tail lift (tail unloaded 30 ms or more), worst of tall and hard-cap mass: level
+  4.75 m/s2, 5 deg down 4.00, 7 deg down 3.75. Margin over 2.0 m/s2: 2.38 level, **2.00** at 5 deg (exactly the rule, at the
+  sweep's 0.25 m/s2 resolution), **1.88** at 7 deg (rule at least 2.0). Proposal P17.
+
+## R9 (D9). Edge margins measured after the robot settles
+
+- Fixed in the package: every edge figure is now the closest a wheel centre comes to the edge at any time during the stop;
+  the resting figure is kept alongside. Closest / at rest: forward worst 19.2 / 20.1 mm; depth-sensor fault 14.8 / 17.5;
+  reversing standing **9.3** / 10.1; reversing tall 5.3 / 6.0; turning on the spot at 65 deg/s 16.7 / 17.2 (`spin_edge`).
+  The spec states resting figures. Proposal P18.
+
+## R10 (D10). Rows that were "not comparable"
+
+- Fixed in the package: the reflex sit from tall (0.963 s) is compared with the spec's 0.958 s term (model row, agrees),
+  and a new safety row checks the brain-lost sequence against the 1,500 ms deadline (1,288 ms, agrees). The 90 deg/s spin
+  (9.49 mm) is compared with the spec's own revision A figure 9.5 mm (agrees). The knock fault case (17.9 N with the final
+  approach at the 150 deg/s cap) stays "not comparable": it is a fault case and the 12 N limit is stated for the normal
+  profile (the verdict on D10 agrees); the higher-surface rows that do apply are R5.
+

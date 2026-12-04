@@ -5,13 +5,23 @@ GET  /events      server-sent events: {"k": "s", ...} state frames at 15 Hz and 
 POST /say         {"text": "..."}            an utterance, as if heard
 POST /inject      {"what": "cliff" | "pickup" | "stop_button" | "clear" | "crest", "value": "half"}
 GET  /timeline    the recording so far (JSON)
+
+Access (review B13/S9): the server makes a random token at start and prints the page address with it
+(http://127.0.0.1:PORT/?t=TOKEN). Every request needs the token (query `t` or header X-Risha-Token);
+the Host header must name this server on a loopback address (no DNS rebinding); a request with an
+Origin header must come from this page; a POST must be application/json. Only loopback addresses can
+be served. A developer tool: it never runs on the robot.
 """
 from __future__ import annotations
 
 import asyncio
+import hmac
+import ipaddress
 import json
 import logging
+import secrets
 import time
+from urllib.parse import parse_qs, urlsplit
 from pathlib import Path
 
 log = logging.getLogger("risha.demo")
@@ -19,7 +29,18 @@ STATIC = Path(__file__).resolve().parent / "static"
 FORWARD = {"heard", "ack", "speech", "tool_start", "tool_end", "tool_intent", "policy", "permission", "local_stop",
            "model_lost", "safe_state", "turn_end", "delegate", "delegate_done", "confirm_asked", "confirm_answer",
            "barge_in", "model_connected", "model_connect_failed", "session_recycle", "first_token", "inject",
-           "spend_warning", "turn_start", "app_start", "note"}
+           "spend_warning", "turn_start", "app_start", "note", "delegate_cancelled", "turn_timeout",
+           "confirm_ignored", "spend_capped"}
+LOOPBACK_NAMES = ("127.0.0.1", "localhost", "::1", "[::1]")
+
+
+def is_loopback(host: str) -> bool:
+    if host in ("localhost",):
+        return True
+    try:
+        return ipaddress.ip_address(host.strip("[]")).is_loopback
+    except ValueError:
+        return False
 
 
 def world_of(stack) -> dict:
@@ -69,7 +90,11 @@ class Recorder:
 
 
 class DemoServer:
-    def __init__(self, stack, *, host: str = "127.0.0.1", port: int = 8765, recorder: Recorder | None = None):
+    def __init__(self, stack, *, host: str = "127.0.0.1", port: int = 8765, recorder: Recorder | None = None,
+                 token: str | None = None):
+        if not is_loopback(host):
+            raise ValueError(f"the demo viewer serves loopback addresses only, not {host!r} (review B13)")
+        self.token = token or secrets.token_urlsafe(18)
         self.stack = stack
         self.host, self.port = host, port
         self.clients: set[asyncio.Queue] = set()
@@ -162,18 +187,52 @@ class DemoServer:
 
     # ------------------------------------------------------------ HTTP
 
+    @property
+    def url(self) -> str:
+        return f"http://{self.host}:{self.port}/?t={self.token}"
+
+    def _refusal(self, method: str, target: str, headers: dict) -> str | None:
+        """Why this request is refused, or None (review B13/S9)."""
+        host = headers.get("host", "")
+        name, _, port = host.rpartition(":") if host.count(":") == 1 or host.startswith("[") else (host, "", "")
+        if not name or name not in LOOPBACK_NAMES + (self.host,) or (port and port != str(self.port)):
+            return "bad host"
+        origin = headers.get("origin")
+        if origin is not None:
+            o = urlsplit(origin)
+            if o.scheme != "http" or o.hostname not in ("127.0.0.1", "localhost", "::1", self.host) or \
+                    (o.port or 80) != self.port:
+                return "foreign origin"
+        q = parse_qs(urlsplit(target).query)
+        given = headers.get("x-risha-token") or (q.get("t") or [""])[0]
+        if not hmac.compare_digest(given.encode(), self.token.encode()):
+            return "no token"
+        if method == "POST" and headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
+            return "not json"
+        return None
+
     async def _handle(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
         try:
             head = await reader.readuntil(b"\r\n\r\n")
             lines = head.decode("latin-1").split("\r\n")
-            method, path, _ = lines[0].split(" ", 2)
+            method, target, _ = lines[0].split(" ", 2)
             headers = {ln.split(":", 1)[0].lower(): ln.split(":", 1)[1].strip() for ln in lines[1:] if ":" in ln}
+            why = self._refusal(method, target, headers)
+            if why:
+                await self._send(writer, 403, json.dumps({"ok": False, "refused": why}).encode(), "application/json")
+                return
             body = b""
-            if int(headers.get("content-length", "0") or 0):
-                body = await reader.readexactly(int(headers["content-length"]))
-            path = path.split("?", 1)[0]
+            n = int(headers.get("content-length", "0") or 0)
+            if n > 65536:
+                await self._send(writer, 403, b'{"ok": false, "refused": "too large"}', "application/json")
+                return
+            if n:
+                body = await reader.readexactly(n)
+            path = target.split("?", 1)[0]
             if method == "GET" and path in ("/", "/index.html"):
-                await self._send(writer, 200, (STATIC / "index.html").read_bytes(), "text/html; charset=utf-8")
+                page = (STATIC / "index.html").read_bytes().replace(
+                    b"<head>", b'<head>\n<meta name="risha-token" content="' + self.token.encode() + b'">', 1)
+                await self._send(writer, 200, page, "text/html; charset=utf-8")
             elif method == "GET" and path == "/events":
                 await self._sse(writer)
                 return
@@ -202,7 +261,7 @@ class DemoServer:
                 pass
 
     async def _send(self, writer, code: int, data: bytes, ctype: str):
-        reason = {200: "OK", 404: "Not Found"}.get(code, "OK")
+        reason = {200: "OK", 403: "Forbidden", 404: "Not Found"}.get(code, "OK")
         writer.write(f"HTTP/1.1 {code} {reason}\r\nContent-Type: {ctype}\r\nContent-Length: {len(data)}\r\n"
                      f"Cache-Control: no-store\r\nConnection: close\r\n\r\n".encode() + data)
         await writer.drain()

@@ -80,6 +80,13 @@
   "source": "P1"
  },
  {
+  "op": "add",
+  "path": "keel_interface.mechanical.wade_side_access",
+  "new": "Revision C, Wade side of the keel-screw access rule (tested on the Wade envelope model, tools/wade_keel_fix.py): a 9 mm clearance hole in the pelvis deck and the pelvis shroud under each of the four screws; two 10 mm holes in the gait controller board at (+40, +/-8) (about 6.5% of its area); the hip roll servos 1.5 mm further outboard (inner faces at y +/-29.5); the feet's inner edges at y +/-13 (were +/-10) so a straight driver reaches the front pair from the floor with the kit standing",
+  "why": "With the revision B pattern the front columns ran through the Wade knee servos (1253 mm3); with the new pattern only these four small changes are needed on the Wade side.",
+  "source": "P1"
+ },
+ {
   "op": "set",
   "path": "parts[name=boost_18v_and_motor_switch]",
   "old": {
@@ -371,6 +378,36 @@
    "current_cap_A": 0.6
   },
   "why": "The H3 axis rises 1 mm with its servo, to the height of the H2 axis.",
+  "source": "P2"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.neck_head_keepout.envelope_deg.N1",
+  "old": [
+   -48,
+   73
+  ],
+  "new": [
+   -46,
+   73
+  ],
+  "why": "With every envelope limit widened by 2 deg the corner N1 -50 / N2 8 puts the head on the tail or body; raising the N1 floor 2 deg gives the 2 deg margin everywhere.",
+  "source": "P2"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.neck_head_keepout.envelope_deg.N1_plus_N2_max",
+  "old": 110,
+  "new": 106,
+  "why": "With the limits widened by 2 deg the head, pitched down and rolled, meets the body where the neck is folded furthest forward; a sum limit of 106 keeps 2 deg of margin.",
+  "source": "P2"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.neck_head_keepout.summary",
+  "old": "N1 -48 to 73, N2 10 to 60, N1 + N2 at most 110; H1 -148 to 148, H3 -18 to 18, H2 from -28 up to 33 - |H1|/5 - |H3|/2",
+  "new": "N1 -46 to 73, N2 10 to 60, N1 + N2 at most 106; H1 -148 to 148, H3 -18 to 18, H2 from -28 up to 33 - |H1|/5 - |H3|/2",
+  "why": "Summary follows the N1 floor.",
   "source": "P2"
  },
  {

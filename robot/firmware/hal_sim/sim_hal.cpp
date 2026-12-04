@@ -80,11 +80,21 @@ void SimHal::read(Inputs& in) {
   // plant: joints follow their targets while powered (ideal)
   for (unsigned j = 0; j < kJoints; ++j) {
     bool powered = j < 2 ? last_out.neck_rail : (j < 6 ? last_out.small_servo_rail : last_out.motor_enable);
-    if (powered && last_out.torque_on[j] && !inject_stall[j]) pos_cdeg[j] = last_out.target_cdeg[j];
+    if (powered && last_out.torque_on[j] && !inject_stall[j]) {
+      float tgt = last_out.target_cdeg[j];
+      if (j == 0 && tgt > n1_block_cdeg) tgt = n1_block_cdeg;
+      if (j >= 6 && hip_rate_cdps > 0) {  // a hip servo that cannot keep up
+        float step = hip_rate_cdps * dt, d = tgt - pos_cdeg[j];
+        pos_cdeg[j] += d > step ? step : (d < -step ? -step : d);
+      } else {
+        pos_cdeg[j] = tgt;
+      }
+    }
   }
   bool won = glide && last_out.motor_enable && last_out.wheel_torque_on && !(sim_bits & (1u << sim_inputs::WHEEL_LOAD_GONE));
   for (int i = 0; i < 2; ++i) wheel_mm_s[i] = won ? last_out.wheel_mm_s[i] : 0.0f;
   travelled_mm += 0.5f * fabsf(wheel_mm_s[0] + wheel_mm_s[1]) * dt;
+  forward_mm += 0.5f * (wheel_mm_s[0] + wheel_mm_s[1]) * dt;
 
   const bool servo_bus_silent = sim_bits & (1u << sim_inputs::SERVO_BUS_SILENT);
   for (unsigned j = 0; j < kJoints; ++j) {
@@ -99,7 +109,7 @@ void SimHal::read(Inputs& in) {
   const bool wheel_silent = sim_bits & (1u << sim_inputs::WHEEL_BUS_SILENT);
   for (int i = 0; i < 2; ++i) {
     in.wheel_ok[i] = glide && last_out.motor_enable && !wheel_silent && !inject_wheel_silent[i];
-    in.wheel_mm_s[i] = (int16_t)lroundf(wheel_mm_s[i]);
+    in.wheel_mm_s[i] = (int16_t)lroundf(wheel_mm_s[i] * wheel_meas_scale);
   }
   float hip = hip_mean();
   in.imu_ok = !inject_imu_silent;
@@ -109,11 +119,14 @@ void SimHal::read(Inputs& in) {
   in.accel_mg = (sim_bits & (1u << sim_inputs::LOW_ACCELERATION)) ? 0 : 1000;
   // Cliff readings and depth frames arrive every cliff_sample_period_ms (PROTOCOL.md 18, 4a): in
   // every tick whose time since start is a multiple of 10 ms. In between, the last reading stays.
-  const bool sample = (t_ms_ - t0_) % (uint32_t)lim::k_cliff_sample_period_ms == 0 || !sampled_;
+  // (Ticks longer than 5 ms, P-01: a reading is also taken once a sample period has passed.)
+  const uint32_t per = (uint32_t)lim::k_cliff_sample_period_ms;
+  const bool sample = (t_ms_ - t0_) % per == 0 || !sampled_ || t_ms_ - last_sample_ >= per;
+  if (sample) last_sample_ = t_ms_;
   for (int s = 0; s < 4; ++s) {
     int row = s < 2 ? 0 : 1;
     in.cliff_ok[s] = glide && !inject_cliff_silent[s];
-    if (sample && in.cliff_ok[s]) {
+    if (sample && in.cliff_ok[s] && !inject_cliff_stale[s]) {
       if (cliff_mm[s] == 0) {
         const int32_t* t = &lim::k_cliff_trigger_dmm[row * 3];
         int32_t trig = interp3(hip, t[0], t[1], t[2]);
@@ -127,7 +140,7 @@ void SimHal::read(Inputs& in) {
     in.cliff_mm[s] = cliff_reading_[s];
     in.cliff_seq[s] = cliff_seq_[s];
   }
-  if (sample && glide && depth_present) {
+  if (sample && glide && depth_present && !depth_frozen) {
     // A frame whose zones look 50, 100, ... 300 mm ahead and then at depth_floor_mm: every zone reads
     // the range a flat floor gives (plus depth_zone_bias_mm) out to depth_floor_mm, and no return
     // beyond it. 65535 = no floor seen. The bow zones read what the bow cliff sensors read.
@@ -154,7 +167,7 @@ void SimHal::read(Inputs& in) {
     f.bow_floor_mm[0] = (uint16_t)(cliff_reading_[0] + depth_bow_bias_mm);
     f.bow_floor_mm[1] = (uint16_t)(cliff_reading_[1] + depth_bow_bias_mm);
     f.surface_ahead_mm = D;  // the host build does not model the reach (18, 4a)
-    f.surface_reach_err_mm = D == 65535 ? 65535 : 0;
+    f.surface_reach_err_mm = D == 65535 ? 65535 : reach_err_mm;  // reach error modelled (P-11)
   }
   if (!depth_present || !glide) frame_ = DepthFrame();
   in.depth = frame_;

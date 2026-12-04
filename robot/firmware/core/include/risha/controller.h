@@ -19,12 +19,40 @@ constexpr uint8_t kResWheels = 1u << 7;
 constexpr uint8_t kResCore = 0x3F;
 constexpr uint8_t kResNeckHead = 0x1F;  // N1 N2 H1 H2 H3
 
+// Firmware-chosen figures that the spec and protocol do not give (review/mind SPEC_CHANGES_PROPOSED.md,
+// proposals Q1 to Q12). Each is named where it is used; README "Open spec proposals" lists them.
+// Q1: a tick later than kTickMs + kLateTickSlackMs on kLateTicksToFault ticks in a row latches INTERNAL
+// (a 6.5 ms loop gives gaps of 6 and 7 ms on a 1 ms clock, so the slack is 0).
+constexpr uint32_t kLateTickSlackMs = 0;
+constexpr uint16_t kLateTicksToFault = 20;
+// Rate limits, ramps and integrals use the measured time since the last tick, at most this (P-01).
+constexpr uint32_t kMaxStepDtMs = 4 * kTickMs;
+// Q2: the hips must be measured at the sit angle before motors go off; this long after the planned
+// arrival the sit raises SERVO_STALL for the lagging hip and keeps the hips powered (P-02).
+constexpr uint32_t kSitArriveMarginMs = 300;
+// Q3: measured wheel speed further than this from the commanded speed for this long raises WHEEL_BUS (P-04).
+constexpr int32_t kWheelMismatchMmS = 50;
+constexpr uint32_t kWheelMismatchMs = 200;
+// Q4: a cliff sensor that answers but gives no new reading for this long (two sample periods) counts as
+// not answering; R23 then raises CLIFF_SENSOR after servo_silent_fault_ms more (P-14).
+constexpr uint32_t kCliffStaleMs = 2 * (uint32_t)lim::k_cliff_sample_period_ms;
+// Q11 (P-05): a transmit queue that cannot drain into the USB buffer for this long is link loss (R17).
+constexpr uint32_t kTxBlockedLinkLossMs = 100;
+
 struct BuildConfig {
   bool dev_build = false;
   bool host_build = false;
   uint8_t reset_reason = 0;  // enum reset_reason
   uint8_t fw_major = 0, fw_minor = 1, fw_patch = 0;
   uint32_t boot_settle_ms = 50;  // self-test time; must be under boot_max_ms (host build: host_boot_ms)
+  // Q1: late ticks in a row that latch INTERNAL (0: only the protocol's "more than two ticks" rule).
+  uint16_t late_ticks_to_fault = kLateTicksToFault;
+  // Q5 (revision C hook, P-07): the most the cliff back-off may reverse, by the posture when the
+  // cliff was seen: [0] SIT and the owned postures, [1] STAND, [2] TALL. A posture in between takes the
+  // smaller of STAND and TALL. 0 disables the back-off in that posture. Never above cliff_backoff_mm.
+  // Revision B default: cliff_backoff_mm in every posture.
+  uint16_t backoff_mm[3] = {(uint16_t)lim::k_cliff_backoff_mm, (uint16_t)lim::k_cliff_backoff_mm,
+                            (uint16_t)lim::k_cliff_backoff_mm};
 };
 
 // Receives SIM_INPUT payloads (host build only).
@@ -99,6 +127,8 @@ class Controller {
   void transport_closed();
   // Pops one whole frame (with delimiter) from the transmit queue. Returns its length or 0.
   size_t tx_pop(uint8_t* out, size_t max);
+  // Length of the frame tx_pop would return next, or 0 (lets a transport write whole frames only).
+  size_t tx_peek() const;
 
   // ---- observers (tests, host tools)
   uint8_t state() const { return state_; }
@@ -120,6 +150,8 @@ class Controller {
   uint8_t battery_step() const;
   uint8_t body_type() const { return id_.body_type; }
   uint32_t limits_crc() const { return limits_crc_; }
+  uint32_t last_dt_ms() const { return dt_ms_; }
+  float backoff_done_mm() const { return sit_.backoff_done; }
   uint16_t rx_errors() const { return rx_errors_; }
   uint32_t tx_dropped() const { return tx_dropped_; }
   float wheel_cmd(int i) const { return wheel_v_[i]; }
@@ -212,6 +244,9 @@ class Controller {
   bool joints_at_targets(uint8_t jmask) const;
   int32_t motion_a(const Motion& m) const;
   bool hips_powered_ok() const;
+  bool hips_measured_at(int32_t target) const;
+  int hip_lagging() const;  // the hip furthest from its command (6 HL, 7 HR) or -1 if both
+  uint16_t backoff_limit_mm() const;
 
   Hal* hal_ = nullptr;
   SimSink* sim_ = nullptr;
@@ -223,6 +258,10 @@ class Controller {
   bool boot_done_ = false;
   bool first_tick_ = true;
   bool ticked_ = false;  // tick() has run at least once (for the overrun check)
+  uint32_t dt_ms_ = kTickMs;       // measured time since the last tick
+  float dt_ = (float)kTickMs / 1000.0f;   // the same in s, clamped to kMaxStepDtMs (rate limits, ramps)
+  float dti_ = (float)kTickMs / 1000.0f;  // the same in s, clamped to 100 ms (odometry and travel)
+  uint16_t late_ticks_ = 0;
   uint32_t limits_crc_ = 0;
 
   // link
@@ -277,6 +316,11 @@ class Controller {
   uint8_t cliff_cls_[4][2] = {};  // last two readings: 0 under, 1 beyond, 2 no reading ([0] newest)
   uint8_t cliff_n_[4] = {};       // readings seen (up to 2)
   uint8_t cliff_last_mm_[4] = {};
+  uint16_t cliff_age_seq_[4] = {};  // R23 staleness (P-14): last sequence number seen and when
+  uint32_t cliff_age_t_[4] = {};
+  bool cliff_age_valid_[4] = {};
+  uint32_t wheel_mis_since_[2] = {};  // P-04: measured far from commanded since
+  bool wheel_mis_[2] = {};
   // slope (R24)
   bool slope_ = false;
   bool slope_cond_ = false, slope_clear_cond_ = false;
@@ -344,7 +388,10 @@ class Controller {
     uint32_t t = 0;
     int backoff_dir = 0;  // +1 forward, -1 reverse, 0 none
     float backoff_done = 0;
+    uint16_t backoff_max = 0;  // mm, by the posture when the sit started (Q5)
     uint8_t row = 0;
+    uint32_t deadline = 0;     // hips planned at the sit angle + kSitArriveMarginMs (Q2)
+    bool late = false;         // the deadline passed: fault raised, waiting for the measured hips
   } sit_;
   bool neck_rest_ = false, neck_rest_pending_ = false;
   uint8_t neck_rest_mask_ = 0;   // joints the return to rest moves (busy for commands)

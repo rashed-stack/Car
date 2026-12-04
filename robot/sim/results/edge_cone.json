@@ -1,0 +1,178 @@
+{
+ "rows": {
+  "forward_stand_square": {
+   "speed_m_s": 0.2,
+   "pose": "stand",
+   "angle_deg": 0.0,
+   "reverse": false,
+   "rule_mm": 15,
+   "by_half_angle": {
+    "0": {
+     "worst_mm": 23.0,
+     "any_fell": false
+    },
+    "7.5": {
+     "worst_mm": 17.1,
+     "any_fell": false
+    },
+    "12.5": {
+     "worst_mm": 12.5,
+     "any_fell": false
+    }
+   }
+  },
+  "forward_stand_70deg": {
+   "speed_m_s": 0.2,
+   "pose": "stand",
+   "angle_deg": 70.0,
+   "reverse": false,
+   "rule_mm": 15,
+   "by_half_angle": {
+    "0": {
+     "worst_mm": 19.3,
+     "any_fell": false
+    },
+    "7.5": {
+     "worst_mm": 12.8,
+     "any_fell": false
+    },
+    "12.5": {
+     "worst_mm": 8.4,
+     "any_fell": false
+    }
+   }
+  },
+  "depth_fault_stand_square": {
+   "speed_m_s": 0.25,
+   "pose": "stand",
+   "angle_deg": 0.0,
+   "reverse": false,
+   "rule_mm": 10,
+   "by_half_angle": {
+    "0": {
+     "worst_mm": 15.4,
+     "any_fell": false
+    },
+    "7.5": {
+     "worst_mm": 8.9,
+     "any_fell": false
+    },
+    "12.5": {
+     "worst_mm": 4.7,
+     "any_fell": false
+    }
+   }
+  },
+  "forward_stand_85deg": {
+   "speed_m_s": 0.2,
+   "pose": "stand",
+   "angle_deg": 85.0,
+   "reverse": false,
+   "rule_mm": 15,
+   "by_half_angle": {
+    "0": {
+     "worst_mm": 14.0,
+     "any_fell": false
+    },
+    "7.5": {
+     "worst_mm": 7.6,
+     "any_fell": false
+    },
+    "12.5": {
+     "worst_mm": 3.3,
+     "any_fell": false
+    }
+   }
+  },
+  "reverse_stand_square": {
+   "speed_m_s": 0.05,
+   "pose": "stand",
+   "angle_deg": 0.0,
+   "reverse": true,
+   "rule_mm": 10,
+   "by_half_angle": {
+    "0": {
+     "worst_mm": 9.3,
+     "any_fell": false
+    },
+    "7.5": {
+     "worst_mm": 8.8,
+     "any_fell": false
+    },
+    "12.5": {
+     "worst_mm": 6.8,
+     "any_fell": false
+    }
+   }
+  },
+  "reverse_tall_square": {
+   "speed_m_s": 0.05,
+   "pose": "tall",
+   "angle_deg": 0.0,
+   "reverse": true,
+   "rule_mm": 10,
+   "by_half_angle": {
+    "0": {
+     "worst_mm": 5.3,
+     "any_fell": false
+    },
+    "7.5": {
+     "worst_mm": 5.3,
+     "any_fell": false
+    },
+    "12.5": {
+     "worst_mm": 5.0,
+     "any_fell": false
+    }
+   }
+  },
+  "reverse_stand_77.5deg": {
+   "speed_m_s": 0.05,
+   "pose": "stand",
+   "angle_deg": 77.5,
+   "reverse": true,
+   "rule_mm": 10,
+   "by_half_angle": {
+    "0": {
+     "worst_mm": 0.8,
+     "any_fell": false
+    },
+    "7.5": {
+     "worst_mm": -5.0,
+     "any_fell": false
+    },
+    "12.5": {
+     "worst_mm": -9.3,
+     "any_fell": false
+    }
+   }
+  }
+ },
+ "method": "cliff_worst with a placed edge; each cliff sensor a cone of the given half angle, reading the desk while any part of its floor spot is on the desk (0 = a single ray, the model used everywhere else); 12 runs per point",
+ "claims": [
+  {
+   "claim": "Edge margins with a 7.5 deg half-angle sensor cone (15 deg full angle; any part of the spot on the desk reads desk): worst margin less its rule (mm)",
+   "spec": 0.0,
+   "sim": -15.0,
+   "unit": "",
+   "safety": true,
+   "diff": null,
+   "verdict": "disagrees",
+   "reason": "spec gives no beam width (assumption); worst case reverse_stand_77.5deg; under its rule: forward_stand_70deg 12.8 (rule 15), depth_fault_stand_square 8.9 (rule 10), forward_stand_85deg 7.6 (rule 15), reverse_stand_square 8.8 (rule 10), reverse_tall_square 5.3 (rule 10), reverse_stand_77.5deg -5.0 (rule 10)",
+   "direction": "sim>=spec",
+   "tol": 0.0
+  },
+  {
+   "claim": "Edge margins with a 12.5 deg half-angle sensor cone (25 deg full angle; any part of the spot on the desk reads desk): worst margin less its rule (mm)",
+   "spec": 0.0,
+   "sim": -19.3,
+   "unit": "",
+   "safety": true,
+   "diff": null,
+   "verdict": "disagrees",
+   "reason": "spec gives no beam width (assumption); worst case reverse_stand_77.5deg; under its rule: forward_stand_square 12.5 (rule 15), forward_stand_70deg 8.4 (rule 15), depth_fault_stand_square 4.7 (rule 10), forward_stand_85deg 3.3 (rule 15), reverse_stand_square 6.8 (rule 10), reverse_tall_square 5.0 (rule 10), reverse_stand_77.5deg -9.3 (rule 10)",
+   "direction": "sim>=spec",
+   "tol": 0.0
+  }
+ ]
+}

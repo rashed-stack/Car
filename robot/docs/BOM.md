@@ -129,6 +129,7 @@ This plan is our recommendation, derived from the spec's week plan and risk regi
 | Active cooler and 64 GB microSD | 1 | no | With the computer |
 | Raspberry Pi Pico 2 (spine, one spare) | 2 | no | Spine firmware v0 in week 2 |
 | reSpeaker Flex XVF3800 Circular-4 | 1 | yes | Microphones in the head in week 3; price unverified |
+| Wide-angle USB (UVC) camera module | 2 (the parts list prices 1) | yes | Two candidate split camera modules (section 4.3); check the flex length and the field of view before head v1 in week 3 |
 | Single-zone time-of-flight breakouts (cliff) | 4 | no | On the mule in week 2 |
 | Adafruit BNO085 | 1 | no | On the mule in week 2 |
 | Waveshare ESP32-S3 AMOLED 1.43 in | 2 | no | Eye firmware in week 3 |
@@ -144,6 +145,7 @@ This plan is our recommendation, derived from the spec's week plan and risk regi
 | Fasteners and heat-set inserts | 1 | no | Needed from the first print |
 | Wire, USB cable, keel connectors, sleeving | 1 | no | Needed from the mule |
 | Feetech STS3250 samples (leg track) | 4 | yes | Spec plan: four samples ordered before week 1; resellers were out of stock (unverified) |
+| Micro-Fit 3.0 housing and header, one of each (not in the spec parts list; not priced) | 1 | no | Decision 14: check the 3.0 mm pitch on a real housing before the keel plates are cut in week 4 |
 
 ### 4.2 Later orders
 
@@ -151,7 +153,6 @@ This plan is our recommendation, derived from the spec's week plan and risk regi
 |---|---:|---|---|
 | Spine carrier: protoboard, bus buffers, connectors | 1 | Week 1 | Spine firmware v0 in week 2 |
 | Speaker 40 mm 4 ohm 5 W and analog class-D amplifier | 1 | Week 1 | Head v1 in week 3 |
-| Wide-angle USB (UVC) camera module | 1 | Week 1 | Head v1 in week 3 |
 | USB 2.0 hub board | 1 | Week 1 | Head v1 in week 3 |
 | Pololu VL53L8CX carrier | 1 | Week 1 | Depth sensor on the torso, week 4 |
 | RGBW LEDs, copper tape, MPR121 touch breakout | 1 | Week 2 | Head and torso lights |
@@ -169,12 +170,13 @@ This plan is our recommendation, derived from the spec's week plan and risk regi
 | Pads, felt, knit sleeve, two smoked domes, grip inserts | 1 | Week 6 | Looks-like shell in week 10 |
 | Filler, primer, paint | 1 | Week 6 | Paint in week 10 |
 | Rest of the Wade kit (section 2) | | Week 4-5 | One leg and the rig are printed in week 6 |
+| Drive for the neck-cable flex rig: a spare servo or small geared motor with a cycle counter (not in the spec parts list; not priced) | 1 | Week 2 | The flex rig starts in week 3 (20,000 cycles through +/-150 degrees) |
 
 ### 4.3 Long-lead items
 
 - **Camera**: revision B needs a *split* camera module: a small sensor-and-lens head (about 10 x 10 x 10 mm) on a flex cable to a separate USB bridge board (about 32 x 32 mm), because a one-piece board does not fit inside the head. No listing has been chosen; the price line is the revision A estimate (unverified). Order two candidates in week 0 and check the flex length and the field of view (assumed 80 x 60 degrees).
 - **Bill tip cap**: revision B adds a soft silicone cap (Shore 30A, 4 mm) bonded to the bill tip so the knock stays under its impact limit. It is not a separate line in the parts list; buy a small kit of Shore 30A casting silicone with the paint (estimate, not priced in the spec).
-- **Hub motors**: every figure is unverified and the whole Glide body depends on the week-1 bench. Listings (brief 06) look better than the spec on torque and worse on noise. The spec now carries the listed mass, 260 g each.
+- **Hub motors**: every figure is unverified and the whole Glide body depends on the week-1 bench. Listings (brief 06) look better than the spec on torque and worse on noise. The spec now carries the listed mass, 260 g each. No source gives its price: the USD 40 each is from memory (unverified) and brief 06 has none, so ask for a written quote with the week-0 order.
 - **STS3250 leg servos**: resellers were out of stock (unverified). Without samples the leg rig (gate L1, week 8) cannot run.
 - **Small head servos (XL330-M288-T)**: sold out at the maker's US store when checked (brief 06).
 - **Robot computer**: brief 06 reports three memory-driven price rises in 2026. The spec lists USD 155; listings give USD 175 (most reports) or USD 130 (one table).

@@ -170,9 +170,15 @@ void Controller::clear_faults(uint16_t named, uint16_t* still) {
         }
         break;
       }
-      case faults::WHEEL_BUS: ok = !out_.motor_enable || (in_.wheel_ok[0] && in_.wheel_ok[1]); break;
+      case faults::WHEEL_BUS: ok = !out_.motor_enable || (in_.wheel_ok[0] && in_.wheel_ok[1] && !wheel_mis_[0] && !wheel_mis_[1]); break;
       case faults::IMU: ok = in_.imu_ok; break;
-      case faults::CLIFF_SENSOR: ok = !glide || (in_.cliff_ok[0] && in_.cliff_ok[1] && in_.cliff_ok[2] && in_.cliff_ok[3]); break;
+      case faults::CLIFF_SENSOR: {
+        ok = true;
+        if (glide)
+          for (int s4 = 0; s4 < 4; ++s4)
+            if (!in_.cliff_ok[s4] || !cliff_age_valid_[s4] || now_ - cliff_age_t_[s4] >= kCliffStaleMs) ok = false;
+        break;
+      }
       case faults::BATTERY_CRITICAL:
         ok = in_.battery_mV > (uint16_t)lim::k_battery_sit_mV || in_.dock_power;
         break;
@@ -210,13 +216,27 @@ void Controller::safety_step_early() {
   // FAULT_RAISED `b` is the joint only when exactly one joint is concerned (I-7): collect first.
   uint8_t servo_new = 0;
   bool wheel_new = false, imu_new = false, cliff_new = false;
+  // P-14 (Q4): a cliff sensor that answers but whose reading number has not moved for kCliffStaleMs
+  // is treated as silent. Readings come every cliff_sample_period_ms (10 ms); without this a sensor
+  // stuck on its last "floor" reading would be trusted for ever.
+  bool cliff_stale[4] = {};
+  for (int s4 = 0; s4 < 4; ++s4) {
+    if (!in_.cliff_ok[s4]) { cliff_age_valid_[s4] = false; continue; }
+    if (!cliff_age_valid_[s4] || in_.cliff_seq[s4] != cliff_age_seq_[s4]) {
+      cliff_age_valid_[s4] = true;
+      cliff_age_seq_[s4] = in_.cliff_seq[s4];
+      cliff_age_t_[s4] = now_;
+    }
+    cliff_stale[s4] = now_ - cliff_age_t_[s4] >= kCliffStaleMs;
+  }
   for (unsigned k = 0; k < 15; ++k) {
     bool should, ok;
     if (k < 8) {
-      // Core servos: 50 ms without an answer while the rail is on (14.1), with no power-up grace
-      // (revision A waited 500 ms; scn_i7_servo_bus_silent_whole_bus needs the fault 50 ms after the
-      // bus goes quiet, 350 ms after boot). SPEC_ISSUES B-11: the bench must show the servos answer
-      // within 50 ms of the rail switching on.
+      // Core servos (N1..T1): 50 ms without an answer while the rail is on (14.1), with no power-up
+      // grace (revision A waited 500 ms; scn_i7_servo_bus_silent_whole_bus needs the fault 50 ms after
+      // the bus goes quiet, 350 ms after boot). SPEC_ISSUES B-11: the bench must show the servos answer
+      // within 50 ms of the rail switching on. The hip servos and the hub motors (below) keep a 500 ms
+      // grace after MOTOR_ENABLE goes high (SPEC_ISSUES B-16, proposal Q12; test fix_p08_r23_hub_silent_and_hip_grace).
       if (k < 6) should = out_.neck_rail;
       else should = glide && out_.motor_enable && now_ - me_on_since_ > 500;
       ok = in_.servo_ok[k];
@@ -228,7 +248,7 @@ void Controller::safety_step_early() {
       ok = in_.imu_ok;
     } else {
       should = glide;
-      ok = in_.cliff_ok[k - 11];
+      ok = in_.cliff_ok[k - 11] && !cliff_stale[k - 11];
     }
     if (!should || ok) { silent_[k] = false; continue; }
     if (!silent_[k]) { silent_[k] = true; silent_since_[k] = now_; }
@@ -248,6 +268,21 @@ void Controller::safety_step_early() {
   if (wheel_new) raise_fault(faults::WHEEL_BUS, -1);
   if (imu_new) raise_fault(faults::IMU, -1);
   if (cliff_new) raise_fault(faults::CLIFF_SENSOR, -1);
+  // P-04 (Q3): each hub motor's measured speed against the speed it was commanded last tick (what it
+  // has been driving at since). Further apart than kWheelMismatchMmS for kWheelMismatchMs: WHEEL_BUS.
+  // Catches stuck or mis-scaled encoders, a wrong hub frame and a wheel that does not follow.
+  {
+    bool mis_new = false;
+    for (int i = 0; i < 2; ++i) {
+      const bool on = glide && out_.motor_enable && out_.wheel_torque_on && in_.wheel_ok[i] && !held_;
+      const float e = (float)in_.wheel_mm_s[i] - prev_wheel_out_[i];
+      const bool far = on && (e > (float)kWheelMismatchMmS || e < -(float)kWheelMismatchMmS);
+      if (!far) { wheel_mis_[i] = false; continue; }
+      if (!wheel_mis_[i]) { wheel_mis_[i] = true; wheel_mis_since_[i] = now_; }
+      if (now_ - wheel_mis_since_[i] >= kWheelMismatchMs) mis_new = true;
+    }
+    if (mis_new) raise_fault(faults::WHEEL_BUS, -1);
+  }
   // R4: stall
   uint8_t stall_new = 0;
   for (unsigned j = 0; j < kJoints; ++j) {

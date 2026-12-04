@@ -23,7 +23,7 @@ Risha is a small duck-like companion with Claude running inside it. It sits besi
 | | Security patrols |
 | | Anyone who wants a walking robot on day one |
 
-**Positioning.** A household object for adults. The box is marked 14+, and the account holder is 18 or older. No toy channels, no child profiles, no children's content. It is still built to toy-grade pinch, small-part and battery-door rules, because children will be in the room.
+**Positioning.** A household object for adults. The box is marked 14+, and the account holder is 18 or older. No toy channels, no child profiles, no children's content. It is still meant to meet toy-grade pinch, small-part and battery-door rules, because children will be in the room; [SAFETY_AND_COMPLIANCE.md](SAFETY_AND_COMPLIANCE.md) section A10 lists the borrowed limits, none yet checked.
 
 ## 3. Promises, each with its test
 
@@ -31,8 +31,8 @@ Risha is a small duck-like companion with Claude running inside it. It sits besi
 |---|---|---|---|
 | P1 | It talks back quickly | End of speech to first spoken word: median at or under 1,350 ms, 95th percentile at or under 2,200 ms, over 200 turns (targets are estimates) | Week 11 |
 | P2 | It never falls off a desk | Zero falls in at least 400 edge approaches (square, 30, 60, 80 degrees, edge-parallel, reversing, turning, three speeds) | Week 7, gate G1 |
-| P3 | It parks and charges itself | At least 95% docking over 50 unattended sit, stand, glide 1 m, turn, dock cycles | Week 8, gate G1 |
-| P4 | It lasts a working day between charges | Mixed-use runtime of at least 4 h on one pack (spec estimate 4.3 h) | Week 8, gate G1 |
+| P3 | It parks and charges itself | At least 95% docking over 50 unattended sit, stand, glide 1 m, turn, dock cycles. "Unattended" means nobody touches or helps the robot; a person stays in the room, because the hand-built prototype pack is never left charging unattended | Week 8, gate G1 |
+| P4 | It runs about 4 hours of mixed use, then docks itself to recharge | Mixed-use runtime of at least 4 h on one pack (spec estimate 4.3 h; 2.4 h if it moves all the time) | Week 8, gate G1 |
 | P5 | It stops when the brain or the network fails | Brain or Wi-Fi killed while gliding: it stops and sits within 1.5 s, eyes still alive | Week 9 safety week |
 | P6 | Privacy is physical | Crest flat: microphone and camera disappear from the computer's USB device list, amber light on; crest half: camera gone. Checked with a meter and the device list | Week 9 |
 | P7 | It asks before acting for you | Anything that sends, deletes or shares needs a spoken yes or a crown touch from an unlocked owner. It never moves money | Week 9 limit sweep |
@@ -41,6 +41,8 @@ Risha is a small duck-like companion with Claude running inside it. It sits besi
 | P10 | You can read everything it remembers | Memory is plain text files on the robot. The owner can list, open, edit or say "forget that" | Week 5 |
 | P11 | It is quiet enough to talk over | Barge-in works with head servos moving, or the fallback is chosen | Week 4 |
 | P12 | Its touch is gentle | Contact forces measured at bill, elbow, clutch, wheel arch and under a pad, against the spec table (knock at most 8 N held and 12 N at impact; see [SAFETY_AND_COMPLIANCE.md](SAFETY_AND_COMPLIANCE.md)) | Week 9 |
+
+**Where revision B does not yet keep these promises, in the model.** P2: reversing near a desk edge in the tall pose or at a slant breaks the 10 mm edge-gap rule (nothing fell, but a wheel centre went past the edge). P12: a knock on a desk 10 mm higher than the sensor thinks breaks the 12 N impact limit. Revision C of the spec is being designed to fix both (decision 20 in [FOUNDER_DECISIONS.md](FOUNDER_DECISIONS.md); figures in [SAFETY_AND_COMPLIANCE.md](SAFETY_AND_COMPLIANCE.md) section A6b). Until then, these two promises are not met on paper, let alone on hardware.
 
 ## 4. Day one against later
 
@@ -143,7 +145,7 @@ The prototype is accepted at demo day (M5) when all of these are measured and lo
 1. G0: hub motor at 18 V meets 0.10 N-m continuous, 0.25 N-m for 2 s, 120 rpm, 35 dBA, or the fallback is declared. Revision B adds: mass at most 260 g, a run without the 18 V boost at 9.0, 10.8 and 12.6 V, and a noise test at 1 m while gliding at 0.20 m/s.
 2. M1: head centre of mass within 20 mm of the pitch axis; it answers questions and looks at the speaker.
 3. M2: seated companion in both modes: voice, body tools, memory, three skills, crest lever, offline mode.
-4. M3 / G1: 50 unattended cycles with at least 95% docking; zero falls in the edge programme; thresholds measured; servo cases under 55 C in a two-hour soak; mixed-use runtime at least 4 h. Revision B adds the measured time from desk edge to brake (assumed 45 ms) and the floor friction behind the slope rule.
+4. M3 / G1: 50 unattended cycles (no one touches the robot; a person stays in the room) with at least 95% docking; zero falls in the edge programme; thresholds measured; servo cases under 55 C in a two-hour soak; mixed-use runtime at least 4 h. Revision B adds the measured time from desk edge to brake (assumed 45 ms) and the floor friction behind the slope rule.
 5. M4: every row of the safety table demonstrated by fault injection and logged; contact forces measured, including the knock's held force (limit 8 N) and impact (limit 12 N) on a force plate.
 6. P1 latency measured over 200 turns; memory use after 8-hour sessions; real cost per day from the usage log.
 7. Six demonstrations filmed on the wheeled robot ([WEEK_12_FILM.md](WEEK_12_FILM.md)); a one-page sheet of measured figures, saying what is proven and what is deferred.

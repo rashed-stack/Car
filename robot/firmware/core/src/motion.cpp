@@ -10,7 +10,6 @@ using namespace msg;
 
 namespace {
 inline bool expired(uint32_t now, uint32_t end) { return (int32_t)(now - end) >= 0; }
-constexpr float kDt = (float)kTickMs / 1000.0f;
 constexpr float kTrack = (float)lim::k_track_um / 1000.0f;   // mm
 constexpr float kRadius = (float)lim::k_wheel_radius_um / 1000.0f;
 constexpr float kArm = (float)lim::k_swing_arm_um / 1000.0f;
@@ -250,17 +249,47 @@ bool Controller::hips_powered_ok() const {
   return in_.servo_ok[HL] && in_.servo_ok[HR] && in_.wheel_ok[0] && in_.wheel_ok[1];
 }
 
+// P-02: the hips as measured, both answering and both within hip_pose_tolerance of the target.
+bool Controller::hips_measured_at(int32_t target) const {
+  const float tol = (float)lim::k_hip_pose_tolerance_cdeg;
+  for (int j = HL; j <= HR; ++j)
+    if (!in_.servo_ok[j] || fabsf_((float)in_.servo_pos_cdeg[j] - (float)target) > tol) return false;
+  return true;
+}
+
+int Controller::hip_lagging() const {
+  float e[2];
+  for (int k = 0; k < 2; ++k) e[k] = in_.servo_ok[HL + k] ? fabsf_((float)in_.servo_pos_cdeg[HL + k] - cmd_[HL + k]) : 1e9f;
+  const float tol = (float)lim::k_hip_pose_tolerance_cdeg;
+  bool l = e[0] > tol, r = e[1] > tol;
+  return l && !r ? HL : (r && !l ? HR : -1);
+}
+
+// Q5 (P-07): the back-off allowance for the posture the robot is in when the cliff is seen.
+uint16_t Controller::backoff_limit_mm() const {
+  const uint16_t* b = cfg_.backoff_mm;
+  uint16_t v;
+  switch (posture_) {
+    case posture::SIT: case posture::TUCK: case posture::PREEN_LEFT: case posture::PREEN_RIGHT: v = b[0]; break;
+    case posture::STAND: v = b[1]; break;
+    case posture::TALL: v = b[2]; break;
+    default: v = b[1] < b[2] ? b[1] : b[2]; break;
+  }
+  return v > (uint16_t)lim::k_cliff_backoff_mm ? (uint16_t)lim::k_cliff_backoff_mm : v;
+}
+
 void Controller::step_joints() {
   float new_hip = cmd_[HL];
   for (int j = 0; j < (int)kJoints; ++j) {
     if (!has_cmd_[j]) { cmd_[j] = in_.servo_pos_cdeg[j]; has_cmd_[j] = true; }
     if (held_) { seg_active_[j] = false; continue; }  // R14: no joint is driven anywhere
     float desired = cmd_[j];
+    bool seg_over = false;
     if (seg_active_[j]) {
       uint32_t el = now_ - seg_t0_[j];
       if (el >= seg_dur_[j]) {
         desired = seg_to_[j];
-        seg_active_[j] = false;
+        seg_over = true;
       } else {
         desired = seg_from_[j] + (seg_to_[j] - seg_from_[j]) * ((float)el / (float)seg_dur_[j]);
       }
@@ -270,11 +299,14 @@ void Controller::step_joints() {
     // else the cap in force. Never above the table cap (R2).
     const float table = (float)lim::kJoints[j].speed_cap_dps * 100.0f;
     float cap = seg_rate_[j] > 0 ? minf(seg_rate_[j], table) : joint_cap_cdps(j);
-    float step = cap * kDt;
+    float step = cap * dt_;
     float d = clampf(desired - cmd_[j], -step, step);
     cmd_[j] = soft_clamp(j, cmd_[j] + d);
+    // P-01: a segment ends when the rate-limited command has arrived at its end, not when the clock
+    // says it should have (a late tick must not leave the joint short of its target for ever).
+    if (seg_over && fabsf_(cmd_[j] - seg_to_[j]) < 0.5f) seg_active_[j] = false;
   }
-  hip_vel_ = (cmd_[HL] - new_hip) / kDt;
+  hip_vel_ = (cmd_[HL] - new_hip) / dt_;
 }
 
 // Per-tick envelope guard (PROTOCOL.md 8.12): if the commanded N1..H3 point has left the envelope,
@@ -347,7 +379,7 @@ bool Controller::path_step(NeckPath& p) {
 void Controller::ramp_wheels(float tv, float td, float accel) {
   float dv = tv - v_c_, dd = td - w_c_;
   float tot = fabsf_(dv) + fabsf_(dd);
-  float lim_ = accel * kDt;
+  float lim_ = accel * dt_;
   if (tot > lim_) {
     float k = lim_ / tot;
     dv *= k;
@@ -366,15 +398,19 @@ void Controller::step_wheels() {
   {
     float v = 0.5f * (in_.wheel_mm_s[0] + in_.wheel_mm_s[1]);
     float w = (in_.wheel_mm_s[1] - in_.wheel_mm_s[0]) / kTrack;
+    // P-04: R7 counts the larger of the measured and the commanded travel, so encoders that read low
+    // (stuck, wrong scale) cannot stretch a velocity run past the cap. The commanded speed of the
+    // interval just ended is the last output.
+    const float v_cmd = 0.5f * (prev_wheel_out_[0] + prev_wheel_out_[1]);
     if (!comp_out_) {
-      odom_h_ += w * kDt;
-      odom_x_ += v * cosf(odom_h_) * kDt;
-      odom_y_ += v * sinf(odom_h_) * kDt;
+      odom_h_ += w * dti_;
+      odom_x_ += v * cosf(odom_h_) * dti_;
+      odom_y_ += v * sinf(odom_h_) * dti_;
       for (auto& m : mot_)
         if (m.used && (m.type == MotionType::WheelMove || m.type == MotionType::WheelVel)) {
-          m.meas_dist += v * kDt;
-          m.meas_heading += w * kDt;
-          m.path += fabsf_(v) * kDt;
+          m.meas_dist += v * dti_;
+          m.meas_heading += w * dti_;
+          m.path += maxf(fabsf_(v), fabsf_(v_cmd)) * dti_;
         }
     }
   }
@@ -385,7 +421,7 @@ void Controller::step_wheels() {
     float a = brake_r;
     if (wmode_ == WheelMode::Brake && stop_kind_ == StopKind::Planned) {
       // the deceleration rises in a straight line from 0 to the brake rate over planned_stop_ramp_ms
-      float el = (float)(now_ - stop_t0_ + kTickMs);
+      float el = (float)(now_ - stop_t0_ + dt_ms_);
       float k = el / (float)lim::k_planned_stop_ramp_ms;
       a = brake_r * (k > 1.0f ? 1.0f : k);
     } else if (wmode_ == WheelMode::Brake && stop_kind_ == StopKind::Slowing) {
@@ -593,6 +629,7 @@ void Controller::start_knock(const Knock& c, uint8_t seq) {
   owned_path_ = 0xFE;
 }
 
+#if defined(RISHA_WITH_DEV_HIP) && RISHA_WITH_DEV_HIP  // P-15: development images only
 uint16_t Controller::start_dev_hip(const DevHipMove& c, uint8_t seq) {
   uint16_t det = 0;
   int32_t tl = c.left_cdeg, tr = c.right_cdeg;
@@ -624,6 +661,7 @@ uint16_t Controller::start_dev_hip(const DevHipMove& c, uint8_t seq) {
   owner_[6] = owner_[7] = (int8_t)mi;
   return det;
 }
+#endif
 
 // ------------------------------------------------------------------ reflex sequences
 
@@ -636,7 +674,8 @@ void Controller::start_reflex_sit(bool backoff_allowed, int dir) {
   sit_.running = true;
   sit_.phase = 0;
   sit_.t = now_;
-  sit_.backoff_dir = backoff_allowed ? dir : 0;
+  sit_.backoff_max = backoff_allowed ? backoff_limit_mm() : 0;
+  sit_.backoff_dir = backoff_allowed && sit_.backoff_max > 0 ? dir : 0;
   sit_.row = dir > 0 ? 1 : 0;  // a forward back-off means the stern row triggered
   if (wmode_ == WheelMode::Backoff) wmode_ = WheelMode::Brake;
   brake(StopKind::Emergency);  // 13.1 step 1: an emergency stop
@@ -680,16 +719,18 @@ void Controller::step_reflex_sit() {
         sit_.backoff_done = 0;
       }
       break;
-    case 1: {  // back off, at most cliff_backoff_mm, stop early on floor again or the other row
+    case 1: {  // back off, at most backoff_max (Q5), stop early on floor again or the other row
       wmode_ = WheelMode::Backoff;
-      float rem = (float)lim::k_cliff_backoff_mm - sit_.backoff_done;
+      float rem = (float)sit_.backoff_max - sit_.backoff_done;
       uint8_t trig_row = sit_.backoff_dir < 0 ? 1 : 2;  // reversing: the bow row triggered
       uint8_t other = trig_row == 1 ? 2 : 1;
       if (!(cliff_row_bits_ & trig_row) || (cliff_row_bits_ & other)) rem = 0;
       float cur = fabsf_(v_c_);
-      float nx = trap_next(cur, (float)lim::k_wheel_speed_rev_mm_s, accel, (float)lim::k_wheel_brake_mm_s2, rem, kDt);
+      // P-17: the reverse cap in force (halved at thermal SLOW), the same cap output_guard applies.
+      const float vcap = sit_.backoff_dir < 0 ? wheel_v_cap_rev() : minf(wheel_v_cap_rev(), wheel_v_cap_fwd());
+      float nx = trap_next(cur, vcap, accel, (float)lim::k_wheel_brake_mm_s2, rem, dt_);
       ramp_wheels((float)sit_.backoff_dir * nx, 0, rem <= 0 ? (float)lim::k_wheel_brake_mm_s2 : accel);
-      sit_.backoff_done += fabsf_(v_c_) * kDt;
+      sit_.backoff_done += fabsf_(v_c_) * dt_;
       if (rem <= 0 && v_c_ == 0) { sit_.phase = 2; wmode_ = WheelMode::Idle; }
       break;
     }
@@ -697,12 +738,28 @@ void Controller::step_reflex_sit() {
       wmode_ = WheelMode::Idle;
       int32_t t[kJoints] = {};
       t[HL] = t[HR] = lim::k_hip_sit_cdeg;
-      plan_joints(kJHips, t, 0, true, (float)lim::k_hip_reflex_sit_dps * 100.0f);
+      float T = plan_joints(kJHips, t, 0, true, (float)lim::k_hip_reflex_sit_dps * 100.0f);
+      sit_.deadline = now_ + (uint32_t)T + kSitArriveMarginMs;
+      sit_.late = false;
       sit_.phase = 3;
       break;
     }
     case 3:
-      if (hips_at(lim::k_hip_sit_cdeg)) { sit_.phase = 4; sit_.t = now_; }
+      // P-02: seated only when the hips are measured at the sit angle, not when the command is there.
+      // Past the deadline: SERVO_STALL for the lagging hip (once), and the hips stay powered and
+      // commanded to sit; MOTOR_ENABLE goes low only once they arrive. If a hip servo does not answer
+      // the hips cannot be measured: then, past the deadline, the command is all there is to go by.
+      if (hips_at(lim::k_hip_sit_cdeg)) {
+        const bool measurable = in_.servo_ok[HL] && in_.servo_ok[HR];
+        const bool past = expired(now_, sit_.deadline);
+        if (hips_measured_at(lim::k_hip_sit_cdeg) || (past && !measurable)) {
+          sit_.phase = 4;
+          sit_.t = now_;
+        } else if (past && !sit_.late) {
+          sit_.late = true;
+          raise_fault(faults::SERVO_STALL, hip_lagging());
+        }
+      }
       break;
     case 4:
       if (now_ - sit_.t >= (uint32_t)lim::k_motor_enable_off_after_sit_ms) {
@@ -756,6 +813,14 @@ void Controller::step_motion(int mi) {
       if (m.phase == kPhPower) {
         me_cmd_ = true;
         if (out_.motor_enable && hips_powered_ok()) {
+          // P-13 (Q6): the hips wait until the wheels are at rest. A posture that takes the wheels
+          // over from a drive has started a planned stop (take_over, SUPERSEDED); raising the hips
+          // while still rolling at up to 250 mm/s moves the body's centre of mass at speed.
+          if (v_c_ != 0 || w_c_ != 0) {
+            if (wmode_ != WheelMode::Brake) brake(StopKind::Planned);
+            m.phase_t = now_;
+            break;
+          }
           m.phase = kPhMove;
           int32_t t[kJoints] = {};
           if (m.type == MotionType::Posture) {
@@ -799,10 +864,23 @@ void Controller::step_motion(int mi) {
           t[HL] = t[HR] = lim::k_hip_sit_cdeg;
           float rate = (float)lim::k_hip_pose_rate_cdps;
           if (thermal_step_ >= thermal_step::SLOW) rate *= (float)lim::k_thermal_slow_pct / 100.0f;
-          plan_joints(kJHips, t, 0, true, rate);
+          float T = plan_joints(kJHips, t, 0, true, rate);
+          m.t_end = now_ + (uint32_t)T + kSitArriveMarginMs;
         }
       } else if (m.phase == kPhSitHips) {
-        if (hips_at(lim::k_hip_sit_cdeg)) { m.phase = kPhSitMe; m.phase_t = now_; }
+        // P-02, as in the reflex sit: the measured hips decide. Past the deadline SERVO_STALL ends this
+        // motion and the reflex sit takes over (it waits for the measured hips the same way).
+        if (hips_at(lim::k_hip_sit_cdeg)) {
+          const bool measurable = in_.servo_ok[HL] && in_.servo_ok[HR];
+          const bool past = expired(now_, m.t_end);
+          if (hips_measured_at(lim::k_hip_sit_cdeg) || (past && !measurable)) {
+            m.phase = kPhSitMe;
+            m.phase_t = now_;
+          } else if (past) {
+            raise_fault(faults::SERVO_STALL, hip_lagging());
+            break;  // the fault ended this motion
+          }
+        }
       } else if (m.phase == kPhSitMe) {
         if (now_ - m.phase_t >= (uint32_t)lim::k_motor_enable_off_after_sit_ms) {
           me_cmd_ = false;
@@ -836,24 +914,24 @@ void Controller::step_motion(int mi) {
         if (w_c_ * (float)m.turn_sign < 0) { ramp_wheels(0, 0, brake_r); break; }
         float ycap = yaw_rim_cap(minf(m.yaw_cap_req, wheel_yaw_cap_dps()));
         float cur = fabsf_(w_c_);
-        float nx = trap_next(cur, ycap, accel, brake_r, m.turn_total - m.s_done, kDt);
+        float nx = trap_next(cur, ycap, accel, brake_r, m.turn_total - m.s_done, dt_);
         w_c_ = (float)m.turn_sign * nx;
         v_c_ = 0;
-        m.s_done += nx * kDt;
+        m.s_done += nx * dt_;
         if (m.s_done >= m.turn_total && nx == 0) { m.phase = 1; m.s_done = 0; }
       } else if (m.phase == 1) {  // straight
         // As above: a turn still running is braked out, a run the other way is stopped first.
         if (v_c_ * (float)m.dist_sign < 0) { ramp_wheels(0, w_c_, brake_r); break; }
         if (w_c_ != 0) {  // hold the straight speed (and count it) until the turn has stopped
           ramp_wheels(v_c_, 0, brake_r);
-          m.s_done += fabsf_(v_c_) * kDt;
+          m.s_done += fabsf_(v_c_) * dt_;
           break;
         }
         float vcap = minf(m.v_cap_req, m.dist_sign < 0 ? wheel_v_cap_rev() : wheel_v_cap_fwd());
         float cur = fabsf_(v_c_);
-        float nx = trap_next(cur, vcap, accel, brake_r, m.dist_total - m.s_done, kDt);
+        float nx = trap_next(cur, vcap, accel, brake_r, m.dist_total - m.s_done, dt_);
         v_c_ = (float)m.dist_sign * nx;
-        m.s_done += nx * kDt;
+        m.s_done += nx * dt_;
         if (m.s_done >= m.dist_total && nx == 0) {
           m.phase = 2;
           wmode_ = WheelMode::Idle;
@@ -869,7 +947,7 @@ void Controller::step_motion(int mi) {
         // I-4: start slowing when the path plus the distance needed to stop at wheel_accel reaches the
         // cap (with two ticks of margin for the discrete steps), so the robot rests at or under it.
         float v = fabsf_(v_c_);
-        if (m.path + v * v / (2.0f * accel) + 2.0f * v * kDt >= cap_mm) m.capping = true;
+        if (m.path + v * v / (2.0f * accel) + 2.0f * v * dt_ >= cap_mm) m.capping = true;
       }
       if (m.capping) {
         ramp_wheels(0, 0, accel);
@@ -1022,13 +1100,14 @@ void Controller::output_guard() {
   float l = wheel_v_[0], r = wheel_v_[1];
   if (!won) { l = r = 0; v_c_ = w_c_ = 0; }
   float v = 0.5f * (l + r), d = 0.5f * (r - l);
-  v = clampf(v, -(float)lim::k_wheel_speed_rev_mm_s, (float)lim::k_wheel_speed_fwd_confirmed_mm_s);
-  float dmax = yaw_rim_cap((float)lim::k_yaw_rate_dps);
+  // P-17: the caps in force now (floor confirmation, thermal step), not the loosest table values.
+  v = clampf(v, -wheel_v_cap_rev(), wheel_v_cap_fwd());
+  float dmax = yaw_rim_cap(wheel_yaw_cap_dps());
   d = clampf(d, -dmax, dmax);
   l = v - d;
   r = v + d;
   if (won) {
-    float step = (float)lim::k_wheel_brake_mm_s2 * kDt;
+    float step = (float)lim::k_wheel_brake_mm_s2 * dt_;
     l = clampf(l, prev_wheel_out_[0] - step, prev_wheel_out_[0] + step);
     r = clampf(r, prev_wheel_out_[1] - step, prev_wheel_out_[1] + step);
   }

@@ -1860,11 +1860,18 @@ class VirtualMCU:
                 self.set_motor_enable(True)
                 if self.motor_enable and self.now - self.motor_enable_since >= self.motor_settle_ms \
                         and not self.bus_silent():
-                    mo.phase = PH_MOVE
-                    if mo.kind == POSTURE_M:
+                    if self.v_c != 0.0 or self.d_c != 0.0:
+                        # firmware P-13 (proposal Q6): the hips wait until the wheels are at rest; a
+                        # posture that took the wheels over brakes (planned stop) first
+                        if self.wmode != "brake":
+                            self.brake(PLANNED)
+                        mo.phase_t = self.now
+                    elif mo.kind == POSTURE_M:
+                        mo.phase = PH_MOVE
                         rate = self.S["hip_pose_rate_cdps"] * self.slow_factor()
                         self.plan_joints({6: mo.hip_target, 7: mo.hip_target}, 0, rate)
                     else:
+                        mo.phase = PH_MOVE
                         tl, tr, dur = mo.dev_targets
                         self.plan_joints({6: tl, 7: tr}, dur)
                 elif self.now - mo.phase_t > 500:
@@ -2037,7 +2044,9 @@ class VirtualMCU:
             trig, other = (1, 2) if rs.backoff_dir < 0 else (2, 1)
             if not self.cliff_rows & trig or self.cliff_rows & other:
                 rem = 0.0
-            nx = _trap_next(abs(self.v_c), float(self.M["wheel_speed_rev_mm_s"]), accel, brake_r, rem, self.dt)
+            # firmware P-17: the reverse cap in force (halved at thermal SLOW), as the output guard
+            vcap = self.speed_cap(-1.0) if rs.backoff_dir < 0 else min(self.speed_cap(-1.0), self.speed_cap(1.0))
+            nx = _trap_next(abs(self.v_c), vcap, accel, brake_r, rem, self.dt)
             self.ramp_wheels(rs.backoff_dir * nx, 0.0, brake_r if rem <= 0 else accel)
             rs.moved += abs(self.v_c) * self.dt
             if rem <= 0 and self.v_c == 0.0:

@@ -90,96 +90,139 @@
    "spec": 7.01,
    "sim": 6.882805703168324,
    "unit": "",
+   "safety": false,
    "diff": -0.01814469284332039,
    "verdict": "agrees",
-   "reason": ""
+   "reason": "",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "Tall pitch (deg)",
    "spec": 12.76,
    "sim": 12.662568738538692,
    "unit": "",
+   "safety": false,
    "diff": -0.007635678797908149,
    "verdict": "agrees",
-   "reason": ""
+   "reason": "",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "Hip static torque standing (N-m)",
    "spec": 0.261,
    "sim": 0.22931110917606645,
    "unit": "",
+   "safety": false,
    "diff": -0.12141337480434312,
    "verdict": "agrees",
-   "reason": "revision B formula: (contact load - hub motor weight) x lever - arm weight x lever / 2"
+   "reason": "revision B formula: (contact load - hub motor weight) x lever - arm weight x lever / 2",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "Wheel contact load standing, per wheel (N)",
    "spec": 8.12,
    "sim": 8.125945598793162,
    "unit": "",
+   "safety": false,
    "diff": 0.0007322166001432443,
    "verdict": "agrees",
-   "reason": ""
+   "reason": "",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "Hip peak output torque, sit-stand-tall-sit at the 60 deg/s hip cap, hard-cap mass (N-m)",
    "spec": 0.87,
    "sim": 0.8665372210837852,
    "unit": "",
+   "safety": false,
    "diff": -0.003980205650821639,
    "verdict": "agrees",
-   "reason": ""
+   "reason": "",
+   "direction": "sim<=spec",
+   "tol": 0.15
   },
   {
    "claim": "Hip peak command at the 60 deg/s cap, hard-cap mass, vs the 60% cap at 9.6 V (N-m)",
    "spec": 1.4112,
    "sim": 1.258336693777832,
    "unit": "",
+   "safety": false,
    "diff": -0.10832150384223925,
    "verdict": "agrees",
-   "reason": "the command includes the motor's speed-dependent drag; at 90 deg/s it is 1.71 N-m (revision A cap)"
+   "reason": "the command includes the motor's speed-dependent drag; at 90 deg/s it is 1.71 N-m (revision A cap)",
+   "direction": "sim<=spec",
+   "tol": 0.15
   },
   {
    "claim": "Reflex sit from tall at 45 deg/s (s)",
-   "spec": null,
+   "spec": 0.958,
    "sim": 0.963000000000144,
    "unit": "",
-   "diff": null,
-   "verdict": "not comparable",
-   "reason": "input to the 1.5 s brain-lost budget (safety_limits.brain_heartbeat)"
+   "safety": false,
+   "diff": 0.005219206680734865,
+   "verdict": "agrees",
+   "reason": "spec = safety_limits.brain_heartbeat.sit_budget_ms.hips_tall_to_sit_at_45_deg_s (a model figure, general 15% model band); the simulated time includes the last degree of settling (+5 ms against the term); the safety check is the next row",
+   "direction": null,
+   "tol": 0.15
+  },
+  {
+   "claim": "Brain lost: brake from the floor-confirmed cap + simulated reflex sit from tall + motor off, against the deadline (ms)",
+   "spec": 1500,
+   "sim": 1288.000000000144,
+   "unit": "",
+   "safety": true,
+   "diff": -0.1413333333332374,
+   "verdict": "agrees",
+   "reason": "spec = safety_limits.brain_heartbeat.sit_budget_ms.deadline; brake and motor-off terms from the spec, sit time from this run",
+   "direction": "sim<=spec",
+   "tol": 0.0
   },
   {
    "claim": "Tall pose reached (hip deg)",
    "spec": 33.0,
    "sim": 32.61858938581605,
    "unit": "",
+   "safety": false,
    "diff": -0.0115578973995136,
    "verdict": "agrees",
-   "reason": "revision B: tall = 33 deg, the last angle inside the spine's clamp"
+   "reason": "revision B: tall = 33 deg, the last angle inside the spine's clamp",
+   "direction": null,
+   "tol": 0.02
   },
   {
    "claim": "Rise at collar, stand (mm)",
    "spec": 16.1,
    "sim": 15.870678202146792,
    "unit": "",
+   "safety": false,
    "diff": -0.014243589928770796,
    "verdict": "agrees",
-   "reason": ""
+   "reason": "",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "Rise at collar, tall (mm)",
    "spec": 28.3,
    "sim": 28.058244284965184,
    "unit": "",
+   "safety": false,
    "diff": -0.008542604771548291,
    "verdict": "agrees",
-   "reason": ""
+   "reason": "",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "Sit to stand time (s)",
    "spec": null,
    "sim": 0.43600000000000033,
    "unit": "",
+   "safety": false,
    "diff": null,
    "verdict": "not comparable",
    "reason": "at the hip speed cap; commanded posture changes take 0.8 s (safety_limits.posture); cap implies 0.39 s"

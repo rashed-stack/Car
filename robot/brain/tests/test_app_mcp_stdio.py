@@ -49,8 +49,31 @@ def test_stdio_server_lists_and_calls(tmp_path):
     assert "stand" in _text(out["posture"]) and not _err(out["posture"])
     go = _text(out["go"])
     assert "100 cm" in go or "clamped" in go.lower() or "edge" in go.lower(), go     # 5 m is clamped to the cap
-    assert any(getattr(c, "type", "") == "image" for c in out["see"].content)
+    # every owner-mode session is announced as remote; the camera stays off until a person at the robot
+    # enables it (review B12/S1)
+    assert _err(out["see"]) and "until a person at the robot enables it" in _text(out["see"])
+    assert "remote session" in _text(out["status"])
     assert not _err(out["stop"])
     assert _err(out["bad"])
     audit = (tmp_path / "audit.jsonl").read_text()
     assert '"tool": "mcp__body__go"' in audit or "mcp__body__go" in audit
+
+
+def test_owner_mode_discloses_and_never_opens_the_serial_port(tmp_path):
+    """Review B12/S18: owner mode announces itself as a remote session (spoken line, violet eyes ring and
+    violet light) before any tool but stop and status runs, and refuses a serial controller path."""
+    from risha_brain.mcp_stdio import BodyToolServer
+    with pytest.raises(ValueError):
+        BodyToolServer("/dev/ttyACM0", audit_path=str(tmp_path / "a.jsonl"))
+
+    async def main():
+        bts = BodyToolServer(virtual=True, audit_path=str(tmp_path / "a.jsonl"))
+        await bts.ensure_body()
+        out = (bts.policy.remote_active, bts.policy.remote_disclosed, bts.body.devices.eyes.remote_ring,
+               [x["text"] for x in bts.body.devices.speaker.spoken], bts.body.lights_log[-1]["colour"],
+               (await bts.box.call_tool("light", {"pattern": "off", "colour": "teal"})).is_error)
+        await bts.close()
+        return out
+    active, disclosed, ring, spoken, colour, light_refused = asyncio.run(asyncio.wait_for(main(), 30))
+    assert active and disclosed and ring and colour == "VIOLET" and light_refused
+    assert any("Remote session from the owner" in t for t in spoken)

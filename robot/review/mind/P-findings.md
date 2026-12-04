@@ -459,3 +459,11 @@ the H2 envelope and owned poses re-cut (P-10); a tighter knock reach rule (P-11)
 - Lease expiry mid-knock, a STOP followed by commands in the same tick, and opposite turns were probed only partly
   (lease expiry mid-knock: the neck returned to rest, no fault; opposite turns are the integration team's cpp-4).
 - The brain and integration packages.
+
+## Re-check after machine restart (2026-12-04 01:42Z)
+
+Re-ran in the private copy, load average 0.1 to 1.6: `ctest` on the detector build shows 121 tests, made of the
+builders' 111 (all pass) and 10 review probes. 5 of the probes fail on purpose because they assert the rule the
+firmware breaks: P-01 (sit never finishes at 6, 7 and 10 ms ticks; joint move and wheel move distances wrong), P-03
+(1,440 ms turning against 1,395 ms straight, same in 3 repeats) and P-04 (1,975 mm against a 1,000 mm cap). The P-02
+probe prints hips at 27.2 deg and 31.8 deg when motors go off. No background process left running. Spend USD 0.00.

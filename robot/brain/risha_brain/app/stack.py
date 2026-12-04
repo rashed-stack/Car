@@ -83,7 +83,7 @@ async def make_stack(*, world: World | None = None, crest: str = "up", tts=None,
                      tcp: bool = True, connect_model: bool = True, audit_path=None, client_factory=None,
                      stall_s: float | None = None, memory_dir=None, persona_dir=None, owner: bool = False,
                      time_of_day: str | None = None, controller_url: str | None = None,
-                     skills_dirs: list | None = None) -> Stack:
+                     skills_dirs: list | None = None, state_dir=None) -> Stack:
     """time_of_day='10:30' shifts the policy's and the prompt's clock so that house rules such as quiet
     hours behave as at that local time (the container runs on UTC at any hour)."""
     import datetime as _dt
@@ -118,7 +118,11 @@ async def make_stack(*, world: World | None = None, crest: str = "up", tts=None,
     reflex = Reflexes(body, idle=idle)
     if skills_dirs is None and controller_url is None:
         skills_dirs = []       # a simulated robot does not read this machine's ~/.claude/skills (persona/skills still)
-    config = load_config(memory_dir=memory_dir, persona_dir=persona_dir, skills_dirs=skills_dirs)
+    if state_dir is None and memory_dir is not None:
+        from pathlib import Path
+        state_dir = Path(memory_dir).expanduser().parent / "state"     # beside a test's memory folder
+    config = load_config(memory_dir=memory_dir, persona_dir=persona_dir, skills_dirs=skills_dirs,
+                         state_dir=state_dir)
     toolbox = ToolBox(body, policy, reflex=reflex,
                       skills_dir=str(config.skills_dirs[0]) if config.skills_dirs else None)
     reflex.toolbox = toolbox

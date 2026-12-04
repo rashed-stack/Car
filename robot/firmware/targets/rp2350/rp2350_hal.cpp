@@ -33,10 +33,13 @@ int16_t steps_to_cdeg(int j, int32_t steps) {
   return (int16_t)lroundf((float)(kDir[j] * (steps - 2048 - kZeroSteps[j])) * 36000.0f / 4096.0f);
 }
 // Stop-button sense contact (PROTOCOL.md 17, spec D5e): a press shorter than one 5 ms tick must not
-// be lost, so the falling edge (pressed) is latched in an interrupt and read once by read().
+// be lost, so the edge into "pressed" is latched in an interrupt and read once by read(). Which edge
+// that is depends on the contact (pin_map.h, P-18 / Q8): falling for normally open, rising for
+// normally closed.
+constexpr uint32_t kStopPressEdge = pins::STOP_SENSE_NC ? GPIO_IRQ_EDGE_RISE : GPIO_IRQ_EDGE_FALL;
 volatile bool g_stop_edge = false;
 void stop_edge_irq(uint gpio, uint32_t events) {
-  if (gpio == pins::STOP_SENSE && (events & GPIO_IRQ_EDGE_FALL)) g_stop_edge = true;
+  if (gpio == pins::STOP_SENSE && (events & kStopPressEdge)) g_stop_edge = true;
 }
 void out_pin(uint8_t p) { gpio_init(p); gpio_set_dir(p, GPIO_OUT); gpio_put(p, 0); }
 void in_pin(uint8_t p, bool pull_up) { gpio_init(p); gpio_set_dir(p, GPIO_IN); if (pull_up) gpio_pull_up(p); else gpio_pull_down(p); }
@@ -52,7 +55,7 @@ void SpineHal::init() {
   in_pin(pins::BODY_PRESENT, true);
   in_pin(pins::DEV_JUMPER, true);
   in_pin(pins::DOCK_POWER, true);  // charger power-good, open drain, low = power present (spec D5f)
-  gpio_set_irq_enabled_with_callback(pins::STOP_SENSE, GPIO_IRQ_EDGE_FALL, true, &stop_edge_irq);
+  gpio_set_irq_enabled_with_callback(pins::STOP_SENSE, kStopPressEdge, true, &stop_edge_irq);
   adc_init();
   adc_gpio_init(pins::PACK_NTC_ADC);
   adc_gpio_init(pins::VBAT_ADC);
@@ -136,7 +139,11 @@ void SpineHal::read(Inputs& in) {
   // so that the core can apply the two-reading rule to readings, not ticks.
   if (tick_ % 2 == 0) {
     cliffs_.read(cliff_mm_, cliff_ok_);
-    for (int i = 0; i < 4; ++i) ++cliff_seq_[i];
+    // P-14: a reading is numbered only if it was read. A failed read keeps the old number, so the
+    // core's staleness rule (Q4) and R23 see it. Still open: the driver should number a reading only
+    // when the sensor flags a new sample, so that a sensor repeating a latched value is caught too.
+    for (int i = 0; i < 4; ++i)
+      if (cliff_ok_[i]) ++cliff_seq_[i];
   }
   for (int i = 0; i < 4; ++i) {
     in.cliff_mm[i] = cliff_mm_[i];
@@ -171,7 +178,7 @@ void SpineHal::read(Inputs& in) {
   // pressed now, or pressed at any moment since the last read (the edge latch)
   const bool edge = g_stop_edge;
   g_stop_edge = false;
-  in.stop_button = !gpio_get(pins::STOP_SENSE) || edge;
+  in.stop_button = gpio_get(pins::STOP_SENSE) == pins::STOP_SENSE_PRESSED_LEVEL || edge;
   in.brain_alive = gpio_get(pins::BRAIN_ALIVE);
   in.body_present = !gpio_get(pins::BODY_PRESENT);
   in.dev_jumper = !gpio_get(pins::DEV_JUMPER);

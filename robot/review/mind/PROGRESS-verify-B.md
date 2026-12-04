@@ -1,0 +1,11 @@
+- 2026-12-04 02:29Z step 0: fresh tar copy of robot made at scratchpad/review-mind/v-brain/robot (review dir excluded)
+- 2026-12-04 02:30Z step 1: baseline pytest 510 passed in 60 s (load 4.1); README says 508, VERIFICATION 508 at top and 510 at line 186
+- 2026-12-04 02:35Z step 2: policy probe (B06 B07 B17), memory probe (B08), fake-client probes (B01 B02 B04 B09 B10) run; all reproduce
+- 2026-12-04 02:36Z step 3: tried real-model network-down probe via dead proxy env; proxy override did not take, model answered 3 turns; spent USD 0.0044 (total so far 0.0044)
+- 2026-12-04 02:39Z step 4: own mutations (full suite each, 510 tests): background spend.add removed SURVIVED; lock keeps grants SURVIVED; hook no-decision check removed SURVIVED
+- 2026-12-04 02:41Z step 5: B11 remote light-off reproduced (speculum off, eye ring stays); B12 code read; B13 demo curl reproduced (unlock, crest, say accepted cross-origin text/plain); demo stopped
+- 2026-12-04 02:41Z step 6: B14 scan (expressions working H2 -25/-28; persona copy too), clip probe (N2 88->37 clamped, 'Played', H2 -28), look probes (B23) reproduced
+- 2026-12-04 02:41Z step 7: e2e photo on P05 mutant (camera rule removed): PASS, model never called see the 2nd time; cost USD 0.0020 (total 0.0064)
+- 2026-12-04 02:42Z step 8: e2e guest clean and P04 mutant: both FAIL 'denials=0', model refused itself, no tool call; cost USD 0.0010 (total 0.0074)
+- 2026-12-04 02:42Z step 9: B18-B25 checked by grep/code read; integration diff does compare joint positions in some scenarios (B25 partly); fix checks for B04 and B08 work
+- 2026-12-04 02:43Z step 10: verdicts written to review/mind/B-verdicts.md; spend USD 0.0074; no background process left

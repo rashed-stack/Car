@@ -4,21 +4,243 @@
   "owner_unlock_spec": "brain.mode_notes: owner unlock lasts 30 minutes",
   "confirm_grant_seconds": 30,
   "confirm_timeout_seconds": 20,
-  "quiet_hours": {"start": "22:00", "end": "07:00", "say_style": "soft", "say_volume": 0.3, "blocked_body_tools": ["knock"]},
-  "spend": {"monthly_cap_usd": 30.0, "warn_fraction": 0.8},
+  "quiet_hours": {
+    "start": "22:00",
+    "end": "07:00",
+    "say_style": "soft",
+    "say_volume": 0.3,
+    "blocked_body_tools": [
+      "knock"
+    ]
+  },
+  "spend": {
+    "monthly_cap_usd": 30.0,
+    "warn_fraction": 0.8
+  },
   "spec_overrides": "design/spec.json brain.policy_defaults is laid over this file at load time (policy.load_policy_defaults): spend cap, warning fraction, quiet hours, confirmation time. The values here match revision B.",
   "body_tools": {
-    "always": ["stop", "status"],
-    "guest": ["look", "express", "posture", "go", "go_to", "knock", "play", "stop", "see", "hear_direction", "say", "light", "show", "task", "status", "places"],
-    "owner_only_ops": {"places": ["name_here", "forget"]},
-    "undisclosed_remote": ["stop", "status"]
+    "always": [
+      "stop",
+      "status"
+    ],
+    "guest": [
+      "look",
+      "express",
+      "posture",
+      "go",
+      "go_to",
+      "knock",
+      "play",
+      "stop",
+      "see",
+      "hear_direction",
+      "say",
+      "light",
+      "show",
+      "task",
+      "status",
+      "places"
+    ],
+    "owner_only_ops": {
+      "places": [
+        "name_here",
+        "forget"
+      ]
+    },
+    "undisclosed_remote": [
+      "stop",
+      "status"
+    ]
   },
   "outside_tools": {
-    "guest_patterns": ["mcp__timers__*", "mcp__timer__*", "mcp__clock__*", "mcp__homeassistant__*", "mcp__home_assistant__*", "mcp__home__*", "WebSearch"],
-    "memory_patterns": ["mcp__memory__*"],
-    "developer_only": ["Bash", "BashOutput", "KillShell", "Read", "Write", "Edit", "MultiEdit", "NotebookEdit", "Glob", "Grep"],
-    "confirm_words": ["send", "delete", "remove", "share", "post", "publish", "reply", "forward", "invite", "email", "message", "cancel", "unsubscribe", "upload"],
-    "money_words": ["pay", "payment", "purchase", "buy", "checkout", "transfer", "donate", "refund"],
-    "money_phrases": ["place_order", "submit_order", "confirm_order", "send_money"]
+    "guest_patterns": [
+      "mcp__timers__*",
+      "mcp__timer__*",
+      "mcp__clock__*",
+      "mcp__homeassistant__*",
+      "mcp__home_assistant__*",
+      "mcp__home__*",
+      "WebSearch"
+    ],
+    "memory_patterns": [
+      "mcp__memory__*"
+    ],
+    "developer_only": [
+      "Bash",
+      "BashOutput",
+      "KillShell",
+      "Read",
+      "Write",
+      "Edit",
+      "MultiEdit",
+      "NotebookEdit",
+      "Glob",
+      "Grep"
+    ],
+    "confirm_words": [
+      "send",
+      "delete",
+      "remove",
+      "share",
+      "post",
+      "publish",
+      "reply",
+      "forward",
+      "invite",
+      "email",
+      "message",
+      "cancel",
+      "unsubscribe",
+      "upload",
+      "forget",
+      "erase",
+      "wipe",
+      "trash",
+      "unlink",
+      "purge",
+      "destroy",
+      "sms",
+      "text",
+      "tweet",
+      "notify",
+      "dispatch",
+      "dm",
+      "chat",
+      "comment",
+      "merge",
+      "permissions",
+      "permission",
+      "grant",
+      "revoke",
+      "invite",
+      "install",
+      "envoyer",
+      "enviar",
+      "borrar",
+      "supprimer",
+      "ارسل",
+      "أرسل",
+      "احذف",
+      "امسح",
+      "شارك",
+      "انشر"
+    ],
+    "money_words": [
+      "pay",
+      "payment",
+      "purchase",
+      "buy",
+      "checkout",
+      "transfer",
+      "donate",
+      "refund",
+      "pays",
+      "paid",
+      "charge",
+      "charges",
+      "payout",
+      "payouts",
+      "wire",
+      "order",
+      "orders",
+      "invoice",
+      "subscribe",
+      "subscription",
+      "tip",
+      "bid",
+      "rent",
+      "lease",
+      "withdraw",
+      "deposit",
+      "sell",
+      "trade",
+      "stake",
+      "swap",
+      "bet",
+      "wager",
+      "pagar",
+      "pago",
+      "comprar",
+      "payer",
+      "acheter",
+      "ادفع",
+      "شراء",
+      "اشتر",
+      "حول",
+      "purchse",
+      "purchace",
+      "purchas",
+      "campaign",
+      "ads",
+      "adspend"
+    ],
+    "money_phrases": [
+      "place_order",
+      "submit_order",
+      "confirm_order",
+      "send_money",
+      "send_money",
+      "sendmoney",
+      "buy_now",
+      "buynow",
+      "pay_bill",
+      "paybill",
+      "payment_intent",
+      "create_charge",
+      "launch_campaign",
+      "add_funds",
+      "top_up"
+    ],
+    "confirm_phrases": [
+      "post_message",
+      "send_message",
+      "send_email",
+      "update_permissions",
+      "delete_event"
+    ],
+    "developer_confirm": [
+      "Bash",
+      "Write",
+      "Edit",
+      "MultiEdit",
+      "NotebookEdit",
+      "KillShell"
+    ],
+    "developer_confirm_about": "review B17/S12: with the developer switch on, each shell command and each file change is spoken and needs the owner's yes",
+    "secret_markers": [
+      "anthropic.key",
+      "ANTHROPIC_API_KEY",
+      "ANTHROPIC_AUTH_TOKEN",
+      "/etc/risha",
+      "/environ",
+      "printenv",
+      ".credentials",
+      "risha/state"
+    ]
+  },
+  "connectors": {
+    "about": "Per-connector table (spec brain.policy_defaults sensitive_tools; review B06/S3/S10). Exact tool names per MCP server: allow, confirm or never. A tool with no entry is 'unknown_tool' (confirm for the owner; guests only through guest_patterns and never for a sensitive name). Built-in tools with no entry are 'unknown_builtin' (never). The owner's own table, filled when a server is added, is <state_dir>/connectors.json and is laid over this one. The money words stay an extra deny in front of the table.",
+    "servers": {
+      "memory": {
+        "remember": "allow",
+        "recall": "allow",
+        "forget": "confirm"
+      },
+      "mind": {
+        "skill": "allow",
+        "delegate": "allow",
+        "install_skill": "confirm"
+      }
+    },
+    "builtin": {
+      "WebSearch": "allow"
+    },
+    "unknown_tool": "confirm",
+    "unknown_builtin": "never"
+  },
+  "speech": {
+    "style": "plain",
+    "volume": 0.6,
+    "about": "The product voice (replies spoken by the app, offline notice, stuck). Quiet hours lower it to quiet_hours.say_style at say_volume (review B10)."
   }
 }

@@ -240,33 +240,43 @@
    "spec": 7,
    "sim": 14.019999999999904,
    "unit": "",
+   "safety": false,
    "diff": 1.0028571428571291,
    "verdict": "agrees",
-   "reason": "spec = the IMU slope at which the spine stops and sits; failure is 2.0x that"
+   "reason": "spec = the IMU slope at which the spine stops and sits; failure is 2.0x that",
+   "direction": "sim>=spec",
+   "tol": 0.15
   },
   {
    "claim": "Side tip angle, sit, static, from the simulated centre of mass and contacts (deg)",
    "spec": 22.7,
    "sim": 30.223659953552524,
    "unit": "",
+   "safety": false,
    "diff": 0.3314387644736795,
    "verdict": "disagrees",
-   "reason": "rigid-body check; tyre-tail tipping line (in sit the servo-held arms keep the tyres loaded, the spec takes the pads)"
+   "reason": "rigid-body check; tyre-tail tipping line (in sit the servo-held arms keep the tyres loaded, the spec takes the pads)",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "Side tilt, sit, contact centres: first failure on the tilt table (deg)",
    "spec": 22.7,
    "sim": 24.430000000000184,
    "unit": "",
+   "safety": false,
    "diff": 0.07621145374450156,
    "verdict": "agrees",
-   "reason": "failure mode: yaw slip (uphill tyre slides, omni tail swings); floor friction 1.5, wheels locked"
+   "reason": "failure mode: yaw slip (uphill tyre slides, omni tail swings); floor friction 1.5, wheels locked",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "Side tip angle, sit, full tyre and pad width (deg)",
    "spec": null,
    "sim": 29.470000000000375,
    "unit": "",
+   "safety": false,
    "diff": null,
    "verdict": "not comparable",
    "reason": "spec states only the conservative contact-centre reading"
@@ -276,6 +286,7 @@
    "spec": null,
    "sim": 32.68000000000049,
    "unit": "",
+   "safety": false,
    "diff": null,
    "verdict": "not comparable",
    "reason": "no spec figure"
@@ -285,24 +296,31 @@
    "spec": 26.0,
    "sim": 26.754336707908262,
    "unit": "",
+   "safety": false,
    "diff": 0.02901295030416393,
    "verdict": "agrees",
-   "reason": "rigid-body check; tyre-tail tipping line (in sit the servo-held arms keep the tyres loaded, the spec takes the pads)"
+   "reason": "rigid-body check; tyre-tail tipping line (in sit the servo-held arms keep the tyres loaded, the spec takes the pads)",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "Side tilt, stand, contact centres: first failure on the tilt table (deg)",
    "spec": 26.0,
    "sim": 21.820000000000086,
    "unit": "",
+   "safety": false,
    "diff": -0.16076923076922747,
    "verdict": "disagrees",
-   "reason": "failure mode: yaw slip (uphill tyre slides, omni tail swings); floor friction 1.5, wheels locked"
+   "reason": "failure mode: yaw slip (uphill tyre slides, omni tail swings); floor friction 1.5, wheels locked",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "Side tip angle, stand, full tyre and pad width (deg)",
    "spec": null,
    "sim": 24.940000000000204,
    "unit": "",
+   "safety": false,
    "diff": null,
    "verdict": "not comparable",
    "reason": "spec states only the conservative contact-centre reading"
@@ -312,6 +330,7 @@
    "spec": null,
    "sim": 29.440000000000374,
    "unit": "",
+   "safety": false,
    "diff": null,
    "verdict": "not comparable",
    "reason": "no spec figure"
@@ -321,24 +340,31 @@
    "spec": 23.3,
    "sim": 24.397589258208143,
    "unit": "",
+   "safety": false,
    "diff": 0.047106835116229276,
    "verdict": "agrees",
-   "reason": "rigid-body check; tyre-tail tipping line (in sit the servo-held arms keep the tyres loaded, the spec takes the pads)"
+   "reason": "rigid-body check; tyre-tail tipping line (in sit the servo-held arms keep the tyres loaded, the spec takes the pads)",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "Side tilt, tall, contact centres: first failure on the tilt table (deg)",
    "spec": 23.3,
    "sim": 20.11000000000002,
    "unit": "",
+   "safety": false,
    "diff": -0.13690987124463433,
    "verdict": "agrees",
-   "reason": "failure mode: yaw slip (uphill tyre slides, omni tail swings); floor friction 1.5, wheels locked"
+   "reason": "failure mode: yaw slip (uphill tyre slides, omni tail swings); floor friction 1.5, wheels locked",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "Side tip angle, tall, full tyre and pad width (deg)",
    "spec": null,
    "sim": 23.140000000000136,
    "unit": "",
+   "safety": false,
    "diff": null,
    "verdict": "not comparable",
    "reason": "spec states only the conservative contact-centre reading"
@@ -348,6 +374,7 @@
    "spec": null,
    "sim": 28.210000000000328,
    "unit": "",
+   "safety": false,
    "diff": null,
    "verdict": "not comparable",
    "reason": "no spec figure"

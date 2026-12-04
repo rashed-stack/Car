@@ -99,6 +99,9 @@ class Reflexes:
         self.queued_notes: list[str] = []
         self.stuck_log: list[str] = []
         self.running = False
+        # style and volume of what this layer says aloud; the application hands in Policy.speech_voice
+        # so that quiet hours lower it (review B10). The remote-session announcement is not lowered.
+        self.voice = lambda: ("plain", 1.0)
         body.on_stuck(lambda what: asyncio.ensure_future(self.stuck(what)))
 
     # ----------------------------------------------------------- life cycle
@@ -258,7 +261,7 @@ class Reflexes:
         await self.body.stop()
         text = "I'm stuck. Can you help me?"
         self.dev.eyes.express("ask")
-        self.dev.speaker.say(text, "plain")
+        self.dev.speaker.say(text, *self.voice())
         if self.body.link.is_up:
             await self.body.lights("SOLID", "WHITE", brightness_pct=60, duration_ms=5000)
         return text
@@ -271,17 +274,50 @@ class Reflexes:
         There is no silent variant. Returns the words spoken."""
         info = policy.start_remote_session(owner_label)
         self.dev.eyes.set_remote_ring(True)
-        self.dev.speaker.say(info["announce"], "plain")
-        if self.body.link.is_up:
-            await self.body.lights("SOLID", "VIOLET", brightness_pct=60, remote=True)
-        policy.mark_disclosed()
+        try:
+            self.dev.speaker.say(info["announce"], "plain")
+            said = True
+        except Exception:  # noqa: BLE001
+            log.exception("remote announcement failed")
+            said = False
+        if not said or not await self._disclose_lights(policy):
+            # review B11: not disclosed until the speaker and the lights have both confirmed; until then
+            # the policy allows only stop and status. Keep trying while the session lasts.
+            self._disclose_task = asyncio.ensure_future(self._disclose_retry(policy, info, said))
         return info["announce"]
 
+    async def _disclose_lights(self, policy) -> bool:
+        if not self.body.link.is_up:
+            return False
+        r = await self.body.lights("SOLID", "VIOLET", brightness_pct=60, remote=True)
+        if r.ok and policy.remote_active:
+            policy.mark_disclosed()
+            return True
+        return False
+
+    async def _disclose_retry(self, policy, info, said: bool, period_s: float = 1.0):
+        try:
+            while policy.remote_active and not policy.remote_disclosed:
+                await asyncio.sleep(period_s)
+                if not said:
+                    try:
+                        self.dev.speaker.say(info["announce"], "plain")
+                        said = True
+                    except Exception:  # noqa: BLE001
+                        continue
+                if await self._disclose_lights(policy):
+                    return
+        except asyncio.CancelledError:
+            pass
+
     async def remote_session_ended(self, policy):
+        t = getattr(self, "_disclose_task", None)
+        if t is not None and not t.done():
+            t.cancel()
         policy.end_remote_session()
         self.dev.eyes.set_remote_ring(False)
         if self.body.link.is_up:
-            await self.body.lights("OFF")
+            await self.body.lights("OFF", remote=True)
 
     # ------------------------------------------------------------ offline
 
@@ -295,7 +331,7 @@ class Reflexes:
         if was or not self._offline_said:
             self._offline_said = True
             self.dev.eyes.set_glyph("cloud_slash")
-            self.dev.speaker.say(OFFLINE_NOTICE, "plain")
+            self.dev.speaker.say(OFFLINE_NOTICE, *self.voice())
             return OFFLINE_NOTICE
         return None
 
@@ -317,7 +353,7 @@ class Reflexes:
     async def offline_utterance(self, text: str) -> str:
         """The fixed intent grammar of spec brain.offline. Returns the words to say (already spoken)."""
         reply = await self._offline_intent(text.strip().lower())
-        self.dev.speaker.say(reply, "plain")
+        self.dev.speaker.say(reply, *self.voice())
         return reply
 
     async def _offline_intent(self, t: str) -> str:

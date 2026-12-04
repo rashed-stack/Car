@@ -66,9 +66,10 @@
 | Product mode | Risha's own agent with our brand, paid for by the owner's API key or our optional plan |
 | Remote Control | A Claude app feature that lets the owner drive their Claude Code session from a phone |
 | Return delay | A servo setting; set to zero so the bus runs fast |
-| Revision A, revision B | The first design specification, and the corrected one now in force; revision B fixed the conflicts the 3D model and the simulation found |
+| Revision A, revision B | The first design specification, and the corrected one now in force; revision B fixed the conflicts the 3D model and the simulation found, but a later review found rules it still breaks |
+| Revision C | The next spec, being designed from proposals P1 to P20 to fix the rules revision B breaks in the model; not adopted yet (decision 20) |
 | RP2350 / spine | The small safety controller that owns every motion limit |
-| Safe range (neck and head) | The set of neck and head positions the 3D model found free of collisions; the spine refuses any position outside it in normal use |
+| Safe range (neck and head) | The set of neck and head positions meant to be free of collisions; the spine refuses any position outside it in normal use. The current 3D model finds the revision B range blocked in part, so revision C narrows it (P2) |
 | Servo | A motor with its own position control, used in the neck, head, tail and hips |
 | Shutter slide | A thin plate behind the camera window that the crest pulls open; a spring closes it, so a broken wire leaves the camera covered |
 | Simulation | A physics model of the robot on a computer; useful, but not a test on hardware |

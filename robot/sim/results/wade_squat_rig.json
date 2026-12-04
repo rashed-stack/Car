@@ -25,36 +25,48 @@
    "spec": 1.199,
    "sim": 0.8730459995189506,
    "unit": "",
+   "safety": false,
    "diff": -0.27185487946709713,
    "verdict": "disagrees",
-   "reason": "rig load 2.66 kg; spec formula puts it all on the knee; in the sim hip 0.11 and ankle 0.59 N-m share it"
+   "reason": "rig load 2.66 kg; spec formula puts it all on the knee; in the sim hip 0.11 and ankle 0.59 N-m share it",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "Single-leg rig: knee capped peak / static at 90 deg (pass if >= 2.5)",
    "spec": 2.5,
    "sim": 4.490026873910338,
    "unit": "",
+   "safety": false,
    "diff": 0.7960107495641353,
    "verdict": "agrees",
-   "reason": "rig pass rule; sim cap at 12 V (80% of the STS3250 stall in the spec)"
+   "reason": "rig pass rule; sim cap at 12 V (80% of the STS3250 stall in the spec)",
+   "direction": "sim>=spec",
+   "tol": 0.15
   },
   {
    "claim": "Single-leg rig: ankle peak torque in the 0.5 Hz squat (N-m)",
    "spec": 1.461,
    "sim": 1.120061532758374,
    "unit": "",
+   "safety": false,
    "diff": -0.23335966272527447,
    "verdict": "agrees",
-   "reason": "spec max demand includes toe loading; agrees if at or under"
+   "reason": "spec max demand includes toe loading; agrees if at or under",
+   "direction": "sim<=spec",
+   "tol": 0.15
   },
   {
    "claim": "Single-leg rig: knee peak command in the 0.5 Hz squat (N-m)",
    "spec": 1.199,
    "sim": 1.9607389548279812,
    "unit": "",
+   "safety": false,
    "diff": 0.6353118889307598,
    "verdict": "disagrees",
-   "reason": "command includes the motor drag at speed; output peak 1.24 N-m"
+   "reason": "command includes the motor drag at speed; output peak 1.24 N-m",
+   "direction": null,
+   "tol": 0.15
   }
  ]
 }

@@ -207,7 +207,9 @@ async def test_look_clamps_to_the_reported_soft_range():
     s = await Stack.make()
     r = await s.body.look(170, -60)
     assert r.ok and r.clamped == ["H1", "H2"]
-    assert s.body.state.joints_deg["H1"] == 148.0 and s.body.state.joints_deg["H2"] == L["joints"][3]["min_cdeg"] / 100
+    from risha_brain.body.body import H2_SAFE        # revision B head: -20 deg, inside the soft range (B14)
+    h2_lo = max(L["joints"][3]["min_cdeg"] / 100, H2_SAFE[0]) if H2_SAFE else L["joints"][3]["min_cdeg"] / 100
+    assert s.body.state.joints_deg["H1"] == 148.0 and s.body.state.joints_deg["H2"] == h2_lo
     assert not (await s.body.move_joints({"HL": 10})).ok
     await s.close()
 

@@ -1,0 +1,39 @@
+--- a/design/budgets.py	2026-12-03 17:28:14.897094446 +0000
++++ b/design/budgets.py	2026-12-03 23:54:19.271306226 +0000
+@@ -827,11 +827,18 @@
+     "standing": ([(POSES["standing"]["wheel"][0], YW), (POSES["standing"]["wheel"][0], -YW), (TAIL_AXLE[0], 0.0)], c_std),
+     "tall": ([(POSES["tall"]["wheel"][0], YW), (POSES["tall"]["wheel"][0], -YW), (TAIL_AXLE[0], 0.0)], c_tall),
+ }
+-R.p("  support taken at contact centres (pad centres, tyre centres, tail wheel as a point): the conservative reading")
++# Revision C (P8): the tail wheel is a double-row omni wheel that stands on one roller row at a time, so the tail
++# contact is taken on the row away from the tip side (stability.tail_wheel_roller_row_y_mm), the worst case. Without
++# that field the old basis (tail wheel as a point on the centreline) is used.
++_yrow = float(ST.get("tail_wheel_roller_row_y_mm", 0.0))
++R.p("  support: pad centres (sitting) or tyre centres (standing, tall); tail wheel on the roller row %.1f mm off the centreline, on the side away from the tip" % _yrow)
+ R.p("  %-9s %-28s %10s %10s %12s" % ("pose", "centre of mass (x, y, z)", "min tip", "over", "margin mm"))
+ tips = {}
+ for name, (pts, c) in sup.items():
+-    ta = tip_angles(pts, c)
++    ta = []
++    for _s in ((1.0, -1.0) if _yrow else (0.0,)):
++        _pts = [p for p in pts if p[0] != TAIL_AXLE[0]] + [(TAIL_AXLE[0], _s * _yrow)]
++        ta += tip_angles(_pts, c)
+     worst = min(ta, key=lambda t: t[0])
+     tips[name] = worst
+     R.p("  %-9s (%6.1f, %5.1f, %6.1f)      %8.1f deg  %-28s %6.1f" % (name, c[0], c[1], c[2], worst[0], edge_name(worst[2]), worst[1]))
+@@ -1329,7 +1336,14 @@
+     a = (tilt + half) * RAD
+     hits = ray_blocked(dep, (math.cos(a), 0, -math.sin(a)), dep[2] / math.sin(a) - 1, PARTS, skip=("torso_shell", "depth_sensor", "torso_frame"))
+     R.ok("depth sensor ray %.0f degrees down is clear to the floor" % (tilt + half), not hits, ", ".join(hits))
+-R.ok("depth sensor at the chest surface", abs(dep[0] - HOST["torso"][1][0]) <= 6)
++# Revision C (P6): the sensor's front face (box centre plus half its thickness and half its height, tilted) is compared
++# with the chest window in controls_and_ports; revision B compared the box centre with the torso's largest x (82),
++# which the sloping chest does not reach at the sensor's height
++_win = next((q["position_mm"] for q in S["controls_and_ports"] if q["item"] == "Chest depth-sensor window"), None)
++_db = part("depth_sensor")["bbox_mm"]
++_front = dep[0] + _db[0] / 2 * math.cos(tilt * RAD) + _db[2] / 2 * math.sin(tilt * RAD)
++R.ok("depth sensor at the chest surface (front face within 6 mm of the chest window)", _win is not None and abs(_front - _win[0]) <= 6,
++     "front face at x %.1f, window at x %s" % (_front, _win[0] if _win else "?"))
+ P_st = POSES["standing"]
+ P_tl = POSES["tall"]
+ floor_seen = {}

@@ -1,0 +1,128 @@
+[
+ {
+  "old": "300 |                    /  crest (up)\n286 |             .-----'",
+  "new": "309 |                    /  crest (up)\n290 |             .-----'",
+  "count": 1,
+  "source": "this lane: stale revision A heights in the side-view sketch (300/286 -> 309/290)"
+ },
+ {
+  "old": "It moves the camera blade with a cam",
+  "new": "It pulls the camera shutter slide with a wire from a cam",
+  "count": 1,
+  "source": "P19 (F10 item 2)"
+ },
+ {
+  "old": "The shutter blade shows Saffron in the camera window when shut",
+  "new": "The shutter slide shows Saffron in the camera window when shut",
+  "count": 1,
+  "source": "P19 (F10 item 2)"
+ },
+ {
+  "old": "2 mm rim with a 12 degree ramp",
+  "new": "2 mm rim with a 16 degree ramp",
+  "count": 1,
+  "source": "docs SPEC_ISSUES 19"
+ },
+ {
+  "old": " disc 24 mm across and a concentric ring from 20 to 44 mm radius, both raised 3 mm on a boss",
+  "new": " disc 24 mm across and a concentric ring from 20 to 44 mm radius, both standing 3 mm proud of the flat top (no boss; see dock.profile)",
+  "count": 1,
+  "source": "drawings SPEC_ISSUES B1"
+ },
+ {
+  "old": "The fixed bill hides the camera's central view more than about 20 degrees below its axis, so the last half metre is done with the head turned to one side (proven or not at gate G1)",
+  "new": "The fixed bill hides the camera's central view more than about 12 degrees below its axis (budgets.py: the bill tip sits 12 degrees below the camera axis), so the last half metre is done with the head turned to one side (proven or not at gate G1)",
+  "count": 1,
+  "source": "drawings SPEC_ISSUES B5"
+ },
+ {
+  "old": "the blade closes and the camera light dies",
+  "new": "the shutter slide closes over the camera and the camera light dies",
+  "count": 1,
+  "source": "docs SPEC_ISSUES 18; P19"
+ },
+ {
+  "old": "Crest lever kit: two slide switches, three LEDs, detent, shutter blade",
+  "new": "Crest lever kit: two slide switches, three LEDs, detent, shutter slide",
+  "count": 1,
+  "source": "docs SPEC_ISSUES 18; P19"
+ },
+ {
+  "old": "A fall from a desk: 18.7 J from 0.75 m",
+  "new": "A fall from a desk: 18.4 J from 0.75 m",
+  "count": 1,
+  "source": "docs SPEC_ISSUES 15; P19"
+ },
+ {
+  "old": "Brief 03 says to keep speaker and microphones in one rigid part and the judges rated head microphones best. A bill that moved with every syllable changed the echo path and ran a servo beside the microphones during barge-in. The chest module is the named fallback. The chamber sits in the rear of a head lengthened to 120 mm, because the neck sweeps the lower half of the head (audit correction)",
+  "new": "Brief 03 says to keep speaker and microphones in one rigid part and the judges rated head microphones best. A bill that moved with every syllable changed the echo path and ran a servo beside the microphones during barge-in. The chest module is the named fallback. The chamber sits in the rear of a head lengthened to 120 mm (130 mm since revision B), because the neck sweeps the lower half of the head (audit correction)",
+  "count": 1,
+  "source": "docs SPEC_ISSUES 17"
+ },
+ {
+  "old": "With the real duck fitted the legged robot is 2.66 kg, not 1.90 kg",
+  "new": "With the real duck fitted the legged robot is 2.66 kg (2.64 kg since revision B), not 1.90 kg",
+  "count": 1,
+  "source": "cad SPEC_ISSUES B5"
+ },
+ {
+  "old": "waddle and bank (deferred) |",
+  "new": "waddle and bank (deferred: no message in protocol 1.0 or 2.0) |",
+  "count": 1,
+  "source": "docs SPEC_ISSUES 13"
+ },
+ {
+  "old": "(crest flat: 446 / 392; the Wade envelope was not rebuilt in revision B)",
+  "new": "(crest flat: 446 / 392; the walking-carriage figures are unconfirmed revision A estimates: the walking neck pose is not named yet)",
+  "count": 1,
+  "source": "cad SPEC_ISSUES B2; drawings B2; docs 23"
+ },
+ {
+  "old": "It applies house rules such as quiet hours. Manners, not safety.\n",
+  "new": "It applies house rules such as quiet hours. Manners, not safety. Until the agent SDK offers the block-on-failure option (brief 04: version 0.2.177 or later), the policy hook and can_use_tool deny on any error themselves (fail closed).\n",
+  "count": 1,
+  "source": "this lane: MASTER missed revision B's fail-closed sentence (brain SPEC_ISSUES B23)"
+ },
+ {
+  "old": "house messenger, wind-down.\n",
+  "new": "house messenger, wind-down. Six more may ship as small built-in skills if the persona package's set is adopted (low-battery pad, show-and-tell, guest welcome, quiet hours, read message, teach a place); the founder decides.\n",
+  "count": 1,
+  "source": "this lane: MASTER missed revision B's AF13b sentence (persona A7)"
+ },
+ {
+  "old": "squatting the true one-leg load with its temperature trace.\n",
+  "new": "squatting the true one-leg load with its temperature trace. Internal only until the founder decides open decision 1 (legs are not mentioned in public until gate GL5).\n",
+  "count": 1,
+  "source": "this lane: MASTER missed revision B's AF13 precedence in the film list (docs 2)"
+ },
+ {
+  "old": "Security updates for at least five years are reserved at USD 90 a unit (brief 05: USD 1-3 a month)",
+  "new": "Security updates for at least five years are reserved at USD 90 a unit, which covers USD 1.50 a month over five years (brief 05 gives USD 1-3 a month; open decision 17)",
+  "count": 1,
+  "source": "P20 (F6)"
+ },
+ {
+  "old": "| Swept circle when turning on the spot (about the axle midpoint) | 380 |\n",
+  "new": "| Swept circle when turning on the spot (about the axle midpoint) | 380 |\n\nThe heights above are for the neutral neck. Some named poses are taller (look_down tips the head forward and lifts the crest at the back). Anything that uses the height as a clearance (dock, shelf, carry case, doorway sensor) uses the tallest named pose, measured in the CAD (cad/expressive.py) for each revision, on Glide and on Wade.\n",
+  "count": 1,
+  "source": "cad SPEC_ISSUES B3; drawings SPEC_ISSUES B7"
+ },
+ {
+  "old": "| Step for emergency stops; ramp over 0.2 s for planned stops |",
+  "new": "| Step for emergency stops; ramp over 0.2 s for planned stops. Emergency stop (2.0 m/s2 from the first tick): every reflex that stops the wheels (protocol 2.0 section 13.2, for example cliff, no floor, tilt, slope), every fault, STOP, the stop button and a lost brain link. Planned stop (brake rate ramped up over 0.2 s): HALT, intent expiry, lease expiry. Planned slowing (0.6 m/s2): the end of a move and the travel cap. Losing floor confirmation above 0.20 m/s is not a stop: the speed comes down to 0.20 m/s at the brake rate and the motion carries on. The brake rule's five named emergency causes are examples, not the whole list |",
+  "count": 1,
+  "source": "protocol SPEC_ISSUES B-2; firmware B-4"
+ },
+ {
+  "old": "The day-one rating stays 5 degrees | Stop, sit, refuse travel |",
+  "new": "The day-one rating stays 5 degrees. The slope is the torso's attitude error from the pitch commanded for the present pose (pitch error and roll combined, any direction), because the torso pitches with the pose. It fires after 0.5 s above 7 degrees and clears after 0.5 s below 6 degrees. While it is set it blocks standing, travel and any hip raise, including development hip moves | Stop, sit, refuse travel |",
+  "count": 1,
+  "source": "protocol SPEC_ISSUES B-5, B-6; firmware B-5"
+ },
+ {
+  "old": "(budget 1283 of 1500 ms) |",
+  "new": "(budget 1283 of 1500 ms). The 1.5 s runs from the last heartbeat the spine received: detection (lost_ms, 100 ms) plus sit_budget_ms.total (1283 ms) is 1383 ms, which must stay at or under the 1500 ms deadline (117 ms to spare) |",
+  "count": 1,
+  "source": "integration SI-B1; firmware B-15"
+ }
+]

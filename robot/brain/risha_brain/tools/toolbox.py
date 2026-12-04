@@ -66,6 +66,7 @@ class ToolBox:
         self.specs = SPECS
         self.names = TOOL_NAMES
         self.calls = 0
+        self.clip_allowed = None        # optional: callable(skill folder) -> bool (product mode, review B18)
 
     # --------------------------------------------------------------- entry
 
@@ -147,6 +148,13 @@ class ToolBox:
                 f"{j} {got[j]:.0f} deg" if got.get(j) is not None else j for j in r.envelope))
         if body.person_speaking and r.ok:
             notes.append("moved slowly because a person is speaking")
+        if r.ok and target == "angles":                 # review B23: report the angles reached
+            got = body.state.joints_deg
+            gy, gp = got.get("H1"), got.get("H2")
+            if gy is not None and gp is not None:
+                if abs(gy - a["yaw_deg"]) > 0.5 or abs(gp - a["pitch_deg"]) > 0.5:
+                    notes.append(f"asked yaw {a['yaw_deg']:g}, pitch {a['pitch_deg']:g}")
+                what = f"yaw {gy:.0f}, pitch {gp:.0f}"
         return self._motion_text(r, f"Looking at {what}.", "Could not look there")
 
     async def _express(self, a, notes) -> ToolResult:
@@ -261,6 +269,9 @@ class ToolBox:
             clip = self.gestures.load_clip(a["clip"], self.skills_dir)
         except ClipError as e:
             return ToolResult(f"Refused: {e}.", True)
+        folder = self.skills_dir / Path(a["clip"]).parts[0]
+        if self.clip_allowed is not None and not self.clip_allowed(folder):
+            return ToolResult("Refused: that skill is not approved by the owner.", True)
         r = await self.gestures.play_clip(clip)
         return self._motion_text(r, f"Played {clip.name} ({clip.duration_s:.1f} s, {len(clip.frames)} keyframes).",
                                  f"Stopped playing {clip.name}")

@@ -4,8 +4,8 @@ Two files, both in risha_brain/data/:
   model_routing.json  the only file in this package that names language models (spec brain.model_routing)
   app_defaults.json   paths, speech chunking, local stop words and other decisions of this package
 
-Environment overrides: RISHA_PERSONA_DIR, RISHA_MEMORY_DIR, RISHA_SKILLS_DIRS (os.pathsep separated),
-RISHA_MODEL_ROUTING (path of another routing file).
+Environment overrides: RISHA_PERSONA_DIR, RISHA_MEMORY_DIR, RISHA_STATE_DIR, RISHA_SKILLS_DIRS (os.pathsep
+separated), RISHA_MODEL_ROUTING (path of another routing file).
 """
 from __future__ import annotations
 
@@ -61,6 +61,8 @@ class AppConfig:
     persona_dir: Path
     memory_dir: Path
     skills_dirs: list[Path] = field(default_factory=list)
+    state_dir: Path = Path("~/.local/share/risha/state").expanduser()
+    trusted_skills_dirs: list[Path] = field(default_factory=list)   # shipped with the package (persona/skills)
 
     def role(self, name: str) -> RoleModel:
         row = self.routing["roles"][name]
@@ -79,7 +81,8 @@ class AppConfig:
         return bool(self.routing.get("tool_loading", {}).get("always_load_servers", True))
 
 
-def load_config(*, persona_dir=None, memory_dir=None, skills_dirs=None, overrides: dict | None = None) -> AppConfig:
+def load_config(*, persona_dir=None, memory_dir=None, skills_dirs=None, overrides: dict | None = None,
+                state_dir=None) -> AppConfig:
     d = _load("app_defaults.json")
     if overrides:
         d.update(overrides)
@@ -90,7 +93,12 @@ def load_config(*, persona_dir=None, memory_dir=None, skills_dirs=None, override
         skills_dirs = env.split(os.pathsep) if env else list(d["skills_dirs"])
     persona = Path(p).expanduser()
     dirs = [Path(s).expanduser() for s in skills_dirs]
-    if (persona / "skills").is_dir() and (persona / "skills") not in dirs:
-        dirs.append(persona / "skills")
+    trusted = []
+    if (persona / "skills").is_dir():
+        trusted.append(persona / "skills")
+        if (persona / "skills") not in dirs:
+            dirs.append(persona / "skills")
+    st = state_dir or os.environ.get("RISHA_STATE_DIR") or d.get("state_dir", "~/.local/share/risha/state")
     return AppConfig(defaults=d, routing=load_routing(), persona_dir=persona,
-                     memory_dir=Path(m).expanduser(), skills_dirs=dirs)
+                     memory_dir=Path(m).expanduser(), skills_dirs=dirs, state_dir=Path(st).expanduser(),
+                     trusted_skills_dirs=trusted)

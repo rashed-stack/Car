@@ -6,3 +6,4 @@
 - 2026-12-04 00:16Z step4a mutation batch 1 (134 edits) done: tools/mut_results1.txt; build-fail ones to redo
 - 2026-12-04 00:18Z step5 probes: encoder stuck defeats travel cap (1975 mm), tall-while-moving hips start at 244 mm/s, boundary sweep 1180 frames ASan clean
 - 2026-12-04 00:22Z step6 mutation batch 2 done (tools/mut_results2.txt), protocol ref_codec mutations 8/8 caught, fuzz 3 new seeds ASan clean; writing findings
+- 2026-12-04 01:42Z after restart: re-ran key probes (P-01..P-04 reproduce), builders' 111/111 still pass; findings file final; no background jobs; spend USD 0.00

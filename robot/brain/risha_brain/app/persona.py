@@ -5,6 +5,7 @@ default is used and `Persona.sources` says which was used.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from dataclasses import dataclass, field
@@ -60,11 +61,36 @@ def _frontmatter(text: str) -> dict:
     return out
 
 
-def find_skills(dirs: list[Path]) -> list[Skill]:
+def skill_hashes(folder: Path) -> dict:
+    """sha256 of SKILL.md and of every file under moves/ and sounds/ of one skill folder."""
+    out = {}
+    for f in [folder / "SKILL.md"] + sorted((folder / "moves").glob("*")) + sorted((folder / "sounds").glob("*")):
+        if f.is_file() and not f.is_symlink():
+            out[str(f.relative_to(folder))] = hashlib.sha256(f.read_bytes()).hexdigest()
+    return out
+
+
+def load_approved(path: Path | None) -> dict:
+    if path is None or not Path(path).is_file():
+        return {}
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8")).get("skills", {})
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def find_skills(dirs: list[Path], *, trusted: list[Path] | None = None, approved: dict | None = None,
+                rejected: list | None = None) -> list[Skill]:
+    """Skills from SKILL.md folders. A folder in `trusted` (persona/skills, shipped with the package)
+    is read as it is. Any other folder (~/.claude/skills, writable by owner mode) is listed only when
+    the owner approved exactly these files: `approved[name]["files"]` must equal skill_hashes(folder)
+    (review B18/S14). Pass approved=None to skip the check (tests, tools that only list)."""
     seen, out = set(), []
+    trusted = [Path(t).resolve() for t in (trusted or [])]
     for d in dirs:
         if not d.is_dir():
             continue
+        is_trusted = approved is None or Path(d).resolve() in trusted
         for skill_md in sorted(d.glob("*/SKILL.md")):
             try:
                 text = skill_md.read_text(encoding="utf-8")
@@ -74,6 +100,13 @@ def find_skills(dirs: list[Path]) -> list[Skill]:
             name = fm.get("name") or skill_md.parent.name
             if name in seen:
                 continue
+            if not is_trusted:
+                entry = (approved or {}).get(name) or {}
+                if entry.get("folder") not in (None, skill_md.parent.name) or \
+                        entry.get("files") != skill_hashes(skill_md.parent):
+                    if rejected is not None:
+                        rejected.append(name)
+                    continue
             seen.add(name)
             desc = fm.get("description") or next((ln.strip() for ln in text.splitlines()
                                                    if ln.strip() and not ln.startswith(("#", "---"))), "")
@@ -81,7 +114,8 @@ def find_skills(dirs: list[Path]) -> list[Skill]:
     return out
 
 
-def load_persona(persona_dir: Path, skills_dirs: list[Path]) -> Persona:
+def load_persona(persona_dir: Path, skills_dirs: list[Path], *, trusted: list[Path] | None = None,
+                 approved: dict | None = None) -> Persona:
     sources = {}
     prompt_file = persona_dir / "system_prompt.md"
     if prompt_file.is_file():
@@ -100,6 +134,9 @@ def load_persona(persona_dir: Path, skills_dirs: list[Path]) -> Persona:
             sources["expressions"] = f"unreadable ({e}); built-in names used"
     else:
         sources["expressions"] = "built-in names"
-    skills = find_skills(skills_dirs)
+    rejected: list = []
+    skills = find_skills(skills_dirs, trusted=trusted, approved=approved, rejected=rejected)
     sources["skills"] = [str(d) for d in skills_dirs if d.is_dir()]
+    if rejected:
+        sources["skills_not_approved"] = rejected
     return Persona(prompt, expressions, skills, sources)

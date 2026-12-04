@@ -288,6 +288,7 @@
    "spec": null,
    "sim": 6,
    "unit": "",
+   "safety": false,
    "diff": null,
    "verdict": "not comparable",
    "reason": "spec step table: friction needed reaches 0.81 at 8 mm and 0.96 at 10 mm against 0.7 assumed"
@@ -297,27 +298,36 @@
    "spec": 0.134,
    "sim": 0.14991282368412084,
    "unit": "",
+   "safety": false,
    "diff": 0.11875241555314056,
    "verdict": "agrees",
-   "reason": "sim peak includes the impact at speed; spec is quasi-static"
+   "reason": "sim peak includes the impact at speed; spec is quasi-static",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "Drive torque per wheel for a 6 mm square edge (N-m)",
    "spec": 0.162,
    "sim": 0.1883666460340956,
    "unit": "",
+   "safety": false,
    "diff": 0.16275707428454061,
    "verdict": "disagrees",
-   "reason": "sim peak includes the impact at speed; spec is quasi-static"
+   "reason": "sim peak includes the impact at speed; spec is quasi-static",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "Drive torque per wheel for a 8 mm square edge (N-m)",
    "spec": 0.184,
    "sim": 0.22410383272941664,
    "unit": "",
+   "safety": false,
    "diff": 0.21795561265987307,
    "verdict": "disagrees",
-   "reason": "sim peak includes the impact at speed; spec is quasi-static"
+   "reason": "sim peak includes the impact at speed; spec is quasi-static",
+   "direction": null,
+   "tol": 0.15
   }
  ]
 }

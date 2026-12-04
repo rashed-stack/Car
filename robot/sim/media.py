@@ -2,7 +2,7 @@
 """Still renders and short H.264 clips of the experiments (MUJOCO_GL=egl, 1280x720, 30 fps).
 
     python media.py             # everything
-    python media.py stills glide turn threshold cliff spin_edge knock wade
+    python media.py stills glide turn threshold cliff spin_edge reverse_glancing knock wade
 """
 from __future__ import annotations
 
@@ -154,6 +154,22 @@ def clip_spin_edge():
           % (cap, d_mm, th, r["min_contact_to_edge_mm"], r["triggered"], r["trigger_sensor"], r["fell"]))
 
 
+def clip_reverse_glancing():
+    """Reversing in the standing pose almost alongside a desk edge (77.5 deg between the direction of travel and the edge
+    normal), seen from above, half speed: the stern sensors never see the drop first; a bow sensor does, after the drive
+    wheel has reached the edge (edge_sweep).  Hard-cap mass, tyre friction 0.5, sampling phase 6.7 ms (a worst case)."""
+    v, ang = E.SL["wheels"]["reverse_m_s"], 77.5
+    rec = Recorder(MEDIA / "reverse_glancing_edge.mp4", slow=0.5, poster_frac=0.97, distance=0.85, azimuth=180, elevation=-88,
+                   lookat=[0.0, 0.0, 0.0], track=True)
+    r = E.cliff_run(v, "stand", ang, True, mass="cap", mu=0.5, phase_ms=6.7, start_mm=E.start_for(v, ang), record=rec)
+    s = rec.cam.sim
+    for _ in range(int(0.6 / s.dt)):
+        s.step(); rec(s)
+    rec.close()
+    print("  reverse stand %g deg: closest %.1f mm, at rest %.1f mm, trigger %s, fell %s" % (ang, r["min_over_run_mm"], r["min_axle_to_edge_mm"],
+                                                                                          r["trigger_sensor"], r["fell"]))
+
+
 def clip_wade():
     import exp_wade as W
     rec = Recorder(MEDIA / "wade_squat_sim.mp4", distance=0.7, azimuth=125, elevation=-8, lookat=[0, 0, 0.19], track=False)
@@ -161,7 +177,7 @@ def clip_wade():
     rec.close()
 
 
-JOBS = dict(stills=stills, glide=clip_glide, turn=clip_turn, threshold=clip_threshold, cliff=clip_cliff, spin_edge=clip_spin_edge, knock=clip_knock, wade=clip_wade)
+JOBS = dict(stills=stills, glide=clip_glide, turn=clip_turn, threshold=clip_threshold, cliff=clip_cliff, spin_edge=clip_spin_edge, reverse_glancing=clip_reverse_glancing, knock=clip_knock, wade=clip_wade)
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or list(JOBS):

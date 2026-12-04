@@ -20,15 +20,19 @@
    "spec": 0.04,
    "sim": 0.041439556958600104,
    "unit": "",
+   "safety": false,
    "diff": 0.03598892396500259,
    "verdict": "agrees",
-   "reason": "median over the ramp after the first 0.1 s; sim includes the 3% rolling resistance assumption"
+   "reason": "median over the ramp after the first 0.1 s; sim includes the 3% rolling resistance assumption",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "Glide 0.25 m/s: speed tracking error (m/s)",
    "spec": null,
    "sim": -0.005816460542722509,
    "unit": "",
+   "safety": false,
    "diff": null,
    "verdict": "not comparable",
    "reason": "spec states no tracking figure; speed loop gain is an estimate"
@@ -38,9 +42,12 @@
    "spec": 66.3,
    "sim": 66.31455962162306,
    "unit": "",
+   "safety": false,
    "diff": 0.00021960213609448486,
    "verdict": "agrees",
-   "reason": ""
+   "reason": "",
+   "direction": null,
+   "tol": 0.15
   }
  ]
 }

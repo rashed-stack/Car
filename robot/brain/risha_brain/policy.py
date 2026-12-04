@@ -20,6 +20,8 @@ import datetime as _dt
 import fnmatch
 import json
 import logging
+import os
+import re
 import time
 from collections import deque
 from dataclasses import dataclass
@@ -84,25 +86,87 @@ class ConfirmRequest:
 
 class AuditLog:
     """Every tool call and decision, as JSON lines. Kept in memory (the last 5000) and, when a path
-    is given, appended to that file."""
+    is given, appended to that file (mode 0600). The file is rotated at `max_bytes` and `keep` old
+    files are kept (review B19); lines older than `retention_days` are dropped by tidy().
+    The text of memory calls (notes, forget text) is never written: a forgotten note must not live
+    on in the audit log (review S19)."""
 
-    def __init__(self, path: str | Path | None = None, clock=time.time):
+    REDACT_PREFIXES = ("mcp__memory__", "memory.")
+
+    def __init__(self, path: str | Path | None = None, clock=time.time, *, max_bytes: int = 1_000_000,
+                 keep: int = 3, retention_days: float = 90.0):
         self.path = Path(path) if path else None
         self.entries: deque = deque(maxlen=5000)
         self._clock = clock
+        self.max_bytes, self.keep, self.retention_days = int(max_bytes), int(keep), float(retention_days)
+        if self.path:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
 
     def record(self, kind: str, **fields) -> dict:
         entry = {"ts": _dt.datetime.fromtimestamp(self._clock(), _dt.timezone.utc).isoformat(timespec="milliseconds"),
                  "kind": kind}
+        tool = str(fields.get("tool") or "")
+        if tool.startswith(self.REDACT_PREFIXES) or tool in ("remember", "recall", "forget"):
+            for k in ("input", "result"):
+                if k in fields and fields[k] is not None:
+                    fields[k] = self._redact(fields[k])
         entry.update({k: self._trim(v) for k, v in fields.items() if v is not None})
         self.entries.append(entry)
         if self.path:
             try:
-                with self.path.open("a", encoding="utf-8") as f:
+                self._rotate_if_needed()
+                fd = os.open(self.path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+                with os.fdopen(fd, "a", encoding="utf-8") as f:
                     f.write(json.dumps(entry, ensure_ascii=False, default=str) + "\n")
             except OSError:
                 log.exception("audit log write failed")
         return entry
+
+    @staticmethod
+    def _redact(v):
+        if isinstance(v, dict):
+            return {k: (f"<{len(str(x))} chars>" if isinstance(x, str) else x) for k, x in v.items()}
+        if isinstance(v, str):
+            return f"<{len(v)} chars>"
+        return v
+
+    def _rotate_if_needed(self):
+        try:
+            size = self.path.stat().st_size
+        except FileNotFoundError:
+            return
+        if size < self.max_bytes:
+            return
+        for i in range(self.keep - 1, 0, -1):
+            src = self.path.with_name(f"{self.path.name}.{i}")
+            if src.exists():
+                os.replace(src, self.path.with_name(f"{self.path.name}.{i + 1}"))
+        os.replace(self.path, self.path.with_name(f"{self.path.name}.1"))
+        extra = self.path.with_name(f"{self.path.name}.{self.keep + 1}")
+        if extra.exists():
+            extra.unlink()
+
+    def tidy(self) -> int:
+        """Drop lines older than retention_days from the file and its rotated copies. Returns how many."""
+        if not self.path:
+            return 0
+        cutoff = self._clock() - self.retention_days * 86400.0
+        dropped = 0
+        for p in [self.path] + [self.path.with_name(f"{self.path.name}.{i}") for i in range(1, self.keep + 1)]:
+            if not p.exists():
+                continue
+            keep = []
+            for line in p.read_text(encoding="utf-8").splitlines():
+                try:
+                    ts = _dt.datetime.fromisoformat(json.loads(line)["ts"]).timestamp()
+                except (ValueError, KeyError, TypeError):
+                    ts = cutoff                     # unreadable lines go too
+                if ts > cutoff:
+                    keep.append(line)
+                else:
+                    dropped += 1
+            _atomic_write(p, "".join(x + "\n" for x in keep))
+        return dropped
 
     @staticmethod
     def _trim(v):
@@ -118,23 +182,66 @@ class AuditLog:
         return [e for e in self.entries if e["kind"] == kind]
 
 
+def _atomic_write(path: Path, text: str, mode: int = 0o600):
+    """Write a whole file so that a crash leaves either the old or the new content, never half."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.tmp{os.getpid()}")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(text)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
 class SpendMeter:
-    """Model spend for the current calendar month against a cap, with one warning at warn_fraction."""
+    """Model spend for the current calendar month against a cap, with one warning at warn_fraction.
+
+    With a path the month's total is kept in a file (written atomically, mode 0600) and read back at
+    start, so a restart does not reset the cap (review B04/S6). An unreadable file counts as the cap
+    reached (fail closed); the owner removes the file to reset it."""
 
     def __init__(self, cap_usd: float, warn_fraction: float = 0.8, clock=time.time,
                  path: str | Path | None = None, on_warning=None, on_cap=None):
         self.cap_usd, self.warn_fraction = float(cap_usd), float(warn_fraction)
         self._clock = clock
-        self.path = Path(path) if path else None
+        self.path = None
         self.on_warning, self.on_cap = on_warning, on_cap
         self.month = self._month()
         self.total_usd = 0.0
         self.warned = self.capped_notified = False
-        if self.path and self.path.exists():
-            saved = json.loads(self.path.read_text(encoding="utf-8"))
-            if saved.get("month") == self.month:
-                self.total_usd, self.warned = saved["total_usd"], saved.get("warned", False)
-                self.capped_notified = saved.get("capped_notified", False)
+        self.load_error: str | None = None
+        if path:
+            self.attach(path)
+
+    def attach(self, path: str | Path):
+        """Keep the total in this file from now on; spend already counted in memory is added to it."""
+        self.path = Path(path)
+        here = self.total_usd
+        if self.path.exists():
+            try:
+                saved = json.loads(self.path.read_text(encoding="utf-8"))
+                if saved.get("month") == self.month:
+                    self.total_usd = float(saved["total_usd"]) + here
+                    self.warned = bool(saved.get("warned", False)) or self.warned
+                    self.capped_notified = bool(saved.get("capped_notified", False)) or self.capped_notified
+            except (OSError, ValueError, KeyError, TypeError) as e:
+                self.load_error = f"{type(e).__name__}: {e}"
+                log.error("spend file %s unreadable (%s): counting the cap as reached", self.path, e)
+                self.total_usd = max(self.total_usd, self.cap_usd)
+                self.warned = self.capped_notified = True
+                return
+        self._save()
+
+    def _save(self):
+        if not self.path or self.load_error:
+            return
+        try:
+            _atomic_write(self.path, json.dumps({"month": self.month, "total_usd": round(self.total_usd, 6),
+                                                 "warned": self.warned, "capped_notified": self.capped_notified}))
+        except OSError:
+            log.exception("spend file write failed")
 
     def _month(self) -> str:
         return _dt.datetime.fromtimestamp(self._clock()).strftime("%Y-%m")
@@ -157,10 +264,7 @@ class SpendMeter:
             self.capped_notified = True
             if self.on_cap:
                 self.on_cap(self)
-        if self.path:
-            self.path.write_text(json.dumps({"month": self.month, "total_usd": round(self.total_usd, 6),
-                                             "warned": self.warned, "capped_notified": self.capped_notified}),
-                                 encoding="utf-8")
+        self._save()
         return state
 
     @property
@@ -185,7 +289,7 @@ class SpendMeter:
 class Policy:
     def __init__(self, *, devices=None, config: dict | None = None, audit: AuditLog | None = None,
                  confirm=None, clock=time.time, spend: SpendMeter | None = None, mode: str = "product",
-                 developer_switch: bool = False, body=None):
+                 developer_switch: bool = False, body=None, spend_path: str | Path | None = None):
         base = load_policy_defaults()
         if config:
             for k, v in config.items():
@@ -196,7 +300,8 @@ class Policy:
         self.clock = clock
         self.audit = audit or AuditLog(clock=clock)
         self.confirm = confirm                       # async (ConfirmRequest) -> bool, supplied by the app
-        self.spend = spend or SpendMeter(base["spend"]["monthly_cap_usd"], base["spend"]["warn_fraction"], clock)
+        self.spend = spend or SpendMeter(base["spend"]["monthly_cap_usd"], base["spend"]["warn_fraction"], clock,
+                                         path=spend_path)
         self.mode = mode                             # "product" | "owner"
         self.developer_switch = developer_switch
         self._unlock_until = 0.0
@@ -293,6 +398,16 @@ class Policy:
         end = _dt.time.fromisoformat(q["end"])
         return (start <= now or now < end) if start > end else (start <= now < end)
 
+    def speech_voice(self) -> tuple[str, float]:
+        """Style and volume for everything Risha says aloud outside the say tool (the product voice,
+        offline notice, stuck): soft at 30 % in quiet hours (spec brain.policy_defaults), else the
+        normal product voice (review B10)."""
+        v = self.config.get("speech", {"style": "plain", "volume": 0.6})
+        if self.quiet_hours_now():
+            q = self.config["quiet_hours"]
+            return q["say_style"], min(float(v["volume"]), float(q["say_volume"]))
+        return v["style"], float(v["volume"])
+
     # ---------------------------------------------------------- decisions
 
     def decide(self, tool_name: str, tool_input: dict | None = None, *, layer: str = "hook") -> Decision:
@@ -339,10 +454,14 @@ class Policy:
         owner_ops = cfg["owner_only_ops"].get(name)
         if role == "guest" and owner_ops and args.get("op") in owner_ops:
             return Decision("deny", "only the owner can change the named places; unlock first", rule="owner_only_op")
-        if name == "see":
+        if name == "see" or (name == "look" and args.get("target") == "person") or \
+                (name == "go_to" and args.get("target") == "pad"):
+            # look at a person and go to the pad use the camera through vision (review S7)
             ok, why = self.camera_available()
             if not ok:
                 return Decision("deny", why, rule="camera_unavailable")
+        if name == "light" and self.remote_active:
+            return Decision("deny", "the light stays violet for the whole remote session", rule="remote_light")
         if name == "hear_direction" or (name == "look" and args.get("target") == "sound") or \
                 (name == "go_to" and args.get("target") == "voice"):
             ok, why = self.microphones_available()
@@ -359,34 +478,94 @@ class Policy:
                                 updated_input={**args, "style": q["say_style"]}, rule="quiet_hours")
         return Decision("allow", rule="body_tool")
 
+    @staticmethod
+    def name_words(name: str) -> tuple[set, str]:
+        """The words of a tool name: camelCase split, '_' '-' '.' and spaces as separators, lower case
+        (review B06: 'placeOrder' is 'place order'). Also returns the joined lower-case form."""
+        spaced = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name)
+        spaced = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", spaced).lower()
+        words = {w for w in re.split(r"[_\-.\s]+", spaced) if w}
+        return words, "_".join(sorted(words, key=spaced.find))
+
+    def _word_hit(self, words: set, joined: str, short: str, word_list, phrase_list=()) -> bool:
+        wl = set(word_list)
+        if words & wl:
+            return True
+        for w in wl:                             # non-Latin words have no case or camelCase: substring
+            if not w.isascii() and w in short:
+                return True
+        return any(p in joined or p in short for p in phrase_list)
+
+    def connector_decision(self, tool_name: str) -> str | None:
+        """'allow', 'confirm' or 'never' from the per-connector table (spec brain.policy_defaults
+        sensitive_tools), or None when the tool has no entry."""
+        t = self.config.get("connectors", {})
+        if tool_name.startswith("mcp__"):
+            parts = tool_name.split("__")
+            server, tool = (parts[1], parts[-1]) if len(parts) >= 3 else ("", parts[-1])
+            return (t.get("servers", {}).get(server) or {}).get(tool)
+        return t.get("builtin", {}).get(tool_name)
+
+    def _secret_touch(self, tool_input: dict) -> bool:
+        text = json.dumps(tool_input, default=str)
+        marks = self.config["outside_tools"].get("secret_markers", [])
+        if any(m.lower() in text.lower() for m in marks):
+            return True
+        cmd = str(tool_input.get("command", ""))
+        return bool(re.search(r"(^|[;&|(`$\s])(env|printenv|set|export)(\s|$|[;&|)])", cmd))
+
     def _decide_outside(self, tool_name: str, tool_input: dict) -> Decision:
         cfg = self.config["outside_tools"]
-        short = tool_name.split("__")[-1].lower()
-        words = set(short.replace("-", "_").split("_"))
-        if words & set(cfg["money_words"]) or any(p in short for p in cfg.get("money_phrases", ())):
+        conn = self.config.get("connectors", {})
+        short = tool_name.split("__")[-1]
+        words, joined = self.name_words(short)
+        short_low = short.lower()
+        if self._word_hit(words, joined, short_low, cfg["money_words"], cfg.get("money_phrases", ())):
             return Decision("deny", MONEY_REFUSAL, rule="never_moves_money")
+        table = self.connector_decision(tool_name)
+        if table == "never":
+            return Decision("deny", "the owner's table says this tool is never used", rule="connector_never")
         if tool_name in cfg["developer_only"]:
             if not (self.developer_switch and self.role == "owner"):
                 return Decision("deny", "shell and file tools are off unless the owner turns on the developer switch",
                                 rule="developer_switch")
+            if self._secret_touch(tool_input):
+                return Decision("deny", "the API key and the process environment are off limits, even with the "
+                                        "developer switch", rule="secret")
+            if tool_name in cfg.get("developer_confirm", ()):
+                key = self._grant_key(tool_name, tool_input)
+                if self._grants.get(key, 0.0) > self.clock():
+                    return Decision("allow", "confirmed by the owner", rule="confirmed")
+                return Decision("ask", "the developer switch runs this on the robot; the owner has to say yes "
+                                       "to each command", rule="developer_confirm")
             return Decision("allow", rule="developer_switch")
+        if not tool_name.startswith("mcp__") and table is None:
+            unknown = conn.get("unknown_builtin", "never")
+            if unknown != "allow":
+                return Decision("deny", f"{tool_name} is not a tool Risha uses", rule="unknown_builtin")
         if self.remote_active and not self.remote_disclosed:
             return Decision("deny", "the remote session has not been announced yet", rule="remote_undisclosed")
         if not self.spend.may_spend():
             return Decision("deny", "the monthly spend cap is reached", rule="spend_cap")
+        sensitive = self._word_hit(words, joined, short_low, cfg["confirm_words"], cfg.get("confirm_phrases", ()))
         role = self.role
         guest_ok = any(fnmatch.fnmatchcase(tool_name, p) for p in cfg["guest_patterns"])
         if role == "guest":
-            if guest_ok:
+            if guest_ok and table != "confirm" and not (sensitive and table != "allow"):
                 return Decision("allow", rule="guest_ability")
             return Decision("deny", "that touches the owner's things; the owner has to unlock first "
                                     "(local page or Remote Control)", rule="owner_unlock_needed")
-        if words & set(cfg["confirm_words"]):
+        if table == "allow":
+            return Decision("allow", rule="connector_allow")
+        if table == "confirm" or sensitive or conn.get("unknown_tool", "confirm") == "confirm":
             key = self._grant_key(tool_name, tool_input)
             if self._grants.get(key, 0.0) > self.clock():
                 return Decision("allow", "confirmed by the owner", rule="confirmed")
-            return Decision("ask", "this sends, deletes or shares something; the owner has to say yes",
-                            rule="confirm_sensitive")
+            if table == "confirm" or sensitive:
+                return Decision("ask", "this sends, deletes or shares something; the owner has to say yes",
+                                rule="confirm_sensitive")
+            return Decision("ask", "this tool is not in the owner's connector table yet; the owner has to say yes",
+                            rule="confirm_unknown")
         return Decision("allow", rule="owner")
 
     async def authorize(self, tool_name: str, tool_input: dict | None = None, *, layer: str = "hook") -> Decision:

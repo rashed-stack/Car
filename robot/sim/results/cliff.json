@@ -10,17 +10,27 @@
    "floor_friction": null,
    "phase_ms": 0.0,
    "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_bow_left",
    "slowed_by_depth_at_s": null,
-   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
     "tyre_left": 25.935738895584535,
     "tyre_right": 25.999808363039335,
     "tail_roller": 186.07836628082026
    },
    "min_axle_to_edge_mm": 25.935738895584535,
+   "closest_during_mm": {
+    "tyre_left": 23.983593879768005,
+    "tyre_right": 24.036995833199793,
+    "tail_roller": 184.1195355924235
+   },
+   "min_during_mm": 23.983593879768005,
+   "min_over_run_mm": 23.983593879768005,
    "params": {
     "sample_ms": 10,
     "latency_ms": 5,
@@ -36,7 +46,7 @@
     "v_confirmed": 0.25,
     "brake": 2.0
    },
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
    "case": "nominal: design mass, tyre friction 0.7, cliff sensors only"
   },
   {
@@ -49,17 +59,27 @@
    "floor_friction": null,
    "phase_ms": 0.0,
    "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_bow_left",
    "slowed_by_depth_at_s": null,
-   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
     "tyre_left": -3.620992393916056,
     "tyre_right": -3.6121411896003486,
     "tail_roller": 156.50438988549664
    },
    "min_axle_to_edge_mm": -3.620992393916056,
+   "closest_during_mm": {
+    "tyre_left": -5.889373952645549,
+    "tyre_right": -5.887829762039054,
+    "tail_roller": 154.25049806986607
+   },
+   "min_during_mm": -5.889373952645549,
+   "min_over_run_mm": -5.889373952645549,
    "params": {
     "sample_ms": 10,
     "latency_ms": 5,
@@ -75,7 +95,7 @@
     "v_confirmed": 0.25,
     "brake": 2.0
    },
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
    "case": "nominal: design mass, tyre friction 0.7, cliff sensors only"
   },
   {
@@ -88,17 +108,27 @@
    "floor_friction": null,
    "phase_ms": 0.0,
    "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_bow_left",
    "slowed_by_depth_at_s": null,
-   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
     "tyre_left": 10.32781192962695,
     "tyre_right": 9.941282016285747,
     "tail_roller": 165.33507131852704
    },
    "min_axle_to_edge_mm": 9.941282016285747,
+   "closest_during_mm": {
+    "tyre_left": 7.9530338777246135,
+    "tyre_right": 7.61153482471022,
+    "tail_roller": 162.96542199117167
+   },
+   "min_during_mm": 7.61153482471022,
+   "min_over_run_mm": 7.61153482471022,
    "params": {
     "sample_ms": 10,
     "latency_ms": 5,
@@ -114,7 +144,7 @@
     "v_confirmed": 0.25,
     "brake": 2.0
    },
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
    "case": "nominal: design mass, tyre friction 0.7, cliff sensors only"
   },
   {
@@ -127,17 +157,27 @@
    "floor_friction": null,
    "phase_ms": 0.0,
    "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_bow_left",
    "slowed_by_depth_at_s": null,
-   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
     "tyre_left": 37.42939622717434,
     "tyre_right": 37.42141766123558,
     "tail_roller": 192.62850771885158
    },
    "min_axle_to_edge_mm": 37.42141766123558,
+   "closest_during_mm": {
+    "tyre_left": 35.457812183825595,
+    "tyre_right": 35.45513515421933,
+    "tail_roller": 190.65490078337515
+   },
+   "min_during_mm": 35.45513515421933,
+   "min_over_run_mm": 35.45513515421933,
    "params": {
     "sample_ms": 10,
     "latency_ms": 5,
@@ -153,7 +193,7 @@
     "v_confirmed": 0.25,
     "brake": 2.0
    },
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
    "case": "nominal: design mass, tyre friction 0.7, cliff sensors only"
   },
   {
@@ -166,17 +206,27 @@
    "floor_friction": null,
    "phase_ms": 0.0,
    "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_bow_left",
    "slowed_by_depth_at_s": null,
-   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
     "tyre_left": 26.160042375868965,
     "tyre_right": 128.01614500424816,
     "tail_roller": 190.26696632555797
    },
    "min_axle_to_edge_mm": 26.160042375868965,
+   "closest_during_mm": {
+    "tyre_left": 24.774144771683385,
+    "tyre_right": 126.63037576196928,
+    "tail_roller": 188.88000121476176
+   },
+   "min_during_mm": 24.774144771683385,
+   "min_over_run_mm": 24.774144771683385,
    "params": {
     "sample_ms": 10,
     "latency_ms": 5,
@@ -192,7 +242,7 @@
     "v_confirmed": 0.25,
     "brake": 2.0
    },
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
    "case": "nominal: design mass, tyre friction 0.7, cliff sensors only"
   },
   {
@@ -205,17 +255,27 @@
    "floor_friction": null,
    "phase_ms": 0.0,
    "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_bow_left",
    "slowed_by_depth_at_s": null,
-   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
     "tyre_left": 19.72629785191885,
     "tyre_right": 155.05233430356265,
     "tail_roller": 142.1190683510262
    },
    "min_axle_to_edge_mm": 19.72629785191885,
+   "closest_during_mm": {
+    "tyre_left": 19.04810971418448,
+    "tyre_right": 154.36948363076934,
+    "tail_roller": 141.45163137529119
+   },
+   "min_during_mm": 19.04810971418448,
+   "min_over_run_mm": 19.04810971418448,
    "params": {
     "sample_ms": 10,
     "latency_ms": 5,
@@ -231,7 +291,7 @@
     "v_confirmed": 0.25,
     "brake": 2.0
    },
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
    "case": "nominal: design mass, tyre friction 0.7, cliff sensors only"
   },
   {
@@ -244,17 +304,27 @@
    "floor_friction": null,
    "phase_ms": 0.0,
    "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_stern_left",
    "slowed_by_depth_at_s": null,
-   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
     "tyre_left": 170.04808654463977,
     "tyre_right": 170.03774404162903,
     "tail_roller": 9.928204957068033
    },
    "min_axle_to_edge_mm": 9.928204957068033,
+   "closest_during_mm": {
+    "tyre_left": 169.56676465240042,
+    "tyre_right": 169.5564515353996,
+    "tail_roller": 9.449604578246229
+   },
+   "min_during_mm": 9.449604578246229,
+   "min_over_run_mm": 9.449604578246229,
    "params": {
     "sample_ms": 10,
     "latency_ms": 5,
@@ -270,7 +340,7 @@
     "v_confirmed": 0.25,
     "brake": 2.0
    },
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
    "case": "nominal: design mass, tyre friction 0.7, cliff sensors only"
   },
   {
@@ -283,17 +353,27 @@
    "floor_friction": null,
    "phase_ms": 0.0,
    "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_stern_right",
    "slowed_by_depth_at_s": null,
-   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
     "tyre_left": 197.2925090628964,
     "tyre_right": 125.28653817730479,
     "tail_roller": 22.627965589406127
    },
    "min_axle_to_edge_mm": 22.627965589406127,
+   "closest_during_mm": {
+    "tyre_left": 196.87039313557523,
+    "tyre_right": 124.86573063114139,
+    "tail_roller": 22.20737163653245
+   },
+   "min_during_mm": 22.20737163653245,
+   "min_over_run_mm": 22.20737163653245,
    "params": {
     "sample_ms": 10,
     "latency_ms": 5,
@@ -309,32 +389,91 @@
     "v_confirmed": 0.25,
     "brake": 2.0
    },
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
+   "case": "nominal: design mass, tyre friction 0.7, cliff sensors only"
+  },
+  {
+   "speed": 0.05,
+   "peak_speed": 0.057127629917043427,
+   "pose": "tall",
+   "edge_angle_deg": 0,
+   "reverse": true,
+   "mass": "design",
+   "floor_friction": null,
+   "phase_ms": 0.0,
+   "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
+   "fell": false,
+   "triggered": true,
+   "trigger_sensor": "cliff_stern_left",
+   "slowed_by_depth_at_s": null,
+   "axle_to_edge_mm": {
+    "tyre_left": 160.9752187917619,
+    "tyre_right": 160.9689224815394,
+    "tail_roller": 5.752142663330961
+   },
+   "min_axle_to_edge_mm": 5.752142663330961,
+   "closest_during_mm": {
+    "tyre_left": 160.49479654458722,
+    "tyre_right": 160.48857351847158,
+    "tail_roller": 5.276877949476622
+   },
+   "min_during_mm": 5.276877949476622,
+   "min_over_run_mm": 5.276877949476622,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
    "case": "nominal: design mass, tyre friction 0.7, cliff sensors only"
   }
  ],
  "worst": [
   {
    "speed": 0.2,
-   "peak_speed": 0.20791275442209162,
+   "peak_speed": 0.20856729137095154,
    "pose": "stand",
    "edge_angle_deg": 0,
    "reverse": false,
-   "mass": "design",
+   "mass": "cap",
    "floor_friction": 0.7,
    "phase_ms": 3.3,
    "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_bow_left",
    "slowed_by_depth_at_s": null,
-   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
-    "tyre_left": 25.598735084967682,
-    "tyre_right": 25.600064934175272,
-    "tail_roller": 185.7195828075563
+    "tyre_left": 25.602143233839747,
+    "tyre_right": 25.603523787620986,
+    "tail_roller": 185.73035305498692
    },
-   "min_axle_to_edge_mm": 25.598735084967682,
+   "min_axle_to_edge_mm": 25.602143233839747,
+   "closest_during_mm": {
+    "tyre_left": 23.113652067431932,
+    "tyre_right": 23.1151233824749,
+    "tail_roller": 183.2424543217315
+   },
+   "min_during_mm": 23.113652067431932,
+   "min_over_run_mm": 23.113652067431932,
    "params": {
     "sample_ms": 10,
     "latency_ms": 5,
@@ -350,7 +489,7 @@
     "v_confirmed": 0.25,
     "brake": 2.0
    },
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
    "cases_tried": {
     "masses": [
      "design",
@@ -368,6 +507,26 @@
     ]
    },
    "all_margins_mm": [
+    23.9,
+    23.3,
+    24.7,
+    23.9,
+    23.3,
+    24.7,
+    23.9,
+    23.3,
+    24.7,
+    23.7,
+    23.1,
+    24.5,
+    23.7,
+    23.1,
+    24.5,
+    23.7,
+    23.1,
+    24.5
+   ],
+   "all_final_mm": [
     26.2,
     25.6,
     27.0,
@@ -387,30 +546,46 @@
     25.6,
     27.0
    ],
+   "worst_final_mm": 25.598735084967682,
+   "worst_mm": 23.113652067431932,
    "any_fell": false,
+   "all_triggered": true,
+   "trigger_sensors": [
+    "cliff_bow_left"
+   ],
    "case": "worst over design and hard-cap mass, floor friction 0.5/0.7/1.0 and sampling phase; cliff sensors only"
   },
   {
    "speed": 0.2,
-   "peak_speed": 0.20498291715716785,
+   "peak_speed": 0.20498291715716754,
    "pose": "tall",
    "edge_angle_deg": 0,
    "reverse": false,
    "mass": "cap",
-   "floor_friction": 1.0,
+   "floor_friction": 0.5,
    "phase_ms": 3.3,
    "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_bow_left",
    "slowed_by_depth_at_s": null,
-   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
-    "tyre_left": 36.543410609559125,
-    "tyre_right": 36.54468792256077,
-    "tail_roller": 191.7764962059545
+    "tyre_left": 36.54341060955923,
+    "tyre_right": 36.54468792256088,
+    "tail_roller": 191.77649620595443
    },
-   "min_axle_to_edge_mm": 36.543410609559125,
+   "min_axle_to_edge_mm": 36.54341060955923,
+   "closest_during_mm": {
+    "tyre_left": 34.05310305174897,
+    "tyre_right": 34.05446171724713,
+    "tail_roller": 189.28504057875298
+   },
+   "min_during_mm": 34.05310305174897,
+   "min_over_run_mm": 34.05310305174897,
    "params": {
     "sample_ms": 10,
     "latency_ms": 5,
@@ -426,7 +601,7 @@
     "v_confirmed": 0.25,
     "brake": 2.0
    },
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
    "cases_tried": {
     "masses": [
      "design",
@@ -444,6 +619,26 @@
     ]
    },
    "all_margins_mm": [
+    34.9,
+    34.3,
+    35.7,
+    34.9,
+    34.3,
+    35.7,
+    34.9,
+    34.3,
+    35.7,
+    34.7,
+    34.1,
+    35.5,
+    34.7,
+    34.1,
+    35.5,
+    34.7,
+    34.1,
+    35.5
+   ],
+   "all_final_mm": [
     37.1,
     36.5,
     37.9,
@@ -463,30 +658,46 @@
     36.5,
     37.9
    ],
+   "worst_final_mm": 36.543410609559125,
+   "worst_mm": 34.05310305174897,
    "any_fell": false,
+   "all_triggered": true,
+   "trigger_sensors": [
+    "cliff_bow_left"
+   ],
    "case": "worst over design and hard-cap mass, floor friction 0.5/0.7/1.0 and sampling phase; cliff sensors only"
   },
   {
    "speed": 0.2,
-   "peak_speed": 0.20791275442209195,
+   "peak_speed": 0.20856729137095126,
    "pose": "stand",
    "edge_angle_deg": 45,
    "reverse": false,
-   "mass": "design",
+   "mass": "cap",
    "floor_friction": 0.5,
    "phase_ms": 3.3,
    "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_bow_left",
    "slowed_by_depth_at_s": null,
-   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
-    "tyre_left": 26.578371685188557,
-    "tyre_right": 128.40247619548256,
-    "tail_roller": 190.71135326278798
+    "tyre_left": 26.58124899993929,
+    "tyre_right": 128.40537779845124,
+    "tail_roller": 190.71956202100944
    },
-   "min_axle_to_edge_mm": 26.578371685188557,
+   "min_axle_to_edge_mm": 26.58124899993929,
+   "closest_during_mm": {
+    "tyre_left": 24.82153147905475,
+    "tyre_right": 126.64571076862272,
+    "tail_roller": 188.96016087008434
+   },
+   "min_during_mm": 24.82153147905475,
+   "min_over_run_mm": 24.82153147905475,
    "params": {
     "sample_ms": 10,
     "latency_ms": 5,
@@ -502,7 +713,7 @@
     "v_confirmed": 0.25,
     "brake": 2.0
    },
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
    "cases_tried": {
     "masses": [
      "design",
@@ -520,6 +731,26 @@
     ]
    },
    "all_margins_mm": [
+    25.4,
+    25.0,
+    25.9,
+    25.4,
+    25.0,
+    25.9,
+    25.4,
+    25.0,
+    25.9,
+    25.2,
+    24.8,
+    25.8,
+    25.2,
+    24.8,
+    25.8,
+    25.2,
+    24.8,
+    25.8
+   ],
+   "all_final_mm": [
     27.0,
     26.6,
     27.6,
@@ -539,30 +770,46 @@
     26.6,
     27.6
    ],
+   "worst_final_mm": 26.578371685188557,
+   "worst_mm": 24.82153147905475,
    "any_fell": false,
+   "all_triggered": true,
+   "trigger_sensors": [
+    "cliff_bow_left"
+   ],
    "case": "worst over design and hard-cap mass, floor friction 0.5/0.7/1.0 and sampling phase; cliff sensors only"
   },
   {
    "speed": 0.2,
-   "peak_speed": 0.20791275442209173,
+   "peak_speed": 0.2085672913709512,
    "pose": "stand",
    "edge_angle_deg": 70,
    "reverse": false,
-   "mass": "design",
-   "floor_friction": 0.5,
+   "mass": "cap",
+   "floor_friction": 1.0,
    "phase_ms": 0.0,
    "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_bow_left",
    "slowed_by_depth_at_s": null,
-   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
-    "tyre_left": 20.092699895620875,
-    "tyre_right": 155.40858312157204,
-    "tail_roller": 142.51388261093874
+    "tyre_left": 20.093618794340394,
+    "tyre_right": 155.4095051269568,
+    "tail_roller": 142.51746116380204
    },
-   "min_axle_to_edge_mm": 20.092699895620875,
+   "min_axle_to_edge_mm": 20.093618794340394,
+   "closest_during_mm": {
+    "tyre_left": 19.24287127452538,
+    "tyre_right": 154.55876775363646,
+    "tail_roller": 141.6667542757448
+   },
+   "min_during_mm": 19.24287127452538,
+   "min_over_run_mm": 19.24287127452538,
    "params": {
     "sample_ms": 10,
     "latency_ms": 5,
@@ -578,7 +825,7 @@
     "v_confirmed": 0.25,
     "brake": 2.0
    },
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
    "cases_tried": {
     "masses": [
      "design",
@@ -596,6 +843,26 @@
     ]
    },
    "all_margins_mm": [
+    19.3,
+    19.7,
+    19.5,
+    19.3,
+    19.7,
+    19.5,
+    19.3,
+    19.7,
+    19.5,
+    19.2,
+    19.7,
+    19.4,
+    19.2,
+    19.7,
+    19.4,
+    19.2,
+    19.7,
+    19.4
+   ],
+   "all_final_mm": [
     20.1,
     20.5,
     20.3,
@@ -615,30 +882,46 @@
     20.5,
     20.3
    ],
+   "worst_final_mm": 20.092699895620875,
+   "worst_mm": 19.24287127452538,
    "any_fell": false,
+   "all_triggered": true,
+   "trigger_sensors": [
+    "cliff_bow_left"
+   ],
    "case": "worst over design and hard-cap mass, floor friction 0.5/0.7/1.0 and sampling phase; cliff sensors only"
   },
   {
-   "speed": 0.05,
-   "peak_speed": 0.05786772198249723,
-   "pose": "stand",
-   "edge_angle_deg": 0,
-   "reverse": true,
-   "mass": "design",
-   "floor_friction": 1.0,
-   "phase_ms": 6.7,
+   "speed": 0.2,
+   "peak_speed": 0.2049829171571677,
+   "pose": "tall",
+   "edge_angle_deg": 45,
+   "reverse": false,
+   "mass": "cap",
+   "floor_friction": 0.5,
+   "phase_ms": 3.3,
    "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
    "fell": false,
    "triggered": true,
-   "trigger_sensor": "cliff_stern_left",
+   "trigger_sensor": "cliff_bow_left",
    "slowed_by_depth_at_s": null,
-   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
-    "tyre_left": 170.2185544570157,
-    "tyre_right": 170.2189572833352,
-    "tail_roller": 10.097828170843925
+    "tyre_left": 34.318388735255255,
+    "tyre_right": 136.14244255175362,
+    "tail_roller": 194.9954803011703
    },
-   "min_axle_to_edge_mm": 10.097828170843925,
+   "min_axle_to_edge_mm": 34.318388735255255,
+   "closest_during_mm": {
+    "tyre_left": 32.55744681225698,
+    "tyre_right": 134.381543493574,
+    "tail_roller": 193.23361041610724
+   },
+   "min_during_mm": 32.55744681225698,
+   "min_over_run_mm": 32.55744681225698,
    "params": {
     "sample_ms": 10,
     "latency_ms": 5,
@@ -654,7 +937,7 @@
     "v_confirmed": 0.25,
     "brake": 2.0
    },
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
    "cases_tried": {
     "masses": [
      "design",
@@ -672,6 +955,250 @@
     ]
    },
    "all_margins_mm": [
+    33.1,
+    32.7,
+    33.7,
+    33.1,
+    32.7,
+    33.7,
+    33.1,
+    32.7,
+    33.7,
+    33.0,
+    32.6,
+    33.5,
+    33.0,
+    32.6,
+    33.5,
+    33.0,
+    32.6,
+    33.5
+   ],
+   "all_final_mm": [
+    34.7,
+    34.3,
+    35.3,
+    34.7,
+    34.3,
+    35.3,
+    34.7,
+    34.3,
+    35.3,
+    34.7,
+    34.3,
+    35.3,
+    34.7,
+    34.3,
+    35.3,
+    34.7,
+    34.3,
+    35.3
+   ],
+   "worst_final_mm": 34.318388735255255,
+   "worst_mm": 32.55744681225698,
+   "any_fell": false,
+   "all_triggered": true,
+   "trigger_sensors": [
+    "cliff_bow_left"
+   ],
+   "case": "worst over design and hard-cap mass, floor friction 0.5/0.7/1.0 and sampling phase; cliff sensors only"
+  },
+  {
+   "speed": 0.2,
+   "peak_speed": 0.20498291715716763,
+   "pose": "tall",
+   "edge_angle_deg": 70,
+   "reverse": false,
+   "mass": "cap",
+   "floor_friction": 0.5,
+   "phase_ms": 0.0,
+   "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
+   "fell": false,
+   "triggered": true,
+   "trigger_sensor": "cliff_bow_left",
+   "slowed_by_depth_at_s": null,
+   "axle_to_edge_mm": {
+    "tyre_left": 23.837197165935248,
+    "tyre_right": 159.15304768319908,
+    "tail_roller": 144.58728215960545
+   },
+   "min_axle_to_edge_mm": 23.837197165935248,
+   "closest_during_mm": {
+    "tyre_left": 22.985551135114516,
+    "tyre_right": 158.30140836353675,
+    "tail_roller": 143.73507961081614
+   },
+   "min_during_mm": 22.985551135114516,
+   "min_over_run_mm": 22.985551135114516,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
+   "cases_tried": {
+    "masses": [
+     "design",
+     "cap"
+    ],
+    "floor_friction": [
+     0.5,
+     0.7,
+     1.0
+    ],
+    "phases_ms": [
+     0.0,
+     3.3,
+     6.7
+    ]
+   },
+   "all_margins_mm": [
+    23.1,
+    23.5,
+    23.3,
+    23.1,
+    23.5,
+    23.3,
+    23.1,
+    23.5,
+    23.3,
+    23.0,
+    23.4,
+    23.2,
+    23.0,
+    23.4,
+    23.2,
+    23.0,
+    23.4,
+    23.2
+   ],
+   "all_final_mm": [
+    23.8,
+    24.2,
+    24.0,
+    23.8,
+    24.2,
+    24.0,
+    23.8,
+    24.2,
+    24.0,
+    23.8,
+    24.2,
+    24.0,
+    23.8,
+    24.2,
+    24.0,
+    23.8,
+    24.2,
+    24.0
+   ],
+   "worst_final_mm": 23.837197165935248,
+   "worst_mm": 22.985551135114516,
+   "any_fell": false,
+   "all_triggered": true,
+   "trigger_sensors": [
+    "cliff_bow_left"
+   ],
+   "case": "worst over design and hard-cap mass, floor friction 0.5/0.7/1.0 and sampling phase; cliff sensors only"
+  },
+  {
+   "speed": 0.05,
+   "peak_speed": 0.05786772198249723,
+   "pose": "stand",
+   "edge_angle_deg": 0,
+   "reverse": true,
+   "mass": "design",
+   "floor_friction": 1.0,
+   "phase_ms": 6.7,
+   "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
+   "fell": false,
+   "triggered": true,
+   "trigger_sensor": "cliff_stern_left",
+   "slowed_by_depth_at_s": null,
+   "axle_to_edge_mm": {
+    "tyre_left": 170.2185544570157,
+    "tyre_right": 170.2189572833352,
+    "tail_roller": 10.097828170843925
+   },
+   "min_axle_to_edge_mm": 10.097828170843925,
+   "closest_during_mm": {
+    "tyre_left": 169.44600502625136,
+    "tyre_right": 169.44646286007352,
+    "tail_roller": 9.32563713346346
+   },
+   "min_during_mm": 9.32563713346346,
+   "min_over_run_mm": 9.32563713346346,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
+   "cases_tried": {
+    "masses": [
+     "design",
+     "cap"
+    ],
+    "floor_friction": [
+     0.5,
+     0.7,
+     1.0
+    ],
+    "phases_ms": [
+     0.0,
+     3.3,
+     6.7
+    ]
+   },
+   "all_margins_mm": [
+    9.7,
+    9.5,
+    9.3,
+    9.7,
+    9.5,
+    9.3,
+    9.7,
+    9.5,
+    9.3,
+    9.6,
+    9.4,
+    9.7,
+    9.6,
+    9.4,
+    9.7,
+    9.6,
+    9.4,
+    9.7
+   ],
+   "all_final_mm": [
     10.4,
     10.2,
     10.1,
@@ -691,7 +1218,13 @@
     10.2,
     10.6
    ],
+   "worst_final_mm": 10.097828170843925,
+   "worst_mm": 9.32563713346346,
    "any_fell": false,
+   "all_triggered": true,
+   "trigger_sensors": [
+    "cliff_stern_left"
+   ],
    "case": "worst over design and hard-cap mass, floor friction 0.5/0.7/1.0 and sampling phase; cliff sensors only"
   },
   {
@@ -704,17 +1237,27 @@
    "floor_friction": 1.0,
    "phase_ms": 3.3,
    "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_stern_right",
    "slowed_by_depth_at_s": null,
-   "depth_confirmed_mm_log": [],
    "axle_to_edge_mm": {
     "tyre_left": 197.39769540493168,
     "tyre_right": 125.39803444873188,
     "tail_roller": 22.72889611513121
    },
    "min_axle_to_edge_mm": 22.72889611513121,
+   "closest_during_mm": {
+    "tyre_left": 196.7286519784683,
+    "tyre_right": 124.72903818830898,
+    "tail_roller": 22.06013338137504
+   },
+   "min_during_mm": 22.06013338137504,
+   "min_over_run_mm": 22.06013338137504,
    "params": {
     "sample_ms": 10,
     "latency_ms": 5,
@@ -730,7 +1273,7 @@
     "v_confirmed": 0.25,
     "brake": 2.0
    },
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
    "cases_tried": {
     "masses": [
      "design",
@@ -748,6 +1291,26 @@
     ]
    },
    "all_margins_mm": [
+    22.2,
+    22.1,
+    22.4,
+    22.2,
+    22.1,
+    22.4,
+    22.2,
+    22.1,
+    22.4,
+    22.2,
+    22.4,
+    22.3,
+    22.2,
+    22.4,
+    22.3,
+    22.2,
+    22.4,
+    22.3
+   ],
+   "all_final_mm": [
     22.9,
     22.7,
     23.0,
@@ -767,133 +1330,46 @@
     23.1,
     23.0
    ],
+   "worst_final_mm": 22.72889611513121,
+   "worst_mm": 22.06013338137504,
    "any_fell": false,
+   "all_triggered": true,
+   "trigger_sensors": [
+    "cliff_stern_right"
+   ],
    "case": "worst over design and hard-cap mass, floor friction 0.5/0.7/1.0 and sampling phase; cliff sensors only"
-  }
- ],
- "depth_rule": [
+  },
   {
-   "speed": 0.25,
-   "peak_speed": 0.25822261687408204,
-   "pose": "stand",
-   "edge_angle_deg": 0.0,
-   "reverse": false,
-   "mass": "cap",
-   "floor_friction": 0.5,
-   "phase_ms": 0.0,
-   "depth_rule": true,
+   "speed": 0.05,
+   "peak_speed": 0.05688670690804013,
+   "pose": "tall",
+   "edge_angle_deg": 0,
+   "reverse": true,
+   "mass": "design",
+   "floor_friction": 0.7,
+   "phase_ms": 6.7,
+   "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
    "fell": false,
    "triggered": true,
-   "trigger_sensor": "cliff_bow_left",
-   "slowed_by_depth_at_s": 0.0010000000000000009,
-   "depth_confirmed_mm_log": [
-    [
-     0.0010000000000000009,
-     617.6863831124144
-    ],
-    [
-     0.20000000000000012,
-     617.5693149308038
-    ],
-    [
-     0.4000000000000003,
-     617.4225821830294
-    ],
-    [
-     0.6000000000000003,
-     617.260431058751
-    ],
-    [
-     0.8009999999999782,
-     617.1838170776902
-    ],
-    [
-     1.0009999999999561,
-     617.1214803414473
-    ],
-    [
-     1.2009999999999341,
-     617.0711292714468
-    ],
-    [
-     1.400999999999912,
-     617.0304789815111
-    ],
-    [
-     1.6009999999998903,
-     616.9976589597485
-    ],
-    [
-     1.8009999999998683,
-     616.9711603433924
-    ],
-    [
-     2.0009999999998462,
-     616.9497651892599
-    ],
-    [
-     2.200999999999824,
-     616.9324903795765
-    ],
-    [
-     2.400999999999802,
-     387.932433843866
-    ],
-    [
-     2.60099999999978,
-     387.92740207827273
-    ],
-    [
-     2.800999999999758,
-     387.9233392111413
-    ],
-    [
-     3.000999999999736,
-     387.9200586702182
-    ],
-    [
-     3.200999999999714,
-     387.91740982250883
-    ],
-    [
-     3.400999999999692,
-     279.88825490412137
-    ],
-    [
-     3.6009999999996705,
-     279.883300161966
-    ],
-    [
-     3.8009999999997373,
-     216.01799504571264
-    ],
-    [
-     4.000999999999804,
-     216.0173743032907
-    ],
-    [
-     4.200999999999871,
-     173.14859317841413
-    ],
-    [
-     4.400999999999938,
-     141.86609863273264
-    ],
-    [
-     4.600000000000004,
-     0.0
-    ],
-    [
-     4.800000000000071,
-     0.0
-    ]
-   ],
+   "trigger_sensor": "cliff_stern_left",
+   "slowed_by_depth_at_s": null,
    "axle_to_edge_mm": {
-    "tyre_left": 25.486716245396444,
-    "tyre_right": 25.49018130736269,
-    "tail_roller": 185.61610382387283
+    "tyre_left": 161.26045443105954,
+    "tyre_right": 161.26084588680948,
+    "tail_roller": 6.029867667171896
    },
-   "min_axle_to_edge_mm": 25.486716245396444,
+   "min_axle_to_edge_mm": 6.029867667171896,
+   "closest_during_mm": {
+    "tyre_left": 160.4878506242744,
+    "tyre_right": 160.48829555842417,
+    "tail_roller": 5.25766620502377
+   },
+   "min_during_mm": 5.25766620502377,
+   "min_over_run_mm": 5.25766620502377,
    "params": {
     "sample_ms": 10,
     "latency_ms": 5,
@@ -909,7 +1385,7 @@
     "v_confirmed": 0.25,
     "brake": 2.0
    },
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
    "cases_tried": {
     "masses": [
      "design",
@@ -927,6 +1403,252 @@
     ]
    },
    "all_margins_mm": [
+    5.6,
+    5.4,
+    5.3,
+    5.6,
+    5.4,
+    5.3,
+    5.6,
+    5.4,
+    5.3,
+    5.5,
+    5.3,
+    5.7,
+    5.5,
+    5.3,
+    5.7,
+    5.5,
+    5.3,
+    5.7
+   ],
+   "all_final_mm": [
+    6.4,
+    6.2,
+    6.0,
+    6.4,
+    6.2,
+    6.0,
+    6.4,
+    6.2,
+    6.0,
+    6.3,
+    6.1,
+    6.5,
+    6.3,
+    6.1,
+    6.5,
+    6.3,
+    6.1,
+    6.5
+   ],
+   "worst_final_mm": 6.029867667171896,
+   "worst_mm": 5.25766620502377,
+   "any_fell": false,
+   "all_triggered": true,
+   "trigger_sensors": [
+    "cliff_stern_left"
+   ],
+   "case": "worst over design and hard-cap mass, floor friction 0.5/0.7/1.0 and sampling phase; cliff sensors only"
+  },
+  {
+   "speed": 0.05,
+   "peak_speed": 0.05688670690804042,
+   "pose": "tall",
+   "edge_angle_deg": 30,
+   "reverse": true,
+   "mass": "design",
+   "floor_friction": 0.5,
+   "phase_ms": 3.3,
+   "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
+   "fell": false,
+   "triggered": true,
+   "trigger_sensor": "cliff_stern_right",
+   "slowed_by_depth_at_s": null,
+   "axle_to_edge_mm": {
+    "tyre_left": 189.63985935327332,
+    "tyre_right": 117.64019002675474,
+    "tail_roller": 19.206107052875183
+   },
+   "min_axle_to_edge_mm": 19.206107052875183,
+   "closest_during_mm": {
+    "tyre_left": 188.97076905167296,
+    "tyre_right": 116.97114569688046,
+    "tail_roller": 18.537338316579504
+   },
+   "min_during_mm": 18.537338316579504,
+   "min_over_run_mm": 18.537338316579504,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
+   "cases_tried": {
+    "masses": [
+     "design",
+     "cap"
+    ],
+    "floor_friction": [
+     0.5,
+     0.7,
+     1.0
+    ],
+    "phases_ms": [
+     0.0,
+     3.3,
+     6.7
+    ]
+   },
+   "all_margins_mm": [
+    18.7,
+    18.5,
+    18.8,
+    18.7,
+    18.5,
+    18.8,
+    18.7,
+    18.5,
+    18.8,
+    18.6,
+    18.9,
+    18.8,
+    18.6,
+    18.9,
+    18.8,
+    18.6,
+    18.9,
+    18.8
+   ],
+   "all_final_mm": [
+    19.4,
+    19.2,
+    19.5,
+    19.4,
+    19.2,
+    19.5,
+    19.4,
+    19.2,
+    19.5,
+    19.3,
+    19.6,
+    19.5,
+    19.3,
+    19.6,
+    19.5,
+    19.3,
+    19.6,
+    19.5
+   ],
+   "worst_final_mm": 19.206107052875183,
+   "worst_mm": 18.537338316579504,
+   "any_fell": false,
+   "all_triggered": true,
+   "trigger_sensors": [
+    "cliff_stern_right"
+   ],
+   "case": "worst over design and hard-cap mass, floor friction 0.5/0.7/1.0 and sampling phase; cliff sensors only"
+  }
+ ],
+ "depth_rule": [
+  {
+   "speed": 0.25,
+   "peak_speed": 0.25822261687408204,
+   "pose": "stand",
+   "edge_angle_deg": 0.0,
+   "reverse": false,
+   "mass": "cap",
+   "floor_friction": 0.5,
+   "phase_ms": 0.0,
+   "depth_rule": true,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
+   "fell": false,
+   "triggered": true,
+   "trigger_sensor": "cliff_bow_left",
+   "slowed_by_depth_at_s": 0.0010000000000000009,
+   "axle_to_edge_mm": {
+    "tyre_left": 25.486716245396444,
+    "tyre_right": 25.49018130736269,
+    "tail_roller": 185.61610382387283
+   },
+   "min_axle_to_edge_mm": 25.486716245396444,
+   "closest_during_mm": {
+    "tyre_left": 22.998372437960324,
+    "tyre_right": 23.002060097836452,
+    "tail_roller": 183.12852435177064
+   },
+   "min_during_mm": 22.998372437960324,
+   "min_over_run_mm": 22.998372437960324,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
+   "cases_tried": {
+    "masses": [
+     "design",
+     "cap"
+    ],
+    "floor_friction": [
+     0.5,
+     0.7,
+     1.0
+    ],
+    "phases_ms": [
+     0.0,
+     3.3,
+     6.7
+    ]
+   },
+   "all_margins_mm": [
+    25.2,
+    24.2,
+    23.4,
+    25.2,
+    24.2,
+    23.4,
+    25.2,
+    24.2,
+    23.4,
+    23.0,
+    24.0,
+    23.2,
+    23.0,
+    24.0,
+    23.2,
+    23.0,
+    24.0,
+    23.2
+   ],
+   "all_final_mm": [
     27.5,
     26.5,
     25.7,
@@ -946,131 +1668,46 @@
     26.5,
     25.7
    ],
+   "worst_final_mm": 25.486716245396444,
+   "worst_mm": 22.998372437960324,
    "any_fell": false,
+   "all_triggered": true,
+   "trigger_sensors": [
+    "cliff_bow_left"
+   ],
    "case": "worst, floor-confirmed cap commanded with the depth-sensor floor-confirmation rule (edge 1.2 m ahead)"
   },
   {
    "speed": 0.25,
-   "peak_speed": 0.25378716694164133,
+   "peak_speed": 0.25378716694164144,
    "pose": "tall",
    "edge_angle_deg": 0.0,
    "reverse": false,
    "mass": "cap",
-   "floor_friction": 0.7,
+   "floor_friction": 0.5,
    "phase_ms": 0.0,
    "depth_rule": true,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
    "fell": false,
    "triggered": true,
    "trigger_sensor": "cliff_bow_left",
    "slowed_by_depth_at_s": 0.0010000000000000009,
-   "depth_confirmed_mm_log": [
-    [
-     0.0010000000000000009,
-     720.8596634122299
-    ],
-    [
-     0.20000000000000012,
-     720.6645099405821
-    ],
-    [
-     0.4000000000000003,
-     720.432422660284
-    ],
-    [
-     0.6000000000000003,
-     720.2333811210519
-    ],
-    [
-     0.8009999999999782,
-     720.1545553373005
-    ],
-    [
-     1.0009999999999561,
-     720.0902561254335
-    ],
-    [
-     1.2009999999999341,
-     720.0382881116908
-    ],
-    [
-     1.400999999999912,
-     719.9963208172809
-    ],
-    [
-     1.6009999999998903,
-     719.9624279516485
-    ],
-    [
-     1.8009999999998683,
-     719.9350555718062
-    ],
-    [
-     2.0009999999998462,
-     448.28922703846507
-    ],
-    [
-     2.200999999999824,
-     448.2814042742425
-    ],
-    [
-     2.400999999999802,
-     448.2750863119003
-    ],
-    [
-     2.60099999999978,
-     448.2699837028751
-    ],
-    [
-     2.800999999999758,
-     448.265862690452
-    ],
-    [
-     3.000999999999736,
-     441.325546686241
-    ],
-    [
-     3.200999999999714,
-     321.1817947155732
-    ],
-    [
-     3.400999999999692,
-     321.1805332054783
-    ],
-    [
-     3.6009999999996705,
-     246.3724384424445
-    ],
-    [
-     3.8009999999997373,
-     246.38067741618573
-    ],
-    [
-     4.000999999999804,
-     196.2961770805704
-    ],
-    [
-     4.200999999999871,
-     0.0
-    ],
-    [
-     4.400999999999938,
-     0.0
-    ],
-    [
-     4.600000000000004,
-     0.0
-    ],
-    [
-     4.800000000000071,
-     0.0
-    ]
-   ],
    "axle_to_edge_mm": {
-    "tyre_left": 37.074866192168486,
-    "tyre_right": 37.07834433989721,
-    "tail_roller": 192.30901206806993
+    "tyre_left": 37.07486621119149,
+    "tyre_right": 37.07834435833135,
+    "tail_roller": 192.30901208556105
    },
-   "min_axle_to_edge_mm": 37.074866192168486,
+   "min_axle_to_edge_mm": 37.07486621119149,
+   "closest_during_mm": {
+    "tyre_left": 34.5844453638322,
+    "tyre_right": 34.5881432485462,
+    "tail_roller": 189.8176505782434
+   },
+   "min_during_mm": 34.5844453638322,
+   "min_over_run_mm": 34.5844453638322,
    "params": {
     "sample_ms": 10,
     "latency_ms": 5,
@@ -1086,7 +1723,7 @@
     "v_confirmed": 0.25,
     "brake": 2.0
    },
-   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
    "cases_tried": {
     "masses": [
      "design",
@@ -1104,6 +1741,26 @@
     ]
    },
    "all_margins_mm": [
+    34.8,
+    35.8,
+    35.0,
+    34.8,
+    35.8,
+    35.0,
+    34.8,
+    35.8,
+    35.0,
+    34.6,
+    35.6,
+    34.8,
+    34.6,
+    35.6,
+    34.8,
+    34.6,
+    35.6,
+    34.8
+   ],
+   "all_final_mm": [
     37.1,
     38.1,
     37.3,
@@ -1123,7 +1780,13 @@
     38.1,
     37.3
    ],
+   "worst_final_mm": 37.074866192168486,
+   "worst_mm": 34.5844453638322,
    "any_fell": false,
+   "all_triggered": true,
+   "trigger_sensors": [
+    "cliff_bow_left"
+   ],
    "case": "worst, floor-confirmed cap commanded with the depth-sensor floor-confirmation rule (edge 1.2 m ahead)"
   }
  ],
@@ -1137,17 +1800,27 @@
   "floor_friction": 0.5,
   "phase_ms": 0.0,
   "depth_rule": false,
+  "start_mm": null,
+  "beam_half_deg": 0.0,
+  "slope_deg": 0.0,
+  "yaw_deg_s": 0.0,
   "fell": false,
   "triggered": true,
   "trigger_sensor": "cliff_bow_left",
   "slowed_by_depth_at_s": null,
-  "depth_confirmed_mm_log": [],
   "axle_to_edge_mm": {
    "tyre_left": 17.476320205122576,
    "tyre_right": 17.47776427031622,
    "tail_roller": 177.6044808075756
   },
   "min_axle_to_edge_mm": 17.476320205122576,
+  "closest_during_mm": {
+   "tyre_left": 14.80091566522307,
+   "tyre_right": 14.802456644066375,
+   "tail_roller": 174.92961390037775
+  },
+  "min_during_mm": 14.80091566522307,
+  "min_over_run_mm": 14.80091566522307,
   "params": {
    "sample_ms": 10,
    "latency_ms": 5,
@@ -1163,7 +1836,7 @@
    "v_confirmed": 0.25,
    "brake": 2.0
   },
-  "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+  "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
   "cases_tried": {
    "masses": [
     "design",
@@ -1181,6 +1854,26 @@
    ]
   },
   "all_margins_mm": [
+   17.5,
+   16.8,
+   16.0,
+   17.5,
+   16.8,
+   16.0,
+   17.5,
+   16.8,
+   16.0,
+   14.8,
+   16.6,
+   15.8,
+   14.8,
+   16.6,
+   15.8,
+   14.8,
+   16.6,
+   15.8
+  ],
+  "all_final_mm": [
    20.0,
    19.3,
    18.5,
@@ -1200,30 +1893,272 @@
    19.2,
    18.5
   ],
+  "worst_final_mm": 17.476320205122576,
+  "worst_mm": 14.80091566522307,
   "any_fell": false,
+  "all_triggered": true,
+  "trigger_sensors": [
+   "cliff_bow_left"
+  ],
   "case": "worst, at the floor-confirmed cap with the depth sensor wrongly confirming floor (single fault): cliff sensors only"
  },
+ "depth_fault_by_pose": [
+  {
+   "speed": 0.25,
+   "peak_speed": 0.2582226168740825,
+   "pose": "stand",
+   "edge_angle_deg": 0.0,
+   "reverse": false,
+   "mass": "cap",
+   "floor_friction": 0.5,
+   "phase_ms": 0.0,
+   "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
+   "fell": false,
+   "triggered": true,
+   "trigger_sensor": "cliff_bow_left",
+   "slowed_by_depth_at_s": null,
+   "axle_to_edge_mm": {
+    "tyre_left": 17.476320205122576,
+    "tyre_right": 17.47776427031622,
+    "tail_roller": 177.6044808075756
+   },
+   "min_axle_to_edge_mm": 17.476320205122576,
+   "closest_during_mm": {
+    "tyre_left": 14.80091566522307,
+    "tyre_right": 14.802456644066375,
+    "tail_roller": 174.92961390037775
+   },
+   "min_during_mm": 14.80091566522307,
+   "min_over_run_mm": 14.80091566522307,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
+   "cases_tried": {
+    "masses": [
+     "design",
+     "cap"
+    ],
+    "floor_friction": [
+     0.5,
+     0.7,
+     1.0
+    ],
+    "phases_ms": [
+     0.0,
+     3.3,
+     6.7
+    ]
+   },
+   "all_margins_mm": [
+    17.5,
+    16.8,
+    16.0,
+    17.5,
+    16.8,
+    16.0,
+    17.5,
+    16.8,
+    16.0,
+    14.8,
+    16.6,
+    15.8,
+    14.8,
+    16.6,
+    15.8,
+    14.8,
+    16.6,
+    15.8
+   ],
+   "all_final_mm": [
+    20.0,
+    19.3,
+    18.5,
+    20.0,
+    19.3,
+    18.5,
+    20.0,
+    19.3,
+    18.5,
+    17.5,
+    19.2,
+    18.5,
+    17.5,
+    19.2,
+    18.5,
+    17.5,
+    19.2,
+    18.5
+   ],
+   "worst_final_mm": 17.476320205122576,
+   "worst_mm": 14.80091566522307,
+   "any_fell": false,
+   "all_triggered": true,
+   "trigger_sensors": [
+    "cliff_bow_left"
+   ],
+   "case": "worst, at the floor-confirmed cap with the depth sensor wrongly confirming floor (single fault): cliff sensors only"
+  },
+  {
+   "speed": 0.25,
+   "peak_speed": 0.25378716694164133,
+   "pose": "tall",
+   "edge_angle_deg": 0.0,
+   "reverse": false,
+   "mass": "cap",
+   "floor_friction": 0.5,
+   "phase_ms": 6.7,
+   "depth_rule": false,
+   "start_mm": null,
+   "beam_half_deg": 0.0,
+   "slope_deg": 0.0,
+   "yaw_deg_s": 0.0,
+   "fell": false,
+   "triggered": true,
+   "trigger_sensor": "cliff_bow_left",
+   "slowed_by_depth_at_s": null,
+   "axle_to_edge_mm": {
+    "tyre_left": 28.41634004482696,
+    "tyre_right": 28.417673850052005,
+    "tail_roller": 183.64833310804835
+   },
+   "min_axle_to_edge_mm": 28.41634004482696,
+   "closest_during_mm": {
+    "tyre_left": 25.734710534651818,
+    "tyre_right": 25.73613161308724,
+    "tail_roller": 180.96414435852697
+   },
+   "min_during_mm": 25.734710534651818,
+   "min_over_run_mm": 25.734710534651818,
+   "params": {
+    "sample_ms": 10,
+    "latency_ms": 5,
+    "confirm": 2,
+    "reaction_ms": 20,
+    "depth_hz": 15,
+    "depth_latency_ms": 0.0,
+    "depth_ahead_mm": 300,
+    "depth_tol_mm": 10,
+    "depth_tol_frac": 0.03,
+    "depth_frames": 2,
+    "v_cliff_only": 0.2,
+    "v_confirmed": 0.25,
+    "brake": 2.0
+   },
+   "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
+   "cases_tried": {
+    "masses": [
+     "design",
+     "cap"
+    ],
+    "floor_friction": [
+     0.5,
+     0.7,
+     1.0
+    ],
+    "phases_ms": [
+     0.0,
+     3.3,
+     6.7
+    ]
+   },
+   "all_margins_mm": [
+    27.5,
+    26.7,
+    26.0,
+    27.5,
+    26.7,
+    26.0,
+    27.5,
+    26.7,
+    26.0,
+    27.2,
+    26.5,
+    25.7,
+    27.2,
+    26.5,
+    25.7,
+    27.2,
+    26.5,
+    25.7
+   ],
+   "all_final_mm": [
+    29.9,
+    29.2,
+    28.4,
+    29.9,
+    29.2,
+    28.4,
+    29.9,
+    29.2,
+    28.4,
+    29.9,
+    29.2,
+    28.4,
+    29.9,
+    29.2,
+    28.4,
+    29.9,
+    29.2,
+    28.4
+   ],
+   "worst_final_mm": 28.41634004482696,
+   "worst_mm": 25.734710534651818,
+   "any_fell": false,
+   "all_triggered": true,
+   "trigger_sensors": [
+    "cliff_bow_left"
+   ],
+   "case": "worst, at the floor-confirmed cap with the depth sensor wrongly confirming floor (single fault): cliff sensors only"
+  }
+ ],
  "depth_fault_at_0_35": {
   "speed": 0.35,
-  "peak_speed": 0.35683057181898986,
+  "peak_speed": 0.35749875280423954,
   "pose": "stand",
   "edge_angle_deg": 0.0,
   "reverse": false,
-  "mass": "design",
-  "floor_friction": 1.0,
+  "mass": "cap",
+  "floor_friction": 0.7,
   "phase_ms": 3.3,
   "depth_rule": false,
+  "start_mm": null,
+  "beam_half_deg": 0.0,
+  "slope_deg": 0.0,
+  "yaw_deg_s": 0.0,
   "fell": false,
   "triggered": true,
   "trigger_sensor": "cliff_bow_left",
   "slowed_by_depth_at_s": null,
-  "depth_confirmed_mm_log": [],
   "axle_to_edge_mm": {
-   "tyre_left": -1.6245525388089987,
-   "tyre_right": -1.624316073604526,
-   "tail_roller": 158.49470249641243
+   "tyre_left": -1.614233672056764,
+   "tyre_right": -1.614900748022785,
+   "tail_roller": 158.5103030394366
   },
-  "min_axle_to_edge_mm": -1.6245525388089987,
+  "min_axle_to_edge_mm": -1.614900748022785,
+  "closest_during_mm": {
+   "tyre_left": -4.48543307079291,
+   "tyre_right": -4.474709719327952,
+   "tail_roller": 155.66533426387682
+  },
+  "min_during_mm": -4.48543307079291,
+  "min_over_run_mm": -4.48543307079291,
   "params": {
    "sample_ms": 10,
    "latency_ms": 5,
@@ -1239,7 +2174,7 @@
    "v_confirmed": 0.25,
    "brake": 2.0
   },
-  "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk. A wheel tips over the edge when this goes below 0 (its contact point is under the centre)",
+  "note": "axle_to_edge: distance from each wheel centre to the desk edge along the edge normal, positive = over the desk, after the robot has stopped; closest_during: the smallest value of the same distance at any time in the run (the wheel overshoots and rolls back). A wheel tips over the edge when this goes below 0 (its contact point is under the centre). min_over_run_mm is the figure compared with the rules; -999 means the robot fell",
   "cases_tried": {
    "masses": [
     "design",
@@ -1257,6 +2192,26 @@
    ]
   },
   "all_margins_mm": [
+   -2.9,
+   -4.2,
+   -1.4,
+   -2.9,
+   -4.2,
+   -1.4,
+   -2.9,
+   -4.2,
+   -1.4,
+   -3.2,
+   -4.5,
+   -1.6,
+   -3.2,
+   -4.5,
+   -1.6,
+   -3.2,
+   -4.5,
+   -1.6
+  ],
+  "all_final_mm": [
    -0.3,
    -1.6,
    1.2,
@@ -1276,7 +2231,13 @@
    -1.6,
    1.3
   ],
+  "worst_final_mm": -1.6245525388089987,
+  "worst_mm": -4.48543307079291,
   "any_fell": false,
+  "all_triggered": true,
+  "trigger_sensors": [
+   "cliff_bow_left"
+  ],
   "case": "worst, 0.35 m/s (revision A floor-confirmed cap) with the depth sensor wrongly confirming floor: cliff sensors only"
  },
  "params": {
@@ -1294,79 +2255,125 @@
   "v_confirmed": 0.25,
   "brake": 2.0
  },
+ "metric": "min_over_run_mm: the closest any wheel centre came to the edge at any time in the run, worst over the cases tried (the wheel overshoots and rolls back, so this is up to a few mm below the resting figure worst_final_mm)",
  "logic": "Revision B safety_limits.cliff: the four cliff sensors range together every 10 ms (latency 5 ms); 2 consecutive readings more than 20 mm beyond the pose's expected floor distance trigger; 20 ms reaction; brake at 2.0 m/s2. Speed above 0.20 m/s needs the depth sensor to confirm flat floor 300 mm ahead of the wheel contact; on loss the spine brakes to 0.20 m/s. Depth sensor modelled as 8 x 4 rays (15 Hz frames).",
  "claims": [
   {
-   "claim": "Edge stop at the revision B speed rules, every approach, nominal and worst case",
+   "claim": "Edge stop at the revision B speed rules, the spec's basis cases in every pose, nominal and worst case: stays on the desk",
    "spec": "stops on the desk",
-   "sim": "stops on the desk in every case",
+   "sim": "stops on the desk in all 21 cases",
    "unit": "",
    "diff": null,
    "verdict": "agrees",
-   "reason": "see results/cliff.json"
+   "safety": true,
+   "reason": "4 of 21 cases leave less than their rule; see results/cliff.json"
   },
   {
-   "claim": "Wheel axle to desk edge, square-on stop from 0.20 m/s, cliff sensors only, nominal (mm)",
+   "claim": "Wheel axle to desk edge, square-on stop from 0.20 m/s, cliff sensors only, nominal, closest approach (mm)",
    "spec": 25.9,
-   "sim": 25.935738895584535,
+   "sim": 23.983593879768005,
    "unit": "",
-   "diff": 0.0013798801383990958,
+   "safety": false,
+   "diff": -0.07399251429467157,
    "verdict": "agrees",
-   "reason": ""
+   "reason": "at rest 25.9 mm",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "Wheel axle to desk edge, square-on stop from 0.35 m/s, cliff sensors only, nominal (mm)",
    "spec": 2.4,
-   "sim": -3.620992393916056,
+   "sim": -5.889373952645549,
    "unit": "",
-   "diff": -2.5087468307983567,
+   "safety": false,
+   "diff": -3.4539058136023124,
    "verdict": "disagrees",
-   "reason": "revision A's figure (40 mm lead less the 37.6 mm stop); 0.35 m/s is no longer a permitted speed in revision B"
+   "reason": "revision A's figure (40 mm lead less the 37.6 mm stop); 0.35 m/s is no longer a permitted speed in revision B",
+   "direction": null,
+   "tol": 0.15
   },
   {
-   "claim": "Edge margin, worst case forward at the cliff-only cap (design/cap mass, friction 0.5-1.0, worst phase, square/45/70 deg) (mm)",
+   "claim": "Edge margin, worst case forward at the cliff-only cap (stand and tall; design/cap mass, friction 0.5-1.0, worst phase, square/45/70 deg), closest approach (mm)",
    "spec": 15,
-   "sim": 20.092699895620875,
+   "sim": 19.24287127452538,
    "unit": "",
-   "diff": 0.339513326374725,
+   "safety": true,
+   "diff": 0.28285808496835874,
    "verdict": "agrees",
-   "reason": "spec = rule minimum; worst: stand 0.20 m/s 70 deg"
+   "reason": "spec = rule minimum; worst: stand 0.20 m/s 70 deg; at rest 20.1 mm",
+   "direction": "sim>=spec",
+   "tol": 0.0
   },
   {
-   "claim": "Edge margin, worst case reversing at the reverse cap (mm)",
+   "claim": "Edge margin, worst case reversing at the reverse cap, stand pose, square and 30 deg, closest approach (mm)",
    "spec": 10,
-   "sim": 10.097828170843925,
+   "sim": 9.32563713346346,
    "unit": "",
-   "diff": 0.009782817084392548,
-   "verdict": "agrees",
-   "reason": "spec = rule minimum (stern lead 18 mm); worst: 0.05 m/s 0 deg"
+   "safety": true,
+   "diff": -0.06743628665365406,
+   "verdict": "disagrees",
+   "reason": "spec = rule minimum (the spec states an 18 mm stern lead for every pose); worst: 0 deg, trigger cliff_stern_left; at rest 10.1 mm",
+   "direction": "sim>=spec",
+   "tol": 0.0
   },
   {
-   "claim": "Edge margin, worst case at the floor-confirmed cap with the depth-sensor rule (mm)",
+   "claim": "Edge margin, worst case reversing at the reverse cap, tall pose, square and 30 deg, closest approach (mm)",
+   "spec": 10,
+   "sim": 5.25766620502377,
+   "unit": "",
+   "safety": true,
+   "diff": -0.474233379497623,
+   "verdict": "disagrees",
+   "reason": "spec = rule minimum (the spec states an 18 mm stern lead for every pose); worst: 0 deg, trigger cliff_stern_left; at rest 6.0 mm",
+   "direction": "sim>=spec",
+   "tol": 0.0
+  },
+  {
+   "claim": "Edge margin, worst case at the floor-confirmed cap with the depth-sensor rule, closest approach (mm)",
    "spec": 15,
-   "sim": 25.486716245396444,
+   "sim": 22.998372437960324,
    "unit": "",
-   "diff": 0.6991144163597629,
+   "safety": true,
+   "diff": 0.5332248291973549,
    "verdict": "agrees",
-   "reason": "spec = rule minimum; pose stand; depth sensor modelled as rays, figures assumed"
+   "reason": "spec = rule minimum; pose stand; depth sensor modelled as rays, figures assumed",
+   "direction": "sim>=spec",
+   "tol": 0.0
   },
   {
-   "claim": "Edge margin at the floor-confirmed cap (0.25 m/s) if the depth sensor wrongly confirms floor (single fault), worst case (mm)",
+   "claim": "Edge margin at the floor-confirmed cap (0.25 m/s) if the depth sensor wrongly confirms floor (single fault), worst case, closest approach (mm)",
    "spec": 10,
-   "sim": 17.476320205122576,
+   "sim": 14.80091566522307,
    "unit": "",
-   "diff": 0.7476320205122576,
+   "safety": true,
+   "diff": 0.48009156652230695,
    "verdict": "agrees",
-   "reason": "spec = rule minimum; cliff sensors alone; at 0.35 m/s (revision A) the same case gives -1.6 mm"
+   "reason": "spec = rule minimum; cliff sensors alone; worst pose stand, at rest 17.5 mm; at 0.35 m/s (revision A) the same case gives -4.5 mm",
+   "direction": "sim>=spec",
+   "tol": 0.0
   }
  ],
  "summary_mm": {
-  "cliff_only_0.20_nominal": 25.935738895584535,
-  "cliff_only_worst": 20.092699895620875,
-  "reversing_worst": 10.097828170843925,
-  "depth_rule_worst": 25.486716245396444,
-  "depth_fault_worst": 17.476320205122576,
-  "depth_fault_at_0.35_worst": -1.6245525388089987,
-  "reversing_at_0.10_worst": 6.2564408173758075
+  "cliff_only_0.20_nominal": 23.983593879768005,
+  "cliff_only_0.20_nominal_at_rest": 25.935738895584535,
+  "cliff_only_worst": 19.24287127452538,
+  "cliff_only_worst_at_rest": 20.092699895620875,
+  "reversing_worst": 5.25766620502377,
+  "reversing_worst_at_rest": 6.029867667171896,
+  "reversing_worst_pose": "tall",
+  "reversing_worst_by_pose": {
+   "stand": 9.32563713346346,
+   "tall": 5.25766620502377
+  },
+  "reversing_worst_by_pose_at_rest": {
+   "stand": 10.097828170843925,
+   "tall": 6.029867667171896
+  },
+  "depth_rule_worst": 22.998372437960324,
+  "depth_fault_worst": 14.80091566522307,
+  "depth_fault_worst_at_rest": 17.476320205122576,
+  "depth_fault_at_0.35_worst": -4.48543307079291,
+  "reversing_at_0.10_worst": 4.695732350555371,
+  "nominal_0.20_stand": 23.983593879768005
  }
 }

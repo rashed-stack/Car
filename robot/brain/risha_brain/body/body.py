@@ -38,6 +38,20 @@ WHEELS = 1 << BITFIELDS["resource_mask"]["WHEELS"]
 HW = HIPS | WHEELS
 NECK_HEAD = 0x1F
 NOT_AVAILABLE = 32767
+
+
+def head_pitch_safe_range() -> tuple[float, float] | None:
+    """(min, max) deg for H2 while the spec is at revision B (body review H2 finding; review B14), else None:
+    revision C changes the head and its limits come from the spec and the spine again."""
+    from ..paths import load_data
+    cfg = load_data("tool_defaults.json").get("head_pitch_rev_b")
+    rev = str(load_spec().get("revision", ""))
+    if not cfg or not rev.startswith(cfg.get("applies_while_spec_revision_starts_with", "B")):
+        return None
+    return float(cfg["H2_min_deg"]), float(cfg["H2_max_deg"])
+
+
+H2_SAFE = head_pitch_safe_range()
 DRIVER_PRIORITY = {"owner": 3, "agent": 2, "reflex": 2, "idle": 1}
 
 REASON_TEXT = {
@@ -597,6 +611,8 @@ class Body:
                 return self._refused("BAD_JOINT", f"{j} is not a joint this call can move")
             lim = self.limits["joints"][JOINTS.index(j)]
             lo, hi = lim["min_cdeg"] / 100.0, lim["max_cdeg"] / 100.0
+            if j == "H2" and H2_SAFE is not None:          # revision B head: collision-free range only
+                lo, hi = max(lo, H2_SAFE[0]), min(hi, H2_SAFE[1])
             if deg < lo or deg > hi:
                 clamped.append(j)
             targets[j] = min(hi, max(lo, float(deg)))
@@ -966,8 +982,11 @@ class Body:
             return self._refused("BAD_ARG", "unknown light pattern or colour")
         if colour == "VIOLET" and not (remote or self.remote_session):
             return self._refused("RESERVED", "violet is reserved for remote sessions")
-        if self.remote_session and pattern != "OFF":
-            colour = "VIOLET"                               # the whole session shows violet
+        if self.remote_session and not remote:
+            # the whole session shows violet, with no silent mode (review B11/S7): a local behaviour that
+            # turns the light off puts the session's violet back instead
+            # (a timed pattern would end in OFF, so every request becomes steady solid violet)
+            pattern, colour, brightness_pct, duration_ms = "SOLID", "VIOLET", max(int(brightness_pct), 60), 0
         top = MESSAGES_BY_NAME["LIGHTS"]["fields"][4]["range"][1]
         fields = dict(pattern=ENUMS["light_pattern"][pattern], colour=ENUMS["light_colour"][colour],
                       brightness_pct=max(0, min(100, int(brightness_pct))), param=max(0, min(255, int(param))),

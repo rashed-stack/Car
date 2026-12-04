@@ -37,11 +37,13 @@ int64_t Rx::f(const char* name) const {
   abort();
 }
 
-Rig::Rig(const char* body, bool jumper, bool dev_build, bool host) : hal(body, jumper) {
+Rig::Rig(const char* body, bool jumper, bool dev_build, bool host,
+         const std::function<void(risha::BuildConfig&)>& cfg_edit) : hal(body, jumper) {
   BuildConfig cfg;
   cfg.dev_build = dev_build;
   cfg.host_build = host;
   cfg.reset_reason = host ? reset_reason::HOST_BUILD : reset_reason::POWER_ON;
+  if (cfg_edit) cfg_edit(cfg);
   c.begin(&hal, cfg, &hal);
 }
 
@@ -53,7 +55,7 @@ void Rig::send(uint8_t id, uint8_t seq, const uint8_t* payload, size_t n) {
 
 void Rig::tick(int n) {
   for (int k = 0; k < n; ++k) {
-    hal.advance(kTickMs);
+    hal.advance(tick_ms);
     if (auto_hb && hb_running && hal.now_ms() - last_hb >= 50) {
       send(ID_HEARTBEAT, stream_seq++, nullptr, 0);
       last_hb = hal.now_ms();
@@ -67,7 +69,7 @@ void Rig::tick(int n) {
     if (tick_hist) tick_hist->push_back((uint32_t)ns);
     uint8_t buf[kMaxWireFrame];
     size_t len;
-    while ((len = c.tx_pop(buf, sizeof(buf))) > 0) {
+    while (drain && (len = c.tx_pop(buf, sizeof(buf))) > 0) {
       for (size_t i = 0; i < len; ++i) {
         if (!rd_.push(buf[i])) continue;
         const Frame& fr = rd_.frame();
@@ -88,6 +90,8 @@ void Rig::tick(int n) {
 void Rig::check_outputs() {
   const Outputs& o = c.outputs();
   char b[200];
+  // Per-tick limits scale with the time since the last check (5 ms unless the test runs late ticks).
+  const uint32_t dt_ms = have_prev_ ? c.now() - prev_t_ : kTickMs;
   if (c.state() > 7) inv.fail("state out of table");
   bool glide = c.body_type() == body_type::GLIDE;
   if (o.motor_enable && !glide) inv.fail("MOTOR_ENABLE high without a GLIDE body");
@@ -109,7 +113,7 @@ void Rig::check_outputs() {
       if (j >= 6 && (c.reflex_sit_running() || prev_reflex_sit_) && dps < lim::k_hip_reflex_sit_dps)
         dps = lim::k_hip_reflex_sit_dps;
       if (dps > L.speed_cap_dps) dps = L.speed_cap_dps;
-      int cap = (int)ceil(dps * 100.0 * kTickMs / 1000.0) + 1;
+      int cap = (int)ceil(dps * 100.0 * dt_ms / 1000.0) + 1;
       if (d > cap) { snprintf(b, sizeof b, "joint %u moved %d cdeg in one tick (cap %d)", j, d, cap); inv.fail(b); }
     }
     uint16_t tc = o.torque_cap_permille[j];
@@ -128,13 +132,14 @@ void Rig::check_outputs() {
   if (have_prev_) {
     for (int i = 0; i < 2; ++i) {
       int d = abs(o.wheel_mm_s[i] - prev_.wheel_mm_s[i]);
-      if (o.wheel_torque_on && prev_.wheel_torque_on && d > lim::k_wheel_brake_mm_s2 * (int)kTickMs / 1000 + 1) {
+      if (o.wheel_torque_on && prev_.wheel_torque_on && d > lim::k_wheel_brake_mm_s2 * (int)dt_ms / 1000 + 1) {
         snprintf(b, sizeof b, "wheel %d changed %d mm/s in one tick", i, d);
         inv.fail(b);
       }
     }
   }
   prev_ = o;
+  prev_t_ = c.now();
   prev_thermal_ = c.thermal_step();
   prev_reflex_sit_ = c.reflex_sit_running();
   have_prev_ = true;

@@ -43,7 +43,9 @@ struct Invariants {
 
 class Rig {
  public:
-  explicit Rig(const char* body = "glide", bool jumper = false, bool dev_build = true, bool host = true);
+  explicit Rig(const char* body = "glide", bool jumper = false, bool dev_build = true, bool host = true,
+               const std::function<void(risha::BuildConfig&)>& cfg_edit = nullptr);
+  uint32_t tick_ms = risha::kTickMs;  // simulated time per tick (P-01: the loop can run late)
   risha::SimHal hal;
   risha::Controller c;
   std::vector<Rx> rx;          // everything received since the last clear()
@@ -53,13 +55,14 @@ class Rig {
   uint32_t last_hb = 0;
   uint8_t cmd_seq = 0, stream_seq = 0;
   bool check_inv = true;
+  bool drain = true;           // pop the spine's transmit queue every tick (false: the test drains it)
   bool transport_closed_hint = false;  // used by random walks
   // execution time of Controller::tick() (wall clock on the host; a rough indication only)
   long long tick_ns_total = 0, tick_ns_worst = 0, tick_count = 0;
   std::vector<uint32_t>* tick_hist = nullptr;
 
   void tick(int n = 1);
-  void ms(uint32_t m) { tick((int)((m + 4) / 5)); }
+  void ms(uint32_t m) { tick((int)((m + tick_ms - 1) / tick_ms)); }
   void boot();
   void send_raw(const uint8_t* f, size_t n) { c.rx(f, n); }
   void send(uint8_t id, uint8_t seq, const uint8_t* payload, size_t n);
@@ -103,6 +106,7 @@ class Rig {
   risha::FrameReader rd_{true, risha::msg::Dir::SpineToBrain};
   risha::Outputs prev_{};
   bool have_prev_ = false;
+  uint32_t prev_t_ = 0;
   uint8_t prev_thermal_ = 0;
   bool prev_reflex_sit_ = false;
   void check_outputs();

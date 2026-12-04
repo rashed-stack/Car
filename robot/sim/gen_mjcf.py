@@ -1044,6 +1044,7 @@ def main():
         default = "risha_%s%s%s.xml" % (args.undercarriage, "_leg_rig" if args.rig else "", "" if args.mass == "design" else "_" + args.mass)
         jobs = [dict(undercarriage=args.undercarriage, mass=args.mass, contact=args.contact, pack_voltage=args.pack_voltage,
                      rig=args.rig, hub_stall_Nm=args.hub_stall, out=Path(args.out) if args.out else MODELS / default)]
+    checks = {}
     for job in jobs:
         out = job.pop("out")
         xml, b = build(spec, **job)
@@ -1052,7 +1053,12 @@ def main():
         if args.print_mapping:
             print(mapping_table(b))
         if args.check:
-            check_model(xml, b)
+            checks[out.stem] = check_model(xml, b)
+    if args.check and args.all:
+        # the report quotes the model masses from here (make_report.py)
+        res_dir = HERE / "results"
+        res_dir.mkdir(exist_ok=True)
+        (res_dir / "models.json").write_text(json.dumps(checks, indent=1, default=float) + "\n")
 
 
 if __name__ == "__main__":

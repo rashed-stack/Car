@@ -26,7 +26,18 @@ constexpr uint8_t MOTOR_ENABLE = 16;
 constexpr uint8_t NECK_RAIL_EN = 17;    // pack-voltage rail to N1, N2
 constexpr uint8_t SERVO5V_RAIL_EN = 18; // 5 V small-servo rail to H1, H2, H3, T1
 // Inputs
-constexpr uint8_t STOP_SENSE = 19;      // low while the stop button is pressed (PROTOCOL.md 17 assumes it)
+constexpr uint8_t STOP_SENSE = 19;      // stop-button sense contact (PROTOCOL.md 17), polarity below
+// P-18 (proposal Q8): with the normally-open contact of revision B (RISHA_STOP_SENSE_NC 0, the default)
+// the line has a pull-up and reads low while the button is pressed, so a broken sense wire reads as
+// "released" and STOP_BUTTON never latches. With RISHA_STOP_SENSE_NC 1 the contact is normally closed
+// to ground: the line reads low while released and high (pull-up) while pressed or when the wire is
+// broken, so a broken wire latches STOP_BUTTON. Choosing 1 needs the hardware contact changed (Q8).
+#ifndef RISHA_STOP_SENSE_NC
+#define RISHA_STOP_SENSE_NC 0
+#endif
+constexpr bool STOP_SENSE_NC = RISHA_STOP_SENSE_NC != 0;
+// The line level that means "pressed" (or, with the normally-closed contact, "wire broken").
+constexpr bool STOP_SENSE_PRESSED_LEVEL = STOP_SENSE_NC;
 constexpr uint8_t BRAIN_ALIVE = 20;     // from a Pi GPIO; high = alive
 constexpr uint8_t BODY_PRESENT = 21;    // keel pin 12, tied to ground in the undercarriage; pull-up here
 constexpr uint8_t DEV_JUMPER = 22;      // fitted = low

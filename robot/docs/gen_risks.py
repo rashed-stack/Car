@@ -50,19 +50,55 @@ out = joined.split("\n")
 fe = spec["stability"]["fall_energy_from_0.75m_desk_J"]
 wd = spec["undercarriages"]["wade"]["mass_g"]["design_mass_with_duck"]
 assert fe == 18.4 and wd == 2640, "spec figures changed: re-read the corrections above"
+# Simulation figures are read from the simulation's own result files (sim/results), so they cannot go stale here.
+SIMR = HERE.parent / "sim" / "results"
+_claims = {}
+for _p in sorted(SIMR.glob("*.json")):
+    for _c in json.loads(_p.read_text()).get("claims", []) or []:
+        _claims.setdefault(_c["claim"], float(_c["sim"]) if isinstance(_c["sim"], (int, float)) else _c["sim"])
+
+
+def simv(prefix):
+    hits = [v for k, v in _claims.items() if k.startswith(prefix)]
+    assert len(hits) == 1, f"simulation claim {prefix!r}: {len(hits)} found"
+    return hits[0]
+
+
+_cl = json.loads((SIMR / "cliff.json").read_text())["summary_mm"]
+_ff = json.loads((SIMR / "lowmu_tilt.json").read_text())["first_failure"]
+fwd_sq, fwd_par = _cl["cliff_only_worst"], min(
+    simv("Edge margin, every approach angle, stand pose, forward at the 0.20 m/s cliff-only cap, 45 ms"),
+    simv("Edge margin, every approach angle, tall pose, forward at the 0.20 m/s cliff-only cap, 45 ms"))
+rev_st, rev_tall = _cl["reversing_worst_by_pose"]["stand"], _cl["reversing_worst_by_pose"]["tall"]
+gl_st = simv("Edge margin, every approach angle, stand pose, reversing at the 0.05 m/s cap, 45 ms")
+gl_tall = simv("Edge margin, every approach angle, tall pose, reversing at the 0.05 m/s cap, 45 ms")
+spin_st = simv("Turn on the spot at the 65 deg/s yaw cap, stand pose")
+spin_tall = simv("Turn on the spot at the 65 deg/s yaw cap, tall pose")
+k_held, k_imp = simv("Knock (rev B): held force"), simv("Knock (rev B): impact peak at the final-approach speed")
+k_sens = simv("Knock (rev B): impact peak, worst of tip 3x stiffer")
+k_high = simv("Knock (rev B profile as written): impact peak in any phase")
+br7 = simv("Brake margin (step) facing down the 7 deg")
 out += ["",
         "## Notes from the simulation (revision B; [SIM_REPORT.md](../sim/SIM_REPORT.md); not tested on hardware)", "",
-        "- **Risk 6, desk fall.** Revision B lowered the speeds so the model stops on the desk in every case it tried. "
-        "Worst gap left between the wheel centre and the edge: 20.1 mm going forward at 0.20 m/s (rule: at least 15 mm), "
-        "25.5 mm at 0.25 m/s with the floor confirmed, 17.5 mm at 0.25 m/s if the depth sensor wrongly confirms floor "
-        "(rule: at least 10 mm), 10.1 mm reversing at 0.05 m/s (rule: at least 10 mm), and 17.2 mm turning on the spot "
-        "at 65 deg/s. These rest on an assumed sensor timing (45 ms from edge to brake) that the week-7 bench must measure.",
-        "- **Knock force (not a separate risk in the spec).** Revision B separates the held press (limit 8 N) from the "
-        "impact (limit 12 N), slows the last 10 mm and adds a soft silicone cap to the bill tip. Simulated: 6.4 N held, "
-        "6.5 N impact, 8.4 N in the worst sensitivity case. The force plate in the week-9 safety week decides.",
-        "- **Braking.** Revision B states the brake margin for a brake applied all at once: 2.38 against the 2.0 m/s2 brake "
-        "(the tail lifts at 4.75 m/s2 in the tall pose; rule: at least 2.0). The 2.0 m/s2 cap applies on every path, and planned stops ramp "
-        "the brake over 0.2 s.",
+        "Figures below are read by `gen_risks.py` from `sim/results`. They are the closest a wheel centre came to the edge "
+        "during the stop. Revision B breaks some of its own rules in the model; revision C of the spec is being designed "
+        "to fix them (proposals in `review/body/SPEC_CHANGES_PROPOSED.md`).", "",
+        f"- **Risk 6, desk fall.** Nothing fell in the model, but the edge-gap rules are broken (P11, P12). Going forward at "
+        f"0.20 m/s the gap is {fwd_sq:.1f} mm for square, 45 and 70 degree approaches, but driving forward almost parallel "
+        f"to the edge leaves {fwd_par:.1f} mm (rule: at least 15 mm). Reversing square-on in the standing pose leaves "
+        f"{rev_st:.1f} mm and reversing square-on in the tall pose leaves {rev_tall:.1f} mm; reversing at a glancing angle, "
+        f"closest {gl_st:.1f} mm standing and {gl_tall:.1f} mm tall, so a wheel centre goes past the edge (rule: at least "
+        f"10 mm). Turning on the spot at 65 deg/s, every approach angle: closest {spin_st:.1f} mm standing and "
+        f"{spin_tall:.1f} mm tall. These rest on an assumed sensor timing (45 ms from edge to brake) and a thin sensor "
+        "beam that the week-7 bench must measure.",
+        f"- **Knock force (not a separate risk in the spec).** Revision B separates the held press (limit 8 N) from the "
+        f"impact (limit 12 N), slows the last 10 mm and adds a soft silicone cap to the bill tip. Simulated: {k_held:.1f} N "
+        f"held and {k_imp:.1f} N at impact in the model when the surface is where the depth sensor says; worst sensitivity "
+        f"case {k_sens:.1f} N in the model; but {k_high:.1f} N on impact if the surface is 10 mm higher than estimated (P15). "
+        "The force plate in the week-9 safety week decides.",
+        f"- **Braking.** Revision B states the brake margin for a brake applied all at once on level ground: 2.38 against "
+        f"the 2.0 m/s2 brake (rule: at least 2.0; lower on a slope, P17). Facing downhill the margin falls to {br7:.2f} facing down a 7 degree "
+        "slope (P17). The 2.0 m/s2 cap applies on every path, and planned stops ramp the brake over 0.2 s.",
         "- **Risk 2, wheel motor.** The spec now uses the listed 260 g. Brief 06 listings give 0.25 N-m rated and 0.85 N-m "
         "locked-rotor (better than the spec's assumed figures, which are kept) and up to 48 dB(A) (worse than the 35 dB(A) "
         "gate). Gate G0 adds a run without the 18 V boost at 9.0, 10.8 and 12.6 V and a noise test at 0.20 m/s. Noise is "

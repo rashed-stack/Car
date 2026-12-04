@@ -1,95 +1,121 @@
-# Verification log (sim, revision B)
+# Verification log (sim, revision B, after the body review)
 
-Everything below was run in this container (Linux x86-64, no GPU, EGL software rendering) on
-2026-12-03, in the provided Python environment (mujoco 4.0.1, numpy, scipy, matplotlib, pytest), against
-`design/spec.json` revision B. Output is trimmed. **Nothing was tested on hardware.**
+Everything below was run in this container (Linux x86-64, 4 shared cores, no GPU, EGL software rendering) on 2026-12-04,
+in the provided Python environment (mujoco 4.0.1, numpy, scipy, matplotlib, pytest), against `design/spec.json` revision B.
+Heavy jobs ran under `nice -n 19`, one at a time. Output is trimmed. **Nothing was tested on hardware.** This log
+replaces the 2026-12-03 log: every figure in README.md, SIM_REPORT.md and SPEC_ISSUES.md R1 to R10 is from the run below.
 
-## 0. Sources brought up to revision B
-
-- `diff -rq sim design/rev-b/sim` (ignoring results, media, models and caches) listed five changed
-  sources: `exp_glide.py`, `gen_mjcf.py`, `make_report.py`, `media.py`, `report_text.py` (the tests and
-  the other sources were already the same). All five were copied. `exp_glide.py` brings the new
-  `spin_edge` experiment (turn on the spot beside a desk edge).
-- `gen_mjcf.py` spec path set back to `design/spec.json` (the working copy pointed at
-  `design/rev-b/spec.json`); `cmp design/spec.json design/rev-b/spec.json`: identical.
-- Added: experiments `lowmu_cliff` and `lowmu_tilt` in `exp_glide.py` (from the audit's
-  `evidence/audit/lowmu.py` and `lowmu_tilt.py`, plus turning on the spot at friction 0.3 and 0.4),
-  `tests/test_lowmu.py` (7 tests), the two experiments in the report order, and in `media.py` the glide
-  clip at the 0.25 m/s top speed, a spin-at-desk-edge clip, poster JPEGs and a 3 MB size check.
-- Removed `results/glide_035.*` (revision A speed; no experiment writes it any more).
-
-## 1. Reproduction of the revision B working copy
-
-First full `./run_all.sh` with only the copied sources (before the low-friction experiments were added):
+## 1. Full run (run 3)
 
 ```
-models 2505.0 / 2360.0 / 2640.0 g; 15 passed
-wrote SIM_REPORT.md: {'agrees': 51, 'not comparable': 20, 'agrees (exceeds rating)': 1, 'disagrees': 8}
-real 2m19.5s
+$ nohup nice -n 19 sh -c 'echo START $(date +%s); sh run_all.sh; echo EXIT $?; echo END $(date +%s)' > run3.log
+START 1796348545
+wrote models/risha_glide.xml          total_mass_g 2505.0; com_error_mm [-0.04, 0.05, -0.0]; com_standing_mm [5.78, -0.05, 89.0]
+wrote models/risha_glide_rollup.xml   total_mass_g 2360.0
+wrote models/risha_wade.xml           total_mass_g 2639.9999; com z 200.29 mm
+wrote models/risha_wade_leg_rig.xml   total_mass_g 2660.5401
+== sit_stand 3.1 s | glide20 0.9 | glide25 0.8 | turn 1.0 | brake 26.6 | thresholds 20.3 | tilt 20.7 | cliff 116.5
+== edge_sweep 2174.8 s | edge_turn 1261.9 | edge_cone 73.1 | edge_slope 52.1 | spin_edge 25.8 | lowmu_cliff 66.5
+== lowmu_tilt 260.6 s | neck 1.4 | knock 17.6 | static 0.5 | Wade: ready 0.4 | squat 1.1 | rig 0.6 | tilt 3.0
+wade_rl smoke test: zero action stood 5.0 s, final tilt 0.45 deg; 1500 random-action steps, 376 steps/s, 27 episodes ended
+wrote SIM_REPORT.md: {'agrees (exceeds rating)': 1, 'agrees': 67, 'disagrees': 34, 'not comparable': 19}; safety rows
+  disagreeing: 21 listed with a proposal, 0 unlisted; stale list entries: 0; missing results: none
+35 passed, 5 xfailed in 11.76s
+EXIT 0
+END 1796352699                        -> 4,154 s (69.2 min)
 ```
 
-The 80-row claims table is line-for-line identical to `design/rev-b/evidence/final/sim-claims-table.md`,
-and every `results/*.json` is byte-identical to `design/rev-b/sim/results/`. So the expected counts
-(80 rows: 51 / 20 / 1 / 8) are met exactly.
+The same code ran once before (run 1, 2,747 s, 45.8 min, a quieter machine; a second attempt was cut off by a machine
+restart). Every result value of run 3 equals run 1 (compared field by field, ignoring wall times and the two metadata
+fields `direction` and `tol` added to claim rows between the runs): the model is deterministic.
 
-## 2. Full run with the low-friction experiments (the numbers in SIM_REPORT.md)
-
-```
-$ time ./run_all.sh
-wrote models/risha_glide.xml          total_mass_g 2505.0 (expected 2505)
-  com_reference_pose_mm [13.06, -0.05, 80.1]  spec sitting  [13.1, -0.1, 80.1]
-  com_standing_mm       [5.78, -0.05, 89.0]   spec standing [5.8, -0.1, 89.0]
-  settle_max_penetration_mm 0.024; contacts_at_rest pad_left, pad_right, tail_roller, tyre_left, tyre_right
-wrote models/risha_glide_rollup.xml   total_mass_g 2360.0 (expected 2360)
-wrote models/risha_wade.xml           total_mass_g 2640.0; com z 200.29 (spec estimate 201.0); contacts sole_left, sole_right
-wrote models/risha_wade_leg_rig.xml   total_mass_g 2660.5; contacts sole_left
-== sit_stand .. static: 14 Glide experiments (cliff 59.8 s, lowmu_cliff 27.7 s, lowmu_tilt 17.0 s, spin_edge 14.7 s wall)
-spin at edge 65 deg/s: 40 runs, worst 17.2 mm, fell False
-spin at edge 90 deg/s: 40 runs, worst 9.5 mm, fell False
-low friction edge forward_stand_square 25.6 / forward_tall_square 36.5 / forward_stand_70deg 20.1 /
-  depth_fault_stand_square 17.4 / reverse_stand_square 10.1 / reverse_stand_30deg 22.7 mm, none fell
-low friction spin at edge 65 deg/s: 40 runs, worst 16.6 mm, fell False
-== ready, squat, rig, tilt: 4 Wade experiments
-22 passed in 2.14s
-wrote SIM_REPORT.md: {'agrees': 60, 'not comparable': 20, 'agrees (exceeds rating)': 1, 'disagrees': 8}
-real 3m0.5s
-```
-
-89 rows: the 80 rows above (unchanged) and 9 low-friction rows, all "agrees". Headline rows (spec /
-simulated): stop from 0.20 m/s with the 45 ms edge-to-brake time 19.0 / 19.2 mm; tail lift under a step
-brake 4.75 / 5.0 m/s2 (quasi-static 5.98 / 5.63); edge margin worst forward 15 (rule) / 20.1 mm, reversing
-10 / 10.1 mm, depth-sensor fault 10 / 17.5 mm; turning beside an edge at 65 deg/s 11.6 (closed form) /
-17.2 mm; slope first failure at friction 0.3 / 0.4 / 0.5: 10.0 / 12.0 / 14.0 deg in both.
-
-Low-friction tilt (`results/lowmu_tilt.json`): first failure always tall pose, side slope; ratio to the
-7 deg rule 1.43 / 1.71 / 2.00; nose-up lift-off from 11.6 / 13.3 / 14.9 deg.
-
-Checked by eye: `results/cliff.png` (every revision B bar right of the 15 mm line except reversing, 10.1,
-and the depth-fault case, 17.5; the two 0.35 m/s bars that fail are left of zero); `results/sit_stand.png`
-(title "hips at the 60 deg/s cap"); `results/lowmu_tilt.png` (three points 10 / 12 / 14 deg above the
-7 deg line, meeting the twice-the-rule line only at 0.5).
-
-"Disagrees" rows are results, not test failures: the model was not tuned to make them pass.
-
-## 3. Tests
-
-22 passed: `tests/test_gen.py` 15 (mass, centre of mass, joints, ranges, actuators, settling) and
-`tests/test_lowmu.py` 7 (tall side-slope first failure at friction 0.3 within 1 deg of the spec's 10.0
-and below the 0.5 figure; a reversing edge stop at friction 0.3, hard-cap mass, at least 10 mm; every
-comparable claim in `lowmu_cliff`, `lowmu_tilt` and `spin_edge` agrees; nothing fell; spin at the yaw
-cap at least 10 mm). No test was removed, skipped or loosened.
-
-## 4. Learning scaffold
+Edge lines from the log (closest approach during the stop, worst over mass, tyre friction 0.3 / 0.5 / 0.8 and phase):
 
 ```
-$ python wade_rl/smoke_test.py 1500
- zero action: stood 5.0 s, not terminated, final tilt 0.45 deg
- 1500 policy steps, 2.57 s wall, 583 steps/s, 11.7 sim s per wall s, obs 46, act 10, 27 episodes ended
+edge sweep forward     stand: worst 12.5 mm at 88.75 deg (rule 15); 60 ms: 12.4 mm; under the rule at 82.5-88.75
+edge sweep forward     tall : worst 12.7 mm at 88.75 deg (rule 15); 60 ms: 12.7 mm; under the rule at 85-88.75
+edge sweep depth_fault stand: worst 12.3 mm at 88.75 deg (rule 10); 60 ms: 11.6 mm at 0 deg; none under
+edge sweep depth_fault tall : worst 12.6 mm at 88.75 deg (rule 10); 60 ms: 12.5 mm; none under
+edge sweep reverse     stand: worst -0.3 mm at 76.25 deg (rule 10); 60 ms: -0.5 mm; under at 0 and 72.5-87.5
+edge sweep reverse     tall : worst -3.3 mm at 76.25 deg (rule 10); 60 ms: -3.5 mm; under at 0-7.5 and 71.25-87.5
+edge turn: spin stand at 65 deg/s: worst 15.9 mm at approach 37.5 deg; spin tall 13.1 mm at 75 deg (rule 10)
+edge turn: arcs forward stand 13.5 / tall 18.3 mm (rule 15); reverse stand 8.6 / tall 5.7 mm (rule 10)
+edge cone (ray / 15 deg / 25 deg full angle): forward square 23.0 / 17.1 / 12.5; reverse stand 77.5 deg 0.8 / -5.0 / -9.3
+edge slope (mu 0.3, 0/3/5/7/9 deg): depth fault stand 15.3 / 12.4 / 10.0 / 4.7 / fell; reverse tall 5.3 / 5.1 / 4.8 / 3.7 / fell
+slope held: first slide mu 0.5 / 0.4 / 0.3 = 13.0 / 11.25 / 9.0 deg (tall, side)
+knock surface -10 / 0 / +2.5 / +5 / +8 / +10 / +12 mm: impact 0.0 / 6.5 / 8.5 / 8.6 / 22.2 / 26.3 / 30.3 N
+brake margin (step, worst of tall and hard-cap mass): level 2.38, 5 deg down 2.00, 7 deg down 1.88
 ```
 
-Rates vary between runs because the CPUs are shared. **No policy was trained.**
+Wall times for the sweeps are over 40 minutes, so `RISHA_SIM_QUICK=1` gives a quick mode and the tests use a cut-down
+case set; `run_all.sh` runs the full sweeps.
 
-## 5. Media
+## 2. One numerical warning, traced
+
+MuJoCo logged one "Nan, Inf or huge value in QACC at DOF 18" warning (sim time 13.421 s) in every run, inside `lowmu_tilt`.
+`python checks/instab.py .` re-runs the held-slope bisections with a counter: the only unstable run is in friction 0.3,
+tall, nose-down; that bisection's trials are 20 deg (fails), **12 deg (slid 36 m, yaw 51 deg: the unstable one)**, 8
+(holds), 10 (fails), 9 (holds), 9.5 (fails), 9.25 (holds). The unstable trial fails by any measure and is far above the
+threshold; no reported figure depends on it.
+
+## 3. Extra checks quoted in the proposals
+
+```
+$ python checks/lead.py .        # stern sensor spot behind the tail-wheel centre, settled model
+sit 18.0 mm, stand 15.2 mm, tall 13.1 mm (bow spot 12.0 mm outboard of the wheel centre in every pose)
+$ python checks/slowrev.py .     # reversing square-on, placed edge, worst over mass / friction (0.5 / 0.7 / 1.0) / phase
+0.05 m/s: stand 9.3 mm (rest 10.1), tall 5.3 (6.1)    0.04: 10.1 / 6.1    0.03: 10.9 / 6.8    0.02: 11.6 / 7.5 mm
+all triggered, none fell                                                    (27 s)
+```
+
+(A first version of `slowrev.py` used the spec's fixed 0.40 m edge; at 0.03 m/s and below the robot did not reach it in
+the 8 s run, so those figures were meaningless and were discarded. The placed edge fixes that.)
+
+## 4. Copy into the repository and re-test
+
+```
+$ cd scratchpad/revc/simfix/robot/sim && tar cf - --exclude=__pycache__ --exclude=.pytest_cache --exclude=MUJOCO_LOG.TXT . \
+    | (cd robot/sim && tar xf -)
+$ diff -rq (same excludes) robot/sim scratchpad/revc/simfix/robot/sim        -> identical
+$ cd robot/sim && nice -n 19 python -m pytest -q tests
+35 passed, 5 xfailed in 10.17s          (test_claims 19, test_gen 15, test_lowmu 6)
+$ nice -n 19 python make_report.py
+wrote SIM_REPORT.md: ... 21 listed with a proposal, 0 unlisted; stale list entries: 0   exit 0
+$ cmp SIM_REPORT.md <the report before this command>                     -> identical
+```
+
+The five expected failures are strict xfails, each a listed conflict with its proposal: tall reversing square-on (P12),
+reversing at a glancing angle (P11), knock with the surface 10 mm high (P15), held-slope figures against the spec (P13),
+reversing at low friction against 10 mm (P12/P18). If one of them starts passing, the test fails, so the list has to be
+updated.
+
+## 5. Checks that changed (none loosened to make a result pass)
+
+- A safety row with a direction has no tolerance band (before, 9.3 mm against the 10 mm rule read "agrees" under the
+  general 15 percent band). Stricter.
+- The reflex-sit row is a model row (general 15 percent band) plus a new safety row with no band on the 1,500 ms
+  brain-lost deadline (1,288 ms).
+- The old spin row (compared with the spec's 11.6 mm closed form) is now a safety row against the 10 mm rule (closest
+  approach) plus a model row against the spec's simulated 17.2 mm.
+- `tests/test_lowmu.py`: the ramped-table slope test (1 deg tolerance) is replaced by a held-slope test and a strict xfail
+  against the spec figures; the old "every claim in three experiments agrees" test is replaced by the known-conflict check
+  over every safety row in every experiment.
+
+## 6. Media
+
+```
+$ MUJOCO_GL=egl nice -n 19 python media.py reverse_glancing      (24 s)
+  wrote media/reverse_glancing_edge.mp4 (148 frames, 4.9 s, 1280x720 H.264, 328,069 bytes)
+  wrote media/reverse_glancing_edge.jpg (poster at 4.79 s, 43,672 bytes)
+  reverse stand 77.5 deg: closest 0.9 mm, at rest 1.1 mm, trigger cliff_bow_right, fell False
+```
+
+Seen from above at half speed with a tracking camera: the duck reverses in the standing pose almost alongside the edge
+(77.5 deg), the left drive wheel reaches the edge and only then does a bow sensor see the drop. One case (hard-cap mass,
+tyre friction 0.5, sampling phase 6.7 ms); the sweep's worst at 77.5 deg is 0.8 mm. The first render (fixed camera) cut
+the robot off at the top of the frame and was replaced. I looked at the poster and a frame at 1 s.
+
+### Clips rendered on 2026-12-03 (unchanged)
 
 ```
 $ MUJOCO_GL=egl python media.py           (then media.py spin_edge after changing its camera and geometry)
@@ -116,16 +142,14 @@ I looked at a 3 x 3 frame sheet from every clip: wheels and pads stay on the sur
 edge; stopping before the desk edge; the tail swinging towards the edge and stopping; the Wade squat), and
 nothing comes apart. Stills: six PNGs, re-rendered at revision B. `media/` is 1.8 MB, `results/` 1.0 MB.
 
-## 6. Not done or not verified
+## 7. Not done or not verified
 
-- Nothing tested on hardware; every servo and hub-motor dynamic figure is a placeholder (see
-  `gen_mjcf.ASSUMED`, SPEC_ISSUES.md item 9).
-- The IMU slope and tilt rules, pick-up detection and bumper switches are not modelled; the slope results
-  are tilt-table runs, not the robot reacting to its IMU.
-- Floor friction 0.3 and 0.4 are assumptions, not measured surfaces. The spec's low-friction slope
-  figures come from this same model (SPEC_ISSUES B1).
+- Nothing tested on hardware; every servo and hub-motor dynamic figure is a placeholder (see `gen_mjcf.ASSUMED`,
+  SPEC_ISSUES.md item 9). The cliff-sensor beam, the edge-to-brake time and floor friction are assumptions.
+- No proposed design change (P11 to P17) was simulated on a spec copy.
+- The IMU slope and tilt rules, pick-up detection and bumper switches are not modelled.
+- Exactly parallel travel (90 deg) is not an edge case (the robot never reaches the edge); the sweep stops at 88.75 deg.
+  Arcs use 7.5 deg heading steps.
 - Waddle and bank gestures, docking, cable crossing and rugs were not simulated.
-- Wade: no walking, no stepping; the learning scaffold has no backlash model and no bench servo fits.
-  The GPU training stack was not installed or run (no GPU here).
-- The knock impact and the hip speed results depend on the assumed reflected rotor inertia
-  (0.028 kg m2) and contact stiffness; they are not measurements.
+- Wade: no walking, no stepping; no policy was trained.
+- The knock impact depends on the assumed reflected rotor inertia (0.028 kg m2) and contact stiffness.

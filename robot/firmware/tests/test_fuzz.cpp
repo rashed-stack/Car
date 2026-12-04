@@ -115,6 +115,59 @@ TEST(fuzz_decoder_1M_frames) {
           by_err[4], by_err[5], by_err[6], by_err[7]);
 }
 
+// Review P-19: random frames almost never pass CRC-16, so the checks after it (unknown id, direction,
+// length) were reached 0 to 1 times in 1,000,000 frames above. Here every frame carries a valid CRC
+// over a random id (any byte, catalogue ids of both directions favoured) and a random payload length
+// (lengths at and next to each message's limits favoured), and every verdict is compared with an
+// independent statement of PROTOCOL.md 3.5 checks 6 to 8.
+TEST(fuzz_decoder_valid_crc_1M_frames) {
+  std::mt19937 g(0x5EED0003u);
+  FrameReader rd(true, Dir::BrainToSpine);
+  long n_ok = 0, n_unknown = 0, n_dir = 0, n_len = 0, wrong = 0;
+  for (long i = 0; i < kFrames; ++i) {
+    uint8_t id;
+    if (g() % 3) id = kCatalogue[g() % kNumMessages].id;
+    else id = (uint8_t)g();
+    const MsgInfo* m = find(id);
+    size_t n;
+    uint32_t k = g() % 4;
+    if (m && k == 0) n = m->payload_min;
+    else if (m && k == 1) n = m->payload_max;
+    else if (m && k == 2) n = (g() % 2) ? (m->payload_min ? m->payload_min - 1 : 0) : m->payload_max + 1;
+    else n = g() % (kMaxPayload + 1);
+    if (n > kMaxPayload) n = kMaxPayload;
+    uint8_t p[kMaxPayload], f[kMaxWireFrame];
+    for (size_t b = 0; b < n; ++b) p[b] = (uint8_t)g();
+    size_t len = encode_frame(id, (uint8_t)g(), p, n, f);
+    FrameError expect = FrameError::None;
+    if (!m) expect = FrameError::UnknownId;
+    else if (m->dir != Dir::BrainToSpine) expect = FrameError::WrongDirection;
+    else if (n < m->payload_min || n > m->payload_max) expect = FrameError::BadLength;
+    bool seen = false;
+    for (size_t b = 0; b < len; ++b) {
+      if (!rd.push(f[b])) continue;
+      seen = true;
+      const Frame& fr = rd.frame();
+      if (fr.error != expect || fr.id != id || fr.payload_len != n) ++wrong;
+      switch (fr.error) {
+        case FrameError::None: ++n_ok; break;
+        case FrameError::UnknownId: ++n_unknown; break;
+        case FrameError::WrongDirection: ++n_dir; break;
+        case FrameError::BadLength: ++n_len; break;
+        default: break;
+      }
+    }
+    if (!seen) ++wrong;
+  }
+  fprintf(stderr, "  %ld frames with a valid CRC: accepted %ld, unknown id %ld, wrong direction %ld, bad length %ld; "
+          "verdicts differing from PROTOCOL.md 3.5: %ld\n", kFrames, n_ok, n_unknown, n_dir, n_len, wrong);
+  CHECK_EQ(wrong, 0);
+  CHECK(n_ok > 10000);
+  CHECK(n_unknown > 10000);
+  CHECK(n_dir > 10000);
+  CHECK(n_len > 10000);
+}
+
 TEST(fuzz_command_handler_1M_frames) {
   std::mt19937 g(0x5EED0002u);
   std::vector<const MsgInfo*> b2s;

@@ -75,6 +75,8 @@ are in the "Revision B" section at the end.
 - `host/main.cpp` served the listening socket before the client socket. A client that closed and
   reconnected within one poll was refused as a second client. The client socket is now served first.
 - The core did not raise fault INTERNAL on a loop overrun (14.1 bit 10). It does now, with a test.
+  (Review P-01, 2026-12-04: that rule fires only above 15 ms. A loop late by 1 to 10 ms on every
+  tick used to slow every move and never fault. Fixed; see B-17 and proposal Q1.)
 
 ## Revision B
 
@@ -116,8 +118,9 @@ Each entry: what is unclear, the reading taken (always the safer one), and where
   envelope vectors (`test_vectors` K9).
 - **B-11. Servo power-up grace.** Revision A allowed 500 ms after a rail comes on before a silent core
   servo raised SERVO_BUS. Revision B (I-7) and scenario `scn_i7_servo_bus_silent` expect the fault
-  within the normal 50 ms. *Taken:* no grace. **Bench must confirm:** every core servo answers within
-  50 ms of its rail coming on. If not, the spine will raise SERVO_BUS at every power-up.
+  within the normal 50 ms. *Taken:* no grace for the neck and head servos (N1 to H3). **Bench must
+  confirm:** each of them answers within 50 ms of its rail coming on. If not, the spine will raise
+  SERVO_BUS at every power-up. The hip servos and hub motors are different: see B-16.
 - **B-12. Knock contact in the host build.** The host build has an ideal plant that never lags, so
   contact by lag cannot happen. *Taken:* in the host build only, a target at or past 72.00 deg counts as
   contact. On the chip only the measured lag (1.00 deg or more) counts.
@@ -127,7 +130,29 @@ Each entry: what is unclear, the reading taken (always the safer one), and where
 - **B-14. End of wheel posture compensation.** When a sit or stand ends, the compensation speed is
   brought to 0 at the 2000 mm/s2 brake rate (a "settle" stop), without the emergency-stop flag. The
   spec gives no rate for this.
-- **B-15. Brain-lost margin.** The measured worst case is 1404.5 ms over TCP and 1395 ms in the
-  simulation (20 runs each, from the last heartbeat), against 1500 ms. That leaves 95.5 to 105 ms. The
-  spec's own budget (1283 ms from detection, plus 100 ms to detect) already leaves only 117 ms. See VERIFICATION.md section 6 for where the
-  time goes. No limit was changed.
+- **B-15. Brain-lost margin.** Straight ahead from tall at 250 mm/s with a 5 ms loop: 1,395 ms in the
+  simulation and at most 1,405.0 ms over TCP (2026-12-04), against 1,500 ms. **This is not the worst
+  case** (review P-03, P-12): a 15 ms loop gives 1,440 ms, losing the brain while turning takes
+  longer, and a slow hip servo now makes the sit wait for the hips (B-17). The spec's own budget
+  (1283 ms from detection, plus 100 ms to detect) leaves only 117 ms. See VERIFICATION.md section 6.
+  No limit was changed.
+
+## Review fixes (2026-12-04)
+
+The review's findings and the fixes are in `robot/review/mind/FIXES-firmware.md`; the spec changes
+they need are proposals Q1 to Q12 in `robot/review/mind/SPEC_CHANGES_PROPOSED.md`.
+
+- **B-16. Power-up grace for the hips and hub motors.** B-11 removed the grace for the neck and head.
+  The hip servos and hub motors still get 500 ms after MOTOR_ENABLE goes high before a silent one
+  raises SERVO_BUS or WHEEL_BUS (`safety.cpp`, R23). This was undocumented and untested (P-08, P-12).
+  *Taken:* kept, documented, and tested: a hip silent from 300 ms after power-up gives SERVO_BUS
+  555 ms after MOTOR_ENABLE (`fix_p08_r23_hub_silent_and_hip_grace`). Proposal Q12.
+- **B-17. Loop timing.** The spec assumes a 5 ms loop. *Taken:* rate limits, ramps and travel use the
+  measured time since the last tick (at most 20 ms for limits, 100 ms for travel), and 20 late ticks
+  in a row latch INTERNAL (proposal Q1). Tests: `fix_p01_*`.
+- **B-18. When the sit is done.** The spec says motors go off 200 ms after the sit; it does not say
+  whether "the sit" is the command or the measured hips. *Taken:* the measured hips, with SERVO_STALL
+  300 ms after the planned arrival (proposal Q2). Tests: `fix_p02_*`.
+- **B-19. The robot's own figures.** Wheel plausibility (Q3), cliff staleness (Q4), back-off by pose
+  (Q5), hips wait for the wheels (Q6), a full transmit queue as link loss (Q11): each is a firmware
+  choice the spec does not make yet.

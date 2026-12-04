@@ -55,6 +55,13 @@ class FakeClient:
     async def disconnect(self):
         self.disconnected = True
 
+    async def __aenter__(self):                 # the background worker uses `async with client`
+        await self.connect()
+        return self
+
+    async def __aexit__(self, *exc):
+        await self.disconnect()
+
     async def set_model(self, model=None):
         self.models = getattr(self, "models", []) + [model]
 

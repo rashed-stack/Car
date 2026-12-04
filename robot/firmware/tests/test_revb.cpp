@@ -462,7 +462,7 @@ TEST(revb_yaw_rate_cap_applied_by_controller_at_slow_step) {
     top = std::max(top, fabs(yaw));
   }
   const double cap = lim::k_yaw_rate_dps * lim::k_thermal_slow_pct / 100.0;
-  CHECK(top <= cap + 1.5);
+  CHECK(top <= cap);  // review P-12: was cap + 1.5, which let 32.6 deg/s pass against a 32.5 cap
   CHECK(top >= cap - 3);
   fprintf(stderr, "  SLOW step: top turning rate %.1f deg/s (cap %.1f)\n", top, cap);
 }

@@ -4,7 +4,7 @@
 - You need three people (mechanical, electronics and firmware, software) for twelve weeks. With three, the spec puts the chance of reaching gliding-and-docking (M3) and demo day (M5) at about 75%, and passing the leg-rig gate by week 10 at about 60% (the spec author's estimates).
 - One person can reach a seated talking duck that glides. Paint, self-docking and the leg rig are dropped, and the legs stay in simulation.
 - The first two weeks are bench tests of the motors nobody has measured: the wheel hub motor and the leg servo. If the wheel motor fails, a named fallback is declared and the plan carries on.
-- Budget about USD 1,565 for the first robot. That is the USD 1,360.84 parts list plus 15% for shipping, duty and mistakes. The leg track adds its own parts (about USD 1,337, estimate) and rented GPU time (about USD 150, estimate).
+- Budget about USD 1,565 for the first robot. That is the USD 1,360.84 parts list plus 15% for shipping, duty and mistakes. The leg track adds its own parts (about USD 1,337, estimate) and rented GPU time (about USD 150, estimate). The week-11 second unit (three-person team only) is a second parts list, about USD 1,565 again, and the bench equipment in section 2 is not priced; see [BUSINESS.md](BUSINESS.md) section 6 for the whole twelve-week cash.
 - The week-12 film shows a wheeled duck. It does not show the physical robot walking, and the leg segment stays internal.
 - Revision B of the design rests on a few things only a bench can prove: how fast the cliff sensors react, how the wheel motor behaves on the bare battery and how loud it is, whether the real neck is free of collisions over its safe range, and how slippery real floors are. Section 6.1 lists these tests, with the week each one runs and what to do if it fails.
 
@@ -42,6 +42,8 @@ Also named in the plan and gates (buy or borrow; not priced in the spec):
 | A tilting board with an angle gauge, and samples of the real floors and desk tops (revision B) | Floor friction behind the slope rule | 8 |
 | A fast camera or a logic-analyser trace of the brake line (revision B) | Edge-to-brake timing of the cliff sensors | 2, 7 |
 | Contact paint or a thin feeler (revision B) | Week-2 neck rig: proving the safe range is free of contact | 2 |
+| A drive for the neck-cable flex rig (a spare servo or small geared motor, with a cycle counter) | 20,000 cycles of the neck cable through +/-150 degrees | 3 |
+| A fire-safe charging tray | Charging the hand-built pack while someone is present (decision 19) | 6 |
 
 ## 3. The week-by-week plan and its gates
 
@@ -70,19 +72,19 @@ On wheel-motor figures, the spec and brief 06 differ on torque. The spec keeps i
 | 5 | M and E: pad v1 with contacts, magnet check and e-fuse; seated charging. Every group weighed; mass ledger and centre of mass updated | S: agent session plus reflex path, body tools, safety hook, spoken confirmations, owner unlock, memory files, three skills, owner mode, offline mode v0, custom wake word | Weighed masses into the model; retrain | **M2**: finished-feeling seated companion in both brain modes |
 | 6 | M: hips, arms, fenders, tail wheel, stern skeg. E: hub motor bus, 18 V boost and MOTOR_ENABLE; cliff sensors; body-identity chip. First tethered sit, stand and glide | S: go, posture and stop through leases; remote-session disclosure | M: one leg and the rig printed; STS3250 fitted | Sits and stands 50 times |
 | 7 | E and S: speed control, odometry, steady gaze (waddle and bank are deferred in revision B). Edge-to-brake timing measured first (section 6.1). Edge programme on a desk: square, 30, 60, 80 degree approaches, edge-parallel, reversing and turning at the edge, three speeds | S: come-to-voice, place markers, stuck detection | Rig: 30 minutes of squats under the true one-leg load, 5-minute hold, temperatures logged | Zero falls in at least 400 approaches; steady gaze holds while carried |
-| 8 | M and E: pad groove tuning; reed marker; charging while seated. Obstacle course: cables, rug edges, 4, 6, 8, 10 mm edges. Two-hour closed-shell thermal run | S: go-to-pad; the knock end to end with the laptop hook | **L1** leg-rig decision (may slip to week 10) | **M3 / G1**: 50 unattended sit, stand, glide 1 m, turn, dock cycles at 95% or better; thresholds measured; servo cases under 55 C; mixed-use runtime at least 4 h |
+| 8 | M and E: pad groove tuning; reed marker; charging while seated. Obstacle course: cables, rug edges, 4, 6, 8, 10 mm edges. Two-hour closed-shell thermal run | S: go-to-pad; the knock end to end with the laptop hook | **L1** leg-rig decision (may slip to week 10) | **M3 / G1**: 50 unattended sit, stand, glide 1 m, turn, dock cycles at 95% or better (unattended = nobody touches or helps the robot; a person stays in the room while the hand-built pack charges); thresholds measured; servo cases under 55 C; mixed-use runtime at least 4 h |
 | 9 | Safety week: fault injection and force measurements (section 6) | Limit sweep through the tool interface, including asking Claude to drive off the desk. Privacy check with a meter and the USB device list. Hallway test with ten people | Standing and walking policies with pushes, in simulation | **M4**: every row of the safety table demonstrated and logged. This becomes the risk-assessment file |
-| 10 | M: looks-like shell v2, sanded and painted; knit sleeve; smoked domes; speculum windows. Images to counsel for a design-rights review before anything is shown publicly | S: 24 sounds; voice chosen. The robot lives in the founder's home with a failure log | Pelvis CAD | The robot looks like the drawings |
+| 10 | M: looks-like shell v2, sanded and painted; knit sleeve; smoked domes; speculum windows. Images to counsel for a design-rights review before anything is shown publicly | S: 24 sounds; voice chosen. The robot lives in the founder's home with a failure log. Charging rule for the home soak: decision 19 in [FOUNDER_DECISIONS.md](FOUNDER_DECISIONS.md) (a certified catalogue pack, or charging only while someone is present, on a fire-safe tray) | Pelvis CAD | The robot looks like the drawings |
 | 11 | Soak in the founder's home; top ten fixes. Second unit started by a different person from the assembly guide (three-person team only) | Six demonstrations rehearsed and filmed. Latency at median and 95th percentile over 200 turns. Memory after 8-hour sessions. Real cost per day | Robot software run against the simulated legged body | Measured numbers replace the estimates |
 | 12 | Fix list. Internal release: body protocol v0.1, keel drawing, exploded view, as-built parts list | Founder demo; one-page sheet of measured figures | **L2**: simulation video with the real duck's mass; rig video; decision memo on building the Wade hardware | **M5**: demo day |
 
 ### 3.3 What the G1 tests should also look for (from the simulation)
 
-The simulation builder ran revision B in a physics model, not on hardware ([SIM_REPORT.md](../sim/SIM_REPORT.md)). Revision A's three findings (desk edge at the old top speed, the knock's impact, sliding on a side slope) were fixed in the design by lowering limits. What the week-7 to week-9 tests must now confirm:
+The simulation builder ran revision B in a physics model, not on hardware ([SIM_REPORT.md](../sim/SIM_REPORT.md)). Revision A's three findings (desk edge at the old top speed, the knock's impact, sliding on a side slope) were fixed in the design by lowering limits. A fuller re-run after the independent review found that **revision B still breaks some of its own rules** ([SAFETY_AND_COMPLIANCE.md](SAFETY_AND_COMPLIANCE.md) section A6b); revision C of the spec is being designed to fix them. What the week-7 to week-9 tests must now confirm:
 
-- **Desk edge.** In the model the worst gap between wheel centre and edge is 20.1 mm forward (rule 15), 25.5 mm at 0.25 m/s with the floor confirmed, 17.5 mm if the depth sensor wrongly confirms floor (rule 10), 10.1 mm reversing (rule 10) and 17.2 mm turning on the spot (rule 10). All assume 45 ms from edge to brake. Measure that time first.
-- **Knock.** In the model: 6.4 N held, 6.5 N at impact, against limits of 8 N held and 12 N at impact. That needs both the slow last 10 mm and the silicone tip cap. Measure on a force plate in week 9.
-- **Side slope.** The robot slides and turns about its free tail wheel before it tips: first failure at 14.0 degrees on a floor of friction 0.5, 12.0 at 0.4 and 10.0 at 0.3. The slope rule stops and sits above 7 degrees. Measure the friction of the floors and desks the robot will use.
+- **Desk edge.** In the model, the closest a wheel centre comes to the edge: 19.2 mm forward for square, 45 and 70 degree approaches, but forward almost parallel to the edge 12.5 mm (rule 15 mm); 14.8 mm if the depth sensor wrongly confirms floor (rule 10). Reversing square-on in the tall pose leaves 5.3 mm, and reversing at a glancing angle, closest -0.3 mm standing and -3.3 mm tall: the wheel centre goes past the edge (rule 10 mm; P11, P12). Turning on the spot at every approach angle of the tail: closest 15.9 mm standing and 13.1 mm tall (rule 10 mm). Nothing fell in the model, but the edge rules are broken. Until revision C changes the reversing rules, never let the robot reverse near a desk edge in the tall pose or at a slant, and run the week-7 edge programme with a catch tray below the edge. All figures assume 45 ms from edge to brake and a thin sensor beam. Measure both first.
+- **Knock.** 6.4 N held and 6.5 N at impact in the model when the surface is where the depth sensor says (P15 covers the case where it is not), against limits of 8 N held and 12 N at impact. That needs both the slow last 10 mm and the silicone tip cap. But the spec lets the surface estimate be 10 mm off: 26.3 N on impact if the surface is 10 mm higher (P15). Measure on a force plate in week 9, including a surface set higher than the sensor's estimate.
+- **Side slope.** The robot slides and turns about its free tail wheel before it tips. Held on a slope with the wheels braked, the model slides at 13.0 / 11.25 / 9.0 degrees at floor friction 0.5 / 0.4 / 0.3 (the spec states 14 / 12 / 10; P13). The slope rule stops and sits above 7 degrees. A slippery desk sloping down towards an edge breaks the edge rule from about 5 degrees (P16), and braking facing downhill the margin falls to 1.88 facing down a 7 degree slope (rule 2; P17). Measure the friction of the floors and desks the robot will use.
 
 ## 4. Assembly order: the duck first
 
@@ -111,7 +113,7 @@ The spec fixes the bring-up order through the plan: robot computer alone in week
 5. **Head on 5V_LOGIC.** Hub, microphone board, camera, eyes. Check the crest: flat removes the microphone and camera USB devices from the list; half removes the camera.
 6. **Servo rails one at a time, stop button released.** 5V_SERVO (head and tail), then the pack-voltage neck rail. Each servo answers on its bus with the right ID before it is commanded.
 7. **Pack instead of the bench supply.** Watch the sag. Sit below 10.2 V under load; rails off at 9.6 V; pack protection at 9.0 V.
-8. **Charge only between 0 and 45 C, and never leave the hand-built pack charging unattended.**
+8. **Charge only between 0 and 45 C, and never leave the hand-built pack charging unattended.** The robot docks itself, so "unattended" applies to it too: while the hand-built pack is fitted, someone stays in the room whenever it is on its pad, and the pad sits on a fire-safe tray. This holds during the gate G1 docking cycles and the weeks 10-11 home soak (decision 19).
 
 ## 6. Safety checks before each first motion
 
@@ -124,7 +126,7 @@ Before each joint, wheel or behaviour moves for the first time. The limits are i
 - One person's hand is near the robot, not on it. Fingers clear of the neck elbow, the wheel arches and the front pads.
 
 **First neck and head motion (weeks 2-3)**
-- Range clamp at the joint table less 2 degrees. Revision B ranges: neck base -50 to +75, neck elbow -45 to +90, head turn -150 to +150, head pitch -30 to +35, head roll -20 to +20 degrees.
+- Range clamp at the joint table less 2 degrees. Revision B ranges: neck base -50 to +75, neck elbow -45 to +90, head turn -150 to +150, head pitch -30 to +35 (the spec's range, which P2 narrows), head roll -20 to +20 degrees. The spec's head pitch range is not free in the 3D model: head pitch is free only from -20 to +22.5 degrees (P2). Clamp the bench rig to -20 to +22 until revision C settles it.
 - In normal builds the spine accepts a neck or head position only inside the safe range (neck base -48 to 73, elbow 10 to 60, the two together at most 110; head turn up to 148, roll up to 18; head pitch from -28 up to a limit that falls as the head turns or rolls). Test that a position outside it is refused (OUT_OF_ENVELOPE) before any gesture runs.
 - Speed caps: N1 and N2 150 deg/s; H1 300; H2 and H3 240; T1 400.
 - Neck servos at 50% of stall torque; head and tail servos at 0.6 A. Limp within 100 ms of a stall.
@@ -141,7 +143,7 @@ Before each joint, wheel or behaviour moves for the first time. The limits are i
 **First glide (week 6)**
 - Tethered, on the floor, not on a desk.
 - Speed 0.20 m/s; reverse 0.05 m/s; acceleration 0.6 m/s2; brake 2.0 m/s2 on every path; turn on the spot 65 deg/s; at most 1.0 m per command.
-- Emergency stops brake at once; planned stops ramp the brake over 0.2 s. Check both: the simulation found a brake applied at once lifts the tail at 4.75 m/s2 in the tall pose (brake margin 2.38; rule at least 2.0).
+- Emergency stops brake at once; planned stops ramp the brake over 0.2 s. Check both: the simulation found a brake applied at once lifts the tail at 4.75 m/s2 in the tall pose (brake margin 2.38 on level ground, rule at least 2.0; facing down a 7 degree slope it falls to 1.88, P17).
 - Tilt more than 15 degrees off the commanded attitude for 100 ms: stop and sit. Slope above 7 degrees for 0.5 s: stop and sit.
 - Picked up (low acceleration for 60 ms, wheel load gone, or a grip touched): wheels off.
 

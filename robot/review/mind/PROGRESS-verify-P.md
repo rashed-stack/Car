@@ -1,0 +1,7 @@
+- 2026-12-04 02:29Z started; fresh tar copy at /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/review-mind/v-pf/robot
+- 2026-12-04 02:31Z P-01 reproduced with own probe test_verify.cpp (sit never finishes 6/7/10 ms; H1 90->75/64.5/45; STOP 200 mm/s 10.5->21 mm at 10 ms)
+- 2026-12-04 02:32Z P-02 (hips 31.8 at ME off), P-03 (1440 ms with builder method, 3 repeats each sign), P-04, P-13 probed
+- 2026-12-04 02:40Z own mutation runner tools/vmut.py: 20 mutants survive (P-06/07/08/09/11 rows), positive controls caught
+- 2026-12-04 02:40Z P-09 CRC coverage checked with ref_codec perturbation (reflex 0/12, link 0/16, poses 0/37, bodies 0/9 covered); P-10, P-11 read-checked
+- 2026-12-04 02:41Z P-12..P-19 checked (docs grep, test output, ELF nm, fuzz counters); writing P-verdicts.md
+- 2026-12-04 02:42Z P-verdicts.md written; no background jobs; spend USD 0.00

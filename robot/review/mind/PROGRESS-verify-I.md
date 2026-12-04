@@ -1,0 +1,19 @@
+- 2026-12-04 02:43 start: fresh tar copy of whole robot at scratchpad/review-mind/v-integ/robot; load 5.65 5.89 5.44
+- 2026-12-04 02:43 I-1 checked: persona working 12 frames H2 -25/-28, brain 4 frames (not 8), limits preen -28/knock +32, look_outside H2 27 commanded and passed; check is envelope-only
+- 2026-12-04 02:44 I-2 confirmed with a forced-fail stub scenario (no model): run_e2e_revb.py prints FAIL, exits 0
+- 2026-12-04 02:44 I-3: eval BODY_TOOLS has no skill tool; no 'skill' string in any r7 result; session.system_prompt appends expressions/skills/memory -> confirmed
+- 2026-12-04 02:44 I-4: model_lost cost 0 confirmed; product SpendMeter.add also only from ResultMessage; totals 0.0055 vs 0.0065 explained in integration/REPORT.md l.229 (rerun), title issue disclosed l.231 -> partly
+- 2026-12-04 02:47 built base + my own mutants m2 (SENSORS 5Hz) m3 (stall x10) m8 (knock N1 cap removed) m9 (hb loss +30ms) in v-integ/mut
+- 2026-12-04 02:57 m8 survives 3 knock scenarios (load 6.7); m2 full diff: 71 of 71 agree exactly, 0 differ only in known, recorded ways, 0 have unexplaine (load 5.7-6.4)
+- 2026-12-04 03:07 m3 full diff: 70 agree + 1 known I-11 (b_no_floor_bow_while_driving), rc 0 (load 4-6)
+- 2026-12-04 03:08 m9 x3 (load 4.0): heartbeat_loss_mid_move DIFFER only via obs; b_preen_right_from_stand_link_lost 'known: I-11' py 100-105 cpp 135 -> I-6 confirmed
+- 2026-12-04 03:09 ctest (load 4-4.8): base 111/111; m2 fails s16_telemetry, m3 fails stall_goes_limp, m8 fails revb_knock_profile -> I-5 confirmed
+- 2026-12-04 03:10 I-7: default config skills_dirs[0]=~/.claude/skills -> 'no such clip' for both shipped clips; persona README offers copy-to-~/.claude/skills as alternative; with this machine's 1 user skill wind-down dropped from prompt (13 found, cut 12)
+- 2026-12-04 03:10 I-8: spec 'Six ship' confirmed, 12 skill dirs, check_skills PASS, no skill tool call in any e2e/eval transcript
+- 2026-12-04 03:10 I-9: own envelope mutant (idle_awake f0 H1 80 H2 30, bits 32) -> validate_expressions PASS rc 0; soft-range mutant H2 40 -> FAIL
+- 2026-12-04 03:10 I-10: quickstart_url vs host --body none: posture and go refused, rc 0 -> confirmed
+- 2026-12-04 03:10 I-11: firmware README/VERIF say 108 (VERIF l.297 has 111 addendum); brain README/VERIF 508 (VERIF l.186 notes 510); collect 510 -> confirmed with nuance
+- 2026-12-04 03:12 I-12: my brain_lost x20 (load 2.1->1.1): upper 1404-1409, lower bounds 1389-1395 ms from last hb, LINK_LOST a=100 -> sit from detection >=1289 > 1283; pytest asserts from detection
+- 2026-12-04 03:12 I-13: manifest ../run.py FAILED; frozen 623f75b7 = git 53ac416; parser changed in ab20bc6; prompt hash 947ecab8 matches; new parser: t1 p7-wifi pass, t2 still fail but raw is 351 chars (judge output stopped by a classifier), NOT cut at 2000; 145/216 recomputed; hand-labels and re-score not reproduced (no spend)
+- 2026-12-04 03:15 I-14: odometry test 16/16 pass (8 at load 1.1-1.6, 8 with 5 nice busy loops, load 2.6-4.0); failure not reproduced; loaders killed
+- 2026-12-04 03:16 verdicts written to review/mind/I-verdicts.md; spend USD 0.00; DONE

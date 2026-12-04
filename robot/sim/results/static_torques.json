@@ -34,54 +34,72 @@
    "spec": 0.488,
    "sim": 0.5042032564445337,
    "unit": "",
+   "safety": false,
    "diff": 0.033203394353552636,
    "verdict": "agrees",
-   "reason": ""
+   "reason": "",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "N2 worst static torque (N-m)",
    "spec": 0.224,
    "sim": 0.23769242455363873,
    "unit": "",
+   "safety": false,
    "diff": 0.06112689532874432,
    "verdict": "agrees",
-   "reason": ""
+   "reason": "",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "N1 torque at the neutral S-pose (N-m)",
    "spec": 0.03,
    "sim": 0.031613063349548665,
    "unit": "",
+   "safety": false,
    "diff": 0.05376877831828886,
    "verdict": "agrees",
-   "reason": "small number; agrees if within 0.01 N-m"
+   "reason": "small number; agrees if within 0.01 N-m",
+   "direction": null,
+   "tol": 1.0
   },
   {
    "claim": "N1 torque, 20 deg lean (N-m)",
    "spec": 0.167,
    "sim": 0.1426830379128894,
    "unit": "",
+   "safety": false,
    "diff": -0.14561055141982407,
    "verdict": "agrees",
-   "reason": ""
+   "reason": "",
+   "direction": null,
+   "tol": 0.15
   },
   {
    "claim": "H2 worst static torque (N-m) vs spec at a 15 mm offset",
    "spec": 0.039,
    "sim": 0.02637683613481978,
    "unit": "",
+   "safety": false,
    "diff": -0.32367086833795433,
    "verdict": "agrees",
-   "reason": "model head centre of mass is 9.5 mm from the H2 axis (parts table)"
+   "reason": "model head centre of mass is 9.5 mm from the H2 axis (parts table)",
+   "direction": "sim<=spec",
+   "tol": 0.15
   },
   {
    "claim": "N1 margin after the 50% cap at 12 V",
    "spec": 3.01,
    "sim": 2.9154908882698014,
    "unit": "",
+   "safety": false,
    "diff": -0.031398375990099134,
    "verdict": "agrees",
-   "reason": ""
+   "reason": "",
+   "direction": null,
+   "tol": 0.15
   }
  ]
 }

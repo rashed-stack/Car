@@ -48,6 +48,7 @@
    "spec": null,
    "sim": 0.09572559998303898,
    "unit": "",
+   "safety": false,
    "diff": null,
    "verdict": "not comparable",
    "reason": "spec states the stance; largest share: knee_left"
@@ -57,9 +58,12 @@
    "spec": 0.424,
    "sim": 0.37517635930692633,
    "unit": "",
+   "safety": false,
    "diff": -0.11515009597423033,
    "verdict": "agrees",
-   "reason": "spec gives 0.848 N-m for the whole robot on one knee (brief 02 formula); half of it is the even double-support share"
+   "reason": "spec gives 0.848 N-m for the whole robot on one knee (brief 02 formula); half of it is the even double-support share",
+   "direction": null,
+   "tol": 0.15
   }
  ]
 }

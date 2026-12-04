@@ -59,6 +59,13 @@ class SimHal : public Hal, public SimSink {
   bool depth_present = true;
   int16_t depth_zone_bias_mm = 0;       // added to every zone (a floor that is not where it should be)
   int16_t depth_bow_bias_mm = 0;        // added to the bow floor ranges (camera and cliff sensors disagree)
+  // Plant faults added for the review fixes (review/mind P-02, P-04, P-08, P-11, P-14):
+  float hip_rate_cdps = 0;              // hip servos follow their target at most this fast (0: ideal)
+  float wheel_meas_scale = 1.0f;        // hub encoders report this share of the real speed (0: stuck)
+  uint16_t reach_err_mm = 0;            // knock: distance between the seen surface and the pose's reach
+  bool depth_frozen = false;            // the depth driver keeps handing over its last frame (no new seq)
+  bool inject_cliff_stale[4] = {};      // a cliff sensor answers but gives no new reading
+  int16_t n1_block_cdeg = 32767;        // N1 meets an obstacle here: it cannot go higher (no load at cap)
 
   // ---- optional battery and servo temperature models (off by default; SIM_INPUT then sets both).
   // Battery: 5.0 Ah pack (spec power.capacity_Ah), drained by the spine's load estimate plus
@@ -76,6 +83,7 @@ class SimHal : public Hal, public SimSink {
   float wheel_mm_s[2] = {};
   Outputs last_out;
   float travelled_mm = 0;
+  float forward_mm = 0;                 // signed travel of the body centre (+ forward)
 
  private:
   uint32_t t_ms_ = 1000;
@@ -91,6 +99,7 @@ class SimHal : public Hal, public SimSink {
   uint32_t depth_seq_ = 0;
   bool sampled_ = false;
   uint32_t t0_ = 1000;
+  uint32_t last_sample_ = 0;
   uint8_t cliff_reading_[4] = {};
   DepthFrame frame_;
   float hip_mean() const;
