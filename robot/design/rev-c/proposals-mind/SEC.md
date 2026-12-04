@@ -19,6 +19,37 @@ Lane sec, 2026-12-04. Proposals Q13, Q14, Q15, Q17, Q18, Q20 and Q25 to Q31 from
 | Q14 | Accept with changes | "Slow" is fixed at half the level cap: 75 mm/s, 25 mm/s in reverse, 25 deg/s on the spot, 15 deg/s in an arc. It is never re-sent during a move. The spine's cap stays the limit. |
 | Q31 | Option (b) with two guest calls (founder decision) | A guest may leave a message for a named person and may say "forget me". Nothing else: no recall, and no notes about others. |
 
+## Reconcile lane changes (2026-12-04)
+
+The verifier (`SEC-verdicts.md`) marked Q27 wrong and Q25, Q26, Q17, Q28, Q13, Q20, Q31, Q29, Q30, X1, X2, X5
+change-needed. All are answered in the fixed `sec.patch.json` (43 operations; the lane's original is in
+`evidence-reconcile/lanes-before/`), and item by item in `MIND.md` section 3:
+- **Q27 (was wrong):** the first phone pairs at the robot; every later phone needs approval on a paired phone during an
+  owner unlock, and every paired phone is told. With no phone left, the only way at the robot is a factory reset, which
+  erases keys and memory. The certificate fingerprint is shown on the eye only (not on the card, which is printed before
+  first boot); the certificate is made again after a reset. Browser behaviour is marked untried.
+- **Q25:** a scene is comfort only if every device in it is comfort; calls by name or area resolve to exactly one
+  comfort row or count as security; the offline sentence is fixed; tests named.
+- **Q26:** a confirm hold inside the confirm ring does not wake or interrupt; the "never possible" clause is gone from
+  `phone_only`; the persona lines are listed exactly.
+- **Q17:** whole-field-name matching with a listed set, money-looking values (IBAN, currency) caught at every call, the
+  bank test denied through "server marked as a bank", three ordinary tools that must stay unlocked; the `mcp` launcher
+  (systemd template unit plus a polkit rule) and setupd's polkit rights named, not built.
+- **Q28:** `brain.memory[0]` now points at the encrypted `/var/lib/risha/memory/`; enrolling an owner key first erases
+  the data key slots.
+- **Q13:** the undo period never goes under 7 days.
+- **Q20:** box text and the visiond note fixed.
+- **Q31:** `brain.offline` gives offline recall and notes to the unlocked owner only; guest messages stay out of the
+  prompt and are read out word for word; "forget me" never applies to the owner's name.
+- **Q29:** a bench gate for the production eye driver, the memory arithmetic, a fallback and "unverified" on USD 28.
+- **Q30:** one text with the control lane: the spine's BOOTSEL is reached only with the shell opened.
+- **Q14 (sound):** merge note for the other team: candidate `CHANGES.md` line 205 "pace halves them" should read "slow
+  is 0.075 m/s, fixed"; the brain plan lists the two `test_body.py` tests (the one that expects 125 mm/s, and the slow
+  pace test).
+- **Factory items (X5):** OTP provisioning, the key ceremony and the eye-driver proof are factory or bench steps with a
+  cost to be quoted.
+The sentences below that were wrong are corrected in place.
+
 ## Base, files and how to check
 
 - Base: the revision C candidate `design/rev-c/spec.json` as it stood when this lane started. It is copied to the private folder as `base.spec.json`, sha256 `3369e292f3bd02ebb4fcb75a377e745d8fb6d0562f3d909301f8238f9d98a989`.
@@ -118,7 +149,7 @@ The patch also sets `audience.secondary` and the guest sentence in `brain.mode_n
 - Leftover-fix brain (the other team's work in progress, copied read-only): the guest is allowed the 4 comfort calls (light, climate, media, scene). The guest is refused 13 of 13 others (rule house_owner_only). These include the blinds, which my rule calls comfort. For the owner it asks on every non-comfort call (house_confirm).
 - Both brains ask the owner even for a light (confirm_unknown), because no owner table exists yet.
 
-`python3 evidence-sec/q25_rule.py patched.spec.json` is a reference model of the rule above, run on 16 calls:
+`python3 evidence-sec/q25_rule.py patched.spec.json` is a **reference model of the proposed rule, not the brain** (it reads the spec only to check two keys exist; it shows the rule is self-consistent, not that any brain does it), run on 16 calls:
 - With the guest switch **off**, the guest gets 0 of 16.
 - With the switch **on**, the guest gets 5 of 16: kitchen light, climate, TV volume, the living-room blinds, and a plug the owner classed as a lamp.
 - The guest is refused the garage, the gate, the lock (lock and unlock), the alarm, the camera, a plug left unclassed, an unknown switch, generic `call_service`, and `HassTurnOn` with no entity.
@@ -202,9 +233,11 @@ Demonstration 5 (the knock) now reads "holds Risha's crown for a second" in plac
   - The question builder adds the account, the recipient count, the cost class and undo.
   - Security opening actions need the phone.
 - **eyes firmware**: report a crown hold of 1.0 s or more as its own event, separate from a touch.
-- **persona**:
-  - Correct `skills/agent-concierge/SKILL.md` line 15 ("a guest's yes does not count") to: "anyone at the robot can hold the crown while the owner is unlocked; a spoken yes does not send anything".
-  - The knock and read-message skills use the new answer line.
+- **persona** (line list corrected by the reconcile lane after the verifier; there is no "read-message" skill):
+  - `CHARACTER.md` lines 191 ("Allow? Say yes or no.") and 338 ("without the unlocked owner's spoken yes");
+  - `skills/home-control/SKILL.md` lines 19 and 21 (locks "need ... a spoken yes");
+  - `skills/agent-concierge/SKILL.md` lines 21 and 30 ("a guest's yes does not count", "Only an unlocked owner's yes is passed back");
+  - each becomes: "hold my crown or use your phone; a spoken yes does not send anything" (locks and alarms: "only from the owner's phone").
 - **integration**: `cross_check confirm_question` checks for the account, the recipient count and "Hold my crown".
 
 **Test that proves it:**
@@ -289,15 +322,16 @@ Demonstration 5 (the knock) now reads "holds Risha's crown for a second" in plac
 **Decision: accept with changes.** The scheme is simple enough for a non-technical owner. The new section is `brain.local_page`, and the setupd job text points at it.
 
 - **Pairing:**
-  - Starts only at the robot: hold the crown 3 s while the eyes show the set-up ring.
+  - The first phone: starts only at the robot, while no phone is paired (first boot or after a factory reset): hold the crown 3 s while the eyes show the set-up ring.
+  - Every later phone: approved on an already paired phone during an owner unlock ("pair a new phone"), which shows the set-up ring for 120 s; every paired phone is told (reconcile lane).
   - The left eye then shows a 6-digit code. It is never spoken.
   - The phone's page asks for the code.
   - The code is single-use and valid 120 s. 5 wrong codes end pairing for 15 minutes.
   - At most 4 paired phones, each named and removable.
 - **Transport:**
-  - HTTPS only, with a per-device certificate made on first boot.
-  - The certificate's fingerprint is printed on the password card and shown on the eye during pairing.
-  - The browser warns once per phone, at pairing. The guide says what to compare.
+  - HTTPS only, with a per-device certificate made on first boot and again after a factory reset.
+  - The certificate's fingerprint is shown on the eye during pairing. (Reconcile lane: not printed on the card, which is printed at the factory before first boot.)
+  - The browser warns at pairing. The guide says what to compare. How browsers behave later has not been tried; some may warn again.
   - HTTP only redirects.
   - The page listens only on the home network and the set-up access point, and refuses public source addresses.
 - **Sessions:**
@@ -312,12 +346,14 @@ Demonstration 5 (the knock) now reads "holds Risha's crown for a second" in plac
   - the robot's own Origin and Host;
   - a JSON body.
 - **Unpaired visitor:** sees only the name, battery, mode and "pair this phone".
-- **Lost phone:** unpair it from another paired phone. With none left, hold the crown and the stop button together for 10 s; this removes all pairings and keeps memory and keys.
+- **Lost phone:** unpair it from another paired phone. With none left, the only way at the robot is a factory reset, which erases keys, memory and every pairing (reconcile lane; the earlier "keeps memory and keys" let a guest take over).
 - **SSH:** off until turned on from a paired phone; key only, no password.
 
 **Why:**
 - A network attacker cannot start pairing, because pairing needs a hand on the robot.
-- A person in the room can start pairing, but a person in the room can already do more.
+- (Reconcile lane: the sentence "a person in the room can already do more" was false and is deleted. After the first
+  phone, a new phone needs approval on a paired phone during an owner unlock, and clearing all pairings at the robot is
+  a full factory reset that erases keys and memory, so a visitor alone with the robot cannot make themselves the owner.)
 - The code is shown on the eye, not spoken, so a microphone in the room or a call on speaker does not leak it.
 
 **Evidence:**
@@ -482,7 +518,7 @@ Demonstration 5 (the knock) now reads "holds Risha's crown for a second" in plac
 - **Audit content:** time, tool, decision, rule, and the arguments of body tools. For outside tools and memory, it keeps only field names and lengths: no message text, and recipients only as a count.
 - **Never kept:** audio, video, photos (product mode), transcripts outside the memory book and journal, voiceprints, face templates.
 - **The owner may change the periods:**
-  - shorten any of them, down to 0 (journal and undo) or 7 days (audit);
+  - shorten them, down to 0 (journal), 7 days (undo: reconcile lane, so that a forget and a guest's "forget me" stay undoable; the owner can still delete one forgotten note at once from the phone) or 7 days (audit);
   - lengthen them up to 365 days (journal), 30 days (undo) or 90 days (audit);
   - "Erase everything" empties memory, journal, undo copies, messages and the audit log at once.
 - **Tidy-up:** daily, at the nightly tidy, and at every start.
@@ -533,10 +569,13 @@ Demonstration 5 (the knock) now reads "holds Risha's crown for a second" in plac
 
 **Box text (new `brain.privacy_notice.box_text`):**
 
-> Risha keeps no recordings. To understand you, what it hears is sent as text, with any photo it takes when
-> asked to look, to Claude by Anthropic, and to a speech service if you turn on cloud voice. It keeps short written
-> notes in a memory book you can read, change and erase. Fold the crest to cut the camera and microphones off
-> in hardware.
+> Risha keeps no audio or video recordings, and photos you ask for are not kept in everyday mode. To understand
+> you, what it hears is sent as text, with a few of its notes and any photo it takes when asked to look, to Claude by
+> Anthropic, and to a speech service if you turn on cloud voice. It keeps short written notes in a memory book you
+> can read, change and erase. Fold the crest to cut the camera and microphones off in hardware.
+
+(Box text corrected by the reconcile lane after the verifier: owner-mode photos stay in the owner's history, and notes
+are sent with each request.)
 
 Also new:
 - `privacy_notice.setup_page`: the full flow list (from `persona/PRIVACY.md`) is shown before the API key is entered, and the owner taps "I have read this".

@@ -1,0 +1,129 @@
+--- a/persona/expressions.json
++++ b/persona/expressions.json
+@@ -896,30 +896,16 @@
+    },
+    "frames": [
+     {
+-     "t_ms": 1200,
+-     "joints": {
+-      "H1": 148
+-     }
+-    },
+-    {
+-     "t_ms": 2400,
+-     "joints": {
+-      "N1": -40,
+-      "N2": -20,
+-      "H2": -20
+-     }
+-    },
+-    {
+      "t_ms": 2600,
+      "joints": {
+-      "N1": -40,
++      "N1": -38,
+       "N2": -20,
+       "H1": 148,
+       "H2": -20
+      }
+     }
+    ],
+-   "pose_ref": "limits.json poses.tuck_cdeg",
++   "pose_ref": "limits.json poses.tuck_cdeg (revision C: N1 -38); the spine runs it as one straight joint-space move from rest (POSTURE TUCK), so this state has one frame",
+    "torque_after": "neck soft (relax)",
+    "light": {
+     "pattern": "off",
+--- a/persona/tests/test_review_fixes.py
++++ b/persona/tests/test_review_fixes.py
+@@ -72,8 +72,7 @@
+     """The old full_privacy frames (N1 -48, N2 -43, H2 0) were not the tuck pose the spine runs."""
+     doc = expressions()
+     s = state(doc, "full_privacy")
+-    s["frames"][1]["joints"] = {"N1": -48, "N2": -43}
+-    s["frames"][2]["joints"] = {"N1": -48, "N2": -43, "H1": 148}
++    s["frames"][-1]["joints"] = {"N1": -48, "N2": -43, "H1": 148}   # revision C: one frame, the spine's straight move
+     r = run(["validate_expressions.py", str(write(tmp_path, doc)), "--quiet"])
+     assert r.returncode == 1 and "spine-owned pose" in r.stdout, r.stdout
+     tuck = json.loads((ROBOT / "protocol" / "limits.json").read_text())["safety"]["pose_tuck_cdeg"]
+@@ -84,15 +83,20 @@
+ 
+ def test_i9_head_pitch_beyond_the_collision_free_range_is_warned_by_name(tmp_path):
+     """Expressions beyond the revision B H2 range wait for revision C: a warning naming Q19, not an error."""
++    revision_b = str(json.loads((ROBOT / "design" / "spec.json").read_text()).get("revision", "")).startswith("B")
+     r = run(["validate_expressions.py", "--quiet"])
+     assert r.returncode == 0, r.stdout
+     q19 = [ln for ln in r.stdout.splitlines() if "open spec proposal Q19" in ln]
+-    assert q19 and all(ln.startswith("WARNING: state working") for ln in q19), q19
++    if revision_b:
++        assert q19 and all(ln.startswith("WARNING: state working") for ln in q19), q19
++    else:                                   # revision C head: the band is the envelope's, no separate warning
++        assert not q19, q19
+     doc = expressions()
+     state(doc, "idle_awake")["frames"][0]["joints"]["H2"] = -24     # planted: inside soft range and envelope
+     r = run(["validate_expressions.py", str(write(tmp_path, doc)), "--quiet"])
+     assert r.returncode == 0
+-    assert "state idle_awake: frame 0 H2=-24 deg is outside the revision B collision-free" in r.stdout
++    warned = "state idle_awake: frame 0 H2=-24 deg is outside the revision B collision-free" in r.stdout
++    assert warned == revision_b, r.stdout
+ 
+ 
+ def test_i9_skill_clip_outside_the_envelope_fails(tmp_path):
+--- a/brain/risha_brain/data/expressions.json
++++ b/brain/risha_brain/data/expressions.json
+@@ -1,6 +1,7 @@
+ {
+   "about": "Keyframes for the 13 built-in expression states of the express tool. Angles in degrees; 'rel' is an offset from the head pose when the gesture starts, 'abs' an absolute joint angle; 'ms' the time to reach the frame. Amplitudes are multiplied by the tool's intensity. The qualitative content follows design/spec.json 'expression'; the numbers not given there are decisions of this package. Each gesture lasts at most 6 s.",
+   "revision_b": "Joy: tail wag at 3 Hz, +/-20 deg, three cycles in 1 s, no hip bounce (240 deg/s as straight segments; a sine of that size peaks at 377 deg/s, under the 400 deg/s tail cap). Working: H2 -31 became -28 (the revision B soft minimum and envelope floor). Same changes as persona/expressions.json.",
++  "revision_c": "Working looks down at H2 -25/-28 deg again, the same as persona/expressions.json (the revision C head keeps 0.78 mm between the H2 and H3 servos at -28; design/rev-c/proposals-mind/POSES.md). persona/expressions.json is the one authored copy (spec safety_limits.neck_head_keepout.single_source): every head figure here must match it, and integration cross_check.py compares them.",
+   "language_rules": [
+     {
+       "rule": "Arabic: Risha uses the masculine form for itself (agreeing with robot) and never guesses a listener's gender: it uses the person's own form, or neutral or plural forms",
+@@ -8,9 +9,9 @@
+     }
+   ],
+   "knock": {
+-    "pose_ref": "protocol/limits.json safety.pose_knock_cdeg (N1 72, N2 52, H2 32 deg)",
++    "pose_ref": "protocol/limits.json safety.pose_knock_cdeg",
+     "played_by": "the spine (KNOCK, PROTOCOL.md 8.7); not an express state",
+-    "profile": "approach to 4 deg short of the pose at the caps; N1 alone at 10 deg/s or less with the N1 torque cap at 16.3 %; press at most 3 deg past contact, never past 73 deg; lift back to the approach point; at most 5 taps; back to rest. Only seated, and only with a surface at least 150 mm ahead."
++    "profile": "design/spec.json safety_limits.knock.profile; the figures the spine uses are in protocol/limits.json (knock_approach_cdeg, knock_n1_torque_permille, knock_press_cdeg, knock_approach_dps). No figure is copied here."
+   },
+   "expressions": {
+     "attention": {
+@@ -83,25 +84,25 @@
+           "ms": 800,
+           "abs": {
+             "H1": 110,
+-            "H2": -18
++            "H2": -25
+           }
+         },
+         {
+           "ms": 300,
+           "abs": {
+-            "H2": -20
++            "H2": -28
+           }
+         },
+         {
+           "ms": 300,
+           "abs": {
+-            "H2": -18
++            "H2": -25
+           }
+         },
+         {
+           "ms": 300,
+           "abs": {
+-            "H2": -20
++            "H2": -28
+           }
+         },
+         {
+@@ -412,5 +413,5 @@
+       ]
+     }
+   },
+-  "about_h2": "review B14: 'working' looks down at H2 -18/-20 deg (was -25/-28), inside the revision B collision-free range -20 to +22.5 deg (data/tool_defaults.json head_pitch_rev_b)."
++  "about_h2": "review B14 (revision B): 'working' looked down at H2 -18/-20 deg inside the revision B collision-free range -20 to +22.5 deg. Revision C: back to -25/-28 deg, inside the head clearance band -28 to +29 deg (spec safety_limits.neck_head_keepout.head_clearance)."
+ }

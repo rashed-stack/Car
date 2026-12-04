@@ -7,13 +7,13 @@ TCP host build, or arithmetic, as stated in each section.
 | Q | Decision | One line |
 |---|---|---|
 | Q1 | Accept with changes | A loop is "late" when its mean period over 20 ticks is above **7 ms**, the design limit. A 6.5 ms loop runs; an 8 ms loop stops and sits after 152 ms. |
-| Q2 | Accept | A sit is done only when the hips are **measured** at the sit angle; 300 ms late raises SERVO_STALL. |
+| Q2 | Accept, with a bound (reconcile) | A sit is done only when the hips are **measured** at the sit angle; 300 ms late raises SERVO_STALL; motors off at the latest when a hip stops moving for 500 ms, or 10 s after the planned arrival. |
 | Q3 | Accept, bench-gated | Wheel speed off by more than 50 mm/s for 200 ms raises WHEEL_BUS. 200 ms is longer than the longest revision C brake (100 ms). |
 | Q4 | Accept with changes | A cliff sensor that stops updating for 20 ms counts as "no reading", so the **cliff reflex** runs at once, not 65 ms later as a fault. |
 | Q5 | Accept with changes | Back-off by pose: seated 0, standing 20 mm, tall 0, and only inside the retrace allowance. |
 | Q6 | Accept | Hips wait for the wheels to stop before a posture change. |
-| Q7 | Accept DYN's figures | Approach 25 mm (10 deg of N1), torque cap 0.40 N-m (136 permille) the whole way down, contact = N1 1.0 deg behind; reach tolerance stays 10 mm. |
-| Q8 | Accept; hardware change | Stop-button sense contact becomes **normally closed**. About +USD 2 and +2 g (estimate). |
+| Q7 | Accept DYN's figures | Approach 25 mm (**11 deg of N1**, measured by the poses lane; reconcile), torque cap 0.40 N-m (136 permille) the whole way down, contact = N1 1.0 deg behind; reach tolerance stays 10 mm. |
+| Q8 | Accept; hardware change | Stop-button sense contact becomes **normally closed**. Cost 0 to 2 USD, up to about 2 g, to be quoted (reconcile). |
 | Q9 | Accept (protocol only) | A per-sensor "stale" bit in SIM_INPUT, host build only. No spec figure. |
 | Q10 | Founder decision; safe default taken | Prototype: update only with the BOOTSEL button held. Production: RP2350 signed boot, company key, owner cannot reflash the spine. |
 | Q11 | Accept | A transmit queue that cannot drain for 100 ms is link loss (the same as a lost heartbeat). No hardware. |
@@ -21,6 +21,25 @@ TCP host build, or arithmetic, as stated in each section.
 | Q21 | Accept with changes (budget rebuilt, deadline kept) | Brain lost: worst case allowed by revision C measured **1,288 ms** at a 7 ms loop (212 ms to spare). The spec budget becomes 100 + 1,300 = **1,400 ms** (100 ms to spare). |
 | Q22 | Accept | A second checksum over **every** figure the spine acts on; on a mismatch the brain refuses all motion. |
 | Q24 | Accept (host build only) | Stall bit, torque cap in force, light state, stop kind, slope flag and retrace allowance must be visible to the differential test. |
+
+## Reconcile lane changes (2026-12-04)
+
+The verifier (`CTRL-verdicts.md`) asked for changes to Q1, Q2, Q4, Q7, Q8, Q10, Q21, Q24 and X1 to X6. The reconcile lane
+made all of them; the fixed patch is `ctrl.patch.json` (29 operations, written by `evidence-reconcile/reconcile_lanes.py`
+from the lane's original in `evidence-reconcile/lanes-before/`). The table of every item and its answer is in
+`MIND.md`, section 3. In short:
+- Q21: `brake_from_floor_confirmed_cap` (90) is kept, not deleted, and `total_terms` names the four terms of the total;
+  `lost_after_missed_beats` became `lost_after_heartbeat_periods`; the basis gives the TCP tall-arc figure.
+- Q1: `loop_timing.why` says what was simulated and what is arithmetic; cliff sensors move to a 10 ms time base.
+- Q2: motors off at the latest when a hip stops moving for 500 ms, or 10 s after the planned arrival
+  (`sit_no_progress_ms`, `sit_give_up_ms`).
+- Q4: stale counted in readings; the "why" sentence corrected; a bench gate on false stops; P-14 answered.
+- Q7: one knock approach figure, 11 degrees, at `safety_limits.knock.approach_n1_deg` (poses lane); `reach_rule` reworded.
+- Q8: cost 0 to 2 USD, to be quoted; BOM unchanged until then; the question is in `open_decisions`.
+- Q10: "shell opened", RP2350 facts marked from memory, `brain.no_brick` unchanged until the founder answers.
+- Q24: the light state moves to SIM_STATUS, a new message.
+- The two founder questions are added to `open_decisions` in the spec.
+The sentences below that were wrong are corrected in place.
 
 ## Base and method
 
@@ -64,7 +83,7 @@ The timing chain:
 | Link in the chain | Figure | Changed? |
 |---|---|---|
 | Heartbeat | 20 Hz (every 50 ms) | no |
-| Lost after | 100 ms = **2 missed beats** (new field `lost_after_missed_beats`, so neither figure changes alone) | written down |
+| Lost after | 100 ms = **two heartbeat periods** (field `lost_after_heartbeat_periods`; reconcile: one missed beat is enough when the next beat is even 1 ms late, verifier test) | written down |
 | Brake | 2.0 m/s2 level, 1.8 m/s2 in slope mode; budget uses 0.18 m/s at 1.8 m/s2 = **100 ms** | budget term changed (was 90) |
 | Hips, tall to sit | 45 deg/s, 43.1 deg = **958 ms** | no |
 | Motors off after the hips are measured at sit | **200 ms** | no |
@@ -75,10 +94,11 @@ The timing chain:
 The sum is deliberately cautious. In revision C the robot drives only standing, so a full-speed brake and a
 tall-to-sit never happen in the same sit. The sum covers both anyway.
 
-**Spec paths (all in `safety_limits.brain_heartbeat`):** `sit_budget_ms.brake_from_floor_confirmed_cap` deleted (90);
+**Spec paths (all in `safety_limits.brain_heartbeat`):** `sit_budget_ms.brake_from_floor_confirmed_cap` kept at 90 as the
+level figure, not in the total (reconcile: `sim/exp_glide.py` reads it); `sit_budget_ms.total_terms` (new, reconcile);
 `sit_budget_ms.brake_from_highest_wheel_speed` = 100; `sit_budget_ms.tick_allowance` = 42; `sit_budget_ms.total`
 1248 -> 1300; `sit_budget_ms.basis` (text); `sit_budget_ms.simulated_worst_ms` (the measured figures);
-`deadline_basis` (text, 1,400 ms, 100 to spare); `lost_after_missed_beats` = 2. `lost_ms` 100, `heartbeat_hz` 20,
+`deadline_basis` (text, 1,400 ms, 100 to spare); `lost_after_heartbeat_periods` = 2. `lost_ms` 100, `heartbeat_hz` 20,
 `reflex_sit_rate_deg_s` 45 and `deadline` 1500 are unchanged.
 
 **Reason.** The old budget assumed straight driving and no tick rounding (review P-03, I-12). Revision C lowers the
@@ -168,8 +188,10 @@ travel poses are enforced. Integration `brain_lost.py` standing and turning, 20 
 
 **Decision: accept with changes.**
 - Nominal loop: 5 ms (200 Hz, unchanged).
-- **Design limit: 7 ms.** Every timing figure in revision C was proven at loop periods up to 7 ms (Q21 table; the edge
-  margins use a 60 ms edge-to-brake time, which a 7 ms loop fits).
+- **Design limit: 7 ms.** The brain-lost figures were measured in simulation at loops up to 7 ms (Q21 table). The edge
+  margins were simulated with a 60 ms edge-to-brake time, not a loop period; at a 7 ms loop that time is about 53 ms by
+  arithmetic (the chip reads the cliff sensors every other tick, 14 ms apart), not simulated. Reconcile: cliff sensors
+  move to a 10 ms time base (`loop_timing.cliff_sampling_rule`).
 - **Rule:** fault INTERNAL when the mean loop period over the last **20 ticks** is above 7 ms (their sum above 140 ms),
   or when any single gap is above 15 ms (the protocol's existing "three ticks" rule).
 - The firmware's rule today (20 ticks in a row each more than 5 ms after the last, slack 0) is rejected: on the chip's
@@ -230,8 +252,11 @@ bench: brake from 0.18 m/s 20 times on the fitted motors, no WHEEL_BUS.
 **no reading**, so the cliff reflex (NO_FLOOR) runs under the normal trigger; CLIFF_SENSOR fault if stale 50 ms more.
 Driver contract: a reading counter or fresh flag.
 **Reason (calculation):** the firmware today treats a stale sensor only as a sensor fault: 65 ms measured from the
-last update to the fault. At 0.18 m/s that is **11.7 mm** of travel, more than the 60 ms edge-to-brake time every
-revision C margin was simulated with. Through the no-reading trigger the reflex starts after 20 ms + 10 ms
+last update to the fault, 5 ms (0.9 mm at 0.18 m/s) beyond the 60 ms edge-to-brake time every revision C margin was
+simulated with (corrected by the reconcile lane; the earlier "11.7 mm more" was the whole travel, not the excess).
+Stale is now counted in readings: two missed readings (20 ms at 10 ms sampling). Bench gate: no false stop in one
+hour of driving at a 7 ms loop. The review's depth cross-check (P-14) is not added; it stays an open point for the
+week-7 bench. Through the no-reading trigger the reflex starts after 20 ms + 10 ms
 confirmation + 20 ms reaction = 50 ms, inside the simulated 60 ms.
 **Firmware constants:** `kCliffStaleMs` = 20 now feeds the cliff trigger as "no reading" (it now feeds only R23).
 **Packages:** firmware (`safety.cpp` cliff trigger), drivers (VL6180X reading counter), protocol (Q9 bit).
@@ -306,16 +331,19 @@ I did not apply the BOM numbers in the patch: the merge lane owns the BOM totals
 ## Q10. Firmware update and signed boot
 
 **Decision: founder decision; safe default taken** (`ctrl_founder.md`). `safety_limits.firmware_update` text:
-- Prototype: update only with the BOOTSEL button held at power-up, hatch open; the USB reset paths stay compiled out
+- Prototype: update only with the BOOTSEL button held at power-up, reached with the shell opened (reconcile: the spec
+  has no service hatch); the USB reset paths stay compiled out
   (the fixers' `check_image.cmake` fails the build if they return).
 - Production: RP2350 secure boot, images signed with a key kept off the robot, anti-rollback counter in OTP; the Pi
   cannot update the spine.
-**Bill of materials and wiring:** prototype none (the Pico 2's own BOOTSEL button; the hatch gives access, CAD to
-confirm reach). Production main board: a BOOTSEL tact switch reachable through the hatch, about USD 0.10 and 0.5 g.
+**Bill of materials and wiring:** prototype none (the Pico 2's own BOOTSEL button, reached with the shell opened).
+Production main board: a BOOTSEL tact switch reached with the shell opened, about USD 0.10 and 0.5 g, inside the main
+board line, to be quoted. RP2350 secure-boot facts here are from memory, to confirm on the chip.
 Secure boot is on-chip: no part cost. Engineering: key ceremony, signing step in the build, OTP programming at the
 factory (irreversible).
-**Conflict to resolve:** MASTER_SPEC says "The owner can enrol their own signing key with a physical action". My default
-applies that to the Pi's software, not to the spine. See `ctrl_founder.md`.
+**Conflict to resolve:** MASTER_SPEC says "The owner can enrol their own signing key with a physical action". Reconcile:
+that promise (`brain.no_brick`, MASTER_SPEC 10.7) is left unchanged until the founder answers; the question is in
+`open_decisions` and FOUNDER_DECISIONS_MIND.md M-1.
 **Test:** chip build: `check_image.cmake` (exists); production: an unsigned image is refused at boot (bench, later).
 
 ## Q11. A transmit queue that cannot drain
@@ -331,7 +359,8 @@ whole, seated 815 ms later; slow reader: telemetry dropped, link kept.
 **Decision: accept with changes.** `realtime_controller.power_up_grace`: up to **500 ms** after MOTOR_ENABLE for each
 hip servo and hub motor's **first** answer; no hip or wheel move before all four answer; after its first answer a
 device is under the normal **50 ms** silence rule. Neck and head: no grace.
-**Evidence** (`evidence-ctrl/q12.txt`, today's firmware, private test `ctrl_q12_grace_by_period`):
+**Evidence** (`evidence-ctrl/q12.txt`, private test `ctrl_q12_grace_by_period`, run in the lane's copy **with the new
+Q1 rule**; in today's firmware at 6 and 7 ms the old Q1 rule latches INTERNAL first, verifier; at 5 ms: 555 ms):
 
 | Loop | Hip silent from 300 ms: SERVO_BUS after MOTOR_ENABLE | Hub motor silent from power-up: WHEEL_BUS |
 |---|---|---|
@@ -395,7 +424,8 @@ a different `limits_ext_crc32` and the brain must refuse a lease.
 2. SIM_INPUT "stale" bit per cliff sensor (Q4, Q9).
 3. SIM_STATUS: torque cap in force per joint (permille), every state period: compares the knock N1 cap (136 for the
    whole descent) and the neck-soft cap (150).
-4. STATUS: light state (pattern, colour, time left).
+4. SIM_STATUS: light state (pattern, colour, time left). (Reconcile: moved from STATUS, which the chip build also sends.
+   SIM_STATUS is a new message.)
 5. SIM_STATUS: stop kind and brake rate in force (2.0 / 1.8 / planned / slowing), slope-mode flag, retrace allowance
    left (revision C rules the two controllers must agree on).
 **Test:** integration differential scenarios: stall on N1 at the cap, knock on a surface 10 mm high, every light

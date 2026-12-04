@@ -1,0 +1,109 @@
+{
+ "generated_by": "derive.py from budgets.py output logs/budgets_base.txt",
+ "ops": [
+  {
+   "path": "mass_rollup_g.glide",
+   "new": 1307,
+   "why": "Glide roll-up after the fender mass change (recomputed by budgets.py on the patched spec)",
+   "source": "derived"
+  },
+  {
+   "path": "mass_rollup_g.rollup",
+   "new": 2379,
+   "why": "Total roll-up after the fender mass change (recomputed by budgets.py on the patched spec)",
+   "source": "derived"
+  },
+  {
+   "path": "mass_rollup_g.design_mass",
+   "new": 2522,
+   "why": "Design mass = roll-up x (1 + contingency 0.06), rounded up (recomputed by budgets.py on the patched spec)",
+   "source": "derived"
+  },
+  {
+   "path": "mass_g_target",
+   "new": 2522,
+   "why": "budgets.py requires the target to equal the design mass (recomputed by budgets.py on the patched spec)",
+   "source": "derived"
+  },
+  {
+   "path": "mass_rollup_g.head_share_of_design_mass",
+   "new": 0.106,
+   "why": "Head share of the new design mass (recomputed by budgets.py on the patched spec)",
+   "source": "derived"
+  },
+  {
+   "path": "undercarriages.glide.mass_g",
+   "new": 1307,
+   "why": "Glide undercarriage mass (recomputed by budgets.py on the patched spec)",
+   "source": "derived"
+  },
+  {
+   "path": "links[5].mass_g",
+   "new": 695,
+   "why": "Glide chassis link mass (fenders are on it) (recomputed by budgets.py on the patched spec)",
+   "source": "derived"
+  },
+  {
+   "path": "centre_of_mass_mm.sitting",
+   "new": [
+    13.5,
+    -0.1,
+    79.8
+   ],
+   "why": "Centre of mass sitting (recomputed by budgets.py on the patched spec)",
+   "source": "derived"
+  },
+  {
+   "path": "centre_of_mass_mm.standing",
+   "new": [
+    6.3,
+    -0.1,
+    88.8
+   ],
+   "why": "Centre of mass standing (recomputed by budgets.py on the patched spec)",
+   "source": "derived"
+  },
+  {
+   "path": "stability.side_tip_standing_deg",
+   "new": 24.7,
+   "why": "Side tip standing on the worst roller row (recomputed by budgets.py on the patched spec)",
+   "source": "derived"
+  },
+  {
+   "path": "stability.side_tip_sitting_deg",
+   "new": 21.7,
+   "why": "Side tip sitting on the worst roller row (recomputed by budgets.py on the patched spec)",
+   "source": "derived"
+  },
+  {
+   "path": "stability.side_tip_tall_deg",
+   "new": 22.0,
+   "why": "Side tip tall on the worst roller row (recomputed by budgets.py on the patched spec)",
+   "source": "derived"
+  },
+  {
+   "path": "stability.com_inboard_of_wheel_line_mm",
+   "new": 53.7,
+   "why": "Centre of mass inboard of the wheel line, standing (recomputed by budgets.py on the patched spec)",
+   "source": "derived"
+  },
+  {
+   "path": "stability.pad_load_share_sitting",
+   "new": 0.77,
+   "why": "Pad load share sitting (recomputed by budgets.py on the patched spec)",
+   "source": "derived"
+  },
+  {
+   "path": "stability.pitch_over_limit_m_s2",
+   "new": 5.93,
+   "why": "Deceleration that pitches it onto its bow (recomputed by budgets.py on the patched spec)",
+   "source": "derived"
+  },
+  {
+   "path": "stability.brake_margin_quasi_static",
+   "new": 2.97,
+   "why": "Quasi-static brake margin (recomputed by budgets.py on the patched spec)",
+   "source": "derived"
+  }
+ ]
+}

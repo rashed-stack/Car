@@ -75,7 +75,10 @@ def test_guest_by_default_owner_for_thirty_minutes_after_unlock():
                                   "mcp__homeassistant__turn_on"])
 def test_guest_abilities(tool):
     p, _ = make()
-    assert p.decide(tool, {}).behavior == "allow"
+    # proposal Q25 (review B07/S4, 2026-12-04): a guest's house control names a light, scene, media or
+    # climate entity; the same turn_on with no entity is refused (tests/test_fix_leftovers.py)
+    args = {"entity_id": "light.kitchen"} if tool == "mcp__homeassistant__turn_on" else {}
+    assert p.decide(tool, args).behavior == "allow"
 
 
 @pytest.mark.parametrize("tool,rule", [

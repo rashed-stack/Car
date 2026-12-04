@@ -1,0 +1,51 @@
+--- a/design/rev-c/budgets.py
++++ b/design/rev-c/budgets.py
+@@ -864,10 +864,24 @@
+     vb = S["safety_limits"]["wheels"]["speed_floor_confirmed_m_s"]
+     sit_ms = (JOINT["HL"]["poses_deg"]["tall"] - ST["hip_arm_deg"]["seated_float"]) / S["safety_limits"]["brain_heartbeat"]["reflex_sit_rate_deg_s"] * 1000
+     R.near("brain-lost sit budget: tall to sit at the reflex rate", SB["hips_tall_to_sit_at_45_deg_s"], sit_ms, tol_abs=1.0, tol_rel=0, unit="ms")
+-    R.near("brain-lost sit budget: brake from the floor-confirmed cap", SB["brake_from_floor_confirmed_cap"], 1000 * vb / brk, tol_abs=1.0, tol_rel=0, unit="ms")
+-    tot = SB["brake_from_floor_confirmed_cap"] + SB["hips_tall_to_sit_at_45_deg_s"] + SB["motor_enable_off_after_sit"]
+-    R.ok("brain-lost sit (brake + tall-to-sit + motor-enable off) inside the deadline", tot <= SB["deadline"] and SB["total"] == tot,
+-         "%d ms of %d ms" % (tot, SB["deadline"]))
++    if "brake_from_highest_wheel_speed" in SB:
++        # Control lane Q21: highest wheel speed at the lowest brake rate of any mode, plus design-limit loop ticks.
++        _brk_lo = min(brk, S["safety_limits"]["wheels"].get("slope_mode", {}).get("brake_m_s2", brk))
++        R.near("brain-lost sit budget: brake from the highest wheel speed at the lowest brake rate", SB["brake_from_highest_wheel_speed"], 1000 * vb / _brk_lo, tol_abs=1.0, tol_rel=0, unit="ms")
++        if "brake_from_floor_confirmed_cap" in SB:   # kept as the level figure for the body-side tools; not part of total (reconcile)
++            R.near("brain-lost sit budget: level brake from the floor-confirmed cap (kept, not in the total)", SB["brake_from_floor_confirmed_cap"], 1000 * vb / brk, tol_abs=1.0, tol_rel=0, unit="ms")
++            R.ok("brain-lost sit budget: total_terms name the terms of total", SB.get("total_terms") == ["brake_from_highest_wheel_speed", "hips_tall_to_sit_at_45_deg_s", "motor_enable_off_after_sit", "tick_allowance"], str(SB.get("total_terms")))
++        _tick = S["realtime_controller"]["loop_timing"]["design_limit_period_ms"]
++        R.near("brain-lost sit budget: six ticks of the design-limit loop", SB["tick_allowance"], 6 * _tick, tol_abs=0.5, tol_rel=0, unit="ms")
++        tot = SB["brake_from_highest_wheel_speed"] + SB["hips_tall_to_sit_at_45_deg_s"] + SB["motor_enable_off_after_sit"] + SB["tick_allowance"]
++        _det = S["safety_limits"]["brain_heartbeat"]["lost_ms"]
++        R.ok("brain-lost: detection + sit budget leaves at least 100 ms of the deadline", SB["total"] == tot and _det + tot <= SB["deadline"] - 100,
++             "%d + %d = %d ms of %d ms" % (_det, tot, _det + tot, SB["deadline"]))
++    else:
++        R.near("brain-lost sit budget: brake from the floor-confirmed cap", SB["brake_from_floor_confirmed_cap"], 1000 * vb / brk, tol_abs=1.0, tol_rel=0, unit="ms")
++        tot = SB["brake_from_floor_confirmed_cap"] + SB["hips_tall_to_sit_at_45_deg_s"] + SB["motor_enable_off_after_sit"]
++        R.ok("brain-lost sit (brake + tall-to-sit + motor-enable off) inside the deadline", tot <= SB["deadline"] and SB["total"] == tot,
++             "%d ms of %d ms" % (tot, SB["deadline"]))
+ if "slope" in S["safety_limits"]:
+     SLP = S["safety_limits"]["slope"]
+     R.ok("slope stop-and-sit angle is above the day-one rating", SLP["stop_and_sit_deg"] > S["undercarriages"]["glide"]["day_one_rating"]["slope_deg"])
+@@ -1248,8 +1262,17 @@
+ R.ok("wheel speed caps in the safety table match the joint table",
+      SL["wheels"]["speed_m_s"] == JOINT["DL"]["speed_cap_m_s"] and SL["wheels"]["speed_floor_confirmed_m_s"] == JOINT["DL"]["speed_cap_floor_confirmed_m_s"])
+ look = next(t for t in S["body_tools"] if t["name"] == "look")["args"]
+-R.ok("look tool angles equal the head joint ranges", look["yaw_deg"] == "%d..%d" % tuple(JOINT["H1"]["range_deg"]) and look["pitch_deg"] == "%d..%d" % tuple(JOINT["H2"]["range_deg"]),
+-     "yaw %s, pitch %s" % (look["yaw_deg"], look["pitch_deg"]))
++_env = S["safety_limits"].get("neck_head_keepout", {}).get("envelope_deg", {})
++if "head_clearance" in S["safety_limits"].get("neck_head_keepout", {}):
++    # Poses lane (Q19, Q23): the look tool's angles are the envelope's yaw range and head-pitch band, not the joint table's hard range.
++    R.ok("look tool angles equal the envelope's H1 range and H2 band", look["yaw_deg"] == "%g..%g" % tuple(_env["H1"]) and look["pitch_deg"] == "%g..%g" % tuple(_env["H2"]),
++         "yaw %s, pitch %s; envelope H1 %s, H2 %s" % (look["yaw_deg"], look["pitch_deg"], _env["H1"], _env["H2"]))
++    R.ok("envelope inside the head joint ranges", JOINT["H1"]["range_deg"][0] <= _env["H1"][0] and _env["H1"][1] <= JOINT["H1"]["range_deg"][1]
++         and JOINT["H2"]["range_deg"][0] <= _env["H2"][0] and _env["H2"][1] <= JOINT["H2"]["range_deg"][1], "H1 %s in %s, H2 %s in %s"
++         % (_env["H1"], JOINT["H1"]["range_deg"], _env["H2"], JOINT["H2"]["range_deg"]))
++else:
++    R.ok("look tool angles equal the head joint ranges", look["yaw_deg"] == "%d..%d" % tuple(JOINT["H1"]["range_deg"]) and look["pitch_deg"] == "%d..%d" % tuple(JOINT["H2"]["range_deg"]),
++         "yaw %s, pitch %s" % (look["yaw_deg"], look["pitch_deg"]))
+ tool_names = [t["name"] for t in S["body_tools"]]
+ R.ok("no body tool exposes joint angles, torque or raw motor commands (constraint 3)",
+      not any(k in " ".join(tool_names) for k in ("joint", "torque", "motor", "servo", "raw")), ", ".join(tool_names))

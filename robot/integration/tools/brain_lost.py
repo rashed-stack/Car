@@ -129,7 +129,9 @@ async def one(kind: str, top_wanted: float, poll_s: float, turn_cdps: int = 0) -
         # no link (PROTOCOL.md 11) and is how this tool sees the robot once telemetry stops (R17).
         link = body.link
         link.auto_reconnect = False
-        if link._hb_task is not None:
+        if hasattr(link, "stop_heartbeat"):     # since 2026-12-04 the heartbeat may come from a helper process (item b)
+            link.stop_heartbeat()
+        elif link._hb_task is not None:
             link._hb_task.cancel()
         real_write = link._write
 

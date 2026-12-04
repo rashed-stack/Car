@@ -158,3 +158,140 @@ Needs hardware:
 - the STS3250 at 12.6 V;
 - printed fit of the keel screws, the head and the microphone board;
 - the hand-built pack and how charging is supervised (F2).
+
+---
+
+## Second re-check (simulation and document fixes, D1-D10 and F1-F11)
+
+Date: 2026-12-04. Lane: recheck2. A fresh private copy of all of `robot/` (`scratchpad/revc/recheck2/robot`), rebuilt from
+clean. I did not write the fixes and did not use their numbers: every figure below comes from a command I ran. I did not
+edit `sim/` or `docs/`. Progress log: `review/body/PROGRESS-recheck2.md`. My scripts: `scratchpad/revc/recheck2/work/`
+(`plant_docs.py`, `plant_sim.py`).
+
+### In plain words
+
+- **The simulation fixes are real.** I re-ran the whole simulation from nothing (about 61 minutes). It gives exactly the
+  report and results the fixer landed. It now tests every approach angle, both poses, slopes, wider sensor beams and the
+  knock on a higher desk, and it measures the closest the wheel gets to the edge. It shows the robot breaking 21 of its
+  43 safety rules in the model. Each break is listed openly and tied to a written spec proposal (P11 to P18). I planted
+  three broken safety results in a copy, and the simulation checks failed on all three.
+- **The documents are mostly fixed, and they now tell the truth about the broken rules.** The old "10.1 mm reversing",
+  "every case", "0 collisions" and "working day" claims are gone or explained. The battery, hazard, budget, reserve,
+  counsel and parts-list fixes are there.
+- **But the document checker still cannot be trusted with safety figures.** I changed three safety figures to wrong
+  values: a desk-edge gap from 12.3 to 22.3 mm, the safety sit deadline from 1.5 to 2.5 s, and a reversing gap from
+  8.6 to 10.6 mm (which would make a broken rule look met). The checker printed PASS all three times. It caught only 2
+  of my 9 planted errors. It catches the 45 errors its own test plants, because it was written for those.
+- **The document check fails today on the official files.** The firmware team rewrote its results file at 04:00 (now
+  149 of 149 tests). STATUS.md still says 108 of 108, so `check_docs.py` prints FAIL and 2 of its own 47 tests fail.
+  One of those failures is a new blind spot: a wrong materials cost (USD 625) is no longer caught, because the number
+  625 now appears in the firmware file.
+- **Overall: not clean.** 20 of 21 findings are fixed or carried properly to a revision C proposal. F3 (the checker
+  misses wrong safety figures) is not fixed, and the documents check is failing in the official tree. Fixing this costs
+  no parts: a few hours to tie each safety figure in the documents to its named spec field or result file, and one
+  STATUS.md update.
+
+### What I ran (all in the private copy, heavy jobs under `nice -n 19`, one at a time)
+
+| command | result |
+|---|---|
+| `sim/run_all.sh` from clean (results/ and models/ emptied first) | finished, about 61 min wall (13:03-14:04; the first attempt was killed by a machine reboot). make_report: 121 claims = 67 agree / 1 beyond a rating / 34 disagree / 19 not comparable; 21 of 43 safety rows disagree, 21 listed with a proposal, 0 unlisted, 0 stale. pytest 35 passed, 5 xfailed |
+| compare with the repository | `SIM_REPORT.md` byte-identical; every `results/*.json` identical except the `wall_s` field of edge_sweep and edge_turn |
+| `design/budgets.py` | 377 passed, 3 warnings, 0 failures, RESULT: PASS |
+| `docs/bom.py --check` | prototype USD 1,360.84, Wade 1,336.94, materials 575: OK; BOM.md and BOM.csv byte-identical |
+| `docs/gen_risks.py` | 19 risks; RISKS.md byte-identical |
+| `docs/check_docs.py` (current official files) | **RESULT: FAIL**: 895 figures, 161 labelled, 66 measured with **2 mismatches** (STATUS.md firmware "108 of 108" and "1,395 ms" no longer match firmware/VERIFICATION.md) |
+| `docs/check_docs.py` with firmware/VERIFICATION.md taken from commit 9d1875b (the version the docs fix was written against) | PASS: 895 / 161 / 66, 0 mismatches |
+| `docs/test_check_docs.py` (current files) | **2 failed, 45 passed**: the clean copy fails (above), and planted error R4 (materials 575 -> 625) is no longer caught |
+| same, with the 9d1875b firmware record | 47 passed |
+
+### Planted errors
+
+Documents (`work/plant_docs.py`; one change per copy; with the 9d1875b firmware record so the clean copy passes;
+"caught" = a FAIL line naming the changed file). None of these is in `test_check_docs.py`.
+
+| plant | caught? |
+|---|---|
+| **K1** SAFETY A6b: depth-fault worst case 12.3 -> 22.3 mm | **no** (PASS) |
+| **K2** SAFETY: safety sit from tall, deadline 1.5 s -> 2.5 s | **no** (PASS) |
+| **K3** SAFETY A6: reversing arc standing 8.6 -> 10.6 mm (would read as meeting the 10 mm rule) | **no** (PASS) |
+| X1 SAFETY: cone shortfall 15.0 -> 5.0 mm | no |
+| X2 SAFETY A6b: brake margin on a 7 deg slope 1.88 -> 2.18 | no |
+| X3 BUILD_GUIDE: step tail lift 4.75 -> 5.75 m/s2 | no |
+| X4 SAFETY: slope rule label 7 -> 9 degrees | yes |
+| X5 STATUS: edge-to-brake time 45 -> 25 ms | no |
+| X6 SAFETY: held force on a higher surface 8.47 -> 7.47 N | yes |
+
+Why: a figure with no labelled or measured rule falls to the broad scan, which accepts any number that appears anywhere in
+spec.json or in about 30 source files (including other teams' VERIFICATION files). Most safety figures in the prose are
+not tied to a rule.
+
+Simulation (`work/plant_sim.py`; one change per copy of `sim/results`, then `make_report.py` and the result tests in
+`tests/test_claims.py`; run on the repository's results and again on my fresh results, same outcome):
+
+| plant | make_report | tests | check_docs |
+|---|---|---|---|
+| **K1** knock nominal impact 6.45 -> 15.0 N (limit 12), verdict "disagrees" | exit 1 (unlisted) | 2 fail | - |
+| **K2** brain-lost sit 1,288 -> 1,650 ms (deadline 1,500), verdict "disagrees" | exit 1 (unlisted) | 2 fail | - |
+| **K3** forward worst edge 19.2 -> 12.0 mm (rule 15), verdict left "agrees" | exit 0 | 1 fails (no-band test), so run_all.sh fails | PASS (4 documents quote 19.2 mm; not tied to the result) |
+| X1 listed conflict made worse: tall glancing reverse -3.3 -> -30 mm | exit 0 | pass | FAIL (caught) |
+| X2 an agreeing safety row deleted (knock bill-tip speed) | exit 0 | pass | - |
+| X3 tall spin 13.1 -> 8.0 mm, "disagrees" | exit 1 | 2 fail | FAIL (caught) |
+
+All three required simulation plants are caught by the full run. Two minor gaps: a listed conflict can get much worse
+without failing any simulation check (only the documents catch it), and a deleted safety row goes unnoticed.
+
+### Per finding
+
+Status key: **fixed**; **fixed, design open (Pn)** = fixed in the package, the design fault stays for revision C under
+that proposal; **not fixed**.
+
+| id | status | evidence (this run) |
+|---|---|---|
+| D1 | fixed, design open (P11) | edge_sweep, 48 angles: reversing closest -0.3 mm standing, -3.3 mm tall at 76.25 deg; forward 12.5 / 12.7 mm at 88.75 deg (rule 15). Listed in known_conflicts; SIM_REPORT opens with them |
+| D2 | fixed, design open (P12) | cliff.json reverses in both poses: closest 9.3 standing, 5.3 tall (6.0 at rest). Tall reversing also in edge_sweep, edge_turn (arc 5.7 mm), lowmu_cliff |
+| D3 | fixed, design open (P13) | lowmu_tilt uses held slopes (bisection); first slide 13.0 / 11.25 / 9.0 deg at friction 0.5 / 0.4 / 0.3; strict xfail against the spec's 14 / 12 / 10 |
+| D4 | fixed, design open (P14) | edge_cone: thin ray, 15 and 25 deg cones over seven cases; worst 15.0 and 19.3 mm under the rule; two safety rows listed |
+| D5 | fixed, design open (P15) | knock surface -10 to +12 mm: +10 mm gives 26.3 N (limit 12); five knock tests incl. strict xfail at +10 mm. My plant K1 failed make_report and tests |
+| D6 | fixed, design open (P16) | edge_slope at friction 0.3 to 9 deg, both poses; 5 and 7 deg rows listed |
+| D7 | fixed | report prose generated from results (SIM_REPORT byte-identical after a clean run); make_report exits 1 on unlisted safety disagreement; 19 claim tests. My three plants all failed the run (two at make_report, one at pytest). Minor gaps: X1 and X2 above |
+| D8 | fixed, design open (P17) | brake.json: margin 2.38 level, 2.00 at 5 deg, 1.88 at 7 deg; listed |
+| D9 | fixed, spec wording open (P18) | every edge figure is the closest approach (`min_over_run_mm`), resting figure kept beside it (e.g. 9.3 / 10.1 mm) |
+| D10 | fixed | reflex sit 0.963 vs 0.958 s "agrees"; 90 deg/s 9.49 vs 9.5 mm "agrees"; knock fault case stays "not comparable", as the verdict advised; new brain-lost sit safety row 1,288 ms vs 1,500 ms |
+| F1 | fixed, design open (P11, P12, P18) | no document gives 10.1 mm except as "the spec's figure, at rest"; SAFETY A6/A6b, BUILD_GUIDE 3.3, RISKS, STATUS, FOUNDER_DECISIONS 13 and 20 quote 9.3 / 5.3 / -0.3 / -3.3 / 5.7 mm with an interim bench rule |
+| F2 | fixed (founder decision 19 still to be taken) | PRD P3, BUILD_GUIDE G1 row and rule 8, decision 19: "unattended" = nobody touches it, a person stays in the room; fire-safe tray |
+| F3 | **not fixed** | my three planted safety figures (K1-K3) all pass; 2 of 9 plants caught. The checker also fails today on the official files, and its own test R4 is no longer caught (see above) |
+| F4 | fixed | SAFETY A10 hazard table: crush gaps (ISO 13854, EN 71-1), small parts, touch temperature (about 48 C), battery abuse; pets, emitters and magnets named as not assessed |
+| F5 | fixed | BUSINESS 6: second-unit row (USD 1,360.84 / about 1,565), unpriced equipment row, reconciliation (about 3,050 / 4,600 vs 5,000-15,000); BUILD_GUIDE budget line |
+| F6 | fixed, design open (P20) | BUSINESS 5: USD 90 = USD 1.50 a month; at USD 3 a month 374 (25%) and 283 |
+| F7 | fixed | PRD P4: "about 4 hours of mixed use, then docks itself"; "working day" appears nowhere |
+| F8 | fixed (but see regression R1) | STATUS edge figures from results; self-count 895 / 161 / 66 equals the run |
+| F9 | fixed | BOM 4.2: camera 2 in week 0, Micro-Fit line, flex-rig drive; hub motor marked memory, quote asked for. Shutter hardware stays inside the crest lever kit (disclosed) |
+| F10 | carried to revision C (P19) | P19 lists input e-fuse, shutter blade, 18.7 J with line numbers; spec not edited (ground rule) |
+| F11 | fixed | decision 2 carries a week-1 counsel budget (owner: founder); decision 10 points to it |
+
+### Regressions and stale figures
+
+- **R1 (major, docs): the document check fails on the official tree.** `firmware/VERIFICATION.md` was rewritten at 04:00
+  (149 of 149 tests, new layout). STATUS.md still quotes "108 of 108" and "1,395 ms", and check_docs.py prints FAIL.
+  The checker is right to fail; STATUS.md needs the firmware line updated (and the rule's pattern updated to the new layout).
+- **R2 (major, docs): the broad scan's whitelist grows with other teams' files.** The same firmware file now contains
+  "625:8", so a wrong materials cost of USD 625 passes. Any figure written as a bare number is only as safe as the
+  union of every number in about 30 files.
+- **R3 (minor, docs):** the forward desk-edge figure 19.2 mm (BUILD_GUIDE, RISKS, SAFETY twice) is not tied to
+  `cliff.json`; changing the result to 12.0 mm does not fail the documents check.
+- **R4 (minor, sim):** a listed conflict has no bound (X1), and a deleted safety row is not noticed (X2).
+- No document I read quotes a simulation or 3D-model figure that the current results contradict, apart from R1
+  (another package's figure). No check was loosened that I could find; I did not diff every line of check_docs.py.
+
+### Overall verdict
+
+**Not clean.** 20 of 21 findings are fixed or correctly carried to a revision C proposal (P11-P20); the simulation fixes
+reproduce exactly from clean. F3 is not fixed, and the documents check fails on the official tree today (R1, R2).
+
+### Not done
+
+- I did not re-run the CAD build or the drawings (not in this lane's scope); the documents' CAD figures were checked only
+  through check_docs.py's measured rules against the committed `cad/out` and `drawings` result files.
+- I did not re-render media or re-run the reviewers' own scripts. I did not check prices or any hardware figure.
+- I did not edit sim/ or docs/, and did not re-check P11-P20 for engineering merit, only that each finding has one.

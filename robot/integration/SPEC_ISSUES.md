@@ -57,7 +57,7 @@ it shows (run_all.sh output, `tools/cross_check.py`, `tools/brain_lost.py`, `dif
 | Q22 limits checksum coverage | P-09 | `cross_check limits_outside_crc` | covers motion 32/32, safety 63/63, reflex 0/12, link 0/16, poses 0/37, bodies 0/9 |
 | Q23 (with Q16) H2 envelope and spine poses | P-10, I-1 | `cross_check head_pitch` | limits.json H2 -28..33 deg; preen -28, knock 32 deg; head range -20..22.5 deg |
 | Q24 what the link cannot show | I-5, B25 | `diff/scenarios_review.py`, README | stall and knock torque cap mutants agree over the link |
-| Q25 guests and security house tools | B07, S4 | `cross_check guest_house_controls` | a guest may use 7 of 7 security tools tried |
+| Q25 guests and security house tools | B07, S4 | `cross_check guest_house_controls` (FAIL, not WARN, since 2026-12-04 leftovers: Q25 is implemented in the brain) | before: a guest may use 7 of 7 security tools tried; after: 0 of 7 |
 | Q26 who may answer a confirmation | S5 | `cross_check confirm_question` | the question names recipient and text; any voice can answer |
 | Q27 to Q30 setupd login, card secrets, eye-board radios, USB-C data | S8, S11, S15, S16 | proposals only | none (no code in this package) |
 | Q31 guest memory | S20 | `cross_check guest_memory` | persona memory README now matches the brain |

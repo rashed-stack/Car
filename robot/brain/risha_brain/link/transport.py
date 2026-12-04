@@ -25,6 +25,11 @@ class TcpTransport:
         if sock is not None:
             sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
 
+    def fileno(self) -> int | None:
+        """The socket's descriptor, for the link's heartbeat helper process (the link then writes every frame straight to it)."""
+        sock = self._writer.get_extra_info("socket") if self._writer is not None else None
+        return sock.fileno() if sock is not None else None
+
     def write(self, data: bytes):
         if self._writer is None or self._writer.is_closing():
             raise ConnectionError("transport is closed")
@@ -77,6 +82,10 @@ class SerialTransport:
             raise
         self._fd = fd
         self._loop.add_reader(fd, self._readable)
+
+    def fileno(self) -> int | None:
+        """The device's descriptor, for the link's heartbeat helper process (the link then writes every frame straight to it)."""
+        return self._fd
 
     def _readable(self):
         try:

@@ -16,23 +16,23 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] mass roll-up: torso: stated 622, recomputed 622
   core                                   1072   1072.0
   [PASS] mass roll-up: core: stated 1072, recomputed 1072
-  glide                                  1300   1300.0
-  [PASS] mass roll-up: glide: stated 1300, recomputed 1300
-  rollup                                 2372   2372.0
-  [PASS] mass roll-up: rollup: stated 2372, recomputed 2372
-  contingency 6% -> 2514 g; stated design mass 2515 g; target 2515 g; hard cap 2750 g
-  [PASS] design mass covers roll-up plus contingency: roll-up x 1.06 = 2514 g, stated 2515 g
+  glide                                  1307   1307.0
+  [PASS] mass roll-up: glide: stated 1307, recomputed 1307.0
+  rollup                                 2379   2379.0
+  [PASS] mass roll-up: rollup: stated 2379, recomputed 2379.0
+  contingency 6% -> 2522 g; stated design mass 2522 g; target 2522 g; hard cap 2750 g
+  [PASS] design mass covers roll-up plus contingency: roll-up x 1.06 = 2522 g, stated 2522 g
   [PASS] design mass equals mass_g_target
-  [PASS] design mass under the hard cap: headroom 235 g
+  [PASS] design mass under the hard cap: headroom 228 g
   [PASS] head share of design mass: stated 0.106, recomputed 0.106
-  [PASS] undercarriages.glide.mass_g: stated 1300, recomputed 1300
+  [PASS] undercarriages.glide.mass_g: stated 1307, recomputed 1307.0
   [PASS] pack mass in power section against parts table: stated 245, recomputed 245
   [PASS] link table: Torso: stated 622, recomputed 622
   [PASS] link table: Lower neck link: stated 85, recomputed 85
   [PASS] link table: Upper neck link: stated 66, recomputed 66
   [PASS] link table: Sleeve and trunk cable: stated 32, recomputed 32
   [PASS] link table: Head: stated 267, recomputed 267
-  [PASS] link table: Glide chassis: stated 688, recomputed 688
+  [PASS] link table: Glide chassis: stated 695, recomputed 695.0
   [PASS] link table: Swing arm (2): stated 20, recomputed 20
   [PASS] link table: Drive wheel (2): stated 260, recomputed 260
   [PASS] link table: Tail wheel: stated 52, recomputed 52
@@ -77,21 +77,21 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] H2 torque at the balance-rule limit: stated 0.039, recomputed 0.039 N-m
 
 --- Glide hips HL, HR (Feetech STS3215, 60% cap standing)
-  lift-off  hip -10.1 deg, body pitch  0.0 deg, wheels carry 70.5%, 8.70 N per wheel, lever 47.3 mm -> 0.286 N-m
-  standing  hip +13.5 deg, body pitch  7.0 deg, wheels carry 66.4%, 8.19 N per wheel, lever 47.7 mm -> 0.264 N-m
-  tall      hip +33.0 deg, body pitch 12.8 deg, wheels carry 63.5%, 7.84 N per wheel, lever 45.0 mm -> 0.234 N-m
-  [PASS] hip static torque, standing: stated 0.261, recomputed 0.264 N-m
-  [PASS] hip margin after cap, static, nominal voltage: stated 6.090, recomputed 6.010
+  lift-off  hip -10.1 deg, body pitch  0.0 deg, wheels carry 70.6%, 8.73 N per wheel, lever 47.3 mm -> 0.287 N-m
+  standing  hip +13.5 deg, body pitch  7.0 deg, wheels carry 66.4%, 8.22 N per wheel, lever 47.7 mm -> 0.266 N-m
+  tall      hip +33.0 deg, body pitch 12.8 deg, wheels carry 63.6%, 7.87 N per wheel, lever 45.0 mm -> 0.235 N-m
+  [PASS] hip static torque, standing: stated 0.261, recomputed 0.266 N-m
+  [PASS] hip margin after cap, static, nominal voltage: stated 6.090, recomputed 5.978
   [PASS] wheel load share, standing: stated 0.660, recomputed 0.664
   [PASS] hip lever, standing: stated 47.70, recomputed 47.69 mm
   [PASS] simulated hip peak command at the 60 deg/s cap fits under the 60% cap at 9.6 V: 1.26 N-m against 1.41 N-m
   [PASS] hip speed cap in the joint table equals the limit table
 
 --- Drive wheels DL, DR (hub motor: every figure unverified; bench gate G0 sets the minimum)
-  [PASS] wheel torque, hard floor accelerating: stated 0.040, recomputed 0.040 N-m
+  [PASS] wheel torque, hard floor accelerating: stated 0.040, recomputed 0.041 N-m
   [PASS] wheel torque, rug plus 5 degree slope: stated 0.074, recomputed 0.074 N-m
   [PASS] wheel torque, emergency brake: stated 0.090, recomputed 0.091 N-m
-  [PASS] wheel torque, 6 mm square edge: stated 0.162, recomputed 0.163 N-m
+  [PASS] wheel torque, 6 mm square edge: stated 0.162, recomputed 0.164 N-m
   [PASS] friction needed on the 6 mm edge: stated 0.660, recomputed 0.663
   [PASS] rated edge needs no more than the assumed tyre friction: needs 0.66, assumed 0.70
   [PASS] wheel speed for the top speed: stated 47.75, recomputed 47.75 rpm
@@ -139,11 +139,11 @@ Every figure below is recomputed from the parts list, joint table and component 
   H1             yaw axis horizontal (dabble)                     0.050    0.100   0.212   2.13   4.26   0.10  0.050   2.01
   H3             offset horizontal                                0.024    0.048   0.212   4.46   8.91   0.10  0.024   4.20
   T1             4 Hz wag, +/-25 deg (inertia)                    0.000    0.007   0.212  30.25      -   0.10  0.004  28.51
-  HL/HR          worst of lift-off/stand/tall, 10.8 V             0.286    0.870   1.588   1.82   5.55   1.00  0.286   3.50
-  HL/HR          worst of lift-off/stand/tall, 10.2 V             0.286    0.870   1.499   1.72   5.24   1.00  0.286   3.50
-  HL/HR          worst of lift-off/stand/tall, 9.6 V              0.286    0.870   1.411   1.62   4.93   1.00  0.286   3.50
-  HL/HR          same at the 2.75 kg hard cap, 10.2 V             0.313    0.625   1.499   2.40   4.79   1.00  0.313   3.20
-  DL/DR          gate minimum vs rug + slope / 6 mm edge          0.074    0.163   0.250   1.53   3.37   0.10  0.074   1.35
+  HL/HR          worst of lift-off/stand/tall, 10.8 V             0.287    0.870   1.588   1.82   5.52   1.00  0.287   3.48
+  HL/HR          worst of lift-off/stand/tall, 10.2 V             0.287    0.870   1.499   1.72   5.22   1.00  0.287   3.48
+  HL/HR          worst of lift-off/stand/tall, 9.6 V              0.287    0.870   1.411   1.62   4.91   1.00  0.287   3.48
+  HL/HR          same at the 2.75 kg hard cap, 10.2 V             0.313    0.627   1.499   2.39   4.78   1.00  0.313   3.19
+  DL/DR          gate minimum vs rug + slope / 6 mm edge          0.074    0.164   0.250   1.53   3.36   0.10  0.074   1.34
   W:knee         90 deg crouch, one leg, design 2.64 kg, 12.0 V   1.190    2.976   3.920   1.32   3.29   1.60  0.893   1.79
   W:knee         90 deg crouch, one leg, design 2.64 kg, 10.8 V   1.190    2.976   3.528   1.19   2.96   1.60  0.893   1.79
   W:knee         90 deg crouch, one leg, design 2.64 kg, 10.2 V   1.190    2.976   3.332   1.12   2.80   1.60  0.893   1.79
@@ -188,10 +188,10 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] T1 peak torque: worst safety factor 30.25 at design mass (4 Hz wag, +/-25 deg (inertia))
   [PASS] T1 continuous torque: rated / continuous need = 28.51
   [PASS] HL/HR peak torque: worst safety factor 1.62 at design mass (worst of lift-off/stand/tall, 9.6 V)
-  [PASS] HL/HR peak torque at the hard-cap mass: worst safety factor 2.40
-  [PASS] HL/HR continuous torque: rated / continuous need = 3.20
+  [PASS] HL/HR peak torque at the hard-cap mass: worst safety factor 2.39
+  [PASS] HL/HR continuous torque: rated / continuous need = 3.19
   [PASS] DL/DR peak torque: worst safety factor 1.53 at design mass (gate minimum vs rug + slope / 6 mm edge) (actuator figures unverified)
-  [PASS] DL/DR continuous torque: rated / continuous need = 1.35
+  [PASS] DL/DR continuous torque: rated / continuous need = 1.34
   [PASS] W:knee peak torque: worst safety factor 1.12 at design mass (90 deg crouch, one leg, design 2.64 kg, 10.2 V) (actuator figures unverified)
   [PASS] W:knee peak torque at the hard-cap mass: worst safety factor 1.06
   [PASS] W:knee continuous torque: rated / continuous need = 1.69
@@ -269,12 +269,12 @@ Every figure below is recomputed from the parts list, joint table and component 
 ================================================================================================
 4. CENTRE OF MASS AND TIP-OVER
 ================================================================================================
-  [PASS] centre of mass sitting, x: stated 13.40, recomputed 13.45 mm
+  [PASS] centre of mass sitting, x: stated 13.50, recomputed 13.53 mm
   [PASS] centre of mass sitting, y: stated -0.100, recomputed -0.054 mm
-  [PASS] centre of mass sitting, z: stated 79.90, recomputed 79.94 mm
-  [PASS] centre of mass standing, x: stated 6.200, recomputed 6.195 mm
+  [PASS] centre of mass sitting, z: stated 79.80, recomputed 79.81 mm
+  [PASS] centre of mass standing, x: stated 6.300, recomputed 6.287 mm
   [PASS] centre of mass standing, y: stated -0.100, recomputed -0.054 mm
-  [PASS] centre of mass standing, z: stated 88.90, recomputed 88.91 mm
+  [PASS] centre of mass standing, z: stated 88.80, recomputed 88.81 mm
   [PASS] duck core centre of mass above the keel plane: stated 96.00, recomputed 96.04 mm
   [PASS] stand pitch from the hip geometry: stated 7.010, recomputed 7.006 deg
   [PASS] tall pitch from the hip geometry: stated 12.76, recomputed 12.76 deg
@@ -283,20 +283,20 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] wheel contact x seated: stated 60.90, recomputed 60.86 mm
   support: pad centres (sitting) or tyre centres (standing, tall); tail wheel on the roller row 6.5 mm off the centreline, on the side away from the tip
   pose      centre of mass (x, y, z)        min tip       over    margin mm
-  sitting   (  13.5,  -0.1,   79.9)          21.7 deg  side edge (-100,+6)-(+48,-46)   31.8
+  sitting   (  13.5,  -0.1,   79.8)          21.7 deg  side edge (-100,+6)-(+48,-46)   31.8
   [PASS] tip-over angle, sitting, at least 20 degrees: 21.7 deg
-  standing  (   6.2,  -0.1,   88.9)          24.7 deg  side edge (-100,+6)-(+60,-72)   40.9
+  standing  (   6.3,  -0.1,   88.8)          24.7 deg  side edge (-100,+6)-(+60,-72)   40.9
   [PASS] tip-over angle, standing, at least 20 degrees: 24.7 deg
-  tall      (  -1.5,  -0.1,   95.6)          22.0 deg  side edge (-100,+6)-(+55,-72)   38.6
+  tall      (  -1.4,  -0.1,   95.5)          22.0 deg  side edge (-100,+6)-(+55,-72)   38.7
   [PASS] tip-over angle, tall, at least 20 degrees: 22.0 deg
-  [PASS] side tip angle standing: stated 24.70, recomputed 24.70 deg
-  [PASS] side tip angle sitting: stated 21.70, recomputed 21.66 deg
+  [PASS] side tip angle standing: stated 24.70, recomputed 24.74 deg
+  [PASS] side tip angle sitting: stated 21.70, recomputed 21.71 deg
   [PASS] pad load share sitting: stated 0.770, recomputed 0.767
-  [PASS] deceleration that pitches it onto its bow: stated 5.940, recomputed 5.937 m/s2
-  [PASS] brake margin, quasi-static (closed form): stated 2.970, recomputed 2.968
+  [PASS] deceleration that pitches it onto its bow: stated 5.930, recomputed 5.934 m/s2
+  [PASS] brake margin, quasi-static (closed form): stated 2.970, recomputed 2.967
   [PASS] brake margin for a step brake (simulated) meets the rule: 2.48 (rule 2.0; tail lifts at 4.95 m/s2 under a step)
   [PASS] step margin is below the quasi-static margin (overshoot can only reduce it)
-  [PASS] centre of mass inboard of the wheel line, standing: stated 53.80, recomputed 53.81 mm
+  [PASS] centre of mass inboard of the wheel line, standing: stated 53.70, recomputed 53.72 mm
   [PASS] firmware brake deceleration at least 2 x below pitch-over: 2.97 x
   [PASS] brain-lost sit budget: tall to sit at the reflex rate: stated 958, recomputed 957.8 ms
   [PASS] brain-lost sit budget: brake from the floor-confirmed cap: stated 90, recomputed 90.00 ms
@@ -309,7 +309,7 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] kinetic energy at 0.20 m/s: stated 0.050, recomputed 0.050 J
   [PASS] kinetic energy at 0.25 m/s: stated 0.079, recomputed 0.079 J
   [PASS] kinetic energy at 0.35 m/s: stated 0.154, recomputed 0.154 J
-  [PASS] fall energy from a 0.75 m desk: stated 18.50, recomputed 18.50 J
+  [PASS] fall energy from a 0.75 m desk: stated 18.60, recomputed 18.56 J
   [PASS] stopping distance forward_0.20 (45 ms to brake): stated 19.00, recomputed 19.00 mm
   [PASS] stopping distance forward_0.35 (45 ms to brake): stated 46.40, recomputed 46.38 mm
   [PASS] stopping distance reverse_0.10 (45 ms to brake): stated 7.000, recomputed 7.000 mm
@@ -456,7 +456,7 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] DR origin at its actuator hub_motor_right: origin [60.9, -72.0, 36.0], actuator box [24.9, -87.0, 0.0] to [96.9, -57.0, 72.0]
   [PASS] W:hip_yaw_left origin at its actuator servo_hip_yaw_left: origin [0.0, 38.0, 172.0], actuator box [-10.0, 25.5, 165.0] to [35.0, 50.5, 200.0]
   [PASS] W:hip_yaw_left actuator box is a real Feetech STS3215 12 V and its shaft lies along the joint axis: box [45.0, 25.0, 35.0], joint axis along z, shaft dimension should be 35 mm there
-  [PASS] W:hip_roll_left origin at its actuator servo_hip_roll_left: origin [0.0, 38.0, 141.0], actuator box [-47.5, 28.0, 128.5] to [-12.5, 73.0, 153.5]
+  [PASS] W:hip_roll_left origin at its actuator servo_hip_roll_left: origin [0.0, 38.0, 141.0], actuator box [-47.5, 29.5, 128.5] to [-12.5, 74.5, 153.5]
   [PASS] W:hip_roll_left actuator box is a real Feetech STS3250 and its shaft lies along the joint axis: box [35.0, 45.0, 25.0], joint axis along x, shaft dimension should be 35 mm there
   [PASS] W:hip_pitch_left origin at its actuator servo_hip_pitch_left: origin [0.0, 38.0, 141.0], actuator box [-16.5, 20.5, 128.5] to [28.5, 55.5, 153.5]
   [PASS] W:hip_pitch_left actuator box is a real Feetech STS3250 and its shaft lies along the joint axis: box [45.0, 35.0, 25.0], joint axis along y, shaft dimension should be 35 mm there
@@ -564,7 +564,7 @@ SUMMARY
   checks passed 387, warnings 4, failures 0
 
   Key numbers (recomputed)
-    default robot: roll-up 2372 g, design 2515 g, cap 2750 g
+    default robot: roll-up 2379 g, design 2522 g, cap 2750 g
     leg kit with the duck: roll-up 2444 g, design 2640 g, cap 2800 g
     worst peak-torque safety factor at design mass: 1.12 at W:knee (90 deg crouch, one leg, design 2.64 kg, 10.2 V)
     worst on the default robot: 1.24 at N1 (links horizontal, 9.6 V)

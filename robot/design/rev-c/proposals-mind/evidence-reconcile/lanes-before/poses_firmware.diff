@@ -1,0 +1,56 @@
+--- a/firmware/tools/gen_headers.py
++++ b/firmware/tools/gen_headers.py
+@@ -237,6 +237,7 @@
+     w = sl["wheels"]
+     m = lim["motion"]
+     s = lim["safety"]
++    env = sl["neck_head_keepout"]["envelope_deg"]
+     pairs = [
+         ("wheel_speed_fwd_mm_s", m["wheel_speed_fwd_mm_s"], round(w["speed_m_s"] * 1000)),
+         ("wheel_speed_fwd_confirmed_mm_s", m["wheel_speed_fwd_confirmed_mm_s"], round(w["speed_floor_confirmed_m_s"] * 1000)),
+@@ -263,11 +264,33 @@
+         ("env_n2_min_cdeg", s["env_n2_min_cdeg"], round(sl["neck_head_keepout"]["envelope_deg"]["N2"][0] * 100)),
+         ("env_n2_max_cdeg", s["env_n2_max_cdeg"], round(sl["neck_head_keepout"]["envelope_deg"]["N2"][1] * 100)),
+         ("env_n1_n2_sum_max_cdeg", s["env_n1_n2_sum_max_cdeg"], round(sl["neck_head_keepout"]["envelope_deg"]["N1_plus_N2_max"] * 100)),
++        # Revision C (Q23): every envelope figure and every spine-owned pose, not only N1/N2 (review P-10)
++        ("env_n1_min_cdeg", s["env_n1_min_cdeg"], round(env["N1"][0] * 100)),
++        ("env_h1_min_cdeg", s["env_h1_min_cdeg"], round(env["H1"][0] * 100)),
++        ("env_h1_max_cdeg", s["env_h1_max_cdeg"], round(env["H1"][1] * 100)),
++        ("env_h2_min_cdeg", s["env_h2_min_cdeg"], round(env["H2"][0] * 100)),
++        ("env_h2_max_base_cdeg", s["env_h2_max_base_cdeg"], round(env["H2_max_base"] * 100)),
++        ("env_h2_per_abs_h1_permille", s["env_h2_per_abs_h1_permille"], round(env["H2_per_abs_H1"] * 1000)),
++        ("env_h2_per_abs_h3_permille", s["env_h2_per_abs_h3_permille"], round(env["H2_per_abs_H3"] * 1000)),
++        ("env_h3_min_cdeg", s["env_h3_min_cdeg"], round(env["H3"][0] * 100)),
++        ("env_h3_max_cdeg", s["env_h3_max_cdeg"], round(env["H3"][1] * 100)),
+     ]
++    for pname in ("tuck", "preen_left", "preen_right", "knock"):
++        p = spec["expressive_poses_deg"][pname]
++        nt = spec["expressive_poses_deg"]["neutral"]
++        want = [round(p.get(j, nt.get(j, 0.0)) * 100) for j in ("N1", "N2", "H1", "H2", "H3")]
++        pairs.append(("pose_%s_cdeg" % pname, list(s["pose_%s_cdeg" % pname]), want))
++        # the head pitch band holds for spine-owned poses too (safety_limits.neck_head_keepout.head_clearance)
++        assert env["H2"][0] * 100 <= want[3] <= env["H2_max_base"] * 100, "pose %s H2 %d cdeg outside the head clearance band" % (pname, want[3])
++    if "approach_n1_deg" in sl["knock"]:
++        pairs.append(("knock_approach_cdeg", s["knock_approach_cdeg"], round(sl["knock"]["approach_n1_deg"] * 100)))
+     out = []
+     for name, have, want in pairs:
+         assert have == want, "limits.json %s = %r but design/spec.json says %r" % (name, have, want)
+-        out.append("constexpr int32_t kSpec_%s = %d;  // read from design/spec.json" % (name, want))
++        if isinstance(want, list):
++            out.append("constexpr int32_t kSpec_%s[%d] = {%s};  // read from design/spec.json" % (name, len(want), ", ".join(str(x) for x in want)))
++        else:
++            out.append("constexpr int32_t kSpec_%s = %d;  // read from design/spec.json" % (name, want))
+     return out
+ 
+ 
+--- a/firmware/tests/test_revb.cpp
++++ b/firmware/tests/test_revb.cpp
+@@ -475,7 +475,7 @@
+   JointMove a;
+   a.mask = 0x08;
+   a.ttl_ms = 250;
+-  a.target_cdeg[3] = 3000;
++  a.target_cdeg[3] = 2800;  // revision C: inside the head clearance band (H2 at most 29 deg, Q23)
+   CHECK_EQ(r.cmd(a), result::OK);
+   renew_ticks(r, 40, 0x1C);
+   a.duration_ms = 2000;

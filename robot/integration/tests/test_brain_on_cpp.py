@@ -163,7 +163,8 @@ async def test_heartbeat_loss_during_move_sits_with_motors_off_inside_1500ms(hos
     for _ in range(20):                                                       # RENEW through the 1.5 s rise
         await asyncio.sleep(0.1)
         await c.send("RENEW", quiet=True, mask=0xC0, ttl_ms=250)
-    assert c.last_state["posture"] == 2
+    assert c.last_state["posture"] == 2, ("not tall", c.last_state, round(getattr(c, "hb_gap_max_ms", 0), 1),
+                                          [(round(x.t, 3), x.f) for x in c.frames if x.name == "EVENT"])
     await c.cmd("LEASE", mask=0xC0, lease_ms=2000)
     assert (await c.cmd("WHEEL_MOVE", distance_mm=900, turn_cdeg=0, speed_mm_s=TOP, yaw_rate_dps=YAW,
                         flags=0, ttl_ms=250))[0] == "OK"
@@ -197,13 +198,21 @@ async def test_heartbeat_loss_during_move_sits_with_motors_off_inside_1500ms(hos
 
 
 async def test_body_reconnects_after_link_loss(rig):
-    """The brain's event loop stalls for 300 ms (no heartbeat): the controller drops the link and
-    sits; the Link notices, says HELLO again and the Body is usable afterwards."""
+    """The brain's event loop stalls (no heartbeat): the controller drops the link and sits; the Link
+    notices, says HELLO again and the Body is usable afterwards.
+
+    Changed 2026-12-04 (FIXES-leftovers-brain.md item b): the heartbeat now comes from a helper process
+    that keeps going while the loop checks in, and stops when the loop has not checked in for
+    Link.LOOP_STALL_LIMIT_S (1.0 s). A 300 ms stall therefore no longer drops the link (checked first,
+    as a new assertion); the stall that must drop it is now 1.3 s."""
     r = await rig()
     await r.body.posture("stand")
     downs = []
     r.body.link.subscribe(lambda n, f: downs.append(n) if n in ("LINK_DOWN", "LINK_UP") else None)
-    time.sleep(0.3)                                                           # a blocking stall
+    time.sleep(0.3)                                       # a short stall: the helper keeps the heartbeat
+    await asyncio.sleep(0.3)
+    assert "LINK_DOWN" not in downs and r.body.link.is_up
+    time.sleep(r.body.link.LOOP_STALL_LIMIT_S + 0.3)      # a blocking stall past the limit
     assert await r.wait(lambda s: s.link_up and s.posture == "sit", 4.0)
     assert "LINK_DOWN" in downs and "LINK_UP" in downs
     assert r.body.link.stats["reconnects"] >= 1

@@ -1,0 +1,28 @@
+--- budgets.orig.py	2026-12-04 07:24:50.722246656 +0000
++++ budgets.py	2026-12-04 07:24:50.740542624 +0000
+@@ -864,10 +864,21 @@
+     vb = S["safety_limits"]["wheels"]["speed_floor_confirmed_m_s"]
+     sit_ms = (JOINT["HL"]["poses_deg"]["tall"] - ST["hip_arm_deg"]["seated_float"]) / S["safety_limits"]["brain_heartbeat"]["reflex_sit_rate_deg_s"] * 1000
+     R.near("brain-lost sit budget: tall to sit at the reflex rate", SB["hips_tall_to_sit_at_45_deg_s"], sit_ms, tol_abs=1.0, tol_rel=0, unit="ms")
+-    R.near("brain-lost sit budget: brake from the floor-confirmed cap", SB["brake_from_floor_confirmed_cap"], 1000 * vb / brk, tol_abs=1.0, tol_rel=0, unit="ms")
+-    tot = SB["brake_from_floor_confirmed_cap"] + SB["hips_tall_to_sit_at_45_deg_s"] + SB["motor_enable_off_after_sit"]
+-    R.ok("brain-lost sit (brake + tall-to-sit + motor-enable off) inside the deadline", tot <= SB["deadline"] and SB["total"] == tot,
+-         "%d ms of %d ms" % (tot, SB["deadline"]))
++    if "brake_from_highest_wheel_speed" in SB:
++        # Control lane Q21: highest wheel speed at the lowest brake rate of any mode, plus design-limit loop ticks.
++        _brk_lo = min(brk, S["safety_limits"]["wheels"].get("slope_mode", {}).get("brake_m_s2", brk))
++        R.near("brain-lost sit budget: brake from the highest wheel speed at the lowest brake rate", SB["brake_from_highest_wheel_speed"], 1000 * vb / _brk_lo, tol_abs=1.0, tol_rel=0, unit="ms")
++        _tick = S["realtime_controller"]["loop_timing"]["design_limit_period_ms"]
++        R.near("brain-lost sit budget: six ticks of the design-limit loop", SB["tick_allowance"], 6 * _tick, tol_abs=0.5, tol_rel=0, unit="ms")
++        tot = SB["brake_from_highest_wheel_speed"] + SB["hips_tall_to_sit_at_45_deg_s"] + SB["motor_enable_off_after_sit"] + SB["tick_allowance"]
++        _det = S["safety_limits"]["brain_heartbeat"]["lost_ms"]
++        R.ok("brain-lost: detection + sit budget leaves at least 100 ms of the deadline", SB["total"] == tot and _det + tot <= SB["deadline"] - 100,
++             "%d + %d = %d ms of %d ms" % (_det, tot, _det + tot, SB["deadline"]))
++    else:
++        R.near("brain-lost sit budget: brake from the floor-confirmed cap", SB["brake_from_floor_confirmed_cap"], 1000 * vb / brk, tol_abs=1.0, tol_rel=0, unit="ms")
++        tot = SB["brake_from_floor_confirmed_cap"] + SB["hips_tall_to_sit_at_45_deg_s"] + SB["motor_enable_off_after_sit"]
++        R.ok("brain-lost sit (brake + tall-to-sit + motor-enable off) inside the deadline", tot <= SB["deadline"] and SB["total"] == tot,
++             "%d ms of %d ms" % (tot, SB["deadline"]))
+ if "slope" in S["safety_limits"]:
+     SLP = S["safety_limits"]["slope"]
+     R.ok("slope stop-and-sit angle is above the day-one rating", SLP["stop_and_sit_deg"] > S["undercarriages"]["glide"]["day_one_rating"]["slope_deg"])

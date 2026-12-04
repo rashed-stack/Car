@@ -681,13 +681,24 @@ def test_lights_follow_the_link():
 
 # ------------------------------------------------------------------ reflexes
 
+def _first_sample_after_sim(t_sim: int) -> int:
+    """Review I-11: the controller time of the first cliff sample that reads a SIM_INPUT sent at t_sim. As in the
+    firmware host build, the inputs are read at the start of a tick and the command is handled after that, so the
+    first tick that can read it is the one after the next; cliff readings come every cliff_sample_period_ms."""
+    period = L["safety"]["cliff_sample_period_ms"]
+    return ((t_sim + TICK) // period + 1) * period
+
+
 def test_cliff_stops_backs_off_and_sits():
     h = H()
     h.stand()
     h.wheel_move(distance=800)
     h.run(1000, renew=WHEELS, lease=HW)
     h.sim(cliff_mm=[69, 0, 0, 0])                                       # 69 mm > 68.4 mm standing trigger
-    t0, x_at = h.m.now, None
+    # review I-11 (2026-12-04): a SIM_INPUT's cliff values reach the readings from the tick after the one that
+    # handled it, as in the firmware host build. The time is counted, as before, from one tick ahead of the first
+    # cliff sample that can read the new value (with the old reading on receipt that tick was the send time).
+    t0, x_at = _first_sample_after_sim(h.m.now) - TICK, None
     h.run_until(lambda: h.m.inhibit & INH["CLIFF_BOW"], renew=WHEELS)
     assert M["cliff_persist_ms"] <= h.m.now - t0 <= M["cliff_persist_ms"] + TICK
     e, r = h.ends()[-1], h.events("REFLEX")[-1]
@@ -706,7 +717,7 @@ def test_cliff_bit_blocks_only_its_direction_and_clears():
     h = H()
     h.stand()
     h.sim(cliff_mm=[0, 255, 0, 0])                                      # no reading: glass or gloss black
-    h.run(20)
+    h.run(20 + TICK)                     # review I-11: the reading follows one tick after the SIM_INPUT
     r = h.events("REFLEX")[-1]
     assert (h.reason(r), r["a"]) == ("NO_FLOOR", 2)
     h.run_until(lambda: h.posture_name() == "SIT")                      # standing: it sat
@@ -718,10 +729,10 @@ def test_cliff_bit_blocks_only_its_direction_and_clears():
     assert h.wheel_move(distance=-50, speed=M["wheel_speed_rev_mm_s"])[0] == "OK"
     h.run(1500, renew=WHEELS, lease=HW)
     h.sim(cliff_mm=[0, 0, 0, 67])                                       # stern trigger standing is 41.8 mm
-    h.run(20)
+    h.run(_first_sample_after_sim(h.m.now) - TICK - h.m.now + 20)       # I-11: 20 ms from the reading's tick
     assert h.m.inhibit & INH["CLIFF_STERN"] and not h.m.inhibit & INH["CLIFF_BOW"]
     h.sim(cliff_mm=[0, 0, 0, 0])
-    h.run(TICK)
+    h.run(_first_sample_after_sim(h.m.now) - h.m.now)                   # I-11: cleared at the first reading
     assert not h.m.inhibit & (INH["CLIFF_BOW"] | INH["CLIFF_STERN"])
 
 

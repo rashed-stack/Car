@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/reconcile/robot/protocol/gen_limits.py", line 624, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/reconcile/robot/protocol/gen_limits.py", line 603, in main
+    text = render(build(spec))
+                  ~~~~~^^^^^^
+  File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/reconcile/robot/protocol/gen_limits.py", line 360, in build
+    _same(_num(r"last (\d+) mm", kn["profile"], "knock final approach"), kn["final_approach_mm"], "the knock final approach")
+          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/reconcile/robot/protocol/gen_limits.py", line 59, in _num
+    raise SpecError("cannot find %s in spec text %r (pattern %r)" % (what, text, pattern))
+SpecError: cannot find knock final approach in spec text 'Move at the normal caps to the knock pose with the bill tip 25 mm above the estimated surface; from there N1 is torque-capped at 0.40 N-m and moves at 10 deg/s or less (tip 0.025 m/s) until it is lifted clear; first contact is detected from the N1 servo load or position error; press at most 3 deg past the measured contact; lift at once; at most 5 taps' (pattern 'last (\\d+) mm')

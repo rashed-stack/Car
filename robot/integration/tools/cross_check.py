@@ -23,14 +23,15 @@ Checks:
                       (integration/collision_free.json): the brain's own copy of the range, the brain's
                       expressions (FAIL if outside), shipped skill clips (FAIL), the persona's expressions
                       (WARN Q19), the spine's poses and the envelope in limits.json (WARN Q16, Q23).
-  guest_house_controls (B07, S4) what a guest may do with house tools (WARN Q25 while locks, alarms or
-                      garage doors are allowed).
+  guest_house_controls (B07, S4) what a guest may do with house tools (FAIL if a guest may use any lock,
+                      alarm, garage or generic service tool: Q25 is implemented in the brain since
+                      2026-12-04).
   confirm_question    (S5) the spoken confirmation names the recipient and the first words (FAIL if not);
                       skill texts that promise "a guest's yes does not count" (WARN Q26).
   guest_memory        (S20) the persona's memory README promises only what the brain does (FAIL if it
                       promises notes.md or a guest "forget me" while the brain refuses them).
-  shipped_clips       (I-7) the movement clips shipped with the persona skills can be played through the
-                      app's ToolBox as the app builds it (WARN "I-7 open in brain" if not).
+  shipped_clips       (I-7) the movement clips shipped with the persona skills play through the app's play
+                      tool as the app builds it (FAIL if not; fixed in the brain since 2026-12-04).
 """
 from __future__ import annotations
 
@@ -295,10 +296,10 @@ def check_guest_house_controls():
     p = _guest_policy()
     allowed = [t for t in SECURITY_TOOLS if p.decide(t, {}).behavior == "allow"]
     comfort = [t for t in COMFORT_TOOLS if p.decide(t, {}).behavior == "allow"]
-    if allowed:
-        say("WARN", name, f"open proposal Q25 (review B07, S4): a guest (anyone in the room, a child, a television) "
-                          f"may use {len(allowed)} security tools with no question: "
-                          f"{', '.join(t.split('__', 2)[-1] for t in allowed)}")
+    if allowed:   # since 2026-12-04 the brain implements Q25: a guest with a security tool is a failure
+        say("FAIL", name, f"review B07, S4 (proposal Q25, implemented in the brain): a guest (anyone in the room, "
+                          f"a child, a television) may use {len(allowed)} of {len(SECURITY_TOOLS)} security tools "
+                          f"with no question: {', '.join(t.split('__', 2)[-1] for t in allowed)}")
     else:
         say("PASS", name, "a guest may not unlock doors, disarm the alarm or open the garage")
     say("PASS" if comfort else "WARN", name, "guests keep comfort controls (lights)" if comfort
@@ -351,43 +352,46 @@ def check_guest_memory():
 # ------------------------------------------------------------------ I-7
 
 def check_shipped_clips():
+    """Every shipped clip is played with the play tool of a RishaApp built as on the robot (the owner's skills
+    folder first, persona/skills last) on the virtual controller. FAIL if any is refused or stopped: I-7 is
+    fixed in the brain since 2026-12-04 (clips are found in their own listed skill's folder)."""
     name = "shipped_clips"
     clips = sorted(glob.glob(os.path.join(ROBOT, "persona", "skills", "*", "moves", "*.json")))
     if not clips:
         say("PASS", name, "no shipped clips")
         return
+    import tempfile
     from risha_brain.app.config import load_config
-    from risha_brain.body.gestures import ClipError
-    cfg = load_config()
-    skills_dir = str(cfg.skills_dirs[0]) if cfg.skills_dirs else None   # exactly what RishaApp gives its ToolBox
     refused = []
 
-    async def run():
+    async def run(tmp):
+        from risha_brain.app.session import RishaApp
         from risha_brain.body import Body
-        from risha_brain.tools import ToolBox
+        from risha_brain.policy import Policy
         from risha_brain.virtual_mcu import VirtualMCUServer
+        cfg = load_config(memory_dir=os.path.join(tmp, "mem"), state_dir=os.path.join(tmp, "state"))
         srv = VirtualMCUServer(body="glide")
         port = await srv.start_tcp(host="127.0.0.1", port=0)
         body = Body(f"tcp://127.0.0.1:{port}")
         await body.start()
         try:
-            box = ToolBox(body, None, skills_dir=skills_dir)
+            app = RishaApp(body, policy=Policy(body=body), config=cfg)
             for path in clips:
                 rel = os.path.relpath(path, os.path.join(ROBOT, "persona", "skills"))
-                try:
-                    box.gestures.load_clip(rel, box.skills_dir)
-                except ClipError as e:
-                    refused.append(f"{rel} ({e})")
+                r = await app.toolbox.call_tool("play", {"clip": rel})
+                if r.is_error or not r.text.startswith("Played"):
+                    refused.append(f"{rel} ({r.text})")
+            return [str(d) for d in cfg.skills_dirs]
         finally:
             await body.close()
             await srv.close()
-    asyncio.run(run())
+    with tempfile.TemporaryDirectory() as tmp:
+        dirs = asyncio.run(run(tmp))
     if refused:
-        say("WARN", name, f"review I-7, open in the brain package: the app resolves clips under {skills_dir}, not the "
-                          f"skill's own folder, so {len(refused)} of {len(clips)} shipped clips are refused: "
-                          + "; ".join(refused))
+        say("FAIL", name, f"review I-7: with skills folders {dirs}, {len(refused)} of {len(clips)} shipped clips do not "
+                          "play through the app: " + "; ".join(refused))
     else:
-        say("PASS", name, f"all {len(clips)} shipped clips load through the app's ToolBox")
+        say("PASS", name, f"all {len(clips)} shipped clips play through the app's play tool (skills folders {dirs})")
 
 
 CHECKS = {"limits_outside_crc": check_limits_outside_crc, "ctest_count": check_ctest_count,

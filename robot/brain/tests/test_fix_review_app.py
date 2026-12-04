@@ -288,7 +288,10 @@ def test_b06_table_decides_exact_names_and_guests_never_get_sensitive_house_tool
     assert p.decide("mcp__gmail__send_email", {}).rule == "connector_never"
     p.lock()
     assert p.decide("mcp__home__notify_send_message", {}).behavior == "deny"      # guest, sensitive
-    assert p.decide("mcp__homeassistant__turn_on", {}).behavior == "allow"        # guest, plain house control
+    # guest, plain house control. Since proposal Q25 (review B07/S4, 2026-12-04) the control must name a light,
+    # scene, media player or climate entity; a turn_on that names nothing takes the stricter class
+    assert p.decide("mcp__homeassistant__turn_on", {"entity_id": "light.living_room"}).behavior == "allow"
+    assert p.decide("mcp__homeassistant__turn_on", {}).behavior == "deny"
 
 
 # ------------------------------------------------------------------ B08 / S19 / S13d

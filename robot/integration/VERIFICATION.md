@@ -432,3 +432,16 @@ One run earlier in the task showed a single C++ LINK_LOST 165 ms after a cliff i
 `b_cliff_two_readings`; four reruns were clean. The test client's own heartbeat was the suspect
 (other builders load this machine), so the runner now records the client's worst heartbeat gap and
 retries a scenario once if it reached 80 ms. In the final runs no retry was needed.
+
+## Run of 2026-12-04, 17:45 to 18:05 UTC (leftover fixes f and g: review/mind/FIXES-leftovers-integration.md)
+
+`run_all.sh` (free steps) after the skill-clip fix (I-7), the stand-in controller's arrival-time fix and the
+scenario runner's half-tick start (I-14 hunt). Shared computer, load average about 1 to 3, run at nice 5.
+14 of 15 steps passed: ctest 149/149; host smoke; quickstart; protocol scenarios 21/21; protocol 258;
+persona 35; brain 688 (README and VERIFICATION counts match); integration 48/48 on the C++ host and
+48/48 on the virtual controller; cross-package checks 10 pass, 5 named warnings, 0 fail (shipped_clips now
+PASS: 2 of 2 clips play through the app); differential 73 of 73 agree; brain lost straight max 1409.9 ms.
+FAILED: brain lost while turning at the yaw cap, one of 20 repeats at 1504.0 ms (median 1451.0 ms). Run again
+on its own right after, three times 20 repeats: max 1453.7 and 1455.0 ms (new controller) and 1454.7 ms (the
+controller as it was before this work): PASS each time. The one slow repeat is not explained; the margin
+while turning is 45 ms (open proposal Q21).

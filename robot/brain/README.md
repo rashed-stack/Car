@@ -22,7 +22,7 @@ Install from `requirements-robot.lock` (pinned, with hashes). Figures of that da
 
 ## Use
 
-Last full run: <!-- suite-count -->618 passed in 111 s (2026-12-04)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
+Last full run: <!-- suite-count -->688 passed in 132 s (2026-12-04)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
 
 ```
 cd robot/brain
@@ -31,6 +31,7 @@ python3 scripts/doc_counts.py                   # runs the suite and writes its 
 python3 examples/quickstart.py                  # virtual controller + Body: stand, glide 40 cm, sit
 python3 -m risha_brain.virtual_mcu --port 27182 # the virtual controller on a TCP port
 python3 examples/measure_latency.py 10          # real-time acknowledgement and heartbeat timing
+python3 scripts/hb_stress.py --host PATH/risha_mcu_host --seconds 600 --load 2   # heartbeat under load, no model calls
 ```
 
 `API.md` is the interface for the next builders: import paths, constructors, method tables and the
@@ -49,6 +50,8 @@ two tests and come with the Agent SDK). `pip install -e .` works but is not need
 | `risha_brain/link/codec.py` | Codec driven by `protocol/messages.json`: COBS, CRC-16, every message, the ERR_RANGE check, limits checksum |
 | `risha_brain/link/transport.py` | Serial device path (raw termios), `tcp://host:port`; the in-process pipe is in `virtual_mcu/server.py` |
 | `risha_brain/link/link.py` | `Link`: hello, two sequence counters, stop-and-wait with retries, STOP pre-emption, heartbeat, limits read-back, event-gap resync, reconnect |
+| `risha_brain/link/hb_helper.py` | The heartbeat helper process (since 2026-12-04, review/mind/FIXES-leftovers-brain.md item b): sends HEARTBEAT on the link's device in the real-time class while the brain's event loop checks in every 20 ms; stops 1.0 s after the last check-in, so a stuck brain still loses the link |
+| `risha_brain/app/spend_estimate.py` | Cost estimate of a model turn cut off before its result message (review I-4), counted toward the monthly cap |
 | `risha_brain/virtual_mcu/core.py` | `VirtualMCU`: the PROTOCOL.md state machine, command checks C1 to C14 (C14: the neck and head envelope), reflex rows R4 to R24, faults, Glide kinematics, world, battery, temperatures, fault injection |
 | `risha_brain/virtual_mcu/server.py`, `__main__.py` | Runs it in real time on a TCP port, or in process; the command line |
 | `risha_brain/body/body.py` | `Body`, `BodyState`, `MotionResult`; leases and intents renewed only by local behaviours; driver priority; stuck detection; local navigation |

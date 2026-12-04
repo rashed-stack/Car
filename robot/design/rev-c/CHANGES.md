@@ -13,15 +13,17 @@ Merge lane, 2026-12-04. This is a **candidate**. The official spec (`design/spec
   - It gets two more edge sensors, on small brackets beside the wheels. Over those brackets it is 204 mm wide (was 176). Its shell is unchanged.
   - The speaker gets smaller, 36 mm (was 40), so the head can nod over its full range again.
   - The four screws that hold the duck to its wheel base can all be reached from below. This changes the keel, which is a hard limit, so the lead must approve it.
-- **Mass:** 2515 g (was 2505), under the 2750 g cap.
+- **Mass:** 2522 g (was 2505), under the 2750 g cap. (The merge lane had 2515 g; the reconcile lane drew the side brackets and counted the sensor leads, +7 g.)
 - **Side tip:** worst 21.7 degrees sitting (was quoted as 22.7). The rule is 20 degrees, so it holds.
+- **Proof results (reconcile lane, `evidence/RECONCILE.md`):** the 3D model and simulation proofs found 7 failures. All 7 are now fixed and re-proved. The one simulated rule still failing is the no-retrace back-off, which stays switched off until the week-7 bench test, as before.
+- **New rule:** on any slope of 2 degrees or more the robot does not stay in its tall pose; it lowers to standing. Tall slid slightly earlier than standing on a held slope.
 - **Heights:** unchanged: 309 mm sitting, 316 standing, 318.2 tall.
 - **Parts cost:** the prototype parts list goes up by USD 16, to USD 1,376.84. The first-unit budget goes up by USD 15, to USD 1,580.
 - **Safety:** the automatic budget check (budgets.py) **passes**, with 4 warnings:
   - the same 3 as revision B;
   - 1 new one, which says the keel change waits for the lead's approval.
 - **Evidence:** every safety margin quoted comes from simulation, with an assumed sensor beam. None has been tested on hardware yet. The week-7 edge bench test confirms or changes them.
-- **Changes:** C-1 to C-52 below. The lanes' four patches hold 194 single edits to the spec, which change 170 places in it.
+- **Changes:** C-1 to C-61 below. The lanes' four patches hold 194 single edits, and the reconcile patch 37 more, to the spec, which change 186 places in it (`changed_paths.json`).
 - **Conflicts:** the three proposals disagreed in 19 places. Each one is resolved and written down (R-1 to R-19).
 
 ## How the candidate was built (commands run in this session)
@@ -136,13 +138,29 @@ No rule threshold was changed. The candidate's `budgets.py` was also run on the 
 | # | What | Why | Patch | Evidence | Cost |
 |---|---|---|---|---|---|
 | C-45 | Day-one mobility line, `go` tool limits and reverse range (-30..100 -> -20..100 cm, retrace only), depth sensor "use", sensor lead note, risk 6 fallback (0.20 -> 0.15 m/s, inboard 55 -> 54 mm), decision-log yaw note, audit still-open note, hub-motor bench-gate texts (boost-removal test 0.25 m/s / 66 rpm -> 0.18 m/s / 47.75 rpm; noise test at 0.15 m/s), Glide summary and keel I2C bus "six cliff sensors", week-7 plan names the bench gates, stern note per pose, height basis notes the revision C CAD agreement | Text described values C-17 to C-29 changed (R-3, R-4, R-11) | merge | stale-text search (`work/stale.py`) | The boost stage might become removable at 0.18 m/s (bench gate G0 decides) |
-| C-46 | Bow cliff sensors: the fender needs a sight window for the 25 degree cone | R-7 | merge | mech `cliff-study.json`: 112.7 mm3 of fender inside the cone | CAD change |
+| C-46 | Bow cliff sensors: the fender needs a sight window for the 25 degree cone (drawn by the reconcile lane, C-54) | R-7 | merge | mech `cliff-study.json`: 112.7 mm3 of fender inside the cone | CAD change |
 | C-47 | Fall energy 18.4 -> 18.5 J (spec and risk 6); kinetic energies recomputed, adding 0.15 and 0.18 m/s | Derived from the 2515 g design mass (R-12) | merge | budgets.py: 18.50 recomputed; 0.028 / 0.041 J PASS | none |
 | C-48 | Speaker 36 mm in the prototype and production BOM lines and history notes; head width in the landmark note | Mech prose left for the editor (R-10) | merge | MECH.md | none |
 | C-49 | Open decisions 19 to 23 (keel approval, driving limits, outrigger width, speaker, week-12 film setup) | What revision C asks of the founder | merge | FOUNDER_DECISIONS_REVC.md | none |
 | C-50 | Revision label "C (candidate ...)"; date 2026-12-04 | | merge | | `drawings/check.py` compares the layout revision with the spec revision |
 | C-51 | budgets.py: K-1 to K-4 above | | `merge/budgets.diff` | budgets-report.txt | K-2 is a possible loosening |
 | C-52 | MASTER_SPEC.md rebuilt for revision C (`tools/merge_master.py`); tools: `apply_patch.py` quoted keys, `make_master_c.py` sentinel shim, `build_merge_patch.py`, `changed_paths.py` | Consistency of the prose with spec.json | | budgets.py section 7 prose checks PASS at FAIL level | none |
+
+### Reconcile lane (proof failures; `proposals/reconcile.patch.json`, 37 operations; evidence `evidence/RECONCILE.md`, `evidence/reconcile/`)
+
+The 3D-model proof (`evidence/PROVE-CAD.md`, F-1 to F-5) and the simulation proof (`evidence/PROVE-SIM.md`, F1, F2) failed. Each failure is fixed below and the failed checks were run again on the changed candidate.
+
+| # | What | Why | Patch | Evidence | Cost |
+|---|---|---|---|---|---|
+| C-53 | Side outriggers drawn: a PETG beam printed with each fender, outboard of the tyre (1.6 mm clear), from the side sensor's pocket (open underneath) to the fender nose. Width over them 204.4 mm (spec 204 kept). Fender 19 -> 21.5 g; cliff part 6 -> 8 g (2 g of leads; its 3 g of brackets are now in the fenders). Notes and decision 21 updated | PROVE-CAD F-1 | reconcile, F-1 ops; `mech_cad.diff` (body.py, params `glide.cliff_side_bracket`) | check.py envelope 262.0 x 204.4 x 308.8 PASS; drawings check "overall width: spec 204, CAD 204.4" PASS; sensor views: both side sensors mounted, view clear sitting/standing/tall; hip range clear -14 to 35 deg | About 4.4 g of PETG; +7 g on the roll-up in all (it had left the 5 g listed as not modelled out of the cliff part's mass) |
+| C-54 | Conical sight window (25 deg cone, radius +1 mm) through each fender under the bow sensors | PROVE-CAD F-2 | reconcile notes; `mech_cad.diff` (params `glide.cliff_sight_window`) | cliff.py and sensor views: 0 mm3 in the bow cones in all three poses (was 102.1 mm3) | none |
+| C-55 | Same window through the skeg under the stern sensors | PROVE-CAD F-5 (from revision B) | reconcile notes | sensor views: stern cones clear in all three poses (was 2.8 mm3) | none |
+| C-56 | STEP writer merges identical point, direction and vector entities after rounding (lossless) | PROVE-CAD F-3 (stand-and-tall file 5.04 MB, limit 5 MB) | `mech_cad.diff` (core.py, params `step.merge_identical_points`) | 5,044,564 -> 4,314,619 bytes on the same file, re-import 260 of 260 solids, volumes and centroids identical; rebuilt: sit 4.15, stand-and-tall 4.32, Wade 3.31 MB | none. No check was changed |
+| C-57 | Wade model: 9 mm holes in pelvis deck and shroud, two 10 mm holes in the gait board, hip roll servos 1.5 mm outboard (spec position y +/-52.0), a notch in each foot's inner edge to y +/-13 at the front screws (not the whole edge: the foot width and tip figures stay) | PROVE-CAD F-4 | reconcile, F-4 ops; `mech_cad.diff` (wade.py, params `wade.keel_access`) | wade_keel.py PASS, 4 of 4 screws clear (was 4 blocked) | Envelope model only |
+| C-58 | Slope mode holds only SIT or STAND: TALL is refused from 2 deg, and a robot in TALL is lowered to STAND (0.66 s) | PROVE-SIM F1 (finding D3 not closed: tall slid at 9.0 / 11.5 / 13.25 deg against the standing 9.25 / 12 / 14) | reconcile, `slope_mode.rule`, `poses_allowed` (new) | lowmu_tilt re-run: sit/stand first failure 9.25 / 12 / 14 = spec, factor 2.00; new safety row: tall holds to 8.75 deg at friction 0.3 >= the 7 deg stop-and-sit slope; make_report 0 unlisted, the 4 held-slope known_conflicts entries removed; pytest 39 passed, 2 xfailed | No hardware. Tall is not available on slopes of 2 deg or more |
+| C-59 | Slope basis text re-derived by derive_dyn.py: tall "slides at 13.25 / 11.5 / 9 (holds at 13 / 11.25 / 8.75)" read from the result file | PROVE-SIM F2 (the typed "13.0 / 11.25 / 9.0" mixed holds and slides) | reconcile, derived | derive_dyn output = spec (70 of 70) | none |
+| C-60 | Derived values after +7 g: roll-up 2372 -> 2379 g, design 2515 -> 2522 g, Glide 1300 -> 1307, chassis link 688 -> 695, CoM sitting (13.5, -0.1, 79.8), standing (6.3, -0.1, 88.8), pitch-over 5.93 m/s2, inboard 53.7 mm, fall energy 18.5 -> 18.6 J; sim re-run: brake margin at 1.99/2 deg (cap) 2.35 -> 2.325 and 2.611 -> 2.583, knock impact 8.14 -> 8.12 N | Derived | reconcile, derived (derive.py, derive_dyn.py, budgets.py) | budgets PASS, 4 WARN | none |
+| C-61 | `tools/merge_master.py`: the string sync no longer writes a new text twice when the old text is part of it | Found here: the candidate MASTER_SPEC had 4 doubled passages (bow sensor note, slope rule, terrain line, an open-items line) | tool | MASTER_SPEC rebuilt; budgets prose checks PASS | none |
 
 ## Conflicts and how each was resolved
 
@@ -194,6 +212,7 @@ None of these packages was edited.
 | Arc limiter: yaw <= 30 deg/s and faster wheel <= the forward cap whenever v and yaw are both non-zero | `wheels.arc_rule` |
 | Slope-mode state on R24 with hysteresis (2.0 deg / 200 ms on, 1.5 deg / 500 ms off): cap 0.12 m/s, spin 30 deg/s, brake 1.8 m/s2 on every path, no boost | `wheels.slope_mode`, `wheels.brake_rule` |
 | Refuse WHEEL_MOVE and WHEEL_VELOCITY in TALL | `wheels.travel_poses` |
+| In slope mode refuse TALL (ERR_POSTURE) and lower a robot that is in TALL to STAND (reconcile lane, C-58) | `wheels.slope_mode.poses_allowed` |
 | Knock: torque cap 0.40 N-m from 25 mm above the estimate; N1 contact detection from load or position error; press 3 deg past measured contact | `knock.profile` |
 | No-allowance back-off compiled off until the bench gate is recorded | `wheels.reverse_rule.reflex_backoff_without_allowance` |
 | Neck envelope N1 -46, N1 + N2 106; tuck N1 -38 | `neck_head_keepout`, `expressive_poses_deg.tuck` |
@@ -221,8 +240,7 @@ None of these packages was edited.
 ## What I did not do
 
 - I ran no CAD, drawing or simulation proofs. Two other engineers do that next on this candidate (APPLY.md steps 2 to 4).
-- The side outrigger brackets are not drawn. Their width (204 mm) and mass (3 g brackets, 2 g leads) are estimates.
-- The fender sight window for the bow sensors is not drawn.
+- (Merge lane, later closed by the reconcile lane, C-53 and C-54:) the side outrigger brackets and the fender sight window were not drawn.
 - `torque_checks.wheels` (weight 24.57 N and the step table) still uses 2505 g. The mass rose 0.4%; budgets.py passes them within its tolerance. I did not recompute them.
 - The power table does not include the two extra cliff sensors. They draw a few milliamps, and the runtime is unchanged by budgets.py (idle 6.23 h against 6.2 stated).
 - I did not change `cliff_sensors_x4`'s name (R-18).

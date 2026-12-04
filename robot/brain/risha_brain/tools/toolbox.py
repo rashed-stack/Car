@@ -67,6 +67,9 @@ class ToolBox:
         self.names = TOOL_NAMES
         self.calls = 0
         self.clip_allowed = None        # optional: callable(skill folder) -> bool (product mode, review B18)
+        # optional: callable(skill folder name) -> that listed skill's own folder, or None (review I-7: the app
+        # has several skills folders, and a clip is found in its own skill's folder, not only under skills_dir)
+        self.clip_root = None
 
     # --------------------------------------------------------------- entry
 
@@ -270,11 +273,18 @@ class ToolBox:
         return ToolResult(f"Could not knock{done}: {r.reason}.", True, data={"code": r.code})
 
     async def _play(self, a, notes) -> ToolResult:
+        root = self.skills_dir
+        rel = Path(str(a["clip"]))
+        if self.clip_root is not None and rel.parts and not rel.is_absolute() and ".." not in rel.parts:
+            own = self.clip_root(rel.parts[0])
+            if own is None:
+                return ToolResult(f"Refused: no listed skill has the folder {rel.parts[0]!r}.", True)
+            root = Path(own).parent
         try:
-            clip = self.gestures.load_clip(a["clip"], self.skills_dir)
+            clip = self.gestures.load_clip(a["clip"], root)
         except ClipError as e:
             return ToolResult(f"Refused: {e}.", True)
-        folder = self.skills_dir / Path(a["clip"]).parts[0]
+        folder = root / rel.parts[0]
         if self.clip_allowed is not None and not self.clip_allowed(folder):
             return ToolResult("Refused: that skill is not approved by the owner.", True)
         r = await self.gestures.play_clip(clip)

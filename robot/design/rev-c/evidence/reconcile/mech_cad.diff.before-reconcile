@@ -1,0 +1,1007 @@
+diff -ruN -x out -x __pycache__ -x '*.md' -x render a/cad/cliff.py b/cad/cliff.py
+--- a/cad/cliff.py	1970-01-01 00:00:00.000000000 +0000
++++ b/cad/cliff.py	2026-12-04 00:01:46.209207848 +0000
+@@ -0,0 +1,156 @@
++"""Revision C (mech lane): cliff-sensor position study near the drive wheels.
++
++    python cliff.py            (after build.py; writes out/cliff-study.json)
++
++Candidate sensor faces on a grid on the left side of the chassis (the right side mirrors it). Each sensor looks straight
++down in the chassis frame (as the spec's bow and stern sensors do), so in the standing and tall poses its view tilts
++with the hull. A candidate counts as having a clear view when a cone of half-angle CONE_DEG round its axis, from 0.5 mm
++below the face to the floor, meets no modelled part in that pose (overlap volume over BLOCK_MM3) - every part is posed
++with out/poses.json, wheels and swing arms included.
++Mount height: the lowest point of the fender, tub, bumper or skeg in a 1 x 1 mm column at the candidate (the face sits
++flush in that underside). Where no chassis part is above the point the sensor would need a bracket (face at z 12, level with the fender underside at the bow, assumed) and
++the column is flagged; a point beyond y 88 also widens the body (spec width 176).
++Categories, measured from the drive-wheel contact in the standing pose (lowest points of the posed tyre):
++  behind          dx < -18 and |dy| <= 15
++  outboard        |dx| <= 20 and dy > 15
++  ahead-outboard  dx > 20 and dy >= 8
++A candidate also needs its sensor body (9 x 9 x 4 mm above the face) clear of the wheel and swing arm over the whole
++hip range.
++Assumptions: VL6180X-class sensor, about 25 deg full cone (half-angle 12.5 deg, the datasheet's emitter / collector
++cone); the sensor board and its pocket are not modelled here (cliff_sensors_x4 is left out of the obstacles).
++"""
++from __future__ import annotations
++
++import json
++import math
++import os
++import sys
++
++import numpy as np
++
++sys.argv = sys.argv[:1]
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import check as C  # noqa: E402
++import manifold3d as m3  # noqa: E402
++from risha_cad import export, kin  # noqa: E402
++
++CONE_DEG = 12.5
++BLOCK_MM3 = 0.05
++HOSTS = ("fender_left", "glide_tub", "bow_skirt_bumper", "stern_skeg")
++
++
++def main():
++    rows = json.load(open(os.path.join(C.OUT, "parts.json")))["parts"]
++    poses = json.load(open(os.path.join(C.OUT, "poses.json")))
++    meshes = export.load_mesh_cache(os.path.join(C.TMP, "meshes.npz"))
++    by = {r["name"]: r for r in rows}
++    mf = {r["name"]: C.union([C.to_manifold(meshes[b["mesh_key"]]) for b in r["bodies"]]) for r in rows
++          if r["name"] != "cliff_sensors_x4" and r["kind"] not in ("visual",)}
++    hostU = C.union([mf[h] for h in HOSTS])
++    out = {"generated_by": "cad/cliff.py", "cone_half_angle_deg": CONE_DEG, "block_mm3": BLOCK_MM3, "poses": {}, "candidates": []}
++    LTs = {p: {k: np.array(v, float) for k, v in poses[p]["link_transforms"].items()} for p in ("sit", "stand", "tall")}
++    posed = {}
++    for p, LT in LTs.items():
++        posed[p] = {}
++        for n, m in mf.items():
++            T = LT.get(by[n]["link"], np.eye(4))
++            mm = C.moved(m, T)
++            lo, hi = C.bounds(mm)
++            posed[p][n] = (mm, lo, hi)
++        V = np.vstack([meshes[b["mesh_key"]].vertices for b in by["hub_motor_left"]["bodies"]])
++        T = LT.get(by["hub_motor_left"]["link"], np.eye(4))
++        W = V @ T[:3, :3].T + T[:3, 3]
++        zl = W[:, 2].min()
++        pt = W[W[:, 2] < zl + 0.3]
++        out["poses"][p] = {"wheel_contact_left_mm": [round(float(pt[:, 0].mean()), 1), round(float(pt[:, 1].mean()), 1), round(float(zl), 2)],
++                           "chassis_pitch_deg": round(math.degrees(math.atan2(-LT["chassis"][2, 0], LT["chassis"][0, 0])), 2) if "chassis" in LT else 0.0}
++    wc = out["poses"]["stand"]["wheel_contact_left_mm"]
++    t = math.tan(math.radians(CONE_DEG))
++
++    def cone_world(p, s):
++        LT = LTs[p]
++        T = LT.get("chassis", np.eye(4))
++        sw = T[:3, :3] @ s + T[:3, 3]
++        ax = T[:3, :3] @ np.array([0, 0, -1.0])
++        L = (sw[2] - 0.5) / max(-ax[2], 1e-6) + 2.0
++        c = m3.Manifold.cylinder(L, 0.3, 0.3 + L * t, 32)            # along +z from 0 to L
++        R = np.diag([1.0, -1.0, -1.0])                                # turn it to point down (-z) in the chassis frame
++        M = np.eye(4)
++        M[:3, :3] = T[:3, :3] @ R
++        M[:3, 3] = T[:3, :3] @ (s + np.array([0, 0, -0.5])) + T[:3, 3]
++        return C.moved(c, M), sw
++
++    # sensor body: a 9 x 9 x 4 mm board-and-holder block above the face; it must stay clear of the wheel and swing arm
++    # over the whole hip range (chassis frame) - chassis parts are its host, so they are not obstacles to it
++    from risha_cad.core import joint
++    hr = joint("HL")["range_deg"]
++    sweep = []
++    for a in np.arange(hr[0], hr[1] + 0.01, 1.0):
++        T = kin.link_transforms({"HL": float(a)})
++        sweep.append(C.moved(mf["hub_motor_left"], T["hub_motor_left"]))
++        sweep.append(C.moved(mf["swing_arm_left"], T["swing_arm_left"]))
++    sweepU = C.union(sweep)
++    out["sensor_body_mm"] = [9, 9, 4]
++    out["hip_range_deg"] = hr
++    for x in np.arange(-10, 121, 2.5):
++        for y in np.arange(56, 101, 4.0):
++            col = hostU ^ m3.Manifold.cube([1.0, 1.0, 46.0]).translate([x - 0.5, y - 0.5, -1.0])
++            if not col.is_empty() and col.volume() > 1e-3:
++                z, mount = round(float(C.bounds(col)[0][2]), 1), "flush in chassis underside"
++            else:
++                z, mount = 12.0, "needs a pod or bracket (no chassis part above)"
++            s = np.array([x, y, z])
++            body = m3.Manifold.cube([9.0, 9.0, 4.0]).translate([x - 4.5, y - 4.5, z])
++            bw = float((body ^ sweepU).volume())
++            res = {"chassis_xyz_mm": [float(x), float(y), round(z, 1)], "mount": mount, "widens_body": bool(y + 4.5 > 88.0),
++                   "body_hits_wheel_or_arm_over_hip_range_mm3": round(bw, 2)}
++            for p in ("sit", "stand", "tall"):
++                cone, sw = cone_world(p, s)
++                clo, chi = C.bounds(cone)
++                hits = {}
++                for n, (m, lo, hi) in posed[p].items():
++                    if np.any(hi < clo) or np.any(lo > chi):
++                        continue
++                    v = float((cone ^ m).volume())
++                    if v > BLOCK_MM3:
++                        hits[n] = round(v, 2)
++                pc = out["poses"][p]["wheel_contact_left_mm"]
++                res[p] = {"world_xyz_mm": [round(float(v), 1) for v in sw], "height_above_floor_mm": round(float(sw[2]), 1),
++                          "dx_from_wheel_contact_mm": round(float(sw[0] - pc[0]), 1), "dy_outboard_of_wheel_contact_mm": round(float(sw[1] - pc[1]), 1),
++                          "clear": not hits, "blocked_by": hits}
++            dx, dy = res["stand"]["dx_from_wheel_contact_mm"], res["stand"]["dy_outboard_of_wheel_contact_mm"]
++            cat = "behind" if dx < -18 and abs(dy) <= 15 else "outboard" if abs(dx) <= 20 and dy > 15 else "ahead-outboard" if dx > 20 and dy >= 8 else None
++            res["category"] = cat
++            out["candidates"].append(res)
++    best = {}
++    for cat in ("behind", "outboard", "ahead-outboard"):
++        ok = [c for c in out["candidates"] if c["category"] == cat and c["stand"]["clear"] and c["tall"]["clear"] and c["body_hits_wheel_or_arm_over_hip_range_mm3"] <= BLOCK_MM3]
++        flush = [c for c in ok if c["mount"].startswith("flush") and not c["widens_body"]]
++        pick = lambda L: min(L, key=lambda c: math.hypot(c["stand"]["dx_from_wheel_contact_mm"], c["stand"]["dy_outboard_of_wheel_contact_mm"])) if L else None
++        best[cat] = {"clear_candidates": len(ok), "clear_flush_inside_body": len(flush), "closest_clear": pick(ok), "closest_clear_flush_inside_body": pick(flush),
++                     "x_range_clear_flush": [min(c["chassis_xyz_mm"][0] for c in flush), max(c["chassis_xyz_mm"][0] for c in flush)] if flush else None,
++                     "y_range_clear_flush": [min(c["chassis_xyz_mm"][1] for c in flush), max(c["chassis_xyz_mm"][1] for c in flush)] if flush else None}
++    out["best"] = best
++    json.dump(out, open(os.path.join(C.OUT, "cliff-study.json"), "w"), indent=1)
++    print("wheel contact (left):", {p: out["poses"][p] for p in out["poses"]})
++    for cat, b in best.items():
++        print("%-15s clear in stand+tall, body clear of the wheel sweep: %3d (flush, inside the body: %3d)" % (cat, b["clear_candidates"], b["clear_flush_inside_body"]))
++        for lab in ("closest_clear_flush_inside_body", "closest_clear"):
++            c = b[lab]
++            if c:
++                print("   %-32s chassis %s %s; stand h %.1f dx %+.1f dy %+.1f; tall h %.1f dx %+.1f dy %+.1f; sit clear %s" % (
++                    lab, c["chassis_xyz_mm"], c["mount"], c["stand"]["height_above_floor_mm"], c["stand"]["dx_from_wheel_contact_mm"], c["stand"]["dy_outboard_of_wheel_contact_mm"],
++                    c["tall"]["height_above_floor_mm"], c["tall"]["dx_from_wheel_contact_mm"], c["tall"]["dy_outboard_of_wheel_contact_mm"], c["sit"]["clear"]))
++    # the spec's bow sensor as placed (z 24, inside the fender), for reference
++    sb = np.array([100.0, 84.0, 24.0])
++    ref = {}
++    for p in ("sit", "stand", "tall"):
++        cone, sw = cone_world(p, sb)
++        ref[p] = {n: round(float((cone ^ m).volume()), 1) for n, (m, lo, hi) in posed[p].items() if float((cone ^ m).volume()) > BLOCK_MM3}
++    out["spec_bow_sensor_view_blocked_by"] = ref
++    print("spec bow sensor (100, 84, 24): view cone blocked by", ref)
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff -ruN -x out -x __pycache__ -x '*.md' -x render a/cad/keepout.py b/cad/keepout.py
+--- a/cad/keepout.py	2026-12-03 21:47:01.613587182 +0000
++++ b/cad/keepout.py	2026-12-03 23:24:26.476375620 +0000
+@@ -107,7 +107,17 @@
+                   open(os.path.join(C.OUT, "keepout-map.json"), "w"), indent=1)
+         return 0
+     # check mode: the envelope from the spec (safety_limits.neck_head_keepout)
+-    E = KO["envelope_deg"]
++    E = dict(KO["envelope_deg"])
++    # Revision C (mech lane): KO_MARGIN=m widens every limit of the envelope by m degrees (a stricter test: the
++    # envelope must be free m degrees beyond each of its limits). Results go to out/keepout-margin-<part>.json.
++    KM = float(os.environ.get("KO_MARGIN", "0") or 0)
++    if KM:
++        for k in ("N1", "N2", "H2"):
++            E[k] = [E[k][0] - KM, E[k][1] + KM]
++        for k in ("H1", "H3"):
++            E[k] = [-(abs(E[k][1]) + KM), abs(E[k][1]) + KM]
++        E["N1_plus_N2_max"] = E["N1_plus_N2_max"] + KM
++        E["H2_max_base"] = E["H2_max_base"] + KM
+     step = KO.get("check_step_deg", {"N1": 10.0, "N2": 5.0})
+     part = os.environ.get("KO_PART", "0/1")
+     pi_, pn = (int(x) for x in part.split("/"))
+@@ -153,7 +163,7 @@
+     for f in fails[:40]:
+         print("  BLOCKED", f, flush=True)
+     paths = {}
+-    if pi_ == 0:
++    if pi_ == 0 and not KM:
+         # named poses and listed extra frames: inside the envelope or not; straight joint-space path from neutral, 20 steps
+         neutral = {"N1": SPEC["expressive_poses_deg"]["neutral"]["N1"], "N2": SPEC["expressive_poses_deg"]["neutral"]["N2"], "H1": 0.0, "H2": 0.0, "H3": 0.0}
+         targets = {k: v for k, v in SPEC["expressive_poses_deg"].items() if not k.startswith("_")}
+@@ -174,7 +184,9 @@
+                note="Sampled: N1 every %g deg, N2 every %g deg, plus the sloping edge every 5 deg; %d head settings per cell (H1 7 values, H3 3, H2 at "
+                     "its minimum, 0 and the coupled maximum); tail at both clamp ends against the head. Samples cannot prove the space between them is "
+                     "free" % (step["N1"], step["N2"], len(heads)))
+-    json.dump(res, open(os.path.join(C.OUT, "keepout-check-%d.json" % pi_), "w"), indent=1)
++    if KM:
++        res["margin_deg"] = KM
++    json.dump(res, open(os.path.join(C.OUT, ("keepout-margin-%d.json" if KM else "keepout-check-%d.json") % pi_), "w"), indent=1)
+     ok = not fails and all(p["inside_envelope"] is False or p["path_from_neutral_free"] for p in paths.values())
+     print("keepout check part %s: %s (%d s)" % (part, "PASS" if ok else "FAIL", time.time() - t0))
+     return 0 if ok else 1
+diff -ruN -x out -x __pycache__ -x '*.md' -x render a/cad/margin.py b/cad/margin.py
+--- a/cad/margin.py	1970-01-01 00:00:00.000000000 +0000
++++ b/cad/margin.py	2026-12-03 23:48:14.006442654 +0000
+@@ -0,0 +1,170 @@
++"""Revision C (mech lane): joint-limit margin check.
++
++    python margin.py [margin_deg]      (after build.py; default margin 2 deg; writes out/margin-check.json)
++
++Asks whether the model stays free of contact a stated margin BEYOND each limit, using exactly the collision groups
++and the contact rule of check.py / expressive.py / keepout.py (over 0.5 mm3 and over 0.1 mm mean depth):
++
++A. Head joints: the head sweep of check.py (neck top, H2 servo, wrist bracket and head cradle against the head shell,
++   the H3 servo and the head contents) on a grid that runs from (range low - margin) to (range high + margin) for
++   H1 (7 values), H2 (every 1 deg) and H3 (5 values), plus a 1-D H2 sweep every 0.5 deg with H1 and H3 at zero.
++B. N1 alone and N2 alone, each over (range - margin, range + margin) every 2.5 deg, with check.py's pairs.
++C. Every named expressive pose, each listed joint moved by -margin and +margin in turn (one joint at a time), with the
++   collision pairs of expressive.py. The controller clamp and the ground test are not applied to these perturbed
++   poses (a pose at a clamp limit is by definition outside it once moved); the knock pose's bill tip is allowed to
++   reach 2 mm below the surface it touches.
++The neck-and-head envelope (safety_limits.neck_head_keepout) is checked with margin by `KO_MARGIN=2 python keepout.py check`.
++Sampled, mesh-based: samples cannot prove the space between them is free.
++"""
++from __future__ import annotations
++
++import json
++import os
++import sys
++import time
++
++import numpy as np
++
++MARGIN = float(sys.argv[1]) if len(sys.argv) > 1 else 2.0
++sys.argv = sys.argv[:1]
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import check as C  # noqa: E402
++import keepout as K  # noqa: E402
++from risha_cad import export, kin  # noqa: E402
++from risha_cad.core import SPEC, joint  # noqa: E402
++
++
++def main():
++    t0 = time.time()
++    table = json.load(open(os.path.join(C.OUT, "parts.json")))
++    meshes = export.load_mesh_cache(os.path.join(C.TMP, "meshes.npz"))
++    pm = {r["name"]: C.union([C.to_manifold(meshes[b["mesh_key"]]) for b in r["bodies"]]) for r in table["parts"]}
++    G = K.load()
++    grp = lambda names: C.union([pm[n] for n in names])
++    UPPER = grp(["neck_upper_link", "servo_H1_head_yaw"])
++    movers = {"upper link and H1 servo": (UPPER, "neck_upper"), "H2 servo": (pm["servo_H2_head_pitch"], "wrist"),
++              "wrist bracket": (pm["wrist_bracket"], "wrist"), "head cradle": (pm["head_cradle"], "head_cradle")}
++    head_groups = {
++        "head shell": grp(["head_shell_upper", "head_shell_lower"]),
++        "speaker chamber and driver": grp(["head_frame_speaker_chamber", "speaker_driver"]),
++        "H3 servo": pm["servo_H3_head_roll"],
++        "eye modules": grp(["eye_module_left", "eye_module_right"]),
++        "head boards": grp(["mic_array", "amplifier", "usb_hub_head", "camera_module", "crest_lever_assembly", "camera_bridge_board"]),
++    }
++    skip = {("head cradle", "H3 servo")}
++
++    def head_hits(h1, h2, h3):
++        T = kin.link_transforms(dict(H1=h1, H2=h2, H3=h3))
++        mv = {k: C.moved(m, T[lk]) for k, (m, lk) in movers.items()}
++        out = {}
++        for gname, g in head_groups.items():
++            gg = C.moved(g, T["head"])
++            for mname, m in mv.items():
++                if (mname, gname) in skip:
++                    continue
++                v, t, _ = C.contact(m, gg)
++                if v > C.CONTACT_MM3 and t > C.CONTACT_THICK_MM:
++                    out["%s / %s" % (mname, gname)] = round(v, 1)
++        for a_, b_ in (("head cradle", "upper link and H1 servo"), ("head cradle", "wrist bracket")):
++            v = C.touching(mv[a_], mv[b_])
++            if v:
++                out["%s / %s" % (a_, b_)] = round(v, 1)
++        return out
++
++    res = {"generated_by": "cad/margin.py", "margin_deg": MARGIN, "contact_rule": {"volume_mm3": C.CONTACT_MM3, "mean_thickness_mm": C.CONTACT_THICK_MM}}
++    R = {k: joint(k)["range_deg"] for k in ("N1", "N2", "H1", "H2", "H3")}
++    # A1: 1-D H2 every 0.5 deg, from range - 6 to range + 6 so the free span is visible
++    lo, hi = R["H2"]
++    line = []
++    for a in np.arange(lo - MARGIN - 4, hi + MARGIN + 4 + 1e-6, 0.5):
++        h = head_hits(0.0, float(a), 0.0)
++        line.append({"deg": round(float(a), 2), "hits": h})
++    free = [q["deg"] for q in line if not q["hits"]]
++    a = b = 0.0
++    while round(a - 0.5, 2) in free:
++        a = round(a - 0.5, 2)
++    while round(b + 0.5, 2) in free:
++        b = round(b + 0.5, 2)
++    res["H2_1d"] = {"samples": line, "free_span_through_zero_deg": [a, b], "range_deg": [lo, hi],
++                    "margin_low_deg": round(lo - a, 2), "margin_high_deg": round(b - hi, 2)}
++    print("H2 alone: free %s of range %s -> margin %.1f below, %.1f above" % ([a, b], [lo, hi], lo - a, b - hi), flush=True)
++    # A2: grid over the ranges extended by the margin
++    h1s = sorted(set(np.round(np.linspace(R["H1"][0] - MARGIN, R["H1"][1] + MARGIN, 7), 2).tolist() + [0.0]))
++    h2s = sorted(set(np.round(np.arange(R["H2"][0] - MARGIN, R["H2"][1] + MARGIN + 1e-6, 1.0), 2).tolist() + [R["H2"][1] + MARGIN]))
++    h3s = sorted(set(np.round(np.linspace(R["H3"][0] - MARGIN, R["H3"][1] + MARGIN, 5), 2).tolist()))
++    grid_bad, n = [], 0
++    for h1 in h1s:
++        for h3 in h3s:
++            for h2 in h2s:
++                n += 1
++                h = head_hits(h1, h2, h3)
++                if h:
++                    grid_bad.append({"H1": h1, "H2": h2, "H3": h3, "hits": h})
++        print("  head grid H1 %+.0f done, %d blocked so far" % (h1, len(grid_bad)), flush=True)
++    res["head_grid"] = {"H1": h1s, "H2": h2s, "H3": h3s, "samples": n, "blocked": grid_bad}
++    from collections import Counter
++    cnt = Counter(k for q in grid_bad for k in q["hits"])
++    res["head_grid"]["blockers"] = dict(cnt)
++    print("head grid (ranges + %.0f deg): %d of %d blocked; by %s" % (MARGIN, len(grid_bad), n, dict(cnt)), flush=True)
++    for q in grid_bad[:12]:
++        print("    ", q, flush=True)
++    # B: N1 and N2 alone, range +/- margin
++    LOWER = grp(["neck_lower_link", "servo_N2_neck_elbow"])
++    WRIST = grp(["servo_H2_head_pitch", "wrist_bracket"])
++    torso_inside = [r["name"] for r in table["parts"] if r["link"] == "torso" and r["kind"] not in ("soft", "visual") and r["name"] != "servo_N1_neck_base"]
++    nb = {"N1": [], "N2": []}
++    for ang in np.arange(R["N1"][0] - MARGIN, R["N1"][1] + MARGIN + 1e-6, 2.5):
++        T = kin.link_transforms(dict(N1=float(ang)))
++        low = C.moved(LOWER, T["neck_lower"])
++        h = {nm: round(v, 1) for nm in torso_inside for v in [C.touching(low, pm[nm])] if v}
++        if h:
++            nb["N1"].append({"deg": float(ang), "hits": h})
++    for ang in np.arange(R["N2"][0] - MARGIN, R["N2"][1] + MARGIN + 1e-6, 2.5):
++        T = kin.link_transforms(dict(N2=float(ang)))
++        h = {}
++        for an, bn in (("servo_H1_head_yaw", "servo_N2_neck_elbow"), ("servo_H1_head_yaw", "neck_lower_link"), ("neck_upper_link", "neck_lower_link")):
++            v = C.touching(C.moved(pm[an], T["neck_upper"]), C.moved(pm[bn], T["neck_lower"]))
++            if v:
++                h["%s / %s" % (an, bn)] = round(v, 1)
++        v = C.touching(C.moved(WRIST, T["wrist"]), C.moved(LOWER, T["neck_lower"]))
++        if v:
++            h["wrist / lower link"] = round(v, 1)
++        if h:
++            nb["N2"].append({"deg": float(ang), "hits": h})
++    res["neck_single_joint"] = {"N1_range": R["N1"], "N2_range": R["N2"], "blocked": nb}
++    print("N1 alone over range +/- %.0f: %d blocked; N2: %d blocked" % (MARGIN, len(nb["N1"]), len(nb["N2"])), flush=True)
++    # C: named poses, each joint +/- margin
++    poses = {k: v for k, v in SPEC["expressive_poses_deg"].items() if not k.startswith("_")}
++    pres = {}
++    for name, P in poses.items():
++        q0 = {k: float(v) for k, v in P.items() if k in ("N1", "N2", "H1", "H2", "H3")}
++        base = {"N1": kin.REFERENCE["N1"], "N2": kin.REFERENCE["N2"], "H1": 0.0, "H2": 0.0, "H3": 0.0}
++        base.update(q0)
++        bad = []
++        for jn in q0:
++            for d in (-MARGIN, MARGIN):
++                q = dict(base)
++                q[jn] = q[jn] + d
++                h = K.hits(G, q, allow_tip_ground=True)
++                h.pop("ground", None)
++                if h:
++                    bad.append({"joint": jn, "delta": d, "hits": h})
++        pres[name] = {"joints": q0, "perturbed": 2 * len(q0), "blocked": bad}
++        print("  pose %-18s %d perturbations, %d blocked %s" % (name, 2 * len(q0), len(bad), bad[:2] if bad else ""), flush=True)
++    res["poses"] = pres
++    nbad = sum(len(v["blocked"]) for v in pres.values())
++    res["summary"] = {"H2_free_span": [a, b], "H2_margin_low": round(lo - a, 2), "H2_margin_high": round(b - hi, 2),
++                      "head_grid_blocked": len(grid_bad), "head_grid_samples": n, "N1_blocked": len(nb["N1"]), "N2_blocked": len(nb["N2"]),
++                      "pose_perturbations_blocked": nbad, "pose_perturbations": sum(v["perturbed"] for v in pres.values()),
++                      "seconds": round(time.time() - t0)}
++    ok = (lo - a >= MARGIN and b - hi >= MARGIN and not grid_bad and not nb["N1"] and not nb["N2"] and nbad == 0)
++    res["pass"] = bool(ok)
++    json.dump(res, open(os.path.join(C.OUT, "margin-check.json"), "w"), indent=1)
++    t1 = time.time() - t0
++    print("seconds", round(t1))
++    print("margin check (%.0f deg): %s  %s" % (MARGIN, "PASS" if ok else "FAIL", json.dumps(res["summary"])))
++    return 0 if ok else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff -ruN -x out -x __pycache__ -x '*.md' -x render a/cad/params.json b/cad/params.json
+--- a/cad/params.json	2026-12-03 21:47:01.615617704 +0000
++++ b/cad/params.json	2026-12-04 00:02:59.905209153 +0000
+@@ -241,7 +241,7 @@
+       -15,
+       15
+     ],
+-    "neck_opening_radius": 25.0,
++    "neck_opening_radius": 26.5,
+     "grille_holes_d": 3.0,
+     "grille_pitch": 5.2,
+     "mic_port_d": 2.0,
+@@ -251,7 +251,10 @@
+     "section_exponent": 2.4,
+     "_egg_note": "Cross-sections of the egg are superellipses with this exponent (2 = true ellipse). 2.4 keeps the 120 x 98 x 84 extents and gives the crown slightly more room for the microphone board.",
+     "turret_trim_clearance": 0.5,
+-    "_turret_trim_note": "Review fix M2/M3: the inward ends of the eye turrets are trimmed around the H3 servo box and the microphone board disc (spec boxes) with this clearance. Only the turrets are trimmed; the crown wall and crest pocket wall are not."
++    "_turret_trim_note": "Review fix M2/M3: the inward ends of the eye turrets are trimmed around the H3 servo box and the microphone board disc (spec boxes) with this clearance. Only the turrets are trimmed; the crown wall and crest pocket wall are not.",
++    "neck_opening_margin_deg": 2.0,
++    "_revc_opening_note": "Revision C (mech lane): the neck opening in the lower shell and the speaker chamber's neck keep-out are cut for the H2 and H3 ranges plus this margin, with five roll samples, so the neck top clears them 2 degrees beyond every head-joint limit.",
++    "neck_opening_on_h1_axis": true
+   },
+   "crest": {
+     "_about": "Blade 44 long measured pivot to tip, 5 thick, 20 tall at the root tapering to the tip. The blade's upper edge is straight; the fin hangs below it and sinks into a pocket in the head when flat. The mounting angle is solved so the highest point is at spec z = 300 at the 65 degree detent (see SPEC_ISSUES.md).",
+@@ -285,7 +288,12 @@
+     "sleeve_radius_y": 26.0,
+     "lower_top_radius": 15.5,
+     "wrist_plate_front_x": 41.5,
+-    "_wrist_note": "Review fix M2: the wrist bracket's horn plate ends at this x (the H2 servo runs to x 46.5) and the front cheek is gone, so the bracket clears the H3 output boss over the H2 range."
++    "_wrist_note": "Review fix M2: the wrist bracket's horn plate ends at this x (the H2 servo runs to x 46.5) and the front cheek is gone, so the bracket clears the H3 output boss over the H2 range.",
++    "upper_rear_wall": 1.2,
++    "upper_top_front_chamfer": 3.0,
++    "_revc_note": "Revision C (mech lane): upper_rear_wall makes the upper link's rear wall an upright 1.2 mm plate behind the H1 servo pocket, stopping upper_rear_wall_top_below_servo_top mm below the servo top (the old wedge above it, under 0.8 mm thick, is removed), and removes the 0.3 mm wedge under the pocket floor (walls under 0.8 mm); upper_top_front_chamfer is a 45 degree chamfer on the link's top front edge so it clears the H3 servo 2 degrees beyond the H2 and H3 limits.",
++    "upper_rear_wall_top_below_servo_top": 6.0,
++    "upper_ear_overlap": 1.0
+   },
+   "glide": {
+     "arm_recess_y": 49.8,
+@@ -338,7 +346,26 @@
+     "keel_access_hole_d": 9.0,
+     "fender_min_wall": 1.8,
+     "sensor_pocket_clearance": 0.2,
+-    "_fender_note": "Review fix M7: the fender arch keeps fender_min_wall of material over the wheel sweep (measured walls then 1.6 mm or more over 95% of the area); the old arch left 0.9 to 1.5 mm."
++    "_fender_note": "Review fix M7: the fender arch keeps fender_min_wall of material over the wheel sweep (measured walls then 1.6 mm or more over 95% of the area); the old arch left 0.9 to 1.5 mm.",
++    "hatch_edge_fix": true,
++    "_revc_hatch_note": "Revision C (mech lane): the battery hatch's lower edge is trimmed square to the sloping bilge and the coin hole is cut right through the wall (both left walls under 0.8 mm).",
++    "cliff_trial_pair": {
++      "position_mm": [
++        102.5,
++        80,
++        12
++      ],
++      "pod_x": [
++        96.0,
++        107.5
++      ],
++      "pod_y": [
++        74.5,
++        85.5
++      ],
++      "pod_top_z": 19.0
++    },
++    "_cliff_trial_note": "Revision C (mech lane) trial fit, from cad/cliff.py: a sensor face at (102.5, +/-80, 12) in a pod on each fender nose sees the floor sitting, standing and tall and stays clear of the wheel over the hip range. Set to null to build without it. Not in the spec."
+   },
+   "keel": {
+     "m4_tap_drill": 3.3,
+@@ -903,91 +930,7 @@
+   },
+   "known_spec_conflicts": {
+     "_about": "Overlaps that come from spec positions or sizes and cannot be fixed inside the CAD package. check.py reports each as a WARN with its proposal id; the proposals are in review/body/SPEC_CHANGES_PROPOSED.md. 'outside:<shell>' means the part reaches through that shell's outer surface; 'keel_screw' means the part blocks a keel-screw driver column.",
+-    "items": [
+-      {
+-        "a": "servo_HL_hip_left",
+-        "b": "keel_screw",
+-        "proposal": "M1",
+-        "note": "the front keel screws at (+40, +/-25) are directly above the hip servo bodies (spec positions); no driver or screw head fits"
+-      },
+-      {
+-        "a": "servo_HR_hip_right",
+-        "b": "keel_screw",
+-        "proposal": "M1",
+-        "note": "as above, right side"
+-      },
+-      {
+-        "a": "head_shell_upper",
+-        "b": "mic_array",
+-        "proposal": "M3",
+-        "note": "the 65 mm board at (36, 0, 271) runs into the front crown wall and the crest pocket wall (the eye turrets are trimmed for it)"
+-      },
+-      {
+-        "a": "head_frame_speaker_chamber",
+-        "b": "mic_array",
+-        "proposal": "M3",
+-        "note": "the board's rear edge (x 3.5) runs 0.5 mm into the chamber's front wall (spec boxes)"
+-      },
+-      {
+-        "a": "servo_H3_head_roll",
+-        "b": "head_shell_lower",
+-        "proposal": "M2",
+-        "note": "the front lower corners of the H3 box (x 78, z 229) touch the inside of the chin"
+-      },
+-      {
+-        "a": "torso_shell",
+-        "b": "fan_and_duct",
+-        "proposal": "M4-fan",
+-        "note": "the fan box reaches x -87; the stern wall's inside face is at x -86.2"
+-      },
+-      {
+-        "a": "torso_shell",
+-        "b": "servo_T1_tail",
+-        "proposal": "M4-T1",
+-        "note": "the top corners of the T1 box (z 125) run into the roof of the back near the stern"
+-      },
+-      {
+-        "a": "servo_T1_tail",
+-        "b": "outside:torso",
+-        "proposal": "M4-T1",
+-        "note": "the T1 box's top rear corners reach through the outer surface of the back"
+-      },
+-      {
+-        "a": "glide_tub",
+-        "b": "glide_board",
+-        "proposal": "M4-glide-board",
+-        "note": "the board's front end runs into the swing-arm recess wall and its lower outer edge into the bilge"
+-      },
+-      {
+-        "a": "glide_board",
+-        "b": "outside:hull",
+-        "proposal": "M4-glide-board",
+-        "note": "the board's front end reaches through the hull at the swing-arm recess"
+-      },
+-      {
+-        "a": "torso_shell",
+-        "b": "depth_sensor",
+-        "proposal": "M4-depth",
+-        "note": "the tilted board's top edge runs into the chest wall above the window"
+-      },
+-      {
+-        "a": "depth_sensor",
+-        "b": "outside:torso",
+-        "proposal": "M4-depth",
+-        "note": "the tilted board's top edge reaches through the chest"
+-      },
+-      {
+-        "a": "servo_HL_hip_left",
+-        "b": "outside:hull",
+-        "proposal": "M4-hip",
+-        "note": "the hip servo's lower outer edge pokes 0.7 mm through the bilge round below the swing-arm recess (SPEC_ISSUES 19)"
+-      },
+-      {
+-        "a": "servo_HR_hip_right",
+-        "b": "outside:hull",
+-        "proposal": "M4-hip",
+-        "note": "as above, right side"
+-      }
+-    ]
++    "items": [],
++    "_pruned_rev_c": "Revision C (mech lane): all 14 entries removed because the revision C spec patch moves or resizes the parts: servo_HL_hip_left / keel_screw (M1); servo_HR_hip_right / keel_screw (M1); head_shell_upper / mic_array (M3); head_frame_speaker_chamber / mic_array (M3); servo_H3_head_roll / head_shell_lower (M2); torso_shell / fan_and_duct (M4-fan); torso_shell / servo_T1_tail (M4-T1); servo_T1_tail / outside:torso (M4-T1); glide_tub / glide_board (M4-glide-board); glide_board / outside:hull (M4-glide-board); torso_shell / depth_sensor (M4-depth); depth_sensor / outside:torso (M4-depth); servo_HL_hip_left / outside:hull (M4-hip); servo_HR_hip_right / outside:hull (M4-hip)"
+   }
+ }
+diff -ruN -x out -x __pycache__ -x '*.md' -x render a/cad/risha_cad/body.py b/cad/risha_cad/body.py
+--- a/cad/risha_cad/body.py	2026-12-03 21:47:01.619885614 +0000
++++ b/cad/risha_cad/body.py	2026-12-04 00:02:59.885108960 +0000
+@@ -304,8 +304,38 @@
+     plate = common("battery_hatch", plate_tool, wall)
+     wy = float(W(hx))
+     coin = cyl((hx, wy - t - 0.5, hz), (0, 1, 0), 6.0, t + 1.3)
+-    if plate is not None:
++    _hf = GP.get("hatch_edge_fix", False)
++    if plate is not None and _hf:
++        # Revision C (mech lane, local walls under 0.8 mm): (1) the coin hole is cut right through the curved wall (the
++        # short cutter left a thin skin on the outside); (2) the hatch's lower edge, a horizontal cut through the
++        # sloping bilge, left a knife edge along the inside. It is trimmed square to a 45 degree line through the outer
++        # bottom corner at every station along the hatch.
++        import trimesh as _tm
++        from .export import tessellate as _tess
++        zb = hz - sz / 2 + g
++        hm = _tess(ctx["hull_outer"], 0.1, 0.3)
++        sec = hm.section(plane_origin=[0, 0, zb], plane_normal=[0, 0, 1])
++        segs = [q for q in sec.discrete]
++        xs = np.linspace(hx - sx / 2 - 1.0, hx + sx / 2 + 1.0, 21)
++        wires = []
++        for x in xs:
++            ys = []
++            for q in segs:
++                for a_, b_ in zip(q[:-1], q[1:]):
++                    if (a_[0] - x) * (b_[0] - x) <= 0 and abs(b_[0] - a_[0]) > 1e-9:
++                        ys.append(a_[1] + (b_[1] - a_[1]) * (x - a_[0]) / (b_[0] - a_[0]))
++            ys = [v for v in ys if v > 0]
++            if not ys:
++                raise RuntimeError("hatch trim: no hull section at x %.1f, z %.1f" % (x, zb))
++            yo = float(max(ys))
++            wires.append(polyline_wire([(x, yo + 1.0, zb - 1.0), (x, yo - 30.0, zb - 1.0), (x, yo - 30.0, zb + 30.0)]))
++        trim = loft(wires, ruled=True)
++        plate = cut("battery_hatch", plate, trim, op="square lower edge")
++        coin_hole = cyl((hx, wy - 12.0, hz), (0, 1, 0), 6.0, 16.0)
++        plate = cut("battery_hatch", biggest_solid(plate), coin_hole, op="coin hole")
++    elif plate is not None:
+         plate = cut("battery_hatch", biggest_solid(plate), coin, op="coin hole")
++    if plate is not None:
+         parts.append(Part("battery_hatch", [Body(plate, "Basalt", "hatch", "satin"), Body(coin, "Saffron", "coin-turn fastener", "satin")],
+                           "printed", "chassis", "glide", spec_part="battery_bay_and_hatch", material="PETG", exterior=True, printable=True,
+                           wall_mm=t, notes=["hatch plate 78 x 30 cut from the hull wall; latch and hatch switch not detailed"]))
+@@ -344,6 +374,20 @@
+     s = cut(name, solid, arm_tool, ctx["body"], op="trim to flank and arm sweep")
+     s = biggest_solid(s)
+     s = cut(name, s, *sensor_pockets("cliff_bow"), op="cliff sensor pocket")
++    _ct = GP.get("cliff_trial_pair")
++    if _ct:
++        # Revision C (mech lane) trial fit: a pod on the fender nose carries a downward-looking cliff sensor ahead of and
++        # outboard of the wheel (cad/cliff.py: clear view of the floor sitting, standing and tall); the pod is cut back
++        # for the wheel and arm sweep and the board pocket is open underneath (the sensor face is the pod's underside)
++        cxp, cyp, czp = _ct["position_mm"]
++        (px0, px1), (py0, py1), ztop = _ct["pod_x"], _ct["pod_y"], _ct["pod_top_z"]
++        pod = box(px0, px1, py0, py1, czp, ztop)
++        pod = cut(name, pod, prism_poly_xz(sweep.buffer(0.5, 24), 30.0, 120.0), op="trial pod: wheel sweep")
++        s = fuse(name, s, pod, op="trial cliff pod")
++        c = GP.get("sensor_pocket_clearance", 0.2)
++        sz = spec_part("cliff_sensors_x4")["bbox_mm"]
++        s = cut(name, s, box(cxp - sz[0] / 2 - c, cxp + sz[0] / 2 + c, cyp - sz[1] / 2 - c, cyp + sz[1] / 2 + c, czp - 1.0, czp + sz[2] + c), op="trial cliff pocket")
++        s = biggest_solid(s)
+     ctx["fender_left"] = s
+     out = []
+     for nm, sh in (("fender_left", s), ("fender_right", mirror_y(s))):
+diff -ruN -x out -x __pycache__ -x '*.md' -x render a/cad/risha_cad/core.py b/cad/risha_cad/core.py
+--- a/cad/risha_cad/core.py	2026-12-03 21:50:46.762502088 +0000
++++ b/cad/risha_cad/core.py	2026-12-03 23:40:13.202427482 +0000
+@@ -516,7 +516,7 @@
+     return [(x, y) for x, y in list(p.exterior.coords)[:-1]]
+ 
+ 
+-def swept_rect_polygon(pivot, angles_deg, half_width, s0, s1, zero_dir_deg=90.0, hub_radius=None):
++def swept_rect_polygon(pivot, angles_deg, half_width, s0, s1, zero_dir_deg=90.0, hub_radius=None, offset=0.0):
+     """2D region swept by a rectangle (from s0 to s1 along a direction, half_width
+     either side) turning about pivot.  The direction at angle a is zero_dir_deg - a
+     measured from +x toward +z, so a positive angle leans a vertical bar toward +x
+@@ -529,8 +529,8 @@
+         u = np.array([math.cos(th), math.sin(th)])
+         v = np.array([-u[1], u[0]])
+         p = np.array(pivot, float)
+-        polys.append(Polygon([p + u * s0 - v * half_width, p + u * s1 - v * half_width,
+-                              p + u * s1 + v * half_width, p + u * s0 + v * half_width]))
++        polys.append(Polygon([p + u * s0 + v * (offset - half_width), p + u * s1 + v * (offset - half_width),
++                              p + u * s1 + v * (offset + half_width), p + u * s0 + v * (offset + half_width)]))
+     if hub_radius:
+         polys.append(Point(*pivot).buffer(hub_radius, 32))
+     return unary_union(polys)
+diff -ruN -x out -x __pycache__ -x '*.md' -x render a/cad/risha_cad/duck.py b/cad/risha_cad/duck.py
+--- a/cad/risha_cad/duck.py	2026-12-03 21:47:01.624329635 +0000
++++ b/cad/risha_cad/duck.py	2026-12-03 23:44:02.649655053 +0000
+@@ -184,23 +184,32 @@
+     h2, h3, h1 = joint("H2"), joint("H3"), joint("H1")
+     ax = np.array(h1["axis"], float)
+     zero_dir = math.degrees(math.atan2(-ax[2], -ax[0]))
+-    _m2 = max(abs(v) for v in h2["range_deg"])
++    _mg = HP.get("neck_opening_margin_deg", 0.0)      # revision C (mech lane): cut for the joint ranges plus this margin
++    # revision C (mech lane): centre the swept neck top on the H1 axis, not on the H2 pivot (they are 4 mm apart once
++    # the H2 axis moves aft), so the neck top turned on H1 stays inside the opening and the chamber keep-out
++    _off = 0.0
++    if HP.get("neck_opening_on_h1_axis", False):
++        _u0 = np.array([math.cos(math.radians(zero_dir)), math.sin(math.radians(zero_dir))])
++        _v0 = np.array([-_u0[1], _u0[0]])
++        _off = float(np.dot(np.array([h1["origin_mm"][0] - h2["origin_mm"][0], h1["origin_mm"][2] - h2["origin_mm"][2]]), _v0))
++    _m2 = max(abs(v) for v in h2["range_deg"]) + _mg
+     q0, q1 = -_m2, _m2
+-    poly = swept_rect_polygon((h2["origin_mm"][0], h2["origin_mm"][2]), list(np.arange(q0, q1 + 0.01, 2.5)), HP["neck_opening_radius"], 4.0, 80.0, zero_dir_deg=zero_dir)
++    poly = swept_rect_polygon((h2["origin_mm"][0], h2["origin_mm"][2]), list(np.arange(q0, q1 + 0.01, 2.5)), HP["neck_opening_radius"], 4.0, 80.0, zero_dir_deg=zero_dir, offset=_off)
+     base_tool = prism_poly_xz(poly, -HP["neck_opening_radius"], HP["neck_opening_radius"], tol=0.1)
+-    _m3 = max(abs(v) for v in h3["range_deg"])
++    _m3 = max(abs(v) for v in h3["range_deg"]) + _mg
+     r0, r1 = -_m3, _m3
++    _rolls = (r0, 0.0, r1) if not _mg else (r0, r0 / 2.0, 0.0, r1 / 2.0, r1)
+     clamp = half_space_below(HP["neck_opening_max_z"])
+     tools = []
+-    for r in (r0, 0.0, r1):
++    for r in _rolls:
+         tl = common(name, rot_shape(base_tool, h3["axis"], h3["origin_mm"], r), clamp, op="neck opening tool")
+         if tl is not None:
+             tools.append(tl)
+     # revision B: the same sweep, unclamped and 1.5 mm larger, is the neck keep-out that the speaker chamber is cut to
+     _kr = HP["neck_opening_radius"] + HP.get("chamber_neck_clearance", 1.5)
+-    _kpoly = swept_rect_polygon((h2["origin_mm"][0], h2["origin_mm"][2]), list(np.arange(q0, q1 + 0.01, 2.5)), _kr, 4.0, 80.0, zero_dir_deg=zero_dir)
++    _kpoly = swept_rect_polygon((h2["origin_mm"][0], h2["origin_mm"][2]), list(np.arange(q0, q1 + 0.01, 2.5)), _kr, 4.0, 80.0, zero_dir_deg=zero_dir, offset=_off)
+     _kbase = prism_poly_xz(_kpoly, -_kr, _kr, tol=0.1)
+-    ctx["neck_keepout"] = [rot_shape(_kbase, h3["axis"], h3["origin_mm"], r) for r in (r0, 0.0, r1)]
++    ctx["neck_keepout"] = [rot_shape(_kbase, h3["axis"], h3["origin_mm"], r) for r in _rolls]
+     closed = shell
+     for i, tl in enumerate(tools):
+         shell = cut(name, shell, tl, op="neck opening %d" % i)
+@@ -407,8 +416,28 @@
+     _h1lo, _h1hi = part_extent(spec_part("servo_H1_head_yaw"))
+     top = (_h1hi[2] - 0.5 - P2[2]) / u2[1]   # link clamps the H1 servo up to 0.5 mm below its top face
+     prof = Polygon([pt(P2, u2, v2, s0, -hd), pt(P2, u2, v2, s0, hd), pt(P2, u2, v2, top, hd), pt(P2, u2, v2, top, -hd)])
+-    s = fuse(name, prism_poly_xz(prof, -hw, hw), *ears(P2, u2, v2, s0 + 6.0), op="ears")
++    # Revision C (mech lane, P2): the ears that carry the N2 pivot overlap the link body by upper_ear_overlap mm (was
++    # 6 mm); their upper ends stood 4 mm proud of the body at the sides and met the speaker driver with the head
++    # turned and pitched up
++    s = fuse(name, prism_poly_xz(prof, -hw, hw), *ears(P2, u2, v2, s0 + NK.get("upper_ear_overlap", 6.0)), op="ears")
++    # Revision C (mech lane, local walls under 0.8 mm): the link leans 12 degrees but the H1 servo pocket is upright, so
++    # the rear wall tapered to nothing at the top and a wedge under the pocket floor was 0.3 mm thick. The rear wall is
++    # now an upright plate of upper_rear_wall mm behind the pocket and the wedge under the pocket floor is removed.
++    _rw = NK.get("upper_rear_wall", 0.0)
++    if _rw:
++        _l, _h = part_extent(spec_part("servo_H1_head_yaw"))
++        _ztop = _h[2] - NK.get("upper_rear_wall_top_below_servo_top", 0.5)
++        s = cut(name, s, box(_l[0] - pc - 8.0, _l[0] - pc + 0.5, -hw - 1, hw + 1, _ztop, _h[2] + 10.0), op="rear wedge above the wall top")
++        s = fuse(name, s, box(_l[0] - pc - _rw, _l[0] - pc + 0.5, -hw, hw, _l[2] - pc - 1.0, _ztop), op="upright rear wall")
+     s = cut(name, s, through_pocket("servo_H1_head_yaw"), cyl_c(P2, (0, 1, 0), 4.6, 60), op="servo pocket and pivot bore")
++    if _rw:
++        s = cut(name, s, box(_l[0] - pc, _h[0] + pc, -(ey0 - 0.01), ey0 - 0.01, _l[2] - pc - 12.0, _l[2] - pc), op="wedge under the pocket floor")
++    # Revision C (mech lane, P2 margin): 45 degree chamfer on the top front edge, so the link clears the H3 servo with
++    # the head pitched down and rolled 2 degrees beyond the joint limits
++    _ch = NK.get("upper_top_front_chamfer", 0.0)
++    if _ch:
++        _tri = Polygon([pt(P2, u2, v2, top - _ch, hd + 2.0), pt(P2, u2, v2, top + 2.0, hd + 2.0), pt(P2, u2, v2, top + 2.0, hd - _ch)])
++        s = cut(name, s, prism_poly_xz(_tri, -40, 40), op="top front chamfer")
+     sol = sorted(solids_of(s), key=lambda q: -q.Volume())
+     # The servo pocket cuts through the top of the link profile and leaves a loose 2 mm wafer above the H1 servo
+     # (it touches nothing). It is not part of the design: only the link body is kept.
+diff -ruN -x out -x __pycache__ -x '*.md' -x render a/cad/risha_cad/glide.py b/cad/risha_cad/glide.py
+--- a/cad/risha_cad/glide.py	2026-12-03 21:47:01.628135850 +0000
++++ b/cad/risha_cad/glide.py	2026-12-04 00:02:55.113707398 +0000
+@@ -102,6 +102,12 @@
+     bodies = [Body(box_c(q["position_mm"], sz), "pcb_dark", q["name"]) for q in SPEC["sensors"] if q["name"].startswith("cliff_")]
+     parts.append(Part("cliff_sensors_x4", bodies, "purchased", "chassis", "glide", spec_part="cliff_sensors_x4", material="PCB breakouts", fidelity="envelope",
+                       notes=["four boards at the positions in the sensor table"]))
++    _ct = GP.get("cliff_trial_pair")
++    if _ct:
++        cxp, cyp, czp = _ct["position_mm"]
++        tb = [Body(box_c((cxp, sgn * cyp, czp + sz[2] / 2), sz), "pcb_dark", "cliff_trial_" + lab) for lab, sgn in (("left", 1), ("right", -1))]
++        parts.append(Part("cliff_trial_pair", tb, "purchased", "chassis", "glide", spec_part=None, material="PCB breakouts", fidelity="envelope",
++                          notes=["revision C trial fit (params glide.cliff_trial_pair): two more cliff sensors in pods on the fender noses, not in the spec"]))
+     sz = spec_part("bumper_switches_x2")["bbox_mm"]
+     bodies = [Body(box_c(q["position_mm"], sz), "servo", q["name"]) for q in SPEC["sensors"] if q["name"].startswith("bumper_")]
+     parts.append(Part("bumper_switches_x2", bodies, "purchased", "chassis", "glide", spec_part="bumper_switches_x2", material="Microswitches", fidelity="envelope",
+diff -ruN -x out -x __pycache__ -x '*.md' -x render a/cad/risha_cad/model.py b/cad/risha_cad/model.py
+--- a/cad/risha_cad/model.py	2026-12-01 15:24:38.842520840 +0000
++++ b/cad/risha_cad/model.py	2026-12-03 23:35:00.112648927 +0000
+@@ -24,5 +24,12 @@
+     by = {p.name: p for p in parts}
+     tub = by["glide_tub"]
+     tools = [duck.spec_box("servo_HL_hip_left", 0.3), duck.spec_box("servo_HR_hip_right", 0.3), duck.spec_box("belly_contact_board", 0.3)]
++    # Revision C (mech lane, P7): the hip servos sit 0.8 mm further inboard, so the servo window would leave a 0.8 mm
++    # sliver of the swing-arm recess wall; the window is carried out through that wall, as it was in revision B
++    for nm, sg in (("servo_HL_hip_left", 1.0), ("servo_HR_hip_right", -1.0)):
++        lo, hi = part_extent(spec_part(nm))
++        ry = PARAMS["glide"]["arm_recess_y"]
++        y0, y1 = (hi[1], ry + 1.0) if sg > 0 else (-ry - 1.0, lo[1])
++        tools.append(box(lo[0] - 0.3, hi[0] + 0.3, y0, y1, lo[2] - 0.3, hi[2] + 0.3))
+     tub.bodies[0].shape = cut("glide_tub", tub.bodies[0].shape, *tools, op="servo and contact windows")
+     return parts, ctx
+diff -ruN -x out -x __pycache__ -x '*.md' -x render a/cad/tip.py b/cad/tip.py
+--- a/cad/tip.py	1970-01-01 00:00:00.000000000 +0000
++++ b/cad/tip.py	2026-12-03 23:53:20.555436562 +0000
+@@ -0,0 +1,159 @@
++"""Revision C (mech lane, P8): centre of mass and static tip-over angles in the sitting, standing and tall poses, from
++the posed model.
++
++    python tip.py            (after build.py; writes out/tip.json)
++
++Centre of mass: every spec row's mass spread over its modelled parts by volume, at their CAD centroids (as check.py's
++side_tip_sitting), each part moved with its link's transform for the pose (out/poses.json; the neck keeps its sitting
++pose, as in the spec). Spec rows with no solid are placed at their spec position on the chassis / torso.
++Support: the lowest points of the posed contact parts, found from the meshes:
++- sitting: the two front pads (centres) and the tail wheel (the spec's seated hip angle leaves the drive wheels just
++  touching, carrying no load by the spec's definition, so they are not counted);
++- standing and tall: the two tyre contact patches (patch centres) and the tail wheel.
++The tail wheel is a double-row omni wheel that stands on one roller row at a time, so for each side the tail contact is
++taken on the row AWAY from the tip side (the worst case). The figure on the centreline (the spec's old basis) is also given.
++Angle about an edge = atan(horizontal distance from the centre of mass to the edge / height of the centre of mass).
++"""
++from __future__ import annotations
++
++import json
++import math
++import os
++import sys
++
++import numpy as np
++
++sys.argv = sys.argv[:1]
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import check as C  # noqa: E402
++from risha_cad import export  # noqa: E402
++from risha_cad.core import SPEC  # noqa: E402
++
++
++def hull2(pts):
++    pts = sorted(set(map(tuple, pts)))
++    def cross(o, a, b):
++        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
++    lo, up = [], []
++    for p in pts:
++        while len(lo) >= 2 and cross(lo[-2], lo[-1], p) <= 0:
++            lo.pop()
++        lo.append(p)
++    for p in reversed(pts):
++        while len(up) >= 2 and cross(up[-2], up[-1], p) <= 0:
++            up.pop()
++        up.append(p)
++    return lo[:-1] + up[:-1]
++
++
++def edge_angles(support, com):
++    hp = hull2([tuple(np.round(p, 4)) for p in support])
++    out = []
++    for i in range(len(hp)):
++        a, b = np.array(hp[i]), np.array(hp[(i + 1) % len(hp)])
++        e = b - a
++        d = (e[0] * (com[1] - a[1]) - e[1] * (com[0] - a[0])) / np.linalg.norm(e)
++        out.append({"edge": [a.round(1).tolist(), b.round(1).tolist()], "inside_mm": round(float(d), 1), "deg": round(math.degrees(math.atan2(d, com[2])), 2)})
++    return out
++
++
++def main():
++    table = json.load(open(os.path.join(C.OUT, "parts.json")))
++    rows = table["parts"]
++    poses = json.load(open(os.path.join(C.OUT, "poses.json")))
++    meshes = export.load_mesh_cache(os.path.join(C.TMP, "meshes.npz"))
++    spec_rows = {p["name"]: p for p in SPEC["parts"]}
++    groups = {}
++    for r in rows:
++        if r["spec_part"]:
++            groups.setdefault(r["spec_part"], []).append(r)
++    out = {"generated_by": "cad/tip.py", "basis": __doc__.strip().splitlines()[0], "poses": {}}
++    for pname in ("sit", "stand", "tall"):
++        LT = {k: np.array(v, float) for k, v in poses[pname]["link_transforms"].items()}
++
++        def posed_pts(r, sel=None):
++            T = LT.get(r["link"], np.eye(4))
++            V = np.vstack([meshes[b["mesh_key"]].vertices for b in r["bodies"]])
++            return V @ T[:3, :3].T + T[:3, 3]
++        M, mom = 0.0, np.zeros(3)
++        for g, rs in groups.items():
++            if g not in spec_rows:
++                continue
++            mg = spec_rows[g]["mass_g"]
++            vols, cents = [], []
++            for r in rs:
++                tm = [meshes[b["mesh_key"]] for b in r["bodies"]]
++                v = sum(abs(t.volume) for t in tm)
++                c = sum(t.center_mass * abs(t.volume) for t in tm) / max(v, 1e-9) if all(t.is_volume for t in tm) else np.vstack([t.vertices for t in tm]).mean(axis=0)
++                T = LT.get(r["link"], np.eye(4))
++                vols.append(v)
++                cents.append(T[:3, :3] @ np.asarray(c) + T[:3, 3])
++            vols = np.array(vols)
++            for v, c in zip(vols, cents):
++                mm = mg * v / max(vols.sum(), 1e-9)
++                M += mm
++                mom += mm * c
++        for g, p in spec_rows.items():
++            if g not in groups and p.get("assembly") in ("core", "glide") and p.get("position_mm"):
++                link = "torso" if p.get("assembly") == "core" else "chassis"
++                T = LT.get(link, np.eye(4))
++                M += p["mass_g"]
++                mom += p["mass_g"] * (T[:3, :3] @ np.array(p["position_mm"], float) + T[:3, 3])
++        com = mom / M
++        by = {r["name"]: r for r in rows}
++
++        def patch(name, band=0.3):
++            P = posed_pts(by[name])
++            zl = P[:, 2].min()
++            return P[P[:, 2] < zl + band], float(zl)
++        tw, ztw = patch("tail_wheel")
++        # the lowest roller may be on either row depending on the wheel's turn; the rows are symmetric, so the row
++        # offset is the largest |y| centre found and both rows are taken at +/- that offset
++        cs = [float(tw[sel][:, 1].mean()) for sel in (tw[:, 1] > 0, tw[:, 1] < 0) if sel.any()]
++        yr = max(abs(v) for v in cs)
++        rows_y = [yr, -yr]
++        xt = float(tw[:, 0].mean())
++        if pname == "sit":
++            front = []
++            for nm in ("front_pad_left", "front_pad_right"):
++                P, z = patch(nm, 0.2)
++                front.append([float(P[:, 0].mean()), float(P[:, 1].mean()), z])
++        else:
++            front = []
++            for nm in ("hub_motor_left", "hub_motor_right"):
++                P, z = patch(nm, 0.3)
++                front.append([float(P[:, 0].mean()), float(P[:, 1].mean()), z])
++        res = {"centre_of_mass_mm": com.round(1).tolist(), "mass_g": round(M, 1), "tail_contact": {"x": round(xt, 1), "rows_y": [round(v, 1) for v in rows_y], "z": round(ztw, 2)},
++               "front_contacts": [[round(v, 1) for v in f] for f in front]}
++        # worst row: left tip uses the right row and vice versa
++        side = {}
++        for lab, sgn in (("left", 1), ("right", -1)):
++            ty = rows_y[1] if sgn > 0 else rows_y[0]
++            sup = [f[:2] for f in front] + [[xt, ty]]
++            ea = edge_angles(sup, com)
++            # the side edge on this side: the edge from the front contact on this side to the tail
++            fs = front[0] if sgn > 0 else front[1]
++            e = [q for q in ea if any(abs(v[0] - round(fs[0], 1)) < 0.06 and abs(v[1] - round(fs[1], 1)) < 0.06 for v in q["edge"]) and any(abs(v[0] - round(xt, 1)) < 0.06 for v in q["edge"])]
++            side[lab] = e[0]["deg"] if e else None
++        cl = edge_angles([f[:2] for f in front] + [[xt, 0.0]], com)
++        allw = edge_angles([f[:2] for f in front] + [[xt, rows_y[1]]], com) + edge_angles([f[:2] for f in front] + [[xt, rows_y[0]]], com)
++        front_edge = [q for q in cl if abs(q["edge"][0][0] - q["edge"][1][0]) < 0.5]
++        res.update({"side_tip_worst_row_deg": side, "side_tip_worst_deg": min(v for v in side.values() if v is not None),
++                    "side_tip_centreline_deg": min(q["deg"] for q in cl if abs(q["edge"][0][0] - q["edge"][1][0]) > 0.5),
++                    "forward_tip_deg": front_edge[0]["deg"] if front_edge else None,
++                    "min_over_all_edges_deg": min(q["deg"] for q in allw),
++                    "com_height_mm": round(float(com[2]), 1)})
++        out["poses"][pname] = res
++        print("%-5s CoM %s (mass %.0f g); side tip worst row %.2f deg (L %.2f / R %.2f), centreline %.2f; forward %.2f deg; tail rows y %s"
++              % (pname, res["centre_of_mass_mm"], M, res["side_tip_worst_deg"], side["left"], side["right"], res["side_tip_centreline_deg"],
++                 res["forward_tip_deg"] or float("nan"), res["tail_contact"]["rows_y"]), flush=True)
++    rule = 20.0
++    out["rule_deg"] = rule
++    out["pass"] = all(p["side_tip_worst_deg"] >= rule for p in out["poses"].values())
++    json.dump(out, open(os.path.join(C.OUT, "tip.json"), "w"), indent=1)
++    print("tip rule (>= %.0f deg on the worst roller row, every pose): %s" % (rule, "PASS" if out["pass"] else "FAIL"))
++    return 0 if out["pass"] else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff -ruN -x out -x __pycache__ -x '*.md' -x render a/cad/wade_keel.py b/cad/wade_keel.py
+--- a/cad/wade_keel.py	1970-01-01 00:00:00.000000000 +0000
++++ b/cad/wade_keel.py	2026-12-04 00:03:53.829592415 +0000
+@@ -0,0 +1,70 @@
++"""Revision C (mech lane, P1, Wade side): can each keel screw be driven straight up from below with the Wade leg kit
++fitted, battery removed? Same column test as check.py keel_screw_access (8 mm driver column, contact rule), applied to
++the Wade envelope model (wade parts in parts.json) from below the feet up to the underside of the Wade keel plate.
++
++    python wade_keel.py        (after build.py with Wade; writes out/wade-keel.json)
++
++The Wade model is envelope level: the pelvis frame is drawn as its deck plate only, which has no screw holes, so any
++column through it is reported separately as 'needs a clearance hole in the deck' (a drawing change, not a clash).
++"""
++from __future__ import annotations
++
++import json
++import os
++import sys
++
++sys.argv = sys.argv[:1]
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import check as C  # noqa: E402
++from risha_cad import export  # noqa: E402
++from risha_cad.core import SPEC, PARAMS  # noqa: E402
++
++REMOVED = ("battery_S",)
++
++
++def main():
++    table = json.load(open(os.path.join(C.OUT, "parts.json")))
++    rows = table.get("wade_parts", [])
++    if not rows:
++        print("no Wade parts in parts.json (build without --no-wade)")
++        return 1
++    meshes = export.load_mesh_cache(os.path.join(C.TMP, "meshes.npz"))
++    pm = {r["name"]: C.union([C.to_manifold(meshes[b["mesh_key"]]) for b in r["bodies"]]) for r in rows}
++    by = {r["name"]: r for r in rows}
++    dd = PARAMS.get("keel_access", {}).get("driver_column_d", 8.0)
++    glo = by["keel_plate_wade"]["bbox_mm"]["min"][2]
++    zmin = min(r["bbox_mm"]["min"][2] for r in rows) - 5.0
++    out = {"generated_by": "cad/wade_keel.py", "driver_column_d_mm": dd, "removed": list(REMOVED), "keel_plate_underside_z": glo, "screws": []}
++    bad = 0
++    for x, y in SPEC["keel_interface"]["mechanical"]["bolt_pattern_mm"]["positions"]:
++        col = C._cyl(x, y, zmin, glo - 0.05, dd / 2)
++        hits, deck = {}, None
++        for r in rows:
++            if r["name"] in REMOVED or r["name"].startswith("keel_plate") or r["kind"] in ("soft", "visual"):
++                continue
++            v = C.touching(col, pm[r["name"]])
++            if v:
++                if r["name"] == "pelvis_frame":
++                    deck = round(v, 1)
++                else:
++                    hits[r["name"]] = round(v, 1)
++        # side clearance: the gap from the column to the nearest hip yaw servo
++        gaps = {}
++        for r in rows:
++            if r["name"].startswith("servo_hip_yaw"):
++                lo, hi = r["bbox_mm"]["min"], r["bbox_mm"]["max"]
++                dx = max(lo[0] - x, 0, x - hi[0])
++                dy = max(lo[1] - y, 0, y - hi[1])
++                gaps[r["name"]] = round(max((dx ** 2 + dy ** 2) ** 0.5 - dd / 2, -1.0), 1)
++        bad += bool(hits)
++        out["screws"].append({"xy": [x, y], "blocked_by": hits, "through_pelvis_deck_mm3": deck, "plan_gap_to_hip_yaw_servo_box_mm": gaps})
++        print("screw (%+g, %+g): blocked by %s; through the pelvis deck: %s; plan gap from the 8 mm column to the hip yaw servo boxes: %s"
++              % (x, y, hits or "nothing", deck, gaps))
++    out["pass"] = bad == 0
++    json.dump(out, open(os.path.join(C.OUT, "wade-keel.json"), "w"), indent=1)
++    print("Wade keel screw access (battery removed): %s" % ("PASS" if bad == 0 else "FAIL (%d screws blocked)" % bad))
++    return 0 if bad == 0 else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+--- a/drawings/risha_draw/s06_keel.py	2026-12-04 08:36:39.689940268 +0000
++++ b/drawings/risha_draw/s06_keel.py	2026-12-04 08:36:39.693961560 +0000
+@@ -50,11 +50,20 @@
+     # review fix M10: each dimension also carries the same feature measured on the CAD plate (data-cad)
+     def hole(x, y):
+         return 'CADF("keel_plate_core", "M4 (%+g, %+g)")["cad_opening"]["centre_xy"]' % (x, y)
+-    bx, by_ = pos[-1]
+-    sh.dim(tv((40, -25)), tv((-40, -25)), tv((0, -32))[1] - 7, V(K + '["mechanical"]["bolt_pattern_mm"]["x"]',
+-           cad="%s[0] - %s[0]" % (hole(-bx, by_), hole(bx, by_))))
+-    sh.dim(tv((-40, 25)), tv((-40, -25)), tv((-48, 0))[0] + 8, V(K + '["mechanical"]["bolt_pattern_mm"]["y"]',
+-           cad="%s[1] - %s[1]" % (hole(bx, -by_), hole(bx, by_))), "v")
++    # revision C (prove-cad lane): the pattern may be a trapezoid (front pair y +/-8, rear pair y +/-25), so the
++    # dimensions are taken from the spec positions, not from a hard-coded rectangle: x between the front and rear
++    # holes on the -y side; "y" across the front pair; "y_rear" across the rear pair when the spec has it
++    front = sorted([p_ for p_ in pos if p_[0] > 0], key=lambda q: q[1])      # (x, -y), (x, +y)
++    rear = sorted([p_ for p_ in pos if p_[0] < 0], key=lambda q: q[1])
++    (fx, fy0), (_, fy1) = front[0], front[-1]
++    (rx, ry0), (_, ry1) = rear[0], rear[-1]
++    sh.dim(tv((fx, fy0)), tv((rx, ry0)), tv((0, -32))[1] - 7, V(K + '["mechanical"]["bolt_pattern_mm"]["x"]',
++           cad="%s[0] - %s[0]" % (hole(fx, fy0), hole(rx, ry0))))
++    sh.dim(tv((rx, ry1)), tv((rx, ry0)), tv((-48, 0))[0] + 8, V(K + '["mechanical"]["bolt_pattern_mm"]["y_rear"]' if "y_rear" in m["bolt_pattern_mm"] else K + '["mechanical"]["bolt_pattern_mm"]["y"]',
++           cad="%s[1] - %s[1]" % (hole(rx, ry1), hole(rx, ry0))), "v")
++    if (fy1 - fy0) != (ry1 - ry0):
++        sh.dim(tv((fx, fy1)), tv((fx, fy0)), tv((48, 0))[0] - 16, V(K + '["mechanical"]["bolt_pattern_mm"]["y"]',
++               cad="%s[1] - %s[1]" % (hole(fx, fy1), hole(fx, fy0))), "v")
+     # dowels from centre
+     dw = K + '["mechanical"]["numbers"]["dowel_x_mm"][0]'
+     dws = 'abs(%s["mechanical"]["numbers"]["dowel_x_mm"][1])' % K
+--- a/drawings/risha_draw/s02_exploded.py	2026-12-04 08:39:59.880826384 +0000
++++ b/drawings/risha_draw/s02_exploded.py	2026-12-04 08:39:59.885460626 +0000
+@@ -5,6 +5,12 @@
+ 
+ 
+ def qty(name):
++    # revision C (prove-cad lane): the part keeps its name cliff_sensors_x4 (CHANGES.md R-18) but holds every cliff_*
++    # sensor in the sensor table (six), so its quantity is counted from the table, not read from the name
++    if name.startswith("cliff_sensors"):
++        n = sum(1 for q in S["sensors"] if q["name"].startswith("cliff_"))
++        if n:
++            return n
+     m = re.search(r"_x(\d+)$", name)
+     return int(m.group(1)) if m else 1
+ 

@@ -4,7 +4,9 @@ These seven choices are yours. Each touches a person's safety, money or privacy,
 
 Until you decide, the stricter option is in force in the revision C patch (`sec.patch.json`, which appends them to `open_decisions`). Everything else in `SEC.md` is an engineering decision.
 
-Nothing here has been tried on a robot.
+Nothing here has been tried on a robot, a Raspberry Pi, a phone or a browser.
+
+(Corrected by the reconcile lane after the verifier, 2026-12-04: decisions 1, 2, 3 and 7. One engineering fix that is not your choice: after the first phone, a new phone needs approval from a phone already paired, and clearing every pairing at the robot erases all data, so a visitor cannot make themselves the owner.)
 
 ---
 
@@ -21,7 +23,7 @@ Nothing here has been tried on a robot.
 **What the default costs:**
 - Hands-free sending stops: you have to reach the robot or your phone.
 - The knock film shows a crown hold, not a spoken yes.
-- Why it matters: today a test showed that an unknown voice saying "yeah sure" or "ok" approves an email to anyone. A television, or someone in the next room, can do the same.
+- Why it matters: in a software test, the words "yeah sure" or "ok", typed in as if heard from an unknown person, approved an email to anyone. No microphone or real voice was used, but a real robot would hear a television or someone in the next room the same way.
 
 **Decide by:** week 8, before household trials.
 
@@ -40,7 +42,7 @@ Either way, locks, alarms, the garage, gates and cameras are never for guests.
 **What the default costs:**
 - One more question at set-up.
 - If you skip it, visitors cannot switch a lamp on by voice.
-- Demonstration 3 ("lamp on") needs the setting on.
+- Demonstration 3 ("lamp on") needs the setting on, unless the presenter is the unlocked owner. If the house uses Home Assistant's own name-based tools ("turn on the porch"), the robot must first match the name to exactly one lamp in your table; otherwise it treats the call as a security device.
 
 **Decide by:** week 8.
 
@@ -54,7 +56,7 @@ Either way, locks, alarms, the garage, gates and cameras are never for guests.
 | A forgotten note stays restorable | 7 days | 30 days |
 | Audit log | 30 days | 90 days |
 
-You can always shorten or lengthen them within limits on your set-up page.
+You can always shorten or lengthen them within limits on your set-up page. A forgotten note always stays restorable for at least 7 days, because a spoken "forget" and a guest's "forget me" rely on it.
 
 **Options:**
 - (a) **90 / 7 / 30.**
@@ -125,7 +127,7 @@ You can always shorten or lengthen them within limits on your set-up page.
 **Question:** How does a phone know it is talking to your Risha and not an impostor on the Wi-Fi?
 
 **Options:**
-- (a) **A certificate made by the robot itself.** The browser warns once when you pair. You compare a short code printed on the card with the one on Risha's eye. This depends on no server of ours.
+- (a) **A certificate made by the robot itself.** The browser warns when you pair, and you compare the short code your phone shows with the one on Risha's eye. (Not with the card: the card is printed at the factory, before the robot makes its certificate.) This depends on no server of ours. How each browser behaves later has not been tried; some may warn again.
 - (b) A certificate under our own internet domain. There is no warning, but the robot needs our server to get and renew it, which goes against "works if we disappear".
 
 **Default taken:** (a).

@@ -514,6 +514,61 @@ class Policy:
         cmd = str(tool_input.get("command", ""))
         return bool(re.search(r"(^|[;&|(`$\s])(env|printenv|set|export)(\s|$|[;&|)])", cmd))
 
+    # -------------------------------------------------- house controls (Q25)
+
+    def is_house_tool(self, tool_name: str) -> bool:
+        hc = self.config.get("house_controls") or {}
+        return any(fnmatch.fnmatchcase(tool_name, p) for p in hc.get("patterns", ()))
+
+    @staticmethod
+    def _input_strings(v, out: list, depth: int = 0):
+        if depth > 6:
+            return
+        if isinstance(v, str):
+            out.append(v)
+        elif isinstance(v, dict):
+            for k, x in v.items():
+                out.append(str(k))
+                Policy._input_strings(x, out, depth + 1)
+        elif isinstance(v, (list, tuple)):
+            for x in v:
+                Policy._input_strings(x, out, depth + 1)
+
+    def house_class(self, tool_name: str, tool_input: dict | None = None) -> tuple[str, str]:
+        """Review B07/S4, proposal Q25: ('comfort' | 'security' | 'unclassed', why) for a house-control tool.
+
+        security: a security word in the tool name or in any argument (lock, alarm, garage, door, camera,
+        call_service...), or a Home Assistant domain or entity outside the guest domains that is a
+        security domain (lock.front_door, alarm_control_panel, cover...).
+        comfort: a comfort word in the name (light, scene, media, climate...) or every named domain or
+        entity in a guest domain, and nothing else named. Everything else is unclassed, which takes the
+        stricter class (owner-only, asked)."""
+        hc = self.config.get("house_controls") or {}
+        short = tool_name.split("__")[-1]
+        words, joined = self.name_words(short)
+        sec_w, com_w = set(hc.get("security_words", ())), set(hc.get("comfort_words", ()))
+        guest_dom, sec_dom = set(hc.get("guest_domains", ())), set(hc.get("security_domains", ()))
+        if words & sec_w or any(p in joined or p in short.lower() for p in hc.get("security_phrases", ())):
+            return "security", f"{short} names a security device or a generic service call"
+        texts: list[str] = []
+        self._input_strings(tool_input or {}, texts)
+        domains: set[str] = set()
+        for t in texts:
+            tw, tj = self.name_words(t)
+            if tw & sec_w or any(p in tj for p in hc.get("security_phrases", ())):
+                return "security", f"the request names a security device ({t[:40]})"
+            for m in re.finditer(r"\b([a-z_]+)\.[a-z0-9_]+", t):         # entity ids: lock.front_door
+                domains.add(m.group(1))
+            if t in guest_dom or t in sec_dom:                              # "domain": "lock"
+                domains.add(t)
+        if domains & sec_dom:
+            return "security", f"security domain {sorted(domains & sec_dom)[0]}"
+        if domains - guest_dom:
+            return "unclassed", f"domain {sorted(domains - guest_dom)[0]} is not a guest house control"
+        if words & com_w or domains:
+            return "comfort", "lights, scenes, media or climate"
+        return "unclassed", f"{short} names no device class; the stricter class applies"
+
     def _decide_outside(self, tool_name: str, tool_input: dict) -> Decision:
         cfg = self.config["outside_tools"]
         conn = self.config.get("connectors", {})
@@ -549,6 +604,19 @@ class Policy:
             return Decision("deny", "the monthly spend cap is reached", rule="spend_cap")
         sensitive = self._word_hit(words, joined, short_low, cfg["confirm_words"], cfg.get("confirm_phrases", ()))
         role = self.role
+        if self.is_house_tool(tool_name):                 # review B07/S4, proposal Q25
+            klass, why = self.house_class(tool_name, tool_input)
+            if klass != "comfort":
+                if role == "guest":
+                    return Decision("deny", "door locks, alarms, the garage and other house devices that are not "
+                                            "lights, scenes, music or heating need the owner; the owner has to "
+                                            f"unlock first ({why})", rule="house_owner_only")
+                if not (klass == "unclassed" and table == "allow"):
+                    key = self._grant_key(tool_name, tool_input)
+                    if self._grants.get(key, 0.0) > self.clock():
+                        return Decision("allow", "confirmed by the owner", rule="confirmed")
+                    return Decision("ask", f"a house device that only the owner controls; the owner has to say yes "
+                                           f"({why})", rule="house_confirm")
         guest_ok = any(fnmatch.fnmatchcase(tool_name, p) for p in cfg["guest_patterns"])
         if role == "guest":
             if guest_ok and table != "confirm" and not (sensitive and table != "allow"):

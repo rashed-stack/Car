@@ -1,0 +1,29 @@
+agrees       Revision C: forward at the 0.15 m/s cliff-only cap, every approach angle, closest approach (mm)                          spec 15       sim 15.53
+agrees       Revision C: depth sensor wrongly confirming floor at 0.18 m/s (single fault), every approach angle (mm)                  spec 10       sim 12.71
+agrees       Revision C: floor-confirmed cap with the depth rule working, braking to the cliff-only cap (mm)                          spec 15       sim 16.2
+disagrees    Revision C (information only, refused by the rules): reverse unrestricted, worst (mm)                                    spec 10       sim 6.1
+disagrees    Revision C (information only, refused by the rules): forward tall, worst (mm)                                            spec 15       sim 12.7
+agrees       Revision C: reverse by retracing (allowance 200 mm), headings 0-180 deg, reverse-leg closest approach (mm)               spec 10       sim 17.5
+agrees       Revision C: turn on the spot at 50 deg/s, every approach angle, ray and cone, 45 and 60 ms (mm)                          spec 10       sim 14.8
+agrees       Revision C: arc at 30 deg/s with the faster wheel at the cap (0.112 m/s), left and right, every heading (mm)             spec 15       sim 18.0
+agrees       Revision C: forward on a 1.99 deg slope, every direction tried, 60 ms cone (mm)                                          spec 15       sim 16.1
+agrees       Revision C: forward on a 7 deg slope, every direction tried, 60 ms cone (mm)                                             spec 15       sim 16.6
+agrees       Revision C: depth fault on a 1.99 deg slope, every direction tried, 60 ms cone (mm)                                      spec 10       sim 12.5
+agrees       Revision C: retrace on a 1.99 deg slope, every direction tried, 60 ms cone (mm)                                          spec 10       sim 17.5
+agrees       Revision C: retrace on a 7 deg slope, every direction tried, 60 ms cone (mm)                                             spec 10       sim 17.7
+agrees       Revision C: turn on the spot on a 1.99 deg slope at the cap in force there (50 deg/s), four directions (mm)              spec 10       sim 14.2
+agrees       Revision C: turn on the spot on a 7 deg slope at the cap in force there (30 deg/s), four directions (mm)                 spec 10       sim 12.9
+agrees       Revision C: arcs on a 1.99 deg slope, three directions (mm)                                                              spec 15       sim 17.3
+agrees       Revision C: arcs on a 7 deg slope, three directions (mm)                                                                 spec 15       sim 18.1
+agrees       Revision C: set down with a floor spot up to 10 mm past the edge (at or behind the rule), then forward from rest (mm)    spec 15       sim 15.7
+agrees       Revision C: set down closer than the rule, then forward: how much closer the robot then moved (mm)                       spec 0.0      sim 0.0
+agrees       Revision C: back-off when set down with the bow row over the edge: how much closer any wheel moved (mm)                  spec 0.0      sim -0.0
+disagrees    Revision C: back-off with no retrace allowance on a shelf, cone (mm)                                                     spec 10       sim 8.6
+agrees       Revision C: brake margin (step), standing, facing downhill, every slope to the stop-and-sit slope, at the brake in force spec 2.0      sim 2.139
+agrees       Revision C: held slope, standing, first failure at friction 0.3 (deg)                                                    spec 9.25     sim 9.25
+agrees       Revision C: held slope, standing, first failure at friction 0.4 (deg)                                                    spec 12.0     sim 12.0
+agrees       Revision C: held slope, standing, first failure at friction 0.5 (deg)                                                    spec 14.0     sim 14.0
+agrees       Revision C: knock impact, surface within the 10 mm tolerance, nominal tip and both contact variants (N)                  spec 12.0     sim 8.121019085815457
+agrees       Revision C: knock held force, same cases (N)                                                                             spec 8.0      sim 7.812575878990492
+agrees       Revision C: no fall in any exp_revc.py run at the revision C limits                                                      spec no fall  sim no fall
+revc_claims: 28 rows, 1 safety rows disagree

@@ -35,6 +35,7 @@ V = json.load(open(os.path.join(args.protocol, "vectors.json")))
 SCENARIOS = [v for v in V["vectors"] if v["kind"] == "scenario"]
 DEFAULTS = [v for v in V["vectors"] if v["name"] == "sim_input_defaults"][0]["fields"]
 DEFAULTS = {k: v for k, v in DEFAULTS.items() if k != "seq"}
+TICK_S = 0.005   # the host build's tick (PROTOCOL.md section 18: one tick every 5 ms of wall-clock time)
 
 
 class Client:
@@ -139,7 +140,12 @@ def start_host(port):
 
 
 def setup(c, kind):
-    """Returns the monotonic time of at_ms 0, or None if the setup could not be reached."""
+    """Returns the monotonic time of at_ms 0, or None if the setup could not be reached (c.setup_why says why)."""
+    c.t_setup = time.monotonic()
+
+    def why(step, r=False):
+        c.setup_why = step if r is False else "%s: %s" % (step, "no answer in 0.5 s" if not r else r[2])
+        return None
     c.raw(b"\x00")
     if kind == "host_start":
         return time.monotonic()
@@ -152,21 +158,21 @@ def setup(c, kind):
             break
         time.sleep(0.25 if r is None else max(0.0, 0.25 - 0.0))
     if not ok:
-        return None
+        return why("HELLO not answered OK in 3 s")
     c.hb = True
     r = c.cmd("SIM_INPUT", DEFAULTS)
     if not r or r[2]["result"] != 0:
-        return None
+        return why("SIM_INPUT", r)
     if kind == "seated":
         return r[0]
     # standing
     r = c.cmd("LEASE", {"mask": 0xC0, "lease_ms": 2000})
     if not r or r[2]["result"] != 0:
-        return None
+        return why("LEASE", r)
     start = len(c.rx)
     r = c.cmd("POSTURE", {"pose": 1, "flags": 0, "ttl_ms": 250})
     if not r or r[2]["result"] != 0:
-        return None
+        return why("POSTURE STAND", r)
     done = None
     t_end = time.monotonic() + 3.0
     while time.monotonic() < t_end and not done:
@@ -174,10 +180,12 @@ def setup(c, kind):
         if not done:
             c.send("RENEW", {"mask": 0xC0, "ttl_ms": 250})
     if not done:
-        return None
+        ends = [(round((t - c.t_setup) * 1000), f["reason"]) for (t, n, f) in c.rx[start:] if n == "EVENT" and f["event"] == 1]
+        return why("stand not finished in 3 s (MOTION_END ms after setup start, reason: %s; last posture %s)" % (
+            ends, next((f["posture"] for (t, n, f) in reversed(c.rx) if n == "STATE"), None)))
     r = c.cmd("HALT", {"mask": 0xFF})
     if not r or r[2]["result"] != 0:
-        return None
+        return why("HALT", r)
     return r[0]
 
 
@@ -222,7 +230,15 @@ def run_one(sc, port):
     try:
         t0 = setup(c, sc["setup"])
         if t0 is None:
-            return {"name": sc["name"], "result": "not run", "why": "setup not reached"}
+            return {"name": sc["name"], "result": "not run", "why": "setup not reached: " + getattr(c, "setup_why", "?")}
+        if sc["setup"] != "host_start":
+            # at_ms 0 is half a tick after the setup's last answer (review I-14 hunt). That answer left the spine
+            # at one of its 5 ms ticks, so steps sent at whole multiples of 5 ms after it arrive just as a tick
+            # is due: a tick a few tenths of a millisecond late then takes a command that a tick on time misses,
+            # and every later time of that scenario moves by one tick (scn_b_planned_stop_ramp failed 13 of 20
+            # loaded runs: HALT taken at 1000.1 instead of 1004.9, MOTION_END 195 ms later at 1194.9-1195.0,
+            # window from 1195). Starting half a tick later puts every step mid-tick, 2.5 ms from either edge.
+            t0 += TICK_S / 2
         mark = len(c.rx)
         # frames that arrived in the setup's last instants but after t0 belong to the scenario
         while mark > 0 and c.rx[mark - 1][0] >= t0:
@@ -281,8 +297,19 @@ def run_one(sc, port):
             fails.append("count %d %s %s in %s: %d, want %d" % (i, cnt["message"], cnt["match"], cnt["window_ms"], k, cnt["count"]))
     res = {"name": sc["name"], "result": "passed" if not fails else "failed", "fails": fails}
     if args.verbose and fails:
-        evs = [(round(t, 1), f["event"], f["reason"], f["mask"], f["a"], f["b"]) for (t, n, f) in frames if n == "EVENT"]
-        acks = [(round(t, 1), f["cmd_id"], f["result"], f["detail"]) for (t, n, f) in frames if n == "ACK"]
+        # client arrival time (ms from at_ms 0) and, for EVENT, the spine's own clock t_ms; for ACK, t_ms of the
+        # last STATE that arrived with or before it (the spine sends frames only at its 5 ms ticks), so a failure
+        # can be read on the spine's clock as well as on the client's (review I-14 hunt)
+        def st_before(i):
+            for k in range(i, -1, -1):
+                if frames[k][1] == "STATE":
+                    return frames[k][2]["t_ms"]
+            return None
+        evs = [(round(t, 1), f["event"], f["reason"], f["mask"], f["a"], f["b"], "t_ms", f["t_ms"])
+               for (t, n, f) in frames if n == "EVENT"]
+        acks = [(round(t, 1), f["cmd_id"], f["result"], f["detail"], "state_t_ms", st_before(i))
+                for i, (t, n, f) in enumerate(frames) if n == "ACK"]
+        res["t0_state_t_ms"] = st_before(0) if frames else None
         res["events"] = evs[:40]
         res["acks"] = acks[:40]
     return res
@@ -299,6 +326,8 @@ for rep in range(args.repeat):
         r["repeat"] = rep
         results.append(r)
         print("%-48s %s" % (sc["name"], r["result"]))
+        if r["result"] == "not run":
+            print("    " + r["why"])
         for f in r.get("fails", []):
             print("    " + f)
         if args.verbose and r["result"] == "failed":

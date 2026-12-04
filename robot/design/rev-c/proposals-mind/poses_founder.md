@@ -1,6 +1,7 @@
 # Poses lane: decisions for the founder
 
-Only one decision here is yours. Everything else in POSES.md is a fix with a measured reason.
+Only one decision here is yours. Everything else in POSES.md is a fix with a measured reason. Nothing here has run on
+a real robot; every figure comes from the 3D model or the simulator. (Updated by the reconcile lane, 2026-12-04.)
 
 ## F-1. How far up may the head look (and the knock's head angle)?
 
@@ -40,8 +41,10 @@ have rounded edges that may add a few tenths of a millimetre. Nobody has measure
   person from a desk is a little shallower; nothing else in the character changes.
 - With the head turned 90 degrees the most it can look up becomes 13.25 degrees (was 15).
 - The knock looks very slightly different: the bill is 4 degrees more upright and taps about 6 mm closer to the
-  body (about 160 mm ahead instead of 166). Forces stay inside the limits (simulated: 7.74 N held against 8,
-  8.42 N impact against 12).
+  body (about 160 mm ahead instead of 166). Forces stay inside the limits in simulation: 7.74 N held against 8 N,
+  8.39 N impact against 12 N (re-run on the current candidate by the reconcile lane). The held force leaves only
+  0.26 N (3 percent) to its limit, in a model whose head mass is unverified: the force plate at the safety week must
+  confirm it. The bill tip comes down at 21 to 24 mm/s, under the 25 mm/s limit.
 - No expression, gesture or skill clip in the persona package uses more than 15 degrees of upward pitch, so
   none of them changes.
 - Downward gaze is unchanged (-28 degrees, 0.78 mm gap), so the "working" face keeps its designed -25/-28.

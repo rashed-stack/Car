@@ -6,16 +6,37 @@
     link.subscribe(lambda name, fields: ...)      # STATE, SENSORS, EVENT, LOG, STATUS, LINK_UP, LINK_DOWN
     await link.close()
 
-Heartbeats run in the same event loop as everything else, so they stop if the loop hangs (B2).
+Heartbeat (B2; spec safety_limits.brain_heartbeat.jitter_rule: gaps under 80 ms, and "if bring-up shows
+pauses over 50 ms, the heartbeat moves to a real-time helper thread or native process"). Over a real TCP
+socket or serial device the heartbeat is sent by a helper process (hb_helper.py) with its own interpreter, so
+that nothing the brain process does (a burst of model stream messages, a slow tool, the garbage collector,
+logging, a long call that holds the interpreter lock) can delay it. The review re-check saw a 101 ms gap and a
+spine link-lost report in a paid run; scripts/hb_stress.py reproduces such gaps without the helper.
+
+The helper is not a free-running clock. The brain's event loop checks in every 20 ms (`_checkin_loop`), and the
+helper sends a heartbeat only while the last check-in is younger than `loop_stall_limit_s` (1.0 s). A loop
+that is dead or stuck therefore stops the heartbeat at most 1.0 s after its last check-in (plus one helper
+tick of 50 ms at most), and the spine declares the link lost heartbeat_lost_ms (100 ms) after the last
+heartbeat: 1.15 s at most, inside the 2 s motion lease. If the brain process dies, the helper ends at its next tick. Every frame written to the device, from
+either process, holds one lock, so frames never interleave, and the shared stream counter (PROTOCOL.md 6.1) is
+changed only under that lock. In-process transports (tests, simulated time), or a helper that does not start
+within 2 s, keep the heartbeat on the event loop as before.
 """
 from __future__ import annotations
 
 import asyncio
 import logging
+import mmap
+import os
+import struct
+import subprocess
+import sys
+import time
 from dataclasses import dataclass
 
 from . import codec
 from .codec import CONSTANTS, ENUMS, MESSAGES_BY_NAME
+from . import hb_helper as H
 from .transport import open_transport
 
 log = logging.getLogger("risha.link")
@@ -67,8 +88,19 @@ class _Pending:
 
 
 class Link:
+    # Brain-side figures (not in the spec): how long the event loop may go without checking in before the
+    # helper stops the heartbeat, and how often the loop checks in. The limit is longer than the loop stalls
+    # the stress test measured (scripts/hb_stress.py: up to 0.64 s on a shared computer at load 8 to 16, the
+    # brain at the lowest priority) and short enough that a stuck brain loses the link within
+    # 1.0 + 0.05 + 0.1 = 1.15 s of its last check-in, inside the 2 s motion lease (spec bodyd_lease_s)
+    # (FIXES-leftovers-brain.md item b).
+    LOOP_STALL_LIMIT_S = 1.0
+    LOOP_CHECKIN_S = 0.02
+    HELPER_START_S = 2.0
+
     def __init__(self, url: str | None = None, *, transport=None, heartbeat: bool = True,
-                 auto_reconnect: bool = True, alive_line=None, read_limits: bool = True):
+                 auto_reconnect: bool = True, alive_line=None, read_limits: bool = True,
+                 heartbeat_helper: bool | None = None):
         if (url is None) == (transport is None):
             raise ValueError("give a url or a transport")
         self.url = url
@@ -107,6 +139,16 @@ class Link:
         self.hb_gap_max_s = CONSTANTS["heartbeat_gap_max_ms"] / 1000.0
         self._last_hb: float | None = None
         self.silence_limit_s = 3 * CONSTANTS["heartbeat_lost_ms"] / 1000.0
+        # the heartbeat helper process (see the module text); None: used when the transport has a descriptor
+        self._helper_wanted = heartbeat_helper
+        self.loop_stall_limit_s = self.LOOP_STALL_LIMIT_S
+        self._helper: subprocess.Popen | None = None
+        self._shm_fd: int | None = None
+        self._lock: H.DevLock | None = None
+        self._shm: mmap.mmap | None = None
+        self._dev_fd: int | None = None           # the device descriptor while the helper is in use
+        self._helper_seen = {"late": 0, "watchdog": 0, "werr": 0}
+        self.stats.update(hb_helper=False, hb_stopped_by_watchdog=0, hb_helper_write_errors=0)
 
     # ------------------------------------------------------------ public
 
@@ -129,6 +171,7 @@ class Link:
     async def close(self):
         self._closed = True
         self._set_down("closed", notify=self.is_up)
+        self._stop_helper()
         for t in (self._reconnect_task, self._hb_task, self._rx_task):
             if t is not None and t is not asyncio.current_task():
                 t.cancel()
@@ -138,6 +181,19 @@ class Link:
         if self._open:
             self._open = False
             await self._transport.close()
+
+    def stop_heartbeat(self):
+        """Stop sending heartbeats now, until the next link comes up (the brain-lost tools use this to play a
+        hung brain). Nothing else changes. With the helper, no heartbeat leaves after this returns."""
+        if self._shm is not None:
+            with self._dev_lock():
+                self._shm[H.OFF_EN] = 0
+        if self._hb_task is not None:
+            self._hb_task.cancel()
+
+    @property
+    def heartbeat_helper_active(self) -> bool:
+        return self._shm is not None
 
     async def request(self, name: str, **fields) -> tuple[str, dict]:
         """Send a retried command (stop-and-wait) and return (response name, fields).
@@ -177,8 +233,7 @@ class Link:
             raise ValueError(f"{name} is not a stream command")
         if not self.is_up:
             raise LinkDown(f"{name}: the link is down")
-        self._stream_seq = (self._stream_seq + 1) & 0xFF
-        seq = self._stream_seq
+        seq = self._next_stream_seq()
         frame = codec.encode(name, dict(fields, seq=seq))
         fut = asyncio.get_running_loop().create_future()
         key = (msg["id"], seq)
@@ -256,10 +311,142 @@ class Link:
 
     def _write(self, data: bytes):
         try:
-            self._transport.write(data)
+            if self._shm is not None:
+                # with the helper every frame goes straight to the descriptor under the shared lock (the
+                # asyncio transport's own buffer is never used then, so frames cannot interleave)
+                with self._dev_lock():
+                    H.fd_write(self._dev_fd, data)
+            else:
+                self._transport.write(data)
             self.stats["tx_frames"] += 1
         except (ConnectionError, OSError) as e:
             raise LinkDown(f"write failed: {e}") from e
+
+    def _next_stream_seq(self) -> int:
+        """The stream counter (HEARTBEAT, RENEW, WHEEL_VELOCITY); shared with the helper when it runs."""
+        if self._shm is not None:
+            with self._dev_lock():
+                seq = (self._shm[H.OFF_SEQ] + 1) & 0xFF
+                self._shm[H.OFF_SEQ] = seq
+            self._stream_seq = seq
+            return seq
+        self._stream_seq = (self._stream_seq + 1) & 0xFF
+        return self._stream_seq
+
+    def _dev_lock(self):
+        return self._lock
+
+    # ----------------------------------------------------- heartbeat helper
+
+    async def _start_helper(self):
+        """Start hb_helper.py for the transport just opened. Falls back to the event-loop heartbeat when the
+        transport has no descriptor, the loop runs in simulated time, or the helper is not ready in 2 s."""
+        self._stop_helper()
+        if self._helper_wanted is False or not self._heartbeat_enabled:
+            return
+        fileno = getattr(self._transport, "fileno", None)
+        fd = fileno() if fileno is not None else None
+        if not isinstance(fd, int) or fd < 0 or type(asyncio.get_running_loop()).__name__ == "SimLoop":
+            return
+        shm_fd = None
+        try:
+            shm_fd = os.memfd_create("risha-heartbeat", 0)
+            os.ftruncate(shm_fd, H.SIZE)
+            shm = mmap.mmap(shm_fd, H.SIZE)
+            struct.pack_into("<d", shm, H.OFF_PERIOD, self._hb_period)
+            struct.pack_into("<d", shm, H.OFF_STALL, self.loop_stall_limit_s)
+            struct.pack_into("<d", shm, H.OFF_BEAT, time.monotonic())
+            lock = H.DevLock(shm, shm_fd, create=True)
+            root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+            proc = subprocess.Popen([sys.executable, "-I", "-S", os.path.abspath(H.__file__), str(fd), str(shm_fd),
+                                     root, str(CONSTANTS["heartbeat_gap_max_ms"])],
+                                    pass_fds=(fd, shm_fd), stdin=subprocess.DEVNULL, close_fds=True)
+        except (OSError, ValueError, AttributeError) as e:      # AttributeError: no memfd on this system
+            log.warning("heartbeat helper not started (%s): heartbeat stays on the event loop", e)
+            if shm_fd is not None:
+                os.close(shm_fd)
+            return
+        end = time.monotonic() + self.HELPER_START_S
+        while not shm[H.OFF_READY] and proc.poll() is None and time.monotonic() < end:
+            await asyncio.sleep(0.01)
+        if not shm[H.OFF_READY]:
+            log.warning("heartbeat helper not ready in %.0f s: heartbeat stays on the event loop", self.HELPER_START_S)
+            proc.kill()
+            proc.wait()
+            lock.release_buffer()
+            shm.close()
+            os.close(shm_fd)
+            return
+        shm[H.OFF_SEQ] = self._stream_seq
+        self._helper, self._shm, self._shm_fd, self._dev_fd, self._lock = proc, shm, shm_fd, fd, lock
+        self._helper_seen = {"late": 0, "watchdog": 0, "werr": 0}
+        self.stats["hb_helper"] = True
+        self.stats["hb_helper_sched"] = {2: "real-time", 1: "raised priority", 0: "ordinary"}[shm[H.OFF_SCHED]]
+        self.stats["hb_helper_lock"] = "priority inheritance" if lock.pi else "record lock"
+        self.stats["hb_helper_memory_locked"] = bool(shm[H.OFF_MLOCK])
+
+    def _stop_helper(self):
+        proc, shm, shm_fd, lock = self._helper, self._shm, self._shm_fd, self._lock
+        self._helper = self._shm = self._shm_fd = self._dev_fd = self._lock = None
+        self.stats["hb_helper"] = False
+        if shm is not None:
+            try:
+                with lock:
+                    shm[H.OFF_EN] = 0
+                    shm[H.OFF_QUIT] = 1
+            except OSError:
+                pass
+        if proc is not None:
+            try:
+                proc.wait(0.2)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+        if shm is not None:
+            lock.release_buffer()
+            shm.close()
+        if shm_fd is not None:
+            os.close(shm_fd)
+
+    def _helper_sync(self):
+        """Bring the helper's counters into self.stats (its gaps are measured where it sends)."""
+        shm = self._shm
+        if shm is None:
+            return
+        u32 = lambda off: struct.unpack_from("<I", shm, off)[0]          # noqa: E731
+        late, wd, werr = u32(H.OFF_LATE), u32(H.OFF_WD), u32(H.OFF_WERR)
+        seen = self._helper_seen
+        self.stats["hb_late"] += late - seen["late"]
+        self.stats["hb_stopped_by_watchdog"] += wd - seen["watchdog"]
+        self.stats["hb_helper_write_errors"] += werr - seen["werr"]
+        self._helper_seen.update(late=late, watchdog=wd, werr=werr)
+        self.stats["hb_helper_lock_wait_ms"] = round(struct.unpack_from("<d", shm, H.OFF_LOCKWAIT)[0], 3)
+        n_late = struct.unpack_from("<I", shm, H.OFF_LATE_N)[0]
+        if n_late != self._helper_seen.get("late_n", 0):            # the ring changed (rare): copy it
+            self._helper_seen["late_n"] = n_late
+            self.stats["hb_helper_gaps_over_65ms"] = [(round(t, 3), round(g, 1)) for t, g in H.late_gaps(shm)]
+        self.stats["hb_max_gap_ms"] = max(self.stats["hb_max_gap_ms"],
+                                          round(struct.unpack_from("<d", shm, H.OFF_MAXGAP)[0], 3))
+        last = struct.unpack_from("<d", shm, H.OFF_LAST)[0]
+        if last > 0 and (self._last_hb is None or last > self._last_hb):
+            self._last_hb = last
+
+    def _helper_stop_reason(self, shm) -> str:
+        """Why the helper cleared `enabled`, from its own records (a watchdog stop and a write error read
+        differently; the old text named both and so did not say which)."""
+        wd, werr = (struct.unpack_from("<I", shm, off)[0] for off in (H.OFF_WD, H.OFF_WERR))
+        age, at = struct.unpack_from("<dd", shm, H.OFF_STOP_AGE)
+        ago = (time.monotonic() - at) * 1000.0 if at else float("nan")
+        if wd > self._helper_seen.get("wd_reported", 0):
+            self._helper_seen["wd_reported"] = wd
+            return ("the heartbeat helper stopped: the event loop had not checked in for %.0f ms (limit %.0f ms; "
+                    "stopped %.0f ms ago)" % (age * 1000.0, self.loop_stall_limit_s * 1000, ago))
+        if werr > self._helper_seen.get("werr_reported", 0):
+            self._helper_seen["werr_reported"] = werr
+            en = struct.unpack_from("<I", shm, H.OFF_STOP_ERRNO)[0]
+            return ("the heartbeat helper stopped: a heartbeat write failed (%s; %.0f ms ago)"
+                    % (os.strerror(en) if en else "blocked for 20 ms", ago))
+        return "the heartbeat helper stopped (enabled cleared, no watchdog stop or write error recorded)"
 
     # ----------------------------------------------------------- bring-up
 
@@ -268,6 +455,7 @@ class Link:
             return
         await self._transport.open()
         self._open = True
+        await self._start_helper()
         self._reader = codec.FrameReader(codec.SPINE_TO_BRAIN)
         self._rx_task = asyncio.get_running_loop().create_task(self._rx_loop())
 
@@ -298,6 +486,11 @@ class Link:
         self._last_rx = loop.time()
         self.is_up = True
         if self._heartbeat_enabled:
+            if self._shm is not None:
+                with self._dev_lock():                    # a new heartbeat series for the helper
+                    struct.pack_into("<d", self._shm, H.OFF_BEAT, time.monotonic())
+                    struct.pack_into("<I", self._shm, H.OFF_GEN, struct.unpack_from("<I", self._shm, H.OFF_GEN)[0] + 1)
+                    self._shm[H.OFF_EN] = 1
             self._send_heartbeat()
             if self._hb_task is None or self._hb_task.done():
                 self._hb_task = loop.create_task(self._hb_loop())
@@ -330,9 +523,8 @@ class Link:
             return await self._transact("cmd", name, fields)
 
     def _send_heartbeat(self):
-        self._stream_seq = (self._stream_seq + 1) & 0xFF
-        self._write(codec.encode("HEARTBEAT", {"seq": self._stream_seq}))
-        self._note_heartbeat(asyncio.get_running_loop().time())
+        self._write(codec.encode("HEARTBEAT", {"seq": self._next_stream_seq()}))
+        self._note_heartbeat(time.monotonic())
 
     def _note_heartbeat(self, now: float):
         """Track the gap since the previous heartbeat: stats hb_max_gap_ms, and hb_late counts gaps of
@@ -346,6 +538,8 @@ class Link:
         self._last_hb = now
 
     async def _hb_loop(self):
+        if self._shm is not None:
+            return await self._checkin_loop()
         loop = asyncio.get_running_loop()
         nxt = loop.time() + self._hb_period
         while self.is_up:
@@ -363,10 +557,35 @@ class Link:
                 self._link_failure(str(e))
                 break
 
+    async def _checkin_loop(self):
+        """With the helper: the event loop's side. Check in every LOOP_CHECKIN_S (the helper sends only while
+        the check-in is fresh), copy its counters, and watch the spine's silence as the loop heartbeat did."""
+        loop = asyncio.get_running_loop()
+        prev = loop.time()
+        while self.is_up and self._shm is not None:
+            shm = self._shm
+            struct.pack_into("<d", shm, H.OFF_BEAT, time.monotonic())
+            self._helper_sync()
+            now = loop.time()
+            # after the loop was held (this round came late), the spine's frames that arrived meanwhile are not
+            # read yet: the silence is judged on the next round, not now
+            held, prev = now - prev > 5 * self.LOOP_CHECKIN_S, now
+            if not held and now - self._last_rx > self.silence_limit_s:
+                self._link_failure("no frame from the spine for %.0f ms" % ((loop.time() - self._last_rx) * 1000))
+                break
+            if not shm[H.OFF_EN] or self._helper.poll() is not None:
+                why = "the heartbeat helper ended" if self._helper.poll() is not None else self._helper_stop_reason(shm)
+                self._link_failure(why)
+                break
+            await asyncio.sleep(self.LOOP_CHECKIN_S)
+
     # ------------------------------------------------------------ failure
 
     def _set_down(self, reason: str, notify: bool = True):
         was_up, self.is_up = self.is_up, False
+        if self._shm is not None:
+            with self._dev_lock():
+                self._shm[H.OFF_EN] = 0                       # the helper's heartbeat stops with the link
         self._last_hb = None                                  # a new link starts a new heartbeat series
         for slot, p in self._slots.items():
             if p is not None and not p.fut.done() and p.response != "HELLO_ACK":
@@ -398,9 +617,14 @@ class Link:
                 if not self._open:
                     await self._transport.open()
                     self._open = True
+                    await self._start_helper()
                     self._reader = codec.FrameReader(codec.SPINE_TO_BRAIN)
                     self._rx_task = asyncio.get_running_loop().create_task(self._rx_loop())
                 await self._hello_until_up()
+                if not self.is_up:
+                    # lost again while it was coming up (a LINK_LOST of the old link arriving late, say): the
+                    # failure could not start a second reconnect while this one ran, so go round again
+                    continue
                 self.stats["reconnects"] += 1
                 return
             except VersionMismatch:
@@ -432,6 +656,7 @@ class Link:
         # the other side went away
         if self._open and not self._closed:
             self._open = False
+            self._stop_helper()                     # it holds the device too: the connection must really close
             try:
                 await transport.close()
             except Exception:
@@ -468,7 +693,14 @@ class Link:
             self._next_unsolicited[name] = (f["seq"] + 1) & 0xFF
             self._notify(name, f)
             if name == "EVENT" and f["event"] == ENUMS["event"]["LINK_LOST"]:
-                self._link_failure("the spine reported the link lost")
+                self._helper_sync()
+                last = self._last_hb
+                self._link_failure("the spine reported the link lost (heartbeat age %s ms at its t_ms %s; this side: last "
+                                   "heartbeat sent %s ms ago, largest gap %.0f ms, gaps over 65 ms %s)" % (
+                                       f.get("a"), f.get("t_ms"),
+                                       "%.0f" % ((time.monotonic() - last) * 1000) if last else "?",
+                                       self.stats.get("hb_max_gap_ms", 0),
+                                       self.stats.get("hb_helper_gaps_over_65ms", [])))
 
     async def _resync(self):
         try:
@@ -482,3 +714,4 @@ class Link:
                 fn(name, fields)
             except Exception:
                 log.exception("link subscriber failed on %s", name)
+

@@ -1,12 +1,5 @@
 [
  {
-  "op": "delete",
-  "path": "safety_limits.brain_heartbeat.sit_budget_ms.brake_from_floor_confirmed_cap",
-  "old": 90,
-  "why": "Replaced by the brake from the highest wheel speed any revision C mode allows, which includes slope mode.",
-  "source": "Q21"
- },
- {
   "op": "add",
   "path": "safety_limits.brain_heartbeat.sit_budget_ms.brake_from_highest_wheel_speed",
   "new": 100,
@@ -31,15 +24,29 @@
  {
   "op": "add",
   "path": "safety_limits.brain_heartbeat.sit_budget_ms.basis",
-  "new": "Conservative sum, worst case of every revision C mode: brake from the highest wheel rim speed allowed (0.18 m/s; arcs and spins are lower) at the lowest brake rate (1.8 m/s2, slope mode), then the hips from TALL to SIT at the reflex rate, then motor enable off, plus six ticks of the 7 ms design-limit loop. Revision C drives only standing, so braking and a tall-to-sit never happen in the same sit; the sum covers both. It holds only while the spine enforces wheels.travel_poses and wheels.arc_rule; a spine that still lets the outer wheel reach 0.24 m/s in TALL measured 1428 ms (72 ms to spare). A slow hip servo (safety_limits.posture.sit_done_rule) may miss the deadline; it then raises SERVO_STALL",
+  "new": "Conservative sum, worst case of every revision C mode: brake from the highest wheel rim speed allowed (0.18 m/s; arcs and spins are lower) at the lowest brake rate (1.8 m/s2, slope mode), 100 ms; then the hips from TALL to SIT at the reflex rate; then motor enable off; plus six ticks of the 7 ms design-limit loop (total_terms). brake_from_floor_confirmed_cap (90 ms, the level brake at 2.0 m/s2) is kept for the body-side tools (sim/exp_glide.py) and is not part of total. Revision C drives only standing, so braking and a tall-to-sit never happen in the same sit; the sum covers both. It holds only while the spine enforces wheels.travel_poses and wheels.arc_rule: in simulation a spine that still lets the outer wheel reach 0.24 m/s in TALL took 1428 ms (72 ms to spare), and over the TCP host build a tall arc took 1403 to 1412 ms, over this budget. A slow or jammed hip servo can miss the deadline; safety_limits.posture.sit_done_rule bounds how long the motors then stay on",
   "why": "States what the budget covers and what it relies on.",
-  "source": "Q21"
+  "source": "Q21",
+  "reconcile": "Q21 verifier (a), (c): brake_from_floor_confirmed_cap kept, not deleted; TCP tall-arc figure added."
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.brain_heartbeat.sit_budget_ms.total_terms",
+  "new": [
+   "brake_from_highest_wheel_speed",
+   "hips_tall_to_sit_at_45_deg_s",
+   "motor_enable_off_after_sit",
+   "tick_allowance"
+  ],
+  "why": "Names the terms of total, so that the kept level figure brake_from_floor_confirmed_cap is not added by mistake.",
+  "source": "Q21",
+  "reconcile": "Added by the reconcile lane (Q21 verifier item a)."
  },
  {
   "op": "add",
   "path": "safety_limits.brain_heartbeat.sit_budget_ms.simulated_worst_ms",
   "new": {
-   "basis": "Firmware host simulation (test_ctrl_revc, 2026-12-04), last heartbeat to seated with motor enable low, worst over 5 to 7 loop alignments, loop periods 5, 6 and 7 ms; brake 2.0 m/s2 and 1.8 m/s2 builds",
+   "basis": "Firmware host simulation (test_ctrl_revc, 2026-12-04), last heartbeat to seated with motor enable low, worst over 5 to 7 loop alignments, loop periods 5, 6 and 7 ms; brake 2.0 m/s2 build (re-run by the verifier, byte-identical) and a private 1.8 m/s2 build for the slope-mode rows (control lane only, not repeated). Simulation only; nothing has run on hardware",
    "tall_still_7ms": 1288,
    "stand_straight_0.18_7ms": 938,
    "stand_spin_50dps_7ms": 882,
@@ -50,22 +57,25 @@
    "not_allowed_tall_arc_0.18_50dps_7ms_brake_1.8": 1428
   },
   "why": "Measured evidence for the budget (CTRL.md Q21 table).",
-  "source": "Q21"
+  "source": "Q21",
+  "reconcile": "Basis says which rows were repeated."
  },
  {
   "op": "set",
   "path": "safety_limits.brain_heartbeat.deadline_basis",
   "old": "The 1.5 s runs from the last heartbeat the spine received: detection (lost_ms, 100 ms) plus sit_budget_ms.total (1248 ms) is 1348 ms, which must stay at or under the 1500 ms deadline (152 ms to spare)",
-  "new": "The 1.5 s runs from the last heartbeat the spine received: detection (lost_ms, 100 ms, two missed 50 ms beats) plus sit_budget_ms.total (1300 ms, tick allowance included) is 1400 ms, which must stay at or under the 1500 ms deadline (100 ms to spare at loop periods up to the 7 ms design limit, realtime_controller.loop_timing)",
+  "new": "The 1.5 s runs from the last heartbeat the spine received: detection (lost_ms, 100 ms, two heartbeat periods: one missed beat brings the link down when the next beat is due and even slightly late) plus sit_budget_ms.total (1300 ms, tick allowance included) is 1400 ms, which must stay at or under the 1500 ms deadline (100 ms to spare at loop periods up to the 7 ms design limit, realtime_controller.loop_timing). The budget is claimed only once the spine refuses wheels in TALL and enforces the arc rule",
   "why": "Re-derived with the revision C budget; the deadline is not relaxed.",
-  "source": "Q21"
+  "source": "Q21",
+  "reconcile": "Q21 verifier (b), (c)."
  },
  {
   "op": "add",
-  "path": "safety_limits.brain_heartbeat.lost_after_missed_beats",
+  "path": "safety_limits.brain_heartbeat.lost_after_heartbeat_periods",
   "new": 2,
-  "why": "lost_ms 100 at heartbeat_hz 20 is two missed beats; written down so that neither figure changes alone.",
-  "source": "Q21"
+  "why": "lost_ms is two heartbeat periods (2 x 50 ms). It is not 'two missed beats': the spine checks the link timer before it reads the next frame, so one missed beat with the next beat 1 ms late already brings the link down (verifier test)",
+  "source": "Q21",
+  "reconcile": "Q21 verifier (b): renamed from lost_after_missed_beats."
  },
  {
   "op": "add",
@@ -90,11 +100,13 @@
    "estimated_chip_period_ms": 6.5,
    "late_window_ticks": 20,
    "late_rule": "Fault INTERNAL when the mean loop period over the last 20 ticks is above the 7 ms design limit (the sum of the last 20 gaps above 140 ms), or when any single gap is above 15 ms (three ticks). A 6.5 ms loop (gaps of 6 and 7 ms) never faults; an 8 ms loop faults after 152 ms",
-   "why": "Every reaction time, the brain-lost budget (tick_allowance) and the edge margins (60 ms edge-to-brake) were proven at loop periods up to 7 ms. Above it the spine stops and sits instead of running on figures that were never checked",
-   "bench_gate": "Measure the worst and mean tick on the RP2350 with every bus running before the first powered bench test; bus traffic moves to DMA, interrupts or the second core if the mean is above 6.5 ms"
+   "why": "The brain-lost budget (tick_allowance) was measured in the firmware host simulation at loop periods of 5, 6 and 7 ms. The edge margins were simulated with a 60 ms edge-to-brake time, not with a loop period; at a 7 ms loop the edge-to-brake time is about 53 ms by arithmetic (cliff readings up to 14 ms apart), inside the 60 ms, not simulated. Above 7 ms the spine stops and sits instead of running on figures that were never checked",
+   "bench_gate": "Measure the worst and mean tick on the RP2350 with every bus running before the first powered bench test; bus traffic moves to DMA, interrupts or the second core if the mean is above 6.5 ms",
+   "cliff_sampling_rule": "Each cliff sensor is read on a 10 ms time base (safety_limits.cliff.sensor_sample_period_ms), not on every second loop tick: a read falls on the first tick at or after its 10 ms mark, so at a 7 ms loop two readings are at most 14 ms apart and 10 ms apart on average. Today's firmware reads them every second tick (14 ms apart at a 7 ms loop): that changes"
   },
   "why": "Replaces the firmware's 20-late-ticks-with-no-slack rule, which latches INTERNAL at every start on a 6.5 ms loop.",
-  "source": "Q1"
+  "source": "Q1",
+  "reconcile": "Q1 verifier: why reworded; cliff sampling rule added."
  },
  {
   "op": "add",
@@ -111,9 +123,10 @@
  {
   "op": "add",
   "path": "safety_limits.posture.sit_done_rule",
-  "new": "A sit (reflex or commanded) counts as done only when both hips are measured within 3 deg of the sit angle; motor enable goes low 200 ms after that. If a hip is not there sit_arrive_margin_ms after the planned arrival, the spine raises SERVO_STALL for that hip and keeps the hips powered until they arrive",
+  "new": "A sit (reflex or commanded) counts as done only when both hips are measured within 3 deg of the sit angle; motor enable goes low 200 ms after that. If a hip is not there sit_arrive_margin_ms (300 ms) after the planned arrival, the spine raises SERVO_STALL for that hip and keeps driving the hips while they still move. Motor enable goes low at the latest, and never before the planned arrival plus sit_arrive_margin_ms, when a hip has moved less than 1 deg in sit_no_progress_ms (500 ms), when the stall rule makes a hip limp (torque.stall_ms_to_limp), or sit_give_up_ms (10000 ms) after the planned arrival, whichever comes first; the robot then rests unpowered where the hips stopped. A jammed hip so keeps the motors on at most about 0.8 s past the planned arrival, a slow hip at most 10 s. What the body does when the hips lose power part-way down is not simulated: bench check",
   "why": "A slow hip was switched off at -1.7 deg when the sit was judged from the command (review P-02).",
-  "source": "Q2"
+  "source": "Q2",
+  "reconcile": "Q2 verifier: upper bound added."
  },
  {
   "op": "add",
@@ -121,6 +134,22 @@
   "new": 300,
   "why": "Firmware figure kSitArriveMarginMs, adopted.",
   "source": "Q2"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.posture.sit_no_progress_ms",
+  "new": 500,
+  "why": "A hip that moves less than 1 deg in 500 ms after the stall margin is treated as jammed: motor enable goes low.",
+  "source": "Q2",
+  "reconcile": "Added by the reconcile lane (Q2 verifier)."
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.posture.sit_give_up_ms",
+  "new": 10000,
+  "why": "Upper bound for a slow hip: the review fixers' slowest case (5 deg/s) arrived at 8245 ms, inside it.",
+  "source": "Q2",
+  "reconcile": "Added by the reconcile lane (Q2 verifier)."
  },
  {
   "op": "add",
@@ -146,13 +175,17 @@
   "op": "add",
   "path": "safety_limits.cliff.stale_reading",
   "new": {
+   "stale_after_readings": 2,
    "stale_after_ms": 20,
-   "rule": "A cliff sensor whose reading counter has not advanced for 20 ms (two sample periods) counts as giving no reading: the cliff reflex runs (reason NO_FLOOR) under the normal trigger, and if it stays stale for 50 ms more the spine raises CLIFF_SENSOR",
+   "rule": "A cliff sensor whose reading counter has not advanced over two scheduled readings (20 ms at the 10 ms sampling, up to 28 ms at a 7 ms loop) counts as giving no reading: the cliff reflex runs (reason NO_FLOOR) under the normal trigger, and if it stays stale for 50 ms more the spine raises CLIFF_SENSOR",
    "driver_contract": "Each cliff sensor reading carries a counter (or a fresh flag) set by the driver only when the sensor delivers a new range",
-   "why": "A stale sensor reached the brake 65 ms after it stopped updating (fault path); at 0.18 m/s that is 11.7 mm more travel than the 60 ms edge-to-brake time every revision C margin was simulated with. Through the no-reading trigger it brakes within that time"
+   "why": "Today a stale sensor reaches the brake only through the fault path, 65 ms after its last update: 5 ms (0.9 mm at 0.18 m/s) beyond the 60 ms edge-to-brake time the revision C margins were simulated with. Through the no-reading trigger it brakes within about 50 ms (arithmetic, not simulated)",
+   "bench_gate": "At a 7 ms loop with every bus running, one hour of driving on a safe floor: no stop caused by a stale reading. If there are false stops, the counter rule moves to three readings and the figures are re-checked",
+   "depth_cross_check": "Not added in revision C (review P-14 leftover): a sensor that keeps updating with a wrong range is not cross-checked by the depth camera. It stays an open point for the week-7 edge bench, which decides whether it is needed. Brown-out behaviour is also left to the bench"
   },
   "why": "A sensor that repeats its last reading was trusted (review P-14).",
-  "source": "Q4"
+  "source": "Q4",
+  "reconcile": "Q4 verifier (a), (b), (c) and X5."
  },
  {
   "op": "add",
@@ -184,16 +217,16 @@
   "op": "add",
   "path": "safety_limits.knock.firmware_figures",
   "new": {
-   "approach_n1_deg": 10.0,
-   "approach_basis": "25 mm at the bill tip is 10 deg of N1 from the knock pose (limits.json knock_approach_cdeg 1000)",
+   "approach": "safety_limits.knock.approach_n1_deg (11 deg of N1, measured on the revision C 3D model at the knock pose; limits.json knock_approach_cdeg 1100)",
    "n1_torque_cap_fraction": 0.136,
    "contact_position_lag_deg": 1.0,
    "contact_rule": "First contact is the first tick at which N1 is 1.0 deg or more behind its command, or its load reading rises above the free-descent load by the bench-set margin",
    "reach_tolerance_mm": 10,
-   "reach_rule": "KNOCK is refused when the depth sensor's surface is more than surface_tolerance_mm (10 mm) from the knock pose's reach; the 25 mm approach starts 15 mm above the highest surface admitted"
+   "reach_rule": "KNOCK is refused when the depth sensor's surface is more than surface_tolerance_mm (10 mm) from the knock pose's reach, either way. Inside that band a surface more than about 2 mm below the reach is a harmless miss: the spine never drives N1 past 73 deg, so the bill does not touch it (safety_limits.knock.reach_band_mm). The 25 mm approach starts 15 mm above the highest surface admitted"
   },
   "why": "Constants the spine needs for the revision C knock (DYN D-8); the tolerance stays 10 mm because the approach grew to 25 mm.",
-  "source": "Q7"
+  "source": "Q7",
+  "reconcile": "Q7 verifier, X3, poses C3: approach figure removed here; the one figure is safety_limits.knock.approach_n1_deg = 11."
  },
  {
   "op": "set",
@@ -207,9 +240,10 @@
   "op": "set",
   "path": "safety_limits.firmware_update",
   "old": "Physical button on the prototype; signed image in production",
-  "new": "Prototype: the spine is updated only with its BOOTSEL button held at power-up (physical presence; reached with the service hatch open); the USB reset paths (1200-baud and vendor reset interface) are compiled out and the build fails if they come back, so no program on the Pi can put the spine into its bootloader. Production: RP2350 secure boot, images signed with a key held off the robot, anti-rollback version in OTP; the Pi cannot update the spine",
+  "new": "Prototype: the spine is updated only with its BOOTSEL button held at power-up (physical presence; the button is reached only with the shell opened, factory and repair, electronics.service_access); the USB reset paths (1200-baud and vendor reset interface) are compiled out and the build fails if they come back, so no program on the Pi can put the spine into its bootloader. Production: RP2350 secure boot (signed images, key hash and anti-rollback version in one-time memory: from memory, to confirm on the chip), images signed with a key held off the robot; the Pi cannot update the spine. Whether an owner may also enrol a signing key for the spine is an open founder decision; until it is answered brain.no_brick is unchanged",
   "why": "The spec named no update path and no signing (review S2).",
-  "source": "Q10"
+  "source": "Q10",
+  "reconcile": "Q10 verifier (a), (b), (c); also resolves the hatch/shell clash with the security lane (Q30)."
  },
  {
   "op": "add",
@@ -237,17 +271,34 @@
   "op": "add",
   "path": "realtime_controller.host_build_telemetry",
   "new": {
-   "scope": "Host and simulated builds only (the differential test between the C++ spine and the brain's virtual controller); not sent by the chip build",
+   "scope": "Host and simulated builds only (the differential test between the C++ spine and the brain's virtual controller); none of it is sent by the chip build. SIM_INPUT exists and gains bits; SIM_STATUS is a new message (protocol minor version step)",
    "required": [
     "SIM_INPUT: one 'stalled' bit per joint (position frozen, load reported 100 percent), to exercise R4 stall detection",
     "SIM_INPUT: one 'stale' bit per cliff sensor (reading counter frozen), to exercise the stale-reading rule (Q4, Q9)",
     "SIM_STATUS: the torque cap in force per joint (permille), every state period, to compare the knock N1 cap (136 permille for the whole descent) and the neck-soft cap",
-    "STATUS: the light state (pattern, colour, timer left), to compare lights",
+    "SIM_STATUS: the light state (pattern, colour, timer left), to compare lights",
     "SIM_STATUS: the active stop kind and brake rate (emergency 2.0 or 1.8, planned, slowing), the slope-mode flag and the retrace allowance left, for the revision C wheel rules"
    ],
    "test": "integration differential scenarios: stall on N1 at the cap, knock on a surface 10 mm high, every light pattern, slope mode on and off, cliff stop with back-off; both controllers must match within one tick"
   },
   "why": "Mutants that break stall detection, the knock cap or the lights passed the differential test (review I-5, B25).",
-  "source": "Q24"
+  "source": "Q24",
+  "reconcile": "Q24 verifier: light state moved from STATUS to SIM_STATUS."
+ },
+ {
+  "op": "add",
+  "path": "open_decisions[+]",
+  "new": "Spine firmware signing: production spines accept only images signed with the company key, so owners cannot load their own safety-controller software (the owner-key promise in brain.no_brick then covers the Pi's software only); or an owner may enrol a key for the spine too. Default until decided: company key only for the spine, brain.no_brick text unchanged. [Decide before the production board. Owner: founder.]",
+  "why": "Control lane founder question F-1 (Q10), carried in the spec as a question, not as a decision.",
+  "source": "Q10",
+  "reconcile": "Added by the reconcile lane (Q10 verifier a)."
+ },
+ {
+  "op": "add",
+  "path": "open_decisions[+]",
+  "new": "Stop button sense contact: change it to normally closed so that a broken sense wire reads as 'pressed' (cost 0 to 2 USD a robot and up to about 2 g, to be quoted; CAD must check the 14 mm hole), or keep today's contact (the hardware cut is the same; only the software latch is lost if the wire breaks). Default: normally closed. [Decide before the spine carrier board. Owner: founder.]",
+  "why": "Control lane founder question F-2 (Q8).",
+  "source": "Q8",
+  "reconcile": "Added by the reconcile lane (Q8 verifier: cost as an unquoted range)."
  }
 ]

@@ -6,15 +6,16 @@
   "proposals/mech.patch.json",
   "proposals/dyn.patch.json",
   "merge/text.rebased.patch.json",
-  "merge/merge.patch.json"
+  "merge/merge.patch.json",
+  "proposals/reconcile.patch.json"
  ],
- "paths": 170,
- "changed": 135,
- "added": 34,
+ "paths": 186,
+ "changed": 150,
+ "added": 35,
  "unchanged_in_the_end": [
   "safety_limits.slope.first_failure_simulated_deg"
  ],
- "changed_leaves": 316,
+ "changed_leaves": 322,
  "leaves_not_under_a_listed_path": [],
  "entries": [
   {
@@ -148,15 +149,18 @@
   {
    "path": "keel_interface.mechanical.wade_side_access",
    "lanes": [
-    "mech#6"
+    "mech#6",
+    "reconcile#2"
    ],
    "sources": [
-    "P1"
+    "P1",
+    "F-4"
    ],
    "why": [
-    "With the revision B pattern the front columns ran through the Wade knee servos (1253 mm3); with the new pattern only these four small changes are needed on the Wade side."
+    "With the revision B pattern the front columns ran through the Wade knee servos (1253 mm3); with the new pattern only these four small changes are needed on the Wade side.",
+    "The rule now says what the model carries: a local notch instead of moving the whole inner edge, so the foot width, stance and tip figures are unchanged"
    ],
-   "new": "Revision C, Wade side of the keel-screw access rule (tested on the Wade envelope model, tools/wade_keel_fix.py): a 9 mm clearance hole in the pelvis deck and the pelvis shroud under each of the four screws; two 10 mm holes in the gait controller board at (+40, +/-8) (about 6.5% of its area); the hip roll servos 1.5 mm further outboard (inner faces at y +/-29.5); the feet's inner edges at y +/-13 (were +/-10) so a straight driver reaches the front pair from the floor with the kit standing",
+   "new": "Revision C, Wade side of the keel-screw access rule (built into the Wade envelope model, cad/risha_cad/wade.py; cad/wade_keel.py: all 4 screws clear from the floor, battery removed): a 9 mm clearance hole in the pelvis deck and the pelvis shroud under each of the four screws; two 10 mm holes in the gait controller board at (+40, +/-8) (about 6.5% of its area); the hip roll servos 1.5 mm further outboard (inner faces at y +/-29.5, position y +/-52.0); a notch in each foot's inner edge to y +/-13 over x 35 to 45 (2 mm corner radius) under the front screw column, so a straight driver reaches the front pair from the floor with the kit standing. The feet keep their 56 mm width (links_mm.foot_width) and outline elsewhere",
    "kind": "added",
    "index_path": "keel_interface.mechanical.wade_side_access"
   },
@@ -1111,7 +1115,7 @@
     "name": "fender_left",
     "assembly": "glide",
     "group": "glide",
-    "role": "Wheel arch over the left wheel, carries the left bow cliff sensor",
+    "role": "Wheel arch over the left wheel, carries the left bow cliff sensor (with a conical sight window) and, on an outrigger printed with it, the left side cliff sensor",
     "material": "PETG print",
     "bbox_mm": [
      80,
@@ -1123,7 +1127,7 @@
      72,
      42
     ],
-    "mass_g": 19,
+    "mass_g": 21.5,
     "mass_not_modelled_g": {
      "cliff-sensor bracket and two heat-set inserts (estimate)": 2
     }
@@ -1167,7 +1171,7 @@
     "name": "fender_right",
     "assembly": "glide",
     "group": "glide",
-    "role": "Wheel arch over the right wheel, carries the right bow cliff sensor",
+    "role": "Wheel arch over the right wheel, carries the right bow cliff sensor (with a conical sight window) and, on an outrigger printed with it, the right side cliff sensor",
     "material": "PETG print",
     "bbox_mm": [
      80,
@@ -1179,7 +1183,7 @@
      -72,
      42
     ],
-    "mass_g": 19,
+    "mass_g": 21.5,
     "mass_not_modelled_g": {
      "cliff-sensor bracket and two heat-set inserts (estimate)": 2
     }
@@ -1207,18 +1211,21 @@
    "path": "mass_rollup_g.glide",
    "lanes": [
     "mech#33",
-    "dyn#46"
+    "dyn#46",
+    "reconcile#19"
    ],
    "sources": [
+    "derived",
     "derived",
     "derived"
    ],
    "why": [
     "Glide roll-up after the fender mass change (recomputed by budgets.py on the patched spec)",
-    "Glide roll-up with the two side cliff sensors (+2 g) (recomputed by budgets.py on the patched spec)"
+    "Glide roll-up with the two side cliff sensors (+2 g) (recomputed by budgets.py on the patched spec)",
+    "Glide roll-up after the fender mass change (recomputed by budgets.py on the patched spec)"
    ],
    "old": 1288,
-   "new": 1300,
+   "new": 1307,
    "kind": "changed",
    "index_path": "mass_rollup_g.glide"
   },
@@ -1226,18 +1233,21 @@
    "path": "mass_rollup_g.rollup",
    "lanes": [
     "mech#34",
-    "dyn#47"
+    "dyn#47",
+    "reconcile#20"
    ],
    "sources": [
+    "derived",
     "derived",
     "derived"
    ],
    "why": [
     "Total roll-up after the fender mass change (recomputed by budgets.py on the patched spec)",
-    "Total roll-up with the two side cliff sensors (+2 g) (recomputed by budgets.py on the patched spec)"
+    "Total roll-up with the two side cliff sensors (+2 g) (recomputed by budgets.py on the patched spec)",
+    "Total roll-up after the fender mass change (recomputed by budgets.py on the patched spec)"
    ],
    "old": 2360,
-   "new": 2372,
+   "new": 2379,
    "kind": "changed",
    "index_path": "mass_rollup_g.rollup"
   },
@@ -1245,18 +1255,21 @@
    "path": "mass_rollup_g.design_mass",
    "lanes": [
     "mech#35",
-    "dyn#48"
+    "dyn#48",
+    "reconcile#21"
    ],
    "sources": [
+    "derived",
     "derived",
     "derived"
    ],
    "why": [
     "Design mass = roll-up x (1 + contingency 0.06), rounded up (recomputed by budgets.py on the patched spec)",
+    "Design mass = roll-up x (1 + contingency 0.06), rounded up (recomputed by budgets.py on the patched spec)",
     "Design mass = roll-up x (1 + contingency 0.06), rounded up (recomputed by budgets.py on the patched spec)"
    ],
    "old": 2505,
-   "new": 2515,
+   "new": 2522,
    "kind": "changed",
    "index_path": "mass_rollup_g.design_mass"
   },
@@ -1264,18 +1277,21 @@
    "path": "mass_g_target",
    "lanes": [
     "mech#36",
-    "dyn#49"
+    "dyn#49",
+    "reconcile#22"
    ],
    "sources": [
+    "derived",
     "derived",
     "derived"
    ],
    "why": [
     "budgets.py requires the target to equal the design mass (recomputed by budgets.py on the patched spec)",
+    "budgets.py requires the target to equal the design mass (recomputed by budgets.py on the patched spec)",
     "budgets.py requires the target to equal the design mass (recomputed by budgets.py on the patched spec)"
    ],
    "old": 2505,
-   "new": 2515,
+   "new": 2522,
    "kind": "changed",
    "index_path": "mass_g_target"
   },
@@ -1302,18 +1318,21 @@
    "path": "undercarriages.glide.mass_g",
    "lanes": [
     "mech#38",
-    "dyn#51"
+    "dyn#51",
+    "reconcile#23"
    ],
    "sources": [
+    "derived",
     "derived",
     "derived"
    ],
    "why": [
     "Glide undercarriage mass (recomputed by budgets.py on the patched spec)",
+    "Glide undercarriage mass (recomputed by budgets.py on the patched spec)",
     "Glide undercarriage mass (recomputed by budgets.py on the patched spec)"
    ],
    "old": 1288,
-   "new": 1300,
+   "new": 1307,
    "kind": "changed",
    "index_path": "undercarriages.glide.mass_g"
   },
@@ -1321,18 +1340,21 @@
    "path": "links[5].mass_g",
    "lanes": [
     "mech#39",
-    "dyn#52"
+    "dyn#52",
+    "reconcile#24"
    ],
    "sources": [
+    "derived",
     "derived",
     "derived"
    ],
    "why": [
     "Glide chassis link mass (fenders are on it) (recomputed by budgets.py on the patched spec)",
+    "Glide chassis link mass (fenders are on it) (recomputed by budgets.py on the patched spec)",
     "Glide chassis link mass (fenders are on it) (recomputed by budgets.py on the patched spec)"
    ],
    "old": 676,
-   "new": 688,
+   "new": 695,
    "kind": "changed",
    "index_path": "links[5].mass_g"
   },
@@ -1340,13 +1362,16 @@
    "path": "centre_of_mass_mm.sitting",
    "lanes": [
     "mech#40",
-    "dyn#53"
+    "dyn#53",
+    "reconcile#25"
    ],
    "sources": [
+    "derived",
     "derived",
     "derived"
    ],
    "why": [
+    "Centre of mass sitting (recomputed by budgets.py on the patched spec)",
     "Centre of mass sitting (recomputed by budgets.py on the patched spec)",
     "Centre of mass sitting (recomputed by budgets.py on the patched spec)"
    ],
@@ -1356,9 +1381,9 @@
     80.1
    ],
    "new": [
-    13.4,
+    13.5,
     -0.1,
-    79.9
+    79.8
    ],
    "kind": "changed",
    "index_path": "centre_of_mass_mm.sitting"
@@ -1367,13 +1392,16 @@
    "path": "centre_of_mass_mm.standing",
    "lanes": [
     "mech#41",
-    "dyn#54"
+    "dyn#54",
+    "reconcile#26"
    ],
    "sources": [
+    "derived",
     "derived",
     "derived"
    ],
    "why": [
+    "Centre of mass standing (recomputed by budgets.py on the patched spec)",
     "Centre of mass standing (recomputed by budgets.py on the patched spec)",
     "Centre of mass standing (recomputed by budgets.py on the patched spec)"
    ],
@@ -1383,9 +1411,9 @@
     89.0
    ],
    "new": [
-    6.2,
+    6.3,
     -0.1,
-    88.9
+    88.8
    ],
    "kind": "changed",
    "index_path": "centre_of_mass_mm.standing"
@@ -1451,18 +1479,21 @@
    "path": "stability.com_inboard_of_wheel_line_mm",
    "lanes": [
     "mech#45",
-    "dyn#58"
+    "dyn#58",
+    "reconcile#27"
    ],
    "sources": [
+    "derived",
     "derived",
     "derived"
    ],
    "why": [
     "Centre of mass inboard of the wheel line, standing (recomputed by budgets.py on the patched spec)",
+    "Centre of mass inboard of the wheel line, standing (recomputed by budgets.py on the patched spec)",
     "Centre of mass inboard of the wheel line, standing (recomputed by budgets.py on the patched spec)"
    ],
    "old": 55,
-   "new": 53.8,
+   "new": 53.7,
    "kind": "changed",
    "index_path": "stability.com_inboard_of_wheel_line_mm"
   },
@@ -1489,18 +1520,21 @@
    "path": "stability.pitch_over_limit_m_s2",
    "lanes": [
     "mech#47",
-    "dyn#60"
+    "dyn#60",
+    "reconcile#28"
    ],
    "sources": [
+    "derived",
     "derived",
     "derived"
    ],
    "why": [
     "Deceleration that pitches it onto its bow (recomputed by budgets.py on the patched spec)",
+    "Deceleration that pitches it onto its bow (recomputed by budgets.py on the patched spec)",
     "Deceleration that pitches it onto its bow (recomputed by budgets.py on the patched spec)"
    ],
    "old": 5.98,
-   "new": 5.94,
+   "new": 5.93,
    "kind": "changed",
    "index_path": "stability.pitch_over_limit_m_s2"
   },
@@ -1545,7 +1579,7 @@
     ],
     "read_by": "spine",
     "use": "Edge stop when the robot travels nearly along an edge or meets it at 50 to 90 degrees (the bow sensors are only 12 mm outboard of the tyre)",
-    "note": "Revision C. On an outrigger bracket on the left fender, 20 mm ahead of the left wheel axle in the body frame and 24 mm outboard of the wheel centre, looking straight down (standing, the floor spot is about 24 mm ahead of the wheel contact: stability.sensor_lead_mm); inside the mech lane's 'outboard of the wheel' envelope (x 40 to 80, y 96 to 100, z 12). Floor spot 34 mm below standing"
+    "note": "Revision C. On an outrigger printed with the left fender (drawn in the revision C CAD: a beam outboard of the tyre, 1.6 mm clear of it, from the sensor pocket to the fender nose; the pocket is open underneath), 20 mm ahead of the left wheel axle in the body frame and 24 mm outboard of the wheel centre, looking straight down (standing, the floor spot is about 24 mm ahead of the wheel contact: stability.sensor_lead_mm); inside the mech lane's 'outboard of the wheel' envelope (x 40 to 80, y 96 to 100, z 12). Floor spot 34 mm below standing"
    },
    "kind": "added",
    "index_path": "sensors[20]"
@@ -1572,7 +1606,7 @@
     ],
     "read_by": "spine",
     "use": "Edge stop when the robot travels nearly along an edge or meets it at 50 to 90 degrees (the bow sensors are only 12 mm outboard of the tyre)",
-    "note": "Revision C. On an outrigger bracket on the right fender, 20 mm ahead of the right wheel axle in the body frame and 24 mm outboard of the wheel centre, looking straight down (standing, the floor spot is about 24 mm ahead of the wheel contact: stability.sensor_lead_mm); inside the mech lane's 'outboard of the wheel' envelope (x 40 to 80, y 96 to 100, z 12). Floor spot 34 mm below standing"
+    "note": "Revision C. On an outrigger printed with the right fender (drawn in the revision C CAD: a beam outboard of the tyre, 1.6 mm clear of it, from the sensor pocket to the fender nose; the pocket is open underneath), 20 mm ahead of the right wheel axle in the body frame and 24 mm outboard of the wheel centre, looking straight down (standing, the floor spot is about 24 mm ahead of the wheel contact: stability.sensor_lead_mm); inside the mech lane's 'outboard of the wheel' envelope (x 40 to 80, y 96 to 100, z 12). Floor spot 34 mm below standing"
    },
    "kind": "added",
    "index_path": "sensors[21]"
@@ -1596,32 +1630,37 @@
   {
    "path": "parts[name=cliff_sensors_x4].mass_g",
    "lanes": [
-    "dyn#3"
+    "dyn#3",
+    "reconcile#7"
    ],
    "sources": [
-    "D1"
+    "D1",
+    "F-1"
    ],
    "why": [
-    "1 g per sensor, as before"
+    "1 g per sensor, as before",
+    "6 sensors at 1 g + 2 g of leads not modelled: the candidate left the 5 g it listed as not modelled out of mass_g (every other row includes it); the 3 g of brackets are now modelled in the fenders"
    ],
    "old": 4,
-   "new": 6,
+   "new": 8,
    "kind": "changed",
    "index_path": "parts[55].mass_g"
   },
   {
    "path": "parts[name=cliff_sensors_x4].mass_not_modelled_g",
    "lanes": [
-    "dyn#4"
+    "dyn#4",
+    "reconcile#8"
    ],
    "sources": [
-    "D1"
+    "D1",
+    "F-1"
    ],
    "why": [
-    "Bracket and harness for the side pair, estimates"
+    "Bracket and harness for the side pair, estimates",
+    "The side outrigger brackets are modelled now (in the fenders: about 2.2 g each)"
    ],
    "new": {
-    "two side outrigger brackets, PETG (estimate)": 3,
     "two 4-wire leads to the Glide board, 0.25 m each (estimate)": 2
    },
    "kind": "added",
@@ -1678,15 +1717,18 @@
   {
    "path": "envelope_mm.notes.width_basis",
    "lanes": [
-    "dyn#8"
+    "dyn#8",
+    "reconcile#9"
    ],
    "sources": [
-    "D1"
+    "D1",
+    "F-1"
    ],
    "why": [
-    "Say what the width covers"
+    "Say what the width covers",
+    "The outriggers are drawn; the measured width is within 0.4 mm of the 204 mm estimate, so the figure stays"
    ],
-   "new": "Revision C: 204 mm over the two side cliff-sensor outriggers (estimate, not in CAD); the shell and fenders are 176 mm wide",
+   "new": "Revision C: 204 mm over the two side cliff-sensor outriggers (the revision C CAD measures 204.4: cad/check.py, reconcile lane); the shell and fenders are 176 mm wide",
    "kind": "added",
    "index_path": "envelope_mm.notes.width_basis"
   },
@@ -1907,7 +1949,11 @@
     "brake_m_s2": 1.8,
     "turn_on_the_spot_yaw_deg_s": 30.0,
     "release_deg": 1.5,
-    "rule": "While the measured slope is 2 deg or more (200 ms), the forward cap is 0.12 m/s, turning on the spot is capped at 30 deg/s, the floor-confirmed boost is off and every brake (planned and emergency) is capped at 1.8 m/s2; below 1.5 deg for 500 ms the level caps return. The stop-and-sit rule (slope.stop_and_sit_deg) is unchanged"
+    "rule": "While the measured slope is 2 deg or more (200 ms), the forward cap is 0.12 m/s, turning on the spot is capped at 30 deg/s, the floor-confirmed boost is off and every brake (planned and emergency) is capped at 1.8 m/s2; below 1.5 deg for 500 ms the level caps return. The stop-and-sit rule (slope.stop_and_sit_deg) is unchanged. While slope mode is on the robot holds only SIT or STAND (poses_allowed): the spine refuses TALL (ERR_POSTURE) and, if the robot is in TALL when slope mode starts, lowers it to STAND (19.5 deg of hip travel, 0.66 s at the 29.5 deg/s posture rate), because tall slides first on a held side slope (sim/results/lowmu_tilt.json); it may rise to TALL again once slope mode has cleared",
+    "poses_allowed": [
+     "sit",
+     "stand"
+    ]
    },
    "kind": "added",
    "index_path": "safety_limits.wheels.slope_mode"
@@ -2022,16 +2068,19 @@
   {
    "path": "safety_limits.slope.basis",
    "lanes": [
-    "dyn#26"
+    "dyn#26",
+    "reconcile#34"
    ],
    "sources": [
-    "D3, P13"
+    "D3, P13",
+    "derived"
    ],
    "why": [
-    "D3: held slopes, not a ramp; no 'factor of 2' claim"
+    "D3: held slopes, not a ramp; no 'factor of 2' claim",
+    "Re-derived by sim/derive_dyn.py after the reconcile re-run at 2522 g design mass (exp_revc brake/knock) and the slope-pose rule (lowmu_tilt: tall slides at, and holds at, figures now read from the result file)"
    ],
    "old": "On the simulated tilt table the first failure is not a tip but a slide: the uphill tyre unloads and slides and the robot yaws downhill about the omni tail wheel, from 14.0 degrees (tall pose, side slope, floor friction 0.5; 21.8 degrees standing with friction 1.5). The factor of 2 to the 7 degree rule holds at floor friction 0.5 and above; at 0.4 the first failure is 12.0 degrees (1.7 times) and at 0.3 it is 10.0 degrees (1.4 times; rear lift-off from 11.6) (audit runs, evidence/audit/lowmu_tilt.py, re-run in evidence/final). The rule is kept at 7 degrees: lowering it to keep a factor of 2 at friction 0.3 would put it at the day-one 5 degree rating. Simulated only; surface friction is not measured",
-   "new": "Revision C: held slopes (1 s ramp, 15 s hold, wheels braked; bisection to 0.25 deg; sim/exp_revc.py hold, exp_glide.slope_threshold), standing (the only travelling pose), side, front and rear; first failure at friction 0.5 / 0.4 / 0.3 = 14 / 12 / 9.25 deg, so 2.00 / 1.71 / 1.32 times the 7 deg stop-and-sit slope. The ramped tilt table of revision B reported the angle after the slide had begun (finding D3). Tall is stationary in revision C; its held figures are in sim/results/lowmu_tilt.json (13.0 / 11.25 / 9.0)",
+   "new": "Revision C: held slopes (1 s ramp, 15 s hold, wheels braked; bisection to 0.25 deg; sim/exp_revc.py hold, exp_glide.slope_threshold), standing (the only travelling pose), side, front and rear; first failure at friction 0.5 / 0.4 / 0.3 = 14 / 12 / 9.25 deg, so 2.00 / 1.71 / 1.32 times the 7 deg stop-and-sit slope. The ramped tilt table of revision B reported the angle after the slide had begun (finding D3). Tall is stationary in revision C; tall, side slope, slides at 13.25 / 11.5 / 9 (holds at 13 / 11.25 / 8.75) deg (sim/results/lowmu_tilt.json), so TALL is refused from the slope-mode threshold (wheels.slope_mode.poses_allowed: sit, stand) and these standing figures cover every pose held on a slope",
    "kind": "changed",
    "index_path": "safety_limits.slope.basis"
   },
@@ -2318,8 +2367,8 @@
     "5_deg_design": 2.333,
     "7_deg_design": 2.139,
     "0_deg_cap": 2.475,
-    "1.99_deg_cap": 2.35,
-    "2_deg_cap": 2.611,
+    "1.99_deg_cap": 2.325,
+    "2_deg_cap": 2.583,
     "5_deg_cap": 2.333,
     "7_deg_cap": 2.167
    },
@@ -2436,7 +2485,7 @@
    },
    "new": {
     "held_N": 7.81,
-    "impact_N": 8.14,
+    "impact_N": 8.12,
     "by_surface_error_mm": {
      "-10": {
       "impact_N": 0.0,
@@ -2460,14 +2509,14 @@
      },
      "10": {
       "impact_N": 7.71,
-      "held_N": 7.71
+      "held_N": 7.7
      },
      "12": {
       "impact_N": 7.71,
       "held_N": 7.68
      },
      "10_tip_3x_stiffer": {
-      "impact_N": 8.14,
+      "impact_N": 8.12,
       "held_N": 7.81
      },
      "10_light_damping": {
@@ -2724,18 +2773,21 @@
    "path": "risks[5].risk",
    "lanes": [
     "text#4",
-    "merge#27"
+    "merge#27",
+    "reconcile#36"
    ],
    "sources": [
     "docs SPEC_ISSUES 15; P19 (F10 item 3)",
-    "merge R-12 (text P19 x mass)"
+    "merge R-12 (text P19 x mass)",
+    "derived"
    ],
    "why": [
     "The risk text kept revision A's 18.7 J; stability.fall_energy_from_0.75m_desk_J is the authority.",
-    "Derived fall energy (the text lane quoted 18.4 at 2505 g)"
+    "Derived fall energy (the text lane quoted 18.4 at 2505 g)",
+    "Risk 6 quotes the fall energy (budgets.py)"
    ],
    "old": "A fall from a desk: 18.7 J from 0.75 m",
-   "new": "A fall from a desk: 18.5 J from 0.75 m",
+   "new": "A fall from a desk: 18.6 J from 0.75 m",
    "kind": "changed",
    "index_path": "risks[5].risk"
   },
@@ -3225,48 +3277,57 @@
   {
    "path": "sensors[name=cliff_bow_left].note",
    "lanes": [
-    "merge#4"
+    "merge#4",
+    "reconcile#13"
    ],
    "sources": [
-    "merge R-7 (mech cliff study x D-1)"
+    "merge R-7 (mech cliff study x D-1)",
+    "F-2"
    ],
    "why": [
-    "Merge: mech lane cliff study vs dyn lane sensor positions: keep the simulated position, open the fender"
+    "Merge: mech lane cliff study vs dyn lane sensor positions: keep the simulated position, open the fender",
+    "The window is drawn and proved"
    ],
    "old": "Front outer corner of the left fender, looking straight down: 40 mm ahead of and 12 mm outboard of the wheel contact",
-   "new": "Front outer corner of the left fender, looking straight down: 40 mm ahead of and 12 mm outboard of the wheel contact. Revision C: the fender needs a sight window for the sensor's 25 deg cone (cad/cliff.py on the revision C trial model found 112.7 mm3 of fender inside the cone in every pose); the position is kept because every revision C edge margin was simulated with it",
+   "new": "Front outer corner of the left fender, looking straight down: 40 mm ahead of and 12 mm outboard of the wheel contact. Revision C: a conical sight window through the fender (the sensor's 25 deg cone, its radius grown by 1 mm; the trial model had 112.7 mm3 of fender in the cone): cad/cliff.py and the sensor-view probe find the cone clear sitting, standing and tall; the position is kept because every revision C edge margin was simulated with it",
    "kind": "changed",
    "index_path": "sensors[3].note"
   },
   {
    "path": "sensors[name=cliff_bow_right].note",
    "lanes": [
-    "merge#5"
+    "merge#5",
+    "reconcile#14"
    ],
    "sources": [
-    "merge R-7 (mech cliff study x D-1)"
+    "merge R-7 (mech cliff study x D-1)",
+    "F-2"
    ],
    "why": [
-    "Merge: mech lane cliff study vs dyn lane sensor positions: keep the simulated position, open the fender"
+    "Merge: mech lane cliff study vs dyn lane sensor positions: keep the simulated position, open the fender",
+    "The window is drawn and proved"
    ],
    "old": "Mirror of the left",
-   "new": "Mirror of the left. Revision C: the fender needs a sight window for the sensor's 25 deg cone (cad/cliff.py on the revision C trial model found 112.7 mm3 of fender inside the cone in every pose); the position is kept because every revision C edge margin was simulated with it",
+   "new": "Mirror of the left. Revision C: a conical sight window through the fender (the sensor's 25 deg cone, its radius grown by 1 mm; the trial model had 112.7 mm3 of fender in the cone): cad/cliff.py and the sensor-view probe find the cone clear sitting, standing and tall; the position is kept because every revision C edge margin was simulated with it",
    "kind": "changed",
    "index_path": "sensors[4].note"
   },
   {
    "path": "sensors[name=cliff_stern_left].note",
    "lanes": [
-    "merge#6"
+    "merge#6",
+    "reconcile#15"
    ],
    "sources": [
-    "merge R-11 (D-3)"
+    "merge R-11 (D-3)",
+    "F-5"
    ],
    "why": [
-    "Merge: the dyn lane restated the stern lead per pose"
+    "Merge: the dyn lane restated the stern lead per pose",
+    "The revision B clip is cut away and proved"
    ],
    "old": "18 mm behind and 28 mm outboard of the tail wheel contact",
-   "new": "18 mm (seated; 15.2 standing, 13.1 tall: stability.sensor_lead_mm) behind and 28 mm outboard of the tail wheel contact",
+   "new": "18 mm (seated; 15.2 standing, 13.1 tall: stability.sensor_lead_mm) behind and 28 mm outboard of the tail wheel contact. Revision C: a conical sight window through the skeg's aft edge (25 deg cone + 1 mm; the revision B skeg clipped the cone by 2.8 mm3): view clear in every pose",
    "kind": "changed",
    "index_path": "sensors[5].note"
   },
@@ -3548,16 +3609,19 @@
   {
    "path": "stability[\"fall_energy_from_0.75m_desk_J\"]",
    "lanes": [
-    "merge#26"
+    "merge#26",
+    "reconcile#35"
    ],
    "sources": [
-    "merge R-12, derived"
+    "merge R-12, derived",
+    "derived"
    ],
    "why": [
-    "Derived: design mass x g x 0.75 m with the revision C design mass"
+    "Derived: design mass x g x 0.75 m with the revision C design mass",
+    "Design mass 2522 g x 9.81 x 0.75 m, as recomputed by budgets.py (18.56 J)"
    ],
    "old": 18.4,
-   "new": 18.5,
+   "new": 18.6,
    "kind": "changed",
    "index_path": "stability.fall_energy_from_0.75m_desk_J"
   },
@@ -3620,15 +3684,18 @@
   {
    "path": "open_decisions[20]",
    "lanes": [
-    "merge#31"
+    "merge#31",
+    "reconcile#12"
    ],
    "sources": [
-    "merge R-15 (D-1)"
+    "merge R-15 (D-1)",
+    "F-1"
    ],
    "why": [
-    "A decision revision C asks of the founder (merge lane)"
+    "A decision revision C asks of the founder (merge lane)",
+    "The outriggers are drawn and weighed in the CAD"
    ],
-   "new": "Revision C side cliff sensors on outriggers: accept a robot 204 mm wide over the brackets (176 mm shell), USD 16 more in the prototype and about 7 g, or keep 176 mm and accept that edges met nearly parallel are not covered. [Decide by week 6 (fenders and sensors are fitted). Owner: founder.]",
+   "new": "Revision C side cliff sensors on outriggers: accept a robot 204 mm wide over the brackets (176 mm shell), USD 16 more in the prototype and about 9 g (two sensors 2 g, outriggers about 4.4 g, leads 2 g), or keep 176 mm and accept that edges met nearly parallel are not covered. [Decide by week 6 (fenders and sensors are fitted). Owner: founder.]",
    "kind": "added",
    "index_path": "open_decisions[20]"
   },
@@ -3693,6 +3760,280 @@
    "new": "2026-12-04",
    "kind": "changed",
    "index_path": "date"
+  },
+  {
+   "path": "undercarriages.wade.parts[name=servo_hip_roll_left].position_mm",
+   "lanes": [
+    "reconcile#0"
+   ],
+   "sources": [
+    "F-4"
+   ],
+   "why": [
+    "Hip roll servo 1.5 mm further outboard (inner face y +29.5) so the 8 mm driver column reaches the rear keel screws; built into cad wade.py and proved by wade_keel.py (4 of 4 clear)"
+   ],
+   "old": [
+    -30,
+    50.5,
+    141
+   ],
+   "new": [
+    -30,
+    52.0,
+    141
+   ],
+   "kind": "changed",
+   "index_path": "undercarriages.wade.parts[4].position_mm"
+  },
+  {
+   "path": "undercarriages.wade.parts[name=servo_hip_roll_right].position_mm",
+   "lanes": [
+    "reconcile#1"
+   ],
+   "sources": [
+    "F-4"
+   ],
+   "why": [
+    "Hip roll servo 1.5 mm further outboard (inner face y -29.5) so the 8 mm driver column reaches the rear keel screws; built into cad wade.py and proved by wade_keel.py (4 of 4 clear)"
+   ],
+   "old": [
+    -30,
+    -50.5,
+    141
+   ],
+   "new": [
+    -30,
+    -52.0,
+    141
+   ],
+   "kind": "changed",
+   "index_path": "undercarriages.wade.parts[14].position_mm"
+  },
+  {
+   "path": "parts[name=fender_left].role",
+   "lanes": [
+    "reconcile#3"
+   ],
+   "sources": [
+    "F-1"
+   ],
+   "why": [
+    "The side sensor's outrigger is now drawn as part of the fender (cad body.py)"
+   ],
+   "old": "Wheel arch over the left wheel, carries the left bow cliff sensor",
+   "new": "Wheel arch over the left wheel, carries the left bow cliff sensor (with a conical sight window) and, on an outrigger printed with it, the left side cliff sensor",
+   "kind": "changed",
+   "index_path": "parts[39].role"
+  },
+  {
+   "path": "parts[name=fender_left].mass_g",
+   "lanes": [
+    "reconcile#4"
+   ],
+   "sources": [
+    "F-1"
+   ],
+   "why": [
+    "check.py estimate with the outrigger and sight window: 19.4 g modelled + 2 g inserts and bow bracket not modelled = 21.4 g (was 19.2)"
+   ],
+   "old": 14,
+   "new": 21.5,
+   "kind": "changed",
+   "index_path": "parts[39].mass_g"
+  },
+  {
+   "path": "parts[name=fender_right].role",
+   "lanes": [
+    "reconcile#5"
+   ],
+   "sources": [
+    "F-1"
+   ],
+   "why": [
+    "The side sensor's outrigger is now drawn as part of the fender (cad body.py)"
+   ],
+   "old": "Wheel arch over the right wheel, carries the right bow cliff sensor",
+   "new": "Wheel arch over the right wheel, carries the right bow cliff sensor (with a conical sight window) and, on an outrigger printed with it, the right side cliff sensor",
+   "kind": "changed",
+   "index_path": "parts[40].role"
+  },
+  {
+   "path": "parts[name=fender_right].mass_g",
+   "lanes": [
+    "reconcile#6"
+   ],
+   "sources": [
+    "F-1"
+   ],
+   "why": [
+    "check.py estimate with the outrigger and sight window: 19.4 g modelled + 2 g inserts and bow bracket not modelled = 21.4 g (was 19.2)"
+   ],
+   "old": 14,
+   "new": 21.5,
+   "kind": "changed",
+   "index_path": "parts[40].mass_g"
+  },
+  {
+   "path": "sensors[name=cliff_side_left].note",
+   "lanes": [
+    "reconcile#10"
+   ],
+   "sources": [
+    "F-1"
+   ],
+   "why": [
+    "Say where the bracket is now that it is drawn"
+   ],
+   "old": "Revision C. On an outrigger bracket on the left fender, 20 mm ahead of the left wheel axle in the body frame and 24 mm outboard of the wheel centre, looking straight down (standing, the floor spot is about 24 mm ahead of the wheel contact: stability.sensor_lead_mm); inside the mech lane's 'outboard of the wheel' envelope (x 40 to 80, y 96 to 100, z 12). Floor spot 34 mm below standing",
+   "new": "Revision C. On an outrigger printed with the left fender (drawn in the revision C CAD: a beam outboard of the tyre, 1.6 mm clear of it, from the sensor pocket to the fender nose; the pocket is open underneath), 20 mm ahead of the left wheel axle in the body frame and 24 mm outboard of the wheel centre, looking straight down (standing, the floor spot is about 24 mm ahead of the wheel contact: stability.sensor_lead_mm); inside the mech lane's 'outboard of the wheel' envelope (x 40 to 80, y 96 to 100, z 12). Floor spot 34 mm below standing",
+   "kind": "changed",
+   "index_path": "sensors[20].note"
+  },
+  {
+   "path": "sensors[name=cliff_side_right].note",
+   "lanes": [
+    "reconcile#11"
+   ],
+   "sources": [
+    "F-1"
+   ],
+   "why": [
+    "Say where the bracket is now that it is drawn"
+   ],
+   "old": "Revision C. On an outrigger bracket on the right fender, 20 mm ahead of the right wheel axle in the body frame and 24 mm outboard of the wheel centre, looking straight down (standing, the floor spot is about 24 mm ahead of the wheel contact: stability.sensor_lead_mm); inside the mech lane's 'outboard of the wheel' envelope (x 40 to 80, y 96 to 100, z 12). Floor spot 34 mm below standing",
+   "new": "Revision C. On an outrigger printed with the right fender (drawn in the revision C CAD: a beam outboard of the tyre, 1.6 mm clear of it, from the sensor pocket to the fender nose; the pocket is open underneath), 20 mm ahead of the right wheel axle in the body frame and 24 mm outboard of the wheel centre, looking straight down (standing, the floor spot is about 24 mm ahead of the wheel contact: stability.sensor_lead_mm); inside the mech lane's 'outboard of the wheel' envelope (x 40 to 80, y 96 to 100, z 12). Floor spot 34 mm below standing",
+   "kind": "changed",
+   "index_path": "sensors[21].note"
+  },
+  {
+   "path": "sensors[name=cliff_stern_right].note",
+   "lanes": [
+    "reconcile#16"
+   ],
+   "sources": [
+    "F-5"
+   ],
+   "why": [
+    "The revision B clip is cut away and proved"
+   ],
+   "old": "Mirror of the left",
+   "new": "Mirror of the left. Revision C: a conical sight window through the skeg's aft edge (25 deg cone + 1 mm; the revision B skeg clipped the cone by 2.8 mm3): view clear in every pose",
+   "kind": "changed",
+   "index_path": "sensors[6].note"
+  },
+  {
+   "path": "safety_limits.wheels.slope_mode.rule",
+   "lanes": [
+    "reconcile#17"
+   ],
+   "sources": [
+    "prove-sim F1 / D3"
+   ],
+   "why": [
+    "Close finding D3: the spec's held-slope figures are standing figures, and tall held less"
+   ],
+   "old": "While the measured slope is 2 deg or more (200 ms), the forward cap is 0.12 m/s, turning on the spot is capped at 30 deg/s, the floor-confirmed boost is off and every brake (planned and emergency) is capped at 1.8 m/s2; below 1.5 deg for 500 ms the level caps return. The stop-and-sit rule (slope.stop_and_sit_deg) is unchanged",
+   "new": "While the measured slope is 2 deg or more (200 ms), the forward cap is 0.12 m/s, turning on the spot is capped at 30 deg/s, the floor-confirmed boost is off and every brake (planned and emergency) is capped at 1.8 m/s2; below 1.5 deg for 500 ms the level caps return. The stop-and-sit rule (slope.stop_and_sit_deg) is unchanged. While slope mode is on the robot holds only SIT or STAND (poses_allowed): the spine refuses TALL (ERR_POSTURE) and, if the robot is in TALL when slope mode starts, lowers it to STAND (19.5 deg of hip travel, 0.66 s at the 29.5 deg/s posture rate), because tall slides first on a held side slope (sim/results/lowmu_tilt.json); it may rise to TALL again once slope mode has cleared",
+   "kind": "changed",
+   "index_path": "safety_limits.wheels.slope_mode.rule"
+  },
+  {
+   "path": "safety_limits.wheels.slope_mode.poses_allowed",
+   "lanes": [
+    "reconcile#18"
+   ],
+   "sources": [
+    "prove-sim F1 / D3"
+   ],
+   "why": [
+    "Machine-readable form of the rule (read by sim exp_glide.lowmu_tilt and, later, the firmware)"
+   ],
+   "new": [
+    "sit",
+    "stand"
+   ],
+   "kind": "added",
+   "index_path": "safety_limits.wheels.slope_mode.poses_allowed"
+  },
+  {
+   "path": "stability.brake_margin_by_slope[\"1.99_deg_cap\"]",
+   "lanes": [
+    "reconcile#29"
+   ],
+   "sources": [
+    "derived"
+   ],
+   "why": [
+    "Re-derived by sim/derive_dyn.py after the reconcile re-run at 2522 g design mass (exp_revc brake/knock) and the slope-pose rule (lowmu_tilt: tall slides at, and holds at, figures now read from the result file)"
+   ],
+   "old": 2.35,
+   "new": 2.325,
+   "kind": "changed",
+   "index_path": "stability.brake_margin_by_slope.1.99_deg_cap"
+  },
+  {
+   "path": "stability.brake_margin_by_slope[\"2_deg_cap\"]",
+   "lanes": [
+    "reconcile#30"
+   ],
+   "sources": [
+    "derived"
+   ],
+   "why": [
+    "Re-derived by sim/derive_dyn.py after the reconcile re-run at 2522 g design mass (exp_revc brake/knock) and the slope-pose rule (lowmu_tilt: tall slides at, and holds at, figures now read from the result file)"
+   ],
+   "old": 2.611,
+   "new": 2.583,
+   "kind": "changed",
+   "index_path": "stability.brake_margin_by_slope.2_deg_cap"
+  },
+  {
+   "path": "contact_forces_N[0].simulated_N.impact_N",
+   "lanes": [
+    "reconcile#31"
+   ],
+   "sources": [
+    "derived"
+   ],
+   "why": [
+    "Re-derived by sim/derive_dyn.py after the reconcile re-run at 2522 g design mass (exp_revc brake/knock) and the slope-pose rule (lowmu_tilt: tall slides at, and holds at, figures now read from the result file)"
+   ],
+   "old": 6.5,
+   "new": 8.12,
+   "kind": "changed",
+   "index_path": "contact_forces_N[0].simulated_N.impact_N"
+  },
+  {
+   "path": "contact_forces_N[0].simulated_N.by_surface_error_mm[\"10\"].held_N",
+   "lanes": [
+    "reconcile#32"
+   ],
+   "sources": [
+    "derived"
+   ],
+   "why": [
+    "Re-derived by sim/derive_dyn.py after the reconcile re-run at 2522 g design mass (exp_revc brake/knock) and the slope-pose rule (lowmu_tilt: tall slides at, and holds at, figures now read from the result file)"
+   ],
+   "old": 7.71,
+   "new": 7.7,
+   "kind": "changed",
+   "index_path": "contact_forces_N[0].simulated_N.by_surface_error_mm.10.held_N"
+  },
+  {
+   "path": "contact_forces_N[0].simulated_N.by_surface_error_mm[\"10_tip_3x_stiffer\"].impact_N",
+   "lanes": [
+    "reconcile#33"
+   ],
+   "sources": [
+    "derived"
+   ],
+   "why": [
+    "Re-derived by sim/derive_dyn.py after the reconcile re-run at 2522 g design mass (exp_revc brake/knock) and the slope-pose rule (lowmu_tilt: tall slides at, and holds at, figures now read from the result file)"
+   ],
+   "old": 8.14,
+   "new": 8.12,
+   "kind": "changed",
+   "index_path": "contact_forces_N[0].simulated_N.by_surface_error_mm.10_tip_3x_stiffer.impact_N"
   }
  ]
 }

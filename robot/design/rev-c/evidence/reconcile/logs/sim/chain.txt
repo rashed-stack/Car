@@ -1,0 +1,8 @@
+python gen_mjcf.py --all --check rc=0 1 s
+python exp_glide.py sit_stand brake knock lowmu_tilt rc=0 272 s
+python exp_revc.py forward_fine brake hold knock rc=0 368 s
+python revc_claims.py rc=0 0 s
+python make_report.py rc=0 1 s
+python -m pytest -q tests rc=0 9 s
+python derive_dyn.py scratchpad/revc/reconcile/work/derived_dyn_reconcile.json rc=0 1 s
+CHAIN_DONE

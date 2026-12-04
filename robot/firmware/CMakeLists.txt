@@ -52,7 +52,8 @@ target_link_libraries(risha_sim PUBLIC risha_core)
 target_compile_options(risha_sim PRIVATE ${CORE_FLAGS})
 
 add_executable(risha_mcu_host host/main.cpp)
-target_link_libraries(risha_mcu_host risha_sim)
+find_package(Threads REQUIRED)
+target_link_libraries(risha_mcu_host risha_sim Threads::Threads)   # the reader thread (review I-14)
 target_compile_options(risha_mcu_host PRIVATE -Wall -Wextra -Werror)
 
 enable_testing()

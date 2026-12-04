@@ -57,7 +57,7 @@ Budgets pass, with 4 warnings. The cost is USD 16 more per prototype, 10 g more 
 - **Cost:**
   - Width over the brackets 204 mm (the shell stays 176 mm).
   - USD 16 more in the prototype, USD 15 more in the first-unit budget.
-  - About 7 g more.
+  - About 9 g more (reconcile lane, with the brackets drawn: sensors 2 g, outriggers about 4.4 g, leads 2 g).
   - The brackets could catch on things.
 - **The alternative:** keep 176 mm and accept that an edge met almost side-on is not seen in time. The simulation shows the robot going over in that case.
 - **Recommendation: accept the brackets.** Ask the designer for a rounded bracket shape that matches the duck.

@@ -13,6 +13,11 @@ edited except the review files in `robot/review/mind`. No commit was made.
   written for the owner.
 - Paying is refused by exact tool name and by words in several languages; sending, deleting and unknown
   tools are asked first. Guests get no sensitive house tools.
+  > **Correction, 2026-12-04 (FIXES-leftovers-brain.md item a):** the sentence above was wrong when written. The
+  > re-check found that a guest could still use door locks, the alarm and the garage through house-control tools
+  > (B07, S4: 7 of 7 such tools allowed). Proposal Q25 is now implemented in the brain: security devices are
+  > owner-only and asked every time, a house tool that cannot be classed takes the stricter class, and a guest
+  > keeps only lights, scenes, media and heating. The old text is kept as it was.
 - A remote session cannot switch off the violet light, and the camera stays off for it; owner mode is now
   always treated as remote.
 - The demo page needs a secret token and refuses other web sites.

@@ -25,6 +25,29 @@ Files in this folder:
 
 None of the diffs is applied to the packages. Each one dry-runs cleanly (`patch -p1 --dry-run`) on the real tree.
 
+## Reconcile lane changes (2026-12-04)
+
+The verifier (`POSES-verdicts.md`) marked Q23, Q16, Q19 and X1, X2, C1 to C5 change-needed. All are answered; the table is
+in `MIND.md` section 3. What changed in this lane's files:
+- C1: `mind_budgets.diff` (with the control lane's budget change) makes budgets.py compare the look tool with the
+  envelope's H1 range and H2 band. Measured: candidate plus mind patch, unchanged budgets.py FAIL 2; with the diff PASS.
+- C2: the integration item below is rewritten (not written or tested).
+- C3: one knock approach figure, 11 degrees at `safety_limits.knock.approach_n1_deg`; the control lane's
+  `firmware_figures` no longer carries one; the shared gen_limits regex hunk is applied once (`mind_protocol.diff`).
+- C4: section 2 now says which firmware sub-cases this patch breaks and why.
+- C5: `head_clearance.joint_end_stops` in the patch tells the mechanical owner: 0.44 mm at -30, 0.00 mm at +35 between
+  the H2 and H3 servo cases; the H2 joint range (-30..31) or a part move is theirs to decide. Merge note for the
+  mechanical owner: `CHANGES.md` C-3 "about 0.5 mm real gap at the end stops" should read "0.44 mm at -30, 0.00 mm at
+  +35 between the H2 and H3 servo cases (verifier min_gap); commanded pitch is held to -28..29" (the reconcile lane
+  may not edit CHANGES.md).
+- Q16: tip speed 21 to 24 mm/s; held-force margin stated. The knock forces were re-run on the current candidate
+  (2522 g): 7.74 N held, 8.39 N impact (was 8.42 at the older mass); the "old" value of `contact_forces_N` was
+  re-based (the other team's reconcile moved 8.14 to 8.12).
+- Q19: `expressions.diff` persona full_privacy note now describes the one straight move.
+- X1: `poses_brain.diff` comment 11.5 (C) and docstring slope fixed.
+- X2: `single_source.today` says plainly which copies still exist.
+- The founder question is added to `open_decisions` in the patch.
+
 ## 1. The revision C neck and head envelope
 
 The envelope comes from the mechanical lane (proposal P2: the pitch axis moves 3 mm aft, and the speaker is 36 mm).
@@ -123,11 +146,13 @@ What each package must change:
 - **brain**: no code change for Q23. It reads limits.json (section 4). `poses_brain.diff` changes two tests that had
   revision B figures written into them. `test_body.py` now reads the envelope from limits.json, and `test_tools.py`
   expects yaw ±148.
-- **integration** (described, not written):
-  - `collision_free.json` is the revision B body-review range. At revision C it should hold -2800 to 2900, applying
-    to revision "C", taken from the 3D-model gap map rather than from limits.json.
-  - `cross_check.py head_pitch` then passes on the spine poses and on persona "working", and its Q16, Q19 and Q23
-    warnings go away.
+- **integration** (described, not written, not tested; rewritten by the reconcile lane after the verifier, C2):
+  - (a) `collision_free.json` -> H2 -2800 to 2900, revision "C", source: the 3D-model gap map (not limits.json).
+  - (b) `cross_check.py head_pitch` compares the brain's `tool_defaults.json` `head_pitch_rev_b` (-20 to 22.5) with
+    `collision_free.json` only while the spec revision starts with "B"; today it always does, and would FAIL at C.
+  - (c) `e2e/run_e2e_revb.py` uses `collision_free.json` for `outside_bits` only when the file's revision matches the
+    spec's.
+  - None of this is written or tested.
 
 Tests that prove it:
 - gen_limits negative test: knock H2 30 is refused.
@@ -135,7 +160,13 @@ Tests that prove it:
 - firmware ctest:
   - with the patch: 130 of 145 pass;
   - without it: also 130 of 145;
-  - the same 15 fail in both. They are revision B speed and checksum figures owned by the control lane.
+  - the same 15 test names fail in both: revision B speed and checksum figures. But inside one of them,
+    `k9_envelope_vectors`, four head-pitch sub-cases (and the knock-pose vector) fail because of this patch:
+    `protocol/vectors.json` still holds the old 33 / 0.2 line. vectors.json must be regenerated once `gen_vectors.py`
+    accepts the candidate (it stops today on a revision B wheel speed, `speed_mm_s 200 outside 1..180`), and the two
+    firmware tests that pin the limits checksum must take the new value (corrected by the reconcile lane, C4; the
+    reconcile lane's own run on the current firmware: candidate 23 of 149 fail, candidate plus mind 24, the extra one
+    being `revb_envelope_guard_ends_joint_moves`, which `poses_firmware.diff` fixes).
 - The posecheck run (section 6).
 
 ## 3. Q16: the knock
@@ -152,14 +183,15 @@ What was measured (`cad/knockgeo.py`, N2 52; and the simulator's `exp_revc.py kn
 |---|---|---|---|---|---|
 | 32 (candidate) | 72.21 | 61.76 | 166 mm | 0.14 mm | 8.14 N / 7.81 N (reproduces DYN) |
 | 30 | | | | 0.44 mm | 8.71 N / 7.78 N |
-| **28 (chosen)** | **71.95** | **61.06** | **160 mm** | **0.78 mm** | **8.42 N / 7.74 N** |
+| **28 (chosen)** | **71.95** | **61.06** | **160 mm** | **0.78 mm** | **8.42 N / 7.74 N** (8.39 / 7.74 re-run on the current candidate, reconcile) |
 | 26 | | | | 1.26 mm | 8.47 N / 7.71 N |
 
 More figures:
 - The H2 servo's load from an 8 N tip force drops from 0.09 N-m at H2 32 to 0.038 N-m at H2 28, because the bill is
   more upright.
 - At 10 deg/s of N1 the tip moves 29 mm/s along its arc. That arc is about 166 mm from the N1 axis.
-- Towards a flat surface the tip moves at 22 to 24 mm/s, under DYN's 25 mm/s.
+- Towards a flat surface the tip moves at 21 to 24 mm/s (24.4 at the start of the slow phase, 21.2 at contact;
+  verifier), under DYN's 25 mm/s.
 
 **Which figure wins:**
 - **Approach distance: DYN's 25 mm wins.**
@@ -169,7 +201,10 @@ More figures:
   - The value is written as `safety_limits.knock.approach_n1_deg` = 11, and `gen_limits.py` reads it.
   - The simulator's lever approximation gives 11.48 degrees for 25 mm at H2 28, which agrees.
 - **Torque cap: DYN's 0.40 N-m wins.** In limits.json that is 136 per mille.
-- **Contact forces:** the H2 28 simulator rows replace the H2 32 rows in `contact_forces_N` (7.74 N held, 8.42 N
+- **Held-force margin:** the held force, 7.74 N against the 8 N limit, leaves only 0.26 N (3 percent), in a simulation
+  whose head mass at the tip is unverified; the force plate at the safety week must confirm it.
+- **Contact forces:** the H2 28 simulator rows replace the H2 32 rows in `contact_forces_N` (7.74 N held, 8.39 N after
+  the reconcile lane's re-run on the current candidate; 8.42 N
   impact).
 - **Reach band:**
   - The spine clamps N1 at 73 degrees. The tip reaches only 2.5 mm below a nominal flat surface at N1 73.14.

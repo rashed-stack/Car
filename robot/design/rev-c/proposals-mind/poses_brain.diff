@@ -1,17 +1,18 @@
 --- a/brain/tests/test_body.py
 +++ b/brain/tests/test_body.py
-@@ -217,17 +217,20 @@
+@@ -217,17 +217,21 @@
  @sim_test
  async def test_look_is_kept_inside_the_envelope_and_says_so():
      """Spec body_tools look: targets outside the neck and head envelope are refused by the spine; the
 -    tool clamps to the envelope first (H2 at most 33 deg - 0.2 x |H1| - 0.5 x |H3|)."""
-+    tool clamps to the envelope first (H2 at most H2_max_base - 0.2 x |H1| - 0.5 x |H3|, figures from limits.json:
++    tool clamps to the envelope first (H2 at most H2_max_base - H2_per_abs_H1 x |H1| - 0.5 x |H3| (0.2 at revision B,
++    0.175 at revision C), figures from limits.json:
 +    33/110 at revision B, 29/106 at revision C)."""
      from risha_brain.link import codec
      s = await Stack.make()
 -    r = await s.body.look(100, 30)                                     # H2 limit at H1 100 deg: 13 deg
 +    h2_at_100 = (S["env_h2_max_base_cdeg"] - S["env_h2_per_abs_h1_permille"] * 10000 // 1000) / 100.0
-+    r = await s.body.look(100, 30)                                     # H2 limit at H1 100 deg: 13 (B) / 9 (C) deg
++    r = await s.body.look(100, 30)                                     # H2 limit at H1 100 deg: 13 (B) / 11.5 (C) deg
      j = s.body.state.joints_deg
 -    assert r.ok and r.envelope == ["H2"] and j["H1"] == 100.0 and j["H2"] == 13.0
 +    assert r.ok and r.envelope == ["H2"] and j["H1"] == 100.0 and j["H2"] == h2_at_100

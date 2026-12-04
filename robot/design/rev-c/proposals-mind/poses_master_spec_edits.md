@@ -1,5 +1,8 @@
 # Poses lane: MASTER_SPEC.md edits (Q16, Q19, Q23)
 
+(Reconcile lane, 2026-12-04: E-4 re-based on the candidate and its figures re-run (8.39 N); E-4b added; E-6 tip speed
+21 to 24 mm/s.)
+
 Against the revision C candidate `design/rev-c/MASTER_SPEC.md`. Each edit names its section, the text to find
 (quoted as it stands in the candidate) and the text to put in its place. All figures come from `poses.patch.json`
 and the evidence in `POSES.md`.
@@ -27,11 +30,17 @@ revision's 3D model, moves between frames included."
 
 ## E-4. Section 6.8, Contact forces (the paragraph after the table)
 
-Find: "simulated at most 7.81 N held and 8.14 N impact over surfaces 10 mm off the estimate, including a 3x stiffer tip."
+Find (re-based by the reconcile lane: the candidate now says 8.12): "simulated at most 7.81 N held and 8.12 N impact over surfaces 10 mm off the estimate, including a 3x stiffer tip."
 
-Replace with: "simulated at most 7.74 N held and 8.42 N impact over surfaces 10 mm off the estimate, including a 3x stiffer
-tip, with the head at 28 degrees (7.81 N and 8.14 N with the head at 32 degrees). A surface more than about 2 mm below the
+Replace with: "simulated at most 7.74 N held and 8.39 N impact over surfaces 10 mm off the estimate, including a 3x stiffer
+tip, with the head at 28 degrees (7.81 N and 8.12 N with the head at 32 degrees); the held force leaves only 0.26 N to the
+8 N limit, with an unverified head mass, so the force plate at the safety week must confirm it. A surface more than about 2 mm below the
 knock pose's reach is a miss: the spine never drives N1 past 73 degrees, so the bill does not touch it."
+
+## E-4b. Revision C summary ("Knock (D-8)" bullet, top of the file) (added by the reconcile lane)
+
+Find: "simulated at most 7.81 N held and 8.12 N impact." Replace with: "simulated at most 7.74 N held and 8.39 N impact, with
+the head at 28 degrees (poses lane)."
 
 ## E-5. Section 7.1, Processors (the spine paragraph)
 
@@ -47,7 +56,7 @@ surface, then descends at 10 deg/s with N1 capped at 0.4 N-m and presses at most
 
 Replace with: "the knock pose is N2 52 and H2 28 degrees, and N1 leans forward to 11 degrees short of the pose (N1 61; the
 bill tip 25 mm above the estimated surface on the revision C model), then descends at 10 deg/s (the tip comes down at
-22 to 24 mm/s) with N1 capped at 0.4 N-m and presses at most 3 degrees past the measured contact, never past N1 73 degrees
+21 to 24 mm/s) with N1 capped at 0.4 N-m and presses at most 3 degrees past the measured contact, never past N1 73 degrees
 (expressive_poses_deg.knock, safety_limits.knock.approach_n1_deg)."
 
 ## E-7. Section 10.2, The body tool interface (`look` row)
@@ -70,7 +79,9 @@ the knock's head angle drop by 4 degrees) until the mechanical owner makes room,
 that the neck rig will probably find rubbing. Decision 22's 36 mm speaker does not by itself give the full +35 degrees.
 [Decide by week 2 (neck rig). Owner: founder, with the mechanical owner.]"
 
-(Use the next free number if the merge has already used 24.)
+(Use the next free number if the merge has already used 24. Reconcile lane: the same question is now also in
+`poses.patch.json` as an `open_decisions[+]` entry, so the spec and MASTER_SPEC carry it in the same words; the
+mind lanes' founder questions are numbered in FOUNDER_DECISIONS_MIND.md.)
 
 ## E-10. Section 18, Audit corrections ("Head packaging is checked in the revision B CAD ..." sentence)
 

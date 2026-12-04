@@ -1,0 +1,332 @@
+Test project /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/reconcile/build_runM
+        Start   1: test_vectors.crc_check_values
+        Start   2: test_vectors.k2_frame_vectors_encode_and_decode
+  1/149 Test   #1: test_vectors.crc_check_values ...................................................   Passed    0.01 sec
+        Start   3: test_vectors.k3_error_vectors_rejected_with_named_error
+  2/149 Test   #2: test_vectors.k2_frame_vectors_encode_and_decode .................................   Passed    0.01 sec
+        Start   4: test_vectors.k3_spine_answers_error_frames_as_section_3_5
+  3/149 Test   #3: test_vectors.k3_error_vectors_rejected_with_named_error .........................   Passed    0.01 sec
+        Start   5: test_vectors.k4_stream_vectors_any_chunking
+  4/149 Test   #4: test_vectors.k3_spine_answers_error_frames_as_section_3_5 .......................   Passed    0.01 sec
+        Start   6: test_vectors.k5_range_vectors_refused_with_detail
+  5/149 Test   #5: test_vectors.k4_stream_vectors_any_chunking .....................................   Passed    0.01 sec
+        Start   7: test_vectors.k6_receive_buffer_bounded_one_oversize
+  6/149 Test   #6: test_vectors.k5_range_vectors_refused_with_detail ...............................   Passed    0.01 sec
+        Start   8: test_vectors.k8_limits_crc32
+  7/149 Test   #7: test_vectors.k6_receive_buffer_bounded_one_oversize .............................   Passed    0.01 sec
+        Start   9: test_vectors.s5_limit_readback_equals_vectors
+  8/149 Test   #9: test_vectors.s5_limit_readback_equals_vectors ...................................***Failed    0.01 sec
+        Start  10: test_vectors.k1_catalogue_matches_generated_layout
+  9/149 Test   #8: test_vectors.k8_limits_crc32 ....................................................***Failed    0.02 sec
+        Start  11: test_vectors.k9_envelope_vectors
+ 10/149 Test  #10: test_vectors.k1_catalogue_matches_generated_layout ..............................   Passed    0.01 sec
+        Start  12: test_vectors.k10_identity_vectors
+ 11/149 Test  #12: test_vectors.k10_identity_vectors ...............................................   Passed    0.01 sec
+        Start  13: test_link.boot_answers_only_get_status
+ 12/149 Test  #11: test_vectors.k9_envelope_vectors ................................................***Failed    0.02 sec
+        Start  14: test_link.s4_hello_ack_report_and_version
+ 13/149 Test  #13: test_link.boot_answers_only_get_status ..........................................   Passed    0.01 sec
+        Start  15: test_link.hello_refused_when_brain_alive_line_low
+ 14/149 Test  #14: test_link.s4_hello_ack_report_and_version .......................................***Failed    0.01 sec
+        Start  16: test_link.s1_every_command_answered_in_one_tick
+ 15/149 Test  #15: test_link.hello_refused_when_brain_alive_line_low ...............................   Passed    0.01 sec
+        Start  17: test_link.s2_check_order_and_refusal_changes_nothing
+ 16/149 Test  #16: test_link.s1_every_command_answered_in_one_tick .................................   Passed    0.01 sec
+        Start  18: test_link.s3_duplicates_lease_and_wheel_move
+ 17/149 Test  #17: test_link.s2_check_order_and_refusal_changes_nothing ............................   Passed    0.01 sec
+        Start  19: test_link.s8_commands_do_not_keep_the_link_alive
+ 18/149 Test  #18: test_link.s3_duplicates_lease_and_wheel_move ....................................   Passed    0.01 sec
+        Start  20: test_link.s16_telemetry_rates_and_counters
+ 19/149 Test  #19: test_link.s8_commands_do_not_keep_the_link_alive ................................   Passed    0.01 sec
+        Start  21: test_link.s17_dev_only_messages
+ 20/149 Test  #20: test_link.s16_telemetry_rates_and_counters ......................................   Passed    0.01 sec
+        Start  22: test_link.hello_while_up_is_a_restart
+ 21/149 Test  #21: test_link.s17_dev_only_messages .................................................   Passed    0.01 sec
+        Start  23: test_link.transport_close_is_link_loss
+ 22/149 Test  #23: test_link.transport_close_is_link_loss ..........................................   Passed    0.01 sec
+        Start  24: test_link.lights_follow_link
+ 23/149 Test  #24: test_link.lights_follow_link ....................................................   Passed    0.01 sec
+        Start  25: test_safety.joint_range_soft_clamp
+ 24/149 Test  #22: test_link.hello_while_up_is_a_restart ...........................................   Passed    0.03 sec
+        Start  26: test_safety.joint_speed_capped
+ 25/149 Test  #25: test_safety.joint_range_soft_clamp ..............................................   Passed    0.02 sec
+        Start  27: test_safety.torque_caps_programmed
+ 26/149 Test  #26: test_safety.joint_speed_capped ..................................................   Passed    0.01 sec
+        Start  28: test_safety.stall_goes_limp_and_latches
+ 27/149 Test  #28: test_safety.stall_goes_limp_and_latches .........................................   Passed    0.02 sec
+        Start  29: test_safety.thermal_slow_halves_caps
+ 28/149 Test  #27: test_safety.torque_caps_programmed ..............................................   Passed    0.02 sec
+        Start  30: test_safety.thermal_sit_aborts_and_sits
+ 29/149 Test  #29: test_safety.thermal_slow_halves_caps ............................................   Passed    0.01 sec
+        Start  31: test_safety.thermal_cut_torque_off_fault
+ 30/149 Test  #30: test_safety.thermal_sit_aborts_and_sits .........................................***Failed    0.01 sec
+        Start  32: test_safety.wheel_speed_capped_without_floor_confirmation
+ 31/149 Test  #31: test_safety.thermal_cut_torque_off_fault ........................................   Passed    0.01 sec
+        Start  33: test_safety.wheel_speed_floor_confirmed_cap
+ 32/149 Test  #32: test_safety.wheel_speed_capped_without_floor_confirmation .......................   Passed    0.01 sec
+        Start  34: test_safety.wheel_reverse_capped
+ 33/149 Test  #33: test_safety.wheel_speed_floor_confirmed_cap .....................................   Passed    0.02 sec
+        Start  35: test_safety.wheel_acceleration_capped
+ 34/149 Test  #34: test_safety.wheel_reverse_capped ................................................   Passed    0.01 sec
+        Start  36: test_safety.wheel_brake_on_stop
+ 35/149 Test  #35: test_safety.wheel_acceleration_capped ...........................................***Failed    0.02 sec
+        Start  37: test_safety.wheel_yaw_rate_capped
+ 36/149 Test  #36: test_safety.wheel_brake_on_stop .................................................***Failed    0.01 sec
+        Start  38: test_safety.wheel_travel_cap_ends_velocity_run
+ 37/149 Test  #37: test_safety.wheel_yaw_rate_capped ...............................................   Passed    0.02 sec
+        Start  39: test_safety.intent_expiry_brakes
+ 38/149 Test  #39: test_safety.intent_expiry_brakes ................................................***Failed    0.02 sec
+        Start  40: test_safety.lease_expiry_ends_motion
+ 39/149 Test  #38: test_safety.wheel_travel_cap_ends_velocity_run ..................................***Failed    0.03 sec
+        Start  41: test_safety.cliff_bow_stops_backs_off_and_sits
+ 40/149 Test  #41: test_safety.cliff_bow_stops_backs_off_and_sits ..................................***Failed    0.01 sec
+        Start  42: test_safety.cliff_trigger_depends_on_pose
+ 41/149 Test  #40: test_safety.lease_expiry_ends_motion ............................................***Failed    0.02 sec
+        Start  43: test_safety.cliff_no_reading_acts_as_cliff
+ 42/149 Test  #42: test_safety.cliff_trigger_depends_on_pose .......................................   Passed    0.01 sec
+        Start  44: test_safety.tilt_stops_and_sits
+ 43/149 Test  #43: test_safety.cliff_no_reading_acts_as_cliff ......................................   Passed    0.02 sec
+        Start  45: test_safety.pickup_low_acceleration_holds
+ 44/149 Test  #44: test_safety.tilt_stops_and_sits .................................................   Passed    0.02 sec
+        Start  46: test_safety.pickup_wheel_load_gone_while_standing
+ 45/149 Test  #45: test_safety.pickup_low_acceleration_holds .......................................   Passed    0.02 sec
+        Start  47: test_safety.pickup_grip_touched
+ 46/149 Test  #47: test_safety.pickup_grip_touched .................................................   Passed    0.01 sec
+        Start  48: test_safety.hand_on_back_sits
+ 47/149 Test  #46: test_safety.pickup_wheel_load_gone_while_standing ...............................   Passed    0.01 sec
+        Start  49: test_safety.bumper_stops_forward_drive_without_sit
+ 48/149 Test  #49: test_safety.bumper_stops_forward_drive_without_sit ..............................***Failed    0.01 sec
+        Start  50: test_safety.heartbeat_loss_sits_within_1500ms_from_tall
+ 49/149 Test  #48: test_safety.hand_on_back_sits ...................................................   Passed    0.02 sec
+        Start  51: test_safety.brain_alive_line_low_is_link_loss
+ 50/149 Test  #51: test_safety.brain_alive_line_low_is_link_loss ...................................   Passed    0.01 sec
+        Start  52: test_safety.battery_low_sits_and_dock_only
+ 51/149 Test  #50: test_safety.heartbeat_loss_sits_within_1500ms_from_tall .........................   Passed    0.02 sec
+        Start  53: test_safety.battery_low_voltage_sits
+ 52/149 Test  #53: test_safety.battery_low_voltage_sits ............................................   Passed    0.01 sec
+        Start  54: test_safety.battery_critical_rails_off
+ 53/149 Test  #52: test_safety.battery_low_sits_and_dock_only ......................................   Passed    0.02 sec
+        Start  55: test_safety.unknown_body_refuses_all_motion
+ 54/149 Test  #55: test_safety.unknown_body_refuses_all_motion .....................................   Passed    0.01 sec
+        Start  56: test_safety.body_removed_after_boot_latches_for_ever
+ 55/149 Test  #54: test_safety.battery_critical_rails_off ..........................................   Passed    0.02 sec
+        Start  57: test_safety.stop_button_cuts_power_until_cleared
+ 56/149 Test  #56: test_safety.body_removed_after_boot_latches_for_ever ............................   Passed    0.02 sec
+        Start  58: test_safety.hatch_open_sits
+ 57/149 Test  #57: test_safety.stop_button_cuts_power_until_cleared ................................   Passed    0.02 sec
+        Start  59: test_safety.idle_sits_after_20s
+ 58/149 Test  #58: test_safety.hatch_open_sits .....................................................   Passed    0.02 sec
+        Start  60: test_safety.servo_silent_faults_and_sits
+ 59/149 Test  #60: test_safety.servo_silent_faults_and_sits ........................................   Passed    0.02 sec
+        Start  61: test_safety.imu_and_cliff_sensor_silent_fault
+ 60/149 Test  #61: test_safety.imu_and_cliff_sensor_silent_fault ...................................   Passed    0.01 sec
+        Start  62: test_safety.fault_latch_needs_explicit_clear_after_cause_gone
+ 61/149 Test  #59: test_safety.idle_sits_after_20s .................................................   Passed    0.04 sec
+        Start  63: test_safety.self_test_failure_latches
+ 62/149 Test  #62: test_safety.fault_latch_needs_explicit_clear_after_cause_gone ...................   Passed    0.01 sec
+        Start  64: test_safety.loop_overrun_latches_internal_fault
+ 63/149 Test  #63: test_safety.self_test_failure_latches ...........................................   Passed    0.01 sec
+        Start  65: test_safety.battery_critical_no_sit_and_step_event_on_clear
+ 64/149 Test  #64: test_safety.loop_overrun_latches_internal_fault .................................   Passed    0.01 sec
+        Start  66: test_motion.sit_to_stand_takes_0_8s_hips_together
+ 65/149 Test  #65: test_safety.battery_critical_no_sit_and_step_event_on_clear .....................   Passed    0.01 sec
+        Start  67: test_motion.sit_to_tall_without_pause_and_back_to_sit
+ 66/149 Test  #66: test_motion.sit_to_stand_takes_0_8s_hips_together ...............................   Passed    0.01 sec
+        Start  68: test_motion.stand_never_moves_core_joints
+ 67/149 Test  #68: test_motion.stand_never_moves_core_joints .......................................   Passed    0.01 sec
+        Start  69: test_motion.tuck_moves_neck_and_head_to_tuck_pose
+ 68/149 Test  #67: test_motion.sit_to_tall_without_pause_and_back_to_sit ...........................   Passed    0.03 sec
+        Start  70: test_motion.wheel_compensation_during_hip_swing
+ 69/149 Test  #69: test_motion.tuck_moves_neck_and_head_to_tuck_pose ...............................   Passed    0.01 sec
+        Start  71: test_motion.wheel_move_bounded_relative_distance
+ 70/149 Test  #70: test_motion.wheel_compensation_during_hip_swing .................................   Passed    0.02 sec
+        Start  72: test_motion.wheel_move_turn_in_place
+ 71/149 Test  #71: test_motion.wheel_move_bounded_relative_distance ................................***Failed    0.02 sec
+        Start  73: test_motion.intent_lapse_during_stand_runs_reflex_sit
+ 72/149 Test  #72: test_motion.wheel_move_turn_in_place ............................................***Failed    0.02 sec
+        Start  74: test_motion.halt_hips_mid_change_holds_unknown
+ 73/149 Test  #73: test_motion.intent_lapse_during_stand_runs_reflex_sit ...........................   Passed    0.01 sec
+        Start  75: test_motion.world_hold_cancels_torso_pitch_with_h2
+ 74/149 Test  #74: test_motion.halt_hips_mid_change_holds_unknown ..................................   Passed    0.01 sec
+        Start  76: test_state_machine.table_holds_every_tick_and_transition_coverage
+ 75/149 Test  #75: test_motion.world_hold_cancels_torso_pitch_with_h2 ..............................   Passed    0.01 sec
+        Start  77: test_state_machine.common_paths_from_section_12
+ 76/149 Test  #77: test_state_machine.common_paths_from_section_12 .................................   Passed    0.01 sec
+        Start  78: test_fuzz.fuzz_decoder_1M_frames
+ 77/149 Test  #78: test_fuzz.fuzz_decoder_1M_frames ................................................   Passed    0.49 sec
+        Start  79: test_fuzz.fuzz_decoder_valid_crc_1M_frames
+ 78/149 Test  #79: test_fuzz.fuzz_decoder_valid_crc_1M_frames ......................................   Passed    3.37 sec
+        Start  80: test_fuzz.fuzz_command_handler_1M_frames
+ 79/149 Test  #76: test_state_machine.table_holds_every_tick_and_transition_coverage ...............   Passed    6.83 sec
+        Start  81: test_soak.soak_one_hour_random_valid_commands
+ 80/149 Test  #80: test_fuzz.fuzz_command_handler_1M_frames ........................................   Passed    7.05 sec
+        Start  82: test_revb.revb_cliff_needs_two_consecutive_readings
+ 81/149 Test  #82: test_revb.revb_cliff_needs_two_consecutive_readings .............................   Passed    0.01 sec
+        Start  83: test_revb.revb_no_floor_needs_two_no_readings_and_mix_is_cliff
+ 82/149 Test  #83: test_revb.revb_no_floor_needs_two_no_readings_and_mix_is_cliff ..................   Passed    0.01 sec
+        Start  84: test_revb.revb_floor_confirmation_rule
+ 83/149 Test  #84: test_revb.revb_floor_confirmation_rule ..........................................   Passed    0.01 sec
+        Start  85: test_revb.revb_floor_lost_brings_speed_to_200_at_brake_rate
+ 84/149 Test  #85: test_revb.revb_floor_lost_brings_speed_to_200_at_brake_rate .....................   Passed    0.01 sec
+        Start  86: test_revb.revb_slope_stops_and_sits_above_7_deg
+ 85/149 Test  #86: test_revb.revb_slope_stops_and_sits_above_7_deg .................................   Passed    0.02 sec
+        Start  87: test_revb.revb_slope_not_evaluated_while_held
+ 86/149 Test  #87: test_revb.revb_slope_not_evaluated_while_held ...................................   Passed    0.01 sec
+        Start  88: test_revb.revb_knock_profile
+ 87/149 Test  #88: test_revb.revb_knock_profile ....................................................   Passed    0.02 sec
+        Start  89: test_revb.revb_knock_missed_tap_stops_tapping
+ 88/149 Test  #89: test_revb.revb_knock_missed_tap_stops_tapping ...................................   Passed    0.02 sec
+        Start  90: test_revb.revb_knock_refused_without_surface
+ 89/149 Test  #90: test_revb.revb_knock_refused_without_surface ....................................   Passed    0.01 sec
+        Start  91: test_revb.revb_stop_button_short_press_latched
+ 90/149 Test  #91: test_revb.revb_stop_button_short_press_latched ..................................   Passed    0.01 sec
+        Start  92: test_revb.revb_planned_stop_ramps_emergency_does_not
+ 91/149 Test  #92: test_revb.revb_planned_stop_ramps_emergency_does_not ............................***Failed    0.01 sec
+        Start  93: test_revb.revb_no_neck_gesture_during_emergency_stop
+ 92/149 Test  #93: test_revb.revb_no_neck_gesture_during_emergency_stop ............................***Failed    0.01 sec
+        Start  94: test_revb.revb_yaw_rate_65_on_the_wire_and_at_the_wheels
+ 93/149 Test  #94: test_revb.revb_yaw_rate_65_on_the_wire_and_at_the_wheels ........................***Failed    0.01 sec
+        Start  95: test_revb.revb_yaw_rate_cap_applied_by_controller_at_slow_step
+ 94/149 Test  #95: test_revb.revb_yaw_rate_cap_applied_by_controller_at_slow_step ..................   Passed    0.01 sec
+        Start  96: test_revb.revb_envelope_guard_ends_joint_moves
+ 95/149 Test  #96: test_revb.revb_envelope_guard_ends_joint_moves ..................................***Failed    0.01 sec
+        Start  97: test_revb.revb_preen_owned_posture_and_return
+ 96/149 Test  #97: test_revb.revb_preen_owned_posture_and_return ...................................   Passed    0.01 sec
+        Start  98: test_revb.revb_tuck_from_stand_sits_first_and_stop_returns
+ 97/149 Test  #98: test_revb.revb_tuck_from_stand_sits_first_and_stop_returns ......................   Passed    0.02 sec
+        Start  99: test_revb.revb_posture_values_4_and_5_refused
+ 98/149 Test  #99: test_revb.revb_posture_values_4_and_5_refused ...................................   Passed    0.01 sec
+        Start 100: test_revb.revb_wade_recognised_never_driven
+ 99/149 Test #100: test_revb.revb_wade_recognised_never_driven .....................................   Passed    0.01 sec
+        Start 101: test_revb.revb_reflex_sit_not_slowed_by_thermal_step
+100/149 Test #101: test_revb.revb_reflex_sit_not_slowed_by_thermal_step ............................   Passed    0.02 sec
+        Start 102: test_revb.revb_i1_state_change_reasons
+101/149 Test #102: test_revb.revb_i1_state_change_reasons ..........................................   Passed    0.01 sec
+        Start 103: test_revb.revb_i2_sit_ends_when_motor_enable_goes_low
+102/149 Test #103: test_revb.revb_i2_sit_ends_when_motor_enable_goes_low ...........................   Passed    0.02 sec
+        Start 104: test_revb.revb_i3_posture_change_not_odometry
+103/149 Test #104: test_revb.revb_i3_posture_change_not_odometry ...................................   Passed    0.01 sec
+        Start 105: test_revb.revb_i4_travel_cap_at_rest
+104/149 Test #105: test_revb.revb_i4_travel_cap_at_rest ............................................***Failed    0.03 sec
+        Start 106: test_revb.revb_i6_abandoned_stand_reports_transition
+105/149 Test #106: test_revb.revb_i6_abandoned_stand_reports_transition ............................   Passed    0.01 sec
+        Start 107: test_revb.revb_i7_whole_bus_silent_joint_minus_one
+106/149 Test #107: test_revb.revb_i7_whole_bus_silent_joint_minus_one ..............................   Passed    0.01 sec
+        Start 108: test_revb.revb_i8_host_boot_300_ms
+107/149 Test #108: test_revb.revb_i8_host_boot_300_ms ..............................................   Passed    0.01 sec
+        Start 109: test_revb.revb_brain_lost_from_tall_250_20_runs
+108/149 Test  #81: test_soak.soak_one_hour_random_valid_commands ...................................   Passed    4.56 sec
+        Start 110: test_integration.integ_yaw_cap_not_exceeded_by_output_rounding
+109/149 Test #110: test_integration.integ_yaw_cap_not_exceeded_by_output_rounding ..................   Passed    0.02 sec
+        Start 111: test_integration.integ_opposite_turn_brakes_first_then_turns
+110/149 Test #111: test_integration.integ_opposite_turn_brakes_first_then_turns ....................   Passed    0.02 sec
+        Start 112: test_integration.integ_straight_superseded_by_turn_or_reversal
+111/149 Test #109: test_revb.revb_brain_lost_from_tall_250_20_runs .................................   Passed    0.10 sec
+        Start 113: test_fixes.fix_p01_brain_lost_sit_finishes_at_every_tick_period
+112/149 Test #112: test_integration.integ_straight_superseded_by_turn_or_reversal ..................***Failed    0.03 sec
+        Start 114: test_fixes.fix_p01_slow_loop_latches_internal_and_still_sits
+113/149 Test #113: test_fixes.fix_p01_brain_lost_sit_finishes_at_every_tick_period .................   Passed    0.03 sec
+        Start 115: test_fixes.fix_p01_late_ticks_latch_internal
+114/149 Test #115: test_fixes.fix_p01_late_ticks_latch_internal ....................................   Passed    0.02 sec
+        Start 116: test_fixes.fix_p01_joint_move_stop_and_wheel_move_by_tick_period
+115/149 Test #114: test_fixes.fix_p01_slow_loop_latches_internal_and_still_sits ....................   Passed    0.03 sec
+        Start 117: test_fixes.fix_p02_slow_hip_servo_not_powered_off_raised
+116/149 Test #116: test_fixes.fix_p01_joint_move_stop_and_wheel_move_by_tick_period ................***Failed    0.10 sec
+        Start 118: test_fixes.fix_p02_posture_sit_waits_for_measured_hips
+117/149 Test #117: test_fixes.fix_p02_slow_hip_servo_not_powered_off_raised ........................   Passed    0.09 sec
+        Start 119: test_fixes.fix_p04_stuck_encoders_raise_wheel_bus
+118/149 Test #118: test_fixes.fix_p02_posture_sit_waits_for_measured_hips ..........................   Passed    0.02 sec
+        Start 120: test_fixes.fix_p04_travel_cap_counts_commanded_travel
+119/149 Test #119: test_fixes.fix_p04_stuck_encoders_raise_wheel_bus ...............................***Failed    0.03 sec
+        Start 121: test_fixes.fix_p05_tx_pump_whole_frames_and_full_buffer_is_link_loss
+120/149 Test #121: test_fixes.fix_p05_tx_pump_whole_frames_and_full_buffer_is_link_loss ............   Passed    0.02 sec
+        Start 122: test_fixes.fix_p05_slow_reader_drops_telemetry_not_the_link
+121/149 Test #120: test_fixes.fix_p04_travel_cap_counts_commanded_travel ...........................***Failed    0.04 sec
+        Start 123: test_fixes.fix_p06_cliff_bow_blocks_forward_after_standing_again
+122/149 Test #122: test_fixes.fix_p05_slow_reader_drops_telemetry_not_the_link .....................   Passed    0.02 sec
+        Start 124: test_fixes.fix_p06_bumper_blocks_forward
+123/149 Test #123: test_fixes.fix_p06_cliff_bow_blocks_forward_after_standing_again ................   Passed    0.02 sec
+        Start 125: test_fixes.fix_p06_cliff_stern_blocks_reverse_and_turns
+124/149 Test #124: test_fixes.fix_p06_bumper_blocks_forward ........................................   Passed    0.01 sec
+        Start 126: test_fixes.fix_p07_cliff_backoff_distance_and_direction
+125/149 Test #125: test_fixes.fix_p06_cliff_stern_blocks_reverse_and_turns .........................   Passed    0.01 sec
+        Start 127: test_fixes.fix_p07_backoff_stops_when_floor_again
+126/149 Test #126: test_fixes.fix_p07_cliff_backoff_distance_and_direction .........................   Passed    0.02 sec
+        Start 128: test_fixes.fix_p07_backoff_stops_when_the_other_row_triggers
+127/149 Test #127: test_fixes.fix_p07_backoff_stops_when_floor_again ...............................   Passed    0.02 sec
+        Start 129: test_fixes.fix_p07_backoff_limit_by_posture
+128/149 Test #128: test_fixes.fix_p07_backoff_stops_when_the_other_row_triggers ....................   Passed    0.01 sec
+        Start 130: test_fixes.fix_p08_c6_fault_latched_refuses_with_fault_active
+129/149 Test #130: test_fixes.fix_p08_c6_fault_latched_refuses_with_fault_active ...................   Passed    0.01 sec
+        Start 131: test_fixes.fix_p08_c7_lease_only_in_ready_moving_docked
+130/149 Test #129: test_fixes.fix_p07_backoff_limit_by_posture .....................................   Passed    0.02 sec
+        Start 132: test_fixes.fix_p08_c8_tilt_and_back_touch_block_standing
+131/149 Test #131: test_fixes.fix_p08_c7_lease_only_in_ready_moving_docked .........................   Passed    0.01 sec
+        Start 133: test_fixes.fix_p08_c8_battery_low_and_on_pad_block_wheels_without_their_flags
+132/149 Test #132: test_fixes.fix_p08_c8_tilt_and_back_touch_block_standing ........................   Passed    0.01 sec
+        Start 134: test_fixes.fix_p08_c8_held_blocks_joint_move_and_dev_hip_blocks
+133/149 Test #134: test_fixes.fix_p08_c8_held_blocks_joint_move_and_dev_hip_blocks .................   Passed    0.01 sec
+        Start 135: test_fixes.fix_p08_c9_knock_only_when_seated
+134/149 Test #133: test_fixes.fix_p08_c8_battery_low_and_on_pad_block_wheels_without_their_flags ...   Passed    0.02 sec
+        Start 136: test_fixes.fix_p08_c12_knock_needs_a_fresh_depth_frame
+135/149 Test #135: test_fixes.fix_p08_c9_knock_only_when_seated ....................................   Passed    0.01 sec
+        Start 137: test_fixes.fix_p08_r5_slow_halves_wheel_speed_both_ways
+136/149 Test #136: test_fixes.fix_p08_c12_knock_needs_a_fresh_depth_frame ..........................   Passed    0.02 sec
+        Start 138: test_fixes.fix_p08_r6_velocity_run_acceleration
+137/149 Test #137: test_fixes.fix_p08_r5_slow_halves_wheel_speed_both_ways .........................   Passed    0.02 sec
+        Start 139: test_fixes.fix_p08_r13_roll_tilts
+138/149 Test #138: test_fixes.fix_p08_r6_velocity_run_acceleration .................................***Failed    0.02 sec
+        Start 140: test_fixes.fix_p08_r14_no_joint_driven_while_held
+139/149 Test #139: test_fixes.fix_p08_r13_roll_tilts ...............................................   Passed    0.01 sec
+        Start 141: test_fixes.fix_p08_r17_neck_returns_to_rest_on_link_loss
+140/149 Test #140: test_fixes.fix_p08_r14_no_joint_driven_while_held ...............................   Passed    0.02 sec
+        Start 142: test_fixes.fix_p08_r23_hub_silent_and_hip_grace
+141/149 Test #142: test_fixes.fix_p08_r23_hub_silent_and_hip_grace .................................   Passed    0.01 sec
+        Start 143: test_fixes.fix_p08_reflex_sit_hips_wait_for_the_wheels
+142/149 Test #141: test_fixes.fix_p08_r17_neck_returns_to_rest_on_link_loss ........................   Passed    0.02 sec
+        Start 144: test_fixes.fix_p08_knock_press_at_most_3_deg_past_contact
+143/149 Test #143: test_fixes.fix_p08_reflex_sit_hips_wait_for_the_wheels ..........................   Passed    0.02 sec
+        Start 145: test_fixes.fix_p08_halt_revokes_the_lease
+144/149 Test #144: test_fixes.fix_p08_knock_press_at_most_3_deg_past_contact .......................   Passed    0.02 sec
+        Start 146: test_fixes.fix_p11_knock_refused_beyond_reach_tolerance
+145/149 Test #145: test_fixes.fix_p08_halt_revokes_the_lease .......................................   Passed    0.01 sec
+        Start 147: test_fixes.fix_p13_tall_while_driving_hips_wait_for_rest
+146/149 Test #146: test_fixes.fix_p11_knock_refused_beyond_reach_tolerance .........................   Passed    0.01 sec
+        Start 148: test_fixes.fix_p14_cliff_sensor_stale_reading_faults
+147/149 Test #148: test_fixes.fix_p14_cliff_sensor_stale_reading_faults ............................   Passed    0.01 sec
+        Start 149: test_fixes.fix_p17_backoff_at_thermal_slow_within_reverse_cap
+148/149 Test #147: test_fixes.fix_p13_tall_while_driving_hips_wait_for_rest ........................   Passed    0.02 sec
+149/149 Test #149: test_fixes.fix_p17_backoff_at_thermal_slow_within_reverse_cap ...................   Passed    0.02 sec
+
+84% tests passed, 24 tests failed out of 149
+
+Total Test time (real) =  12.43 sec
+
+The following tests FAILED:
+	  8 - test_vectors.k8_limits_crc32 (Failed)
+	  9 - test_vectors.s5_limit_readback_equals_vectors (Failed)
+	 11 - test_vectors.k9_envelope_vectors (Failed)
+	 14 - test_link.s4_hello_ack_report_and_version (Failed)
+	 30 - test_safety.thermal_sit_aborts_and_sits (Failed)
+	 35 - test_safety.wheel_acceleration_capped (Failed)
+	 36 - test_safety.wheel_brake_on_stop (Failed)
+	 38 - test_safety.wheel_travel_cap_ends_velocity_run (Failed)
+	 39 - test_safety.intent_expiry_brakes (Failed)
+	 40 - test_safety.lease_expiry_ends_motion (Failed)
+	 41 - test_safety.cliff_bow_stops_backs_off_and_sits (Failed)
+	 49 - test_safety.bumper_stops_forward_drive_without_sit (Failed)
+	 71 - test_motion.wheel_move_bounded_relative_distance (Failed)
+	 72 - test_motion.wheel_move_turn_in_place (Failed)
+	 92 - test_revb.revb_planned_stop_ramps_emergency_does_not (Failed)
+	 93 - test_revb.revb_no_neck_gesture_during_emergency_stop (Failed)
+	 94 - test_revb.revb_yaw_rate_65_on_the_wire_and_at_the_wheels (Failed)
+	 96 - test_revb.revb_envelope_guard_ends_joint_moves (Failed)
+	105 - test_revb.revb_i4_travel_cap_at_rest (Failed)
+	112 - test_integration.integ_straight_superseded_by_turn_or_reversal (Failed)
+	116 - test_fixes.fix_p01_joint_move_stop_and_wheel_move_by_tick_period (Failed)
+	119 - test_fixes.fix_p04_stuck_encoders_raise_wheel_bus (Failed)
+	120 - test_fixes.fix_p04_travel_cap_counts_commanded_travel (Failed)
+	138 - test_fixes.fix_p08_r6_velocity_run_acceleration (Failed)
+Errors while running CTest
+Output from these tests are in: /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/reconcile/build_runM/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

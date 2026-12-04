@@ -189,6 +189,12 @@ PH_POWER, PH_MOVE, PH_SIT_BRAKE, PH_SIT_HIPS, PH_SIT_MOTORS, PH_NECK_RETURN, PH_
 # knock phases (PROTOCOL.md 8.7)
 KN_APPROACH, KN_FINAL, KN_PRESS, KN_LIFT, KN_RETURN = "approach", "final", "press", "lift", "return"
 OWNED_POSES = (POSE["TUCK"], POSE["PREEN_LEFT"], POSE["PREEN_RIGHT"])
+# Q2 (firmware fix P-02, open spec proposal; firmware core/include/risha/controller.h kSitArriveMarginMs):
+# a sit switches the motors off only once both hips are MEASURED at the sit angle. If a hip servo does
+# not answer, the hips cannot be measured, and the sit goes on this long after the planned arrival; if
+# they answer but lag, SERVO_STALL is raised for the lagging hip and the hips stay powered. A
+# firmware-chosen figure, not in limits.json; tests/test_fix_leftovers.py reads it from the header.
+SIT_ARRIVE_MARGIN_MS = 300
 PLANNED_REASONS = (RE["HALTED"], RE["INTENT_EXPIRED"], RE["LEASE_EXPIRED"])
 EMERGENCY, PLANNED, SLOWING = 0, 1, 2          # wheel stop kinds, hardest first (PROTOCOL.md 8.1)
 
@@ -269,6 +275,8 @@ class ReflexSit:
         self.moved = 0.0
         self.planned = False
         self.t = now
+        self.deadline = now               # Q2: hips planned at the sit angle + SIT_ARRIVE_MARGIN_MS
+        self.late = False                 # Q2: the deadline passed, SERVO_STALL raised, waiting
 
 
 class NeckPath:
@@ -321,6 +329,12 @@ class VirtualMCU:
         self.dock_x = self.spec["dock"]["dock_point_on_robot_mm"][0] - self.axle_x
         self.dock_tol = self.spec["dock"]["contacts"]["position_tolerance_mm"]
         self.sim = SimInputs()
+        # What the cliff and depth sampling reads (review I-11, see _cmd_sim_input): normally the same as
+        # self.sim; after a SIM_INPUT over the wire it follows one tick later, as in the firmware host build.
+        self._sense_cliff_mm = list(self.sim.cliff_mm)
+        self._sense_depth_mm = self.sim.depth_floor_mm
+        self._sense_pending = False
+        self._sense_staged = False
         self.inject = Inject()
         self.battery = BatteryModel(self.spec, self.sim, battery_time_scale)
         self.limits_crc32 = codec.limits_crc32(self.L, self.body_type)
@@ -728,6 +742,32 @@ class VirtualMCU:
         return self.seg[6] is None and self.seg[7] is None and \
             all(abs(self.cmd[j] - target) < 0.5 or (self.limp >> j) & 1 for j in (6, 7))
 
+    def servo_ok(self, j: int) -> bool:
+        """The servo of joint j answers on the bus (firmware in_.servo_ok): powered, present, bus not silent."""
+        powered = self.rails_on if j < 6 else (self.rails_on and self.motor_enable)
+        return powered and self.joint_present(j) and not self.sim.bits & SIMB["SERVO_BUS_SILENT"]
+
+    def hips_measured_at(self, target: float) -> bool:
+        """Q2 (firmware P-02): both hips answer and are measured within hip_pose_tolerance of the target."""
+        tol = self.L["reflex"]["hip_pose_tolerance_cdeg"]
+        return all(self.servo_ok(j) and abs(self.meas[j] - target) <= tol for j in (6, 7))
+
+    def hip_lagging(self) -> int:
+        tol = self.L["reflex"]["hip_pose_tolerance_cdeg"]
+        e = [abs(self.meas[j] - self.cmd[j]) if self.servo_ok(j) else 1e9 for j in (6, 7)]
+        lt, rt = e[0] > tol, e[1] > tol
+        return 6 if lt and not rt else (7 if rt and not lt else -1)
+
+    def _sit_arrived(self, target: float, deadline: int) -> str:
+        """Q2, as the firmware: 'seated' when the hips are measured at the sit angle, or past the deadline
+        when they cannot be measured; 'late' past the deadline when they can be measured but are not
+        there; else 'wait'."""
+        measurable = self.servo_ok(6) and self.servo_ok(7)
+        past = self.now >= deadline
+        if self.hips_measured_at(target) or (past and not measurable):
+            return "seated"
+        return "late" if past else "wait"
+
     def _step_joints(self):
         self.joint_moved = [False] * 8
         for j in range(8):
@@ -925,7 +965,9 @@ class VirtualMCU:
     def _reflex(self, reason: str, mask: int, a: int = 0, b: int = 0):
         self._event("REFLEX", RE[reason], mask, a=a, b=b)
 
-    def raise_fault(self, bit: int, joint: int = -1):
+    def raise_fault(self, bit: int, joint: int = -1, *, limp: bool = True):
+        """limp=False (Q2 late sit): the joint is named in the event but keeps its power and command,
+        as the firmware's raise_fault does."""
         if self.faults & bit:
             return
         self.faults |= bit
@@ -933,7 +975,7 @@ class VirtualMCU:
         self.last_fault = number
         reason = RE["ESTOP"] if bit == FLT["STOP_BUTTON"] else RE["FAULT"]
         stopped = self.abort(0xFF, reason)
-        if joint >= 0:
+        if joint >= 0 and limp:
             self.limp |= 1 << joint
             self.fault_joints |= 1 << joint
             self.cmd[joint] = self.meas[joint]
@@ -1115,8 +1157,26 @@ class VirtualMCU:
     def _cmd_sim_input(self, cid, seq, f):
         if not self.host_build:                                             # C4
             return RES["ERR_DEV_ONLY"]
+        # Review I-11 (integration/PROTOCOL_ISSUES.md), aligned with the firmware host build: the C++ tick
+        # reads its inputs first and handles the commands received since the last tick after that, so a
+        # SIM_INPUT is first seen by the readings of the tick AFTER the one that handled it. Here frames are
+        # handled on receipt, between ticks, so the next tick would see it one tick (5 ms) earlier, and with
+        # cliff and depth sampled only every 10 ms that became one 10 ms sample (up to 35 ms in a reaction
+        # time, the "known: I-11" entry). The cliff and depth values the sampling reads therefore follow a
+        # wire SIM_INPUT one tick later (taken at the start of the next tick, applied at its end). Everything
+        # else acts at once, as before (within one 5 ms tick of the firmware, inside every tolerance).
+        # set_inputs() called directly (tests) still acts at once on the readings too.
+        cliff, depth = list(self._sense_cliff_mm), self._sense_depth_mm
         self.set_inputs(f)
+        self._sense_cliff_mm, self._sense_depth_mm = cliff, depth
+        self._sense_pending = True
         return RES["OK"]
+
+    def _apply_staged_sense(self):
+        if self._sense_staged:
+            self._sense_staged = False
+            self._sense_cliff_mm = list(self.sim.cliff_mm)
+            self._sense_depth_mm = self.sim.depth_floor_mm
 
     def set_inputs(self, f: dict | None = None, **kw):
         """What SIM_INPUT does. With keyword arguments only the named inputs change;
@@ -1132,6 +1192,7 @@ class VirtualMCU:
         self.sim.bits = f["inputs"]
         self.sim.cliff_mm = list(f["cliff_mm"])
         self.sim.depth_floor_mm = f["depth_floor_mm"]
+        self._sense_cliff_mm, self._sense_depth_mm = list(self.sim.cliff_mm), self.sim.depth_floor_mm
         if (f["battery_mV"], f["battery_pct"]) != (self.sim.battery_mV, self.sim.battery_pct):
             self.battery.set(f["battery_mV"], f["battery_pct"])
         self.sim.battery_mV, self.sim.battery_pct = f["battery_mV"], f["battery_pct"]
@@ -1496,8 +1557,11 @@ class VirtualMCU:
         ticks through feed())."""
         self.t += 1
         now = self.now
+        # I-11: the cliff and depth values of a SIM_INPUT received before this tick follow at its end
+        self._sense_staged, self._sense_pending = self._sense_staged or self._sense_pending, False
         if not self.boot_done:
             if now < self.boot_ms:
+                self._apply_staged_sense()
                 return
             self._finish_boot()
         self._read_sensors()
@@ -1520,6 +1584,7 @@ class VirtualMCU:
         if self.lights["until_ms"] is not None and now >= self.lights["until_ms"]:
             self.lights = {"pattern": 0, "colour": 0, "brightness_pct": 0, "param": 0, "until_ms": None}
         self._telemetry()
+        self._apply_staged_sense()
 
     def _finish_boot(self):
         self.boot_done = True
@@ -1549,7 +1614,7 @@ class VirtualMCU:
         self.cliff_sampled = sample
         if sample:
             for i, (sx, sy) in enumerate(self.cliff_xy):
-                ov = self.sim.cliff_mm[i]
+                ov = self._sense_cliff_mm[i]
                 if ov:
                     self.cliff_read[i] = ov
                     continue
@@ -1557,11 +1622,11 @@ class VirtualMCU:
                 if not w.on_surface(*self._sensor_world(sx, sy)):
                     flat += w.drop_mm
                 self.cliff_read[i] = int(_clamp(round(flat), 1, 254))
-            if self.sim.depth_floor_mm == 65535:
+            if self._sense_depth_mm == 65535:
                 self.depth_eff = 65535
             else:
                 ahead = w.floor_ahead(*self._sensor_world(self.depth_x, 0.0), self.heading, 65534.0)
-                self.depth_eff = int(min(self.sim.depth_floor_mm, ahead))
+                self.depth_eff = int(min(self._sense_depth_mm, ahead))
             flat_ok = self.depth_eff != 65535 and self.depth_eff >= self.M["floor_confirm_mm"]
             self.depth_frames = [(self.now, flat_ok)] + self.depth_frames[:1]
         near_pad = False
@@ -1896,10 +1961,17 @@ class VirtualMCU:
                     mo.phase = PH_SIT_HIPS
                     rate = self.S["hip_pose_rate_cdps"] * self.slow_factor()
                     sit = float(hips["sit_cdeg"])
-                    self.plan_joints({6: sit, 7: sit}, 0, rate)
+                    T = self.plan_joints({6: sit, 7: sit}, 0, rate)
+                    mo.t_end = self.now + T + SIT_ARRIVE_MARGIN_MS      # Q2, firmware kPhSitHips
             elif mo.phase == PH_SIT_HIPS:
                 if self.hips_at(float(hips["sit_cdeg"])):
-                    mo.phase, mo.phase_t = PH_SIT_MOTORS, self.now
+                    arrived = self._sit_arrived(float(hips["sit_cdeg"]), mo.t_end)
+                    if arrived == "seated":
+                        mo.phase, mo.phase_t = PH_SIT_MOTORS, self.now
+                    elif arrived == "late":
+                        # Q2: the fault ends this motion; the reflex sit takes over and waits the same way
+                        self.raise_fault(FLT["SERVO_STALL"], self.hip_lagging(), limp=False)
+                        return
             elif mo.phase == PH_SIT_MOTORS:
                 if self.now - mo.phase_t >= self.L["reflex"]["motor_enable_off_after_sit_ms"]:
                     self.set_motor_enable(False)
@@ -2058,10 +2130,19 @@ class VirtualMCU:
             sit = float(self.L["poses"]["hips"]["sit_cdeg"])
             if not rs.planned:
                 self.wmode = "idle" if self.wmode == "backoff" else self.wmode
-                self.plan_joints({6: sit, 7: sit}, 0, self.S["hip_reflex_sit_dps"] * 100.0)
+                T = self.plan_joints({6: sit, 7: sit}, 0, self.S["hip_reflex_sit_dps"] * 100.0)
+                rs.deadline, rs.late = self.now + T + SIT_ARRIVE_MARGIN_MS, False      # Q2
                 rs.planned = True
             elif self.hips_at(sit):
-                rs.phase, rs.t = "motor_off", self.now
+                # Q2 (firmware P-02): seated only when the hips are measured at the sit angle; past the
+                # deadline SERVO_STALL for the lagging hip (once) and the hips stay powered; if a hip servo
+                # does not answer, past the deadline the command is all there is to go by
+                arrived = self._sit_arrived(sit, rs.deadline)
+                if arrived == "seated":
+                    rs.phase, rs.t = "motor_off", self.now
+                elif arrived == "late" and not rs.late:
+                    rs.late = True
+                    self.raise_fault(FLT["SERVO_STALL"], self.hip_lagging(), limp=False)
         elif rs.phase == "motor_off":
             if self.now - rs.t >= self.L["reflex"]["motor_enable_off_after_sit_ms"]:
                 # step 3 is part of the sit: HIPS and WHEELS stay busy, posture TRANSITION, until here (I-2)

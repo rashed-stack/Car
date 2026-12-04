@@ -6,22 +6,28 @@ changes) and the new text. The figures come from `ctrl.patch.json`; if the merge
 
 ## Section 10.3 The safety layer (limit table)
 
+(Reconcile lane, 2026-12-04: edits 1, 2, 4, 5, 7, 8, 10, 12 and 14 corrected after the verifier; the values match the fixed `ctrl.patch.json` and `mind.patch.json`.)
+
 1. **Row "Brain heartbeat lost", Action column.** Replace
    "(budget 1248 of 1500 ms). The 1.5 s runs from the last heartbeat the spine received: detection (lost_ms, 100 ms)
    plus sit_budget_ms.total (1248 ms) is 1348 ms, which must stay at or under the 1500 ms deadline (152 ms to spare)"
    with
    "(budget 1300 of 1500 ms). The 1.5 s runs from the last heartbeat the spine received: detection (lost_ms, 100 ms,
-   two missed 50 ms beats) plus sit_budget_ms.total (1300 ms, tick allowance included) is 1400 ms, which must stay at
-   or under the 1500 ms deadline (100 ms to spare at loop periods up to the 7 ms design limit)".
+   two heartbeat periods: one missed beat brings the link down when the next beat is due and even slightly late) plus
+   sit_budget_ms.total (1300 ms, tick allowance included) is 1400 ms, which must stay at or under the 1500 ms deadline
+   (100 ms to spare at loop periods up to the 7 ms design limit). The budget is claimed only once the spine refuses
+   wheels in TALL and enforces the arc rule". (Reconcile: "two missed 50 ms beats" was wrong; the verifier's test
+   showed one missed beat is enough.)
 
 2. **New sentence after the limit table** (a short paragraph "Brain-lost budget"):
    "Brain-lost budget: brake from the highest wheel speed allowed (0.18 m/s) at the lowest brake rate (1.8 m/s2,
    slope mode), 100 ms; hips from tall to sit at 45 deg/s, 958 ms; motors off 200 ms after the hips are measured at
    sit; six ticks of the 7 ms design-limit loop, 42 ms; total 1300 ms. In simulation the worst case revision C allows
    (tall, not moving, 7 ms loop) took 1288 ms from the last heartbeat. The budget holds only while the spine refuses
-   wheels in TALL and enforces the arc rule: a spine that let the outer wheel reach 0.24 m/s in TALL took 1428 ms. A
-   slow hip servo can miss the deadline; the spine then raises SERVO_STALL and keeps the hips powered until they
-   arrive."
+   wheels in TALL and enforces the arc rule: in simulation a spine that let the outer wheel reach 0.24 m/s in TALL took
+   1428 ms. A slow or jammed hip servo can miss the deadline; the spine then raises SERVO_STALL, and motor enable goes
+   low at the latest about 0.8 s after the planned arrival for a jammed hip, or 10 s for a slow one. Simulation only;
+   nothing has run on hardware."
 
 3. **Row "Stop button", Action column.** Replace "A second contact on the same button is sensed by the spine (GPIO,
    low while pressed)" with "A second contact on the same button, normally closed, is sensed by the spine (GPIO held
@@ -29,14 +35,17 @@ changes) and the new text. The figures come from `ctrl.patch.json`; if the merge
    pressing, and pulling the sense wire, each latch STOP_BUTTON."
 
 4. **Row "Firmware update", Action column.** Replace "Physical button on the prototype; signed image in production" with
-   "Prototype: only with the spine's BOOTSEL button held at power-up (hatch open); the USB reset paths are compiled
-   out, so no program on the Pi can put the spine into its bootloader. Production: RP2350 secure boot, images signed
-   with a key held off the robot, anti-rollback counter in one-time memory; the Pi cannot update the spine."
+   "Prototype: only with the spine's BOOTSEL button held at power-up (reached only with the shell opened: factory and
+   repair); the USB reset paths are compiled out, so no program on the Pi can put the spine into its bootloader.
+   Production: RP2350 secure boot (signed images, key hash and anti-rollback counter in one-time memory: from memory,
+   to confirm on the chip), images signed with a key held off the robot; the Pi cannot update the spine. Whether an
+   owner may also enrol a key for the spine is an open decision for the founder."
 
 5. **Row "Cliff", Action column.** Replace "Brake at 2 m/s2, back off up to 20 mm, sit." with "Brake at 2 m/s2 (1.8
    in slope mode), back off up to 20 mm (standing only, inside the retrace allowance, after a bow or side stop; none
    after a stern stop; none without an allowance until the bench gate), sit." Append to the Limit column: "A sensor
-   whose reading has not changed for 20 ms counts as giving no reading."
+   whose reading counter has not advanced over two scheduled readings (20 ms at the 10 ms sampling) counts as giving
+   no reading; cliff sensors are read on a 10 ms time base."
 
 6. **New rows** (after "Cliff"):
    - "Wheel speed check | Either wheel's measured speed more than 50 mm/s from the command for 200 ms (longer than the
@@ -49,12 +58,15 @@ changes) and the new text. The figures come from `ctrl.patch.json`; if the merge
    - "Spine transmit queue | No room in the USB buffer for 100 ms | Link lost: the same as a lost heartbeat"
 
 7. **Row "Joint speed (deg/s)" in the limit table** (it carries the posture rates). Append: "A sit counts as done only when both hips are measured within 3 deg
-   of the sit angle; 300 ms after the planned arrival a lagging hip raises SERVO_STALL. A posture change brakes the
-   wheels to rest before the hips move."
+   of the sit angle; 300 ms after the planned arrival a lagging hip raises SERVO_STALL. Motor enable goes low at the
+   latest when a hip has moved less than 1 deg in 500 ms, when the stall rule makes a hip limp, or 10 s after the
+   planned arrival. A posture change brakes the wheels to rest before the hips move."
 
-8. **Row "Knock" in the limit table, Limit column.** Append: "Spine figures: the 25 mm approach is 10 deg of N1; N1 is capped at
-   0.40 N-m (13.6 % of stall) for the whole descent; contact is N1 1.0 deg behind its command or a load rise; the
-   surface must be within 10 mm of the reach."
+8. **Row "Knock" in the limit table, Limit column.** Append: "Spine figures: the 25 mm approach is 11 deg of N1
+   (measured on the revision C 3D model, safety_limits.knock.approach_n1_deg); N1 is capped at 0.40 N-m (13.6 % of
+   stall) for the whole descent; contact is N1 1.0 deg behind its command or a load rise; the knock is refused when
+   the surface is more than 10 mm from the reach, and a surface more than about 2 mm below the reach is a harmless
+   miss (N1 never goes past 73 deg)."
 
 ## Section 7.1 Processors (paragraph under the processor table)
 
@@ -67,8 +79,11 @@ changes) and the new text. The figures come from `ctrl.patch.json`; if the merge
    figures it was built with. If either differs from the brain's own, the brain refuses all motion, keeps eyes,
    lights and voice, and tells the owner."
 
-10. **New sentence** (same paragraph): "The spine's loop runs every 5 ms; every timing figure is proven up to 7 ms,
-    and the estimated loop on the chip is 6.5 ms, to be measured before the first powered bench test."
+10. **New sentence** (same paragraph): "The spine's loop runs every 5 ms. The brain-lost figures were measured in
+    simulation at loops up to 7 ms; the edge-to-brake time at a 7 ms loop is about 53 ms by arithmetic (cliff
+    readings up to 14 ms apart), inside the 60 ms the edge margins were simulated with, but not simulated. Cliff
+    sensors are read on a 10 ms time base. The estimated loop on the chip is 6.5 ms, to be measured before the first
+    powered bench test."
 
 ## Section 7.2 Block diagram
 
@@ -78,15 +93,16 @@ changes) and the new text. The figures come from `ctrl.patch.json`; if the merge
 ## Section 12. Prototype bill of materials (for the merge's BOM run)
 
 12. **BOM line "Battery monitor, e-fuse, rail MOSFETs, fuses, stop button, power switch"**: unit and line 22 -> 24 USD
-    (2-pole stop button, estimate, not quoted), if the merge accepts the cost; group and totals follow (see CTRL.md Q8).
+    only once the switch is quoted (cost 0 to 2 USD: the button may already have a spare normally-closed contact);
+    group "Power and dock" and the prototype total follow. Until then the BOM is unchanged (see CTRL.md Q8).
 
 ## Section 17. Open decisions for the founder
 
-13. **New entry** (next free number after the merge's 23): "Spine firmware signing: production spines accept only
-    images signed with the company key, and the owner cannot reflash the safety controller (the owner-key promise in
-    section 10.7 applies to the Pi's software). Alternative: allow an owner key for the spine too. Default: company key
-    only. [Decide before the production board. Owner: founder.]"
+13. **New entries** (numbered after the last entry; the text is the spec text in `ctrl.patch.json` `open_decisions[+]`):
+    "Spine firmware signing: production spines accept only images signed with the company key, so owners cannot load their own safety-controller software (the owner-key promise in brain.no_brick then covers the Pi's software only); or an owner may enrol a key for the spine too. Default until decided: company key only for the spine, brain.no_brick text unchanged. [Decide before the production board. Owner: founder.]"
+    and
+    "Stop button sense contact: change it to normally closed so that a broken sense wire reads as 'pressed' (cost 0 to 2 USD a robot and up to about 2 g, to be quoted; CAD must check the 14 mm hole), or keep today's contact (the hardware cut is the same; only the software latch is lost if the wire breaks). Default: normally closed. [Decide before the spine carrier board. Owner: founder.]"
 
-14. **Section 10.7 sentence** "The owner can enrol their own signing key with a physical action; our key is held in
-    escrow for release if security updates stop." Append: "This covers the brain's software. The spine (safety
-    controller) accepts only company-signed images; its signing key is part of the same escrow."
+14. **Withdrawn by the reconcile lane.** Section 10.7 ("The owner can enrol their own signing key ...") stays as it is
+    until the founder answers decision 13 / FOUNDER_DECISIONS_MIND.md M-1. Narrowing the owner's promise before then
+    would decide the founder's question.

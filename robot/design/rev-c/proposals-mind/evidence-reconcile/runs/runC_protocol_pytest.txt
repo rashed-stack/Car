@@ -1,0 +1,572 @@
+............................F........................................... [ 27%]
+........................................FFF............................. [ 55%]
+...........................................................F...F........ [ 83%]
+.FFF....FF.FFF........F.F........F......F.                               [100%]
+=================================== FAILURES ===================================
+__________________ test_vector_frame[wheel_move_forward_300] ___________________
+
+v = {'name': 'wheel_move_forward_300', 'kind': 'frame', 'message': 'WHEEL_MOVE', 'direction': 'brain_to_spine', ...}
+
+    @pytest.mark.parametrize("v", by_kind("frame"))
+    def test_vector_frame(v):
+        wire = bytes.fromhex(v["hex"])
+>       assert rc.encode(v["message"], v["fields"]) == wire
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_codec.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ref_codec.py:270: in encode
+    payload = encode_payload(name, fields, strict)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ref_codec.py:186: in encode_payload
+    out += _pack_field(f, fields[f["name"]], strict)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+value = 200, strict = True
+
+    def _pack_field(f, value, strict):
+        typ = f["type"]
+        name = f["name"]
+        if typ == "text":
+            if not isinstance(value, str):
+                raise ValueError("field %s must be str" % name)
+            data = value.encode("ascii", "strict") if all(ord(c) < 128 for c in value) else None
+            if data is None or any(b < 0x20 or b > 0x7E for b in bytearray(data)):
+                raise ValueError("field %s must be printable ASCII" % name)
+            if len(data) > f["max_len"]:
+                raise ValueError("field %s longer than %d" % (name, f["max_len"]))
+            return data
+        count = f.get("count")
+        values = value if count is not None else [value]
+        if count is not None and (not isinstance(value, (list, tuple)) or len(value) != count):
+            raise ValueError("field %s needs a list of %d values" % (name, count))
+        out = b""
+        lo, hi = _TYPES[typ]["min"], _TYPES[typ]["max"]
+        for v in values:
+            if isinstance(v, bool) or not isinstance(v, int):
+                raise ValueError("field %s must be an integer, got %r" % (name, v))
+            if v < lo or v > hi:
+                raise ValueError("field %s value %d does not fit %s" % (name, v, typ))
+            if strict and (v < f["range"][0] or v > f["range"][1]):
+>               raise ValueError("field %s value %d outside catalogue range %r" % (name, v, f["range"]))
+E               ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+ref_codec.py:171: ValueError
+______________________ test_vector_frame[max_wheel_move] _______________________
+
+v = {'name': 'max_wheel_move', 'kind': 'frame', 'message': 'WHEEL_MOVE', 'direction': 'brain_to_spine', ...}
+
+    @pytest.mark.parametrize("v", by_kind("frame"))
+    def test_vector_frame(v):
+        wire = bytes.fromhex(v["hex"])
+>       assert rc.encode(v["message"], v["fields"]) == wire
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_codec.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ref_codec.py:270: in encode
+    payload = encode_payload(name, fields, strict)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ref_codec.py:186: in encode_payload
+    out += _pack_field(f, fields[f["name"]], strict)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+value = 250, strict = True
+
+    def _pack_field(f, value, strict):
+        typ = f["type"]
+        name = f["name"]
+        if typ == "text":
+            if not isinstance(value, str):
+                raise ValueError("field %s must be str" % name)
+            data = value.encode("ascii", "strict") if all(ord(c) < 128 for c in value) else None
+            if data is None or any(b < 0x20 or b > 0x7E for b in bytearray(data)):
+                raise ValueError("field %s must be printable ASCII" % name)
+            if len(data) > f["max_len"]:
+                raise ValueError("field %s longer than %d" % (name, f["max_len"]))
+            return data
+        count = f.get("count")
+        values = value if count is not None else [value]
+        if count is not None and (not isinstance(value, (list, tuple)) or len(value) != count):
+            raise ValueError("field %s needs a list of %d values" % (name, count))
+        out = b""
+        lo, hi = _TYPES[typ]["min"], _TYPES[typ]["max"]
+        for v in values:
+            if isinstance(v, bool) or not isinstance(v, int):
+                raise ValueError("field %s must be an integer, got %r" % (name, v))
+            if v < lo or v > hi:
+                raise ValueError("field %s value %d does not fit %s" % (name, v, typ))
+            if strict and (v < f["range"][0] or v > f["range"][1]):
+>               raise ValueError("field %s value %d outside catalogue range %r" % (name, v, f["range"]))
+E               ValueError: field speed_mm_s value 250 outside catalogue range [1, 180]
+
+ref_codec.py:171: ValueError
+____________________ test_vector_frame[min_wheel_velocity] _____________________
+
+v = {'name': 'min_wheel_velocity', 'kind': 'frame', 'message': 'WHEEL_VELOCITY', 'direction': 'brain_to_spine', ...}
+
+    @pytest.mark.parametrize("v", by_kind("frame"))
+    def test_vector_frame(v):
+        wire = bytes.fromhex(v["hex"])
+>       assert rc.encode(v["message"], v["fields"]) == wire
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_codec.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ref_codec.py:270: in encode
+    payload = encode_payload(name, fields, strict)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ref_codec.py:186: in encode_payload
+    out += _pack_field(f, fields[f["name"]], strict)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'yaw_rate_cdps', 'type': 'i16', 'unit': 'deg/s', 'scale': 0.01, ...}
+value = -6500, strict = True
+
+    def _pack_field(f, value, strict):
+        typ = f["type"]
+        name = f["name"]
+        if typ == "text":
+            if not isinstance(value, str):
+                raise ValueError("field %s must be str" % name)
+            data = value.encode("ascii", "strict") if all(ord(c) < 128 for c in value) else None
+            if data is None or any(b < 0x20 or b > 0x7E for b in bytearray(data)):
+                raise ValueError("field %s must be printable ASCII" % name)
+            if len(data) > f["max_len"]:
+                raise ValueError("field %s longer than %d" % (name, f["max_len"]))
+            return data
+        count = f.get("count")
+        values = value if count is not None else [value]
+        if count is not None and (not isinstance(value, (list, tuple)) or len(value) != count):
+            raise ValueError("field %s needs a list of %d values" % (name, count))
+        out = b""
+        lo, hi = _TYPES[typ]["min"], _TYPES[typ]["max"]
+        for v in values:
+            if isinstance(v, bool) or not isinstance(v, int):
+                raise ValueError("field %s must be an integer, got %r" % (name, v))
+            if v < lo or v > hi:
+                raise ValueError("field %s value %d does not fit %s" % (name, v, typ))
+            if strict and (v < f["range"][0] or v > f["range"][1]):
+>               raise ValueError("field %s value %d outside catalogue range %r" % (name, v, f["range"]))
+E               ValueError: field yaw_rate_cdps value -6500 outside catalogue range [-5000, 5000]
+
+ref_codec.py:171: ValueError
+____________________ test_vector_frame[max_wheel_velocity] _____________________
+
+v = {'name': 'max_wheel_velocity', 'kind': 'frame', 'message': 'WHEEL_VELOCITY', 'direction': 'brain_to_spine', ...}
+
+    @pytest.mark.parametrize("v", by_kind("frame"))
+    def test_vector_frame(v):
+        wire = bytes.fromhex(v["hex"])
+>       assert rc.encode(v["message"], v["fields"]) == wire
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_codec.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ref_codec.py:270: in encode
+    payload = encode_payload(name, fields, strict)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ref_codec.py:186: in encode_payload
+    out += _pack_field(f, fields[f["name"]], strict)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'v_mm_s', 'type': 'i16', 'unit': 'mm/s', 'scale': 1, ...}
+value = 250, strict = True
+
+    def _pack_field(f, value, strict):
+        typ = f["type"]
+        name = f["name"]
+        if typ == "text":
+            if not isinstance(value, str):
+                raise ValueError("field %s must be str" % name)
+            data = value.encode("ascii", "strict") if all(ord(c) < 128 for c in value) else None
+            if data is None or any(b < 0x20 or b > 0x7E for b in bytearray(data)):
+                raise ValueError("field %s must be printable ASCII" % name)
+            if len(data) > f["max_len"]:
+                raise ValueError("field %s longer than %d" % (name, f["max_len"]))
+            return data
+        count = f.get("count")
+        values = value if count is not None else [value]
+        if count is not None and (not isinstance(value, (list, tuple)) or len(value) != count):
+            raise ValueError("field %s needs a list of %d values" % (name, count))
+        out = b""
+        lo, hi = _TYPES[typ]["min"], _TYPES[typ]["max"]
+        for v in values:
+            if isinstance(v, bool) or not isinstance(v, int):
+                raise ValueError("field %s must be an integer, got %r" % (name, v))
+            if v < lo or v > hi:
+                raise ValueError("field %s value %d does not fit %s" % (name, v, typ))
+            if strict and (v < f["range"][0] or v > f["range"][1]):
+>               raise ValueError("field %s value %d outside catalogue range %r" % (name, v, f["range"]))
+E               ValueError: field v_mm_s value 250 outside catalogue range [-50, 180]
+
+ref_codec.py:171: ValueError
+______________ test_boundary_vectors_really_sit_on_the_range_ends ______________
+
+    def test_boundary_vectors_really_sit_on_the_range_ends():
+        for v in VECTORS:
+            if v["kind"] != "frame" or not (v["name"].startswith("min_") or v["name"].startswith("max_")):
+                continue
+            end = 0 if v["name"].startswith("min_") else 1
+            for f in rc.MESSAGES_BY_NAME[v["message"]]["fields"]:
+                val = v["fields"][f["name"]]
+                if f["type"] == "text":
+                    assert len(val) == (0 if end == 0 else f["max_len"])
+                elif v["message"] == "JOINT_MOVE" and f["name"] == "target_cdeg" and end == 0:
+                    assert val == [f["range"][0], 0, 0, 0, 0, 0]
+                else:
+>                   assert (val if "count" not in f else val[0]) == f["range"][end]
+E                   assert 250 == 180
+
+tests/test_codec.py:187: AssertionError
+_____________________ test_little_endian_and_signed_fields _____________________
+
+    def test_little_endian_and_signed_fields():
+        # revision B: the speed cap is 250 mm/s (one byte), so the two-byte order is shown by turn_cdeg and the cap value
+        cap = LIMITS["motion"]["wheel_speed_fwd_confirmed_mm_s"]
+>       assert cap == 250
+E       assert 180 == 250
+
+tests/test_codec.py:242: AssertionError
+_________________ test_every_quoted_limit_matches_limits_json __________________
+
+doc = '# Risha spine link, protocol 2.0\n\nThe wire protocol between the brain (`bodyd`, Python, on the Raspberry Pi) and th...exactly `host_boot_ms` = 300 ms; the real spine takes at most `boot_max_ms` = 2000 ms\n(`scn_i8_hello_during_boot`).\n'
+limits = {'about': 'Limit table for the Risha safety controller, generated by gen_limits.py from design/spec.json. Do not edit ...hs (of the servo stall torque, or of a distance)', ...}, 'joint_order': ['N1', 'N2', 'H1', 'H2', 'H3', 'T1', ...], ...}
+
+    def test_every_quoted_limit_matches_limits_json(doc, limits):
+        quoted = re.findall(r"`([A-Za-z_][A-Za-z0-9_.]*)`\s+=\s+(-?\d+(?:\.\d+)?)", doc)
+        quoted = [q for q in quoted if q[0] not in ("a", "b", "faults")]   # EVENT arguments and a state-machine input
+        assert len(quoted) >= 55
+        checked = 0
+        for key, text in quoted:
+            want = _lookup(limits, key)
+            assert want is not None, "PROTOCOL.md quotes `%s`, which is not a key of limits.json" % key
+            value = float(text)
+            last = key.split(".")[-1]
+            if last.endswith("_cdeg") or last.endswith("_cdps"):
+                value *= 100
+            elif last.endswith("_mg"):
+                value *= 1000
+            elif last.endswith("_permille"):
+                value *= 10
+>           assert abs(value - want) < 1e-6, "PROTOCOL.md says `%s` = %s, limits.json has %r" % (key, text, want)
+E           AssertionError: PROTOCOL.md says `wheel_speed_fwd_mm_s` = 200, limits.json has 150
+E           assert 50.0 < 1e-06
+E            +  where 50.0 = abs((200.0 - 150))
+
+tests/test_docs.py:82: AssertionError
+__________________________ test_other_quoted_numbers ___________________________
+
+doc = '# Risha spine link, protocol 2.0\n\nThe wire protocol between the brain (`bodyd`, Python, on the Raspberry Pi) and th...exactly `host_boot_ms` = 300 ms; the real spine takes at most `boot_max_ms` = 2000 ms\n(`scn_i8_hello_during_boot`).\n'
+limits = {'about': 'Limit table for the Risha safety controller, generated by gen_limits.py from design/spec.json. Do not edit ...hs (of the servo stall torque, or of a distance)', ...}, 'joint_order': ['N1', 'N2', 'H1', 'H2', 'H3', 'T1', ...], ...}
+vectors = {'about': 'Golden vectors for the Risha brain-to-spine link, generated by gen_vectors.py from messages.json and limits...en the HALT's ACK arrives. The idle rule sits the robot 20 s after the STAND ended; every scenario ends sooner."}, ...}
+catalogue = {'about': 'Message catalogue for the Risha brain-to-spine link, generated by gen_messages.py. Do not edit by hand.', '...ield 'seq'."}], 'crc': {'name': 'CRC-16/CCITT-FALSE', 'width': 16, 'poly': '0x1021', 'init': '0xFFFF', ...}, ...}, ...}
+
+    def test_other_quoted_numbers(doc, limits, vectors, catalogue):
+        m = limits["motion"]
+        assert "bow 44.0 / 68.4 / 88.2 mm, stern 44.0 / 41.8 / 40.0 mm" in doc
+        assert [x / 10.0 for x in m["cliff_trigger_dmm"]] == [44.0, 68.4, 88.2, 44.0, 41.8, 40.0]
+        assert "(`poses.body_pitch_cdeg`: 0 / 7.01 / 12.76 deg)" in doc
+        assert limits["poses"]["body_pitch_cdeg"] == {"sit": 0, "stand": 701, "tall": 1276}
+        assert "sit -10.10 deg, stand 13.50 deg, tall 33.00 deg" in doc
+        h = limits["poses"]["hips"]
+        assert (h["sit_cdeg"], h["stand_cdeg"], h["tall_cdeg"]) == (-1010, 1350, 3300)
+        assert "`thermal_slow_pct` / 100 = 0.5" in doc and m["thermal_slow_pct"] == 50
+        assert "(N1, N2 150; H1 300; H2, H3 240; T1 400; hips 60 deg/s)" in doc
+        assert [j["speed_cap_dps"] for j in limits["joints"]] == [150, 150, 300, 240, 240, 400, 60, 60]
+        assert "N1, N2 50 % of stall; hips 60 %, and 25 % while retracting; H1, H2, H3, T1 600 mA" in doc
+        assert "at or above 55 / 62 / 68 C" in doc
+        assert "holds %d golden frames" % vectors["counts"]["total"] in doc
+>       assert "Glide 0x%08X" % rc.limits_crc32(limits, 1) in doc
+E       AssertionError: assert ('Glide 0x%08X' % 1156221831) in '# Risha spine link, protocol 2.0\n\nThe wire protocol between the brain (`bodyd`, Python, on the Raspberry Pi) and th...exactly `host_boot_ms` = 300 ms; the real spine takes at most `boot_max_ms` = 2000 ms\n(`scn_i8_hello_during_boot`).\n'
+E        +  where 1156221831 = <function limits_crc32 at 0x7f76aa69eac0>({'about': 'Limit table for the Risha safety controller, generated by gen_limits.py from design/spec.json. Do not edit ...hs (of the servo stall torque, or of a distance)', ...}, 'joint_order': ['N1', 'N2', 'H1', 'H2', 'H3', 'T1', ...], ...}, 1)
+E        +    where <function limits_crc32 at 0x7f76aa69eac0> = rc.limits_crc32
+
+tests/test_docs.py:102: AssertionError
+________________________ test_rev_b_figures_are_quoted _________________________
+
+doc = '# Risha spine link, protocol 2.0\n\nThe wire protocol between the brain (`bodyd`, Python, on the Raspberry Pi) and th...exactly `host_boot_ms` = 300 ms; the real spine takes at most `boot_max_ms` = 2000 ms\n(`scn_i8_hello_during_boot`).\n'
+limits = {'about': 'Limit table for the Risha safety controller, generated by gen_limits.py from design/spec.json. Do not edit ...hs (of the servo stall torque, or of a distance)', ...}, 'joint_order': ['N1', 'N2', 'H1', 'H2', 'H3', 'T1', ...], ...}
+
+    def test_rev_b_figures_are_quoted(doc, limits):
+        """The figures a builder must not miss are written out in the sections where they apply."""
+        m, s, r = limits["motion"], limits["safety"], limits["reflex"]
+        s8, s11, s13 = section(doc, 8), section(doc, 11), section(doc, 13)
+>       assert "%d mm/s" % m["wheel_speed_fwd_confirmed_mm_s"] in s8 and m["wheel_speed_fwd_confirmed_mm_s"] == 250
+E       AssertionError: assert (('%d mm/s' % 180) in '## 8. Message catalogue and what each command does\n\n| Id | Name | Direction | Payload bytes | Response | Needs link...es); the other expressive poses of the spec and the two extra frames are inside\n(`limits.json` `envelope_check`).\n\n')
+
+tests/test_docs.py:121: AssertionError
+_____________________ test_generated_files_are_up_to_date ______________________
+
+    def test_generated_files_are_up_to_date():
+        assert gen_limits.main(["--check"]) == 0
+        assert gen_messages.main(["--check"]) == 0
+>       assert gen_vectors.main(["--check"]) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_generators.py:25: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gen_vectors.py:1015: in main
+    text = render(build(limits))
+                  ^^^^^^^^^^^^^
+gen_vectors.py:175: in build
+    frame("wheel_move_forward_300", "WHEEL_MOVE",
+gen_vectors.py:109: in frame
+    wire = rc.encode(message, fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ref_codec.py:270: in encode
+    payload = encode_payload(name, fields, strict)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ref_codec.py:186: in encode_payload
+    out += _pack_field(f, fields[f["name"]], strict)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+value = 200, strict = True
+
+    def _pack_field(f, value, strict):
+        typ = f["type"]
+        name = f["name"]
+        if typ == "text":
+            if not isinstance(value, str):
+                raise ValueError("field %s must be str" % name)
+            data = value.encode("ascii", "strict") if all(ord(c) < 128 for c in value) else None
+            if data is None or any(b < 0x20 or b > 0x7E for b in bytearray(data)):
+                raise ValueError("field %s must be printable ASCII" % name)
+            if len(data) > f["max_len"]:
+                raise ValueError("field %s longer than %d" % (name, f["max_len"]))
+            return data
+        count = f.get("count")
+        values = value if count is not None else [value]
+        if count is not None and (not isinstance(value, (list, tuple)) or len(value) != count):
+            raise ValueError("field %s needs a list of %d values" % (name, count))
+        out = b""
+        lo, hi = _TYPES[typ]["min"], _TYPES[typ]["max"]
+        for v in values:
+            if isinstance(v, bool) or not isinstance(v, int):
+                raise ValueError("field %s must be an integer, got %r" % (name, v))
+            if v < lo or v > hi:
+                raise ValueError("field %s value %d does not fit %s" % (name, v, typ))
+            if strict and (v < f["range"][0] or v > f["range"][1]):
+>               raise ValueError("field %s value %d outside catalogue range %r" % (name, v, f["range"]))
+E               ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+ref_codec.py:171: ValueError
+----------------------------- Captured stdout call -----------------------------
+limits.json is up to date
+messages.json and MESSAGES.md are up to date
+______________________ test_generators_are_deterministic _______________________
+
+spec = {'schema_version': '1.0', 'date': '2026-12-04', 'name': 'Risha', 'name_arabic': 'ريشة', ...}
+limits = {'about': 'Limit table for the Risha safety controller, generated by gen_limits.py from design/spec.json. Do not edit ...hs (of the servo stall torque, or of a distance)', ...}, 'joint_order': ['N1', 'N2', 'H1', 'H2', 'H3', 'T1', ...], ...}
+
+    def test_generators_are_deterministic(spec, limits):
+        a = gen_limits.render(gen_limits.build(copy.deepcopy(spec)))
+        b = gen_limits.render(gen_limits.build(copy.deepcopy(spec)))
+        assert a == b
+        assert gen_messages.render(gen_messages.build(limits)) == gen_messages.render(gen_messages.build(limits))
+>       assert gen_vectors.render(gen_vectors.build(limits)) == gen_vectors.render(gen_vectors.build(limits))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_generators.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gen_vectors.py:175: in build
+    frame("wheel_move_forward_300", "WHEEL_MOVE",
+gen_vectors.py:109: in frame
+    wire = rc.encode(message, fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ref_codec.py:270: in encode
+    payload = encode_payload(name, fields, strict)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ref_codec.py:186: in encode_payload
+    out += _pack_field(f, fields[f["name"]], strict)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = {'name': 'speed_mm_s', 'type': 'u16', 'unit': 'mm/s', 'scale': 1, ...}
+value = 200, strict = True
+
+    def _pack_field(f, value, strict):
+        typ = f["type"]
+        name = f["name"]
+        if typ == "text":
+            if not isinstance(value, str):
+                raise ValueError("field %s must be str" % name)
+            data = value.encode("ascii", "strict") if all(ord(c) < 128 for c in value) else None
+            if data is None or any(b < 0x20 or b > 0x7E for b in bytearray(data)):
+                raise ValueError("field %s must be printable ASCII" % name)
+            if len(data) > f["max_len"]:
+                raise ValueError("field %s longer than %d" % (name, f["max_len"]))
+            return data
+        count = f.get("count")
+        values = value if count is not None else [value]
+        if count is not None and (not isinstance(value, (list, tuple)) or len(value) != count):
+            raise ValueError("field %s needs a list of %d values" % (name, count))
+        out = b""
+        lo, hi = _TYPES[typ]["min"], _TYPES[typ]["max"]
+        for v in values:
+            if isinstance(v, bool) or not isinstance(v, int):
+                raise ValueError("field %s must be an integer, got %r" % (name, v))
+            if v < lo or v > hi:
+                raise ValueError("field %s value %d does not fit %s" % (name, v, typ))
+            if strict and (v < f["range"][0] or v > f["range"][1]):
+>               raise ValueError("field %s value %d outside catalogue range %r" % (name, v, f["range"]))
+E               ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+
+ref_codec.py:171: ValueError
+________________________ test_motion_limits_match_spec _________________________
+
+spec = {'schema_version': '1.0', 'date': '2026-12-04', 'name': 'Risha', 'name_arabic': 'ريشة', ...}
+limits = {'about': 'Limit table for the Risha safety controller, generated by gen_limits.py from design/spec.json. Do not edit ...hs (of the servo stall torque, or of a distance)', ...}, 'joint_order': ['N1', 'N2', 'H1', 'H2', 'H3', 'T1', ...], ...}
+
+    def test_motion_limits_match_spec(spec, limits):
+        sl = spec["safety_limits"]
+        m = limits["motion"]
+        assert m["heartbeat_period_ms"] == 50                      # "20 Hz heartbeat"
+        assert "20 Hz heartbeat" in spec["realtime_controller"]["link_to_brain"]
+        assert m["heartbeat_lost_ms"] == sl["brain_heartbeat"]["lost_ms"] == 100
+        assert m["intent_ttl_max_ms"] == sl["command_expiry"]["spine_frame_ms"] == 250
+        assert m["lease_max_ms"] == sl["command_expiry"]["bodyd_lease_s"] * 1000 == 2000
+        assert m["brain_lost_sit_ms"] == 1500 and "1.5 s" in sl["brain_heartbeat"]["action"]
+        assert m["idle_sit_s"] == 20
+        w = sl["wheels"]
+>       assert m["wheel_speed_fwd_mm_s"] == round(w["speed_m_s"] * 1000) == 200
+E       assert 150 == 200
+E        +  where 150 = round((0.15 * 1000))
+
+tests/test_generators.py:74: AssertionError
+__________________________ test_link_rates_and_bodies __________________________
+
+spec = {'schema_version': '1.0', 'date': '2026-12-04', 'name': 'Risha', 'name_arabic': 'ريشة', ...}
+limits = {'about': 'Limit table for the Risha safety controller, generated by gen_limits.py from design/spec.json. Do not edit ...hs (of the servo stall torque, or of a distance)', ...}, 'joint_order': ['N1', 'N2', 'H1', 'H2', 'H3', 'T1', ...], ...}
+
+    def test_link_rates_and_bodies(spec, limits):
+        link = limits["link"]
+        assert link["loop_period_ms"] * spec["realtime_controller"]["loop_hz"] == 1000
+        assert link["servo_bus_period_ms"] * spec["realtime_controller"]["servo_bus_hz"] == 1000
+        assert link["state_period_ms"] == 10                       # "100 Hz state"
+        assert limits["body_types"] == {"none": 0, "glide": 1, "wade": 2, "unknown": 255}
+        assert spec["undercarriages"]["glide"]["body_type_code"] == "0x01"
+        assert spec["undercarriages"]["wade"]["body_type_code"] == "0x02"
+        assert limits["bodies"]["glide"]["wheel_radius_um"] == 36000 and limits["bodies"]["glide"]["track_um"] == 144000
+        assert limits["poses"]["hips"]["sit_cdeg"] == -1010 and limits["poses"]["hips"]["stand_cdeg"] == 1350
+        # revision B moved the tall pose to 33.00, inside the soft range: nothing is clamped and nothing is reported
+        assert limits["poses"]["hips"]["tall_cdeg"] == 3300 and limits["poses"]["hips"]["spec_tall_cdeg"] == 3300
+        assert limits["spec_inconsistencies"] == []
+        assert limits["poses"]["body_pitch_cdeg"] == {"sit": 0, "stand": 701, "tall": 1276}
+>       assert limits["wheel_modes"]["forward"]["speed_mm_s"] == 200
+E       assert 150 == 200
+
+tests/test_generators.py:112: AssertionError
+_________________ test_reflex_sit_fits_the_brain_lost_deadline _________________
+
+spec = {'schema_version': '1.0', 'date': '2026-12-04', 'name': 'Risha', 'name_arabic': 'ريشة', ...}
+limits = {'about': 'Limit table for the Risha safety controller, generated by gen_limits.py from design/spec.json. Do not edit ...hs (of the servo stall torque, or of a distance)', ...}, 'joint_order': ['N1', 'N2', 'H1', 'H2', 'H3', 'T1', ...], ...}
+
+    def test_reflex_sit_fits_the_brain_lost_deadline(spec, limits):
+        r, m, s, hips = limits["reflex"], limits["motion"], limits["safety"], limits["poses"]["hips"]
+        brake_ms = m["wheel_speed_fwd_confirmed_mm_s"] * 1000.0 / m["wheel_brake_mm_s2"]
+        sit_ms = (hips["tall_cdeg"] - hips["sit_cdeg"]) * 10.0 / s["hip_reflex_sit_dps"]
+>       assert round(brake_ms) == 125 and round(sit_ms) == 958
+E       assert (90 == 125)
+E        +  where 90 = round(90.0)
+
+tests/test_generators.py:125: AssertionError
+______________________ test_vectors_carry_the_real_limits ______________________
+
+vectors = {'about': 'Golden vectors for the Risha brain-to-spine link, generated by gen_vectors.py from messages.json and limits...en the HALT's ACK arrives. The idle rule sits the robot 20 s after the STAND ended; every scenario ends sooner."}, ...}
+limits = {'about': 'Limit table for the Risha safety controller, generated by gen_limits.py from design/spec.json. Do not edit ...hs (of the servo stall torque, or of a distance)', ...}, 'joint_order': ['N1', 'N2', 'H1', 'H2', 'H3', 'T1', ...], ...}
+
+    def test_vectors_carry_the_real_limits(vectors, limits):
+        v = dict((x["name"], x) for x in vectors["vectors"])
+>       assert v["hello_ack_glide"]["fields"]["limits_crc32"] == rc.limits_crc32(limits, limits["body_types"]["glide"])
+E       AssertionError: assert 3425557891 == 1156221831
+E        +  where 1156221831 = <function limits_crc32 at 0x7f76aa69eac0>({'about': 'Limit table for the Risha safety controller, generated by gen_limits.py from design/spec.json. Do not edit ...hs (of the servo stall torque, or of a distance)', ...}, 'joint_order': ['N1', 'N2', 'H1', 'H2', 'H3', 'T1', ...], ...}, 1)
+E        +    where <function limits_crc32 at 0x7f76aa69eac0> = rc.limits_crc32
+
+tests/test_generators.py:292: AssertionError
+___________________ test_envelope_numbers_come_from_the_spec ___________________
+
+spec = {'schema_version': '1.0', 'date': '2026-12-04', 'name': 'Risha', 'name_arabic': 'ريشة', ...}
+limits = {'about': 'Limit table for the Risha safety controller, generated by gen_limits.py from design/spec.json. Do not edit ...hs (of the servo stall torque, or of a distance)', ...}, 'joint_order': ['N1', 'N2', 'H1', 'H2', 'H3', 'T1', ...], ...}
+
+    def test_envelope_numbers_come_from_the_spec(spec, limits):
+        e = spec["safety_limits"]["neck_head_keepout"]["envelope_deg"]
+        s = limits["safety"]
+        for j in ("N1", "N2", "H1", "H3"):
+            assert [s["env_%s_min_cdeg" % j.lower()], s["env_%s_max_cdeg" % j.lower()]] == [round(x * 100) for x in e[j]]
+>       assert s["env_n1_n2_sum_max_cdeg"] == round(e["N1_plus_N2_max"] * 100) == 11000
+E       assert 10600 == 11000
+E        +  where 10600 = round((106 * 100))
+
+tests/test_revb.py:34: AssertionError
+____________________________ test_envelope_vectors _____________________________
+
+limits = {'about': 'Limit table for the Risha safety controller, generated by gen_limits.py from design/spec.json. Do not edit ...hs (of the servo stall torque, or of a distance)', ...}, 'joint_order': ['N1', 'N2', 'H1', 'H2', 'H3', 'T1', ...], ...}
+vectors = {'about': 'Golden vectors for the Risha brain-to-spine link, generated by gen_vectors.py from messages.json and limits...en the HALT's ACK arrives. The idle rule sits the robot 20 s after the STAND ended; every scenario ends sooner."}, ...}
+
+    def test_envelope_vectors(limits, vectors):
+        s = limits["safety"]
+        ev = [v for v in vectors["vectors"] if v["kind"] == "envelope"]
+        assert len(ev) >= 30
+        for v in ev:
+>           assert rc.envelope_violation(s, v["point_cdeg"]) == v["violation"], v["name"]
+E           AssertionError: env_sum_at_max
+E           assert 4 == 0
+E            +  where 4 = <function envelope_violation at 0x7f76aa69eb60>({'env_n1_min_cdeg': -4600, 'env_n1_max_cdeg': 7300, 'env_n2_min_cdeg': 1000, 'env_n2_max_cdeg': 6000, ...}, [5000, 6000, 0, 0, 0])
+E            +    where <function envelope_violation at 0x7f76aa69eb60> = rc.envelope_violation
+
+tests/test_revb.py:164: AssertionError
+________________________ test_scenarios_are_well_formed ________________________
+
+catalogue = {'about': 'Message catalogue for the Risha brain-to-spine link, generated by gen_messages.py. Do not edit by hand.', '...ield 'seq'."}], 'crc': {'name': 'CRC-16/CCITT-FALSE', 'width': 16, 'poly': '0x1021', 'init': '0xFFFF', ...}, ...}, ...}
+vectors = {'about': 'Golden vectors for the Risha brain-to-spine link, generated by gen_vectors.py from messages.json and limits...en the HALT's ACK arrives. The idle rule sits the robot 20 s after the STAND ended; every scenario ends sooner."}, ...}
+
+    def test_scenarios_are_well_formed(catalogue, vectors):
+        msgs = dict((m["name"], m) for m in catalogue["messages"])
+        setups = vectors["scenario_setups"]
+        assert len(vectors["scenario_rules"]) >= 5
+        sc = [v for v in vectors["vectors"] if v["kind"] == "scenario"]
+        issues = set(v["issue"] for v in sc)
+        for i in range(1, 9):
+            assert "I-%d" % i in issues
+        for v in sc:
+            assert v["setup"] in setups, v["name"]
+            for st in v["steps"]:
+                assert msgs[st["send"]]["direction"] == "brain_to_spine"
+                assert ("at_ms" in st) != ("every_ms" in st)
+                f = dict(st["fields"], seq=0)
+>               assert not rc.validate(st["send"], f), (v["name"], st)
+E               AssertionError: ('scn_i3_posture_change_leaves_odometry', {'at_ms': 1020, 'send': 'WHEEL_MOVE', 'fields': {'distance_mm': 400, 'turn_cdeg': 0, 'speed_mm_s': 200, 'yaw_rate_dps': 60, ...}})
+E               assert not [(3, 'speed_mm_s', 'value 200 outside [1, 180]'), (4, 'yaw_rate_dps', 'value 60 outside [1, 50]')]
+E                +  where [(3, 'speed_mm_s', 'value 200 outside [1, 180]'), (4, 'yaw_rate_dps', 'value 60 outside [1, 50]')] = <function validate at 0x7f76aa69e3e0>('WHEEL_MOVE', {'distance_mm': 400, 'turn_cdeg': 0, 'speed_mm_s': 200, 'yaw_rate_dps': 60, ...})
+E                +    where <function validate at 0x7f76aa69e3e0> = rc.validate
+
+tests/test_revb.py:267: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_codec.py::test_vector_frame[wheel_move_forward_300] - Value...
+FAILED tests/test_codec.py::test_vector_frame[max_wheel_move] - ValueError: f...
+FAILED tests/test_codec.py::test_vector_frame[min_wheel_velocity] - ValueErro...
+FAILED tests/test_codec.py::test_vector_frame[max_wheel_velocity] - ValueErro...
+FAILED tests/test_codec.py::test_boundary_vectors_really_sit_on_the_range_ends
+FAILED tests/test_codec.py::test_little_endian_and_signed_fields - assert 180...
+FAILED tests/test_docs.py::test_every_quoted_limit_matches_limits_json - Asse...
+FAILED tests/test_docs.py::test_other_quoted_numbers - AssertionError: assert...
+FAILED tests/test_docs.py::test_rev_b_figures_are_quoted - AssertionError: as...
+FAILED tests/test_generators.py::test_generated_files_are_up_to_date - ValueE...
+FAILED tests/test_generators.py::test_generators_are_deterministic - ValueErr...
+FAILED tests/test_generators.py::test_motion_limits_match_spec - assert 150 =...
+FAILED tests/test_generators.py::test_link_rates_and_bodies - assert 150 == 200
+FAILED tests/test_generators.py::test_reflex_sit_fits_the_brain_lost_deadline
+FAILED tests/test_generators.py::test_vectors_carry_the_real_limits - Asserti...
+FAILED tests/test_revb.py::test_envelope_numbers_come_from_the_spec - assert ...
+FAILED tests/test_revb.py::test_envelope_vectors - AssertionError: env_sum_at...
+FAILED tests/test_revb.py::test_scenarios_are_well_formed - AssertionError: (...
+18 failed, 240 passed in 1.25s

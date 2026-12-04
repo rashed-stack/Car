@@ -1,0 +1,36 @@
+forward_fine forward 0.150 m/s: worst {'worst_mm': 15.53, 'angle_deg': 51.25, 'start_mm': 1.0, 'mass': 'cap', 'friction': 0.3, 'phase_ms': 2.5, 'fell': False, 'trigger_sensor': 'cliff_bow_left'} (960 runs) [127 s]
+forward_fine depth_fault 0.180 m/s: worst {'worst_mm': 12.71, 'angle_deg': 0.0, 'start_mm': 6.0, 'mass': 'cap', 'friction': 0.3, 'phase_ms': 0.0, 'fell': False, 'trigger_sensor': 'cliff_bow_left'} (360 runs) [177 s]
+== forward_fine done in 177 s
+brake design slope 0.00: tail lift at 4.95 m/s2, brake 2.0, margin 2.475
+brake design slope 1.99: tail lift at 4.65 m/s2, brake 2.0, margin 2.325
+brake design slope 2.00: tail lift at 4.65 m/s2, brake 1.8, margin 2.583
+brake design slope 5.00: tail lift at 4.2 m/s2, brake 1.8, margin 2.333
+brake design slope 7.00: tail lift at 3.85 m/s2, brake 1.8, margin 2.139
+brake cap slope 0.00: tail lift at 4.95 m/s2, brake 2.0, margin 2.475
+brake cap slope 1.99: tail lift at 4.65 m/s2, brake 2.0, margin 2.325
+brake cap slope 2.00: tail lift at 4.65 m/s2, brake 1.8, margin 2.583
+brake cap slope 5.00: tail lift at 4.2 m/s2, brake 1.8, margin 2.333
+brake cap slope 7.00: tail lift at 3.9 m/s2, brake 1.8, margin 2.167
+== brake done in 86 s
+hold standing side mu 0.3: {} [14 s]
+hold standing front mu 0.3: {} [23 s]
+hold standing rear mu 0.3: {} [35 s]
+WARNING: Nan, Inf or huge value in QACC at DOF 18. The simulation is unstable. Time = 9.7090.
+
+hold standing side mu 0.4: {} [48 s]
+hold standing front mu 0.4: {} [61 s]
+hold standing rear mu 0.4: {} [73 s]
+hold standing side mu 0.5: {} [85 s]
+hold standing front mu 0.5: {} [86 s]
+hold standing rear mu 0.5: {} [98 s]
+== hold done in 98 s
+knock rev C -10                surface -10.0 mm: move 0.0 N, press 0.0 N, peak 0.0 N, held 0.00 N
+knock rev C 0                  surface  +0.0 mm: move 0.0 N, press 6.7 N, peak 6.7 N, held 6.71 N
+knock rev C 2.5                surface  +2.5 mm: move 0.0 N, press 7.8 N, peak 7.8 N, held 7.80 N
+knock rev C 5                  surface  +5.0 mm: move 0.0 N, press 7.8 N, peak 7.8 N, held 7.77 N
+knock rev C 8                  surface  +8.0 mm: move 0.0 N, press 7.8 N, peak 7.8 N, held 7.74 N
+knock rev C 10                 surface +10.0 mm: move 0.0 N, press 7.7 N, peak 7.7 N, held 7.70 N
+knock rev C 12                 surface +12.0 mm: move 0.0 N, press 7.7 N, peak 7.7 N, held 7.68 N
+knock rev C 10_tip_3x_stiffer  surface +10.0 mm: move 0.0 N, press 8.1 N, peak 8.1 N, held 7.81 N
+knock rev C 10_light_damping   surface +10.0 mm: move 0.0 N, press 7.9 N, peak 7.9 N, held 7.37 N
+== knock done in 5 s

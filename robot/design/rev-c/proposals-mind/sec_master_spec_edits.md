@@ -1,5 +1,7 @@
 # MASTER_SPEC.md edits for lane sec (permissions, privacy, security)
 
+(Reconcile lane, 2026-12-04: corrected after the verifier for Q20, Q25, Q26, Q27, Q13, Q17, Q31; Q28 memory path and the offline sentence added.)
+
 These are against the revision C candidate `design/rev-c/MASTER_SPEC.md`. Line numbers are from that file as it stood when this lane ran.
 
 Each edit names its section, the old text (where something is replaced) and the new text. The spec values are in `sec.patch.json`.
@@ -89,11 +91,17 @@ Replace:
 > - People are known by what they say ('it's Omar'), not by biometrics. No voiceprints, no face templates. Audio is deleted after transcription; camera frames are dropped from history after each turn.
 
 with:
-> - People are known by what they say ('it's Omar'), not by biometrics. No voiceprints, no face templates. The robot keeps no audio or video recordings: audio is discarded once it is turned into text, and the camera frames visiond uses on the robot (person boxes, pad and place markers) are discarded at once. What the robot hears, as text, a memory excerpt, and any photo it takes when asked to look are sent to Claude at Anthropic so it can answer, and audio goes to the speech provider when cloud speech is on; those services keep them under their own retention terms, which the robot cannot shorten. In product mode photos leave the robot's own session history after each turn; in owner mode they stay in the owner's Claude Code history. What the robot keeps, and for how long, is in brain.retention.
+> - People are known by what they say ('it's Omar'), not by biometrics. No voiceprints, no face templates. The robot keeps no audio or video recordings: audio is discarded once it is turned into text, and the camera frames visiond uses on the robot (person boxes, pad and place markers) are discarded at once (a visiond requirement; visiond is not yet built or tested). What the robot hears, as text, a memory excerpt, and any photo it takes when asked to look are sent to Claude at Anthropic so it can answer, and audio goes to the speech provider when cloud speech is on; those services keep them under their own retention terms, which the robot cannot shorten. In product mode photos leave the robot's own session history after each turn; in owner mode they stay in the owner's Claude Code history. What the robot keeps, and for how long, is in brain.retention.
+
+Replace (line 951, reconcile lane, Q28):
+> - Plain Markdown on the robot under /home/risha/memory/: people.md, places.md, preferences.md, a dated journal/, and the persona in CLAUDE.md.
+
+with:
+> - Plain Markdown on the robot under /var/lib/risha/memory/ on the encrypted data partition (see 10.11): people.md, places.md, preferences.md, a dated journal/, and the persona in CLAUDE.md.
 
 Add at the end of 10.4:
-> - **Retention.** Journal 90 days; a forgotten note stays restorable 7 days; audit log 30 days; an undelivered guest message 7 days. The audit log keeps, for outside tools and memory, only field names and lengths, never message text or recipients beyond their count. Never kept: audio, video, photos (product mode), transcripts outside the memory book and journal, voiceprints, face templates. On the local page the owner may shorten any period (journal and undo to 0, audit to 7 days) or lengthen it up to 365 / 30 / 90 days, and "Erase everything" empties memory, journal, undo copies, messages and the audit log at once.
-> - **Guests and memory.** A guest may leave a message for a named person (given to whoever later says that name, and the sender is told names are not checked; deleted when delivered) and may say "forget me" (notes under that name move to the undo copies and the owner is told). A guest cannot read notes, write notes about anyone, or forget anything else.
+> - **Retention.** Journal 90 days; a forgotten note stays restorable 7 days; audit log 30 days; an undelivered guest message 7 days. The audit log keeps, for outside tools and memory, only field names and lengths, never message text or recipients beyond their count. Never kept: audio, video, photos (product mode), transcripts outside the memory book and journal, voiceprints, face templates. On the local page the owner may shorten the journal to 0 days, the undo to 7 days at the shortest (a forget and a guest's "forget me" must stay undoable) and the audit to 7 days, or lengthen it up to 365 / 30 / 90 days, and "Erase everything" empties memory, journal, undo copies, messages and the audit log at once.
+> - **Guests and memory.** A guest may leave a message for a named person (given to whoever later says that name, and the sender is told names are not checked; deleted when delivered). Messages are kept outside the memory excerpt in the prompt, read out word for word and marked as a guest's words, and never take part in a turn that can use the owner's tools. A guest may say "forget me" (notes under that name move to the undo copies and the owner gets a notice with a one-tap restore); it never applies to the owner's own name. A guest cannot read notes, write notes about anyone, or forget anything else, online or offline.
 
 (Q13, Q20, Q31)
 
@@ -133,7 +141,8 @@ Replace "Keys and memory are on the robot." with:
 >
 > **House controls.**
 > - Two classes, set per device in the owner's connector table.
-> - **Comfort:** lights, scenes, climate, media players, and blinds, shades, curtains and awnings. Guests may use comfort devices if the owner says yes to "Guests may use lights, heating, music and blinds"; this is off until answered at set-up.
+> - **Comfort:** lights, climate, media players, blinds, shades, curtains and awnings, and scenes whose every device is comfort (a scene that sets a lock, alarm, garage, gate or camera is security). Guests may use comfort devices if the owner says yes to "Guests may use lights, heating, music and blinds"; this is off until answered at set-up.
+> - A call that names a device by name or area is matched to the owner's table: exactly one comfort device makes it comfort; anything else counts as security.
 > - **Security:** locks, alarm panels, garage doors, gates, doors and windows, cameras and their power, sirens, safes, keypads, intercoms, water and gas valves, and generic service calls. Security is owner only, and reading its state is owner only too.
 > - setupd proposes each device's class from its domain and device class. The owner may make any device stricter. The owner may move a plug or switch to comfort, but never a security device.
 > - A device or call that cannot be classed counts as security.
@@ -143,7 +152,7 @@ Replace "Keys and memory are on the robot." with:
 > - Only while the owner is unlocked. During the unlock anyone at the robot can confirm; the owner vouches for the room, and there is no voice identification.
 > - The question says what will happen and through which account, to whom (first recipient and how many more), the first words or the item, what it costs, and whether it can be undone.
 > - What counts as yes:
->   - a crown hold of at least 1 s, after the question, while the eyes show the confirm ring;
+>   - a crown hold of at least 1 s, after the question, while the eyes show the confirm ring (inside the confirm ring such a hold does not wake Risha or interrupt it);
 >   - or "Allow" on the paired phone;
 >   - within 20 s; the yes holds for that exact call for 30 s.
 > - Unlocking, disarming or opening a security device, and viewing or switching off a house camera, need the phone.
@@ -160,13 +169,14 @@ Replace "Keys and memory are on the robot." with:
 >   - delete: confirm;
 >   - pay: never, locked;
 >   - unknown or new tools: confirm.
-> - A tool is locked to never when its name or description has a payment word, its input has a money field (amount, price, total, currency, payment method, card, account number), or the owner marks the server as a shop, bank or payment service. mindd refuses such calls again at every call.
+> - A tool is locked to never when its name or description has a payment word, its input has a money field (whole field names: amount, price, total, currency, payment method, card number, IBAN, account number; card_id or total_results stay ordinary), or the owner marks the server as a shop, bank or payment service (setupd asks for every server). mindd refuses such calls again at every call, and also any value that looks like money (an IBAN, or a number with a currency code or sign).
 > - Guests use no outside tool except web search and allowed comfort devices.
 > - Local MCP servers the owner adds run as their own user without access to the key or memory.
 >
 > **The local page.**
-> - A phone is paired once: hold the crown 3 s, then type the 6-digit code the left eye shows (single use, 120 s, 5 tries then 15 minutes locked; at most 4 phones).
-> - HTTPS with a per-device certificate. Its fingerprint is on the password card and on the eye; the browser warns once at pairing.
+> - The first phone is paired at the robot: hold the crown 3 s, then type the 6-digit code the left eye shows (single use, 120 s, 5 tries then 15 minutes locked; at most 4 phones). Every later phone must be approved on a paired phone during an owner unlock, and every paired phone is told.
+> - With no paired phone left, the only way at the robot is a factory reset, which erases keys, memory and every pairing.
+> - HTTPS with a per-device certificate, made on first boot and again after a factory reset. Its fingerprint is shown on the eye during pairing; the browser warns at pairing (later browser behaviour not yet tried).
 > - The session cookie lapses after 90 days unused.
 > - Changing keys, servers, the table, skills, the mode, SSH, pairings, or reading the memory book needs an owner unlock from that phone in the last 5 minutes.
 > - Every change carries an anti-forgery token, and Origin and Host are checked.
@@ -179,17 +189,23 @@ Replace "Keys and memory are on the robot." with:
 > - No extra hardware: a TPM board was considered and not taken, because the Pi's boot does not measure into it.
 > - The owner makes a Console key for the robot alone, with its own monthly spend limit set in the Console.
 > - Lost robot: revoke the key, sign the robot out of the Claude account, revoke service tokens, change the Wi-Fi password, unpair phones.
-> - Factory reset erases the partition's key slots.
+> - Factory reset erases the partition's key slots. Enrolling an owner signing key (10.7) erases them first too.
+> - OTP provisioning and the signing-key ceremony are factory steps, cost to be quoted.
 > - What a thief can still do:
 >   - with the whole product robot: talk to it as a guest, spending up to the monthly cap until the key is revoked, and use comfort devices if allowed; not read keys or memory without lab tools;
 >   - with the prototype: everything;
 >   - with a card alone: nothing.
 >
-> **Privacy on the box.** "Risha keeps no recordings. To understand you, what it hears is sent as text, with any photo it takes when asked to look, to Claude by Anthropic, and to a speech service if you turn on cloud voice. It keeps short written notes in a memory book you can read, change and erase. Fold the crest to cut the camera and microphones off in hardware."
+> **Privacy on the box.** "Risha keeps no audio or video recordings, and photos you ask for are not kept in everyday mode. To understand you, what it hears is sent as text, with a few of its notes and any photo it takes when asked to look, to Claude by Anthropic, and to a speech service if you turn on cloud voice. It keeps short written notes in a memory book you can read, change and erase. Fold the crest to cut the camera and microphones off in hardware."
 > - The set-up page shows every data flow and how long it is kept before the API key is entered.
 > - In product mode a photo is taken only when a person asks Risha to look, or when a skill the owner turned on needs one and says so aloud.
 
 (Q25, Q26, Q17, Q27, Q28, Q20)
+
+## 10.7 Offline (line 992) (added by the reconcile lane, Q31)
+
+Replace "dictated notes queued for Claude, recall of stored memory by keyword," with:
+> dictated notes queued for Claude (from the unlocked owner only; a guest's "remember" is refused, or kept as a message for a named person), recall of stored memory by keyword (for the unlocked owner only),
 
 ## 11.1 Demonstrations (lines 1051, 1052)
 

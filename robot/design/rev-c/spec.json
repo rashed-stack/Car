@@ -79,33 +79,33 @@
       "turning_circle_diameter_about_axle_midpoint": 380.0,
       "head_width_across_eye_bezels": 118.6,
       "height_basis": "Measured in the revision B CAD (the revision C trial build agrees within 0.4 mm: sitting 308.8, standing 315.6, tall 318.1, mech lane check.py): the whole body turns about the tail-wheel axle; neck and head in the neutral pose; crest up",
-      "width_basis": "Revision C: 204 mm over the two side cliff-sensor outriggers (estimate, not in CAD); the shell and fenders are 176 mm wide",
+      "width_basis": "Revision C: 204 mm over the two side cliff-sensor outriggers (the revision C CAD measures 204.4: cad/check.py, reconcile lane); the shell and fenders are 176 mm wide",
       "height_in_named_poses": "The heights above are for the neutral neck. Some named poses are taller (look_down tips the head forward and lifts the crest at the back). Anything that uses the height as a clearance (dock, shelf, carry case, doorway sensor) uses the tallest named pose, measured in the CAD (cad/expressive.py) for each revision, on Glide and on Wade"
     }
   },
-  "mass_g_target": 2515,
+  "mass_g_target": 2522,
   "mass_rollup_g": {
     "head": 267,
     "neck": 183,
     "torso": 622,
     "core": 1072,
-    "glide": 1300,
-    "rollup": 2372,
+    "glide": 1307,
+    "rollup": 2379,
     "contingency_fraction": 0.06,
-    "design_mass": 2515,
+    "design_mass": 2522,
     "hard_cap": 2750,
     "head_share_of_design_mass": 0.106
   },
   "centre_of_mass_mm": {
     "sitting": [
-      13.4,
+      13.5,
       -0.1,
-      79.9
+      79.8
     ],
     "standing": [
-      6.2,
+      6.3,
       -0.1,
-      88.9
+      88.8
     ],
     "core_only_sitting_frame": [
       8.9,
@@ -835,7 +835,7 @@
       "name": "fender_left",
       "assembly": "glide",
       "group": "glide",
-      "role": "Wheel arch over the left wheel, carries the left bow cliff sensor",
+      "role": "Wheel arch over the left wheel, carries the left bow cliff sensor (with a conical sight window) and, on an outrigger printed with it, the left side cliff sensor",
       "material": "PETG print",
       "bbox_mm": [
         80,
@@ -847,7 +847,7 @@
         72,
         42
       ],
-      "mass_g": 19,
+      "mass_g": 21.5,
       "mass_not_modelled_g": {
         "cliff-sensor bracket and two heat-set inserts (estimate)": 2
       }
@@ -856,7 +856,7 @@
       "name": "fender_right",
       "assembly": "glide",
       "group": "glide",
-      "role": "Wheel arch over the right wheel, carries the right bow cliff sensor",
+      "role": "Wheel arch over the right wheel, carries the right bow cliff sensor (with a conical sight window) and, on an outrigger printed with it, the right side cliff sensor",
       "material": "PETG print",
       "bbox_mm": [
         80,
@@ -868,7 +868,7 @@
         -72,
         42
       ],
-      "mass_g": 19,
+      "mass_g": 21.5,
       "mass_not_modelled_g": {
         "cliff-sensor bracket and two heat-set inserts (estimate)": 2
       }
@@ -1162,9 +1162,8 @@
         0,
         24
       ],
-      "mass_g": 6,
+      "mass_g": 8,
       "mass_not_modelled_g": {
-        "two side outrigger brackets, PETG (estimate)": 3,
         "two 4-wire leads to the Glide board, 0.25 m each (estimate)": 2
       }
     },
@@ -1874,7 +1873,7 @@
       ],
       "read_by": "spine",
       "use": "Edge stop",
-      "note": "Front outer corner of the left fender, looking straight down: 40 mm ahead of and 12 mm outboard of the wheel contact. Revision C: the fender needs a sight window for the sensor's 25 deg cone (cad/cliff.py on the revision C trial model found 112.7 mm3 of fender inside the cone in every pose); the position is kept because every revision C edge margin was simulated with it"
+      "note": "Front outer corner of the left fender, looking straight down: 40 mm ahead of and 12 mm outboard of the wheel contact. Revision C: a conical sight window through the fender (the sensor's 25 deg cone, its radius grown by 1 mm; the trial model had 112.7 mm3 of fender in the cone): cad/cliff.py and the sensor-view probe find the cone clear sitting, standing and tall; the position is kept because every revision C edge margin was simulated with it"
     },
     {
       "name": "cliff_bow_right",
@@ -1886,7 +1885,7 @@
       ],
       "read_by": "spine",
       "use": "Edge stop",
-      "note": "Mirror of the left. Revision C: the fender needs a sight window for the sensor's 25 deg cone (cad/cliff.py on the revision C trial model found 112.7 mm3 of fender inside the cone in every pose); the position is kept because every revision C edge margin was simulated with it"
+      "note": "Mirror of the left. Revision C: a conical sight window through the fender (the sensor's 25 deg cone, its radius grown by 1 mm; the trial model had 112.7 mm3 of fender in the cone): cad/cliff.py and the sensor-view probe find the cone clear sitting, standing and tall; the position is kept because every revision C edge margin was simulated with it"
     },
     {
       "name": "cliff_stern_left",
@@ -1898,7 +1897,7 @@
       ],
       "read_by": "spine",
       "use": "Edge stop when reversing and when the tail swings in a turn",
-      "note": "18 mm (seated; 15.2 standing, 13.1 tall: stability.sensor_lead_mm) behind and 28 mm outboard of the tail wheel contact"
+      "note": "18 mm (seated; 15.2 standing, 13.1 tall: stability.sensor_lead_mm) behind and 28 mm outboard of the tail wheel contact. Revision C: a conical sight window through the skeg's aft edge (25 deg cone + 1 mm; the revision B skeg clipped the cone by 2.8 mm3): view clear in every pose"
     },
     {
       "name": "cliff_stern_right",
@@ -1910,7 +1909,7 @@
       ],
       "read_by": "spine",
       "use": "Edge stop when reversing and when the tail swings in a turn",
-      "note": "Mirror of the left"
+      "note": "Mirror of the left. Revision C: a conical sight window through the skeg's aft edge (25 deg cone + 1 mm; the revision B skeg clipped the cone by 2.8 mm3): view clear in every pose"
     },
     {
       "name": "bumper_left",
@@ -2066,7 +2065,7 @@
       ],
       "read_by": "spine",
       "use": "Edge stop when the robot travels nearly along an edge or meets it at 50 to 90 degrees (the bow sensors are only 12 mm outboard of the tyre)",
-      "note": "Revision C. On an outrigger bracket on the left fender, 20 mm ahead of the left wheel axle in the body frame and 24 mm outboard of the wheel centre, looking straight down (standing, the floor spot is about 24 mm ahead of the wheel contact: stability.sensor_lead_mm); inside the mech lane's 'outboard of the wheel' envelope (x 40 to 80, y 96 to 100, z 12). Floor spot 34 mm below standing"
+      "note": "Revision C. On an outrigger printed with the left fender (drawn in the revision C CAD: a beam outboard of the tyre, 1.6 mm clear of it, from the sensor pocket to the fender nose; the pocket is open underneath), 20 mm ahead of the left wheel axle in the body frame and 24 mm outboard of the wheel centre, looking straight down (standing, the floor spot is about 24 mm ahead of the wheel contact: stability.sensor_lead_mm); inside the mech lane's 'outboard of the wheel' envelope (x 40 to 80, y 96 to 100, z 12). Floor spot 34 mm below standing"
     },
     {
       "name": "cliff_side_right",
@@ -2079,7 +2078,7 @@
       ],
       "read_by": "spine",
       "use": "Edge stop when the robot travels nearly along an edge or meets it at 50 to 90 degrees (the bow sensors are only 12 mm outboard of the tyre)",
-      "note": "Revision C. On an outrigger bracket on the right fender, 20 mm ahead of the right wheel axle in the body frame and 24 mm outboard of the wheel centre, looking straight down (standing, the floor spot is about 24 mm ahead of the wheel contact: stability.sensor_lead_mm); inside the mech lane's 'outboard of the wheel' envelope (x 40 to 80, y 96 to 100, z 12). Floor spot 34 mm below standing"
+      "note": "Revision C. On an outrigger printed with the right fender (drawn in the revision C CAD: a beam outboard of the tyre, 1.6 mm clear of it, from the sensor pocket to the fender nose; the pocket is open underneath), 20 mm ahead of the right wheel axle in the body frame and 24 mm outboard of the wheel centre, looking straight down (standing, the floor spot is about 24 mm ahead of the wheel contact: stability.sensor_lead_mm); inside the mech lane's 'outboard of the wheel' envelope (x 40 to 80, y 96 to 100, z 12). Floor spot 34 mm below standing"
     }
   ],
   "displays": [
@@ -2552,7 +2551,7 @@
       "tall": 28.3
     },
     "brake_decel_m_s2": 2.0,
-    "pitch_over_limit_m_s2": 5.94,
+    "pitch_over_limit_m_s2": 5.93,
     "brake_margin": 2.48,
     "side_tip_standing_deg": 24.7,
     "side_tip_sitting_deg": 21.7,
@@ -2564,7 +2563,7 @@
       "0.15": 0.028,
       "0.18": 0.041
     },
-    "fall_energy_from_0.75m_desk_J": 18.5,
+    "fall_energy_from_0.75m_desk_J": 18.6,
     "stop_distance_mm": {
       "forward_0.20": 19.0,
       "forward_0.25": 26.9,
@@ -2590,7 +2589,7 @@
       "side_outboard_of_wheel_centre": 24.0
     },
     "tail_swing_speed_m_s_at_yaw_cap": 0.1395,
-    "com_inboard_of_wheel_line_mm": 53.8,
+    "com_inboard_of_wheel_line_mm": 53.7,
     "side_tip_tall_deg": 22.0,
     "side_tip_basis": "Revision C: support at the contact centres (pad centres sitting, tyre centres standing and tall) and the tail wheel on its roller row away from the tip side (stability.tail_wheel_roller_row_y_mm), the worst case. Recomputed by budgets.py from the parts table; cross-checked on the posed CAD by cad/tip.py",
     "wheelbase_note": "Tail-wheel axle to drive-wheel axle along x: 160.0 mm standing (wheel_contact_x 60.0), 160.9 mm sitting (60.9). wheelbase_mm is the standing figure",
@@ -2645,8 +2644,8 @@
       "5_deg_design": 2.333,
       "7_deg_design": 2.139,
       "0_deg_cap": 2.475,
-      "1.99_deg_cap": 2.35,
-      "2_deg_cap": 2.611,
+      "1.99_deg_cap": 2.325,
+      "2_deg_cap": 2.583,
       "5_deg_cap": 2.333,
       "7_deg_cap": 2.167
     }
@@ -2660,7 +2659,7 @@
       "impact_force_N": 12.0,
       "simulated_N": {
         "held_N": 7.81,
-        "impact_N": 8.14,
+        "impact_N": 8.12,
         "by_surface_error_mm": {
           "-10": {
             "impact_N": 0.0,
@@ -2684,14 +2683,14 @@
           },
           "10": {
             "impact_N": 7.71,
-            "held_N": 7.71
+            "held_N": 7.7
           },
           "12": {
             "impact_N": 7.71,
             "held_N": 7.68
           },
           "10_tip_3x_stiffer": {
-            "impact_N": 8.14,
+            "impact_N": 8.12,
             "held_N": 7.81
           },
           "10_light_damping": {
@@ -2976,7 +2975,11 @@
         "brake_m_s2": 1.8,
         "turn_on_the_spot_yaw_deg_s": 30.0,
         "release_deg": 1.5,
-        "rule": "While the measured slope is 2 deg or more (200 ms), the forward cap is 0.12 m/s, turning on the spot is capped at 30 deg/s, the floor-confirmed boost is off and every brake (planned and emergency) is capped at 1.8 m/s2; below 1.5 deg for 500 ms the level caps return. The stop-and-sit rule (slope.stop_and_sit_deg) is unchanged"
+        "rule": "While the measured slope is 2 deg or more (200 ms), the forward cap is 0.12 m/s, turning on the spot is capped at 30 deg/s, the floor-confirmed boost is off and every brake (planned and emergency) is capped at 1.8 m/s2; below 1.5 deg for 500 ms the level caps return. The stop-and-sit rule (slope.stop_and_sit_deg) is unchanged. While slope mode is on the robot holds only SIT or STAND (poses_allowed): the spine refuses TALL (ERR_POSTURE) and, if the robot is in TALL when slope mode starts, lowers it to STAND (19.5 deg of hip travel, 0.66 s at the 29.5 deg/s posture rate), because tall slides first on a held side slope (sim/results/lowmu_tilt.json); it may rise to TALL again once slope mode has cleared",
+        "poses_allowed": [
+          "sit",
+          "stand"
+        ]
       },
       "stop_kinds": "Emergency stop (2.0 m/s2 from the first tick; 1.8 m/s2 in slope mode): every reflex that stops the wheels (protocol 2.0 section 13.2, for example cliff, no floor, tilt, slope), every fault, STOP, the stop button and a lost brain link. Planned stop (brake rate ramped up over 0.2 s): HALT, intent expiry, lease expiry. Planned slowing (0.6 m/s2): the end of a move and the travel cap. Losing floor confirmation above 0.15 m/s is not a stop: the speed comes down to 0.15 m/s at the brake rate and the motion carries on. The brake rule's five named emergency causes are examples, not the whole list"
     },
@@ -3091,7 +3094,7 @@
       "persistence_ms": 500,
       "rule": "Floor slope measured by the IMU (any direction) above 7 degrees for 0.5 s: stop, sit, refuse travel and standing until the slope is under 6 degrees. The day-one rating stays 5 degrees. Revision C: from 2 deg the wheels run in slope mode (wheels.slope_mode)",
       "first_failure_simulated_deg": 14.0,
-      "basis": "Revision C: held slopes (1 s ramp, 15 s hold, wheels braked; bisection to 0.25 deg; sim/exp_revc.py hold, exp_glide.slope_threshold), standing (the only travelling pose), side, front and rear; first failure at friction 0.5 / 0.4 / 0.3 = 14 / 12 / 9.25 deg, so 2.00 / 1.71 / 1.32 times the 7 deg stop-and-sit slope. The ramped tilt table of revision B reported the angle after the slide had begun (finding D3). Tall is stationary in revision C; its held figures are in sim/results/lowmu_tilt.json (13.0 / 11.25 / 9.0)",
+      "basis": "Revision C: held slopes (1 s ramp, 15 s hold, wheels braked; bisection to 0.25 deg; sim/exp_revc.py hold, exp_glide.slope_threshold), standing (the only travelling pose), side, front and rear; first failure at friction 0.5 / 0.4 / 0.3 = 14 / 12 / 9.25 deg, so 2.00 / 1.71 / 1.32 times the 7 deg stop-and-sit slope. The ramped tilt table of revision B reported the angle after the slide had begun (finding D3). Tall is stationary in revision C; tall, side slope, slides at 13.25 / 11.5 / 9 (holds at 13 / 11.25 / 8.75) deg (sim/results/lowmu_tilt.json), so TALL is refused from the slope-mode threshold (wheels.slope_mode.poses_allowed: sit, stand) and these standing figures cover every pose held on a slope",
       "first_failure_by_friction_deg": {
         "0.5": 14.0,
         "0.4": 12.0,
@@ -3825,7 +3828,7 @@
         ]
       },
       "numbers_basis": "Revision B addition: the same figures as revision A's text (dowels at x = +30 and -30, 4 mm; plates 4 and 3 mm; window 24 x 12 at (0, +26)), written as numbers",
-      "wade_side_access": "Revision C, Wade side of the keel-screw access rule (tested on the Wade envelope model, tools/wade_keel_fix.py): a 9 mm clearance hole in the pelvis deck and the pelvis shroud under each of the four screws; two 10 mm holes in the gait controller board at (+40, +/-8) (about 6.5% of its area); the hip roll servos 1.5 mm further outboard (inner faces at y +/-29.5); the feet's inner edges at y +/-13 (were +/-10) so a straight driver reaches the front pair from the floor with the kit standing"
+      "wade_side_access": "Revision C, Wade side of the keel-screw access rule (built into the Wade envelope model, cad/risha_cad/wade.py; cad/wade_keel.py: all 4 screws clear from the floor, battery removed): a 9 mm clearance hole in the pelvis deck and the pelvis shroud under each of the four screws; two 10 mm holes in the gait controller board at (+40, +/-8) (about 6.5% of its area); the hip roll servos 1.5 mm further outboard (inner faces at y +/-29.5, position y +/-52.0); a notch in each foot's inner edge to y +/-13 over x 35 to 45 (2 mm corner radius) under the front screw column, so a straight driver reaches the front pair from the floor with the kit standing. The feet keep their 56 mm width (links_mm.foot_width) and outline elsewhere"
     },
     "connector": "14-way, two rows of seven, Molex Micro-Fit 3.0 class in the prototype (current rating from memory, unverified; no pin carries more than 5 A)",
     "pins": [
@@ -3997,7 +4000,7 @@
       "status": "Day-one default. Built in weeks 4 to 8",
       "body_type_code": "0x01",
       "summary": "Sit-stand wheel base: two direct-drive hub wheels on hip swing arms, a 48 mm omni tail wheel, the battery, the 18 V boost stage, six cliff sensors (two on side outriggers), the charging contacts",
-      "mass_g": 1300,
+      "mass_g": 1307,
       "parts": [
         "glide_tub",
         "fender_left",
@@ -4202,7 +4205,7 @@
           ],
           "position_mm": [
             -30,
-            50.5,
+            52.0,
             141
           ],
           "mass_g": 74.5
@@ -4372,7 +4375,7 @@
           ],
           "position_mm": [
             -30,
-            -50.5,
+            -52.0,
             141
           ],
           "mass_g": 74.5
@@ -5393,7 +5396,7 @@
     {
       "link": "Glide chassis",
       "size_mm": "170 x 132 x 38 hull band",
-      "mass_g": 688,
+      "mass_g": 695,
       "contents": "Tub, fenders, keel plate, two hip servos, battery and bay, boost stage, board, sensors, contacts, pads, skeg"
     },
     {
@@ -6427,7 +6430,7 @@
       "fallback": "Service loop at each joint; split the hub; camera to the chest"
     },
     {
-      "risk": "A fall from a desk: 18.5 J from 0.75 m",
+      "risk": "A fall from a desk: 18.6 J from 0.75 m",
       "why": "Injury, breakage, returns",
       "early_test": "Week 7 edge programme, including oblique, edge-parallel, reversing and turning approaches; glass and glossy black tested",
       "fallback": "Default stays 0.15 m/s; refuse to travel where no floor is seen; the hull bottoms out with the centre of mass about 54 mm inboard if a wheel leaves the edge"
@@ -6644,7 +6647,7 @@
     "Counsel and trademark-search budget for weeks 1 to 10 (the name check in week 1, the design-rights review in week 10), separate from the month-4 market choice in decision 10. [Decide by week 1. Owner: founder.]",
     "Revision C keel bolt pattern (keel_interface.mechanical.bolt_pattern_mm, a hard limit): approve moving the two front screws inboard to (+40, +/-8) so all four can be driven from below; Wade prototype parts must be drilled on the new pattern. [Decide by week 3 (before the keel plates are cut in week 4). Owner: founder, with the lead.]",
     "Revision C driving limits: accept 0.15 m/s forward (0.18 with the floor confirmed), 50 deg/s turning on the spot, arcs at 30 deg/s, reverse only back along the path just driven, and no driving in the tall pose, all of which the simulated desk-edge margins need with the assumed sensor beam; the week-7 bench may allow faster figures. [Decide by week 6 (first glide). Owner: founder.]",
-    "Revision C side cliff sensors on outriggers: accept a robot 204 mm wide over the brackets (176 mm shell), USD 16 more in the prototype and about 7 g, or keep 176 mm and accept that edges met nearly parallel are not covered. [Decide by week 6 (fenders and sensors are fitted). Owner: founder.]",
+    "Revision C side cliff sensors on outriggers: accept a robot 204 mm wide over the brackets (176 mm shell), USD 16 more in the prototype and about 9 g (two sensors 2 g, outriggers about 4.4 g, leads 2 g), or keep 176 mm and accept that edges met nearly parallel are not covered. [Decide by week 6 (fenders and sensors are fitted). Owner: founder.]",
     "Revision C speaker: accept a 36 mm driver (was 40 mm; somewhat less loudness and bass) so the head can nod its full range, or keep 40 mm and narrow head pitch to about -20/+22 degrees (seven expressions change). [Decide by week 3 (head v1). Owner: founder, with the audio owner.]",
     "Week-12 desk-edge film: the robot backs away by itself only along ground it has just driven; backing off after being set down with its nose already over an edge stays off until the week-7 bench passes. Accept filming it set down at or just short of the edge. [Decide by week 7. Owner: founder.]"
   ],

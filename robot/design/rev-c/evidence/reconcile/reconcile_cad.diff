@@ -1,0 +1,293 @@
+--- a/cad/params.json
++++ b/cad/params.json
+@@ -349,23 +349,31 @@
+     "_fender_note": "Review fix M7: the fender arch keeps fender_min_wall of material over the wheel sweep (measured walls then 1.6 mm or more over 95% of the area); the old arch left 0.9 to 1.5 mm.",
+     "hatch_edge_fix": true,
+     "_revc_hatch_note": "Revision C (mech lane): the battery hatch's lower edge is trimmed square to the sloping bilge and the coin hole is cut right through the wall (both left walls under 0.8 mm).",
+-    "cliff_trial_pair": {
+-      "position_mm": [
+-        102.5,
+-        80,
+-        12
+-      ],
+-      "pod_x": [
+-        96.0,
+-        107.5
+-      ],
+-      "pod_y": [
+-        74.5,
+-        85.5
++    "cliff_trial_pair": null,
++    "_cliff_trial_note": "Revision C (mech lane) trial fit, from cad/cliff.py: a sensor face at (102.5, +/-80, 12) in a pod on each fender nose sees the floor sitting, standing and tall and stays clear of the wheel over the hip range. Set to null to build without it. Not in the spec.",
++    "cliff_sight_window": {
++      "half_angle_deg": 12.5,
++      "extra_radius_mm": 1.0,
++      "prefixes": [
++        "cliff_bow",
++        "cliff_stern"
++      ]
++    },
++    "_cliff_window_note": "Revision C (reconcile lane, F-2 and F-5): a conical sight window is cut under each bow sensor (through the fender) and each stern sensor (through the skeg): the sensor's 25 deg cone (half-angle 12.5 deg, as cad/cliff.py) from 0.5 mm below the face to below the floor, its radius grown by extra_radius_mm (0.3 mm at the apex + 1.0).",
++    "cliff_side_bracket": {
++      "beam_x_max": 100.0,
++      "inner_y": 88.6,
++      "outer_wall": 2.0,
++      "side_wall": 2.0,
++      "roof": 3.8,
++      "tab_x": [
++        86.0,
++        100.0
+       ],
+-      "pod_top_z": 19.0
++      "tab_y_min": 83.0,
++      "tab_z_max": 32.0
+     },
+-    "_cliff_trial_note": "Revision C (mech lane) trial fit, from cad/cliff.py: a sensor face at (102.5, +/-80, 12) in a pod on each fender nose sees the floor sitting, standing and tall and stays clear of the wheel over the hip range. Set to null to build without it. Not in the spec."
++    "_cliff_side_bracket_note": "Revision C (reconcile lane, F-1): the side cliff sensor's outrigger is printed with the fender: a beam outboard of the tyre (inner face y 88.6, 1.6 mm clear of the tyre's outer face at 87.0, as fender_tyre_clearance) from the sensor pocket forward to the fender nose, joined to the nose by a tab trimmed to the outside of the wheel sweep. The sensor sits in a pocket open underneath (face at the spec position z, flush with the beam underside); outer_wall and side_wall are the walls round the pocket, roof the material above it."
+   },
+   "keel": {
+     "m4_tap_drill": 3.3,
+@@ -731,7 +739,9 @@
+       300,
+       0
+     ],
+-    "_poses_note": "The standing and tall poses are written to one STEP file as two sub-assemblies that share the part geometry (two separate files would add about 4.7 MB). The tall pose is shifted by tall_pose_shift_mm so the two do not overlap."
++    "_poses_note": "The standing and tall poses are written to one STEP file as two sub-assemblies that share the part geometry (two separate files would add about 4.7 MB). The tall pose is shifted by tall_pose_shift_mm so the two do not overlap.",
++    "merge_identical_points": true,
++    "_merge_note": "Revision C (reconcile lane, F-3): identical CARTESIAN_POINT, DIRECTION and VECTOR instances are merged after rounding (core.merge_identical_entities). Lossless: the geometry written is unchanged; it took the stand-and-tall assembly from 5.04 to 4.31 MB."
+   },
+   "mass_notes": {
+     "_about": "Known reasons for a gap between the mass estimated from the model and the spec part mass.",
+@@ -785,7 +795,15 @@
+       "leg_harness",
+       "wade_fasteners",
+       "joint_boots_x4"
+-    ]
++    ],
++    "keel_access": {
++      "deck_and_shroud_hole_d": 9.0,
++      "gait_board_hole_d": 10.0,
++      "foot_notch_abs_y": 13.0,
++      "foot_notch_half_length_x": 5.0,
++      "foot_notch_corner_radius": 2.0
++    },
++    "_keel_access_note": "Revision C (reconcile lane, F-4; spec keel_interface.mechanical.wade_side_access): 9 mm holes in the pelvis deck and shroud at the four keel screws, two 10 mm holes in the gait controller board at the front pair, and a notch in each foot's inner edge to |y| 13 for 10 mm round the front screw column's x (the hip roll servo position comes from the spec)."
+   },
+   "print_notes": {
+     "_about": "Print guidance per printed part, used by print_guide.py. Suggestions from the geometry; none of these parts has been printed.",
+--- a/cad/risha_cad/core.py
++++ b/cad/risha_cad/core.py
+@@ -625,11 +625,54 @@
+             out.append(_REAL.sub(rnd_pt, line))
+         else:
+             out.append(_REAL.sub(rnd_other, line))
++    txt = head + "DATA;" + "\n".join(out)
++    if PARAMS["step"].get("merge_identical_points", False):
++        txt = merge_identical_entities(txt)
+     with open(path, "w") as f:
+-        f.write(head + "DATA;" + "\n".join(out))
++        f.write(txt)
+     return os.path.getsize(path)
+ 
+ 
++_MERGE_ENT = re.compile(r"^(#\d+)=((?:CARTESIAN_POINT|DIRECTION|VECTOR)\(.*\));$")
++_REF = re.compile(r"#\d+")
++_ID_EQ = re.compile(r"^#\d+=")
++
++
++def merge_identical_entities(txt: str) -> str:
++    """Revision C (reconcile lane, finding F-3): after rounding, many CARTESIAN_POINT, DIRECTION and VECTOR instances in
++    the DATA section have identical text (a vertex and the line through it, coincident B-spline poles, the same axis
++    directions).  Each repeat is dropped and every reference to it points at the first instance.  This is lossless:
++    STEP lets several entities share one instance, and the re-imported solids are unchanged (checked on the revision C
++    stand-and-tall assembly: 260 of 260 solids, volumes and centroids identical to 0.001).  Repeated until nothing merges
++    (a VECTOR can only merge once its DIRECTION has)."""
++    head, data = txt.split("DATA;", 1)
++    body, tail = data.rsplit("ENDSEC;", 1)
++    lines = body.split("\n")
++    while True:
++        canon, remap = {}, {}
++        for ln in lines:
++            m = _MERGE_ENT.match(ln)
++            if m:
++                if m.group(2) in canon:
++                    remap[m.group(1)] = canon[m.group(2)]
++                else:
++                    canon[m.group(2)] = m.group(1)
++        if not remap:
++            break
++        out = []
++        for ln in lines:
++            m = _MERGE_ENT.match(ln)
++            if m and m.group(1) in remap:
++                continue
++            if "#" in ln:
++                e = _ID_EQ.match(ln)
++                k = e.end() if e else 0
++                ln = ln[:k] + _REF.sub(lambda r: remap.get(r.group(0), r.group(0)), ln[k:])
++            out.append(ln)
++        lines = out
++    return head + "DATA;" + "\n".join(lines) + "ENDSEC;" + tail
++
++
+ def step_reimports(path: str, n_solids: int) -> bool:
+     """True when the STEP file re-imports with n_solids solids and the result is valid (as check.py tests it)."""
+     try:
+--- a/cad/risha_cad/body.py
++++ b/cad/risha_cad/body.py
+@@ -388,6 +388,31 @@
+         sz = spec_part("cliff_sensors_x4")["bbox_mm"]
+         s = cut(name, s, box(cxp - sz[0] / 2 - c, cxp + sz[0] / 2 + c, cyp - sz[1] / 2 - c, cyp + sz[1] / 2 + c, czp - 1.0, czp + sz[2] + c), op="trial cliff pocket")
+         s = biggest_solid(s)
++    _sb = GP.get("cliff_side_bracket")
++    if _sb:
++        # Revision C (reconcile lane, F-1): outrigger for the side cliff sensor, printed with the fender (params
++        # glide.cliff_side_bracket).  A beam outboard of the tyre carries the sensor in a pocket open underneath; a tab
++        # trimmed to the outside of the wheel sweep joins it to the fender nose.
++        c = GP.get("sensor_pocket_clearance", 0.2)
++        ssz = spec_part("cliff_sensors_x4")["bbox_mm"]
++        for q in SPEC["sensors"]:
++            if not (q["name"].startswith("cliff_side") and q["position_mm"][1] > 0):
++                continue
++            sx, sy, sz_ = (float(v) for v in q["position_mm"])
++            px0, px1 = sx - ssz[0] / 2 - c, sx + ssz[0] / 2 + c
++            py1 = sy + ssz[1] / 2 + c
++            ztop = sz_ + ssz[2] / 2 + c
++            beam = box(px0 - _sb["side_wall"], _sb["beam_x_max"], _sb["inner_y"], py1 + _sb["outer_wall"], sz_, ztop + _sb["roof"])
++            tx0, tx1 = _sb["tab_x"]
++            tab = box(tx0, tx1, _sb["tab_y_min"], _sb["inner_y"] + 0.5, sz_, _sb["tab_z_max"])
++            tab = cut(name, tab, prism_poly_xz(sweep, -BIG, BIG), arm_tool, ctx["body"], op="side bracket tab: wheel sweep, arm sweep, flank")
++            s = fuse(name, s, beam, tab, op="side cliff bracket")
++            pocket = box(px0, px1, sy - ssz[1] / 2 - c, py1, sz_ - ssz[2] / 2 - 2.0, ztop)
++            s = cut(name, s, pocket, *sensor_pockets("cliff_bow"), op="side cliff sensor pocket (open underneath); bow sensor pocket again (the tab reaches it)")
++            if len(solids_of(s)) != 1:
++                raise RuntimeError("side cliff bracket did not join the fender (%d solids)" % len(solids_of(s)))
++    s = cut(name, s, *sensor_windows("cliff_bow"), op="bow cliff sensor sight window")
++    s = biggest_solid(s)
+     ctx["fender_left"] = s
+     out = []
+     for nm, sh in (("fender_left", s), ("fender_right", mirror_y(s))):
+@@ -411,7 +436,8 @@
+     tw = joint("TW")["origin_mm"]
+     wr, wh = GP["skeg_well_radius"], GP["skeg_well_half_width"]
+     well = [cyl_c((tw[0], 0, tw[2]), (0, 1, 0), wr, 2 * wh), box(tw[0] - wr, tw[0] + wr, -wh, wh, -50, tw[2])]
+-    for tl, lab in ((rake, "rake"), (well[0], "wheel well"), (well[1], "wheel slot"), (ctx["body"], "trim to stern")) + tuple((q, "cliff sensor pocket") for q in sensor_pockets("cliff_stern")):
++    for tl, lab in ((rake, "rake"), (well[0], "wheel well"), (well[1], "wheel slot"), (ctx["body"], "trim to stern")) + tuple((q, "cliff sensor pocket") for q in sensor_pockets("cliff_stern")) \
++            + tuple((q, "stern cliff sensor sight window") for q in sensor_windows("cliff_stern")):
+         s = cut(name, s, tl, op=lab)
+     sol = sorted(solids_of(s), key=lambda q: -q.Volume())
+     keep = [q for q in sol if q.Volume() > 0.05 * sol[0].Volume()]
+@@ -433,6 +459,28 @@
+                                         "two pockets for the bumper switch bodies at the sensor-table positions; the lip presses the plungers"])]
+ 
+ 
++def sensor_windows(prefix):
++    """Revision C (reconcile lane, F-2 and F-5): conical sight windows under the cliff sensors whose names start with
++    prefix, when params glide.cliff_sight_window lists the prefix.  Each is the sensor's view cone as cad/cliff.py
++    tests it (half-angle 12.5 deg, axis straight down in the chassis frame, from 0.5 mm below the face at radius 0.3 mm)
++    grown by extra_radius_mm, run from the face to 20 mm below the floor."""
++    w = GP.get("cliff_sight_window")
++    if not w or not any(prefix.startswith(p) for p in w["prefixes"]):
++        return []
++    t = math.tan(math.radians(w["half_angle_deg"]))
++    out = []
++    for q in SPEC["sensors"]:
++        if not q["name"].startswith(prefix):
++            continue
++        x, y, z = (float(v) for v in q["position_mm"])
++        ztop, zbot = z - 0.5, -20.0
++        r_top = 0.3 + w["extra_radius_mm"]
++        r_bot = r_top + (ztop - zbot) * t
++        out.append(cq.Solid.makeCone(r_bot, r_top, ztop - zbot, cq.Vector(x, y, zbot), cq.Vector(0, 0, 1)))
++        out.append(cyl((x, y, ztop - 0.01), (0, 0, 1), r_top, 0.52))   # up to the face
++    return out
++
++
+ def sensor_pockets(prefix):
+     """Pockets for the small sensor and switch boards that the spec places inside a printed part: each board's box
+     at its sensor-table position, grown by GP["sensor_pocket_clearance"]."""
+--- a/cad/risha_cad/wade.py
++++ b/cad/risha_cad/wade.py
+@@ -36,6 +36,11 @@
+     pf = spec_part("pelvis_frame")
+     lo, hi = part_extent(pf)
+     deck = box(lo[0], hi[0], lo[1], hi[1], hi[2] - 4.0, hi[2] - 2.0)
++    # Revision C (reconcile lane, F-4; spec keel_interface.mechanical.wade_side_access): driver access to the keel screws
++    KA = WP.get("keel_access")
++    screws = SPEC["keel_interface"]["mechanical"]["bolt_pattern_mm"]["positions"]
++    if KA:
++        deck = cut("pelvis_frame", deck, *[cyl((x, y, hi[2] - 10.0), (0, 0, 1), KA["deck_and_shroud_hole_d"] / 2, 20.0) for x, y in screws], op="keel screw access holes")
+     parts.append(_box_part("pelvis_frame", "frame", kind="printed", shape=deck, notes=["drawn as the deck plate only; the frame around the hip servos and battery is not detailed"]))
+     sh = spec_part("pelvis_shroud")
+     lo, hi = part_extent(sh)
+@@ -43,6 +48,8 @@
+     outer = prism_xy(round_rect_pts(lo[0], hi[0], lo[1], hi[1], r, n_arc=6), lo[2], hi[2])
+     inner = prism_xy(round_rect_pts(lo[0] + t, hi[0] - t, lo[1] + t, hi[1] - t, r - t, n_arc=6), lo[2] - 5, hi[2] - t)
+     shroud = cut("pelvis_shroud", outer, inner, op="hollow")
++    if KA:
++        shroud = cut("pelvis_shroud", shroud, *[cyl((x, y, lo[2] - 5.0), (0, 0, 1), KA["deck_and_shroud_hole_d"] / 2, hi[2] - lo[2] + 10.0) for x, y in screws], op="keel screw access holes")
+     parts.append(_box_part("pelvis_shroud", "Basalt", exterior=True, finish="satin", kind="printed", shape=shroud,
+                            notes=["rounded open-bottom shell of the spec box, %.1f mm wall" % t]))
+     for side, sgn in (("left", 1), ("right", -1)):
+@@ -73,10 +80,25 @@
+         st = WP["sole_thickness"]
+         sole = prism_xy(round_rect_pts(flo[0], fhi[0], flo[1], fhi[1], 14.0, n_arc=6), flo[2], flo[2] + st)
+         plate = prism_xy(round_rect_pts(flo[0], fhi[0], flo[1], fhi[1], 14.0, n_arc=6), flo[2] + st, fhi[2])
++        if KA:
++            # notch in the inner edge round each front keel screw column (driver from the floor, kit standing)
++            ny, nh, nr = KA["foot_notch_abs_y"], KA["foot_notch_half_length_x"], KA["foot_notch_corner_radius"]
++            for x, y in screws:
++                if x > 0 and y * sgn > 0:
++                    tool = prism_xy(round_rect_pts(x - nh, x + nh, -ny, ny, nr, n_arc=6), flo[2] - 1.0, fhi[2] + 1.0)
++                    sole = cut("foot_" + side, sole, tool, op="keel screw notch")
++                    plate = cut("foot_" + side, plate, tool, op="keel screw notch")
+         parts.append(Part("foot_" + side, [Body(plate, "Basalt", "plate", "satin"), Body(sole, "Soot", "sole", "soft")], "printed", "wade", "wade",
+                           spec_part="foot_" + side, material=ft["material"], exterior=True, fidelity="envelope", notes=["plate and soft sole; switches and toe sensor not drawn"]))
+     parts.append(_box_part("battery_S", "battery"))
+-    parts.append(_box_part("gait_controller", "pcb"))
++    if KA:
++        gc = spec_part("gait_controller")
++        glo, ghi = part_extent(gc)
++        gshape = cut("gait_controller", spec_box("gait_controller"),
++                     *[cyl((x, y, glo[2] - 1.0), (0, 0, 1), KA["gait_board_hole_d"] / 2, ghi[2] - glo[2] + 2.0) for x, y in screws if x > 0], op="keel screw access holes")
++        parts.append(_box_part("gait_controller", "pcb", shape=gshape, notes=["envelope box with two 10 mm holes under the front keel screws (spec wade_side_access)"]))
++    else:
++        parts.append(_box_part("gait_controller", "pcb"))
+     parts.append(_box_part("rump_rest_with_contacts", "Basalt", exterior=True, finish="satin", kind="printed"))
+     wT = {"core_offset": core_offset()}
+     return parts, wT
+--- a/drawings/risha_draw/s05_glide.py
++++ b/drawings/risha_draw/s05_glide.py
+@@ -48,7 +48,11 @@
+     for n, t in lab:
+         x, y = tv(centre(n))
+         pts.append((y, x, t))
+-    for nm, t in (("cliff_bow_right", "Cliff sensor (4)"), ("bumper_left", "Bumper switch (2)")):
++    _cl = [q["name"] for q in S["sensors"] if q["name"].startswith("cliff_")]
++    _lab = [("cliff_bow_right", "Cliff sensor (%d)" % len(_cl)), ("bumper_left", "Bumper switch (2)")]
++    if "cliff_side_right" in _cl:
++        _lab.append(("cliff_side_right", "Side cliff sensor"))
++    for nm, t in _lab:
+         x, y = tv(SN(nm)["position_mm"])
+         pts.append((y, x, t))
+     left = sorted(p for p in pts if p[1] < tv.ox)
+@@ -58,7 +62,7 @@
+         for (y, x, t), yb in zip(grp, ys):
+             sh.leader(x, y, xb, yb, t, anchor=anc)
+     # cliff sensors and bumpers
+-    for nm in ("cliff_bow_left", "cliff_bow_right", "cliff_stern_left", "cliff_stern_right"):
++    for nm in [q["name"] for q in S["sensors"] if q["name"].startswith("cliff_")]:
+         x, y = tv(SN(nm)["position_mm"])
+         sh.rect(x - 2, y - 2, 4, 4, "acc"); sh.circle(x, y, 0.6, "dot")
+     for nm in ("bumper_left", "bumper_right"):
+--- a/drawings/risha_draw/s09_sensors.py
++++ b/drawings/risha_draw/s09_sensors.py
+@@ -48,7 +48,7 @@
+     sh.leader(xb - 0.5, yb + 1.5, xb - 8, gy + 8, None, anchor="end", val=V('SN("cliff_bow_left")["position_mm"][2]', "Bow cliff sensors, z = {}"))
+     xs, ys = sv(SN("cliff_stern_left")["position_mm"])
+     sh.leader(xs + 0.5, ys - 1.5, xs + 10, ys - 22, None, anchor="start", val=V('SN("cliff_stern_left")["position_mm"][2]', "Stern cliff sensors, z = {}"))
+-    for nm in ("cliff_bow_left", "cliff_bow_right", "cliff_stern_left", "cliff_stern_right"):
++    for nm in [q["name"] for q in S["sensors"] if q["name"].startswith("cliff_")]:
+         x, y = tv(SN(nm)["position_mm"])
+         sh.rect(x - 1.5, y - 1.5, 3, 3, "acc")
+     # microphones: four ports on a ring on the crown

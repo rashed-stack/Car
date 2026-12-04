@@ -9,7 +9,8 @@ the protocol package: another team owns it.
 ("Rulings on the integration questions I-1 to I-8") settles each one, and the sections named in
 each entry below now carry the rule. Both controllers follow every ruling: the differential test has
 one scenario per ruling (`diff/scenarios_revb.py`, `i1_*` to `i8_*`), each with protocol checks run
-on each side, and its table of known differences (`KNOWN` in `diff/run_diff.py`) holds only I-11 (below).
+on each side, and its table of known differences (`KNOWN` in `diff/run_diff.py`) is empty since 2026-12-04 (it held
+only I-11, below).
 I-9, I-10 and I-11 are new, found in this run; they are open.
 
 The text under each decided entry is the original finding (protocol 1.0), kept for the record.
@@ -203,6 +204,12 @@ The text under each decided entry is the original finding (protocol 1.0), kept f
   I-11" (25 ms plus one 10 ms sample); anything larger is still unexplained.
 - **Proposal**: say in section 18 that a SIM_INPUT takes effect at the next tick that reads inputs
   (the virtual controller's reading), so that both host builds sample the same values.
+- **2026-12-04 (review/mind/FIXES-leftovers-brain.md item c)**: the virtual controller now takes the C++
+  reading for cliff and depth values (they reach the readings from the tick after the one that handled
+  the SIM_INPUT), so both controllers sample the same values in the same tick and the "known: I-11" entry
+  is removed. Measured after the change: 11 cliff and depth scenarios plus servo_bus_silent, 3 runs each,
+  33 of 33 agree, largest reaction gap 20 ms. The section 18 wording is still open; the proposal is now
+  to write down the C++ reading (the tick after the one that handled it), which both follow.
 
 ## Smaller timing differences, inside what the protocol allows (not protocol issues)
 

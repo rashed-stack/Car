@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/reconcile/runC/protocol/gen_vectors.py", line 1034, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/reconcile/runC/protocol/gen_vectors.py", line 1015, in main
+    text = render(build(limits))
+                  ~~~~~^^^^^^^^
+  File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/reconcile/runC/protocol/gen_vectors.py", line 175, in build
+    frame("wheel_move_forward_300", "WHEEL_MOVE",
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          {"seq": 18, "distance_mm": 300, "turn_cdeg": 0, "speed_mm_s": 200, "yaw_rate_dps": 60, "flags": 0, "ttl_ms": 250})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/reconcile/runC/protocol/gen_vectors.py", line 109, in frame
+    wire = rc.encode(message, fields)
+  File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/reconcile/runC/protocol/ref_codec.py", line 270, in encode
+    payload = encode_payload(name, fields, strict)
+  File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/reconcile/runC/protocol/ref_codec.py", line 186, in encode_payload
+    out += _pack_field(f, fields[f["name"]], strict)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/reconcile/runC/protocol/ref_codec.py", line 171, in _pack_field
+    raise ValueError("field %s value %d outside catalogue range %r" % (name, v, f["range"]))
+ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]

@@ -58,10 +58,12 @@
     "35": 0.0
    },
    "basis": "Revision C candidate CAD (mech_cad.diff applied, cad/build.py), poses lane gapmap.py: Manifold.min_gap between the neck-top parts (upper link, H1 servo, H2 servo, wrist bracket) and the head parts (H3 servo, shell, speaker chamber, camera), H1 0/+-45/+-90/+-148, H3 -18/0/18, H2 every 1 deg. The closest pair is always the H2 servo against the H3 servo. The CAD contact rule (over 0.5 mm3 and 0.1 mm deep) does not see this: the two cases overlap 0.35 mm3, 0.3 mm deep, at +41 deg and still pass. Servos are modelled as sharp-edged boxes; the real cases' rounded edges may add a few tenths of a millimetre (not measured).",
-   "rig_check": "Week-2 neck rig: at H2 -28 and +29 a 0.5 mm feeler passes between the H2 and H3 servo cases; the band is widened only after a CAD change that adds room and a new gap map"
+   "rig_check": "Week-2 neck rig: at H2 -28 and +29 a 0.5 mm feeler passes between the H2 and H3 servo cases; the band is widened only after a CAD change that adds room and a new gap map",
+   "joint_end_stops": "The joint table keeps the H2 hard range -30 to 35 (soft -28 to 33). Between the H2 and H3 servo cases the 3D model gives 0.44 mm at -30 and 0.00 mm at +35, so the servo's own stop at +35 is a touch. Commanded pitch is held to -28 to 29. Whether the joint range becomes -30 to 31 (soft -28 to 29) or the parts move is the mechanical owner's call (open)"
   },
   "why": "The clearance rule behind the head pitch band, and its evidence.",
-  "source": "Q23"
+  "source": "Q23",
+  "reconcile": "Poses C5: end-stop gaps written down for the mechanical owner."
  },
  {
   "op": "add",
@@ -69,10 +71,12 @@
   "new": {
    "rule": "The neck and head envelope and every spine pose are written once, here and in expressive_poses_deg. protocol/gen_limits.py turns them into protocol/limits.json; the firmware header (firmware/tools/gen_headers.py, with build-time checks against this file) and the limits checksum come from limits.json; the brain (look clamp, express, play, clip dry run), persona validate_expressions.py and check_skills.py, and integration cross_check.py read limits.json. No package keeps its own copy of a range, a pose or a knock figure.",
    "expressions": "persona/expressions.json is the one authored copy of the expression keyframes. The brain plays that file (or a copy generated from it byte for byte, checked by integration cross_check.py); a hand-kept second copy is not allowed.",
-   "proof": "At each spec revision: cad/expressive.py and cad/keepout.py check (the envelope), and the poses lane's posecheck run over every spine posture path, every expression and gesture frame and the moves between them, and every skill clip, on the revision's CAD."
+   "proof": "At each spec revision: cad/expressive.py and cad/keepout.py check (the envelope), and the poses lane's posecheck run over every spine posture path, every expression and gesture frame and the moves between them, and every skill clip, on the revision's CAD.",
+   "today": "Not yet true everywhere: the brain still keeps its own expressions file (brain/risha_brain/data/expressions.json) and its revision B range (tool_defaults.json head_pitch_rev_b), and integration keeps collision_free.json. The brain loader and the cross_check comparison are not written yet (brain and integration owners' to-do)"
   },
   "why": "Review found two differing copies of the expressions and a brain-only head range (Q19, Q23).",
-  "source": "Q23"
+  "source": "Q23",
+  "reconcile": "Poses X2."
  },
  {
   "op": "set",
@@ -142,9 +146,10 @@
  {
   "op": "add",
   "path": "safety_limits.knock.tip_speed_basis",
-  "new": "Revision C model, N2 52, H2 28: at 10 deg/s of N1 the bill tip moves 29 mm/s along its arc (166 mm from the N1 axis) and 22 to 24 mm/s towards a flat surface between 25 mm above it and contact; tip_speed_max_m_s (0.025) is the speed towards the surface",
+  "new": "Revision C model, N2 52, H2 28: at 10 deg/s of N1 the bill tip moves 29 mm/s along its arc (166 mm from the N1 axis) and 21 to 24 mm/s towards a flat surface (24.4 at the start of the slow phase, 21.2 at contact); tip_speed_max_m_s (0.025) is the speed towards the surface",
   "why": "Makes the 0.025 m/s figure testable (Q16).",
-  "source": "Q16"
+  "source": "Q16",
+  "reconcile": "Poses Q16 verifier: 21 to 24 mm/s."
  },
  {
   "op": "add",
@@ -162,7 +167,7 @@
   "path": "contact_forces_N[where=Bill tip during a knock].simulated_N",
   "old": {
    "held_N": 7.81,
-   "impact_N": 8.14,
+   "impact_N": 8.12,
    "by_surface_error_mm": {
     "-10": {
      "impact_N": 0.0,
@@ -186,14 +191,14 @@
     },
     "10": {
      "impact_N": 7.71,
-     "held_N": 7.71
+     "held_N": 7.7
     },
     "12": {
      "impact_N": 7.71,
      "held_N": 7.68
     },
     "10_tip_3x_stiffer": {
-     "impact_N": 8.14,
+     "impact_N": 8.12,
      "held_N": 7.81
     },
     "10_light_damping": {
@@ -205,7 +210,7 @@
   },
   "new": {
    "held_N": 7.74,
-   "impact_N": 8.42,
+   "impact_N": 8.39,
    "by_surface_error_mm": {
     "-10": {
      "impact_N": 0.0,
@@ -236,7 +241,7 @@
      "held_N": 7.65
     },
     "10_tip_3x_stiffer": {
-     "impact_N": 8.42,
+     "impact_N": 8.39,
      "held_N": 7.74
     },
     "10_light_damping": {
@@ -244,10 +249,11 @@
      "held_N": 7.47
     }
    },
-   "basis": "Revision C profile with the poses lane's knock pose (N2 52, H2 28): sim/exp_revc.py knock (DYN's script, unchanged) on the candidate spec with only expressive_poses_deg.knock.H2 set to 28; 25 mm slow approach, N1 capped at 0.40 N-m for the whole descent, press 3 deg past measured contact (the sim does not apply the spine's N1 73 deg clamp, so its press is deeper than the spine's on surfaces at or below nominal: conservative); surface 10 mm low to 12 mm high; contact stiffness and damping are estimates. At H2 32 the same run gives 7.81 N held and 8.14 N impact (DYN's figures)"
+   "basis": "Revision C profile with the poses lane's knock pose (N2 52, H2 28): sim/exp_revc.py knock (DYN's script, unchanged) re-run by the reconcile lane on the current candidate (2522 g) with only expressive_poses_deg.knock.H2 set to 28; 25 mm slow approach, N1 capped at 0.40 N-m for the whole descent, press 3 deg past measured contact (the sim does not apply the spine's N1 73 deg clamp, so its press is deeper than the spine's on surfaces at or below nominal: conservative); surface 10 mm low to 12 mm high; contact stiffness and damping are estimates. Held force 7.74 N against the 8 N limit is a margin of 0.26 N (3 percent) in a model whose head mass at the tip is unverified: the force plate at the safety week must confirm it. The same run at H2 32 gives 7.81 N held and 8.12 N impact (the candidate's row)"
   },
   "why": "Forces re-simulated for the H2 28 knock pose: still under 8 N held and 12 N impact (Q16).",
-  "source": "Q16"
+  "source": "Q16",
+  "reconcile": "Re-based: old value moved (other team's reconcile, 8.14 -> 8.12); new value re-run on the current candidate (8.42 -> 8.39)."
  },
  {
   "op": "set",
@@ -287,5 +293,13 @@
   "new": "Every expression, gesture, skill clip and look target stays inside the neck and head envelope (safety_limits.neck_head_keepout, head pitch -28 to 29 degrees at revision C); persona/expressions.json is the one authored copy of the keyframes and is checked on the revision's 3D model, moves between frames included.",
   "why": "Q19 recommendation: expressions follow the head revision's collision-free range; one copy (review found two).",
   "source": "Q19"
+ },
+ {
+  "op": "add",
+  "path": "open_decisions[+]",
+  "new": "Revision C head look-up limit: accept 29 degrees (the pitch and roll motors keep at least 0.61 mm apart in the 3D model; look up and the knock's head angle drop by 4 degrees) until the mechanical owner makes room, or keep 33 degrees with a 0.09 mm gap that the neck rig will probably find rubbing. Default: 29 degrees. [Decide by week 2 (neck rig). Owner: founder, with the mechanical owner.]",
+  "why": "Poses lane founder question F-1 (Q23).",
+  "source": "Q23",
+  "reconcile": "Added by the reconcile lane: the lane put it only in MASTER_SPEC edit E-9."
  }
 ]

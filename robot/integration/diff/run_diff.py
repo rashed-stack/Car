@@ -254,16 +254,16 @@ KNOWN: list = [
     # fault (+30 ms) was reported as "known: I-11". It now applies only to the reaction timed from a
     # mark taken just before a cliff or depth SIM_INPUT (rig.RawClient.sensor_marks, on both sides),
     # never to a LINK_LOST reaction.
-    (None, "reaction ", "I-11", lambda x, ctx: 25 < _reaction_gap(x) <= 35 and _i11_applies(x, ctx)),
-    # Q2 (firmware fix P-02, 2026-12-04, open spec proposal): the C++ controller switches MOTOR_ENABLE off
-    # only once both hips are MEASURED at the sit pose, else kSitArriveMarginMs = 300 ms after the planned
-    # arrival. With the whole servo bus silent no hip is measured, so its motors go off 300 ms later than
-    # on the virtual controller, which still follows PROTOCOL.md (200 ms after the commanded arrival).
-    # Checked: with the pre-fix firmware (6e0c314) this scenario agrees exactly. Only this scenario, only
-    # this reaction, only C++ later by 270 to 330 ms. Remove when the brain's virtual controller follows Q2
-    # or Q2 is rejected. Reported as "known: Q2", never as agreement.
-    ("servo_bus_silent", "reaction silent/seated_motor_off:", "Q2",
-     lambda x, ctx: 270 <= _signed_gap(x) <= 330),
+    #
+    # 2026-12-04 (review/mind/FIXES-leftovers-brain.md item c): the virtual controller now reads a SIM_INPUT's
+    # cliff and depth values from the tick after the one that handled it, as the C++ host build does, so both
+    # sample the same 10 ms instant. The I-11 entry is gone; a gap over 25 ms is now unexplained. (Measured
+    # after the change: 33 of 33 sensor-scenario runs agree, largest reaction gap 20 ms.) _i11_applies and
+    # _reaction_gap stay for the record and for test_review_fixes.
+    # Q2 was listed here (servo_bus_silent, C++ motors off 300 ms later) until 2026-12-04, when the brain's
+    # virtual controller took over the firmware's measured-hips rule (SIT_ARRIVE_MARGIN_MS = 300 ms,
+    # review/mind/FIXES-leftovers-brain.md item c). The entry is gone: any difference there is now
+    # unexplained.
 ]
 
 

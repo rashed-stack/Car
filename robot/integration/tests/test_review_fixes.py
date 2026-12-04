@@ -145,11 +145,15 @@ def test_i6_link_loss_timing_is_never_excused_as_i11():
     assert v.startswith("DIFFER"), v
 
 
-def test_i6_cliff_reaction_within_35ms_is_still_known_i11():
+def test_i6_cliff_reaction_within_35ms_is_no_longer_excused_as_i11():
+    # 2026-12-04 (FIXES-leftovers-brain.md item c): the virtual controller reads a SIM_INPUT's cliff and depth
+    # values one tick later, as the C++ host build does; the I-11 entry is removed, so a 30 ms gap (it was
+    # "known: I-11" here) is now unexplained, and no entry of any kind is left
     import run_diff as rd
     d = ["reaction cliff/REFLEX:CLIFF: py=20 ms cpp=50 ms"]
     v, _ = rd.classify("cliff_bow_while_driving", d, {"sensor_marks": {"cliff"}})
-    assert v == "known: I-11", v
+    assert v.startswith("DIFFER"), v
+    assert rd.KNOWN == []
     v, _ = rd.classify("cliff_bow_while_driving", ["reaction cliff/REFLEX:CLIFF: py=20 ms cpp=60 ms"],
                        {"sensor_marks": {"cliff"}})
     assert v.startswith("DIFFER"), v
@@ -353,10 +357,29 @@ def test_cross_guest_house_controls_pass_once_the_brain_denies_security(cc, monk
     assert _status(mod, "guest_house_controls")[0] == "PASS"
 
 
+def test_cross_guest_house_controls_fail_when_a_guest_gets_a_security_tool(cc, monkeypatch):
+    """Q25 is implemented in the brain (2026-12-04): a guest allowed any security tool is a FAIL, not a WARN."""
+    mod, _ = cc
+    from risha_brain.policy import Decision, Policy
+    real = Policy.decide
+
+    def leaky(self, tool, inp=None, **kw):
+        if "alarm" in tool:
+            return Decision("allow", rule="planted")
+        return real(self, tool, inp, **kw)
+    monkeypatch.setattr(Policy, "decide", leaky)
+    mod.RESULTS.clear()
+    mod.check_guest_house_controls()
+    assert _status(mod, "guest_house_controls")[0] == "FAIL"
+
+
 def test_q2_entry_is_narrow():
+    # 2026-12-04 (FIXES-leftovers-brain.md item c): the virtual controller follows Q2, the entry is removed,
+    # so the old 300 ms difference is now unexplained everywhere (it was "known: Q2" here)
     import run_diff as rd
     d = ["reaction silent/seated_motor_off: py=790 ms cpp=1090 ms"]
-    assert rd.classify("servo_bus_silent", d)[0] == "known: Q2"
+    assert rd.classify("servo_bus_silent", d)[0].startswith("DIFFER")
+    assert not any(k[2] == "Q2" for k in rd.KNOWN)
     assert rd.classify("wheel_bus_silent", d)[0].startswith("DIFFER")
     assert rd.classify("servo_bus_silent", ["reaction silent/seated_motor_off: py=1090 ms cpp=790 ms"])[0].startswith("DIFFER")
     assert rd.classify("servo_bus_silent", ["reaction silent/seated_motor_off: py=790 ms cpp=900 ms"])[0].startswith("DIFFER")

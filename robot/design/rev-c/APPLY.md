@@ -51,7 +51,7 @@ cd design && python3 budgets.py --save && cd ..
 3. The bill hides the camera's view below 12 degrees.
 4. The keel P1 change is awaiting approval.
 
-The report's mass line reads 2515 g design and 2372 g roll-up. The "keel interface" line must say "0 of revision A's values changed outside the listed revision C change". This check now runs in `design/`; in revision B it was silently skipped there.
+The report's mass line reads 2522 g design and 2379 g roll-up (reconcile lane: the drawn outriggers and the cliff leads add 7 g; it was 2515 / 2372). The "keel interface" line must say "0 of revision A's values changed outside the listed revision C change". This check now runs in `design/`; in revision B it was silently skipped there.
 
 **Clearing warning 4 after the lead approves decision 19:**
 - In `design/budgets.py`, rename `REVC_KEEL_CHANGES_AWAITING_APPROVAL` to `KEEL_CHANGES_APPROVED`.
@@ -63,23 +63,20 @@ The report's mass line reads 2515 g design and 2372 g roll-up. The "keel interfa
 ## 2. CAD (mech lane's `proposals/mech_cad.diff`)
 
 ```sh
-patch -p1 --dry-run < design/rev-c/proposals/mech_cad.diff     # checked: all 11 files apply cleanly
+patch -p1 --dry-run < design/rev-c/proposals/mech_cad.diff     # checked (reconcile lane): applies cleanly to the official cad/ and drawings/
 patch -p1           < design/rev-c/proposals/mech_cad.diff
 ```
 
 The diff changes `cad/params.json`, `risha_cad/{body,core,duck,glide,model}.py`, `keepout.py`, `margin.py` and `tip.py`. It also adds `cliff.py` and `wade_keel.py`.
 
-Make three merge-lane changes on top of it. They are not in the diff.
+The diff now also holds what used to be three hand steps here, plus the other proof fixes (reconcile lane, `evidence/RECONCILE.md`). Nothing is left to do by hand in `cad/`:
 
-1. **Remove the mech lane's trial cliff pod.**
-   - In `cad/params.json`, set `glide.cliff_trial_pair` to `null`.
-   - The pod sits in front of the bow sensors' 25 degree cone (25.5 mm3 inside it). The bow sensors stay at (100, +/-84, 24) mm. See CHANGES.md R-7.
-2. **Cut a sight window in each fender** for the bow sensor's cone.
-   - The fender now puts 112.7 mm3 inside the cone (`evidence/mech/json/cliff-study.json`).
-   - After the cut, `python cliff.py` must report the bow cones clear sitting, standing and tall.
-3. **Draw the side outriggers.**
-   - Add a bracket carrying `cliff_side_left` and `cliff_side_right` at (80, +/-96, 12) mm, from the hull beside each drive wheel. Take the clear envelope in `cliff.py` as the guide.
-   - Then read the new width and mass. Correct `envelope_mm.width` (204 is an estimate) and the cliff part's 5 g allowance if they differ by more than 2 mm or 2 g. Rerun step 1's budgets after any change.
+1. The mech lane's trial cliff pod is removed (`glide.cliff_trial_pair` is `null`).
+2. A conical sight window is cut through each fender under the bow sensor and through the skeg under each stern sensor (`glide.cliff_sight_window`).
+3. The side outriggers are drawn, printed with the fenders (`glide.cliff_side_bracket`). Measured width 204.4 mm (spec 204 kept); fender 21.5 g (spec updated).
+4. The Wade model carries the keel-screw access changes (`wade.keel_access`, and the hip roll servos at y +/-52 from the spec).
+5. STEP files merge identical point, direction and vector entities (`step.merge_identical_points`): lossless, and the stand-and-tall assembly drops from 5.04 to 4.32 MB.
+6. Drawing sheets 05 and 09 draw all six cliff sensors; sheets 02b and 06 carry the prove-cad lane's fixes.
 
 ```sh
 cd cad && python build.py && python check.py && python expressive.py && python cliff.py && python tip.py && python margin.py && cd ..   # Py-cad
@@ -87,17 +84,20 @@ KO_MARGIN=2 python cad/keepout.py check     # long: about 30 min on one core; KO
 python cad/wade_keel.py                     # the Wade side of the new keel pattern
 ```
 
-**Expected (from the mech lane's runs on the mech patch alone, `evidence/mech/CHECK_REPORT.md` and `logs/`):**
-- check 32 PASS, 1 WARN (the combined N1 x N2 workspace map, as in revision B), 0 FAIL;
+**Expected (reconcile lane's run on the candidate spec, `evidence/reconcile/logs/cad_c3/` and `logs/final/`; keepout and margin from the prove-cad lane, whose geometry is unchanged there):**
+- check 32 PASS, 1 WARN (the combined N1 x N2 workspace map, as in revision B), 0 FAIL; sitting envelope 262.0 x 204.4 x 308.8 mm (PASS);
+- assemblies: sit 4.15 MB, stand-and-tall 4.32 MB, Wade 3.31 MB (all under 5 MB);
 - "8 mm driver can reach each keel screw: blocked by none";
-- 68 parts, 0 invalid;
+- 67 parts + 24 Wade, 0 invalid;
 - heights 308.8 / 315.6 / 318.1 mm;
-- `tip.py` 21.50 / 24.39 / 21.89 degrees (sitting / standing / tall);
+- `tip.py` 21.59 / 24.48 / 21.98 degrees (sitting / standing / tall), model mass 2379 g;
+- `cliff.py`: the spec bow sensor's cone is clear sitting, standing and tall;
+- `wade_keel.py`: PASS, 4 of 4 screws clear;
 - `margin.py` H2 free from -36 to +41 degrees;
 - keepout with a 2-degree margin: 0 of 9828 cells blocked;
 - all expressive poses free.
 
-**The envelope line will change.** It compares the model's width with the spec. Until the outriggers are drawn, the model is 176 mm against 204 in the spec, and the line WARNs (-28 mm). With the brackets drawn, it should PASS.
+**The envelope line** compares the model's width with the spec: 204.4 against 204, PASS.
 
 **Check by eye:**
 - `python render.py underside cutaway_left`: four keel screws reachable from below;
@@ -114,7 +114,7 @@ sed -i 's/"revision": "B"/"revision": "C"/' drawings/layout.json
 cd drawings && python make_all.py && python check.py -v && cd ..      # Py-cad
 ```
 
-**Expected:** 15 sheets, check PASS (the title-block revision is "C").
+**Expected:** 15 sheets, check PASS: 155 passed, 0 failed, 0 warnings, including "overall width: spec 204, CAD 204.4" (the title-block revision is "C").
 
 Sheets whose numbers change:
 - keel plates and keel pattern: front screws at (40, +/-8), `y` 16 front / 50 rear;
@@ -187,6 +187,7 @@ New behaviour to add, each with a test:
 - the retrace log and allowance: at most 200 mm, heading within 3 degrees, the clearing events; refuse any other reverse;
 - the arc limiter: 30 deg/s, faster wheel at the cap;
 - slope mode on R24, with hysteresis 2.0 deg / 200 ms on and 1.5 deg / 500 ms off; 0.12 m/s, 30 deg/s, brake 1.8 m/s2 on every path, no boost;
+- in slope mode, TALL refused (ERR_POSTURE), and a robot in TALL when slope mode starts is lowered to STAND (0.66 s) (`wheels.slope_mode.poses_allowed`, reconcile lane);
 - WHEEL_* refused in TALL;
 - knock: 0.40 N-m cap from 25 mm above the estimate; N1 contact detection; press 3 degrees past the measured contact;
 - the no-allowance back-off compiled off until the week-7 bench is recorded;
@@ -209,8 +210,8 @@ cd sim && python exp_revc.py && python derive_dyn.py results/derived_dyn.json &&
 - `exp_revc.py` with no argument runs every job. It is long: run it alone, at low priority.
 
 **Expected:**
-- models 2515 g (Glide), 2372 g (roll-up), 2640 g (Wade);
-- `derive_dyn.py` output equal to `design/rev-c/evidence/dyn/derived_dyn.json`:
+- models 2522 g (Glide), 2379 g (roll-up), 2640 g (Wade);
+- `derive_dyn.py` output equal to `design/rev-c/evidence/reconcile/json/derived_dyn_final.json` (the dyn lane's `evidence/dyn/derived_dyn.json` was at 2515 g; the reconcile re-run at 2522 g moved four figures by 0.03 or less, and the slope basis text now reads the tall figures from the result file):
   - forward 15.5 mm;
   - depth fault at 0.18 m/s 12.7 mm;
   - retrace reverse 17.5 mm;
@@ -218,7 +219,8 @@ cd sim && python exp_revc.py && python derive_dyn.py results/derived_dyn.json &&
   - spin 14.8 mm level, 12.9 mm on slopes;
   - brake margin 2.48;
   - held-slope first failure 14.0 / 12.0 / 9.25 degrees at friction 0.5 / 0.4 / 0.3;
-  - knock forces 7.81 N held, 8.14 N impact.
+  - knock forces 7.81 N held, 8.12 N impact;
+  - `make_report.py`: safety rows disagreeing 1, listed (the bench-gated shelf back-off, C-22), 0 unlisted; `pytest`: 39 passed, 2 xfailed.
 - Any difference over 0.5 mm or 0.05 must be explained before going on.
 
 **Check by eye:** `edge_margins_revB_vs_revC.png` has every revision C bar right of the 10 mm line.
@@ -237,6 +239,7 @@ Update:
 - body state: six `cliff_mm` entries, and a spoken name for the side row;
 - new refusal handling: REVERSE_NOT_RETRACE, and ERR_POSTURE for wheels in TALL;
 - `knock_time_s` from the new profile (about 0.6 s longer per knock);
+- no TALL while slope mode is on (ERR_POSTURE): rise to TALL only after it clears;
 - the yaw and tuck limits are read from `limits.json` (50 deg/s, -38 degrees).
 
 **Expected:** every test passes after the tests quoting revision B numbers are updated.
@@ -253,6 +256,7 @@ Change:
 - any expression or skill that drives in the tall pose, backs away freely, or turns faster than 50 deg/s;
 - the tuck N1 to -38 in `persona/expressions.json` and `brain/risha_brain/data/expressions.json`, where it is stored;
 - the knock clip timing;
+- any expression that rises to TALL on a slope of 2 degrees or more (refused in slope mode);
 - the week-12 film script: set down at or short of the edge (decision 23).
 
 **Expected:** all PASS.
@@ -264,14 +268,14 @@ cd docs && python3 bom.py && python3 gen_risks.py && python3 check_docs.py && cd
 ```
 
 **Expected:** `RESULT: PASS`, after fixing the hand-written documents where `check_docs.py` flags them:
-- design mass 2515 g;
+- design mass 2522 g;
 - top speed 0.18 m/s (0.15 without floor confirmation);
 - turning 50 deg/s;
 - six cliff sensors;
 - width 204 mm over the outriggers;
 - prototype BOM USD 1,376.84 and first-unit budget USD 1,580;
 - side tip 21.7 degrees;
-- fall energy 18.5 J;
+- fall energy 18.6 J;
 - the new decisions 19 to 23 with their decide-by dates.
 
 Check that no AI model name or identifier appears in any document.
@@ -296,7 +300,8 @@ Keep `design/rev-c/` as the record: CHANGES.md, evidence/, merge/ and tools/.
 2. Rebuild from the official revision B spec:
    ```sh
    python3 tools/apply_patch.py ../spec.revB.json merge/revc.patch.json spec.json
+   python3 tools/apply_patch.py spec.json proposals/reconcile.patch.json spec.json
    ```
-   `merge/revc.patch.json` holds all 194 operations. To rebuild the merge lane's own part, apply the mech, dyn and re-based text patches in turn to a scratch spec, then run `tools/build_merge_patch.py <that spec> merge/merge.patch.json`.
-3. Then run `python3 tools/merge_master.py spec.json MASTER_SPEC.md --report merge/merge_master.log`, `python3 tools/changed_paths.py ../spec.revB.json spec.json changed_paths.json proposals/mech.patch.json proposals/dyn.patch.json merge/text.rebased.patch.json merge/merge.patch.json` and `python3 budgets.py --save` from `design/rev-c`.
+   `merge/revc.patch.json` holds the merge lane's 194 operations; `proposals/reconcile.patch.json` (37 operations, built by `tools/build_reconcile_patch.py` and `tools/add_derived.py`) goes on top. To rebuild the merge lane's own part, apply the mech, dyn and re-based text patches in turn to a scratch spec, then run `tools/build_merge_patch.py <that spec> merge/merge.patch.json`.
+3. Then run `python3 tools/merge_master.py spec.json MASTER_SPEC.md --report merge/merge_master.log`, `python3 tools/changed_paths.py ../spec.revB.json spec.json changed_paths.json proposals/mech.patch.json proposals/dyn.patch.json merge/text.rebased.patch.json merge/merge.patch.json proposals/reconcile.patch.json` and `python3 budgets.py --save` from `design/rev-c`.
 4. Repeat from step 1.

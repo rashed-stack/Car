@@ -18,6 +18,7 @@ the next utterance first tries to reconnect, falling back to the offline intents
 from __future__ import annotations
 
 import asyncio
+import gc
 import copy
 import datetime as _dt
 import json
@@ -47,6 +48,7 @@ except ImportError:  # pragma: no cover - the fake-client tests do not need it
     claude_agent_sdk = None
 
 _END = object()
+YIELD_EVERY_S = 0.005    # the stream loops give the event loop a turn at least this often (item b)
 
 
 class ModelLost(Exception):
@@ -82,6 +84,7 @@ class TurnResult:
     local: str | None = None               # "stop", "confirm", "offline", "spend_cap" when no model turn ran
     error: str | None = None
     model: str | None = None
+    cost_estimated_usd: float | None = None  # review I-4: a turn cut off before its result message
 
     def as_dict(self) -> dict:
         d = dict(self.__dict__)
@@ -116,6 +119,11 @@ class RishaApp:
         self.persona = persona or load_persona(self.config.persona_dir, self.config.skills_dirs,
                                                trusted=self.config.trusted_skills_dirs,
                                                approved=_skills.load(self.config.state_dir)["skills"])
+        # review I-7: the prompt lists at most 12 skills; the shipped ones (persona/skills) come first, so skills
+        # the owner adds cannot push a shipped skill out of the list. Done here, not in persona.py, whose hash
+        # the frozen held-out evaluation checks; with only the shipped skills the order is unchanged.
+        shipped = [Path(t).resolve() for t in self.config.trusted_skills_dirs]
+        self.persona.skills = sorted(self.persona.skills, key=lambda sk: Path(sk.path).resolve().parent not in shipped)
         self.memory = memory or MemoryBook(self.config.memory_dir, self.config.defaults["memory_files"])
         self.policy = policy or Policy(body=body, devices=getattr(body, "devices", None),
                                        config=guest_safe_policy_config())
@@ -132,6 +140,10 @@ class RishaApp:
         # the play tool plays clips only from listed (trusted or owner-approved) skills (review B18)
         self.toolbox.clip_allowed = lambda folder: any(sk.path.resolve() == Path(folder).resolve()
                                                        for sk in self.persona.skills)
+        # review I-7: a clip is looked up in its own listed skill's folder (persona/skills for the shipped
+        # skills, ~/.claude/skills for approved ones), not only in the first skills folder
+        self.toolbox.clip_root = lambda name: next((sk.path for sk in self.persona.skills if sk.path.name == name),
+                                                   None)
         self.tts = tts or ConsoleTTS(self.config.defaults["speech_words_per_s"])
         self.client_factory = client_factory
         self.net_probe = net_probe or self._default_net_probe
@@ -518,6 +530,11 @@ class RishaApp:
             if self.reflex:
                 self.reflex.online = False
             self._ensure_reconnect()
+        # Everything loaded so far (libraries, persona, memory) lives as long as the brain. Moving it out of the
+        # garbage collector's reach keeps a full collection short: in scripts/hb_stress.py a full collection
+        # held the event loop for up to 0.64 s before this, which stopped the heartbeat (item b).
+        gc.collect()
+        gc.freeze()
         return ok
 
     async def close(self):
@@ -907,18 +924,63 @@ class RishaApp:
     # ------------------------------------------------------------------ the model turn
 
     async def _run_model_turn(self, prompt: str, res: TurnResult):
-        from claude_agent_sdk import (AssistantMessage, ResultMessage, StreamEvent, TextBlock, ToolUseBlock,
-                                      UserMessage)
         q: asyncio.Queue = asyncio.Queue()
+        from .spend_estimate import StreamTally
+        tally = StreamTally()
+        # review I-4: what this request sends is counted now, in case no result message ever comes (the
+        # system prompt goes with every request; tool definitions and history are not counted)
+        tally.sent(len(prompt) + len(self.persona_prompt_used or ""))
         try:
             await self.client.query(prompt)
         except Exception as e:  # noqa: BLE001
             raise ModelLost(f"query failed: {type(e).__name__}: {e}") from e
+        try:
+            await self._run_model_turn_stream(q, res, tally)
+        finally:
+            if not tally.result_seen:
+                self._count_cut_off_turn(res, tally)
+
+    def _count_cut_off_turn(self, res: TurnResult, tally):
+        """Review I-4: a turn with no result message still costs money. Estimate it from the stream and add
+        it to the monthly cap, marked as an estimate (method and error: spend_estimate.py)."""
+        from .spend_estimate import role_price
+        try:
+            usd, details = tally.estimate(role_price(self.config.routing, res.model or self.voice.model))
+        except Exception:  # noqa: BLE001 - never let the estimate hide the turn's own failure
+            log.exception("spend estimate failed")
+            return
+        res.cost_estimated_usd = round(usd, 6)
+        if usd > 0:
+            state = self.policy.spend.add(usd, "voice turn (estimated: cut off before its result)")
+            if state == "warn":
+                self.emit("spend_warning", fraction=self.policy.spend.fraction)
+        self.emit("spend_estimated", usd=round(usd, 6), **details)
+
+    async def _run_model_turn_stream(self, q: asyncio.Queue, res: TurnResult, tally):
+        from claude_agent_sdk import (AssistantMessage, ResultMessage, StreamEvent, TextBlock, ToolUseBlock,
+                                      UserMessage)
+
+        # A burst of buffered stream messages is handled without the event loop ever waiting (an unbounded
+        # queue's put and get do not yield), which held the loop for up to 0.5 s in scripts/hb_stress.py and
+        # starved the heartbeat check-in and the reflexes (FIXES-leftovers-brain.md item b). Both loops below
+        # therefore give the loop a turn at least every YIELD_EVERY_S.
+        def yielder():
+            last = [time.monotonic()]
+
+            async def maybe_yield():
+                now = time.monotonic()
+                if now - last[0] >= YIELD_EVERY_S:
+                    await asyncio.sleep(0)
+                    last[0] = time.monotonic()
+            return maybe_yield
+
+        reader_yield, consumer_yield = yielder(), yielder()
 
         async def reader():
             try:
                 async for m in self.client.receive_response():
                     await q.put(m)
+                    await reader_yield()
                 await q.put(_END)
             except Exception as e:  # noqa: BLE001
                 await q.put(e)
@@ -940,6 +1002,7 @@ class RishaApp:
                         raise ModelLost(f"no answer for {self.stall_s:.0f} s")
                     continue
                 self._last_progress = self.clock()
+                await consumer_yield()
                 if m is _END:
                     break
                 if isinstance(m, Exception):
@@ -947,6 +1010,7 @@ class RishaApp:
                 if isinstance(m, StreamEvent):
                     ev = m.event
                     et = ev.get("type")
+                    tally.feed(ev)
                     if et == "message_start":
                         res.requests += 1
                     elif et == "content_block_delta" and ev.get("delta", {}).get("type") == "text_delta":
@@ -984,6 +1048,7 @@ class RishaApp:
                             txt = b.content if isinstance(b.content, str) else json.dumps(b.content)[:300]
                             self.emit("tool_refused", text=str(txt)[:300])
                 elif isinstance(m, ResultMessage):
+                    tally.result_seen = True
                     for s in chunker.flush():
                         self.speak(s)
                     res.end_ms = self._ms()
@@ -1144,6 +1209,9 @@ class RishaApp:
                   "body; use `task` for progress.")
         text, ok, cost, cancelled, spent = "", False, None, False, 0.0
         t = self.clock()
+        from .spend_estimate import StreamTally, role_price
+        tally = StreamTally()                     # review I-4: a task cut off before its result still costs money
+        tally.sent(len(prompt) + len(task))
         try:
             client = self._make_client(self.options(role, system_prompt=prompt, servers=servers, hook=self._bg_hook))
             async with client:
@@ -1151,7 +1219,11 @@ class RishaApp:
                 async for m in client.receive_response():
                     if isinstance(m, AssistantMessage):
                         text = " ".join(b.text for b in m.content if isinstance(b, TextBlock)) or text
+                        usage = getattr(m, "usage", None)
+                        tally.assistant(getattr(m, "message_id", None), usage if isinstance(usage, dict) else None,
+                                        sum(len(getattr(b, "text", "") or "") for b in m.content))
                     elif isinstance(m, ResultMessage):
+                        tally.result_seen = True
                         ok, cost = not m.is_error, m.total_cost_usd
                         if cost:                  # counted at once, so a later stop cannot lose it
                             spent += cost
@@ -1162,6 +1234,17 @@ class RishaApp:
             text = ""
         except Exception as e:  # noqa: BLE001
             text = f"The background task failed: {type(e).__name__}"
+        finally:
+            if not tally.result_seen:
+                try:
+                    est, details = tally.estimate(role_price(self.config.routing, role.model))
+                except Exception:  # noqa: BLE001 - never let the estimate hide the task's own end
+                    log.exception("spend estimate failed")
+                    est, details = 0.0, {}
+                if est > 0:
+                    spent += est
+                    self.policy.spend.add(est, "background task (estimated: cut off before its result)")
+                self.emit("spend_estimated", usd=round(est, 6), background=True, **details)
         try:
             await self.toolbox.call_tool("task", {"state": "done" if ok else "failed", "label": label})
         except Exception:  # noqa: BLE001

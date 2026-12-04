@@ -1,0 +1,41 @@
+{
+ "generated_by": "sim/derive_dyn.py (reconcile re-run)",
+ "ops": [
+  {
+   "path": "stability.brake_margin_by_slope[\"1.99_deg_cap\"]",
+   "new": 2.325,
+   "why": "Re-derived by sim/derive_dyn.py after the reconcile re-run at 2522 g design mass (exp_revc brake/knock) and the slope-pose rule (lowmu_tilt: tall slides at, and holds at, figures now read from the result file)",
+   "source": "derived"
+  },
+  {
+   "path": "stability.brake_margin_by_slope[\"2_deg_cap\"]",
+   "new": 2.583,
+   "why": "Re-derived by sim/derive_dyn.py after the reconcile re-run at 2522 g design mass (exp_revc brake/knock) and the slope-pose rule (lowmu_tilt: tall slides at, and holds at, figures now read from the result file)",
+   "source": "derived"
+  },
+  {
+   "path": "contact_forces_N[0].simulated_N.impact_N",
+   "new": 8.12,
+   "why": "Re-derived by sim/derive_dyn.py after the reconcile re-run at 2522 g design mass (exp_revc brake/knock) and the slope-pose rule (lowmu_tilt: tall slides at, and holds at, figures now read from the result file)",
+   "source": "derived"
+  },
+  {
+   "path": "contact_forces_N[0].simulated_N.by_surface_error_mm[\"10\"].held_N",
+   "new": 7.7,
+   "why": "Re-derived by sim/derive_dyn.py after the reconcile re-run at 2522 g design mass (exp_revc brake/knock) and the slope-pose rule (lowmu_tilt: tall slides at, and holds at, figures now read from the result file)",
+   "source": "derived"
+  },
+  {
+   "path": "contact_forces_N[0].simulated_N.by_surface_error_mm[\"10_tip_3x_stiffer\"].impact_N",
+   "new": 8.12,
+   "why": "Re-derived by sim/derive_dyn.py after the reconcile re-run at 2522 g design mass (exp_revc brake/knock) and the slope-pose rule (lowmu_tilt: tall slides at, and holds at, figures now read from the result file)",
+   "source": "derived"
+  },
+  {
+   "path": "safety_limits.slope.basis",
+   "new": "Revision C: held slopes (1 s ramp, 15 s hold, wheels braked; bisection to 0.25 deg; sim/exp_revc.py hold, exp_glide.slope_threshold), standing (the only travelling pose), side, front and rear; first failure at friction 0.5 / 0.4 / 0.3 = 14 / 12 / 9.25 deg, so 2.00 / 1.71 / 1.32 times the 7 deg stop-and-sit slope. The ramped tilt table of revision B reported the angle after the slide had begun (finding D3). Tall is stationary in revision C; tall, side slope, slides at 13.25 / 11.5 / 9 (holds at 13 / 11.25 / 8.75) deg (sim/results/lowmu_tilt.json), so TALL is refused from the slope-mode threshold (wheels.slope_mode.poses_allowed: sit, stand) and these standing figures cover every pose held on a slope",
+   "why": "Re-derived by sim/derive_dyn.py after the reconcile re-run at 2522 g design mass (exp_revc brake/knock) and the slope-pose rule (lowmu_tilt: tall slides at, and holds at, figures now read from the result file)",
+   "source": "derived"
+  }
+ ]
+}

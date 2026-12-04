@@ -20,10 +20,12 @@ text edit [cad SPEC_ISSUES B3; drawings SPEC_ISSUES B7]: replaced 1 x '| Swept c
 text edit [protocol SPEC_ISSUES B-2; firmware B-4]: replaced 1 x '| Step for emergency stops; ramp over 0.2 s for planned stops |'
 text edit [protocol SPEC_ISSUES B-5, B-6; firmware B-5; re-based by the merge lane (R-14)]: replaced 1 x 'Floor slope measured by the IMU (any direction) above 7 degrees for 0.5 s: stop, sit, refu'
 text edit [integration SI-B1; firmware B-15; re-based by the merge lane (R-5)]: replaced 1 x '(budget 1248 of 1500 ms) |'
-string sync sensors[3].note: replaced 1 x 'Front outer corner of the left fender, looking straight down: 40 mm ahead of and 12 mm out'
+string sync parts[39].role: skipped, the new text is already there and contains the old
+string sync parts[40].role: skipped, the new text is already there and contains the old
+string sync sensors[3].note: skipped, the new text is already there and contains the old
 string sync sensors[5].note: replaced 1 x '18 mm behind and 28 mm outboard of the tail wheel contact'
 string sync audio.speaker.driver: replaced 1 x '40 mm, 4 ohm, 5 W full-range'
-string sync safety_limits.slope.rule: replaced 1 x 'Floor slope measured by the IMU (any direction) above 7 degrees for 0.5 s: stop, sit, refu'
+string sync safety_limits.slope.rule: skipped, the new text is already there and contains the old
 string sync bom_prototype[5].item: replaced 1 x 'Speaker 40 mm 4 ohm 5 W and analog class-D amplifier'
 string sync bom_production_estimate.lines[3].line: replaced 1 x 'Speaker, 40 mm, and chamber gasket'
 string sync bom_production_estimate.lines[6].line: replaced 1 x 'Depth sensor and four cliff sensors'
@@ -31,11 +33,11 @@ string sync keel_interface.mechanical.core_plate: replaced 1 x '6061 aluminium, 
 string sync keel_interface.mechanical.undercarriage_plate: replaced 1 x '6061 aluminium, 96 x 64 x 3 mm, four 4.5 mm clearance holes'
 string sync judges_findings_resolved[3].fix: replaced 1 x 'Fixed bill; 40 mm driver in a 60 cc sealed chamber; speech shown by light'
 string sync electronics.buses[5].devices: replaced 1 x 'Identity memory, four cliff sensors behind a multiplexer, GPIO expander'
-string sync mobility.day_one[2]: replaced 1 x 'Desks, tables, wood, tile, laminate, low-pile rugs up to about 8 mm pile; 5 degree slopes'
+string sync mobility.day_one[2]: skipped, the new text is already there and contains the old
 string sync risks[5].fallback: replaced 1 x 'Default stays 0.20 m/s; refuse to travel where no floor is seen; the hull bottoms out with'
 string sync decision_log[5].chosen: replaced 1 x 'Microphones and speaker together in the head; fixed bill; 40 mm driver in 60 cc'
 string sync decision_log[7].chosen: replaced 1 x 'Cliff sensors outboard and 40 mm ahead of the wheels, two more beside the tail wheel, yaw '
-string sync audit.still_open[4]: replaced 1 x 'Resolved in revision B: the floor-confirmed cap is 0.25 m/s, from which the cliff sensors '
+string sync audit.still_open[4]: skipped, the new text is already there and contains the old
 revision B block frozen to the official text; revision C block inserted
 merge edit [header]: replaced 1 x 'Version 1.2, revision B, 2026-12-04 (revision A was 1.1, 2026-12-01). This is the single s'
 merge edit [D-1 width]: replaced 1 x '| Size, sitting (reference pose) | 309 mm tall with the crest up (290 mm crest flat), 176 '

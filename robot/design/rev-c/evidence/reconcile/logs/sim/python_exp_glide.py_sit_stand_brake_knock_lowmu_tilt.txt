@@ -1,0 +1,89 @@
+== sit_stand (3.6 s wall)
+   Stand pitch (deg)                                                      spec 7.01       sim 6.88       -2% agrees
+   Tall pitch (deg)                                                       spec 12.8       sim 12.7       -1% agrees
+   Hip static torque standing (N-m)                                       spec 0.261      sim 0.234      -10% agrees
+   Wheel contact load standing, per wheel (N)                             spec 8.12       sim 8.22       +1% agrees
+   Hip peak output torque, sit-stand-tall-sit at the 60 deg/s hip cap, ha spec 0.87       sim 0.87       -0% agrees
+   Hip peak command at the 60 deg/s cap, hard-cap mass, vs the 60% cap at spec 1.41       sim 1.26       -11% agrees
+   Reflex sit from tall at 45 deg/s (s)                                   spec 0.958      sim 0.963      +1% agrees
+   Brain lost: brake from the floor-confirmed cap + simulated reflex sit  spec 1.5e+03    sim 1.25e+03   -16% agrees
+   Tall pose reached (hip deg)                                            spec 33         sim 32.6       -1% agrees
+   Rise at collar, stand (mm)                                             spec 16.1       sim 15.9       -1% agrees
+   Rise at collar, tall (mm)                                              spec 28.3       sim 28.1       -1% agrees
+   Sit to stand time (s)                                                  spec None       sim 0.436       not comparable
+== brake (37.3 s wall)
+   Stop distance from 0.20 m/s incl. 45 ms edge-to-brake (mm)             spec 19         sim 19.2       +1% agrees
+   Stop distance from 0.35 m/s incl. 45 ms edge-to-brake (mm)             spec 46.4       sim 47.6       +3% agrees
+   Pitch-over (tail lift) deceleration, standing, quasi-static (m/s2)     spec 5.93       sim 5.59       -6% agrees
+   Pitch-over (tail lift) deceleration, standing, applied as a step (m/s2 spec 4.95       sim 5          +1% agrees
+   Brake margin = pitch-over / 2.0 m/s2 (step), design mass, stand        spec 2.48       sim 2.5        +1% agrees
+   Brake margin (step), worst of design and hard-cap mass, travelling pos spec 2          sim 2.5        +25% agrees
+   Brake margin (step) facing down the 5 deg rated slope, worst of standi spec 2          sim 2.36       +18% agrees
+   Brake margin (step) facing down the 7 deg stop-and-sit slope, worst of spec 2          sim 2.22       +11% agrees
+   Planned stop from 0.25 m/s with the brake rate ramped over 0.2 s (mm)  spec None       sim 42.9        not comparable
+   Hardest stop the motors can make from 0.35 m/s, spec 0.25 N-m placehol spec None       sim 4.66        not comparable
+   Braking at 2.0 m/s2 from 0.35: tail load kept (fraction of static)     spec None       sim 0.448       not comparable
+knock -10                    surface +-10.0 mm: move 0.0 N, approach/press 0.0 N, held 0.00 N
+knock 0                      surface + 0.0 mm: move 0.0 N, approach/press 6.7 N, held 6.71 N
+knock 2.5                    surface + 2.5 mm: move 0.0 N, approach/press 7.8 N, held 7.80 N
+knock 5                      surface + 5.0 mm: move 0.0 N, approach/press 7.8 N, held 7.77 N
+knock 8                      surface + 8.0 mm: move 0.0 N, approach/press 7.8 N, held 7.74 N
+knock 10                     surface +10.0 mm: move 0.0 N, approach/press 7.7 N, held 7.70 N
+knock 12                     surface +12.0 mm: move 0.0 N, approach/press 7.7 N, held 7.68 N
+knock 10_half_speed_move     surface +10.0 mm: move 0.0 N, approach/press 7.7 N, held 7.71 N
+knock proposed_-10           surface +-10.0 mm: move 0.0 N, approach/press 0.0 N, held 0.00 N
+knock proposed_-10_cap_0.40  surface +-10.0 mm: move 0.0 N, approach/press 0.0 N, held 0.00 N
+knock proposed_0             surface + 0.0 mm: move 0.0 N, approach/press 6.7 N, held 6.71 N
+knock proposed_0_cap_0.40    surface + 0.0 mm: move 0.0 N, approach/press 6.7 N, held 6.71 N
+knock proposed_2.5           surface + 2.5 mm: move 0.0 N, approach/press 7.8 N, held 7.80 N
+knock proposed_2.5_cap_0.40  surface + 2.5 mm: move 0.0 N, approach/press 7.8 N, held 7.80 N
+knock proposed_5             surface + 5.0 mm: move 0.0 N, approach/press 7.8 N, held 7.77 N
+knock proposed_5_cap_0.40    surface + 5.0 mm: move 0.0 N, approach/press 7.8 N, held 7.77 N
+knock proposed_10            surface +10.0 mm: move 0.0 N, approach/press 7.7 N, held 7.70 N
+knock proposed_10_cap_0.40   surface +10.0 mm: move 0.0 N, approach/press 7.7 N, held 7.70 N
+knock proposed_12            surface +12.0 mm: move 0.0 N, approach/press 7.7 N, held 7.68 N
+knock proposed_12_cap_0.40   surface +12.0 mm: move 0.0 N, approach/press 7.7 N, held 7.68 N
+== knock (16.6 s wall)
+   Knock, revision A method (N1 at 150 deg/s, 0.48 N-m cap, model contact spec 8          sim 32         +300% disagrees
+   Knock (rev C profile): held force at the bill tip (N)                  spec 8          sim 6.71       -16% agrees
+   Knock (rev C profile): impact peak at the final-approach speed, soft c spec 12         sim 6.73       -44% agrees
+   Knock (rev C profile): impact peak, worst of tip 3x stiffer and light  spec 12         sim 8.14       -32% agrees
+   Knock (rev C profile): bill tip speed at contact (m/s)                 spec 0.025      sim 0.023      -8% agrees
+   Knock without the soft cap (TPU 95A tip, rev B approach) (N)           spec None       sim 19.5        not comparable
+   Knock fault case: final approach at the 150 deg/s N1 cap, soft cap (N) spec None       sim 19.9        not comparable
+   Knock (rev C profile as written): impact peak in any phase with the su spec 12         sim 7.8        -35% agrees
+   Knock (rev C profile as written): held force with the surface 10 mm lo spec 8          sim 7.8        -3% agrees
+   Knock (rev C profile as written): impact peak with the surface 12 mm h spec 12         sim 7.71       -36% agrees
+   Knock, proposed profile (slow approach from 25 mm, N1 capped at 0.40 N spec None       sim 7.8         not comparable
+   Knock sensitivity: revision C profile but N1 capped only for the press spec None       sim 13          not comparable
+slope held: mu 0.3 sit   side  holds 10.00, fails 10.25 (yaw slip)
+slope held: mu 0.3 sit   front holds 14.75, fails 15.0 (yaw slip)
+WARNING: Nan, Inf or huge value in QACC at DOF 16. The simulation is unstable. Time = 14.4110.
+
+slope held: mu 0.3 sit   rear  holds 10.75, fails 11.0 (slide)
+slope held: mu 0.3 stand side  holds 9.00, fails 9.25 (yaw slip)
+slope held: mu 0.3 stand front holds 13.75, fails 14.0 (yaw slip)
+slope held: mu 0.3 stand rear  holds 9.75, fails 10.0 (slide)
+WARNING: Nan, Inf or huge value in QACC at DOF 16. The simulation is unstable. Time = 16.1110.
+
+slope held: mu 0.3 tall  side  holds 8.75, fails 9.0 (yaw slip)
+slope held: mu 0.3 tall  front holds 13.75, fails 14.0 (yaw slip)
+slope held: mu 0.3 tall  rear  holds 9.50, fails 9.75 (slide)
+slope held: mu 0.4 sit   side  holds 12.75, fails 13.0 (yaw slip)
+WARNING: Nan, Inf or huge value in QACC at DOF 18. The simulation is unstable. Time = 9.7090.
+
+slope held: mu 0.4 stand side  holds 11.75, fails 12.0 (yaw slip)
+slope held: mu 0.4 tall  side  holds 11.25, fails 11.5 (yaw slip)
+slope held: mu 0.5 sit   side  holds 14.75, fails 15.0 (yaw slip)
+slope held: mu 0.5 stand side  holds 13.75, fails 14.0 (yaw slip)
+slope held: mu 0.5 tall  side  holds 13.00, fails 13.25 (yaw slip)
+== lowmu_tilt (214.2 s wall)
+   Slope: first failure on a held slope at floor friction 0.3, poses the  spec 9.25       sim 9.25       +0% agrees
+   Slope: first failure on a held slope at floor friction 0.4, poses the  spec 12         sim 12         +0% agrees
+   Slope: first failure on a held slope at floor friction 0.5, poses the  spec 14         sim 14         +0% agrees
+   Refused by the spec's motion rules (information only): Slope: first fa spec 9.25       sim 9          -3% disagrees
+   Refused by the spec's motion rules (information only): Slope: first fa spec 12         sim 11.5       -4% disagrees
+   Refused by the spec's motion rules (information only): Slope: first fa spec 14         sim 13.2       -5% disagrees
+   Slope: a refused pose (tall), held only while the robot lowers out of  spec 7          sim 8.75       +25% agrees
+   Slope: first failure at floor friction 0.5 over the 7 deg rule ('a fac spec 2          sim 2          +0% agrees
+   Slope rule below the first failure at the lowest friction tried (0.3)  spec 7          sim 9.25       +32% agrees

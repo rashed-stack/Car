@@ -233,6 +233,11 @@ def build(spec_path):
     fb, fc = dict(flat(B)), dict(flat(S))
     for p, v in fb.items():
         if isinstance(v, str) and len(v) >= 25 and p in fc and isinstance(fc[p], str) and fc[p] != v and md.count(v) == 1:
+            if v in fc[p] and fc[p] in md:
+                # Revision C (reconcile lane): the generator already wrote the new string and the old one is only a part
+                # of it; replacing would write the new text twice (seen on the bow cliff-sensor notes and fender roles)
+                log.append("string sync %s: skipped, the new text is already there and contains the old" % p)
+                continue
             md = must(md, v, fc[p], 1, "string sync %s" % p)
     off = open(os.path.join(DESIGN, "MASTER_SPEC.md"), encoding="utf-8").read()
     a, b = off.index("## Revision B ("), off.index("**At a glance**")

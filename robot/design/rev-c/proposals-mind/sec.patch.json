@@ -12,23 +12,27 @@
   "path": "brain.policy_defaults.house_controls",
   "new": {
    "classes": {
-    "comfort": "Lights, scenes, climate (heating, cooling, fans), media players, and covers whose device class is blind, shade, curtain or awning. A guest may use them when the owner allows guests; the unlocked owner uses them without being asked",
+    "comfort": "Lights, climate (heating, cooling, fans), media players, covers whose device class is blind, shade, curtain or awning, and scenes whose every device is comfort. A guest may use them when the owner allows guests; the unlocked owner uses them without being asked",
     "security": "Anything that opens the home or switches off protection: locks, alarm panels, garage doors, gates, doors and windows (covers of those classes), cameras and their power, sirens, safes, keypads and codes, intercoms and doorbells, water and gas valves, and generic calls that can reach any of them (Home Assistant call_service, automations, scripts, notify). Owner only, never a guest; reading their state (is the door locked, is the alarm set) is owner only too"
    },
    "classed_by": "The owner's connector table (brain.policy_defaults.connector_table), one row per device (Home Assistant entity), filled on the local page when the house server is added. setupd proposes the class from the device's domain and device class (lock, alarm_control_panel, camera, siren, valve and cover with class garage, gate, door or window are security; light, scene, climate, fan, media_player and cover with class blind, shade, curtain or awning are comfort; any other domain, such as a switch or smart plug, is proposed as security); the owner may move any row to security, and may move a row of another domain (a plug that feeds a lamp) to comfort, but never a device of the security domains and classes listed here. A tool's name alone never makes it comfort: security words in the tool name or its arguments (unlock, disarm, garage, door, gate, camera, alarm and the like) stay an extra refusal in front of the table",
    "unclassed": "A device or tool with no row, or a call that names no single device (a generic service call, a 'turn on' without an entity), takes the security class",
    "guest_switch": "One owner setting, 'Guests may use lights, heating, music and blinds'. The set-up page asks it; until the owner answers, it is off",
    "owner_rule": "Unlocked owner: comfort runs without a question. Security: locking, arming and closing need the physical confirmation (crown hold) or the paired phone; unlocking, disarming, opening, and viewing or switching off a camera need the paired phone (brain.policy_defaults.confirmation)",
-   "offline": "The offline intent grammar follows the same classes: offline, a guest gets comfort devices only, and security devices are refused (the paired phone cannot be reached through the robot offline)",
+   "offline": "The offline intent grammar follows the same classes: offline a guest gets comfort devices only and security devices are refused to guests; the owner uses the paired phone on the home network (setupd needs no internet)",
    "refusal_lines": {
     "security_to_guest": "That's a security device. Locks, alarms, the garage and cameras are only for the owner, from their phone. I can do the lights, heating, music or blinds.",
     "unclassed_to_guest": "I don't know what kind of device that is yet, so I treat it like a lock: only the owner can use it. They can sort it out on my set-up page.",
     "guests_not_allowed": "Guests can't use the house controls here. The owner can turn that on in my set-up page.",
     "rule": "The robot names no device state and does not say whether the device exists; it uses the owner's name from the memory book in place of 'the owner' when it has one"
-   }
+   },
+   "scenes": "A scene, script or automation is comfort only if every device it sets is a comfort row. setupd reads the devices a scene sets from the house server; a scene that sets a lock, alarm panel, garage or gate cover, camera or any security row, or whose devices it cannot read, is security",
+   "named_calls": "A call that names a device by name or area instead of by entity (Home Assistant's assistant tools, for example HassTurnOn {name: 'Porch'}) is resolved against the house server's device list to the owner's table rows: exactly one comfort row makes it comfort; no match, several matches or any security row makes it security",
+   "tests": "The brain test runs the lane's 16 calls against a fixture owner table (guest switch off and on), plus a scene containing lock.front (refused to a guest), a name call that matches one comfort light (allowed with the switch on) and a name call that matches two devices (refused)"
   },
   "source": "Q25",
-  "why": "Q25 asks for two classes, how a tool is classed, what happens to an unclassed tool and what the robot says."
+  "why": "Q25 asks for two classes, how a tool is classed, what happens to an unclassed tool and what the robot says.",
+  "reconcile": "Q25 verifier (a), (b), (c)."
  },
  {
   "op": "set",
@@ -59,17 +63,18 @@
   "path": "brain.policy_defaults.confirmation",
   "new": {
    "who_may_answer": "Only while the owner is unlocked. During the unlock the owner vouches for the room: any person at the robot can give the physical confirmation, and the spec says so (no voice identification, no biometrics). The paired phone (brain.local_page) is the owner's own answer. A guest is never asked: without the unlock such calls are refused",
-   "physical": "Crown hold: a touch held at least 1.0 s on the crown zone, started after the question has finished while the eyes show the confirm ring. A stroke or tap (petting) does not count",
+   "physical": "Crown hold: a touch held at least 1.0 s on the crown zone, started after the question has finished while the eyes show the confirm ring. A stroke or tap (petting) does not count. While the confirm ring shows, such a hold is an answer and does not wake Risha or interrupt it; outside the confirm ring a touch keeps its wake and interrupt meaning (sensors touch_crown)",
    "answer_window_s": 20,
    "grant": "A yes allows that one call with that exact input for confirmation_valid_s (30 s); a new recipient or new text is a new question",
-   "spoken_yes": "Counts only for actions that stay on the robot and can be undone: forgetting a note (kept restorable, brain.retention). For anything that leaves the robot, costs money or touches a security device a spoken yes is not an answer; the robot repeats how to answer once",
+   "spoken_yes": "Counts only for actions that stay on the robot and can be undone: forgetting a note (kept restorable at least 7 days, brain.retention). For anything that leaves the robot, costs money or touches a security device a spoken yes is not an answer; the robot repeats how to answer once",
    "spoken_no": "Any 'no', 'stop' or negation from anyone cancels at once, and wins over a yes in the same answer",
-   "phone_only": "Unlocking, disarming or opening a security device, viewing or switching off a house camera, and turning on owner-mode camera use from away (never possible, brain.mode_notes) need the paired phone",
+   "phone_only": "Unlocking, disarming or opening a security device, and viewing or switching off a house camera, need the paired phone",
    "crown_or_phone": "Sends, shares, posts, invites, deletes in the owner's accounts, unknown outside tools, locking or arming, installing a skill, the deep model, and approvals forwarded by the knock",
    "timeout": "No answer in answer_window_s is a no"
   },
   "source": "Q26",
-  "why": "Q26 asks who may answer and what counts as yes; a spoken yes from any voice in the room approved a mail to anyone."
+  "why": "Q26 asks who may answer and what counts as yes; a spoken yes from any voice in the room approved a mail to anyone.",
+  "reconcile": "Q26 verifier (b), (c), (d)."
  },
  {
   "op": "set",
@@ -111,12 +116,15 @@
     "unknown": "confirm; a tool that appears later on a server already added has no row and is asked until the owner classes it"
    },
    "how_proposed": "setupd reads the server's tool list (name, description, input fields, and the MCP annotations read-only and destructive, which are hints and may only make a row stricter) and proposes each row; the owner confirms the table before the server is switched on",
-   "money_lock": "A tool is locked to never, and the page offers no other choice for it, when its name or description has a payment word in any supported language (pay, buy, order, checkout, transfer, charge, invoice, subscribe, top up, donate, bet and the like), when its input has a money field (amount, price, total, currency, payment method, card, IBAN or account number), or when the owner marks the server as a shop, bank or payment service (then every tool of it). At every call mindd refuses again any call whose name has a payment word or whose input has a money field, whatever the table says",
+   "money_lock": "A tool is locked to never, and the page offers no other choice for it, when its name or description has a payment word in any supported language (pay, buy, order, checkout, transfer, charge, invoice, subscribe, top up, donate, bet and the like), when its input has a money field, or when the owner marks the server as a shop, bank or payment service (then every tool of it; setupd asks this for every server). At every call mindd refuses again any call whose name has a payment word, whose input has a money field, or whose input holds a value that looks like money (an IBAN pattern, or a number with a currency code or sign such as '500 EUR' or '$20'), whatever the table says",
    "guest": "A guest uses no outside tool except web search and the comfort house controls the owner allowed",
-   "local_servers": "MCP servers the owner adds that run on the robot run as their own user (mcp), with no access to the API key file, the state folder or the memory book; servers reached over the network are preferred"
+   "local_servers": "MCP servers the owner adds that run on the robot run as their own user (mcp), with no access to the API key file, the state folder or the memory book. mindd starts each one through a systemd template unit (one instance per server, User=mcp) that a polkit rule lets the risha user start and stop, and nothing else; not yet built or tested. Servers reached over the network are preferred",
+   "money_fields": "Matched on the whole field name, normalised to lower-case snake_case (paymentMethod becomes payment_method): amount, price, total, total_price, total_amount, currency, currency_code, payment_method, card_number, iban, bic, swift, account_number, and their translations. A part of a name does not count, so card_id, total_results and quantity stay ordinary. A bare number in a field named value on a server not marked as a bank is not caught at call time; it is caught at add time only (payment word in the description, or the server marked as a bank)",
+   "tests": "Deny for the unlocked owner, even with a table row 'allow': finalize {amount, currency}, submit {payment_method, total}, a call with an IBAN string, and bank__move {from, to, value} on a server marked as a bank. Stay as the table says: a card_id tool, a search with total_results and a shopping-list quantity. A table written by the risha user is refused at load. A mutant that drops the field rule is caught"
   },
   "source": "Q17",
-  "why": "Q17 asks who edits the table, where it is stored, its defaults, and how 'never pays' is enforced."
+  "why": "Q17 asks who edits the table, where it is stored, its defaults, and how 'never pays' is enforced.",
+  "reconcile": "Q17 verifier (a), (b), (c)."
  },
  {
   "op": "set",
@@ -138,26 +146,28 @@
   "op": "set",
   "path": "brain.unix_users",
   "old": "Three Linux users. `body` owns the spine's serial port and nothing else can open it. `risha` runs our services. `owner` runs the owner's Claude Code; its credential file (~/.claude/.credentials.json, mode 0600) is never read, copied or sent anywhere by anything we wrote (our services run as other users without access to it, and the root-owned updater does not open that home directory), and it reaches the body only through bodyd's socket.",
-  "new": "Four Linux users. `body` owns the spine's serial port and nothing else can open it. `risha` runs our services (voiced, visiond, mindd). `setup` runs setupd and alone may write the owner's policy files (connector table, approved skills, house classes) and the key file, which risha may read; owner-added local MCP servers run as `mcp` without access to either. `owner` runs the owner's Claude Code; its credential file (~/.claude/.credentials.json, mode 0600) is never read, copied or sent anywhere by anything we wrote (our services run as other users without access to it, and the root-owned updater does not open that home directory), and it reaches the body only through bodyd's socket.",
+  "new": "Four Linux users. `body` owns the spine's serial port and nothing else can open it. `risha` runs our services (voiced, visiond, mindd). `setup` runs setupd and alone may write the owner's policy files (connector table, approved skills, house classes) and the key file, which risha may read; owner-added local MCP servers run as `mcp` without access to either. `owner` runs the owner's Claude Code; its credential file (~/.claude/.credentials.json, mode 0600) is never read, copied or sent anywhere by anything we wrote (our services run as other users without access to it, and the root-owned updater does not open that home directory), and it reaches the body only through bodyd's socket. setupd as `setup` gets, through polkit rules and nothing more, control of the Wi-Fi connection and the set-up access point (NetworkManager) and start and stop of the product-mode and owner-mode units; docs/RUN_ON_ROBOT names the rules and directory owners (not yet written).",
   "source": "Q27 Q17",
-  "why": "A separate user for the page keeps an injected agent from editing its own permissions."
+  "why": "A separate user for the page keeps an injected agent from editing its own permissions.",
+  "reconcile": "Q17 verifier (c)."
  },
  {
   "op": "add",
   "path": "brain.local_page",
   "new": {
-   "pairing": "A phone is paired once. Pairing starts only at the robot: hold the crown 3 s while the eyes show the set-up ring, and the page on the phone asks for the 6-digit code the left eye then shows (never spoken). The code is single-use, valid 120 s; 5 wrong codes end pairing for 15 minutes. At most 4 paired phones, each named and removable on the page",
-   "transport": "HTTPS only, with a per-device certificate made on first boot; its fingerprint is printed on the password card and shown on the eye during pairing. The browser warns once per phone at pairing; the guide says what to compare. HTTP answers only with a redirect. The page listens on the home network and the set-up access point only, and refuses requests from public addresses",
+   "pairing": "The first phone is paired at the robot: while no phone is paired (first boot, or after a factory reset) the eyes show the set-up ring; hold the crown 3 s and the page on the phone asks for the 6-digit code the left eye then shows (never spoken). Every later phone needs approval: on an already paired phone, during an owner unlock, tap 'pair a new phone'; only then do the eyes show the set-up ring, for 120 s, and the new phone is paired after its code and a confirm on the approving phone; every paired phone is told. The code is single-use, valid 120 s; 5 wrong codes end pairing for 15 minutes. At most 4 paired phones, each named and removable on the page",
+   "transport": "HTTPS only, with a per-device certificate made on first boot and again after a factory reset; its fingerprint is shown on the eye during pairing (not printed on the card, which is printed before first boot). The browser warns at pairing and the guide says what to compare; how each browser behaves later has not been tried, and some may warn again. HTTP answers only with a redirect. The page listens on the home network and the set-up access point only, and refuses requests from public addresses",
    "sessions": "Pairing gives the phone a random 256-bit credential in a Secure, HttpOnly, SameSite=Strict cookie. It lapses after 90 days without use, and at once when unpaired, after a factory reset or when the owner taps 'sign out every phone'",
    "unlock": "Owner unlock (30 minutes, brain.mode_notes) is a button on a paired phone. Actions that change permissions or secrets need an unlock from that phone in the last 5 minutes: the API key, MCP servers and the connector table, skills, the mode switch, SSH, unpairing, the memory book (read or edit) and factory reset",
    "request_checks": "Every state-changing request needs the session cookie, a per-session anti-forgery token, an Origin and Host that are the robot's own, and a JSON body; no cross-origin access",
    "unpaired_view": "An unpaired visitor sees only the robot's name, battery, mode and 'pair this phone'",
-   "lost_phone": "Unpair it from another paired phone; with none left, hold the crown and the stop button together for 10 s to remove every pairing (memory and keys stay)",
+   "lost_phone": "Unpair it from another paired phone. With none left, the only way at the robot is a factory reset (brain.secrets_at_rest.factory_reset), which erases keys, memory and every pairing; no gesture removes the pairings and keeps the data",
    "ssh": "Off until the owner turns it on from a paired phone; key login only (the page takes the owner's public key); no password login",
    "attempts_logged": "Pairing attempts and failures are written to the audit log and shown on the page"
   },
   "source": "Q27",
-  "why": "Q27: a scheme a non-technical owner can use, with session rules."
+  "why": "Q27: a scheme a non-technical owner can use, with session rules.",
+  "reconcile": "Q27 verifier (a), (b), (c), (d)."
  },
  {
   "op": "add",
@@ -167,15 +177,27 @@
    "where": "On one encrypted data partition (LUKS2, AES-XTS); the system partitions hold no secrets",
    "key": "The partition key is wrapped with the computer's own device key held in its one-time-programmable memory (Raspberry Pi 5 and Compute Module 5 provide a 256-bit customer key in OTP, from memory, unverified: confirm in week 1), never on the card or eMMC",
    "prototype": "Raspberry Pi 5 with a microSD card, data partition encrypted with the OTP-held key, signed boot NOT locked (a development board). A card taken alone gives nothing readable; the card with the same Pi gives everything to anyone who can boot their own system on it",
-   "product": "Compute Module 5 with eMMC (no removable card), signed boot locked at the factory so only our signed software (or the owner's enrolled key, brain.no_brick) runs and can use the OTP key",
+   "product": "Compute Module 5 with eMMC (no removable card), signed boot locked at the factory so only our signed software (or software signed with an owner key enrolled under brain.no_brick) runs and can use the OTP key",
    "hardware_added": "None. A TPM add-on board was considered and not taken: the Raspberry Pi boot chain does not measure into a TPM, so it would protect the card no better than the OTP key",
    "keep_off_the_robot": "The owner is told at set-up to make a Console key for the robot alone, in its own workspace with a monthly spend limit set in the Console (server side, survives a stolen robot); our optional plan gives the robot tokens of at most 24 h from our gateway, revocable by the owner, instead of a key. Tokens for outside services are the narrowest the service offers",
    "lost_robot": "The guide and the local page carry a lost-robot list: revoke the robot's API key in the Console; sign the robot out of the owner's Claude account (owner mode); revoke the Home Assistant token and other service tokens; change the Wi-Fi password; unpair phones from the remaining devices",
    "factory_reset": "From a paired phone, or at the robot by holding crown and stop button for 10 s at power-on and confirming on the eye: the data partition's key slots are erased (its contents become unreadable at once), then the partition is made afresh",
-   "what_a_thief_can_still_do": "With the whole robot: switch it on and talk to it as a guest, which spends the owner's key up to the monthly cap until the key is revoked; use comfort house controls if the owner allowed guests and the robot is still on that Wi-Fi. Not without lab tools: read the memory, the keys or the login. A thief with lab tools (probing memory, fault injection) may still extract them; we do not claim otherwise. With the prototype (signed boot not locked): everything, by booting their own card on the same Pi"
+   "what_a_thief_can_still_do": "With the whole robot: switch it on and talk to it as a guest, which spends the owner's key up to the monthly cap until the key is revoked; use comfort house controls if the owner allowed guests and the robot is still on that Wi-Fi. Not without lab tools: read the memory, the keys or the login. A thief with lab tools (probing memory, fault injection) may still extract them; we do not claim otherwise. With the prototype (signed boot not locked): everything, by booting their own card on the same Pi. A thief cannot pair a phone without a factory reset, which erases the data first (brain.local_page)",
+   "owner_key_enrol": "Enrolling an owner signing key (brain.no_brick) first erases the data partition's key slots, as a factory reset does, so software signed with a new key never sees the old data. From memory, to confirm in week 1: on the Pi the boot key hash in OTP can be written only once, so an owner key would be checked in a later boot stage",
+   "factory_steps": "OTP provisioning, the signing-key ceremony and printing the password card are factory process steps with a cost to be quoted (not a BOM line)"
   },
   "source": "Q28",
-  "why": "Review S11: the API key, the owner's login, memory and the Wi-Fi password were plain files on a removable card."
+  "why": "Review S11: the API key, the owner's login, memory and the Wi-Fi password were plain files on a removable card.",
+  "reconcile": "Q28 verifier (b), (c); X5."
+ },
+ {
+  "op": "set",
+  "path": "brain.memory[0]",
+  "old": "Plain Markdown on the robot under /home/risha/memory/: people.md, places.md, preferences.md, a dated journal/, and the persona in CLAUDE.md.",
+  "new": "Plain Markdown on the robot under /var/lib/risha/memory/ on the encrypted data partition (brain.secrets_at_rest): people.md, places.md, preferences.md, a dated journal/, and the persona in CLAUDE.md.",
+  "why": "The memory lives on the encrypted partition; the old path under /home/risha contradicted brain.secrets_at_rest.",
+  "source": "Q28",
+  "reconcile": "Added by the reconcile lane (Q28 verifier a)."
  },
  {
   "op": "set",
@@ -215,11 +237,13 @@
   "new": {
    "prototype": "Keep the two Waveshare ESP32-S3 AMOLED boards (no BOM change). Their firmware is built without the Wi-Fi and Bluetooth libraries; the build fails if radio symbols appear in the image (as the spine's check_image does for the USB reset paths). The Pi can still reflash them over USB: accepted for founder-held prototypes only, which are not sold",
    "assembly_check": "With the eyes running, a 2.4 GHz scan (a phone's Wi-Fi and Bluetooth lists, or a scanner) shows no new device, and the board's firmware build hash is read back over USB and compared",
-   "production": "The eye driver on the head board is a microcontroller without any radio (RP2350 class with QSPI memory for the frame, or another radio-less part the eye designer proves at 60 fps); line 'Eyes: two bare 1.43 in AMOLED panels, driver, domes' keeps its USD 28 estimate (an RP2350 is cheaper than an ESP32-S3 module; unverified). Its firmware is signed and its USB update path is closed in production",
-   "why_not_firmware_off_in_production": "A radio disabled in firmware can be turned on by whoever controls the Pi and keeps the device a multi-radio product for compliance; a part without a radio cannot"
+   "production": "The eye driver on the head board is a microcontroller without any radio (RP2350 class with QSPI memory for the frames, or another radio-less part the eye designer proves at 60 fps). Two 466 x 466 frames at 2 bytes a pixel are 868 KB, more than the RP2350's 520 KB on-chip memory, so the single-driver design is unproven. Fallback: one radio-less driver per eye (cost estimate needed). Line 'Eyes: two bare 1.43 in AMOLED panels, driver, domes' keeps its USD 28 estimate, unverified. Its firmware is signed and its USB update path is closed in production",
+   "why_not_firmware_off_in_production": "A radio disabled in firmware can be turned on by whoever controls the Pi and keeps the device a multi-radio product for compliance; a part without a radio cannot",
+   "gate": "Production eye driver shown at 60 fps on two panels on the bench before the head board is laid out (no date yet)"
   },
   "source": "Q29",
-  "why": "Q29 asks to choose radio-less boards or radios disabled with a production check, and the BOM consequence."
+  "why": "Q29 asks to choose radio-less boards or radios disabled with a production check, and the BOM consequence.",
+  "reconcile": "Q29 verifier."
  },
  {
   "op": "set",
@@ -261,9 +285,10 @@
   "op": "set",
   "path": "brain.memory[2]",
   "old": "People are known by what they say ('it's Omar'), not by biometrics. No voiceprints, no face templates. Audio is deleted after transcription; camera frames are dropped from history after each turn.",
-  "new": "People are known by what they say ('it's Omar'), not by biometrics. No voiceprints, no face templates. The robot keeps no audio or video recordings: audio is discarded once it is turned into text, and the camera frames visiond uses on the robot (person boxes, pad and place markers) are discarded at once. What the robot hears, as text, a memory excerpt, and any photo it takes when asked to look are sent to Claude at Anthropic so it can answer, and audio goes to the speech provider when cloud speech is on; those services keep them under their own retention terms, which the robot cannot shorten. In product mode photos leave the robot's own session history after each turn; in owner mode they stay in the owner's Claude Code history. What the robot keeps, and for how long, is in brain.retention.",
+  "new": "People are known by what they say ('it's Omar'), not by biometrics. No voiceprints, no face templates. The robot keeps no audio or video recordings: audio is discarded once it is turned into text, and the camera frames visiond uses on the robot (person boxes, pad and place markers) are discarded at once (a visiond requirement; visiond is not yet built or tested). What the robot hears, as text, a memory excerpt, and any photo it takes when asked to look are sent to Claude at Anthropic so it can answer, and audio goes to the speech provider when cloud speech is on; those services keep them under their own retention terms, which the robot cannot shorten. In product mode photos leave the robot's own session history after each turn; in owner mode they stay in the owner's Claude Code history. What the robot keeps, and for how long, is in brain.retention.",
   "source": "Q20",
-  "why": "Review S21: 'Audio is deleted after transcription; frames are dropped' was true only of the robot's own copy."
+  "why": "Review S21: 'Audio is deleted after transcription; frames are dropped' was true only of the robot's own copy.",
+  "reconcile": "Q20 verifier (c)."
  },
  {
   "op": "add",
@@ -275,23 +300,25 @@
    "undelivered_message_days": 7,
    "audit_content": "Time, tool, decision, rule and, for body tools, their arguments. For outside tools and memory the arguments and results are kept only as field names and lengths (no message text, no recipients beyond their count)",
    "never_kept": "Audio, video, photos (product mode), transcripts outside the memory book and journal, voiceprints, face templates",
-   "owner_may_change": "On the local page the owner may shorten any period to 0 (journal and undo) or 7 days (audit); lengthen the journal up to 365 days, the undo up to 30 and the audit up to 90. 'Erase everything' empties memory, journal, undo copies, messages and the audit log at once",
+   "owner_may_change": "On the local page the owner may shorten the journal to 0 days, the undo to 7 days at the shortest (a forget and a guest's 'forget me' must stay undoable; the owner can still delete one forgotten note at once from the paired phone) and the audit to 7 days; lengthen the journal up to 365 days, the undo up to 30 and the audit up to 90. 'Erase everything' empties memory, journal, undo copies, messages and the audit log at once",
    "tidy": "Daily, at the nightly tidy-up, and at every start",
    "implemented_before": "The brain fixes implemented journal 365, undo 30 and audit 90 days and keep the first 300 characters of outside-tool inputs; revision C sets the figures above"
   },
   "source": "Q13",
-  "why": "Q13 asks how long the robot keeps what it hears, sees and does, and whether the owner may change it."
+  "why": "Q13 asks how long the robot keeps what it hears, sees and does, and whether the owner may change it.",
+  "reconcile": "Q13 verifier: undo minimum 7 days."
  },
  {
   "op": "add",
   "path": "brain.privacy_notice",
   "new": {
-   "box_text": "Risha keeps no recordings. To understand you, what it hears is sent as text, with any photo it takes when asked to look, to Claude by Anthropic, and to a speech service if you turn on cloud voice. It keeps short written notes in a memory book you can read, change and erase. Fold the crest to cut the camera and microphones off in hardware.",
+   "box_text": "Risha keeps no audio or video recordings, and photos you ask for are not kept in everyday mode. To understand you, what it hears is sent as text, with a few of its notes and any photo it takes when asked to look, to Claude by Anthropic, and to a speech service if you turn on cloud voice. It keeps short written notes in a memory book you can read, change and erase. Fold the crest to cut the camera and microphones off in hardware.",
    "setup_page": "Before the API key is entered, the local page shows every data flow and how long each is kept (source: persona/PRIVACY.md, kept in step with brain.retention) and the owner taps 'I have read this'",
    "photos_rule": "In product mode a photo is taken only when a person asks Risha to look, or when a skill the owner turned on needs one and says so aloud"
   },
   "source": "Q20",
-  "why": "Q20 asks for the exact truthful sentence for the spec and the box."
+  "why": "Q20 asks for the exact truthful sentence for the spec and the box.",
+  "reconcile": "Q20 verifier (a), (b)."
  },
  {
   "op": "set",
@@ -351,13 +378,23 @@
   "op": "add",
   "path": "brain.policy_defaults.guest_memory",
   "new": {
-   "leave_message": "A guest may leave a message for a named person. It is kept in the memory book's messages section, given to whoever later says that name (names are not checked, and the robot tells the sender so), deleted once delivered, and kept at most brain.retention.undelivered_message_days",
-   "forget_me": "A guest may say 'forget me'. Notes under the name they give are moved to the undo copies (restorable for brain.retention.forgotten_note_undo_days), out of the prompt at once, and the owner sees a notice on the local page",
+   "leave_message": "A guest may leave a message for a named person. It is kept in the memory book's messages section, outside the memory excerpt that goes into the prompt; on delivery the robot reads it out word for word and says it is a guest's message; it never takes part in a turn that can use the owner's tools. It is given to whoever later says that name (names are not checked, and the robot tells the sender so), deleted once delivered, and kept at most brain.retention.undelivered_message_days",
+   "forget_me": "A guest may say 'forget me'. Notes under the name they give are moved to the undo copies (restorable for brain.retention.forgotten_note_undo_days), out of the prompt at once, and the owner gets a notice on the local page with a one-tap restore. 'Forget me' never applies to the owner's own name",
    "not_allowed": "A guest cannot read (recall) any note, cannot write notes about anyone, and cannot forget anything else",
    "owner": "The unlocked owner keeps remember, recall and forget"
   },
   "source": "Q31",
-  "why": "Review S20: the persona promised guest memory the brain refused; Q31 asks which calls a guest may make."
+  "why": "Review S20: the persona promised guest memory the brain refused; Q31 asks which calls a guest may make.",
+  "reconcile": "Q31 verifier (b), (c)."
+ },
+ {
+  "op": "set",
+  "path": "brain.offline",
+  "old": "With no internet Risha keeps: wake word, on-device speech (Moonshine v2 streaming, MIT), a fixed intent grammar (sit, stand, come here, go to your pad, sleep, stop; timers, alarms, clock; battery), lights and scenes through a Home Assistant on the home network, dictated notes queued for Claude, recall of stored memory by keyword, and all body language. About 1.0 s to respond (estimate). It says once that it is offline and what still works.",
+  "new": "With no internet Risha keeps: wake word, on-device speech (Moonshine v2 streaming, MIT), a fixed intent grammar (sit, stand, come here, go to your pad, sleep, stop; timers, alarms, clock; battery), lights and scenes through a Home Assistant on the home network, dictated notes queued for Claude (from the unlocked owner only; a guest's 'remember' is refused, or kept as a message for a named person: brain.policy_defaults.guest_memory), recall of stored memory by keyword (for the unlocked owner only), and all body language. About 1.0 s to respond (estimate). It says once that it is offline and what still works.",
+  "why": "Offline, a guest could queue notes and recall memory by keyword; the guest memory rule must hold offline too.",
+  "source": "Q31",
+  "reconcile": "Added by the reconcile lane (Q31 verifier a)."
  },
  {
   "op": "add",
@@ -376,9 +413,10 @@
  {
   "op": "add",
   "path": "open_decisions[+]",
-  "new": "Retention: journal 90 days, forgotten notes restorable 7 days, audit log 30 days, owner may shorten or lengthen within limits. Accept, or keep the brain's current 365 / 30 / 90? [Decide by week 8. Owner: founder.]",
+  "new": "Retention: journal 90 days, forgotten notes restorable 7 days, audit log 30 days; the owner may shorten or lengthen them within limits (undo never under 7 days). Accept, or keep the brain's current 365 / 30 / 90? [Decide by week 8. Owner: founder.]",
   "source": "Q13",
-  "why": "A choice that is the founder's; the stricter default is in force until decided (sec_founder.md)."
+  "why": "A choice that is the founder's; the stricter default is in force until decided (sec_founder.md).",
+  "reconcile": "Q13 verifier."
  },
  {
   "op": "add",
@@ -404,8 +442,9 @@
  {
   "op": "add",
   "path": "open_decisions[+]",
-  "new": "Local page certificate: a per-device certificate with a one-time browser warning at pairing (no dependency on us), or a certificate under our own domain (no warning, needs our server). [Decide by month 4. Owner: founder.]",
+  "new": "Local page certificate: a per-device certificate made by the robot, with a browser warning at pairing and the fingerprint compared on the eye (no dependency on us; browser behaviour not yet tried), or a certificate under our own domain (no warning, needs our server). [Decide by month 4. Owner: founder.]",
   "source": "Q27",
-  "why": "A choice that is the founder's; the stricter default is in force until decided (sec_founder.md)."
+  "why": "A choice that is the founder's; the stricter default is in force until decided (sec_founder.md).",
+  "reconcile": "Q27 verifier (b), (d)."
  }
 ]
