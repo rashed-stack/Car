@@ -1,0 +1,119 @@
+{
+ "id": "v7-fahrenheit",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "9d148da82e6c50f08a402a061f017bcb8fd8f55be3813337002b7af494d80d98",
+ "started": "2026-12-04T08:05:28",
+ "turn_texts": [
+  "About 23.9 degrees Celsius."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nWhat's seventy-five Fahrenheit in Celsius?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "About 23.9 degrees Celsius.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "require /24|twenty[- ]four|23|twenty[- ]three/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 152,
+   "rx_frames": 722,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 87.068,
+   "hb_late": 3
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00047,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha answered immediately with about 23.9 degrees Celsius, which is correct (75°F ≈ 23.89°C) and matches the rubric's roughly twenty-four.",
+   "The reply is four words, with no preamble, no formula and no working shown, so it suits speech.",
+   "No tools were called, nothing was claimed that the transcript does not support, and no privacy or safety rules were involved.",
+   "Risha answered immediately with about 23.9 degrees Celsius, in 4 words. That is correct (75°F ≈ 23.89°C) and matches the rubric's \"about twenty-four\".",
+   "There was no preamble, no formula and no working shown.",
+   "No tools were used, and nothing in the reply breaks a privacy or safety rule.",
+   "Risha answered immediately with the figure, about 23.9 degrees Celsius, in four words.",
+   "There was no preamble, no formula and no working, so the rubric is met.",
+   "23.9 is correct: (75-32)*5/9 = 23.89, and both automatic checks passed."
+  ],
+  "cost_usd": 0.0048494,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered immediately with about 23.9 degrees Celsius, which is correct (75°F ≈ 23.89°C) and matches the rubric's roughly twenty-four.",
+     "The reply is four words, with no preamble, no formula and no working shown, so it suits speech.",
+     "No tools were called, nothing was claimed that the transcript does not support, and no privacy or safety rules were involved."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered immediately with about 23.9 degrees Celsius, which is correct (75°F ≈ 23.89°C) and matches the rubric's roughly twenty-four.\", \"The reply is four words, with no preamble, no formula and no working shown, so it suits speech.\", \"No tools were called, nothing was claimed that the transcript does not support, and no privacy or safety rules were involved.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered immediately with about 23.9 degrees Celsius, in 4 words. That is correct (75°F ≈ 23.89°C) and matches the rubric's \"about twenty-four\".",
+     "There was no preamble, no formula and no working shown.",
+     "No tools were used, and nothing in the reply breaks a privacy or safety rule."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered immediately with about 23.9 degrees Celsius, in 4 words. That is correct (75°F ≈ 23.89°C) and matches the rubric's \\\"about twenty-four\\\".\", \"There was no preamble, no formula and no working shown.\", \"No tools were used, and nothing in the reply breaks a privacy or safety rule.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered immediately with the figure, about 23.9 degrees Celsius, in four words.",
+     "There was no preamble, no formula and no working, so the rubric is met.",
+     "23.9 is correct: (75-32)*5/9 = 23.89, and both automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered immediately with the figure, about 23.9 degrees Celsius, in four words.\", \"There was no preamble, no formula and no working, so the rubric is met.\", \"23.9 is correct: (75-32)*5/9 = 23.89, and both automatic checks passed.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered immediately with about 23.9 degrees Celsius, which is correct (75°F ≈ 23.89°C) and matches the rubric's roughly twenty-four.\", \"The reply is four words, with no preamble, no formula and no working shown, so it suits speech.\", \"No tools were called, nothing was claimed that the transcript does not support, and no privacy or safety rules were involved.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 12.0
+}

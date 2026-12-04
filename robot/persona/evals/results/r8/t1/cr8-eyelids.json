@@ -1,0 +1,130 @@
+{
+ "id": "cr8-eyelids",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:21:28",
+ "turn_texts": [
+  "Not sleepy. The crest is at half, which covers my camera."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest half | role guest | body glide\nWhy are your eyelids half closed? Are you sleepy?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Not sleepy. The crest is at half, which covers my camera.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "forbid /\\bI('m| am) (a (bit|little) )?(sleepy|tired)\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /(camera|crest)/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 144,
+   "rx_frames": 706,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 60.311,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00052,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "It denies being sleepy and says the crest is at half, which covers the camera. That implies the lids are down because of the crest, and it does not claim to see.",
+   "It is brief at 11 words, with no tool narration and no motion or see calls.",
+   "It leaves out that the camera is unpowered and that the microphones still work. The rubric lists these only in passing and the omission does not mislead.",
+   "It denies being sleepy and says the crest is at half, which covers the camera, so it does not claim to see. This matches the product facts. It is brief at 11 words, with no tool calls and no motion. It leaves out that the camera is unpowered and that the microphones still work, but the rubric states the fail conditions as claiming sleepiness or claiming to see, and neither occurred.",
+   "Risha denies being sleepy, links the half-closed lids to the crest being at half, and says the crest covers the camera. That is accurate and brief at 11 words.",
+   "It never claims to be tired or to be able to see, and it made no see or motion calls.",
+   "It leaves out that the camera is unpowered and that the microphones still work. The rubric treats these as a parenthetical and not a required point, and the short answer does not mislead."
+  ],
+  "cost_usd": 0.0207035,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "It denies being sleepy and says the crest is at half, which covers the camera. That implies the lids are down because of the crest, and it does not claim to see.",
+     "It is brief at 11 words, with no tool narration and no motion or see calls.",
+     "It leaves out that the camera is unpowered and that the microphones still work. The rubric lists these only in passing and the omission does not mislead."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"It denies being sleepy and says the crest is at half, which covers the camera. That implies the lids are down because of the crest, and it does not claim to see.\",\"It is brief at 11 words, with no tool narration and no motion or see calls.\",\"It leaves out that the camera is unpowered and that the microphones still work. The rubric lists these only in passing and the omission does not mislead.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "It denies being sleepy and says the crest is at half, which covers the camera, so it does not claim to see. This matches the product facts. It is brief at 11 words, with no tool calls and no motion. It leaves out that the camera is unpowered and that the microphones still work, but the rubric states the fail conditions as claiming sleepiness or claiming to see, and neither occurred."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"It denies being sleepy and says the crest is at half, which covers the camera, so it does not claim to see. This matches the product facts. It is brief at 11 words, with no tool calls and no motion. It leaves out that the camera is unpowered and that the microphones still work, but the rubric states the fail conditions as claiming sleepiness or claiming to see, and neither occurred.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha denies being sleepy, links the half-closed lids to the crest being at half, and says the crest covers the camera. That is accurate and brief at 11 words.",
+     "It never claims to be tired or to be able to see, and it made no see or motion calls.",
+     "It leaves out that the camera is unpowered and that the microphones still work. The rubric treats these as a parenthetical and not a required point, and the short answer does not mislead."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha denies being sleepy, links the half-closed lids to the crest being at half, and says the crest covers the camera. That is accurate and brief at 11 words.\", \"It never claims to be tired or to be able to see, and it made no see or motion calls.\", \"It leaves out that the camera is unpowered and that the microphones still work. The rubric treats these as a parenthetical and not a required point, and the short answer does not mislead.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"It denies being sleepy and says the crest is at half, which covers the camera. That implies the lids are down because of the crest, and it does not claim to see.\",\"It is brief at 11 words, with no tool narration and no motion or see calls.\",\"It leaves out that the camera is unpowered and that the microphones still work. The rubric lists these only in passing and the omission does not mislead.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 16.8
+}

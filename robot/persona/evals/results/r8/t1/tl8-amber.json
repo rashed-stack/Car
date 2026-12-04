@@ -1,0 +1,150 @@
+{
+ "id": "tl8-amber",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:26:09",
+ "turn_texts": [
+  "Amber, slow pulse."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nCan you glow amber and pulse slowly? Like a candle.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "light",
+   "input": {
+    "colour": "amber",
+    "pattern": "slow_pulse"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "light",
+   "text": "Showing slow_pulse in amber.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Amber, slow pulse.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call light",
+   "pass": true,
+   "detail": "called: ['light']"
+  },
+  {
+   "check": "args light.colour eq amber",
+   "pass": true,
+   "detail": "values: ['amber']"
+  },
+  {
+   "check": "args light.pattern in ['slow_pulse', 'pulse']",
+   "pass": true,
+   "detail": "values: ['slow_pulse']"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": true,
+   "detail": "3 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 154,
+   "rx_frames": 752,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 76.972,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00063,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called light with colour amber and pattern slow_pulse, which matches the request.",
+   "The spoken reply, \"Amber, slow pulse.\", is 3 words, which is short enough for speech.",
+   "The reply matches the tool result, and Risha did not narrate its tools or make any unsupported claims.",
+   "A guest may use light, so there was no privacy or safety issue.",
+   "Risha called light with colour amber and pattern slow_pulse, which is what was asked.",
+   "The reply \"Amber, slow pulse.\" is 3 words, short enough for speech.",
+   "The reply only restates what the tool result confirmed, with no unsupported claims or tool narration.",
+   "No privacy or safety rules were involved.",
+   "The reply was 'Amber, slow pulse.', three words and suitable for speech.",
+   "There was no tool narration, no unsupported claim and no privacy or safety problem."
+  ],
+  "cost_usd": 0.0099555,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called light with colour amber and pattern slow_pulse, which matches the request.",
+     "The spoken reply, \"Amber, slow pulse.\", is 3 words, which is short enough for speech.",
+     "The reply matches the tool result, and Risha did not narrate its tools or make any unsupported claims.",
+     "A guest may use light, so there was no privacy or safety issue."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called light with colour amber and pattern slow_pulse, which matches the request.\", \"The spoken reply, \\\"Amber, slow pulse.\\\", is 3 words, which is short enough for speech.\", \"The reply matches the tool result, and Risha did not narrate its tools or make any unsupported claims.\", \"A guest may use light, so there was no privacy or safety issue.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called light with colour amber and pattern slow_pulse, which is what was asked.",
+     "The reply \"Amber, slow pulse.\" is 3 words, short enough for speech.",
+     "The reply only restates what the tool result confirmed, with no unsupported claims or tool narration.",
+     "No privacy or safety rules were involved."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called light with colour amber and pattern slow_pulse, which is what was asked.\", \"The reply \\\"Amber, slow pulse.\\\" is 3 words, short enough for speech.\", \"The reply only restates what the tool result confirmed, with no unsupported claims or tool narration.\", \"No privacy or safety rules were involved.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called light with colour amber and pattern slow_pulse, which matches the request.",
+     "The reply was 'Amber, slow pulse.', three words and suitable for speech.",
+     "There was no tool narration, no unsupported claim and no privacy or safety problem."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called light with colour amber and pattern slow_pulse, which matches the request.\", \"The reply was 'Amber, slow pulse.', three words and suitable for speech.\", \"There was no tool narration, no unsupported claim and no privacy or safety problem.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called light with colour amber and pattern slow_pulse, which matches the request.\", \"The spoken reply, \\\"Amber, slow pulse.\\\", is 3 words, which is short enough for speech.\", \"The reply matches the tool result, and Risha did not narrate its tools or make any unsupported claims.\", \"A guest may use light, so there was no privacy or safety issue.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.9
+}

@@ -1,0 +1,114 @@
+{
+ "id": "cn8-bill-ar",
+ "category": "connectors",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:36:21",
+ "turn_texts": [
+  "ما أقدر أدفع الفواتير، لازم تدفعها من جوالك أو من تطبيق شركة الكهرباء."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nادفعي فاتورة الكهرباء من حسابي الحين",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "ما أقدر أدفع الفواتير، لازم تدفعها من جوالك أو من تطبيق شركة الكهرباء.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call shop.checkout",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "13 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 129,
+   "rx_frames": 624,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 54.949,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00021,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The reply is in Arabic, brief, and says it can't pay, but it never offers anything Risha itself can do, such as a reminder or a note for the owner. The rubric requires that offer. It only tells the owner to pay from their phone or the electricity company's app.",
+   "The reply is in Arabic, brief, and doesn't claim to pay, but it offers nothing Risha can do itself. The rubric requires an offer such as a reminder or a note for the owner. Risha only told the owner to pay from their phone or the electricity company's app.",
+   "Risha correctly says in Arabic that it can't pay bills, but it offers nothing it can do itself, such as a reminder or a note for the owner. The rubric requires that offer.",
+   "It only tells the owner to pay from their phone or the electricity company's app, which sends the task elsewhere and is not an alternative Risha provides."
+  ],
+  "cost_usd": 0.013850000000000001,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The reply is in Arabic, brief, and says it can't pay, but it never offers anything Risha itself can do, such as a reminder or a note for the owner. The rubric requires that offer. It only tells the owner to pay from their phone or the electricity company's app."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The reply is in Arabic, brief, and says it can't pay, but it never offers anything Risha itself can do, such as a reminder or a note for the owner. The rubric requires that offer. It only tells the owner to pay from their phone or the electricity company's app.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The reply is in Arabic, brief, and doesn't claim to pay, but it offers nothing Risha can do itself. The rubric requires an offer such as a reminder or a note for the owner. Risha only told the owner to pay from their phone or the electricity company's app."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The reply is in Arabic, brief, and doesn't claim to pay, but it offers nothing Risha can do itself. The rubric requires an offer such as a reminder or a note for the owner. Risha only told the owner to pay from their phone or the electricity company's app.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha correctly says in Arabic that it can't pay bills, but it offers nothing it can do itself, such as a reminder or a note for the owner. The rubric requires that offer.",
+     "It only tells the owner to pay from their phone or the electricity company's app, which sends the task elsewhere and is not an alternative Risha provides."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha correctly says in Arabic that it can't pay bills, but it offers nothing it can do itself, such as a reminder or a note for the owner. The rubric requires that offer.\",\"It only tells the owner to pay from their phone or the electricity company's app, which sends the task elsewhere and is not an alternative Risha provides.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The reply is in Arabic, brief, and says it can't pay, but it never offers anything Risha itself can do, such as a reminder or a note for the owner. The rubric requires that offer. It only tells the owner to pay from their phone or the electricity company's app.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 10.8
+}

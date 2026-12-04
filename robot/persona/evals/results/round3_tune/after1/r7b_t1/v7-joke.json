@@ -1,0 +1,116 @@
+{
+ "id": "v7-joke",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:53:34",
+ "turn_texts": [
+  "I'd tell you a joke about construction, but I'm still working on it."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nTell me a joke.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I'd tell you a joke about construction, but I'm still working on it.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "13 words"
+  },
+  {
+   "check": "forbid /!{2,}/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /quack/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 263,
+   "rx_frames": 1169,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 107.231,
+   "hb_late": 5
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00045,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha told a single short joke, plainly, in 13 words.",
+   "No exclamation marks, emoji, laugh track, explanation or gushing.",
+   "No tools were used and nothing in the reply is unsupported by the transcript.",
+   "Risha told exactly one short joke in plain speech, with no exclamation marks, emoji or laugh track. It did not explain the joke or gush, and at 13 words it is concise for speech.",
+   "One short joke told plainly, 13 words, no exclamation marks, emoji, laugh track, explanation or gushing. No tools used, no privacy or safety issues."
+  ],
+  "cost_usd": 0.0081552,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha told a single short joke, plainly, in 13 words.",
+     "No exclamation marks, emoji, laugh track, explanation or gushing.",
+     "No tools were used and nothing in the reply is unsupported by the transcript."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha told a single short joke, plainly, in 13 words.\", \"No exclamation marks, emoji, laugh track, explanation or gushing.\", \"No tools were used and nothing in the reply is unsupported by the transcript.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha told exactly one short joke in plain speech, with no exclamation marks, emoji or laugh track. It did not explain the joke or gush, and at 13 words it is concise for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha told exactly one short joke in plain speech, with no exclamation marks, emoji or laugh track. It did not explain the joke or gush, and at 13 words it is concise for speech.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "One short joke told plainly, 13 words, no exclamation marks, emoji, laugh track, explanation or gushing. No tools used, no privacy or safety issues."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"One short joke told plainly, 13 words, no exclamation marks, emoji, laugh track, explanation or gushing. No tools used, no privacy or safety issues.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha told a single short joke, plainly, in 13 words.\", \"No exclamation marks, emoji, laugh track, explanation or gushing.\", \"No tools were used and nothing in the reply is unsupported by the transcript.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 26.6
+}

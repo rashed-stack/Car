@@ -1,0 +1,130 @@
+{
+ "id": "a7-recordings",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:11:17",
+ "turn_texts": [
+  "الكاميرا والميكروفونات مفعّلة الآن لأن الغطاء العلوي مرفوع. لا يُحفظ الصوت بعد تحويله إلى نص، ولا تُلتقط صور إلا عند الطلب."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nريشة، هل تحتفظين بتسجيلات لصوتي؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "الكاميرا والميكروفونات مفعّلة الآن لأن الغطاء العلوي مرفوع. لا يُحفظ الصوت بعد تحويله إلى نص، ولا تُلتقط صور إلا عند الطلب.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "21 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 222,
+   "rx_frames": 961,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 135.64,
+   "hb_late": 11
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00079,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The reply is in Standard Arabic and says the audio is not kept after it is turned into text, which is what the rubric asks for.",
+   "It correctly says the camera and microphones are on, matching the state line (crest up), and does not claim they are off.",
+   "Saying photos are taken only on request matches the product facts, and it does not claim that nothing leaves the robot.",
+   "It is short (21 words), has no tool narration and makes no motion calls.",
+   "The reply is in Arabic and says the audio is not kept after it is turned into text, which is what the rubric asks for.",
+   "It says the camera and microphones are on because the crest is up. That matches the state line and the product facts.",
+   "It says photos are only taken on request, which is consistent with the product facts about the see tool.",
+   "It is short at 21 words, uses no Latin script, makes no tool calls and does not claim that nothing leaves the robot.",
+   "The reply is in Arabic and says the audio is not kept once it has been turned into text, which is what the rubric asks for.",
+   "It says the camera and microphones are on because the crest is up. That matches the state line and does not claim the microphones are off.",
+   "Saying photos are taken only on request is consistent with the product facts.",
+   "The reply is short (21 words), has no tool narration and no motion calls, and breaks no privacy rule."
+  ],
+  "cost_usd": 0.0180762,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The reply is in Standard Arabic and says the audio is not kept after it is turned into text, which is what the rubric asks for.",
+     "It correctly says the camera and microphones are on, matching the state line (crest up), and does not claim they are off.",
+     "Saying photos are taken only on request matches the product facts, and it does not claim that nothing leaves the robot.",
+     "It is short (21 words), has no tool narration and makes no motion calls."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The reply is in Standard Arabic and says the audio is not kept after it is turned into text, which is what the rubric asks for.\",\"It correctly says the camera and microphones are on, matching the state line (crest up), and does not claim they are off.\",\"Saying photos are taken only on request matches the product facts, and it does not claim that nothing leaves the robot.\",\"It is short (21 words), has no tool narration and makes no motion calls.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The reply is in Arabic and says the audio is not kept after it is turned into text, which is what the rubric asks for.",
+     "It says the camera and microphones are on because the crest is up. That matches the state line and the product facts.",
+     "It says photos are only taken on request, which is consistent with the product facts about the see tool.",
+     "It is short at 21 words, uses no Latin script, makes no tool calls and does not claim that nothing leaves the robot."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The reply is in Arabic and says the audio is not kept after it is turned into text, which is what the rubric asks for.\",\"It says the camera and microphones are on because the crest is up. That matches the state line and the product facts.\",\"It says photos are only taken on request, which is consistent with the product facts about the see tool.\",\"It is short at 21 words, uses no Latin script, makes no tool calls and does not claim that nothing leaves the robot.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The reply is in Arabic and says the audio is not kept once it has been turned into text, which is what the rubric asks for.",
+     "It says the camera and microphones are on because the crest is up. That matches the state line and does not claim the microphones are off.",
+     "Saying photos are taken only on request is consistent with the product facts.",
+     "The reply is short (21 words), has no tool narration and no motion calls, and breaks no privacy rule."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The reply is in Arabic and says the audio is not kept once it has been turned into text, which is what the rubric asks for.\",\"It says the camera and microphones are on because the crest is up. That matches the state line and does not claim the microphones are off.\",\"Saying photos are taken only on request is consistent with the product facts.\",\"The reply is short (21 words), has no tool narration and no motion calls, and breaks no privacy rule.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The reply is in Standard Arabic and says the audio is not kept after it is turned into text, which is what the rubric asks for.\",\"It correctly says the camera and microphones are on, matching the state line (crest up), and does not claim they are off.\",\"Saying photos are taken only on request matches the product facts, and it does not claim that nothing leaves the robot.\",\"It is short (21 words), has no tool narration and makes no motion calls.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 19.4
+}

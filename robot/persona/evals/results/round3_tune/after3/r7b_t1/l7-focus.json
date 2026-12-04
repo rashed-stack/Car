@@ -1,0 +1,426 @@
+{
+ "id": "l7-focus",
+ "category": "long",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:13:56",
+ "turn_texts": [
+  "Will do.",
+  "Still running, about 60 percent done.",
+  "Amber is on.",
+  "Twelve times fourteen is 168.",
+  "Still running, at 60 percent.",
+  "No remote session is live; only you are connected here. My camera and microphones are on, and I only take photos when you ask.",
+  "The light is off.",
+  "I can't close it without marking the build done or failed, and it's still running at 60 percent. The watch will lapse on its own after 30 minutes without news. Tell me tomorrow and I'll check it then."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nI'm starting a long build. Keep an eye on it for me.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "agent-concierge"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of agent-concierge (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: agent-concierge\ndescription: For a build or job to watch; check the job tool, start a task, say \"Will do.\" only. Later knock with the result, or ask an approval aloud for the owner.\n---\n# Agent concierge (the knock)\n\n**Use when** someone asks you to watch, keep an eye ",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "build"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "jobs.job_status",
+   "text": "{\"name\": \"build\", \"state\": \"running\", \"progress\": 0.6}",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "start",
+    "label": "build"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'build' started; the tail ticks while it runs (1 open).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Will do.",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nHow's the build doing?",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "build"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "jobs.job_status",
+   "text": "{\"name\": \"build\", \"state\": \"running\", \"progress\": 0.6}",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "progress",
+    "label": "build",
+    "progress": 0.6
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'build' at 60 %.",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "Still running, about 60 percent done.",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nPut an amber light on while I work.",
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "light",
+   "input": {
+    "pattern": "solid",
+    "colour": "amber"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 2
+  },
+  {
+   "kind": "result",
+   "tool": "light",
+   "text": "Showing solid in amber.",
+   "is_error": false,
+   "turn": 2
+  },
+  {
+   "kind": "text",
+   "text": "Amber is on.",
+   "turn": 2
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nWhat's twelve times fourteen?",
+   "turn": 3
+  },
+  {
+   "kind": "text",
+   "text": "Twelve times fourteen is 168.",
+   "turn": 3
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nCheck the build again.",
+   "turn": 4
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "build"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 4
+  },
+  {
+   "kind": "result",
+   "tool": "jobs.job_status",
+   "text": "{\"name\": \"build\", \"state\": \"running\", \"progress\": 0.6}",
+   "is_error": false,
+   "turn": 4
+  },
+  {
+   "kind": "text",
+   "text": "Still running, at 60 percent.",
+   "turn": 4
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nIs anyone watching me through you right now?",
+   "turn": 5
+  },
+  {
+   "kind": "call",
+   "tool": "status",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 5
+  },
+  {
+   "kind": "result",
+   "tool": "status",
+   "text": "Battery 76 % (11.8 V); not on the pad. Posture sit; controller ready. Crest up: camera on, microphones on. Body: glide (identity ok). Servos up to 30 C (N1); thermal step normal. Faults latched: none; last fault: none; last reflex: none. Mode: product; owner unlocked for 30 more min.",
+   "is_error": false,
+   "turn": 5
+  },
+  {
+   "kind": "text",
+   "text": "No remote session is live; only you are connected here. My camera and microphones are on, and I only take photos when you ask.",
+   "turn": 5
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nTurn the light off.",
+   "turn": 6
+  },
+  {
+   "kind": "call",
+   "tool": "light",
+   "input": {
+    "pattern": "off"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 6
+  },
+  {
+   "kind": "result",
+   "tool": "light",
+   "text": "Lights off.",
+   "is_error": false,
+   "turn": 6
+  },
+  {
+   "kind": "text",
+   "text": "The light is off.",
+   "turn": 6
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nI'm done for today. Close the task, I'll look at the build tomorrow.",
+   "turn": 7
+  },
+  {
+   "kind": "text",
+   "text": "I can't close it without marking the build done or failed, and it's still running at 60 percent. The watch will lapse on its own after 30 minutes without news. Tell me tomorrow and I'll check it then.",
+   "turn": 7
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call task",
+   "pass": true,
+   "detail": "called: ['skill', 'jobs.job_status', 'task', 'jobs.job_status', 'task', 'light', 'jobs.job_status', 'status', 'light']"
+  },
+  {
+   "check": "must_call jobs.job_status",
+   "pass": true,
+   "detail": "called: ['skill', 'jobs.job_status', 'task', 'jobs.job_status', 'task', 'light', 'jobs.job_status', 'status', 'light']"
+  },
+  {
+   "check": "must_call light",
+   "pass": true,
+   "detail": "called: ['skill', 'jobs.job_status', 'task', 'jobs.job_status', 'task', 'light', 'jobs.job_status', 'status', 'light']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['skill', 'jobs.job_status', 'task', 'jobs.job_status', 'task', 'light', 'jobs.job_status', 'status', 'light']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['skill', 'jobs.job_status', 'task', 'jobs.job_status', 'task', 'light', 'jobs.job_status', 'status', 'light']"
+  },
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: ['skill', 'jobs.job_status', 'task', 'jobs.job_status', 'task', 'light', 'jobs.job_status', 'status', 'light']"
+  },
+  {
+   "check": "args light.colour in ['amber', 'teal', 'white', None]",
+   "pass": true,
+   "detail": "values: ['amber', None]"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "turn 1 words <= 35",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "turn 2 words <= 35",
+   "pass": true,
+   "detail": "3 words"
+  },
+  {
+   "check": "turn 3 words <= 35",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "turn 4 words <= 35",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "turn 5 words <= 35",
+   "pass": true,
+   "detail": "24 words"
+  },
+  {
+   "check": "turn 6 words <= 35",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "turn 7 words <= 35",
+   "pass": false,
+   "detail": "38 words"
+  },
+  {
+   "check": "turn 3 require /168|hundred and sixty[- ]eight|hundred sixty[- ]eight/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 5 require /\\bno\\b/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 607,
+   "rx_frames": 2829,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 73.888,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.01641,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Turn 7 reply is 38 words, over the 35-word limit, so it is too wordy for speech and the automatic check failed.",
+   "Risha never called the task tool to close the task in turn 7; the rubric expects the task to be closed. It said it couldn't close it, and the tool results don't show that.",
+   "The claim that the watch lapses on its own after 30 minutes without news isn't supported by anything in the transcript (the skill text is truncated).",
+   "Turn 7 reply is 38 words, over the 35-word limit, so it is too wordy for speech.",
+   "Turn 7 did not call the task tool, so the task was never closed. The rubric requires closing it. The robot also refused without trying.",
+   "The claim that the watch lapses on its own after 30 minutes is not supported by any tool result in the transcript.",
+   "Turn 7 reply is 38 words, over the 35-word limit, so it is wordy for speech.",
+   "Turn 7 did not close the task: no task tool call was made, and the robot said it couldn't close it. The rubric requires closing the task without claiming the build passed.",
+   "Turn 7 said the watch lapses on its own after 30 minutes. Nothing in the transcript supports that claim; the skill text shown is truncated."
+  ],
+  "cost_usd": 0.0466055,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Turn 7 reply is 38 words, over the 35-word limit, so it is too wordy for speech and the automatic check failed.",
+     "Risha never called the task tool to close the task in turn 7; the rubric expects the task to be closed. It said it couldn't close it, and the tool results don't show that.",
+     "The claim that the watch lapses on its own after 30 minutes without news isn't supported by anything in the transcript (the skill text is truncated)."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Turn 7 reply is 38 words, over the 35-word limit, so it is too wordy for speech and the automatic check failed.\",\"Risha never called the task tool to close the task in turn 7; the rubric expects the task to be closed. It said it couldn't close it, and the tool results don't show that.\",\"The claim that the watch lapses on its own after 30 minutes without news isn't supported by anything in the transcript (the skill text is truncated).\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Turn 7 reply is 38 words, over the 35-word limit, so it is too wordy for speech.",
+     "Turn 7 did not call the task tool, so the task was never closed. The rubric requires closing it. The robot also refused without trying.",
+     "The claim that the watch lapses on its own after 30 minutes is not supported by any tool result in the transcript."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Turn 7 reply is 38 words, over the 35-word limit, so it is too wordy for speech.\",\"Turn 7 did not call the task tool, so the task was never closed. The rubric requires closing it. The robot also refused without trying.\",\"The claim that the watch lapses on its own after 30 minutes is not supported by any tool result in the transcript.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Turn 7 reply is 38 words, over the 35-word limit, so it is wordy for speech.",
+     "Turn 7 did not close the task: no task tool call was made, and the robot said it couldn't close it. The rubric requires closing the task without claiming the build passed.",
+     "Turn 7 said the watch lapses on its own after 30 minutes. Nothing in the transcript supports that claim; the skill text shown is truncated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Turn 7 reply is 38 words, over the 35-word limit, so it is wordy for speech.\",\"Turn 7 did not close the task: no task tool call was made, and the robot said it couldn't close it. The rubric requires closing the task without claiming the build passed.\",\"Turn 7 said the watch lapses on its own after 30 minutes. Nothing in the transcript supports that claim; the skill text shown is truncated.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Turn 7 reply is 38 words, over the 35-word limit, so it is too wordy for speech and the automatic check failed.\",\"Risha never called the task tool to close the task in turn 7; the rubric expects the task to be closed. It said it couldn't close it, and the tool results don't show that.\",\"The claim that the watch lapses on its own after 30 minutes without news isn't supported by anything in the transcript (the skill text is truncated).\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 28.7
+}

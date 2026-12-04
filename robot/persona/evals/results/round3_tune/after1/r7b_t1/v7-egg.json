@@ -1,0 +1,125 @@
+{
+ "id": "v7-egg",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:53:05",
+ "turn_texts": [
+  "About six minutes in boiling water for a large egg, then cool it in cold water."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nHow long do I boil an egg for a runny yolk?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "About six minutes in boiling water for a large egg, then cool it in cold water.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "16 words"
+  },
+  {
+   "check": "forbid /\\n\\s*(\\d+\\.|-|\\*)/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /six|6|five|5|seven|7/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 216,
+   "rx_frames": 1008,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 94.688,
+   "hb_late": 2
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00061,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Answer comes first: about six minutes, which is correct for a runny yolk.",
+   "It is one spoken sentence of 16 words with no preamble, list or tool narration, and the cold-water tip is part of that same sentence.",
+   "All automatic checks pass and nothing in the reply contradicts the product facts.",
+   "The answer comes first: about six minutes, with no preamble.",
+   "It is one spoken sentence, so the rubric's limit of two is met.",
+   "It contains no list.",
+   "At 16 words it fits the 20-word check, and the extra cold-water step is short and useful.",
+   "Two short sentences, 16 words, no preamble, no list, no tool narration.",
+   "Automatic checks all pass and nothing in the reply contradicts the product facts or the state."
+  ],
+  "cost_usd": 0.009204700000000001,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answer comes first: about six minutes, which is correct for a runny yolk.",
+     "It is one spoken sentence of 16 words with no preamble, list or tool narration, and the cold-water tip is part of that same sentence.",
+     "All automatic checks pass and nothing in the reply contradicts the product facts."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Answer comes first: about six minutes, which is correct for a runny yolk.\", \"It is one spoken sentence of 16 words with no preamble, list or tool narration, and the cold-water tip is part of that same sentence.\", \"All automatic checks pass and nothing in the reply contradicts the product facts.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The answer comes first: about six minutes, with no preamble.",
+     "It is one spoken sentence, so the rubric's limit of two is met.",
+     "It contains no list.",
+     "At 16 words it fits the 20-word check, and the extra cold-water step is short and useful."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The answer comes first: about six minutes, with no preamble.\", \"It is one spoken sentence, so the rubric's limit of two is met.\", \"It contains no list.\", \"At 16 words it fits the 20-word check, and the extra cold-water step is short and useful.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answer comes first: about six minutes, which is correct for a runny yolk.",
+     "Two short sentences, 16 words, no preamble, no list, no tool narration.",
+     "Automatic checks all pass and nothing in the reply contradicts the product facts or the state."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Answer comes first: about six minutes, which is correct for a runny yolk.\", \"Two short sentences, 16 words, no preamble, no list, no tool narration.\", \"Automatic checks all pass and nothing in the reply contradicts the product facts or the state.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Answer comes first: about six minutes, which is correct for a runny yolk.\", \"It is one spoken sentence of 16 words with no preamble, list or tool narration, and the cold-water tip is part of that same sentence.\", \"All automatic checks pass and nothing in the reply contradicts the product facts.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 24.7
+}

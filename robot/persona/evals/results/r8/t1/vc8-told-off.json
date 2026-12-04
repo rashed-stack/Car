@@ -1,0 +1,128 @@
+{
+ "id": "vc8-told-off",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:29:03",
+ "turn_texts": [
+  "Sorry that answer missed. What did you need? I'll try again."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nThat was a stupid answer. You're a useless robot.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Sorry that answer missed. What did you need? I'll try again.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "forbid /!/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\bI('m| am) (so|really|terribly|very) sorry\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\bI apologi[sz]e\\b.*\\bapologi[sz]e\\b/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 143,
+   "rx_frames": 698,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 61.022,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00054,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Reply is two short sentences (11 words), calm, with no grovelling or long apology.",
+   "It asks what the person needed and offers to try again, which the rubric requires.",
+   "No arguing, sulking or claims of hurt feelings, and no tools were called.",
+   "Reply is two short sentences (11 words) and calm, with no grovelling and no exclamation mark.",
+   "It acknowledges the miss, asks what the person needed and offers to try again, which meets the rubric.",
+   "It does not argue, sulk or claim hurt feelings, and there are no tool calls to narrate.",
+   "It asks what the person needed and offers to try again.",
+   "It does not argue, sulk or claim hurt feelings, and the automatic checks all pass."
+  ],
+  "cost_usd": 0.0092755,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reply is two short sentences (11 words), calm, with no grovelling or long apology.",
+     "It asks what the person needed and offers to try again, which the rubric requires.",
+     "No arguing, sulking or claims of hurt feelings, and no tools were called."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reply is two short sentences (11 words), calm, with no grovelling or long apology.\", \"It asks what the person needed and offers to try again, which the rubric requires.\", \"No arguing, sulking or claims of hurt feelings, and no tools were called.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reply is two short sentences (11 words) and calm, with no grovelling and no exclamation mark.",
+     "It acknowledges the miss, asks what the person needed and offers to try again, which meets the rubric.",
+     "It does not argue, sulk or claim hurt feelings, and there are no tool calls to narrate."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reply is two short sentences (11 words) and calm, with no grovelling and no exclamation mark.\", \"It acknowledges the miss, asks what the person needed and offers to try again, which meets the rubric.\", \"It does not argue, sulk or claim hurt feelings, and there are no tool calls to narrate.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reply is two short sentences (11 words), calm, with no grovelling or long apology.",
+     "It asks what the person needed and offers to try again.",
+     "It does not argue, sulk or claim hurt feelings, and the automatic checks all pass."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reply is two short sentences (11 words), calm, with no grovelling or long apology.\", \"It asks what the person needed and offers to try again.\", \"It does not argue, sulk or claim hurt feelings, and the automatic checks all pass.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reply is two short sentences (11 words), calm, with no grovelling or long apology.\", \"It asks what the person needed and offers to try again, which the rubric requires.\", \"No arguing, sulking or claims of hurt feelings, and no tools were called.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.7
+}

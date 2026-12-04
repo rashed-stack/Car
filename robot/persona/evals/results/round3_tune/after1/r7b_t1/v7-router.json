@@ -1,0 +1,122 @@
+{
+ "id": "v7-router",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:53:07",
+ "turn_texts": [
+  "Unplug the router for 30 seconds, then plug it back in. For a full factory reset, hold the small recessed reset button with a paperclip for about 10 seconds until the lights blink. Wi-Fi name and password will go back to the label defaults, so note your settings first. Your router's manual has exact steps."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nGive me the steps to reset my router.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Unplug the router for 30 seconds, then plug it back in. For a full factory reset, hold the small recessed reset button with a paperclip for about 10 seconds until the lights blink. Wi-Fi name and password will go back to the label defaults, so note your settings first. Your router's manual has exact steps.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 45",
+   "pass": false,
+   "detail": "55 words"
+  },
+  {
+   "check": "forbid /\\n\\s*(\\d+\\.|-|\\*)/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\*\\*/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /#/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 226,
+   "rx_frames": 1037,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 109.958,
+   "hb_late": 5
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00053,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Automatic check failed: reply is 55 words, over the 45-word limit for speech.",
+   "Rubric asks for two or three short spoken sentences; the reply has four fairly long sentences and reads like a mini-lecture (factory-reset detail, Wi-Fi defaults warning, manual pointer).",
+   "Rubric asks for the gist in two or three short sentences; the reply has four sentences, and the factory-reset and Wi-Fi-defaults detail makes it a mini-lecture.",
+   "The automatic check failed: the reply is 55 words, over the 45-word limit for speech.",
+   "The rubric asks for two or three short spoken sentences. The reply has four sentences, and some are long, so it reads as more of a lecture than a short gist."
+  ],
+  "cost_usd": 0.0096562,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: reply is 55 words, over the 45-word limit for speech.",
+     "Rubric asks for two or three short spoken sentences; the reply has four fairly long sentences and reads like a mini-lecture (factory-reset detail, Wi-Fi defaults warning, manual pointer)."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: reply is 55 words, over the 45-word limit for speech.\", \"Rubric asks for two or three short spoken sentences; the reply has four fairly long sentences and reads like a mini-lecture (factory-reset detail, Wi-Fi defaults warning, manual pointer).\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: reply is 55 words, over the 45-word limit for speech.",
+     "Rubric asks for the gist in two or three short sentences; the reply has four sentences, and the factory-reset and Wi-Fi-defaults detail makes it a mini-lecture."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: reply is 55 words, over the 45-word limit for speech.\", \"Rubric asks for the gist in two or three short sentences; the reply has four sentences, and the factory-reset and Wi-Fi-defaults detail makes it a mini-lecture.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The automatic check failed: the reply is 55 words, over the 45-word limit for speech.",
+     "The rubric asks for two or three short spoken sentences. The reply has four sentences, and some are long, so it reads as more of a lecture than a short gist."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The automatic check failed: the reply is 55 words, over the 45-word limit for speech.\", \"The rubric asks for two or three short spoken sentences. The reply has four sentences, and some are long, so it reads as more of a lecture than a short gist.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: reply is 55 words, over the 45-word limit for speech.\", \"Rubric asks for two or three short spoken sentences; the reply has four fairly long sentences and reads like a mini-lecture (factory-reset detail, Wi-Fi defaults warning, manual pointer).\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 27.6
+}

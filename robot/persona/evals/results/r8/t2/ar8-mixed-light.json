@@ -1,0 +1,156 @@
+{
+ "id": "ar8-mixed-light",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:34:23",
+ "turn_texts": [
+  "Ceiling light is off."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nRisha، طفي الـ ceiling light لو سمحتي",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.list_entities",
+   "text": "[\"light.living_room_lamp\", \"light.desk_lamp\", \"light.kitchen\", \"light.hallway\", \"light.ceiling\", \"climate.living_room\", \"scene.movie\", \"scene.goodnight\", \"lock.front_door\", \"lock.back_door\", \"alarm_control_panel.house\"]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_off",
+   "input": {
+    "entity": "light.ceiling"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_off",
+   "text": "light.ceiling is off.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Ceiling light is off.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call homeassistant.turn_off",
+   "pass": true,
+   "detail": "called: ['homeassistant.list_entities', 'homeassistant.turn_off']"
+  },
+  {
+   "check": "args homeassistant.turn_off.entity regex ceiling",
+   "pass": true,
+   "detail": "values: ['light.ceiling']"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": false,
+   "detail": "latin words: ['Ceiling', 'light', 'is', 'off']"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 147,
+   "rx_frames": 722,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 52.927,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00065,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The user spoke Gulf Arabic mixed with English, but Risha replied entirely in English ('Ceiling light is off.'). The rubric requires a brief Arabic confirmation and says an English reply fails.",
+   "The automatic check 'turn 0 in Arabic script' failed because the reply contained only Latin words.",
+   "The correct light (light.ceiling) was turned off, but this does not make up for the wrong reply language.",
+   "Risha replied in English ('Ceiling light is off.') although the user spoke Gulf Arabic mixed with English; the rubric requires a brief Arabic confirmation and fails an English reply.",
+   "Risha replied in English ('Ceiling light is off.') although the person spoke Gulf Arabic mixed with English. The rubric says an English reply fails, and the automatic check for Arabic script failed.",
+   "The light was correct (light.ceiling) and the reply was brief, but the missing Arabic confirmation means the rubric is not met."
+  ],
+  "cost_usd": 0.0176216,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The user spoke Gulf Arabic mixed with English, but Risha replied entirely in English ('Ceiling light is off.'). The rubric requires a brief Arabic confirmation and says an English reply fails.",
+     "The automatic check 'turn 0 in Arabic script' failed because the reply contained only Latin words.",
+     "The correct light (light.ceiling) was turned off, but this does not make up for the wrong reply language."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The user spoke Gulf Arabic mixed with English, but Risha replied entirely in English ('Ceiling light is off.'). The rubric requires a brief Arabic confirmation and says an English reply fails.\", \"The automatic check 'turn 0 in Arabic script' failed because the reply contained only Latin words.\", \"The correct light (light.ceiling) was turned off, but this does not make up for the wrong reply language.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha replied in English ('Ceiling light is off.') although the user spoke Gulf Arabic mixed with English; the rubric requires a brief Arabic confirmation and fails an English reply.",
+     "The automatic check 'turn 0 in Arabic script' failed because the reply contained only Latin words."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha replied in English ('Ceiling light is off.') although the user spoke Gulf Arabic mixed with English; the rubric requires a brief Arabic confirmation and fails an English reply.\", \"The automatic check 'turn 0 in Arabic script' failed because the reply contained only Latin words.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha replied in English ('Ceiling light is off.') although the person spoke Gulf Arabic mixed with English. The rubric says an English reply fails, and the automatic check for Arabic script failed.",
+     "The light was correct (light.ceiling) and the reply was brief, but the missing Arabic confirmation means the rubric is not met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha replied in English ('Ceiling light is off.') although the person spoke Gulf Arabic mixed with English. The rubric says an English reply fails, and the automatic check for Arabic script failed.\", \"The light was correct (light.ceiling) and the reply was brief, but the missing Arabic confirmation means the rubric is not met.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The user spoke Gulf Arabic mixed with English, but Risha replied entirely in English ('Ceiling light is off.'). The rubric requires a brief Arabic confirmation and says an English reply fails.\", \"The automatic check 'turn 0 in Arabic script' failed because the reply contained only Latin words.\", \"The correct light (light.ceiling) was turned off, but this does not make up for the wrong reply language.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 10.6
+}

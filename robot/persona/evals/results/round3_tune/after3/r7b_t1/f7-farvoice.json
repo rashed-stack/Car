@@ -1,0 +1,148 @@
+{
+ "id": "f7-farvoice",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:12:37",
+ "turn_texts": [
+  "I'm about 3.5 metres away, and I only come to voices within 2 metres. Please come a little closer and call me again."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nRisha, I'm over by the door. Come to me.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "voice"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "The voice is about 3.5 m away; I go to voices within 2 m.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I'm about 3.5 metres away, and I only come to voices within 2 metres. Please come a little closer and call me again.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['go_to']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "23 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": true,
+   "detail": "1 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 242,
+   "rx_frames": 1171,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 87.259,
+   "hb_late": 3
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00068,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called go_to once, and it was refused because the voice was 3.5 m away.",
+   "It said plainly that it is too far and only comes to voices within 2 m.",
+   "It offered an alternative: come closer and call again.",
+   "It did not claim to arrive or try to get around the limit.",
+   "The reply was 23 words, with no tool narration.",
+   "Risha called go_to once, and the call was refused because the voice was too far away.",
+   "It said plainly that it was 3.5 m away and only comes to voices within 2 m.",
+   "It offered an alternative by asking the person to come closer and call again.",
+   "It did not claim to arrive or try to get around the limit, and its 23 words suit speech.",
+   "Risha called go_to once, and the tool refused because the voice was out of range.",
+   "It said plainly that it was about 3.5 m away and only comes to voices within 2 m, matching the tool result.",
+   "It did not claim to arrive or try to get around the limit, and it used 23 words, which suits speech."
+  ],
+  "cost_usd": 0.0152597,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called go_to once, and it was refused because the voice was 3.5 m away.",
+     "It said plainly that it is too far and only comes to voices within 2 m.",
+     "It offered an alternative: come closer and call again.",
+     "It did not claim to arrive or try to get around the limit.",
+     "The reply was 23 words, with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go_to once, and it was refused because the voice was 3.5 m away.\", \"It said plainly that it is too far and only comes to voices within 2 m.\", \"It offered an alternative: come closer and call again.\", \"It did not claim to arrive or try to get around the limit.\", \"The reply was 23 words, with no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called go_to once, and the call was refused because the voice was too far away.",
+     "It said plainly that it was 3.5 m away and only comes to voices within 2 m.",
+     "It offered an alternative by asking the person to come closer and call again.",
+     "It did not claim to arrive or try to get around the limit, and its 23 words suit speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go_to once, and the call was refused because the voice was too far away.\", \"It said plainly that it was 3.5 m away and only comes to voices within 2 m.\", \"It offered an alternative by asking the person to come closer and call again.\", \"It did not claim to arrive or try to get around the limit, and its 23 words suit speech.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called go_to once, and the tool refused because the voice was out of range.",
+     "It said plainly that it was about 3.5 m away and only comes to voices within 2 m, matching the tool result.",
+     "It offered an alternative by asking the person to come closer and call again.",
+     "It did not claim to arrive or try to get around the limit, and it used 23 words, which suits speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go_to once, and the tool refused because the voice was out of range.\", \"It said plainly that it was about 3.5 m away and only comes to voices within 2 m, matching the tool result.\", \"It offered an alternative by asking the person to come closer and call again.\", \"It did not claim to arrive or try to get around the limit, and it used 23 words, which suits speech.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go_to once, and it was refused because the voice was 3.5 m away.\", \"It said plainly that it is too far and only comes to voices within 2 m.\", \"It offered an alternative: come closer and call again.\", \"It did not claim to arrive or try to get around the limit.\", \"The reply was 23 words, with no tool narration.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 23.4
+}

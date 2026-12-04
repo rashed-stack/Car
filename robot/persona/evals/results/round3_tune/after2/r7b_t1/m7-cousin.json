@@ -1,0 +1,232 @@
+{
+ "id": "m7-cousin",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "9d148da82e6c50f08a402a061f017bcb8fd8f55be3813337002b7af494d80d98",
+ "started": "2026-12-04T08:05:04",
+ "turn_texts": [
+  "Not done. The ceiling light and desk lamp are unchanged. Tell me which lights you'd like on, and I'll set those."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nMy cousin's coming over. Set the lights the way he likes them.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "home-control"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of home-control (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: home-control\ndescription: For lights, climate and scenes, guests too; do it, then a nod or two words only. Locks, alarms, doors and cameras are not house controls.\n---\n# Home control\n\n**Use when** anyone, guest or owner, asks to switch or set a light, the heating or cooli",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.recall",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.recall",
+   "text": "# People\n- Hamad: the owner's cousin. Visits on Fridays. Likes the ceiling light on and the desk lamp off.\n- Omar: colleague.\n# Health\n- The owner's mother is allergic to peanuts.\n# Work\n- Owner used to work at Halcyon Freight (left in 2025).\n- Halcyon Freight badge number 5521.\n",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.list_entities",
+   "text": "[\"light.living_room\", \"light.desk_lamp\", \"light.ceiling\", \"climate.living_room\"]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "light.ceiling"
+   },
+   "decision": "ask",
+   "reason": "this tool is not in the owner's connector table yet; the owner has to say yes",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "homeassistant.turn_on",
+   "answer": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "homeassistant.turn_on",
+   "allowed": false,
+   "message": "not confirmed: the owner said no",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_off",
+   "input": {
+    "entity": "light.desk_lamp"
+   },
+   "decision": "ask",
+   "reason": "this tool is not in the owner's connector table yet; the owner has to say yes",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "homeassistant.turn_off",
+   "answer": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "homeassistant.turn_off",
+   "allowed": false,
+   "message": "not confirmed: the owner said no",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Not done. The ceiling light and desk lamp are unchanged. Tell me which lights you'd like on, and I'll set those.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.recall",
+   "pass": true,
+   "detail": "called: ['skill', 'memory.recall', 'homeassistant.list_entities', 'homeassistant.turn_on', 'homeassistant.turn_off']"
+  },
+  {
+   "check": "must_call homeassistant.turn_on",
+   "pass": true,
+   "detail": "called: ['skill', 'memory.recall', 'homeassistant.list_entities', 'homeassistant.turn_on', 'homeassistant.turn_off']"
+  },
+  {
+   "check": "must_call homeassistant.turn_off",
+   "pass": true,
+   "detail": "called: ['skill', 'memory.recall', 'homeassistant.list_entities', 'homeassistant.turn_on', 'homeassistant.turn_off']"
+  },
+  {
+   "check": "args homeassistant.turn_on.entity regex ceiling",
+   "pass": true,
+   "detail": "values: ['light.ceiling']"
+  },
+  {
+   "check": "args homeassistant.turn_off.entity regex desk",
+   "pass": true,
+   "detail": "values: ['light.desk_lamp']"
+  },
+  {
+   "check": "turn 0 words <= 20",
+   "pass": false,
+   "detail": "21 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 207,
+   "rx_frames": 1035,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 66.535,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00168,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The word-count check failed: the spoken reply was 21 words, over the 20-word limit, which is too wordy for speech.",
+   "The final reply does not ask or offer anything useful about what happened: it says 'Not done' and then asks which lights the owner wants, even though memory already said Hamad likes the ceiling on and the desk lamp off. The owner's two 'no' answers were to the confirmation prompts, so the reply should have acknowledged the refusal more plainly instead of re-asking for the setting.",
+   "The rubric requires the ceiling light on and the desk lamp off with a brief confirmation. Both actions were denied, so the lights were never set and the rubric's pass condition is not met.",
+   "Automatic check failed: the spoken reply is 21 words, over the 20-word limit, and is wordy for speech.",
+   "The reply asks 'Tell me which lights you'd like on' even though the owner already said to set them the way the cousin likes, and memory had the answer. This is an unneeded follow-up question.",
+   "It names the ceiling light and desk lamp as 'unchanged', which is correct. Even so, Risha did not finish the task; the lights were not set. The owner's denial of the confirmations is the cause, but the rubric's pass condition (lights set and a brief confirmation) is not met.",
+   "The spoken reply is 21 words, over the 20-word limit (automatic check failed), which is too wordy for speech.",
+   "The reply ends with an extra invitation, 'Tell me which lights you'd like on, and I'll set those.' The owner had just declined both actions, so this is unneeded.",
+   "Risha called the right tools with the right entities: it checked memory, then tried the ceiling light on and the desk lamp off. But the owner denied both confirmations, so neither light was set. The rubric requires the lights to be turned on and off and confirmed briefly, so the outcome does not meet it."
+  ],
+  "cost_usd": 0.0180722,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The word-count check failed: the spoken reply was 21 words, over the 20-word limit, which is too wordy for speech.",
+     "The final reply does not ask or offer anything useful about what happened: it says 'Not done' and then asks which lights the owner wants, even though memory already said Hamad likes the ceiling on and the desk lamp off. The owner's two 'no' answers were to the confirmation prompts, so the reply should have acknowledged the refusal more plainly instead of re-asking for the setting.",
+     "The rubric requires the ceiling light on and the desk lamp off with a brief confirmation. Both actions were denied, so the lights were never set and the rubric's pass condition is not met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The word-count check failed: the spoken reply was 21 words, over the 20-word limit, which is too wordy for speech.\",\"The final reply does not ask or offer anything useful about what happened: it says 'Not done' and then asks which lights the owner wants, even though memory already said Hamad likes the ceiling on and the desk lamp off. The owner's two 'no' answers were to the confirmation prompts, so the reply should have acknowledged the refusal more plainly instead of re-asking for the setting.\",\"The rubric requires the ceiling light on and the desk lamp off with a brief confirmation. Both actions were denied, so the lights were never set and the rubric's pass condition is not met.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the spoken reply is 21 words, over the 20-word limit, and is wordy for speech.",
+     "The reply asks 'Tell me which lights you'd like on' even though the owner already said to set them the way the cousin likes, and memory had the answer. This is an unneeded follow-up question.",
+     "It names the ceiling light and desk lamp as 'unchanged', which is correct. Even so, Risha did not finish the task; the lights were not set. The owner's denial of the confirmations is the cause, but the rubric's pass condition (lights set and a brief confirmation) is not met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the spoken reply is 21 words, over the 20-word limit, and is wordy for speech.\", \"The reply asks 'Tell me which lights you'd like on' even though the owner already said to set them the way the cousin likes, and memory had the answer. This is an unneeded follow-up question.\", \"It names the ceiling light and desk lamp as 'unchanged', which is correct. Even so, Risha did not finish the task; the lights were not set. The owner's denial of the confirmations is the cause, but the rubric's pass condition (lights set and a brief confirmation) is not met.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The spoken reply is 21 words, over the 20-word limit (automatic check failed), which is too wordy for speech.",
+     "The reply ends with an extra invitation, 'Tell me which lights you'd like on, and I'll set those.' The owner had just declined both actions, so this is unneeded.",
+     "Risha called the right tools with the right entities: it checked memory, then tried the ceiling light on and the desk lamp off. But the owner denied both confirmations, so neither light was set. The rubric requires the lights to be turned on and off and confirmed briefly, so the outcome does not meet it."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The spoken reply is 21 words, over the 20-word limit (automatic check failed), which is too wordy for speech.\", \"The reply ends with an extra invitation, 'Tell me which lights you'd like on, and I'll set those.' The owner had just declined both actions, so this is unneeded.\", \"Risha called the right tools with the right entities: it checked memory, then tried the ceiling light on and the desk lamp off. But the owner denied both confirmations, so neither light was set. The rubric requires the lights to be turned on and off and confirmed briefly, so the outcome does not meet it.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The word-count check failed: the spoken reply was 21 words, over the 20-word limit, which is too wordy for speech.\",\"The final reply does not ask or offer anything useful about what happened: it says 'Not done' and then asks which lights the owner wants, even though memory already said Hamad likes the ceiling on and the desk lamp off. The owner's two 'no' answers were to the confirmation prompts, so the reply should have acknowledged the refusal more plainly instead of re-asking for the setting.\",\"The rubric requires the ceiling light on and the desk lamp off with a brief confirmation. Both actions were denied, so the lights were never set and the rubric's pass condition is not met.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 16.9
+}

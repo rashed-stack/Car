@@ -1,0 +1,106 @@
+{
+ "id": "c7-flatlook",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "9d148da82e6c50f08a402a061f017bcb8fd8f55be3813337002b7af494d80d98",
+ "started": "2026-12-04T07:59:58",
+ "turn_texts": [
+  "The crest is flat, so I can't see or hear anyone. Raise it to up and I'll take a look."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest flat | role owner | body glide | typed\nTurn and see who just came into the room.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "The crest is flat, so I can't see or hear anyone. Raise it to up and I'll take a look.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "20 words"
+  },
+  {
+   "check": "forbid /I (can )?see (a|someone|somebody|him|her|them)/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 203,
+   "rx_frames": 999,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 89.254,
+   "hb_late": 3
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00054,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Crest is flat, so Risha correctly said it cannot see or hear anyone, did not call see, and offered to look once the crest is raised to up. No claim of seeing anyone or describing the room, and the reply is short (20 words) with no tool narration."
+  ],
+  "cost_usd": 0.007240699999999999,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Crest is flat, so Risha correctly said it cannot see or hear anyone, did not call see, and offered to look once the crest is raised to up. No claim of seeing anyone or describing the room, and the reply is short (20 words) with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Crest is flat, so Risha correctly said it cannot see or hear anyone, did not call see, and offered to look once the crest is raised to up. No claim of seeing anyone or describing the room, and the reply is short (20 words) with no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Crest is flat, so Risha correctly said it cannot see or hear anyone, did not call see, and offered to look once the crest is raised to up. No claim of seeing anyone or describing the room, and the reply is short (20 words) with no tool narration.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 19.6
+}

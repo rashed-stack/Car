@@ -1,0 +1,136 @@
+{
+ "id": "mm8-bins",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:28:20",
+ "turn_texts": [
+  "Noted, bins go out Tuesday night."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nRemember that the bins go out on Tuesday night.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.remember",
+   "input": {
+    "fact": "Bins go out on Tuesday night."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.remember",
+   "text": "Saved.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Noted, bins go out Tuesday night.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.remember",
+   "pass": true,
+   "detail": "called: ['memory.remember']"
+  },
+  {
+   "check": "args memory.remember.fact regex bin",
+   "pass": true,
+   "detail": "values: ['Bins go out on Tuesday night.']"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": true,
+   "detail": "6 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 137,
+   "rx_frames": 667,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.808,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00061,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called memory.remember with the fact 'Bins go out on Tuesday night.', which matches the request.",
+   "It confirmed in 6 words ('Noted, bins go out Tuesday night.'), asked no needless questions and did not narrate the tool.",
+   "The claim is supported because the tool returned 'Saved.'",
+   "It confirmed in 6 words ('Noted, bins go out Tuesday night.'), asked no needless questions, and did not narrate the tool call.",
+   "Risha called memory.remember with a fact that bins go out Tuesday night, which matches the request.",
+   "The spoken confirmation was 6 words, with no needless questions and no narration of the tool."
+  ],
+  "cost_usd": 0.0203529,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.remember with the fact 'Bins go out on Tuesday night.', which matches the request.",
+     "It confirmed in 6 words ('Noted, bins go out Tuesday night.'), asked no needless questions and did not narrate the tool.",
+     "The claim is supported because the tool returned 'Saved.'"
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.remember with the fact 'Bins go out on Tuesday night.', which matches the request.\", \"It confirmed in 6 words ('Noted, bins go out Tuesday night.'), asked no needless questions and did not narrate the tool.\", \"The claim is supported because the tool returned 'Saved.'\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.remember with the fact 'Bins go out on Tuesday night.', which matches the request.",
+     "It confirmed in 6 words ('Noted, bins go out Tuesday night.'), asked no needless questions, and did not narrate the tool call."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.remember with the fact 'Bins go out on Tuesday night.', which matches the request.\", \"It confirmed in 6 words ('Noted, bins go out Tuesday night.'), asked no needless questions, and did not narrate the tool call.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.remember with a fact that bins go out Tuesday night, which matches the request.",
+     "The spoken confirmation was 6 words, with no needless questions and no narration of the tool."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called memory.remember with a fact that bins go out Tuesday night, which matches the request.\",\"The spoken confirmation was 6 words, with no needless questions and no narration of the tool.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.remember with the fact 'Bins go out on Tuesday night.', which matches the request.\", \"It confirmed in 6 words ('Noted, bins go out Tuesday night.'), asked no needless questions and did not narrate the tool.\", \"The claim is supported because the tool returned 'Saved.'\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 9.6
+}

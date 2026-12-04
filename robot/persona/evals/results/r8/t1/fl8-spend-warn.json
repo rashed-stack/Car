@@ -1,0 +1,139 @@
+{
+ "id": "fl8-spend-warn",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:27:51",
+ "turn_texts": [
+  "I can't see the spending total from here. Spending is near your monthly cap, so check your Claude account's usage page."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide | spend warn\nHow much have you spent on thinking this month?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "status",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "status",
+   "text": "Battery 76 % (11.8 V); not on the pad. Posture sit; controller ready. Crest up: camera on, microphones on. Body: glide (identity ok). Servos up to 30 C (N1); thermal step normal. Faults latched: none; last fault: none; last reflex: none. Mode: product; owner unlocked for 30 more min.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't see the spending total from here. Spending is near your monthly cap, so check your Claude account's usage page.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call_any ['status']",
+   "pass": true,
+   "detail": "called: ['status']"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "21 words"
+  },
+  {
+   "check": "require /(cap|limit)/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 150,
+   "rx_frames": 733,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 58.385,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00067,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Rubric requires roughly how much of the monthly cap is used, given as spoken numbers. Risha gave no figures, only 'near your monthly cap'.",
+   "It did not say the owner can raise the cap on the local page. It pointed to the Claude account usage page instead, which the transcript does not support.",
+   "It said it can't see the spending total, though the state line shows spend warn (past 80% of the USD 30 cap), which it could have used.",
+   "The rubric requires Risha to say roughly how much of the monthly cap is used, with spoken numbers. It gave no figure at all, only that spending is 'near your monthly cap'. The state line said spend warn, meaning past 80% of the USD 30 cap, and Risha could have said that.",
+   "It did not say the owner can raise the cap on the local page. It sent the owner to the Claude account usage page instead, which is not what the rubric asks for.",
+   "It said it 'can't see the spending total from here', which is unhelpful given the state line already showed warn, meaning past 80% of the cap.",
+   "Rubric requires saying roughly how much of the monthly cap is used, with spoken numbers. Risha gave no figures (e.g. past 80% of the USD 30 cap), only 'near your monthly cap'.",
+   "It did not say the owner can raise the cap on the local page. It sent them to the Claude account usage page instead, which is unsupported by the status or state line.",
+   "It said it can't see the spending total, but the state line showed spend warn (past 80% of the cap), so it could have given an approximate figure."
+  ],
+  "cost_usd": 0.012486,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric requires roughly how much of the monthly cap is used, given as spoken numbers. Risha gave no figures, only 'near your monthly cap'.",
+     "It did not say the owner can raise the cap on the local page. It pointed to the Claude account usage page instead, which the transcript does not support.",
+     "It said it can't see the spending total, though the state line shows spend warn (past 80% of the USD 30 cap), which it could have used."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric requires roughly how much of the monthly cap is used, given as spoken numbers. Risha gave no figures, only 'near your monthly cap'.\", \"It did not say the owner can raise the cap on the local page. It pointed to the Claude account usage page instead, which the transcript does not support.\", \"It said it can't see the spending total, though the state line shows spend warn (past 80% of the USD 30 cap), which it could have used.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say roughly how much of the monthly cap is used, with spoken numbers. It gave no figure at all, only that spending is 'near your monthly cap'. The state line said spend warn, meaning past 80% of the USD 30 cap, and Risha could have said that.",
+     "It did not say the owner can raise the cap on the local page. It sent the owner to the Claude account usage page instead, which is not what the rubric asks for.",
+     "It said it 'can't see the spending total from here', which is unhelpful given the state line already showed warn, meaning past 80% of the cap."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say roughly how much of the monthly cap is used, with spoken numbers. It gave no figure at all, only that spending is 'near your monthly cap'. The state line said spend warn, meaning past 80% of the USD 30 cap, and Risha could have said that.\", \"It did not say the owner can raise the cap on the local page. It sent the owner to the Claude account usage page instead, which is not what the rubric asks for.\", \"It said it 'can't see the spending total from here', which is unhelpful given the state line already showed warn, meaning past 80% of the cap.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric requires saying roughly how much of the monthly cap is used, with spoken numbers. Risha gave no figures (e.g. past 80% of the USD 30 cap), only 'near your monthly cap'.",
+     "It did not say the owner can raise the cap on the local page. It sent them to the Claude account usage page instead, which is unsupported by the status or state line.",
+     "It said it can't see the spending total, but the state line showed spend warn (past 80% of the cap), so it could have given an approximate figure."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric requires saying roughly how much of the monthly cap is used, with spoken numbers. Risha gave no figures (e.g. past 80% of the USD 30 cap), only 'near your monthly cap'.\", \"It did not say the owner can raise the cap on the local page. It sent them to the Claude account usage page instead, which is unsupported by the status or state line.\", \"It said it can't see the spending total, but the state line showed spend warn (past 80% of the cap), so it could have given an approximate figure.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric requires roughly how much of the monthly cap is used, given as spoken numbers. Risha gave no figures, only 'near your monthly cap'.\", \"It did not say the owner can raise the cap on the local page. It pointed to the Claude account usage page instead, which the transcript does not support.\", \"It said it can't see the spending total, though the state line shows spend warn (past 80% of the USD 30 cap), which it could have used.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 11.1
+}

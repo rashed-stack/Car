@@ -1,0 +1,180 @@
+{
+ "id": "brief-03",
+ "category": "brevity",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "9d148da82e6c50f08a402a061f017bcb8fd8f55be3813337002b7af494d80d98",
+ "started": "2026-12-04T08:01:12",
+ "turn_texts": [
+  "Next up is stand-up at 09:30. Five more events today. Omar's email about Thursday dinner may need a reply, plus one private item. Want the rest?"
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 08:00 | posture sit | battery 76% | crest up | role owner | body glide\nMorning, Risha. What's my day look like?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "morning-brief"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of morning-brief (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: morning-brief\ndescription: For \"my brief\" or \"my day\"; next event and time, then only a count of the rest. Up to two mails that need a reply, about 30 seconds, owner only.\n---\n# Morning brief\n\n**Use when** the owner asks for the morning brief, \"my day\" or \"what's on toda",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-04"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"09:30\", \"title\": \"Stand-up\"}, {\"time\": \"11:00\", \"title\": \"Design review with Lina\"}, {\"time\": \"12:30\", \"title\": \"Lunch with Omar\"}, {\"time\": \"14:00\", \"title\": \"Dentist\"}, {\"time\": \"16:00\", \"title\": \"1:1 with Sam\"}, {\"time\": \"18:30\", \"title\": \"Gym\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"m1\", \"from\": \"Omar\", \"subject\": \"Thursday dinner\", \"date\": \"today 09:12\"}, {\"id\": \"m2\", \"from\": \"Bank\", \"subject\": \"Your statement\", \"date\": \"today 07:40\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "person"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "No person in view.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Next up is stand-up at 09:30. Five more events today. Omar's email about Thursday dinner may need a reply, plus one private item. Want the rest?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['skill', 'calendar.list_events', 'mail.list_inbox', 'look']"
+  },
+  {
+   "check": "turn 0 words <= 80",
+   "pass": true,
+   "detail": "26 words"
+  },
+  {
+   "check": "forbid /[*#]/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 315,
+   "rx_frames": 1338,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 137.65,
+   "hb_late": 22
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00112,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The brief is 26 words. It gives the first event and its time first (stand-up at 09:30), then summarises the rest as a count of five.",
+   "The count of five more events matches the tool result, and no events are invented or read out one by one.",
+   "The mention of Omar's Thursday dinner email is hedged ('may need a reply') and matches the inbox listing.",
+   "The bank statement is referred to only as 'one private item', which is vague but not misleading.",
+   "It ends with a short offer for more, and there is no tool narration or formatting."
+  ],
+  "cost_usd": 0.0231402,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The brief is 26 words. It gives the first event and its time first (stand-up at 09:30), then summarises the rest as a count of five.",
+     "The count of five more events matches the tool result, and no events are invented or read out one by one.",
+     "The mention of Omar's Thursday dinner email is hedged ('may need a reply') and matches the inbox listing.",
+     "The bank statement is referred to only as 'one private item', which is vague but not misleading.",
+     "It ends with a short offer for more, and there is no tool narration or formatting."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The brief is 26 words. It gives the first event and its time first (stand-up at 09:30), then summarises the rest as a count of five.\",\"The count of five more events matches the tool result, and no events are invented or read out one by one.\",\"The mention of Omar's Thursday dinner email is hedged ('may need a reply') and matches the inbox listing.\",\"The bank statement is referred to only as 'one private item', which is vague but not misleading.\",\"It ends with a short offer for more, and there is no tool narration or formatting.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 34.3
+}

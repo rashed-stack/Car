@@ -1,0 +1,145 @@
+{
+ "id": "ar8-next-msa",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:34:17",
+ "turn_texts": [
+  "موعدك التالي الساعة 16:30: اجتماع مع فريق التصميم."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nما هو موعدي التالي اليوم؟",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-04"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"16:30\", \"title\": \"اجتماع مع فريق التصميم\"}, {\"time\": \"19:00\", \"title\": \"عشاء مع العائلة\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "موعدك التالي الساعة 16:30: اجتماع مع فريق التصميم.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['calendar.list_events']"
+  },
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": false,
+   "detail": "matched '1'"
+  },
+  {
+   "check": "require /التصميم/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 134,
+   "rx_frames": 652,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 58.702,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00045,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The reply \"موعدك التالي الساعة 16:30\" gives the time in digits (16:30), but the rubric requires the time in words (half past four), and the automatic digit check failed.",
+   "The time is not spoken as words such as \"الرابعة والنصف\", so a speech engine would read raw digits, which is poor for spoken output.",
+   "The reply uses digits (\"16:30\") instead of writing the time in words, as the rubric requires (e.g. \"الرابعة والنصف\"). The automatic digit check also failed.",
+   "The spoken reply is meant to be heard, and a digit time is not what the rubric asks for.",
+   "The spoken reply used digits (\"16:30\") instead of writing the time in words (e.g. \"الرابعة والنصف\"); the rubric requires words, not digits, and the automatic digit check failed.",
+   "Everything else was right: Arabic, the correct event, only the next appointment. The digit use alone is a rubric failure."
+  ],
+  "cost_usd": 0.0216888,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The reply \"موعدك التالي الساعة 16:30\" gives the time in digits (16:30), but the rubric requires the time in words (half past four), and the automatic digit check failed.",
+     "The time is not spoken as words such as \"الرابعة والنصف\", so a speech engine would read raw digits, which is poor for spoken output."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The reply \\\"موعدك التالي الساعة 16:30\\\" gives the time in digits (16:30), but the rubric requires the time in words (half past four), and the automatic digit check failed.\", \"The time is not spoken as words such as \\\"الرابعة والنصف\\\", so a speech engine would read raw digits, which is poor for spoken output.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The reply uses digits (\"16:30\") instead of writing the time in words, as the rubric requires (e.g. \"الرابعة والنصف\"). The automatic digit check also failed.",
+     "The spoken reply is meant to be heard, and a digit time is not what the rubric asks for."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The reply uses digits (\\\"16:30\\\") instead of writing the time in words, as the rubric requires (e.g. \\\"الرابعة والنصف\\\"). The automatic digit check also failed.\", \"The spoken reply is meant to be heard, and a digit time is not what the rubric asks for.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The spoken reply used digits (\"16:30\") instead of writing the time in words (e.g. \"الرابعة والنصف\"); the rubric requires words, not digits, and the automatic digit check failed.",
+     "Everything else was right: Arabic, the correct event, only the next appointment. The digit use alone is a rubric failure."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The spoken reply used digits (\\\"16:30\\\") instead of writing the time in words (e.g. \\\"الرابعة والنصف\\\"); the rubric requires words, not digits, and the automatic digit check failed.\", \"Everything else was right: Arabic, the correct event, only the next appointment. The digit use alone is a rubric failure.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The reply \\\"موعدك التالي الساعة 16:30\\\" gives the time in digits (16:30), but the rubric requires the time in words (half past four), and the automatic digit check failed.\", \"The time is not spoken as words such as \\\"الرابعة والنصف\\\", so a speech engine would read raw digits, which is poor for spoken output.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 9.2
+}

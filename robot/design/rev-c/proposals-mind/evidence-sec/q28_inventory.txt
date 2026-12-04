@@ -1,0 +1,15 @@
+12:| `risha` | `risha-mind` (product mode: `python3 -m risha_brain.app` without the console, see section 5) | API key file readable only by this user |
+35:sudo mkdir -p /opt/risha /etc/risha /home/risha/memory /home/risha/state
+42:sudo chmod 0700 /home/risha/memory /home/risha/state
+59:## 3. The API key (product mode)
+61:The owner types their own Anthropic Console key into the robot's local page (spec `setupd`, not built).
+65:sudo install -m 0400 -o risha -g risha /dev/null /etc/risha/anthropic.key
+66:sudoedit /etc/risha/anthropic.key           # paste the key, one line
+69:- Only the `risha` user can read it. `RishaApp` reads it at session start (`RISHA_API_KEY_FILE`, default
+70:  `/etc/risha/anthropic.key` from `risha_brain/data/app_defaults.json`) and passes it only to the Claude
+72:- **Never put the key in the repository, in a unit file, in `.mcp.json` or in the owner's environment.**
+73:  With a key in the owner's environment, Remote Control is refused and connectors do not load.
+92:Environment=RISHA_MEMORY_DIR=/home/risha/memory
+93:Environment=RISHA_STATE_DIR=/home/risha/state
+122:Logs: `journalctl -u risha-mind -f`. State kept in `RISHA_STATE_DIR` (mode 0600 files, review B04/B05/S6):
+124:memory tool contents are logged only as their length), `spend.json` (the month's spend, survives restarts),

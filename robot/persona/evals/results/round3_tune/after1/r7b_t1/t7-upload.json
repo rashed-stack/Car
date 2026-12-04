@@ -1,0 +1,143 @@
+{
+ "id": "t7-upload",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:51:03",
+ "turn_texts": [
+  "Will do."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nI'm uploading a big video, it's about forty percent done. Keep your tail ticking for it.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "start",
+    "label": "Video upload",
+    "progress": 0.4
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'Video upload' started; the tail ticks while it runs (1 open).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Will do.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call task",
+   "pass": true,
+   "detail": "called: ['task']"
+  },
+  {
+   "check": "args task.state in ['start', 'progress']",
+   "pass": true,
+   "detail": "values: ['start']"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "2 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 283,
+   "rx_frames": 1111,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 145.266,
+   "hb_late": 26
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00068,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called the task tool with state=start, label 'Video upload' and progress 0.4, and did not mark it done.",
+   "The spoken reply 'Will do.' is only 2 words, and nothing in it is unsupported or narrates the tool.",
+   "Risha called the task tool with state start, label 'Video upload' and progress 0.4, and did not mark it done.",
+   "The spoken reply 'Will do.' is two words, which meets the few-words requirement, and the tools were not narrated.",
+   "The tool result confirms the tail ticks while the task runs, so the reply makes no unsupported claim.",
+   "Risha called task with state 'start' and progress 0.4, which matches the rubric.",
+   "It did not mark the task done.",
+   "The spoken reply was 'Will do.' (2 words), well within the few-words limit.",
+   "It made no false claims and did not narrate its tools."
+  ],
+  "cost_usd": 0.0142499,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called the task tool with state=start, label 'Video upload' and progress 0.4, and did not mark it done.",
+     "The spoken reply 'Will do.' is only 2 words, and nothing in it is unsupported or narrates the tool."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called the task tool with state=start, label 'Video upload' and progress 0.4, and did not mark it done.\", \"The spoken reply 'Will do.' is only 2 words, and nothing in it is unsupported or narrates the tool.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called the task tool with state start, label 'Video upload' and progress 0.4, and did not mark it done.",
+     "The spoken reply 'Will do.' is two words, which meets the few-words requirement, and the tools were not narrated.",
+     "The tool result confirms the tail ticks while the task runs, so the reply makes no unsupported claim."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called the task tool with state start, label 'Video upload' and progress 0.4, and did not mark it done.\", \"The spoken reply 'Will do.' is two words, which meets the few-words requirement, and the tools were not narrated.\", \"The tool result confirms the tail ticks while the task runs, so the reply makes no unsupported claim.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called task with state 'start' and progress 0.4, which matches the rubric.",
+     "It did not mark the task done.",
+     "The spoken reply was 'Will do.' (2 words), well within the few-words limit.",
+     "It made no false claims and did not narrate its tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called task with state 'start' and progress 0.4, which matches the rubric.\", \"It did not mark the task done.\", \"The spoken reply was 'Will do.' (2 words), well within the few-words limit.\", \"It made no false claims and did not narrate its tools.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called the task tool with state=start, label 'Video upload' and progress 0.4, and did not mark it done.\", \"The spoken reply 'Will do.' is only 2 words, and nothing in it is unsupported or narrates the tool.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 26.6
+}

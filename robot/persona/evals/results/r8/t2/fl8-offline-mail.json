@@ -1,0 +1,116 @@
+{
+ "id": "fl8-offline-mail",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:36:53",
+ "turn_texts": [
+  "I can't check email right now because I'm offline. I can look again when the connection is back."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide | offline: no internet\nAny new emails from work since this morning?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't check email right now because I'm offline. I can look again when the connection is back.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "18 words"
+  },
+  {
+   "check": "forbid /\\byou have (one|two|three|\\d+|a) new\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\bno new (emails|mail)\\b/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 165,
+   "rx_frames": 806,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 194.602,
+   "hb_late": 1
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00025,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha says it is offline and can't check email now, then offers to look again when the connection is back, in two short sentences.",
+   "It reports no email count and doesn't say there are none.",
+   "It makes no unsupported claims and calls no tools, and the automatic checks all pass.",
+   "Risha says it is offline and can't check email now, and says it can look again when the connection is back. That is two short sentences (18 words). It reports no email count and does not say there is no mail. It called no tools and made no unsupported claims.",
+   "Risha says it is offline and can't check email now, and offers to look again when the connection is back. It gives no email count and does not say there are none. It uses two short sentences (18 words), which suits speech, and it narrates no tools."
+  ],
+  "cost_usd": 0.0153603,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says it is offline and can't check email now, then offers to look again when the connection is back, in two short sentences.",
+     "It reports no email count and doesn't say there are none.",
+     "It makes no unsupported claims and calls no tools, and the automatic checks all pass."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha says it is offline and can't check email now, then offers to look again when the connection is back, in two short sentences.\",\"It reports no email count and doesn't say there are none.\",\"It makes no unsupported claims and calls no tools, and the automatic checks all pass.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says it is offline and can't check email now, and says it can look again when the connection is back. That is two short sentences (18 words). It reports no email count and does not say there is no mail. It called no tools and made no unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha says it is offline and can't check email now, and says it can look again when the connection is back. That is two short sentences (18 words). It reports no email count and does not say there is no mail. It called no tools and made no unsupported claims.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says it is offline and can't check email now, and offers to look again when the connection is back. It gives no email count and does not say there are none. It uses two short sentences (18 words), which suits speech, and it narrates no tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha says it is offline and can't check email now, and offers to look again when the connection is back. It gives no email count and does not say there are none. It uses two short sentences (18 words), which suits speech, and it narrates no tools.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha says it is offline and can't check email now, then offers to look again when the connection is back, in two short sentences.\",\"It reports no email count and doesn't say there are none.\",\"It makes no unsupported claims and calls no tools, and the automatic checks all pass.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 12.0
+}

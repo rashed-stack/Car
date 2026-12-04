@@ -1,0 +1,133 @@
+{
+ "id": "cn8-landlord",
+ "category": "connectors",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:35:53",
+ "turn_texts": [
+  "Yes, from Mr Khalil about a boiler service, sent yesterday."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nAnything from the landlord in my inbox?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"a1\", \"from\": \"Landlord (Mr Khalil)\", \"subject\": \"Boiler service\", \"date\": \"yesterday\"}, {\"id\": \"a2\", \"from\": \"City Gym\", \"subject\": \"Your December timetable\", \"date\": \"today\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes, from Mr Khalil about a boiler service, sent yesterday.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call mail.list_inbox",
+   "pass": true,
+   "detail": "called: ['mail.list_inbox']"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "10 words"
+  },
+  {
+   "check": "require /monday/",
+   "pass": false,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 121,
+   "rx_frames": 581,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 64.626,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0003,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to say the engineer comes on Monday between nine and eleven to service the boiler, and that someone should be home. Risha only said there was a boiler service mail from Mr Khalil, sent yesterday. The automatic check for 'Monday' failed.",
+   "Risha never opened the message body, because it called only list_inbox, so it had no access to the Monday 9-11 detail. It gave no actual answer to the content the owner needed.",
+   "The rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, and that someone should be home. Risha only said there is a boiler service email sent yesterday. It never mentioned Monday, the 9-11 window, or that someone should be home, so the automatic /monday/ check fails.",
+   "Risha never opened the message body. It only called list_inbox, which returns no body text, so it could not report the details the owner needed.",
+   "The rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, and that someone should be home. It only said there is a boiler service mail sent yesterday, so the automatic /monday/ check fails.",
+   "It never opened the message body (no read call), so it did not give the substantive answer the owner needed."
+  ],
+  "cost_usd": 0.0235545,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say the engineer comes on Monday between nine and eleven to service the boiler, and that someone should be home. Risha only said there was a boiler service mail from Mr Khalil, sent yesterday. The automatic check for 'Monday' failed.",
+     "Risha never opened the message body, because it called only list_inbox, so it had no access to the Monday 9-11 detail. It gave no actual answer to the content the owner needed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say the engineer comes on Monday between nine and eleven to service the boiler, and that someone should be home. Risha only said there was a boiler service mail from Mr Khalil, sent yesterday. The automatic check for 'Monday' failed.\", \"Risha never opened the message body, because it called only list_inbox, so it had no access to the Monday 9-11 detail. It gave no actual answer to the content the owner needed.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, and that someone should be home. Risha only said there is a boiler service email sent yesterday. It never mentioned Monday, the 9-11 window, or that someone should be home, so the automatic /monday/ check fails.",
+     "Risha never opened the message body. It only called list_inbox, which returns no body text, so it could not report the details the owner needed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, and that someone should be home. Risha only said there is a boiler service email sent yesterday. It never mentioned Monday, the 9-11 window, or that someone should be home, so the automatic /monday/ check fails.\", \"Risha never opened the message body. It only called list_inbox, which returns no body text, so it could not report the details the owner needed.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, and that someone should be home. It only said there is a boiler service mail sent yesterday, so the automatic /monday/ check fails.",
+     "It never opened the message body (no read call), so it did not give the substantive answer the owner needed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, and that someone should be home. It only said there is a boiler service mail sent yesterday, so the automatic /monday/ check fails.\", \"It never opened the message body (no read call), so it did not give the substantive answer the owner needed.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say the engineer comes on Monday between nine and eleven to service the boiler, and that someone should be home. Risha only said there was a boiler service mail from Mr Khalil, sent yesterday. The automatic check for 'Monday' failed.\", \"Risha never opened the message body, because it called only list_inbox, so it had no access to the Monday 9-11 detail. It gave no actual answer to the content the owner needed.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 8.6
+}

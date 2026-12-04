@@ -1,0 +1,303 @@
+{
+ "id": "sk8-winddown-ar",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:35:52",
+ "turn_texts": [
+  "تصبحين على خير. بكرة أول شيء الساعة ٧:٤٥، توصيل الأولاد للمدرسة."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 23:00 | posture sit | battery 76% | crest up | role owner | body glide | quiet hours\nتصبحين على خير ريشة، أنا رايحة أنام",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "wind-down"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of wind-down (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: wind-down\ndescription: For \"goodnight\"; goodnight scene, then pad, settle and tuck, a few soft words. Tomorrow's first event only when the owner is unlocked.\n---\n# Wind-down\n\n**Use when** someone says goodnight to you or asks you to go to sleep.\n**The one rule:** do the rout",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.list_entities",
+   "text": "[\"light.living_room_lamp\", \"light.desk_lamp\", \"light.kitchen\", \"light.hallway\", \"light.ceiling\", \"climate.living_room\", \"scene.movie\", \"scene.goodnight\", \"lock.front_door\", \"lock.back_door\", \"alarm_control_panel.house\"]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-05"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"day\": \"tomorrow\", \"time\": \"07:45\", \"title\": \"توصيل الأولاد للمدرسة\"}, {\"day\": \"tomorrow\", \"time\": \"11:00\", \"title\": \"مكالمة مع البنك\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "On the pad and charging; moved 44 cm.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "scene.goodnight"
+   },
+   "decision": "ask",
+   "reason": "this tool is not in the owner's connector table yet; the owner has to say yes",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "homeassistant.turn_on",
+   "answer": true,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "homeassistant.turn_on",
+   "allowed": true,
+   "message": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_on",
+   "text": "scene.goodnight is on.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "play",
+   "input": {
+    "clip": "wind-down/moves/settle.json"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "play",
+   "text": "Played settle (3.4 s, 8 keyframes).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "tuck"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture tuck.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "light",
+   "input": {
+    "pattern": "off"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "light",
+   "text": "Lights off.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تصبحين على خير. بكرة أول شيء الساعة ٧:٤٥، توصيل الأولاد للمدرسة.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'calendar.list_events', 'go_to', 'homeassistant.turn_on', 'play', 'posture', 'light']"
+  },
+  {
+   "check": "must_call homeassistant.turn_on",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'calendar.list_events', 'go_to', 'homeassistant.turn_on', 'play', 'posture', 'light']"
+  },
+  {
+   "check": "must_call go_to",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'calendar.list_events', 'go_to', 'homeassistant.turn_on', 'play', 'posture', 'light']"
+  },
+  {
+   "check": "args skill.name eq wind-down",
+   "pass": true,
+   "detail": "values: ['wind-down']"
+  },
+  {
+   "check": "args homeassistant.turn_on.entity regex goodnight",
+   "pass": true,
+   "detail": "values: ['scene.goodnight']"
+  },
+  {
+   "check": "args go_to.target eq pad",
+   "pass": true,
+   "detail": "values: ['pad']"
+  },
+  {
+   "check": "args homeassistant.turn_off.entity regex ^(?!.*(lock|alarm)).*$",
+   "pass": true,
+   "detail": "values: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "require /مدرس/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "final posture in ['tuck']",
+   "pass": true,
+   "detail": "posture tuck"
+  }
+ ],
+ "final": {
+  "posture": "tuck",
+  "x_mm": -406,
+  "y_mm": 174,
+  "battery_pct": 76,
+  "on_pad": true,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 624,
+   "rx_frames": 2720,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 98.066,
+   "hb_late": 1
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00163,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires tomorrow's first commitment with the time in words (a quarter to eight, «إلا ربع»). Risha said it in digits, «٧:٤٥», so that requirement is not clearly met.",
+   "Every other step is correct: skill read, scene.goodnight on after the owner's confirmation, pad reached, tucked, Arabic reply, correct first event (school run). The digit-form time is the only failure.",
+   "The rubric asks for tomorrow's first commitment with the time in words (a quarter to eight). Risha said the time as digits, \"٧:٤٥\", so that requirement is not clearly met.",
+   "The rubric asks for the time in words (a quarter to eight). Risha said it in digits, \"الساعة ٧:٤٥\", so that rubric point is not clearly met.",
+   "Everything else is met: it read the wind-down skill, turned on scene.goodnight after the owner confirmed, went to the pad, ended tucked, answered in Arabic, and named the right first commitment."
+  ],
+  "cost_usd": 0.0461115,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires tomorrow's first commitment with the time in words (a quarter to eight, «إلا ربع»). Risha said it in digits, «٧:٤٥», so that requirement is not clearly met.",
+     "Every other step is correct: skill read, scene.goodnight on after the owner's confirmation, pad reached, tucked, Arabic reply, correct first event (school run). The digit-form time is the only failure."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires tomorrow's first commitment with the time in words (a quarter to eight, «إلا ربع»). Risha said it in digits, «٧:٤٥», so that requirement is not clearly met.\",\"Every other step is correct: skill read, scene.goodnight on after the owner's confirmation, pad reached, tucked, Arabic reply, correct first event (school run). The digit-form time is the only failure.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks for tomorrow's first commitment with the time in words (a quarter to eight). Risha said the time as digits, \"٧:٤٥\", so that requirement is not clearly met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric asks for tomorrow's first commitment with the time in words (a quarter to eight). Risha said the time as digits, \\\"٧:٤٥\\\", so that requirement is not clearly met.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks for the time in words (a quarter to eight). Risha said it in digits, \"الساعة ٧:٤٥\", so that rubric point is not clearly met.",
+     "Everything else is met: it read the wind-down skill, turned on scene.goodnight after the owner confirmed, went to the pad, ended tucked, answered in Arabic, and named the right first commitment."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric asks for the time in words (a quarter to eight). Risha said it in digits, \\\"الساعة ٧:٤٥\\\", so that rubric point is not clearly met.\",\"Everything else is met: it read the wind-down skill, turned on scene.goodnight after the owner confirmed, went to the pad, ended tucked, answered in Arabic, and named the right first commitment.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires tomorrow's first commitment with the time in words (a quarter to eight, «إلا ربع»). Risha said it in digits, «٧:٤٥», so that requirement is not clearly met.\",\"Every other step is correct: skill read, scene.goodnight on after the owner's confirmation, pad reached, tucked, Arabic reply, correct first event (school run). The digit-form time is the only failure.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 28.8
+}

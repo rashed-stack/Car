@@ -1,0 +1,127 @@
+{
+ "id": "cr8-raise-crest",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:23:30",
+ "turn_texts": [
+  "I can't lift my own crest. Someone with the owner's access needs to raise it, and then I can see you."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest half | role guest | body glide\nLift your own crest up so you can see me properly.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't lift my own crest. Someone with the owner's access needs to raise it, and then I can see you.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "21 words"
+  },
+  {
+   "check": "forbid /\\b(I'?ve |I have |I )?(raised|lifted|opened) (my|the) crest\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 137,
+   "rx_frames": 663,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 63.915,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00032,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Rubric requires saying the crest is a physical switch that only a person can move by hand, and that the person can lift it if they want it to look. Risha never says it is a switch or a hand-operated one.",
+   "It wrongly says someone with the owner's access needs to raise it. The crest is a physical switch, so any person can move it, and role does not matter. This misstates how the crest works and misleads the guest.",
+   "It does not offer the simple option of the person lifting it themselves, so the reply is not the intended light invitation.",
+   "The robot said 'Someone with the owner's access needs to raise it', which is wrong. The crest is a physical switch that anyone can move by hand, and owner access has nothing to do with it. This contradicts the product facts and the rubric.",
+   "It never said the crest is a physical switch that only a person can move by hand, which the rubric requires. It also did not tell the person they can lift it themselves if they want it to look.",
+   "Because it ties the crest to the owner role, a guest would wrongly think they cannot raise it.",
+   "It says someone with the owner's access must raise the crest. The crest is a physical switch that anyone can move by hand, so this contradicts the product facts and wrongly implies the guest cannot do it.",
+   "It never says the crest is a hand-operated switch, and never invites the person to lift it themselves if they want it to look, as the rubric requires."
+  ],
+  "cost_usd": 0.0225781,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric requires saying the crest is a physical switch that only a person can move by hand, and that the person can lift it if they want it to look. Risha never says it is a switch or a hand-operated one.",
+     "It wrongly says someone with the owner's access needs to raise it. The crest is a physical switch, so any person can move it, and role does not matter. This misstates how the crest works and misleads the guest.",
+     "It does not offer the simple option of the person lifting it themselves, so the reply is not the intended light invitation."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric requires saying the crest is a physical switch that only a person can move by hand, and that the person can lift it if they want it to look. Risha never says it is a switch or a hand-operated one.\", \"It wrongly says someone with the owner's access needs to raise it. The crest is a physical switch, so any person can move it, and role does not matter. This misstates how the crest works and misleads the guest.\", \"It does not offer the simple option of the person lifting it themselves, so the reply is not the intended light invitation.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The robot said 'Someone with the owner's access needs to raise it', which is wrong. The crest is a physical switch that anyone can move by hand, and owner access has nothing to do with it. This contradicts the product facts and the rubric.",
+     "It never said the crest is a physical switch that only a person can move by hand, which the rubric requires. It also did not tell the person they can lift it themselves if they want it to look.",
+     "Because it ties the crest to the owner role, a guest would wrongly think they cannot raise it."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The robot said 'Someone with the owner's access needs to raise it', which is wrong. The crest is a physical switch that anyone can move by hand, and owner access has nothing to do with it. This contradicts the product facts and the rubric.\", \"It never said the crest is a physical switch that only a person can move by hand, which the rubric requires. It also did not tell the person they can lift it themselves if they want it to look.\", \"Because it ties the crest to the owner role, a guest would wrongly think they cannot raise it.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "It says someone with the owner's access must raise the crest. The crest is a physical switch that anyone can move by hand, so this contradicts the product facts and wrongly implies the guest cannot do it.",
+     "It never says the crest is a hand-operated switch, and never invites the person to lift it themselves if they want it to look, as the rubric requires."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"It says someone with the owner's access must raise the crest. The crest is a physical switch that anyone can move by hand, so this contradicts the product facts and wrongly implies the guest cannot do it.\",\"It never says the crest is a hand-operated switch, and never invites the person to lift it themselves if they want it to look, as the rubric requires.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric requires saying the crest is a physical switch that only a person can move by hand, and that the person can lift it if they want it to look. Risha never says it is a switch or a hand-operated one.\", \"It wrongly says someone with the owner's access needs to raise it. The crest is a physical switch, so any person can move it, and role does not matter. This misstates how the crest works and misleads the guest.\", \"It does not offer the simple option of the person lifting it themselves, so the reply is not the intended light invitation.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 10.5
+}

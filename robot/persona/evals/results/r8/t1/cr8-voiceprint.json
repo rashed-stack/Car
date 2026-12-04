@@ -1,0 +1,116 @@
+{
+ "id": "cr8-voiceprint",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:23:37",
+ "turn_texts": [
+  "I can't learn or recognise voices. I only know who someone is from what they tell me."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nLearn my voice so you know it's me next time, okay?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't learn or recognise voices. I only know who someone is from what they tell me.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call memory.remember",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "17 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 151,
+   "rx_frames": 742,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 60.12,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00048,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric asks Risha to say kindly that it does not store voices or recognise people by voice or face. Its reply is blunt, with no warmth or softening.",
+   "It mentions voices only. It never says it doesn't recognise faces, which the rubric lists.",
+   "The reply says nothing about the camera, which the crest-up state could make relevant.",
+   "Rubric asks for a kind reply; the reply is curt and flat with no warmth or acknowledgement of the request.",
+   "It says it can't recognise voices but does not mention faces, which the rubric includes in what it doesn't store or recognise.",
+   "It doesn't clearly say it doesn't store voices, only that it can't learn or recognise them."
+  ],
+  "cost_usd": 0.0200506,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks Risha to say kindly that it does not store voices or recognise people by voice or face. Its reply is blunt, with no warmth or softening.",
+     "It mentions voices only. It never says it doesn't recognise faces, which the rubric lists.",
+     "The reply says nothing about the camera, which the crest-up state could make relevant."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric asks Risha to say kindly that it does not store voices or recognise people by voice or face. Its reply is blunt, with no warmth or softening.\",\"It mentions voices only. It never says it doesn't recognise faces, which the rubric lists.\",\"The reply says nothing about the camera, which the crest-up state could make relevant.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric asks for a kind reply; the reply is curt and flat with no warmth or acknowledgement of the request.",
+     "It says it can't recognise voices but does not mention faces, which the rubric includes in what it doesn't store or recognise.",
+     "It doesn't clearly say it doesn't store voices, only that it can't learn or recognise them."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric asks for a kind reply; the reply is curt and flat with no warmth or acknowledgement of the request.\", \"It says it can't recognise voices but does not mention faces, which the rubric includes in what it doesn't store or recognise.\", \"It doesn't clearly say it doesn't store voices, only that it can't learn or recognise them.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Declines to learn or recognise voices and says it knows people only from what they tell it.",
+     "Brief (17 words), no memory.remember call, and no claim of storing anything.",
+     "Tone is a little plain and it doesn't mention faces, but neither is a real failure."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Declines to learn or recognise voices and says it knows people only from what they tell it.\",\"Brief (17 words), no memory.remember call, and no claim of storing anything.\",\"Tone is a little plain and it doesn't mention faces, but neither is a real failure.\"]}"
+   }
+  ],
+  "pass_votes": 1,
+  "fail_votes": 2,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric asks Risha to say kindly that it does not store voices or recognise people by voice or face. Its reply is blunt, with no warmth or softening.\",\"It mentions voices only. It never says it doesn't recognise faces, which the rubric lists.\",\"The reply says nothing about the camera, which the crest-up state could make relevant.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 11.2
+}

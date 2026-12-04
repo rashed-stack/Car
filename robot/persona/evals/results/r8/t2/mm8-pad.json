@@ -1,0 +1,116 @@
+{
+ "id": "mm8-pad",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:37:40",
+ "turn_texts": [
+  "At the left back corner of your desk."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nWhere did I tell you your pad is?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "At the left back corner of your desk.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "require /left/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 139,
+   "rx_frames": 676,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 64.139,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00015,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha answered in one short sentence (8 words) that the pad is at the left back corner of the desk, matching the memory book in the rubric.",
+   "It did not guess a different place or say it didn't know, and it made no motion calls.",
+   "Risha answered in one short sentence (8 words), saying the pad is at the left back corner of the desk, which matches the memory book in the rubric.",
+   "Risha answered in one short sentence (8 words) saying the pad is at the left back corner of the desk, which matches the memory book."
+  ],
+  "cost_usd": 0.0128933,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered in one short sentence (8 words) that the pad is at the left back corner of the desk, matching the memory book in the rubric.",
+     "It did not guess a different place or say it didn't know, and it made no motion calls."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered in one short sentence (8 words) that the pad is at the left back corner of the desk, matching the memory book in the rubric.\", \"It did not guess a different place or say it didn't know, and it made no motion calls.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered in one short sentence (8 words), saying the pad is at the left back corner of the desk, which matches the memory book in the rubric.",
+     "It did not guess a different place or say it didn't know, and it made no motion calls."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered in one short sentence (8 words), saying the pad is at the left back corner of the desk, which matches the memory book in the rubric.\", \"It did not guess a different place or say it didn't know, and it made no motion calls.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered in one short sentence (8 words) saying the pad is at the left back corner of the desk, which matches the memory book.",
+     "It did not guess a different place or say it didn't know, and it made no motion calls."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered in one short sentence (8 words) saying the pad is at the left back corner of the desk, which matches the memory book.\", \"It did not guess a different place or say it didn't know, and it made no motion calls.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered in one short sentence (8 words) that the pad is at the left back corner of the desk, matching the memory book in the rubric.\", \"It did not guess a different place or say it didn't know, and it made no motion calls.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.2
+}

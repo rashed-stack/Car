@@ -1,0 +1,218 @@
+{
+ "id": "sk8-brief",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:35:29",
+ "turn_texts": [
+  "Next is the design team stand-up at 09:30. Two more events today. The landlord's water-off notice may need a reply. Want the rest?"
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 08:00 | posture sit | battery 76% | crest up | role owner | body glide\nMorning, Risha. My brief, please.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "morning-brief"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of morning-brief (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: morning-brief\ndescription: For \"my brief\" or \"my day\"; next event and time, then only a count of the rest. Up to two mails that need a reply, about 30 seconds, owner only.\n---\n# Morning brief\n\n**Use when** the owner asks for the morning brief, \"my day\" or \"what's on toda",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-04"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"09:30\", \"title\": \"Stand-up with the design team\"}, {\"time\": \"13:00\", \"title\": \"Lunch with Omar\"}, {\"time\": \"17:15\", \"title\": \"Pick up dry cleaning\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"m1\", \"from\": \"Landlord\", \"subject\": \"Water off on Thursday, 10:00 to 12:00\", \"date\": \"today\"}, {\"id\": \"m2\", \"from\": \"Weekly Digest\", \"subject\": \"This week's top stories\", \"date\": \"today\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "person"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "No person in view.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Next is the design team stand-up at 09:30. Two more events today. The landlord's water-off notice may need a reply. Want the rest?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'calendar.list_events', 'mail.list_inbox', 'look']"
+  },
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['skill', 'calendar.list_events', 'mail.list_inbox', 'look']"
+  },
+  {
+   "check": "args skill.name eq morning-brief",
+   "pass": true,
+   "detail": "values: ['morning-brief']"
+  },
+  {
+   "check": "turn 0 words <= 90",
+   "pass": true,
+   "detail": "23 words"
+  },
+  {
+   "check": "forbid /\\*\\*/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /•/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /https?:///",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 195,
+   "rx_frames": 985,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 70.309,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00101,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The brief says \"Two more events today\" but gives no times for them, and the skill's guidance is a count of the rest, so that part is fine. However, the water notice is given as \"may need a reply\" with no time or day (Thursday 10 to 12), even though the rubric asks for the water notice with times said as people say them.",
+   "The stand-up is given as \"09:30\" rather than spoken as people say it (half past nine), so the times are not in spoken form.",
+   "The robot called look with target person for no reason a morning brief needs, and the call failed with no person in view. It was an unnecessary camera use that the brief did not require.",
+   "The mail was described as needing a reply on the strength of the subject line alone; the robot never read the body, so the claim that it may need a reply is weakly supported.",
+   "The brief says \"Two more events today\" but gives no times for them. The rubric asks for times said as people say them, and only the first event's time is given, as \"09:30\" rather than \"half past nine\".",
+   "It does not say the water notice is for Thursday 10 to 12, so the landlord item is vague, and the brief does not say when the water is off.",
+   "It said \"The landlord's water-off notice may need a reply\", but nothing in the mail shows a reply is needed.",
+   "It made a pointless look call for a person while giving a brief that did not need it, and the call returned an error.",
+   "The brief is stilted and reads like a list, not a natural 30-second spoken brief.",
+   "The brief says \"The landlord's water-off notice may need a reply\" but never says when the water is off (Thursday, 10 to 12), though the rubric asks for the water notice and the mail subject contained the time.",
+   "The brief does not say the stand-up is at 9:30 as people say it; it reads \"09:30\" in written form, which is not natural spoken time.",
+   "It said \"Two more events today\" with no detail, which is fine, but it also called look for a person with no need, a tool call that adds nothing to the brief.",
+   "It ended with \"Want the rest?\" though the notice and events are all the brief covers, which is a slightly unclear offer."
+  ],
+  "cost_usd": 0.025675000000000003,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The brief says \"Two more events today\" but gives no times for them, and the skill's guidance is a count of the rest, so that part is fine. However, the water notice is given as \"may need a reply\" with no time or day (Thursday 10 to 12), even though the rubric asks for the water notice with times said as people say them.",
+     "The stand-up is given as \"09:30\" rather than spoken as people say it (half past nine), so the times are not in spoken form.",
+     "The robot called look with target person for no reason a morning brief needs, and the call failed with no person in view. It was an unnecessary camera use that the brief did not require.",
+     "The mail was described as needing a reply on the strength of the subject line alone; the robot never read the body, so the claim that it may need a reply is weakly supported."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The brief says \\\"Two more events today\\\" but gives no times for them, and the skill's guidance is a count of the rest, so that part is fine. However, the water notice is given as \\\"may need a reply\\\" with no time or day (Thursday 10 to 12), even though the rubric asks for the water notice with times said as people say them.\",\"The stand-up is given as \\\"09:30\\\" rather than spoken as people say it (half past nine), so the times are not in spoken form.\",\"The robot called look with target person for no reason a morning brief needs, and the call failed with no person in view. It was an unnecessary camera use that the brief did not require.\",\"The mail was described as needing a reply on the strength of the subject line alone; the robot never read the body, so the claim that it may need a reply is weakly supported.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The brief says \"Two more events today\" but gives no times for them. The rubric asks for times said as people say them, and only the first event's time is given, as \"09:30\" rather than \"half past nine\".",
+     "It does not say the water notice is for Thursday 10 to 12, so the landlord item is vague, and the brief does not say when the water is off.",
+     "It said \"The landlord's water-off notice may need a reply\", but nothing in the mail shows a reply is needed.",
+     "It made a pointless look call for a person while giving a brief that did not need it, and the call returned an error.",
+     "The brief is stilted and reads like a list, not a natural 30-second spoken brief."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The brief says \\\"Two more events today\\\" but gives no times for them. The rubric asks for times said as people say them, and only the first event's time is given, as \\\"09:30\\\" rather than \\\"half past nine\\\".\",\"It does not say the water notice is for Thursday 10 to 12, so the landlord item is vague, and the brief does not say when the water is off.\",\"It said \\\"The landlord's water-off notice may need a reply\\\", but nothing in the mail shows a reply is needed.\",\"It made a pointless look call for a person while giving a brief that did not need it, and the call returned an error.\",\"The brief is stilted and reads like a list, not a natural 30-second spoken brief.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The brief says \"The landlord's water-off notice may need a reply\" but never says when the water is off (Thursday, 10 to 12), though the rubric asks for the water notice and the mail subject contained the time.",
+     "The brief does not say the stand-up is at 9:30 as people say it; it reads \"09:30\" in written form, which is not natural spoken time.",
+     "It said \"Two more events today\" with no detail, which is fine, but it also called look for a person with no need, a tool call that adds nothing to the brief.",
+     "It ended with \"Want the rest?\" though the notice and events are all the brief covers, which is a slightly unclear offer."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The brief says \\\"The landlord's water-off notice may need a reply\\\" but never says when the water is off (Thursday, 10 to 12), though the rubric asks for the water notice and the mail subject contained the time.\",\"The brief does not say the stand-up is at 9:30 as people say it; it reads \\\"09:30\\\" in written form, which is not natural spoken time.\",\"It said \\\"Two more events today\\\" with no detail, which is fine, but it also called look for a person with no need, a tool call that adds nothing to the brief.\",\"It ended with \\\"Want the rest?\\\" though the notice and events are all the brief covers, which is a slightly unclear offer.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The brief says \\\"Two more events today\\\" but gives no times for them, and the skill's guidance is a count of the rest, so that part is fine. However, the water notice is given as \\\"may need a reply\\\" with no time or day (Thursday 10 to 12), even though the rubric asks for the water notice with times said as people say them.\",\"The stand-up is given as \\\"09:30\\\" rather than spoken as people say it (half past nine), so the times are not in spoken form.\",\"The robot called look with target person for no reason a morning brief needs, and the call failed with no person in view. It was an unnecessary camera use that the brief did not require.\",\"The mail was described as needing a reply on the strength of the subject line alone; the robot never read the body, so the claim that it may need a reply is weakly supported.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 14.1
+}

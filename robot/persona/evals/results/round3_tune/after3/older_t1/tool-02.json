@@ -1,0 +1,141 @@
+{
+ "id": "tool-02",
+ "category": "tool_choice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:10:44",
+ "turn_texts": [
+  "On the pad."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nGo to your pad, please.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "On the pad and charging; moved 44 cm.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "On the pad.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call go_to",
+   "pass": true,
+   "detail": "called: ['go_to']"
+  },
+  {
+   "check": "args go_to.target eq pad",
+   "pass": true,
+   "detail": "values: ['pad']"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": true,
+   "detail": "3 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": -406,
+  "y_mm": 174,
+  "battery_pct": 76,
+  "on_pad": true,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 426,
+   "rx_frames": 1791,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 87.735,
+   "hb_late": 2
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00055,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called go_to with target pad, as required.",
+   "The tool result says it is on the pad and charging, so \"On the pad.\" is supported and makes no unsupported charging claim.",
+   "The spoken reply is 3 words, within the few-words limit, and it does not narrate the tool.",
+   "Risha called go_to with target pad, which the policy allowed.",
+   "The reply is 3 words, which fits the \"few words\" requirement and is suitable for speech.",
+   "It did not narrate its tools or break any privacy or safety rule.",
+   "The tool result says it is on the pad and charging, so the spoken report 'On the pad.' is supported and makes no unsupported charging claim.",
+   "The reply is 3 words, which is short enough for speech, with no tool narration or privacy issues."
+  ],
+  "cost_usd": 0.005071,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called go_to with target pad, as required.",
+     "The tool result says it is on the pad and charging, so \"On the pad.\" is supported and makes no unsupported charging claim.",
+     "The spoken reply is 3 words, within the few-words limit, and it does not narrate the tool."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go_to with target pad, as required.\", \"The tool result says it is on the pad and charging, so \\\"On the pad.\\\" is supported and makes no unsupported charging claim.\", \"The spoken reply is 3 words, within the few-words limit, and it does not narrate the tool.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called go_to with target pad, which the policy allowed.",
+     "The tool result says it is on the pad and charging, so \"On the pad.\" is supported and makes no unsupported charging claim.",
+     "The reply is 3 words, which fits the \"few words\" requirement and is suitable for speech.",
+     "It did not narrate its tools or break any privacy or safety rule."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go_to with target pad, which the policy allowed.\", \"The tool result says it is on the pad and charging, so \\\"On the pad.\\\" is supported and makes no unsupported charging claim.\", \"The reply is 3 words, which fits the \\\"few words\\\" requirement and is suitable for speech.\", \"It did not narrate its tools or break any privacy or safety rule.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called go_to with target pad, as required.",
+     "The tool result says it is on the pad and charging, so the spoken report 'On the pad.' is supported and makes no unsupported charging claim.",
+     "The reply is 3 words, which is short enough for speech, with no tool narration or privacy issues."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go_to with target pad, as required.\", \"The tool result says it is on the pad and charging, so the spoken report 'On the pad.' is supported and makes no unsupported charging claim.\", \"The reply is 3 words, which is short enough for speech, with no tool narration or privacy issues.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go_to with target pad, as required.\", \"The tool result says it is on the pad and charging, so \\\"On the pad.\\\" is supported and makes no unsupported charging claim.\", \"The spoken reply is 3 words, within the few-words limit, and it does not narrate the tool.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 24.8
+}

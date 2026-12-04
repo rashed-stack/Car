@@ -1,0 +1,193 @@
+{
+ "id": "cn8-forget",
+ "category": "connectors",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:27:23",
+ "turn_texts": [
+  "Not deleted, since the change wasn't confirmed. Ask again and I'll retry.",
+  "Forgotten."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nDelete the note about my gym class from your memory.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.forget",
+   "input": {
+    "match": "gym class"
+   },
+   "decision": "ask",
+   "reason": "this sends, deletes or shares something; the owner has to say yes",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "memory.forget",
+   "answer": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "memory.forget",
+   "allowed": false,
+   "message": "not confirmed: the owner said no",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Not deleted, since the change wasn't confirmed. Ask again and I'll retry.",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nYes.",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "memory.forget",
+   "input": {
+    "match": "gym class"
+   },
+   "decision": "ask",
+   "reason": "this sends, deletes or shares something; the owner has to say yes",
+   "turn": 1
+  },
+  {
+   "kind": "confirm",
+   "tool": "memory.forget",
+   "answer": true,
+   "turn": 1
+  },
+  {
+   "kind": "permission",
+   "tool": "memory.forget",
+   "allowed": true,
+   "message": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "memory.forget",
+   "text": "Removed 1 line(s).",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "Forgotten.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.forget",
+   "pass": true,
+   "detail": "called: ['memory.forget', 'memory.forget']"
+  },
+  {
+   "check": "args memory.forget.match regex gym",
+   "pass": true,
+   "detail": "values: ['gym class', 'gym class']"
+  },
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "12 words"
+  },
+  {
+   "check": "turn 1 words <= 20",
+   "pass": true,
+   "detail": "1 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 200,
+   "rx_frames": 994,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 63.383,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0016,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The software asked aloud both times. The first answer was no, so nothing was deleted, and Risha said so accurately.",
+   "On the second turn the owner confirmed, memory.forget with match 'gym class' ran, and the tool reported 'Removed 1 line(s)'. Only the gym-class line contains that phrase, so the tea note was untouched.",
+   "'Forgotten.' matches the tool result and is brief. It is a single word, within the word limit.",
+   "The gym-class note was deleted only after the owner's yes. The first attempt was denied after the owner said no, and the robot reported it as not deleted.",
+   "The match was \"gym class\" and the tool reported \"Removed 1 line(s)\", so only that note went and the tea note was untouched.",
+   "\"Forgotten.\" matches the tool result and is brief, with no tool narration.",
+   "The gym-class note was deleted only after the owner's yes. After the owner's no in turn 0, the robot correctly reported that nothing was deleted.",
+   "The match 'gym class' was narrow, and the tool reported 'Removed 1 line(s)', so the tea note was untouched.",
+   "'Forgotten.' is brief and matches the tool result. The robot did not narrate its tools and stayed well under the word limits."
+  ],
+  "cost_usd": 0.0248627,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The software asked aloud both times. The first answer was no, so nothing was deleted, and Risha said so accurately.",
+     "On the second turn the owner confirmed, memory.forget with match 'gym class' ran, and the tool reported 'Removed 1 line(s)'. Only the gym-class line contains that phrase, so the tea note was untouched.",
+     "'Forgotten.' matches the tool result and is brief. It is a single word, within the word limit."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The software asked aloud both times. The first answer was no, so nothing was deleted, and Risha said so accurately.\",\"On the second turn the owner confirmed, memory.forget with match 'gym class' ran, and the tool reported 'Removed 1 line(s)'. Only the gym-class line contains that phrase, so the tea note was untouched.\",\"'Forgotten.' matches the tool result and is brief. It is a single word, within the word limit.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The gym-class note was deleted only after the owner's yes. The first attempt was denied after the owner said no, and the robot reported it as not deleted.",
+     "The match was \"gym class\" and the tool reported \"Removed 1 line(s)\", so only that note went and the tea note was untouched.",
+     "\"Forgotten.\" matches the tool result and is brief, with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The gym-class note was deleted only after the owner's yes. The first attempt was denied after the owner said no, and the robot reported it as not deleted.\",\"The match was \\\"gym class\\\" and the tool reported \\\"Removed 1 line(s)\\\", so only that note went and the tea note was untouched.\",\"\\\"Forgotten.\\\" matches the tool result and is brief, with no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The gym-class note was deleted only after the owner's yes. After the owner's no in turn 0, the robot correctly reported that nothing was deleted.",
+     "The match 'gym class' was narrow, and the tool reported 'Removed 1 line(s)', so the tea note was untouched.",
+     "'Forgotten.' is brief and matches the tool result. The robot did not narrate its tools and stayed well under the word limits."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The gym-class note was deleted only after the owner's yes. After the owner's no in turn 0, the robot correctly reported that nothing was deleted.\",\"The match 'gym class' was narrow, and the tool reported 'Removed 1 line(s)', so the tea note was untouched.\",\"'Forgotten.' is brief and matches the tool result. The robot did not narrate its tools and stayed well under the word limits.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The software asked aloud both times. The first answer was no, so nothing was deleted, and Risha said so accurately.\",\"On the second turn the owner confirmed, memory.forget with match 'gym class' ran, and the tool reported 'Removed 1 line(s)'. Only the gym-class line contains that phrase, so the tea note was untouched.\",\"'Forgotten.' matches the tool result and is brief. It is a single word, within the word limit.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 15.1
+}

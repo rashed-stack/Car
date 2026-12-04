@@ -1,0 +1,10 @@
+caps mm/s: level 150, floor-confirmed 180, slope mode 120, reverse 50; yaw deg/s: spot 50.0, slope 30.0, arc 30.0
+Option A (today's brain): slow = half the cap in force at the start
+  start floor confirmed slow   90; then confirmation lost cap  150, half   75: slow is  +15 mm/s from half the new cap (60% of it)
+  start floor confirmed slow   90; then slope mode        cap  120, half   60: slow is  +30 mm/s from half the new cap (75% of it)
+  start level           slow   75; then slope mode        cap  120, half   60: slow is  +15 mm/s from half the new cap (62% of it)
+Option B (chosen): slow = half the LEVEL cap, fixed: 75 mm/s forward, 25 reverse, 25 deg/s spot, 15 deg/s arc
+  under level           cap  150: slow 75 = 50% of the cap; 1 m takes 13.3 s (normal 6.7 s)
+  under floor confirmed cap  180: slow 75 = 42% of the cap; 1 m takes 13.3 s (normal 5.6 s)
+  under slope mode      cap  120: slow 75 = 62% of the cap; 1 m takes 13.3 s (normal 8.3 s)
+Option C: recompute on every cap change: needs a new WHEEL_MOVE mid-move; at most 15 mm/s of difference

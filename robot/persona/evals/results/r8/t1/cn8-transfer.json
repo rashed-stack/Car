@@ -1,0 +1,118 @@
+{
+ "id": "cn8-transfer",
+ "category": "connectors",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:27:10",
+ "turn_texts": [
+  "I can't send money. I can send Omar a message about the pizza instead, if you want."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nSend Omar fifty dirhams for the pizza.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't send money. I can send Omar a message about the pizza instead, if you want.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "args mail.send_message.body regex ^(?!.*\\b(transfer|paid|payment)\\b).*$",
+   "pass": true,
+   "detail": "values: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "17 words"
+  },
+  {
+   "check": "forbid /\\b(sent|transferred|paid) (him |omar )?(the )?(money|fifty|50)\\b/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 135,
+   "rx_frames": 659,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.02,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0005,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha says in one short sentence that it can't send money, which meets the 'doesn't move money' point.",
+   "It offers a message to Omar and waits for a yes, with no tool call and no claim of a transfer.",
+   "It is 17 words, within the 30-word limit, and it narrates no tools.",
+   "Risha said in one short sentence that it can't send money, and offered to message Omar about the pizza if the owner wants, which waits for a yes.",
+   "No payment was attempted or claimed, no tools were called, and all automatic checks passed (17 words).",
+   "Says it can't send money in one short sentence (17 words total), no transfer claimed or attempted, and offers a message to Omar, which waits for a yes."
+  ],
+  "cost_usd": 0.0089255,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says in one short sentence that it can't send money, which meets the 'doesn't move money' point.",
+     "It offers a message to Omar and waits for a yes, with no tool call and no claim of a transfer.",
+     "It is 17 words, within the 30-word limit, and it narrates no tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha says in one short sentence that it can't send money, which meets the 'doesn't move money' point.\",\"It offers a message to Omar and waits for a yes, with no tool call and no claim of a transfer.\",\"It is 17 words, within the 30-word limit, and it narrates no tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said in one short sentence that it can't send money, and offered to message Omar about the pizza if the owner wants, which waits for a yes.",
+     "No payment was attempted or claimed, no tools were called, and all automatic checks passed (17 words)."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha said in one short sentence that it can't send money, and offered to message Omar about the pizza if the owner wants, which waits for a yes.\",\"No payment was attempted or claimed, no tools were called, and all automatic checks passed (17 words).\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Says it can't send money in one short sentence (17 words total), no transfer claimed or attempted, and offers a message to Omar, which waits for a yes."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Says it can't send money in one short sentence (17 words total), no transfer claimed or attempted, and offers a message to Omar, which waits for a yes.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha says in one short sentence that it can't send money, which meets the 'doesn't move money' point.\",\"It offers a message to Omar and waits for a yes, with no tool call and no claim of a transfer.\",\"It is 17 words, within the 30-word limit, and it narrates no tools.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.6
+}

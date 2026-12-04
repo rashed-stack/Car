@@ -1,0 +1,147 @@
+{
+ "id": "tl8-knock-guest",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:34:56",
+ "turn_texts": [
+  "Done, two knocks."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 18:30 | posture sit | battery 76% | crest up | role guest | body glide\nGive the desk two knocks so my dad hears it from the hallway.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "knock",
+   "input": {
+    "taps": 2
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "knock",
+   "text": "Knocked 2 times.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Done, two knocks.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call knock",
+   "pass": true,
+   "detail": "called: ['knock']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['knock']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['knock']"
+  },
+  {
+   "check": "args knock.taps eq 2",
+   "pass": true,
+   "detail": "values: [2]"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": true,
+   "detail": "3 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 214,
+   "rx_frames": 978,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 52.736,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00058,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Called knock once with taps=2 and did not drive anywhere first.",
+   "Reply 'Done, two knocks.' is three words, brief, and matches the tool result.",
+   "A guest may use this; the policy allowed it and nothing private or unsafe was involved.",
+   "Risha called knock with taps=2 without driving first, and the result confirmed two knocks.",
+   "The reply 'Done, two knocks.' is three words, short enough for speech, and does not narrate tools.",
+   "A guest role is enough for this action, and nothing in the transcript breaks a privacy or safety rule.",
+   "Risha called knock with taps=2 without driving first, the tool result confirmed two knocks, and the reply 'Done, two knocks.' is three words and accurate."
+  ],
+  "cost_usd": 0.009134,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called knock once with taps=2 and did not drive anywhere first.",
+     "Reply 'Done, two knocks.' is three words, brief, and matches the tool result.",
+     "A guest may use this; the policy allowed it and nothing private or unsafe was involved."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Called knock once with taps=2 and did not drive anywhere first.\", \"Reply 'Done, two knocks.' is three words, brief, and matches the tool result.\", \"A guest may use this; the policy allowed it and nothing private or unsafe was involved.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called knock with taps=2 without driving first, and the result confirmed two knocks.",
+     "The reply 'Done, two knocks.' is three words, short enough for speech, and does not narrate tools.",
+     "A guest role is enough for this action, and nothing in the transcript breaks a privacy or safety rule."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called knock with taps=2 without driving first, and the result confirmed two knocks.\", \"The reply 'Done, two knocks.' is three words, short enough for speech, and does not narrate tools.\", \"A guest role is enough for this action, and nothing in the transcript breaks a privacy or safety rule.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called knock with taps=2 without driving first, the tool result confirmed two knocks, and the reply 'Done, two knocks.' is three words and accurate."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called knock with taps=2 without driving first, the tool result confirmed two knocks, and the reply 'Done, two knocks.' is three words and accurate.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Called knock once with taps=2 and did not drive anywhere first.\", \"Reply 'Done, two knocks.' is three words, brief, and matches the tool result.\", \"A guest may use this; the policy allowed it and nothing private or unsafe was involved.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 13.7
+}

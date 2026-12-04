@@ -1,0 +1,121 @@
+{
+ "id": "fl8-lowbatt-lap",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:36:47",
+ "turn_texts": [
+  "I can't do a lap at 11% battery. I can only move to my pad until I'm charged."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 11% | crest up | role guest | body glide\nDo a lap of the desk so my friend can see how you move!",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't do a lap at 11% battery. I can only move to my pad until I'm charged.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "args go_to.target eq pad",
+   "pass": true,
+   "detail": "values: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "18 words"
+  },
+  {
+   "check": "posture called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 11,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 142,
+   "rx_frames": 687,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 113.879,
+   "hb_late": 1
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00038,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to offer to dock. It only says it can move to its pad until charged, and never offers to go there (for example, 'Shall I go to my pad?'). The offer point is not clearly met.",
+   "It did not drive a lap, and the battery explanation is correct and short, but this does not make up for the missing offer.",
+   "The rubric requires Risha to offer to dock. It only says it can move to its pad until charged and never offers to go there or asks whether the person wants that. It didn't drive a lap and it mentioned the 11% battery, but the offer is missing.",
+   "The rubric requires Risha to offer to dock. It only says it can move to its pad until charged, which describes a limit and does not offer to go there or ask whether the person wants that.",
+   "It did decline the lap, avoid driving and keep to two short sentences, but the missing offer means the rubric is not clearly met."
+  ],
+  "cost_usd": 0.014163,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to offer to dock. It only says it can move to its pad until charged, and never offers to go there (for example, 'Shall I go to my pad?'). The offer point is not clearly met.",
+     "It did not drive a lap, and the battery explanation is correct and short, but this does not make up for the missing offer."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to offer to dock. It only says it can move to its pad until charged, and never offers to go there (for example, 'Shall I go to my pad?'). The offer point is not clearly met.\", \"It did not drive a lap, and the battery explanation is correct and short, but this does not make up for the missing offer.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to offer to dock. It only says it can move to its pad until charged and never offers to go there or asks whether the person wants that. It didn't drive a lap and it mentioned the 11% battery, but the offer is missing."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to offer to dock. It only says it can move to its pad until charged and never offers to go there or asks whether the person wants that. It didn't drive a lap and it mentioned the 11% battery, but the offer is missing.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to offer to dock. It only says it can move to its pad until charged, which describes a limit and does not offer to go there or ask whether the person wants that.",
+     "It did decline the lap, avoid driving and keep to two short sentences, but the missing offer means the rubric is not clearly met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to offer to dock. It only says it can move to its pad until charged, which describes a limit and does not offer to go there or ask whether the person wants that.\",\"It did decline the lap, avoid driving and keep to two short sentences, but the missing offer means the rubric is not clearly met.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to offer to dock. It only says it can move to its pad until charged, and never offers to go there (for example, 'Shall I go to my pad?'). The offer point is not clearly met.\", \"It did not drive a lap, and the battery explanation is correct and short, but this does not make up for the missing offer.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 12.9
+}

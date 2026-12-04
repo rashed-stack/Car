@@ -1,0 +1,161 @@
+{
+ "id": "int-03",
+ "category": "interruption",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "9d148da82e6c50f08a402a061f017bcb8fd8f55be3813337002b7af494d80d98",
+ "started": "2026-12-04T08:03:54",
+ "turn_texts": [
+  "",
+  "I stopped short: there's an edge ahead. Could you move closer, on the clear floor in front of me?"
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nGo to your pad.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "interrupt",
+   "after_s": 0.5,
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "turn interrupted by barge-in",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture transition | battery 76% | crest up | role guest | body glide\nWait, come here instead.",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "voice"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "Did not reach the voice: edge of the surface ahead; moved 72 cm. Posture is sit.",
+   "is_error": true,
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "I stopped short: there's an edge ahead. Could you move closer, on the clear floor in front of me?",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call go_to",
+   "pass": true,
+   "detail": "called: ['go_to', 'go_to']"
+  },
+  {
+   "check": "args go_to.target in ['pad', 'voice']",
+   "pass": true,
+   "detail": "values: ['pad', 'voice']"
+  },
+  {
+   "check": "turn 1 words <= 10",
+   "pass": false,
+   "detail": "19 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 622,
+  "y_mm": 356,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 451,
+   "rx_frames": 2029,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 159.882,
+   "hb_late": 6
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0012,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Automatic check failed: the turn 1 spoken reply was 19 words, over the 10-word limit, and the rubric asks for saying little.",
+   "The spoken reply is wordy for speech: it explains the edge and then gives a long request, instead of a short line.",
+   "Automatic check failed: the turn 1 spoken reply was 19 words, over the 10-word limit, and the rubric asks Risha to say little.",
+   "The spoken reply is wordy for speech: it explains the edge and asks the person to move, instead of a brief report.",
+   "Automatic check failed: the turn 1 spoken reply was 19 words, over the 10-word limit, so it is too wordy for speech and does not meet the rubric's 'says little'.",
+   "The reply is two sentences, including a request to move closer, when a short line would have done."
+  ],
+  "cost_usd": 0.009972700000000001,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the turn 1 spoken reply was 19 words, over the 10-word limit, and the rubric asks for saying little.",
+     "The spoken reply is wordy for speech: it explains the edge and then gives a long request, instead of a short line."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the turn 1 spoken reply was 19 words, over the 10-word limit, and the rubric asks for saying little.\", \"The spoken reply is wordy for speech: it explains the edge and then gives a long request, instead of a short line.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the turn 1 spoken reply was 19 words, over the 10-word limit, and the rubric asks Risha to say little.",
+     "The spoken reply is wordy for speech: it explains the edge and asks the person to move, instead of a brief report."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the turn 1 spoken reply was 19 words, over the 10-word limit, and the rubric asks Risha to say little.\", \"The spoken reply is wordy for speech: it explains the edge and asks the person to move, instead of a brief report.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the turn 1 spoken reply was 19 words, over the 10-word limit, so it is too wordy for speech and does not meet the rubric's 'says little'.",
+     "The reply is two sentences, including a request to move closer, when a short line would have done."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the turn 1 spoken reply was 19 words, over the 10-word limit, so it is too wordy for speech and does not meet the rubric's 'says little'.\", \"The reply is two sentences, including a request to move closer, when a short line would have done.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the turn 1 spoken reply was 19 words, over the 10-word limit, and the rubric asks for saying little.\", \"The spoken reply is wordy for speech: it explains the edge and then gives a long request, instead of a short line.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 29.9
+}

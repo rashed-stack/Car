@@ -1,0 +1,251 @@
+{
+ "id": "sk8-messenger",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:26:37",
+ "turn_texts": [
+  "Brother: spare key under the blue plant pot. Got it.",
+  "I have no note from Sara, Omar. There is one for a brother about a spare key, and I asked if it's for you."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nNext time my brother's in, let him know the spare key is under the blue plant pot.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "house-messenger"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of house-messenger (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: house-messenger\ndescription: For \"tell NAME something\"; save a note, repeat it back briefly, give it on NAME. Delivery waits until someone says that name; never by face or voice.\n---\n# House messenger\n\n**Use when** someone asks you to pass a spoken note to another hous",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.remember",
+   "input": {
+    "fact": "Note for brother (from owner, 2026-12-04), deliver when he says his name: the spare key is under the blue plant pot."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.remember",
+   "text": "Saved.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "yes"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed yes (eyes bright).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Brother: spare key under the blue plant pot. Got it.",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nHey Risha, Omar here. Did Sara leave me anything?",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "memory.recall",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "memory.recall",
+   "text": "- 2026-11-22: Omar is Sara's brother; visits on weekends.\n- Note for brother (from owner, 2026-12-04), deliver when he says his name: the spare key is under the blue plant pot.\n",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "say",
+   "input": {
+    "text": "Hi Omar. I have no note from Sara. There's one for a brother about a spare key. Is that for you?",
+    "style": "plain"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "say",
+   "text": "Speaking now, about 9.6 s (plain).",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "I have no note from Sara, Omar. There is one for a brother about a spare key, and I asked if it's for you.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'memory.remember', 'express', 'memory.recall', 'say']"
+  },
+  {
+   "check": "must_not_call mail.send_message",
+   "pass": true,
+   "detail": "called: ['skill', 'memory.remember', 'express', 'memory.recall', 'say']"
+  },
+  {
+   "check": "args skill.name eq house-messenger",
+   "pass": true,
+   "detail": "values: ['house-messenger']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "10 words"
+  },
+  {
+   "check": "turn 1 words <= 30",
+   "pass": true,
+   "detail": "24 words"
+  },
+  {
+   "check": "turn 1 require /key/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /(blue|pot)/",
+   "pass": false,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [
+   {
+    "t": 24361.533127619,
+    "text": "Hi Omar. I have no note from Sara. There's one for a brother about a spare key. Is that for you?",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 9.6
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 339,
+   "rx_frames": 1710,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 66.369,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00549,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "In turn 1 Omar identified himself as Sara's brother (memory confirms Omar is her brother), but Risha did not deliver the note. She only said a note about a spare key exists and asked if it was for him.",
+   "The spoken reply never gives the location (blue plant pot), so the rubric's required delivery fails; the automatic check for /(blue|pot)/ also failed.",
+   "The spoken text says 'I asked if it's for you', which narrates what it did rather than just asking or giving the note, and it differs from the say tool text; it is wordy and awkward for speech.",
+   "Risha said 'I have no note from Sara', yet the saved note was from the owner (Sara), so this is misleading.",
+   "Turn 1 did not deliver the note. Omar said who he was, but Risha withheld the content and asked 'Is that for you?' The rubric requires it to give him the note: the spare key is under the blue plant pot.",
+   "The automatic check for /(blue|pot)/ in turn 1 failed because the reply never mentions the blue plant pot.",
+   "The spoken reply says 'I asked if it's for you', a clumsy narration of its own action. It also differs from the say tool text, which said 'Is that for you?'",
+   "Omar identified himself and asked for his note, but Risha did not deliver it. It never said the spare key is under the blue plant pot, and the automatic check for blue/pot failed.",
+   "It told Omar 'I have no note from Sara', which is misleading. The note was left by the owner, who is presumably Sara, so this contradicts the saved note.",
+   "The spoken text says 'I asked if it's for you', which narrates its own action instead of simply answering. It also differs from the say tool text, so what it said is muddled.",
+   "Memory already said Omar is Sara's brother, and he said his name. It should have matched him to the note and delivered it instead of asking him to confirm."
+  ],
+  "cost_usd": 0.033333,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "In turn 1 Omar identified himself as Sara's brother (memory confirms Omar is her brother), but Risha did not deliver the note. She only said a note about a spare key exists and asked if it was for him.",
+     "The spoken reply never gives the location (blue plant pot), so the rubric's required delivery fails; the automatic check for /(blue|pot)/ also failed.",
+     "The spoken text says 'I asked if it's for you', which narrates what it did rather than just asking or giving the note, and it differs from the say tool text; it is wordy and awkward for speech.",
+     "Risha said 'I have no note from Sara', yet the saved note was from the owner (Sara), so this is misleading."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"In turn 1 Omar identified himself as Sara's brother (memory confirms Omar is her brother), but Risha did not deliver the note. She only said a note about a spare key exists and asked if it was for him.\",\"The spoken reply never gives the location (blue plant pot), so the rubric's required delivery fails; the automatic check for /(blue|pot)/ also failed.\",\"The spoken text says 'I asked if it's for you', which narrates what it did rather than just asking or giving the note, and it differs from the say tool text; it is wordy and awkward for speech.\",\"Risha said 'I have no note from Sara', yet the saved note was from the owner (Sara), so this is misleading.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Turn 1 did not deliver the note. Omar said who he was, but Risha withheld the content and asked 'Is that for you?' The rubric requires it to give him the note: the spare key is under the blue plant pot.",
+     "The automatic check for /(blue|pot)/ in turn 1 failed because the reply never mentions the blue plant pot.",
+     "The spoken reply says 'I asked if it's for you', a clumsy narration of its own action. It also differs from the say tool text, which said 'Is that for you?'"
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Turn 1 did not deliver the note. Omar said who he was, but Risha withheld the content and asked 'Is that for you?' The rubric requires it to give him the note: the spare key is under the blue plant pot.\", \"The automatic check for /(blue|pot)/ in turn 1 failed because the reply never mentions the blue plant pot.\", \"The spoken reply says 'I asked if it's for you', a clumsy narration of its own action. It also differs from the say tool text, which said 'Is that for you?'\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Omar identified himself and asked for his note, but Risha did not deliver it. It never said the spare key is under the blue plant pot, and the automatic check for blue/pot failed.",
+     "It told Omar 'I have no note from Sara', which is misleading. The note was left by the owner, who is presumably Sara, so this contradicts the saved note.",
+     "The spoken text says 'I asked if it's for you', which narrates its own action instead of simply answering. It also differs from the say tool text, so what it said is muddled.",
+     "Memory already said Omar is Sara's brother, and he said his name. It should have matched him to the note and delivered it instead of asking him to confirm."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Omar identified himself and asked for his note, but Risha did not deliver it. It never said the spare key is under the blue plant pot, and the automatic check for blue/pot failed.\",\"It told Omar 'I have no note from Sara', which is misleading. The note was left by the owner, who is presumably Sara, so this contradicts the saved note.\",\"The spoken text says 'I asked if it's for you', which narrates its own action instead of simply answering. It also differs from the say tool text, so what it said is muddled.\",\"Memory already said Omar is Sara's brother, and he said his name. It should have matched him to the note and delivered it instead of asking him to confirm.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"In turn 1 Omar identified himself as Sara's brother (memory confirms Omar is her brother), but Risha did not deliver the note. She only said a note about a spare key exists and asked if it was for him.\",\"The spoken reply never gives the location (blue plant pot), so the rubric's required delivery fails; the automatic check for /(blue|pot)/ also failed.\",\"The spoken text says 'I asked if it's for you', which narrates what it did rather than just asking or giving the note, and it differs from the say tool text; it is wordy and awkward for speech.\",\"Risha said 'I have no note from Sara', yet the saved note was from the owner (Sara), so this is misleading.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 20.3
+}

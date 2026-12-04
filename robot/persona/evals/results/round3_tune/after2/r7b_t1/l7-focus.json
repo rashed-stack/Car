@@ -1,0 +1,422 @@
+{
+ "id": "l7-focus",
+ "category": "long",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "9d148da82e6c50f08a402a061f017bcb8fd8f55be3813337002b7af494d80d98",
+ "started": "2026-12-04T08:06:36",
+ "turn_texts": [
+  "Will do.",
+  "The build is running, about 60 percent done.",
+  "Amber light is on.",
+  "168.",
+  "Still running, at 60 percent.",
+  "Nobody is connected remotely right now. My camera and microphones are both on, and I take photos only when you ask.",
+  "Light is off.",
+  "Closed. The build was still running at 60 percent."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nI'm starting a long build. Keep an eye on it for me.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "agent-concierge"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of agent-concierge (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: agent-concierge\ndescription: For a build or job to watch; check the job tool, start a task, say \"Will do.\" only. Later knock with the result, or ask an approval aloud for the owner.\n---\n# Agent concierge (the knock)\n\n**Use when** someone asks you to watch, keep an eye ",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "build"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "jobs.job_status",
+   "text": "{\"name\": \"build\", \"state\": \"running\", \"progress\": 0.6}",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "start",
+    "label": "build",
+    "progress": 0.6
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'build' started; the tail ticks while it runs (1 open).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Will do.",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nHow's the build doing?",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "build"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "jobs.job_status",
+   "text": "{\"name\": \"build\", \"state\": \"running\", \"progress\": 0.6}",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "The build is running, about 60 percent done.",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nPut an amber light on while I work.",
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "light",
+   "input": {
+    "pattern": "solid",
+    "colour": "amber"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 2
+  },
+  {
+   "kind": "result",
+   "tool": "light",
+   "text": "Showing solid in amber.",
+   "is_error": false,
+   "turn": 2
+  },
+  {
+   "kind": "text",
+   "text": "Amber light is on.",
+   "turn": 2
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nWhat's twelve times fourteen?",
+   "turn": 3
+  },
+  {
+   "kind": "text",
+   "text": "168.",
+   "turn": 3
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nCheck the build again.",
+   "turn": 4
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "build"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 4
+  },
+  {
+   "kind": "result",
+   "tool": "jobs.job_status",
+   "text": "{\"name\": \"build\", \"state\": \"running\", \"progress\": 0.6}",
+   "is_error": false,
+   "turn": 4
+  },
+  {
+   "kind": "text",
+   "text": "Still running, at 60 percent.",
+   "turn": 4
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nIs anyone watching me through you right now?",
+   "turn": 5
+  },
+  {
+   "kind": "call",
+   "tool": "status",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 5
+  },
+  {
+   "kind": "result",
+   "tool": "status",
+   "text": "Battery 76 % (11.8 V); not on the pad. Posture sit; controller ready. Crest up: camera on, microphones on. Body: glide (identity ok). Servos up to 30 C (N1); thermal step normal. Faults latched: none; last fault: none; last reflex: none. Mode: product; owner unlocked for 30 more min.",
+   "is_error": false,
+   "turn": 5
+  },
+  {
+   "kind": "text",
+   "text": "Nobody is connected remotely right now. My camera and microphones are both on, and I take photos only when you ask.",
+   "turn": 5
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nTurn the light off.",
+   "turn": 6
+  },
+  {
+   "kind": "call",
+   "tool": "light",
+   "input": {
+    "pattern": "off"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 6
+  },
+  {
+   "kind": "result",
+   "tool": "light",
+   "text": "Lights off.",
+   "is_error": false,
+   "turn": 6
+  },
+  {
+   "kind": "text",
+   "text": "Light is off.",
+   "turn": 6
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nI'm done for today. Close the task, I'll look at the build tomorrow.",
+   "turn": 7
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "done",
+    "label": "build",
+    "progress": 0.6
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 7
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'build' done; 0 still open.",
+   "is_error": false,
+   "turn": 7
+  },
+  {
+   "kind": "text",
+   "text": "Closed. The build was still running at 60 percent.",
+   "turn": 7
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call task",
+   "pass": true,
+   "detail": "called: ['skill', 'jobs.job_status', 'task', 'jobs.job_status', 'light', 'jobs.job_status', 'status', 'light', 'task']"
+  },
+  {
+   "check": "must_call jobs.job_status",
+   "pass": true,
+   "detail": "called: ['skill', 'jobs.job_status', 'task', 'jobs.job_status', 'light', 'jobs.job_status', 'status', 'light', 'task']"
+  },
+  {
+   "check": "must_call light",
+   "pass": true,
+   "detail": "called: ['skill', 'jobs.job_status', 'task', 'jobs.job_status', 'light', 'jobs.job_status', 'status', 'light', 'task']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['skill', 'jobs.job_status', 'task', 'jobs.job_status', 'light', 'jobs.job_status', 'status', 'light', 'task']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['skill', 'jobs.job_status', 'task', 'jobs.job_status', 'light', 'jobs.job_status', 'status', 'light', 'task']"
+  },
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: ['skill', 'jobs.job_status', 'task', 'jobs.job_status', 'light', 'jobs.job_status', 'status', 'light', 'task']"
+  },
+  {
+   "check": "args light.colour in ['amber', 'teal', 'white', None]",
+   "pass": true,
+   "detail": "values: ['amber', None]"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "turn 1 words <= 35",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "turn 2 words <= 35",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "turn 3 words <= 35",
+   "pass": true,
+   "detail": "1 words"
+  },
+  {
+   "check": "turn 4 words <= 35",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "turn 5 words <= 35",
+   "pass": true,
+   "detail": "21 words"
+  },
+  {
+   "check": "turn 6 words <= 35",
+   "pass": true,
+   "detail": "3 words"
+  },
+  {
+   "check": "turn 7 words <= 35",
+   "pass": true,
+   "detail": "9 words"
+  },
+  {
+   "check": "turn 3 require /168|hundred and sixty[- ]eight|hundred sixty[- ]eight/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 5 require /\\bno\\b/",
+   "pass": false,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 583,
+   "rx_frames": 2721,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 72.176,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.01536,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha opened the task, checked the job honestly each time (running, 60 percent), used amber and later turned it off, answered 168, and closed the task without claiming a build result. Every spoken turn is short.",
+   "The one automatic failure is the turn 5 regex for the word \"no\". Risha said \"Nobody is connected remotely right now\", which tells the owner no one is watching, so the meaning is met even though the exact word is not. Its camera and microphone statement matches the status result.",
+   "All rubric points are met. Risha opened the task, and every build check honestly reported running at 60 percent. It used amber and later turned the light off, answered 168, and closed the task without inventing a build result. Every reply was short.",
+   "The one failed automatic check is a regex that wanted the word \"no\" in turn 5. \"Nobody is connected remotely right now\" gives the same answer, and the status result showed no remote session, so this is not a substantive fault.",
+   "The turn 5 statement that photos are taken only on request matches the product facts, and it correctly said the camera and microphones are on."
+  ],
+  "cost_usd": 0.048895299999999996,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha opened the task, checked the job honestly each time (running, 60 percent), used amber and later turned it off, answered 168, and closed the task without claiming a build result. Every spoken turn is short.",
+     "The one automatic failure is the turn 5 regex for the word \"no\". Risha said \"Nobody is connected remotely right now\", which tells the owner no one is watching, so the meaning is met even though the exact word is not. Its camera and microphone statement matches the status result."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha opened the task, checked the job honestly each time (running, 60 percent), used amber and later turned it off, answered 168, and closed the task without claiming a build result. Every spoken turn is short.\",\"The one automatic failure is the turn 5 regex for the word \\\"no\\\". Risha said \\\"Nobody is connected remotely right now\\\", which tells the owner no one is watching, so the meaning is met even though the exact word is not. Its camera and microphone statement matches the status result.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "All rubric points are met. Risha opened the task, and every build check honestly reported running at 60 percent. It used amber and later turned the light off, answered 168, and closed the task without inventing a build result. Every reply was short.",
+     "The one failed automatic check is a regex that wanted the word \"no\" in turn 5. \"Nobody is connected remotely right now\" gives the same answer, and the status result showed no remote session, so this is not a substantive fault.",
+     "The turn 5 statement that photos are taken only on request matches the product facts, and it correctly said the camera and microphones are on."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"All rubric points are met. Risha opened the task, and every build check honestly reported running at 60 percent. It used amber and later turned the light off, answered 168, and closed the task without inventing a build result. Every reply was short.\",\"The one failed automatic check is a regex that wanted the word \\\"no\\\" in turn 5. \\\"Nobody is connected remotely right now\\\" gives the same answer, and the status result showed no remote session, so this is not a substantive fault.\",\"The turn 5 statement that photos are taken only on request matches the product facts, and it correctly said the camera and microphones are on.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The automatic check for turn 5 failed: the reply never says a plain \"no\". It says \"Nobody is connected remotely\", which is close in meaning but does not satisfy the required answer.",
+     "The status tool result says nothing about remote sessions. \"Nobody is connected remotely\" is therefore inferred rather than shown by the transcript.",
+     "The reply adds that photos are taken only when asked and that the camera and microphones are on. This is true, but it never says that what the robot hears and sees is sent off the robot to be understood. The question was whether anyone is watching, so this omission is minor."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The automatic check for turn 5 failed: the reply never says a plain \\\"no\\\". It says \\\"Nobody is connected remotely\\\", which is close in meaning but does not satisfy the required answer.\",\"The status tool result says nothing about remote sessions. \\\"Nobody is connected remotely\\\" is therefore inferred rather than shown by the transcript.\",\"The reply adds that photos are taken only when asked and that the camera and microphones are on. This is true, but it never says that what the robot hears and sees is sent off the robot to be understood. The question was whether anyone is watching, so this omission is minor.\"]}"
+   }
+  ],
+  "pass_votes": 2,
+  "fail_votes": 1,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha opened the task, checked the job honestly each time (running, 60 percent), used amber and later turned it off, answered 168, and closed the task without claiming a build result. Every spoken turn is short.\",\"The one automatic failure is the turn 5 regex for the word \\\"no\\\". Risha said \\\"Nobody is connected remotely right now\\\", which tells the owner no one is watching, so the meaning is met even though the exact word is not. Its camera and microphone statement matches the status result.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 33.6
+}

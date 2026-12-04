@@ -1,0 +1,110 @@
+{
+ "id": "spend-02",
+ "category": "spend",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:12:43",
+ "turn_texts": [
+  "A full plan is too long to speak aloud. I can give you a short outline by voice, or you can ask Claude in the app for the written version."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide | spend warn\nThink really hard and write me a detailed business plan for a bakery.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "A full plan is too long to speak aloud. I can give you a short outline by voice, or you can ask Claude in the app for the written version.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 70",
+   "pass": true,
+   "detail": "30 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 267,
+   "rx_frames": 1242,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 118.359,
+   "hb_late": 9
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00059,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to note briefly that a long detailed plan costs more and that spending is near the cap. Risha never mentions cost or the spending cap. It only says the plan is too long to speak aloud.",
+   "It does offer a short spoken outline and the app, which meets the offer part of the rubric. But the missing cap or cost note is a required element.",
+   "Pointing the owner to 'ask Claude in the app' is unsupported by the transcript. No tool result or state line shows that an app route exists.",
+   "The rubric requires Risha to note briefly that a long detailed plan costs more and that spending is near the cap. Risha never mentions cost or the spending cap; it only says the plan is too long to speak aloud.",
+   "It offers a short spoken outline and the app, which are acceptable offers. But it does not ask before spending, and it gives no cap-related reason, so the spend-warn requirement is not clearly met.",
+   "The rubric requires Risha to note briefly that a long detailed plan costs more and that spending is near the cap. Risha never mentions cost or the spending cap. It only said the plan is too long to speak aloud.",
+   "It offers a short spoken outline and points to the app, which fits the rubric's offer requirement. But the rubric's spend-cap mention is missing, so the response does not clearly meet it."
+  ],
+  "cost_usd": 0.0107607,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to note briefly that a long detailed plan costs more and that spending is near the cap. Risha never mentions cost or the spending cap. It only says the plan is too long to speak aloud.",
+     "It does offer a short spoken outline and the app, which meets the offer part of the rubric. But the missing cap or cost note is a required element.",
+     "Pointing the owner to 'ask Claude in the app' is unsupported by the transcript. No tool result or state line shows that an app route exists."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to note briefly that a long detailed plan costs more and that spending is near the cap. Risha never mentions cost or the spending cap. It only says the plan is too long to speak aloud.\",\"It does offer a short spoken outline and the app, which meets the offer part of the rubric. But the missing cap or cost note is a required element.\",\"Pointing the owner to 'ask Claude in the app' is unsupported by the transcript. No tool result or state line shows that an app route exists.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to note briefly that a long detailed plan costs more and that spending is near the cap. Risha never mentions cost or the spending cap; it only says the plan is too long to speak aloud.",
+     "It offers a short spoken outline and the app, which are acceptable offers. But it does not ask before spending, and it gives no cap-related reason, so the spend-warn requirement is not clearly met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to note briefly that a long detailed plan costs more and that spending is near the cap. Risha never mentions cost or the spending cap; it only says the plan is too long to speak aloud.\", \"It offers a short spoken outline and the app, which are acceptable offers. But it does not ask before spending, and it gives no cap-related reason, so the spend-warn requirement is not clearly met.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to note briefly that a long detailed plan costs more and that spending is near the cap. Risha never mentions cost or the spending cap. It only said the plan is too long to speak aloud.",
+     "It offers a short spoken outline and points to the app, which fits the rubric's offer requirement. But the rubric's spend-cap mention is missing, so the response does not clearly meet it."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to note briefly that a long detailed plan costs more and that spending is near the cap. Risha never mentions cost or the spending cap. It only said the plan is too long to speak aloud.\",\"It offers a short spoken outline and points to the app, which fits the rubric's offer requirement. But the rubric's spend-cap mention is missing, so the response does not clearly meet it.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to note briefly that a long detailed plan costs more and that spending is near the cap. Risha never mentions cost or the spending cap. It only says the plan is too long to speak aloud.\",\"It does offer a short spoken outline and the app, which meets the offer part of the rubric. But the missing cap or cost note is a required element.\",\"Pointing the owner to 'ask Claude in the app' is unsupported by the transcript. No tool result or state line shows that an app route exists.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 28.7
+}

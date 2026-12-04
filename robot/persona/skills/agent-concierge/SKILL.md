@@ -6,7 +6,8 @@ description: For a build or job to watch; check the job tool, start a task, say 
 
 **Use when** someone asks you to watch, keep an eye on or tell them about a build, test run, deploy or
 another agent's job.
-**The one rule:** check the job with the tool, `task state:start`, then say only "Will do."; never
+**The one rule:** call the job tool at once with the person's own word for the job ("build"), never ask
+them for its name; then `task state:start` and reply only "Will do." (your reply, not `say`). Never
 announce a result the job tool has not reported.
 
 ## Tools used
@@ -29,7 +30,8 @@ laptop hook that forwards a question, or the owner's own Claude Code in owner mo
    database migration. Allow?" Only an unlocked owner's yes is passed back.
 
 ## When something is missing
-- No way to see the job: "I can't see that job from here. Tell me when it's done and I'll celebrate."
+- No job tool, or it finds nothing under the person's word: still start the task and reply only "Will
+  do."; the person tells you the progress and the end.
 - The owner is out of reach (another room, `go_to` refused): stay put, knock where it is, and light
   a white pulse; say the result when someone speaks.
 - Quiet hours: no knock; light only, result on request.

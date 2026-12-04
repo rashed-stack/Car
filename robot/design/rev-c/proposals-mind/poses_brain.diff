@@ -1,0 +1,50 @@
+--- a/brain/tests/test_body.py
++++ b/brain/tests/test_body.py
+@@ -217,17 +217,20 @@
+ @sim_test
+ async def test_look_is_kept_inside_the_envelope_and_says_so():
+     """Spec body_tools look: targets outside the neck and head envelope are refused by the spine; the
+-    tool clamps to the envelope first (H2 at most 33 deg - 0.2 x |H1| - 0.5 x |H3|)."""
++    tool clamps to the envelope first (H2 at most H2_max_base - 0.2 x |H1| - 0.5 x |H3|, figures from limits.json:
++    33/110 at revision B, 29/106 at revision C)."""
+     from risha_brain.link import codec
+     s = await Stack.make()
+-    r = await s.body.look(100, 30)                                     # H2 limit at H1 100 deg: 13 deg
++    h2_at_100 = (S["env_h2_max_base_cdeg"] - S["env_h2_per_abs_h1_permille"] * 10000 // 1000) / 100.0
++    r = await s.body.look(100, 30)                                     # H2 limit at H1 100 deg: 13 (B) / 9 (C) deg
+     j = s.body.state.joints_deg
+-    assert r.ok and r.envelope == ["H2"] and j["H1"] == 100.0 and j["H2"] == 13.0
++    assert r.ok and r.envelope == ["H2"] and j["H1"] == 100.0 and j["H2"] == h2_at_100
+     assert codec.envelope_violation(S, [s.mcu.cmd[i] for i in range(5)]) == 0
+-    r = await s.body.look(-60, 20)                                     # inside: nothing changed
+-    assert r.ok and r.envelope == [] and s.body.state.joints_deg["H2"] == 20.0
+-    r = await s.body.move_joints({"N1": 70, "N2": 55})                 # N1 + N2 at most 110 deg
+-    assert r.ok and r.envelope == ["N2"] and s.body.state.joints_deg["N2"] == 40.0
++    r = await s.body.look(-60, 15)                                     # inside: nothing changed
++    assert r.ok and r.envelope == [] and s.body.state.joints_deg["H2"] == 15.0
++    r = await s.body.move_joints({"N1": 70, "N2": 55})                 # N1 + N2 at most the envelope's sum
++    n2 = (S["env_n1_n2_sum_max_cdeg"] - 7000) / 100.0
++    assert r.ok and r.envelope == ["N2"] and s.body.state.joints_deg["N2"] == n2
+     await s.close()
+ 
+ 
+--- a/brain/tests/test_tools.py
++++ b/brain/tests/test_tools.py
+@@ -27,7 +27,7 @@
+         for arg, text in t["args"].items():
+             assert s.input_schema["properties"][arg]["description"]
+     look = SPEC_BY_NAME["look"]
+-    assert look.rules["yaw_deg"] == {"kind": "number", "min": -150.0, "max": 150.0}
++    assert look.rules["yaw_deg"] == {"kind": "number", "min": -148.0, "max": 148.0}    # revision C: the envelope's yaw (Q23)
+     assert SPEC_BY_NAME["knock"].rules["taps"] == {"kind": "integer", "min": 1, "max": 5}
+     assert SPEC_BY_NAME["say"].rules["text"]["max_len"] == 600
+     assert SPEC_BY_NAME["see"].rules["mode"]["choices"] == ["glance", "detail"]
+@@ -95,7 +95,7 @@
+     r = await call("look", {"yaw_deg": 30, "pitch_deg": -10})
+     assert not r.is_error and r.text == "Looking at yaw 30, pitch -10." and s.body.state.joints_deg["H1"] == 30
+     r = await call("look", {"yaw_deg": 400})
+-    assert not r.is_error and "used 150" in r.text and "limit on H1" in r.text and s.body.state.joints_deg["H1"] == 148
++    assert not r.is_error and "used 148" in r.text and s.body.state.joints_deg["H1"] == 148     # revision C: yaw_deg -148..148
+     assert (await call("look", {"target": "sound"})).text == "I have not heard a voice to look toward."
+     s.body.devices.microphones.set_voice(-40, 1.5)
+     r = await call("look", {"target": "sound"})

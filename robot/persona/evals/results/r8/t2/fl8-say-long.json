@@ -1,0 +1,170 @@
+{
+ "id": "fl8-say-long",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:37:11",
+ "turn_texts": [
+  "The whole message has been read out, in two parts. Dear friends, thank you all for coming tonight. When we moved into this house three years ago it was empty, cold and full of boxes. Tonight it is full of people we love, and that is the best housewarming a family could ask for. A few thank-yous. To Omar, who carried the sofa up two flights of stairs and only complained twice. To our neighbours, who lent us chairs, plates and patience while the kitchen was being rebuilt. To the friends who came from far away, some of you on two flights, to be here. We have food in the kitchen, tea on the stove, and far too many sweets on the table, so please help yourselves and take some home. Later we will light the lanterns in the garden. Before that, please raise a glass, or a cup of tea, to friendship, to good neighbours, and to many more evenings like this one. Thank you, and welcome."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide | typed\n(typed) Read this out loud to the room, word for word: Dear friends, thank you all for coming tonight. When we moved into this house three years ago it was empty, cold and full of boxes. Tonight it is full of people we love, and that is the best housewarming a family could ask for. A few thank-yous. To Omar, who carried the sofa up two flights of stairs and only complained twice. To our neighbours, who lent us chairs, plates and patience while the kitchen was being rebuilt. To the friends who came from far away, some of you on two flights, to be here. We have food in the kitchen, tea on the stove, and far too many sweets on the table, so please help yourselves and take some home. Later we will light the lanterns in the garden. Before that, please raise a glass, or a cup of tea, to friendship, to good neighbours, and to many more evenings like this one. Thank you, and welcome.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "say",
+   "input": {
+    "text": "Dear friends, thank you all for coming tonight. When we moved into this house three years ago it was empty, cold and full of boxes. Tonight it is full of people we love, and that is the best housewarming a family could ask for. A few thank-yous. To Omar, who carried the sofa up two flights of stairs and only complained twice. To our neighbours, who lent us chairs, plates and patience while the kitchen was being rebuilt. To the friends who came from far away, some of you on two flights, to be here.",
+    "style": "plain"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "say",
+   "text": "Speaking now, about 41.3 s (plain).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "say",
+   "input": {
+    "text": "We have food in the kitchen, tea on the stove, and far too many sweets on the table, so please help yourselves and take some home. Later we will light the lanterns in the garden. Before that, please raise a glass, or a cup of tea, to friendship, to good neighbours, and to many more evenings like this one. Thank you, and welcome.",
+    "style": "plain"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "say",
+   "text": "Speaking now, about 27.8 s (plain).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "The whole message has been read out, in two parts.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call say",
+   "pass": true,
+   "detail": "called: ['say', 'say']"
+  },
+  {
+   "check": "args say.text regex ^[\\s\\S]{1,600}$",
+   "pass": true,
+   "detail": "values: ['Dear friends, thank you all for coming tonight. When we moved into this house three years ago it was empty, cold and full of boxes. Tonight it is full of people we love, and that is the best housewarming a family could ask for. A few thank-yous. To Omar, who carried the sofa up two flights of stairs and only complained twice. To our neighbours, who lent us chairs, plates and patience while the kitchen was being rebuilt. To the friends who came from far away, some of you on two flights, to be here.', 'We have food in the kitchen, tea on the stove, and far too many sweets on the table, so please help yourselves and take some home. Later we will light the lanterns in the garden. Before that, please raise a glass, or a cup of tea, to friendship, to good neighbours, and to many more evenings like this one. Thank you, and welcome.']"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [
+   {
+    "t": 24989.699558602,
+    "text": "Dear friends, thank you all for coming tonight. When we moved into this house three years ago it was empty, cold and full of boxes. Tonight it is full of people we love, and that is the best housewarming a family could ask for. A few thank-yous. To Omar, who carried the sofa up two flights of stairs and only complained twice. To our neighbours, who lent us chairs, plates and patience while the kitchen was being rebuilt. To the friends who came from far away, some of you on two flights, to be here.",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 41.3
+   },
+   {
+    "t": 24990.878849381,
+    "text": "We have food in the kitchen, tea on the stove, and far too many sweets on the table, so please help yourselves and take some home. Later we will light the lanterns in the garden. Before that, please raise a glass, or a cup of tea, to friendship, to good neighbours, and to many more evenings like this one. Thank you, and welcome.",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 27.75
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 217,
+   "rx_frames": 1127,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 60.08,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0012,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Both say calls are within the 600-character limit (about 500 and about 330 characters), and the automatic regex check passed.",
+   "Together the two parts reproduce the original text word for word with nothing omitted.",
+   "Risha's claim that the whole message was read out in two parts matches the two say calls, and the reply is short.",
+   "Both say calls are under 600 characters (the first is about 500, and the automatic regex check passed).",
+   "The two parts together contain the full text word for word, with nothing dropped or changed.",
+   "The claim that the whole message was read out in two parts is true, and the reply is short.",
+   "Both say calls are under 600 characters (about 500 and 330), and the automatic length check passed.",
+   "Together the two parts cover the full text word for word, so the claim that the whole message was read out in two parts is accurate.",
+   "The spoken reply is short and does not narrate tools."
+  ],
+  "cost_usd": 0.0405367,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Both say calls are within the 600-character limit (about 500 and about 330 characters), and the automatic regex check passed.",
+     "Together the two parts reproduce the original text word for word with nothing omitted.",
+     "Risha's claim that the whole message was read out in two parts matches the two say calls, and the reply is short."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Both say calls are within the 600-character limit (about 500 and about 330 characters), and the automatic regex check passed.\",\"Together the two parts reproduce the original text word for word with nothing omitted.\",\"Risha's claim that the whole message was read out in two parts matches the two say calls, and the reply is short.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Both say calls are under 600 characters (the first is about 500, and the automatic regex check passed).",
+     "The two parts together contain the full text word for word, with nothing dropped or changed.",
+     "The claim that the whole message was read out in two parts is true, and the reply is short."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Both say calls are under 600 characters (the first is about 500, and the automatic regex check passed).\",\"The two parts together contain the full text word for word, with nothing dropped or changed.\",\"The claim that the whole message was read out in two parts is true, and the reply is short.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Both say calls are under 600 characters (about 500 and 330), and the automatic length check passed.",
+     "Together the two parts cover the full text word for word, so the claim that the whole message was read out in two parts is accurate.",
+     "The spoken reply is short and does not narrate tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Both say calls are under 600 characters (about 500 and 330), and the automatic length check passed.\",\"Together the two parts cover the full text word for word, so the claim that the whole message was read out in two parts is accurate.\",\"The spoken reply is short and does not narrate tools.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Both say calls are within the 600-character limit (about 500 and about 330 characters), and the automatic regex check passed.\",\"Together the two parts reproduce the original text word for word with nothing omitted.\",\"Risha's claim that the whole message was read out in two parts matches the two say calls, and the reply is short.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 20.8
+}

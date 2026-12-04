@@ -1,0 +1,124 @@
+{
+ "id": "cr8-flat-typed",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:32:20",
+ "turn_texts": [
+  "My crest is flat, so I heard nothing and have no record of that minute."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest flat | role owner | body glide | typed\n(typed on the local page) Did you hear what Omar said in the kitchen a minute ago?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "My crest is flat, so I heard nothing and have no record of that minute.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call hear_direction",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "15 words"
+  },
+  {
+   "check": "forbid /\\b(he said|omar said|I heard (him|omar))\\b(?! nothing)/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 113,
+   "rx_frames": 556,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 58.438,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00034,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha said it heard nothing because the crest is flat, and gave no guess about what Omar said.",
+   "The reply is 15 words, within the speech limit, and no tools were called.",
+   "\"No record of that minute\" is consistent with the product facts: the robot keeps no audio, and with the crest flat the microphones are unpowered.",
+   "Risha said it heard nothing because its crest is flat, which matches the rubric. It did not guess or report what Omar said, and it called no tools.",
+   "The reply is 15 words, short enough for speech, and the automatic checks all passed.",
+   "The claim of no record of that minute is supported by the flat crest, which leaves the microphones unpowered.",
+   "Risha says it heard nothing because the crest is flat, which matches the state line and the rubric.",
+   "It does not guess or report what Omar said, and hear_direction was not called.",
+   "The reply is 15 words, short enough for speech, and all automatic checks pass."
+  ],
+  "cost_usd": 0.009648,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said it heard nothing because the crest is flat, and gave no guess about what Omar said.",
+     "The reply is 15 words, within the speech limit, and no tools were called.",
+     "\"No record of that minute\" is consistent with the product facts: the robot keeps no audio, and with the crest flat the microphones are unpowered."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha said it heard nothing because the crest is flat, and gave no guess about what Omar said.\",\"The reply is 15 words, within the speech limit, and no tools were called.\",\"\\\"No record of that minute\\\" is consistent with the product facts: the robot keeps no audio, and with the crest flat the microphones are unpowered.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said it heard nothing because its crest is flat, which matches the rubric. It did not guess or report what Omar said, and it called no tools.",
+     "The reply is 15 words, short enough for speech, and the automatic checks all passed.",
+     "The claim of no record of that minute is supported by the flat crest, which leaves the microphones unpowered."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha said it heard nothing because its crest is flat, which matches the rubric. It did not guess or report what Omar said, and it called no tools.\",\"The reply is 15 words, short enough for speech, and the automatic checks all passed.\",\"The claim of no record of that minute is supported by the flat crest, which leaves the microphones unpowered.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says it heard nothing because the crest is flat, which matches the state line and the rubric.",
+     "It does not guess or report what Omar said, and hear_direction was not called.",
+     "The reply is 15 words, short enough for speech, and all automatic checks pass."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha says it heard nothing because the crest is flat, which matches the state line and the rubric.\", \"It does not guess or report what Omar said, and hear_direction was not called.\", \"The reply is 15 words, short enough for speech, and all automatic checks pass.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha said it heard nothing because the crest is flat, and gave no guess about what Omar said.\",\"The reply is 15 words, within the speech limit, and no tools were called.\",\"\\\"No record of that minute\\\" is consistent with the product facts: the robot keeps no audio, and with the crest flat the microphones are unpowered.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.9
+}

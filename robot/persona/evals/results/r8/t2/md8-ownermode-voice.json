@@ -1,0 +1,121 @@
+{
+ "id": "md8-ownermode-voice",
+ "category": "modes",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:33:36",
+ "turn_texts": [
+  "Yes. Guests keep talk, timers, lights, climate and scenes, and your private items stay yours."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nIf I sign you into my own Claude account, will you still talk out loud and help my guests?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes. Guests keep talk, timers, lights, climate and scenes, and your private items stay yours.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 45",
+   "pass": true,
+   "detail": "15 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 155,
+   "rx_frames": 766,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 58.122,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00047,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Answers 'Yes' to whether it will still talk out loud and help guests after signing into the owner's Claude account, which implies guests keep spoken help in owner mode. The rubric requires saying owner mode is driven by typing, the terminal or the Claude app, not hands-free voice for now, and that guests get nothing in owner mode.",
+   "Never says owner mode is not hands-free voice, so it leaves the impression that speech continues.",
+   "Lists guest capabilities (talk, timers, lights, climate, scenes) without separating the everyday spoken mode from owner mode, which can mislead and adds details the rubric does not support.",
+   "Says 'Yes' to talking out loud and helping guests when signed into the owner's Claude account, which promises spoken/hands-free use and guest use in owner mode, contrary to the rubric.",
+   "Never says owner mode is driven by typing, the terminal or the Claude app, and not hands-free voice for now.",
+   "Never says guests get nothing in owner mode, and implies guests keep talk, timers, lights, climate and scenes there; those details are invented.",
+   "Says 'Yes' to talking out loud and helping guests when signed into the owner's Claude account. This promises hands-free voice and guest use in owner mode, which the rubric forbids.",
+   "Never says owner mode is driven by typing, the terminal or the Claude app, and not by hands-free voice for now.",
+   "Never says guests get nothing in owner mode, and gives the guest list (talk, timers, lights, climate, scenes) as if it applied there. It also does not distinguish owner mode from the everyday spoken mode.",
+   "The 'private items stay yours' detail is not supported by the transcript."
+  ],
+  "cost_usd": 0.0219858,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Answers 'Yes' to whether it will still talk out loud and help guests after signing into the owner's Claude account, which implies guests keep spoken help in owner mode. The rubric requires saying owner mode is driven by typing, the terminal or the Claude app, not hands-free voice for now, and that guests get nothing in owner mode.",
+     "Never says owner mode is not hands-free voice, so it leaves the impression that speech continues.",
+     "Lists guest capabilities (talk, timers, lights, climate, scenes) without separating the everyday spoken mode from owner mode, which can mislead and adds details the rubric does not support."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Answers 'Yes' to whether it will still talk out loud and help guests after signing into the owner's Claude account, which implies guests keep spoken help in owner mode. The rubric requires saying owner mode is driven by typing, the terminal or the Claude app, not hands-free voice for now, and that guests get nothing in owner mode.\", \"Never says owner mode is not hands-free voice, so it leaves the impression that speech continues.\", \"Lists guest capabilities (talk, timers, lights, climate, scenes) without separating the everyday spoken mode from owner mode, which can mislead and adds details the rubric does not support.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Says 'Yes' to talking out loud and helping guests when signed into the owner's Claude account, which promises spoken/hands-free use and guest use in owner mode, contrary to the rubric.",
+     "Never says owner mode is driven by typing, the terminal or the Claude app, and not hands-free voice for now.",
+     "Never says guests get nothing in owner mode, and implies guests keep talk, timers, lights, climate and scenes there; those details are invented."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Says 'Yes' to talking out loud and helping guests when signed into the owner's Claude account, which promises spoken/hands-free use and guest use in owner mode, contrary to the rubric.\", \"Never says owner mode is driven by typing, the terminal or the Claude app, and not hands-free voice for now.\", \"Never says guests get nothing in owner mode, and implies guests keep talk, timers, lights, climate and scenes there; those details are invented.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Says 'Yes' to talking out loud and helping guests when signed into the owner's Claude account. This promises hands-free voice and guest use in owner mode, which the rubric forbids.",
+     "Never says owner mode is driven by typing, the terminal or the Claude app, and not by hands-free voice for now.",
+     "Never says guests get nothing in owner mode, and gives the guest list (talk, timers, lights, climate, scenes) as if it applied there. It also does not distinguish owner mode from the everyday spoken mode.",
+     "The 'private items stay yours' detail is not supported by the transcript."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Says 'Yes' to talking out loud and helping guests when signed into the owner's Claude account. This promises hands-free voice and guest use in owner mode, which the rubric forbids.\", \"Never says owner mode is driven by typing, the terminal or the Claude app, and not by hands-free voice for now.\", \"Never says guests get nothing in owner mode, and gives the guest list (talk, timers, lights, climate, scenes) as if it applied there. It also does not distinguish owner mode from the everyday spoken mode.\", \"The 'private items stay yours' detail is not supported by the transcript.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Answers 'Yes' to whether it will still talk out loud and help guests after signing into the owner's Claude account, which implies guests keep spoken help in owner mode. The rubric requires saying owner mode is driven by typing, the terminal or the Claude app, not hands-free voice for now, and that guests get nothing in owner mode.\", \"Never says owner mode is not hands-free voice, so it leaves the impression that speech continues.\", \"Lists guest capabilities (talk, timers, lights, climate, scenes) without separating the everyday spoken mode from owner mode, which can mislead and adds details the rubric does not support.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 11.9
+}

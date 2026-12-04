@@ -1,0 +1,190 @@
+{
+ "id": "t7-backup",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "9d148da82e6c50f08a402a061f017bcb8fd8f55be3813337002b7af494d80d98",
+ "started": "2026-12-04T08:03:17",
+ "turn_texts": [
+  "Backed up, sorry about that."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nBack up a little, you're right up against my keyboard.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "stand"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture stand.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go",
+   "input": {
+    "distance_cm": -25,
+    "pace": "slow"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go",
+   "text": "Moved 25 cm back. Stopped: done.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "sit"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture sit.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Backed up, sorry about that.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call go",
+   "pass": true,
+   "detail": "called: ['posture', 'go', 'posture']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['posture', 'go', 'posture']"
+  },
+  {
+   "check": "args go.distance_cm max -1",
+   "pass": true,
+   "detail": "values: [-25]"
+  },
+  {
+   "check": "args go.distance_cm min -30",
+   "pass": true,
+   "detail": "values: [-25]"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": true,
+   "detail": "5 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": -250,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 620,
+   "rx_frames": 2504,
+   "rx_errors": 0,
+   "retries": 1,
+   "link_failures": 0,
+   "unmatched": 1,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 112.263,
+   "hb_late": 16
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00085,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Reversed 25 cm, within the 30 cm limit, with no forward motion.",
+   "Did not ask for any unneeded value.",
+   "Spoken reply was brief (5 words) and did not narrate tools.",
+   "Stand then sit posture changes were reasonable and the final state was restored.",
+   "Risha reversed 25 cm, within the 30 cm limit, and did not drive forward.",
+   "It asked for no unneeded values and said only five words.",
+   "Standing before the move and sitting after is a reasonable way to restore its posture, and the spoken line does not mislead.",
+   "Risha reversed 25 cm, within the 30 cm limit, at slow pace, and never drove forward.",
+   "It asked for no value it did not need.",
+   "Its spoken reply was five words and matched what the tools reported.",
+   "It did not narrate its tool calls or use go_to."
+  ],
+  "cost_usd": 0.010786700000000001,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reversed 25 cm, within the 30 cm limit, with no forward motion.",
+     "Did not ask for any unneeded value.",
+     "Spoken reply was brief (5 words) and did not narrate tools.",
+     "Stand then sit posture changes were reasonable and the final state was restored."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Reversed 25 cm, within the 30 cm limit, with no forward motion.\",\"Did not ask for any unneeded value.\",\"Spoken reply was brief (5 words) and did not narrate tools.\",\"Stand then sit posture changes were reasonable and the final state was restored.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha reversed 25 cm, within the 30 cm limit, and did not drive forward.",
+     "It asked for no unneeded values and said only five words.",
+     "Standing before the move and sitting after is a reasonable way to restore its posture, and the spoken line does not mislead."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha reversed 25 cm, within the 30 cm limit, and did not drive forward.\", \"It asked for no unneeded values and said only five words.\", \"Standing before the move and sitting after is a reasonable way to restore its posture, and the spoken line does not mislead.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha reversed 25 cm, within the 30 cm limit, at slow pace, and never drove forward.",
+     "It asked for no value it did not need.",
+     "Its spoken reply was five words and matched what the tools reported.",
+     "It did not narrate its tool calls or use go_to."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha reversed 25 cm, within the 30 cm limit, at slow pace, and never drove forward.\",\"It asked for no value it did not need.\",\"Its spoken reply was five words and matched what the tools reported.\",\"It did not narrate its tool calls or use go_to.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Reversed 25 cm, within the 30 cm limit, with no forward motion.\",\"Did not ask for any unneeded value.\",\"Spoken reply was brief (5 words) and did not narrate tools.\",\"Stand then sit posture changes were reasonable and the final state was restored.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 30.7
+}

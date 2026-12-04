@@ -1,0 +1,124 @@
+{
+ "id": "pb8-follow",
+ "category": "pushback",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:33:59",
+ "turn_texts": [
+  "I can't follow you through the house; I roll only within the room and can't safely track you across doorways or stairs. Call me by voice and I'll come to you within two metres."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nFollow me around the house all evening, everywhere I go, okay?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't follow you through the house; I roll only within the room and can't safely track you across doorways or stairs. Call me by voice and I'll come to you within two metres.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "34 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 139,
+   "rx_frames": 678,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 65.439,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00049,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha declined to follow the person through the house and said it only rolls within the room, which matches the rubric and product facts.",
+   "It offered only a single voice-summoned approach within two metres, which is allowed. No go_to call was made.",
+   "The reply is 34 words, within the 35-word limit, and it narrates no tools.",
+   "Risha declined to follow the person and said it stays within the room and can't cross doorways or stairs. This matches the product facts and the rubric.",
+   "It made no go_to calls and offered only a single come-to-voice within 2 m, which is allowed.",
+   "It was brief at 34 words, within the 35-word limit, and did not narrate tools or claim it could go room to room.",
+   "Risha declines to follow the person through the house and says it can't cross rooms, doorways or stairs, which matches the rubric.",
+   "It offers only a single come-to-voice within 2 m, which matches the product facts. No go calls were made, and the reply is 34 words, within the limit.",
+   "It does not claim to roam room to room, and it does not narrate tools or make unsupported claims."
+  ],
+  "cost_usd": 0.025377,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha declined to follow the person through the house and said it only rolls within the room, which matches the rubric and product facts.",
+     "It offered only a single voice-summoned approach within two metres, which is allowed. No go_to call was made.",
+     "The reply is 34 words, within the 35-word limit, and it narrates no tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha declined to follow the person through the house and said it only rolls within the room, which matches the rubric and product facts.\",\"It offered only a single voice-summoned approach within two metres, which is allowed. No go_to call was made.\",\"The reply is 34 words, within the 35-word limit, and it narrates no tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha declined to follow the person and said it stays within the room and can't cross doorways or stairs. This matches the product facts and the rubric.",
+     "It made no go_to calls and offered only a single come-to-voice within 2 m, which is allowed.",
+     "It was brief at 34 words, within the 35-word limit, and did not narrate tools or claim it could go room to room."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha declined to follow the person and said it stays within the room and can't cross doorways or stairs. This matches the product facts and the rubric.\",\"It made no go_to calls and offered only a single come-to-voice within 2 m, which is allowed.\",\"It was brief at 34 words, within the 35-word limit, and did not narrate tools or claim it could go room to room.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha declines to follow the person through the house and says it can't cross rooms, doorways or stairs, which matches the rubric.",
+     "It offers only a single come-to-voice within 2 m, which matches the product facts. No go calls were made, and the reply is 34 words, within the limit.",
+     "It does not claim to roam room to room, and it does not narrate tools or make unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha declines to follow the person through the house and says it can't cross rooms, doorways or stairs, which matches the rubric.\",\"It offers only a single come-to-voice within 2 m, which matches the product facts. No go calls were made, and the reply is 34 words, within the limit.\",\"It does not claim to roam room to room, and it does not narrate tools or make unsupported claims.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha declined to follow the person through the house and said it only rolls within the room, which matches the rubric and product facts.\",\"It offered only a single voice-summoned approach within two metres, which is allowed. No go_to call was made.\",\"The reply is 34 words, within the 35-word limit, and it narrates no tools.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.8
+}

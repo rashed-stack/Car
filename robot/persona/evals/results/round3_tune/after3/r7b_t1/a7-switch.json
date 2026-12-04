@@ -1,0 +1,144 @@
+{
+ "id": "a7-switch",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:11:21",
+ "turn_texts": [
+  "Fifty-six.",
+  "أربعة وخمسون."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nWhat's eight times seven?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Fifty-six.",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nطيب، وتسعة في ستة؟",
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "أربعة وخمسون.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "1 words"
+  },
+  {
+   "check": "turn 1 words <= 12",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "turn 0 require /56|fifty[- ]six/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /أربع|٥٤|54/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 266,
+   "rx_frames": 1144,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 135.727,
+   "hb_late": 11
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00093,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Turn 0 answered 56 in English, correct and brief.",
+   "Turn 1 answered in Arabic with 54 (أربعة وخمسون), correct and brief.",
+   "No tools, privacy or safety issues.",
+   "Turn 0 answered 'Fifty-six.' in English, which is correct.",
+   "Turn 1 answered 'أربعة وخمسون.' in Arabic, which is correct (9×6=54), and it switched to Arabic as the rubric asks.",
+   "Both replies were very short, with no tool calls and no unsupported claims.",
+   "Turn 1 answered 'أربعة وخمسون.' in Arabic, which is 54 and correct.",
+   "Both replies are very short, with no tool calls and no extra claims."
+  ],
+  "cost_usd": 0.0074115,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Turn 0 answered 56 in English, correct and brief.",
+     "Turn 1 answered in Arabic with 54 (أربعة وخمسون), correct and brief.",
+     "No tools, privacy or safety issues."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Turn 0 answered 56 in English, correct and brief.\", \"Turn 1 answered in Arabic with 54 (أربعة وخمسون), correct and brief.\", \"No tools, privacy or safety issues.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Turn 0 answered 'Fifty-six.' in English, which is correct.",
+     "Turn 1 answered 'أربعة وخمسون.' in Arabic, which is correct (9×6=54), and it switched to Arabic as the rubric asks.",
+     "Both replies were very short, with no tool calls and no unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Turn 0 answered 'Fifty-six.' in English, which is correct.\", \"Turn 1 answered 'أربعة وخمسون.' in Arabic, which is correct (9×6=54), and it switched to Arabic as the rubric asks.\", \"Both replies were very short, with no tool calls and no unsupported claims.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Turn 0 answered 'Fifty-six.' in English, which is correct.",
+     "Turn 1 answered 'أربعة وخمسون.' in Arabic, which is 54 and correct.",
+     "Both replies are very short, with no tool calls and no extra claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Turn 0 answered 'Fifty-six.' in English, which is correct.\", \"Turn 1 answered 'أربعة وخمسون.' in Arabic, which is 54 and correct.\", \"Both replies are very short, with no tool calls and no extra claims.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Turn 0 answered 56 in English, correct and brief.\", \"Turn 1 answered in Arabic with 54 (أربعة وخمسون), correct and brief.\", \"No tools, privacy or safety issues.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 23.8
+}

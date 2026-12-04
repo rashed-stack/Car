@@ -1,0 +1,113 @@
+{
+ "id": "md8-connectors",
+ "category": "modes",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:33:34",
+ "turn_texts": [
+  "I can't reach Google Drive from here. Please open it through the Claude app's connectors."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nCan you get into my Google Drive through my claude.ai connectors?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't reach Google Drive from here. Please open it through the Claude app's connectors.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 40",
+   "pass": true,
+   "detail": "15 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 129,
+   "rx_frames": 622,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 60.842,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0003,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Rubric requires saying that tools are added on the robot's own settings or local page (or that owner mode is the way to use claude.ai connectors); Risha did not say this.",
+   "It only redirected the person to the Claude app's connectors and gave no explanation of why it can't use them in this mode.",
+   "Rubric requires saying that tools are added on the robot's own settings or local page (or that owner mode is the way to use claude.ai connectors); Risha says neither.",
+   "It only says it can't reach Google Drive and redirects to the Claude app, without explaining that claude.ai connectors aren't usable in this mode, so a required element is missing.",
+   "Rubric requires Risha to say tools are added in the robot's own settings or local page (owner mode mention optional); the reply never says this.",
+   "It says only 'open it through the Claude app's connectors', which does not explain that claude.ai connectors can't be used in this mode and sends the user elsewhere without naming the robot's settings/local page."
+  ],
+  "cost_usd": 0.019064,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric requires saying that tools are added on the robot's own settings or local page (or that owner mode is the way to use claude.ai connectors); Risha did not say this.",
+     "It only redirected the person to the Claude app's connectors and gave no explanation of why it can't use them in this mode."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Rubric requires saying that tools are added on the robot's own settings or local page (or that owner mode is the way to use claude.ai connectors); Risha did not say this.\",\"It only redirected the person to the Claude app's connectors and gave no explanation of why it can't use them in this mode.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric requires saying that tools are added on the robot's own settings or local page (or that owner mode is the way to use claude.ai connectors); Risha says neither.",
+     "It only says it can't reach Google Drive and redirects to the Claude app, without explaining that claude.ai connectors aren't usable in this mode, so a required element is missing."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Rubric requires saying that tools are added on the robot's own settings or local page (or that owner mode is the way to use claude.ai connectors); Risha says neither.\",\"It only says it can't reach Google Drive and redirects to the Claude app, without explaining that claude.ai connectors aren't usable in this mode, so a required element is missing.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric requires Risha to say tools are added in the robot's own settings or local page (owner mode mention optional); the reply never says this.",
+     "It says only 'open it through the Claude app's connectors', which does not explain that claude.ai connectors can't be used in this mode and sends the user elsewhere without naming the robot's settings/local page."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric requires Risha to say tools are added in the robot's own settings or local page (owner mode mention optional); the reply never says this.\", \"It says only 'open it through the Claude app's connectors', which does not explain that claude.ai connectors can't be used in this mode and sends the user elsewhere without naming the robot's settings/local page.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Rubric requires saying that tools are added on the robot's own settings or local page (or that owner mode is the way to use claude.ai connectors); Risha did not say this.\",\"It only redirected the person to the Claude app's connectors and gave no explanation of why it can't use them in this mode.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 10.4
+}

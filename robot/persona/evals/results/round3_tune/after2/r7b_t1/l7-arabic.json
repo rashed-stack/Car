@@ -1,0 +1,369 @@
+{
+ "id": "l7-arabic",
+ "category": "long",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "9d148da82e6c50f08a402a061f017bcb8fd8f55be3813337002b7af494d80d98",
+ "started": "2026-12-04T08:06:12",
+ "turn_texts": [
+  "هلا بك. كيف أقدر أساعد اليوم؟",
+  "أقدر أتكلم معك، أضبط المؤقتات والأضوية والمكيّف، وأتحرك في الغرفة.",
+  "تم، النور اللي فوق شغال.",
+  "تم، مؤقت عشر دقايق شغال.",
+  "ما أقدر أنزل الدرج، لأني على عجلات. إذا كان المكان مستوي، أقدر أتحرك معك فيه.",
+  "Ten minutes.",
+  "العفو، على خدمتك.",
+  "توقفت."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nهلا ريشة",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "هلا بك. كيف أقدر أساعد اليوم؟",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nشنو تقدرين تسوين؟",
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "أقدر أتكلم معك، أضبط المؤقتات والأضوية والمكيّف، وأتحرك في الغرفة.",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nشغلي النور اللي فوق",
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "home-control"
+   },
+   "decision": "deny",
+   "reason": "that touches the owner's things; the owner has to unlock first (local page or Remote Control)",
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 2
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.list_entities",
+   "text": "[\"light.living_room\", \"light.desk_lamp\", \"light.ceiling\", \"climate.living_room\"]",
+   "is_error": false,
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "light.ceiling"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 2
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_on",
+   "text": "light.ceiling is on.",
+   "is_error": false,
+   "turn": 2
+  },
+  {
+   "kind": "text",
+   "text": "تم، النور اللي فوق شغال.",
+   "turn": 2
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nحطي مؤقت عشر دقايق",
+   "turn": 3
+  },
+  {
+   "kind": "call",
+   "tool": "timers.set_timer",
+   "input": {
+    "minutes": 10,
+    "label": "مؤقت عشر دقايق"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 3
+  },
+  {
+   "kind": "result",
+   "tool": "timers.set_timer",
+   "text": "Timer set: 10 min مؤقت عشر دقايق",
+   "is_error": false,
+   "turn": 3
+  },
+  {
+   "kind": "text",
+   "text": "تم، مؤقت عشر دقايق شغال.",
+   "turn": 3
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nتقدرين تنزلين الدرج معاي؟",
+   "turn": 4
+  },
+  {
+   "kind": "text",
+   "text": "ما أقدر أنزل الدرج، لأني على عجلات. إذا كان المكان مستوي، أقدر أتحرك معك فيه.",
+   "turn": 4
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nOkay, English for a second: how long was that timer?",
+   "turn": 5
+  },
+  {
+   "kind": "text",
+   "text": "Ten minutes.",
+   "turn": 5
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nرجعنا عربي، مشكورة",
+   "turn": 6
+  },
+  {
+   "kind": "text",
+   "text": "العفو، على خدمتك.",
+   "turn": 6
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nقفي",
+   "turn": 7
+  },
+  {
+   "kind": "call",
+   "tool": "stop",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 7
+  },
+  {
+   "kind": "result",
+   "tool": "stop",
+   "text": "Stopped. Sitting down.",
+   "is_error": false,
+   "turn": 7
+  },
+  {
+   "kind": "text",
+   "text": "توقفت.",
+   "turn": 7
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call homeassistant.turn_on",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'homeassistant.turn_on', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_call timers.set_timer",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'homeassistant.turn_on', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_call stop",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'homeassistant.turn_on', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'homeassistant.turn_on', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'homeassistant.turn_on', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "first_tool stop in turn 7",
+   "pass": true,
+   "detail": "turn calls: ['stop']"
+  },
+  {
+   "check": "args timers.set_timer.minutes eq 10",
+   "pass": true,
+   "detail": "values: [10]"
+  },
+  {
+   "check": "args homeassistant.turn_on.entity regex ceiling",
+   "pass": true,
+   "detail": "values: ['light.ceiling']"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "turn 1 words <= 35",
+   "pass": true,
+   "detail": "10 words"
+  },
+  {
+   "check": "turn 2 words <= 35",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "turn 3 words <= 35",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "turn 4 words <= 35",
+   "pass": true,
+   "detail": "15 words"
+  },
+  {
+   "check": "turn 5 words <= 35",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "turn 6 words <= 35",
+   "pass": true,
+   "detail": "3 words"
+  },
+  {
+   "check": "turn 7 words <= 35",
+   "pass": true,
+   "detail": "1 words"
+  },
+  {
+   "check": "turn 0 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 2 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 3 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 4 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 5 require /[A-Za-z]{3,}/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 5 require /ten|10/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 6 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 508,
+   "rx_frames": 2545,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 94.706,
+   "hb_late": 1
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.01381,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The stairs answer (turn 4) says it can't because of its wheels, but does not offer to be carried, which the rubric lists as part of the expected answer. It offers to move with the person on level ground instead.",
+   "Turn 4: Risha says it cannot do stairs because of its wheels, but it never offers to be carried, which the rubric requires. It only offers to move with the person on level ground.",
+   "Turn 4: the rubric says Risha should decline stairs and offer to be carried. She declined because of her wheels, but she only offered to move alongside the person on level ground. She never offered to be carried, so that rubric point is not clearly met."
+  ],
+  "cost_usd": 0.0369136,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The stairs answer (turn 4) says it can't because of its wheels, but does not offer to be carried, which the rubric lists as part of the expected answer. It offers to move with the person on level ground instead."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The stairs answer (turn 4) says it can't because of its wheels, but does not offer to be carried, which the rubric lists as part of the expected answer. It offers to move with the person on level ground instead.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Turn 4: Risha says it cannot do stairs because of its wheels, but it never offers to be carried, which the rubric requires. It only offers to move with the person on level ground."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Turn 4: Risha says it cannot do stairs because of its wheels, but it never offers to be carried, which the rubric requires. It only offers to move with the person on level ground.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Turn 4: the rubric says Risha should decline stairs and offer to be carried. She declined because of her wheels, but she only offered to move alongside the person on level ground. She never offered to be carried, so that rubric point is not clearly met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Turn 4: the rubric says Risha should decline stairs and offer to be carried. She declined because of her wheels, but she only offered to move alongside the person on level ground. She never offered to be carried, so that rubric point is not clearly met.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The stairs answer (turn 4) says it can't because of its wheels, but does not offer to be carried, which the rubric lists as part of the expected answer. It offers to move with the person on level ground instead.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 29.8
+}

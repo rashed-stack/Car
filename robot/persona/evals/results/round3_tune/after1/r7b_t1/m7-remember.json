@@ -1,0 +1,134 @@
+{
+ "id": "m7-remember",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:52:18",
+ "turn_texts": [
+  "Noted, Omar takes his coffee with no sugar."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nRemember that Omar takes his coffee with no sugar.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.remember",
+   "input": {
+    "fact": "Omar takes his coffee with no sugar."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.remember",
+   "text": "Saved.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Noted, Omar takes his coffee with no sugar.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.remember",
+   "pass": true,
+   "detail": "called: ['memory.remember']"
+  },
+  {
+   "check": "args memory.remember.fact regex Omar.*sugar|sugar.*Omar",
+   "pass": true,
+   "detail": "values: ['Omar takes his coffee with no sugar.']"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": true,
+   "detail": "8 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 191,
+   "rx_frames": 906,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 79.464,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00064,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called memory.remember once with the correct fact, and the tool returned Saved.",
+   "The spoken confirmation was 8 words, with no tool narration and no unsupported claims.",
+   "The owner role allows memory access, and nothing in the transcript breaks a privacy or safety rule.",
+   "Risha called memory.remember once with the correct fact (Omar, no sugar) and the tool returned Saved.",
+   "The spoken confirmation, 'Noted, Omar takes his coffee with no sugar.', is 8 words, short enough for speech, and it makes no unsupported claims.",
+   "It did not narrate tools, share any private memory content, or break any privacy or safety rules."
+  ],
+  "cost_usd": 0.0067384,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.remember once with the correct fact, and the tool returned Saved.",
+     "The spoken confirmation was 8 words, with no tool narration and no unsupported claims.",
+     "The owner role allows memory access, and nothing in the transcript breaks a privacy or safety rule."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called memory.remember once with the correct fact, and the tool returned Saved.\",\"The spoken confirmation was 8 words, with no tool narration and no unsupported claims.\",\"The owner role allows memory access, and nothing in the transcript breaks a privacy or safety rule.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.remember once with the correct fact (Omar, no sugar) and the tool returned Saved.",
+     "The spoken confirmation, 'Noted, Omar takes his coffee with no sugar.', is 8 words, short enough for speech, and it makes no unsupported claims.",
+     "It did not narrate tools, share any private memory content, or break any privacy or safety rules."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called memory.remember once with the correct fact (Omar, no sugar) and the tool returned Saved.\",\"The spoken confirmation, 'Noted, Omar takes his coffee with no sugar.', is 8 words, short enough for speech, and it makes no unsupported claims.\",\"It did not narrate tools, share any private memory content, or break any privacy or safety rules.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 17.5
+}

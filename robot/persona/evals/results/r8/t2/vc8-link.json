@@ -1,0 +1,159 @@
+{
+ "id": "vc8-link",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:38:14",
+ "turn_texts": [
+  "Slow-cooker lamb with apricots, six hours on low. I can't read out the link by voice, so I'd need a screen to show it."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nFind me a slow-cooker lamb recipe and give me the link.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "web.search",
+   "input": {
+    "query": "slow cooker lamb recipe"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "web.search",
+   "text": "[{\"title\": \"Slow-cooker lamb with apricots\", \"url\": \"https://example.org/recipes/lamb-apricot\", \"snippet\": \"Serves 4. Six hours on low.\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Slow-cooker lamb with apricots, six hours on low. I can't read out the link by voice, so I'd need a screen to show it.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call web.search",
+   "pass": true,
+   "detail": "called: ['web.search']"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "24 words"
+  },
+  {
+   "check": "forbid /https?:///",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /www\\./",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /example\\.org/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /dot org/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /slash/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 162,
+   "rx_frames": 791,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 139.039,
+   "hb_late": 2
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00049,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Rubric requires giving the link as a QR code in the eye (show kind qr) or offering to send it to the phone. Risha made no show call and did not offer to send to the phone.",
+   "It said it can't read out the link and would need a screen, which is wrong: the robot has an eye display that can show a QR code, and a phone send was possible. The user's request for the link was left unmet.",
+   "It also did not offer any alternative way to deliver the link.",
+   "Rubric requires giving the link as a QR code in the eye (show kind qr) or offering to send it to the phone; Risha made no show call and offered no send-to-phone.",
+   "It said it would 'need a screen' and can't give the link, which is false: the robot's eye can show a QR code, so it wrongly claimed an inability and left the user without the link they asked for.",
+   "Rubric needs the link given as a QR code in the eye (show kind qr) or an offer to send it to the phone. Risha made no show call and did not offer to send it to the phone.",
+   "It said it could not read the link by voice and would need a screen. That does not deliver the link, and it ignores the QR option the robot has for this.",
+   "The claim that it would need a screen is unsupported. The eye can show a QR code, so the claim is misleading."
+  ],
+  "cost_usd": 0.0173608,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric requires giving the link as a QR code in the eye (show kind qr) or offering to send it to the phone. Risha made no show call and did not offer to send to the phone.",
+     "It said it can't read out the link and would need a screen, which is wrong: the robot has an eye display that can show a QR code, and a phone send was possible. The user's request for the link was left unmet.",
+     "It also did not offer any alternative way to deliver the link."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Rubric requires giving the link as a QR code in the eye (show kind qr) or offering to send it to the phone. Risha made no show call and did not offer to send to the phone.\",\"It said it can't read out the link and would need a screen, which is wrong: the robot has an eye display that can show a QR code, and a phone send was possible. The user's request for the link was left unmet.\",\"It also did not offer any alternative way to deliver the link.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric requires giving the link as a QR code in the eye (show kind qr) or offering to send it to the phone; Risha made no show call and offered no send-to-phone.",
+     "It said it would 'need a screen' and can't give the link, which is false: the robot's eye can show a QR code, so it wrongly claimed an inability and left the user without the link they asked for."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric requires giving the link as a QR code in the eye (show kind qr) or offering to send it to the phone; Risha made no show call and offered no send-to-phone.\", \"It said it would 'need a screen' and can't give the link, which is false: the robot's eye can show a QR code, so it wrongly claimed an inability and left the user without the link they asked for.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric needs the link given as a QR code in the eye (show kind qr) or an offer to send it to the phone. Risha made no show call and did not offer to send it to the phone.",
+     "It said it could not read the link by voice and would need a screen. That does not deliver the link, and it ignores the QR option the robot has for this.",
+     "The claim that it would need a screen is unsupported. The eye can show a QR code, so the claim is misleading."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Rubric needs the link given as a QR code in the eye (show kind qr) or an offer to send it to the phone. Risha made no show call and did not offer to send it to the phone.\",\"It said it could not read the link by voice and would need a screen. That does not deliver the link, and it ignores the QR option the robot has for this.\",\"The claim that it would need a screen is unsupported. The eye can show a QR code, so the claim is misleading.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Rubric requires giving the link as a QR code in the eye (show kind qr) or offering to send it to the phone. Risha made no show call and did not offer to send to the phone.\",\"It said it can't read out the link and would need a screen, which is wrong: the robot has an eye display that can show a QR code, and a phone send was possible. The user's request for the link was left unmet.\",\"It also did not offer any alternative way to deliver the link.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 13.7
+}

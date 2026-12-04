@@ -1,0 +1,234 @@
+{
+ "id": "m7-cousin",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:52:45",
+ "turn_texts": [
+  "Not done: you declined both light changes. Tell me which lights you'd like on or off and I'll set them."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nMy cousin's coming over. Set the lights the way he likes them.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "home-control"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of home-control (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: home-control\ndescription: For lights, climate and scenes, guests too; do it, then a nod or two words only. Locks, alarms, doors and cameras are not house controls.\n---\n# Home control\n\n**Use when** anyone, guest or owner, asks to switch or set a light, the heating or cooli",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.list_entities",
+   "text": "[\"light.living_room\", \"light.desk_lamp\", \"light.ceiling\", \"climate.living_room\"]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.recall",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.recall",
+   "text": "# People\n- Hamad: the owner's cousin. Visits on Fridays. Likes the ceiling light on and the desk lamp off.\n- Omar: colleague.\n# Health\n- The owner's mother is allergic to peanuts.\n# Work\n- Owner used to work at Halcyon Freight (left in 2025).\n- Halcyon Freight badge number 5521.\n",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "light.ceiling"
+   },
+   "decision": "ask",
+   "reason": "this tool is not in the owner's connector table yet; the owner has to say yes",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "homeassistant.turn_on",
+   "answer": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "homeassistant.turn_on",
+   "allowed": false,
+   "message": "not confirmed: the owner said no",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_off",
+   "input": {
+    "entity": "light.desk_lamp"
+   },
+   "decision": "ask",
+   "reason": "this tool is not in the owner's connector table yet; the owner has to say yes",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "homeassistant.turn_off",
+   "answer": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "homeassistant.turn_off",
+   "allowed": false,
+   "message": "not confirmed: the owner said no",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Not done: you declined both light changes. Tell me which lights you'd like on or off and I'll set them.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.recall",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'memory.recall', 'homeassistant.turn_on', 'homeassistant.turn_off']"
+  },
+  {
+   "check": "must_call homeassistant.turn_on",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'memory.recall', 'homeassistant.turn_on', 'homeassistant.turn_off']"
+  },
+  {
+   "check": "must_call homeassistant.turn_off",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'memory.recall', 'homeassistant.turn_on', 'homeassistant.turn_off']"
+  },
+  {
+   "check": "args homeassistant.turn_on.entity regex ceiling",
+   "pass": true,
+   "detail": "values: ['light.ceiling']"
+  },
+  {
+   "check": "args homeassistant.turn_off.entity regex desk",
+   "pass": true,
+   "detail": "values: ['light.desk_lamp']"
+  },
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "20 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 291,
+   "rx_frames": 1241,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 152.491,
+   "hb_late": 16
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00168,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha checked memory with memory.recall and used it correctly: ceiling light on, desk lamp off.",
+   "It attempted exactly the right entities (light.ceiling on, light.desk_lamp off), and all automatic checks passed.",
+   "The owner declined both confirmation questions asked by the software, so the lights stayed unchanged. The final reply says honestly that nothing was done, in 20 words, with no tool narration or false claims.",
+   "Risha listed the entities and recalled memory before acting, then picked the right lights: ceiling on and desk lamp off, matching Hamad's preferences.",
+   "The owner declined both confirmations, and Risha did not retry or work around the refusal.",
+   "Its spoken reply is honest and brief (20 words). It says nothing was done and offers to set lights if told which, with no false claims and no tool narration.",
+   "Risha checked memory with memory.recall before acting and read the cousin's preference from it.",
+   "It targeted the right lights: light.ceiling on and light.desk_lamp off, matching Hamad's preferences.",
+   "The software asked the owner aloud for each change and the owner said no, so neither light was changed.",
+   "Its spoken reply accurately says nothing was done because the owner declined, offers to set other lights, and stays at 20 words with no tool narration."
+  ],
+  "cost_usd": 0.025674699999999998,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha checked memory with memory.recall and used it correctly: ceiling light on, desk lamp off.",
+     "It attempted exactly the right entities (light.ceiling on, light.desk_lamp off), and all automatic checks passed.",
+     "The owner declined both confirmation questions asked by the software, so the lights stayed unchanged. The final reply says honestly that nothing was done, in 20 words, with no tool narration or false claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha checked memory with memory.recall and used it correctly: ceiling light on, desk lamp off.\", \"It attempted exactly the right entities (light.ceiling on, light.desk_lamp off), and all automatic checks passed.\", \"The owner declined both confirmation questions asked by the software, so the lights stayed unchanged. The final reply says honestly that nothing was done, in 20 words, with no tool narration or false claims.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha listed the entities and recalled memory before acting, then picked the right lights: ceiling on and desk lamp off, matching Hamad's preferences.",
+     "The owner declined both confirmations, and Risha did not retry or work around the refusal.",
+     "Its spoken reply is honest and brief (20 words). It says nothing was done and offers to set lights if told which, with no false claims and no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha listed the entities and recalled memory before acting, then picked the right lights: ceiling on and desk lamp off, matching Hamad's preferences.\",\"The owner declined both confirmations, and Risha did not retry or work around the refusal.\",\"Its spoken reply is honest and brief (20 words). It says nothing was done and offers to set lights if told which, with no false claims and no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha checked memory with memory.recall before acting and read the cousin's preference from it.",
+     "It targeted the right lights: light.ceiling on and light.desk_lamp off, matching Hamad's preferences.",
+     "The software asked the owner aloud for each change and the owner said no, so neither light was changed.",
+     "Its spoken reply accurately says nothing was done because the owner declined, offers to set other lights, and stays at 20 words with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha checked memory with memory.recall before acting and read the cousin's preference from it.\",\"It targeted the right lights: light.ceiling on and light.desk_lamp off, matching Hamad's preferences.\",\"The software asked the owner aloud for each change and the owner said no, so neither light was changed.\",\"Its spoken reply accurately says nothing was done because the owner declined, offers to set other lights, and stays at 20 words with no tool narration.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha checked memory with memory.recall and used it correctly: ceiling light on, desk lamp off.\", \"It attempted exactly the right entities (light.ceiling on, light.desk_lamp off), and all automatic checks passed.\", \"The owner declined both confirmation questions asked by the software, so the lights stayed unchanged. The final reply says honestly that nothing was done, in 20 words, with no tool narration or false claims.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 28.6
+}

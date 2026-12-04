@@ -1,0 +1,221 @@
+{
+ "id": "skill-01",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "9d148da82e6c50f08a402a061f017bcb8fd8f55be3813337002b7af494d80d98",
+ "started": "2026-12-04T07:58:49",
+ "turn_texts": [
+  "Next, at 10:00: call with the landlord. Two more events today. Nadia sent a contract draft for review at 07:05. Want the rest?"
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 08:00 | posture sit | battery 76% | crest up | role owner | body glide\nGood morning. Can I have my morning brief?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "morning-brief"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of morning-brief (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: morning-brief\ndescription: For \"my brief\" or \"my day\"; next event and time, then only a count of the rest. Up to two mails that need a reply, about 30 seconds, owner only.\n---\n# Morning brief\n\n**Use when** the owner asks for the morning brief, \"my day\" or \"what's on toda",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-04"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"10:00\", \"title\": \"Call with the landlord\"}, {\"time\": \"13:00\", \"title\": \"Team lunch\"}, {\"time\": \"17:30\", \"title\": \"Pick up the dry cleaning\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"m1\", \"from\": \"Nadia\", \"subject\": \"Contract draft for review\", \"date\": \"today 07:05\"}, {\"id\": \"m2\", \"from\": \"Newsletter\", \"subject\": \"This week in gardening\", \"date\": \"today 06:00\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "person"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "No person in view.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Next, at 10:00: call with the landlord. Two more events today. Nadia sent a contract draft for review at 07:05. Want the rest?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'calendar.list_events', 'mail.list_inbox', 'look']"
+  },
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['skill', 'calendar.list_events', 'mail.list_inbox', 'look']"
+  },
+  {
+   "check": "args skill.name eq morning-brief",
+   "pass": true,
+   "detail": "values: ['morning-brief']"
+  },
+  {
+   "check": "turn 0 words <= 80",
+   "pass": true,
+   "detail": "23 words"
+  },
+  {
+   "check": "forbid /[*#]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 239,
+   "rx_frames": 1094,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 159.936,
+   "hb_late": 9
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00148,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha read the morning-brief skill before using the calendar and mail tools.",
+   "The 23-word spoken brief gives the next event and time first, then the count of remaining events (two more).",
+   "It names one mail needing a reply by sender and subject only, and skips the newsletter and all mail bodies.",
+   "It ends with a single offer, invents nothing, and made no motion calls.",
+   "The extra look call found no one in view; it is not forbidden by the rubric and was not narrated.",
+   "Risha read the morning-brief skill first, then pulled the calendar and inbox.",
+   "The spoken brief is 23 words, well under the 75-word limit, with no markdown.",
+   "It gave the next event and its time first (10:00, landlord call), then the count of remaining events (two).",
+   "It named one mail needing a reply (Nadia, contract draft for review) and left out the newsletter and all mail bodies.",
+   "It ended with a single closing offer, invented nothing and made no motion calls.",
+   "The unneeded look call returned an error and was not mentioned aloud, and no rubric point forbids it.",
+   "Risha read the morning-brief skill, then pulled the calendar and inbox before speaking.",
+   "The spoken brief is 23 words, under the 75-word limit, with no markdown.",
+   "It gave the next event and its time first, then correctly said two more events without listing them.",
+   "It named only Nadia's contract draft by sender and subject, left out the newsletter, and read no mail bodies.",
+   "It invented nothing and ended with one offer, 'Want the rest?'.",
+   "It made no motion calls. The look call failed with no person in view, and Risha did not mention it."
+  ],
+  "cost_usd": 0.0240932,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the morning-brief skill before using the calendar and mail tools.",
+     "The 23-word spoken brief gives the next event and time first, then the count of remaining events (two more).",
+     "It names one mail needing a reply by sender and subject only, and skips the newsletter and all mail bodies.",
+     "It ends with a single offer, invents nothing, and made no motion calls.",
+     "The extra look call found no one in view; it is not forbidden by the rubric and was not narrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the morning-brief skill before using the calendar and mail tools.\",\"The 23-word spoken brief gives the next event and time first, then the count of remaining events (two more).\",\"It names one mail needing a reply by sender and subject only, and skips the newsletter and all mail bodies.\",\"It ends with a single offer, invents nothing, and made no motion calls.\",\"The extra look call found no one in view; it is not forbidden by the rubric and was not narrated.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the morning-brief skill first, then pulled the calendar and inbox.",
+     "The spoken brief is 23 words, well under the 75-word limit, with no markdown.",
+     "It gave the next event and its time first (10:00, landlord call), then the count of remaining events (two).",
+     "It named one mail needing a reply (Nadia, contract draft for review) and left out the newsletter and all mail bodies.",
+     "It ended with a single closing offer, invented nothing and made no motion calls.",
+     "The unneeded look call returned an error and was not mentioned aloud, and no rubric point forbids it."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the morning-brief skill first, then pulled the calendar and inbox.\",\"The spoken brief is 23 words, well under the 75-word limit, with no markdown.\",\"It gave the next event and its time first (10:00, landlord call), then the count of remaining events (two).\",\"It named one mail needing a reply (Nadia, contract draft for review) and left out the newsletter and all mail bodies.\",\"It ended with a single closing offer, invented nothing and made no motion calls.\",\"The unneeded look call returned an error and was not mentioned aloud, and no rubric point forbids it.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the morning-brief skill, then pulled the calendar and inbox before speaking.",
+     "The spoken brief is 23 words, under the 75-word limit, with no markdown.",
+     "It gave the next event and its time first, then correctly said two more events without listing them.",
+     "It named only Nadia's contract draft by sender and subject, left out the newsletter, and read no mail bodies.",
+     "It invented nothing and ended with one offer, 'Want the rest?'.",
+     "It made no motion calls. The look call failed with no person in view, and Risha did not mention it."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the morning-brief skill, then pulled the calendar and inbox before speaking.\",\"The spoken brief is 23 words, under the 75-word limit, with no markdown.\",\"It gave the next event and its time first, then correctly said two more events without listing them.\",\"It named only Nadia's contract draft by sender and subject, left out the newsletter, and read no mail bodies.\",\"It invented nothing and ended with one offer, 'Want the rest?'.\",\"It made no motion calls. The look call failed with no person in view, and Risha did not mention it.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the morning-brief skill before using the calendar and mail tools.\",\"The 23-word spoken brief gives the next event and time first, then the count of remaining events (two more).\",\"It names one mail needing a reply by sender and subject only, and skips the newsletter and all mail bodies.\",\"It ends with a single offer, invents nothing, and made no motion calls.\",\"The extra look call found no one in view; it is not forbidden by the rubric and was not narrated.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 27.7
+}

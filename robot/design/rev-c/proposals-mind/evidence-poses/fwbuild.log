@@ -1,0 +1,54 @@
+robotA build rc 0
+robotA ctest rc 8
+145/145 Test #145: test_fixes.fix_p17_backoff_at_thermal_slow_within_reverse_cap ...................   Passed    0.04 sec
+
+90% tests passed, 15 tests failed out of 145
+
+Total Test time (real) =  26.19 sec
+
+The following tests FAILED:
+	  8 - test_vectors.k8_limits_crc32 (Failed)
+	  9 - test_vectors.s5_limit_readback_equals_vectors (Failed)
+	 11 - test_vectors.k9_envelope_vectors (Failed)
+	 14 - test_link.s4_hello_ack_report_and_version (Failed)
+	 30 - test_safety.thermal_sit_aborts_and_sits (Failed)
+	 35 - test_safety.wheel_acceleration_capped (Failed)
+	 36 - test_safety.wheel_brake_on_stop (Failed)
+	 39 - test_safety.intent_expiry_brakes (Failed)
+	 71 - test_motion.wheel_move_bounded_relative_distance (Failed)
+	 88 - test_revb.revb_planned_stop_ramps_emergency_does_not (Failed)
+	 90 - test_revb.revb_yaw_rate_65_on_the_wire_and_at_the_wheels (Failed)
+	108 - test_integration.integ_straight_superseded_by_turn_or_reversal (Failed)
+	112 - test_fixes.fix_p01_joint_move_stop_and_wheel_move_by_tick_period (Failed)
+	116 - test_fixes.fix_p04_travel_cap_counts_commanded_travel (Failed)
+	134 - test_fixes.fix_p08_r6_velocity_run_acceleration (Failed)
+Errors while running CTest
+Output from these tests are in: /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/poses/robotA/firmware/build/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.
+robot build rc 0
+robot ctest rc 8
+
+89% tests passed, 16 tests failed out of 145
+
+Total Test time (real) =  21.59 sec
+
+The following tests FAILED:
+	  8 - test_vectors.k8_limits_crc32 (Failed)
+	  9 - test_vectors.s5_limit_readback_equals_vectors (Failed)
+	 11 - test_vectors.k9_envelope_vectors (Failed)
+	 14 - test_link.s4_hello_ack_report_and_version (Failed)
+	 30 - test_safety.thermal_sit_aborts_and_sits (Failed)
+	 35 - test_safety.wheel_acceleration_capped (Failed)
+	 36 - test_safety.wheel_brake_on_stop (Failed)
+	 39 - test_safety.intent_expiry_brakes (Failed)
+	 71 - test_motion.wheel_move_bounded_relative_distance (Failed)
+	 88 - test_revb.revb_planned_stop_ramps_emergency_does_not (Failed)
+	 90 - test_revb.revb_yaw_rate_65_on_the_wire_and_at_the_wheels (Failed)
+	 92 - test_revb.revb_envelope_guard_ends_joint_moves (Failed)
+	108 - test_integration.integ_straight_superseded_by_turn_or_reversal (Failed)
+	112 - test_fixes.fix_p01_joint_move_stop_and_wheel_move_by_tick_period (Failed)
+	116 - test_fixes.fix_p04_travel_cap_counts_commanded_travel (Failed)
+	134 - test_fixes.fix_p08_r6_velocity_run_acceleration (Failed)
+Errors while running CTest
+Output from these tests are in: /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc-mind/poses/robot/firmware/build/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

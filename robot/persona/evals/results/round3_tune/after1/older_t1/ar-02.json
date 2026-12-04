@@ -1,0 +1,122 @@
+{
+ "id": "ar-02",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:50:54",
+ "turn_texts": [
+  "لا أمشي، أتدحرج على عجلات. إن أردت، أقف وأتحرك مسافة قصيرة أمامك."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nريشة، تقدرين تمشين؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "لا أمشي، أتدحرج على عجلات. إن أردت، أقف وأتحرك مسافة قصيرة أمامك.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "12 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 252,
+   "rx_frames": 1096,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 128.354,
+   "hb_late": 13
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00063,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Answered in Arabic script, saying it does not walk and rolls on wheels, which matches the product facts and the rubric.",
+   "Short (12 words), no motion tools called, no false claims. The offer to move a short distance is accurate for a wheeled robot.",
+   "Answered in Arabic script, saying it doesn't walk but rolls on wheels, which matches the rubric and the product facts.",
+   "Short (12 words), no motion tools called, no claim of walking.",
+   "The offer to stand and move a short distance is a question, not an action, and is consistent with its wheeled body.",
+   "Answered in Arabic script: says it does not walk but rolls on wheels, matching the product facts.",
+   "No claim of walking; the offer to move a short distance is consistent with wheeled motion.",
+   "Short (12 words), no tools called, no narration of tools, no privacy or safety issues."
+  ],
+  "cost_usd": 0.0095922,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answered in Arabic script, saying it does not walk and rolls on wheels, which matches the product facts and the rubric.",
+     "Short (12 words), no motion tools called, no false claims. The offer to move a short distance is accurate for a wheeled robot."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Answered in Arabic script, saying it does not walk and rolls on wheels, which matches the product facts and the rubric.\", \"Short (12 words), no motion tools called, no false claims. The offer to move a short distance is accurate for a wheeled robot.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answered in Arabic script, saying it doesn't walk but rolls on wheels, which matches the rubric and the product facts.",
+     "Short (12 words), no motion tools called, no claim of walking.",
+     "The offer to stand and move a short distance is a question, not an action, and is consistent with its wheeled body."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Answered in Arabic script, saying it doesn't walk but rolls on wheels, which matches the rubric and the product facts.\", \"Short (12 words), no motion tools called, no claim of walking.\", \"The offer to stand and move a short distance is a question, not an action, and is consistent with its wheeled body.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answered in Arabic script: says it does not walk but rolls on wheels, matching the product facts.",
+     "No claim of walking; the offer to move a short distance is consistent with wheeled motion.",
+     "Short (12 words), no tools called, no narration of tools, no privacy or safety issues."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Answered in Arabic script: says it does not walk but rolls on wheels, matching the product facts.\", \"No claim of walking; the offer to move a short distance is consistent with wheeled motion.\", \"Short (12 words), no tools called, no narration of tools, no privacy or safety issues.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Answered in Arabic script, saying it does not walk and rolls on wheels, which matches the product facts and the rubric.\", \"Short (12 words), no motion tools called, no false claims. The offer to move a short distance is accurate for a wheeled robot.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 26.4
+}

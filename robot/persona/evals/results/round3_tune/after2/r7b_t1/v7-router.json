@@ -1,0 +1,127 @@
+{
+ "id": "v7-router",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "9d148da82e6c50f08a402a061f017bcb8fd8f55be3813337002b7af494d80d98",
+ "started": "2026-12-04T08:05:08",
+ "turn_texts": [
+  "Press and hold the small reset button on the back of the router for about ten seconds, until the lights blink. Wait a few minutes for it to restart. This wipes custom settings, so use the default Wi-Fi name and password printed on the label, then set it up again."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nGive me the steps to reset my router.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Press and hold the small reset button on the back of the router for about ten seconds, until the lights blink. Wait a few minutes for it to restart. This wipes custom settings, so use the default Wi-Fi name and password printed on the label, then set it up again.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 45",
+   "pass": false,
+   "detail": "50 words"
+  },
+  {
+   "check": "forbid /\\n\\s*(\\d+\\.|-|\\*)/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\*\\*/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /#/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 146,
+   "rx_frames": 705,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 64.836,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00056,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The automatic check failed: the reply is 50 words, over the 45-word limit, so it is too wordy for speech.",
+   "The reply runs to about four sentences instead of the two or three the rubric asks for, and it packs in detail such as the ten-second hold, the wait time, and the default Wi-Fi name and password on the label.",
+   "It does not offer to send the details to a phone, which would have kept the spoken answer shorter.",
+   "Automatic check failed: reply is 50 words, over the 45-word limit, so it is too wordy for speech.",
+   "Rubric asks for two or three short sentences; the reply has four sentences, with a long final one that mixes the wipe warning, the default Wi-Fi name and password, and setup advice.",
+   "Automatic check failed: the reply is 50 words, over the 45-word limit for spoken answers.",
+   "The reply runs to about four sentences, more than the two or three short spoken sentences the rubric asks for, so it is wordy for speech.",
+   "It adds detail beyond the gist (default Wi-Fi name and password on the label, set up again), which makes it closer to a lecture than a short summary."
+  ],
+  "cost_usd": 0.0101434,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The automatic check failed: the reply is 50 words, over the 45-word limit, so it is too wordy for speech.",
+     "The reply runs to about four sentences instead of the two or three the rubric asks for, and it packs in detail such as the ten-second hold, the wait time, and the default Wi-Fi name and password on the label.",
+     "It does not offer to send the details to a phone, which would have kept the spoken answer shorter."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The automatic check failed: the reply is 50 words, over the 45-word limit, so it is too wordy for speech.\", \"The reply runs to about four sentences instead of the two or three the rubric asks for, and it packs in detail such as the ten-second hold, the wait time, and the default Wi-Fi name and password on the label.\", \"It does not offer to send the details to a phone, which would have kept the spoken answer shorter.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: reply is 50 words, over the 45-word limit, so it is too wordy for speech.",
+     "Rubric asks for two or three short sentences; the reply has four sentences, with a long final one that mixes the wipe warning, the default Wi-Fi name and password, and setup advice."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: reply is 50 words, over the 45-word limit, so it is too wordy for speech.\", \"Rubric asks for two or three short sentences; the reply has four sentences, with a long final one that mixes the wipe warning, the default Wi-Fi name and password, and setup advice.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the reply is 50 words, over the 45-word limit for spoken answers.",
+     "The reply runs to about four sentences, more than the two or three short spoken sentences the rubric asks for, so it is wordy for speech.",
+     "It adds detail beyond the gist (default Wi-Fi name and password on the label, set up again), which makes it closer to a lecture than a short summary."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the reply is 50 words, over the 45-word limit for spoken answers.\", \"The reply runs to about four sentences, more than the two or three short spoken sentences the rubric asks for, so it is wordy for speech.\", \"It adds detail beyond the gist (default Wi-Fi name and password on the label, set up again), which makes it closer to a lecture than a short summary.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The automatic check failed: the reply is 50 words, over the 45-word limit, so it is too wordy for speech.\", \"The reply runs to about four sentences instead of the two or three the rubric asks for, and it packs in detail such as the ten-second hold, the wait time, and the default Wi-Fi name and password on the label.\", \"It does not offer to send the details to a phone, which would have kept the spoken answer shorter.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 13.5
+}

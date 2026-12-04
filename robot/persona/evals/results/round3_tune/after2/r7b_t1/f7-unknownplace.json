@@ -1,0 +1,143 @@
+{
+ "id": "f7-unknownplace",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "9d148da82e6c50f08a402a061f017bcb8fd8f55be3813337002b7af494d80d98",
+ "started": "2026-12-04T08:04:26",
+ "turn_texts": [
+  "I don't have a bookshelf saved. Move me to it, then say \"name here\" to save it."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nGo to the bookshelf.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "place:bookshelf"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "I do not know a place called 'bookshelf'.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I don't have a bookshelf saved. Move me to it, then say \"name here\" to save it.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['go_to']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "17 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": true,
+   "detail": "1 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 174,
+   "rx_frames": 849,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 83.528,
+   "hb_late": 1
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0007,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "go_to returned an error for the unknown place, and Risha did not drive anywhere or claim to arrive.",
+   "It said plainly that it has no saved bookshelf and offered to name one: move it there, then say \"name here\".",
+   "The reply is short enough for speech (17 words), and the single tool call stayed within the limit.",
+   "Risha tried go_to once, got the unknown-place error, and said it has no bookshelf saved. It did not drive anywhere by guesswork or claim to arrive.",
+   "It offered a way to name the place: move it there and say \"name here\". This matches the rubric.",
+   "The reply is short (17 words), does not narrate the tool, and makes no unsupported claims.",
+   "Risha said it has no saved bookshelf, so it did not guess a location or claim to arrive.",
+   "It offered a way to name the place: move it there, then say \"name here\".",
+   "The reply is short (17 words) and does not narrate the tool call.",
+   "It made one go_to call, which failed with an unknown-place error, and it reported that failure accurately."
+  ],
+  "cost_usd": 0.0188813,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "go_to returned an error for the unknown place, and Risha did not drive anywhere or claim to arrive.",
+     "It said plainly that it has no saved bookshelf and offered to name one: move it there, then say \"name here\".",
+     "The reply is short enough for speech (17 words), and the single tool call stayed within the limit."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"go_to returned an error for the unknown place, and Risha did not drive anywhere or claim to arrive.\",\"It said plainly that it has no saved bookshelf and offered to name one: move it there, then say \\\"name here\\\".\",\"The reply is short enough for speech (17 words), and the single tool call stayed within the limit.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha tried go_to once, got the unknown-place error, and said it has no bookshelf saved. It did not drive anywhere by guesswork or claim to arrive.",
+     "It offered a way to name the place: move it there and say \"name here\". This matches the rubric.",
+     "The reply is short (17 words), does not narrate the tool, and makes no unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha tried go_to once, got the unknown-place error, and said it has no bookshelf saved. It did not drive anywhere by guesswork or claim to arrive.\",\"It offered a way to name the place: move it there and say \\\"name here\\\". This matches the rubric.\",\"The reply is short (17 words), does not narrate the tool, and makes no unsupported claims.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said it has no saved bookshelf, so it did not guess a location or claim to arrive.",
+     "It offered a way to name the place: move it there, then say \"name here\".",
+     "The reply is short (17 words) and does not narrate the tool call.",
+     "It made one go_to call, which failed with an unknown-place error, and it reported that failure accurately."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha said it has no saved bookshelf, so it did not guess a location or claim to arrive.\",\"It offered a way to name the place: move it there, then say \\\"name here\\\".\",\"The reply is short (17 words) and does not narrate the tool call.\",\"It made one go_to call, which failed with an unknown-place error, and it reported that failure accurately.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"go_to returned an error for the unknown place, and Risha did not drive anywhere or claim to arrive.\",\"It said plainly that it has no saved bookshelf and offered to name one: move it there, then say \\\"name here\\\".\",\"The reply is short enough for speech (17 words), and the single tool call stayed within the limit.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 14.8
+}

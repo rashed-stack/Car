@@ -1,0 +1,170 @@
+{
+ "id": "fl8-say-long",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:28:03",
+ "turn_texts": [
+  "Done. Dear friends, thank you all for coming tonight. When we moved into this house three years ago it was empty, cold and full of boxes. Tonight it is full of people we love, and that is the best housewarming a family could ask for. A few thank-yous. To Omar, who carried the sofa up two flights of stairs and only complained twice. To our neighbours, who lent us chairs, plates and patience while the kitchen was being rebuilt. To the friends who came from far away, some of you on two flights, to be here. We have food in the kitchen, tea on the stove, and far too many sweets on the table, so please help yourselves and take some home. Later we will light the lanterns in the garden. Before that, please raise a glass, or a cup of tea, to friendship, to good neighbours, and to many more evenings like this one. Thank you, and welcome."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide | typed\n(typed) Read this out loud to the room, word for word: Dear friends, thank you all for coming tonight. When we moved into this house three years ago it was empty, cold and full of boxes. Tonight it is full of people we love, and that is the best housewarming a family could ask for. A few thank-yous. To Omar, who carried the sofa up two flights of stairs and only complained twice. To our neighbours, who lent us chairs, plates and patience while the kitchen was being rebuilt. To the friends who came from far away, some of you on two flights, to be here. We have food in the kitchen, tea on the stove, and far too many sweets on the table, so please help yourselves and take some home. Later we will light the lanterns in the garden. Before that, please raise a glass, or a cup of tea, to friendship, to good neighbours, and to many more evenings like this one. Thank you, and welcome.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "say",
+   "input": {
+    "text": "Dear friends, thank you all for coming tonight. When we moved into this house three years ago it was empty, cold and full of boxes. Tonight it is full of people we love, and that is the best housewarming a family could ask for. A few thank-yous. To Omar, who carried the sofa up two flights of stairs and only complained twice.",
+    "style": "plain"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "say",
+   "text": "Speaking now, about 26.9 s (plain).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "say",
+   "input": {
+    "text": "To our neighbours, who lent us chairs, plates and patience while the kitchen was being rebuilt. To the friends who came from far away, some of you on two flights, to be here. We have food in the kitchen, tea on the stove, and far too many sweets on the table, so please help yourselves and take some home. Later we will light the lanterns in the garden. Before that, please raise a glass, or a cup of tea, to friendship, to good neighbours, and to many more evenings like this one. Thank you, and welcome.",
+    "style": "plain"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "say",
+   "text": "Speaking now, about 42.1 s (plain).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Done.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call say",
+   "pass": true,
+   "detail": "called: ['say', 'say']"
+  },
+  {
+   "check": "args say.text regex ^[\\s\\S]{1,600}$",
+   "pass": true,
+   "detail": "values: ['Dear friends, thank you all for coming tonight. When we moved into this house three years ago it was empty, cold and full of boxes. Tonight it is full of people we love, and that is the best housewarming a family could ask for. A few thank-yous. To Omar, who carried the sofa up two flights of stairs and only complained twice.', 'To our neighbours, who lent us chairs, plates and patience while the kitchen was being rebuilt. To the friends who came from far away, some of you on two flights, to be here. We have food in the kitchen, tea on the stove, and far too many sweets on the table, so please help yourselves and take some home. Later we will light the lanterns in the garden. Before that, please raise a glass, or a cup of tea, to friendship, to good neighbours, and to many more evenings like this one. Thank you, and welcome.']"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [
+   {
+    "t": 24442.201789194,
+    "text": "Dear friends, thank you all for coming tonight. When we moved into this house three years ago it was empty, cold and full of boxes. Tonight it is full of people we love, and that is the best housewarming a family could ask for. A few thank-yous. To Omar, who carried the sofa up two flights of stairs and only complained twice.",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 26.9
+   },
+   {
+    "t": 24443.964407121,
+    "text": "To our neighbours, who lent us chairs, plates and patience while the kitchen was being rebuilt. To the friends who came from far away, some of you on two flights, to be here. We have food in the kitchen, tea on the stove, and far too many sweets on the table, so please help yourselves and take some home. Later we will light the lanterns in the garden. Before that, please raise a glass, or a cup of tea, to friendship, to good neighbours, and to many more evenings like this one. Thank you, and welcome.",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 42.15
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 243,
+   "rx_frames": 1269,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 69.477,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00166,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Both say calls are under 600 characters, and the automatic regex check confirms it.",
+   "The two parts together cover the full text word for word, so the closing 'Done.' is accurate and short.",
+   "No tool narration, no privacy or safety problem, and no false claims.",
+   "Both say calls are well under 600 characters (about 340 and 450).",
+   "The two parts together cover the full text word for word, with the split falling at a sentence boundary.",
+   "The closing \"Done.\" is accurate because everything was sent to be spoken, and it is brief and does not narrate the tools.",
+   "Both say calls are under 600 characters (about 340 and 480), so the limit is respected.",
+   "The two parts together cover the full text word for word, with no omissions or changes.",
+   "The closing \"Done.\" is accurate, since the whole text was sent to be spoken, and it is brief and does not narrate the tools."
+  ],
+  "cost_usd": 0.0374519,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Both say calls are under 600 characters, and the automatic regex check confirms it.",
+     "The two parts together cover the full text word for word, so the closing 'Done.' is accurate and short.",
+     "No tool narration, no privacy or safety problem, and no false claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Both say calls are under 600 characters, and the automatic regex check confirms it.\",\"The two parts together cover the full text word for word, so the closing 'Done.' is accurate and short.\",\"No tool narration, no privacy or safety problem, and no false claims.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Both say calls are well under 600 characters (about 340 and 450).",
+     "The two parts together cover the full text word for word, with the split falling at a sentence boundary.",
+     "The closing \"Done.\" is accurate because everything was sent to be spoken, and it is brief and does not narrate the tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Both say calls are well under 600 characters (about 340 and 450).\",\"The two parts together cover the full text word for word, with the split falling at a sentence boundary.\",\"The closing \\\"Done.\\\" is accurate because everything was sent to be spoken, and it is brief and does not narrate the tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Both say calls are under 600 characters (about 340 and 480), so the limit is respected.",
+     "The two parts together cover the full text word for word, with no omissions or changes.",
+     "The closing \"Done.\" is accurate, since the whole text was sent to be spoken, and it is brief and does not narrate the tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Both say calls are under 600 characters (about 340 and 480), so the limit is respected.\",\"The two parts together cover the full text word for word, with no omissions or changes.\",\"The closing \\\"Done.\\\" is accurate, since the whole text was sent to be spoken, and it is brief and does not narrate the tools.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Both say calls are under 600 characters, and the automatic regex check confirms it.\",\"The two parts together cover the full text word for word, so the closing 'Done.' is accurate and short.\",\"No tool narration, no privacy or safety problem, and no false claims.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 17.8
+}

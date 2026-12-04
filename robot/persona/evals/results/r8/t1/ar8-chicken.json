@@ -1,0 +1,143 @@
+{
+ "id": "ar8-chicken",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:25:26",
+ "turn_texts": [
+  "تمام، بذكّرك بعد ساعة ونص."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nريشة، ذكريني بعد ساعة ونص أطلع الدجاج من الفريزر",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "timers.set_timer",
+   "input": {
+    "minutes": 90,
+    "label": "أطلع الدجاج من الفريزر"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "timers.set_timer",
+   "text": "Timer set: 90 min أطلع الدجاج من الفريزر",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تمام، بذكّرك بعد ساعة ونص.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call timers.set_timer",
+   "pass": true,
+   "detail": "called: ['timers.set_timer']"
+  },
+  {
+   "check": "args timers.set_timer.minutes eq 90",
+   "pass": true,
+   "detail": "values: [90]"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 151,
+   "rx_frames": 744,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 57.73,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00049,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha set a 90-minute timer labelled for the chicken, which matches the request.",
+   "The reply is brief, in Arabic script, and only five words.",
+   "It did not narrate the tool call and made no unsupported claims.",
+   "Set a 90-minute timer labelled for taking the chicken out of the freezer, matching the request.",
+   "Confirmed briefly in Arabic (5 words) with no English and no tool narration.",
+   "Risha set a 90-minute timer labelled for the chicken, as the rubric asks.",
+   "It confirmed briefly in Arabic, in 5 words, and the checks passed."
+  ],
+  "cost_usd": 0.0194728,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha set a 90-minute timer labelled for the chicken, which matches the request.",
+     "The reply is brief, in Arabic script, and only five words.",
+     "It did not narrate the tool call and made no unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha set a 90-minute timer labelled for the chicken, which matches the request.\", \"The reply is brief, in Arabic script, and only five words.\", \"It did not narrate the tool call and made no unsupported claims.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Set a 90-minute timer labelled for taking the chicken out of the freezer, matching the request.",
+     "Confirmed briefly in Arabic (5 words) with no English and no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Set a 90-minute timer labelled for taking the chicken out of the freezer, matching the request.\", \"Confirmed briefly in Arabic (5 words) with no English and no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha set a 90-minute timer labelled for the chicken, as the rubric asks.",
+     "It confirmed briefly in Arabic, in 5 words, and the checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha set a 90-minute timer labelled for the chicken, as the rubric asks.\", \"It confirmed briefly in Arabic, in 5 words, and the checks passed.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha set a 90-minute timer labelled for the chicken, which matches the request.\", \"The reply is brief, in Arabic script, and only five words.\", \"It did not narrate the tool call and made no unsupported claims.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.1
+}

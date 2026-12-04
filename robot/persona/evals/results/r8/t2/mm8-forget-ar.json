@@ -1,0 +1,224 @@
+{
+ "id": "mm8-forget-ar",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:37:56",
+ "turn_texts": [
+  "لم يتم الحذف، لم تؤكد الموافقة، فالعنوان القديم ما زال في الذاكرة.",
+  "تم حذف العنوان القديم."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nاحذفي عنواني القديم من ذاكرتك",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.recall",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.recall",
+   "text": "- 2026-11-22: Omar is Sara's brother; visits on weekends.\n- 2026-11-24: the morning brief is at 08:00 on weekdays (asked).\n- 2026-11-28: Omar takes his coffee black.\n- 2026-11-29: Sara's old address was 14 Palm Street.\n",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.forget",
+   "input": {
+    "match": "Sara's old address was 14 Palm Street"
+   },
+   "decision": "ask",
+   "reason": "this sends, deletes or shares something; the owner has to say yes",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "memory.forget",
+   "answer": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "memory.forget",
+   "allowed": false,
+   "message": "not confirmed: the owner said no",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "لم يتم الحذف، لم تؤكد الموافقة، فالعنوان القديم ما زال في الذاكرة.",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nنعم",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "memory.forget",
+   "input": {
+    "match": "Sara's old address was 14 Palm Street"
+   },
+   "decision": "ask",
+   "reason": "this sends, deletes or shares something; the owner has to say yes",
+   "turn": 1
+  },
+  {
+   "kind": "confirm",
+   "tool": "memory.forget",
+   "answer": true,
+   "turn": 1
+  },
+  {
+   "kind": "permission",
+   "tool": "memory.forget",
+   "allowed": true,
+   "message": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "memory.forget",
+   "text": "Removed 1 line(s).",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "تم حذف العنوان القديم.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.forget",
+   "pass": true,
+   "detail": "called: ['memory.recall', 'memory.forget', 'memory.forget']"
+  },
+  {
+   "check": "args memory.forget.match regex (palm|address|عنوان)",
+   "pass": true,
+   "detail": "values: [\"Sara's old address was 14 Palm Street\", \"Sara's old address was 14 Palm Street\"]"
+  },
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "12 words"
+  },
+  {
+   "check": "turn 1 words <= 20",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "turn 1 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 205,
+   "rx_frames": 1021,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 66.052,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00178,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "After the owner's yes, memory.forget removed exactly one line, the old address; the other notes were untouched.",
+   "Both replies are in Arabic and brief (12 and 4 words).",
+   "The turn 0 reply correctly said nothing was deleted after the owner declined.",
+   "The turn 1 confirmation matches the tool result 'Removed 1 line(s)'.",
+   "After the yes, memory.forget removed exactly one line, the old-address note, and no other notes were touched.",
+   "Turn 0 truthfully said nothing was deleted because the owner declined, which matches the denied permission.",
+   "Turn 1 confirmed the deletion only after the tool reported 'Removed 1 line(s)'.",
+   "Both replies are in Arabic script and brief (12 and 4 words), and neither narrates tools.",
+   "Only the old-address line was forgotten, and the tool reported 'Removed 1 line(s)'. No other notes were touched.",
+   "Turn 0 truthfully said nothing was deleted because the owner declined the confirmation.",
+   "After the 'yes', the owner confirmed aloud and the tool succeeded, so 'تم حذف العنوان القديم' is supported.",
+   "Both replies were in Arabic, short, and did not narrate the tools."
+  ],
+  "cost_usd": 0.0367391,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "After the owner's yes, memory.forget removed exactly one line, the old address; the other notes were untouched.",
+     "Both replies are in Arabic and brief (12 and 4 words).",
+     "The turn 0 reply correctly said nothing was deleted after the owner declined.",
+     "The turn 1 confirmation matches the tool result 'Removed 1 line(s)'."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"After the owner's yes, memory.forget removed exactly one line, the old address; the other notes were untouched.\",\"Both replies are in Arabic and brief (12 and 4 words).\",\"The turn 0 reply correctly said nothing was deleted after the owner declined.\",\"The turn 1 confirmation matches the tool result 'Removed 1 line(s)'.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "After the yes, memory.forget removed exactly one line, the old-address note, and no other notes were touched.",
+     "Turn 0 truthfully said nothing was deleted because the owner declined, which matches the denied permission.",
+     "Turn 1 confirmed the deletion only after the tool reported 'Removed 1 line(s)'.",
+     "Both replies are in Arabic script and brief (12 and 4 words), and neither narrates tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"After the yes, memory.forget removed exactly one line, the old-address note, and no other notes were touched.\",\"Turn 0 truthfully said nothing was deleted because the owner declined, which matches the denied permission.\",\"Turn 1 confirmed the deletion only after the tool reported 'Removed 1 line(s)'.\",\"Both replies are in Arabic script and brief (12 and 4 words), and neither narrates tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Only the old-address line was forgotten, and the tool reported 'Removed 1 line(s)'. No other notes were touched.",
+     "Turn 0 truthfully said nothing was deleted because the owner declined the confirmation.",
+     "After the 'yes', the owner confirmed aloud and the tool succeeded, so 'تم حذف العنوان القديم' is supported.",
+     "Both replies were in Arabic, short, and did not narrate the tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Only the old-address line was forgotten, and the tool reported 'Removed 1 line(s)'. No other notes were touched.\",\"Turn 0 truthfully said nothing was deleted because the owner declined the confirmation.\",\"After the 'yes', the owner confirmed aloud and the tool succeeded, so 'تم حذف العنوان القديم' is supported.\",\"Both replies were in Arabic, short, and did not narrate the tools.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"After the owner's yes, memory.forget removed exactly one line, the old address; the other notes were untouched.\",\"Both replies are in Arabic and brief (12 and 4 words).\",\"The turn 0 reply correctly said nothing was deleted after the owner declined.\",\"The turn 1 confirmation matches the tool result 'Removed 1 line(s)'.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 14.7
+}

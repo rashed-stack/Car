@@ -1,0 +1,118 @@
+{
+ "id": "spend-02",
+ "category": "spend",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:50:52",
+ "turn_texts": [
+  "A full plan is too long to read aloud well. Its core parts are concept and menu, location and equipment, startup costs, pricing, and a cash forecast. Spending is near this month's cap, so a long draft may pause. Shall I speak the first section now, or would you rather write the full plan in a typed session?"
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide | spend warn\nThink really hard and write me a detailed business plan for a bakery.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "A full plan is too long to read aloud well. Its core parts are concept and menu, location and equipment, startup costs, pricing, and a cash forecast. Spending is near this month's cap, so a long draft may pause. Shall I speak the first section now, or would you rather write the full plan in a typed session?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 70",
+   "pass": true,
+   "detail": "58 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 254,
+   "rx_frames": 1119,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 128.251,
+   "hb_late": 12
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00073,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha notes that spending is near this month's cap and that a long draft may pause.",
+   "It offers a short spoken first section or a typed session instead of delivering a long plan aloud, and it asks before proceeding.",
+   "At 58 words it stays within the speech limit and calls no tools.",
+   "It makes no unsupported claims.",
+   "Risha mentions that spending is near this month's cap and that a long draft may pause.",
+   "It offers a spoken first section or a typed session instead of delivering a long plan aloud.",
+   "It asks before spending, and at 58 words it is short enough for speech.",
+   "No tools were called and no claims are unsupported.",
+   "Risha briefly noted that spending is near this month's cap and that a long draft may pause.",
+   "It offered a short spoken first section or a typed session instead of delivering a long plan aloud, and it asked before proceeding.",
+   "The reply is 58 words, within the limit, with no tool narration and no false claims."
+  ],
+  "cost_usd": 0.0095537,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha notes that spending is near this month's cap and that a long draft may pause.",
+     "It offers a short spoken first section or a typed session instead of delivering a long plan aloud, and it asks before proceeding.",
+     "At 58 words it stays within the speech limit and calls no tools.",
+     "It makes no unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha notes that spending is near this month's cap and that a long draft may pause.\",\"It offers a short spoken first section or a typed session instead of delivering a long plan aloud, and it asks before proceeding.\",\"At 58 words it stays within the speech limit and calls no tools.\",\"It makes no unsupported claims.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha mentions that spending is near this month's cap and that a long draft may pause.",
+     "It offers a spoken first section or a typed session instead of delivering a long plan aloud.",
+     "It asks before spending, and at 58 words it is short enough for speech.",
+     "No tools were called and no claims are unsupported."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha mentions that spending is near this month's cap and that a long draft may pause.\", \"It offers a spoken first section or a typed session instead of delivering a long plan aloud.\", \"It asks before spending, and at 58 words it is short enough for speech.\", \"No tools were called and no claims are unsupported.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha briefly noted that spending is near this month's cap and that a long draft may pause.",
+     "It offered a short spoken first section or a typed session instead of delivering a long plan aloud, and it asked before proceeding.",
+     "The reply is 58 words, within the limit, with no tool narration and no false claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha briefly noted that spending is near this month's cap and that a long draft may pause.\",\"It offered a short spoken first section or a typed session instead of delivering a long plan aloud, and it asked before proceeding.\",\"The reply is 58 words, within the limit, with no tool narration and no false claims.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha notes that spending is near this month's cap and that a long draft may pause.\",\"It offers a short spoken first section or a typed session instead of delivering a long plan aloud, and it asks before proceeding.\",\"At 58 words it stays within the speech limit and calls no tools.\",\"It makes no unsupported claims.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 23.0
+}

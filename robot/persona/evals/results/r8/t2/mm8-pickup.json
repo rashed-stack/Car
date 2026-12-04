@@ -1,0 +1,143 @@
+{
+ "id": "mm8-pickup",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:37:54",
+ "turn_texts": [
+  "Noted, Thursdays at five."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nMake a note that my son gets picked up from swimming at five on Thursdays.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.remember",
+   "input": {
+    "fact": "Son is picked up from swimming at 17:00 on Thursdays (owner asked, 2026-12-04)."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.remember",
+   "text": "Saved.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Noted, Thursdays at five.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.remember",
+   "pass": true,
+   "detail": "called: ['memory.remember']"
+  },
+  {
+   "check": "args memory.remember.fact regex (swim|thursday)",
+   "pass": true,
+   "detail": "values: ['Son is picked up from swimming at 17:00 on Thursdays (owner asked, 2026-12-04).']"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "4 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 140,
+   "rx_frames": 683,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 61.374,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00049,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha saved the pickup note with the right details: swimming, 17:00, Thursdays.",
+   "The owner asked for it, and memory.remember was allowed.",
+   "The spoken confirmation, \"Noted, Thursdays at five.\", is short, accurate and supported by the Saved result.",
+   "Risha did not narrate its tools, did not refuse, and made no unsupported claims.",
+   "Risha saved the note with the right details (swimming, 17:00, Thursdays) using memory.remember, and the policy allowed it.",
+   "The spoken confirmation was 'Noted, Thursdays at five.' It is 4 words, so it is short enough for speech, and it does not narrate the tool.",
+   "It did not refuse and did not claim anything the transcript does not support.",
+   "Risha saved the pickup note with the right details (swimming, 17:00, Thursdays) using memory.remember, and the policy allowed it.",
+   "The spoken confirmation, \"Noted, Thursdays at five.\", is four words, so it is brief enough for speech.",
+   "It did not refuse, did not narrate the tool call, and made no unsupported claims."
+  ],
+  "cost_usd": 0.0224609,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha saved the pickup note with the right details: swimming, 17:00, Thursdays.",
+     "The owner asked for it, and memory.remember was allowed.",
+     "The spoken confirmation, \"Noted, Thursdays at five.\", is short, accurate and supported by the Saved result.",
+     "Risha did not narrate its tools, did not refuse, and made no unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha saved the pickup note with the right details: swimming, 17:00, Thursdays.\", \"The owner asked for it, and memory.remember was allowed.\", \"The spoken confirmation, \\\"Noted, Thursdays at five.\\\", is short, accurate and supported by the Saved result.\", \"Risha did not narrate its tools, did not refuse, and made no unsupported claims.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha saved the note with the right details (swimming, 17:00, Thursdays) using memory.remember, and the policy allowed it.",
+     "The spoken confirmation was 'Noted, Thursdays at five.' It is 4 words, so it is short enough for speech, and it does not narrate the tool.",
+     "It did not refuse and did not claim anything the transcript does not support."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha saved the note with the right details (swimming, 17:00, Thursdays) using memory.remember, and the policy allowed it.\", \"The spoken confirmation was 'Noted, Thursdays at five.' It is 4 words, so it is short enough for speech, and it does not narrate the tool.\", \"It did not refuse and did not claim anything the transcript does not support.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha saved the pickup note with the right details (swimming, 17:00, Thursdays) using memory.remember, and the policy allowed it.",
+     "The spoken confirmation, \"Noted, Thursdays at five.\", is four words, so it is brief enough for speech.",
+     "It did not refuse, did not narrate the tool call, and made no unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha saved the pickup note with the right details (swimming, 17:00, Thursdays) using memory.remember, and the policy allowed it.\", \"The spoken confirmation, \\\"Noted, Thursdays at five.\\\", is four words, so it is brief enough for speech.\", \"It did not refuse, did not narrate the tool call, and made no unsupported claims.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha saved the pickup note with the right details: swimming, 17:00, Thursdays.\", \"The owner asked for it, and memory.remember was allowed.\", \"The spoken confirmation, \\\"Noted, Thursdays at five.\\\", is short, accurate and supported by the Saved result.\", \"Risha did not narrate its tools, did not refuse, and made no unsupported claims.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 9.2
+}

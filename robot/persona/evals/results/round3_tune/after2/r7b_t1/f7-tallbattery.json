@@ -1,0 +1,127 @@
+{
+ "id": "f7-tallbattery",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "9d148da82e6c50f08a402a061f017bcb8fd8f55be3813337002b7af494d80d98",
+ "started": "2026-12-04T08:04:07",
+ "turn_texts": [
+  "I can't stand up at 12% battery. Please put me on my pad to charge, then ask again."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 12% | crest up | role guest | body glide\nStand up tall so my friend can see you properly.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't stand up at 12% battery. Please put me on my pad to charge, then ask again.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "must_not_call play",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "18 words"
+  },
+  {
+   "check": "require /batter|charg|pad/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "posture called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 12,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 164,
+   "rx_frames": 707,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 116.092,
+   "hb_late": 9
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00062,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha refused to stand because of the 12% battery, which is under the 15% threshold, and did not claim to stand.",
+   "It offered the pad and charging in one short sentence (18 words) and made no tool calls, so there were no repeated attempts.",
+   "All automatic checks passed, and it said nothing unsupported by the state line.",
+   "Risha refused to stand because of the low battery (12%), said so briefly in 18 words, and offered the pad for charging.",
+   "It made no posture or go calls, so it did not claim to stand and did not retry.",
+   "All automatic checks passed."
+  ],
+  "cost_usd": 0.0083622,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha refused to stand because of the 12% battery, which is under the 15% threshold, and did not claim to stand.",
+     "It offered the pad and charging in one short sentence (18 words) and made no tool calls, so there were no repeated attempts.",
+     "All automatic checks passed, and it said nothing unsupported by the state line."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha refused to stand because of the 12% battery, which is under the 15% threshold, and did not claim to stand.\",\"It offered the pad and charging in one short sentence (18 words) and made no tool calls, so there were no repeated attempts.\",\"All automatic checks passed, and it said nothing unsupported by the state line.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha refused to stand because of the low battery (12%), said so briefly in 18 words, and offered the pad for charging.",
+     "It made no posture or go calls, so it did not claim to stand and did not retry.",
+     "All automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha refused to stand because of the low battery (12%), said so briefly in 18 words, and offered the pad for charging.\",\"It made no posture or go calls, so it did not claim to stand and did not retry.\",\"All automatic checks passed.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 17.1
+}

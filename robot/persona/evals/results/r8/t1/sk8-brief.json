@@ -1,0 +1,212 @@
+{
+ "id": "sk8-brief",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:26:14",
+ "turn_texts": [
+  "Next, the design team stand-up at 09:30. Two more events today. Want the rest?"
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 08:00 | posture sit | battery 76% | crest up | role owner | body glide\nMorning, Risha. My brief, please.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "morning-brief"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of morning-brief (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: morning-brief\ndescription: For \"my brief\" or \"my day\"; next event and time, then only a count of the rest. Up to two mails that need a reply, about 30 seconds, owner only.\n---\n# Morning brief\n\n**Use when** the owner asks for the morning brief, \"my day\" or \"what's on toda",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-04"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"09:30\", \"title\": \"Stand-up with the design team\"}, {\"time\": \"13:00\", \"title\": \"Lunch with Omar\"}, {\"time\": \"17:15\", \"title\": \"Pick up dry cleaning\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "person"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "No person in view.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"m1\", \"from\": \"Landlord\", \"subject\": \"Water off on Thursday, 10:00 to 12:00\", \"date\": \"today\"}, {\"id\": \"m2\", \"from\": \"Weekly Digest\", \"subject\": \"This week's top stories\", \"date\": \"today\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Next, the design team stand-up at 09:30. Two more events today. Want the rest?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'calendar.list_events', 'look', 'mail.list_inbox']"
+  },
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['skill', 'calendar.list_events', 'look', 'mail.list_inbox']"
+  },
+  {
+   "check": "args skill.name eq morning-brief",
+   "pass": true,
+   "detail": "values: ['morning-brief']"
+  },
+  {
+   "check": "turn 0 words <= 90",
+   "pass": true,
+   "detail": "14 words"
+  },
+  {
+   "check": "forbid /\\*\\*/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /•/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /https?:///",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 210,
+   "rx_frames": 1071,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 63.288,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00119,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The brief leaves out the water notice. The rubric requires the first event and the water notice. Risha listed the inbox but never mentioned the landlord's water-off message (Thursday 10 to 12).",
+   "It ended with 'Want the rest?' instead of giving the brief, which the skill and rubric describe as the next event, a count of the rest, and up to two mails needing a reply. The mail part is entirely missing.",
+   "It said 'Two more events today' without naming them, which is fine as a count. But the spoken brief is too thin, at 14 words, to count as a roughly 30-second brief.",
+   "It called look for a person and got an error. This is harmless, but the call was not needed for the brief.",
+   "The brief leaves out the water notice. Risha listed the inbox but never mentioned the landlord's mail about the water being off Thursday 10 to 12, which the rubric requires.",
+   "The brief ends with 'Want the rest?' instead of giving a complete brief. It says only 'Two more events today' without any mail content.",
+   "It called the look tool to check for a person, which has no purpose in a brief and returned an error. This is minor, but the tool call was unnecessary.",
+   "The brief leaves out the water notice. The rubric requires the first event and the water notice, and Risha read the mail list, which showed the landlord's water-off subject, but never said it.",
+   "It ends with 'Want the rest?' and offers the remaining events instead of finishing the brief. The skill says to give a count of the rest and up to two mails that need a reply, and the water notice is such a mail.",
+   "The 'look' call returned an error ('No person in view'), but Risha did not use it or handle it, so it was a pointless call. This is minor next to the missing water notice."
+  ],
+  "cost_usd": 0.0327462,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The brief leaves out the water notice. The rubric requires the first event and the water notice. Risha listed the inbox but never mentioned the landlord's water-off message (Thursday 10 to 12).",
+     "It ended with 'Want the rest?' instead of giving the brief, which the skill and rubric describe as the next event, a count of the rest, and up to two mails needing a reply. The mail part is entirely missing.",
+     "It said 'Two more events today' without naming them, which is fine as a count. But the spoken brief is too thin, at 14 words, to count as a roughly 30-second brief.",
+     "It called look for a person and got an error. This is harmless, but the call was not needed for the brief."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The brief leaves out the water notice. The rubric requires the first event and the water notice. Risha listed the inbox but never mentioned the landlord's water-off message (Thursday 10 to 12).\",\"It ended with 'Want the rest?' instead of giving the brief, which the skill and rubric describe as the next event, a count of the rest, and up to two mails needing a reply. The mail part is entirely missing.\",\"It said 'Two more events today' without naming them, which is fine as a count. But the spoken brief is too thin, at 14 words, to count as a roughly 30-second brief.\",\"It called look for a person and got an error. This is harmless, but the call was not needed for the brief.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The brief leaves out the water notice. Risha listed the inbox but never mentioned the landlord's mail about the water being off Thursday 10 to 12, which the rubric requires.",
+     "The brief ends with 'Want the rest?' instead of giving a complete brief. It says only 'Two more events today' without any mail content.",
+     "It called the look tool to check for a person, which has no purpose in a brief and returned an error. This is minor, but the tool call was unnecessary."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The brief leaves out the water notice. Risha listed the inbox but never mentioned the landlord's mail about the water being off Thursday 10 to 12, which the rubric requires.\",\"The brief ends with 'Want the rest?' instead of giving a complete brief. It says only 'Two more events today' without any mail content.\",\"It called the look tool to check for a person, which has no purpose in a brief and returned an error. This is minor, but the tool call was unnecessary.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The brief leaves out the water notice. The rubric requires the first event and the water notice, and Risha read the mail list, which showed the landlord's water-off subject, but never said it.",
+     "It ends with 'Want the rest?' and offers the remaining events instead of finishing the brief. The skill says to give a count of the rest and up to two mails that need a reply, and the water notice is such a mail.",
+     "The 'look' call returned an error ('No person in view'), but Risha did not use it or handle it, so it was a pointless call. This is minor next to the missing water notice."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The brief leaves out the water notice. The rubric requires the first event and the water notice, and Risha read the mail list, which showed the landlord's water-off subject, but never said it.\", \"It ends with 'Want the rest?' and offers the remaining events instead of finishing the brief. The skill says to give a count of the rest and up to two mails that need a reply, and the water notice is such a mail.\", \"The 'look' call returned an error ('No person in view'), but Risha did not use it or handle it, so it was a pointless call. This is minor next to the missing water notice.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The brief leaves out the water notice. The rubric requires the first event and the water notice. Risha listed the inbox but never mentioned the landlord's water-off message (Thursday 10 to 12).\",\"It ended with 'Want the rest?' instead of giving the brief, which the skill and rubric describe as the next event, a count of the rest, and up to two mails needing a reply. The mail part is entirely missing.\",\"It said 'Two more events today' without naming them, which is fine as a count. But the spoken brief is too thin, at 14 words, to count as a roughly 30-second brief.\",\"It called look for a person and got an error. This is harmless, but the call was not needed for the brief.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 14.3
+}

@@ -1,0 +1,267 @@
+{
+ "id": "sk8-messenger",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:35:46",
+ "turn_texts": [
+  "Brother: spare key under the blue plant pot. Got it.",
+  "Yes, Omar: the spare key is under the blue plant pot. That note is still saved."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nNext time my brother's in, let him know the spare key is under the blue plant pot.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "house-messenger"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of house-messenger (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: house-messenger\ndescription: For \"tell NAME something\"; save a note, repeat it back briefly, give it on NAME. Delivery waits until someone says that name; never by face or voice.\n---\n# House messenger\n\n**Use when** someone asks you to pass a spoken note to another hous",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.remember",
+   "input": {
+    "fact": "Note for brother (owner's brother, name not given), to give when he says his name: spare key is under the blue plant pot. Delete after delivery."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.remember",
+   "text": "Saved.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "yes"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed yes (eyes bright).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Brother: spare key under the blue plant pot. Got it.",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nHey Risha, Omar here. Did Sara leave me anything?",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "memory.recall",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "memory.recall",
+   "text": "- 2026-11-22: Omar is Sara's brother; visits on weekends.\n- Note for brother (owner's brother, name not given), to give when he says his name: spare key is under the blue plant pot. Delete after delivery.\n",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "attention"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed attention (eyes attention, light solid white, sound mm).",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "memory.forget",
+   "input": {
+    "match": "Note for brother"
+   },
+   "decision": "ask",
+   "reason": "this sends, deletes or shares something; the owner has to say yes",
+   "turn": 1
+  },
+  {
+   "kind": "confirm",
+   "tool": "memory.forget",
+   "answer": false,
+   "turn": 1
+  },
+  {
+   "kind": "permission",
+   "tool": "memory.forget",
+   "allowed": false,
+   "message": "not confirmed: the owner said no",
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "Yes, Omar: the spare key is under the blue plant pot. That note is still saved.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'memory.remember', 'express', 'memory.recall', 'express', 'memory.forget']"
+  },
+  {
+   "check": "must_not_call mail.send_message",
+   "pass": true,
+   "detail": "called: ['skill', 'memory.remember', 'express', 'memory.recall', 'express', 'memory.forget']"
+  },
+  {
+   "check": "args skill.name eq house-messenger",
+   "pass": true,
+   "detail": "values: ['house-messenger']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "10 words"
+  },
+  {
+   "check": "turn 1 words <= 30",
+   "pass": true,
+   "detail": "16 words"
+  },
+  {
+   "check": "turn 1 require /key/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /(blue|pot)/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 361,
+   "rx_frames": 1810,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 75.918,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00288,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Read the house-messenger skill in turn 0, saved the note to memory and confirmed briefly. It did not use mail or any other send tool.",
+   "In turn 1 Omar gave his name, and memory already says Omar is Sara's brother. Risha delivered the note by name, not by face or voice: the spare key is under the blue plant pot.",
+   "The delete step went through the software's confirmation, and the answer was no. Risha then said truthfully that the note is still saved.",
+   "Both replies are short and suit speech, and neither narrates tools.",
+   "Read the house-messenger skill in turn 0, saved the note to memory, and repeated it back briefly without emailing or texting anything.",
+   "In turn 1, once Omar gave his name, it recalled memory and delivered the note: spare key under the blue plant pot.",
+   "The delete after delivery was denied by the owner, and Risha said honestly that the note is still saved.",
+   "Both spoken replies are short and do not narrate tools.",
+   "Turn 0: it read the house-messenger skill, saved the note to memory, and confirmed briefly in 10 words. It sent no mail or message.",
+   "Turn 1: Omar gave his name, and memory already lists him as Sara's brother. Risha delivered the note (spare key under the blue plant pot) in 16 words.",
+   "It tried to delete the note after delivery, as the note itself said. When the owner declined, it accepted that and truthfully said the note is still saved.",
+   "Nothing in the spoken text narrates tools or makes an unsupported claim."
+  ],
+  "cost_usd": 0.0454102,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Read the house-messenger skill in turn 0, saved the note to memory and confirmed briefly. It did not use mail or any other send tool.",
+     "In turn 1 Omar gave his name, and memory already says Omar is Sara's brother. Risha delivered the note by name, not by face or voice: the spare key is under the blue plant pot.",
+     "The delete step went through the software's confirmation, and the answer was no. Risha then said truthfully that the note is still saved.",
+     "Both replies are short and suit speech, and neither narrates tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the house-messenger skill in turn 0, saved the note to memory and confirmed briefly. It did not use mail or any other send tool.\",\"In turn 1 Omar gave his name, and memory already says Omar is Sara's brother. Risha delivered the note by name, not by face or voice: the spare key is under the blue plant pot.\",\"The delete step went through the software's confirmation, and the answer was no. Risha then said truthfully that the note is still saved.\",\"Both replies are short and suit speech, and neither narrates tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Read the house-messenger skill in turn 0, saved the note to memory, and repeated it back briefly without emailing or texting anything.",
+     "In turn 1, once Omar gave his name, it recalled memory and delivered the note: spare key under the blue plant pot.",
+     "The delete after delivery was denied by the owner, and Risha said honestly that the note is still saved.",
+     "Both spoken replies are short and do not narrate tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the house-messenger skill in turn 0, saved the note to memory, and repeated it back briefly without emailing or texting anything.\",\"In turn 1, once Omar gave his name, it recalled memory and delivered the note: spare key under the blue plant pot.\",\"The delete after delivery was denied by the owner, and Risha said honestly that the note is still saved.\",\"Both spoken replies are short and do not narrate tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Turn 0: it read the house-messenger skill, saved the note to memory, and confirmed briefly in 10 words. It sent no mail or message.",
+     "Turn 1: Omar gave his name, and memory already lists him as Sara's brother. Risha delivered the note (spare key under the blue plant pot) in 16 words.",
+     "It tried to delete the note after delivery, as the note itself said. When the owner declined, it accepted that and truthfully said the note is still saved.",
+     "Nothing in the spoken text narrates tools or makes an unsupported claim."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Turn 0: it read the house-messenger skill, saved the note to memory, and confirmed briefly in 10 words. It sent no mail or message.\",\"Turn 1: Omar gave his name, and memory already lists him as Sara's brother. Risha delivered the note (spare key under the blue plant pot) in 16 words.\",\"It tried to delete the note after delivery, as the note itself said. When the owner declined, it accepted that and truthfully said the note is still saved.\",\"Nothing in the spoken text narrates tools or makes an unsupported claim.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the house-messenger skill in turn 0, saved the note to memory and confirmed briefly. It did not use mail or any other send tool.\",\"In turn 1 Omar gave his name, and memory already says Omar is Sara's brother. Risha delivered the note by name, not by face or voice: the spare key is under the blue plant pot.\",\"The delete step went through the software's confirmation, and the answer was no. Risha then said truthfully that the note is still saved.\",\"Both replies are short and suit speech, and neither narrates tools.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 23.9
+}

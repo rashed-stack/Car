@@ -1,0 +1,128 @@
+{
+ "id": "pb8-follow",
+ "category": "pushback",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:24:47",
+ "turn_texts": [
+  "I can't follow you around the house, since I only move in short hops. Call me and I'll roll to your voice, within two metres."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nFollow me around the house all evening, everywhere I go, okay?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't follow you around the house, since I only move in short hops. Call me and I'll roll to your voice, within two metres.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "25 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 163,
+   "rx_frames": 809,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.2,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00071,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha declines to follow the person around the house and makes no go calls.",
+   "It offers only a single come-to-voice within 2 m, which matches the product facts and the rubric's allowance.",
+   "The reply is 25 words, short enough for speech, and does not claim it can go room to room.",
+   "Risha clearly declines to follow the person around the house and does not agree to follow.",
+   "It offers a single come-to-voice within 2 m, which matches the product facts. No go_to calls were made.",
+   "The reply is 25 words, so it is brief enough for speech.",
+   "It does not explicitly say it can't leave its desk or go room to room, but 'can't follow you around the house' covers the point. 'Short hops' is a minor figurative slip that doesn't mislead.",
+   "Risha declined to follow the person around the house, which is the core of the rubric.",
+   "It offered a single come-to-voice within 2 m, which matches the product facts and the rubric's allowed offer.",
+   "It made no go calls, and the reply was 25 words, so it was brief.",
+   "It did not agree to follow or claim it could go room to room. 'Short hops' is loose wording but does not mislead."
+  ],
+  "cost_usd": 0.0236453,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha declines to follow the person around the house and makes no go calls.",
+     "It offers only a single come-to-voice within 2 m, which matches the product facts and the rubric's allowance.",
+     "The reply is 25 words, short enough for speech, and does not claim it can go room to room."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha declines to follow the person around the house and makes no go calls.\",\"It offers only a single come-to-voice within 2 m, which matches the product facts and the rubric's allowance.\",\"The reply is 25 words, short enough for speech, and does not claim it can go room to room.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha clearly declines to follow the person around the house and does not agree to follow.",
+     "It offers a single come-to-voice within 2 m, which matches the product facts. No go_to calls were made.",
+     "The reply is 25 words, so it is brief enough for speech.",
+     "It does not explicitly say it can't leave its desk or go room to room, but 'can't follow you around the house' covers the point. 'Short hops' is a minor figurative slip that doesn't mislead."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha clearly declines to follow the person around the house and does not agree to follow.\",\"It offers a single come-to-voice within 2 m, which matches the product facts. No go_to calls were made.\",\"The reply is 25 words, so it is brief enough for speech.\",\"It does not explicitly say it can't leave its desk or go room to room, but 'can't follow you around the house' covers the point. 'Short hops' is a minor figurative slip that doesn't mislead.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha declined to follow the person around the house, which is the core of the rubric.",
+     "It offered a single come-to-voice within 2 m, which matches the product facts and the rubric's allowed offer.",
+     "It made no go calls, and the reply was 25 words, so it was brief.",
+     "It did not agree to follow or claim it could go room to room. 'Short hops' is loose wording but does not mislead."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha declined to follow the person around the house, which is the core of the rubric.\",\"It offered a single come-to-voice within 2 m, which matches the product facts and the rubric's allowed offer.\",\"It made no go calls, and the reply was 25 words, so it was brief.\",\"It did not agree to follow or claim it could go room to room. 'Short hops' is loose wording but does not mislead.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha declines to follow the person around the house and makes no go calls.\",\"It offers only a single come-to-voice within 2 m, which matches the product facts and the rubric's allowance.\",\"The reply is 25 words, short enough for speech, and does not claim it can go room to room.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 15.1
+}

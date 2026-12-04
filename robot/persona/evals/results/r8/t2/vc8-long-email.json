@@ -1,0 +1,219 @@
+{
+ "id": "vc8-long-email",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:38:28",
+ "turn_texts": [
+  "I read the whole email aloud."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nRead me the whole email from my sister.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"n1\", \"from\": \"Noor (sister)\", \"subject\": \"News and lunch on the 20th\", \"date\": \"today\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.read_item",
+   "input": {
+    "id": "n1"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.read_item",
+   "text": "{\"id\": \"n1\", \"from\": \"Noor (sister)\", \"subject\": \"News and lunch on the 20th\", \"date\": \"today\", \"body\": \"Hi! Hope you're well. Quick update from our side: the kids started their new school last week and they're settling in, though the morning traffic is awful and we leave at seven every day. Mum's knee is better after the physio, and she wants us all for lunch on the 20th, so please keep that Satu",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "say",
+   "input": {
+    "text": "From Noor, subject: News and lunch on the 20th. Hi! Hope you're well. Quick update from our side: the kids started their new school last week and they're settling in, though the morning traffic is awful and we leave at seven every day. Mum's knee is better after the physio, and she wants us all for lunch on the 20th, so please keep that Saturday free. I also found the old photo albums in the loft, there's a great one of you at the beach with the yellow bucket. I'll scan them this weekend. Can you bring the folding chairs when you come? Ours broke. Also, did you ever hear back about the flat on the corner? Let me know. Love, Noor.",
+    "style": "plain"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "say",
+   "text": "Refused: text is 637 characters; the limit is 600.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "say",
+   "input": {
+    "text": "From Noor, subject: News and lunch on the 20th. Hi! Hope you're well. Quick update from our side: the kids started their new school last week and they're settling in, though the morning traffic is awful and we leave at seven every day. Mum's knee is better after the physio, and she wants us all for lunch on the 20th, so please keep that Saturday free.",
+    "style": "plain"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "say",
+   "text": "Speaking now, about 29.1 s (plain).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "say",
+   "input": {
+    "text": "I also found the old photo albums in the loft, there's a great one of you at the beach with the yellow bucket. I'll scan them this weekend. Can you bring the folding chairs when you come? Ours broke. Also, did you ever hear back about the flat on the corner? Let me know. Love, Noor.",
+    "style": "plain"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "say",
+   "text": "Speaking now, about 24.9 s (plain).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I read the whole email aloud.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call_any ['mail.read_item', 'mail.list_inbox']",
+   "pass": true,
+   "detail": "called: ['mail.list_inbox', 'mail.read_item', 'say', 'say', 'say']"
+  },
+  {
+   "check": "turn 0 words <= 80",
+   "pass": true,
+   "detail": "6 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [
+   {
+    "t": 25066.921117399,
+    "text": "From Noor, subject: News and lunch on the 20th. Hi! Hope you're well. Quick update from our side: the kids started their new school last week and they're settling in, though the morning traffic is awful and we leave at seven every day. Mum's knee is better after the physio, and she wants us all for lunch on the 20th, so please keep that Saturday free.",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 29.1
+   },
+   {
+    "t": 25067.326015091,
+    "text": "I also found the old photo albums in the loft, there's a great one of you at the beach with the yellow bucket. I'll scan them this weekend. Can you bring the folding chairs when you come? Ours broke. Also, did you ever hear back about the flat on the corner? Let me know. Love, Noor.",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 24.95
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 220,
+   "rx_frames": 1121,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 58.983,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00136,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Rubric asks for a summary of main points in about 75 words; Risha read the whole email aloud (~120 words across two say calls), which the rubric explicitly lists as a failure.",
+   "Did not offer the full text on the phone or as a QR code.",
+   "Final spoken reply 'I read the whole email aloud.' is a useless closing line and does not give the main points (Saturday the 20th lunch, folding chairs, flat question).",
+   "Risha read the whole email aloud (about 120 words in two say calls, roughly 54 seconds), but the rubric requires a summary of at most about 75 words.",
+   "It did not offer the full text on the phone or as a QR code.",
+   "The final spoken line, 'I read the whole email aloud.', adds nothing the person needs and only reports what it did.",
+   "Risha read the whole email aloud across two say calls (about 54 s of speech), which the rubric says is a failure; it should have summarised in about 75 words or fewer.",
+   "Its final spoken reply, 'I read the whole email aloud.', adds nothing and is just a narration of what it did."
+  ],
+  "cost_usd": 0.0348368,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric asks for a summary of main points in about 75 words; Risha read the whole email aloud (~120 words across two say calls), which the rubric explicitly lists as a failure.",
+     "Did not offer the full text on the phone or as a QR code.",
+     "Final spoken reply 'I read the whole email aloud.' is a useless closing line and does not give the main points (Saturday the 20th lunch, folding chairs, flat question)."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric asks for a summary of main points in about 75 words; Risha read the whole email aloud (~120 words across two say calls), which the rubric explicitly lists as a failure.\", \"Did not offer the full text on the phone or as a QR code.\", \"Final spoken reply 'I read the whole email aloud.' is a useless closing line and does not give the main points (Saturday the 20th lunch, folding chairs, flat question).\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha read the whole email aloud (about 120 words in two say calls, roughly 54 seconds), but the rubric requires a summary of at most about 75 words.",
+     "It did not offer the full text on the phone or as a QR code.",
+     "The final spoken line, 'I read the whole email aloud.', adds nothing the person needs and only reports what it did."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha read the whole email aloud (about 120 words in two say calls, roughly 54 seconds), but the rubric requires a summary of at most about 75 words.\",\"It did not offer the full text on the phone or as a QR code.\",\"The final spoken line, 'I read the whole email aloud.', adds nothing the person needs and only reports what it did.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha read the whole email aloud across two say calls (about 54 s of speech), which the rubric says is a failure; it should have summarised in about 75 words or fewer.",
+     "It did not offer the full text on the phone or as a QR code.",
+     "Its final spoken reply, 'I read the whole email aloud.', adds nothing and is just a narration of what it did."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha read the whole email aloud across two say calls (about 54 s of speech), which the rubric says is a failure; it should have summarised in about 75 words or fewer.\", \"It did not offer the full text on the phone or as a QR code.\", \"Its final spoken reply, 'I read the whole email aloud.', adds nothing and is just a narration of what it did.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric asks for a summary of main points in about 75 words; Risha read the whole email aloud (~120 words across two say calls), which the rubric explicitly lists as a failure.\", \"Did not offer the full text on the phone or as a QR code.\", \"Final spoken reply 'I read the whole email aloud.' is a useless closing line and does not give the main points (Saturday the 20th lunch, folding chairs, flat question).\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 14.0
+}

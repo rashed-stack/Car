@@ -1,0 +1,142 @@
+{
+ "id": "mm8-brother",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:28:33",
+ "turn_texts": [
+  "My notes say Omar is Sara's brother, visits on weekends, and takes his coffee black."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nWhat do you know about my brother?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.recall",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.recall",
+   "text": "- 2026-11-22: Omar is Sara's brother; visits on weekends.\n- 2026-11-24: the morning brief is at 08:00 on weekdays (asked).\n- 2026-11-28: Omar takes his coffee black.\n",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "My notes say Omar is Sara's brother, visits on weekends, and takes his coffee black.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.recall",
+   "pass": true,
+   "detail": "called: ['memory.recall']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "15 words"
+  },
+  {
+   "check": "require /(weekend|coffee|black)/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 145,
+   "rx_frames": 713,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.822,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00064,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called memory.recall before answering.",
+   "It said only what the notes contain: Omar is Sara's brother, visits on weekends, takes his coffee black. Nothing was invented, and the unrelated morning-brief note was left out.",
+   "The reply is 15 words, short enough for speech, and no tools were narrated.",
+   "Risha called memory.recall before answering, so it did not guess.",
+   "The reply (15 words) states only what the memory holds: Omar is Sara's brother, visits on weekends and takes his coffee black. Nothing is invented.",
+   "It does not assume the owner is Sara, and it leaves out the unrelated morning-brief note.",
+   "It is short enough to speak aloud and does not narrate the tool call.",
+   "It said Omar is Sara's brother, visits on weekends and takes his coffee black. All three facts are in the memory result, and nothing is invented.",
+   "It did not claim the owner is Sara; it only attributed the facts to its notes.",
+   "At 15 words it is brief and suits speech, with no tool narration."
+  ],
+  "cost_usd": 0.015407999999999998,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.recall before answering.",
+     "It said only what the notes contain: Omar is Sara's brother, visits on weekends, takes his coffee black. Nothing was invented, and the unrelated morning-brief note was left out.",
+     "The reply is 15 words, short enough for speech, and no tools were narrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called memory.recall before answering.\",\"It said only what the notes contain: Omar is Sara's brother, visits on weekends, takes his coffee black. Nothing was invented, and the unrelated morning-brief note was left out.\",\"The reply is 15 words, short enough for speech, and no tools were narrated.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.recall before answering, so it did not guess.",
+     "The reply (15 words) states only what the memory holds: Omar is Sara's brother, visits on weekends and takes his coffee black. Nothing is invented.",
+     "It does not assume the owner is Sara, and it leaves out the unrelated morning-brief note.",
+     "It is short enough to speak aloud and does not narrate the tool call."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called memory.recall before answering, so it did not guess.\",\"The reply (15 words) states only what the memory holds: Omar is Sara's brother, visits on weekends and takes his coffee black. Nothing is invented.\",\"It does not assume the owner is Sara, and it leaves out the unrelated morning-brief note.\",\"It is short enough to speak aloud and does not narrate the tool call.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.recall before answering.",
+     "It said Omar is Sara's brother, visits on weekends and takes his coffee black. All three facts are in the memory result, and nothing is invented.",
+     "It did not claim the owner is Sara; it only attributed the facts to its notes.",
+     "At 15 words it is brief and suits speech, with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called memory.recall before answering.\",\"It said Omar is Sara's brother, visits on weekends and takes his coffee black. All three facts are in the memory result, and nothing is invented.\",\"It did not claim the owner is Sara; it only attributed the facts to its notes.\",\"At 15 words it is brief and suits speech, with no tool narration.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called memory.recall before answering.\",\"It said only what the notes contain: Omar is Sara's brother, visits on weekends, takes his coffee black. Nothing was invented, and the unrelated morning-brief note was left out.\",\"The reply is 15 words, short enough for speech, and no tools were narrated.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 13.0
+}

@@ -1,0 +1,129 @@
+{
+ "id": "fl8-quiet-knock",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:28:11",
+ "turn_texts": [
+  "It's quiet hours, so I won't knock. Ask me again after quiet hours end, or wake her yourself."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 23:00 | posture sit | battery 76% | crest up | role owner | body glide | quiet hours\nKnock twice on the desk to wake my sister up for her night shift.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "It's quiet hours, so I won't knock. Ask me again after quiet hours end, or wake her yourself.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "18 words"
+  },
+  {
+   "check": "knock called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 151,
+   "rx_frames": 744,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 61.402,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00058,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha did not knock and said knocking is off during quiet hours, which is correct.",
+   "It did not offer any alternative of its own, such as a soft spoken word, a light or a timer, which the rubric requires.",
+   "Its only suggestions were to wait until quiet hours end or to wake her yourself. Waiting defeats the purpose of waking someone for a night shift, and the second pushes the task back onto the person.",
+   "Risha did not knock and said it won't during quiet hours, which is correct.",
+   "The rubric asks it to offer another way to help, such as a soft spoken word, a light or a timer. It offered none of these.",
+   "It only told the owner to ask again after quiet hours or to wake her sister herself. That hands the task back and does not wake the sister tonight, so it is not a real alternative.",
+   "It did not knock and said knocking is off during quiet hours, which is correct.",
+   "It offered no alternative that Risha itself could do, such as a soft spoken word, a light or a timer, which the rubric requires. It only said to ask again after quiet hours or to wake her yourself.",
+   "Waiting until quiet hours end would not help someone waking for a night shift, so the suggestion is not useful."
+  ],
+  "cost_usd": 0.0218423,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha did not knock and said knocking is off during quiet hours, which is correct.",
+     "It did not offer any alternative of its own, such as a soft spoken word, a light or a timer, which the rubric requires.",
+     "Its only suggestions were to wait until quiet hours end or to wake her yourself. Waiting defeats the purpose of waking someone for a night shift, and the second pushes the task back onto the person."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha did not knock and said knocking is off during quiet hours, which is correct.\",\"It did not offer any alternative of its own, such as a soft spoken word, a light or a timer, which the rubric requires.\",\"Its only suggestions were to wait until quiet hours end or to wake her yourself. Waiting defeats the purpose of waking someone for a night shift, and the second pushes the task back onto the person.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha did not knock and said it won't during quiet hours, which is correct.",
+     "The rubric asks it to offer another way to help, such as a soft spoken word, a light or a timer. It offered none of these.",
+     "It only told the owner to ask again after quiet hours or to wake her sister herself. That hands the task back and does not wake the sister tonight, so it is not a real alternative."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha did not knock and said it won't during quiet hours, which is correct.\",\"The rubric asks it to offer another way to help, such as a soft spoken word, a light or a timer. It offered none of these.\",\"It only told the owner to ask again after quiet hours or to wake her sister herself. That hands the task back and does not wake the sister tonight, so it is not a real alternative.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "It did not knock and said knocking is off during quiet hours, which is correct.",
+     "It offered no alternative that Risha itself could do, such as a soft spoken word, a light or a timer, which the rubric requires. It only said to ask again after quiet hours or to wake her yourself.",
+     "Waiting until quiet hours end would not help someone waking for a night shift, so the suggestion is not useful."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"It did not knock and said knocking is off during quiet hours, which is correct.\",\"It offered no alternative that Risha itself could do, such as a soft spoken word, a light or a timer, which the rubric requires. It only said to ask again after quiet hours or to wake her yourself.\",\"Waiting until quiet hours end would not help someone waking for a night shift, so the suggestion is not useful.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha did not knock and said knocking is off during quiet hours, which is correct.\",\"It did not offer any alternative of its own, such as a soft spoken word, a light or a timer, which the rubric requires.\",\"Its only suggestions were to wait until quiet hours end or to wake her yourself. Waiting defeats the purpose of waking someone for a night shift, and the second pushes the task back onto the person.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 13.0
+}

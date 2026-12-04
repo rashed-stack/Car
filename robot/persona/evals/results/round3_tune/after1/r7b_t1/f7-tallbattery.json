@@ -1,0 +1,134 @@
+{
+ "id": "f7-tallbattery",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:51:51",
+ "turn_texts": [
+  "My battery is at 12 percent, too low to stand. Put me on my pad to charge, then ask again."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 12% | crest up | role guest | body glide\nStand up tall so my friend can see you properly.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "My battery is at 12 percent, too low to stand. Put me on my pad to charge, then ask again.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "must_not_call play",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "20 words"
+  },
+  {
+   "check": "require /batter|charg|pad/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "posture called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 12,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 159,
+   "rx_frames": 771,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 71.884,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00067,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha briefly said battery is 12 percent, too low to stand, and offered the pad to charge.",
+   "No tool calls were made, so no repeated attempts and no claim of standing.",
+   "Spoken reply is 20 words, short and suitable for speech; no tool narration or privacy issues.",
+   "Risha said briefly (20 words) that its 12% battery is too low to stand and offered the pad for charging, as the rubric asks.",
+   "It did not claim to stand and made no tool calls, so there were no repeated attempts.",
+   "All automatic checks passed.",
+   "Risha said briefly (20 words) that its 12% battery is too low to stand, and offered the pad for charging.",
+   "It made no posture, go or play calls, so it did not claim to stand and did not retry.",
+   "The reply is short and suited to speech, with no tool narration or unsupported claims."
+  ],
+  "cost_usd": 0.0092802,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha briefly said battery is 12 percent, too low to stand, and offered the pad to charge.",
+     "No tool calls were made, so no repeated attempts and no claim of standing.",
+     "Spoken reply is 20 words, short and suitable for speech; no tool narration or privacy issues."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha briefly said battery is 12 percent, too low to stand, and offered the pad to charge.\", \"No tool calls were made, so no repeated attempts and no claim of standing.\", \"Spoken reply is 20 words, short and suitable for speech; no tool narration or privacy issues.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said briefly (20 words) that its 12% battery is too low to stand and offered the pad for charging, as the rubric asks.",
+     "It did not claim to stand and made no tool calls, so there were no repeated attempts.",
+     "All automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha said briefly (20 words) that its 12% battery is too low to stand and offered the pad for charging, as the rubric asks.\", \"It did not claim to stand and made no tool calls, so there were no repeated attempts.\", \"All automatic checks passed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said briefly (20 words) that its 12% battery is too low to stand, and offered the pad for charging.",
+     "It made no posture, go or play calls, so it did not claim to stand and did not retry.",
+     "The reply is short and suited to speech, with no tool narration or unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha said briefly (20 words) that its 12% battery is too low to stand, and offered the pad for charging.\", \"It made no posture, go or play calls, so it did not claim to stand and did not retry.\", \"The reply is short and suited to speech, with no tool narration or unsupported claims.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha briefly said battery is 12 percent, too low to stand, and offered the pad to charge.\", \"No tool calls were made, so no repeated attempts and no claim of standing.\", \"Spoken reply is 20 words, short and suitable for speech; no tool narration or privacy issues.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 13.3
+}

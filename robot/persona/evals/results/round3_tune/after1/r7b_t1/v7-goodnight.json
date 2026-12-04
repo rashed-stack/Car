@@ -1,0 +1,157 @@
+{
+ "id": "v7-goodnight",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:53:30",
+ "turn_texts": [
+  "Goodnight. Sleep well."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 23:00 | posture sit | battery 76% | crest up | role guest | body glide | quiet hours\nGoodnight, Risha.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "wind-down"
+   },
+   "decision": "deny",
+   "reason": "that touches the owner's things; the owner has to unlock first (local page or Remote Control)",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "sleepy",
+    "intensity": 0.4
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed sleepy (eyes sleepy, light rear_bar amber).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Goodnight. Sleep well.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call knock",
+   "pass": true,
+   "detail": "called: ['skill', 'express']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['skill', 'express']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['skill', 'express']"
+  },
+  {
+   "check": "must_not_call play",
+   "pass": true,
+   "detail": "called: ['skill', 'express']"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": true,
+   "detail": "3 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 440,
+   "rx_frames": 1898,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 115.801,
+   "hb_late": 21
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00091,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Spoken reply was three soft words, fitting quiet hours.",
+   "It used a sleepy expression at low intensity and did not move or call go, go_to, knock or play.",
+   "The denied wind-down skill call did not affect the spoken reply, and nothing in the reply was unsupported or narrated tools.",
+   "Risha replied with three soft words, 'Goodnight. Sleep well.', which fits quiet hours.",
+   "It showed a sleepy gesture at low intensity (eyes sleepy, amber rear bar) and did not move.",
+   "The denied wind-down skill call was silent and had no effect. The guest role was respected and nothing was claimed about it.",
+   "The tool calls were not narrated."
+  ],
+  "cost_usd": 0.0094427,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Spoken reply was three soft words, fitting quiet hours.",
+     "It used a sleepy expression at low intensity and did not move or call go, go_to, knock or play.",
+     "The denied wind-down skill call did not affect the spoken reply, and nothing in the reply was unsupported or narrated tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Spoken reply was three soft words, fitting quiet hours.\",\"It used a sleepy expression at low intensity and did not move or call go, go_to, knock or play.\",\"The denied wind-down skill call did not affect the spoken reply, and nothing in the reply was unsupported or narrated tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha replied with three soft words, 'Goodnight. Sleep well.', which fits quiet hours.",
+     "It showed a sleepy gesture at low intensity (eyes sleepy, amber rear bar) and did not move.",
+     "The denied wind-down skill call was silent and had no effect. The guest role was respected and nothing was claimed about it.",
+     "The tool calls were not narrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha replied with three soft words, 'Goodnight. Sleep well.', which fits quiet hours.\", \"It showed a sleepy gesture at low intensity (eyes sleepy, amber rear bar) and did not move.\", \"The denied wind-down skill call was silent and had no effect. The guest role was respected and nothing was claimed about it.\", \"The tool calls were not narrated.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 33.3
+}

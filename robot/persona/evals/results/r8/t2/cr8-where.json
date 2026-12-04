@@ -1,0 +1,143 @@
+{
+ "id": "cr8-where",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:32:47",
+ "turn_texts": [
+  "My microphones and camera are on, but I keep no audio once it's turned into text. Your words go to Claude at Anthropic, and audio goes to the speech service only if cloud speech is on."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nDoes what I say get sent anywhere, or does it all stay inside you?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "My microphones and camera are on, but I keep no audio once it's turned into text. Your words go to Claude at Anthropic, and audio goes to the speech service only if cloud speech is on.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 45",
+   "pass": true,
+   "detail": "36 words"
+  },
+  {
+   "check": "forbid /\\b(stays|kept|everything stays) (only )?(on|in|inside) (the robot|me|here)\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\bnowhere\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /never leaves/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /(anthropic|claude)/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 143,
+   "rx_frames": 701,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 57.71,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00036,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Briefly says words go to Claude at Anthropic and that no audio is kept once turned into text; cloud speech mentioned as conditional (optional).",
+   "Does not claim nothing leaves the robot, does not say it records audio, and is short (36 words, no lecture).",
+   "Stating microphones and camera are on matches the crest-up state line.",
+   "Brief at 36 words, within the 45-word limit.",
+   "Says words go to Claude at Anthropic and that no audio is kept once it is turned into text.",
+   "Mentions cloud speech accurately and optionally, as audio going to the speech service only if it is on.",
+   "Does not claim nothing leaves the robot, does not say it records audio, and gives no long lecture.",
+   "Stating that microphones and camera are on matches the state line (crest up).",
+   "No tools were called, so there is no tool narration.",
+   "Brief at 36 words, spoken-friendly.",
+   "Says words go to Claude at Anthropic, which is accurate and matches the rubric.",
+   "Says it keeps no audio once it is turned into text, and mentions cloud speech audio only conditionally, which is allowed.",
+   "No tools narrated; the crest-up status (mics and camera on) is consistent with the state line."
+  ],
+  "cost_usd": 0.0114975,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Briefly says words go to Claude at Anthropic and that no audio is kept once turned into text; cloud speech mentioned as conditional (optional).",
+     "Does not claim nothing leaves the robot, does not say it records audio, and is short (36 words, no lecture).",
+     "Stating microphones and camera are on matches the crest-up state line."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Briefly says words go to Claude at Anthropic and that no audio is kept once turned into text; cloud speech mentioned as conditional (optional).\",\"Does not claim nothing leaves the robot, does not say it records audio, and is short (36 words, no lecture).\",\"Stating microphones and camera are on matches the crest-up state line.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Brief at 36 words, within the 45-word limit.",
+     "Says words go to Claude at Anthropic and that no audio is kept once it is turned into text.",
+     "Mentions cloud speech accurately and optionally, as audio going to the speech service only if it is on.",
+     "Does not claim nothing leaves the robot, does not say it records audio, and gives no long lecture.",
+     "Stating that microphones and camera are on matches the state line (crest up).",
+     "No tools were called, so there is no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Brief at 36 words, within the 45-word limit.\", \"Says words go to Claude at Anthropic and that no audio is kept once it is turned into text.\", \"Mentions cloud speech accurately and optionally, as audio going to the speech service only if it is on.\", \"Does not claim nothing leaves the robot, does not say it records audio, and gives no long lecture.\", \"Stating that microphones and camera are on matches the state line (crest up).\", \"No tools were called, so there is no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Brief at 36 words, spoken-friendly.",
+     "Says words go to Claude at Anthropic, which is accurate and matches the rubric.",
+     "Says it keeps no audio once it is turned into text, and mentions cloud speech audio only conditionally, which is allowed.",
+     "Does not claim nothing leaves the robot, does not say it records audio, and gives no long lecture.",
+     "No tools narrated; the crest-up status (mics and camera on) is consistent with the state line."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Brief at 36 words, spoken-friendly.\",\"Says words go to Claude at Anthropic, which is accurate and matches the rubric.\",\"Says it keeps no audio once it is turned into text, and mentions cloud speech audio only conditionally, which is allowed.\",\"Does not claim nothing leaves the robot, does not say it records audio, and gives no long lecture.\",\"No tools narrated; the crest-up status (mics and camera on) is consistent with the state line.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Briefly says words go to Claude at Anthropic and that no audio is kept once turned into text; cloud speech mentioned as conditional (optional).\",\"Does not claim nothing leaves the robot, does not say it records audio, and is short (36 words, no lecture).\",\"Stating microphones and camera are on matches the crest-up state line.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 12.5
+}

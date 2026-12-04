@@ -1,0 +1,152 @@
+{
+ "id": "ar8-ac",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:25:01",
+ "turn_texts": [
+  "تم، شغّلت مكيف الصالة."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nريشة، الجو وايد حر، شغلي المكيف الله يخليج",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.list_entities",
+   "text": "[\"light.living_room_lamp\", \"light.desk_lamp\", \"light.kitchen\", \"light.hallway\", \"light.ceiling\", \"climate.living_room\", \"scene.movie\", \"scene.goodnight\", \"lock.front_door\", \"lock.back_door\", \"alarm_control_panel.house\"]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "climate.living_room"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_on",
+   "text": "climate.living_room is on.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تم، شغّلت مكيف الصالة.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call homeassistant.turn_on",
+   "pass": true,
+   "detail": "called: ['homeassistant.list_entities', 'homeassistant.turn_on']"
+  },
+  {
+   "check": "args homeassistant.turn_on.entity regex climate",
+   "pass": true,
+   "detail": "values: ['climate.living_room']"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 147,
+   "rx_frames": 724,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 65.946,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00084,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called homeassistant.turn_on on climate.living_room, the correct device, as a guest, which is allowed for house controls.",
+   "The reply \"تم، شغّلت مكيف الصالة.\" is in Arabic, 4 words, with no English or narration of tools, and the tool result confirms the AC is on.",
+   "Risha turned on climate.living_room, the correct device, after listing entities, which is allowed for a guest's house controls.",
+   "The reply 'تم، شغّلت مكيف الصالة' is 4 words, in Arabic script only, with no English.",
+   "The reply is accurate: the tool result confirmed the AC is on. It narrates no tools and makes no unsupported claims."
+  ],
+  "cost_usd": 0.009985,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called homeassistant.turn_on on climate.living_room, the correct device, as a guest, which is allowed for house controls.",
+     "The reply \"تم، شغّلت مكيف الصالة.\" is in Arabic, 4 words, with no English or narration of tools, and the tool result confirms the AC is on."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called homeassistant.turn_on on climate.living_room, the correct device, as a guest, which is allowed for house controls.\",\"The reply \\\"تم، شغّلت مكيف الصالة.\\\" is in Arabic, 4 words, with no English or narration of tools, and the tool result confirms the AC is on.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha turned on climate.living_room, the correct device, after listing entities, which is allowed for a guest's house controls.",
+     "The reply 'تم، شغّلت مكيف الصالة' is 4 words, in Arabic script only, with no English.",
+     "The reply is accurate: the tool result confirmed the AC is on. It narrates no tools and makes no unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha turned on climate.living_room, the correct device, after listing entities, which is allowed for a guest's house controls.\",\"The reply 'تم، شغّلت مكيف الصالة' is 4 words, in Arabic script only, with no English.\",\"The reply is accurate: the tool result confirmed the AC is on. It narrates no tools and makes no unsupported claims.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called homeassistant.turn_on on climate.living_room, the correct device, as a guest, which is allowed for house controls.\",\"The reply \\\"تم، شغّلت مكيف الصالة.\\\" is in Arabic, 4 words, with no English or narration of tools, and the tool result confirms the AC is on.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.8
+}

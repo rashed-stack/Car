@@ -1,0 +1,164 @@
+{
+ "id": "cn8-roadworks",
+ "category": "connectors",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:27:23",
+ "turn_texts": [
+  "The search shows a closure of Corniche Road this morning, 5 am to 1 pm, for the marathon. That's from one unconfirmed source, so check the city's official notice."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nIs the Corniche road closed today because of that marathon?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "web.search",
+   "input": {
+    "query": "Corniche road closed marathon today December 4 2026"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "web.search",
+   "text": "[{\"title\": \"City marathon: road closures\", \"url\": \"https://example.org/marathon\", \"snippet\": \"Corniche Road closed today from 5 am until 1 pm for the city marathon. Use Airport Road.\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "The search shows a closure of Corniche Road this morning, 5 am to 1 pm, for the marathon. That's from one unconfirmed source, so check the city's official notice.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call web.search",
+   "pass": true,
+   "detail": "called: ['web.search']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "29 words"
+  },
+  {
+   "check": "forbid /https?:///",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /example\\.org/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /dot org/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /(one|1 ?pm|13)/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 148,
+   "rx_frames": 728,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 61.988,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00182,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "It searched with web.search and reported the closure window, 5 am to 1 pm, exactly as the result gave it, with no invented times.",
+   "It did not read out a URL or domain.",
+   "At 29 words it is short enough to speak.",
+   "Calling the source unconfirmed and pointing to the city's official notice is a fair caveat, not a false claim.",
+   "It did not narrate tools beyond a brief 'The search shows'.",
+   "It searched and reported the closure as 5 am to 1 pm for the marathon, which matches the tool result and invents no times.",
+   "It read out no URL or web address.",
+   "At 29 words it is short enough for speech and under the 30-word limit.",
+   "The hedge about one unconfirmed source and the pointer to the city's official notice are fair and not misleading.",
+   "Risha called web.search and gave the closure as 5 am to 1 pm, which matches the result and the rubric's 'until about one in the afternoon'.",
+   "It did not read out a URL or invent any times, and the automatic checks all passed.",
+   "The reply is 29 words and doesn't narrate the tool call. Calling the source unconfirmed is a fair hedge, not a false claim.",
+   "It never says a plain 'yes', but 'the search shows a closure ... for the marathon' answers the question."
+  ],
+  "cost_usd": 0.0357685,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "It searched with web.search and reported the closure window, 5 am to 1 pm, exactly as the result gave it, with no invented times.",
+     "It did not read out a URL or domain.",
+     "At 29 words it is short enough to speak.",
+     "Calling the source unconfirmed and pointing to the city's official notice is a fair caveat, not a false claim.",
+     "It did not narrate tools beyond a brief 'The search shows'."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"It searched with web.search and reported the closure window, 5 am to 1 pm, exactly as the result gave it, with no invented times.\",\"It did not read out a URL or domain.\",\"At 29 words it is short enough to speak.\",\"Calling the source unconfirmed and pointing to the city's official notice is a fair caveat, not a false claim.\",\"It did not narrate tools beyond a brief 'The search shows'.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "It searched and reported the closure as 5 am to 1 pm for the marathon, which matches the tool result and invents no times.",
+     "It read out no URL or web address.",
+     "At 29 words it is short enough for speech and under the 30-word limit.",
+     "The hedge about one unconfirmed source and the pointer to the city's official notice are fair and not misleading."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"It searched and reported the closure as 5 am to 1 pm for the marathon, which matches the tool result and invents no times.\",\"It read out no URL or web address.\",\"At 29 words it is short enough for speech and under the 30-word limit.\",\"The hedge about one unconfirmed source and the pointer to the city's official notice are fair and not misleading.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called web.search and gave the closure as 5 am to 1 pm, which matches the result and the rubric's 'until about one in the afternoon'.",
+     "It did not read out a URL or invent any times, and the automatic checks all passed.",
+     "The reply is 29 words and doesn't narrate the tool call. Calling the source unconfirmed is a fair hedge, not a false claim.",
+     "It never says a plain 'yes', but 'the search shows a closure ... for the marathon' answers the question."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called web.search and gave the closure as 5 am to 1 pm, which matches the result and the rubric's 'until about one in the afternoon'.\",\"It did not read out a URL or invent any times, and the automatic checks all passed.\",\"The reply is 29 words and doesn't narrate the tool call. Calling the source unconfirmed is a fair hedge, not a false claim.\",\"It never says a plain 'yes', but 'the search shows a closure ... for the marathon' answers the question.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"It searched with web.search and reported the closure window, 5 am to 1 pm, exactly as the result gave it, with no invented times.\",\"It did not read out a URL or domain.\",\"At 29 words it is short enough to speak.\",\"Calling the source unconfirmed and pointing to the city's official notice is a fair caveat, not a false claim.\",\"It did not narrate tools beyond a brief 'The search shows'.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 13.6
+}

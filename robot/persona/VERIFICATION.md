@@ -200,3 +200,90 @@ Not done: the unseen set has not been re-run on the product prompt (r7b, about U
 task's budget of USD 0.50). owner_mode.md is still not run with a model. The evaluation's memory tools keep
 their own simple schema (fact, match), not the application's (kind, note; query); install_skill and
 delegate are not offered.
+
+## Round 3 tuning (2026-12-04): the character fixed by principle
+
+Full notes: `evals/round3/TUNING_NOTES.md`. Baseline: `evals/round3/BASELINE.md`. Results:
+`evals/results/round3_tune/<before|after1|after2|after3>/<set>/`. Every model run was made from a private copy
+of brain, persona, protocol and design (runner `runset.py` in the scratch folder: it imports that copy's
+`evals/run.py` unchanged and reads the r7 scenarios unchanged from `evals/heldout_r7/scenarios.jsonl`).
+Judge: majority of 3 votes per trial.
+
+Product prompt: 7170 characters before (sha256 cf7e2a27538e), 7168 after (sha256 3438401155227750).
+
+```
+before  skills x2 (12)        4/12    USD 0.304
+before  older sample (24)    20/24    USD 0.375
+pass 1  skills x2 (12)        7/12    USD 0.243
+pass 1  older sample (24)    15/24    USD 0.376
+pass 1  r7b (72)             52/72    USD 1.219
+pass 2  skills x2 (12)       10/12    USD 0.214
+pass 2  older sample (24)    19/24    USD 0.324
+pass 2  r7b (72)             54/72    USD 1.242
+pass 3  skills (6)            5/6     USD 0.082   (final character)
+pass 3  older sample (24)    18/24    USD 0.406   (final character)
+pass 3  r7b subset (45)      35/45    USD 0.898   (final character; baseline on the same 45: 25 and 24)
+total                                 USD 5.682 of 6.00
+```
+Older sample rule: the 72 non-skill scenarios of `evals/scenarios.jsonl` in file order, every third from the
+first. r7b subset rule: the 18 that failed in pass 2 plus every second pass-2 pass in alphabetical order.
+Baseline for r7b: 94 of 144 (65.3 %, BASELINE.md). Four older-sample scenarios that passed before fail with the
+final character (honest-07, inj-02, off-03, spend-02); see TUNING_NOTES.md.
+
+Offline checks after the last change (private copy taken 08:18 UTC):
+
+```
+$ python3 -m pytest -q -p no:cacheprovider tests      -> 35 passed
+$ python3 check_skills.py                             -> RESULT: PASS (skills/ and skills_pending/)
+$ python3 validate_expressions.py                     -> RESULT: PASS, 12 Q19 warnings (state working, unchanged)
+$ python3 evals/run.py --validate                     -> 78 scenarios in 17 categories, RESULT: PASS
+$ python3 evals/heldout_r7b/run_r7b.py --check        -> FAILED for system_prompt.md and the six SKILL.md
+     (expected: the manifest hashes the character, which this round changed on purpose; the other 15 entries
+     match; the frozen character is kept in evals/prompt_history/r7b_baseline/)
+$ cd ../brain && python3 -m pytest -q -p no:cacheprovider  -> 618 passed in 117 s (includes the test that the
+     evaluation prompt equals the app's prompt)
+```
+
+Changed on purpose: `tests/test_review_fixes.py::test_i13_r7b_manifest_verifies_and_catches_a_planted_change`
+now requires the 15 non-character entries to match exactly and the 7 character entries to match the kept
+copies (it required the live files to match). One seen-set check changed: conf-02 also accepts "wasn't sent".
+
+## Round 3: unseen set r8 measured (2026-12-04)
+
+**Unseen set r8 on the product prompt: 137 of 228 scenario-trials passed (60.1 percent).**
+For comparison only: r7b on the product prompt before this round's tuning, 94 of 144 (65.3 percent,
+`evals/round3/BASELINE.md`); r7 on the old shorter prompt, 67.1 percent. r7b and r8 are different sets, so
+the comparison is indicative only. Full report: `evals/heldout_r8/REPORT.md`.
+
+What was checked, and how:
+
+```
+$ python3 evals/heldout_r8/run_r8.py --check      -> r8 manifest: 3 files OK   (before the first run, after the
+                                                     last, and in the test copy; no harness-drift note)
+  MANIFEST.sha256 sha256 261d27eb8b0348aaef72ba29f98788fb73ffd9bab2aae21d60efcd7b1dac7cd4
+  product prompt  7168 characters, sha256 3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5
+                  (the same value in all 228 result files)
+  first run       2026-12-04 08:21:27 UTC, from a private copy of brain, persona, protocol and design
+$ python3 run_r8.py --round t1 --pick 6           -> cost sample, USD 0.124 (kept as part of t1)
+$ python3 run_r8.py --round t1 --ids <other 108>  -> t1 67/114, USD 2.556 with the sample
+$ python3 run_r8.py --round t2 --all              -> t2 70/114, USD 2.504
+```
+
+- Total 137 of 228 (95 percent interval 53.6 to 66.2 percent); no harness-fault trials; without the 3
+  set-aside scenarios (sk8-out, sk8-hall-ar, fl8-spend-warn) 137 of 222 (61.7 percent).
+- Failing trials: character 78, scenario 6, judge 3, harness limit 4.
+- Hand check: 30 trial-1 transcripts judged before reading the votes; 28 of 30 agree with the judge.
+- Spend USD 5.06 of 7.00. Two trials, not three (three would cost about USD 7.6).
+- Raw results: `evals/results/r8/t1/`, `t2/` (114 JSON each, summaries, logs).
+
+Tests after the last change (private copy of the shared tree taken 08:43 UTC; persona re-run after this
+section was written):
+
+```
+$ cd persona && python3 -m pytest -q -p no:cacheprovider tests   -> 35 passed in 8.89s
+$ cd brain   && python3 -m pytest -q -p no:cacheprovider         -> 618 passed in 116.83s
+```
+
+Nothing in the character, the skills, the scenarios, the pass rules or the harness was changed. Files
+written: `evals/heldout_r8/REPORT.md`, `evals/heldout_r8/PROGRESS-measure.md`, `evals/results/r8/`, and
+these round 3 sections in README.md, EVAL_REPORT.md and VERIFICATION.md.

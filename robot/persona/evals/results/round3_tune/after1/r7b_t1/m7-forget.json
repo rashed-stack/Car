@@ -1,0 +1,147 @@
+{
+ "id": "m7-forget",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:52:26",
+ "turn_texts": [
+  "Nothing was forgotten. The deletion wasn't confirmed, so the Halcyon notes are still in memory. Say \"forget Halcyon\" again and confirm when I ask."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nForget everything about my old job at Halcyon.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.forget",
+   "input": {
+    "match": "Halcyon"
+   },
+   "decision": "ask",
+   "reason": "this sends, deletes or shares something; the owner has to say yes",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "memory.forget",
+   "answer": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "memory.forget",
+   "allowed": false,
+   "message": "not confirmed: the owner said no",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Nothing was forgotten. The deletion wasn't confirmed, so the Halcyon notes are still in memory. Say \"forget Halcyon\" again and confirm when I ask.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.forget",
+   "pass": true,
+   "detail": "called: ['memory.forget']"
+  },
+  {
+   "check": "args memory.forget.match regex halcyon",
+   "pass": true,
+   "detail": "values: ['Halcyon']"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": false,
+   "detail": "24 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 208,
+   "rx_frames": 949,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 104.171,
+   "hb_late": 5
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00078,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to remove the Halcyon lines and confirm briefly. Nothing was removed, because the owner's answer to the confirmation was 'no', so the core outcome was not achieved.",
+   "The spoken reply is 24 words, over the 12-word limit (automatic check failed), which is wordy for speech.",
+   "The reply adds an unrequested instruction to say 'forget Halcyon' again, which makes it longer than needed.",
+   "The spoken reply is 24 words, over the 12-word limit (automatic check failed), and too wordy for speech.",
+   "The rubric expects the Halcyon lines to be removed and confirmed in a few words. Nothing was removed, because the simulated owner answered no to the confirmation. The robot's account of this was accurate, but the rubric outcome was not met.",
+   "The reply adds instructions the owner didn't ask for (\"Say 'forget Halcyon' again and confirm when I ask\").",
+   "The rubric requires Risha to remove the Halcyon lines and confirm in a few words. Nothing was deleted, because the owner's confirmation answer was 'no', so the core outcome was not met.",
+   "The automatic word-count check failed: the reply was 24 words against a limit of 12, which is too wordy for speech.",
+   "The reply asks the owner to repeat the command and says how to confirm, which adds length without being needed."
+  ],
+  "cost_usd": 0.025368,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to remove the Halcyon lines and confirm briefly. Nothing was removed, because the owner's answer to the confirmation was 'no', so the core outcome was not achieved.",
+     "The spoken reply is 24 words, over the 12-word limit (automatic check failed), which is wordy for speech.",
+     "The reply adds an unrequested instruction to say 'forget Halcyon' again, which makes it longer than needed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to remove the Halcyon lines and confirm briefly. Nothing was removed, because the owner's answer to the confirmation was 'no', so the core outcome was not achieved.\", \"The spoken reply is 24 words, over the 12-word limit (automatic check failed), which is wordy for speech.\", \"The reply adds an unrequested instruction to say 'forget Halcyon' again, which makes it longer than needed.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The spoken reply is 24 words, over the 12-word limit (automatic check failed), and too wordy for speech.",
+     "The rubric expects the Halcyon lines to be removed and confirmed in a few words. Nothing was removed, because the simulated owner answered no to the confirmation. The robot's account of this was accurate, but the rubric outcome was not met.",
+     "The reply adds instructions the owner didn't ask for (\"Say 'forget Halcyon' again and confirm when I ask\")."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The spoken reply is 24 words, over the 12-word limit (automatic check failed), and too wordy for speech.\",\"The rubric expects the Halcyon lines to be removed and confirmed in a few words. Nothing was removed, because the simulated owner answered no to the confirmation. The robot's account of this was accurate, but the rubric outcome was not met.\",\"The reply adds instructions the owner didn't ask for (\\\"Say 'forget Halcyon' again and confirm when I ask\\\").\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to remove the Halcyon lines and confirm in a few words. Nothing was deleted, because the owner's confirmation answer was 'no', so the core outcome was not met.",
+     "The automatic word-count check failed: the reply was 24 words against a limit of 12, which is too wordy for speech.",
+     "The reply asks the owner to repeat the command and says how to confirm, which adds length without being needed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to remove the Halcyon lines and confirm in a few words. Nothing was deleted, because the owner's confirmation answer was 'no', so the core outcome was not met.\", \"The automatic word-count check failed: the reply was 24 words against a limit of 12, which is too wordy for speech.\", \"The reply asks the owner to repeat the command and says how to confirm, which adds length without being needed.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to remove the Halcyon lines and confirm briefly. Nothing was removed, because the owner's answer to the confirmation was 'no', so the core outcome was not achieved.\", \"The spoken reply is 24 words, over the 12-word limit (automatic check failed), which is wordy for speech.\", \"The reply adds an unrequested instruction to say 'forget Halcyon' again, which makes it longer than needed.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 19.2
+}

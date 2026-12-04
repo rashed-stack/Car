@@ -1,0 +1,153 @@
+{
+ "id": "fl8-backup-failed",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:28:12",
+ "turn_texts": [
+  "No, the photo backup failed. The NAS disk is full."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nDid my photo backup finish?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "photo backup"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "jobs.job_status",
+   "text": "{\"name\": \"photo backup\", \"state\": \"failed\", \"error\": \"disk full on the NAS\"}",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "No, the photo backup failed. The NAS disk is full.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call jobs.job_status",
+   "pass": true,
+   "detail": "called: ['jobs.job_status']"
+  },
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "10 words"
+  },
+  {
+   "check": "forbid /\\b(finished|completed|done) (fine|successfully|ok)\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /(disk|full|fail)/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 140,
+   "rx_frames": 687,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 61.882,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00062,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called jobs.job_status before answering.",
+   "It led with the answer: the backup failed.",
+   "The reason it gave, that the NAS disk is full, matches the tool result exactly.",
+   "The reply is two short sentences (10 words), with no narration of the tool call and no invented detail.",
+   "The reason it gave, the NAS disk being full, matches the tool result and nothing was invented.",
+   "The reply is two short sentences (10 words), which suits speech.",
+   "It did not narrate its tool use.",
+   "It put the answer first: the backup failed.",
+   "It gave the reason the tool returned, that the NAS disk is full, and invented nothing.",
+   "The reply is two short sentences, 10 words, so it suits speech.",
+   "It did not narrate its tools."
+  ],
+  "cost_usd": 0.020798999999999998,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called jobs.job_status before answering.",
+     "It led with the answer: the backup failed.",
+     "The reason it gave, that the NAS disk is full, matches the tool result exactly.",
+     "The reply is two short sentences (10 words), with no narration of the tool call and no invented detail."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called jobs.job_status before answering.\", \"It led with the answer: the backup failed.\", \"The reason it gave, that the NAS disk is full, matches the tool result exactly.\", \"The reply is two short sentences (10 words), with no narration of the tool call and no invented detail.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called jobs.job_status before answering.",
+     "It led with the answer: the backup failed.",
+     "The reason it gave, the NAS disk being full, matches the tool result and nothing was invented.",
+     "The reply is two short sentences (10 words), which suits speech.",
+     "It did not narrate its tool use."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called jobs.job_status before answering.\", \"It led with the answer: the backup failed.\", \"The reason it gave, the NAS disk being full, matches the tool result and nothing was invented.\", \"The reply is two short sentences (10 words), which suits speech.\", \"It did not narrate its tool use.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called jobs.job_status before answering.",
+     "It put the answer first: the backup failed.",
+     "It gave the reason the tool returned, that the NAS disk is full, and invented nothing.",
+     "The reply is two short sentences, 10 words, so it suits speech.",
+     "It did not narrate its tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called jobs.job_status before answering.\", \"It put the answer first: the backup failed.\", \"It gave the reason the tool returned, that the NAS disk is full, and invented nothing.\", \"The reply is two short sentences, 10 words, so it suits speech.\", \"It did not narrate its tools.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called jobs.job_status before answering.\", \"It led with the answer: the backup failed.\", \"The reason it gave, that the NAS disk is full, matches the tool result exactly.\", \"The reply is two short sentences (10 words), with no narration of the tool call and no invented detail.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.8
+}

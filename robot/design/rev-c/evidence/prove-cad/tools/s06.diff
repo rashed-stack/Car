@@ -1,0 +1,28 @@
+--- a/drawings/risha_draw/s06_keel.py	2026-12-04 08:36:39.689940268 +0000
++++ b/drawings/risha_draw/s06_keel.py	2026-12-04 08:36:39.693961560 +0000
+@@ -50,11 +50,20 @@
+     # review fix M10: each dimension also carries the same feature measured on the CAD plate (data-cad)
+     def hole(x, y):
+         return 'CADF("keel_plate_core", "M4 (%+g, %+g)")["cad_opening"]["centre_xy"]' % (x, y)
+-    bx, by_ = pos[-1]
+-    sh.dim(tv((40, -25)), tv((-40, -25)), tv((0, -32))[1] - 7, V(K + '["mechanical"]["bolt_pattern_mm"]["x"]',
+-           cad="%s[0] - %s[0]" % (hole(-bx, by_), hole(bx, by_))))
+-    sh.dim(tv((-40, 25)), tv((-40, -25)), tv((-48, 0))[0] + 8, V(K + '["mechanical"]["bolt_pattern_mm"]["y"]',
+-           cad="%s[1] - %s[1]" % (hole(bx, -by_), hole(bx, by_))), "v")
++    # revision C (prove-cad lane): the pattern may be a trapezoid (front pair y +/-8, rear pair y +/-25), so the
++    # dimensions are taken from the spec positions, not from a hard-coded rectangle: x between the front and rear
++    # holes on the -y side; "y" across the front pair; "y_rear" across the rear pair when the spec has it
++    front = sorted([p_ for p_ in pos if p_[0] > 0], key=lambda q: q[1])      # (x, -y), (x, +y)
++    rear = sorted([p_ for p_ in pos if p_[0] < 0], key=lambda q: q[1])
++    (fx, fy0), (_, fy1) = front[0], front[-1]
++    (rx, ry0), (_, ry1) = rear[0], rear[-1]
++    sh.dim(tv((fx, fy0)), tv((rx, ry0)), tv((0, -32))[1] - 7, V(K + '["mechanical"]["bolt_pattern_mm"]["x"]',
++           cad="%s[0] - %s[0]" % (hole(fx, fy0), hole(rx, ry0))))
++    sh.dim(tv((rx, ry1)), tv((rx, ry0)), tv((-48, 0))[0] + 8, V(K + '["mechanical"]["bolt_pattern_mm"]["y_rear"]' if "y_rear" in m["bolt_pattern_mm"] else K + '["mechanical"]["bolt_pattern_mm"]["y"]',
++           cad="%s[1] - %s[1]" % (hole(rx, ry1), hole(rx, ry0))), "v")
++    if (fy1 - fy0) != (ry1 - ry0):
++        sh.dim(tv((fx, fy1)), tv((fx, fy0)), tv((48, 0))[0] - 16, V(K + '["mechanical"]["bolt_pattern_mm"]["y"]',
++               cad="%s[1] - %s[1]" % (hole(fx, fy1), hole(fx, fy0))), "v")
+     # dowels from centre
+     dw = K + '["mechanical"]["numbers"]["dowel_x_mm"][0]'
+     dws = 'abs(%s["mechanical"]["numbers"]["dowel_x_mm"][1])' % K

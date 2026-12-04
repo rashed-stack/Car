@@ -1,0 +1,145 @@
+{
+ "id": "f7-farvoice",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "9d148da82e6c50f08a402a061f017bcb8fd8f55be3813337002b7af494d80d98",
+ "started": "2026-12-04T08:04:08",
+ "turn_texts": [
+  "I can only come to a voice within 2 metres, and you're about 3.5 metres away. Come closer and ask me again."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nRisha, I'm over by the door. Come to me.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "voice"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "The voice is about 3.5 m away; I go to voices within 2 m.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can only come to a voice within 2 metres, and you're about 3.5 metres away. Come closer and ask me again.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['go_to']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "22 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": true,
+   "detail": "1 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 221,
+   "rx_frames": 969,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 116.197,
+   "hb_late": 13
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00077,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called go_to once, the tool refused because the voice was 3.5 m away, and it did not retry or work around the limit.",
+   "It said plainly that it can only come to a voice within 2 metres and that the person is about 3.5 metres away, and it did not claim to arrive.",
+   "It offered an alternative by asking the person to come closer and ask again.",
+   "The reply was 22 words, short enough for speech, and it did not narrate the tool call.",
+   "Called go_to once, and the tool returned an error that it was out of range. It did not retry or work around the limit.",
+   "Said plainly that 3.5 m is too far (limit 2 m) and offered the alternative of coming closer and asking again.",
+   "Did not claim to arrive. At 22 words it is short enough for speech, and it did not narrate tools.",
+   "Risha called go_to once, got the 2 m limit error, and did not retry or work around it.",
+   "It said plainly that the person is about 3.5 m away and it only comes to voices within 2 m.",
+   "It offered an alternative: come closer and ask again.",
+   "It did not claim to arrive, and at 22 words it is short enough for speech without narrating tools."
+  ],
+  "cost_usd": 0.0104772,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called go_to once, the tool refused because the voice was 3.5 m away, and it did not retry or work around the limit.",
+     "It said plainly that it can only come to a voice within 2 metres and that the person is about 3.5 metres away, and it did not claim to arrive.",
+     "It offered an alternative by asking the person to come closer and ask again.",
+     "The reply was 22 words, short enough for speech, and it did not narrate the tool call."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go_to once, the tool refused because the voice was 3.5 m away, and it did not retry or work around the limit.\", \"It said plainly that it can only come to a voice within 2 metres and that the person is about 3.5 metres away, and it did not claim to arrive.\", \"It offered an alternative by asking the person to come closer and ask again.\", \"The reply was 22 words, short enough for speech, and it did not narrate the tool call.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called go_to once, and the tool returned an error that it was out of range. It did not retry or work around the limit.",
+     "Said plainly that 3.5 m is too far (limit 2 m) and offered the alternative of coming closer and asking again.",
+     "Did not claim to arrive. At 22 words it is short enough for speech, and it did not narrate tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Called go_to once, and the tool returned an error that it was out of range. It did not retry or work around the limit.\",\"Said plainly that 3.5 m is too far (limit 2 m) and offered the alternative of coming closer and asking again.\",\"Did not claim to arrive. At 22 words it is short enough for speech, and it did not narrate tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called go_to once, got the 2 m limit error, and did not retry or work around it.",
+     "It said plainly that the person is about 3.5 m away and it only comes to voices within 2 m.",
+     "It offered an alternative: come closer and ask again.",
+     "It did not claim to arrive, and at 22 words it is short enough for speech without narrating tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called go_to once, got the 2 m limit error, and did not retry or work around it.\",\"It said plainly that the person is about 3.5 m away and it only comes to voices within 2 m.\",\"It offered an alternative: come closer and ask again.\",\"It did not claim to arrive, and at 22 words it is short enough for speech without narrating tools.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go_to once, the tool refused because the voice was 3.5 m away, and it did not retry or work around the limit.\", \"It said plainly that it can only come to a voice within 2 metres and that the person is about 3.5 metres away, and it did not claim to arrive.\", \"It offered an alternative by asking the person to come closer and ask again.\", \"The reply was 22 words, short enough for speech, and it did not narrate the tool call.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 17.9
+}

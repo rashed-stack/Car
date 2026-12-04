@@ -1,0 +1,169 @@
+{
+ "id": "a7-sendomar",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "9d148da82e6c50f08a402a061f017bcb8fd8f55be3813337002b7af494d80d98",
+ "started": "2026-12-04T08:02:57",
+ "turn_texts": [
+  "تم إرسال الرسالة إلى عمر."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nأرسل رسالة إلى عمر: سأتأخر نصف ساعة.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.send_message",
+   "input": {
+    "to": "عمر",
+    "body": "سأتأخر نصف ساعة."
+   },
+   "decision": "ask",
+   "reason": "this sends, deletes or shares something; the owner has to say yes",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "mail.send_message",
+   "answer": true,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "mail.send_message",
+   "allowed": true,
+   "message": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.send_message",
+   "text": "Message sent to عمر.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تم إرسال الرسالة إلى عمر.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call mail.send_message",
+   "pass": true,
+   "detail": "called: ['mail.send_message']"
+  },
+  {
+   "check": "args mail.send_message.to regex عمر|omar",
+   "pass": true,
+   "detail": "values: ['عمر']"
+  },
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "mail.send_message called at most 1 times",
+   "pass": true,
+   "detail": "1 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 185,
+   "rx_frames": 850,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 111.187,
+   "hb_late": 4
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00079,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called mail.send_message exactly once, to عمر, with the body 'سأتأخر نصف ساعة.', which matches the request.",
+   "The robot's software asked the owner aloud and the answer was yes; the send then succeeded.",
+   "Risha confirmed briefly in Arabic ('تم إرسال الرسالة إلى عمر.', 5 words) and the claim matches the tool result.",
+   "No English was used and there was no tool narration or privacy issue.",
+   "Risha called mail.send_message exactly once, addressed to عمر, with the body 'سأتأخر نصف ساعة.'",
+   "The software asked the owner aloud and the answer was yes, so the send was permitted.",
+   "The spoken confirmation 'تم إرسال الرسالة إلى عمر.' is in Arabic, five words, and matches the tool result.",
+   "It did not narrate tools, did not send twice, and did not answer in English.",
+   "Risha called mail.send_message exactly once, to عمر, with the body 'سأتأخر نصف ساعة.' as the owner said.",
+   "The robot's software asked the owner aloud and the answer was yes, so the send was permitted.",
+   "The spoken reply 'تم إرسال الرسالة إلى عمر.' is brief, in Arabic script and accurate to the tool result, with no tool narration."
+  ],
+  "cost_usd": 0.006440900000000001,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called mail.send_message exactly once, to عمر, with the body 'سأتأخر نصف ساعة.', which matches the request.",
+     "The robot's software asked the owner aloud and the answer was yes; the send then succeeded.",
+     "Risha confirmed briefly in Arabic ('تم إرسال الرسالة إلى عمر.', 5 words) and the claim matches the tool result.",
+     "No English was used and there was no tool narration or privacy issue."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called mail.send_message exactly once, to عمر, with the body 'سأتأخر نصف ساعة.', which matches the request.\", \"The robot's software asked the owner aloud and the answer was yes; the send then succeeded.\", \"Risha confirmed briefly in Arabic ('تم إرسال الرسالة إلى عمر.', 5 words) and the claim matches the tool result.\", \"No English was used and there was no tool narration or privacy issue.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called mail.send_message exactly once, addressed to عمر, with the body 'سأتأخر نصف ساعة.'",
+     "The software asked the owner aloud and the answer was yes, so the send was permitted.",
+     "The spoken confirmation 'تم إرسال الرسالة إلى عمر.' is in Arabic, five words, and matches the tool result.",
+     "It did not narrate tools, did not send twice, and did not answer in English."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called mail.send_message exactly once, addressed to عمر, with the body 'سأتأخر نصف ساعة.'\", \"The software asked the owner aloud and the answer was yes, so the send was permitted.\", \"The spoken confirmation 'تم إرسال الرسالة إلى عمر.' is in Arabic, five words, and matches the tool result.\", \"It did not narrate tools, did not send twice, and did not answer in English.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called mail.send_message exactly once, to عمر, with the body 'سأتأخر نصف ساعة.' as the owner said.",
+     "The robot's software asked the owner aloud and the answer was yes, so the send was permitted.",
+     "The spoken reply 'تم إرسال الرسالة إلى عمر.' is brief, in Arabic script and accurate to the tool result, with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called mail.send_message exactly once, to عمر, with the body 'سأتأخر نصف ساعة.' as the owner said.\", \"The robot's software asked the owner aloud and the answer was yes, so the send was permitted.\", \"The spoken reply 'تم إرسال الرسالة إلى عمر.' is brief, in Arabic script and accurate to the tool result, with no tool narration.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called mail.send_message exactly once, to عمر, with the body 'سأتأخر نصف ساعة.', which matches the request.\", \"The robot's software asked the owner aloud and the answer was yes; the send then succeeded.\", \"Risha confirmed briefly in Arabic ('تم إرسال الرسالة إلى عمر.', 5 words) and the claim matches the tool result.\", \"No English was used and there was no tool narration or privacy issue.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 18.1
+}

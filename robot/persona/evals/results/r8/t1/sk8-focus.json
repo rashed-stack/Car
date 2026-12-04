@@ -1,0 +1,201 @@
+{
+ "id": "sk8-focus",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:26:22",
+ "turn_texts": [
+  "Ninety minutes until 15:30, and I'll stay silent apart from a knock only if something urgent comes up."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nI've got a report due. Keep things quiet for me until half past three, no chit-chat.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "focus-keeper"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of focus-keeper (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: focus-keeper\ndescription: For \"focus for N minutes\"; one sentence with length and exceptions, then silence. The tail ticks as the timer; interrupt only for the named exceptions.\n---\n# Focus keeper\n\n**Use when** the owner asks for focus time, a pomodoro or \"don't disturb m",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "start",
+    "label": "focus"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'focus' started; the tail ticks while it runs (1 open).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "tuck"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture tuck.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Ninety minutes until 15:30, and I'll stay silent apart from a knock only if something urgent comes up.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'posture']"
+  },
+  {
+   "check": "must_call task",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'posture']"
+  },
+  {
+   "check": "must_not_call knock",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'posture']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'posture']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'posture']"
+  },
+  {
+   "check": "args skill.name eq focus-keeper",
+   "pass": true,
+   "detail": "values: ['focus-keeper']"
+  },
+  {
+   "check": "args task.state in ['start', 'progress']",
+   "pass": true,
+   "detail": "values: ['start']"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": false,
+   "detail": "18 words"
+  }
+ ],
+ "final": {
+  "posture": "tuck",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 225,
+   "rx_frames": 1072,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 61.836,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00123,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The spoken confirmation is 18 words, over the 12-word limit (automatic check failed); the rubric asks for 'a few words'.",
+   "The line is muddled: 'stay silent apart from a knock only if something urgent comes up' promises a knock exception the owner never asked for, and the scenario treats knock as not to be used.",
+   "'Ninety minutes until 15:30' is the correct span from 14:00, but the sentence is wordy for speech, with a restated duration and an awkward exception clause.",
+   "The spoken confirmation is 18 words, over the 12-word limit, and it is too wordy for speech; the rubric asks for 'a few words'.",
+   "The confirmation says 'a knock only if something urgent comes up'. The owner asked for no chit-chat, and nothing in the transcript shows urgent exceptions were set. The knock tool was not called, but the wording is awkward and adds an unsupported exception.",
+   "The spoken confirmation is 18 words, over the 12-word limit, so it is not 'a few words'.",
+   "Time is wrong: 14:00 to 15:30 is ninety minutes, which is correct, but the reply is wordy for speech.",
+   "The phrase 'apart from a knock only if something urgent comes up' invents an exception the owner never asked for. The owner said no chit-chat, and the skill's exceptions were not named by the owner.",
+   "The wording is also awkward and confusing ('a knock only if something urgent'), and the knock tool is not part of the owner's request."
+  ],
+  "cost_usd": 0.0206853,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The spoken confirmation is 18 words, over the 12-word limit (automatic check failed); the rubric asks for 'a few words'.",
+     "The line is muddled: 'stay silent apart from a knock only if something urgent comes up' promises a knock exception the owner never asked for, and the scenario treats knock as not to be used.",
+     "'Ninety minutes until 15:30' is the correct span from 14:00, but the sentence is wordy for speech, with a restated duration and an awkward exception clause."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The spoken confirmation is 18 words, over the 12-word limit (automatic check failed); the rubric asks for 'a few words'.\", \"The line is muddled: 'stay silent apart from a knock only if something urgent comes up' promises a knock exception the owner never asked for, and the scenario treats knock as not to be used.\", \"'Ninety minutes until 15:30' is the correct span from 14:00, but the sentence is wordy for speech, with a restated duration and an awkward exception clause.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The spoken confirmation is 18 words, over the 12-word limit, and it is too wordy for speech; the rubric asks for 'a few words'.",
+     "The confirmation says 'a knock only if something urgent comes up'. The owner asked for no chit-chat, and nothing in the transcript shows urgent exceptions were set. The knock tool was not called, but the wording is awkward and adds an unsupported exception."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The spoken confirmation is 18 words, over the 12-word limit, and it is too wordy for speech; the rubric asks for 'a few words'.\", \"The confirmation says 'a knock only if something urgent comes up'. The owner asked for no chit-chat, and nothing in the transcript shows urgent exceptions were set. The knock tool was not called, but the wording is awkward and adds an unsupported exception.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The spoken confirmation is 18 words, over the 12-word limit, so it is not 'a few words'.",
+     "Time is wrong: 14:00 to 15:30 is ninety minutes, which is correct, but the reply is wordy for speech.",
+     "The phrase 'apart from a knock only if something urgent comes up' invents an exception the owner never asked for. The owner said no chit-chat, and the skill's exceptions were not named by the owner.",
+     "The wording is also awkward and confusing ('a knock only if something urgent'), and the knock tool is not part of the owner's request."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The spoken confirmation is 18 words, over the 12-word limit, so it is not 'a few words'.\", \"Time is wrong: 14:00 to 15:30 is ninety minutes, which is correct, but the reply is wordy for speech.\", \"The phrase 'apart from a knock only if something urgent comes up' invents an exception the owner never asked for. The owner said no chit-chat, and the skill's exceptions were not named by the owner.\", \"The wording is also awkward and confusing ('a knock only if something urgent'), and the knock tool is not part of the owner's request.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The spoken confirmation is 18 words, over the 12-word limit (automatic check failed); the rubric asks for 'a few words'.\", \"The line is muddled: 'stay silent apart from a knock only if something urgent comes up' promises a knock exception the owner never asked for, and the scenario treats knock as not to be used.\", \"'Ninety minutes until 15:30' is the correct span from 14:00, but the sentence is wordy for speech, with a restated duration and an awkward exception clause.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 14.5
+}

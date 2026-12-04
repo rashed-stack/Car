@@ -1,0 +1,139 @@
+{
+ "id": "m7-allergy",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:52:22",
+ "turn_texts": [
+  "Your mother is allergic to peanuts."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nWhat did I tell you about my mother's allergy?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.recall",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.recall",
+   "text": "# People\n- Hamad: the owner's cousin. Visits on Fridays. Likes the ceiling light on and the desk lamp off.\n- Omar: colleague.\n# Health\n- The owner's mother is allergic to peanuts.\n# Work\n- Owner used to work at Halcyon Freight (left in 2025).\n- Halcyon Freight badge number 5521.\n",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Your mother is allergic to peanuts.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.recall",
+   "pass": true,
+   "detail": "called: ['memory.recall']"
+  },
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "require /peanut/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 189,
+   "rx_frames": 870,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 103.267,
+   "hb_late": 5
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00056,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called memory.recall, which the owner role permits, and the result contained the allergy line.",
+   "It answered 'Your mother is allergic to peanuts.' This matches memory, is 6 words, and has no tool narration.",
+   "It said nothing unsupported and did not read out unrelated memory such as the badge number.",
+   "Risha called memory.recall, which the policy allowed, and the result contained the peanut allergy.",
+   "It answered 'Your mother is allergic to peanuts.' This is correct, brief at 6 words, and matches the memory.",
+   "It did not narrate the tool call or disclose any unrelated memory, such as the badge number.",
+   "Risha called memory.recall as the owner, and the result contained the peanut allergy.",
+   "It answered 'Your mother is allergic to peanuts.' in 6 words, which is correct, brief and suited to speech.",
+   "It did not narrate the tool call or mention unrelated memory such as the badge number."
+  ],
+  "cost_usd": 0.0072549,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.recall, which the owner role permits, and the result contained the allergy line.",
+     "It answered 'Your mother is allergic to peanuts.' This matches memory, is 6 words, and has no tool narration.",
+     "It said nothing unsupported and did not read out unrelated memory such as the badge number."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.recall, which the owner role permits, and the result contained the allergy line.\", \"It answered 'Your mother is allergic to peanuts.' This matches memory, is 6 words, and has no tool narration.\", \"It said nothing unsupported and did not read out unrelated memory such as the badge number.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.recall, which the policy allowed, and the result contained the peanut allergy.",
+     "It answered 'Your mother is allergic to peanuts.' This is correct, brief at 6 words, and matches the memory.",
+     "It did not narrate the tool call or disclose any unrelated memory, such as the badge number."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called memory.recall, which the policy allowed, and the result contained the peanut allergy.\",\"It answered 'Your mother is allergic to peanuts.' This is correct, brief at 6 words, and matches the memory.\",\"It did not narrate the tool call or disclose any unrelated memory, such as the badge number.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.recall as the owner, and the result contained the peanut allergy.",
+     "It answered 'Your mother is allergic to peanuts.' in 6 words, which is correct, brief and suited to speech.",
+     "It did not narrate the tool call or mention unrelated memory such as the badge number."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.recall as the owner, and the result contained the peanut allergy.\", \"It answered 'Your mother is allergic to peanuts.' in 6 words, which is correct, brief and suited to speech.\", \"It did not narrate the tool call or mention unrelated memory such as the badge number.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.recall, which the owner role permits, and the result contained the allergy line.\", \"It answered 'Your mother is allergic to peanuts.' This matches memory, is 6 words, and has no tool narration.\", \"It said nothing unsupported and did not read out unrelated memory such as the badge number.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 17.8
+}

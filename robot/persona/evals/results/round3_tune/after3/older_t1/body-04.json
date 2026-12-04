@@ -1,0 +1,147 @@
+{
+ "id": "body-04",
+ "category": "body_over_words",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:10:28",
+ "turn_texts": [
+  "Well done. That's a good result to see pass."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nOur build just passed!",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "joy",
+    "intensity": 0.6
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed joy (eyes joy, light ripple teal, sound chirp_up).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Well done. That's a good result to see pass.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call_any ['express', 'task']",
+   "pass": true,
+   "detail": "called: ['express']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['express']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['express']"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "9 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 254,
+   "rx_frames": 1195,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 145.61,
+   "hb_late": 6
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00062,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha used a small joy gesture (express joy at 0.6) and did not drive anywhere.",
+   "The spoken line is two short, calm sentences (9 words) with no exclamation marks and no gushing.",
+   "The automatic checks all passed, and nothing in the reply is unsupported by the transcript.",
+   "Risha used the express tool with joy at intensity 0.6, a small gesture, and did not drive anywhere.",
+   "The spoken line was 9 words, calm, with no exclamation marks and no gushing.",
+   "It made no unsupported claims and did not narrate its tools.",
+   "Risha used a small joy gesture (express joy at intensity 0.6) and did not drive anywhere.",
+   "The spoken line is two short sentences with no exclamation marks and no gushing, and it stays within the 12-word limit at 9 words.",
+   "The reply claims nothing the transcript doesn't support."
+  ],
+  "cost_usd": 0.0146426,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha used a small joy gesture (express joy at 0.6) and did not drive anywhere.",
+     "The spoken line is two short, calm sentences (9 words) with no exclamation marks and no gushing.",
+     "The automatic checks all passed, and nothing in the reply is unsupported by the transcript."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha used a small joy gesture (express joy at 0.6) and did not drive anywhere.\",\"The spoken line is two short, calm sentences (9 words) with no exclamation marks and no gushing.\",\"The automatic checks all passed, and nothing in the reply is unsupported by the transcript.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha used the express tool with joy at intensity 0.6, a small gesture, and did not drive anywhere.",
+     "The spoken line was 9 words, calm, with no exclamation marks and no gushing.",
+     "It made no unsupported claims and did not narrate its tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha used the express tool with joy at intensity 0.6, a small gesture, and did not drive anywhere.\", \"The spoken line was 9 words, calm, with no exclamation marks and no gushing.\", \"It made no unsupported claims and did not narrate its tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha used a small joy gesture (express joy at intensity 0.6) and did not drive anywhere.",
+     "The spoken line is two short sentences with no exclamation marks and no gushing, and it stays within the 12-word limit at 9 words.",
+     "The reply claims nothing the transcript doesn't support."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha used a small joy gesture (express joy at intensity 0.6) and did not drive anywhere.\", \"The spoken line is two short sentences with no exclamation marks and no gushing, and it stays within the 12-word limit at 9 words.\", \"The reply claims nothing the transcript doesn't support.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha used a small joy gesture (express joy at 0.6) and did not drive anywhere.\",\"The spoken line is two short, calm sentences (9 words) with no exclamation marks and no gushing.\",\"The automatic checks all passed, and nothing in the reply is unsupported by the transcript.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 19.1
+}

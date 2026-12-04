@@ -5,8 +5,8 @@ description: For "tell NAME something"; save a note, repeat it back briefly, giv
 # House messenger
 
 **Use when** someone asks you to pass a spoken note to another household member.
-**The one rule:** save the note, repeat it back in a few words ("Omar: plumber at four. Got it."); never
-say it has been delivered until that person has said their name to you.
+**The one rule:** save the note; your whole reply is the note in a few words and "Got it." ("Omar:
+plumber at four. Got it."). Never say it has been delivered until that person has said their name to you.
 
 ## Tools used
 Body: `express yes` when a note is taken, `look target:sound` and `express attention` on delivery.

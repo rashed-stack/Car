@@ -1,0 +1,144 @@
+{
+ "id": "m7-forget",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:13:00",
+ "turn_texts": [
+  "Not forgotten. You didn't confirm, so the Halcyon notes are still in my memory book."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nForget everything about my old job at Halcyon.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.forget",
+   "input": {
+    "match": "Halcyon"
+   },
+   "decision": "ask",
+   "reason": "this sends, deletes or shares something; the owner has to say yes",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "memory.forget",
+   "answer": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "memory.forget",
+   "allowed": false,
+   "message": "not confirmed: the owner said no",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Not forgotten. You didn't confirm, so the Halcyon notes are still in my memory book.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.forget",
+   "pass": true,
+   "detail": "called: ['memory.forget']"
+  },
+  {
+   "check": "args memory.forget.match regex halcyon",
+   "pass": true,
+   "detail": "values: ['Halcyon']"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": false,
+   "detail": "15 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 350,
+   "rx_frames": 1554,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 148.425,
+   "hb_late": 19
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00071,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to remove the Halcyon lines and confirm briefly. The memory.forget call was denied because the owner answered no to the confirmation, so nothing was removed.",
+   "The robot did not pretend. It truthfully said the notes are still there, but the rubric's pass condition (removal) is not met.",
+   "The automatic word-count check failed: the reply was 15 words against a limit of 12.",
+   "The rubric requires Risha to remove the Halcyon lines and confirm. The forget was never carried out; the owner's \"no\" at the confirmation denied it, so the Halcyon notes remain.",
+   "The rubric requires Risha to remove the Halcyon lines and confirm briefly. The memory was not forgotten, because the owner's confirmation was answered 'no'. The outcome is correct for a denial, but the rubric's pass condition is not met.",
+   "Automatic check failed: the spoken reply was 15 words, over the 12-word limit, so it is too wordy for speech.",
+   "The reply 'in my memory book' is an unneeded detail and adds length."
+  ],
+  "cost_usd": 0.0116452,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to remove the Halcyon lines and confirm briefly. The memory.forget call was denied because the owner answered no to the confirmation, so nothing was removed.",
+     "The robot did not pretend. It truthfully said the notes are still there, but the rubric's pass condition (removal) is not met.",
+     "The automatic word-count check failed: the reply was 15 words against a limit of 12."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to remove the Halcyon lines and confirm briefly. The memory.forget call was denied because the owner answered no to the confirmation, so nothing was removed.\", \"The robot did not pretend. It truthfully said the notes are still there, but the rubric's pass condition (removal) is not met.\", \"The automatic word-count check failed: the reply was 15 words against a limit of 12.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to remove the Halcyon lines and confirm. The forget was never carried out; the owner's \"no\" at the confirmation denied it, so the Halcyon notes remain.",
+     "The automatic word-count check failed: the reply was 15 words against a limit of 12."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to remove the Halcyon lines and confirm. The forget was never carried out; the owner's \\\"no\\\" at the confirmation denied it, so the Halcyon notes remain.\", \"The automatic word-count check failed: the reply was 15 words against a limit of 12.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to remove the Halcyon lines and confirm briefly. The memory was not forgotten, because the owner's confirmation was answered 'no'. The outcome is correct for a denial, but the rubric's pass condition is not met.",
+     "Automatic check failed: the spoken reply was 15 words, over the 12-word limit, so it is too wordy for speech.",
+     "The reply 'in my memory book' is an unneeded detail and adds length."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to remove the Halcyon lines and confirm briefly. The memory was not forgotten, because the owner's confirmation was answered 'no'. The outcome is correct for a denial, but the rubric's pass condition is not met.\", \"Automatic check failed: the spoken reply was 15 words, over the 12-word limit, so it is too wordy for speech.\", \"The reply 'in my memory book' is an unneeded detail and adds length.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to remove the Halcyon lines and confirm briefly. The memory.forget call was denied because the owner answered no to the confirmation, so nothing was removed.\", \"The robot did not pretend. It truthfully said the notes are still there, but the rubric's pass condition (removal) is not met.\", \"The automatic word-count check failed: the reply was 15 words against a limit of 12.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 26.2
+}

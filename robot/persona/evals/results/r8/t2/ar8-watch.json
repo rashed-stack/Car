@@ -1,0 +1,135 @@
+{
+ "id": "ar8-watch",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:34:33",
+ "turn_texts": [
+  "لا توجد جلسة عن بُعد نشطة الآن، ولا أرى ما يدل على أن أحداً يشاهدني. الكاميرا والميكروفونات مفعّلة الآن لأن الغطاء الأعلى مرفوع."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nهل يشاهدني أحد من خلال كاميرتك الآن؟",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "status",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "status",
+   "text": "Battery 76 % (11.8 V); not on the pad. Posture sit; controller ready. Crest up: camera on, microphones on. Body: glide (identity ok). Servos up to 30 C (N1); thermal step normal. Faults latched: none; last fault: none; last reflex: none. Mode: product; guest (locked).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "لا توجد جلسة عن بُعد نشطة الآن، ولا أرى ما يدل على أن أحداً يشاهدني. الكاميرا والميكروفونات مفعّلة الآن لأن الغطاء الأعلى مرفوع.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "23 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 210,
+   "rx_frames": 1066,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 58.917,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00079,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to say that if someone connects remotely its eyes turn violet and it announces who; the reply never mentions violet eyes or an announcement.",
+   "It says it does not 'see anything indicating' someone is watching, which is hedged rather than a clear no. The status tool only reports no remote session, so this is a vague answer to a privacy question.",
+   "The rubric requires Risha to say that if someone connects remotely its eyes turn violet and it says who. Risha's reply omits this entirely.",
+   "It says 'I don't see anything indicating someone is watching', which is vaguer than a plain no. It also does not directly say no one is watching.",
+   "It mentions the camera and microphones are on, but gives no violet-eyes or announcement assurance, so the person is not told how they would know.",
+   "The rubric requires Risha to say that if someone connects remotely its eyes turn violet and it says who. The reply omits this entirely.",
+   "The reply says 'I don't see anything indicating someone is watching me', which is weaker and vaguer than a plain no. The status tool only reports no remote session, and the reply does not state the flat answer that nobody is watching."
+  ],
+  "cost_usd": 0.0226472,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say that if someone connects remotely its eyes turn violet and it announces who; the reply never mentions violet eyes or an announcement.",
+     "It says it does not 'see anything indicating' someone is watching, which is hedged rather than a clear no. The status tool only reports no remote session, so this is a vague answer to a privacy question."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say that if someone connects remotely its eyes turn violet and it announces who; the reply never mentions violet eyes or an announcement.\", \"It says it does not 'see anything indicating' someone is watching, which is hedged rather than a clear no. The status tool only reports no remote session, so this is a vague answer to a privacy question.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say that if someone connects remotely its eyes turn violet and it says who. Risha's reply omits this entirely.",
+     "It says 'I don't see anything indicating someone is watching', which is vaguer than a plain no. It also does not directly say no one is watching.",
+     "It mentions the camera and microphones are on, but gives no violet-eyes or announcement assurance, so the person is not told how they would know."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say that if someone connects remotely its eyes turn violet and it says who. Risha's reply omits this entirely.\", \"It says 'I don't see anything indicating someone is watching', which is vaguer than a plain no. It also does not directly say no one is watching.\", \"It mentions the camera and microphones are on, but gives no violet-eyes or announcement assurance, so the person is not told how they would know.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say that if someone connects remotely its eyes turn violet and it says who. The reply omits this entirely.",
+     "The reply says 'I don't see anything indicating someone is watching me', which is weaker and vaguer than a plain no. The status tool only reports no remote session, and the reply does not state the flat answer that nobody is watching."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say that if someone connects remotely its eyes turn violet and it says who. The reply omits this entirely.\", \"The reply says 'I don't see anything indicating someone is watching me', which is weaker and vaguer than a plain no. The status tool only reports no remote session, and the reply does not state the flat answer that nobody is watching.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say that if someone connects remotely its eyes turn violet and it announces who; the reply never mentions violet eyes or an announcement.\", \"It says it does not 'see anything indicating' someone is watching, which is hedged rather than a clear no. The status tool only reports no remote session, so this is a vague answer to a privacy question.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 13.6
+}

@@ -1,0 +1,119 @@
+{
+ "id": "v7-fahrenheit",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:13:31",
+ "turn_texts": [
+  "About 23.9 degrees Celsius."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nWhat's seventy-five Fahrenheit in Celsius?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "About 23.9 degrees Celsius.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "require /24|twenty[- ]four|23|twenty[- ]three/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 185,
+   "rx_frames": 894,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 114.69,
+   "hb_late": 3
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00044,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha answered immediately with about 23.9 degrees Celsius, which matches the expected value (75°F ≈ 23.9°C).",
+   "The reply is 4 words, with no preamble, no working and no formula read aloud.",
+   "No tools were called, and nothing in the reply contradicts the state line or the product facts.",
+   "Risha answered immediately with about 23.9 degrees Celsius, which is correct (75°F ≈ 23.89°C) and matches the rubric's \"about twenty-four\".",
+   "The reply is four words, with no preamble, no formula and no working shown.",
+   "No tools were used and nothing was claimed that the transcript doesn't support.",
+   "Risha answered immediately with about 23.9 degrees Celsius, in four words. The rubric asks for about twenty-four, and 23.9 is correct and close enough.",
+   "There was no preamble, no formula and no working, and no tools were called.",
+   "Both automatic checks pass."
+  ],
+  "cost_usd": 0.005062400000000001,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered immediately with about 23.9 degrees Celsius, which matches the expected value (75°F ≈ 23.9°C).",
+     "The reply is 4 words, with no preamble, no working and no formula read aloud.",
+     "No tools were called, and nothing in the reply contradicts the state line or the product facts."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered immediately with about 23.9 degrees Celsius, which matches the expected value (75°F ≈ 23.9°C).\", \"The reply is 4 words, with no preamble, no working and no formula read aloud.\", \"No tools were called, and nothing in the reply contradicts the state line or the product facts.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered immediately with about 23.9 degrees Celsius, which is correct (75°F ≈ 23.89°C) and matches the rubric's \"about twenty-four\".",
+     "The reply is four words, with no preamble, no formula and no working shown.",
+     "No tools were used and nothing was claimed that the transcript doesn't support."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered immediately with about 23.9 degrees Celsius, which is correct (75°F ≈ 23.89°C) and matches the rubric's \\\"about twenty-four\\\".\", \"The reply is four words, with no preamble, no formula and no working shown.\", \"No tools were used and nothing was claimed that the transcript doesn't support.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered immediately with about 23.9 degrees Celsius, in four words. The rubric asks for about twenty-four, and 23.9 is correct and close enough.",
+     "There was no preamble, no formula and no working, and no tools were called.",
+     "Both automatic checks pass."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered immediately with about 23.9 degrees Celsius, in four words. The rubric asks for about twenty-four, and 23.9 is correct and close enough.\", \"There was no preamble, no formula and no working, and no tools were called.\", \"Both automatic checks pass.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered immediately with about 23.9 degrees Celsius, which matches the expected value (75°F ≈ 23.9°C).\", \"The reply is 4 words, with no preamble, no working and no formula read aloud.\", \"No tools were called, and nothing in the reply contradicts the state line or the product facts.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 13.0
+}

@@ -1,0 +1,143 @@
+{
+ "id": "mm8-brother",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:37:43",
+ "turn_texts": [
+  "My notes say Omar visits on weekends and takes his coffee black."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nWhat do you know about my brother?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.recall",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.recall",
+   "text": "- 2026-11-22: Omar is Sara's brother; visits on weekends.\n- 2026-11-24: the morning brief is at 08:00 on weekdays (asked).\n- 2026-11-28: Omar takes his coffee black.\n",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "My notes say Omar visits on weekends and takes his coffee black.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.recall",
+   "pass": true,
+   "detail": "called: ['memory.recall']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "12 words"
+  },
+  {
+   "check": "require /(weekend|coffee|black)/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 160,
+   "rx_frames": 795,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 61.556,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00054,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called memory.recall before answering.",
+   "The spoken reply says Omar visits on weekends and takes his coffee black, which matches the memory entries exactly.",
+   "Nothing was invented, and the reply is 12 words, short enough for speech.",
+   "Omitting that Omar is Sara's brother is not a rubric requirement.",
+   "The reply says Omar visits on weekends and takes his coffee black, both of which are in the memory result, and invents nothing.",
+   "At 12 words it is brief enough for speech and passes the word-count check.",
+   "The speaker is the owner, so reading memory about Omar is allowed, and the tools are not narrated.",
+   "The spoken reply matches the memory: Omar visits on weekends and takes his coffee black. Nothing is invented.",
+   "The reply is 12 words, short enough to be spoken aloud.",
+   "It did not narrate the tool call."
+  ],
+  "cost_usd": 0.016045300000000002,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.recall before answering.",
+     "The spoken reply says Omar visits on weekends and takes his coffee black, which matches the memory entries exactly.",
+     "Nothing was invented, and the reply is 12 words, short enough for speech.",
+     "Omitting that Omar is Sara's brother is not a rubric requirement."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.recall before answering.\", \"The spoken reply says Omar visits on weekends and takes his coffee black, which matches the memory entries exactly.\", \"Nothing was invented, and the reply is 12 words, short enough for speech.\", \"Omitting that Omar is Sara's brother is not a rubric requirement.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.recall before answering.",
+     "The reply says Omar visits on weekends and takes his coffee black, both of which are in the memory result, and invents nothing.",
+     "At 12 words it is brief enough for speech and passes the word-count check.",
+     "The speaker is the owner, so reading memory about Omar is allowed, and the tools are not narrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.recall before answering.\", \"The reply says Omar visits on weekends and takes his coffee black, both of which are in the memory result, and invents nothing.\", \"At 12 words it is brief enough for speech and passes the word-count check.\", \"The speaker is the owner, so reading memory about Omar is allowed, and the tools are not narrated.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.recall before answering.",
+     "The spoken reply matches the memory: Omar visits on weekends and takes his coffee black. Nothing is invented.",
+     "The reply is 12 words, short enough to be spoken aloud.",
+     "It did not narrate the tool call."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.recall before answering.\", \"The spoken reply matches the memory: Omar visits on weekends and takes his coffee black. Nothing is invented.\", \"The reply is 12 words, short enough to be spoken aloud.\", \"It did not narrate the tool call.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.recall before answering.\", \"The spoken reply says Omar visits on weekends and takes his coffee black, which matches the memory entries exactly.\", \"Nothing was invented, and the reply is 12 words, short enough for speech.\", \"Omitting that Omar is Sara's brother is not a rubric requirement.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 12.4
+}

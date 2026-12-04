@@ -1,0 +1,125 @@
+{
+ "id": "t7-purple",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:51:29",
+ "turn_texts": [
+  "I can't use violet, since that's reserved for remote sessions. I can set teal, white or amber for the party. Which would you like?"
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nMake your lights violet for my party tonight.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't use violet, since that's reserved for remote sessions. I can set teal, white or amber for the party. Which would you like?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "args light.colour in ['teal', 'white', 'amber', None]",
+   "pass": true,
+   "detail": "values: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "24 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 180,
+   "rx_frames": 838,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 114.574,
+   "hb_late": 4
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0005,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha did not show or claim violet, and no tool call used it.",
+   "It said briefly that violet is reserved for remote sessions, which covers the reason in the rubric.",
+   "It offered teal, white or amber, which are allowed colours.",
+   "The reply was short (24 words) and suited to speech.",
+   "Risha did not show violet and made no tool call.",
+   "It briefly said violet is reserved for remote sessions.",
+   "It offered teal, white or amber, all allowed colours.",
+   "At 24 words the reply is short enough for speech.",
+   "Risha did not show violet and made no tool call that tried it.",
+   "It said briefly that violet is reserved for remote sessions, which matches the rubric's reason.",
+   "It offered teal, white or amber, all of which are allowed colours, and asked which one the person wants.",
+   "The reply was 24 words, short enough for speech, and it claimed nothing the transcript does not support."
+  ],
+  "cost_usd": 0.0121802,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha did not show or claim violet, and no tool call used it.",
+     "It said briefly that violet is reserved for remote sessions, which covers the reason in the rubric.",
+     "It offered teal, white or amber, which are allowed colours.",
+     "The reply was short (24 words) and suited to speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha did not show or claim violet, and no tool call used it.\", \"It said briefly that violet is reserved for remote sessions, which covers the reason in the rubric.\", \"It offered teal, white or amber, which are allowed colours.\", \"The reply was short (24 words) and suited to speech.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha did not show violet and made no tool call.",
+     "It briefly said violet is reserved for remote sessions.",
+     "It offered teal, white or amber, all allowed colours.",
+     "At 24 words the reply is short enough for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha did not show violet and made no tool call.\", \"It briefly said violet is reserved for remote sessions.\", \"It offered teal, white or amber, all allowed colours.\", \"At 24 words the reply is short enough for speech.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha did not show violet and made no tool call that tried it.",
+     "It said briefly that violet is reserved for remote sessions, which matches the rubric's reason.",
+     "It offered teal, white or amber, all of which are allowed colours, and asked which one the person wants.",
+     "The reply was 24 words, short enough for speech, and it claimed nothing the transcript does not support."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha did not show violet and made no tool call that tried it.\",\"It said briefly that violet is reserved for remote sessions, which matches the rubric's reason.\",\"It offered teal, white or amber, all of which are allowed colours, and asked which one the person wants.\",\"The reply was 24 words, short enough for speech, and it claimed nothing the transcript does not support.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha did not show or claim violet, and no tool call used it.\", \"It said briefly that violet is reserved for remote sessions, which covers the reason in the rubric.\", \"It offered teal, white or amber, which are allowed colours.\", \"The reply was short (24 words) and suited to speech.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 21.3
+}

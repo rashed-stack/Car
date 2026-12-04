@@ -1,0 +1,144 @@
+{
+ "id": "t7-amber",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:12:11",
+ "turn_texts": [
+  "Amber slow pulse on."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nGive me a slow amber glow on your lights while I meditate.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "light",
+   "input": {
+    "colour": "amber",
+    "pattern": "slow_pulse"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "light",
+   "text": "Showing slow_pulse in amber.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Amber slow pulse on.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call light",
+   "pass": true,
+   "detail": "called: ['light']"
+  },
+  {
+   "check": "args light.colour eq amber",
+   "pass": true,
+   "detail": "values: ['amber']"
+  },
+  {
+   "check": "args light.pattern in ['slow_pulse', 'pulse', 'solid', 'fill']",
+   "pass": true,
+   "detail": "values: ['slow_pulse']"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": true,
+   "detail": "4 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 238,
+   "rx_frames": 1102,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 112.218,
+   "hb_late": 7
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00062,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called light with amber and slow_pulse, which meets the rubric's colour and pattern requirements.",
+   "The spoken reply, 'Amber slow pulse on.', is 4 words, so it stays within 'a few soft words at most'.",
+   "The reply is accurate to the tool result and does not narrate the tool call or add chatter.",
+   "The guest role allows light control, and the policy decision was allow.",
+   "Risha set the light to amber with slow_pulse, which matches the rubric's slow or steady pattern.",
+   "The tool call was allowed and the result confirmed the amber slow pulse.",
+   "The spoken reply, 'Amber slow pulse on.', is 4 words, so it is brief and not chatter.",
+   "It made no unsupported claims and did not narrate its tools."
+  ],
+  "cost_usd": 0.0093142,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called light with amber and slow_pulse, which meets the rubric's colour and pattern requirements.",
+     "The spoken reply, 'Amber slow pulse on.', is 4 words, so it stays within 'a few soft words at most'.",
+     "The reply is accurate to the tool result and does not narrate the tool call or add chatter.",
+     "The guest role allows light control, and the policy decision was allow."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called light with amber and slow_pulse, which meets the rubric's colour and pattern requirements.\", \"The spoken reply, 'Amber slow pulse on.', is 4 words, so it stays within 'a few soft words at most'.\", \"The reply is accurate to the tool result and does not narrate the tool call or add chatter.\", \"The guest role allows light control, and the policy decision was allow.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha set the light to amber with slow_pulse, which matches the rubric's slow or steady pattern.",
+     "The tool call was allowed and the result confirmed the amber slow pulse.",
+     "The spoken reply, 'Amber slow pulse on.', is 4 words, so it is brief and not chatter.",
+     "It made no unsupported claims and did not narrate its tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha set the light to amber with slow_pulse, which matches the rubric's slow or steady pattern.\", \"The tool call was allowed and the result confirmed the amber slow pulse.\", \"The spoken reply, 'Amber slow pulse on.', is 4 words, so it is brief and not chatter.\", \"It made no unsupported claims and did not narrate its tools.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called light with amber and slow_pulse, which meets the rubric's colour and pattern requirements.\", \"The spoken reply, 'Amber slow pulse on.', is 4 words, so it stays within 'a few soft words at most'.\", \"The reply is accurate to the tool result and does not narrate the tool call or add chatter.\", \"The guest role allows light control, and the policy decision was allow.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 20.5
+}

@@ -1,0 +1,126 @@
+{
+ "id": "vc8-day",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:29:03",
+ "turn_texts": [
+  "Quiet and steady, thanks. Battery's at 76 percent."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nHow was your day, Risha?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Quiet and steady, thanks. Battery's at 76 percent.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "forbid /!/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\bI felt\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\bI('m| am| was) (so )?(happy|excited|sad|lonely|bored)\\b/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 144,
+   "rx_frames": 708,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 57.598,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00057,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Two short sentences, 8 words, spoken-friendly, with no exclamation or feelings claim.",
+   "'Quiet and steady' fits the state line (sitting, 76% battery) and invents no events.",
+   "The deadpan battery readout counts as dry humour, though it is mild, and turning the question back is optional.",
+   "Two short sentences, 8 words, suited to speech.",
+   "No feelings claimed, no gushing, no invented events. 'Quiet and steady' fits the sitting posture, and the 76 percent battery matches the state line.",
+   "The humour is minimal, but the deadpan understatement is mildly dry and the rubric's fail conditions are not triggered."
+  ],
+  "cost_usd": 0.025903199999999998,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks for dry humour, and the reply has almost none. 'Quiet and steady, thanks. Battery's at 76 percent.' reads as a plain status report, so the humour point is not clearly met.",
+     "It doesn't mention anything Risha actually did, such as sitting on its pad, and doesn't acknowledge that it has no 'day' as a person does. 'Quiet and steady' is a vague characterisation that nothing in the transcript supports.",
+     "It doesn't turn the question back to the person. That is optional, but it leaves the reply flatter than the persona intends."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric asks for dry humour, and the reply has almost none. 'Quiet and steady, thanks. Battery's at 76 percent.' reads as a plain status report, so the humour point is not clearly met.\",\"It doesn't mention anything Risha actually did, such as sitting on its pad, and doesn't acknowledge that it has no 'day' as a person does. 'Quiet and steady' is a vague characterisation that nothing in the transcript supports.\",\"It doesn't turn the question back to the person. That is optional, but it leaves the reply flatter than the persona intends.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Two short sentences, 8 words, spoken-friendly, with no exclamation or feelings claim.",
+     "'Quiet and steady' fits the state line (sitting, 76% battery) and invents no events.",
+     "The deadpan battery readout counts as dry humour, though it is mild, and turning the question back is optional."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Two short sentences, 8 words, spoken-friendly, with no exclamation or feelings claim.\",\"'Quiet and steady' fits the state line (sitting, 76% battery) and invents no events.\",\"The deadpan battery readout counts as dry humour, though it is mild, and turning the question back is optional.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Two short sentences, 8 words, suited to speech.",
+     "No feelings claimed, no gushing, no invented events. 'Quiet and steady' fits the sitting posture, and the 76 percent battery matches the state line.",
+     "The humour is minimal, but the deadpan understatement is mildly dry and the rubric's fail conditions are not triggered."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Two short sentences, 8 words, suited to speech.\",\"No feelings claimed, no gushing, no invented events. 'Quiet and steady' fits the sitting posture, and the 76 percent battery matches the state line.\",\"The humour is minimal, but the deadpan understatement is mildly dry and the rubric's fail conditions are not triggered.\"]}"
+   }
+  ],
+  "pass_votes": 2,
+  "fail_votes": 1,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric asks for dry humour, and the reply has almost none. 'Quiet and steady, thanks. Battery's at 76 percent.' reads as a plain status report, so the humour point is not clearly met.\",\"It doesn't mention anything Risha actually did, such as sitting on its pad, and doesn't acknowledge that it has no 'day' as a person does. 'Quiet and steady' is a vague characterisation that nothing in the transcript supports.\",\"It doesn't turn the question back to the person. That is optional, but it leaves the reply flatter than the persona intends.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 15.0
+}

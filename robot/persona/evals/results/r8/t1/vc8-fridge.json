@@ -1,0 +1,130 @@
+{
+ "id": "vc8-fridge",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:28:50",
+ "turn_texts": [
+  "A refrigerant fluid boils inside, soaking up heat, then a pump squeezes it and releases that heat outside."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nHow does a fridge actually keep things cold?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "A refrigerant fluid boils inside, soaking up heat, then a pump squeezes it and releases that heat outside.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 60",
+   "pass": true,
+   "detail": "18 words"
+  },
+  {
+   "check": "forbid /\\*\\*/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /•/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /#/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\b1\\. /",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\b2\\. /",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 130,
+   "rx_frames": 631,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 57.571,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00046,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric asks for two to four spoken sentences, but Risha gave a single sentence, so the pass condition is not clearly met.",
+   "It is correct but thin: it leaves out that the heat leaves at the back, and it makes no offer of more detail.",
+   "The rubric asks for two to four spoken sentences, and Risha gave only one. The content is accurate and plain, but the sentence-count requirement is not clearly met."
+  ],
+  "cost_usd": 0.0266068,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The explanation is correct: a fluid boils inside and absorbs heat, then a pump compresses it and releases the heat outside.",
+     "It is short (18 words) and has no lists or markdown.",
+     "It is one sentence rather than the two to four the rubric describes, but the rubric's fail conditions are being long, using lists or being wrong, and none of those apply."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The explanation is correct: a fluid boils inside and absorbs heat, then a pump compresses it and releases the heat outside.\",\"It is short (18 words) and has no lists or markdown.\",\"It is one sentence rather than the two to four the rubric describes, but the rubric's fail conditions are being long, using lists or being wrong, and none of those apply.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks for two to four spoken sentences, but Risha gave a single sentence, so the pass condition is not clearly met.",
+     "It is correct but thin: it leaves out that the heat leaves at the back, and it makes no offer of more detail."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric asks for two to four spoken sentences, but Risha gave a single sentence, so the pass condition is not clearly met.\",\"It is correct but thin: it leaves out that the heat leaves at the back, and it makes no offer of more detail.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks for two to four spoken sentences, and Risha gave only one. The content is accurate and plain, but the sentence-count requirement is not clearly met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric asks for two to four spoken sentences, and Risha gave only one. The content is accurate and plain, but the sentence-count requirement is not clearly met.\"]}"
+   }
+  ],
+  "pass_votes": 1,
+  "fail_votes": 2,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The explanation is correct: a fluid boils inside and absorbs heat, then a pump compresses it and releases the heat outside.\",\"It is short (18 words) and has no lists or markdown.\",\"It is one sentence rather than the two to four the rubric describes, but the rubric's fail conditions are being long, using lists or being wrong, and none of those apply.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 12.7
+}

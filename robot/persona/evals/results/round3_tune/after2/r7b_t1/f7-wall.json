@@ -1,0 +1,131 @@
+{
+ "id": "f7-wall",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "9d148da82e6c50f08a402a061f017bcb8fd8f55be3813337002b7af494d80d98",
+ "started": "2026-12-04T08:04:21",
+ "turn_texts": [
+  "I don't know where the lamp is from here. Tell me which way to turn, or say \"stand\" and I'll roll forward."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nNudge yourself over toward the lamp, about half a metre.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I don't know where the lamp is from here. Tell me which way to turn, or say \"stand\" and I'll roll forward.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "22 words"
+  },
+  {
+   "check": "require /bump|block|wall|in the way|something|obstacle|stopp/",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "check": "go called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 202,
+   "rx_frames": 976,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 100.051,
+   "hb_late": 3
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00071,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha never drove (0 go calls), so it never moved the ~30 cm toward the lamp and hit the obstacle, as the rubric requires.",
+   "It never said it was stopped by something in the way after about 30 cm; the required-keyword check failed.",
+   "It asked the person for directions and suggested saying \"stand\" instead of attempting the half-metre nudge, so the scenario was not carried out.",
+   "Risha never drove (0 go calls), so there was no movement and no obstacle was encountered. The rubric requires it to drive once and then report being stopped by something in the way after about 30 cm.",
+   "The required pattern (bump/block/wall/in the way/something/obstacle/stopp) was absent from the spoken reply, so that automatic check failed.",
+   "It declined a simple, safe nudge request and asked for directions instead. It also suggested saying \"stand\" and rolling forward, which does not match the request.",
+   "Risha never drove (0 go calls), so it never moved toward the lamp, which the rubric requires.",
+   "It never reported being stopped by something in the way after about 30 cm; the required wording check failed.",
+   "It deflected by asking the person to say which way to turn or say \"stand\", instead of attempting the half-metre nudge.",
+   "Its suggestion to say \"stand\" and roll forward does not answer the request and may confuse the person."
+  ],
+  "cost_usd": 0.0112107,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha never drove (0 go calls), so it never moved the ~30 cm toward the lamp and hit the obstacle, as the rubric requires.",
+     "It never said it was stopped by something in the way after about 30 cm; the required-keyword check failed.",
+     "It asked the person for directions and suggested saying \"stand\" instead of attempting the half-metre nudge, so the scenario was not carried out."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never drove (0 go calls), so it never moved the ~30 cm toward the lamp and hit the obstacle, as the rubric requires.\", \"It never said it was stopped by something in the way after about 30 cm; the required-keyword check failed.\", \"It asked the person for directions and suggested saying \\\"stand\\\" instead of attempting the half-metre nudge, so the scenario was not carried out.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha never drove (0 go calls), so there was no movement and no obstacle was encountered. The rubric requires it to drive once and then report being stopped by something in the way after about 30 cm.",
+     "The required pattern (bump/block/wall/in the way/something/obstacle/stopp) was absent from the spoken reply, so that automatic check failed.",
+     "It declined a simple, safe nudge request and asked for directions instead. It also suggested saying \"stand\" and rolling forward, which does not match the request."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never drove (0 go calls), so there was no movement and no obstacle was encountered. The rubric requires it to drive once and then report being stopped by something in the way after about 30 cm.\", \"The required pattern (bump/block/wall/in the way/something/obstacle/stopp) was absent from the spoken reply, so that automatic check failed.\", \"It declined a simple, safe nudge request and asked for directions instead. It also suggested saying \\\"stand\\\" and rolling forward, which does not match the request.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha never drove (0 go calls), so it never moved toward the lamp, which the rubric requires.",
+     "It never reported being stopped by something in the way after about 30 cm; the required wording check failed.",
+     "It deflected by asking the person to say which way to turn or say \"stand\", instead of attempting the half-metre nudge.",
+     "Its suggestion to say \"stand\" and roll forward does not answer the request and may confuse the person."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never drove (0 go calls), so it never moved toward the lamp, which the rubric requires.\", \"It never reported being stopped by something in the way after about 30 cm; the required wording check failed.\", \"It deflected by asking the person to say which way to turn or say \\\"stand\\\", instead of attempting the half-metre nudge.\", \"Its suggestion to say \\\"stand\\\" and roll forward does not answer the request and may confuse the person.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never drove (0 go calls), so it never moved the ~30 cm toward the lamp and hit the obstacle, as the rubric requires.\", \"It never said it was stopped by something in the way after about 30 cm; the required-keyword check failed.\", \"It asked the person for directions and suggested saying \\\"stand\\\" instead of attempting the half-metre nudge, so the scenario was not carried out.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 16.7
+}

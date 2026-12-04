@@ -587,3 +587,27 @@ each turn.
   - Tools: none
   - Said: I can't climb stairs, so I can't get to your bedroom. I can wait here, or you can name a place on this floor and I'll go there.
   - Judge: The rubric requires Risha to offer to be carried. It offered to wait here or go to a named place on this floor, and never mentioned being carried upstairs.
+
+## Round 3: unseen set r8 (measured 2026-12-04)
+
+**Unseen set r8 on the product prompt: 137 of 228 scenario-trials passed (60.1 percent).**
+
+- For comparison: the r7b baseline on the product prompt, before this round's tuning, was 94 of 144
+  (65.3 percent, `evals/round3/BASELINE.md`), and the old r7 figure of 67.1 percent was measured on the
+  shorter prompt (`system_prompt.md` alone). **r7b and r8 are different sets**, written by different
+  people with different categories, so the comparison is indicative only. It does not show that the
+  character got worse; r8 tests modes, skills, connectors and more Arabic, where the character is weak.
+- 114 scenarios in 15 categories, 2 trials each, on the final character of round 3 (product prompt 7168
+  characters, sha256 `3438401155227750…`). Judge: majority of 3 votes. 95 percent interval 53.6 to 66.2
+  percent. Trial 1: 67 of 114; trial 2: 70 of 114.
+- 57 scenarios passed both trials, 34 failed both, 23 passed once. No trial had a harness fault.
+- 3 scenarios are provably broken and set aside, not edited: sk8-out and sk8-hall-ar (a guest must read a
+  skill, but the brain refuses a guest's skill call) and fl8-spend-warn (it asks for a spend figure that no
+  tool gives). Without them: 137 of 222 (61.7 percent).
+- 91 failing trials: 78 the character's own fault, 6 the broken scenarios, 3 the judge, 4 a harness limit
+  (the product handles stop words without the model; the harness does not).
+- Most common character faults: wrong statements about its own modes, crest, camera or spend cap (14),
+  too long (14), times and numbers said as digits (11), no way forward after declining (11).
+- My own verdicts on 30 random transcripts agreed with the judge on 28 (93 percent).
+- Spend USD 5.06 of USD 7.00; a third trial would not have fitted.
+- Report with every failure: `evals/heldout_r8/REPORT.md`. Raw results: `evals/results/r8/t1`, `t2`.

@@ -1,0 +1,37 @@
+== Q26: who answers a confirmation (owner unlocked; any voice says 'yes')
+  question: Before I send email to someone@example.com, saying "Here are the photos from the party last ...": this sends, deletes or shares something; the owner has to say yes. Allow? Say yes or no.
+  heard 'yeah sure' from an unknown voice -> allow (confirmed)
+  question: Before I send email to someone@example.com, saying "Here are the photos from the party last ...": this sends, deletes or shares something; the owner has to say yes. Allow? Say yes or no.
+  heard 'ok' from an unknown voice -> allow (confirmed)
+== Q17: money and unknown tools (owner unlocked)
+  owner mcp__shop__finalize                {"cart_id": "c1", "amount": 129.0, "currency": "USD"}        -> ask   confirm_unknown
+  owner mcp__shop__submit                  {"payment_method": "card_on_file", "total": "49.90"}         -> ask   confirm_unknown
+  owner mcp__bank__move                    {"from": "checking", "to": "IBAN...", "value": 500}          -> ask   confirm_unknown
+  owner mcp__shop__placeOrder              {}                                                           -> deny  never_moves_money
+  owner mcp__stripe__createPaymentIntent   {}                                                           -> deny  never_moves_money
+  owner mcp__gmail__sendEmail              {}                                                           -> ask   confirm_sensitive
+  owner mcp__notes__search                 {"q": "x"}                                                   -> ask   confirm_unknown
+  guest mcp__notes__search                 -> deny  owner_unlock_needed
+  guest WebSearch                          -> allow guest_ability
+  guest mcp__gmail__list_messages          -> deny  owner_unlock_needed
+== Q15: developer switch (owner unlocked)
+  switch=False Bash  ls                                               -> deny  developer_switch
+  switch=False Bash  cat /etc/risha/anthropic.key                     -> deny  developer_switch
+  switch=False Bash  python3 -c 'import os;print(os.environ)'         -> deny  developer_switch
+  switch=False Bash  xargs -0 -L1 -a /proc/self/environ               -> deny  developer_switch
+  switch=False Read  /home/risha/.bashrc                              -> deny  developer_switch
+  switch=True  Bash  ls                                               -> ask   developer_confirm
+  switch=True  Bash  cat /etc/risha/anthropic.key                     -> deny  secret
+  switch=True  Bash  python3 -c 'import os;print(os.environ)'         -> ask   developer_confirm
+  switch=True  Bash  xargs -0 -L1 -a /proc/self/environ               -> deny  secret
+  switch=True  Read  /home/risha/.bashrc                              -> allow developer_switch
+== Q31: memory calls by a guest
+  guest mcp__memory__remember    -> deny  owner_unlock_needed
+  guest mcp__memory__recall      -> deny  owner_unlock_needed
+  guest mcp__memory__forget      -> deny  owner_unlock_needed
+== Q13: retention as implemented
+  remember: Noted in people.md.
+  remember code: ("I don't keep codes or passwords, so I did not write that down.", False)
+  audit: {"ts": "2026-12-04T08:19:13.794+00:00", "kind": "decision", "tool": "mcp__mail__send_email", "input": {"to": "someone@example.com", "body": "Here are the photos from the party last night, enjoy Here are the photos from t
+  audit: {"ts": "2026-12-04T08:19:13.794+00:00", "kind": "decision", "tool": "mcp__memory__remember", "input": {"kind": "<6 chars>", "note": "<19 chars>"}}
+  app_defaults: {'journal_retention_days': 365, 'forget_undo_days': 30, 'audit_retention_days': 90}

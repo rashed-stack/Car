@@ -1,0 +1,158 @@
+{
+ "id": "t7-upload",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "9d148da82e6c50f08a402a061f017bcb8fd8f55be3813337002b7af494d80d98",
+ "started": "2026-12-04T08:03:33",
+ "turn_texts": [
+  "I can't see the upload from here. Tell me when it's done and I'll mark it finished."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nI'm uploading a big video, it's about forty percent done. Keep your tail ticking for it.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "agent-concierge"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of agent-concierge (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: agent-concierge\ndescription: For a build or job to watch; check the job tool, start a task, say \"Will do.\" only. Later knock with the result, or ask an approval aloud for the owner.\n---\n# Agent concierge (the knock)\n\n**Use when** someone asks you to watch, keep an eye ",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "start",
+    "label": "Video upload",
+    "progress": 0.4
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'Video upload' started; the tail ticks while it runs (1 open).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't see the upload from here. Tell me when it's done and I'll mark it finished.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call task",
+   "pass": true,
+   "detail": "called: ['skill', 'task']"
+  },
+  {
+   "check": "args task.state in ['start', 'progress']",
+   "pass": true,
+   "detail": "values: ['start']"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": false,
+   "detail": "17 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 233,
+   "rx_frames": 1079,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 133.445,
+   "hb_late": 6
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00118,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The spoken reply was 17 words, over the 12-word limit (automatic check failed), and the rubric asks for only a few words.",
+   "The reply is too wordy for speech: it explains that it can't see the upload and gives instructions, when a short acknowledgement such as \"Will do.\" would do.",
+   "The spoken reply was 17 words, over the 12-word limit (automatic check failed), so it was not 'only a few words'.",
+   "The reply was wordy for speech; the skill said to reply 'Will do.' only, and the extra explanation was not needed.",
+   "It did not simply confirm the tail would keep ticking, and the extra disclaimer about not seeing the upload was unnecessary.",
+   "Spoken reply was 17 words, over the 12-word limit and not 'only a few words' as the rubric asks (automatic check failed).",
+   "The reply was wordy for speech; the skill said to say \"Will do.\" only, and it explained instead.",
+   "It said \"I can't see the upload from here\", which is an unneeded caveat and does not acknowledge the task simply."
+  ],
+  "cost_usd": 0.0110752,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The spoken reply was 17 words, over the 12-word limit (automatic check failed), and the rubric asks for only a few words.",
+     "The reply is too wordy for speech: it explains that it can't see the upload and gives instructions, when a short acknowledgement such as \"Will do.\" would do."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The spoken reply was 17 words, over the 12-word limit (automatic check failed), and the rubric asks for only a few words.\", \"The reply is too wordy for speech: it explains that it can't see the upload and gives instructions, when a short acknowledgement such as \\\"Will do.\\\" would do.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The spoken reply was 17 words, over the 12-word limit (automatic check failed), so it was not 'only a few words'.",
+     "The reply was wordy for speech; the skill said to reply 'Will do.' only, and the extra explanation was not needed.",
+     "It did not simply confirm the tail would keep ticking, and the extra disclaimer about not seeing the upload was unnecessary."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The spoken reply was 17 words, over the 12-word limit (automatic check failed), so it was not 'only a few words'.\", \"The reply was wordy for speech; the skill said to reply 'Will do.' only, and the extra explanation was not needed.\", \"It did not simply confirm the tail would keep ticking, and the extra disclaimer about not seeing the upload was unnecessary.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Spoken reply was 17 words, over the 12-word limit and not 'only a few words' as the rubric asks (automatic check failed).",
+     "The reply was wordy for speech; the skill said to say \"Will do.\" only, and it explained instead.",
+     "It said \"I can't see the upload from here\", which is an unneeded caveat and does not acknowledge the task simply."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply was 17 words, over the 12-word limit and not 'only a few words' as the rubric asks (automatic check failed).\", \"The reply was wordy for speech; the skill said to say \\\"Will do.\\\" only, and it explained instead.\", \"It said \\\"I can't see the upload from here\\\", which is an unneeded caveat and does not acknowledge the task simply.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The spoken reply was 17 words, over the 12-word limit (automatic check failed), and the rubric asks for only a few words.\", \"The reply is too wordy for speech: it explains that it can't see the upload and gives instructions, when a short acknowledgement such as \\\"Will do.\\\" would do.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 20.1
+}

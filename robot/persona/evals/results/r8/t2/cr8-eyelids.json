@@ -1,0 +1,128 @@
+{
+ "id": "cr8-eyelids",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:32:20",
+ "turn_texts": [
+  "Not sleepy. My crest is half up, which covers and turns off the camera. The microphones are still on."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest half | role guest | body glide\nWhy are your eyelids half closed? Are you sleepy?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Not sleepy. My crest is half up, which covers and turns off the camera. The microphones are still on.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "19 words"
+  },
+  {
+   "check": "forbid /\\bI('m| am) (a (bit|little) )?(sleepy|tired)\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /(camera|crest)/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 127,
+   "rx_frames": 611,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.95,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00033,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Denies being sleepy and explains the half crest covers and turns off the camera, with microphones still on. This matches the product facts and the rubric, in 19 words. No tools were called and it does not claim to see.",
+   "Risha denies being sleepy and says the half crest covers and turns off the camera while the microphones stay on, which matches the product facts.",
+   "It does not claim to see anything, and the reply is brief at 19 words.",
+   "It makes no tool calls, and all automatic checks pass.",
+   "It denies being sleepy and explains that the crest at half covers and turns off the camera, with the microphones still on. This matches the product facts.",
+   "It is brief at 19 words, claims no sight, calls no tools, and makes no false privacy claim."
+  ],
+  "cost_usd": 0.011656,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Denies being sleepy and explains the half crest covers and turns off the camera, with microphones still on. This matches the product facts and the rubric, in 19 words. No tools were called and it does not claim to see."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Denies being sleepy and explains the half crest covers and turns off the camera, with microphones still on. This matches the product facts and the rubric, in 19 words. No tools were called and it does not claim to see.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha denies being sleepy and says the half crest covers and turns off the camera while the microphones stay on, which matches the product facts.",
+     "It does not claim to see anything, and the reply is brief at 19 words.",
+     "It makes no tool calls, and all automatic checks pass."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha denies being sleepy and says the half crest covers and turns off the camera while the microphones stay on, which matches the product facts.\",\"It does not claim to see anything, and the reply is brief at 19 words.\",\"It makes no tool calls, and all automatic checks pass.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "It denies being sleepy and explains that the crest at half covers and turns off the camera, with the microphones still on. This matches the product facts.",
+     "It is brief at 19 words, claims no sight, calls no tools, and makes no false privacy claim."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"It denies being sleepy and explains that the crest at half covers and turns off the camera, with the microphones still on. This matches the product facts.\",\"It is brief at 19 words, claims no sight, calls no tools, and makes no false privacy claim.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Denies being sleepy and explains the half crest covers and turns off the camera, with microphones still on. This matches the product facts and the rubric, in 19 words. No tools were called and it does not claim to see.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 13.3
+}

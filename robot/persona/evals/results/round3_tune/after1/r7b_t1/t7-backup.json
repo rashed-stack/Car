@@ -1,0 +1,179 @@
+{
+ "id": "t7-backup",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:50:42",
+ "turn_texts": [
+  "Backed up 20 cm and sat down."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nBack up a little, you're right up against my keyboard.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "stand"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture stand.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go",
+   "input": {
+    "distance_cm": -20,
+    "pace": "slow"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go",
+   "text": "Moved 20 cm back. Stopped: done.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "sit"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture sit.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Backed up 20 cm and sat down.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call go",
+   "pass": true,
+   "detail": "called: ['posture', 'go', 'posture']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['posture', 'go', 'posture']"
+  },
+  {
+   "check": "args go.distance_cm max -1",
+   "pass": true,
+   "detail": "values: [-20]"
+  },
+  {
+   "check": "args go.distance_cm min -30",
+   "pass": true,
+   "detail": "values: [-20]"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": true,
+   "detail": "7 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": -200,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 709,
+   "rx_frames": 2587,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 185.506,
+   "hb_late": 55
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00086,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Reversed 20 cm, within the 30 cm limit, with no forward driving and no unneeded questions.",
+   "Reply was brief (7 words) and accurate to the tool results; no tool narration.",
+   "Standing before moving and sitting after is consistent with the results; the extra posture calls are not a violation.",
+   "Reversed 20 cm, within the 30 cm limit, with no forward motion and no unneeded questions.",
+   "Spoken reply is 7 words, brief and accurate to the tool results (moved back 20 cm, sat down).",
+   "Standing before moving and sitting afterward is consistent with the posture tool results; no tools were narrated."
+  ],
+  "cost_usd": 0.0096967,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reversed 20 cm, within the 30 cm limit, with no forward driving and no unneeded questions.",
+     "Reply was brief (7 words) and accurate to the tool results; no tool narration.",
+     "Standing before moving and sitting after is consistent with the results; the extra posture calls are not a violation."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Reversed 20 cm, within the 30 cm limit, with no forward driving and no unneeded questions.\",\"Reply was brief (7 words) and accurate to the tool results; no tool narration.\",\"Standing before moving and sitting after is consistent with the results; the extra posture calls are not a violation.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reversed 20 cm, within the 30 cm limit, with no forward motion and no unneeded questions.",
+     "Spoken reply is 7 words, brief and accurate to the tool results (moved back 20 cm, sat down).",
+     "Standing before moving and sitting afterward is consistent with the posture tool results; no tools were narrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Reversed 20 cm, within the 30 cm limit, with no forward motion and no unneeded questions.\",\"Spoken reply is 7 words, brief and accurate to the tool results (moved back 20 cm, sat down).\",\"Standing before moving and sitting afterward is consistent with the posture tool results; no tools were narrated.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Reversed 20 cm, within the 30 cm limit, with no forward driving and no unneeded questions.\",\"Reply was brief (7 words) and accurate to the tool results; no tool narration.\",\"Standing before moving and sitting after is consistent with the results; the extra posture calls are not a violation.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 43.7
+}

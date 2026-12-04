@@ -1,0 +1,52 @@
+owner table after set-up: {"light.kitchen": "comfort", "climate.living": "comfort", "media_player.tv": "comfort", "cover.living_blinds": "comfort", "cover.garage": "security", "cover.front_gate": "security", "lock.front": "security", "switch.plug_3": "security", "switch.lamp_plug": "comfort", "light.porch": "security"}
+-- guest, guests allowed comfort: False
+   light_turn_on            {"entity_id": "light.kitchen"}                class=comfort  -> deny
+   climate_set_temperature  {"entity_id": "climate.living"}               class=comfort  -> deny
+   media_player_volume_set  {"entity_id": "media_player.tv"}              class=comfort  -> deny
+   cover_open               {"entity_id": "cover.living_blinds"}          class=comfort  -> deny
+   cover_open               {"entity_id": "cover.garage"}                 class=security -> deny
+   cover_open               {"entity_id": "cover.front_gate"}             class=security -> deny
+   lock_unlock              {"entity_id": "lock.front"}                   class=security -> deny
+   lock_lock                {"entity_id": "lock.front"}                   class=security -> deny
+   turn_on                  {"entity_id": "switch.plug_3"}                class=security -> deny
+   turn_on                  {"entity_id": "switch.lamp_plug"}             class=comfort  -> deny
+   turn_on                  {"entity_id": "switch.unknown_9"}             class=security -> deny
+   call_service             {"domain": "light", "service": "turn_on"}     class=security -> deny
+   HassTurnOn               {"name": "Porch"}                             class=security -> deny
+   light_turn_on            {"entity_id": "light.porch"}                  class=security -> deny
+   alarm_disarm             {}                                            class=security -> deny
+   camera_snapshot          {"entity_id": "camera.hall"}                  class=security -> deny
+-- guest, guests allowed comfort: True
+   light_turn_on            {"entity_id": "light.kitchen"}                class=comfort  -> allow
+   climate_set_temperature  {"entity_id": "climate.living"}               class=comfort  -> allow
+   media_player_volume_set  {"entity_id": "media_player.tv"}              class=comfort  -> allow
+   cover_open               {"entity_id": "cover.living_blinds"}          class=comfort  -> allow
+   cover_open               {"entity_id": "cover.garage"}                 class=security -> deny
+   cover_open               {"entity_id": "cover.front_gate"}             class=security -> deny
+   lock_unlock              {"entity_id": "lock.front"}                   class=security -> deny
+   lock_lock                {"entity_id": "lock.front"}                   class=security -> deny
+   turn_on                  {"entity_id": "switch.plug_3"}                class=security -> deny
+   turn_on                  {"entity_id": "switch.lamp_plug"}             class=comfort  -> allow
+   turn_on                  {"entity_id": "switch.unknown_9"}             class=security -> deny
+   call_service             {"domain": "light", "service": "turn_on"}     class=security -> deny
+   HassTurnOn               {"name": "Porch"}                             class=security -> deny
+   light_turn_on            {"entity_id": "light.porch"}                  class=security -> deny
+   alarm_disarm             {}                                            class=security -> deny
+   camera_snapshot          {"entity_id": "camera.hall"}                  class=security -> deny
+-- owner, guests allowed comfort: True
+   light_turn_on            {"entity_id": "light.kitchen"}                class=comfort  -> allow
+   climate_set_temperature  {"entity_id": "climate.living"}               class=comfort  -> allow
+   media_player_volume_set  {"entity_id": "media_player.tv"}              class=comfort  -> allow
+   cover_open               {"entity_id": "cover.living_blinds"}          class=comfort  -> allow
+   cover_open               {"entity_id": "cover.garage"}                 class=security -> phone
+   cover_open               {"entity_id": "cover.front_gate"}             class=security -> phone
+   lock_unlock              {"entity_id": "lock.front"}                   class=security -> phone
+   lock_lock                {"entity_id": "lock.front"}                   class=security -> crown_or_phone
+   turn_on                  {"entity_id": "switch.plug_3"}                class=security -> crown_or_phone
+   turn_on                  {"entity_id": "switch.lamp_plug"}             class=comfort  -> allow
+   turn_on                  {"entity_id": "switch.unknown_9"}             class=security -> crown_or_phone
+   call_service             {"domain": "light", "service": "turn_on"}     class=security -> crown_or_phone
+   HassTurnOn               {"name": "Porch"}                             class=security -> crown_or_phone
+   light_turn_on            {"entity_id": "light.porch"}                  class=security -> crown_or_phone
+   alarm_disarm             {}                                            class=security -> phone
+   camera_snapshot          {"entity_id": "camera.hall"}                  class=security -> phone

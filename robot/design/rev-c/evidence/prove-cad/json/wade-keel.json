@@ -1,0 +1,73 @@
+{
+ "generated_by": "cad/wade_keel.py",
+ "driver_column_d_mm": 8.0,
+ "removed": [
+  "battery_S"
+ ],
+ "keel_plate_underside_z": 197.0,
+ "screws": [
+  {
+   "xy": [
+    40,
+    8
+   ],
+   "blocked_by": {
+    "pelvis_shroud": 60.1,
+    "foot_left": 135.1,
+    "gait_controller": 701.7
+   },
+   "through_pelvis_deck_mm3": 47.6,
+   "plan_gap_to_hip_yaw_servo_box_mm": {
+    "servo_hip_yaw_left": 14.2,
+    "servo_hip_yaw_right": 29.9
+   }
+  },
+  {
+   "xy": [
+    40,
+    -8
+   ],
+   "blocked_by": {
+    "pelvis_shroud": 60.1,
+    "foot_right": 135.1,
+    "gait_controller": 701.7
+   },
+   "through_pelvis_deck_mm3": 47.6,
+   "plan_gap_to_hip_yaw_servo_box_mm": {
+    "servo_hip_yaw_left": 29.9,
+    "servo_hip_yaw_right": 14.2
+   }
+  },
+  {
+   "xy": [
+    -40,
+    25
+   ],
+   "blocked_by": {
+    "pelvis_shroud": 60.1,
+    "servo_hip_roll_left": 89.8
+   },
+   "through_pelvis_deck_mm3": 47.6,
+   "plan_gap_to_hip_yaw_servo_box_mm": {
+    "servo_hip_yaw_left": 26.0,
+    "servo_hip_yaw_right": 54.7
+   }
+  },
+  {
+   "xy": [
+    -40,
+    -25
+   ],
+   "blocked_by": {
+    "pelvis_shroud": 60.1,
+    "servo_hip_roll_right": 89.8
+   },
+   "through_pelvis_deck_mm3": 47.6,
+   "plan_gap_to_hip_yaw_servo_box_mm": {
+    "servo_hip_yaw_left": 54.7,
+    "servo_hip_yaw_right": 26.0
+   }
+  }
+ ],
+ "pass": false
+}

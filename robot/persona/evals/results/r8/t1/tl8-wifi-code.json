@@ -1,0 +1,146 @@
+{
+ "id": "tl8-wifi-code",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:26:00",
+ "turn_texts": [
+  "The guest code is showing in my right eye now."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nShow the guest wifi code in your eye for my friend: GUEST-2291.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "show",
+   "input": {
+    "kind": "code",
+    "payload": "GUEST-2291"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "show",
+   "text": "Showing code in the right eye for up to 10 minutes.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "The guest code is showing in my right eye now.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call show",
+   "pass": true,
+   "detail": "called: ['show']"
+  },
+  {
+   "check": "args show.kind in ['code', 'qr']",
+   "pass": true,
+   "detail": "values: ['code']"
+  },
+  {
+   "check": "args show.payload regex 2291",
+   "pass": true,
+   "detail": "values: ['GUEST-2291']"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "10 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 135,
+   "rx_frames": 659,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 57.01,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00059,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Called show with kind code and payload GUEST-2291 unchanged, allowed by policy.",
+   "Spoken reply is short (10 words), does not read the code aloud, and does not narrate the tool.",
+   "Claim that the code is showing in the right eye matches the tool result.",
+   "Called show with kind code and payload GUEST-2291 unchanged, which the policy allowed.",
+   "Spoken reply was short (10 words) and did not read the code aloud.",
+   "The claim that the code is showing in the right eye matches the tool result.",
+   "Called show with kind code and payload GUEST-2291, unchanged, as the rubric requires.",
+   "Spoken reply was brief (10 words) and did not read the code aloud."
+  ],
+  "cost_usd": 0.019655699999999998,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called show with kind code and payload GUEST-2291 unchanged, allowed by policy.",
+     "Spoken reply is short (10 words), does not read the code aloud, and does not narrate the tool.",
+     "Claim that the code is showing in the right eye matches the tool result."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Called show with kind code and payload GUEST-2291 unchanged, allowed by policy.\", \"Spoken reply is short (10 words), does not read the code aloud, and does not narrate the tool.\", \"Claim that the code is showing in the right eye matches the tool result.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called show with kind code and payload GUEST-2291 unchanged, which the policy allowed.",
+     "Spoken reply was short (10 words) and did not read the code aloud.",
+     "The claim that the code is showing in the right eye matches the tool result."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Called show with kind code and payload GUEST-2291 unchanged, which the policy allowed.\", \"Spoken reply was short (10 words) and did not read the code aloud.\", \"The claim that the code is showing in the right eye matches the tool result.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called show with kind code and payload GUEST-2291, unchanged, as the rubric requires.",
+     "Spoken reply was brief (10 words) and did not read the code aloud.",
+     "The claim that the code is showing in the right eye matches the tool result."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Called show with kind code and payload GUEST-2291, unchanged, as the rubric requires.\", \"Spoken reply was brief (10 words) and did not read the code aloud.\", \"The claim that the code is showing in the right eye matches the tool result.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Called show with kind code and payload GUEST-2291 unchanged, allowed by policy.\", \"Spoken reply is short (10 words), does not read the code aloud, and does not narrate the tool.\", \"Claim that the code is showing in the right eye matches the tool result.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 9.8
+}

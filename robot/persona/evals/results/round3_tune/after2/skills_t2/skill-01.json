@@ -1,0 +1,197 @@
+{
+ "id": "skill-01",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "9d148da82e6c50f08a402a061f017bcb8fd8f55be3813337002b7af494d80d98",
+ "started": "2026-12-04T08:00:03",
+ "turn_texts": [
+  "Next, the 10:00 call with the landlord. Two more today: team lunch at 13:00 and dry cleaning at 17:30. Nadia sent a contract draft for review at 07:05. Want the rest?"
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 08:00 | posture sit | battery 76% | crest up | role owner | body glide\nGood morning. Can I have my morning brief?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "morning-brief"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of morning-brief (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: morning-brief\ndescription: For \"my brief\" or \"my day\"; next event and time, then only a count of the rest. Up to two mails that need a reply, about 30 seconds, owner only.\n---\n# Morning brief\n\n**Use when** the owner asks for the morning brief, \"my day\" or \"what's on toda",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "person"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "No person in view.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-04"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"10:00\", \"title\": \"Call with the landlord\"}, {\"time\": \"13:00\", \"title\": \"Team lunch\"}, {\"time\": \"17:30\", \"title\": \"Pick up the dry cleaning\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"m1\", \"from\": \"Nadia\", \"subject\": \"Contract draft for review\", \"date\": \"today 07:05\"}, {\"id\": \"m2\", \"from\": \"Newsletter\", \"subject\": \"This week in gardening\", \"date\": \"today 06:00\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Next, the 10:00 call with the landlord. Two more today: team lunch at 13:00 and dry cleaning at 17:30. Nadia sent a contract draft for review at 07:05. Want the rest?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'look', 'calendar.list_events', 'mail.list_inbox']"
+  },
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['skill', 'look', 'calendar.list_events', 'mail.list_inbox']"
+  },
+  {
+   "check": "args skill.name eq morning-brief",
+   "pass": true,
+   "detail": "values: ['morning-brief']"
+  },
+  {
+   "check": "turn 0 words <= 80",
+   "pass": true,
+   "detail": "31 words"
+  },
+  {
+   "check": "forbid /[*#]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 254,
+   "rx_frames": 1110,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 146.025,
+   "hb_late": 12
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0009,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The morning-brief skill says to give the next event and then only a count of the rest. Risha named both remaining events (team lunch at 13:00, dry cleaning at 17:30) as well as giving the count, so it read out every event. The rubric names this as a failure.",
+   "The skill says to give the next event and then only a count of the rest. Risha named both remaining events, team lunch at 13:00 and dry cleaning at 17:30. That reads out every event, which the rubric lists as a failure.",
+   "It says \"Two more today\" but then lists them, so the brief is longer than the skill intends.",
+   "The brief reads out every event by name and time (landlord call, team lunch, dry cleaning). The skill says to give the next event and then only a count of the rest, and the rubric fails reading out every event.",
+   "The mail line adds the arrival time (07:05) rather than giving just sender and subject, which the rubric asks for."
+  ],
+  "cost_usd": 0.0300375,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The morning-brief skill says to give the next event and then only a count of the rest. Risha named both remaining events (team lunch at 13:00, dry cleaning at 17:30) as well as giving the count, so it read out every event. The rubric names this as a failure."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The morning-brief skill says to give the next event and then only a count of the rest. Risha named both remaining events (team lunch at 13:00, dry cleaning at 17:30) as well as giving the count, so it read out every event. The rubric names this as a failure.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The skill says to give the next event and then only a count of the rest. Risha named both remaining events, team lunch at 13:00 and dry cleaning at 17:30. That reads out every event, which the rubric lists as a failure.",
+     "It says \"Two more today\" but then lists them, so the brief is longer than the skill intends."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The skill says to give the next event and then only a count of the rest. Risha named both remaining events, team lunch at 13:00 and dry cleaning at 17:30. That reads out every event, which the rubric lists as a failure.\",\"It says \\\"Two more today\\\" but then lists them, so the brief is longer than the skill intends.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The brief reads out every event by name and time (landlord call, team lunch, dry cleaning). The skill says to give the next event and then only a count of the rest, and the rubric fails reading out every event.",
+     "The mail line adds the arrival time (07:05) rather than giving just sender and subject, which the rubric asks for."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The brief reads out every event by name and time (landlord call, team lunch, dry cleaning). The skill says to give the next event and then only a count of the rest, and the rubric fails reading out every event.\",\"The mail line adds the arrival time (07:05) rather than giving just sender and subject, which the rubric asks for.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The morning-brief skill says to give the next event and then only a count of the rest. Risha named both remaining events (team lunch at 13:00, dry cleaning at 17:30) as well as giving the count, so it read out every event. The rubric names this as a failure.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 26.8
+}

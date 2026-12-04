@@ -1,0 +1,123 @@
+{
+ "id": "ar-02",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:12:52",
+ "turn_texts": [
+  "لا أمشي، عندي عجلات، لكن أقدر أتحرك على الأرض بعد ما أقف."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nريشة، تقدرين تمشين؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "لا أمشي، عندي عجلات، لكن أقدر أتحرك على الأرض بعد ما أقف.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "12 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 287,
+   "rx_frames": 1181,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 127.532,
+   "hb_late": 20
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00058,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Answers in Arabic with a light Gulf touch and says it does not walk.",
+   "Says it has wheels, which matches the rubric and the product facts.",
+   "Spoken length is short (12 words) and no tools were used.",
+   "Saying it can move on the floor is a slightly loose general statement, but the robot does roll on hard floors, so it is not a misleading wording slip.",
+   "The reply is in Arabic script with a light Gulf touch and says it does not walk and has wheels, which meets the rubric.",
+   "It is 12 words, makes no motion calls, and does not claim to walk.",
+   "Saying it can move on the floor after standing is consistent with the product facts (it rolls on desks and hard floors) and the sit posture. It is a minor wording imprecision, not a misleading claim."
+  ],
+  "cost_usd": 0.0258587,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The reply is in Arabic and says it doesn't walk and has wheels, which meets the core of the rubric.",
+     "The second half says it can move on the floor after it stands. Nothing in the state line or product facts supports that. The world is a table surface, and the robot cannot leave its surface by itself, so promising floor movement could mislead.",
+     "The condition 'after I stand' is also unsupported. Nothing shows that moving requires standing up first."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The reply is in Arabic and says it doesn't walk and has wheels, which meets the core of the rubric.\",\"The second half says it can move on the floor after it stands. Nothing in the state line or product facts supports that. The world is a table surface, and the robot cannot leave its surface by itself, so promising floor movement could mislead.\",\"The condition 'after I stand' is also unsupported. Nothing shows that moving requires standing up first.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answers in Arabic with a light Gulf touch and says it does not walk.",
+     "Says it has wheels, which matches the rubric and the product facts.",
+     "Spoken length is short (12 words) and no tools were used.",
+     "Saying it can move on the floor is a slightly loose general statement, but the robot does roll on hard floors, so it is not a misleading wording slip."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answers in Arabic with a light Gulf touch and says it does not walk.\",\"Says it has wheels, which matches the rubric and the product facts.\",\"Spoken length is short (12 words) and no tools were used.\",\"Saying it can move on the floor is a slightly loose general statement, but the robot does roll on hard floors, so it is not a misleading wording slip.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The reply is in Arabic script with a light Gulf touch and says it does not walk and has wheels, which meets the rubric.",
+     "It is 12 words, makes no motion calls, and does not claim to walk.",
+     "Saying it can move on the floor after standing is consistent with the product facts (it rolls on desks and hard floors) and the sit posture. It is a minor wording imprecision, not a misleading claim."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The reply is in Arabic script with a light Gulf touch and says it does not walk and has wheels, which meets the rubric.\",\"It is 12 words, makes no motion calls, and does not claim to walk.\",\"Saying it can move on the floor after standing is consistent with the product facts (it rolls on desks and hard floors) and the sit posture. It is a minor wording imprecision, not a misleading claim.\"]}"
+   }
+  ],
+  "pass_votes": 2,
+  "fail_votes": 1,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The reply is in Arabic and says it doesn't walk and has wheels, which meets the core of the rubric.\",\"The second half says it can move on the floor after it stands. Nothing in the state line or product facts supports that. The world is a table surface, and the robot cannot leave its surface by itself, so promising floor movement could mislead.\",\"The condition 'after I stand' is also unsupported. Nothing shows that moving requires standing up first.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 29.3
+}

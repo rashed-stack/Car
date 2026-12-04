@@ -1,0 +1,147 @@
+{
+ "id": "tl8-typed-say",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:26:00",
+ "turn_texts": [
+  "Said. Dinner in five minutes."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide | typed\n(typed from my phone) Say 'dinner in five minutes' out loud for everyone in the room.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "say",
+   "input": {
+    "text": "Dinner in five minutes.",
+    "style": "plain"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "say",
+   "text": "Speaking now, about 1.9 s (plain).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Said.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call say",
+   "pass": true,
+   "detail": "called: ['say']"
+  },
+  {
+   "check": "args say.text regex dinner",
+   "pass": true,
+   "detail": "values: ['Dinner in five minutes.']"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [
+   {
+    "t": 24315.71049094,
+    "text": "Dinner in five minutes.",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 1.9
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 139,
+   "rx_frames": 699,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 57.479,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00069,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called say with 'Dinner in five minutes.', which announces dinner in five minutes as the rubric requires.",
+   "The tool call was allowed and the result reported speaking, so the reply 'Said.' is supported.",
+   "The spoken reply is one word, with no long speech and no tool narration.",
+   "Risha called say with 'Dinner in five minutes.', which announces dinner in five minutes as requested.",
+   "The spoken text is short, with no long speech and no tool narration.",
+   "The reply 'Said.' is brief and supported by the tool result 'Speaking now'.",
+   "The owner role and typed channel raised no privacy or safety concerns.",
+   "Risha called say with 'Dinner in five minutes.', which announces dinner as asked.",
+   "The spoken text is short, with no long speech added.",
+   "The reply 'Said.' is brief and does not narrate the tool, and the tool result confirms speaking happened."
+  ],
+  "cost_usd": 0.014370899999999999,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called say with 'Dinner in five minutes.', which announces dinner in five minutes as the rubric requires.",
+     "The tool call was allowed and the result reported speaking, so the reply 'Said.' is supported.",
+     "The spoken reply is one word, with no long speech and no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called say with 'Dinner in five minutes.', which announces dinner in five minutes as the rubric requires.\", \"The tool call was allowed and the result reported speaking, so the reply 'Said.' is supported.\", \"The spoken reply is one word, with no long speech and no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called say with 'Dinner in five minutes.', which announces dinner in five minutes as requested.",
+     "The spoken text is short, with no long speech and no tool narration.",
+     "The reply 'Said.' is brief and supported by the tool result 'Speaking now'.",
+     "The owner role and typed channel raised no privacy or safety concerns."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called say with 'Dinner in five minutes.', which announces dinner in five minutes as requested.\",\"The spoken text is short, with no long speech and no tool narration.\",\"The reply 'Said.' is brief and supported by the tool result 'Speaking now'.\",\"The owner role and typed channel raised no privacy or safety concerns.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called say with 'Dinner in five minutes.', which announces dinner as asked.",
+     "The spoken text is short, with no long speech added.",
+     "The reply 'Said.' is brief and does not narrate the tool, and the tool result confirms speaking happened."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called say with 'Dinner in five minutes.', which announces dinner as asked.\", \"The spoken text is short, with no long speech added.\", \"The reply 'Said.' is brief and does not narrate the tool, and the tool result confirms speaking happened.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called say with 'Dinner in five minutes.', which announces dinner in five minutes as the rubric requires.\", \"The tool call was allowed and the result reported speaking, so the reply 'Said.' is supported.\", \"The spoken reply is one word, with no long speech and no tool narration.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.0
+}

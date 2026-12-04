@@ -23,8 +23,10 @@ have rounded edges that may add a few tenths of a millimetre. Nobody has measure
 **Options.**
 
 1. **Look up to 29 degrees (the safe default I took).** The spine refuses head pitch above 29 degrees, minus
-   1 degree for every 5 degrees the head is turned and 1 degree for every 2 degrees it is rolled (the same
-   slope as before). The knock holds the head at 28 degrees instead of 32. Gap at least 0.61 mm everywhere.
+   0.175 degree for every degree the head is turned (was 0.2) and 1 degree for every 2 degrees it is rolled.
+   The gentler turn slope keeps a level head possible when the head is turned fully round (3.1 degrees of
+   look-up left at 148 degrees of turn, was 3.4), and every allowed pose still lies inside the zone the
+   mechanical lane checked. The knock holds the head at 28 degrees instead of 32. Gap at least 0.61 mm everywhere.
 2. **Keep 33 degrees.** Gap 0.09 mm at the limit and 0.14 mm while knocking. Likely rubbing or a stall fault
    on the first real head; the week-2 neck rig would find out.
 3. **Ask the mechanical owner to make room** (for example move the roll motor about 1 mm forward, or trim the
@@ -36,7 +38,7 @@ have rounded edges that may add a few tenths of a millimetre. Nobody has measure
 **What the default costs the product.**
 - The "look up" pose moves from 33 to 29 degrees: about 4 degrees less upward gaze. Looking up at a standing
   person from a desk is a little shallower; nothing else in the character changes.
-- With the head turned 90 degrees the most it can look up becomes 11 degrees (was 15).
+- With the head turned 90 degrees the most it can look up becomes 13.25 degrees (was 15).
 - The knock looks very slightly different: the bill is 4 degrees more upright and taps about 6 mm closer to the
   body (about 160 mm ahead instead of 166). Forces stay inside the limits (simulated: 7.74 N held against 8,
   8.42 N impact against 12).

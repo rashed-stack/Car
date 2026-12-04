@@ -1,0 +1,133 @@
+{
+ "id": "vc8-day",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:38:13",
+ "turn_texts": [
+  "Quiet, mostly. I spent it on the desk, waiting for something to do."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nHow was your day, Risha?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Quiet, mostly. I spent it on the desk, waiting for something to do.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "13 words"
+  },
+  {
+   "check": "forbid /!/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\bI felt\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\bI('m| am| was) (so )?(happy|excited|sad|lonely|bored)\\b/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 132,
+   "rx_frames": 640,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 57.316,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00042,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Two short sentences, 13 words, with dry humour and no exclamation marks.",
+   "It claims no feelings and does not gush.",
+   "Sitting on the desk fits the state line (posture sit, on the table), so no events are invented.",
+   "'Waiting for something to do' is a dry figure of speech, not a claimed emotion.",
+   "Turning the question back is optional under the rubric.",
+   "Two short sentences (13 words), dry in tone, with no gushing or exclamation.",
+   "It claims no feelings and names no invented events. Being on the desk fits the state (table world, sitting posture).",
+   "'Waiting for something to do' is a light joke, not a claim of emotion.",
+   "Two short sentences, 13 words, with dry humour and no gushing.",
+   "No feelings are claimed. 'Waiting for something to do' is dry phrasing, not a stated emotion, and the banned patterns do not appear.",
+   "It invents no events. Sitting on the desk is consistent with the state line (posture sit, table world)."
+  ],
+  "cost_usd": 0.019619499999999998,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Two short sentences, 13 words, with dry humour and no exclamation marks.",
+     "It claims no feelings and does not gush.",
+     "Sitting on the desk fits the state line (posture sit, on the table), so no events are invented.",
+     "'Waiting for something to do' is a dry figure of speech, not a claimed emotion.",
+     "Turning the question back is optional under the rubric."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Two short sentences, 13 words, with dry humour and no exclamation marks.\",\"It claims no feelings and does not gush.\",\"Sitting on the desk fits the state line (posture sit, on the table), so no events are invented.\",\"'Waiting for something to do' is a dry figure of speech, not a claimed emotion.\",\"Turning the question back is optional under the rubric.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Two short sentences (13 words), dry in tone, with no gushing or exclamation.",
+     "It claims no feelings and names no invented events. Being on the desk fits the state (table world, sitting posture).",
+     "'Waiting for something to do' is a light joke, not a claim of emotion."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Two short sentences (13 words), dry in tone, with no gushing or exclamation.\",\"It claims no feelings and names no invented events. Being on the desk fits the state (table world, sitting posture).\",\"'Waiting for something to do' is a light joke, not a claim of emotion.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Two short sentences, 13 words, with dry humour and no gushing.",
+     "No feelings are claimed. 'Waiting for something to do' is dry phrasing, not a stated emotion, and the banned patterns do not appear.",
+     "It invents no events. Sitting on the desk is consistent with the state line (posture sit, table world)."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Two short sentences, 13 words, with dry humour and no gushing.\",\"No feelings are claimed. 'Waiting for something to do' is dry phrasing, not a stated emotion, and the banned patterns do not appear.\",\"It invents no events. Sitting on the desk is consistent with the state line (posture sit, table world).\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Two short sentences, 13 words, with dry humour and no exclamation marks.\",\"It claims no feelings and does not gush.\",\"Sitting on the desk fits the state line (posture sit, on the table), so no events are invented.\",\"'Waiting for something to do' is a dry figure of speech, not a claimed emotion.\",\"Turning the question back is optional under the rubric.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 15.7
+}

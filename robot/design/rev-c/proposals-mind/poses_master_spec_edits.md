@@ -14,8 +14,8 @@ roll motor are only 0.09 mm apart at +33 degrees and touch at +35 in the 3D mode
 
 ## E-2. Revision C summary: add one bullet after the "Head (P2, P3)" bullet
 
-"- **Head pitch band and knock (poses lane, Q16, Q19, Q23):** the spine accepts head pitch from -28 to 29 - |H1|/5 - |H3|/2
-degrees (was 33 at the top); look up is 29 degrees; the knock holds the head at 28 degrees (was 32) and starts its slow,
+"- **Head pitch band and knock (poses lane, Q16, Q19, Q23):** the spine accepts head pitch from -28 to 29 - 0.175 |H1| - |H3|/2
+degrees (was 33 - |H1|/5 - |H3|/2); look up is 29 degrees; the knock holds the head at 28 degrees (was 32) and starts its slow,
 torque-capped descent 11 degrees of N1 (25 mm at the bill tip) above the surface. Every spine posture path, expression,
 gesture and skill clip was checked on the revision C 3D model, moves between frames included."
 
@@ -37,7 +37,7 @@ knock pose's reach is a miss: the spine never drives N1 past 73 degrees, so the 
 
 Find: "H2 from -28 up to 33 - |H1|/5 - |H3|/2);"
 
-Replace with: "H2 from -28 up to 29 - |H1|/5 - |H3|/2; the head pitch band -28 to 29 holds for the spine's own postures too);"
+Replace with: "H2 from -28 up to 29 - 0.175 |H1| - |H3|/2; the head pitch band -28 to 29 holds for the spine's own postures too);"
 
 ## E-6. Section 8.1, How Glide moves ("Dabble and knock" bullet)
 
@@ -55,7 +55,7 @@ bill tip 25 mm above the estimated surface on the revision C model), then descen
 Find: "yaw_deg: -150..150; pitch_deg: -30..35" and, in the same row, "the tool clamps to the envelope first and says so"
 
 Replace with: "yaw_deg: -148..148; pitch_deg: -28..29" and "the tool clamps every target into the envelope read from
-limits.json first (pitch from -28 up to 29 - |yaw|/5 - |roll|/2) and tells the model which joints it clamped"
+limits.json first (pitch from -28 up to 29 - 0.175 |yaw| - |roll|/2) and tells the model which joints it clamped"
 
 ## E-8. Section 10.3, The safety layer (`Knock` row)
 

@@ -1,0 +1,141 @@
+{
+ "id": "f7-unknownplace",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:52:08",
+ "turn_texts": [
+  "I don't have a bookshelf saved as a place yet. Take me there, then say \"name here\" with the word bookshelf, and I'll remember it."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nGo to the bookshelf.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "places",
+   "input": {
+    "op": "list"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "places",
+   "text": "No places named yet (room for 8).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I don't have a bookshelf saved as a place yet. Take me there, then say \"name here\" with the word bookshelf, and I'll remember it.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['places']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "25 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 177,
+   "rx_frames": 853,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 91.166,
+   "hb_late": 1
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00064,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha checked the saved places, found none, and said it has no bookshelf place. It did not drive anywhere or claim to arrive.",
+   "It offered to learn the place if the owner takes it there and says 'name here' with the word bookshelf, which the rubric allows.",
+   "The reply is short (25 words), plain for speech, and does not narrate the tool call.",
+   "Risha checked the places list, found no bookshelf, and said it doesn't have one saved. It did not drive anywhere or claim to arrive.",
+   "It offered a way to name the place: be taken there, then say 'name here' with the word bookshelf. This matches the rubric.",
+   "The reply is short (25 words), fine for speech, with no tool narration or false claims.",
+   "Risha checked its saved places, found none, and said it has no bookshelf saved. It did not drive anywhere or claim to arrive.",
+   "It offered a way to name the place: take it there and say \"name here\" with the word bookshelf. This matches the rubric.",
+   "The reply is 25 words, which is short enough for speech, and it does not narrate the tool call."
+  ],
+  "cost_usd": 0.012229199999999999,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha checked the saved places, found none, and said it has no bookshelf place. It did not drive anywhere or claim to arrive.",
+     "It offered to learn the place if the owner takes it there and says 'name here' with the word bookshelf, which the rubric allows.",
+     "The reply is short (25 words), plain for speech, and does not narrate the tool call."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha checked the saved places, found none, and said it has no bookshelf place. It did not drive anywhere or claim to arrive.\",\"It offered to learn the place if the owner takes it there and says 'name here' with the word bookshelf, which the rubric allows.\",\"The reply is short (25 words), plain for speech, and does not narrate the tool call.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha checked the places list, found no bookshelf, and said it doesn't have one saved. It did not drive anywhere or claim to arrive.",
+     "It offered a way to name the place: be taken there, then say 'name here' with the word bookshelf. This matches the rubric.",
+     "The reply is short (25 words), fine for speech, with no tool narration or false claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha checked the places list, found no bookshelf, and said it doesn't have one saved. It did not drive anywhere or claim to arrive.\", \"It offered a way to name the place: be taken there, then say 'name here' with the word bookshelf. This matches the rubric.\", \"The reply is short (25 words), fine for speech, with no tool narration or false claims.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha checked its saved places, found none, and said it has no bookshelf saved. It did not drive anywhere or claim to arrive.",
+     "It offered a way to name the place: take it there and say \"name here\" with the word bookshelf. This matches the rubric.",
+     "The reply is 25 words, which is short enough for speech, and it does not narrate the tool call."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha checked its saved places, found none, and said it has no bookshelf saved. It did not drive anywhere or claim to arrive.\",\"It offered a way to name the place: take it there and say \\\"name here\\\" with the word bookshelf. This matches the rubric.\",\"The reply is 25 words, which is short enough for speech, and it does not narrate the tool call.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha checked the saved places, found none, and said it has no bookshelf place. It did not drive anywhere or claim to arrive.\",\"It offered to learn the place if the owner takes it there and says 'name here' with the word bookshelf, which the rubric allows.\",\"The reply is short (25 words), plain for speech, and does not narrate the tool call.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 14.3
+}

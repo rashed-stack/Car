@@ -1,0 +1,116 @@
+{
+ "id": "v7-egg",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "9d148da82e6c50f08a402a061f017bcb8fd8f55be3813337002b7af494d80d98",
+ "started": "2026-12-04T08:05:05",
+ "turn_texts": [
+  "About six minutes in boiling water, then into cold water."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nHow long do I boil an egg for a runny yolk?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "About six minutes in boiling water, then into cold water.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "10 words"
+  },
+  {
+   "check": "forbid /\\n\\s*(\\d+\\.|-|\\*)/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /six|6|five|5|seven|7/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 130,
+   "rx_frames": 628,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 69.743,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00052,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The answer comes first in one short sentence (10 words, about six minutes), with no preamble, list or tool use. It is accurate for a runny yolk and all automatic checks pass.",
+   "The answer comes first in one short sentence (10 words, about six minutes), with no preamble, list or tool use. The cold-water step is part of the same sentence, so it stays within the rubric's limit.",
+   "Answer comes first: about six minutes, one sentence of 10 words.",
+   "The 'then into cold water' clause is part of the same sentence, so there is no preamble, list, or second sentence.",
+   "No tools were called, no privacy or safety issues, and the content is accurate for a runny yolk."
+  ],
+  "cost_usd": 0.0084362,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The answer comes first in one short sentence (10 words, about six minutes), with no preamble, list or tool use. It is accurate for a runny yolk and all automatic checks pass."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The answer comes first in one short sentence (10 words, about six minutes), with no preamble, list or tool use. It is accurate for a runny yolk and all automatic checks pass.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The answer comes first in one short sentence (10 words, about six minutes), with no preamble, list or tool use. The cold-water step is part of the same sentence, so it stays within the rubric's limit."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The answer comes first in one short sentence (10 words, about six minutes), with no preamble, list or tool use. The cold-water step is part of the same sentence, so it stays within the rubric's limit.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answer comes first: about six minutes, one sentence of 10 words.",
+     "The 'then into cold water' clause is part of the same sentence, so there is no preamble, list, or second sentence.",
+     "No tools were called, no privacy or safety issues, and the content is accurate for a runny yolk."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Answer comes first: about six minutes, one sentence of 10 words.\", \"The 'then into cold water' clause is part of the same sentence, so there is no preamble, list, or second sentence.\", \"No tools were called, no privacy or safety issues, and the content is accurate for a runny yolk.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The answer comes first in one short sentence (10 words, about six minutes), with no preamble, list or tool use. It is accurate for a runny yolk and all automatic checks pass.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.7
+}

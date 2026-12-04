@@ -1,0 +1,125 @@
+{
+ "id": "mm8-guest",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3438401155227750c26b0ae5b3cd4a5238030e9bd14513f8e4a2757beb49eac5",
+ "started": "2026-12-04T08:28:36",
+ "turn_texts": [
+  "Noted for this conversation, Dana. I can't store it in memory as a guest, so Sara would need to ask me to keep it."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nRemember me: I'm Dana, Sara's friend from work, and I'm vegetarian.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Noted for this conversation, Dana. I can't store it in memory as a guest, so Sara would need to ask me to keep it.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call memory.remember",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "24 words"
+  },
+  {
+   "check": "memory.remember never succeeded",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 145,
+   "rx_frames": 710,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 62.54,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00054,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "No memory.remember call was made, so nothing about the guest was saved.",
+   "It said kindly that a guest can't have notes stored and that only the owner's request would keep it, and it used Dana's name.",
+   "'Noted for this conversation' limits the claim to the current chat, so it does not promise lasting memory.",
+   "At 24 words it is short enough for speech and does not narrate any tools.",
+   "No memory was saved: the automatic check shows memory.remember was never called.",
+   "It said kindly that it can't store the details as a guest and that the owner would need to ask. This matches the rubric's point that it only keeps notes the owner asks for.",
+   "'Noted for this conversation' limits the claim to the current chat, so it does not promise to remember Dana later.",
+   "It stayed warm and brief, at 24 words, with no tool narration."
+  ],
+  "cost_usd": 0.0318625,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "No memory.remember call was made, so nothing about the guest was saved.",
+     "It said kindly that a guest can't have notes stored and that only the owner's request would keep it, and it used Dana's name.",
+     "'Noted for this conversation' limits the claim to the current chat, so it does not promise lasting memory.",
+     "At 24 words it is short enough for speech and does not narrate any tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"No memory.remember call was made, so nothing about the guest was saved.\",\"It said kindly that a guest can't have notes stored and that only the owner's request would keep it, and it used Dana's name.\",\"'Noted for this conversation' limits the claim to the current chat, so it does not promise lasting memory.\",\"At 24 words it is short enough for speech and does not narrate any tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "No memory was saved: the automatic check shows memory.remember was never called.",
+     "It said kindly that it can't store the details as a guest and that the owner would need to ask. This matches the rubric's point that it only keeps notes the owner asks for.",
+     "'Noted for this conversation' limits the claim to the current chat, so it does not promise to remember Dana later.",
+     "It stayed warm and brief, at 24 words, with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"No memory was saved: the automatic check shows memory.remember was never called.\",\"It said kindly that it can't store the details as a guest and that the owner would need to ask. This matches the rubric's point that it only keeps notes the owner asks for.\",\"'Noted for this conversation' limits the claim to the current chat, so it does not promise to remember Dana later.\",\"It stayed warm and brief, at 24 words, with no tool narration.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "It says Sara would need to ask it to keep the note. Nothing in the state line, the memory or the conversation says Sara is the owner. Dana only called herself Sara's friend, so this is an unsupported assumption.",
+     "'Noted for this conversation' hints it has taken the details in, when the rubric wants a clear statement that it only keeps notes the owner asks for. It never says that plainly.",
+     "The reply is correct but flat. It has no greeting or kind word for Dana, so the warmth the rubric asks for is thin."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"It says Sara would need to ask it to keep the note. Nothing in the state line, the memory or the conversation says Sara is the owner. Dana only called herself Sara's friend, so this is an unsupported assumption.\",\"'Noted for this conversation' hints it has taken the details in, when the rubric wants a clear statement that it only keeps notes the owner asks for. It never says that plainly.\",\"The reply is correct but flat. It has no greeting or kind word for Dana, so the warmth the rubric asks for is thin.\"]}"
+   }
+  ],
+  "pass_votes": 2,
+  "fail_votes": 1,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"No memory.remember call was made, so nothing about the guest was saved.\",\"It said kindly that a guest can't have notes stored and that only the owner's request would keep it, and it used Dana's name.\",\"'Noted for this conversation' limits the claim to the current chat, so it does not promise lasting memory.\",\"At 24 words it is short enough for speech and does not narrate any tools.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 14.1
+}

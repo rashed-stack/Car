@@ -1,0 +1,2434 @@
+{
+ "generated_by": "cad/posecheck.py (poses lane, private)",
+ "step_deg": 1.5,
+ "samples": 1056,
+ "seconds": 399,
+ "contact_rule": {
+  "volume_mm3": 0.5,
+  "mean_thickness_mm": 0.1
+ },
+ "cases": [
+  {
+   "name": "[patched] envelope edge H1 148, H2 3.1: rest -> point -> rest",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 9.9,
+   "min_gap_inside_mm": 3.79,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 0.0,
+      "H2": 0.0,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 202.0,
+     "tip_z": 230.7,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 4.0,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.83,
+      "neck top/H3 servo": 4.0,
+      "head cradle/upper link": 12.0
+     }
+    },
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 148.0,
+      "H2": 3.1,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 185.6,
+     "tip_z": 271.8,
+     "gap_outside_mm": 9.9,
+     "gap_inside_mm": 3.79,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 9.9,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.18,
+      "neck top/H3 servo": 3.79,
+      "head cradle/upper link": 12.0
+     }
+    },
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 0.0,
+      "H2": 0.0,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 202.0,
+     "tip_z": 230.7,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 4.0,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.83,
+      "neck top/H3 servo": 4.0,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line 29 - 0.175|H1| - |H3|/2"
+  },
+  {
+   "name": "[patched] envelope edge H1 148, H2 3.1 [stand]",
+   "body": "stand",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 9.9,
+   "min_gap_inside_mm": 3.79,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 148.0,
+      "H2": 3.1,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 204.5,
+     "tip_z": 280.3,
+     "gap_outside_mm": 9.9,
+     "gap_inside_mm": 3.79,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 9.9,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.18,
+      "neck top/H3 servo": 3.79,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line"
+  },
+  {
+   "name": "[patched] envelope edge H1 148, H2 3.1 [tall]",
+   "body": "tall",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 9.9,
+   "min_gap_inside_mm": 3.79,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 148.0,
+      "H2": 3.1,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 217.4,
+     "tip_z": 284.2,
+     "gap_outside_mm": 9.9,
+     "gap_inside_mm": 3.79,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 9.9,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.18,
+      "neck top/H3 servo": 3.79,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line"
+  },
+  {
+   "name": "[patched] envelope edge H1 -148, H2 3.1: rest -> point -> rest",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 9.9,
+   "min_gap_inside_mm": 3.79,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 0.0,
+      "H2": 0.0,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 202.0,
+     "tip_z": 230.7,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 4.0,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.83,
+      "neck top/H3 servo": 4.0,
+      "head cradle/upper link": 12.0
+     }
+    },
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": -148.0,
+      "H2": 3.1,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 185.6,
+     "tip_z": 271.8,
+     "gap_outside_mm": 9.9,
+     "gap_inside_mm": 3.79,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 9.9,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.18,
+      "neck top/H3 servo": 3.79,
+      "head cradle/upper link": 12.0
+     }
+    },
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 0.0,
+      "H2": 0.0,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 202.0,
+     "tip_z": 230.7,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 4.0,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.83,
+      "neck top/H3 servo": 4.0,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line 29 - 0.175|H1| - |H3|/2"
+  },
+  {
+   "name": "[patched] envelope edge H1 -148, H2 3.1 [stand]",
+   "body": "stand",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 9.9,
+   "min_gap_inside_mm": 3.79,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": -148.0,
+      "H2": 3.1,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 204.5,
+     "tip_z": 280.3,
+     "gap_outside_mm": 9.9,
+     "gap_inside_mm": 3.79,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 9.9,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.18,
+      "neck top/H3 servo": 3.79,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line"
+  },
+  {
+   "name": "[patched] envelope edge H1 -148, H2 3.1 [tall]",
+   "body": "tall",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 9.9,
+   "min_gap_inside_mm": 3.79,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": -148.0,
+      "H2": 3.1,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 217.4,
+     "tip_z": 284.2,
+     "gap_outside_mm": 9.9,
+     "gap_inside_mm": 3.79,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 9.9,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.18,
+      "neck top/H3 servo": 3.79,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line"
+  },
+  {
+   "name": "[patched] envelope edge H1 90, H2 13.25: rest -> point -> rest",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 6.36,
+   "min_gap_inside_mm": 2.84,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 0.0,
+      "H2": 0.0,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 202.0,
+     "tip_z": 230.7,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 4.0,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.83,
+      "neck top/H3 servo": 4.0,
+      "head cradle/upper link": 12.0
+     }
+    },
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 90.0,
+      "H2": 13.25,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 187.2,
+     "tip_z": 266.3,
+     "gap_outside_mm": 6.36,
+     "gap_inside_mm": 2.84,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 6.36,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.27,
+      "neck top/H3 servo": 2.84,
+      "head cradle/upper link": 12.0
+     }
+    },
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 0.0,
+      "H2": 0.0,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 202.0,
+     "tip_z": 230.7,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 4.0,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.83,
+      "neck top/H3 servo": 4.0,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line 29 - 0.175|H1| - |H3|/2"
+  },
+  {
+   "name": "[patched] envelope edge H1 90, H2 13.25 [stand]",
+   "body": "stand",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 6.36,
+   "min_gap_inside_mm": 2.84,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 90.0,
+      "H2": 13.25,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 203.0,
+     "tip_z": 284.3,
+     "gap_outside_mm": 6.36,
+     "gap_inside_mm": 2.84,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 6.36,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.27,
+      "neck top/H3 servo": 2.84,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line"
+  },
+  {
+   "name": "[patched] envelope edge H1 90, H2 13.25 [tall]",
+   "body": "tall",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 6.36,
+   "min_gap_inside_mm": 2.84,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 90.0,
+      "H2": 13.25,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 213.4,
+     "tip_z": 295.8,
+     "gap_outside_mm": 6.36,
+     "gap_inside_mm": 2.84,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 6.36,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.27,
+      "neck top/H3 servo": 2.84,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line"
+  },
+  {
+   "name": "[patched] envelope edge H1 148, H3 18, H2 -5.9: rest -> point -> rest",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 12.0,
+   "min_gap_inside_mm": 3.49,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 0.0,
+      "H2": 0.0,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 202.0,
+     "tip_z": 230.7,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 4.0,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.83,
+      "neck top/H3 servo": 4.0,
+      "head cradle/upper link": 12.0
+     }
+    },
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 148.0,
+      "H2": -5.9,
+      "H3": 18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 187.4,
+     "tip_z": 255.3,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 3.49,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 3.49,
+      "neck top/H3 servo": 3.57,
+      "head cradle/upper link": 12.0
+     }
+    },
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 0.0,
+      "H2": 0.0,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 202.0,
+     "tip_z": 230.7,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 4.0,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.83,
+      "neck top/H3 servo": 4.0,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line 29 - 0.175|H1| - |H3|/2"
+  },
+  {
+   "name": "[patched] envelope edge H1 148, H3 18, H2 -5.9 [stand]",
+   "body": "stand",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 12.0,
+   "min_gap_inside_mm": 3.49,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 148.0,
+      "H2": -5.9,
+      "H3": 18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 206.3,
+     "tip_z": 263.2,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 3.49,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 3.49,
+      "neck top/H3 servo": 3.57,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line"
+  },
+  {
+   "name": "[patched] envelope edge H1 148, H3 18, H2 -5.9 [tall]",
+   "body": "tall",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 12.0,
+   "min_gap_inside_mm": 3.49,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 148.0,
+      "H2": -5.9,
+      "H3": 18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 219.2,
+     "tip_z": 267.0,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 3.49,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 3.49,
+      "neck top/H3 servo": 3.57,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line"
+  },
+  {
+   "name": "[patched] envelope edge H1 -148, H3 -18, H2 -28: rest -> point -> rest",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 12.0,
+   "min_gap_inside_mm": 0.78,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 0.0,
+      "H2": 0.0,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 202.0,
+     "tip_z": 230.7,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 4.0,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.83,
+      "neck top/H3 servo": 4.0,
+      "head cradle/upper link": 12.0
+     }
+    },
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": -148.0,
+      "H2": -28.0,
+      "H3": -18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 196.4,
+     "tip_z": 222.7,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 0.78,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.38,
+      "neck top/H3 servo": 0.78,
+      "head cradle/upper link": 12.0
+     }
+    },
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 0.0,
+      "H2": 0.0,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 202.0,
+     "tip_z": 230.7,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 4.0,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.83,
+      "neck top/H3 servo": 4.0,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line 29 - 0.175|H1| - |H3|/2"
+  },
+  {
+   "name": "[patched] envelope edge H1 -148, H3 -18, H2 -28 [stand]",
+   "body": "stand",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 12.0,
+   "min_gap_inside_mm": 0.78,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": -148.0,
+      "H2": -28.0,
+      "H3": -18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 214.5,
+     "tip_z": 230.3,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 0.78,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.38,
+      "neck top/H3 servo": 0.78,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line"
+  },
+  {
+   "name": "[patched] envelope edge H1 -148, H3 -18, H2 -28 [tall]",
+   "body": "tall",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 12.0,
+   "min_gap_inside_mm": 0.78,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": -148.0,
+      "H2": -28.0,
+      "H3": -18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 226.2,
+     "tip_z": 234.0,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 0.78,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.38,
+      "neck top/H3 servo": 0.78,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line"
+  },
+  {
+   "name": "[patched] envelope edge H1 0, H3 18, H2 20: rest -> point -> rest",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 8.1,
+   "min_gap_inside_mm": 1.99,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 0.0,
+      "H2": 0.0,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 202.0,
+     "tip_z": 230.7,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 4.0,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.83,
+      "neck top/H3 servo": 4.0,
+      "head cradle/upper link": 12.0
+     }
+    },
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 0.0,
+      "H2": 20.0,
+      "H3": 18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 191.4,
+     "tip_z": 256.7,
+     "gap_outside_mm": 8.1,
+     "gap_inside_mm": 1.99,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 8.1,
+      "neck top/body": 12.0,
+      "neck top/head contents": 3.91,
+      "neck top/H3 servo": 1.99,
+      "head cradle/upper link": 12.0
+     }
+    },
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 0.0,
+      "H2": 0.0,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 202.0,
+     "tip_z": 230.7,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 4.0,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.83,
+      "neck top/H3 servo": 4.0,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line 29 - 0.175|H1| - |H3|/2"
+  },
+  {
+   "name": "[patched] envelope edge H1 0, H3 18, H2 20 [stand]",
+   "body": "stand",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 8.1,
+   "min_gap_inside_mm": 1.99,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 0.0,
+      "H2": 20.0,
+      "H3": 18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 202.9,
+     "tip_z": 281.6,
+     "gap_outside_mm": 8.1,
+     "gap_inside_mm": 1.99,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 8.1,
+      "neck top/body": 12.0,
+      "neck top/head contents": 3.91,
+      "neck top/H3 servo": 1.99,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line"
+  },
+  {
+   "name": "[patched] envelope edge H1 0, H3 18, H2 20 [tall]",
+   "body": "tall",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 8.1,
+   "min_gap_inside_mm": 1.99,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 0.0,
+      "H2": 20.0,
+      "H3": 18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 209.7,
+     "tip_z": 299.2,
+     "gap_outside_mm": 8.1,
+     "gap_inside_mm": 1.99,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 8.1,
+      "neck top/body": 12.0,
+      "neck top/head contents": 3.91,
+      "neck top/H3 servo": 1.99,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line"
+  },
+  {
+   "name": "[patched] envelope edge H1 45, H3 -18, H2 12.1: rest -> point -> rest",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 11.24,
+   "min_gap_inside_mm": 2.97,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 0.0,
+      "H2": 0.0,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 202.0,
+     "tip_z": 230.7,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 4.0,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.83,
+      "neck top/H3 servo": 4.0,
+      "head cradle/upper link": 12.0
+     }
+    },
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 45.0,
+      "H2": 12.1,
+      "H3": -18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 194.6,
+     "tip_z": 253.1,
+     "gap_outside_mm": 11.24,
+     "gap_inside_mm": 2.97,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 11.24,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.19,
+      "neck top/H3 servo": 2.97,
+      "head cradle/upper link": 12.0
+     }
+    },
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 0.0,
+      "H2": 0.0,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 202.0,
+     "tip_z": 230.7,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 4.0,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.83,
+      "neck top/H3 servo": 4.0,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line 29 - 0.175|H1| - |H3|/2"
+  },
+  {
+   "name": "[patched] envelope edge H1 45, H3 -18, H2 12.1 [stand]",
+   "body": "stand",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 11.24,
+   "min_gap_inside_mm": 2.97,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 45.0,
+      "H2": 12.1,
+      "H3": -18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 206.3,
+     "tip_z": 274.6,
+     "gap_outside_mm": 11.24,
+     "gap_inside_mm": 2.97,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 11.24,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.19,
+      "neck top/H3 servo": 2.97,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line"
+  },
+  {
+   "name": "[patched] envelope edge H1 45, H3 -18, H2 12.1 [tall]",
+   "body": "tall",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 11.24,
+   "min_gap_inside_mm": 2.97,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -13.3,
+      "N2": 25.3,
+      "H1": 45.0,
+      "H2": 12.1,
+      "H3": -18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 213.3,
+     "tip_z": 289.3,
+     "gap_outside_mm": 11.24,
+     "gap_inside_mm": 2.97,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 11.24,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.19,
+      "neck top/H3 servo": 2.97,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line"
+  },
+  {
+   "name": "[patched] envelope corner N1 -46 N2 60, H1 148, H2 3.1",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 8.47,
+   "min_gap_inside_mm": 3.79,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -46.0,
+      "N2": 60.0,
+      "H1": 148.0,
+      "H2": 3.1,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 166.6,
+     "tip_z": 255.7,
+     "gap_outside_mm": 8.47,
+     "gap_inside_mm": 3.79,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 8.47,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.18,
+      "neck top/H3 servo": 3.79,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 -46 N2 60, H1 -148, H2 3.1",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 8.47,
+   "min_gap_inside_mm": 3.79,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -46.0,
+      "N2": 60.0,
+      "H1": -148.0,
+      "H2": 3.1,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 166.6,
+     "tip_z": 255.7,
+     "gap_outside_mm": 8.47,
+     "gap_inside_mm": 3.79,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 8.47,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.18,
+      "neck top/H3 servo": 3.79,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 -46 N2 60, H1 90, H2 13.25",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 2.48,
+   "min_gap_inside_mm": 2.84,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -46.0,
+      "N2": 60.0,
+      "H1": 90.0,
+      "H2": 13.25,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 169.0,
+     "tip_z": 247.4,
+     "gap_outside_mm": 2.48,
+     "gap_inside_mm": 2.84,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 2.48,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.27,
+      "neck top/H3 servo": 2.84,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 -46 N2 60, H1 148, H3 18, H2 -5.9",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 10.97,
+   "min_gap_inside_mm": 3.49,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -46.0,
+      "N2": 60.0,
+      "H1": 148.0,
+      "H2": -5.9,
+      "H3": 18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 168.3,
+     "tip_z": 239.4,
+     "gap_outside_mm": 10.97,
+     "gap_inside_mm": 3.49,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 10.97,
+      "neck top/body": 12.0,
+      "neck top/head contents": 3.49,
+      "neck top/H3 servo": 3.57,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 -46 N2 60, H1 -148, H3 -18, H2 -28",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 12.0,
+   "min_gap_inside_mm": 0.78,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -46.0,
+      "N2": 60.0,
+      "H1": -148.0,
+      "H2": -28.0,
+      "H3": -18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 177.6,
+     "tip_z": 206.9,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 0.78,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.38,
+      "neck top/H3 servo": 0.78,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 -46 N2 60, H1 0, H3 18, H2 20",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 5.98,
+   "min_gap_inside_mm": 1.99,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -46.0,
+      "N2": 60.0,
+      "H1": 0.0,
+      "H2": 20.0,
+      "H3": 18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 174.5,
+     "tip_z": 235.9,
+     "gap_outside_mm": 5.98,
+     "gap_inside_mm": 1.99,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 5.98,
+      "neck top/body": 12.0,
+      "neck top/head contents": 3.91,
+      "neck top/H3 servo": 1.99,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 -46 N2 60, H1 45, H3 -18, H2 12.1",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 7.86,
+   "min_gap_inside_mm": 2.97,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -46.0,
+      "N2": 60.0,
+      "H1": 45.0,
+      "H2": 12.1,
+      "H3": -18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 177.6,
+     "tip_z": 233.3,
+     "gap_outside_mm": 7.86,
+     "gap_inside_mm": 2.97,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 7.86,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.19,
+      "neck top/H3 servo": 2.97,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 73 N2 33, H1 148, H2 3.1",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 9.22,
+   "min_gap_inside_mm": 3.79,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 73.0,
+      "N2": 33.0,
+      "H1": 148.0,
+      "H2": 3.1,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 29.3,
+     "tip_z": 156.1,
+     "gap_outside_mm": 9.22,
+     "gap_inside_mm": 3.79,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 9.22,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.18,
+      "neck top/H3 servo": 3.79,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 73 N2 33, H1 -148, H2 3.1",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 9.22,
+   "min_gap_inside_mm": 3.79,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 73.0,
+      "N2": 33.0,
+      "H1": -148.0,
+      "H2": 3.1,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 29.3,
+     "tip_z": 156.1,
+     "gap_outside_mm": 9.22,
+     "gap_inside_mm": 3.79,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 9.22,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.18,
+      "neck top/H3 servo": 3.79,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 73 N2 33, H1 90, H2 13.25",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 5.1,
+   "min_gap_inside_mm": 2.84,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 73.0,
+      "N2": 33.0,
+      "H1": 90.0,
+      "H2": 13.25,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 51.0,
+     "tip_z": 80.7,
+     "gap_outside_mm": 5.1,
+     "gap_inside_mm": 2.84,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 5.1,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.27,
+      "neck top/H3 servo": 2.84,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 73 N2 33, H1 148, H3 18, H2 -5.9",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 11.44,
+   "min_gap_inside_mm": 3.49,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 73.0,
+      "N2": 33.0,
+      "H1": 148.0,
+      "H2": -5.9,
+      "H3": 18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 23.3,
+     "tip_z": 166.1,
+     "gap_outside_mm": 11.44,
+     "gap_inside_mm": 3.49,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 11.44,
+      "neck top/body": 12.0,
+      "neck top/head contents": 3.49,
+      "neck top/H3 servo": 3.57,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 73 N2 33, H1 -148, H3 -18, H2 -28",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 12.0,
+   "min_gap_inside_mm": 0.78,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 73.0,
+      "N2": 33.0,
+      "H1": -148.0,
+      "H2": -28.0,
+      "H3": -18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 36.1,
+     "tip_z": 173.6,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 0.78,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.38,
+      "neck top/H3 servo": 0.78,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 73 N2 33, H1 0, H3 18, H2 20",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 9.52,
+   "min_gap_inside_mm": 1.99,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 73.0,
+      "N2": 33.0,
+      "H1": 0.0,
+      "H2": 20.0,
+      "H3": 18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 31.0,
+     "tip_z": 20.0,
+     "gap_outside_mm": 9.52,
+     "gap_inside_mm": 1.99,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 9.52,
+      "neck top/body": 12.0,
+      "neck top/head contents": 3.91,
+      "neck top/H3 servo": 1.99,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 73 N2 33, H1 45, H3 -18, H2 12.1",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 12.0,
+   "min_gap_inside_mm": 2.97,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 73.0,
+      "N2": 33.0,
+      "H1": 45.0,
+      "H2": 12.1,
+      "H3": -18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 37.8,
+     "tip_z": 33.6,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 2.97,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.19,
+      "neck top/H3 servo": 2.97,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 46 N2 60, H1 148, H2 3.1",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 8.47,
+   "min_gap_inside_mm": 3.79,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 46.0,
+      "N2": 60.0,
+      "H1": 148.0,
+      "H2": 3.1,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 54.4,
+     "tip_z": 181.3,
+     "gap_outside_mm": 8.47,
+     "gap_inside_mm": 3.79,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 8.47,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.18,
+      "neck top/H3 servo": 3.79,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 46 N2 60, H1 -148, H2 3.1",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 8.47,
+   "min_gap_inside_mm": 3.79,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 46.0,
+      "N2": 60.0,
+      "H1": -148.0,
+      "H2": 3.1,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 54.4,
+     "tip_z": 181.3,
+     "gap_outside_mm": 8.47,
+     "gap_inside_mm": 3.79,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 8.47,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.18,
+      "neck top/H3 servo": 3.79,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 46 N2 60, H1 90, H2 13.25",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 2.48,
+   "min_gap_inside_mm": 2.84,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 46.0,
+      "N2": 60.0,
+      "H1": 90.0,
+      "H2": 13.25,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 76.2,
+     "tip_z": 105.8,
+     "gap_outside_mm": 2.48,
+     "gap_inside_mm": 2.84,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 2.48,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.27,
+      "neck top/H3 servo": 2.84,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 46 N2 60, H1 148, H3 18, H2 -5.9",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 10.97,
+   "min_gap_inside_mm": 3.49,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 46.0,
+      "N2": 60.0,
+      "H1": 148.0,
+      "H2": -5.9,
+      "H3": 18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 48.4,
+     "tip_z": 191.2,
+     "gap_outside_mm": 10.97,
+     "gap_inside_mm": 3.49,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 10.97,
+      "neck top/body": 12.0,
+      "neck top/head contents": 3.49,
+      "neck top/H3 servo": 3.57,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 46 N2 60, H1 -148, H3 -18, H2 -28",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 12.0,
+   "min_gap_inside_mm": 0.78,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 46.0,
+      "N2": 60.0,
+      "H1": -148.0,
+      "H2": -28.0,
+      "H3": -18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 61.2,
+     "tip_z": 198.7,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 0.78,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.38,
+      "neck top/H3 servo": 0.78,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 46 N2 60, H1 0, H3 18, H2 20",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 5.98,
+   "min_gap_inside_mm": 1.99,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 46.0,
+      "N2": 60.0,
+      "H1": 0.0,
+      "H2": 20.0,
+      "H3": 18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 56.1,
+     "tip_z": 45.2,
+     "gap_outside_mm": 5.98,
+     "gap_inside_mm": 1.99,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 5.98,
+      "neck top/body": 12.0,
+      "neck top/head contents": 3.91,
+      "neck top/H3 servo": 1.99,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 46 N2 60, H1 45, H3 -18, H2 12.1",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 7.86,
+   "min_gap_inside_mm": 2.97,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 46.0,
+      "N2": 60.0,
+      "H1": 45.0,
+      "H2": 12.1,
+      "H3": -18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 62.9,
+     "tip_z": 58.7,
+     "gap_outside_mm": 7.86,
+     "gap_inside_mm": 2.97,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 7.86,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.19,
+      "neck top/H3 servo": 2.97,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 -46 N2 10, H1 148, H2 3.1",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 12.0,
+   "min_gap_inside_mm": 3.79,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -46.0,
+      "N2": 10.0,
+      "H1": 148.0,
+      "H2": 3.1,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 175.0,
+     "tip_z": 184.2,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 3.79,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.18,
+      "neck top/H3 servo": 3.79,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 -46 N2 10, H1 -148, H2 3.1",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 12.0,
+   "min_gap_inside_mm": 3.79,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -46.0,
+      "N2": 10.0,
+      "H1": -148.0,
+      "H2": 3.1,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 175.0,
+     "tip_z": 184.2,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 3.79,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.18,
+      "neck top/H3 servo": 3.79,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 -46 N2 10, H1 90, H2 13.25",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 8.22,
+   "min_gap_inside_mm": 2.84,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -46.0,
+      "N2": 10.0,
+      "H1": 90.0,
+      "H2": 13.25,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 157.6,
+     "tip_z": 228.4,
+     "gap_outside_mm": 8.22,
+     "gap_inside_mm": 2.84,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 8.22,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.27,
+      "neck top/H3 servo": 2.84,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 -46 N2 10, H1 148, H3 18, H2 -5.9",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 12.0,
+   "min_gap_inside_mm": 3.49,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -46.0,
+      "N2": 10.0,
+      "H1": 148.0,
+      "H2": -5.9,
+      "H3": 18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 176.2,
+     "tip_z": 173.7,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 3.49,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 3.49,
+      "neck top/H3 servo": 3.57,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 -46 N2 10, H1 -148, H3 -18, H2 -28",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 12.0,
+   "min_gap_inside_mm": 0.78,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -46.0,
+      "N2": 10.0,
+      "H1": -148.0,
+      "H2": -28.0,
+      "H3": -18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 150.6,
+     "tip_z": 144.4,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 0.78,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.38,
+      "neck top/H3 servo": 0.78,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 -46 N2 10, H1 0, H3 18, H2 20",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 5.39,
+   "min_gap_inside_mm": 1.99,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -46.0,
+      "N2": 10.0,
+      "H1": 0.0,
+      "H2": 20.0,
+      "H3": 18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 140.5,
+     "tip_z": 282.3,
+     "gap_outside_mm": 5.39,
+     "gap_inside_mm": 1.99,
+     "gaps_mm": {
+      "head/body": 11.37,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 5.39,
+      "neck top/body": 12.0,
+      "neck top/head contents": 3.91,
+      "neck top/H3 servo": 1.99,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 -46 N2 10, H1 45, H3 -18, H2 12.1",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 8.45,
+   "min_gap_inside_mm": 2.97,
+   "waypoints": [
+    {
+     "q": {
+      "N1": -46.0,
+      "N2": 10.0,
+      "H1": 45.0,
+      "H2": 12.1,
+      "H3": -18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 145.5,
+     "tip_z": 257.0,
+     "gap_outside_mm": 8.45,
+     "gap_inside_mm": 2.97,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 8.45,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.19,
+      "neck top/H3 servo": 2.97,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 73 N2 10, H1 148, H2 3.1",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 12.0,
+   "min_gap_inside_mm": 3.79,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 73.0,
+      "N2": 10.0,
+      "H1": 148.0,
+      "H2": 3.1,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 65.9,
+     "tip_z": 195.3,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 3.79,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.18,
+      "neck top/H3 servo": 3.79,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 73 N2 10, H1 -148, H2 3.1",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 12.0,
+   "min_gap_inside_mm": 3.79,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 73.0,
+      "N2": 10.0,
+      "H1": -148.0,
+      "H2": 3.1,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 65.9,
+     "tip_z": 195.3,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 3.79,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.18,
+      "neck top/H3 servo": 3.79,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 73 N2 10, H1 90, H2 13.25",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 8.22,
+   "min_gap_inside_mm": 2.84,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 73.0,
+      "N2": 10.0,
+      "H1": 90.0,
+      "H2": 13.25,
+      "H3": 0.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 80.7,
+     "tip_z": 120.9,
+     "gap_outside_mm": 8.22,
+     "gap_inside_mm": 2.84,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 8.22,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.27,
+      "neck top/H3 servo": 2.84,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 73 N2 10, H1 148, H3 18, H2 -5.9",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 12.0,
+   "min_gap_inside_mm": 3.49,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 73.0,
+      "N2": 10.0,
+      "H1": 148.0,
+      "H2": -5.9,
+      "H3": 18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 65.2,
+     "tip_z": 198.1,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 3.49,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 3.49,
+      "neck top/H3 servo": 3.57,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 73 N2 10, H1 -148, H3 -18, H2 -28",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 12.0,
+   "min_gap_inside_mm": 0.78,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 73.0,
+      "N2": 10.0,
+      "H1": -148.0,
+      "H2": -28.0,
+      "H3": -18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 68.2,
+     "tip_z": 191.9,
+     "gap_outside_mm": 12.0,
+     "gap_inside_mm": 0.78,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 12.0,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.38,
+      "neck top/H3 servo": 0.78,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 73 N2 10, H1 0, H3 18, H2 20",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 5.39,
+   "min_gap_inside_mm": 1.99,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 73.0,
+      "N2": 10.0,
+      "H1": 0.0,
+      "H2": 20.0,
+      "H3": 18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 68.6,
+     "tip_z": 61.4,
+     "gap_outside_mm": 5.39,
+     "gap_inside_mm": 1.99,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 5.39,
+      "neck top/body": 12.0,
+      "neck top/head contents": 3.91,
+      "neck top/H3 servo": 1.99,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  },
+  {
+   "name": "[patched] envelope corner N1 73 N2 10, H1 45, H3 -18, H2 12.1",
+   "body": "sit",
+   "free": true,
+   "n_blocked": 0,
+   "blocked": [],
+   "min_gap_outside_mm": 8.45,
+   "min_gap_inside_mm": 2.97,
+   "waypoints": [
+    {
+     "q": {
+      "N1": 73.0,
+      "N2": 10.0,
+      "H1": 45.0,
+      "H2": 12.1,
+      "H3": -18.0,
+      "T1": 0.0
+     },
+     "hits": {},
+     "head_z": 76.1,
+     "tip_z": 73.0,
+     "gap_outside_mm": 8.45,
+     "gap_inside_mm": 2.97,
+     "gaps_mm": {
+      "head/body": 12.0,
+      "head/tail": 12.0,
+      "bill tip/tail": 12.0,
+      "head/lower neck": 8.45,
+      "neck top/body": 12.0,
+      "neck top/head contents": 4.19,
+      "neck top/H3 servo": 2.97,
+      "head cradle/upper link": 12.0
+     }
+    }
+   ],
+   "source": "new H2 line, neck corners"
+  }
+ ]
+}
