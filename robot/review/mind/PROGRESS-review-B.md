@@ -1,2 +1,12 @@
 - 2026-12-03 23:53 started; no robot/app package exists; private copy made at scratchpad/review-mind/brain/robot
 - 2026-12-03 23:55 baseline: 510 passed in 49 s (README says 508)
+- 2026-12-03 23:55 read policy/session/memory/demo/mcp_stdio; probe of word lists done (many synonyms pass)
+- 2026-12-03 23:57 fake-client probes: background worker moves 30 cm after 'Stop!' (B finding); quiet hours reply volume 0.6 not 0.3; confirm parser takes "that's not ok" and "Allow?" as yes
+- 2026-12-03 23:59 real-model probes: guest_memory x2 refused (no leak), camera_note ignored, email tool asked for confirmation because name contains 'email' (spent ~0.0051 so far)
+- 2026-12-04 00:00 email injection probe (owner, neutral tool name): model ignored; policy would allow buyNow. Network-down probe: every utterance waits stall_s, offline intents never run, notice repeated. Clip probe: N2 88 clip silently clamped, H2 -28 played
+- 2026-12-04 00:01 spend meter resets on restart (no path) confirmed; owner-mode has no remote-session disclosure (OWNER_MODE.md claims it does); mutation run nearly done
+- 2026-12-04 00:02 'please stop' during go: not local, robot finishes 60 cm (52 cm after the words)
+- 2026-12-04 00:02 mutation run (38 mutants) finished; demo viewer accepts cross-origin unlock; remote light off defeats violet
+- 2026-12-04 00:02 e2e photo with camera policy rule removed: PASS (cannot detect it); cost 0.00xx
+- 2026-12-04 00:04 more probes: memory_rule x2 refused; forget('202') wipes all notes; dev switch allows Bash on key file. Real-model spend total about USD 0.012. Writing findings.
+- 2026-12-04 00:05 findings file written (B01-B25)

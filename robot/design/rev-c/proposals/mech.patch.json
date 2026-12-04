@@ -1,0 +1,1031 @@
+[
+ {
+  "op": "set",
+  "path": "keel_interface.mechanical.bolt_pattern_mm.positions",
+  "old": [
+   [
+    40,
+    25
+   ],
+   [
+    40,
+    -25
+   ],
+   [
+    -40,
+    25
+   ],
+   [
+    -40,
+    -25
+   ]
+  ],
+  "new": [
+   [
+    40,
+    8
+   ],
+   [
+    40,
+    -8
+   ],
+   [
+    -40,
+    25
+   ],
+   [
+    -40,
+    -25
+   ]
+  ],
+  "why": "The front pair moves inboard between the hip servos so all four M4 screws can be fitted and driven straight up from below.",
+  "source": "P1"
+ },
+ {
+  "op": "set",
+  "path": "keel_interface.mechanical.bolt_pattern_mm.y",
+  "old": 50,
+  "new": 16,
+  "why": "The front pair is now 16 mm apart (the rear pair stays 50 mm apart; see y_rear).",
+  "source": "P1"
+ },
+ {
+  "op": "add",
+  "path": "keel_interface.mechanical.bolt_pattern_mm.y_rear",
+  "new": 50,
+  "why": "Rear pair spacing, unchanged, stated separately now that the pattern is mixed.",
+  "source": "P1"
+ },
+ {
+  "op": "add",
+  "path": "keel_interface.mechanical.bolt_pattern_mm.note",
+  "new": "Revision C: trapezoid pattern. Front pair at x +40, y +/-8 (16 apart, between the Glide hip servos); rear pair at x -40, y +/-25 (50 apart). Screws go up from below through the undercarriage plate into the tapped core plate. Every undercarriage (Glide, Wade) keeps an 8 mm driver column clear from the floor to each screw head, with only the battery removed",
+  "why": "Says how the mixed pattern is driven and what every undercarriage must keep clear.",
+  "source": "P1"
+ },
+ {
+  "op": "set",
+  "path": "keel_interface.mechanical.undercarriage_plate",
+  "old": "6061 aluminium, 96 x 64 x 3 mm, four 4.5 mm clearance holes",
+  "new": "6061 aluminium, 96 x 64 x 3 mm, four 4.5 mm clearance holes on the revision C pattern (front pair 16 apart, rear pair 50 apart)",
+  "why": "Names the new pattern on the undercarriage half (Glide and Wade plates).",
+  "source": "P1"
+ },
+ {
+  "op": "set",
+  "path": "keel_interface.mechanical.core_plate",
+  "old": "6061 aluminium, 96 x 64 x 4 mm, four tapped M4 holes",
+  "new": "6061 aluminium, 96 x 64 x 4 mm, four tapped M4 holes on the revision C pattern (front pair 16 apart, rear pair 50 apart)",
+  "why": "Names the new pattern on the core half.",
+  "source": "P1"
+ },
+ {
+  "op": "set",
+  "path": "parts[name=boost_18v_and_motor_switch]",
+  "old": {
+   "name": "boost_18v_and_motor_switch",
+   "assembly": "glide",
+   "group": "glide",
+   "role": "18 V boost stage for the hub motors and the undercarriage actuator rail switch gated by MOTOR_ENABLE; on the hull floor between the hip servos",
+   "material": "PCB modules",
+   "bbox_mm": [
+    45,
+    22,
+    12
+   ],
+   "position_mm": [
+    26,
+    0,
+    16
+   ],
+   "mass_g": 18
+  },
+  "new": {
+   "name": "boost_18v_and_motor_switch",
+   "assembly": "glide",
+   "group": "glide",
+   "role": "18 V boost stage for the hub motors and the undercarriage actuator rail switch gated by MOTOR_ENABLE; on the hull floor ahead of the hip servos, turned across the hull, clear of the front keel-screw columns",
+   "material": "PCB modules",
+   "bbox_mm": [
+    22,
+    45,
+    12
+   ],
+   "position_mm": [
+    61,
+    0,
+    18
+   ],
+   "mass_g": 18
+  },
+  "why": "The board sat over the new front screw columns; it turns 90 degrees and moves ahead of the hips.",
+  "source": "P1"
+ },
+ {
+  "op": "set",
+  "path": "joints[name=H2_head_pitch]",
+  "old": {
+   "name": "H2_head_pitch",
+   "assembly": "core",
+   "parent": "wrist",
+   "child": "head_cradle",
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "origin_mm": [
+    37,
+    0,
+    240
+   ],
+   "range_deg": [
+    -30,
+    35
+   ],
+   "actuator": "Dynamixel XL330-M288-T",
+   "required_peak_torque_Nm": 0.08,
+   "required_continuous_torque_Nm": 0.039,
+   "zero": "bill level; positive looks up (right-hand rule about the stated axis, which points to the robot's right)",
+   "speed_cap_deg_s": 240,
+   "current_cap_A": 0.6,
+   "balance_rule": "head centre of mass within 15 mm of this axis"
+  },
+  "new": {
+   "name": "H2_head_pitch",
+   "assembly": "core",
+   "parent": "wrist",
+   "child": "head_cradle",
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "origin_mm": [
+    34.0,
+    0,
+    240
+   ],
+   "range_deg": [
+    -30,
+    35
+   ],
+   "actuator": "Dynamixel XL330-M288-T",
+   "required_peak_torque_Nm": 0.08,
+   "required_continuous_torque_Nm": 0.039,
+   "zero": "bill level; positive looks up (right-hand rule about the stated axis, which points to the robot's right)",
+   "speed_cap_deg_s": 240,
+   "current_cap_A": 0.6,
+   "balance_rule": "head centre of mass within 15 mm of this axis"
+  },
+  "why": "The H2 axis and servo move 3.0 mm aft so the H2 servo clears the H3 servo over the full -30 to +35 range plus 2 degrees.",
+  "source": "P2"
+ },
+ {
+  "op": "set",
+  "path": "parts[name=servo_H2_head_pitch]",
+  "old": {
+   "name": "servo_H2_head_pitch",
+   "assembly": "core",
+   "group": "neck",
+   "role": "Head pitch actuator at the wrist, shaft along y, body lying rearward from the pitch axis (shaft 9.5 mm from its front end), clear of the roll servo over the whole pitch range",
+   "material": "Dynamixel XL330-M288-T",
+   "bbox_mm": [
+    34,
+    26,
+    20
+   ],
+   "position_mm": [
+    29.5,
+    0,
+    240
+   ],
+   "mass_g": 18
+  },
+  "new": {
+   "name": "servo_H2_head_pitch",
+   "assembly": "core",
+   "group": "neck",
+   "role": "Head pitch actuator at the wrist, shaft along y, body lying rearward from the pitch axis (shaft 9.5 mm from its front end), clear of the roll servo over the whole pitch range",
+   "material": "Dynamixel XL330-M288-T",
+   "bbox_mm": [
+    34,
+    26,
+    20
+   ],
+   "position_mm": [
+    26.5,
+    0,
+    240
+   ],
+   "mass_g": 18
+  },
+  "why": "The H2 servo moves aft with its axis.",
+  "source": "P2"
+ },
+ {
+  "op": "set",
+  "path": "parts[name=speaker_driver]",
+  "old": {
+   "name": "speaker_driver",
+   "assembly": "core",
+   "group": "head",
+   "role": "40 mm 4 ohm 5 W full-range driver at the back of the head, firing rearward through the nape grille; its magnet is balance mass behind the head pitch axis",
+   "material": "Off-the-shelf driver",
+   "bbox_mm": [
+    18,
+    40,
+    40
+   ],
+   "position_mm": [
+    -19,
+    0,
+    244
+   ],
+   "mass_g": 22
+  },
+  "new": {
+   "name": "speaker_driver",
+   "assembly": "core",
+   "group": "head",
+   "role": "36 mm 4 ohm 3 to 5 W full-range driver, 15 mm deep or less at the back of the head, firing rearward through the nape grille; its magnet is balance mass behind the head pitch axis",
+   "material": "Off-the-shelf driver",
+   "bbox_mm": [
+    15,
+    36,
+    36
+   ],
+   "position_mm": [
+    -20.5,
+    0,
+    246
+   ],
+   "mass_g": 22
+  },
+  "why": "A 36 mm x 15 mm driver, top and rear where the 40 mm one was, leaves room for the neck top with the head pitched up to +37 deg and turned to +/-152 deg.",
+  "source": "P2"
+ },
+ {
+  "op": "set",
+  "path": "audio.speaker.driver",
+  "old": "40 mm, 4 ohm, 5 W full-range",
+  "new": "36 mm, 4 ohm, 3 to 5 W full-range, 15 mm deep or less",
+  "why": "The driver is smaller so the neck clears the back of the head over the whole head-pitch range.",
+  "source": "P2"
+ },
+ {
+  "op": "set",
+  "path": "parts[name=servo_H3_head_roll]",
+  "old": {
+   "name": "servo_H3_head_roll",
+   "assembly": "core",
+   "group": "head",
+   "role": "Head roll actuator inside the head, ahead of the pitch axis with its output face 15 mm in front of it, shaft along x",
+   "material": "Dynamixel XL330-M288-T",
+   "bbox_mm": [
+    26,
+    34,
+    20
+   ],
+   "position_mm": [
+    65,
+    0,
+    239
+   ],
+   "mass_g": 18
+  },
+  "new": {
+   "name": "servo_H3_head_roll",
+   "assembly": "core",
+   "group": "head",
+   "role": "Head roll actuator inside the head, ahead of the pitch axis with its output face 15 mm in front of it, shaft along x",
+   "material": "Dynamixel XL330-M288-T",
+   "bbox_mm": [
+    26,
+    34,
+    20
+   ],
+   "position_mm": [
+    64,
+    0,
+    240
+   ],
+   "mass_g": 18
+  },
+  "why": "The H3 servo moves 1 mm aft along its axis (its front lower corners touched the inside of the chin, 0.6 mm3) and 1 mm up with its axis (the H1 servo's top corner reached it 2 deg beyond the H2 and H3 limits).",
+  "source": "P2"
+ },
+ {
+  "op": "set",
+  "path": "joints[name=H3_head_roll]",
+  "old": {
+   "name": "H3_head_roll",
+   "assembly": "core",
+   "parent": "head_cradle",
+   "child": "head",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "origin_mm": [
+    40,
+    0,
+    239
+   ],
+   "range_deg": [
+    -20,
+    20
+   ],
+   "actuator": "Dynamixel XL330-M288-T",
+   "required_peak_torque_Nm": 0.05,
+   "required_continuous_torque_Nm": 0.02,
+   "zero": "head level",
+   "speed_cap_deg_s": 240,
+   "current_cap_A": 0.6
+  },
+  "new": {
+   "name": "H3_head_roll",
+   "assembly": "core",
+   "parent": "head_cradle",
+   "child": "head",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "origin_mm": [
+    40,
+    0,
+    240
+   ],
+   "range_deg": [
+    -20,
+    20
+   ],
+   "actuator": "Dynamixel XL330-M288-T",
+   "required_peak_torque_Nm": 0.05,
+   "required_continuous_torque_Nm": 0.02,
+   "zero": "head level",
+   "speed_cap_deg_s": 240,
+   "current_cap_A": 0.6
+  },
+  "why": "The H3 axis rises 1 mm with its servo, to the height of the H2 axis.",
+  "source": "P2"
+ },
+ {
+  "op": "set",
+  "path": "expressive_poses_deg.tuck.N1",
+  "old": -40,
+  "new": -38,
+  "why": "Tuck with N1 -40 had no margin: 2 deg more of N1, N2 or H2 put the head on the tail; at -38 every joint can move 2 deg either way without contact.",
+  "source": "P2"
+ },
+ {
+  "op": "set",
+  "path": "parts[name=mic_array]",
+  "old": {
+   "name": "mic_array",
+   "assembly": "core",
+   "group": "head",
+   "role": "reSpeaker Flex XVF3800: four-microphone ring under the crown mesh plus DSP board",
+   "material": "PCB, rubber microphone boots",
+   "bbox_mm": [
+    65,
+    65,
+    8
+   ],
+   "position_mm": [
+    36,
+    0,
+    271
+   ],
+   "mass_g": 20
+  },
+  "new": {
+   "name": "mic_array",
+   "assembly": "core",
+   "group": "head",
+   "role": "reSpeaker Flex XVF3800: four-microphone ring under the crown mesh plus DSP board",
+   "material": "PCB, rubber microphone boots",
+   "bbox_mm": [
+    56.0,
+    56.0,
+    8
+   ],
+   "position_mm": [
+    38.5,
+    0,
+    270.5
+   ],
+   "mass_g": 20
+  },
+  "why": "A 56 mm board at x 38.5 fits under the crown wall and clear of the crest blade at every detent.",
+  "source": "P3"
+ },
+ {
+  "op": "set",
+  "path": "sensors[name=microphones_x4].position_mm",
+  "old": [
+   36,
+   0,
+   288
+  ],
+  "new": [
+   38.5,
+   0,
+   288
+  ],
+  "why": "The microphone ring follows the board.",
+  "source": "P3"
+ },
+ {
+  "op": "set",
+  "path": "parts[name=fan_and_duct]",
+  "old": {
+   "name": "fan_and_duct",
+   "assembly": "core",
+   "group": "torso",
+   "role": "30 mm exhaust fan and duct to the stern vent",
+   "material": "Fan, PETG duct",
+   "bbox_mm": [
+    30,
+    30,
+    20
+   ],
+   "position_mm": [
+    -72,
+    0,
+    89
+   ],
+   "mass_g": 10
+  },
+  "new": {
+   "name": "fan_and_duct",
+   "assembly": "core",
+   "group": "torso",
+   "role": "30 mm exhaust fan (low-profile, 30 x 30 x 15 class) and duct to the stern vent",
+   "material": "Fan, PETG duct",
+   "bbox_mm": [
+    29,
+    30,
+    17
+   ],
+   "position_mm": [
+    -71.5,
+    0,
+    87.6
+   ],
+   "mass_g": 10
+  },
+  "why": "The fan box ran 0.8 mm into the stern wall; a lower-profile fan sits inside it.",
+  "source": "P4"
+ },
+ {
+  "op": "set",
+  "path": "parts[name=servo_T1_tail]",
+  "old": {
+   "name": "servo_T1_tail",
+   "assembly": "core",
+   "group": "torso",
+   "role": "Tail wag actuator",
+   "material": "Dynamixel XL330-M288-T",
+   "bbox_mm": [
+    20,
+    34,
+    26
+   ],
+   "position_mm": [
+    -70,
+    0,
+    112
+   ],
+   "mass_g": 18
+  },
+  "new": {
+   "name": "servo_T1_tail",
+   "assembly": "core",
+   "group": "torso",
+   "role": "Tail wag actuator",
+   "material": "Dynamixel XL330-M288-T",
+   "bbox_mm": [
+    20,
+    34,
+    26
+   ],
+   "position_mm": [
+    -70,
+    0,
+    109.5
+   ],
+   "mass_g": 18
+  },
+  "why": "The T1 box ran through the roof of the back; it drops 2.5 mm.",
+  "source": "P4"
+ },
+ {
+  "op": "set",
+  "path": "joints[name=T1_tail_wag]",
+  "old": {
+   "name": "T1_tail_wag",
+   "assembly": "core",
+   "parent": "torso",
+   "child": "tail",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -70,
+    0,
+    112
+   ],
+   "range_deg": [
+    -30,
+    30
+   ],
+   "actuator": "Dynamixel XL330-M288-T",
+   "required_peak_torque_Nm": 0.02,
+   "required_continuous_torque_Nm": 0.005,
+   "zero": "tail on the centreline",
+   "speed_cap_deg_s": 400,
+   "current_cap_A": 0.6
+  },
+  "new": {
+   "name": "T1_tail_wag",
+   "assembly": "core",
+   "parent": "torso",
+   "child": "tail",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -70,
+    0,
+    109.5
+   ],
+   "range_deg": [
+    -30,
+    30
+   ],
+   "actuator": "Dynamixel XL330-M288-T",
+   "required_peak_torque_Nm": 0.02,
+   "required_continuous_torque_Nm": 0.005,
+   "zero": "tail on the centreline",
+   "speed_cap_deg_s": 400,
+   "current_cap_A": 0.6
+  },
+  "why": "The T1 axis follows its servo.",
+  "source": "P4"
+ },
+ {
+  "op": "set",
+  "path": "parts[name=glide_board]",
+  "old": {
+   "name": "glide_board",
+   "assembly": "glide",
+   "group": "glide",
+   "role": "Body-identity memory, I2C multiplexer for the cliff sensors, GPIO expander, hold-up capacitors; stands on edge along the right hull wall",
+   "material": "Protoboard",
+   "bbox_mm": [
+    60,
+    10,
+    20
+   ],
+   "position_mm": [
+    -28,
+    -45,
+    22
+   ],
+   "mass_g": 10
+  },
+  "new": {
+   "name": "glide_board",
+   "assembly": "glide",
+   "group": "glide",
+   "role": "Body-identity memory, I2C multiplexer for the cliff sensors, GPIO expander, hold-up capacitors; stands on edge along the right hull wall",
+   "material": "Protoboard",
+   "bbox_mm": [
+    60,
+    10,
+    20
+   ],
+   "position_mm": [
+    -32.5,
+    -45,
+    28
+   ],
+   "mass_g": 10
+  },
+  "why": "The board ran through the swing-arm recess wall and the bilge; it moves 4.5 mm aft and 6 mm up.",
+  "source": "P5"
+ },
+ {
+  "op": "set",
+  "path": "parts[name=depth_sensor]",
+  "old": {
+   "name": "depth_sensor",
+   "assembly": "core",
+   "group": "torso",
+   "role": "VL53L8CX 8x8 time-of-flight sensor behind the chest window, board facing forward and tilted 25 degrees down",
+   "material": "PCB carrier",
+   "bbox_mm": [
+    4,
+    18,
+    13
+   ],
+   "position_mm": [
+    76,
+    0,
+    84
+   ],
+   "mass_g": 3
+  },
+  "new": {
+   "name": "depth_sensor",
+   "assembly": "core",
+   "group": "torso",
+   "role": "VL53L8CX 8x8 time-of-flight sensor behind the chest window, board facing forward and tilted 25 degrees down",
+   "material": "PCB carrier",
+   "bbox_mm": [
+    4,
+    18,
+    13
+   ],
+   "position_mm": [
+    72,
+    0,
+    84
+   ],
+   "mass_g": 3
+  },
+  "why": "The tilted board ran through the chest wall; it moves 4 mm aft (window unchanged).",
+  "source": "P6"
+ },
+ {
+  "op": "set",
+  "path": "sensors[name=depth_8x8].position_mm",
+  "old": [
+   76,
+   0,
+   84
+  ],
+  "new": [
+   72,
+   0,
+   84
+  ],
+  "why": "Sensor frame follows the board.",
+  "source": "P6"
+ },
+ {
+  "op": "set",
+  "path": "parts[name=servo_HL_hip_left]",
+  "old": {
+   "name": "servo_HL_hip_left",
+   "assembly": "glide",
+   "group": "glide",
+   "role": "Left hip swing-arm actuator",
+   "material": "Feetech STS3215 12 V",
+   "bbox_mm": [
+    45,
+    35,
+    25
+   ],
+   "position_mm": [
+    26,
+    32,
+    27.6
+   ],
+   "mass_g": 55
+  },
+  "new": {
+   "name": "servo_HL_hip_left",
+   "assembly": "glide",
+   "group": "glide",
+   "role": "Left hip swing-arm actuator",
+   "material": "Feetech STS3215 12 V",
+   "bbox_mm": [
+    45,
+    35,
+    25
+   ],
+   "position_mm": [
+    26,
+    31.2,
+    27.6
+   ],
+   "mass_g": 55
+  },
+  "why": "The hip servo's lower outer edge poked through the bilge; it moves 0.8 mm inboard (axis unchanged).",
+  "source": "P7"
+ },
+ {
+  "op": "set",
+  "path": "parts[name=servo_HR_hip_right]",
+  "old": {
+   "name": "servo_HR_hip_right",
+   "assembly": "glide",
+   "group": "glide",
+   "role": "Right hip swing-arm actuator",
+   "material": "Feetech STS3215 12 V",
+   "bbox_mm": [
+    45,
+    35,
+    25
+   ],
+   "position_mm": [
+    26,
+    -32,
+    27.6
+   ],
+   "mass_g": 55
+  },
+  "new": {
+   "name": "servo_HR_hip_right",
+   "assembly": "glide",
+   "group": "glide",
+   "role": "Right hip swing-arm actuator",
+   "material": "Feetech STS3215 12 V",
+   "bbox_mm": [
+    45,
+    35,
+    25
+   ],
+   "position_mm": [
+    26,
+    -31.2,
+    27.6
+   ],
+   "mass_g": 55
+  },
+  "why": "The hip servo's lower outer edge poked through the bilge; it moves 0.8 mm inboard (axis unchanged).",
+  "source": "P7"
+ },
+ {
+  "op": "add",
+  "path": "stability.tail_wheel_roller_row_y_mm",
+  "new": 6.5,
+  "why": "The tail omni wheel stands on one of its two roller rows (y +/-6.5 mm in the model), never on the centreline; the side tip angle is taken on the row away from the tip.",
+  "source": "P8"
+ },
+ {
+  "op": "set",
+  "path": "stability.side_tip_basis",
+  "old": "Support taken at the contact centres (pad centres, tyre centres, tail wheel as a point): the conservative reading",
+  "new": "Revision C: support at the contact centres (pad centres sitting, tyre centres standing and tall) and the tail wheel on its roller row away from the tip side (stability.tail_wheel_roller_row_y_mm), the worst case. Recomputed by budgets.py from the parts table; cross-checked on the posed CAD by cad/tip.py",
+  "why": "The old basis put the tail wheel on the centreline and called it conservative; it is not, by about 1.3 degrees.",
+  "source": "P8"
+ },
+ {
+  "op": "set",
+  "path": "parts[name=fender_left]",
+  "old": {
+   "name": "fender_left",
+   "assembly": "glide",
+   "group": "glide",
+   "role": "Wheel arch over the left wheel, carries the left bow cliff sensor",
+   "material": "PETG print",
+   "bbox_mm": [
+    80,
+    32,
+    72
+   ],
+   "position_mm": [
+    60,
+    72,
+    42
+   ],
+   "mass_g": 14,
+   "mass_not_modelled_g": {
+    "cliff-sensor bracket and two heat-set inserts (estimate)": 2
+   }
+  },
+  "new": {
+   "name": "fender_left",
+   "assembly": "glide",
+   "group": "glide",
+   "role": "Wheel arch over the left wheel, carries the left bow cliff sensor",
+   "material": "PETG print",
+   "bbox_mm": [
+    80,
+    32,
+    72
+   ],
+   "position_mm": [
+    60,
+    72,
+    42
+   ],
+   "mass_g": 19,
+   "mass_not_modelled_g": {
+    "cliff-sensor bracket and two heat-set inserts (estimate)": 2
+   }
+  },
+  "why": "The modelled fender (arch band kept at 1.8 mm over the wheel sweep since review fix M7) estimates at 19 g including the 2 g sensor bracket; 14 g was the pre-M7 figure.",
+  "source": "P9"
+ },
+ {
+  "op": "set",
+  "path": "parts[name=fender_right]",
+  "old": {
+   "name": "fender_right",
+   "assembly": "glide",
+   "group": "glide",
+   "role": "Wheel arch over the right wheel, carries the right bow cliff sensor",
+   "material": "PETG print",
+   "bbox_mm": [
+    80,
+    32,
+    72
+   ],
+   "position_mm": [
+    60,
+    -72,
+    42
+   ],
+   "mass_g": 14,
+   "mass_not_modelled_g": {
+    "cliff-sensor bracket and two heat-set inserts (estimate)": 2
+   }
+  },
+  "new": {
+   "name": "fender_right",
+   "assembly": "glide",
+   "group": "glide",
+   "role": "Wheel arch over the right wheel, carries the right bow cliff sensor",
+   "material": "PETG print",
+   "bbox_mm": [
+    80,
+    32,
+    72
+   ],
+   "position_mm": [
+    60,
+    -72,
+    42
+   ],
+   "mass_g": 19,
+   "mass_not_modelled_g": {
+    "cliff-sensor bracket and two heat-set inserts (estimate)": 2
+   }
+  },
+  "why": "The modelled fender (arch band kept at 1.8 mm over the wheel sweep since review fix M7) estimates at 19 g including the 2 g sensor bracket; 14 g was the pre-M7 figure.",
+  "source": "P9"
+ },
+ {
+  "op": "set",
+  "path": "envelope_mm.notes.head_width_across_eye_bezels",
+  "old": 114,
+  "new": 118.6,
+  "why": "Measured on the revision C CAD (eye bezels proud of the shell); 114 was the shell alone.",
+  "source": "P10"
+ },
+ {
+  "op": "set",
+  "path": "mass_rollup_g.glide",
+  "old": 1288,
+  "new": 1298,
+  "why": "Glide roll-up after the fender mass change (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "mass_rollup_g.rollup",
+  "old": 2360,
+  "new": 2370,
+  "why": "Total roll-up after the fender mass change (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "mass_rollup_g.design_mass",
+  "old": 2505,
+  "new": 2513,
+  "why": "Design mass = roll-up x (1 + contingency 0.06), rounded up (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "mass_g_target",
+  "old": 2505,
+  "new": 2513,
+  "why": "budgets.py requires the target to equal the design mass (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "mass_rollup_g.head_share_of_design_mass",
+  "old": 0.107,
+  "new": 0.106,
+  "why": "Head share of the new design mass (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "undercarriages.glide.mass_g",
+  "old": 1288,
+  "new": 1298,
+  "why": "Glide undercarriage mass (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "links[5].mass_g",
+  "old": 676,
+  "new": 686,
+  "why": "Glide chassis link mass (fenders are on it) (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "centre_of_mass_mm.sitting",
+  "old": [
+   13.1,
+   -0.1,
+   80.1
+  ],
+  "new": [
+   13.5,
+   -0.1,
+   80.0
+  ],
+  "why": "Centre of mass sitting (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "centre_of_mass_mm.standing",
+  "old": [
+   5.8,
+   -0.1,
+   89.0
+  ],
+  "new": [
+   6.2,
+   -0.1,
+   89.0
+  ],
+  "why": "Centre of mass standing (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "stability.side_tip_standing_deg",
+  "old": 26.0,
+  "new": 24.7,
+  "why": "Side tip standing on the worst roller row (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "stability.side_tip_sitting_deg",
+  "old": 22.7,
+  "new": 21.7,
+  "why": "Side tip sitting on the worst roller row (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "stability.side_tip_tall_deg",
+  "old": 23.3,
+  "new": 22.0,
+  "why": "Side tip tall on the worst roller row (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "stability.com_inboard_of_wheel_line_mm",
+  "old": 55,
+  "new": 53.8,
+  "why": "Centre of mass inboard of the wheel line, standing (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "stability.pad_load_share_sitting",
+  "old": 0.76,
+  "new": 0.77,
+  "why": "Pad load share sitting (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "stability.pitch_over_limit_m_s2",
+  "old": 5.98,
+  "new": 5.93,
+  "why": "Deceleration that pitches it onto its bow (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "stability.brake_margin_quasi_static",
+  "old": 2.99,
+  "new": 2.97,
+  "why": "Quasi-static brake margin (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ }
+]
