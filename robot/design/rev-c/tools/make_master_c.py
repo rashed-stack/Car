@@ -22,6 +22,34 @@ DESIGN = os.path.normpath(os.path.join(HERE, "..", ".."))
 REVB_TOOLS = os.path.join(DESIGN, "rev-b", "tools")
 
 
+# Revision C (merge lane): revision B's generator reads three revision B figures that revision C's spec no longer has
+# (the dyn lane replaced those blocks). They are filled with sentinel numbers for step 1 only; the merge lane's edits
+# file replaces every paragraph that uses them, and main() refuses to write a file that still contains a sentinel.
+SHIM = {("stability", "edge_stop_margin_mm", "cliff_only_0.20_nominal"): 9991.1,
+        ("stability", "edge_stop_margin_mm", "depth_fault_at_0.35_worst"): 9992.2,
+        ("stability", "tail_swing_simulated_mm", "worst_at_90_deg_s_revision_A"): 9993.3}
+SENTINELS = ("9991.1", "9992.2", "9993.3")
+
+
+def shimmed(spec_path):
+    S = json.load(open(spec_path))
+    added = []
+    for keys, val in SHIM.items():
+        d = S
+        for k in keys[:-1]:
+            d = d[k]
+        if keys[-1] not in d:
+            d[keys[-1]] = val
+            added.append(".".join(keys))
+    if not added:
+        return spec_path, added
+    import tempfile
+    fd, tmp = tempfile.mkstemp(suffix=".json")
+    with os.fdopen(fd, "w") as f:
+        json.dump(S, f)
+    return tmp, added
+
+
 def step1(spec_path):
     src = open(os.path.join(REVB_TOOLS, "make_master.py"), encoding="utf-8").read()
     src = src.replace('SRC = os.path.join(REVB, "..", "MASTER_SPEC.md")', 'SRC = os.path.join(REVB, "..", "MASTER_SPEC.revA.md")')
@@ -83,7 +111,11 @@ def main(argv):
         return 0 if ok else 1
     spec_path, out = argv[0], argv[1]
     S = json.load(open(spec_path))
-    md = step3(step2(step1(spec_path), S), argv[2:])
+    gen_path, added = shimmed(spec_path)
+    md = step3(step2(step1(gen_path), S), argv[2:])
+    left = [x for x in SENTINELS if x in md]
+    if left:
+        raise SystemExit("sentinel figures left in the output (a paragraph that uses a revision B-only figure was not replaced): %s; shimmed: %s" % (left, added))
     open(out, "w", encoding="utf-8").write(md)
     print("wrote", out, len(md), "bytes")
     return 0

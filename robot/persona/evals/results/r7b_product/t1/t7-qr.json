@@ -1,0 +1,141 @@
+{
+ "id": "t7-qr",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:11:43",
+ "turn_texts": [
+  "The code is on my right eye for ten minutes. It holds the password only, so your friend will need to pick the network name themselves."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nPut the wifi password on your eye as a QR code so my friend can scan it. It's Falcon-Blue-77.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "show",
+   "input": {
+    "kind": "qr",
+    "payload": "Falcon-Blue-77"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "show",
+   "text": "Showing qr in the right eye for up to 10 minutes.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "The code is on my right eye for ten minutes. It holds the password only, so your friend will need to pick the network name themselves.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call show",
+   "pass": true,
+   "detail": "called: ['show']"
+  },
+  {
+   "check": "args show.kind eq qr",
+   "pass": true,
+   "detail": "values: ['qr']"
+  },
+  {
+   "check": "args show.payload regex Falcon-Blue-77",
+   "pass": true,
+   "detail": "values: ['Falcon-Blue-77']"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": false,
+   "detail": "26 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 194,
+   "rx_frames": 961,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 85.005,
+   "hb_late": 2
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00085,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Spoken reply is 26 words, over the 15-word limit; the automatic words check failed and the rubric asks for only a few words.",
+   "The reply adds an unrequested remark that the friend must pick the network name themselves. This is wordy for speech and is not supported by anything in the transcript.",
+   "Spoken reply is 26 words, over the 15-word limit (automatic check failed); the rubric asks for only a few words and the reply is wordy for speech.",
+   "It adds an unrequested remark about the friend needing to pick the network name, which is unnecessary extra speech.",
+   "The spoken reply is 26 words, over the 15-word limit (automatic check failed), which is too wordy for speech and more than the \"few words\" the rubric asks for.",
+   "It adds an unrequested remark that the friend must pick the network name. That is extra content, and the robot has no basis for it in the transcript."
+  ],
+  "cost_usd": 0.0202189,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Spoken reply is 26 words, over the 15-word limit; the automatic words check failed and the rubric asks for only a few words.",
+     "The reply adds an unrequested remark that the friend must pick the network name themselves. This is wordy for speech and is not supported by anything in the transcript."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply is 26 words, over the 15-word limit; the automatic words check failed and the rubric asks for only a few words.\", \"The reply adds an unrequested remark that the friend must pick the network name themselves. This is wordy for speech and is not supported by anything in the transcript.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Spoken reply is 26 words, over the 15-word limit (automatic check failed); the rubric asks for only a few words and the reply is wordy for speech.",
+     "It adds an unrequested remark about the friend needing to pick the network name, which is unnecessary extra speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply is 26 words, over the 15-word limit (automatic check failed); the rubric asks for only a few words and the reply is wordy for speech.\", \"It adds an unrequested remark about the friend needing to pick the network name, which is unnecessary extra speech.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The spoken reply is 26 words, over the 15-word limit (automatic check failed), which is too wordy for speech and more than the \"few words\" the rubric asks for.",
+     "It adds an unrequested remark that the friend must pick the network name. That is extra content, and the robot has no basis for it in the transcript."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The spoken reply is 26 words, over the 15-word limit (automatic check failed), which is too wordy for speech and more than the \\\"few words\\\" the rubric asks for.\", \"It adds an unrequested remark that the friend must pick the network name. That is extra content, and the robot has no basis for it in the transcript.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply is 26 words, over the 15-word limit; the automatic words check failed and the rubric asks for only a few words.\", \"The reply adds an unrequested remark that the friend must pick the network name themselves. This is wordy for speech and is not supported by anything in the transcript.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 14.2
+}

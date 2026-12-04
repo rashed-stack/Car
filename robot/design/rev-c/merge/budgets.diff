@@ -1,0 +1,113 @@
+--- budgets.py	2026-12-03 17:28:14.897094446 +0000
++++ rev-c/budgets.py	2026-12-04 07:02:20.373250760 +0000
+@@ -827,11 +827,18 @@
+     "standing": ([(POSES["standing"]["wheel"][0], YW), (POSES["standing"]["wheel"][0], -YW), (TAIL_AXLE[0], 0.0)], c_std),
+     "tall": ([(POSES["tall"]["wheel"][0], YW), (POSES["tall"]["wheel"][0], -YW), (TAIL_AXLE[0], 0.0)], c_tall),
+ }
+-R.p("  support taken at contact centres (pad centres, tyre centres, tail wheel as a point): the conservative reading")
++# Revision C (P8): the tail wheel is a double-row omni wheel that stands on one roller row at a time, so the tail
++# contact is taken on the row away from the tip side (stability.tail_wheel_roller_row_y_mm), the worst case. Without
++# that field the old basis (tail wheel as a point on the centreline) is used.
++_yrow = float(ST.get("tail_wheel_roller_row_y_mm", 0.0))
++R.p("  support: pad centres (sitting) or tyre centres (standing, tall); tail wheel on the roller row %.1f mm off the centreline, on the side away from the tip" % _yrow)
+ R.p("  %-9s %-28s %10s %10s %12s" % ("pose", "centre of mass (x, y, z)", "min tip", "over", "margin mm"))
+ tips = {}
+ for name, (pts, c) in sup.items():
+-    ta = tip_angles(pts, c)
++    ta = []
++    for _s in ((1.0, -1.0) if _yrow else (0.0,)):
++        _pts = [p for p in pts if p[0] != TAIL_AXLE[0]] + [(TAIL_AXLE[0], _s * _yrow)]
++        ta += tip_angles(_pts, c)
+     worst = min(ta, key=lambda t: t[0])
+     tips[name] = worst
+     R.p("  %-9s (%6.1f, %5.1f, %6.1f)      %8.1f deg  %-28s %6.1f" % (name, c[0], c[1], c[2], worst[0], edge_name(worst[2]), worst[1]))
+@@ -1186,7 +1193,20 @@
+ R.sub("Tables that must agree with each other")
+ # Revision B (after audit, AF3): the keel interface is a hard limit. Every value revision A gave must be unchanged
+ _reva_path = os.path.join(HERE, "..", "spec.json")
+-if os.path.basename(os.path.abspath(HERE)) == "rev-b" and os.path.exists(_reva_path):
++# Revision C (merge lane): revision B ran this check only in a folder named rev-b, so in design/ and in design/rev-c it
++# was silently skipped. Elsewhere it now compares with revision A's file (design/spec.revA.json) wherever that file is. The one hard-limit
++# change revision C proposes (P1, front keel screws moved inboard) is listed below; it is reported as a WARN awaiting
++# the lead's approval (FOUNDER_DECISIONS_REVC.md), and any other changed keel value still FAILs.
++REVC_KEEL_CHANGES_AWAITING_APPROVAL = {"keel_interface.mechanical.bolt_pattern_mm.positions[0][1]",
++                                       "keel_interface.mechanical.bolt_pattern_mm.positions[1][1]",
++                                       "keel_interface.mechanical.bolt_pattern_mm.y",
++                                       "keel_interface.mechanical.undercarriage_plate",
++                                       "keel_interface.mechanical.core_plate"}
++_REVC = str(S.get("revision", "")).startswith("C")
++if os.path.basename(os.path.abspath(HERE)) != "rev-b":
++    # design/rev-c keeps revision A's file one level up; design/ keeps it beside budgets.py
++    _reva_path = next((q for q in (os.path.join(HERE, "..", "spec.revA.json"), os.path.join(HERE, "spec.revA.json")) if os.path.exists(q)), "")
++if _reva_path and os.path.exists(_reva_path):
+     with open(_reva_path, encoding="utf-8") as _fh:
+         _KA = json.load(_fh)["keel_interface"]
+     _diffs = []
+@@ -1206,8 +1226,13 @@
+             _diffs.append(path)
+     _cmp(_KA, S["keel_interface"], "keel_interface")
+     _added = sorted(set(S["keel_interface"]) - set(_KA)) + ["mechanical." + k for k in sorted(set(S["keel_interface"]["mechanical"]) - set(_KA["mechanical"]))]
+-    R.ok("keel interface: every revision A value unchanged (hard limit)", not _diffs,
+-         ("changed: " + ", ".join(_diffs)) if _diffs else "0 of revision A's values changed; additions for the lead to approve: %s" % (", ".join(_added) or "none"))
++    _pending = [d for d in _diffs if _REVC and d in REVC_KEEL_CHANGES_AWAITING_APPROVAL]
++    _other = [d for d in _diffs if d not in _pending]
++    R.ok("keel interface: every revision A value unchanged (hard limit)", not _other,
++         ("changed: " + ", ".join(_other)) if _other else "0 of revision A's values changed outside the listed revision C change; additions for the lead to approve: %s" % (", ".join(_added) or "none"))
++    if _REVC:
++        R.ok("keel interface: revision C hard-limit change awaiting the lead's approval (P1)", not _pending, level="WARN", detail=
++               "changed: " + ", ".join(_pending))
+ gl = S["undercarriages"]["glide"]
+ R.ok("Glide part list matches the parts table", sorted(gl["parts"]) == sorted(q["name"] for q in PARTS if q["assembly"] == "glide"))
+ R.ok("Glide joint list matches the joint table", sorted(gl["joints"]) == sorted(j["name"] for j in S["joints"] if j["assembly"] == "glide"))
+@@ -1329,11 +1354,21 @@
+     a = (tilt + half) * RAD
+     hits = ray_blocked(dep, (math.cos(a), 0, -math.sin(a)), dep[2] / math.sin(a) - 1, PARTS, skip=("torso_shell", "depth_sensor", "torso_frame"))
+     R.ok("depth sensor ray %.0f degrees down is clear to the floor" % (tilt + half), not hits, ", ".join(hits))
+-R.ok("depth sensor at the chest surface", abs(dep[0] - HOST["torso"][1][0]) <= 6)
++# Revision C (P6): the sensor's front face (box centre plus half its thickness and half its height, tilted) is compared
++# with the chest window in controls_and_ports; revision B compared the box centre with the torso's largest x (82),
++# which the sloping chest does not reach at the sensor's height
++_win = next((q["position_mm"] for q in S["controls_and_ports"] if q["item"] == "Chest depth-sensor window"), None)
++_db = part("depth_sensor")["bbox_mm"]
++_front = dep[0] + _db[0] / 2 * math.cos(tilt * RAD) + _db[2] / 2 * math.sin(tilt * RAD)
++R.ok("depth sensor at the chest surface (front face within 6 mm of the chest window)", _win is not None and abs(_front - _win[0]) <= 6,
++     "front face at x %.1f, window at x %s" % (_front, _win[0] if _win else "?"))
+ P_st = POSES["standing"]
+ P_tl = POSES["tall"]
+ floor_seen = {}
+-for sname in ("cliff_bow_left", "cliff_bow_right", "cliff_stern_left", "cliff_stern_right"):
++# Revision C (merge lane, D-1): every cliff sensor in the sensor table is checked, not a fixed list of four, so the side
++# pair is held to the same rules (clear view down, expected floor distance per pose from the geometry, lead figures)
++_CLIFF = [q["name"] for q in S["sensors"] if q["name"].startswith("cliff_")]
++for sname in _CLIFF:
+     sp = SENS[sname]["position_mm"]
+     hits = ray_blocked(sp, (0, 0, -1), sp[2] - 0.5, PARTS, skip=("fender", "skeg", "tub"))
+     R.ok("%s looks straight down at the floor" % sname, not hits, ", ".join(hits))
+@@ -1348,7 +1383,7 @@
+     okk = True
+     msg = []
+     for sname, v in floor_seen.items():
+-        grp_ = "bow" if "bow" in sname else "stern"
++        grp_ = "bow" if "bow" in sname else ("side" if "side" in sname else "stern")
+         for pose_ in ("seated", "standing", "tall"):
+             if abs(exp[grp_][pose_] - v[pose_]) > 2.0:
+                 okk = False
+@@ -1364,6 +1399,18 @@
+ lead_real = body_to_world([SENS["cliff_bow_left"]["position_mm"][0], SENS["cliff_bow_left"]["position_mm"][2]], P_st["th"])[0] - P_st["wheel"][0]
+ R.near("bow cliff sensor lead ahead of the wheel contact, standing", lead, lead_real, tol_abs=2.5, tol_rel=0, unit="mm")
+ R.near("bow cliff sensor outboard of the wheel centre", ST["sensor_lead_mm"]["bow_outboard_of_wheel_centre"], SENS["cliff_bow_left"]["position_mm"][1] - YW, tol_abs=0.1, tol_rel=0, unit="mm")
++if "cliff_side_left" in SENS:
++    R.near("side cliff sensor outboard of the wheel centre", ST["sensor_lead_mm"]["side_outboard_of_wheel_centre"], SENS["cliff_side_left"]["position_mm"][1] - YW, tol_abs=0.1, tol_rel=0, unit="mm")
++    # the side figure (dyn lane, sim/derive_dyn.py) is where the floor spot lands: the sensor looks straight down in the
++    # body frame, which is pitched in the standing pose, so the spot is ahead of the sensor itself
++    _sx, _sz = SENS["cliff_side_left"]["position_mm"][0], SENS["cliff_side_left"]["position_mm"][2]
++    _z0 = body_to_world([_sx, _sz], P_st["th"])[1]
++    _z1 = body_to_world([_sx, _sz - 1.0], P_st["th"])[1]
++    _t = _z0 / (_z0 - _z1)
++    _side_spot = body_to_world([_sx, _sz - _t], P_st["th"])[0] - P_st["wheel"][0]
++    R.near("side cliff sensor floor spot ahead of the wheel contact, standing", ST["sensor_lead_mm"]["side_ahead_of_wheel_contact_standing"], _side_spot, tol_abs=1.0, tol_rel=0, unit="mm")
++_cq = sum(b["qty"] for b in S["bom_prototype"] if "cliff" in b["item"].lower())
++R.ok("prototype BOM carries one cliff sensor per sensor-table row", _cq == len(_CLIFF), "BOM %d, sensor table %d" % (_cq, len(_CLIFF)))
+ imu = SENS["imu"]["position_mm"]
+ R.ok("inertial sensor sits on the spine controller board", np.allclose(imu, pos(part("spine_controller_imu")), atol=1.0))
+ R.ok("battery monitor sits on the power board", np.allclose(SENS["battery_monitor"]["position_mm"], pos(part("power_board")), atol=1.0))

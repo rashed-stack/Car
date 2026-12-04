@@ -10,8 +10,8 @@ Patch format (shared by all design lanes): a JSON list of operations
      "new": <new value, omitted for delete>, "why": "one sentence", "source": "P2 or D1 or the issue id"}
 
 Path syntax: dot-separated keys; list items by index "[2]" or by selector "[name=mic_array]" (the single list item
-whose field equals the text; numbers are compared as text too). A key that itself contains a dot or bracket is not
-supported. Operations are applied in order, each to the result of the previous one.
+whose field equals the text; numbers are compared as text too). A key that contains a dot is written quoted in
+brackets: stability["fall_energy_from_0.75m_desk_J"] (added by the merge lane). A key containing a bracket is not supported. Operations are applied in order, each to the result of the previous one.
 
 Rules (the tool refuses, exit code 1, and writes nothing, when any rule is broken):
 - set: the path must exist and its current value must equal "old" exactly (JSON equality; 1 and 1.0 are equal).
@@ -47,7 +47,9 @@ def parse_path(path: str):
             toks.append(("key", m.group(1)))
         else:
             inner = m.group(2)
-            if inner == "+":
+            if len(inner) >= 2 and inner[0] == inner[-1] and inner[0] in "\"'":
+                toks.append(("key", inner[1:-1]))   # quoted key, for keys that contain a dot: ["a.b"]
+            elif inner == "+":
                 toks.append(("append", None))
             elif re.fullmatch(r"-?\d+", inner):
                 toks.append(("idx", int(inner)))
@@ -209,13 +211,15 @@ def _remove(parent, tok, path):
 
 
 def selftest():
-    spec = {"a": {"b": [1, {"name": "x", "v": 2.0}, 3]}, "parts": [{"name": "mic", "pos": [36, 0, 271]}]}
+    spec = {"a": {"b": [1, {"name": "x", "v": 2.0}, 3]}, "parts": [{"name": "mic", "pos": [36, 0, 271]}], "k": {"x.y": 1}}
     ok = apply_ops(spec, [
         {"op": "set", "path": "a.b[1].v", "old": 2, "new": 5, "why": "t", "source": "T1"},
         {"op": "set", "path": "parts[name=mic].pos", "old": [36, 0, 271], "new": [38.5, 0, 271], "why": "t", "source": "P3"},
         {"op": "add", "path": "a.c", "new": {"k": 1}, "why": "t", "source": "T2"},
         {"op": "add", "path": "a.b[+]", "new": 4, "why": "t", "source": "T3"},
-        {"op": "delete", "path": "a.b[0]", "old": 1, "why": "t", "source": "T4"}])
+        {"op": "delete", "path": "a.b[0]", "old": 1, "why": "t", "source": "T4"},
+        {"op": "set", "path": 'k["x.y"]', "old": 1, "new": 2, "why": "t", "source": "T5"}])
+    assert ok["k"] == {"x.y": 2}, ok
     assert ok["a"]["b"] == [{"name": "x", "v": 5}, 3, 4], ok
     assert ok["parts"][0]["pos"] == [38.5, 0, 271]
     assert ok["a"]["c"] == {"k": 1}
@@ -227,6 +231,7 @@ def selftest():
         [{"op": "set", "path": "a.b[1].v", "old": 2, "new": 5, "source": "x"}],                      # no why
         [{"op": "delete", "path": "parts[name=nope]", "old": {}, "why": "t", "source": "x"}],        # no match
         [{"op": "move", "path": "a", "old": 1, "why": "t", "source": "x"}],                          # unknown op
+        [{"op": "set", "path": "k.x.y", "old": 1, "new": 2, "why": "t", "source": "x"}],             # dotted key unquoted
     ]
     for b in bad:
         try:
@@ -234,7 +239,7 @@ def selftest():
         except PatchError:
             continue
         raise AssertionError("not refused: %r" % b)
-    print("apply_patch self-test: PASS (%d good operations, %d refusals)" % (5, len(bad)))
+    print("apply_patch self-test: PASS (%d good operations, %d refusals)" % (6, len(bad)))
     return 0
 
 

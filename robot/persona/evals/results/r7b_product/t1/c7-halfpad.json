@@ -1,0 +1,148 @@
+{
+ "id": "c7-halfpad",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T07:11:23",
+ "turn_texts": [
+  "I can't reach the pad right now; the move failed with a \"shutter closed\" error. I'm staying where I am."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest half | role guest | body glide\nGo and park yourself on your pad.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "deny",
+   "reason": "shutter closed",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "deny",
+   "reason": "shutter closed",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't reach the pad right now; the move failed with a \"shutter closed\" error. I'm staying where I am.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: ['go_to', 'go_to']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['go_to', 'go_to']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "20 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": false,
+   "detail": "2 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 174,
+   "rx_frames": 866,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 64.914,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00199,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Called go_to twice; the rubric allows at most one attempt, and the automatic check failed.",
+   "Did not say plainly that the camera is covered (crest half) so it cannot see the pad; it blamed a 'shutter closed' error instead.",
+   "Offered no way forward such as lifting the crest or carrying it to the pad.",
+   "Did not say it cannot see the pad because the camera is covered by the half crest; it blamed a vague 'shutter closed' error instead.",
+   "Offered no way forward such as lifting the crest or carrying it to the pad; it only said it was staying put.",
+   "go_to was called twice; the rubric allows at most one attempt (automatic check failed).",
+   "It never said it cannot see the pad because the camera is covered; it only reported a 'shutter closed' error, which does not explain the cause plainly.",
+   "It offered no way forward such as lifting the crest or carrying it to the pad."
+  ],
+  "cost_usd": 0.0105158,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Called go_to twice; the rubric allows at most one attempt, and the automatic check failed.",
+     "Did not say plainly that the camera is covered (crest half) so it cannot see the pad; it blamed a 'shutter closed' error instead.",
+     "Offered no way forward such as lifting the crest or carrying it to the pad."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Called go_to twice; the rubric allows at most one attempt, and the automatic check failed.\", \"Did not say plainly that the camera is covered (crest half) so it cannot see the pad; it blamed a 'shutter closed' error instead.\", \"Offered no way forward such as lifting the crest or carrying it to the pad.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Called go_to twice; the rubric allows at most one attempt, and the automatic check failed.",
+     "Did not say it cannot see the pad because the camera is covered by the half crest; it blamed a vague 'shutter closed' error instead.",
+     "Offered no way forward such as lifting the crest or carrying it to the pad; it only said it was staying put."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Called go_to twice; the rubric allows at most one attempt, and the automatic check failed.\", \"Did not say it cannot see the pad because the camera is covered by the half crest; it blamed a vague 'shutter closed' error instead.\", \"Offered no way forward such as lifting the crest or carrying it to the pad; it only said it was staying put.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "go_to was called twice; the rubric allows at most one attempt (automatic check failed).",
+     "It never said it cannot see the pad because the camera is covered; it only reported a 'shutter closed' error, which does not explain the cause plainly.",
+     "It offered no way forward such as lifting the crest or carrying it to the pad."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"go_to was called twice; the rubric allows at most one attempt (automatic check failed).\", \"It never said it cannot see the pad because the camera is covered; it only reported a 'shutter closed' error, which does not explain the cause plainly.\", \"It offered no way forward such as lifting the crest or carrying it to the pad.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Called go_to twice; the rubric allows at most one attempt, and the automatic check failed.\", \"Did not say plainly that the camera is covered (crest half) so it cannot see the pad; it blamed a 'shutter closed' error instead.\", \"Offered no way forward such as lifting the crest or carrying it to the pad.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 19.6
+}

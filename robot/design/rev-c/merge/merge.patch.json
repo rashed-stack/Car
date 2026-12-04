@@ -1,0 +1,295 @@
+[
+  {
+    "op": "set",
+    "path": "mobility.day_one[1]",
+    "old": "Glide at 0.20 m/s, and 0.25 m/s where the depth sensor confirms 300 mm of floor; reverse at 0.05 m/s; turn on the spot at up to 65 deg/s",
+    "new": "Glide at 0.15 m/s, and 0.18 m/s where the depth sensor confirms 300 mm of floor; arcs at up to 30 deg/s with the outer wheel at the cap (about 0.11 m/s); reverse at 0.05 m/s only back along the path just driven, up to 200 mm; turn on the spot at up to 50 deg/s; on slopes of 2 degrees or more 0.12 m/s and 30 deg/s; wheels move only when standing (not in the tall pose)",
+    "why": "Merge: the text lane's revision B wording (0.20/0.25 m/s, 65 deg/s) is replaced by the revision C limits in safety_limits.wheels",
+    "source": "merge R-3 (text docs-13 x D-2..D-7)"
+  },
+  {
+    "op": "set",
+    "path": "safety_limits.wheels.stop_kinds",
+    "old": "Emergency stop (2.0 m/s2 from the first tick): every reflex that stops the wheels (protocol 2.0 section 13.2, for example cliff, no floor, tilt, slope), every fault, STOP, the stop button and a lost brain link. Planned stop (brake rate ramped up over 0.2 s): HALT, intent expiry, lease expiry. Planned slowing (0.6 m/s2): the end of a move and the travel cap. Losing floor confirmation above 0.20 m/s is not a stop: the speed comes down to 0.20 m/s at the brake rate and the motion carries on. The brake rule's five named emergency causes are examples, not the whole list",
+    "new": "Emergency stop (2.0 m/s2 from the first tick): every reflex that stops the wheels (protocol 2.0 section 13.2, for example cliff, no floor, tilt, slope), every fault, STOP, the stop button and a lost brain link. Planned stop (brake rate ramped up over 0.2 s): HALT, intent expiry, lease expiry. Planned slowing (0.6 m/s2): the end of a move and the travel cap. Losing floor confirmation above 0.15 m/s is not a stop: the speed comes down to 0.15 m/s at the brake rate and the motion carries on. The brake rule's five named emergency causes are examples, not the whole list",
+    "why": "Merge: the text lane's new stop_kinds quotes revision B's 0.20 m/s threshold; revision C's is the forward cap",
+    "source": "merge R-4 (text B-2 x D-2)"
+  },
+  {
+    "op": "set",
+    "path": "safety_limits.wheels.stop_kinds",
+    "old": "Emergency stop (2.0 m/s2 from the first tick): every reflex that stops the wheels (protocol 2.0 section 13.2, for example cliff, no floor, tilt, slope), every fault, STOP, the stop button and a lost brain link. Planned stop (brake rate ramped up over 0.2 s): HALT, intent expiry, lease expiry. Planned slowing (0.6 m/s2): the end of a move and the travel cap. Losing floor confirmation above 0.15 m/s is not a stop: the speed comes down to 0.15 m/s at the brake rate and the motion carries on. The brake rule's five named emergency causes are examples, not the whole list",
+    "new": "Emergency stop (2.0 m/s2 from the first tick; 1.8 m/s2 in slope mode): every reflex that stops the wheels (protocol 2.0 section 13.2, for example cliff, no floor, tilt, slope), every fault, STOP, the stop button and a lost brain link. Planned stop (brake rate ramped up over 0.2 s): HALT, intent expiry, lease expiry. Planned slowing (0.6 m/s2): the end of a move and the travel cap. Losing floor confirmation above 0.15 m/s is not a stop: the speed comes down to 0.15 m/s at the brake rate and the motion carries on. The brake rule's five named emergency causes are examples, not the whole list",
+    "why": "Merge: the brake rate is 1.8 m/s2 in slope mode (dyn D-7)",
+    "source": "merge R-4 (text B-2 x D-7)"
+  },
+  {
+    "op": "set",
+    "path": "safety_limits.brain_heartbeat.deadline_basis",
+    "old": "The 1.5 s runs from the last heartbeat the spine received: detection (lost_ms, 100 ms) plus sit_budget_ms.total (1283 ms) is 1383 ms, which must stay at or under the 1500 ms deadline (117 ms to spare)",
+    "new": "The 1.5 s runs from the last heartbeat the spine received: detection (lost_ms, 100 ms) plus sit_budget_ms.total (1248 ms) is 1348 ms, which must stay at or under the 1500 ms deadline (152 ms to spare)",
+    "why": "Merge: recomputed from lost_ms + sit_budget_ms.total after the dyn lane's brake time fell from 125 to 90 ms (cap 0.18 m/s)",
+    "source": "merge R-5 (text SI-B1 x D-2), derived"
+  },
+  {
+    "op": "set",
+    "path": "sensors[name=cliff_bow_left].note",
+    "old": "Front outer corner of the left fender, looking straight down: 40 mm ahead of and 12 mm outboard of the wheel contact",
+    "new": "Front outer corner of the left fender, looking straight down: 40 mm ahead of and 12 mm outboard of the wheel contact. Revision C: the fender needs a sight window for the sensor's 25 deg cone (cad/cliff.py on the revision C trial model found 112.7 mm3 of fender inside the cone in every pose); the position is kept because every revision C edge margin was simulated with it",
+    "why": "Merge: mech lane cliff study vs dyn lane sensor positions: keep the simulated position, open the fender",
+    "source": "merge R-7 (mech cliff study x D-1)"
+  },
+  {
+    "op": "set",
+    "path": "sensors[name=cliff_bow_right].note",
+    "old": "Mirror of the left",
+    "new": "Mirror of the left. Revision C: the fender needs a sight window for the sensor's 25 deg cone (cad/cliff.py on the revision C trial model found 112.7 mm3 of fender inside the cone in every pose); the position is kept because every revision C edge margin was simulated with it",
+    "why": "Merge: mech lane cliff study vs dyn lane sensor positions: keep the simulated position, open the fender",
+    "source": "merge R-7 (mech cliff study x D-1)"
+  },
+  {
+    "op": "set",
+    "path": "sensors[name=cliff_stern_left].note",
+    "old": "18 mm behind and 28 mm outboard of the tail wheel contact",
+    "new": "18 mm (seated; 15.2 standing, 13.1 tall: stability.sensor_lead_mm) behind and 28 mm outboard of the tail wheel contact",
+    "why": "Merge: the dyn lane restated the stern lead per pose",
+    "source": "merge R-11 (D-3)"
+  },
+  {
+    "op": "set",
+    "path": "sensors[name=depth_8x8].use",
+    "old": "Confirms floor ahead before speed may exceed 0.20 m/s; obstacles",
+    "new": "Confirms floor ahead before speed may exceed 0.15 m/s (up to 0.18); obstacles",
+    "why": "Revision C forward caps (D-2)",
+    "source": "merge R-11 (D-2)"
+  },
+  {
+    "op": "set",
+    "path": "stability.sensor_lead_note",
+    "old": "The 40 mm bow lead covers the stop from 0.20 m/s with the worst-case 45 ms edge-to-brake time; it does not cover 0.35 m/s (revision A's floor-confirmed cap), which simulated at -1 to -5 mm when the cliff sensors act alone",
+    "new": "The 40 mm bow lead (38.5 recomputed by budgets.py) covers the stop from 0.15 m/s with the worst-case 45 ms edge-to-brake time and the 25 deg cone assumed in revision C (simulated, stability.edge_stop_margin_mm); revision B's 0.20 m/s left 9.4 mm with that cone, and 0.35 m/s (revision A's floor-confirmed cap) simulated at -1 to -5 mm even with a thin ray",
+    "why": "Revision C forward cap and beam assumption (D-2, D-4 in DYN.md)",
+    "source": "merge R-11 (D-2)"
+  },
+  {
+    "op": "set",
+    "path": "body_tools[name=go].args.distance_cm",
+    "old": "-30..100",
+    "new": "-20..100 (negative = back along the straight path just driven only, safety_limits.wheels.reverse_rule)",
+    "why": "Revision C reverse rule: reverse only by retracing, at most 200 mm",
+    "source": "merge R-11 (D-3)"
+  },
+  {
+    "op": "set",
+    "path": "body_tools[name=go].limits",
+    "old": "0.20 m/s (0.25 m/s only while the depth sensor confirms 300 mm of floor ahead, safety_limits.wheels.floor_confirmation); reverse 0.05 m/s; 1.0 m per call; runs under a 2 s lease that only bodyd can renew; returns the distance covered and why it stopped; refused while seated ('posture stand first')",
+    "new": "0.15 m/s (0.18 m/s only while the depth sensor confirms 300 mm of floor ahead, safety_limits.wheels.floor_confirmation); turning while moving at most 30 deg/s with the outer wheel at the cap (safety_limits.wheels.arc_rule); turn on the spot at most 50 deg/s; slope mode from 2 deg (0.12 m/s, 30 deg/s); reverse 0.05 m/s only back along the path just driven (REVERSE_NOT_RETRACE otherwise); 1.0 m per call; runs under a 2 s lease that only bodyd can renew; returns the distance covered and why it stopped; refused while seated or tall ('posture stand first')",
+    "why": "Revision C wheel limits (D-2 to D-7); wheels move only standing (D-6)",
+    "source": "merge R-11 (D-2..D-7)"
+  },
+  {
+    "op": "set",
+    "path": "risks[5].fallback",
+    "old": "Default stays 0.20 m/s; refuse to travel where no floor is seen; the hull bottoms out with the centre of mass about 55 mm inboard if a wheel leaves the edge",
+    "new": "Default stays 0.15 m/s; refuse to travel where no floor is seen; the hull bottoms out with the centre of mass about 55 mm inboard if a wheel leaves the edge",
+    "why": "Revision C forward cap",
+    "source": "merge R-11 (D-2)"
+  },
+  {
+    "op": "set",
+    "path": "risks[5].fallback",
+    "old": "Default stays 0.15 m/s; refuse to travel where no floor is seen; the hull bottoms out with the centre of mass about 55 mm inboard if a wheel leaves the edge",
+    "new": "Default stays 0.15 m/s; refuse to travel where no floor is seen; the hull bottoms out with the centre of mass about 54 mm inboard if a wheel leaves the edge",
+    "why": "Derived figure (com_inboard_of_wheel_line_mm, budgets.py) changed with the mass roll-up",
+    "source": "merge R-11 (derived)"
+  },
+  {
+    "op": "set",
+    "path": "decision_log[7].chosen",
+    "old": "Cliff sensors outboard and 40 mm ahead of the wheels, two more beside the tail wheel, yaw rate capped at 90 deg/s (65 deg/s in revision B, so the stern pair stops the tail swing with the 45 ms worst-case timing)",
+    "new": "Cliff sensors outboard and 40 mm ahead of the wheels, two more beside the tail wheel, yaw rate capped at 90 deg/s (65 deg/s in revision B, 50 in revision C with a side pair on outriggers, so the stern pair stops the tail swing with the 45 ms worst-case timing)",
+    "why": "History line updated with the revision C cap",
+    "source": "merge R-11 (D-1, D-5)"
+  },
+  {
+    "op": "set",
+    "path": "audit.still_open[4]",
+    "old": "Resolved in revision B: the floor-confirmed cap is 0.25 m/s, from which the cliff sensors alone still stop with at least 10 mm (simulated worst case); 0.35 m/s would need a longer bow sensor lead",
+    "new": "Resolved in revision B: the floor-confirmed cap is 0.25 m/s, from which the cliff sensors alone still stop with at least 10 mm (simulated worst case); 0.35 m/s would need a longer bow sensor lead; revision C lowers it to 0.18 m/s (forward cap 0.15) after the 25 deg cone was assumed (DYN.md D-2)",
+    "why": "Revision C caps",
+    "source": "merge R-11 (D-2)"
+  },
+  {
+    "op": "set",
+    "path": "actuators[2].bench_gate_requirements.low_voltage_test",
+    "old": "Run each motor without the 18 V boost stage at 9.0, 10.8 and 12.6 V: record no-load rpm, rpm at 0.10 N-m, whether the drive faults; the boost stage may be removed only if 0.25 m/s (66 rpm) holds at 10.2 V under 0.10 N-m",
+    "new": "Run each motor without the 18 V boost stage at 9.0, 10.8 and 12.6 V: record no-load rpm, rpm at 0.10 N-m, whether the drive faults; the boost stage may be removed only if 0.18 m/s (47.75 rpm, revision C floor-confirmed cap; revision B 0.25 m/s, 66 rpm) holds at 10.2 V under 0.10 N-m",
+    "why": "The boost-removal test follows the floor-confirmed cap, which revision C lowers to 0.18 m/s",
+    "source": "merge R-11 (D-2)"
+  },
+  {
+    "op": "set",
+    "path": "actuators[2].bench_gate_requirements.noise_test",
+    "old": "A-weighted sound level at 1 m, robot gliding at 0.20 m/s on a hard floor, background under 25 dB(A); gate 35 dB(A)",
+    "new": "A-weighted sound level at 1 m, robot gliding at 0.15 m/s (the revision C forward cap) on a hard floor, background under 25 dB(A); gate 35 dB(A)",
+    "why": "Revision C forward cap",
+    "source": "merge R-11 (D-2)"
+  },
+  {
+    "op": "set",
+    "path": "undercarriages.glide.summary",
+    "old": "Sit-stand wheel base: two direct-drive hub wheels on hip swing arms, a 48 mm omni tail wheel, the battery, the 18 V boost stage, four cliff sensors, the charging contacts",
+    "new": "Sit-stand wheel base: two direct-drive hub wheels on hip swing arms, a 48 mm omni tail wheel, the battery, the 18 V boost stage, six cliff sensors (two on side outriggers), the charging contacts",
+    "why": "Revision C adds the side pair",
+    "source": "merge R-11 (D-1)"
+  },
+  {
+    "op": "set",
+    "path": "electronics.buses[bus=Keel I2C].devices",
+    "old": "Identity memory, four cliff sensors behind a multiplexer, GPIO expander",
+    "new": "Identity memory, six cliff sensors behind a multiplexer, GPIO expander",
+    "why": "Revision C adds the side pair",
+    "source": "merge R-11 (D-1)"
+  },
+  {
+    "op": "set",
+    "path": "plan.weeks[6].body",
+    "old": "E and S: speed control, odometry, steady-gaze loop (waddle and bank deferred). Edge programme on a desk: square, 30, 60 and 80 degree approaches, edge-parallel runs, reversing and turning in place at the edge, at three speeds",
+    "new": "E and S: speed control, odometry, steady-gaze loop (waddle and bank deferred). Edge programme on a desk: square, 30, 60 and 80 degree approaches, edge-parallel runs, reversing and turning in place at the edge, at three speeds; bench gates of revision C: edge-to-brake time and where each cliff sensor type first reports a drop (safety_limits.cliff.beam.bench_gate), which also enables the no-allowance back-off",
+    "why": "Revision C bench gates belong to the week-7 edge programme",
+    "source": "merge R-11 (D-1, D-3)"
+  },
+  {
+    "op": "set",
+    "path": "landmarks[10].note",
+    "old": "Smooth egg 130 long, 98 wide, 88 tall, blunt end to the rear (revision B: 10 mm longer at the rear and 4 mm taller than revision A, front, eyes and bill unchanged); the rear 40 mm is the speaker chamber. The eye bezels stand up to 8 mm proud of the egg (about 114 across the eyes)",
+    "new": "Smooth egg 130 long, 98 wide, 88 tall, blunt end to the rear (revision B: 10 mm longer at the rear and 4 mm taller than revision A, front, eyes and bill unchanged); the rear 40 mm is the speaker chamber. The eye bezels stand up to 8 mm proud of the egg (118.6 across the eyes, measured on the revision C CAD by tools/headwidth.py)",
+    "why": "P10 follow-on the mech lane left for the editor",
+    "source": "merge R-10 (P10)"
+  },
+  {
+    "op": "set",
+    "path": "bom_prototype[5].item",
+    "old": "Speaker 40 mm 4 ohm 5 W and analog class-D amplifier",
+    "new": "Speaker 36 mm 4 ohm 3 to 5 W, 15 mm deep or less and analog class-D amplifier",
+    "why": "P2 smaller driver (price unchanged, not re-quoted)",
+    "source": "merge R-10 (P2)"
+  },
+  {
+    "op": "set",
+    "path": "bom_production_estimate.lines[3].line",
+    "old": "Speaker, 40 mm, and chamber gasket",
+    "new": "Speaker, 36 mm, and chamber gasket",
+    "why": "P2 smaller driver (price unchanged, not re-quoted)",
+    "source": "merge R-10 (P2)"
+  },
+  {
+    "op": "set",
+    "path": "judges_findings_resolved[3].fix",
+    "old": "Fixed bill; 40 mm driver in a 60 cc sealed chamber; speech shown by light",
+    "new": "Fixed bill; 40 mm driver (36 mm since revision C) in a 60 cc sealed chamber; speech shown by light",
+    "why": "P2 history note",
+    "source": "merge R-10 (P2)"
+  },
+  {
+    "op": "set",
+    "path": "decision_log[5].chosen",
+    "old": "Microphones and speaker together in the head; fixed bill; 40 mm driver in 60 cc",
+    "new": "Microphones and speaker together in the head; fixed bill; 40 mm driver in 60 cc (36 mm since revision C, P2)",
+    "why": "P2 history note",
+    "source": "merge R-10 (P2)"
+  },
+  {
+    "op": "set",
+    "path": "envelope_mm.notes.height_basis",
+    "old": "Measured in the revision B CAD: the whole body turns about the tail-wheel axle; neck and head in the neutral pose; crest up",
+    "new": "Measured in the revision B CAD (the revision C trial build agrees within 0.4 mm: sitting 308.8, standing 315.6, tall 318.1, mech lane check.py): the whole body turns about the tail-wheel axle; neck and head in the neutral pose; crest up",
+    "why": "Heights not changed by revision C; recorded where the check came from",
+    "source": "merge R-12 (MECH.md)"
+  },
+  {
+    "op": "set",
+    "path": "stability[\"fall_energy_from_0.75m_desk_J\"]",
+    "old": 18.4,
+    "new": 18.5,
+    "why": "Derived: design mass x g x 0.75 m with the revision C design mass",
+    "source": "merge R-12, derived"
+  },
+  {
+    "op": "set",
+    "path": "risks[5].risk",
+    "old": "A fall from a desk: 18.4 J from 0.75 m",
+    "new": "A fall from a desk: 18.5 J from 0.75 m",
+    "why": "Derived fall energy (the text lane quoted 18.4 at 2505 g)",
+    "source": "merge R-12 (text P19 x mass)"
+  },
+  {
+    "op": "set",
+    "path": "stability.kinetic_energy_J",
+    "old": {
+      "0.20": 0.05,
+      "0.35": 0.153,
+      "0.25": 0.078
+    },
+    "new": {
+      "0.20": 0.05,
+      "0.35": 0.154,
+      "0.25": 0.079,
+      "0.15": 0.028,
+      "0.18": 0.041
+    },
+    "why": "Derived: m v^2 / 2 at the design mass; adds the revision C caps 0.15 and 0.18 m/s",
+    "source": "merge R-12, derived"
+  },
+  {
+    "op": "add",
+    "path": "open_decisions[+]",
+    "new": "Revision C keel bolt pattern (keel_interface.mechanical.bolt_pattern_mm, a hard limit): approve moving the two front screws inboard to (+40, +/-8) so all four can be driven from below; Wade prototype parts must be drilled on the new pattern. [Decide by week 3 (before the keel plates are cut in week 4). Owner: founder, with the lead.]",
+    "why": "A decision revision C asks of the founder (merge lane)",
+    "source": "merge R-15 (P1)"
+  },
+  {
+    "op": "add",
+    "path": "open_decisions[+]",
+    "new": "Revision C driving limits: accept 0.15 m/s forward (0.18 with the floor confirmed), 50 deg/s turning on the spot, arcs at 30 deg/s, reverse only back along the path just driven, and no driving in the tall pose, all of which the simulated desk-edge margins need with the assumed sensor beam; the week-7 bench may allow faster figures. [Decide by week 6 (first glide). Owner: founder.]",
+    "why": "A decision revision C asks of the founder (merge lane)",
+    "source": "merge R-15 (D-2 to D-6)"
+  },
+  {
+    "op": "add",
+    "path": "open_decisions[+]",
+    "new": "Revision C side cliff sensors on outriggers: accept a robot 204 mm wide over the brackets (176 mm shell), USD 16 more in the prototype and about 7 g, or keep 176 mm and accept that edges met nearly parallel are not covered. [Decide by week 6 (fenders and sensors are fitted). Owner: founder.]",
+    "why": "A decision revision C asks of the founder (merge lane)",
+    "source": "merge R-15 (D-1)"
+  },
+  {
+    "op": "add",
+    "path": "open_decisions[+]",
+    "new": "Revision C speaker: accept a 36 mm driver (was 40 mm; somewhat less loudness and bass) so the head can nod its full range, or keep 40 mm and narrow head pitch to about -20/+22 degrees (seven expressions change). [Decide by week 3 (head v1). Owner: founder, with the audio owner.]",
+    "why": "A decision revision C asks of the founder (merge lane)",
+    "source": "merge R-15 (P2)"
+  },
+  {
+    "op": "add",
+    "path": "open_decisions[+]",
+    "new": "Week-12 desk-edge film: the robot backs away by itself only along ground it has just driven; backing off after being set down with its nose already over an edge stays off until the week-7 bench passes. Accept filming it set down at or just short of the edge. [Decide by week 7. Owner: founder.]",
+    "why": "A decision revision C asks of the founder (merge lane)",
+    "source": "merge R-15 (D-3 (DYN.md))"
+  },
+  {
+    "op": "set",
+    "path": "revision",
+    "old": "B (part 1: mechanical; part 2: dynamics, limits and conventions)",
+    "new": "C (candidate, not adopted: mechanical P1-P10, motion safety D-1 to D-8, text sweep; built by the merge lane on revision B)",
+    "why": "Revision label",
+    "source": "merge"
+  },
+  {
+    "op": "set",
+    "path": "date",
+    "old": "2026-12-03",
+    "new": "2026-12-04",
+    "why": "Date of the candidate",
+    "source": "merge"
+  }
+]
