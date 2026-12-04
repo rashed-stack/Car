@@ -327,7 +327,8 @@ class ToolBox:
             return ToolResult("Refused: there is nothing to say.", True)
         quiet = self.policy is not None and self.policy.quiet_hours_now()
         volume = self.policy.config["quiet_hours"]["say_volume"] if quiet else 1.0
-        duration = self.body.devices.speaker.say(text, a["style"], volume)
+        from ..voice.numbers import speakable           # round 4, step 3: numbers as words for the voice
+        duration = self.body.devices.speaker.say(speakable(text), a["style"], volume)
         return ToolResult(f"Speaking now, about {duration:.1f} s ({a['style']}).", data={"duration_s": duration})
 
     async def _light(self, a, notes) -> ToolResult:

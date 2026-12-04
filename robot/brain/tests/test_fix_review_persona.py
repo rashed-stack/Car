@@ -39,6 +39,7 @@ def test_i3_session_prompt_and_skill_tool_come_from_the_shared_functions(tmp_pat
             assert s.app.system_prompt() == compose_system_prompt(s.app.persona, mem, s.app._recap)
             assert "left back corner" in s.app.system_prompt() and "Recent conversation" in s.app.system_prompt()
             name = s.app.persona.skills[0].name
+            s.app.policy.unlock_owner("local_page")      # round 4: a closed skill is the owner's
             out = await s.app._skill_tool({"name": name})
             assert out["content"][0]["text"] == read_skill(s.app.persona, name)[0] and not out["is_error"]
             assert (await s.app._skill_tool({"name": "nope"}))["is_error"]

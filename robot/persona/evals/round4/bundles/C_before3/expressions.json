@@ -1,0 +1,1072 @@
+{
+ "about": "Risha's 18 expression states (design/spec.json 'expression') as data the reflex layer can play, plus the three extra gestures the express tool names (yes, no, sorry). Angles are absolute joint angles in degrees in the spec frame; t_ms is the time from the start of the state at which the listed joints reach their targets. A joint not listed in a frame holds its value, and moves only in the segment that ends at a frame naming it. Every state starts from the rest pose in protocol/limits.json (poses.neck_rest_cdeg) unless it names another. Hips and wheels are never keyframed here; posture and travel go through 'sequence' tool calls or a posture request. Checked by validate_expressions.py against protocol/limits.json.",
+ "units": {
+  "angle": "degree",
+  "time": "millisecond",
+  "brightness": "percent",
+  "intensity": "the express tool's intensity scales every joint's offset from the start pose (0..1)"
+ },
+ "joints": [
+  "N1",
+  "N2",
+  "H1",
+  "H2",
+  "H3",
+  "T1"
+ ],
+ "rest_pose_ref": "protocol/limits.json poses.neck_rest_cdeg",
+ "light_patterns_ref": "protocol/messages.json enums.light_pattern (lower case); 'unchanged' means leave the speculum as it is",
+ "colours": [
+  "teal",
+  "white",
+  "amber",
+  "violet"
+ ],
+ "violet_only_in": "remote_session",
+ "language_rules": [
+  {
+   "rule": "Arabic: Risha uses the masculine form for itself (agreeing with robot) and never guesses a listener's gender: it uses the person's own form, or neutral or plural forms",
+   "source": "design/spec.json expression_rules (revision B)",
+   "applies_to": "every spoken line, and any text the eyes show; the prompt carries it in system_prompt.md"
+  }
+ ],
+ "sound_cues": {
+  "mm_query": "short rising 'mm?'",
+  "cluck_soft": "soft cluck",
+  "chirp_rising_two_note": "rising two-note chirp",
+  "chirp_two_note": "level two-note chirp",
+  "hm_falling": "falling 'hm'",
+  "click_soft": "soft click",
+  "note_soft_once": "one soft note",
+  "murmur_low": "low murmur"
+ },
+ "express_tool_map": {
+  "attention": "attention",
+  "listening": "listening",
+  "thinking": "thinking",
+  "working": "working",
+  "joy": "joy",
+  "doubt": "doubt",
+  "ask": "asking_permission",
+  "refuse": "refusal",
+  "sleepy": "low_battery",
+  "proud": "task_finished",
+  "sorry": "gesture:sorry",
+  "yes": "gesture:yes",
+  "no": "gesture:no"
+ },
+ "states": [
+  {
+   "id": "idle_awake",
+   "spec_state": "Idle, awake",
+   "express": null,
+   "loop": true,
+   "duration_ms": 8000,
+   "eyes": {
+    "lids": 0.9,
+    "pupil": 1.0,
+    "gaze": "small_saccades",
+    "blink": "slow, every 4 to 6 s",
+    "glyph": null,
+    "ring": null
+   },
+   "frames": [
+    {
+     "t_ms": 2000,
+     "joints": {
+      "N2": 32
+     }
+    },
+    {
+     "t_ms": 4000,
+     "joints": {
+      "N2": 30
+     }
+    },
+    {
+     "t_ms": 6000,
+     "joints": {
+      "N2": 32,
+      "T1": 0
+     }
+    },
+    {
+     "t_ms": 6150,
+     "joints": {
+      "T1": 12
+     }
+    },
+    {
+     "t_ms": 6300,
+     "joints": {
+      "T1": 0
+     }
+    },
+    {
+     "t_ms": 8000,
+     "joints": {
+      "N2": 30
+     }
+    }
+   ],
+   "light": {
+    "pattern": "off",
+    "colour": null
+   },
+   "sound": null,
+   "note": "Breathing is a 2 degree swell of N2 every 4 s; one tail flick per loop."
+  },
+  {
+   "id": "attention",
+   "spec_state": "Attention",
+   "express": "attention",
+   "loop": false,
+   "duration_ms": 1500,
+   "eyes": {
+    "lids": 1.0,
+    "pupil": 1.3,
+    "gaze": "lock_on",
+    "glyph": null,
+    "ring": null
+   },
+   "gaze": {
+    "follow": "sound_then_person",
+    "joints": [
+     "H1",
+     "H2"
+    ],
+    "note": "H1 and H2 are driven by the gaze controller toward the sound bearing, then a detected person (crest up only)."
+   },
+   "frames": [
+    {
+     "t_ms": 250,
+     "joints": {
+      "N1": -10,
+      "N2": 24
+     }
+    },
+    {
+     "t_ms": 1500,
+     "joints": {
+      "N1": -10,
+      "N2": 24
+     }
+    }
+   ],
+   "variants": {
+    "scrutiny": {
+     "frames": [
+      {
+       "t_ms": 400,
+       "joints": {
+        "H1": 70,
+        "H3": 10
+       }
+      },
+      {
+       "t_ms": 1500,
+       "joints": {
+        "H1": 70,
+        "H3": 10
+       }
+      }
+     ],
+     "note": "Side-on, one-eyed look; H1 offset is applied relative to the target bearing."
+    }
+   },
+   "light": {
+    "pattern": "solid",
+    "colour": "white",
+    "brightness_pct": 20
+   },
+   "sound": "mm_query",
+   "note": "Neck extends about 10 mm: N1 forward 5 degrees and N2 back 6 degrees (geometry estimate, confirm on the neck rig)."
+  },
+  {
+   "id": "listening",
+   "spec_state": "Listening",
+   "express": "listening",
+   "loop": true,
+   "duration_ms": 2000,
+   "while_person_speaking": true,
+   "eyes": {
+    "lids": 1.0,
+    "pupil": 1.1,
+    "gaze": "speaker",
+    "glyph": null,
+    "ring": null
+   },
+   "frames": [
+    {
+     "t_ms": 250,
+     "joints": {
+      "H3": 8
+     }
+    },
+    {
+     "t_ms": 2000,
+     "joints": {
+      "H3": 8
+     }
+    }
+   ],
+   "light": {
+    "pattern": "level_bar",
+    "colour": "teal",
+    "brightness_pct": 60,
+    "param_source": "speaker_voice_level"
+   },
+   "sound": null,
+   "note": "Starts from the attention pose. N1, N2 and T1 are frozen; head joints at most 20% of their speed cap."
+  },
+  {
+   "id": "thinking",
+   "spec_state": "Thinking (under 3 s)",
+   "express": "thinking",
+   "loop": false,
+   "duration_ms": 3000,
+   "eyes": {
+    "lids": 0.9,
+    "pupil": 1.0,
+    "gaze": "up_to_one_side",
+    "third_eyelid": "slow sweep",
+    "glyph": null,
+    "ring": null
+   },
+   "frames": [
+    {
+     "t_ms": 400,
+     "joints": {
+      "H1": 15,
+      "H2": 10,
+      "H3": 12
+     }
+    },
+    {
+     "t_ms": 2600,
+     "joints": {
+      "H1": 15,
+      "H2": 10,
+      "H3": 12
+     }
+    },
+    {
+     "t_ms": 3000,
+     "joints": {
+      "H1": 0,
+      "H2": 0,
+      "H3": 0
+     }
+    }
+   ],
+   "light": {
+    "pattern": "travel",
+    "colour": "teal",
+    "brightness_pct": 60,
+    "segments": 1
+   },
+   "sound": "cluck_soft"
+  },
+  {
+   "id": "working",
+   "spec_state": "Working (background task)",
+   "express": "working",
+   "loop": true,
+   "duration_ms": 10000,
+   "eyes": {
+    "lids": 0.5,
+    "pupil": 1.0,
+    "gaze": "down_at_wing; glances back to the owner every 10 s",
+    "glyph": null,
+    "ring": null,
+    "progress_ring": "on request"
+   },
+   "frames": [
+    {
+     "t_ms": 800,
+     "joints": {
+      "H1": 110,
+      "H2": -25
+     }
+    },
+    {
+     "t_ms": 1100,
+     "joints": {
+      "H2": -28
+     }
+    },
+    {
+     "t_ms": 1400,
+     "joints": {
+      "H2": -25
+     }
+    },
+    {
+     "t_ms": 1700,
+     "joints": {
+      "H2": -28
+     }
+    },
+    {
+     "t_ms": 2000,
+     "joints": {
+      "H2": -25
+     }
+    },
+    {
+     "t_ms": 2300,
+     "joints": {
+      "H2": -28
+     }
+    },
+    {
+     "t_ms": 2600,
+     "joints": {
+      "H2": -25
+     }
+    },
+    {
+     "t_ms": 2900,
+     "joints": {
+      "H2": -28
+     }
+    },
+    {
+     "t_ms": 3200,
+     "joints": {
+      "H2": -25
+     }
+    },
+    {
+     "t_ms": 3500,
+     "joints": {
+      "H2": -28
+     }
+    },
+    {
+     "t_ms": 3800,
+     "joints": {
+      "H2": -25
+     }
+    },
+    {
+     "t_ms": 4200,
+     "joints": {
+      "H1": 0,
+      "H2": 0
+     }
+    },
+    {
+     "t_ms": 5200,
+     "joints": {
+      "H1": 0,
+      "H2": 0
+     }
+    },
+    {
+     "t_ms": 5600,
+     "joints": {
+      "H1": 110,
+      "H2": -25
+     }
+    }
+   ],
+   "tail_track": {
+    "joint": "T1",
+    "pattern": "metronome",
+    "hz": 0.5,
+    "amplitude_deg": 8,
+    "move_ms": 150,
+    "pauses_while_person_speaks": true
+   },
+   "light": {
+    "pattern": "travel",
+    "colour": "teal",
+    "brightness_pct": 40,
+    "fill_with_progress": true
+   },
+   "sound": null,
+   "note": "Preening with small nibbles; the tail runs on its own track (tail_track) so it keeps the 0.5 Hz beat for as long as the task is open. Neck joints are not used.",
+   "note_revision_b": "H2 -31 became -28: revision B's H2 soft minimum and envelope floor is -28 deg (H1 110, H2 -25 / -28 lie inside the envelope)."
+  },
+  {
+   "id": "speaking",
+   "spec_state": "Speaking",
+   "express": null,
+   "loop": false,
+   "duration_ms": 300,
+   "trigger": "each stressed syllable, at most one nod per 600 ms",
+   "eyes": {
+    "lids": 1.0,
+    "pupil": 1.0,
+    "gaze": "listener",
+    "glyph": null,
+    "ring": null
+   },
+   "frames": [
+    {
+     "t_ms": 120,
+     "joints": {
+      "H2": -5
+     }
+    },
+    {
+     "t_ms": 300,
+     "joints": {
+      "H2": 0
+     }
+    }
+   ],
+   "light": {
+    "pattern": "solid",
+    "colour": "teal",
+    "brightness_pct": 50,
+    "speech_glow": "under the bill, follows the speech envelope (separate LED, not the speculum)"
+   },
+   "sound": "voice",
+   "note": "The bill never moves. Only small nods move in time with speech."
+  },
+  {
+   "id": "joy",
+   "spec_state": "Joy",
+   "express": "joy",
+   "loop": false,
+   "duration_ms": 1200,
+   "eyes": {
+    "lids": 1.0,
+    "lower_lids": "rise",
+    "pupil": 1.0,
+    "gaze": "person",
+    "glyph": null,
+    "ring": null
+   },
+   "frames": [
+    {
+     "t_ms": 83,
+     "joints": {
+      "T1": 20
+     }
+    },
+    {
+     "t_ms": 250,
+     "joints": {
+      "T1": -20
+     }
+    },
+    {
+     "t_ms": 417,
+     "joints": {
+      "T1": 20
+     }
+    },
+    {
+     "t_ms": 583,
+     "joints": {
+      "T1": -20
+     }
+    },
+    {
+     "t_ms": 750,
+     "joints": {
+      "T1": 20
+     }
+    },
+    {
+     "t_ms": 917,
+     "joints": {
+      "T1": -20
+     }
+    },
+    {
+     "t_ms": 1000,
+     "joints": {
+      "T1": 0
+     }
+    }
+   ],
+   "light": {
+    "pattern": "ripple",
+    "colour": "teal",
+    "brightness_pct": 70
+   },
+   "sound": "chirp_rising_two_note",
+   "note": "Tail wag at 3 Hz, +/-20 degrees, three cycles in 1 s (spec 'expression' Joy, revision B). As keyframes it is a triangle wave at 240 deg/s; a sine of the same size peaks at 377 deg/s, both under the 400 deg/s tail cap. No hip bounce (there is no posture message for it)."
+  },
+  {
+   "id": "doubt",
+   "spec_state": "Doubt",
+   "express": "doubt",
+   "loop": false,
+   "duration_ms": 2200,
+   "eyes": {
+    "lids": 0.9,
+    "pupil_left": 1.3,
+    "pupil_right": 1.0,
+    "blink": "one slow blink",
+    "gaze": "one-eyed at the person",
+    "glyph": null,
+    "ring": null
+   },
+   "frames": [
+    {
+     "t_ms": 450,
+     "joints": {
+      "H1": 30,
+      "H3": 18,
+      "T1": -15
+     }
+    },
+    {
+     "t_ms": 1800,
+     "joints": {
+      "H1": 30,
+      "H3": 18,
+      "T1": -15
+     }
+    },
+    {
+     "t_ms": 2200,
+     "joints": {
+      "H1": 0,
+      "H3": 0,
+      "T1": 0
+     }
+    }
+   ],
+   "light": {
+    "pattern": "flicker",
+    "colour": "amber",
+    "alt_colour": "white",
+    "brightness_pct": 40
+   },
+   "sound": "hm_falling"
+  },
+  {
+   "id": "asking_permission",
+   "spec_state": "Asking permission",
+   "express": "ask",
+   "loop": true,
+   "duration_ms": 1000,
+   "until": "answered or confirmation timeout",
+   "eyes": {
+    "lids": 1.0,
+    "pupil": 1.1,
+    "gaze": "both_front",
+    "glyph": null,
+    "ring": null
+   },
+   "frames": [
+    {
+     "t_ms": 300,
+     "joints": {
+      "H1": 0,
+      "H2": 0,
+      "H3": 0
+     }
+    },
+    {
+     "t_ms": 1000,
+     "joints": {
+      "H1": 0,
+      "H2": 0,
+      "H3": 0
+     }
+    }
+   ],
+   "posture_request": {
+    "pose": "tall",
+    "only_if": "allowed (not on the pad unless the owner asked, battery above 15%, not held)"
+   },
+   "light": {
+    "pattern": "solid",
+    "colour": "white",
+    "brightness_pct": 60
+   },
+   "sound": "voice: the question itself",
+   "note": "Faces the owner squarely (bearing from the last voice) and holds still."
+  },
+  {
+   "id": "refusal",
+   "spec_state": "Refusal or limit reached",
+   "express": "refuse",
+   "loop": false,
+   "duration_ms": 900,
+   "eyes": {
+    "lids": 0.6,
+    "squint": "brief",
+    "pupil": 1.0,
+    "gaze": "person",
+    "glyph": null,
+    "ring": null
+   },
+   "frames": [
+    {
+     "t_ms": 150,
+     "joints": {
+      "H1": -10
+     }
+    },
+    {
+     "t_ms": 300,
+     "joints": {
+      "H1": 10
+     }
+    },
+    {
+     "t_ms": 450,
+     "joints": {
+      "H1": -10
+     }
+    },
+    {
+     "t_ms": 600,
+     "joints": {
+      "H1": 0
+     }
+    },
+    {
+     "t_ms": 900,
+     "joints": {
+      "H1": 0
+     }
+    }
+   ],
+   "light": {
+    "pattern": "blink",
+    "colour": "amber",
+    "brightness_pct": 60,
+    "count": 1
+   },
+   "sound": "voice: Can't do that one"
+  },
+  {
+   "id": "knock",
+   "spec_state": "Knock (needs you)",
+   "express": null,
+   "loop": false,
+   "duration_ms": 4000,
+   "eyes": {
+    "lids": 1.0,
+    "pupil": 1.1,
+    "gaze": "owner",
+    "glyph": null,
+    "ring": null
+   },
+   "sequence": [
+    {
+     "tool": "go_to",
+     "args": {
+      "target": "voice"
+     },
+     "when": "owner on the same surface within 2 m, crest not flat"
+    },
+    {
+     "tool": "posture",
+     "args": {
+      "pose": "sit"
+     }
+    },
+    {
+     "tool": "knock",
+     "args": {
+      "taps": 2
+     }
+    },
+    {
+     "tool": "look",
+     "args": {
+      "target": "person"
+     },
+     "when": "crest up"
+    }
+   ],
+   "frames": [],
+   "light": {
+    "pattern": "pulse",
+    "colour": "white",
+    "brightness_pct": 60
+   },
+   "sound": "the tap itself",
+   "note": "The knock is a spine-owned posture sequence (PROTOCOL.md 8.7, revision B): pose safety.pose_knock_cdeg (N1 72, N2 52, H2 32 deg; spec expressive_poses_deg.knock); approach to 4 deg short of it at the joint caps; the last stretch on N1 alone at 10 deg/s or less (tip about 25 mm/s) with the N1 torque cap at 16.3 % (0.48 N-m); press at most 3 deg past first contact and never past 73 deg; lift N1 back to the approach point at once; at most 5 taps; then back to rest. Held force at most 8 N, impact at most 12 N (to be measured on a force plate). Only when sitting, and only with a surface at least 150 mm ahead of the bow.",
+   "pose_ref": "protocol/limits.json safety.pose_knock_cdeg"
+  },
+  {
+   "id": "task_finished",
+   "spec_state": "Task finished",
+   "express": "proud",
+   "loop": false,
+   "duration_ms": 1400,
+   "eyes": {
+    "lids": 1.0,
+    "pupil": 1.2,
+    "gaze": "direct",
+    "glyph": null,
+    "ring": null
+   },
+   "frames": [
+    {
+     "t_ms": 63,
+     "joints": {
+      "T1": 20
+     }
+    },
+    {
+     "t_ms": 188,
+     "joints": {
+      "T1": -20
+     }
+    },
+    {
+     "t_ms": 313,
+     "joints": {
+      "T1": 20
+     }
+    },
+    {
+     "t_ms": 438,
+     "joints": {
+      "T1": -20
+     }
+    },
+    {
+     "t_ms": 501,
+     "joints": {
+      "T1": 0
+     }
+    },
+    {
+     "t_ms": 1000,
+     "joints": {
+      "H2": 15
+     }
+    },
+    {
+     "t_ms": 1400,
+     "joints": {
+      "H2": 15
+     }
+    }
+   ],
+   "sequence": [
+    {
+     "tool": "go_to",
+     "args": {
+      "target": "voice"
+     },
+     "when": "same surface and within 2 m"
+    }
+   ],
+   "light": {
+    "pattern": "fill",
+    "colour": "teal",
+    "brightness_pct": 60,
+    "then": "off"
+   },
+   "sound": "chirp_two_note, then the spoken report"
+  },
+  {
+   "id": "low_battery",
+   "spec_state": "Low battery",
+   "express": "sleepy",
+   "loop": false,
+   "duration_ms": 2500,
+   "eyes": {
+    "lids": 0.5,
+    "pupil": 1.0,
+    "gaze": "down",
+    "glyph": "battery (at 15%)",
+    "ring": null
+   },
+   "frames": [
+    {
+     "t_ms": 2000,
+     "joints": {
+      "N2": 18,
+      "H2": -15
+     }
+    },
+    {
+     "t_ms": 2500,
+     "joints": {
+      "N2": 18,
+      "H2": -15
+     }
+    }
+   ],
+   "sequence": [
+    {
+     "tool": "go_to",
+     "args": {
+      "target": "pad"
+     },
+     "when": "pad within 1.5 m in line of sight"
+    },
+    {
+     "tool": "posture",
+     "args": {
+      "pose": "sit"
+     },
+     "when": "pad not reachable; then ask"
+    }
+   ],
+   "light": {
+    "pattern": "rear_bar",
+    "colour": "amber",
+    "brightness_pct": 40
+   },
+   "sound": "voice once: I'm getting sleepy. Pad?"
+  },
+  {
+   "id": "offline",
+   "spec_state": "Offline",
+   "express": null,
+   "loop": true,
+   "duration_ms": 10000,
+   "eyes": {
+    "lids": 0.9,
+    "pupil": 1.0,
+    "gaze": "normal",
+    "glyph": "cloud_with_slash",
+    "ring": null
+   },
+   "frames": [],
+   "light": {
+    "pattern": "slow_pulse",
+    "colour": "white",
+    "brightness_pct": 30,
+    "period_ms": 10000
+   },
+   "sound": "voice once: what still works"
+  },
+  {
+   "id": "remote_session",
+   "spec_state": "Remote session",
+   "express": null,
+   "loop": true,
+   "duration_ms": 10000,
+   "reserved_colour": "violet",
+   "eyes": {
+    "lids": 1.0,
+    "pupil": 1.0,
+    "gaze": "normal",
+    "glyph": null,
+    "ring": "violet, around each iris, whole session"
+   },
+   "frames": [],
+   "light": {
+    "pattern": "solid",
+    "colour": "violet",
+    "brightness_pct": 50
+   },
+   "sound": "voice at the start: Remote session from {owner}. No silent mode."
+  },
+  {
+   "id": "camera_off",
+   "spec_state": "Camera off (crest half)",
+   "express": null,
+   "loop": true,
+   "duration_ms": 10000,
+   "eyes": {
+    "lids": 0.5,
+    "pupil": 1.0,
+    "gaze": "no person following; orients by sound only",
+    "glyph": null,
+    "ring": null
+   },
+   "frames": [],
+   "light": {
+    "pattern": "unchanged",
+    "colour": null,
+    "hardwired": "camera-live LED dark (wired to the camera rail; software cannot set it)"
+   },
+   "sound": "click_soft"
+  },
+  {
+   "id": "full_privacy",
+   "spec_state": "Full privacy (crest flat)",
+   "express": null,
+   "loop": false,
+   "duration_ms": 2600,
+   "eyes": {
+    "lids": 0.0,
+    "pupil": 1.0,
+    "gaze": "none",
+    "glyph": null,
+    "ring": null
+   },
+   "frames": [
+    {
+     "t_ms": 1200,
+     "joints": {
+      "H1": 148
+     }
+    },
+    {
+     "t_ms": 2400,
+     "joints": {
+      "N1": -40,
+      "N2": -20,
+      "H2": -20
+     }
+    },
+    {
+     "t_ms": 2600,
+     "joints": {
+      "N1": -40,
+      "N2": -20,
+      "H1": 148,
+      "H2": -20
+     }
+    }
+   ],
+   "pose_ref": "limits.json poses.tuck_cdeg",
+   "torque_after": "neck soft (relax)",
+   "light": {
+    "pattern": "off",
+    "colour": null,
+    "hardwired": "both live LEDs dark, amber microphones-off LED lit"
+   },
+   "sound": null,
+   "note": "Silent; timer chimes still sound. Head turns back first, then the neck folds into the felt pocket."
+  },
+  {
+   "id": "held_or_fault",
+   "spec_state": "Held or fault",
+   "express": null,
+   "loop": false,
+   "duration_ms": 500,
+   "eyes": {
+    "lids": 1.0,
+    "pupil": 1.4,
+    "gaze": "wide",
+    "glyph": null,
+    "ring": null
+   },
+   "frames": [],
+   "torque_after": "neck soft; wheels off and hips hold are done by the safety controller",
+   "light": {
+    "pattern": "solid",
+    "colour": "amber",
+    "brightness_pct": 50
+   },
+   "sound": "note_soft_once"
+  }
+ ],
+ "gestures": {
+  "yes": {
+   "frames": [
+    {
+     "t_ms": 180,
+     "joints": {
+      "H2": -10
+     }
+    },
+    {
+     "t_ms": 360,
+     "joints": {
+      "H2": 2
+     }
+    },
+    {
+     "t_ms": 540,
+     "joints": {
+      "H2": -8
+     }
+    },
+    {
+     "t_ms": 720,
+     "joints": {
+      "H2": 0
+     }
+    }
+   ],
+   "duration_ms": 800,
+   "eyes": {
+    "lids": 1.0,
+    "gaze": "person"
+   },
+   "light": {
+    "pattern": "off",
+    "colour": null
+   },
+   "sound": null
+  },
+  "no": {
+   "frames": [
+    {
+     "t_ms": 180,
+     "joints": {
+      "H1": -14
+     }
+    },
+    {
+     "t_ms": 420,
+     "joints": {
+      "H1": 14
+     }
+    },
+    {
+     "t_ms": 660,
+     "joints": {
+      "H1": -10
+     }
+    },
+    {
+     "t_ms": 840,
+     "joints": {
+      "H1": 0
+     }
+    }
+   ],
+   "duration_ms": 900,
+   "eyes": {
+    "lids": 1.0,
+    "gaze": "person"
+   },
+   "light": {
+    "pattern": "off",
+    "colour": null
+   },
+   "sound": null
+  },
+  "sorry": {
+   "frames": [
+    {
+     "t_ms": 600,
+     "joints": {
+      "N2": 22,
+      "H2": -18,
+      "T1": -8
+     }
+    },
+    {
+     "t_ms": 1600,
+     "joints": {
+      "N2": 22,
+      "H2": -18,
+      "T1": -8
+     }
+    },
+    {
+     "t_ms": 2200,
+     "joints": {
+      "N2": 30,
+      "H2": 0,
+      "T1": 0
+     }
+    }
+   ],
+   "duration_ms": 2200,
+   "eyes": {
+    "lids": 0.7,
+    "gaze": "down then person"
+   },
+   "light": {
+    "pattern": "solid",
+    "colour": "amber",
+    "brightness_pct": 20
+   },
+   "sound": "murmur_low"
+  }
+ }
+}

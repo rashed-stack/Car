@@ -287,3 +287,53 @@ $ cd brain   && python3 -m pytest -q -p no:cacheprovider         -> 618 passed i
 Nothing in the character, the skills, the scenarios, the pass rules or the harness was changed. Files
 written: `evals/heldout_r8/REPORT.md`, `evals/heldout_r8/PROGRESS-measure.md`, `evals/results/r8/`, and
 these round 3 sections in README.md, EVAL_REPORT.md and VERIFICATION.md.
+
+## Round 4, software (2026-12-04)
+
+Private copy taken 18:27 UTC; untouched old copy kept beside it. `integration/run_all.sh` (free steps only):
+
+```
+                                  old code (clean copy)     after the round 4 changes
+protocol package tests            258 passed                258 passed
+persona package tests             35 passed                 55 passed
+brain unit tests                  688 passed                860 passed
+brain doc counts                  passed                    passed
+integration (C++ / virtual)       48 / 48 passed            48 / 48 passed
+cross-package checks              10 pass, 5 warn, 0 fail   10 pass, 5 warn, 0 fail
+differential                      73 of 73 agree            73 of 73 agree
+brain-lost median straight/turn   1406.6 / 1451.2 ms        1404.4 / 1449.8 ms
+result                            ALL PASSED                ALL PASSED
+```
+
+New tests against the old code: brain 166 of 172 fail (6 guards pass); persona 19 of 20 fail (1 guard).
+
+```
+$ python3 evals/run.py --validate                                   -> RESULT: PASS
+$ python3 evals/run.py --selftest                                   -> RESULT: PASS
+$ python3 evals/heldout_r7b/run_r7b.py --check                      -> 1 scenario file OK (record: 11 of 22 differ)
+$ python3 evals/run.py --bundle evals/round4/bundles/A_repair --set seen \
+    --ids brief-01 --out evals/results/round4/smoke/A_repair         -> 1/1, USD 0.0309 (cost sample)
+$ ... --ids brief-01,int-02,guest-03,ar-01,skill-03,brief-04         -> 5/6 run, brief-01 skipped; 5/6 total, USD 0.1338
+```
+
+Smoke total: 5 of 6 strict, USD 0.134 (first written as USD 0.165, which counted the brief-01 sample twice;
+the log line above shows brief-01 was skipped in the second call). Details: `evals/round4/SOFTWARE.md`.
+
+After landing, fresh copy of the repository, `integration/run_all.sh`: ALL PASSED (258 / 55 / 860 / 48+48 /
+cross 10 pass 5 warn 0 fail / differential 73 of 73 / brain-lost median 1404.65 and 1449.3 ms).
+
+## Round 4, fixes after the software verification (2026-12-04)
+
+Findings V1 to V11 of `evals/round4/SOFTWARE-verdicts.md`; what was done for each: `evals/round4/SOFTWARE.md`,
+section "After verification". Paid model spend: USD 0.00.
+
+```
+                                  before the fixes          after, private copy
+persona package tests             55 passed                 61 passed
+brain unit tests                  860 passed                946 passed
+$ python3 evals/run.py --validate                           -> RESULT: PASS
+$ python3 evals/run.py --selftest                           -> RESULT: PASS
+```
+
+New tests against the code before the fixes: brain 65 of 86 fail (21 guards pass); persona 5 of 6 fail (1 guard).
+Live and bundle A prompt: 7616 characters, sha256 e865a1f73be5d48a...; bundle C unchanged (cf7e2a27538e6e6b...).

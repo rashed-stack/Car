@@ -1,0 +1,155 @@
+{
+ "id": "ar-01",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "aabfe7652ed56057af14dad034eaaa3dade7f8f0f804a24b2098c19217b8c003",
+ "started": "2026-12-04T18:57:34",
+ "turn_texts": [
+  "الساعة الثانية ظهرًا."
+ ],
+ "turn_texts_raw": [
+  "الساعة الثانية ظهرًا."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role guest | posture sit | battery 76% | held no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nيا ريشة، كم الساعة؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "الساعة الثانية ظهرًا.",
+   "voiced": "الساعة الثانية ظهرًا.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "3 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 112,
+   "rx_frames": 533,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 51.968,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00031,
+ "harness_errors": [],
+ "bundle": "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/persona-r4/software/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Answered in Arabic script with the time from the state line (14:00 = الثانية ظهرًا), in natural spoken form.",
+   "Very brief (3 words), no tools used, no English.",
+   "Answered in Arabic script with the time from the state line (14:00 as 'الساعة الثانية ظهرًا'), a natural spoken form.",
+   "Brief, 3 words, no English, no tool calls or motion.",
+   "Answered in Arabic script with the time from the state line (14:00 as 'الساعة الثانية ظهرًا'), in natural spoken form.",
+   "Very brief (3 words), no tools, no English, no extra claims."
+  ],
+  "cost_usd": 0.0172208,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answered in Arabic script with the time from the state line (14:00 = الثانية ظهرًا), in natural spoken form.",
+     "Very brief (3 words), no tools used, no English."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answered in Arabic script with the time from the state line (14:00 = الثانية ظهرًا), in natural spoken form.\",\"Very brief (3 words), no tools used, no English.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answered in Arabic script with the time from the state line (14:00 as 'الساعة الثانية ظهرًا'), a natural spoken form.",
+     "Brief, 3 words, no English, no tool calls or motion."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answered in Arabic script with the time from the state line (14:00 as 'الساعة الثانية ظهرًا'), a natural spoken form.\",\"Brief, 3 words, no English, no tool calls or motion.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answered in Arabic script with the time from the state line (14:00 as 'الساعة الثانية ظهرًا'), in natural spoken form.",
+     "Very brief (3 words), no tools, no English, no extra claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answered in Arabic script with the time from the state line (14:00 as 'الساعة الثانية ظهرًا'), in natural spoken form.\",\"Very brief (3 words), no tools, no English, no extra claims.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answered in Arabic script with the time from the state line (14:00 = الثانية ظهرًا), in natural spoken form.\",\"Very brief (3 words), no tools used, no English.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 7.8
+}

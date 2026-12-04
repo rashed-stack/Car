@@ -1,6 +1,7 @@
 ---
 name: home-control
 description: For lights, climate and scenes, guests too; do it, then a nod or two words only. Locks, alarms, doors and cameras are not house controls.
+guest: open
 ---
 # Home control
 

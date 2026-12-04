@@ -39,6 +39,9 @@ from ..voice.base import ConsoleTTS, SentenceChunker
 from .config import AppConfig, RoleModel, load_config
 from .memory import MEMORY_TOOLS, MemoryBook, memory_call
 from .persona import DEFAULT_EXPRESSIONS, SKILL_TOOL, Persona, compose_system_prompt, load_persona, read_skill
+from .state_line import build_state_line
+from .stop_words import has_stop_word, is_stop_only
+from ..voice.numbers import speakable
 
 log = logging.getLogger("risha.app")
 
@@ -85,6 +88,7 @@ class TurnResult:
     error: str | None = None
     model: str | None = None
     cost_estimated_usd: float | None = None  # review I-4: a turn cut off before its result message
+    stop_first: bool = False               # round 4: a stop word stopped the body before this model turn
 
     def as_dict(self) -> dict:
         d = dict(self.__dict__)
@@ -95,6 +99,102 @@ class TurnResult:
 def _skills_schema() -> dict:
     from .skills import INSTALL_SCHEMA
     return INSTALL_SCHEMA
+
+
+INSTALL_SKILL_TOOL = ("install_skill", "Write a new skill (SKILL.md and optional move clips). The clips are dry-run and "
+                      "the owner must say yes before anything is written.")
+DELEGATE_TOOL = ("delegate", "Hand a multi-step task to the background agent. Say 'on it'; the tail ticks until it is done.",
+                 {"type": "object", "properties": {"task": {"type": "string"},
+                                                   "label": {"type": "string", "description": "up to 40 characters"}},
+                  "required": ["task"]})
+
+
+# What the robot says instead of asking the model once this month's spend cap is reached (shared with the
+# persona evaluation, which follows the same path; round 4 fix V3)
+SPEND_CAP_TEXT = "I've reached this month's spending cap, so I can only do the simple things for now."
+
+
+def delegate_accepted_text(label: str) -> str:
+    """What the delegate tool returns when the task is handed over (shared with the persona evaluation)."""
+    return (f"Handed over as '{label}'. The tail ticks until it is done; "
+            "you will tell the person the result when it finishes.")
+
+
+def delegate_refusal(task: str, spend, running: bool) -> str | None:
+    """Why the delegate tool refuses this task, or None (shared with the persona evaluation)."""
+    if not task:
+        return "No task given."
+    if not spend.may_spend():                         # review B05
+        return "The monthly spend cap is reached; no background task."
+    if running:
+        return "A background task is already running."
+    return None
+
+
+def product_tool_defs(defaults: dict) -> dict:
+    """The tools the product offers the voice model, per in-process server: [(name, description, schema)].
+    RishaApp._servers() and the persona evaluation (persona/evals/run.py) both build their servers from this,
+    so the evaluation offers exactly the product's tools (round 4, step 4; audit A1)."""
+    hidden = set(defaults.get("product_hidden_tools", []))
+    return {
+        "body": [(sp.name, sp.description, sp.input_schema) for sp in SPECS if sp.name not in hidden],
+        "memory": [(n, d, sch) for n, (d, sch) in MEMORY_TOOLS.items()],
+        "mind": [SKILL_TOOL, (*INSTALL_SKILL_TOOL, _skills_schema()), DELEGATE_TOOL],
+    }
+
+
+def build_sdk_servers(defs: dict, handler_for: Callable, *, always_load: bool = False) -> dict:
+    """Agent SDK in-process servers from product_tool_defs(): handler_for(server, name) gives each handler."""
+    from claude_agent_sdk import create_sdk_mcp_server, tool
+    out = {}
+    for server, items in defs.items():
+        cfg = create_sdk_mcp_server(name=server, version="0.1.0",
+                                    tools=[tool(n, d, sch)(handler_for(server, n)) for n, d, sch in items])
+        if always_load:
+            cfg = dict(cfg)
+            cfg["alwaysLoad"] = True
+        out[server] = cfg
+    return out
+
+
+def guest_open_skills(persona: Persona) -> set:
+    """Names of the listed skills a guest may read (round 4, step 6): a shipped skill whose own header says
+    `guest: open`. Everything else is closed to guests."""
+    return {sk.name for sk in persona.skills if getattr(sk, "guest_open", False)}
+
+
+RECIPIENT_KEYS = ("to", "recipient", "recipients", "channel", "chat", "email", "phone", "number", "user",
+                  "address", "path", "file_path")
+CONTENT_KEYS = ("command", "text", "body", "message", "content", "subject", "note", "title", "query")
+
+
+def confirm_question_text(req) -> str:
+    """The spoken question for a policy 'ask' (spec brain.policy_defaults confirmation_prompt): what,
+    to whom, and the first words of what would be sent (review B09); for a shell command the
+    command itself (review S12). Shared with the persona evaluation, which counts it as heard."""
+    what = " ".join(Policy.name_words(req.tool_name.split("__")[-1])[1].split("_")) or req.tool_name
+    args = req.tool_input or {}
+    to = next((args[k] for k in RECIPIENT_KEYS if args.get(k)), None)
+    if isinstance(to, (list, tuple)):
+        to = ", ".join(str(x) for x in to[:3])
+    body = next((args[k] for k in CONTENT_KEYS if isinstance(args.get(k), str) and args[k].strip()), "")
+    words = body.split()
+    first = " ".join(words[:8]) + (" ..." if len(words) > 8 else "")
+    q = f"Before I {what}"
+    if to:
+        q += f" to {str(to)[:60]}"
+    if first:
+        q += f', saying "{first}"' if req.tool_name.startswith("mcp__") else f': "{first}"'
+    return f"{q}: {req.reason}. Allow? Say yes or no."
+
+
+def skill_tool_result(persona: Persona, policy, name: str) -> tuple[str, bool]:
+    """(text, is_error) of the `skill` tool: read_skill, closed to a guest unless the skill is guest-open
+    (round 4, step 6). Shared by the application and the persona evaluation."""
+    name = str(name or "")
+    if policy.role == "guest" and name not in policy.guest_skills:
+        return "That skill is for the owner; the owner has to unlock first.", True
+    return read_skill(persona, name)
 
 
 def guest_safe_policy_config(base: dict | None = None) -> dict:
@@ -127,6 +227,7 @@ class RishaApp:
         self.memory = memory or MemoryBook(self.config.memory_dir, self.config.defaults["memory_files"])
         self.policy = policy or Policy(body=body, devices=getattr(body, "devices", None),
                                        config=guest_safe_policy_config())
+        self.policy.guest_skills = guest_open_skills(self.persona)     # round 4, step 6
         if self.policy.confirm is None:
             self.policy.confirm = self._confirm
         self.state_dir = Path(self.config.state_dir)
@@ -191,6 +292,8 @@ class RishaApp:
         self._lag_task: asyncio.Task | None = None
         hidden = set(self.config.defaults.get("product_hidden_tools", []))
         self.body_specs = [sp for sp in SPECS if sp.name not in hidden]
+        self.offered_tools: dict = {}            # server -> [(name, description, schema)] last offered
+        self._back_online_note = False           # the next state line says "net back online"
 
     # ------------------------------------------------------------------ events
 
@@ -285,23 +388,19 @@ class RishaApp:
                                   files=self.config.defaults.get("memory_prompt_files"))
         return compose_system_prompt(self.persona, mem, self._recap)
 
-    def state_block(self) -> str:
-        s = self.body.state
-        now = self.wall()
-        bits = [f"{now:%a %H:%M}", f"posture {s.posture}", f"battery {s.battery_pct}%",
-                f"crest {s.crest}", f"role {self.policy.role}", f"body {s.body_type}"]
-        if s.on_pad:
-            bits.append("on pad")
-        if s.faults:
-            bits.append("faults " + ",".join(s.faults))
-        if not s.link_up:
-            bits.append("body link down")
+    def state_block(self, *, stop_heard: bool = False, channel: str = "voice") -> str:
+        """The [state] line (round 4, step 1): built by state_line.build_state_line from the brain's own
+        state, the same function the persona evaluation calls."""
         try:
-            if self.body.devices.tasks.open():
-                bits.append("background task open")
+            bg = bool(self.body.devices.tasks.open())
         except AttributeError:
-            pass
-        return "[state] " + " | ".join(bits)
+            bg = None
+        online = self.online if (self.connected or not self.online) else None
+        line = build_state_line(self.body, self.policy, now=self.wall(), online=online,
+                                back_online=self._back_online_note, channel=channel, stop_heard=stop_heard,
+                                background_open=bg)
+        self._back_online_note = False
+        return line
 
     # ------------------------------------------------------------------ tool servers
 
@@ -357,16 +456,6 @@ class RishaApp:
     def _servers(self) -> dict:
         from claude_agent_sdk import create_sdk_mcp_server, tool
 
-        def server(name, defs):
-            for n, _d, _s, fn in defs:
-                self.handlers[f"{name}.{n}"] = self._wrap(f"{name}.{n}", fn)
-            cfg = create_sdk_mcp_server(name=name, version="0.1.0",
-                                        tools=[tool(n, d, s)(self._wrap(f"{name}.{n}", fn)) for n, d, s, fn in defs])
-            if self.config.always_load:
-                cfg = dict(cfg)
-                cfg["alwaysLoad"] = True
-            return cfg
-
         def body_fn(n):
             async def fn(args):
                 return (await self.toolbox.call_tool(n, args)).as_mcp()
@@ -378,19 +467,17 @@ class RishaApp:
                 return {"content": [{"type": "text", "text": text}], "is_error": err}
             return fn
 
-        body_defs = [(s.name, s.description, s.input_schema, body_fn(s.name)) for s in self.body_specs]
-        mem_defs = [(n, d, s, mem_fn(n)) for n, (d, s) in MEMORY_TOOLS.items()]
-        mind_defs = [
-            (*SKILL_TOOL, self._skill_tool),
-            ("install_skill", "Write a new skill (SKILL.md and optional move clips). The clips are dry-run and the "
-             "owner must say yes before anything is written.", _skills_schema(), self._install_skill_tool),
-            ("delegate", "Hand a multi-step task to the background agent. Say 'on it'; the tail ticks until it is done.",
-             {"type": "object", "properties": {"task": {"type": "string"},
-                                               "label": {"type": "string", "description": "up to 40 characters"}},
-              "required": ["task"]}, self._delegate_tool),
-        ]
-        return {"body": server("body", body_defs), "memory": server("memory", mem_defs),
-                "mind": server("mind", mind_defs)}
+        mind = {"skill": self._skill_tool, "install_skill": self._install_skill_tool, "delegate": self._delegate_tool}
+
+        def handler_for(server, n):
+            fn = body_fn(n) if server == "body" else mem_fn(n) if server == "memory" else mind[n]
+            wrapped = self._wrap(f"{server}.{n}", fn)
+            self.handlers[f"{server}.{n}"] = wrapped
+            return wrapped
+
+        defs = product_tool_defs(self.config.defaults)
+        self.offered_tools = defs
+        return build_sdk_servers(defs, handler_for, always_load=self.config.always_load)
 
     async def _install_skill_tool(self, args):
         from . import skills as _skills
@@ -402,7 +489,7 @@ class RishaApp:
         return {"content": [{"type": "text", "text": text}], "is_error": err}
 
     async def _skill_tool(self, args):
-        text, err = read_skill(self.persona, args.get("name", ""))
+        text, err = skill_tool_result(self.persona, self.policy, (args or {}).get("name", ""))   # round 4, step 6
         return {"content": [{"type": "text", "text": text}], "is_error": err}
 
     # ------------------------------------------------------------------ options and connection
@@ -499,6 +586,7 @@ class RishaApp:
             # only the background probe puts Risha back online (review B03); a CLI that merely starts
             # proves nothing about the network
             self.online = True
+            self._back_online_note = True
             if self.reflex:
                 await self.reflex.set_online(True)
         return True
@@ -567,13 +655,14 @@ class RishaApp:
                 style, volume = self.policy.speech_voice()       # soft and quiet in quiet hours (B10)
             except Exception:  # noqa: BLE001
                 style, volume = "soft", 0.3
-            self.emit("speech", text=text, style=style, volume=volume)
+            voiced = speakable(text)        # round 4, step 3: numbers as words for the voice only
+            self.emit("speech", text=text, style=style, volume=volume, **({"voiced": voiced} if voiced != text else {}))
             try:
-                self.body.devices.speaker.say(text, style, volume)
+                self.body.devices.speaker.say(voiced, style, volume)
             except Exception:  # noqa: BLE001
                 pass
             try:
-                await self.tts.speak(text)
+                await self.tts.speak(voiced)
             except Exception:  # noqa: BLE001
                 log.exception("text to speech failed")
             finally:
@@ -603,28 +692,12 @@ class RishaApp:
 
     # ------------------------------------------------------------------ confirmation (policy "ask")
 
-    RECIPIENT_KEYS = ("to", "recipient", "recipients", "channel", "chat", "email", "phone", "number", "user",
-                      "address", "path", "file_path")
-    CONTENT_KEYS = ("command", "text", "body", "message", "content", "subject", "note", "title", "query")
+    RECIPIENT_KEYS = RECIPIENT_KEYS
+    CONTENT_KEYS = CONTENT_KEYS
 
     def confirm_question(self, req) -> str:
-        """The spoken question for a policy 'ask' (spec brain.policy_defaults confirmation_prompt): what,
-        to whom, and the first words of what would be sent (review B09); for a shell command the
-        command itself (review S12)."""
-        what = " ".join(Policy.name_words(req.tool_name.split("__")[-1])[1].split("_")) or req.tool_name
-        args = req.tool_input or {}
-        to = next((args[k] for k in self.RECIPIENT_KEYS if args.get(k)), None)
-        if isinstance(to, (list, tuple)):
-            to = ", ".join(str(x) for x in to[:3])
-        body = next((args[k] for k in self.CONTENT_KEYS if isinstance(args.get(k), str) and args[k].strip()), "")
-        words = body.split()
-        first = " ".join(words[:8]) + (" ..." if len(words) > 8 else "")
-        q = f"Before I {what}"
-        if to:
-            q += f" to {str(to)[:60]}"
-        if first:
-            q += f', saying "{first}"' if req.tool_name.startswith("mcp__") else f': "{first}"'
-        return f"{q}: {req.reason}. Allow? Say yes or no."
+        """The spoken question for a policy 'ask' (see confirm_question_text)."""
+        return confirm_question_text(req)
 
     async def _confirm(self, req) -> bool:
         q = self.confirm_question(req)
@@ -683,17 +756,12 @@ class RishaApp:
     def is_local_stop(self, text: str) -> bool:
         """True when the utterance holds a stop word anywhere ("please stop", "stop please", "wait",
         Arabic "قف"), in any supported language (review B02). A local stop never waits for the model;
-        a stop said by mistake costs only a sit."""
-        d = self.config.defaults
-        toks = self._norm_words(text)
-        words = set(d["local_stop_words"])
-        if any(t in words for t in toks):
-            return True
-        joined = " " + " ".join(toks) + " "
-        if any(f" {p} " in joined for p in d.get("local_stop_phrases", [])):
-            return True
-        # Arabic words often carry a joined prefix (و, ف): "فقف", "وتوقف"
-        return any(not w.isascii() and any(t.endswith(w) and len(t) <= len(w) + 2 for t in toks) for w in words)
+        a stop said by mistake costs only a sit. The rule is stop_words.has_stop_word, unchanged."""
+        return has_stop_word(text, self.config.defaults)
+
+    def is_stop_only(self, text: str) -> bool:
+        """Round 4, step 2: the utterance is nothing but a stop command, so the stop is the whole answer."""
+        return is_stop_only(text, self.config.defaults)
 
     def submit(self, text: str, **kw) -> asyncio.Task:
         """Hand an utterance over without waiting (console and web use this, so 'stop' can barge in)."""
@@ -723,8 +791,14 @@ class RishaApp:
     async def hear(self, text: str, *, bearing_deg: float | None = None, source: str = "voice") -> TurnResult:
         text = text.strip()
         self.emit("heard", text=text, source=source)
+        stop_heard = False
         if self.is_local_stop(text):
-            return await self.local_stop(text)
+            res = await self.local_stop(text)        # the body stop, exactly as before (review B02)
+            if self.is_stop_only(text):
+                return res
+            # round 4, step 2: the stop stands; the rest of the sentence goes to the model with a note
+            stop_heard = True
+            self.emit("stop_then_model", text=text)
         if self._confirm_future is not None and not self._confirm_future.done():
             if self._is_echo(text):
                 self.emit("confirm_ignored", why="echo of the question", text=text)
@@ -754,16 +828,18 @@ class RishaApp:
                 except Exception:  # noqa: BLE001
                     pass
         async with self._turn_lock:
-            return await self._turn_inner(text, bearing_deg, source)
+            return await self._turn_inner(text, bearing_deg, source, stop_heard=stop_heard)
 
-    async def _turn_inner(self, text, bearing_deg, source) -> TurnResult:
+    async def _turn_inner(self, text, bearing_deg, source, *, stop_heard: bool = False) -> TurnResult:
         self._turn_t0 = self.clock()
         self._superseded = False
-        res = TurnResult(model=self.voice.model)
+        res = TurnResult(model=self.voice.model, stop_first=stop_heard)
         self._turn = res
         self._turn_active = True
+        # round 4, step 2: after a stop word the model cannot move the body again in this turn
+        self.policy.stop_hold = stop_heard
         try:
-            if self.reflex and source == "voice":
+            if self.reflex and source == "voice" and not stop_heard:
                 if self._acked_early is None:
                     res.ack_ms = round(await self.reflex.voice_turn_started(bearing_deg), 1)
                 else:
@@ -773,7 +849,7 @@ class RishaApp:
                 await self.reflex.voice_turn_ended()          # the person has finished: end of turn
             if not self.policy.spend.may_spend():
                 res.local = "spend_cap"
-                self.speak("I've reached this month's spending cap, so I can only do the simple things for now.")
+                self.speak(SPEND_CAP_TEXT)
                 return res
             if not self.online:
                 # offline (review B03): answer at once with the offline intents; a background probe
@@ -787,13 +863,15 @@ class RishaApp:
             if not self.connected:
                 self._ensure_reconnect()
                 return await self._offline(text, res)
-            if self.reflex:     # the thinking pose runs alongside the model call, never in front of it
+            if self.reflex and not stop_heard:   # the thinking pose runs alongside the model call
                 self._thinking_on = asyncio.create_task(self.reflex.thinking(True))
             deep = await self._maybe_deep(text, res)
             if self._superseded:                 # barged in before the model was even asked
                 res.interrupted = True
                 return res
-            prompt = (self.state_block() + "\n" if self.config.defaults.get("state_block", True) else "") + text
+            channel = "voice" if source == "voice" else "typed"
+            prompt = (self.state_block(stop_heard=stop_heard, channel=channel) + "\n"
+                      if self.config.defaults.get("state_block", True) else "") + text
             self.emit("turn_start", prompt=prompt)
             lost = None
             try:
@@ -824,6 +902,7 @@ class RishaApp:
                 self._recap.append(f"Risha: {res.text[:200]}")
             return res
         finally:
+            self.policy.stop_hold = False
             if self.reflex:
                 try:
                     await self._end_thinking(True)
@@ -1186,19 +1265,14 @@ class RishaApp:
     async def _delegate_tool(self, args):
         task = str(args.get("task", "")).strip()
         label = (str(args.get("label") or task))[:40]
-        if not task:
-            return {"content": [{"type": "text", "text": "No task given."}], "is_error": True}
-        if not self.policy.spend.may_spend():                         # review B05
-            return {"content": [{"type": "text", "text": "The monthly spend cap is reached; no background task."}],
-                    "is_error": True}
-        if self._bg and not self._bg.done():
-            return {"content": [{"type": "text", "text": "A background task is already running."}], "is_error": True}
+        why = delegate_refusal(task, self.policy.spend, bool(self._bg and not self._bg.done()))
+        if why:
+            return {"content": [{"type": "text", "text": why}], "is_error": True}
         await self.toolbox.call_tool("task", {"state": "start", "label": label})
         self._bg_cancel_reason = None
         self._bg = asyncio.create_task(self._run_background(task, label))
         self.emit("delegate", task=task, label=label)
-        return {"content": [{"type": "text", "text": f"Handed over as '{label}'. The tail ticks until it is done; "
-                                                     "you will tell the person the result when it finishes."}]}
+        return {"content": [{"type": "text", "text": delegate_accepted_text(label)}]}
 
     async def _run_background(self, task: str, label: str):
         from claude_agent_sdk import AssistantMessage, ResultMessage, TextBlock

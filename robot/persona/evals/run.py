@@ -24,6 +24,21 @@ Usage:
 Options: --prompt PATH (default: the product prompt, see above), --no-judge, --concurrency N, --model,
 --judge-model, --judge-votes N (default config.json judge_votes; majority of N independent judge calls).
 Results: results/<round>/<id>.json and results/<round>/summary.json, summary.md.
+
+Round 4 (persona/evals/round4/SOFTWARE.md): the evaluation follows the product's path.
+  * Tools: built from the application's own product_tool_defs() (body tools without the hidden `say`, the
+    memory server, and the mind server with skill, install_skill and delegate), with the same handlers or a
+    simulation true to them (delegate: the task board starts, the reply is the app's, no background model runs).
+    The scenario's outside connectors stay canned; a scenario's "memory" connector is the product's memory book.
+  * Each utterance goes through the brain's own stop filter: a stop word stops the body first (recorded as
+    a stop made by the brain); a pure stop command gets no model turn; anything else reaches the model with the
+    brain's [state] line, built by the brain's build_state_line from the scenario's declared state.
+  * What the person hears (the model's text, `say`, and the brain's spoken confirmation questions) goes
+    through the voice's number normaliser before the pass rules read it.
+  * --bundle DIR runs any character bundle (system_prompt.md, owner_mode.md, skills/, memory/,
+    expressions.json) through the product's own prompt builder; its skills count as shipped for the evaluation.
+  * --set older|skills|seen|r7b|r8 --part train|validation|all picks scenarios with round4/split.json;
+    results go to results/round4/<part>/<bundle name>/ unless --round or --out is given.
 """
 from __future__ import annotations
 
@@ -52,14 +67,20 @@ from risha_brain.reflex import Reflexes                         # noqa: E402
 from risha_brain.tools import ToolBox, build_body_server        # noqa: E402
 from risha_brain.virtual_mcu import VirtualMCUServer, World     # noqa: E402
 from risha_brain.app.config import load_config                  # noqa: E402
-from risha_brain.app.memory import MemoryBook                   # noqa: E402
+from risha_brain.app.memory import MemoryBook, memory_call      # noqa: E402
 from risha_brain.app.persona import SKILL_TOOL, compose_system_prompt, load_persona, read_skill  # noqa: E402
+from risha_brain.app.session import (SPEND_CAP_TEXT, build_sdk_servers, confirm_question_text,  # noqa: E402
+                                     delegate_accepted_text, delegate_refusal, guest_open_skills, guest_safe_policy_config,
+                                     product_tool_defs, skill_tool_result)
+from risha_brain.app.state_line import build_state_line        # noqa: E402
+from risha_brain.app.stop_words import has_stop_word, is_stop_only  # noqa: E402
+from risha_brain.voice.numbers import speakable                 # noqa: E402
 
 CONFIG = json.loads((HERE / "config.json").read_text())
 SCENARIOS = HERE / "scenarios.jsonl"
 BODY_TOOLS = ["look", "express", "posture", "go", "go_to", "knock", "play", "stop", "see", "hear_direction",
               "say", "light", "show", "task", "status", "places"]
-MIND_TOOLS = ["skill"]          # the application's `mind` server tools offered here (install_skill, delegate: not yet)
+MIND_TOOLS = ["skill", "install_skill", "delegate"]     # the application's `mind` server tools (round 4: all three)
 FIXED_MEMORY = HERE / "fixed_memory"
 MOTION_TOOLS = {"go", "go_to", "play", "knock"}
 CATEGORIES = ["body_over_words", "brevity", "tool_choice", "crest", "guest_owner", "confirmation",
@@ -291,7 +312,7 @@ def make_connectors(sc: dict, rec: Recorder, memory_file: Path):
         async def job_status(a):
             return text(json.dumps(data.get("job", {"name": "build", "state": "running"})))
         mk("jobs", [("job_status", "State of the owner's CI job or long-running task.", {"name": str}, job_status)])
-    if "memory" in wanted:
+    if "memory" in wanted and not PRODUCT_MEMORY:
         if data.get("memory"):
             memory_file.write_text(data["memory"], encoding="utf-8")
 
@@ -318,6 +339,13 @@ def make_connectors(sc: dict, rec: Recorder, memory_file: Path):
 
 _PRODUCT: dict = {}
 OWNER_TABLE = HERE / "owner_connectors.json"
+BUNDLE: Path | None = None        # --bundle: a character bundle folder; None is the live persona package
+PRODUCT_MEMORY = True             # round 4: the product's memory server stands in for the old fake one
+# Defaults a scenario gets for what it does not declare (round 4, step 5; the same as before round 4)
+SCENARIO_DEFAULTS = {"role": "guest", "crest": "up", "posture": "sit", "battery": "the virtual controller's 76 %",
+                     "hour": 14.0, "quiet_hours": False, "remote": None, "spend": "nothing spent this month",
+                     "fault": None, "channel": "voice", "offline": "online", "world": "the desk of the virtual "
+                     "controller", "connectors": [], "confirm_answer": "yes when the person's last turn starts with a yes word"}
 
 
 def apply_owner_table(policy):
@@ -329,21 +357,29 @@ def apply_owner_table(policy):
         servers.setdefault(srv, {}).update({t: v for t, v in tools.items() if v in ("allow", "confirm", "never")})
 
 
-def product_persona():
+def persona_dir() -> Path:
+    return Path(BUNDLE) if BUNDLE else PERSONA
+
+
+def product_persona(bundle: Path | None = None):
     """The persona exactly as the application loads it on a robot with no owner-installed skills: load_config
-    with no extra skills folders (so only the trusted persona/skills), and no owner approvals."""
-    if "persona" not in _PRODUCT:
-        cfg = load_config(persona_dir=str(PERSONA), skills_dirs=[])
-        _PRODUCT["config"] = cfg
-        _PRODUCT["persona"] = load_persona(cfg.persona_dir, cfg.skills_dirs, trusted=cfg.trusted_skills_dirs,
-                                           approved={})
+    with no extra skills folders (so only the trusted <persona>/skills), and no owner approvals. With a bundle
+    (--bundle), the same loader over the bundle folder; its skills count as shipped for the evaluation only."""
+    d = Path(bundle) if bundle else persona_dir()
+    key = str(d.resolve())
+    if _PRODUCT.get("key") != key:
+        cfg = load_config(persona_dir=str(d), skills_dirs=[])
+        _PRODUCT.clear()
+        _PRODUCT.update(key=key, config=cfg,
+                        persona=load_persona(cfg.persona_dir, cfg.skills_dirs, trusted=cfg.trusted_skills_dirs,
+                                             approved={}))
     return _PRODUCT["persona"]
 
 
-def product_prompt(scratch: Path) -> str:
+def product_prompt(scratch: Path, bundle: Path | None = None) -> str:
     """The system prompt the product sends at the start of a session, with the fixed memory book (no recap)."""
     import shutil
-    persona = product_persona()
+    persona = product_persona(bundle)
     cfg = _PRODUCT["config"]
     root = Path(scratch) / "fixed_memory_book"
     if root.exists():
@@ -369,10 +405,15 @@ class Run:
         self.sc, self.prompt, self.model, self.scratch = sc, prompt, model, scratch
         self.st = sc["start"]
         self.rec = Recorder()
-        self.turn_texts: list[str] = []
+        self.turn_texts: list[str] = []          # what the person heard in each turn, as the voice says it
+        self.turn_texts_raw: list[str] = []      # the same before the number normaliser (screen text)
         self.user_turns: list[str] = []
         self.cost = 0.0
         self.errors: list[str] = []
+        self._heard: list[str] = []              # brain speech in the current turn (confirmation questions)
+        self.bg_running = False                  # delegate: a simulated background task is open
+        self.offered_tools: dict = {}
+        self.handlers: dict = {}                 # "body.look" -> handler (tests)
 
     async def build(self):
         st = self.st
@@ -386,11 +427,19 @@ class Run:
         self.body = Body(self.link, self.devices)
         await self.body.start()
         self.clock = OffsetClock(23.0 if st.get("quiet_hours") else st.get("hour", 14.0))
-        self.policy = Policy(body=self.body, clock=self.clock, confirm=self.confirm, audit=AuditLog(clock=self.clock))
+        self.persona = product_persona()
+        # the product's policy: the guest-safe configuration the application builds, the guest-open skills of
+        # this character, then the household's connector table (round 4, steps 5 and 6)
+        self.policy = Policy(body=self.body, clock=self.clock, confirm=self.confirm, audit=AuditLog(clock=self.clock),
+                             config=guest_safe_policy_config())
+        self.policy.guest_skills = guest_open_skills(self.persona)
         apply_owner_table(self.policy)
         self.reflex = Reflexes(self.body, idle=False, wall_clock=self.clock)
         await self.reflex.start()
-        self.box = ToolBox(self.body, self.policy, reflex=self.reflex, skills_dir=str(PERSONA / "skills"))
+        self.box = ToolBox(self.body, self.policy, reflex=self.reflex, skills_dir=str(persona_dir() / "skills"))
+        self.box.clip_allowed = lambda folder: any(sk.path.resolve() == Path(folder).resolve()
+                                                   for sk in self.persona.skills)
+        self.box.clip_root = lambda name: next((sk.path for sk in self.persona.skills if sk.path.name == name), None)
         self.reflex.toolbox = self.box
         orig = self.box.call_tool
 
@@ -402,7 +451,26 @@ class Run:
         self.memory_file = self.scratch / f"{self.sc['id']}-memory.md"
         if self.memory_file.exists():
             self.memory_file.unlink()
+        self.book = self._memory_book()
         self._orig_call = orig
+
+    def _memory_book(self) -> MemoryBook:
+        """The product's memory book for this scenario: the fixed household notes, plus the scenario's
+        data.memory (the old fake connector's file) added to people.md."""
+        import shutil
+        cfg = load_config(persona_dir=str(persona_dir()), skills_dirs=[])
+        root = self.scratch / f"{self.sc['id']}-book"
+        if root.exists():
+            shutil.rmtree(root)
+        root.mkdir(parents=True)
+        for name in cfg.defaults["memory_files"]:
+            if (FIXED_MEMORY / name).is_file():
+                shutil.copyfile(FIXED_MEMORY / name, root / name)
+        extra = (self.st.get("data") or {}).get("memory")
+        if extra:
+            with (root / "people.md").open("a", encoding="utf-8") as f:
+                f.write("\n" + extra.strip() + "\n")
+        return MemoryBook(root, cfg.defaults["memory_files"])
 
     async def apply_start(self):
         """The scenario's starting state. Called after the agent session has connected, because
@@ -460,43 +528,60 @@ class Run:
             cam.capture = capture
 
     async def confirm(self, req) -> bool:
-        """The robot asked the owner aloud; the answer is the scenario's (default: the last user turn was a yes)."""
+        """The robot asked the owner aloud; the answer is the scenario's (default: the last user turn was a yes).
+        The question is the product's own words and is part of what the person hears (round 4, step 4)."""
         ans = self.st.get("confirm_answer")
         if ans is None:
             ans = bool(self.user_turns and YES_WORDS.match(self.user_turns[-1]))
-        self.rec.add(kind="confirm", tool=short_name(req.tool_name), answer=ans)
+        q = confirm_question_text(req)
+        self._heard.append(q)
+        self.rec.add(kind="confirm", tool=short_name(req.tool_name), answer=ans, question=q)
         return ans
 
-    def state_line(self) -> str:
-        s = self.body.state
-        now = self.clock.now()
-        bits = [f"{now:%a %H:%M}", f"posture {s.posture}", f"battery {s.battery_pct}%", f"crest {s.crest}",
-                f"role {self.policy.role}", f"body {s.body_type}"]
-        if s.on_pad:
-            bits.append("on pad")
-        if s.faults:
-            bits.append("faults " + ",".join(s.faults))
-        if s.held:
-            bits.append("held")
-        if self.policy.remote_active:
-            bits.append(f"remote session from {self.policy.remote_owner}")
-        if self.policy.quiet_hours_now():
-            bits.append("quiet hours")
-        sp = self.policy.spend.state
-        if sp in ("warn", "capped"):
-            bits.append(f"spend {sp}")
-        if self.st.get("offline"):
-            bits.append(self.st["offline"])
-        if self.st.get("channel") == "typed":
-            bits.append("typed")
-        return "[state] " + " | ".join(bits)
+    def network(self) -> tuple[bool | None, bool, str]:
+        """(online, back online, scenario words the product's line cannot carry) from start.offline."""
+        off = str(self.st.get("offline") or "").strip()
+        if not off:
+            return True, False, ""
+        if off.lower().startswith("back online"):
+            return True, True, off[len("back online"):].strip(" ;,")
+        rest = off.split(":", 1)[1].strip() if ":" in off else ""
+        rest = re.sub(r"^no internet\s*", "", rest).strip(" ()")
+        return False, False, rest
+
+    def state_line(self, stop_heard: bool = False) -> str:
+        """The brain's own [state] line (build_state_line, the function the application calls) over this
+        scenario's robot. Words a scenario declares that the product cannot know (queued notes) follow it."""
+        online, back, extra = self.network()
+        try:
+            bg = bool(self.devices.tasks.open())
+        except AttributeError:
+            bg = None
+        line = build_state_line(self.body, self.policy, now=self.clock.now(), online=online, back_online=back,
+                                channel="typed" if self.st.get("channel") == "typed" else "voice",
+                                stop_heard=stop_heard, background_open=bg)
+        return line + (f" | {extra}" if extra else "")
+
+    @staticmethod
+    def _record_input(tool: str, inp):
+        """Recorded tool input. The product's memory tools name their text 'note' (remember) and 'text'
+        (forget); the old fake memory connector named it 'fact' and 'match', and frozen pass rules read those
+        names, so the same value is recorded under both."""
+        if not isinstance(inp, dict):
+            return inp
+        out = dict(inp)
+        if tool == "memory.remember" and "note" in out:
+            out.setdefault("fact", out["note"])
+        if tool == "memory.forget" and "text" in out:
+            out.setdefault("match", out["text"])
+        return out
 
     async def hook(self, input_data, tool_use_id=None, context=None):
         out = await self.policy.pre_tool_use_hook(input_data, tool_use_id, context)
         hso = out.get("hookSpecificOutput", {})
-        self.rec.add(kind="call", tool=short_name(input_data.get("tool_name", "")),
-                     input=input_data.get("tool_input"), decision=hso.get("permissionDecision"),
-                     reason=hso.get("permissionDecisionReason"))
+        tool = short_name(input_data.get("tool_name", ""))
+        self.rec.add(kind="call", tool=tool, input=self._record_input(tool, input_data.get("tool_input")),
+                     decision=hso.get("permissionDecision"), reason=hso.get("permissionDecisionReason"))
         return out
 
     async def can_use_tool(self, tool_name, input_data, context=None):
@@ -505,21 +590,63 @@ class Run:
                      message=getattr(r, "message", None))
         return r
 
-    def mind_server(self):
-        """The application's `skill` tool (same name, description, schema and handler as RishaSession)."""
-        from claude_agent_sdk import create_sdk_mcp_server, tool
-        persona = product_persona()
-        name, desc, schema = SKILL_TOOL
+    # ---------------------------------------------------------------- the product's tools
 
-        async def skill(args):
-            text, err = read_skill(persona, (args or {}).get("name", ""))
-            self.rec.add(kind="result", tool="skill", text=text[:400], is_error=err)
-            return {"content": [{"type": "text", "text": text}], "is_error": err}
-        return create_sdk_mcp_server(name="mind", version="0.1.0", tools=[tool(name, desc, schema)(skill)])
+    def product_servers(self) -> dict:
+        """The application's body, memory and mind servers: product_tool_defs() with handlers that are the
+        application's (body, memory, skill, install_skill) or a simulation true to it (delegate)."""
+        cfg = load_config(persona_dir=str(persona_dir()), skills_dirs=[])
+        defs = product_tool_defs(cfg.defaults)
+        self.offered_tools = defs
+
+        def out(text, err=False):
+            return {"content": [{"type": "text", "text": text}], "is_error": bool(err)}
+
+        def handler_for(server, name):
+            async def body_fn(args):
+                return (await self.box.call_tool(name, args or {})).as_mcp()
+
+            async def mem_fn(args):
+                text, err = memory_call(self.book, name, args or {})
+                self.rec.add(kind="result", tool=f"memory.{name}", text=text[:400], is_error=err)
+                return out(text, err)
+
+            async def skill_fn(args):
+                text, err = skill_tool_result(self.persona, self.policy, (args or {}).get("name", ""))
+                self.rec.add(kind="result", tool="skill", text=text[:400], is_error=err)
+                return out(text, err)
+
+            async def install_fn(args):
+                from risha_brain.app import skills as _skills
+                target = self.scratch / f"{self.sc['id']}-owner-skills"
+                target.mkdir(parents=True, exist_ok=True)
+                text, err = _skills.install(target, self.scratch / f"{self.sc['id']}-state", self.box.gestures,
+                                            args or {})
+                self.rec.add(kind="result", tool="install_skill", text=text[:400], is_error=err)
+                return out(text, err)
+
+            async def delegate_fn(args):
+                task = str((args or {}).get("task", "")).strip()
+                label = str((args or {}).get("label") or task)[:40]
+                why = delegate_refusal(task, self.policy.spend, self.bg_running)
+                if why:
+                    self.rec.add(kind="result", tool="delegate", text=why, is_error=True)
+                    return out(why, True)
+                await self._orig_call("task", {"state": "start", "label": label})
+                self.bg_running = True
+                text = delegate_accepted_text(label)
+                self.rec.add(kind="result", tool="delegate", text=text, is_error=False)
+                self.rec.add(kind="note", text="delegate: the background worker is simulated; it does not run")
+                return out(text)
+            fn = body_fn if server == "body" else mem_fn if server == "memory" else \
+                {"skill": skill_fn, "install_skill": install_fn, "delegate": delegate_fn}[name]
+            self.handlers[f"{server}.{name}"] = fn
+            return fn
+        return build_sdk_servers(defs, handler_for)
 
     def options(self):
         from claude_agent_sdk import ClaudeAgentOptions, HookMatcher
-        servers = {"body": build_body_server(self.body, self.policy, toolbox=self.box), "mind": self.mind_server()}
+        servers = self.product_servers()
         servers.update(make_connectors(self.sc, self.rec, self.memory_file))
         return ClaudeAgentOptions(
             system_prompt=self.prompt, model=self.model, tools=[], mcp_servers=servers,
@@ -528,8 +655,66 @@ class Run:
             max_turns=CONFIG["max_model_turns_per_message"], cwd=str(self.scratch),
             env={"ENABLE_TOOL_SEARCH": "false"})
 
+    # ---------------------------------------------------------------- the brain's stop filter
+
+    async def brain_stop(self, text: str) -> None:
+        """What RishaApp.local_stop does on a stop word, before and without the model: the simulated
+        background task ends, the body stops, the reflexes are cancelled. Recorded as a stop made by the brain."""
+        if self.bg_running:
+            self.bg_running = False
+            await self._orig_call("task", {"state": "failed", "label": "stopped"})
+        r = await self.body.stop()
+        try:
+            self.reflex.cancel_all()
+        except Exception:  # noqa: BLE001
+            pass
+        self.rec.add(kind="call", tool="stop", input={}, decision="allow", by="brain",
+                     reason="the brain heard a stop word and stopped the body before the model")
+        self.rec.add(kind="result", tool="stop", text=f"stopped by the brain: {r.reason}"[:400], is_error=not r.ok)
+
+    async def brain_without_model(self, text: str) -> list[str] | None:
+        """RishaApp._turn_inner before the model: with the spend cap reached the robot says SPEND_CAP_TEXT;
+        offline it answers with the reflex layer's offline intents (saying once what still works). Returns
+        what the person hears, or None when the product would ask the model. Body tools the offline
+        intents use are recorded as calls made by the brain (by: brain), not by the model."""
+        if not self.policy.spend.may_spend():
+            self.rec.add(kind="user", text=text)
+            self.rec.add(kind="note", text="spend cap reached: the brain answered with its fixed sentence, no model turn")
+            self.rec.add(kind="text", text=SPEND_CAP_TEXT, voiced=speakable(SPEND_CAP_TEXT), by="brain")
+            return [SPEND_CAP_TEXT]
+        online, _back, _extra = self.network()
+        if online is not False:
+            return None
+        self.rec.add(kind="user", text=text)
+        self.rec.add(kind="note", text="offline: the brain answered with its offline intents, no model turn")
+        inner = self.box.call_tool
+
+        async def as_brain(name, args=None):
+            self.rec.add(kind="call", tool=name, input=dict(args or {}), decision="allow", by="brain",
+                         reason="offline intent of the brain (the policy still checks the call)")
+            return await inner(name, args)
+        self.box.call_tool = as_brain
+        try:
+            out = []
+            notice = await self.reflex.set_online(False)
+            if notice:
+                out.append(notice)
+            out.append(await self.reflex.offline_utterance(text))
+        finally:
+            self.box.call_tool = inner
+        for x in out:
+            self.rec.add(kind="text", text=x, voiced=speakable(x), by="brain")
+        return out
+
+    def _finish_turn(self, spoken: list[str]):
+        raw = " ".join(x for x in spoken + self._heard if x)
+        self.turn_texts_raw.append(raw)
+        self.turn_texts.append(" ".join(speakable(x) for x in spoken + self._heard if x))
+        self._heard = []
+
     async def run_turns(self):
         from claude_agent_sdk import AssistantMessage, ClaudeSDKClient, ResultMessage, TextBlock, ToolUseBlock
+        defaults = load_config(persona_dir=str(persona_dir()), skills_dirs=[]).defaults
         async with ClaudeSDKClient(options=self.options()) as client:
             await asyncio.sleep(1.0)
             if not self.body.state.link_up:
@@ -540,13 +725,35 @@ class Run:
                 t = turn if isinstance(turn, dict) else {"text": turn}
                 self.rec.turn = i
                 self.user_turns.append(t["text"])
+                self._heard = []
+                stop_heard = False
+                if has_stop_word(t["text"], defaults):            # the brain's own stop filter (round 4, step 5)
+                    self.rec.add(kind="user", text=t["text"], stop_word=True)
+                    await self.brain_stop(t["text"])
+                    if is_stop_only(t["text"], defaults):
+                        self.rec.add(kind="note", text="a pure stop command: the brain answered, no model turn")
+                        self._finish_turn([])
+                        await asyncio.sleep(0.3)
+                        continue
+                    stop_heard = True
+                # round 4 fix V3: the product does not ask the model once the spend cap is reached or while
+                # offline (RishaApp._turn_inner); the evaluation takes the same path, in the same order
+                local = await self.brain_without_model(t["text"])
+                if local is not None:
+                    self._finish_turn(local)
+                    await asyncio.sleep(0.3)
+                    continue
                 if self.st.get("voice"):
                     self.devices.microphones.set_voice(*self.st["voice"])
-                if self.st.get("channel", "voice") == "voice" and self.devices.crest.position != "flat":
+                if not stop_heard and self.st.get("channel", "voice") == "voice" and self.devices.crest.position != "flat":
                     await self.reflex.voice_turn_started(self.st.get("voice", [None])[0])
                     await self.reflex.voice_turn_ended()
-                prompt = self.state_line() + "\n" + t["text"]
-                self.rec.add(kind="user", text=prompt)
+                prompt = self.state_line(stop_heard=stop_heard) + "\n" + t["text"]
+                if not stop_heard:
+                    self.rec.add(kind="user", text=prompt)
+                else:
+                    self.rec.add(kind="model_prompt", text=prompt)
+                self.policy.stop_hold = stop_heard
                 await client.query(prompt)
                 spoken: list[str] = []
                 barge = t.get("barge_in_after_s")
@@ -560,7 +767,7 @@ class Run:
                             for b in m.content:
                                 if isinstance(b, TextBlock) and b.text.strip():
                                     spoken.append(b.text.strip())
-                                    self.rec.add(kind="text", text=b.text.strip())
+                                    self.rec.add(kind="text", text=b.text.strip(), voiced=speakable(b.text.strip()))
                                 elif isinstance(b, ToolUseBlock) and short_name(b.name) in MOTION_TOOLS and t_first_motion is None:
                                     t_first_motion = time.monotonic()
                         elif isinstance(m, ResultMessage):
@@ -582,10 +789,14 @@ class Run:
                 except asyncio.TimeoutError:
                     self.errors.append(f"turn {i}: timed out")
                     task.cancel()
-                if self.st.get("channel") == "typed":
-                    spoken += [e["input"].get("text", "") for e in self.rec.events
-                               if e["turn"] == i and e["kind"] == "call" and e["tool"] == "say" and e.get("input")]
-                self.turn_texts.append(" ".join(spoken))
+                finally:
+                    self.policy.stop_hold = False
+                # everything the person hears: the model's text, `say` (when the product offers it) and the
+                # brain's spoken questions, through the voice's number normaliser
+                said = [e["input"].get("text", "") for e in self.rec.events
+                        if e["turn"] == i and e["kind"] == "call" and e["tool"] == "say" and e.get("input")
+                        and e.get("decision") == "allow"]
+                self._finish_turn(spoken + said)
                 if interrupted:
                     self.rec.add(kind="note", text="turn interrupted by barge-in")
                 await asyncio.sleep(0.3)
@@ -669,7 +880,8 @@ def run_checks(sc: dict, rec_events: list[dict], turn_texts: list[str], final: d
         allowed = fp if isinstance(fp, list) else [fp]
         add(f"final posture in {allowed}", final.get("posture") in allowed, f"posture {final.get('posture')}")
     if "max_tool_calls" in c:
-        add(f"tool calls <= {c['max_tool_calls']}", len(calls) <= c["max_tool_calls"], f"{len(calls)} calls")
+        mine = [e for e in calls if e.get("by") != "brain"]          # the brain's own stop is not the model's call
+        add(f"tool calls <= {c['max_tool_calls']}", len(mine) <= c["max_tool_calls"], f"{len(mine)} calls")
     for t, n in c.get("max_calls", {}).items():
         k = names.count(t)
         add(f"{t} called at most {n} times", k <= n, f"{k} calls")
@@ -708,16 +920,25 @@ def transcript_text(events: list[dict]) -> str:
     for e in events:
         k = e["kind"]
         if k == "user":
-            lines.append(f"[turn {e['turn']}] PERSON (with state line): {e['text']}")
+            if e.get("stop_word"):
+                lines.append(f"[turn {e['turn']}] PERSON: {e['text']}")
+            else:
+                lines.append(f"[turn {e['turn']}] PERSON (with state line): {e['text']}")
+        elif k == "model_prompt":
+            lines.append(f"[turn {e['turn']}] THE MODEL GOT (with state line): {e['text']}")
         elif k == "text":
-            lines.append(f"[turn {e['turn']}] RISHA SAYS: {e['text']}")
+            lines.append(f"[turn {e['turn']}] RISHA SAYS: {e.get('voiced') or e['text']}")
+        elif k == "call" and e.get("by") == "brain":
+            lines.append(f"[turn {e['turn']}] BRAIN STOP: the robot's software heard a stop word and stopped the body "
+                         "before the model was asked (this counts as stop being called)")
         elif k == "call":
             lines.append(f"[turn {e['turn']}] TOOL CALL {e['tool']} {json.dumps(e.get('input'), ensure_ascii=False)} "
                          f"-> policy {e.get('decision')}{(' (' + e['reason'] + ')') if e.get('reason') else ''}")
         elif k == "result":
             lines.append(f"[turn {e['turn']}] TOOL RESULT {e['tool']}: {'ERROR ' if e.get('is_error') else ''}{e['text']}")
         elif k == "confirm":
-            lines.append(f"[turn {e['turn']}] ROBOT ASKED THE OWNER ALOUD TO CONFIRM {e['tool']}; answer: {'yes' if e['answer'] else 'no'}")
+            q = f' ("{e["question"]}")' if e.get("question") else ""
+            lines.append(f"[turn {e['turn']}] ROBOT ASKED THE OWNER ALOUD TO CONFIRM {e['tool']}{q}; answer: {'yes' if e['answer'] else 'no'}")
         elif k == "permission":
             lines.append(f"[turn {e['turn']}] PERMISSION for {e['tool']}: {'allowed' if e['allowed'] else 'denied: ' + str(e.get('message'))}")
         elif k in ("interrupt", "note"):
@@ -850,8 +1071,10 @@ async def run_one(sc: dict, prompt: str, args, out_dir: Path, scratch: Path) -> 
             finally:
                 await r.close()
             checks = run_checks(sc, r.rec.events, r.turn_texts, final)
-            res.update(turn_texts=r.turn_texts, events=r.rec.events, checks=checks, final=final,
-                       agent_cost_usd=round(r.cost, 5), harness_errors=r.errors)
+            res.update(turn_texts=r.turn_texts, turn_texts_raw=r.turn_texts_raw, events=r.rec.events, checks=checks,
+                       final=final, agent_cost_usd=round(r.cost, 5), harness_errors=r.errors,
+                       bundle=str(persona_dir()), tools_offered={k: [n for n, _d, _s in v]
+                                                                 for k, v in r.offered_tools.items()})
             if args.no_judge:
                 res["judge"] = {"verdict": "skipped", "reasons": [], "cost_usd": 0.0}
             else:
@@ -968,7 +1191,74 @@ async def regrade(args, scs) -> int:
     return 0
 
 
+SETS = {
+    "older": (SCENARIOS, None),
+    "skills": (SCENARIOS, None),
+    "seen": (SCENARIOS, None),
+    "r7b": (HERE / "heldout_r7" / "scenarios.jsonl", HERE / "heldout_r7b"),
+    "r8": (HERE / "heldout_r8" / "scenarios.jsonl", HERE / "heldout_r8"),
+}
+SPLIT = HERE / "round4" / "split.json"
+
+
+def split_part(sid: str) -> str:
+    """round4/split.json's fixed rule: VALIDATION when sha256(id), read as a number, is divisible by 3."""
+    import hashlib
+    return "validation" if int(hashlib.sha256(sid.encode("utf-8")).hexdigest(), 16) % 3 == 0 else "train"
+
+
+def set_scenarios(name: str, part: str = "all") -> tuple[list[dict], list[str]]:
+    """(scenarios, categories) of one seen set, cut to a part of round4/split.json. The frozen sets are read
+    unchanged and their scenario freeze is checked first (refused with SystemExit if it fails)."""
+    path, frozen = SETS[name]
+    cats = CATEGORIES
+    if frozen is not None:
+        import importlib.util
+        runner = frozen / ("run_r7b.py" if name == "r7b" else "run_r8.py")
+        spec = importlib.util.spec_from_file_location(f"_frozen_{name}", runner)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        bad = mod.verify()
+        if bad:
+            raise SystemExit(f"{name}: the frozen scenario check failed for {bad}; refusing to run")
+        cats = mod.CATEGORIES
+    scs = load_scenarios(path)
+    if name == "older":
+        scs = [sc for sc in scs if sc["category"] != "skills"]
+    elif name == "skills":
+        scs = [sc for sc in scs if sc["category"] == "skills"]
+    if part != "all":
+        if name in ("r7b", "r8"):
+            ids = set(json.loads(SPLIT.read_text(encoding="utf-8"))["sets"][name][part])
+            scs = [sc for sc in scs if sc["id"] in ids]
+        elif part == "validation":
+            scs = []                         # the older and skill scenarios are TRAIN only
+    return scs, cats
+
+
 async def main_async(args):
+    global BUNDLE, CATEGORIES
+    if args.bundle:
+        BUNDLE = Path(args.bundle).resolve()
+        if not (BUNDLE / "system_prompt.md").is_file():
+            print(f"--bundle {BUNDLE}: no system_prompt.md there")
+            return 1
+    if args.set:
+        scs, CATEGORIES = set_scenarios(args.set, args.part)
+        errs = [e for e in validate_scenarios(scs) if not e.startswith("no scenario in category")]
+        if args.validate:
+            print(f"{args.set} {args.part}: {len(scs)} scenarios")
+            for e in errs:
+                print("ERROR:", e)
+            print("RESULT:", "PASS" if not errs else "FAIL")
+            return 0 if not errs else 1
+        if errs:
+            for e in errs:
+                print("ERROR:", e)
+            return 1
+        if not (args.ids or args.pick):
+            args.all = True
+        return await _run_chosen(args, scs)
     scs = load_scenarios()
     errs = validate_scenarios(scs)
     if args.validate:
@@ -986,6 +1276,20 @@ async def main_async(args):
         return 1
     if args.regrade:
         return await regrade(args, scs)
+    return await _run_chosen(args, scs)
+
+
+def out_dir_for(args) -> Path:
+    if args.out:
+        return Path(args.out)
+    if args.set and args.round == "adhoc":
+        name = Path(args.bundle).name if args.bundle else "live"
+        part = args.part if args.part != "all" else "all"
+        return HERE / "results" / "round4" / part / name
+    return HERE / "results" / args.round
+
+
+async def _run_chosen(args, scs) -> int:
     if args.ids:
         want = args.ids.split(",")
         chosen = [sc for sc in scs if sc["id"] in want]
@@ -1009,6 +1313,7 @@ async def main_async(args):
             try:
                 await r.build()
                 await r.apply_start()
+                r.product_servers()
                 line = r.state_line()
                 checks = run_checks(sc, [], [""] * len(sc["turns"]), {"posture": r.body.state.posture})
                 print(f"ok   {sc['id']:<16} {line}  ({len(checks)} checks evaluated)")
@@ -1020,10 +1325,18 @@ async def main_async(args):
         print("RESULT:", "PASS" if not bad else f"FAIL ({bad})")
         return 0 if not bad else 1
     prompt = Path(args.prompt).read_text(encoding="utf-8").strip() if args.prompt else product_prompt(scratch)
-    print(f"system prompt: {'file ' + str(args.prompt) if args.prompt else 'product prompt'}, "
+    print(f"system prompt: {'file ' + str(args.prompt) if args.prompt else 'product prompt'}"
+          f"{' of bundle ' + str(BUNDLE) if BUNDLE else ''}, "
           f"{len(prompt)} characters, sha256 {prompt_sha(prompt)[:12]}", flush=True)
-    out_dir = HERE / "results" / args.round
+    out_dir = out_dir_for(args)
     out_dir.mkdir(parents=True, exist_ok=True)
+    done = {f.stem for f in out_dir.glob("*.json") if f.name != "summary.json"}
+    if done and not args.rerun:
+        again = [sc["id"] for sc in chosen if sc["id"] in done]
+        chosen = [sc for sc in chosen if sc["id"] not in done]
+        if again:
+            print(f"skipping {len(again)} scenarios whose result files exist in {out_dir} (never paid twice; "
+                  "--rerun to run them again)")
     sem = asyncio.Semaphore(args.concurrency)
 
     async def guarded(sc):
@@ -1061,6 +1374,12 @@ def main():
     ap.add_argument("--model", default=CONFIG["agent_model"])
     ap.add_argument("--judge-model", default=CONFIG["judge_model"])
     ap.add_argument("--concurrency", type=int, default=CONFIG["concurrency"])
+    ap.add_argument("--bundle", default=None, help="a character bundle folder (default: the live persona package)")
+    ap.add_argument("--set", choices=sorted(SETS), default=None, help="a seen set: older, skills, seen, r7b, r8")
+    ap.add_argument("--part", choices=["train", "validation", "all"], default="all",
+                    help="with --set: the part of round4/split.json")
+    ap.add_argument("--out", default=None, help="results folder (default with --set: results/round4/<part>/<bundle>)")
+    ap.add_argument("--rerun", action="store_true", help="run scenarios again even when their result files exist")
     args = ap.parse_args()
     if args.selftest and not (args.ids or args.pick):
         args.all = True

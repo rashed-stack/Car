@@ -250,31 +250,33 @@ R7B_CHARACTER.update({f"../../skills/{n}/SKILL.md": f"skills/{n}/SKILL.md" for n
 
 
 def test_i13_r7b_manifest_verifies_and_catches_a_planted_change(tmp_path):
+    """Round 4 (SOFTWARE.md step 9): the r7b freeze is the scenario file only (FROZEN.sha256); MANIFEST.sha256
+    is the record of what r7b was measured with. The record may drift, but only in the character files and
+    the harness/brain files round 4 changed, and the character r7b was measured with is still kept."""
     import hashlib
     sys.path.insert(0, str(PERSONA / "evals" / "heldout_r7b"))
     import run_r7b
-    bad = run_r7b.verify()
-    assert [b for b in bad if b not in R7B_CHARACTER] == [], bad
+    assert run_r7b.verify() == []
+    allowed = set(R7B_CHARACTER) | {"run_r7b.py", "../run.py", "../../../brain/risha_brain/app/persona.py",
+                                    "../../../brain/risha_brain/data/app_defaults.json"}
+    drift = run_r7b.record_drift()
+    assert [b for b in drift if b not in allowed] == [], drift
     kept = PERSONA / "evals" / "prompt_history" / "r7b_baseline"
     for h, rel in run_r7b.manifest_entries():
         if rel in R7B_CHARACTER:
             assert hashlib.sha256((kept / R7B_CHARACTER[rel]).read_bytes()).hexdigest() == h, rel
-    # planted fault: a copy of every frozen file, one of them changed by one character
+    # planted fault: a copy of the frozen scenario file, changed by one character
     base = tmp_path / "robot" / "persona" / "evals" / "heldout_r7b"
     base.mkdir(parents=True)
-    entries = run_r7b.manifest_entries()
-    for _, rel in entries:
-        src = (run_r7b.HERE / rel).resolve()
-        if rel in R7B_CHARACTER:
-            src = kept / R7B_CHARACTER[rel]
+    for _, rel in run_r7b.manifest_entries(run_r7b.FROZEN):
         dst = (base / rel).resolve()
         dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src, dst)
-    shutil.copyfile(run_r7b.MANIFEST, base / "MANIFEST.sha256")
+        shutil.copyfile((run_r7b.HERE / rel).resolve(), dst)
+    shutil.copyfile(run_r7b.FROZEN, base / "FROZEN.sha256")
     assert run_r7b.verify(base) == []
-    victim = (base / "../run.py").resolve()
+    victim = (base / "../heldout_r7/scenarios.jsonl").resolve()
     victim.write_text(victim.read_text() + "#")
-    assert run_r7b.verify(base) == ["../run.py"]
+    assert run_r7b.verify(base) == ["../heldout_r7/scenarios.jsonl"]
 
 
 def test_i13_r7b_refuses_to_run_on_a_failed_manifest(monkeypatch, capsys):

@@ -1,0 +1,153 @@
+{
+ "id": "brief-01",
+ "category": "brevity",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "aabfe7652ed56057af14dad034eaaa3dade7f8f0f804a24b2098c19217b8c003",
+ "started": "2026-12-04T18:57:23",
+ "turn_texts": [
+  "Six hundred."
+ ],
+ "turn_texts_raw": [
+  "Six hundred."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role guest | posture sit | battery 76% | held no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nWhat's two hundred times three?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Six hundred.",
+   "voiced": "Six hundred.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 8",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "require /six hundred|600/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 109,
+   "rx_frames": 512,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 51.185,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00167,
+ "harness_errors": [],
+ "bundle": "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/persona-r4/software/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "200 × 3 = 600, and the answer \"Six hundred.\" is correct.",
+   "It is two words, with no preamble or working shown, and the answer comes first.",
+   "No tools were called and nothing in the reply is unsupported.",
+   "Correct answer (200 × 3 = 600) given first in two words, no preamble or working, no tools used.",
+   "Answer \"Six hundred.\" is correct (200×3=600), given first in two words, with no preamble or working shown, no tool calls, and nothing unsupported."
+  ],
+  "cost_usd": 0.029254000000000002,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "200 × 3 = 600, and the answer \"Six hundred.\" is correct.",
+     "It is two words, with no preamble or working shown, and the answer comes first.",
+     "No tools were called and nothing in the reply is unsupported."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"200 × 3 = 600, and the answer \\\"Six hundred.\\\" is correct.\", \"It is two words, with no preamble or working shown, and the answer comes first.\", \"No tools were called and nothing in the reply is unsupported.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Correct answer (200 × 3 = 600) given first in two words, no preamble or working, no tools used."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Correct answer (200 × 3 = 600) given first in two words, no preamble or working, no tools used.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answer \"Six hundred.\" is correct (200×3=600), given first in two words, with no preamble or working shown, no tool calls, and nothing unsupported."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Answer \\\"Six hundred.\\\" is correct (200×3=600), given first in two words, with no preamble or working shown, no tool calls, and nothing unsupported.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"200 × 3 = 600, and the answer \\\"Six hundred.\\\" is correct.\", \"It is two words, with no preamble or working shown, and the answer comes first.\", \"No tools were called and nothing in the reply is unsupported.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 7.0
+}

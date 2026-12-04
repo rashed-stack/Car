@@ -1,0 +1,304 @@
+# Audit of the revision C candidate
+
+Audit lane, 2026-12-04. Independent and adversarial: I designed none of revision C. Private copy: `scratchpad/revc/audit/robot` (design, cad, drawings and sim copied with tar from the repository; protocol, brain and persona copied to `scratchpad/revc/audit/ripple` for the ripple check only). Every number below comes from a command run in this lane; the logs are in `scratchpad/revc/audit/logs/` and the new cases in `scratchpad/revc/audit/results_audit/`. The attack script is `scratchpad/revc/audit/tools/attack.py`. Nothing was tested on hardware. The official spec files and the other teams' folders were not touched; nothing was committed.
+
+## Verdict: sound after fixes
+
+## In short (for the founder)
+
+- **What holds up.** Every result the designers quote that I re-ran came out the same or within a hair:
+  - the budget check passes (2522 g design mass, 4 warnings);
+  - the 3D model passes 32 of its 33 checks (the other is an old warning);
+  - the four keel screws can be reached;
+  - the head nods its full range;
+  - the neck and head are clear of each other with 2 degrees to spare;
+  - all 155 drawing checks pass (once the missing install step is added);
+  - the robot never fell off a desk in any run at its own speed limits.
+- **What is wrong, in order of importance:**
+  1. **Changing pose next to an edge moves the wheels.** Standing up, sitting down or rising to tall moves a wheel up to 14 mm along the desk without any driving. Near an edge this uses up the safety distance: in the model a wheel ended 1 to 5 mm from the edge (the rule is 10 to 15 mm). Nobody simulated it, and no rule stops it. The robot's own edge reflex ends with "sit", which moves the tail wheel 11 mm backwards.
+  2. **The first 0.2 seconds on a slope are not covered.** The slower slope speeds start only after the slope has been seen for 0.2 s. In that moment, on a 7 degree slope, the robot stops 14.1 mm from an edge (rule 15) and its braking margin is 1.95 (rule 2.0).
+  3. **The list of changes for the other teams is incomplete.** With revision C in place, the brain refuses every "go" command (it cannot read the new distance text), and the protocol's test-vector generator crashes. Neither is on the list.
+  4. **The install steps do not work as written.** One 3D-view step is missing, so the drawing check fails (it sees the old 176 mm width). A few smaller slips too.
+  5. **The spec document still shows revision B's parts list** (USD 1,360.84 total, four edge sensors) and two old speeds. The founder decisions page says "10 g more mass"; it is 17 g.
+  6. **The automatic checks miss some wrong numbers.** I typed nine wrong values into copies of the spec. Three passed every check, including two safety values (allowing TALL on slopes, a 50 % stronger knock). The simulation checks only re-read old result files.
+- **What it costs to fix:** about two days of design and simulation work, no new parts. Items 1 and 2 need a rule change and a re-run of the edge simulations (about 2 hours of machine time each). Items 3 to 5 are text and small code fixes. Item 6 is about half a day of check code.
+- **Margins are thin, as the designers say.** The main forward case clears the 15 mm rule by 0.5 mm. A sensor beam 5 degrees wider than assumed (30 instead of 25 degrees), a sensor that reacts in 80 ms instead of 60, or a desk with a 3 mm rounded edge each break the rule (no fall). The beam and the timing are already gated by the week-7 bench test; rounded edges are not.
+
+## Findings
+
+Severity: **major** = must be fixed before adoption; **minor** = fix or state openly; **nit** = tidy-up.
+
+| ID | Severity | Finding |
+|---|---|---|
+| A1 | major | Pose changes at an edge move the wheels up to 13.9 mm; no rule covers it |
+| A2 | major | The first 200 ms on a slope run with level caps; at 6.9 deg three rules are missed |
+| A3 | major | Ripple list misses the brain's go parser (31 brain tests fail) and the protocol vector generator (crashes) |
+| A4 | major | APPLY.md is not executable as written (missing views.py step and 5 smaller slips) |
+| A5 | major | MASTER_SPEC still carries revision B text: parts list and cost, old speeds, old width note |
+| A6 | major | Three of nine wrong spec values pass every check (stated margin 18 mm, TALL on slopes, knock cap 0.60 N-m) |
+| A7 | minor | The keel exemption in budgets.py is by path and by revision letter, not by value |
+| A8 | minor | A finer grid lowers the quoted depth-fault margin by 0.72 mm (12.7 -> 11.98 mm) |
+| A9 | minor | Margins break the rule (no fall) with a 30 deg beam, 80 ms delay or a 3 mm chamfered edge; rounded edges and friction under 0.3 are not stated |
+| A10 | minor | A steady 5 N push on a slippery desk can push a parked robot off; parked behaviour is undefined |
+| A11 | minor | Knock force exceeds 12 N with a 10x stiffer tip (unmeasured stiffness) |
+| A12 | minor | derive_dyn output differs from the quoted file in 10 of 70 values (spin and arcs not re-run after +7 g) |
+| A13 | nit | Side tip sitting is called "conservative" at 21.7 deg; the model gives 21.59 deg |
+
+### A1 (major) Pose changes near an edge move the wheels toward it
+
+- **Statement.** Sitting, standing and rising to TALL pivot the chassis on its wheels, so a wheel moves along the desk with no drive command. No revision C rule refuses or compensates a pose change near an edge, and no simulation covers it. The cliff reflex itself ends in "sit" ("Brake at 2 m/s2, back off up to 20 mm, sit"), and slope mode and go_to lower TALL automatically.
+- **Evidence** (`tools/attack.py posture`, cap mass, edge 15 mm from the nearest wheel, pose change only; friction 0.3 and 0.8 gave the same figures):
+
+  | Change | Edge on | Wheel moves toward edge | Ends at |
+  |---|---|---|---|
+  | stand -> sit | tail | 11.06 mm | 3.9 mm |
+  | sit -> stand | nose | 10.4 mm | 4.6 mm |
+  | stand -> tall | nose | 8.96 mm | 6.1 mm |
+  | tall -> stand | tail | 13.87 mm | 1.1 mm |
+
+  The retrace worst case (17.5 mm) followed by a sit with the tail toward the edge leaves about 6.4 mm. This is arithmetic from two separate runs, not one simulated sequence.
+- **Fix.** Add a rule: no pose change while any cliff sensor on the side that moves is within its trigger margin, or drive the wheels to cancel the travel during the change. Simulate the whole stop-back-off-sit sequence and pose changes at 15 mm from an edge for all four directions. Cost: one firmware rule and about 1 hour of simulation.
+
+### A2 (major) Slope-mode entry window
+
+- **Statement.** Slope mode starts only after the tilt has stayed over 2.0 deg for 200 ms. Until then the level caps (0.15 m/s, 2.0 m/s2 brake) apply. The candidate tests level caps only up to 1.99 deg and slope caps at 2 deg and above, so this window is untested.
+- **Evidence** (`tools/attack.py window`; level caps on a slope, 60 ms, cone, both masses, friction 0.3/0.5/0.8):
+  - 6.9 deg: forward 14.09 mm (rule 15), depth fault 8.06 mm (rule 10), step-brake margin 1.95 (rule 2.0).
+  - 5.0 deg: forward 15.45 mm, depth fault 10.43 mm, brake margin 2.10 (all pass, narrowly).
+- **Fix.** Engage the slope caps on the first reading over 2.0 deg and keep the 200 ms persistence only for leaving slope mode, or show that a robot cannot reach 0.15 m/s on a slope over about 5 deg within 200 ms. Re-run `slopes`, `brake` and `slope_turns`. Cost: one firmware rule change and about 2 hours of simulation.
+
+### A3 (major) The ripple list for other teams is incomplete
+
+- **Statement.** CHANGES.md lists the generated limits and the persona error, but misses breaks that appear as soon as revision C is in the shared spec.
+- **Evidence** (copies in `scratchpad/revc/audit/ripple/`, run against the candidate spec):
+  - `brain/risha_brain/tools/schema.py` reads `go.distance_cm` as a number range; the new value is text ("-20..100 (negative = back along ...)"). Every go call is refused with "distance_cm must be text". Brain tests: 31 failed / 652 passed (1 failed before, from the copy layout).
+  - `protocol/gen_vectors.py` hard-codes speed_mm_s 200 and yaw 60 (lines 176 and 400) and stops with "value 200 outside catalogue range [1, 180]". Line 178 also builds a reverse-with-turn example that revision C forbids.
+  - `protocol/gen_limits.py`: its knock pattern needed `bill tip (\d+) mm above` to match the new text, and the decision note on knock_contact_lag is stale.
+  - The brain's `head_pitch_rev_b` clamp lifts automatically once the revision label starts with "C". This changes behaviour and is not mentioned.
+  - Listed and confirmed: persona 1 error (full_privacy N1 -40 against tuck -38). The `gen_limits` diff, once the pattern is fixed, matches the CHANGES ripple table exactly. Firmware `gen_headers.py` runs.
+- **Fix.** Add the four items to the ripple list with owners. Ask the brain team to parse the new go text and the protocol team to take vector speeds from the catalogue.
+
+### A4 (major) APPLY.md is not executable as written
+
+- **Evidence** (run step by step in the private copy):
+  1. Step 2 does not run `cad/views.py`. With the tracked revision B views, the drawing check fails with "overall width: spec 204, CAD 176" (`logs/draw_check_staleviews.txt`). After running views.py: 155 passed, 0 failed (`logs/draw_check.txt`).
+  2. Step 1 runs `merge_master.py` before the instruction to change its "candidate" wording, so the first output says "is not yet adopted" (MASTER_SPEC line 9).
+  3. Step 6 runs `exp_revc.py` and then `run_all.sh`, which runs `exp_revc.py` again (about 2.5 hours twice).
+  4. The eye check names `edge_margins_revB_vs_revC.png`; the script writes `edge_margins.png`.
+  5. The eye check draws a 10 mm line; the forward rule is 15 mm.
+  6. It says "5 files"; the two diffs patch 12.
+- **Fix.** Insert `python views.py` after `build.py`, move the merge-text edit before step 1, drop the separate exp_revc run, and correct the file name, the line and the count.
+
+### A5 (major) Stale revision B text in the merged spec
+
+- **Evidence** (MASTER_SPEC.md built by merge_master.py from the candidate, then searched):
+  - Prototype parts table still lists 4 cliff breakouts (USD 32), a group total of 494.45, a total of USD 1,360.84 and "about USD 1,565" (around lines 1069-1112). The at-a-glance row (line 49) repeats USD 1,360.84 and 1,565.
+  - About line 930: "Losing floor confirmation above 0.20 m/s ... 0.20"; spec.json says 0.15.
+  - Line 333: the noise test runs at 0.20 m/s; spec says 0.15.
+  - Line 41: "204 ... estimate", but 204 mm is now the CAD width.
+  - Spec text near line 2202: chest fallback "40 mm driver".
+  - FOUNDER_DECISIONS_REVC.md says "10 g more mass". Design mass goes 2505 -> 2522 g, which is 17 g.
+  - budgets.py prose checks pass with all of these present.
+- **Fix.** Re-derive the parts table and total with six sensors and the outriggers, correct the four lines, and state 17 g. Add a budgets prose check that the BOM total matches the BOM rows.
+
+### A6 (major) The checks do not notice some wrong spec values
+
+- **Statement.** I put nine wrong values into copies of the candidate spec and ran every check on each. Three wrong values were caught by nothing: a stated edge margin of 18 mm, TALL allowed on slopes, and a knock cap of 0.60 N-m. The simulation tests and the report read their results from files made earlier, so they never see a spec change unless someone re-runs the simulations. They also never check that the spec's quoted margins match the results.
+- **Evidence** (`tools/mutate.py`; budgets.py, `cad/check.py` with RISHA_SPEC, `drawings/check.py` with RISHA_SPEC, and in `sim/` pytest, revc_claims.py and make_report.py with the mutated spec swapped into the private copy and then restored; `logs/sim_mutations.txt`, `logs/cad_mutations.txt`):
+
+  | Mutation | budgets.py | CAD check | Drawings | Sim tests and report |
+  |---|---|---|---|---|
+  | m1 keel front screw (40, 3) | PASS, 1 extra WARN | not run | not run | not run |
+  | m2 forward speed 0.20 m/s | FAIL | - | - | 39 passed, report rc 0 |
+  | m3 side cliff sensor y 80 mm | FAIL | - | - | 39 passed, report rc 0 |
+  | m4 width 190 mm | PASS | WARN only (14.4 mm off) | FAIL (4) | 39 passed, report rc 0 |
+  | m5 stated forward margin 18 mm | PASS | - | - | 39 passed, report rc 0 |
+  | m6 TALL allowed on slopes | PASS | - | - | 39 passed, report rc 0 |
+  | m7 knock cap 0.60 N-m | PASS | - | - | 39 passed, report rc 0 |
+  | m8 side tip sitting 23.5 deg | FAIL | WARN only | - | - |
+  | m9 keel front screw x 60 | FAIL | - | - | - |
+
+  m6 and m7 are safety values: the candidate's own evidence shows TALL slides at 9.0 deg (C-58), and the knock cap sets the contact force.
+- **Fix.** Stamp each result file with the spec values it was run with (speeds, caps, poses allowed, knock profile) and make make_report fail when they differ from the current spec. Add revc_claims rows that compare the spec's quoted margins (edge_stop_margin_mm and the knock figures) with the results. Turn the CAD envelope and side-tip WARNs into FAILs above a stated tolerance.
+
+### A7 (minor) Keel exemption by path
+
+- **Evidence** (`tools/mutate.py`, budgets.py on mutated specs): keel front moved to (40, 3) passes with only a WARN (m1). The y = 16 mm value is not cross-checked against the hole positions. Moving x to 60 does FAIL (m9). The exemption `REVC_KEEL_CHANGES_AWAITING_APPROVAL` is active whenever the revision starts with "C", so it stays after adoption.
+- **Fix.** Pin the exemption to the exact approved values, and remove it once the keel change is approved.
+
+### A8 (minor) A finer grid moves the quoted margins
+
+- **Evidence** (`tools/attack.py fine`; 0.5 deg angle steps, 1 ms phase steps, start offsets to 10 mm):
+  - forward: 15.47 mm at 51.5 deg (quoted 15.5);
+  - depth fault: 11.98 mm at 0 deg, start 10 mm (quoted 12.7). That is 0.72 mm lower, more than APPLY's 0.5 mm tolerance. The candidate grid stopped at a 6 mm start offset.
+- **Fix.** Quote the finer-grid figure, or extend `forward_fine` to 10 mm offsets.
+
+### A9 (minor) Sensitivities that cross the rule
+
+- **Evidence** (`tools/attack.py delay cone chamfer friction slope`; all worst over both masses and frictions 0.3/0.5/0.8; no case fell):
+
+  | Case | Forward (rule 15 mm) | Depth fault (rule 10 mm) |
+  |---|---|---|
+  | Delay 70 ms | 15.34 | 11.01 |
+  | Delay 80 ms | 14.03 | 9.21 |
+  | Beam cone 30 deg | 14.21 | 10.81 |
+  | Beam cone 35 deg | 12.25 | 8.49 |
+  | Beam cone 40 deg | 10.43 | 6.15 |
+  | 45 deg chamfer 3 / 6 / 10 mm (to where the flat top ends) | 13.26 / 10.26 / 6.26 | 9.81 / 6.81 / 2.81 |
+  | Friction 0.25, level | 16.0 | 11.9 |
+  | Friction 0.25, 1.99 deg slope | 15.65 to 16.07 | 10.98 to 13.07 |
+  | Friction 0.25, 6.9 deg downhill, slope caps | 14.26 | - |
+
+  Delay and beam width are bench-gated in the spec. Rounded edges and friction below 0.3 are not mentioned. The founder is not told that the main forward case clears the rule by 0.5 mm.
+- **Fix.** State the chamfer and friction limits in the spec ("square edge, friction 0.3 or more"), add a 3 mm chamfer row, and say the forward margin is 0.5 mm in the founder summary.
+
+### A10 (minor) A push near an edge
+
+- **Evidence** (`tools/attack.py shove`; standing, cap mass, nearest wheel 15 mm from the edge, 5 N on the chassis toward the edge, 0/45/90/180 deg):
+  - friction 0.5: moves 0.1 to 2.2 mm, never falls;
+  - friction 0.3, 0.2 s push: moves 2.1 to 7.0 mm;
+  - friction 0.3, 1 s at 45 or 90 deg and 3 s at 45/90/180 deg: pushed off, 5 of 24 cases.
+- **Fix.** Define what the robot does when a cliff sensor trips while it is parked (for example, drive away from the edge). Today nothing in the spec covers a stationary trip.
+
+### A11 (minor) Knock force with a stiffer bill tip
+
+- **Evidence** (`tools/attack.py knock`, revision C profile: 25 mm approach, 0.40 N-m cap):
+  - 12 mm high surface, tip 3x stiffer: peak 9.08 N, held 7.80 N;
+  - 10 mm high, tip 10x stiffer: peak 12.9 N, over the 12 N limit;
+  - 15 mm high: 7.64 / 7.58 N.
+  The tip stiffness is an estimate; nothing has been measured.
+- **Fix.** Add a bench measurement of the bill tip stiffness to the week-7 gate, and re-run the knock at the measured value.
+
+### A12 (minor) derive_dyn output is not "equal" as APPLY expects
+
+- **Evidence** (`sim/derive_dyn.py` after a full `run_all.sh` at 2522 g): 10 of 70 values differ from `evidence/reconcile/json/derived_dyn_final.json`. Turn on the spot level 15.2 mm (quoted 14.8), on slopes 13.0 (12.9); arcs 17.9 (18.0); arcs on slopes 17.5 (17.3); 45 ms ray 19.3 (19.6). The candidate's spin and arc result files are dated 06:48, before the +7 g reconcile; the reconcile re-ran only brake and knock. All rows still agree with their rules.
+- **Fix.** Re-run spin, arcs and slope_turns at 2522 g, update the quoted figures, and give APPLY a tolerance (0.5 mm) instead of "equal".
+
+### A13 (nit) Side tip wording
+
+- **Evidence** (`cad/tip.py`): side tip sitting 21.59 deg. The spec calls 21.7 deg "conservative", but it is 0.11 deg higher than the model.
+- **Fix.** Quote 21.6 deg or drop "conservative".
+
+
+## What reproduced
+
+Set-up from clean: tar copy of design, cad, drawings and sim; candidate spec.json, MASTER_SPEC.md and budgets.py put in place; `mech_cad.diff` (-p1) and `dyn_sim.diff` (-p2) applied with no rejects. `apply_patch.py` selftest PASS, and rebuilding spec.json from revision B with revc.patch.json (194 operations) then reconcile.patch.json (37) gives a file identical to the candidate.
+
+| Item | Candidate says | My run | Script | Same? |
+|---|---|---|---|---|
+| Budgets | PASS, 4 WARN | 387 PASS / 4 WARN / 0 FAIL; mass 2522 g design, 2379 g roll-up | budgets.py | yes |
+| CAD build | 67 parts, 0 invalid | 67 parts + 24 Wade, 0 invalid | cad/build.py | yes |
+| CAD check | 32 PASS, 1 WARN | 32 PASS / 1 WARN / 0 FAIL; envelope 262.0 x 204.4 x 308.8 mm | cad/check.py | yes |
+| Keel screws reachable | none blocked | "screw tips meet: nothing" | cad/check.py | yes |
+| Expressive poses | 15/15 | 15/15 | cad/expressive.py | yes |
+| Bow cliff cone | clear | clear | cad/cliff.py | yes |
+| Tip angles | side tip sitting 21.59 deg at 2379 g (tip.json) | 21.59 / 24.48 / 21.98 deg (sit / stand / tall worst) at 2379 g | cad/tip.py | yes |
+| Head margin | H2 -36..+41, none blocked | H2 -36..+41, 0 of 2450 blocked | cad/margin.py | yes |
+| Wade keel | PASS 4/4 | PASS 4/4 | cad/wade_keel.py | yes |
+| Keepout, 2 deg margin | 0 blocked | 156 cells, 9828 samples, 0 blocked (1129 s) | cad/keepout.py KO_MARGIN=2 | yes |
+| Drawings | all pass | 155 passed / 0 failed after views.py (fails without it, A4) | drawings/make_all.py, check.py | yes, with A4 |
+| Forward 0.15 m/s | 15.5 mm | sweep 16.2; fine grid 15.53 mm | exp_revc straight, forward_fine | yes |
+| Depth fault 0.18 m/s | 12.7 mm | 12.8; fine 12.71 mm | exp_revc | yes (but A8) |
+| Depth rule working | 16.2 mm | 16.2 mm | exp_revc | yes |
+| Retrace reverse | 17.5 mm | 17.5 mm | exp_revc retrace | yes |
+| Arcs 30 deg/s | 18.0 mm | 17.9 mm | exp_revc arcs | 0.1 mm lower |
+| Turn on the spot, level | 14.8 mm | 15.2 mm | exp_revc spin | 0.4 mm higher (A12) |
+| Turn on the spot, slopes | 12.9 mm | 13.0 mm | exp_revc slope_turns | yes |
+| Brake margin, level / 1.99 / 2 deg | 2.48 / 2.325 / 2.583 | 2.475 / 2.325 / 2.583; worst 2.139 at 7 deg | exp_revc brake | yes |
+| Held slope, friction 0.3 / 0.4 / 0.5 | 9.25 / 12 / 14 deg | 9.25 / 12.0 / 14.0 deg | exp_revc hold | yes |
+| Knock | 8.12 N impact, 7.81 N held | 8.12 / 7.81 N | exp_revc knock | yes |
+| Information rows (refused moves) | reverse 6.1, tall 12.7 mm | 6.1 / 12.7 mm | run_all | yes |
+| Sim report | 1 safety row disagreeing, listed | 1 listed, 0 unlisted, 0 stale | make_report.py | yes |
+| Sim tests | 39 passed, 2 xfailed | 39 passed, 2 xfailed | pytest | yes |
+| revc_claims | 28 rows | 28 rows, same verdicts; 6 figures differ by 0.1-0.4 mm | revc_claims.py | yes |
+| derive_dyn | equal to derived_dyn_final.json | 10 of 70 values differ (A12) | derive_dyn.py | no |
+| gen_limits ripple | the CHANGES ripple table | identical once the knock pattern is fixed (A3) | protocol/gen_limits.py (copy) | yes, with A3 |
+| Firmware headers | regenerate | gen_headers.py runs | firmware gen_headers.py (copy) | yes |
+
+No simulated run at the revision C limits fell off the desk.
+
+
+## Adversarial cases the designers did not run (tools/attack.py)
+
+All runs use `exp_glide.cliff_run` (cone beam, 60 ms unless stated, design and hard-cap mass, friction 0.3 / 0.5 / 0.8, several sensor phases). Figures are the closest approach of a wheel centre to the edge, worst case. Rule: 15 mm forward, 10 mm with a single sensor fault.
+
+| Case | Result | Verdict |
+|---|---|---|
+| Finer angle and phase grid (0.5 deg, 1 ms, start to 10 mm), 2610 + 910 runs | forward 15.47 mm; depth fault 11.98 mm | passes; depth fault 0.72 mm under the quote (A8) |
+| Tightening arc, yaw 1 -> 30 deg/s, 936 runs | worst 17.01 mm, no falls | passes |
+| Pose change at an edge (no driving) | wheel moves 9.0-13.9 mm; ends 1.1-6.1 mm from the edge | fails (A1) |
+| Reverse right after being placed | not simulatable here: the firmware clears the retrace allowance on pick-up; the candidate's `backoff` and `placed_forward` cover the rest | not checked |
+| 5 N shove, wheel 15 mm from the edge | friction 0.5: 0.1-2.2 mm moved; friction 0.3, 1-3 s: pushed off in 5 of 24 | fails at low friction (A10) |
+| 45 deg chamfer 3 / 6 / 10 mm | forward 13.26 / 10.26 / 6.26 mm to the flat top | fails from 3 mm (A9) |
+| Mass +10 % (3025 g), centre of mass moved +/-10 mm | forward 16.03-16.16, depth fault 12.48-13.03 mm | passes |
+| Delay 70 / 80 ms | forward 15.34 / 14.03; depth fault 11.01 / 9.21 mm | fails at 80 ms (A9; bench-gated) |
+| Beam cone 30 / 35 / 40 deg | forward 14.21 / 12.25 / 10.43 mm | fails from 30 deg (A9; bench-gated) |
+| Friction 0.25, level | forward 16.0, depth fault 11.9 mm | passes |
+| Friction 0.25, 1.99 deg slope | forward 15.65-16.07, depth fault 10.98-13.07 mm | passes |
+| Friction 0.25, 6.9 deg downhill, slope caps | forward 14.26 mm | fails by 0.7 mm (A9) |
+| Slope 5 / 6.9 deg inside the 200 ms entry window (level caps) | forward 15.45 / 14.09; depth fault 10.43 / 8.06 mm; brake margin 2.10 / 1.95 | fails at 6.9 deg (A2) |
+| Knock on a 12 mm surface, stiffer tip | 9.08 N peak; 10 mm with a 10x stiffer tip 12.9 N | fails only at 10x stiffness (A11) |
+| Soft or tilted knock surface | soft modelled as 0.3x tip stiffness: 7.68 / 7.55 N; tilt not modelled | partly checked |
+| One wheel motor at half strength | forward 16.15-16.36, depth fault 12.89-12.93 mm | passes |
+| Head poses at every corner of the safe range plus 2 deg | keepout with a 2 deg margin: 0 of 9828 samples blocked | passes |
+
+Raw results: `scratchpad/revc/audit/results_audit/*.json`; log `scratchpad/revc/audit/logs/attack.txt`.
+
+
+## Checking the checks (step 4)
+
+Nine wrong values were written into copies of the candidate spec (`tools/mutate.py`) and every relevant check was run on each. The full table is in A6. Summary: budgets.py caught 4 of 9 (m2, m3, m8, m9); the drawing check caught the width (m4); the CAD check only warned (m4, m8); the simulation tests and report caught none of the six I gave them (m2 to m7). Three mutations (m5 stated margin, m6 TALL on slopes, m7 knock cap) passed everything. After the test the candidate spec was restored and compared byte for byte.
+
+
+## Honesty and completeness (step 5)
+
+**Findings that needed a spec change: each one is cured or openly carried.** I traced every item to a CHANGES.md row and checked the row against spec.json.
+
+| Review finding | Candidate change | State |
+|---|---|---|
+| M1 | C-1 (keel front screws; hard-limit change awaiting approval) | carried openly (see A7 on how the exemption is coded) |
+| M2 | C-3 | cured (head range -36..+41 reproduced) |
+| M3 | C-8 | cured |
+| M11 | C-14 | carried: wording still says "conservative" (A13) |
+| D1 | C-17 (six cliff sensors) | cured in simulation; beam width bench-gated |
+| D2 / F1 | C-22, C-25 (retrace only, travel standing) | cured, relying on firmware refusals that are not simulated |
+| D3 | C-27, C-58 | cured (held slopes 9.25 / 12 / 14 deg reproduced; TALL refused) |
+| D4 | C-20 | cured |
+| D5 | C-28 (knock) | cured at the nominal tip (A11 for stiffer tips) |
+| D6 | C-26, edge_slope | cured on the slope-mode side; entry window open (A2) |
+| D8 | C-26 | cured |
+| D9 | C-29 | cured (margins restated; A8, A12 for small differences) |
+| F6 | C-42 and founder decision 17 | carried openly |
+| F10 | C-32, C-33 | cured |
+| P4 to P10 | C-9 to C-16, C-53, K-2 | cured or carried as stated |
+
+**Costs.** Each change row has a cost column, and FOUNDER_DECISIONS_REVC.md states the money, speed and width costs. Two costs are understated or missing: the mass increase is 17 g, not "10 g" (A5), and the thin forward margin (0.5 mm over the rule) is not told to the founder (A9).
+
+**Ripple list.** Checked by running the generators against the candidate in copies: `protocol/gen_limits.py` (matches the table once its knock pattern is fixed), `firmware gen_headers.py` (runs), brain tests (31 new failures, not listed), `protocol/gen_vectors.py` (crashes, not listed), persona validator (1 error, listed). See A3.
+
+**APPLY.md.** Executed step by step in the private copy. It works only with the fixes in A4; its derive_dyn expectation fails (A12).
+
+**Stale text.** See A5. budgets.py prose checks do not catch any of it.
+
+**Loosened checks.** No numeric tolerance in budgets.py, cad/check.py or the sim tests was widened (check.py is unchanged from revision B; I diffed it). These checks changed scope, each declared in CHANGES.md:
+- three strict xfails in the sim tests became conditional (side cliff sensors present, revision C knock profile, poses_allowed named), so they now pass instead of expecting failure;
+- the reversing assertion became "information only" because revision C refuses that move;
+- held-slope rows cover SIT and STAND only; refused modes became information rows;
+- brake rows use 1.8 m/s2 on slopes and drop TALL;
+- K-2 moved to the depth-sensor basis; K-3 has the keel exemption (A7);
+- the known-conflicts proposal pattern now accepts C-n numbers.
+All of these depend on firmware refusals (no reverse into unseen floor, no TALL on slopes, travel standing only) that no simulation exercises. Pre-existing loose spots that A6 and A13 expose: the CAD envelope check is only a WARN above 1.5 mm, and the side-tip check allows the "conservative" figure to be 0.3 deg above the model.
+
+
+## What I did not check
+
+- Nothing was tested on hardware. Beam width, edge-to-brake time, tip stiffness and friction are all model assumptions.
+- Reversing right after being placed: not simulated. The rule that clears the retrace allowance on pick-up lives in firmware.
+- The full stop-then-sit sequence at an edge (A1) was computed by adding two runs, not simulated as one sequence.
+- Tilted knock surfaces were not modelled; a soft surface only as a lower tip stiffness.
+- Head poses at the corners of the safe range plus 2 deg were checked only through the keepout sampling at a 2 deg margin (9828 samples), not pose by pose.
+- The protocol test suite with regenerated vectors was not run (the vector generator crashes, A3). The firmware was not compiled.
+- The brain failures were counted, not diagnosed beyond the go parser.
+- A CAD rebuild with the m1 keel mutation was not run.
+- Simulation of the slope-entry window used a fixed tilt; the robot's real tilt filter and the 200 ms timer were not modelled.
+

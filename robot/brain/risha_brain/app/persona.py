@@ -34,6 +34,7 @@ class Skill:
     name: str
     description: str
     path: Path
+    guest_open: bool = False      # round 4, step 6: a shipped skill whose header says `guest: open`
 
 
 @dataclass
@@ -91,6 +92,7 @@ def find_skills(dirs: list[Path], *, trusted: list[Path] | None = None, approved
         if not d.is_dir():
             continue
         is_trusted = approved is None or Path(d).resolve() in trusted
+        shipped = Path(d).resolve() in trusted          # only a shipped skill's header can open it to guests
         for skill_md in sorted(d.glob("*/SKILL.md")):
             try:
                 text = skill_md.read_text(encoding="utf-8")
@@ -110,7 +112,8 @@ def find_skills(dirs: list[Path], *, trusted: list[Path] | None = None, approved
             seen.add(name)
             desc = fm.get("description") or next((ln.strip() for ln in text.splitlines()
                                                    if ln.strip() and not ln.startswith(("#", "---"))), "")
-            out.append(Skill(name, desc[:200], skill_md.parent))
+            out.append(Skill(name, desc[:200], skill_md.parent,
+                             guest_open=shipped and fm.get("guest", "").strip().lower() == "open"))
     return out
 
 

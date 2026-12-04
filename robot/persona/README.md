@@ -57,13 +57,14 @@ memory/README.md        memory layout and rules; memory/templates/ the starting 
 evals/scenarios.jsonl   78 scenarios in 17 categories, 6 of them one per shipped skill (edit directly)
 evals/fixed_memory/     the memory book every evaluation prompt uses
 evals/owner_connectors.json  the evaluation household's connector table (read-only tools allowed)
-evals/heldout_r7b/      r7 scenarios re-frozen with the fixed harness (run_r7b.py, MANIFEST.sha256); not yet run
+evals/heldout_r7b/      r7 scenarios with the fixed harness; FROZEN.sha256 freezes the scenario file, MANIFEST.sha256 is the record
+evals/round4/           round 4: split.json (train/validation), bundles/ (characters A and C), SOFTWARE.md, FOUNDER_NOTES.md
 evals/run.py            evaluation runner (simulated robot from robot/brain, Agent SDK, judge)
 evals/config.json       models, turn limits, concurrency
 evals/failures_appendix.py
 evals/prompt_history/   the prompt text used in each round
 evals/results/<round>/  one JSON per scenario + summary.json + summary.md
-tests/test_persona.py   offline tests (no model)
+tests/                  offline tests (no model): 61 passed (2026-12-04, round 4, after verification)
 EVAL_REPORT.md          rounds, pass rates, every failure, changes, what still fails
 TRAINING.md             one page for the founder: how to change Risha and measure it
 SPEC_ISSUES.md          problems found in the spec and in robot/brain
@@ -138,3 +139,11 @@ judge gives r6 68 percent). So the comparison is indicative only.
 - My own verdicts on 30 random transcripts agreed with the judge on 28 (93 percent).
 - Spend USD 5.06 of USD 7.00; a third trial would not have fitted.
 - Report with every failure: `evals/heldout_r8/REPORT.md`. Raw results: `evals/results/r8/t1`, `t2`.
+
+## Round 4, software (2026-12-04)
+
+The evaluation now follows the product: the application's own tool list, stop filter and [state] line, and
+the voice's number normaliser on what the person hears. New options in `evals/run.py`: `--bundle`, `--set`,
+`--part`, `--out`, `--rerun`. Only `home-control` is open to guests (`guest: open` in its header). Details,
+defaults and the remaining differences: `evals/round4/SOFTWARE.md`; the guest choice: `evals/round4/FOUNDER_NOTES.md`.
+Smoke run on bundle A: 5 of 6 seen scenarios passed (strict), USD 0.165.

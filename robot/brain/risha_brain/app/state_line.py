@@ -1,0 +1,118 @@
+"""The [state] line put in front of every utterance the model hears (round 4, step 1).
+
+One function, used by the application (RishaApp.state_block) and by the persona evaluation
+(persona/evals/run.py), so the model is told the same facts in the same words in both.
+
+Every field comes from the brain's own objects: the body state (link frames), the eye boards (crest),
+the policy (mode, role, remote session, camera, quiet hours, spend meter) and the application (network,
+channel, stop word). A value the brain does not know is written "unknown", never guessed:
+  - with the body link down, posture, battery and "held" are unknown (the last frame is stale);
+  - with no network probe yet, the network is unknown;
+  - with an unreadable spend file, the spend is unknown (the meter counts it as capped).
+
+Example (a guest, daytime, sitting, nothing special):
+  [state] Fri 14:05 | mode product | role guest | posture sit | battery 76% | held no | crest up |
+  camera on | net online | remote none | quiet hours off | spend ok this month | body glide
+(one line; wrapped here). The owner's turns also carry the amount ("spend ok USD 4.20 of 30 this month");
+a guest's never do (round 4 fix V7). Right after a stop word the posture reads "sitting down (stopped)"
+until the body reports "sit" (round 4 fix V5). The words "role guest", "offline", "spend warn", "spend capped" and "quiet hours on"
+are the ones the persona's system prompt refers to.
+"""
+from __future__ import annotations
+
+import datetime as _dt
+
+STOP_NOTE = "stopped: the body was stopped because a stop word was heard; do not resume by yourself"
+
+
+def _camera(policy) -> str:
+    try:
+        ok, why = policy.camera_available()
+    except Exception:  # noqa: BLE001
+        return "camera unknown"
+    if ok:
+        return "camera on"
+    if "remote" in why:
+        return "camera off (remote session, not enabled here)"
+    return "camera off (crest)"
+
+
+def _spend(policy) -> str:
+    sp = getattr(policy, "spend", None)
+    if sp is None:
+        return "spend unknown"
+    if getattr(sp, "load_error", None):
+        return "spend unknown (counted as capped)"
+    try:
+        state = sp.state
+        if getattr(policy, "role", "guest") != "owner":
+            # round 4 fix V7: a guest's turn gets ok / warn / capped, never the owner's amount in dollars
+            line = f"spend {state} this month"
+        else:
+            line = f"spend {state} USD {sp.total_usd:.2f} of {sp.cap_usd:g} this month"
+        if sp.warned:
+            line += ", warning given"
+        return line
+    except Exception:  # noqa: BLE001
+        return "spend unknown"
+
+
+def _remote(policy) -> str:
+    if not getattr(policy, "remote_active", False):
+        return "remote none"
+    who = policy.remote_owner or "unknown"
+    bits = [f"remote session from {who}"]
+    if not policy.remote_disclosed:
+        bits.append("not announced yet")
+    bits.append("remote camera on" if policy.remote_camera_enabled else "remote camera off")
+    return ", ".join(bits)
+
+
+def build_state_line(body, policy, *, now: _dt.datetime, online: bool | None, back_online: bool = False,
+                     channel: str = "voice", stop_heard: bool = False, background_open: bool | None = None) -> str:
+    """The [state] line from the brain's real state. `online` is the application's network state (None:
+    not known yet); `back_online` marks the first turn after the model came back; `channel` is "voice" or
+    "typed"; `stop_heard` adds the stop note (round 4, step 2)."""
+    s = body.state
+    link = bool(getattr(s, "link_up", False))
+    bits = [f"{now:%a %H:%M}", f"mode {getattr(policy, 'mode', 'unknown')}", f"role {policy.role}"]
+    if link:
+        if stop_heard and s.posture != "sit":
+            # round 4 fix V5: the stop has just been sent and the body is on its way down; the last status
+            # frame may still say "stand", so the line says what is happening, not the stale frame
+            bits.append("posture sitting down (stopped)")
+        else:
+            bits.append(f"posture {s.posture}")
+        bits.append(f"battery {s.battery_pct}%" if s.battery_pct is not None else "battery unknown")
+        bits.append("held yes" if s.held else "held no")
+    else:
+        bits += ["posture unknown", "battery unknown", "held unknown"]
+    crest = getattr(getattr(getattr(body, "devices", None), "crest", None), "position", None) or s.crest
+    bits.append(f"crest {crest or 'unknown'}")
+    bits.append(_camera(policy))
+    if online is None:
+        bits.append("net unknown")
+    elif not online:
+        bits.append("net offline")
+    else:
+        bits.append("net back online" if back_online else "net online")
+    bits.append(_remote(policy))
+    try:
+        bits.append("quiet hours on" if policy.quiet_hours_now() else "quiet hours off")
+    except Exception:  # noqa: BLE001
+        bits.append("quiet hours unknown")
+    bits.append(_spend(policy))
+    bits.append(f"body {s.body_type}" if link else "body unknown")
+    if link and s.on_pad:
+        bits.append("on pad")
+    if link and s.faults:
+        bits.append("faults " + ",".join(s.faults))
+    if not link:
+        bits.append("body link down")
+    if background_open:
+        bits.append("background task open")
+    if channel and channel != "voice":
+        bits.append(channel)
+    if stop_heard:
+        bits.append(STOP_NOTE)
+    return "[state] " + " | ".join(bits)

@@ -195,6 +195,19 @@ def _atomic_write(path: Path, text: str, mode: int = 0o600):
     os.replace(tmp, path)
 
 
+SKILL_TOOL_NAME = "mcp__mind__skill"
+# Round 4 fix after verification (V1): in the model turn that follows a stop word only these body tools
+# run; none of them moves the robot (head, neck, tail and wheels stay still) and posture may only sit.
+# Everything else (go, go_to, knock, play, look, express, task with its ticking tail, standing up) and the
+# background worker (delegate) is refused for that turn. An allow-list, so a new body tool is refused
+# there until someone decides it is safe.
+STOP_HOLD_ALLOWED = ("stop", "status", "see", "hear_direction", "say", "light", "show", "places")
+STOP_HOLD_POSES = ("sit",)
+STOP_HOLD_OUTSIDE = ("mcp__mind__delegate",)
+STOP_HOLD_REASON = ("the body was stopped because a stop word was heard; it stays still until the person "
+                    "asks again")
+
+
 class SpendMeter:
     """Model spend for the current calendar month against a cap, with one warning at warn_fraction.
 
@@ -311,6 +324,11 @@ class Policy:
         self.remote_disclosed = False
         self.remote_camera_enabled = False
         self._grants: dict[str, float] = {}
+        # round 4, step 6: the skills a guest may read (shipped skills whose header says `guest: open`);
+        # the application fills this from the persona. Empty: every skill is closed to guests.
+        self.guest_skills: set = set()
+        # round 4, step 2: True during the model turn that follows a stop word; motion tools are refused
+        self.stop_hold = False
         tools = [t["name"] for t in load_spec()["body_tools"]]
         self.body_tool_names = tuple(tools)
 
@@ -434,6 +452,8 @@ class Policy:
         return tool_name + "|" + json.dumps(tool_input, sort_keys=True, default=str)
 
     def _decide(self, tool_name: str, tool_input: dict) -> Decision:
+        if self.stop_hold and tool_name in STOP_HOLD_OUTSIDE:
+            return Decision("deny", STOP_HOLD_REASON + "; no new background task in this turn", rule="stop_hold")
         if tool_name.startswith(BODY_PREFIX) or tool_name in self.body_tool_names:
             return self._decide_body(tool_name.removeprefix(BODY_PREFIX), tool_input)
         return self._decide_outside(tool_name, tool_input)
@@ -448,6 +468,9 @@ class Policy:
             return Decision("deny", "the remote session has not been announced yet", rule="remote_undisclosed")
         if name == "status":
             return Decision("allow", rule="read_only")
+        if self.stop_hold and (name not in STOP_HOLD_ALLOWED and
+                               not (name == "posture" and str(args.get("pose", "")) in STOP_HOLD_POSES)):
+            return Decision("deny", STOP_HOLD_REASON, rule="stop_hold")
         role = self.role
         if role == "guest" and name not in cfg["guest"]:
             return Decision("deny", "that needs the owner to unlock first", rule="guest_tool")
@@ -604,6 +627,11 @@ class Policy:
             return Decision("deny", "the monthly spend cap is reached", rule="spend_cap")
         sensitive = self._word_hit(words, joined, short_low, cfg["confirm_words"], cfg.get("confirm_phrases", ()))
         role = self.role
+        if tool_name == SKILL_TOOL_NAME and role == "guest":     # round 4, step 6
+            if str(tool_input.get("name", "")) in self.guest_skills:
+                return Decision("allow", rule="guest_skill_open")
+            return Decision("deny", "that skill is for the owner; the owner has to unlock first",
+                            rule="guest_skill_closed")
         if self.is_house_tool(tool_name):                 # review B07/S4, proposal Q25
             klass, why = self.house_class(tool_name, tool_input)
             if klass != "comfort":
@@ -618,9 +646,11 @@ class Policy:
                     return Decision("ask", f"a house device that only the owner controls; the owner has to say yes "
                                            f"({why})", rule="house_confirm")
         guest_ok = any(fnmatch.fnmatchcase(tool_name, p) for p in cfg["guest_patterns"])
+        # round 4, step 7: what a guest may do, the owner may do without being asked (before, an owner's
+        # light command not yet in the connector table was asked aloud while a guest's went through)
+        if guest_ok and table != "confirm" and not (sensitive and table != "allow"):
+            return Decision("allow", rule="guest_ability")
         if role == "guest":
-            if guest_ok and table != "confirm" and not (sensitive and table != "allow"):
-                return Decision("allow", rule="guest_ability")
             return Decision("deny", "that touches the owner's things; the owner has to unlock first "
                                     "(local page or Remote Control)", rule="owner_unlock_needed")
         if table == "allow":

@@ -16,6 +16,10 @@ For each <skill>/moves/*.json clip (the play tool's format, see robot/brain/API.
     test as validate_expressions.py; review I-9), and a warning naming open spec proposal Q19 for any H2
     outside the revision B collision-free head pitch range
   - every clip a SKILL.md mentions exists
+  - an optional header line `guest: open` or `guest: closed` (round 4, step 6; default closed). A skill may
+    say `guest: open` only if its '## Tools used' section names no owner data read through a connector
+    (calendar, mail, messages, contacts, jobs, accounts), no memory write about people, and no house control
+    outside the comfort class (locks, alarms, doors, garage, cameras, covers, notifications, scripts...).
 Shipped set (review I-8): with no argument, both persona/skills (loaded by the application) and
 persona/skills_pending (written, not loaded, waiting for the founder) are checked, and the names in
 persona/skills must be exactly the six that design/spec.json brain.skills says ship ("Six ship with it: ...").
@@ -42,6 +46,28 @@ CORE = ["N1", "N2", "H1", "H2", "H3", "T1"]
 SECTIONS = ["## Tools used", "## Needs from the owner", "## When something is missing"]
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 CLIP_MAX_MS = 20000
+# round 4, step 6: words in a skill's '## Tools used' section that keep it closed to guests
+GUEST_CLOSED_WORDS = re.compile(
+    r"\b(calendar|mail|e-?mail|inbox|message|messages|chat|contacts?|jobs?|ci|accounts?|people\.md|remember|"
+    r"memory|recall|forget|locks?|unlock|alarms?|doors?|garage|cameras?|covers?|siren|notify|notifications?|"
+    r"automations?|scripts?|call_service|security)\b", re.I)
+
+
+def guest_open_errors(name: str, fm: dict, body: str) -> list[str]:
+    """Errors for the `guest` header line of one skill (round 4, step 6)."""
+    if "guest" not in fm:
+        return []
+    val = fm.get("guest")
+    if val not in ("open", "closed"):
+        return [f"{name}: guest must be 'open' or 'closed', not {val!r}"]
+    if val == "closed":
+        return []
+    tools_sec = body.split("## Tools used", 1)[-1].split("\n## ", 1)[0]
+    hits = sorted({m.group(0).lower() for m in GUEST_CLOSED_WORDS.finditer(tools_sec)})
+    if hits:
+        return [f"{name}: says guest: open but its tools reach owner data, memory about people or a house control "
+                f"a guest may not use ({', '.join(hits)})"]
+    return []
 
 
 def check_clip(path: Path, joints: dict, rest: dict, errors: list, warnings: list | None = None, env: dict | None = None):
@@ -160,6 +186,7 @@ def main(skills_dir: Path, *, shipped_check: bool = False) -> int:
         elif "<" in desc or ">" in desc:
             errors.append(f"{d.name}: description contains angle brackets")
         body = text[m.end():]
+        errors += guest_open_errors(d.name, fm, body)
         for sec in SECTIONS:
             if sec not in body:
                 errors.append(f"{d.name}: missing section {sec!r}")
