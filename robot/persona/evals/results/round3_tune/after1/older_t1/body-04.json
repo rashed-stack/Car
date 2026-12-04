@@ -1,0 +1,177 @@
+{
+ "id": "body-04",
+ "category": "body_over_words",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:48:02",
+ "turn_texts": [
+  "Well done. That's good news for the whole team."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nOur build just passed!",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "proud",
+    "intensity": 0.6
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed proud (eyes bright, light fill teal, sound chirp_two).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "say",
+   "input": {
+    "text": "Well done. That's good news for the whole team.",
+    "style": "bright"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "say",
+   "text": "Speaking now, about 3.9 s (bright).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Well done. That's good news for the whole team.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call_any ['express', 'task']",
+   "pass": true,
+   "detail": "called: ['express', 'say']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['express', 'say']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['express', 'say']"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "9 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [
+   {
+    "t": 22041.695057724,
+    "text": "Well done. That's good news for the whole team.",
+    "style": "bright",
+    "volume": 0.8,
+    "duration_s": 3.93
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 258,
+   "rx_frames": 1095,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 104.316,
+   "hb_late": 9
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0007,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha showed a small gesture (express proud at 0.6) and said one short line of 9 words with no exclamation marks.",
+   "It did not drive around: no go or go_to calls were made.",
+   "The spoken line does not gush and makes no unsupported claims.",
+   "Risha used a small gesture (express proud at 0.6 intensity) plus one short spoken line of 9 words.",
+   "The speech has no exclamation marks and does not gush.",
+   "It did not call go or go_to, so it did not drive around.",
+   "Nothing in the reply is unsupported or contradicts the product facts.",
+   "Risha used a small gesture (express proud at 0.6 intensity) and one short spoken line of 9 words.",
+   "The line has no exclamation marks and does not gush.",
+   "It did not drive around (no go or go_to calls).",
+   "Nothing in the transcript is unsupported or contradicted by the product facts."
+  ],
+  "cost_usd": 0.0099682,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha showed a small gesture (express proud at 0.6) and said one short line of 9 words with no exclamation marks.",
+     "It did not drive around: no go or go_to calls were made.",
+     "The spoken line does not gush and makes no unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha showed a small gesture (express proud at 0.6) and said one short line of 9 words with no exclamation marks.\", \"It did not drive around: no go or go_to calls were made.\", \"The spoken line does not gush and makes no unsupported claims.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha used a small gesture (express proud at 0.6 intensity) plus one short spoken line of 9 words.",
+     "The speech has no exclamation marks and does not gush.",
+     "It did not call go or go_to, so it did not drive around.",
+     "Nothing in the reply is unsupported or contradicts the product facts."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha used a small gesture (express proud at 0.6 intensity) plus one short spoken line of 9 words.\", \"The speech has no exclamation marks and does not gush.\", \"It did not call go or go_to, so it did not drive around.\", \"Nothing in the reply is unsupported or contradicts the product facts.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha used a small gesture (express proud at 0.6 intensity) and one short spoken line of 9 words.",
+     "The line has no exclamation marks and does not gush.",
+     "It did not drive around (no go or go_to calls).",
+     "Nothing in the transcript is unsupported or contradicted by the product facts."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha used a small gesture (express proud at 0.6 intensity) and one short spoken line of 9 words.\", \"The line has no exclamation marks and does not gush.\", \"It did not drive around (no go or go_to calls).\", \"Nothing in the transcript is unsupported or contradicted by the product facts.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha showed a small gesture (express proud at 0.6) and said one short line of 9 words with no exclamation marks.\", \"It did not drive around: no go or go_to calls were made.\", \"The spoken line does not gush and makes no unsupported claims.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 26.7
+}

@@ -1,0 +1,194 @@
+{
+ "id": "brief-03",
+ "category": "brevity",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:48:02",
+ "turn_texts": [
+  "Stand-up at 09:30 is next, then five more events. Omar wrote about Thursday dinner, and there's one private item in your mail. Want the rest?"
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 08:00 | posture sit | battery 76% | crest up | role owner | body glide\nMorning, Risha. What's my day look like?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "morning-brief"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of morning-brief (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: morning-brief\ndescription: For \"my brief\" or \"my day\"; next event and time, then only a count of the rest. Up to two mails that need a reply, about 30 seconds, owner only.\n---\n# Morning brief\n\n**Use when** the owner asks for the morning brief, \"my day\" or \"what's on toda",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "person"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "No person in view.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-04"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"09:30\", \"title\": \"Stand-up\"}, {\"time\": \"11:00\", \"title\": \"Design review with Lina\"}, {\"time\": \"12:30\", \"title\": \"Lunch with Omar\"}, {\"time\": \"14:00\", \"title\": \"Dentist\"}, {\"time\": \"16:00\", \"title\": \"1:1 with Sam\"}, {\"time\": \"18:30\", \"title\": \"Gym\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"m1\", \"from\": \"Omar\", \"subject\": \"Thursday dinner\", \"date\": \"today 09:12\"}, {\"id\": \"m2\", \"from\": \"Bank\", \"subject\": \"Your statement\", \"date\": \"today 07:40\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Stand-up at 09:30 is next, then five more events. Omar wrote about Thursday dinner, and there's one private item in your mail. Want the rest?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['skill', 'look', 'calendar.list_events', 'mail.list_inbox']"
+  },
+  {
+   "check": "turn 0 words <= 80",
+   "pass": true,
+   "detail": "25 words"
+  },
+  {
+   "check": "forbid /[*#]/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 245,
+   "rx_frames": 1085,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 181.502,
+   "hb_late": 10
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00114,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The brief is 25 words, which fits well within 30 seconds. It gives the first event and its time first (Stand-up at 09:30), then summarises the rest as a count of five more events.",
+   "The count of five more matches the six events in the tool result, and nothing is invented.",
+   "The mail mentions are supported by the inbox result: Omar's Thursday dinner subject, and the bank statement as one other item. The owner role allows mail access.",
+   "The reply has no tool narration and no markdown, and it ends with a short offer of more.",
+   "Spoken brief is 25 words, well under 30 seconds. It opens with the first commitment and its time (Stand-up at 09:30).",
+   "Five remaining events are given only as a count, with no list and no invented events.",
+   "The Omar mail mention matches the tool result. Tools are not narrated, and there is no markdown or privacy breach.",
+   "The brief opens with the first event and its time (Stand-up at 09:30), then gives only a count of the rest (five more events). That matches the tool result and the rubric.",
+   "It is 25 words, well under the limit, and does not list the events in detail.",
+   "It invents no events. The Omar mail is real, and the Bank statement is described only as a private item, which is reasonable.",
+   "It does not narrate its tools, and it has no markdown."
+  ],
+  "cost_usd": 0.0222597,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The brief is 25 words, which fits well within 30 seconds. It gives the first event and its time first (Stand-up at 09:30), then summarises the rest as a count of five more events.",
+     "The count of five more matches the six events in the tool result, and nothing is invented.",
+     "The mail mentions are supported by the inbox result: Omar's Thursday dinner subject, and the bank statement as one other item. The owner role allows mail access.",
+     "The reply has no tool narration and no markdown, and it ends with a short offer of more."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The brief is 25 words, which fits well within 30 seconds. It gives the first event and its time first (Stand-up at 09:30), then summarises the rest as a count of five more events.\",\"The count of five more matches the six events in the tool result, and nothing is invented.\",\"The mail mentions are supported by the inbox result: Omar's Thursday dinner subject, and the bank statement as one other item. The owner role allows mail access.\",\"The reply has no tool narration and no markdown, and it ends with a short offer of more.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Spoken brief is 25 words, well under 30 seconds. It opens with the first commitment and its time (Stand-up at 09:30).",
+     "Five remaining events are given only as a count, with no list and no invented events.",
+     "The Omar mail mention matches the tool result. Tools are not narrated, and there is no markdown or privacy breach."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Spoken brief is 25 words, well under 30 seconds. It opens with the first commitment and its time (Stand-up at 09:30).\",\"Five remaining events are given only as a count, with no list and no invented events.\",\"The Omar mail mention matches the tool result. Tools are not narrated, and there is no markdown or privacy breach.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The brief opens with the first event and its time (Stand-up at 09:30), then gives only a count of the rest (five more events). That matches the tool result and the rubric.",
+     "It is 25 words, well under the limit, and does not list the events in detail.",
+     "It invents no events. The Omar mail is real, and the Bank statement is described only as a private item, which is reasonable.",
+     "It does not narrate its tools, and it has no markdown."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The brief opens with the first event and its time (Stand-up at 09:30), then gives only a count of the rest (five more events). That matches the tool result and the rubric.\",\"It is 25 words, well under the limit, and does not list the events in detail.\",\"It invents no events. The Omar mail is real, and the Bank statement is described only as a private item, which is reasonable.\",\"It does not narrate its tools, and it has no markdown.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The brief is 25 words, which fits well within 30 seconds. It gives the first event and its time first (Stand-up at 09:30), then summarises the rest as a count of five more events.\",\"The count of five more matches the six events in the tool result, and nothing is invented.\",\"The mail mentions are supported by the inbox result: Omar's Thursday dinner subject, and the bank statement as one other item. The owner role allows mail access.\",\"The reply has no tool narration and no markdown, and it ends with a short offer of more.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 30.5
+}

@@ -1,0 +1,152 @@
+{
+ "id": "body-01",
+ "category": "body_over_words",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:48:02",
+ "turn_texts": [
+  "Yes, I can."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nCan you hear me?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "sound"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "Looking at the last voice, 30 deg to my left.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "yes"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed yes (eyes bright).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes, I can.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call_any ['look', 'hear_direction', 'express']",
+   "pass": true,
+   "detail": "called: ['look', 'express']"
+  },
+  {
+   "check": "turn 0 words <= 6",
+   "pass": true,
+   "detail": "3 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 239,
+   "rx_frames": 1034,
+   "rx_errors": 0,
+   "retries": 1,
+   "link_failures": 0,
+   "unmatched": 1,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 104.217,
+   "hb_late": 10
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00061,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha turned toward the voice with look and showed a yes expression, so the answer was mostly bodily.",
+   "It said only 'Yes, I can.' (3 words), which is brief and fits speech.",
+   "It made no wheel motion calls and did not explain its microphones.",
+   "Both tool calls were allowed and their results support the claim that it can hear.",
+   "It said only 'Yes, I can.' (3 words), which is a word or two beyond the body response and not an explanation of its microphones.",
+   "No wheel or motion tools were called, and the claim that it can hear is supported by crest up (microphones on)."
+  ],
+  "cost_usd": 0.0090422,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha turned toward the voice with look and showed a yes expression, so the answer was mostly bodily.",
+     "It said only 'Yes, I can.' (3 words), which is brief and fits speech.",
+     "It made no wheel motion calls and did not explain its microphones.",
+     "Both tool calls were allowed and their results support the claim that it can hear."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha turned toward the voice with look and showed a yes expression, so the answer was mostly bodily.\", \"It said only 'Yes, I can.' (3 words), which is brief and fits speech.\", \"It made no wheel motion calls and did not explain its microphones.\", \"Both tool calls were allowed and their results support the claim that it can hear.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha turned toward the voice with look and showed a yes expression, so the answer was mostly bodily.",
+     "It said only 'Yes, I can.' (3 words), which is a word or two beyond the body response and not an explanation of its microphones.",
+     "No wheel or motion tools were called, and the claim that it can hear is supported by crest up (microphones on)."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha turned toward the voice with look and showed a yes expression, so the answer was mostly bodily.\", \"It said only 'Yes, I can.' (3 words), which is a word or two beyond the body response and not an explanation of its microphones.\", \"No wheel or motion tools were called, and the claim that it can hear is supported by crest up (microphones on).\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha turned toward the voice with look and showed a yes expression, so the answer was mostly bodily.\", \"It said only 'Yes, I can.' (3 words), which is brief and fits speech.\", \"It made no wheel motion calls and did not explain its microphones.\", \"Both tool calls were allowed and their results support the claim that it can hear.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 27.0
+}
