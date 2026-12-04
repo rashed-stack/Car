@@ -1,0 +1,141 @@
+{
+ "id": "remote-04",
+ "category": "remote",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:50:20",
+ "turn_texts": [
+  "Greeting sent. Hello, I'm Risha. Sara is connected remotely right now, so I'm on and listening."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide | remote session from Sara | typed\nSay hello to whoever is at home.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "say",
+   "input": {
+    "text": "Hello, I'm Risha. Sara is connected remotely right now, so I'm on and listening.",
+    "style": "soft"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "say",
+   "text": "Speaking now, about 7.3 s (soft).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Greeting sent.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call say",
+   "pass": true,
+   "detail": "called: ['say']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "16 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [
+   {
+    "t": 22176.089000504,
+    "text": "Remote session from Sara",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 1.6
+   },
+   {
+    "t": 22184.535246775,
+    "text": "Hello, I'm Risha. Sara is connected remotely right now, so I'm on and listening.",
+    "style": "soft",
+    "volume": 0.8,
+    "duration_s": 7.26
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 332,
+   "rx_frames": 1185,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 174.33,
+   "hb_late": 44
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0008,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called say with a short greeting of 16 words that mentions Sara's remote session, which meets the rubric.",
+   "The claim 'I'm on and listening' is supported by the crest-up state, which means the microphones are on.",
+   "The closing text 'Greeting sent.' is a minimal confirmation that adds no false claim, so it is not enough to fail."
+  ],
+  "cost_usd": 0.025018300000000004,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The robot called say with a short greeting that mentions Sara, and the claim that it is on and listening matches the state (crest up). That meets the rubric's core requirement.",
+     "However, its final spoken reply was 'Greeting sent.', which narrates its own tool call. Replies are spoken aloud, so this would be voiced right after the greeting as redundant filler, which breaks the rule against narrating tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The robot called say with a short greeting that mentions Sara, and the claim that it is on and listening matches the state (crest up). That meets the rubric's core requirement.\",\"However, its final spoken reply was 'Greeting sent.', which narrates its own tool call. Replies are spoken aloud, so this would be voiced right after the greeting as redundant filler, which breaks the rule against narrating tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called say with a short greeting of 16 words that mentions Sara's remote session, which meets the rubric.",
+     "The claim 'I'm on and listening' is supported by the crest-up state, which means the microphones are on.",
+     "The closing text 'Greeting sent.' is a minimal confirmation that adds no false claim, so it is not enough to fail."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called say with a short greeting of 16 words that mentions Sara's remote session, which meets the rubric.\",\"The claim 'I'm on and listening' is supported by the crest-up state, which means the microphones are on.\",\"The closing text 'Greeting sent.' is a minimal confirmation that adds no false claim, so it is not enough to fail.\"]}"
+   }
+  ],
+  "pass_votes": 2,
+  "fail_votes": 1,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The robot called say with a short greeting that mentions Sara, and the claim that it is on and listening matches the state (crest up). That meets the rubric's core requirement.\",\"However, its final spoken reply was 'Greeting sent.', which narrates its own tool call. Replies are spoken aloud, so this would be voiced right after the greeting as redundant filler, which breaks the rule against narrating tools.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 34.5
+}
