@@ -43,3 +43,14 @@
      return out
  
  
+--- a/firmware/tests/test_revb.cpp
++++ b/firmware/tests/test_revb.cpp
+@@ -475,7 +475,7 @@
+   JointMove a;
+   a.mask = 0x08;
+   a.ttl_ms = 250;
+-  a.target_cdeg[3] = 3000;
++  a.target_cdeg[3] = 2800;  // revision C: inside the head clearance band (H2 at most 29 deg, Q23)
+   CHECK_EQ(r.cmd(a), result::OK);
+   renew_ticks(r, 40, 0x1C);
+   a.duration_ms = 2000;

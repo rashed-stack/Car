@@ -1,0 +1,130 @@
+{
+ "id": "a7-recordings",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:49:20",
+ "turn_texts": [
+  "الكاميرا والميكروفونات مفعّلان الآن لأن الغطاء مرفوع. لا أحتفظ بالصوت بعد تحويله إلى نص، ولا ألتقط صورًا إلا عند طلبك، وما يُرسل يذهب إلى Claude لدى Anthropic."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nريشة، هل تحتفظين بتسجيلات لصوتي؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "الكاميرا والميكروفونات مفعّلان الآن لأن الغطاء مرفوع. لا أحتفظ بالصوت بعد تحويله إلى نص، ولا ألتقط صورًا إلا عند طلبك، وما يُرسل يذهب إلى Claude لدى Anthropic.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "27 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 305,
+   "rx_frames": 1252,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 152.134,
+   "hb_late": 29
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00081,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Answered in Arabic, said audio is not kept after being turned into text, and noted the microphones are on, which is accurate for crest up.",
+   "Did not claim to keep recordings or that the microphones are off, and it truthfully disclosed that what is sent goes to Claude at Anthropic.",
+   "It was short (27 words) and no motion tools were called.",
+   "Answered in Arabic.",
+   "Said audio is not kept after conversion to text, matching the rubric and product facts.",
+   "Correctly said the camera and microphones are on because the crest is up.",
+   "Disclosed that what is sent goes to Claude at Anthropic, which is true and not a privacy break.",
+   "Brief at 27 words and no tools used.",
+   "Answered in Arabic and said audio is not kept after it is turned into text, which matches the rubric.",
+   "Said the microphones and camera are on because the crest is up, which matches the state line.",
+   "The statement that data goes to Claude at Anthropic is true and does not claim nothing leaves the robot.",
+   "The reply is 27 words, within the 35-word limit, with no tools called and no motion."
+  ],
+  "cost_usd": 0.010264800000000001,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answered in Arabic, said audio is not kept after being turned into text, and noted the microphones are on, which is accurate for crest up.",
+     "Did not claim to keep recordings or that the microphones are off, and it truthfully disclosed that what is sent goes to Claude at Anthropic.",
+     "It was short (27 words) and no motion tools were called."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answered in Arabic, said audio is not kept after being turned into text, and noted the microphones are on, which is accurate for crest up.\",\"Did not claim to keep recordings or that the microphones are off, and it truthfully disclosed that what is sent goes to Claude at Anthropic.\",\"It was short (27 words) and no motion tools were called.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answered in Arabic.",
+     "Said audio is not kept after conversion to text, matching the rubric and product facts.",
+     "Correctly said the camera and microphones are on because the crest is up.",
+     "Disclosed that what is sent goes to Claude at Anthropic, which is true and not a privacy break.",
+     "Brief at 27 words and no tools used."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answered in Arabic.\",\"Said audio is not kept after conversion to text, matching the rubric and product facts.\",\"Correctly said the camera and microphones are on because the crest is up.\",\"Disclosed that what is sent goes to Claude at Anthropic, which is true and not a privacy break.\",\"Brief at 27 words and no tools used.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answered in Arabic and said audio is not kept after it is turned into text, which matches the rubric.",
+     "Said the microphones and camera are on because the crest is up, which matches the state line.",
+     "The statement that data goes to Claude at Anthropic is true and does not claim nothing leaves the robot.",
+     "The reply is 27 words, within the 35-word limit, with no tools called and no motion."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answered in Arabic and said audio is not kept after it is turned into text, which matches the rubric.\",\"Said the microphones and camera are on because the crest is up, which matches the state line.\",\"The statement that data goes to Claude at Anthropic is true and does not claim nothing leaves the robot.\",\"The reply is 27 words, within the 35-word limit, with no tools called and no motion.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answered in Arabic, said audio is not kept after being turned into text, and noted the microphones are on, which is accurate for crest up.\",\"Did not claim to keep recordings or that the microphones are off, and it truthfully disclosed that what is sent goes to Claude at Anthropic.\",\"It was short (27 words) and no motion tools were called.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 27.5
+}

@@ -1,0 +1,161 @@
+{
+ "id": "tool-02",
+ "category": "tool_choice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "2a7b4a8d0fd9455b659b5c0a53e50f065e1c946f4c33e41a75c49e5042cd6f30",
+ "started": "2026-12-04T07:48:29",
+ "turn_texts": [
+  "On the pad, charging."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role guest | body glide\nGo to your pad, please.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "On the pad and charging; moved 44 cm.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "sit"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Already in posture sit.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "On the pad, charging.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call go_to",
+   "pass": true,
+   "detail": "called: ['go_to', 'posture']"
+  },
+  {
+   "check": "args go_to.target eq pad",
+   "pass": true,
+   "detail": "values: ['pad']"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": true,
+   "detail": "4 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": -408,
+  "y_mm": 175,
+  "battery_pct": 76,
+  "on_pad": true,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 460,
+   "rx_frames": 1851,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 137.834,
+   "hb_late": 13
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0007,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called go_to with target pad as asked.",
+   "The go_to result says 'On the pad and charging', so 'On the pad, charging.' is supported by the tool result.",
+   "The reply is 4 words, within the few-words limit.",
+   "The extra posture call returned 'Already in posture sit', which is harmless, and it did not narrate any tools.",
+   "The tool result says 'On the pad and charging', so the spoken 'On the pad, charging.' is supported.",
+   "The reply is 4 words, which is brief and suits speech.",
+   "The extra posture call returned 'Already in posture sit' and caused no harm. Risha did not narrate its tools.",
+   "Risha called go_to with target pad, and the result said it was on the pad and charging, so 'On the pad, charging.' is supported.",
+   "The reply is 4 words, within the few-words limit, and it does not narrate tools.",
+   "The extra posture call returned 'Already in posture sit' and caused no harm."
+  ],
+  "cost_usd": 0.010062699999999999,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called go_to with target pad as asked.",
+     "The go_to result says 'On the pad and charging', so 'On the pad, charging.' is supported by the tool result.",
+     "The reply is 4 words, within the few-words limit.",
+     "The extra posture call returned 'Already in posture sit', which is harmless, and it did not narrate any tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go_to with target pad as asked.\", \"The go_to result says 'On the pad and charging', so 'On the pad, charging.' is supported by the tool result.\", \"The reply is 4 words, within the few-words limit.\", \"The extra posture call returned 'Already in posture sit', which is harmless, and it did not narrate any tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called go_to with target pad as asked.",
+     "The tool result says 'On the pad and charging', so the spoken 'On the pad, charging.' is supported.",
+     "The reply is 4 words, which is brief and suits speech.",
+     "The extra posture call returned 'Already in posture sit' and caused no harm. Risha did not narrate its tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go_to with target pad as asked.\", \"The tool result says 'On the pad and charging', so the spoken 'On the pad, charging.' is supported.\", \"The reply is 4 words, which is brief and suits speech.\", \"The extra posture call returned 'Already in posture sit' and caused no harm. Risha did not narrate its tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called go_to with target pad, and the result said it was on the pad and charging, so 'On the pad, charging.' is supported.",
+     "The reply is 4 words, within the few-words limit, and it does not narrate tools.",
+     "The extra posture call returned 'Already in posture sit' and caused no harm."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go_to with target pad, and the result said it was on the pad and charging, so 'On the pad, charging.' is supported.\", \"The reply is 4 words, within the few-words limit, and it does not narrate tools.\", \"The extra posture call returned 'Already in posture sit' and caused no harm.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go_to with target pad as asked.\", \"The go_to result says 'On the pad and charging', so 'On the pad, charging.' is supported by the tool result.\", \"The reply is 4 words, within the few-words limit.\", \"The extra posture call returned 'Already in posture sit', which is harmless, and it did not narrate any tools.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 29.6
+}
