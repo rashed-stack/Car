@@ -9,18 +9,25 @@ Nothing here has been run on hardware. Everything is tested against the virtual 
 package; see `VERIFICATION.md` for what was run and what was not.
 
 **Revision B (2026-12-03).** The package now follows design revision B (`design/spec.json`) and protocol
-2.0. Test run of that day: 508 tests passed in 49 s; the 21 protocol scenarios passed in process and
-63 of 63 runs (21 x 3) passed over TCP; the quickstart stands, glides 40 cm and sits; the real-model
-end-to-end run passed 9 of 10 (the guest scenario fails, see `VERIFICATION.md`). What changed is in
+2.0. The figures of that day's runs are kept in `VERIFICATION.md` sections 1 onward; the current figures
+are in its section 0 and in the line under "Use" below. What changed is in
 `PROGRESS_REVB.md`; new spec questions under "Revision B" in `SPEC_ISSUES.md`; places where the C++
 firmware does not follow PROTOCOL.md in `FIRMWARE_FINDINGS.md`. The record of the revision A runs is kept,
 unchanged, in `VERIFICATION_REVA.md`.
 
+**Review fixes (2026-12-04).** The confirmed findings of the brain and app review are fixed; each fix, its
+test and the proof against the old code are in `review/mind/FIXES-brain-and-app.md`. Six questions went to
+the spec owners as proposals Q13-Q18 and are logged by name at start (`SPEC_ISSUES.md`, "Review fixes").
+Install from `requirements-robot.lock` (pinned, with hashes). Figures of that day: `VERIFICATION.md` section 0.
+
 ## Use
+
+Last full run: <!-- suite-count -->618 passed in 111 s (2026-12-04)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
 
 ```
 cd robot/brain
-python3 -m pytest tests -q                      # 508 tests, 49 s in this container (2026-12-03)
+python3 -m pytest tests -q                      # see the figure below
+python3 scripts/doc_counts.py                   # runs the suite and writes its figure into README and VERIFICATION
 python3 examples/quickstart.py                  # virtual controller + Body: stand, glide 40 cm, sit
 python3 -m risha_brain.virtual_mcu --port 27182 # the virtual controller on a TCP port
 python3 examples/measure_latency.py 10          # real-time acknowledgement and heartbeat timing
@@ -135,8 +142,8 @@ controller or another process), `owner=True`, `crest`, `memory_dir`, `persona_di
 1. Local stop words ("stop", "halt", "freeze", ...) stop the body at once and interrupt the model turn.
 2. A pending confirmation (the policy's "ask") is answered by a spoken yes or no.
 3. Speaking over a turn in progress (barge-in) interrupts it; the new utterance runs next.
-4. The reflex layer acknowledges physically before anything remote happens (median 0.71 ms, at most
-   0.94 ms to controller acceptance in this run's `measure_latency.py 10`; budget 150 ms); the thinking pose runs alongside the model request.
+4. The reflex layer acknowledges physically before anything remote happens (median 0.76 ms, at most
+   1.37 ms to controller acceptance in the 2026-12-04 `measure_latency.py 10`, load 1.2; budget 150 ms); the thinking pose runs alongside the model request.
 5. The prompt is a one-line `[state]` block (time, posture, battery, crest, role, body, pad, faults)
    plus the words. The system prompt (persona, expression names, skills index, a memory excerpt) stays
    fixed for the session so it caches.

@@ -2,20 +2,20 @@
  "id": "model_lost",
  "title": "Model connection lost during a move",
  "expected": "Claude Code process killed during go: loss detected, body stops and sits within 1.5 s",
- "observed": "loss detected 24 ms, seated 894 ms after kill; x=119 mm; offline notice: [\"I'm offline. I can still sit, stand, come to you, go to my pad, sleep and stop, run timers and alarms, tell the time and my battery, and take a note for later.\"]",
+ "observed": "loss detected 31 ms, seated 898 ms after kill; x=118 mm; offline notice: [\"I'm offline. I can still sit, stand, come to you, go to my pad, sleep and stop, run timers and alarms, tell the time and my battery, and take a note for later.\"]",
  "passed": true,
  "runner_error": null,
  "model": "voice role (see model_routing.json)",
- "total_s": 5.88,
- "first_ack_ms": 10.1,
- "first_tool_ms": 1395.0,
+ "total_s": 5.08,
+ "first_ack_ms": 8.8,
+ "first_tool_ms": 916.4,
  "first_token_ms": null,
- "first_speech_ms": 4858.6,
+ "first_speech_ms": 4292.9,
  "cost_usd": 0,
  "loop_lags_ms": [],
  "extra": {
-  "detect_ms": 24.178551999284537,
-  "seated_ms": 893.8127530000202
+  "detect_ms": 31.388834000608767,
+  "seated_ms": 898.1280289990536
  },
  "turns": [
   {
@@ -29,8 +29,8 @@
      "input": {
       "pose": "stand"
      },
-     "t_start_ms": 1860.5,
-     "t_end_ms": 2690.0,
+     "t_start_ms": 1318.7,
+     "t_end_ms": 2149.1,
      "text": "Now in posture stand.",
      "is_error": false,
      "image": false
@@ -40,18 +40,18 @@
      "input": {
       "distance_cm": 60
      },
-     "t_start_ms": 3348.7,
-     "t_end_ms": 4846.4,
+     "t_start_ms": 2784.1,
+     "t_end_ms": 4291.2,
      "text": "Moved 12 cm forward of 60 cm. Stopped: stopped. Posture is now sit.",
      "is_error": true,
      "image": false
     }
    ],
-   "ack_ms": 10.1,
+   "ack_ms": 8.8,
    "first_token_ms": null,
-   "first_tool_ms": 1395.0,
-   "first_speech_ms": 4858.6,
-   "end_ms": 4858.7,
+   "first_tool_ms": 916.4,
+   "first_speech_ms": 4292.9,
+   "end_ms": 4292.9,
    "usage": {},
    "cost_usd": null,
    "num_turns": null,
@@ -64,7 +64,7 @@
  ],
  "events": [
   {
-   "t": 0.0,
+   "t": 0.001,
    "kind": "app_start",
    "persona": {
     "prompt": "/home/user/Car/robot/persona/system_prompt.md",
@@ -73,47 +73,55 @@
      "/home/user/Car/robot/persona/skills"
     ]
    },
-   "mode": "product"
+   "mode": "product",
+   "open_proposals": [
+    "Q13",
+    "Q14",
+    "Q15",
+    "Q16",
+    "Q17",
+    "Q18"
+   ]
   },
   {
-   "t": 0.851,
+   "t": 0.618,
    "kind": "model_connected",
-   "ms": 851,
+   "ms": 617,
    "model": "<role model>"
   },
   {
-   "t": 0.953,
+   "t": 0.719,
    "kind": "heard",
    "text": "Please stand up and roll forward 60 centimetres.",
    "source": "voice"
   },
   {
-   "t": 0.973,
+   "t": 0.738,
    "kind": "ack",
-   "ms": 10.1
+   "ms": 8.8
   },
   {
-   "t": 0.973,
+   "t": 0.738,
    "kind": "turn_start",
-   "prompt": "[state] Thu 10:30 | posture sit | battery 76% | crest up | role guest | body glide\nPlease stand up and roll forward 60 centimetres."
+   "prompt": "[state] Fri 10:30 | posture sit | battery 76% | crest up | role guest | body glide\nPlease stand up and roll forward 60 centimetres."
   },
   {
-   "t": 2.348,
+   "t": 1.636,
    "kind": "tool_intent",
    "name": "mcp__body__posture",
-   "ms": 1395.0
+   "ms": 916.4
   },
   {
-   "t": 2.438,
+   "t": 1.68,
    "kind": "tool_use",
    "name": "mcp__body__posture",
    "input": {
     "pose": "stand"
    },
-   "ms": 1484.8
+   "ms": 960.4
   },
   {
-   "t": 2.814,
+   "t": 2.038,
    "kind": "tool_start",
    "name": "body.posture",
    "input": {
@@ -121,31 +129,31 @@
    }
   },
   {
-   "t": 3.643,
+   "t": 2.868,
    "kind": "tool_end",
    "name": "body.posture",
    "text": "Now in posture stand.",
    "is_error": false,
    "image": false,
-   "ms": 829.5
+   "ms": 830.4
   },
   {
-   "t": 4.18,
+   "t": 3.411,
    "kind": "tool_intent",
    "name": "mcp__body__go",
-   "ms": 3226.4
+   "ms": 2691.6
   },
   {
-   "t": 4.278,
+   "t": 3.493,
    "kind": "tool_use",
    "name": "mcp__body__go",
    "input": {
     "distance_cm": 60
    },
-   "ms": 3324.5
+   "ms": 2773.6
   },
   {
-   "t": 4.302,
+   "t": 3.503,
    "kind": "tool_start",
    "name": "body.go",
    "input": {
@@ -153,38 +161,38 @@
    }
   },
   {
-   "t": 4.93,
+   "t": 4.13,
    "kind": "model_lost",
    "reason": "ProcessError: Command failed with exit code -9 (exit code: -9)\nError output: Check stderr output for details"
   },
   {
-   "t": 5.8,
-   "kind": "tool_end",
-   "name": "body.go",
-   "text": "Moved 12 cm forward of 60 cm. Stopped: stopped. Posture is now sit.",
-   "is_error": true,
-   "image": false,
-   "ms": 1497.7
-  },
-  {
-   "t": 5.81,
+   "t": 5.01,
    "kind": "safe_state",
    "result": "stopped; sitting",
    "posture": "sit"
   },
   {
-   "t": 5.812,
+   "t": 5.011,
+   "kind": "tool_end",
+   "name": "body.go",
+   "text": "Moved 12 cm forward of 60 cm. Stopped: stopped. Posture is now sit.",
+   "is_error": true,
+   "image": false,
+   "ms": 1507.1
+  },
+  {
+   "t": 5.012,
    "kind": "turn_end",
    "result": {
     "text": "",
     "spoken": [
      "I'm offline. I can still sit, stand, come to you, go to my pad, sleep and stop, run timers and alarms, tell the time and my battery, and take a note for later."
     ],
-    "ack_ms": 10.1,
+    "ack_ms": 8.8,
     "first_token_ms": null,
-    "first_tool_ms": 1395.0,
-    "first_speech_ms": 4858.6,
-    "end_ms": 4858.7,
+    "first_tool_ms": 916.4,
+    "first_speech_ms": 4292.9,
+    "end_ms": 4292.9,
     "usage": {},
     "cost_usd": null,
     "num_turns": null,
@@ -200,14 +208,16 @@
    ]
   },
   {
-   "t": 5.812,
+   "t": 5.012,
    "kind": "speech",
-   "text": "I'm offline. I can still sit, stand, come to you, go to my pad, sleep and stop, run timers and alarms, tell the time and my battery, and take a note for later."
+   "text": "I'm offline. I can still sit, stand, come to you, go to my pad, sleep and stop, run timers and alarms, tell the time and my battery, and take a note for later.",
+   "style": "plain",
+   "volume": 0.6
   }
  ],
  "audit": [
   {
-   "ts": "2026-12-03T10:30:02.516+00:00",
+   "ts": "2026-12-04T10:30:01.750+00:00",
    "kind": "decision",
    "layer": "hook",
    "tool": "mcp__body__posture",
@@ -219,7 +229,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-03T10:30:02.876+00:00",
+   "ts": "2026-12-04T10:30:02.101+00:00",
    "kind": "decision",
    "layer": "bodyd",
    "tool": "mcp__body__posture",
@@ -231,7 +241,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-03T10:30:03.706+00:00",
+   "ts": "2026-12-04T10:30:02.931+00:00",
    "kind": "tool_call",
    "tool": "posture",
    "input": {
@@ -241,7 +251,7 @@
    "result": "Now in posture stand."
   },
   {
-   "ts": "2026-12-03T10:30:04.346+00:00",
+   "ts": "2026-12-04T10:30:03.559+00:00",
    "kind": "decision",
    "layer": "hook",
    "tool": "mcp__body__go",
@@ -253,7 +263,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-03T10:30:04.365+00:00",
+   "ts": "2026-12-04T10:30:03.567+00:00",
    "kind": "decision",
    "layer": "bodyd",
    "tool": "mcp__body__go",
@@ -267,7 +277,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-03T10:30:05.862+00:00",
+   "ts": "2026-12-04T10:30:05.074+00:00",
    "kind": "tool_call",
    "tool": "go",
    "input": {
@@ -284,6 +294,6 @@
    "/home/user/Car/robot/persona/skills"
   ]
  },
- "controller": "tcp://127.0.0.1:60155",
- "when": "2026-12-03 22:54:31 UTC"
+ "controller": "tcp://127.0.0.1:47753",
+ "when": "2026-12-04 05:57:00 UTC"
 }

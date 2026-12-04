@@ -37,7 +37,10 @@ cd ~/risha && claude
 ```
 
 The file starts `python3 -m risha_brain.mcp_stdio` from `/opt/risha/brain` and points it at the
-controller (`RISHA_CONTROLLER`, the serial port on the prototype). `"alwaysLoad": true` keeps the body
+controller (`RISHA_CONTROLLER=tcp://127.0.0.1:27182`, the socket `bodyd` will serve). Since review S18 the
+server never opens the serial port itself (spec: only the `body` user may): it accepts a `tcp://`
+address or `--virtual` and refuses anything else. `bodyd` is not built, so **on a real robot owner mode
+has no body tools yet** (open spec proposal Q18). `"alwaysLoad": true` keeps the body
 tools in every request instead of behind tool search (measured in `LATENCY.md`: one model round trip
 saved per turn that moves). Each tool is also listed with `_meta "anthropic/alwaysLoad": true`.
 
@@ -51,15 +54,21 @@ python3 -m risha_brain.mcp_stdio --virtual        # its own virtual controller; 
 or point a `.mcp.json` at it with `"args": ["-m", "risha_brain.mcp_stdio", "--virtual"]`.
 
 Remote Control (optional, yours to enable): `claude remote-control --name "Risha"` in the same folder,
-as a service. It makes outbound connections only. A remote session is announced at the robot (violet
-eyes and lights, a spoken line) and the camera stays off until a person at the robot enables it; the
-policy enforces both in `risha_brain/policy.py`.
+as a service. It makes outbound connections only.
+
+The body server cannot tell a Remote Control session from a terminal at the robot (review B12), so since
+2026-12-04 it treats **every** owner-mode session as remote: when the server starts, Risha says that the
+owner is connected (owner mode), the lights go steady violet, `light` requests are kept violet, and `see`
+is refused (the camera stays off). This is enforced in `risha_brain/policy.py` and `risha_brain/reflex.py`
+and tested in `tests/test_app_mcp_stdio.py`. If you sit at the robot's own keyboard, add
+`"--local-console"` to the `args` in `.mcp.json` to skip the announcement and use the camera. There is no
+way yet to enable the camera for a remote session (open spec proposal Q18).
 
 ## 3. What works and what does not
 
 | | Owner mode |
 |---|---|
-| Body tools | Yes, all 16, through the same policy (mode "owner") and audit log |
+| Body tools | All 16, through the same policy (mode "owner") and audit log; against the virtual controller only until `bodyd` exists; `see` refused unless `--local-console` |
 | Spoken output | Yes, when your session calls `say` |
 | Hands-free voice input | No. Not shipped until Anthropic confirms in writing that a voice front end may drive a customer-signed-in Claude Code. Type in the terminal or use the Claude app |
 | claude.ai connectors | Yes, under a subscription sign-in (Anthropic's feature, not ours) |
@@ -70,8 +79,8 @@ policy enforces both in `risha_brain/policy.py`.
 
 Prototype limits:
 - The spec's `bodyd` (one daemon owning the serial port and serving both modes over a socket) is not
-  built. Here the stdio server opens the controller link itself, so **owner mode and the product
-  application cannot drive the body at the same time**; stop `risha-mind` first.
+  built. The stdio server no longer opens the serial port (review S18), so on the robot owner mode has no
+  body until `bodyd` exists. Owner mode and the product application cannot drive the body at the same time.
 - Photos returned by `see` stay in your session's history; product mode drops them after each turn,
   Claude Code does not.
 
@@ -91,9 +100,10 @@ Prototype limits:
 ## 5. What was tested (in this container, not on hardware)
 
 - `tests/test_app_mcp_stdio.py`: the mcp package's stdio client starts the server as a subprocess with
-  `--virtual`, lists 16 tools (each with `anthropic/alwaysLoad`), calls status, posture stand, go 500 cm
-  (clamped to the 100 cm cap), see (image returned), an invalid express (error flag set) and stop, and
-  checks the audit log.
+  `--virtual`, lists 16 tools (each with `anthropic/alwaysLoad`), calls status (which says "remote
+  session"), posture stand, go 500 cm (clamped to the 100 cm cap), see (refused: remote session), an
+  invalid express (error flag set) and stop, and checks the audit log. Further tests check the
+  announcement and violet light at start, `--local-console`, and that a serial path is refused.
 - The installed `claude` program (2.1.334) ran once with `-p`, `--mcp-config` pointing at a copy of this
   file using `--virtual`, `--strict-mcp-config` and three allowed body tools: it stood up, rolled 30 cm and
   read the battery (exit 0, 4 turns, about 6.7 s). Exact command and output in `VERIFICATION.md`.

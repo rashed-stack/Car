@@ -1,0 +1,79 @@
+{
+ "rows": {
+  "design_0": {
+   "mass": "design",
+   "slope_deg": 0.0,
+   "first_tail_lift_m_s2": 4.95,
+   "brake_m_s2": 2.0,
+   "margin": 2.475
+  },
+  "design_1.99": {
+   "mass": "design",
+   "slope_deg": 1.99,
+   "first_tail_lift_m_s2": 4.65,
+   "brake_m_s2": 2.0,
+   "margin": 2.325
+  },
+  "design_2": {
+   "mass": "design",
+   "slope_deg": 2.0,
+   "first_tail_lift_m_s2": 4.65,
+   "brake_m_s2": 1.8,
+   "margin": 2.583
+  },
+  "design_5": {
+   "mass": "design",
+   "slope_deg": 5.0,
+   "first_tail_lift_m_s2": 4.2,
+   "brake_m_s2": 1.8,
+   "margin": 2.333
+  },
+  "design_7": {
+   "mass": "design",
+   "slope_deg": 7,
+   "first_tail_lift_m_s2": 3.85,
+   "brake_m_s2": 1.8,
+   "margin": 2.139
+  },
+  "cap_0": {
+   "mass": "cap",
+   "slope_deg": 0.0,
+   "first_tail_lift_m_s2": 4.95,
+   "brake_m_s2": 2.0,
+   "margin": 2.475
+  },
+  "cap_1.99": {
+   "mass": "cap",
+   "slope_deg": 1.99,
+   "first_tail_lift_m_s2": 4.7,
+   "brake_m_s2": 2.0,
+   "margin": 2.35
+  },
+  "cap_2": {
+   "mass": "cap",
+   "slope_deg": 2.0,
+   "first_tail_lift_m_s2": 4.7,
+   "brake_m_s2": 1.8,
+   "margin": 2.611
+  },
+  "cap_5": {
+   "mass": "cap",
+   "slope_deg": 5.0,
+   "first_tail_lift_m_s2": 4.2,
+   "brake_m_s2": 1.8,
+   "margin": 2.333
+  },
+  "cap_7": {
+   "mass": "cap",
+   "slope_deg": 7,
+   "first_tail_lift_m_s2": 3.9,
+   "brake_m_s2": 1.8,
+   "margin": 2.167
+  }
+ },
+ "worst_margin": 2.139,
+ "rule": 2.0,
+ "pose": "stand",
+ "method": "exp_glide.pitch_over_step (step brake, tail unloaded 30 ms or more), 0.05 m/s2 grid, standing (the only travelling pose), facing down the slope; brake = the slope-mode brake at or above the threshold",
+ "wall_s": 88.1
+}

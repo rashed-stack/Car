@@ -44,7 +44,7 @@ def test_expressions_mutations_fail(tmp_path, mutate, expect):
 def test_skills_pass():
     r = run(["check_skills.py"])
     assert r.returncode == 0, r.stdout
-    assert int(r.stdout.split("skills: ")[1].split()[0]) >= 8
+    assert int(r.stdout.split("skills: ")[1].split()[0]) == 6          # the spec ships six (review I-8)
 
 
 def test_skills_mutations_fail(tmp_path):

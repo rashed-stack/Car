@@ -1,0 +1,820 @@
+[
+ {
+  "op": "add",
+  "path": "sensors[+]",
+  "new": {
+   "name": "cliff_side_left",
+   "row": "side",
+   "part": "Single-zone time-of-flight, VL6180X class behind the TCA9548A multiplexer (as the other four cliff sensors)",
+   "position_mm": [
+    80,
+    96,
+    12
+   ],
+   "read_by": "spine",
+   "use": "Edge stop when the robot travels nearly along an edge or meets it at 50 to 90 degrees (the bow sensors are only 12 mm outboard of the tyre)",
+   "note": "Revision C. On an outrigger bracket on the left fender, 20 mm ahead of the left wheel axle in the body frame and 24 mm outboard of the wheel centre, looking straight down (standing, the floor spot is about 24 mm ahead of the wheel contact: stability.sensor_lead_mm); inside the mech lane's 'outboard of the wheel' envelope (x 40 to 80, y 96 to 100, z 12). Floor spot 34 mm below standing"
+  },
+  "why": "Extra cliff sensor beside each drive wheel: no position inside the 176 mm body can see a nearly parallel edge early enough (geometry, any speed)",
+  "source": "D1, D4, P11, P14"
+ },
+ {
+  "op": "add",
+  "path": "sensors[+]",
+  "new": {
+   "name": "cliff_side_right",
+   "row": "side",
+   "part": "Single-zone time-of-flight, VL6180X class behind the TCA9548A multiplexer (as the other four cliff sensors)",
+   "position_mm": [
+    80,
+    -96,
+    12
+   ],
+   "read_by": "spine",
+   "use": "Edge stop when the robot travels nearly along an edge or meets it at 50 to 90 degrees (the bow sensors are only 12 mm outboard of the tyre)",
+   "note": "Revision C. On an outrigger bracket on the right fender, 20 mm ahead of the right wheel axle in the body frame and 24 mm outboard of the wheel centre, looking straight down (standing, the floor spot is about 24 mm ahead of the wheel contact: stability.sensor_lead_mm); inside the mech lane's 'outboard of the wheel' envelope (x 40 to 80, y 96 to 100, z 12). Floor spot 34 mm below standing"
+  },
+  "why": "Extra cliff sensor beside each drive wheel: no position inside the 176 mm body can see a nearly parallel edge early enough (geometry, any speed)",
+  "source": "D1, D4, P11, P14"
+ },
+ {
+  "op": "set",
+  "path": "parts[name=cliff_sensors_x4].role",
+  "old": "Four single-zone time-of-flight sensors (positions in the sensor table)",
+  "new": "Six single-zone time-of-flight sensors (positions in the sensor table; revision C adds the side pair on outrigger brackets)",
+  "why": "Two sensors added",
+  "source": "D1"
+ },
+ {
+  "op": "set",
+  "path": "parts[name=cliff_sensors_x4].mass_g",
+  "old": 4,
+  "new": 6,
+  "why": "1 g per sensor, as before",
+  "source": "D1"
+ },
+ {
+  "op": "add",
+  "path": "parts[name=cliff_sensors_x4].mass_not_modelled_g",
+  "new": {
+   "two side outrigger brackets, PETG (estimate)": 3,
+   "two 4-wire leads to the Glide board, 0.25 m each (estimate)": 2
+  },
+  "why": "Bracket and harness for the side pair, estimates",
+  "source": "D1"
+ },
+ {
+  "op": "set",
+  "path": "bom_prototype[item=Single-zone time-of-flight breakouts (cliff)].qty",
+  "old": 4,
+  "new": 6,
+  "why": "Side pair",
+  "source": "D1"
+ },
+ {
+  "op": "set",
+  "path": "bom_prototype[item=Single-zone time-of-flight breakouts (cliff)].line_usd",
+  "old": 32.0,
+  "new": 48.0,
+  "why": "6 x USD 8 (estimate)",
+  "source": "D1"
+ },
+ {
+  "op": "set",
+  "path": "envelope_mm.width",
+  "old": 176,
+  "new": 204,
+  "why": "Side cliff sensors at y +/-96 on outrigger brackets: sensor body to y +/-100.5 plus a 1.5 mm bracket wall, about 204 mm over the brackets (estimate; the CAD owner measures it); the shell is unchanged at 176 mm",
+  "source": "D1"
+ },
+ {
+  "op": "add",
+  "path": "envelope_mm.notes.width_basis",
+  "new": "Revision C: 204 mm over the two side cliff-sensor outriggers (estimate, not in CAD); the shell and fenders are 176 mm wide",
+  "why": "Say what the width covers",
+  "source": "D1"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.cliff.trigger",
+  "old": "Any of the four sensors reads more than 20 mm beyond the floor distance expected for the current hip pose, or no reading, for 10 ms (two consecutive readings 10 ms apart) (expected on a flat floor: bow 24 mm seated, 48 standing, 68 tall; stern 24, 22, 20)",
+  "new": "Any of the six sensors reads more than 20 mm beyond the floor distance expected for the current hip pose, or no reading, for 10 ms (two consecutive readings 10 ms apart) (expected on a flat floor: bow 24 mm seated, 48 standing, 68 tall; stern 24, 22, 20; side 12, 34, 53)",
+  "why": "Six sensors; the side row's expected distance",
+  "source": "D1"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.cliff.expected_floor_distance_mm.side",
+  "new": {
+   "seated": 12.0,
+   "standing": 33.8,
+   "tall": 53.0
+  },
+  "why": "Derived from the posed model (derive_dyn.py)",
+  "source": "D1"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.cliff.backoff_max_mm",
+  "new": 20,
+  "why": "The back-off distance as a number (the action text says 'up to 20 mm')",
+  "source": "D1"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.cliff.beam",
+  "new": {
+   "field_of_view_deg": 25,
+   "source": "VL6180X class: field of view about +/-12.5 deg (ST application note AN4545); not measured",
+   "partial_edge": "Assumed worst case: the sensor keeps reading the desk while any part of its floor spot is on the desk (single-zone sensor; the far floor returns too little light to count)",
+   "spot_radius_mm_standing": {
+    "bow": 10.7,
+    "stern": 4.8,
+    "side": 7.5
+   },
+   "bench_gate": "Week-7 edge bench: drive each sensor type slowly over a square edge at its standing height (bow 48, stern 22, side 34 mm) and record where it first reports beyond the trigger, relative to its axis. Every revision C speed cap holds if that point is no more than the spot radius above past the edge; if it is more, the caps are re-derived (exp_revc.py) before the robot drives near an edge"
+  },
+  "why": "The edge margins depend on the beam; revision C states it and uses it",
+  "source": "D4, P14"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.cliff.worst_case_basis",
+  "old": "Drive-wheel centre to the edge after the stop, worst over design and hard-cap mass, floor friction 0.5, 0.7 and 1.0, and the sensor sampling phase, every approach (square, 45 and 70 degrees; reversing square and at 30 degrees, with its own minimum because the stern lead is 18 mm); single fault = the depth sensor wrongly confirming floor at the floor-confirmed cap, so only the cliff sensors stop the robot",
+  "new": "Revision C: closest approach of any wheel centre (both tyres and the tail roller) at any time during the stop, worst over design and hard-cap mass, tyre friction 0.3, 0.5 and 0.8, three sensor sampling phases, edge-to-brake 45 and 60 ms, a thin ray and the 25 deg cone (beam); every approach angle 0 to 89.5 deg (2.5 deg steps, 1.25 deg near the worst); forward at both caps, arcs, turning on the spot, the reverse rule (retrace) and the reflex back-off; standing (the only travelling pose); slopes in every direction up to the stop-and-sit slope with the slope-mode caps (sim/exp_revc.py)",
+  "why": "D1/D2/D4/D6/D9: say what the worst case covers",
+  "source": "P11, P18"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.wheels.speed_m_s",
+  "old": 0.2,
+  "new": 0.15,
+  "why": "With the 25 deg beam the bow spot is 10.7 mm wide standing: 0.20 m/s leaves 9.4 mm square-on (rule 15); with the side pair 0.16 m/s leaves 14.63 mm at 51.25 deg with the worst start and sampling phase (work/fwdfine.py), 0.15 leaves 15.5",
+  "source": "D4, P14"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.wheels.speed_floor_confirmed_m_s",
+  "old": 0.25,
+  "new": 0.18,
+  "why": "Single fault (depth sensor wrongly confirming): 0.18 m/s leaves 10 mm or more with the cone; 0.19 leaves 10.1 on a 3 deg slope at friction 0.3",
+  "source": "D4, D6, P16"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.wheels.travel_poses",
+  "new": {
+   "poses": [
+    "stand"
+   ],
+   "rule": "Wheels (straight, arcs, turning on the spot, the reflex back-off) move only in the standing pose. In TALL the spine refuses WHEEL_MOVE and WHEEL_VELOCITY (ERR_POSTURE); the brain lowers to stand first (19.5 deg of hip travel, 0.66 s at the 29.5 deg/s posture rate)",
+   "why": "Tall pitches the body 12.8 deg nose up: the stern spot is 13.1 mm behind the tail contact (18.0 seated, 15.2 standing), the bow and side spots are higher and wider, the brake margin is lower (step tail lift 4.65 m/s2 level, 3.55 at 7 deg) and the robot slides first on side slopes"
+  },
+  "why": "Removes every tall travelling case (D2 and the tall halves of D1, D6, D8) for no part",
+  "source": "D2, P12"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.wheels.reverse_rule",
+  "new": {
+   "mode": "retrace",
+   "rule": "The wheels reverse only back along the straight path the robot has just driven forward, by at most the distance it drove (wheel odometry) and at most allowance_max_mm, at the reverse cap, heading held on the IMU yaw recorded on the way forward (within heading_tolerance_deg), no yaw command (no reversing arcs). Any other reverse command is refused (reason REVERSE_NOT_RETRACE)",
+   "allowance_max_mm": 200,
+   "heading_tolerance_deg": 3,
+   "allowance_cleared_by": [
+    "pick-up or held detection (safety_limits.free_fall_or_pick_up)",
+    "a commanded sit, tuck or preen, or sitting by the idle rule",
+    "any turn on the spot or arc",
+    "wheel slip (odometry and IMU disagree by more than 10 percent or 3 deg)",
+    "TALL",
+    "motor enable low (stop button, fault)",
+    "power-up and body change"
+   ],
+   "kept_by": "A reflex sit after a cliff stop keeps the allowance as long as the wheel encoders and the IMU see no movement while seated, so the robot can stand and back away along the path it came in on",
+   "reflex_backoff": "After a forward cliff stop the spine's back-off (at most backoff_max_mm, stops as soon as the triggered row reads floor) is inside the allowance (the robot has just driven that ground). Without an allowance (the robot was set down with its bow over an edge: the week-12 edge demonstration) the back-off runs at reflex_backoff_speed_m_s and only when no stern or side sensor reads beyond its trigger. Bench gate: that no-allowance back-off is disabled by default (the robot refuses and sits without backing off) until the week-7 edge bench shows the stern sensor reports a drop no more than 1.2 mm past its axis; then it is enabled. Reason: on a shelf whose back edge is 12 to 25 mm behind the tail wheel the back-off ends 8.6 mm from that edge with the 25 deg cone (11.2 mm with a thin ray)",
+   "reflex_backoff_speed_m_s": 0.02,
+   "reflex_backoff_without_allowance": "disabled until bench gate",
+   "docking": "Docking drives forward onto the pad and sits (dock.behaviour); it never reverses, so the rule does not touch it"
+  },
+  "why": "Reversing over unseen floor is what fails: a drive wheel leads every sensor at 72 to 80 deg (D1), the stern spot is too close to the tail wheel for the cone (D4); over ground just driven the wheels go back where they were",
+  "source": "D1, D2, P11, P12"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.wheels.arc_rule",
+  "new": {
+   "yaw_rate_deg_s": 30.0,
+   "wheel_speed_cap": "the forward cap in force (0.15 m/s level, 0.12 in slope mode); no floor-confirmed boost in an arc",
+   "rule": "While the robot moves forward and turns at once (an arc), the yaw rate is capped at 30 deg/s and the faster drive wheel at the forward cap, so the body speed is at most 0.112 m/s on the level (0.082 in slope mode). Turning on the spot (no forward speed) has its own cap (yaw_rate_deg_s, 50 deg/s; 30 in slope mode). Reversing arcs are refused (reverse_rule)"
+  },
+  "why": "In an arc the outer wheel runs faster than the body: at 0.16 m/s and 65 deg/s it runs at 0.24 m/s and stops 7.1 mm from the edge (rule 15)",
+  "source": "D1"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.wheels.slope_mode",
+  "new": {
+   "threshold_deg": 2.0,
+   "persistence_ms": 200,
+   "measure": "The R24 slope figure (torso pitch error and roll combined, any direction)",
+   "speed_m_s": 0.12,
+   "floor_confirmed_boost": false,
+   "brake_m_s2": 1.8,
+   "turn_on_the_spot_yaw_deg_s": 30.0,
+   "release_deg": 1.5,
+   "rule": "While the measured slope is 2 deg or more (200 ms), the forward cap is 0.12 m/s, turning on the spot is capped at 30 deg/s, the floor-confirmed boost is off and every brake (planned and emergency) is capped at 1.8 m/s2; below 1.5 deg for 500 ms the level caps return. The stop-and-sit rule (slope.stop_and_sit_deg) is unchanged"
+  },
+  "why": "A slippery desk sloping towards an edge lengthens the stop (D6), facing down a slope the step brake lifts the tail sooner (D8), and turning on the spot at 65 deg/s on a 7 deg slope at friction 0.3 slides the tail 28.6 mm past the edge (work/spindiag.py; 30 deg/s: 14.0 mm)",
+  "source": "D6, D8, P16, P17"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.wheels.brake_rule",
+  "old": "Every wheel deceleration the spine commands is capped at 2.0 m/s2, on every path including emergency stops, whatever torque the fitted motor can make (the listing figure, 0.85 N-m, could brake at about 5.6 m/s2 and pitch the robot onto its bow). Emergency stops (cliff, tilt, slope, stop button, brain lost) apply 2.0 m/s2 at once; planned stops ramp the brake rate up over 0.2 s. No new neck gesture starts during an emergency stop",
+  "new": "Every wheel deceleration the spine commands is capped at 2.0 m/s2 (1.8 m/s2 in slope mode, wheels.slope_mode), on every path including emergency stops, whatever torque the fitted motor can make (the listing figure, 0.85 N-m, could brake at about 5.6 m/s2 and pitch the robot onto its bow). Emergency stops (cliff, tilt, slope, stop button, brain lost) apply 2.0 m/s2 at once; planned stops ramp the brake rate up over 0.2 s. No new neck gesture starts during an emergency stop",
+  "why": "Slope-mode brake",
+  "source": "D8, P17"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.wheels.floor_confirmation.rule",
+  "old": "Speed above 0.20 m/s (up to 0.25 m/s) only while the last two depth frames, each under 100 ms old, show flat floor (every zone within 10 mm or 3% of the range expected for the current pose) out to at least 300 mm ahead of the drive-wheel contact. When the confirmation is lost the spine brakes to 0.20 m/s at the brake rate (2.0 m/s2), not the planned slowing rate",
+  "new": "Speed above 0.15 m/s (up to 0.18 m/s) only while the last two depth frames, each under 100 ms old, show flat floor (every zone within 10 mm or 3% of the range expected for the current pose) out to at least 300 mm ahead of the drive-wheel contact. When the confirmation is lost the spine brakes to 0.15 m/s at the brake rate (2.0 m/s2), not the planned slowing rate",
+  "why": "New caps",
+  "source": "D4"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.wheels.floor_confirmation.residual_risk",
+  "old": "If the depth sensor wrongly confirms floor, the cliff sensors alone stop the robot from 0.25 m/s; the cap is set so that this single fault still leaves at least 10 mm (simulated worst case in stability.edge_stop_margin_mm)",
+  "new": "If the depth sensor wrongly confirms floor, the cliff sensors alone stop the robot from 0.18 m/s; the cap is set so that this single fault still leaves at least 10 mm (simulated worst case with the 25 deg cone and 60 ms in stability.edge_stop_margin_mm)",
+  "why": "New cap",
+  "source": "D4"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.slope.rule",
+  "old": "Floor slope measured by the IMU (any direction) above 7 degrees for 0.5 s: stop, sit, refuse travel and standing until the slope is under 6 degrees. The day-one rating stays 5 degrees",
+  "new": "Floor slope measured by the IMU (any direction) above 7 degrees for 0.5 s: stop, sit, refuse travel and standing until the slope is under 6 degrees. The day-one rating stays 5 degrees. Revision C: from 2 deg the wheels run in slope mode (wheels.slope_mode)",
+  "why": "Link to slope mode",
+  "source": "D6"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.slope.first_failure_simulated_deg",
+  "old": 14.0,
+  "new": 14.0,
+  "why": "Held-slope bisection, standing (the only travelling pose)",
+  "source": "D3, P13"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.slope.first_failure_by_friction_deg",
+  "old": {
+   "0.5": 14.0,
+   "0.4": 12.0,
+   "0.3": 10.0
+  },
+  "new": {
+   "0.5": 14.0,
+   "0.4": 12.0,
+   "0.3": 9.25
+  },
+  "why": "Held-slope bisection, standing, worst direction",
+  "source": "D3, P13"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.slope.basis",
+  "old": "On the simulated tilt table the first failure is not a tip but a slide: the uphill tyre unloads and slides and the robot yaws downhill about the omni tail wheel, from 14.0 degrees (tall pose, side slope, floor friction 0.5; 21.8 degrees standing with friction 1.5). The factor of 2 to the 7 degree rule holds at floor friction 0.5 and above; at 0.4 the first failure is 12.0 degrees (1.7 times) and at 0.3 it is 10.0 degrees (1.4 times; rear lift-off from 11.6) (audit runs, evidence/audit/lowmu_tilt.py, re-run in evidence/final). The rule is kept at 7 degrees: lowering it to keep a factor of 2 at friction 0.3 would put it at the day-one 5 degree rating. Simulated only; surface friction is not measured",
+  "new": "Revision C: held slopes (1 s ramp, 15 s hold, wheels braked; bisection to 0.25 deg; sim/exp_revc.py hold, exp_glide.slope_threshold), standing (the only travelling pose), side, front and rear; first failure at friction 0.5 / 0.4 / 0.3 = 14 / 12 / 9.25 deg, so 2.00 / 1.71 / 1.32 times the 7 deg stop-and-sit slope. The ramped tilt table of revision B reported the angle after the slide had begun (finding D3). Tall is stationary in revision C; its held figures are in sim/results/lowmu_tilt.json (13.0 / 11.25 / 9.0)",
+  "why": "D3: held slopes, not a ramp; no 'factor of 2' claim",
+  "source": "D3, P13"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.knock.final_approach_mm",
+  "old": 10,
+  "new": 25,
+  "why": "Covers a surface 10 mm higher than estimated plus the depth sensor's error",
+  "source": "D5, P15"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.knock.n1_cap_Nm",
+  "old": 0.48,
+  "new": 0.4,
+  "why": "With the press set from measured contact, 0.48 N-m holds 8.47 N (over 8); 0.40 holds under 8",
+  "source": "D5, P15"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.knock.profile",
+  "old": "Move at the normal caps to the knock pose with the bill tip 10 mm above the surface (the spine knows the head pose and the depth sensor's range to the surface); the last 10 mm at N1 10 deg/s or less (tip 0.025 m/s); press at most 3 deg past first contact with N1 capped at 0.48 N-m; lift at once at the normal caps; at most 5 taps",
+  "new": "Move at the normal caps to the knock pose with the bill tip 25 mm above the estimated surface; from there N1 is torque-capped at 0.40 N-m and moves at 10 deg/s or less (tip 0.025 m/s) until it is lifted clear; first contact is detected from the N1 servo load or position error; press at most 3 deg past the measured contact; lift at once; at most 5 taps",
+  "why": "D5: no fast move can meet a surface inside the 10 mm tolerance",
+  "source": "D5, P15"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.knock.surface_tolerance_mm",
+  "new": 10,
+  "why": "The surface rule's 10 mm as a number; the profile covers it",
+  "source": "D5"
+ },
+ {
+  "op": "set",
+  "path": "stability.sensor_lead_mm",
+  "old": {
+   "bow_ahead_of_wheel_contact": 40.0,
+   "bow_outboard_of_wheel_centre": 12.0,
+   "stern_behind_tail_contact": 18,
+   "stern_outboard_of_tail_contact": 28
+  },
+  "new": {
+   "bow_ahead_of_wheel_contact": 40.0,
+   "bow_outboard_of_wheel_centre": 12.0,
+   "stern_behind_tail_contact": 15.2,
+   "stern_outboard_of_tail_contact": 28,
+   "stern_behind_tail_contact_by_pose": {
+    "seated": 18.0,
+    "standing": 15.2,
+    "tall": 13.1
+   },
+   "side_ahead_of_wheel_contact_standing": 24.1,
+   "side_outboard_of_wheel_centre": 24.0
+  },
+  "why": "Stern lead: the standing figure (the only travelling pose) and the figure per pose (P12, sim/checks/lead.py); side pair added",
+  "source": "D2, P12"
+ },
+ {
+  "op": "set",
+  "path": "stability.stop_distance_mm",
+  "old": {
+   "forward_0.20": 19.0,
+   "forward_0.25": 26.9,
+   "reverse_0.05": 2.9,
+   "tail_swing_at_yaw_cap": 16.4,
+   "forward_0.35": 46.4,
+   "reverse_0.10": 7.0
+  },
+  "new": {
+   "forward_0.20": 19.0,
+   "forward_0.25": 26.9,
+   "reverse_0.05": 2.9,
+   "tail_swing_at_yaw_cap": 11.1,
+   "forward_0.35": 46.4,
+   "reverse_0.10": 7.0,
+   "forward_0.15": 12.4,
+   "forward_0.18": 16.2,
+   "slope_mode_0.12_at_1.8": 9.4
+  },
+  "why": "Closed form v x edge-to-brake + v^2 / (2 a) for the new caps (2.0 m/s2; slope mode 1.8) and the tail swing at 50 deg/s (computed in gen_patch.py; budgets.py checks it)",
+  "source": "D4"
+ },
+ {
+  "op": "set",
+  "path": "stability.tail_swing_speed_m_s_at_yaw_cap",
+  "old": 0.181,
+  "new": 0.1395,
+  "why": "Tail radius x 50 deg/s (budgets.py checks it)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "stability.tail_swing_margin_mm",
+  "old": 11.6,
+  "new": 16.9,
+  "why": "Stern lead outboard of the tail contact minus the closed-form tail-swing stop at 50 deg/s",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "stability.tail_swing_rule",
+  "old": "Turning on the spot, the stern cliff sensor (28 mm outboard of the tail-wheel contact) must stop the tail swing with at least the reversing margin (safety_limits.cliff.min_axle_to_edge_mm_reversing, 10 mm), closed form, worst-case timing. At revision A's 90 deg/s this leaves 0.95 mm; at 65 deg/s it leaves 11.6 mm (simulation: stability.tail_swing_simulated_mm)",
+  "new": "Turning on the spot, the stern cliff sensor (28 mm outboard of the tail-wheel contact) must stop the tail swing with at least the reversing margin (safety_limits.cliff.min_axle_to_edge_mm_reversing, 10 mm), closed form, worst-case timing. At revision A's 90 deg/s this leaves 0.95 mm; at 65 deg/s it leaves 11.6 mm, at revision C's 50 deg/s 16.9 mm (simulation: stability.tail_swing_simulated_mm). Revision C: simulated with the 25 deg cone, 45 and 60 ms, and on slopes in four directions (tail_swing_simulated_mm); 50 deg/s on the level, 30 deg/s in slope mode",
+  "why": "Cone and slopes; the turn caps",
+  "source": "D4, D6"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.wheels.yaw_rate_deg_s",
+  "old": 65.0,
+  "new": 50.0,
+  "why": "Turning on the spot just under the slope-mode threshold (1.99 deg towards the edge, friction 0.3) at 65 deg/s stops the tail 9.4 mm from the edge (rule 10; work/spindiag2.py); 50 deg/s leaves 14.0 there (spindiag3.py) and the full sweep in sim/results/revc_spin*.json",
+  "source": "D1, D6"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.cliff.bench_confirmation",
+  "old": "The reversing margin (simulated worst 10.1 mm against the 10 mm rule) rests on the assumed 45 ms edge-to-brake time. Each extra 10 ms costs 0.5 mm at 0.05 m/s. The week-7 edge programme measures the edge-to-brake time on the bench; if it is over 45 ms the reverse cap is re-derived before the robot reverses near an edge",
+  "new": "Revision C margins (stability.edge_stop_margin_mm) already include a 60 ms edge-to-brake time and the 25 deg cone: forward 15.5 mm (rule 15), single fault 12.7 (rule 10), reversing by the retrace rule 17.5 (rule 10), turning on the spot 14.8 (rule 10). The week-7 edge programme measures the edge-to-brake time and where each sensor type first reports a drop (cliff.beam.bench_gate); if the time is over 60 ms or a sensor reports later than its spot radius past the edge, the caps are re-derived (sim/exp_revc.py) before the robot drives near an edge",
+  "why": "The revision B text quoted the 10.1 mm unrestricted-reverse margin, which the retrace rule replaces",
+  "source": "D1, D4, P18"
+ },
+ {
+  "op": "set",
+  "path": "stability.edge_stop_margin_mm",
+  "old": {
+   "cliff_only_0.20_nominal": 25.9,
+   "cliff_only_worst": 20.1,
+   "depth_rule_worst": 25.5,
+   "depth_fault_worst": 17.5,
+   "depth_fault_at_0.35_worst": -1.6,
+   "reversing_worst": 10.1,
+   "reversing_at_0.10_worst": 6.3,
+   "basis": "Simulated (design/rev-b/sim, exp_glide.py cliff): wheel centre to the edge after the stop; sensor timing and the depth sensor model are assumptions; not tested on hardware"
+  },
+  "new": {
+   "cliff_only_worst": 15.5,
+   "depth_rule_worst": 16.2,
+   "depth_fault_worst": 12.7,
+   "reversing_worst": 17.5,
+   "arc_worst": 18.0,
+   "turn_on_the_spot_worst": 14.8,
+   "slopes_forward_worst": 16.1,
+   "slopes_reversing_worst": 17.5,
+   "turn_on_the_spot_slopes_worst": 12.9,
+   "arcs_slopes_worst": 17.3,
+   "placed_then_forward_worst": 15.7,
+   "placed_then_forward_set_down_under_rule_worst_change": -0.0,
+   "reflex_backoff_placed_worst_change": 0.0,
+   "basis": "Revision C, sim/exp_revc.py: closest approach of any wheel centre during the stop; worst over design and hard-cap mass, tyre friction 0.3/0.5/0.8, sampling phase, edge-to-brake 45 and 60 ms, thin ray and 25 deg cone; standing; every approach angle 0 to 89.5 deg; reversing = the retrace rule; slopes up to the stop-and-sit slope in five directions (turning: four); turning on the spot at 50 deg/s (30 in slope mode); forward includes a finer start and phase grid near the worst angles (forward_fine); placed_then_forward = set down with a floor spot up to 10 mm past the edge and told to go forward (worst where it was set down at the rule or further back; where it was set down closer than the rule, how much closer it then got). Sensor beam, timing and friction are assumptions; not tested on hardware"
+  },
+  "why": "Revision C worst cases from sim/exp_revc.py (closest approach, cone, 45 and 60 ms)",
+  "source": "P18"
+ },
+ {
+  "op": "set",
+  "path": "stability.brake_margin",
+  "old": 2.38,
+  "new": 2.48,
+  "why": "Step brake standing, level (exp_revc.py brake)",
+  "source": "D8"
+ },
+ {
+  "op": "add",
+  "path": "stability.brake_margin_by_slope",
+  "new": {
+   "0_deg_design": 2.475,
+   "1.99_deg_design": 2.325,
+   "2_deg_design": 2.583,
+   "5_deg_design": 2.333,
+   "7_deg_design": 2.139,
+   "0_deg_cap": 2.475,
+   "1.99_deg_cap": 2.35,
+   "2_deg_cap": 2.611,
+   "5_deg_cap": 2.333,
+   "7_deg_cap": 2.167
+  },
+  "why": "Margins down every slope up to the stop-and-sit slope with the slope-mode brake",
+  "source": "D8, P17"
+ },
+ {
+  "op": "set",
+  "path": "stability.brake_margin_basis",
+  "old": "Revision B states the margin for a brake applied as a step (unlimited jerk): the compliant hips and neck overshoot and the tail wheel lifts at 4.75 m/s2 in the worst simulated case (tall pose; 5.00 standing at design and hard-cap mass), against 5.98 m/s2 when the deceleration is raised slowly (the closed form, brake_margin_quasi_static). Rule: at least 2.0",
+  "new": "Revision C: step brake (unlimited jerk), standing (tall does not travel), facing down the slope; tail unloaded 30 ms or more; 0.05 m/s2 grid (sim/exp_revc.py brake). Brake 2.0 m/s2 below the slope-mode threshold, 1.8 m/s2 from it. Worst margin 2.14 (rule at least 2.0 at every slope up to the stop-and-sit slope)",
+  "why": "Slope condition stated",
+  "source": "D8, P17"
+ },
+ {
+  "op": "set",
+  "path": "stability.pitch_over_step_m_s2",
+  "old": 4.75,
+  "new": 4.95,
+  "why": "Standing step lift (tall no longer brakes)",
+  "source": "D8"
+ },
+ {
+  "op": "set",
+  "path": "stability.tail_swing_simulated_mm",
+  "old": {
+   "worst_at_yaw_cap": 17.2,
+   "worst_at_90_deg_s_revision_A": 9.5,
+   "runs_each": 40,
+   "any_fell": false,
+   "basis": "design/rev-b/sim exp_glide.py spin_edge: turn on the spot beside a straight desk edge 90, 115 or 140 mm from the turn centre, crossed after 30 or 60 degrees of turn; design and hard-cap mass; floor friction 0.5 and 1.0; two sampling phases; brake rule 2.0 m/s2 at the tyre. Minimum over both tyres and the tail roller of the contact-to-edge distance after the stop. Yaw ramp and contact model are estimates"
+  },
+  "new": {
+   "worst_at_yaw_cap": 14.8,
+   "yaw_cap_deg_s": 50.0,
+   "worst_on_slopes": 12.9,
+   "slope_mode_yaw_deg_s": 30.0,
+   "any_fell_on_slopes": false,
+   "any_fell": false,
+   "runs_each": 12,
+   "worst_by_case": {
+    "45ms_cone": 16.5,
+    "45ms_ray": 19.6,
+    "60ms_cone": 14.8,
+    "60ms_ray": 18.4
+   },
+   "basis": "Revision C sim/exp_revc.py spin and slope_turns: turning on the spot at the yaw cap (50 deg/s level, 30 in slope mode), standing, every approach angle of the tail path to the edge (2.5 deg steps), design and hard-cap mass, friction 0.3/0.5/0.8, two phases, 45 and 60 ms, ray and 25 deg cone; closest approach of any wheel contact; slopes just under the slope-mode threshold and at the stop-and-sit slope, downhill towards, across (both sides) and away from the edge, 60 ms"
+  },
+  "why": "Turning on the spot with the side pair and the cone",
+  "source": "D1, D4"
+ },
+ {
+  "op": "set",
+  "path": "contact_forces_N[where=Bill tip during a knock].limit",
+  "old": "N1 torque-limited to 0.48 N-m during the tap, plus up to 0.47 N-m from the weight of the outstretched neck (held force); impact limited by the final-approach speed (10 deg/s at N1) and the silicone cap",
+  "new": "N1 torque-limited to 0.40 N-m for the whole descent and the press, press from measured contact; impact limited by the 10 deg/s final approach from 25 mm and the silicone cap",
+  "why": "P15 profile",
+  "source": "D5"
+ },
+ {
+  "op": "set",
+  "path": "contact_forces_N[where=Bill tip during a knock].simulated_N",
+  "old": {
+   "held_N": 6.4,
+   "impact_N": 6.5,
+   "impact_worst_sensitivity_N": 8.4,
+   "impact_without_soft_cap_N": 21.4,
+   "impact_at_full_N1_speed_N": 18.0,
+   "revA_method_impact_N": 32.3,
+   "revA_method_impact_TPU_N": 93.6,
+   "effective_mass_at_tip_kg": 2.09,
+   "lever_mm": 129.1,
+   "basis": "design/rev-b/sim exp_glide.py knock; contact stiffness and damping are estimates"
+  },
+  "new": {
+   "held_N": 7.81,
+   "impact_N": 8.14,
+   "by_surface_error_mm": {
+    "-10": {
+     "impact_N": 0.0,
+     "held_N": 0.0
+    },
+    "0": {
+     "impact_N": 6.73,
+     "held_N": 6.71
+    },
+    "2.5": {
+     "impact_N": 7.8,
+     "held_N": 7.8
+    },
+    "5": {
+     "impact_N": 7.78,
+     "held_N": 7.77
+    },
+    "8": {
+     "impact_N": 7.75,
+     "held_N": 7.74
+    },
+    "10": {
+     "impact_N": 7.71,
+     "held_N": 7.71
+    },
+    "12": {
+     "impact_N": 7.71,
+     "held_N": 7.68
+    },
+    "10_tip_3x_stiffer": {
+     "impact_N": 8.14,
+     "held_N": 7.81
+    },
+    "10_light_damping": {
+     "impact_N": 7.89,
+     "held_N": 7.37
+    }
+   },
+   "basis": "Revision C profile (sim/exp_revc.py knock, exp_glide.knock_tap): 25 mm slow approach, N1 capped at 0.40 N-m for the whole descent, press 3 deg past measured contact; surface 10 mm low to 12 mm high; contact stiffness and damping are estimates"
+  },
+  "why": "Revision C profile, surface 10 mm low to 12 mm high",
+  "source": "D5"
+ },
+ {
+  "op": "set",
+  "path": "mass_rollup_g.glide",
+  "old": 1298,
+  "new": 1300,
+  "why": "Glide roll-up with the two side cliff sensors (+2 g) (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "mass_rollup_g.rollup",
+  "old": 2370,
+  "new": 2372,
+  "why": "Total roll-up with the two side cliff sensors (+2 g) (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "mass_rollup_g.design_mass",
+  "old": 2513,
+  "new": 2515,
+  "why": "Design mass = roll-up x (1 + contingency 0.06), rounded up (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "mass_g_target",
+  "old": 2513,
+  "new": 2515,
+  "why": "budgets.py requires the target to equal the design mass (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "mass_rollup_g.head_share_of_design_mass",
+  "old": 0.106,
+  "new": 0.106,
+  "why": "Head share of the new design mass (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "undercarriages.glide.mass_g",
+  "old": 1298,
+  "new": 1300,
+  "why": "Glide undercarriage mass (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "links[5].mass_g",
+  "old": 686,
+  "new": 688,
+  "why": "Glide chassis link mass (fenders are on it) (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "centre_of_mass_mm.sitting",
+  "old": [
+   13.5,
+   -0.1,
+   80.0
+  ],
+  "new": [
+   13.4,
+   -0.1,
+   79.9
+  ],
+  "why": "Centre of mass sitting (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "centre_of_mass_mm.standing",
+  "old": [
+   6.2,
+   -0.1,
+   89.0
+  ],
+  "new": [
+   6.2,
+   -0.1,
+   88.9
+  ],
+  "why": "Centre of mass standing (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "stability.side_tip_standing_deg",
+  "old": 24.7,
+  "new": 24.7,
+  "why": "Side tip standing on the worst roller row (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "stability.side_tip_sitting_deg",
+  "old": 21.7,
+  "new": 21.7,
+  "why": "Side tip sitting on the worst roller row (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "stability.side_tip_tall_deg",
+  "old": 22.0,
+  "new": 22.0,
+  "why": "Side tip tall on the worst roller row (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "stability.com_inboard_of_wheel_line_mm",
+  "old": 53.8,
+  "new": 53.8,
+  "why": "Centre of mass inboard of the wheel line, standing (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "stability.pad_load_share_sitting",
+  "old": 0.77,
+  "new": 0.77,
+  "why": "Pad load share sitting (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "stability.pitch_over_limit_m_s2",
+  "old": 5.93,
+  "new": 5.94,
+  "why": "Deceleration that pitches it onto its bow (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "stability.brake_margin_quasi_static",
+  "old": 2.97,
+  "new": 2.97,
+  "why": "Quasi-static brake margin (recomputed by budgets.py on the patched spec)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "torque_checks.wheels.speed_needed_rpm_at_top_speed",
+  "old": 66.3,
+  "new": 47.75,
+  "why": "Top speed 0.18 m/s on the 72 mm wheel (recomputed by budgets.py)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "joints[name=DL_wheel_left].speed_cap_m_s",
+  "old": 0.2,
+  "new": 0.15,
+  "why": "Joint table follows the safety table",
+  "source": "D4"
+ },
+ {
+  "op": "set",
+  "path": "joints[name=DL_wheel_left].speed_cap_floor_confirmed_m_s",
+  "old": 0.25,
+  "new": 0.18,
+  "why": "Joint table follows the safety table",
+  "source": "D4"
+ },
+ {
+  "op": "set",
+  "path": "joints[name=DR_wheel_right].speed_cap_m_s",
+  "old": 0.2,
+  "new": 0.15,
+  "why": "Joint table follows the safety table",
+  "source": "D4"
+ },
+ {
+  "op": "set",
+  "path": "joints[name=DR_wheel_right].speed_cap_floor_confirmed_m_s",
+  "old": 0.25,
+  "new": 0.18,
+  "why": "Joint table follows the safety table",
+  "source": "D4"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.brain_heartbeat.sit_budget_ms.brake_from_floor_confirmed_cap",
+  "old": 125,
+  "new": 90,
+  "why": "0.18 m/s / 2.0 m/s2 (recomputed by budgets.py)",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.brain_heartbeat.sit_budget_ms.total",
+  "old": 1283,
+  "new": 1248,
+  "why": "Sum of the three terms",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "bom_prototype_groups_usd.Brain and electronics",
+  "old": 494.45,
+  "new": 510.45,
+  "why": "Two more cliff breakouts at USD 8",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "price.prototype_bom_usd",
+  "old": 1360.84,
+  "new": 1376.84,
+  "why": "Two more cliff breakouts",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "price.prototype_first_unit_budget_usd",
+  "old": 1565,
+  "new": 1580,
+  "why": "Total x 1.15, rounded to 10",
+  "source": "derived"
+ },
+ {
+  "op": "set",
+  "path": "bom_production_estimate.lines[line=Depth sensor and four cliff sensors].line",
+  "old": "Depth sensor and four cliff sensors",
+  "new": "Depth sensor and six cliff sensors",
+  "why": "Two more sensors; the USD 13 line is kept (brief 03's 8-15 range; about USD 1 each at volume, estimate) and the price chain is not reworked",
+  "source": "D1"
+ }
+]

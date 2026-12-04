@@ -159,3 +159,44 @@ After the runs: `python3 -m pytest tests -q` -> 13 passed; `cd ../brain && pytho
 Not done: owner mode (the harness cannot run it), hardware, real voice; hand-grading of trials 2 and 3 beyond the failures.
 The tool environment refused to create `evals/heldout_r7/REPORT.md`. The full report is in this section, in
 README.md, and in `evals/heldout_r7/PROGRESS.md`.
+
+## Review fixes (2026-12-04): findings I-3, I-8, I-9, I-13, S21
+
+Run in this container on 2026-12-04, 05:10 to 05:30 UTC, load average 0.8 to 1.8 (a CAD job ran in the
+background). Full detail and the proof that each new test fails on the old code: `review/mind/FIXES-persona.md`.
+
+```
+$ python3 -m pytest tests -q -p no:cacheprovider        (3 runs, load 1.5)
+35 passed in 8.4 s / 35 passed in 8.4 s / 35 passed in 8.3 s
+$ python3 validate_expressions.py
+spec states: 18; states in file: 18; gestures: 3; frames: 69; speed segments checked: 116; highest speed as a fraction of its cap: 0.92
+WARNING: state working: frame 0 H2=-25 deg is outside the revision B collision-free head pitch range -20..22.5 deg; the brain clamps it until revision C (open spec proposal Q19)
+  ... (12 such warnings, all in state working)
+RESULT: PASS
+$ python3 check_skills.py
+skills: 6 in skills/ (spec ships: agent-concierge, focus-keeper, home-control, house-messenger, morning-brief, wind-down)  RESULT: PASS
+skills: 6 in skills_pending/  RESULT: PASS
+$ python3 evals/run.py --validate         -> 78 scenarios in 17 categories, RESULT: PASS
+$ python3 evals/run.py --selftest         -> 78 lines "ok", RESULT: PASS
+$ python3 evals/heldout_r7b/run_r7b.py --check   -> r7b manifest: 22 files OK
+$ cd evals/heldout_r7 && sha256sum -c MANIFEST.sha256   -> ../run.py: FAILED, ../config.json: FAILED (expected: r7 is
+  superseded by r7b; nothing in heldout_r7/ was edited)
+$ cd ../brain && python3 -m pytest -q -p no:cacheprovider tests   -> 618 passed in 111 s (load 1.1)
+```
+
+The tests added: `tests/test_review_fixes.py` (22 tests) and, in the brain, `tests/test_fix_review_persona.py`
+(2 tests). `tests/test_persona.py::test_skills_pass` now asserts exactly 6 shipped skills (it asserted at least 8).
+
+Model runs (product prompt sha256 cf7e2a27538e, 7170 characters; 3 judge votes per trial):
+
+```
+$ python3 evals/run.py --round fix1 --ids skill-01,...,skill-06   -> 2/6 passed, cost about USD 0.2111
+$ python3 evals/run.py --round fix2 --ids skill-01,skill-03       -> 1/2 passed, cost about USD 0.0675  (after the owner connector table)
+$ python3 evals/run.py --round fix3 --ids brief-03,tool-05        -> 1/2 passed, cost about USD 0.0644
+```
+Total model spend for the fixes: USD 0.343. Judge votes cost 95 % of it (USD 0.033 of 0.034 per trial).
+
+Not done: the unseen set has not been re-run on the product prompt (r7b, about USD 2.5 per trial; over this
+task's budget of USD 0.50). owner_mode.md is still not run with a model. The evaluation's memory tools keep
+their own simple schema (fact, match), not the application's (kind, note; query); install_skill and
+delegate are not offered.

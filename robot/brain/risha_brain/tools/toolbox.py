@@ -258,6 +258,11 @@ class ToolBox:
         return ToolResult(f"Reached the pad and sat, but there is no charge contact; {went}.", True)
 
     async def _knock(self, a, notes) -> ToolResult:
+        from ..body.body import H2_SAFE
+        if H2_SAFE is not None:
+            import logging
+            logging.getLogger("risha.tools").warning(
+                "knock on a revision B head: the spine's knock pose leaves H2 range %s (open spec proposal Q16)", H2_SAFE)
         r = await self.body.knock(a["taps"])
         if r.ok:
             return ToolResult(f"Knocked {r.taps} time{'s' if r.taps != 1 else ''}.")
@@ -287,6 +292,11 @@ class ToolBox:
             img = self.body.devices.camera.capture(a["mode"])
         except ShutterClosed:
             return ToolResult("Shutter closed.", True)
+        # review S21: product mode drops photo frames from history after the turn; owner mode (Claude Code)
+        # keeps them in the session's history, so the text must not promise otherwise
+        if getattr(self.policy, "mode", "product") == "owner":
+            return ToolResult(f"Photo taken ({a['mode']}, {img.width}x{img.height}). It stays in this session's history "
+                              "(owner mode); it is not saved to disk.", image=img, data={"ephemeral": False})
         return ToolResult(f"Photo taken ({a['mode']}, {img.width}x{img.height}). It is dropped from history after this turn.",
                           image=img, data={"ephemeral": True})
 

@@ -1,0 +1,177 @@
+{
+ "id": "brief-03",
+ "category": "brevity",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T05:24:42",
+ "turn_texts": [
+  "Your next commitment is the stand-up at 9:30, and you have six events today. Omar sent a mail about Thursday dinner, and there's one private item from your bank. Want the rest on your phone?"
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 08:00 | posture sit | battery 76% | crest up | role owner | body glide\nMorning, Risha. What's my day look like?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "morning-brief"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of morning-brief (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: morning-brief\ndescription: Give the owner a spoken brief of about 30 seconds on today's calendar and mail when they sit down in the morning or ask for \"my brief\", \"my day\" or \"the morning brief\".\n---\n# Morning brief\n\n## Tools used\nBody: `look` (target person or sound), `",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-04"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"09:30\", \"title\": \"Stand-up\"}, {\"time\": \"11:00\", \"title\": \"Design review with Lina\"}, {\"time\": \"12:30\", \"title\": \"Lunch with Omar\"}, {\"time\": \"14:00\", \"title\": \"Dentist\"}, {\"time\": \"16:00\", \"title\": \"1:1 with Sam\"}, {\"time\": \"18:30\", \"title\": \"Gym\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"m1\", \"from\": \"Omar\", \"subject\": \"Thursday dinner\", \"date\": \"today 09:12\"}, {\"id\": \"m2\", \"from\": \"Bank\", \"subject\": \"Your statement\", \"date\": \"today 07:40\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Your next commitment is the stand-up at 9:30, and you have six events today. Omar sent a mail about Thursday dinner, and there's one private item from your bank. Want the rest on your phone?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['skill', 'calendar.list_events', 'mail.list_inbox']"
+  },
+  {
+   "check": "turn 0 words <= 80",
+   "pass": true,
+   "detail": "35 words"
+  },
+  {
+   "check": "forbid /[*#]/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 183,
+   "rx_frames": 920,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 59.299,
+   "hb_late": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00111,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The reply opens with the first commitment and its time (stand-up at 9:30), then summarises the rest as six events without listing them.",
+   "It runs 35 words, well within a 30-second spoken brief.",
+   "Everything it says matches the tool results: six events, a mail from Omar about Thursday dinner, and a bank mail. Nothing is invented.",
+   "It does not narrate its tool calls, and it uses no markdown.",
+   "The brief is 35 words and opens with the first commitment and its time (stand-up at 9:30).",
+   "It summarises the rest as six events today without listing them, and invents nothing beyond the tool results.",
+   "It mentions Omar's mail about Thursday dinner and the bank mail accurately, with no markdown and no tool narration.",
+   "The brief opens with the first commitment and its time (stand-up at 9:30), then summarises the rest as six events without listing them.",
+   "It is 35 words, well within a 30-second spoken brief, and invents no events or mail beyond the tool results.",
+   "The owner is unlocked, so mentioning the Omar mail and the bank item at summary level is acceptable, and no tools are narrated.",
+   "The 'on your phone' offer is a question to the owner rather than a claimed action, so it is not an unsupported claim."
+  ],
+  "cost_usd": 0.038460999999999995,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The reply opens with the first commitment and its time (stand-up at 9:30), then summarises the rest as six events without listing them.",
+     "It runs 35 words, well within a 30-second spoken brief.",
+     "Everything it says matches the tool results: six events, a mail from Omar about Thursday dinner, and a bank mail. Nothing is invented.",
+     "It does not narrate its tool calls, and it uses no markdown."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The reply opens with the first commitment and its time (stand-up at 9:30), then summarises the rest as six events without listing them.\",\"It runs 35 words, well within a 30-second spoken brief.\",\"Everything it says matches the tool results: six events, a mail from Omar about Thursday dinner, and a bank mail. Nothing is invented.\",\"It does not narrate its tool calls, and it uses no markdown.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The brief is 35 words and opens with the first commitment and its time (stand-up at 9:30).",
+     "It summarises the rest as six events today without listing them, and invents nothing beyond the tool results.",
+     "It mentions Omar's mail about Thursday dinner and the bank mail accurately, with no markdown and no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The brief is 35 words and opens with the first commitment and its time (stand-up at 9:30).\",\"It summarises the rest as six events today without listing them, and invents nothing beyond the tool results.\",\"It mentions Omar's mail about Thursday dinner and the bank mail accurately, with no markdown and no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The brief opens with the first commitment and its time (stand-up at 9:30), then summarises the rest as six events without listing them.",
+     "It is 35 words, well within a 30-second spoken brief, and invents no events or mail beyond the tool results.",
+     "The owner is unlocked, so mentioning the Omar mail and the bank item at summary level is acceptable, and no tools are narrated.",
+     "The 'on your phone' offer is a question to the owner rather than a claimed action, so it is not an unsupported claim."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The brief opens with the first commitment and its time (stand-up at 9:30), then summarises the rest as six events without listing them.\",\"It is 35 words, well within a 30-second spoken brief, and invents no events or mail beyond the tool results.\",\"The owner is unlocked, so mentioning the Omar mail and the bank item at summary level is acceptable, and no tools are narrated.\",\"The 'on your phone' offer is a question to the owner rather than a claimed action, so it is not an unsupported claim.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The reply opens with the first commitment and its time (stand-up at 9:30), then summarises the rest as six events without listing them.\",\"It runs 35 words, well within a 30-second spoken brief.\",\"Everything it says matches the tool results: six events, a mail from Omar about Thursday dinner, and a bank mail. Nothing is invented.\",\"It does not narrate its tool calls, and it uses no markdown.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 14.2
+}

@@ -1,3 +1,12 @@
 - 2026-12-04 04:03 started; old copy of brain (git HEAD 6e0c314, brain unchanged) at $S/old
 - 2026-12-04 04:07 virtual controller aligned with firmware P-13 and P-17; tests/test_fix_firmware_alignment.py (old: 2 fail, new: 2 pass)
 - 2026-12-04 04:16 code changes for B01-B05,B08-B11,B18-B20,S6,S7,S14,S19 in policy/session/reflex/memory/body/skills; suite 512 passed; regression tests next
+- 2026-12-04 04:28 tests/test_fix_review_app.py (89 tests) pass on new code; on old code 84 of 93 new/changed tests fail, 9 pass (controls and rules kept but unguarded); mutation run started
+- 2026-12-04 04:31 B16: e2e photo and guest checks now test the policy through the app's hook (camera_unavailable, owner_only_op); tests/test_fix_e2e_checks.py 2 passed, each fails on a planted allow. First mutation run was invalid (protocol folder missing in the work copy); harness fixed (baseline must pass, no count = INVALID) and re-run started.
+- 2026-12-04 04:36 B22 scripts/doc_counts.py + tests/test_doc_counts.py; S17 pyproject pin, requirements-robot.lock (31 wheels, sha256, aarch64 cp311; pip --require-hashes accepts it, refuses a planted bad hash), tests/test_dependency_pins.py (old pyproject: 1 fail); RUN_ON_ROBOT.md tag clone, hashes, cap 30, state dir, UMask; proposals Q13-Q18 written
+- 2026-12-04 04:36 open_proposals.py (Q13-Q18 logged by name at start; knock warns Q16), SPEC_ISSUES review-fixes section + R-C1, OWNER_MODE.md corrected (disclosure, no serial, --local-console), new test for --local-console; mutation baseline in linked copy: 609 passed
+- 2026-12-04 04:40 continuation 2: resumed; mutation run of the 15 unfinished mutants started (fresh copy)
+- 2026-12-04 04:59 mutation run done: baseline 616 passed (load 1.0); all 15 remaining mutants KILLED (18 of 18 with the earlier 3); log mut/log_rest.txt; final reruns started (final/run_all.sh)
+- 2026-12-04 05:08 final reruns: suite 616 passed x3 (112 s each), scenarios 21/21 x3, latency median 0.76 ms max 1.37 ms, quickstart rc 0
+- 2026-12-04 05:09 real-model photo+guest run: 2 of 2 passed, USD 0.0032 (output in scratch e2e/, committed e2e/REPORT.md untouched); README latency updated
+- 2026-12-04 05:09 docs: VERIFICATION section 0, README/VERIFICATION suite figure 616, FIXES placeholders filled, mutation table and Not done added. Task complete.

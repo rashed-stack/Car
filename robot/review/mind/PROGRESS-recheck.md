@@ -1,0 +1,10 @@
+- 2026-12-04 06:18 recheck started; private copy made at scratchpad/review-mind/final/robot (cad excluded). load:  06:18:49 up  4:38,  0 user,  load average: 1.03, 1.08, 1.23
+- 06:19 step 1 done: read all findings/verdicts/FIXES/SPEC_CHANGES; protocol gen --check x3 rc 0, pytest 258 passed
+- 06:32 step 2 done (firmware): Release+ASan/UBSan builds, ctest 149/149 both; fuzz 3 + soak pass both; scenarios run1 62/63 (load 2.0), runs 2-4 63/63 (load 1.0-1.1); host_smoke passed; make_figures --check match
+- 06:35 step 3-4 done: brain pytest 618 passed 112.6 s (load 1.4), no pre-fix test id removed (510 old ids all present); persona validate/check_skills/--validate/--selftest/r7b --check PASS, pytest 35 passed (old 13); cross_check 8 pass 7 warn 0 fail; guest policy probe: unlock_front_door allow (B07/S4 not fixed in brain)
+- 06:47 undo-fix 1 B09 (old _answer): 2 of 13 b09 tests fail; undo-fix 2 B01 (no cancel, no hook, full body tools): 3 of 3 b01 fail ('moved 301 mm after Stop!'); restored, pass
+- 06:48 undo-fix 3 I-9 (envelope check off): 3 of 5 i9 tests fail; undo-fix 4 I-2 (main returns 0): 2 of 4 i2 tests fail; restored, pass
+- 06:59 step 5 integration run_all.sh ALL PASSED (free steps; 06:35-06:59, load 0.6-2.0): ctest 149, quickstart, 21/21 scn, protocol 258, persona 35, brain 618, doc_counts, int cpp 44, int py 44, cross 8/7/0, diff 72/73 agree +1 known, brain-lost straight max 1409.0 ms, turning max 1453.9 ms (margin 46 ms, Q21 warn)
+- 06:59 undo-fix 5 P-01 (fixed 5 ms dt, Q1 off): 4 of 4 fix_p01 tests fail (sit 1620/1841/2490 ms at 6/7/10 ms, never at 15 ms); restored tree passes 149/149
+- 07:02 paid: stop+look_outside on C++ host 2/2 pass (stop USD 0.002014; run printed 'heartbeat gap 101 ms' + spine link lost, load 0.78); stop repeated 2x: pass, no gap (USD 0.000732, 0.00062). RP2350 image built, check_image pass, nm: 0 reset/dev symbols, 109,044 B text
+- 07:03 REVIEW_REPORT.md written; spend USD 0.0043

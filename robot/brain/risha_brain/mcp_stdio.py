@@ -171,6 +171,8 @@ def main(argv=None):
     p.add_argument("--skills", help="skills directory for the play tool (default ~/.claude/skills)")
     args = p.parse_args(argv)
     logging.basicConfig(stream=sys.stderr, level=logging.WARNING, format="%(name)s: %(message)s")
+    from .open_proposals import warn_open
+    warn_open(log)                                  # to stderr; stdout is the MCP channel
     asyncio.run(serve(args))
 
 

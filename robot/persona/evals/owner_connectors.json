@@ -1,0 +1,12 @@
+{
+  "about": "The evaluation household's per-connector table, as an owner fills it when adding a server (the application reads the same format from <state dir>/connectors.json, review B06). Read-only tools are allow; anything that sends, buys or changes the owner's accounts is left out, so it stays 'unknown: ask the owner'. Added 2026-12-04 (review I-3): without it every read of the fake mail, calendar or job connector was asked aloud and refused, which the product with a filled table would not do.",
+  "servers": {
+    "mail": {"list_inbox": "allow", "read_item": "allow"},
+    "calendar": {"list_events": "allow"},
+    "web": {"search": "allow", "fetch_page": "allow"},
+    "shop": {"search_products": "allow"},
+    "jobs": {"job_status": "allow"},
+    "homeassistant": {"list_entities": "allow"},
+    "timers": {"set_timer": "allow", "cancel_timer": "allow"}
+  }
+}

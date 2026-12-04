@@ -296,9 +296,10 @@ def test_b06_table_decides_exact_names_and_guests_never_get_sensitive_house_tool
 def test_b08_forget_does_not_match_timestamps_and_lists_several(tmp_path):
     book = MemoryBook(tmp_path / "m")
     for n in ("Omar likes tea", "Sara likes coffee", "the plant needs water", "the cat is called Mish",
-              "Omar's birthday is in May"):
+              "Omar's birthday is in May", "Ab from next door waved"):
         book.remember("people", n)
-    assert book.forget("202") == 0 and book.forget("ab") == 0 and len(book.recall("")) == 5
+    assert book.forget("202") == 0 and book.forget("ab") == 0 and len(book.recall("")) == 6   # S13d: 3 letters
+    book.forget("ab from next door waved")
     text, err = memory_call(book, "forget", {"text": "the"})
     assert not err and "2 notes match, so I deleted nothing" in text and len(book.recall("")) == 5
     assert memory_call(book, "forget", {"text": "omar likes tea"})[0] == "Forgot 1 note."

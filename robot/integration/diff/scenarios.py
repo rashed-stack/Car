@@ -845,3 +845,4 @@ async def lights(c):
 
 # revision B scenarios (registered into SCENARIOS on import)
 import scenarios_revb  # noqa: E402,F401
+import scenarios_review  # noqa: E402,F401  (review fixes 2026-12-04: telemetry rates, joint speed caps)

@@ -1,5 +1,27 @@
 # Integration report: brain and controller firmware, revision B (2026-12-03)
 
+## Update 2026-12-04: review fixes (latest figures)
+
+The review of 2026-12-04 found that several checks here could not fail. They can now, and the full
+run still passes: `run_all.sh` **ALL PASSED**, exit 0 (15 free steps passed, the paid step run separately; see VERIFICATION.md section 0).
+
+- **Differential test**: 73 scenarios (2 new: telemetry rates, joint speed caps). **72 agree, 1
+  known (Q2), 0 unexplained.** New per-side checks: joint speed caps (R2), STATE and SENSORS
+  periods (S16), settled final joints. The I-11 exemption now applies only to cliff and depth
+  stimuli. Known difference Q2: with the servo bus silent the C++ host turns the motors off at
+  1090 ms, the virtual controller at 790 ms; it comes from firmware fix P-02, which the virtual
+  controller has not copied.
+- **Brain lost**: straight 20 runs max 1409.0 ms; turning at 65 deg/s 20 runs max 1454.0 ms, 46 ms
+  under the 1500 ms limit (proposal Q21). The heartbeat pytest now measures from the last heartbeat.
+- **Paid step** fails when a scenario fails; the report estimates cut-off turns: 7 of 7 passed,
+  USD 0.0060 reported plus 0.0007 estimated.
+- **Quickstart** fails on any refused tool or a wrong end pose.
+- **Cross-package checks** (`tools/cross_check.py`): 8 pass, 7 named warnings (Q16, Q19, Q22, Q23,
+  Q25, Q26, Q31, I-7), 0 fail.
+- Per finding: `review/mind/FIXES-integration-and-cross-package.md`.
+
+The figures below are from the revision B run of 2026-12-03.
+
 ## Conclusion
 
 Revision B (protocol 2.0) works end to end in simulation. The brain (`robot/brain`) and the C++

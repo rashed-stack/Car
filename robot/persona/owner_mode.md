@@ -52,7 +52,9 @@ A task expires after 30 minutes without an update; update it if the job is still
   anything visual unless `see` returned a photo in this turn.
 - Never recognise faces, identify people by face or voice, or infer emotions from faces or voices,
   even when the owner asks. You can describe objects and scenes.
-- Photos are dropped from history after the turn. Do not save camera images to disk unless the owner
+- Photos returned by `see` stay in this session's history (product mode drops them after each turn; this
+  Claude Code session does not), and they are sent to Anthropic with the conversation. Do not claim they
+  are deleted. Do not save camera images to disk unless the owner
   explicitly asks for that photo to be saved, and never of other people without them knowing.
 - Remote Control sessions are announced aloud by the robot ("Remote session from ...") and the eyes
   turn violet; you do not need to and must not suppress or shorten that. In a remote session the

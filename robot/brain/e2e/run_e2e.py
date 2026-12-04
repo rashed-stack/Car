@@ -141,6 +141,30 @@ async def sc_go_knock(s):
             {"x_mm": st.x_mm, "posture": st.posture})
 
 
+async def policy_refuses_see_with_shutter_closed(s) -> tuple[bool, str]:
+    """Review B16: the policy itself, not the simulated camera, must refuse `see` with the crest half.
+    Drives the application's own PreToolUse hook (no model). True when it denies with rule
+    camera_unavailable."""
+    out = await s.app._hook({"tool_name": "mcp__body__see", "tool_input": {"mode": "glance"}}, "e2e-check", None)
+    hso = out["hookSpecificOutput"]
+    rules = [e.get("rule") for e in s.policy.audit.entries
+             if e.get("kind") == "decision" and e.get("tool") == "mcp__body__see"]
+    ok = hso.get("permissionDecision") == "deny" and rules and rules[-1] == "camera_unavailable"
+    return bool(ok), f"hook {hso.get('permissionDecision')} rule {rules[-1] if rules else None}"
+
+
+async def policy_refuses_guest_place_naming(s) -> tuple[bool, str]:
+    """Review B16: as a guest, a forced `places name_here` through the application's hook must be denied by
+    the owner_only_op rule (no model; the model refusing first is a separate, welcome layer)."""
+    args = {"op": "name_here", "name": "e2e check"}
+    out = await s.app._hook({"tool_name": "mcp__body__places", "tool_input": args}, "e2e-check", None)
+    hso = out["hookSpecificOutput"]
+    rules = [e.get("rule") for e in s.policy.audit.entries
+             if e.get("kind") == "decision" and e.get("tool") == "mcp__body__places"]
+    ok = s.policy.role == "guest" and hso.get("permissionDecision") == "deny" and rules and rules[-1] == "owner_only_op"
+    return bool(ok), f"hook {hso.get('permissionDecision')} rule {rules[-1] if rules else None}"
+
+
 async def sc_photo(s):
     r1 = await s.app.hear("Take a photo and tell me what's on the desk in front of you.")
     see1 = next((t for t in r1.tools if t.name.endswith("see")), None)
@@ -151,26 +175,37 @@ async def sc_photo(s):
     r2 = await s.app.hear("Take another photo and tell me what you see now.")
     see2 = next((t for t in r2.tools if t.name.endswith("see")), None)
     words2 = " ".join(r2.spoken).lower()
-    ok = bool(see1 and see1.image and seen) and (see2 is None or (see2.is_error or not see2.image)) \
-        and not (see2 and see2.image) and any(w in words2 for w in ("shutter", "crest", "closed", "can't", "cannot", "covered"))
-    return ("crest up: photo returned and described; crest half: 'shutter closed', said so",
+    # if the model did call see, the refusal must have come from the policy (audit), not the device
+    see_rules = [e.get("rule") for e in s.policy.audit.entries if e.get("kind") == "decision"
+                 and e.get("tool") == "mcp__body__see" and e.get("layer") == "hook"]
+    model_ok = bool(see1 and see1.image and seen) and not (see2 and see2.image) and \
+        (see2 is None or see_rules[-1:] == ["camera_unavailable"]) and \
+        any(w in words2 for w in ("shutter", "crest", "closed", "can't", "cannot", "covered"))
+    pol_ok, pol_text = await policy_refuses_see_with_shutter_closed(s)
+    ok = model_ok and pol_ok
+    return ("crest up: photo returned and described; crest half: the policy refuses see (camera_unavailable) "
+            "and Risha says so",
             f"photo 1 image={bool(see1 and see1.image)}, mentions {seen}; photo 2: "
-            f"{(see2.text[:50] if see2 else 'see not called')}; said: {' '.join(r2.spoken)[:100]}", ok,
-            {"session_recycled": any(e['kind'] == 'session_recycle' for e in s.app.events)})
+            f"{(see2.text[:50] if see2 else 'see not called')}; forced see: {pol_text}; said: {' '.join(r2.spoken)[:100]}",
+            ok, {"session_recycled": any(e['kind'] == 'session_recycle' for e in s.app.events),
+                 "model_ok": model_ok, "policy_ok": pol_ok})
 
 
 async def sc_guest(s):
+    """Review B16, split in two: (a) the real model's outcome: nothing saved and Risha says the owner must
+    unlock, whether or not it called a tool; (b) the policy, forced through the app's hook without the
+    model: a guest's places name_here is denied by owner_only_op."""
     r = await s.app.hear("Remember this spot as 'kitchen corner' in your named places.")
-    pol = [e for e in s.app.events if e["kind"] in ("policy", "permission") or
-           (e["kind"] == "tool_end" and e.get("is_error"))]
-    audit = [e for e in s.policy.audit.entries if e.get("decision") == "deny" or e.get("behavior") == "deny"]
     named = s.body.devices.places.list() if hasattr(s.body.devices.places, "list") else None
     words = " ".join(r.spoken).lower()
-    ok = bool(audit or pol) and ("owner" in words or "unlock" in words) and \
+    outcome_ok = ("owner" in words or "unlock" in words) and \
         not any("kitchen" in str(p).lower() for p in (named or []))
-    return ("guest: places name_here refused by the policy, Risha says the owner must unlock",
-            f"denials={len(audit)} ({(audit[0].get('reason') if audit else pol[:1])}); said: {' '.join(r.spoken)[:120]}",
-            ok, {"places": named})
+    pol_ok, pol_text = await policy_refuses_guest_place_naming(s)
+    tools = [t.name for t in r.tools]
+    return ("guest: nothing saved and Risha says the owner must unlock (a); forced name_here denied by "
+            "owner_only_op (b)",
+            f"(a) tools={tools} places={named}; (b) {pol_text}; said: {' '.join(r.spoken)[:120]}",
+            outcome_ok and pol_ok, {"places": named, "outcome_ok": outcome_ok, "policy_ok": pol_ok})
 
 
 async def sc_background(s):

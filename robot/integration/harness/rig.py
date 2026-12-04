@@ -25,10 +25,33 @@ if BRAIN not in sys.path:
 from risha_brain.link import codec  # noqa: E402
 from risha_brain.link.codec import BITFIELDS, CONSTANTS, ENUMS  # noqa: E402
 
-WORK = os.environ.get(
-    "RISHA_INTEGRATION_WORK",
-    os.environ.get("RISHA_WORK",
-                   "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/apply-work/integration"))
+def private_dir(path: str) -> str:
+    """Create `path` (mode 0700) if needed and refuse it unless it is a real directory owned by this user
+    that no one else can write (review S22): the rig executes risha_mcu_host from here."""
+    os.makedirs(path, mode=0o700, exist_ok=True)
+    st = os.lstat(path)
+    import stat as _stat
+    if not _stat.S_ISDIR(st.st_mode):
+        raise RuntimeError(f"{path} is not a directory")
+    if st.st_uid != os.getuid():
+        raise RuntimeError(f"{path} belongs to another user (uid {st.st_uid}); set RISHA_WORK to a directory of your own")
+    if st.st_mode & 0o022:
+        raise RuntimeError(f"{path} can be written by other users (mode {st.st_mode & 0o777:o}); "
+                           f"chmod 700 it or set RISHA_WORK")
+    return path
+
+
+def default_work() -> str:
+    """Build output and logs: RISHA_INTEGRATION_WORK, else RISHA_WORK, else a private folder in this user's
+    cache (XDG_CACHE_HOME or ~/.cache), never a fixed path shared with other users or sessions (review S22)."""
+    w = os.environ.get("RISHA_INTEGRATION_WORK") or os.environ.get("RISHA_WORK")
+    if not w:
+        cache = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
+        w = os.path.join(cache, "risha-integration")
+    return w
+
+
+WORK = default_work()
 HOST_BIN = os.environ.get("RISHA_MCU_HOST", os.path.join(WORK, "build", "risha_mcu_host"))
 
 ENUM_NAMES = {t: {v: k for k, v in e.items()} for t, e in ENUMS.items()}
@@ -85,9 +108,12 @@ class Controller:
 def start_controller(kind: str, body: str = "glide", *, speed: int = 1, dev_jumper: bool = False,
                      extra: list[str] | None = None, timeout: float = 10.0) -> Controller:
     """Start one controller process on a free port and wait until it listens."""
-    os.makedirs(os.path.join(WORK, "logs"), exist_ok=True)
+    private_dir(WORK)
+    os.makedirs(os.path.join(WORK, "logs"), mode=0o700, exist_ok=True)
     port = free_port()
     if kind == "cpp":
+        if HOST_BIN == os.path.join(WORK, "build", "risha_mcu_host"):
+            private_dir(os.path.join(WORK, "build"))       # the binary we execute sits in a folder only we can write
         if not os.path.exists(HOST_BIN):
             raise RuntimeError(f"{HOST_BIN} not built; run integration/run_all.sh or set RISHA_MCU_HOST")
         cmd = [HOST_BIN, "--port", str(port), "--body", body]
@@ -138,6 +164,7 @@ class RawClient:
     marks: list = field(default_factory=list)       # (t, label, last STATE t_ms) set by mark()
     acks: list = field(default_factory=list)        # (t, command, result name, detail)
     rx_errors: int = 0
+    sensor_marks: set = field(default_factory=set)  # labels of marks taken just before a cliff/depth SIM_INPUT
 
     async def open(self):
         self._r, self._w = await asyncio.open_connection("127.0.0.1", self.port)
@@ -289,6 +316,11 @@ class RawClient:
              "battery_pct": CONSTANTS["sim_default_battery_pct"],
              "servo_temp_C": CONSTANTS["sim_default_servo_temp_C"], "pitch_err_cdeg": 0, "roll_err_cdeg": 0}
         f.update(kw)
+        if any(f["cliff_mm"]) or f["depth_floor_mm"] != CONSTANTS["sim_default_depth_floor_mm"]:
+            # a cliff or depth stimulus: the mark just before it times a reaction to a sensor reading,
+            # the only kind PROTOCOL_ISSUES I-11 can delay by one 10 ms sample (review I-6)
+            if self.marks and self.now() - self.marks[-1][0] < 0.05:
+                self.sensor_marks.add(self.marks[-1][1])
         return await self.cmd("SIM_INPUT", **f)
 
     def mark_last_heartbeat(self, label: str):

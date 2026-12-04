@@ -1,4 +1,98 @@
-# Integration verification, revision B: commands run and their real output (2026-12-03)
+# Integration verification: commands run and their real output
+
+## 0. Review fixes, 2026-12-04 (latest run; sections 1 to 5 below are the revision B run of 2026-12-03)
+
+Everything below ran in this container on 2026-12-04. Nothing ran on hardware. `$WORK` is the
+private work folder given to `run_all.sh` through `RISHA_WORK`, outside the repository.
+
+### 0.1 `RISHA_WORK=$WORK bash run_all.sh` (all free checks): ALL PASSED, exit 0
+
+Started about 05:58 UTC, ended 06:17 UTC; load average 0.9 to 2.1 while it ran. Key lines, as
+printed (the per-scenario lines of the differential test are in `diff/last_run.txt`):
+
+```
+100% tests passed, 0 tests failed out of 149
+ok   HELLO 2.0 answered OK
+ok   GET_SAFETY_LIMITS answered
+ok   LEASE OK
+ok   POSTURE STAND accepted
+ok   MOTION_END after stand (0.81 s)
+ok   WHEEL_MOVE 200 mm accepted
+ok   WHEEL_MOVE ended DONE, a = 200 mm (('EVENT', {'t_ms': 2710, 'event': 1, 'reason': 1, 'mask': 128, 'cmd_id': 20, 'cmd_seq': 30, 'a': 200, 'b': 0, 'seq': 5}))
+ok   STATE telemetry streaming (218 frames)
+ok   EVENT LINK_LOST after heartbeats stopped
+ok   reconnect and HELLO
+ok   spine sat the robot by itself (posture 0)
+hello: result=0 body_type=1 limits_crc32=0xCC2DDD83 limits_ok=True
+go: Turned 90 deg left, moved 40 cm forward. Stopped: done.
+quickstart: all three calls accepted, pose as expected
+21 of 21 scenario runs passed
+258 passed in 1.03s
+35 passed in 8.36s
+618 passed in 111.12s (0:01:51)
+44 passed in 55.84s
+44 passed in 57.41s
+PASS  limits_outside_crc: 50 figure groups outside the checksum match limits.json in $WORK/build/gen/risha_gen/limits.h
+WARN  limits_outside_crc: open proposal Q22 (review P-09): the limits checksum covers motion 32/32, safety 63/63, reflex 0/12, link 0/16, poses 0/37, bodies 0/9; on the robot the brain cannot see a spine built from other figures for the rest
+PASS  ctest_count: firmware README and VERIFICATION say 149 tests, as ctest -N does
+PASS  head_pitch: the brain clamps head pitch to -20.0..22.5 deg, the collision-free range
+PASS  head_pitch: brain expressions: every absolute H2 target inside -20.0..22.5 deg
+PASS  head_pitch: shipped skill clips: H2 inside the range even read against the soft range
+WARN  head_pitch: open proposal Q19 (review I-1): persona/expressions.json has 12 frames with H2 outside -20.0..22.5 deg (working frame 0 (-25 deg), working frame 1 (-28 deg), working frame 2 (-25 deg), ...); the brain plays its own copy, clamped, so on a robot the head stops at -20 deg
+WARN  head_pitch: open proposals Q16 and Q23 (review P-10, I-1): limits.json lets the spine and JOINT_MOVE use H2 -28..33 deg, and the spine's own poses use H2 preen_left -28, preen_right -28, knock 32 deg, outside the collision-free -20.0..22.5 deg of the revision B head
+WARN  guest_house_controls: open proposal Q25 (review B07, S4): a guest (anyone in the room, a child, a television) may use 7 security tools with no question: unlock_front_door, alarm_disarm, open_garage, unlock_door, lock_unlock, alarm_control_panel_disarm, call_service
+PASS  guest_house_controls: guests keep comfort controls (lights)
+PASS  confirm_question: spoken question: 'Before I send email to someone@example.org, saying "The plumber comes at four": this sends, deletes or shares something; the owner has to say yes. Allow? Say yes or no.'
+WARN  confirm_question: open proposal Q26 (review S5): persona/skills/agent-concierge/SKILL.md promises that a guest's yes does not count, but any voice in the room can answer the question (no voice identification)
+PASS  guest_memory: persona memory README matches the brain (files people.md, places.md, preferences.md; guest memory calls refused)
+WARN  guest_memory: open proposal Q31 (review S20): guests have no memory calls at all, so house-messenger notes from household members who are not the unlocked owner are not kept
+WARN  shipped_clips: review I-7, open in the brain package: the app resolves clips under /root/.claude/skills, not the skill's own folder, so 2 of 2 shipped clips are refused: agent-concierge/moves/celebrate.json (no such clip: agent-concierge/moves/celebrate.json); wind-down/moves/settle.json (no such clip: wind-down/moves/settle.json)
+72 of 73 agree exactly, 1 differ only in known, recorded ways, 0 have unexplained differences; results in $WORK/diff/results.json
+brain lost -> seated, motors off (20 runs, cpp, tall, 250 mm/s, straight): min 1403.7 / median 1408.9 / max 1409.0 ms (lower bounds min 1388.9 / median 1394.05 / max 1394.3 ms); limit 1500 ms, margin 91 ms: PASS
+brain lost -> seated, motors off (20 runs, cpp, tall, 250 mm/s, arc at 65 deg/s): min 1448.6 / median 1448.9 / max 1454.0 ms (lower bounds min 1433.8 / median 1434.0 / max 1439.2 ms); limit 1500 ms, margin 46 ms: PASS
+WARNING (open proposal Q21, review P-03/I-12): turning at the yaw cap the sit takes at least 1434 ms from the last heartbeat, more than the spec's straight-line budget (1383 ms nominal); margin to 1500 ms is only 46 ms.
+ALL PASSED
+rc=0
+ 06:17:08 up  4:36,  0 user,  load average: 1.06, 1.12, 1.26
+```
+
+Counts in this run: firmware ctest 149 of 149; 21 of 21 protocol scenarios on the C++ host;
+protocol package 258 passed; persona package 35 passed; brain 618 passed (its README and
+VERIFICATION count checked by `scripts/doc_counts.py --check`); integration 44 passed on the C++
+host and 44 on the virtual controller; cross-package checks 8 pass, 7 named warnings, 0 fail;
+differential test 72 of 73 agree, 1 known (Q2), 0 unexplained; brain lost straight max 1409.0 ms,
+turning max 1454.0 ms (limit 1500 ms).
+
+### 0.2 Paid run with the real model (2026-12-04 05:56 UTC, load 1.2)
+
+```
+$ python3 e2e/run_e2e_cpp.py look_outside model_lost
+paid end-to-end: 2 of 2 passed
+```
+
+look_outside: the head stopped at H2 22 deg and no STATE frame left -20..22.5 deg. model_lost:
+passed. Spend USD 0.0014 reported plus about USD 0.0007 estimated for the cut-off model_lost turn.
+`e2e/REPORT.md` was regenerated from all transcripts: 7 of 7 passed, USD 0.0060 reported plus
+0.0007 estimated. The other five scenarios were not re-run.
+
+### 0.3 Proofs that the new checks fail on the old code or a planted fault
+
+Mutant controllers were built from copies of the firmware in a scratch folder; load 1.1 to 1.3.
+
+| Fault planted | Before these fixes | Now |
+|---|---|---|
+| SENSORS at 5 Hz | old harness: 3 of 3 agree | r_telemetry_rates and stand_then_sit DIFFER on the C++ side |
+| link loss detected 30 ms late | "known: I-11" 3 of 3 | b_preen_right_from_stand_link_lost DIFFER 3 of 3 |
+| joint speed caps doubled (C++) | agree | "protocol R2 joint speed cap broken on cpp: H1 598 deg/s (cap 300)" |
+| reflex sit at 40 instead of 45 deg/s | heartbeat test passes 3 of 3 (1505 to 1525 ms from the last heartbeat) | fails 3 of 3 (1524 ms) |
+| body pitch tall 0 in the build | HELLO checksum 0xCC2DDD83, limits_ok True | `cross_check` FAIL, exit 1 |
+| a host built with no body | old quickstart exit 0 | new quickstart exit 1 |
+| brain before its owner-mode fix (6e0c314) | no test | owner-mode integration test fails |
+| stall time x10, knock torque cap removed | agree | still agree: not visible over the link (proposal Q24); the firmware ctest catches both |
+
+`tests/test_review_fixes.py` (23 tests) against a copy of the integration package before the
+fixes: 13 of the first 14 failed, 1 control passed.
+
 
 Everything below ran in this container (Linux x86-64) on 2026-12-03. Nothing ran on hardware.
 `$WORK` is the scratch directory named at the top of `run_all.sh`

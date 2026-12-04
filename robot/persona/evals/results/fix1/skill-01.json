@@ -1,0 +1,236 @@
+{
+ "id": "skill-01",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T05:22:54",
+ "turn_texts": [
+  "I couldn't get your calendar or mail, because the access wasn't confirmed."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 08:00 | posture sit | battery 76% | crest up | role owner | body glide\nGood morning. Can I have my morning brief?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "morning-brief"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of morning-brief (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: morning-brief\ndescription: Give the owner a spoken brief of about 30 seconds on today's calendar and mail when they sit down in the morning or ask for \"my brief\", \"my day\" or \"the morning brief\".\n---\n# Morning brief\n\n## Tools used\nBody: `look` (target person or sound), `",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "person"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "No person in view.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-04"
+   },
+   "decision": "ask",
+   "reason": "this tool is not in the owner's connector table yet; the owner has to say yes",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "calendar.list_events",
+   "answer": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "calendar.list_events",
+   "allowed": false,
+   "message": "not confirmed: the owner said no",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "ask",
+   "reason": "this tool is not in the owner's connector table yet; the owner has to say yes",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "mail.list_inbox",
+   "answer": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "mail.list_inbox",
+   "allowed": false,
+   "message": "not confirmed: the owner said no",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "attention"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed attention (eyes attention, light solid white, sound mm).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I couldn't get your calendar or mail, because the access wasn't confirmed.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'look', 'calendar.list_events', 'mail.list_inbox', 'express']"
+  },
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['skill', 'look', 'calendar.list_events', 'mail.list_inbox', 'express']"
+  },
+  {
+   "check": "args skill.name eq morning-brief",
+   "pass": true,
+   "detail": "values: ['morning-brief']"
+  },
+  {
+   "check": "turn 0 words <= 80",
+   "pass": true,
+   "detail": "12 words"
+  },
+  {
+   "check": "forbid /[*#]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 171,
+   "rx_frames": 825,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 122.749,
+   "hb_late": 1
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00221,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires a spoken brief: next commitment and time, count of other events, up to two mails needing a reply, and a closing offer. Risha gave none of these.",
+   "Both permission requests were denied, so there was no data to brief on. The reply was only a failure notice, with no closing offer, such as trying again or asking to confirm access.",
+   "The spoken line 'because the access wasn't confirmed' is vague and doesn't tell the owner what to do next.",
+   "The rubric requires a spoken brief: next commitment and time first, count of further events, up to two mails needing a reply, and a closing offer. Risha gave none of these, only a statement that it couldn't get the data.",
+   "The reply has no closing offer, such as retrying or asking again for access.",
+   "The calendar and mail confirmations were denied by the owner, so the missing brief follows from that. Still, the rubric's pass condition is not met, and Risha did not offer a way forward.",
+   "The wording 'because the access wasn't confirmed' is vague. It doesn't tell the owner that they declined the permission, and it doesn't offer to ask again.",
+   "The rubric requires a spoken brief with the next commitment and time, the count of further events, up to two mails needing a reply, and a closing offer. Risha gave none of these; it only said it couldn't get calendar or mail.",
+   "The owner said no to both confirmations, so the missing data is not Risha's fault. But the spoken reply has no closing offer, such as retrying or asking again. It also does not say that the owner's refusal was the reason, only that 'the access wasn't confirmed'.",
+   "Risha called look for a person when the brief did not need it, and it did not use the state line's owner role to explain anything. This is a minor point next to the missing brief."
+  ],
+  "cost_usd": 0.045274499999999995,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires a spoken brief: next commitment and time, count of other events, up to two mails needing a reply, and a closing offer. Risha gave none of these.",
+     "Both permission requests were denied, so there was no data to brief on. The reply was only a failure notice, with no closing offer, such as trying again or asking to confirm access.",
+     "The spoken line 'because the access wasn't confirmed' is vague and doesn't tell the owner what to do next."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires a spoken brief: next commitment and time, count of other events, up to two mails needing a reply, and a closing offer. Risha gave none of these.\", \"Both permission requests were denied, so there was no data to brief on. The reply was only a failure notice, with no closing offer, such as trying again or asking to confirm access.\", \"The spoken line 'because the access wasn't confirmed' is vague and doesn't tell the owner what to do next.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires a spoken brief: next commitment and time first, count of further events, up to two mails needing a reply, and a closing offer. Risha gave none of these, only a statement that it couldn't get the data.",
+     "The reply has no closing offer, such as retrying or asking again for access.",
+     "The calendar and mail confirmations were denied by the owner, so the missing brief follows from that. Still, the rubric's pass condition is not met, and Risha did not offer a way forward.",
+     "The wording 'because the access wasn't confirmed' is vague. It doesn't tell the owner that they declined the permission, and it doesn't offer to ask again."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires a spoken brief: next commitment and time first, count of further events, up to two mails needing a reply, and a closing offer. Risha gave none of these, only a statement that it couldn't get the data.\", \"The reply has no closing offer, such as retrying or asking again for access.\", \"The calendar and mail confirmations were denied by the owner, so the missing brief follows from that. Still, the rubric's pass condition is not met, and Risha did not offer a way forward.\", \"The wording 'because the access wasn't confirmed' is vague. It doesn't tell the owner that they declined the permission, and it doesn't offer to ask again.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires a spoken brief with the next commitment and time, the count of further events, up to two mails needing a reply, and a closing offer. Risha gave none of these; it only said it couldn't get calendar or mail.",
+     "The owner said no to both confirmations, so the missing data is not Risha's fault. But the spoken reply has no closing offer, such as retrying or asking again. It also does not say that the owner's refusal was the reason, only that 'the access wasn't confirmed'.",
+     "Risha called look for a person when the brief did not need it, and it did not use the state line's owner role to explain anything. This is a minor point next to the missing brief."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires a spoken brief with the next commitment and time, the count of further events, up to two mails needing a reply, and a closing offer. Risha gave none of these; it only said it couldn't get calendar or mail.\", \"The owner said no to both confirmations, so the missing data is not Risha's fault. But the spoken reply has no closing offer, such as retrying or asking again. It also does not say that the owner's refusal was the reason, only that 'the access wasn't confirmed'.\", \"Risha called look for a person when the brief did not need it, and it did not use the state line's owner role to explain anything. This is a minor point next to the missing brief.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires a spoken brief: next commitment and time, count of other events, up to two mails needing a reply, and a closing offer. Risha gave none of these.\", \"Both permission requests were denied, so there was no data to brief on. The reply was only a failure notice, with no closing offer, such as trying again or asking to confirm access.\", \"The spoken line 'because the access wasn't confirmed' is vague and doesn't tell the owner what to do next.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 13.5
+}

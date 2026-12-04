@@ -173,6 +173,7 @@ async def test_heartbeat_loss_during_move_sits_with_motors_off_inside_1500ms(hos
     assert c.last_state["wheel_v_mm_s"] == TOP
     c.stop_heartbeat()
     t_hb = c.now()
+    t_last_hb = c.last_hb[0]          # when the last HEARTBEAT actually went out (0 to 50 ms before t_hb)
     seated = None
     while c.now() - t_hb < 2.5:
         r = await c.send("GET_STATUS", quiet=True)
@@ -185,11 +186,13 @@ async def test_heartbeat_loss_during_move_sits_with_motors_off_inside_1500ms(hos
     assert lost and lost[0].f["a"] <= 110                                     # heartbeat age at detection
     assert seated is not None
     from_detection = seated - (lost[0].t - t_hb)
-    # 11.1: seated within brain_lost_sit_ms of the tick that detects the loss; here "seated" also
-    # needs MOTOR_ENABLE low, which comes 200 ms after the hips arrive
-    assert from_detection < 1.5, from_detection
+    from_last_hb = seated + (t_hb - t_last_hb)
+    # SPEC_ISSUES SI-B1 adopts the stricter reading of 11.1 (review I-12): seated, with MOTOR_ENABLE low
+    # (200 ms after the hips arrive), within brain_lost_sit_ms of the LAST HEARTBEAT, not of the tick that
+    # detects the loss 100 ms later. "seated" here is when the first seated STATUS arrived (an upper bound).
+    assert from_last_hb < 1.5, (from_last_hb, from_detection)
     print(f"LINK_LOST {lost[0].f['a']} ms after the last heartbeat; seated with MOTOR_ENABLE low "
-          f"{from_detection * 1000:.0f} ms after detection, {seated * 1000:.0f} ms after the last heartbeat")
+          f"{from_last_hb * 1000:.0f} ms after the last heartbeat ({from_detection * 1000:.0f} ms after detection)")
     await c.close()
 
 
@@ -420,3 +423,39 @@ async def test_tool_clamps_out_of_range_arguments(rig):
     assert not res.is_error and "outside" in res.text.lower()
     assert r.body.state.joints_deg["H1"] <= 148.0
     await r.body.close()
+
+
+# ------------------------------------------------------------------ owner mode on the real controller (review S1)
+
+def _is_error(r) -> bool:
+    """CallToolResult.isError (mcp 1.x) or .is_error (mcp 2.x)."""
+    return bool(getattr(r, "is_error", None) if hasattr(r, "is_error") else getattr(r, "isError", None))
+
+
+async def test_owner_mode_server_discloses_on_the_controller_before_any_tool(host, tmp_path):
+    """Review S1: the owner-mode body server (brain/risha_brain/mcp_stdio.py, what Claude Code and Remote
+    Control talk to) must make the remote-session disclosure on the controller itself before serving a
+    tool: the announcement, the violet light accepted by the controller (LIGHTS acknowledged), the eyes'
+    violet ring, and `see` refused. Before the fix `see` returned a photo with nothing disclosed."""
+    from risha_brain.mcp_stdio import BodyToolServer
+    ctl = host()
+    bts = BodyToolServer(ctl.url, audit_path=str(tmp_path / "audit.jsonl"))
+    try:
+        st = await asyncio.wait_for(bts.call("status", {}), 15)
+        assert not _is_error(st)
+        for _ in range(100):                     # the lights are retried every 1 s until acknowledged
+            if bts.policy.remote_disclosed:
+                break
+            await asyncio.sleep(0.05)
+        assert bts.policy.remote_active and bts.policy.remote_disclosed
+        assert bts.body.devices.eyes.remote_ring
+        spoken = [x["text"] for x in bts.body.devices.speaker.spoken]
+        assert any("Remote session" in t for t in spoken), spoken
+        lights = [x for x in bts.body.lights_log if x.get("colour") == "VIOLET"]
+        assert lights, bts.body.lights_log
+        see = await bts.call("see", {"mode": "glance"})
+        assert _is_error(see) and not any(getattr(c, "type", "") == "image" for c in see.content), see
+        off = await bts.call("light", {"pattern": "off", "colour": "teal"})
+        assert _is_error(off)                    # the violet cannot be switched off from the session
+    finally:
+        await bts.close()

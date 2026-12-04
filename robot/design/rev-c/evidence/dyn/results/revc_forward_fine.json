@@ -1,0 +1,36 @@
+{
+ "cases": {
+  "forward": {
+   "speed_m_s": 0.15,
+   "rule_mm": 15,
+   "runs": 960,
+   "worst": {
+    "worst_mm": 15.53,
+    "angle_deg": 51.25,
+    "start_mm": 1.0,
+    "mass": "cap",
+    "friction": 0.3,
+    "phase_ms": 2.5,
+    "fell": false,
+    "trigger_sensor": "cliff_bow_left"
+   }
+  },
+  "depth_fault": {
+   "speed_m_s": 0.18,
+   "rule_mm": 10,
+   "runs": 360,
+   "worst": {
+    "worst_mm": 12.71,
+    "angle_deg": 0.0,
+    "start_mm": 6.0,
+    "mass": "cap",
+    "friction": 0.3,
+    "phase_ms": 0.0,
+    "fell": false,
+    "trigger_sensor": "cliff_bow_left"
+   }
+  }
+ },
+ "wall_s": 171.6,
+ "method": "cliff_run from rest, start_mm -1..6, phases 0/2.5/5/7.5 ms, design and hard-cap mass, friction 0.3/0.5/0.8, cone, 60 ms"
+}

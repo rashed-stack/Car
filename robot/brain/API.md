@@ -156,7 +156,25 @@ options = ClaudeAgentOptions(
 ```
 
 `Policy(*, devices=None, config=None, audit=None, confirm=None, clock=time.time, spend=None,
-mode="product", developer_switch=False, body=None)`.
+mode="product", developer_switch=False, body=None, spend_path=None)`.
+
+Changed by the review fixes of 2026-12-04:
+- `spend_path`: the month's spend is kept in that JSON file and survives restarts (`SpendMeter.attach(path)`
+  adds what was spent before attaching). A corrupt file caps the meter (fails closed, `spend.load_error`).
+  `SpendMeter(cap_usd, warn_fraction=0.8, clock=time.time, path=None, on_warning=None, on_cap=None)`.
+- `AuditLog(path=None, clock=time.time, *, max_bytes=1_000_000, keep=3, retention_days=90.0)`: file mode
+  0600, rotated at `max_bytes`, `tidy()` drops lines older than `retention_days`; memory tool inputs and
+  results are written only as their length.
+- Outside tools follow an exact-name table first (`policy_defaults.json` `connectors`, overlay a
+  `connectors.json`): allow, confirm or never; an unknown outside tool is asked for the owner and refused
+  for a guest; an unknown Claude Code built-in is refused; words (camelCase split) are only a fallback.
+  With the developer switch, Bash, Write and Edit are asked each time and calls that name the key are
+  refused. Rules in decisions: `connector_allow`, `connector_never`, `confirm_unknown`, `confirm_sensitive`,
+  `developer_confirm`, `secret`, `unknown_builtin`, `never_moves_money`.
+- `policy.speech_voice()` -> `(style, volume)`: the quiet-hours voice inside quiet hours, else
+  `policy_defaults.json` `speech`. Everything the robot says should use it.
+- During a remote session `light` is refused (rule `remote_light`) and `look` at a person and `go_to` a
+  pad need the camera.
 
 - Roles: `policy.role` is "guest" until `policy.unlock_owner("local_page" | "remote_control")`, then
   "owner" for 30 minutes; `policy.lock()`; `mode="owner"` is always owner.
@@ -185,7 +203,9 @@ await reflex.voice_turn_ended()
 await reflex.thinking(True); await reflex.thinking(False)
 notice = await reflex.set_online(False)           # says once what still works; None when already said
 reply = await reflex.offline_utterance("set a timer for 5 minutes")
-said = await reflex.remote_session_started(policy, "the owner")   # announce, violet eyes and lights, mark disclosed
+said = await reflex.remote_session_started(policy, "the owner")   # announce, violet eyes and lights; disclosed only
+                                                  # once the lights are on (retried every 1 s otherwise)
+reflex.voice = policy.speech_voice                # optional: (style, volume) for everything reflexes say
 await reflex.remote_session_ended(policy)
 await reflex.stop()
 ```
@@ -285,3 +305,27 @@ The pose ends about 1 mm past the asked 400 mm, as the firmware's own trapezoid 
   nothing in the tool layer can renew or hold a lease.
 - `go` needs the robot to be standing and says so; `go_to` stands up by itself.
 - No model identifier appears anywhere in this package.
+
+## 10. The application layer (`risha_brain.app`), parameters added on 2026-12-04
+
+- `make_stack(..., state_dir=None)`; `load_config(..., state_dir=None)` (or `RISHA_STATE_DIR`). The state
+  folder holds `audit.jsonl`, `spend.json`, `skills_approved.json`, `connectors.json` and
+  `owner_notices.jsonl`; default `<memory dir>/../state`.
+- `RishaApp(..., net_probe=None, notify_owner=None)`: `net_probe()` -> bool says whether the network is back
+  (default: a TCP connection to the proxy or the API host); `notify_owner(text)` receives the 80 % spend
+  warning (default: a line in `owner_notices.jsonl`; there is no phone push).
+- `app_defaults.json`: `turn_timeout_s` and `reconnect_after_s` are now used; `state_dir`,
+  `memory_prompt_files`, `journal_retention_days`, `forget_undo_days`, `audit_retention_days`,
+  `local_stop_phrases`, `confirm_yes_max_words`.
+- `MemoryBook.remember(kind, note)` refuses codes and passwords; `forget(text, *, all_matches=False)`
+  matches whole words, keeps an undo copy 30 days, and when several notes match the tool lists them
+  instead of deleting; `tidy(journal_days=365, undo_days=30)`; `excerpt(max_chars=1200, files=None)`.
+- Skills: `python3 -m risha_brain.app.skills list | approve NAME | revoke NAME`. Product mode lists a
+  skill from `~/.claude/skills` only when the owner approved exactly its files; the `install_skill` tool
+  (mind server, asked first) dry-runs clips before writing.
+- `risha_brain.open_proposals.OPEN`: the open spec proposals (Q13 to Q18) logged by name at start.
+- Owner mode: `BodyToolServer(controller=None, *, virtual=False, audit_path=None, skills_dir=None,
+  local_console=False)`; a controller that is not `tcp://` is refused.
+- Demo viewer: every request needs the page's random token (`?t=` or `X-Risha-Token`), a loopback Host,
+  a same-origin Origin and `application/json` for POST; `DemoServer.url` gives the address with the token.
+

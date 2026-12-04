@@ -8,7 +8,42 @@ model of the safety controller. Where the C++ firmware does not follow PROTOCOL.
 PROTOCOL.md; those places are in `FIRMWARE_FINDINGS.md`. The revision A record is in
 `VERIFICATION_REVA.md` and is not repeated here.
 
+## 0. Review fixes, 2026-12-04 (current figures)
+
+Run in the project container (Linux x86-64, 4 cores shared with background CAD and simulation jobs),
+one heavy job at a time, each with `nice -n 10`. Load is the 1-minute `uptime` average at the start.
+
+| Check | Command | Result | Load |
+|---|---|---|---|
+| Full suite, run 1 | `python3 -m pytest -q -p no:cacheprovider tests` | 616 passed, 113 s wall | 0.96 |
+| Full suite, run 2 | same | 616 passed, 112 s wall | 1.40 |
+| Full suite, run 3 | same | 616 passed, 112 s wall | 1.36 |
+| Protocol scenarios over TCP, 3 runs | `firmware/tools/run_scenarios.py --host <virtual controller> --repeat 1` | 21 of 21, each run (53 s) | 1.34, 1.19, 1.11 |
+| Real-time timing | `examples/measure_latency.py 10` | acknowledgement to controller acceptance: median 0.76 ms, max 1.37 ms (budget 150 ms); heartbeat age max 50 ms (rule 80 ms); 0 retries | 1.22 |
+| Quickstart | `examples/quickstart.py` | exit 0; stands, turns 90 deg, glides 40 cm, sits | 1.22 |
+| Mutation proof | 18 guarded rules removed one at a time, full suite each | 18 of 18 caught (table in `review/mind/FIXES-brain-and-app.md`) | about 1.0 |
+| Real model, photo and guest | `e2e/run_e2e.py photo guest --out <scratch>` | 2 of 2 passed, reported cost USD 0.0032 | 1.11 |
+
+Persona review fixes, the same day (findings I-3 and S21, which touch this package): one more full
+suite run after `app/persona.py` gained `compose_system_prompt`, `read_skill` and `SKILL_TOOL` (the session
+now calls them, so the persona evaluation builds the same prompt) and the `see` text became mode-dependent:
+
+| Check | Command | Result | Load |
+|---|---|---|---|
+| Full suite, after the persona fixes | `nice -n 10 python3 -m pytest -q -p no:cacheprovider tests` | 618 passed, 111 s wall | 1.14 |
+
+The two new tests are `tests/test_fix_review_persona.py`; on the old code the file fails at import (no
+`SKILL_TOOL`), and the persona package's copy of the `see` test fails on the old text (`review/mind/FIXES-persona.md`).
+
+The suite grew from 508 (revision B record below) to 616: the review-fix tests
+(`test_fix_review_app.py`, `test_fix_e2e_checks.py`, `test_fix_firmware_alignment.py`,
+`test_doc_counts.py`, `test_dependency_pins.py`, `test_open_proposals.py`) and new cases in older files.
+The full ten-scenario real-model run was not repeated; `e2e/REPORT.md` is still the 2026-12-03 record.
+Nothing was run on hardware.
+
 ## 1. The test suite
+
+Latest run: <!-- suite-count -->618 passed in 111 s (2026-12-04)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
 
 ```
 $ cd robot/brain && python3 -m pytest tests -q

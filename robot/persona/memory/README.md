@@ -13,12 +13,14 @@ no other store: no database, no embeddings file, no audio, no photos.
   people.md          household members and regular visitors, by the name they gave
   places.md          named places on Risha's surfaces (mirrors the places tool) and where things are
   preferences.md     how the household likes things done (units, brief length, quiet hours, language)
-  notes.md           messages waiting for a person (house-messenger) and notes queued while offline
   journal/
     YYYY-MM-DD.md    one short file per day: what was done, not what was said
 ```
 
 Templates for each file are in `templates/`. A fresh robot starts with these templates.
+There is no `notes.md`: the brain keeps only the files above (`brain/risha_brain/data/app_defaults.json`
+`memory_files`), and the house-messenger skill keeps a waiting message as a short line in `people.md`
+under the recipient (review S20, 2026-12-04).
 
 ## What is kept
 
@@ -51,14 +53,22 @@ Templates for each file are in `templates/`. A fresh robot starts with these tem
   "forgot one item on request" (never the item itself).
 - "Forget everything about Omar": removes Omar's section from every file. Owner only.
 - Wipe: the local page has "Wipe memory" (owner only). It replaces every file with its template and
-  deletes the journal. Risha says "Memory wiped." Nothing survives in a cloud copy: the files live
-  only on the robot (the nightly tidy-up sends the files' text to the API and writes the result back;
-  it keeps no copy elsewhere).
+  deletes the journal. Risha says "Memory wiped." The files live only on the robot, and the wipe
+  removes them there. It cannot recall what was already sent to the model API: every turn sends an
+  excerpt of places.md and preferences.md in the system prompt, `recall` results go to the API in the
+  turn that asked, and the nightly tidy-up sends the files' text to the API and writes the result back.
+  What Anthropic keeps of those requests follows the API's retention terms for the owner's account, not
+  this wipe. The full list of data flows is in persona/PRIVACY.md.
 
 ## Guests and remote sessions
 
-- Guests can ask what Risha remembers about *them* (by the name they gave) and can say "forget me".
-  They cannot read other people's sections or the owner's preferences.
+- Today a guest (anyone while the owner is not unlocked) cannot use the memory tools at all: the brain's
+  policy refuses every `mcp__memory__*` call for a guest. So a guest cannot hear what Risha remembers about
+  them, cannot say "forget me" (the owner can remove it), and a note a guest asks Risha to pass on is not
+  kept. Which memory calls a guest should have is an open question for the spec owners (proposal Q31 in
+  `review/mind/SPEC_CHANGES_PROPOSED.md`, review S20).
+- A waiting message is given to whoever next says the recipient's name; names are not checked by face or
+  voice. Risha tells the sender so when asked; it is not a private channel.
 - A guest's request to remember something about another person is refused politely ("That's for
   the owner to decide").
 - In a remote session the owner has the same rights as at home. The person at the robot can hear

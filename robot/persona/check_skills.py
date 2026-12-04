@@ -12,10 +12,17 @@ For each <skill>/moves/*.json clip (the play tool's format, see robot/brain/API.
   - keys version (1), name, description, frames only; 1 to 400 frames; t_ms increasing; at most 20 s
   - joints only N1, N2, H1, H2, H3, T1; values -1..1 (soft minimum..soft maximum)
   - joint speed between frames within the caps in protocol/limits.json, starting from the rest pose
+  - the five-joint pose after every frame inside the neck and head envelope (PROTOCOL.md 8.12, the same
+    test as validate_expressions.py; review I-9), and a warning naming open spec proposal Q19 for any H2
+    outside the revision B collision-free head pitch range
   - every clip a SKILL.md mentions exists
+Shipped set (review I-8): with no argument, both persona/skills (loaded by the application) and
+persona/skills_pending (written, not loaded, waiting for the founder) are checked, and the names in
+persona/skills must be exactly the six that design/spec.json brain.skills says ship ("Six ship with it: ...").
+A skill moves from skills_pending to skills only when the spec lists it.
 Exit status 0 when there are no errors.
 
-Usage: python3 check_skills.py [skills_dir]
+Usage: python3 check_skills.py [skills_dir]      (one folder only; the shipped-set check is skipped)
 """
 from __future__ import annotations
 
@@ -37,7 +44,7 @@ NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 CLIP_MAX_MS = 20000
 
 
-def check_clip(path: Path, joints: dict, rest: dict, errors: list):
+def check_clip(path: Path, joints: dict, rest: dict, errors: list, warnings: list | None = None, env: dict | None = None):
     label = f"{path.parent.parent.name}/moves/{path.name}"
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
@@ -77,17 +84,49 @@ def check_clip(path: Path, joints: dict, rest: dict, errors: list):
                 if speed > joints[j]["speed_cap_dps"]:
                     errors.append(f"{label}: frame {i} {j} needs {speed:.0f} deg/s, cap {joints[j]['speed_cap_dps']}")
             pos[j] = deg
+            if j == "H2" and env and env.get("h2_safe") and not env["h2_safe"][0] <= deg <= env["h2_safe"][1] \
+                    and warnings is not None:
+                warnings.append(f"{label}: frame {i} H2={deg:.1f} deg is outside the revision B collision-free head pitch "
+                                f"range; the brain clamps it until revision C (open spec proposal Q19)")
+        if env:
+            env["check"](label, f"frame {i}", pos, env["safety"], env["codec"], errors)
         last_t = t
     return len(frames)
 
 
-def main(skills_dir: Path) -> int:
+def spec_shipped_skills(spec: dict) -> list[str]:
+    """Folder names of the skills design/spec.json brain.skills says ship ("Six ship with it: a, b (note), c.")."""
+    text = " ".join(x for x in spec.get("brain", {}).get("skills", []) if isinstance(x, str))
+    m = re.search(r"ship with it:\s*([^.;]*)", text, re.I)
+    if not m:
+        return []
+    names = [re.sub(r"\(.*?\)", "", n).strip().lower() for n in re.split(r",|\band\b", m.group(1))]
+    return sorted(re.sub(r"\s+", "-", n) for n in names if n)
+
+
+def shipped_set_errors(skills_dir: Path, spec: dict) -> list[str]:
+    want = spec_shipped_skills(spec)
+    have = sorted(d.name for d in skills_dir.iterdir() if d.is_dir() and not d.name.startswith((".", "_")))
+    if not want:
+        return ["design/spec.json brain.skills names no shipped skills ('ship with it: ...' not found)"]
+    errs = []
+    for n in sorted(set(have) - set(want)):
+        errs.append(f"{n}: in {skills_dir.name}/ (loaded by the application) but not one of the spec's shipped skills "
+                    f"{want}; keep it in skills_pending/ until the spec lists it")
+    for n in sorted(set(want) - set(have)):
+        errs.append(f"{n}: the spec ships it but {skills_dir.name}/ has no folder for it")
+    return errs
+
+
+def main(skills_dir: Path, *, shipped_check: bool = False) -> int:
     spec = json.loads(SPEC.read_text())
     tools = {t["name"] for t in spec["body_tools"]}
     lim = json.loads((PROTO / "limits.json").read_text())
     joints = {j["id"]: j for j in lim["joints"]}
     rest = dict(zip(lim["joint_order"], [c / 100.0 for c in lim["poses"]["neck_rest_cdeg"]]))
-    errors, rows = [], []
+    import validate_expressions as ve
+    env = {"safety": lim["safety"], "codec": ve._codec(), "h2_safe": ve.head_pitch_rev_b(), "check": ve.envelope_errors}
+    errors, warnings, rows = [], [], []
     dirs = sorted(d for d in skills_dir.iterdir() if d.is_dir() and not d.name.startswith((".", "_")))
     for d in dirs:
         md = d / "SKILL.md"
@@ -132,14 +171,19 @@ def main(skills_dir: Path) -> int:
                 errors.append(f"{d.name}: Tools used names `{tok}`, which is not a body tool")
         nframes = 0
         for clip in sorted((d / "moves").glob("*.json")) if (d / "moves").is_dir() else []:
-            nframes += check_clip(clip, joints, rest, errors)
+            nframes += check_clip(clip, joints, rest, errors, warnings, env)
         for ref in re.findall(r"([a-z0-9-]+/moves/[a-z0-9_-]+\.json)", body):
             if not (skills_dir / ref).is_file():
                 errors.append(f"{d.name}: mentions clip {ref}, which does not exist")
         rows.append((d.name, len(desc or ""), sorted(used), nframes))
-    print(f"skills: {len(rows)}")
+    if shipped_check:
+        errors += shipped_set_errors(skills_dir, spec)
+    print(f"skills: {len(rows)} in {skills_dir.name}/" + (f" (spec ships: {', '.join(spec_shipped_skills(spec))})"
+                                                        if shipped_check else ""))
     for r in rows:
         print(f"  {r[0]:<18} description {r[1]:>3} chars; tools: {', '.join(r[2])}; clip frames: {r[3]}")
+    for w in warnings:
+        print("WARNING:", w)
     for e in errors:
         print("ERROR:", e)
     print("RESULT:", "PASS" if not errors else f"FAIL ({len(errors)} errors)")
@@ -147,4 +191,9 @@ def main(skills_dir: Path) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "skills"))
+    if len(sys.argv) > 1:
+        sys.exit(main(Path(sys.argv[1])))
+    rc = main(HERE / "skills", shipped_check=True)
+    if (HERE / "skills_pending").is_dir():
+        rc |= main(HERE / "skills_pending")
+    sys.exit(rc)

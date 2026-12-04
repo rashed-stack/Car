@@ -137,6 +137,31 @@ def wheel_rates(states: list[dict]) -> dict:
             "at_t_ms": at_dec, "peak_v_mm_s": vmax, "peak_yaw_dps": round(ymax, 2)}
 
 
+JOINT_IDS = ("N1", "N2", "H1", "H2", "H3", "T1", "HL", "HR")
+
+
+def joint_rates(states: list[dict]) -> dict:
+    """Peak speed of each joint seen in STATE (controller clock), in deg/s, for the per-side check of
+    the joint speed caps R2 (review B25, I-5). A step is counted only when both frames report the joint
+    (not NA) and the clock moved; 1 cdeg of rounding on each STATE value is allowed for here."""
+    peak = {j: 0.0 for j in JOINT_IDS}
+    at = {j: None for j in JOINT_IDS}
+    for p, q in zip(states, states[1:]):
+        dt = (q["t_ms"] - p["t_ms"]) / 1000.0
+        if dt <= 0:
+            continue
+        for i, j in enumerate(JOINT_IDS):
+            if i >= len(q["joint_pos_cdeg"]):
+                break
+            a, b = p["joint_pos_cdeg"][i], q["joint_pos_cdeg"][i]
+            if a == NA or b == NA:
+                continue
+            v = max(0.0, abs(b - a) - 2) / 100.0 / dt
+            if v > peak[j]:
+                peak[j], at[j] = v, q["t_ms"]
+    return {"peak_dps": {j: round(v, 1) for j, v in peak.items()}, "at_t_ms": at}
+
+
 def summarize(c: RawClient, extra: dict | None = None) -> dict:
     st = c.states()
     events = []
@@ -173,6 +198,12 @@ def summarize(c: RawClient, extra: dict | None = None) -> dict:
                         "x_mm": s["odom_x_mm"], "y_mm": s["odom_y_mm"],
                         "heading_cdeg": s["odom_heading_cdeg"],
                         "motor_enable": s["joint_pos_cdeg"][6] != NA,
+                        # where every joint ended (review B25): compared between the two sides
+                        "joints_cdeg": list(s["joint_pos_cdeg"]),
+                        # a joint still moving when the script ended is not compared (real-time runs end
+                        # at slightly different points of a move): settled = same value in the last 5 STATE
+                        "joints_settled": [len({f["joint_pos_cdeg"][i] for f in st[-5:]}) == 1
+                                           for i in range(len(s["joint_pos_cdeg"]))],
                         "posture_drift_x_mm": round(drift)}
     # reaction times on the controller's clock, from each mark
     walls = sorted(m[0] for m in c.marks)
@@ -205,7 +236,16 @@ def summarize(c: RawClient, extra: dict | None = None) -> dict:
             if up and f["posture"] == 0 and f["joint_pos_cdeg"][6] == NA and "seated_motor_off" not in rx:
                 rx["seated_motor_off"] = f["t_ms"] - t_mark
         out["reactions"][label] = rx
+    out["sensor_marks"] = sorted(c.sensor_marks)
     out["wheel_rates"] = wheel_rates(st)
+    out["joint_rates"] = joint_rates(st)
+    # telemetry periods (S16): the median gap between frames on the controller's own clock, so a link
+    # loss (telemetry stops, R17) does not change it
+    import statistics
+    for name, key in (("STATE", "state_period_ms"), ("SENSORS", "sensors_period_ms")):
+        ts = [r.f["t_ms"] for r in c.frames if r.name == name]
+        gaps = [b - a for a, b in zip(ts, ts[1:]) if b > a]
+        out[key] = statistics.median(gaps) if len(gaps) >= 3 else None
     if extra:
         out["obs"] = extra
     return out

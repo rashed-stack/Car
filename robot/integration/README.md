@@ -6,7 +6,7 @@ against the firmware's host build `risha_mcu_host`. Nothing here runs on hardwar
 ## One command
 
 ```
-robot/integration/run_all.sh                # build and every free check, about 15 minutes
+robot/integration/run_all.sh                # build and every free check, about 25 minutes
 robot/integration/run_all.sh --with-model   # also the paid end-to-end runs with the real model
 ```
 
@@ -14,16 +14,22 @@ What it does:
 
 - builds the host into `$RISHA_WORK/build`
 - runs the firmware ctest and the host smoke test
-- runs the brain quickstart against the C++ host
-- runs the brain's unit tests
+- runs the brain quickstart against the C++ host; it fails on any refused tool or a wrong end pose
 - runs the firmware's protocol behaviour scenarios (vectors.json) on the C++ host
+- runs the protocol and persona package tests and the brain's unit tests, and checks the brain's
+  stated test count against this run (`scripts/doc_counts.py --check`)
 - runs the integration tests on the C++ host and again on the virtual controller
-- runs the differential test (71 scenarios)
-- times "brain lost" through the whole stack, 20 runs from TALL at top speed (`tools/brain_lost.py`)
+- runs the cross-package checks (`tools/cross_check.py`, below)
+- runs the differential test (73 scenarios)
+- times "brain lost" through the whole stack, 20 runs from TALL at top speed driving straight and
+  20 runs while turning at 65 deg/s (`tools/brain_lost.py`, `--turn`)
+- with `--with-model`, the paid runs; that step now fails when any scenario fails
 
-Exit status is 0 when every step passed. Each step runs with `pipefail`, so a failing test is not
-hidden by the `tail` that shortens its output. `$RISHA_WORK` defaults to the scratch directory named at
-the top of the script, outside the repository. You need cmake, a C++17 compiler and Python 3 with
+Exit status is 0 when every step passed. Each step runs with `pipefail`. Every pytest step keeps its
+whole log in `$WORK/logs/` and prints the short failure summary when it fails. The work folder is
+`$RISHA_INTEGRATION_WORK`, else `$RISHA_WORK`, else `~/.cache/risha-integration` (review S22); it is
+created with mode 0700 and refused when someone else owns it or others can write to it, because the
+tests run the host binary built there. You need cmake, a C++17 compiler and Python 3 with
 pytest and pytest-asyncio. The paid runs also need a signed-in Claude Code (the brain's e2e
 requirements).
 
@@ -33,13 +39,15 @@ requirements).
 |---|---|
 | `harness/rig.py` | starts a controller (`cpp` = risha_mcu_host, `py` = the brain's virtual controller over TCP) on a free port; `RawClient`, a protocol client with its own heartbeat and no retries that records every frame |
 | `harness/scen.py` | scenario helpers (lease keeper, stand, go) and `summarize()`: state sequence, events, final pose, reaction times |
-| `tests/` | pytest: the brain's real Body, Policy and ToolBox against the C++ host (20 tests). `RISHA_INTEGRATION_CONTROLLER=py` runs them on the virtual controller |
-| `diff/scenarios.py`, `diff/scenarios_revb.py`, `diff/run_diff.py` | differential test: 71 scenarios (27 for revision B and the rulings I-1 to I-8) on both controllers, compared with stated tolerances, plus protocol checks (braking, speeding up, caps, each scenario's `checks`) on each side; the table of known differences `KNOWN` holds only I-11 |
+| `tests/` | pytest, 44 tests: the brain's real Body, Policy, ToolBox and owner-mode server against the C++ host (`test_brain_on_cpp.py`), and the review fixes with planted faults (`test_review_fixes.py`, 23). `RISHA_INTEGRATION_CONTROLLER=py` runs them on the virtual controller |
+| `diff/scenarios.py`, `diff/scenarios_revb.py`, `diff/scenarios_review.py`, `diff/run_diff.py` | differential test: 73 scenarios (27 for revision B and the rulings I-1 to I-8, 2 for the review: telemetry rates and joint speed caps) on both controllers, compared with stated tolerances, plus protocol checks on each side alone (braking, speeding up, caps, joint speed caps R2, telemetry periods S16, each scenario's `checks`); the table of known differences `KNOWN` holds I-11 (cliff and depth stimuli only, 25 to 35 ms) and Q2 (servo_bus_silent motors off, 270 to 330 ms) |
 | `diff/RESULTS.md`, `diff/results.json`, `diff/last_run.txt` | output of the last full differential run |
 | `e2e/run_e2e_cpp.py`, `e2e/run_e2e_revb.py` | paid: the brain app's motion and failure scenarios with the real model, a fresh C++ host per scenario; `run_e2e_revb.py` adds `turn_edge` and `look_outside` |
 | `e2e/REPORT.md`, `e2e/transcripts/` | output of the paid run |
-| `tools/quickstart_url.py` | the brain quickstart against any controller URL |
-| `tools/brain_lost.py` | brain lost through the whole stack: last heartbeat to seated with the motors off, N runs |
+| `tools/quickstart_url.py` | the brain quickstart against any controller URL; exit 1 on a refused tool or a wrong end pose |
+| `tools/brain_lost.py` | brain lost through the whole stack: last heartbeat to seated with the motors off, N runs; `--turn` cuts the link while turning and warns by name (Q21) when the spec's budget is exceeded |
+| `tools/cross_check.py` | checks between packages: figures outside the limits checksum (build against limits.json), firmware test counts, head pitch against `collision_free.json`, guest house controls, the spoken confirmation question, guest memory, the shipped clips. FAIL for a mismatch; WARN with the proposal name (Q16, Q19, Q22, Q23, Q25, Q26, Q31, I-7) for an open design question |
+| `collision_free.json` | the collision-free head pitch H2 of the revision B head, -20 to +22.5 deg |
 | `REPORT.md` | results, per-scenario table, every difference and fix |
 | `PROTOCOL_ISSUES.md` | protocol questions: I-1 to I-8 (decided by PROTOCOL.md section 19), I-9 to I-11 (new, open) |
 | `SPEC_ISSUES.md` | spec questions and the reading taken (revision B) |
@@ -52,15 +60,17 @@ requirements).
 cd robot/integration
 python3 -m pytest                                    # integration tests on the C++ host
 RISHA_INTEGRATION_CONTROLLER=py python3 -m pytest    # the same tests on the virtual controller
-python3 diff/run_diff.py                             # all 71 scenarios
+python3 diff/run_diff.py                             # all 73 scenarios
 python3 diff/run_diff.py --list                      # scenario names and reflex rows covered
 python3 diff/run_diff.py tilt_while_standing --repeat 5
 python3 e2e/run_e2e_cpp.py edge                      # paid, one scenario
 python3 tools/brain_lost.py --repeat 20 --out /tmp/x.json   # brain-lost timing
+python3 tools/brain_lost.py --turn --repeat 20               # the same while turning
+python3 tools/cross_check.py --build $RISHA_WORK/build       # cross-package checks
 ```
 
 The tests find the host binary through `RISHA_MCU_HOST`, which defaults to
-`$RISHA_WORK/build/risha_mcu_host`.
+`$WORK/build/risha_mcu_host`.
 
 ## Notes
 
@@ -73,3 +83,11 @@ The tests find the host binary through `RISHA_MCU_HOST`, which defaults to
   `brain/e2e/run_e2e.py`).
 - **Protocol.** Everything here is protocol 2.0 (design revision B). Numbers come from the generated
   `limits.json` and `messages.json`, never typed in.
+
+## Limits of the differential test (review I-5, B25)
+
+Both controllers come from the same `limits.json` and the same protocol text, so a figure that is
+wrong in both agrees and passes. The per-side checks (joint speed caps, telemetry periods, braking,
+each scenario's `checks`) catch a side that breaks the protocol on its own. Not visible over the
+link at all: R4 stall, the knock torque cap and the lights (proposal Q24 in
+`review/mind/SPEC_CHANGES_PROPOSED.md`); the firmware's ctest covers the first two.

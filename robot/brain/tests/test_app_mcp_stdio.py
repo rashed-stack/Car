@@ -77,3 +77,18 @@ def test_owner_mode_discloses_and_never_opens_the_serial_port(tmp_path):
     active, disclosed, ring, spoken, colour, light_refused = asyncio.run(asyncio.wait_for(main(), 30))
     assert active and disclosed and ring and colour == "VIOLET" and light_refused
     assert any("Remote session from the owner" in t for t in spoken)
+
+
+def test_owner_at_the_robot_console_is_not_a_remote_session(tmp_path):
+    """--local-console: no announcement, no violet, see allowed (the owner sits at the robot)."""
+    from risha_brain.mcp_stdio import BodyToolServer
+
+    async def main():
+        bts = BodyToolServer(virtual=True, audit_path=str(tmp_path / "a.jsonl"), local_console=True)
+        await bts.ensure_body()
+        out = (bts.policy.remote_active, [x["text"] for x in bts.body.devices.speaker.spoken],
+               (await bts.box.call_tool("see", {"mode": "glance"})).is_error)
+        await bts.close()
+        return out
+    active, spoken, see_refused = asyncio.run(asyncio.wait_for(main(), 30))
+    assert not active and not any("Remote session" in t for t in spoken) and not see_refused

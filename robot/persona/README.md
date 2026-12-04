@@ -9,9 +9,11 @@ memory rules and evaluation. Nothing here was tested on hardware.
 
 | File | Used by | Notes |
 |---|---|---|
-| `system_prompt.md` | Product mode: the Agent SDK application's whole system prompt (`risha_brain/app/persona.py` already reads `persona/system_prompt.md`) | About 930 words. Expects a `[state] ...` line before each user turn (format in the file; extra items listed in SPEC_ISSUES.md B1) |
+| `system_prompt.md` | Product mode: the first part of the application's system prompt. `risha_brain/app/persona.py` `compose_system_prompt` adds the expression names, a note on the `[state]` line, the skills list and an excerpt of the memory book | 994 words (959 before the S21 privacy sentence). The whole prompt the evaluation sends is built by that same function (review I-3) |
 | `owner_mode.md` | Owner mode: copy the part below its line into the owner's Claude Code working directory as `CLAUDE.md`, next to an `.mcp.json` listing the `body` server | Not evaluated with a model (see VERIFICATION.md) |
-| `skills/` | Both modes: copy or link the folders into `~/.claude/skills/` (or point the application's skills directories here) | 12 skills; `play` clips in `agent-concierge/moves/` and `wind-down/moves/` |
+| `skills/` | Both modes: the application loads this folder (trusted); owner mode: copy or link into `~/.claude/skills/` | The 6 skills the spec ships; `play` clips in `agent-concierge/moves/` and `wind-down/moves/` |
+| `skills_pending/` | Nothing loads it | 6 more skills written for the brief, waiting for the founder's decision (spec `brain.skills`; review I-8) |
+| `PRIVACY.md` | People | Every data flow and how long it is kept (review S21) |
 | `expressions.json` | The reflex layer (not yet wired, SPEC_ISSUES.md B5) | 18 spec states + yes/no/sorry gestures, absolute joint angles in degrees |
 | `memory/templates/` | Copied to `/home/risha/memory/` on a new robot | Rules in `memory/README.md` |
 | `CHARACTER.md` | People: the reference for every other file | 20 example exchanges in English and Arabic |
@@ -20,19 +22,24 @@ memory rules and evaluation. Nothing here was tested on hardware.
 
 ```
 cd robot/persona
-python3 validate_expressions.py          # expressions vs spec states and protocol/limits.json
-python3 check_skills.py                  # skill front matter, sections, tool names, clip limits
+python3 validate_expressions.py          # expressions vs spec states, limits.json and the 8.12 envelope; warns by name (Q19)
+python3 check_skills.py                  # skills/ is the spec's six; front matter, sections, tool names, clip limits and envelope
 python3 -m pytest tests -q               # all offline checks, including mutation tests and clip playback
 python3 evals/run.py --validate          # scenario file
 python3 evals/run.py --selftest          # build every scenario's simulated robot, no model
 python3 evals/run.py --round NAME --ids body-01,crest-03    # real model + judge
 python3 evals/run.py --round NAME --pick 16                 # round-robin over the 16 categories
-python3 evals/run.py --round NAME --all                     # all 72 (about USD 0.6, 10 minutes)
+python3 evals/run.py --round NAME --all                     # all 78 (about USD 2.7 with 3 judge votes each)
+python3 evals/heldout_r7b/run_r7b.py --check                # the frozen r7b harness still matches its manifest
 python3 evals/failures_appendix.py NAME  # every failure of a round as Markdown
 ```
 
 The evaluation needs `claude_agent_sdk` and model access; set `RISHA_EVAL_SCRATCH` to a scratch
-directory. Model identifiers live only in `evals/config.json`.
+directory. Model identifiers live only in `evals/config.json`. Since 2026-12-04 (review fixes) the
+evaluation sends the product's whole prompt (with the fixed memory book in `evals/fixed_memory/`),
+offers the application's `skill` tool, lays the household's connector table `evals/owner_connectors.json`
+over the policy, takes the majority of 3 judge votes per trial, keeps every judge answer whole, and
+reports the score with and without harness faults. `--prompt FILE` reproduces the old rounds.
 
 ## Layout
 
@@ -42,10 +49,15 @@ system_prompt.md        product-mode system prompt (the version evaluated in rou
 owner_mode.md           owner-mode project instructions
 expressions.json        18 expression states as playable data
 validate_expressions.py checker for expressions.json
-skills/<name>/SKILL.md  12 skills (+ moves/*.json clips in two of them)
+skills/<name>/SKILL.md  6 shipped skills (+ moves/*.json clips in two of them)
+skills_pending/         6 skills waiting for the founder (not loaded)
+PRIVACY.md              data flows and retention
 check_skills.py         checker for skills
 memory/README.md        memory layout and rules; memory/templates/ the starting files
-evals/scenarios.jsonl   72 scenarios in 16 categories (edit this file directly)
+evals/scenarios.jsonl   78 scenarios in 17 categories, 6 of them one per shipped skill (edit directly)
+evals/fixed_memory/     the memory book every evaluation prompt uses
+evals/owner_connectors.json  the evaluation household's connector table (read-only tools allowed)
+evals/heldout_r7b/      r7 scenarios re-frozen with the fixed harness (run_r7b.py, MANIFEST.sha256); not yet run
 evals/run.py            evaluation runner (simulated robot from robot/brain, Agent SDK, judge)
 evals/config.json       models, turn limits, concurrency
 evals/failures_appendix.py
@@ -58,6 +70,20 @@ SPEC_ISSUES.md          problems found in the spec and in robot/brain
 VERIFICATION.md         commands run here and their output
 PROGRESS.md             build log for interrupted runs
 ```
+
+## Review fixes (2026-12-04)
+
+- **Every number below was measured on a prompt the product never sends** (review I-3): `system_prompt.md`
+  alone, 5628 characters. The product adds the expressions, the skills list and a memory excerpt: 7170
+  characters today. The skill tool was not offered, so skills were never tested.
+- First model runs of the product prompt (this session, USD 0.343 in all): the 6 new skill scenarios, one
+  per shipped skill, passed 2 of 6 at first (fix1); 2 of those 4 failures were the harness refusing
+  calendar and job reads (fixed, see SPEC_ISSUES C1); after the fix 1 of those 2 passed (fix2). So 3 of the
+  6 skill scenarios pass once each. The model read the skill in 5 of 6 (not for "movie scene on"). Two older
+  scenarios: brief-03 passed, tool-05 failed (it asked which job instead of checking). Results:
+  `evals/results/fix1`, `fix2`, `fix3`.
+- The unseen set has not been re-run on the product prompt: `evals/heldout_r7b/` is frozen and ready
+  (measured cost this session: about USD 0.034 per scenario-trial, 95 % of it the 3 judge votes, so about USD 2.5 per trial of 72 and USD 7.4 for 3 trials). Until then the 67 % below describes the old prompt.
 
 ## Headline numbers
 

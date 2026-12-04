@@ -12,8 +12,11 @@ What was tested is the same code on Linux x86-64 against the virtual controller 
 | `risha` | `risha-mind` (product mode: `python3 -m risha_brain.app` without the console, see section 5) | API key file readable only by this user |
 | `owner` | the owner's own Claude Code (owner mode) | Signs in themselves over SSH; see `owner_mode/OWNER_MODE.md` |
 
-Product mode and owner mode cannot drive the body at the same time until `bodyd` exists: stop
-`risha-mind` before using owner mode with the body tools.
+Product mode and owner mode cannot drive the body at the same time until `bodyd` exists. Since review S18
+the owner-mode body server no longer opens the serial port itself (spec: only the `body` user may): it
+accepts only a `tcp://` controller, which on the robot means `bodyd`, not built yet. So on a real robot
+owner mode has **no body tools today**; it works against the virtual controller (`--virtual`). See
+proposal Q18 in `review/mind/SPEC_CHANGES_PROPOSED.md`.
 
 ## 2. Install
 
@@ -29,16 +32,20 @@ sudo groupadd --system risha-spine
 sudo usermod -aG risha-spine body
 sudo usermod -aG risha-spine risha          # prototype only, until bodyd owns the port
 
-sudo mkdir -p /opt/risha /etc/risha /home/risha/memory
-sudo git clone <this repository> /opt/risha/repo
+sudo mkdir -p /opt/risha /etc/risha /home/risha/memory /home/risha/state
+sudo git clone --branch <release tag> --depth 1 <this repository> /opt/risha/repo   # a tag, never the default branch
+sudo git -C /opt/risha/repo verify-tag <release tag>   # once releases are signed (not set up yet)
 sudo ln -s /opt/risha/repo/robot/brain /opt/risha/brain
 sudo python3 -m venv /opt/risha/venv
-sudo /opt/risha/venv/bin/pip install claude-agent-sdk mcp pillow
+sudo /opt/risha/venv/bin/pip install --require-hashes --no-deps -r /opt/risha/brain/requirements-robot.lock
 sudo chown -R risha:risha /home/risha
+sudo chmod 0700 /home/risha/memory /home/risha/state
 ```
 
 - The Agent SDK's 64-bit ARM Linux wheel bundles the Claude Code program (research brief 04, verified on
-  PyPI for 0.2.189). This package was built against 0.2.172; pin the version you test with.
+  PyPI for 0.2.189). `requirements-robot.lock` pins it to 0.2.172, the version the suite was run with, and
+  every wheel to a sha256 (review S17); pip refuses a wheel whose hash differs. Changing the SDK version
+  means re-running the suite, then regenerating the lock (its header says how).
 - `pillow` is used only by the simulated scene camera; the real camera path (`visiond`) is not built.
 - Claude Code needs 4 GB of RAM or more (brief 04); buy the 8 GB board.
 
@@ -65,7 +72,7 @@ sudoedit /etc/risha/anthropic.key           # paste the key, one line
 - **Never put the key in the repository, in a unit file, in `.mcp.json` or in the owner's environment.**
   With a key in the owner's environment, Remote Control is refused and connectors do not load.
 - The monthly spend cap is `policy_defaults.json` `spend.monthly_cap_usd` (spec: owner-set, default USD 30;
-  this package ships 20, see `SPEC_ISSUES.md`).
+  this package ships 30, the spec value).
 
 ## 4. Services
 
@@ -83,6 +90,7 @@ Group=risha
 SupplementaryGroups=risha-spine
 WorkingDirectory=/opt/risha/brain
 Environment=RISHA_MEMORY_DIR=/home/risha/memory
+Environment=RISHA_STATE_DIR=/home/risha/state
 Environment=RISHA_CONTROLLER=/dev/risha-spine
 ExecStart=/opt/risha/venv/bin/python3 -m risha_brain.app --controller /dev/risha-spine --no-idle
 Restart=always
@@ -93,6 +101,7 @@ ReadWritePaths=/home/risha
 ProtectHome=tmpfs
 BindPaths=/home/risha
 PrivateTmp=true
+UMask=0077
 
 [Install]
 WantedBy=multi-user.target
@@ -110,7 +119,11 @@ Notes:
   user if they want it; we ship no unit for it.
 
 Enable: `sudo systemctl daemon-reload && sudo systemctl enable --now risha-mind`.
-Logs: `journalctl -u risha-mind -f`. The policy audit log: pass `audit_path` (not yet a command-line option).
+Logs: `journalctl -u risha-mind -f`. State kept in `RISHA_STATE_DIR` (mode 0600 files, review B04/B05/S6):
+`audit.jsonl` (policy decisions, rotated at 1 MB, 3 kept, lines older than 90 days dropped at start;
+memory tool contents are logged only as their length), `spend.json` (the month's spend, survives restarts),
+`skills_approved.json`, `connectors.json` (optional per-connector table) and `owner_notices.jsonl`
+(the spend warning; there is no phone push yet).
 
 ## 5. First-boot checklist
 

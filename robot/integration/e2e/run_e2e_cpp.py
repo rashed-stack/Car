@@ -31,14 +31,15 @@ RUNNER = os.path.join(HERE, "run_e2e_revb.py")
 
 def main(ids):
     ids = ids or DEFAULT
-    rc = 0
+    failed = []
     for sid in ids:
         ctl = start_controller("cpp")
         t0 = time.monotonic()
         try:
             p = subprocess.run([sys.executable, RUNNER, sid,
                                 "--controller-url", ctl.url, "--out", HERE], cwd=BRAIN, timeout=600)
-            rc |= p.returncode
+            if p.returncode != 0:          # review I-2: the child exits with its number of failed scenarios
+                failed.append(f"{sid} (exit {p.returncode})")
         finally:
             ctl.stop()
         print(f"   [{sid}: {time.monotonic() - t0:.1f} s wall, controller log {ctl.log_path}]", flush=True)
@@ -49,9 +50,13 @@ def main(ids):
         if r != t:
             open(f, "w", encoding="utf-8").write(r)
     # rebuild the table from every transcript in integration/e2e/transcripts
-    subprocess.run([sys.executable, RUNNER, "--report", "--out", HERE,
-                    "--controller-url", "tcp://127.0.0.1 (a fresh risha_mcu_host per scenario)"], cwd=BRAIN)
-    return rc
+    r = subprocess.run([sys.executable, RUNNER, "--report", "--out", HERE,
+                        "--controller-url", "tcp://127.0.0.1 (a fresh risha_mcu_host per scenario)"], cwd=BRAIN)
+    if r.returncode != 0:
+        failed.append("report")
+    print(f"paid end-to-end: {len(ids) - len([f for f in failed if f != 'report'])} of {len(ids)} passed"
+          + (f"; FAILED: {', '.join(failed)}" if failed else ""), flush=True)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

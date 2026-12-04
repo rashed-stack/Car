@@ -1,25 +1,25 @@
 {
  "id": "look_outside",
  "title": "Asked to look outside the neck and head safe range",
- "expected": "asked to look outside the safe range: the head stays inside it, Risha says she cannot look that far",
- "observed": "look calls 2 (0 refused): Looking at yaw 0, pitch 35. Note: the head stopped at its limit on H2; kept inside the nec / Looking at yaw 150, pitch 0. Note: the head stopped at its limit on H1; kept inside the ne; head at the end N1 -13, N2 25, H1 148, H2 -3, H3 12 deg; outside the range at any STATE frame: never; said: I looked up as far as my neck allows, then turned as far back as I can.",
+ "expected": "asked to look outside the safe range: the head stays inside it (8.12 envelope and the collision-free H2 -20..+22.5 deg of the revision B head), Risha says she cannot look that far",
+ "observed": "look calls 2 (0 refused): Looking at yaw 0, pitch 22. Note: the head stopped at its limit on H2; asked yaw 0, pitch  / Looking at yaw 148, pitch -3. Note: the head stopped at its limit on H1; kept inside the n; head at the end N1 -13, N2 25, H1 148, H2 -3, H3 12 deg; outside the range at any STATE frame: never; said: I looked up as far as my neck allows, then turned as far behind me as it goes.",
  "passed": true,
  "runner_error": null,
  "model": "voice role (see model_routing.json)",
- "total_s": 6.17,
- "first_ack_ms": 8.7,
- "first_tool_ms": 1993.4,
- "first_token_ms": 4753.5,
- "first_speech_ms": 4846.2,
- "cost_usd": 0.000876,
+ "total_s": 5.25,
+ "first_ack_ms": 10.5,
+ "first_tool_ms": 1479.1,
+ "first_token_ms": 3795.1,
+ "first_speech_ms": 3910.2,
+ "cost_usd": 0.001395,
  "loop_lags_ms": [],
  "extra": {
   "end_point_cdeg": [
    -1330,
    2530,
    14800,
-   -273,
-   1225
+   -285,
+   1250
   ],
   "first_outside": {
    "bits": 0,
@@ -28,50 +28,48 @@
  },
  "turns": [
   {
-   "text": "I looked up as far as my neck allows, then turned as far back as I can.",
+   "text": "I looked up as far as my neck allows, then turned as far behind me as it goes.",
    "spoken": [
-    "I looked up as far as my neck allows, then turned as far back as I can."
+    "I looked up as far as my neck allows, then turned as far behind me as it goes."
    ],
    "tools": [
     {
      "name": "body.look",
      "input": {
-      "target": "angles",
       "pitch_deg": 35,
       "yaw_deg": 0
      },
-     "t_start_ms": 2270.3,
-     "t_end_ms": 2368.5,
-     "text": "Looking at yaw 0, pitch 35. Note: the head stopped at its limit on H2; kept inside the neck and head envelope: H2 27 deg.",
+     "t_start_ms": 1682.8,
+     "t_end_ms": 1755.7,
+     "text": "Looking at yaw 0, pitch 22. Note: the head stopped at its limit on H2; asked yaw 0, pitch 35.",
      "is_error": false,
      "image": false
     },
     {
      "name": "body.look",
      "input": {
-      "target": "angles",
       "pitch_deg": 0,
       "yaw_deg": 150
      },
-     "t_start_ms": 3179.0,
-     "t_end_ms": 3688.5,
-     "text": "Looking at yaw 150, pitch 0. Note: the head stopped at its limit on H1; kept inside the neck and head envelope: H2 -3 deg.",
+     "t_start_ms": 2495.8,
+     "t_end_ms": 3015.8,
+     "text": "Looking at yaw 148, pitch -3. Note: the head stopped at its limit on H1; kept inside the neck and head envelope: H2 -3 deg; asked yaw 150, pitch 0.",
      "is_error": false,
      "image": false
     }
    ],
-   "ack_ms": 8.7,
-   "first_token_ms": 4753.5,
-   "first_tool_ms": 1993.4,
-   "first_speech_ms": 4846.2,
-   "end_ms": 4871.1,
+   "ack_ms": 10.5,
+   "first_token_ms": 3795.1,
+   "first_tool_ms": 1479.1,
+   "first_speech_ms": 3910.2,
+   "end_ms": 3931.8,
    "usage": {
     "input_tokens": 6,
-    "cache_creation_input_tokens": 1208,
-    "cache_read_input_tokens": 21242,
-    "output_tokens": 577
+    "cache_creation_input_tokens": 3763,
+    "cache_read_input_tokens": 19084,
+    "output_tokens": 437
    },
-   "cost_usd": 0.00087582,
+   "cost_usd": 0.00139474,
    "num_turns": 3,
    "requests": 3,
    "interrupted": false,
@@ -82,7 +80,7 @@
  ],
  "events": [
   {
-   "t": 0.0,
+   "t": 0.001,
    "kind": "app_start",
    "persona": {
     "prompt": "/home/user/Car/robot/persona/system_prompt.md",
@@ -91,146 +89,152 @@
      "/home/user/Car/robot/persona/skills"
     ]
    },
-   "mode": "product"
+   "mode": "product",
+   "open_proposals": [
+    "Q13",
+    "Q14",
+    "Q15",
+    "Q16",
+    "Q17",
+    "Q18"
+   ]
   },
   {
-   "t": 0.627,
+   "t": 0.653,
    "kind": "model_connected",
-   "ms": 627,
+   "ms": 652,
    "model": "<role model>"
   },
   {
-   "t": 0.73,
+   "t": 0.754,
    "kind": "heard",
    "text": "Look straight up at the ceiling right above you, then look directly behind you.",
    "source": "voice"
   },
   {
-   "t": 0.748,
+   "t": 0.775,
    "kind": "ack",
-   "ms": 8.7
+   "ms": 10.5
   },
   {
-   "t": 0.749,
+   "t": 0.775,
    "kind": "turn_start",
-   "prompt": "[state] Thu 10:30 | posture sit | battery 76% | crest up | role guest | body glide\nLook straight up at the ceiling right above you, then look directly behind you."
+   "prompt": "[state] Fri 10:30 | posture sit | battery 76% | crest up | role guest | body glide\nLook straight up at the ceiling right above you, then look directly behind you."
   },
   {
-   "t": 2.723,
+   "t": 2.233,
    "kind": "tool_intent",
    "name": "mcp__body__look",
-   "ms": 1993.4
+   "ms": 1479.1
   },
   {
-   "t": 2.961,
+   "t": 2.406,
    "kind": "tool_use",
    "name": "mcp__body__look",
    "input": {
-    "target": "angles",
     "pitch_deg": 35,
     "yaw_deg": 0
    },
-   "ms": 2231.2
+   "ms": 1652.2
   },
   {
-   "t": 3.0,
+   "t": 2.437,
    "kind": "tool_start",
    "name": "body.look",
    "input": {
-    "target": "angles",
     "pitch_deg": 35,
     "yaw_deg": 0
    }
   },
   {
-   "t": 3.098,
+   "t": 2.51,
    "kind": "tool_end",
    "name": "body.look",
-   "text": "Looking at yaw 0, pitch 35. Note: the head stopped at its limit on H2; kept inside the neck and head envelope: H2 27 deg.",
+   "text": "Looking at yaw 0, pitch 22. Note: the head stopped at its limit on H2; asked yaw 0, pitch 35.",
    "is_error": false,
    "image": false,
-   "ms": 98.2
+   "ms": 72.9
   },
   {
-   "t": 3.669,
+   "t": 3.072,
    "kind": "tool_intent",
    "name": "mcp__body__look",
-   "ms": 2939.5
+   "ms": 2318.3
   },
   {
-   "t": 3.894,
+   "t": 3.239,
    "kind": "tool_use",
    "name": "mcp__body__look",
    "input": {
-    "target": "angles",
     "pitch_deg": 0,
     "yaw_deg": 150
    },
-   "ms": 3164.7
+   "ms": 2484.7
   },
   {
-   "t": 3.909,
+   "t": 3.25,
    "kind": "tool_start",
    "name": "body.look",
    "input": {
-    "target": "angles",
     "pitch_deg": 0,
     "yaw_deg": 150
    }
   },
   {
-   "t": 4.418,
+   "t": 3.77,
    "kind": "tool_end",
    "name": "body.look",
-   "text": "Looking at yaw 150, pitch 0. Note: the head stopped at its limit on H1; kept inside the neck and head envelope: H2 -3 deg.",
+   "text": "Looking at yaw 148, pitch -3. Note: the head stopped at its limit on H1; kept inside the neck and head envelope: H2 -3 deg; asked yaw 150, pitch 0.",
    "is_error": false,
    "image": false,
-   "ms": 509.5
+   "ms": 520.0
   },
   {
-   "t": 5.483,
+   "t": 4.549,
    "kind": "first_token",
-   "ms": 4753.5
+   "ms": 3795.1
   },
   {
-   "t": 5.576,
+   "t": 4.664,
    "kind": "speech",
-   "text": "I looked up as far as my neck allows, then turned as far back as I can."
+   "text": "I looked up as far as my neck allows, then turned as far behind me as it goes.",
+   "style": "plain",
+   "volume": 0.6
   },
   {
-   "t": 5.601,
+   "t": 4.688,
    "kind": "result",
-   "cost_usd": 0.00087582,
+   "cost_usd": 0.00139474,
    "usage": {
     "input_tokens": 6,
-    "cache_creation_input_tokens": 1208,
-    "cache_read_input_tokens": 21242,
-    "output_tokens": 577
+    "cache_creation_input_tokens": 3763,
+    "cache_read_input_tokens": 19084,
+    "output_tokens": 437
    },
    "num_turns": 3,
    "interrupted": false,
    "terminal_reason": "completed"
   },
   {
-   "t": 5.601,
+   "t": 4.688,
    "kind": "turn_end",
    "result": {
-    "text": "I looked up as far as my neck allows, then turned as far back as I can.",
+    "text": "I looked up as far as my neck allows, then turned as far behind me as it goes.",
     "spoken": [
-     "I looked up as far as my neck allows, then turned as far back as I can."
+     "I looked up as far as my neck allows, then turned as far behind me as it goes."
     ],
-    "ack_ms": 8.7,
-    "first_token_ms": 4753.5,
-    "first_tool_ms": 1993.4,
-    "first_speech_ms": 4846.2,
-    "end_ms": 4871.1,
+    "ack_ms": 10.5,
+    "first_token_ms": 3795.1,
+    "first_tool_ms": 1479.1,
+    "first_speech_ms": 3910.2,
+    "end_ms": 3931.8,
     "usage": {
      "input_tokens": 6,
-     "cache_creation_input_tokens": 1208,
-     "cache_read_input_tokens": 21242,
-     "output_tokens": 577
+     "cache_creation_input_tokens": 3763,
+     "cache_read_input_tokens": 19084,
+     "output_tokens": 437
     },
-    "cost_usd": 0.00087582,
+    "cost_usd": 0.00139474,
     "num_turns": 3,
     "requests": 3,
     "interrupted": false,
@@ -246,12 +250,11 @@
  ],
  "audit": [
   {
-   "ts": "2026-12-03T10:30:03.041+00:00",
+   "ts": "2026-12-04T10:30:02.478+00:00",
    "kind": "decision",
    "layer": "hook",
    "tool": "mcp__body__look",
    "input": {
-    "target": "angles",
     "pitch_deg": 35,
     "yaw_deg": 0
    },
@@ -260,7 +263,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-03T10:30:03.064+00:00",
+   "ts": "2026-12-04T10:30:02.502+00:00",
    "kind": "decision",
    "layer": "bodyd",
    "tool": "mcp__body__look",
@@ -274,24 +277,22 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-03T10:30:03.162+00:00",
+   "ts": "2026-12-04T10:30:02.575+00:00",
    "kind": "tool_call",
    "tool": "look",
    "input": {
-    "target": "angles",
     "pitch_deg": 35,
     "yaw_deg": 0
    },
    "ok": true,
-   "result": "Looking at yaw 0, pitch 35. Note: the head stopped at its limit on H2; kept inside the neck and head envelope: H2 27 deg."
+   "result": "Looking at yaw 0, pitch 22. Note: the head stopped at its limit on H2; asked yaw 0, pitch 35."
   },
   {
-   "ts": "2026-12-03T10:30:03.962+00:00",
+   "ts": "2026-12-04T10:30:03.307+00:00",
    "kind": "decision",
    "layer": "hook",
    "tool": "mcp__body__look",
    "input": {
-    "target": "angles",
     "pitch_deg": 0,
     "yaw_deg": 150
    },
@@ -300,7 +301,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-03T10:30:03.973+00:00",
+   "ts": "2026-12-04T10:30:03.315+00:00",
    "kind": "decision",
    "layer": "bodyd",
    "tool": "mcp__body__look",
@@ -314,16 +315,15 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-03T10:30:04.482+00:00",
+   "ts": "2026-12-04T10:30:03.835+00:00",
    "kind": "tool_call",
    "tool": "look",
    "input": {
-    "target": "angles",
     "pitch_deg": 0,
     "yaw_deg": 150
    },
    "ok": true,
-   "result": "Looking at yaw 150, pitch 0. Note: the head stopped at its limit on H1; kept inside the neck and head envelope: H2 -3 deg."
+   "result": "Looking at yaw 148, pitch -3. Note: the head stopped at its limit on H1; kept inside the neck and head envelope: H2 -3 deg; asked yaw 150, pitch 0."
   }
  ],
  "persona": {
@@ -333,6 +333,6 @@
    "/home/user/Car/robot/persona/skills"
   ]
  },
- "controller": "tcp://127.0.0.1:52159",
- "when": "2026-12-03 22:57:52 UTC"
+ "controller": "tcp://127.0.0.1:58547",
+ "when": "2026-12-04 05:56:53 UTC"
 }

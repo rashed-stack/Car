@@ -11,6 +11,13 @@ Checks, for every state and gesture:
   - joints are N1, N2, H1, H2, H3 or T1 (no hips, no wheels)
   - every target lies inside the soft range (min_cdeg..max_cdeg)
   - frame times strictly increase and are within duration_ms
+  - the five-joint pose (N1, N2, H1, H2, H3) after every frame, and at the loop wrap, lies inside the
+    neck and head envelope of PROTOCOL.md 8.12 (protocol/ref_codec.envelope_violation, the same integer
+    test the spine runs). Joints a frame does not name keep their previous value (rest pose at the start).
+    The envelope is convex (ranges, a sum bound, and H2 + a|H1| + b|H3| <= c), so a straight segment
+    whose two ends are inside stays inside; checking every segment end covers the whole motion (review I-9)
+    States whose pose_ref names a spine-owned posture (tuck, preen, knock; outside the envelope by design and
+    run by the spine along its own path) are exempt, but their last frame must equal that pose
   - the speed of every segment (from the rest pose, between frames, and the loop wrap) is at
     most the joint's speed cap; states marked while_person_speaking keep N1, N2 and T1 still and
     move head joints at most 20 % of their cap
@@ -19,6 +26,11 @@ Checks, for every state and gesture:
   - 'sequence' steps name real body tools
   - every name of the express tool in spec.json maps to a state or a gesture
 Exit status 0 when there are no errors. Warnings (speed above 95 % of a cap) do not fail.
+
+Warning by name, not an error (review rule: the character waits for revision C): while design/spec.json is at
+revision B, every H2 target outside the collision-free head pitch range of the revision B head (body review;
+-20..+22.5 deg, read from robot/brain's tool_defaults.json head_pitch_rev_b) is listed as
+"open spec proposal Q19". The brain clamps those frames, so such an expression plays flatter than designed.
 
 Usage: python3 validate_expressions.py [path/to/expressions.json] [--quiet]
 """
@@ -37,9 +49,38 @@ PROTO = Path(os.environ.get("RISHA_PROTOCOL_DIR", ROBOT / "protocol"))
 NECK_JOINTS = ["N1", "N2", "H1", "H2", "H3", "T1"]
 FROZEN_WHILE_SPEAKING = {"N1", "N2", "T1"}
 HEAD = {"H1", "H2", "H3"}
+ENVELOPE_JOINTS = ["N1", "N2", "H1", "H2", "H3"]
 LISTEN_HEAD_FRACTION = 0.20        # spec expression_rules: head speed capped at 20 % while listening
 EXPRESS_MAX_MS = 6000              # spec body_tools express: at most 6 s
 CLIP_MAX_MS = 20000                # spec body_tools play: at most 20 s
+
+
+def _codec():
+    sys.path.insert(0, str(PROTO))
+    import ref_codec                              # protocol/ref_codec.py: the reference envelope test
+    return ref_codec
+
+
+def head_pitch_rev_b():
+    """(min, max) deg of the collision-free H2 range while the spec is at revision B, else None."""
+    cfg_file = ROBOT / "brain" / "risha_brain" / "data" / "tool_defaults.json"
+    try:
+        cfg = json.loads(cfg_file.read_text()).get("head_pitch_rev_b")
+        rev = str(json.loads(SPEC.read_text()).get("revision", ""))
+    except (OSError, ValueError):
+        return None
+    if not cfg or not rev.startswith(cfg.get("applies_while_spec_revision_starts_with", "B")):
+        return None
+    return float(cfg["H2_min_deg"]), float(cfg["H2_max_deg"])
+
+
+def envelope_errors(label, where, pose, safety, codec, errors):
+    point = [int(round(pose[j] * 100)) for j in ENVELOPE_JOINTS]
+    bits = codec.envelope_violation(safety, point)
+    if bits:
+        names = [n for n, b in codec.BITFIELDS["envelope_violation"].items() if bits >> b & 1]
+        errors.append(f"{label}: {where} pose " + ", ".join(f"{j}={pose[j]:g}" for j in ENVELOPE_JOINTS)
+                      + f" deg is outside the neck and head envelope (8.12): {'+'.join(names)} (bits {bits})")
 
 
 def load_limits():
@@ -51,7 +92,19 @@ def load_limits():
     return joints, rest, patterns
 
 
-def check_frames(label, frames, duration, joints, rest, *, loop=False, quiet_listen=False, errors, warnings, stats):
+def spine_pose(state, safety):
+    """For a state whose pose_ref names a spine-owned posture (tuck, preen_left, preen_right, knock: outside the
+    envelope by design, PROTOCOL.md 8.12), the pose in deg as {joint: value}; else None."""
+    m = re.search(r"pose(?:s\.|_)(tuck|preen_left|preen_right|knock)_cdeg", str(state.get("pose_ref") or ""))
+    if not m:
+        return None
+    return dict(zip(ENVELOPE_JOINTS, [c / 100.0 for c in safety[f"pose_{m.group(1)}_cdeg"]]))
+
+
+def check_frames(label, frames, duration, joints, rest, *, loop=False, quiet_listen=False, errors, warnings, stats,
+                 safety=None, codec=None, h2_safe=None, spine_owned=None):
+    """spine_owned: the named spine posture the frames describe. The spine runs it along its own checked path,
+    so the envelope test does not apply; instead the last frame must reach exactly that pose (within 0.5 deg)."""
     pose = {j: rest[j] for j in NECK_JOINTS}
     prev_t = 0
     segs = []
@@ -69,14 +122,30 @@ def check_frames(label, frames, duration, joints, rest, *, loop=False, quiet_lis
                 errors.append(f"{label}: frame {i} {j}={v} deg outside the soft range {lo}..{hi}")
             segs.append((i, j, pose[j], v, t - prev_t))
             pose[j] = v
+            if j == "H2" and h2_safe and isinstance(v, (int, float)) and not h2_safe[0] <= v <= h2_safe[1]:
+                warnings.append(f"{label}: frame {i} H2={v:g} deg is outside the revision B collision-free head pitch "
+                                f"range {h2_safe[0]:g}..{h2_safe[1]:g} deg; the brain clamps it until revision C "
+                                f"(open spec proposal Q19)")
+        if safety is not None and spine_owned is None:
+            envelope_errors(label, f"frame {i}", pose, safety, codec, errors)
         prev_t = t
+    if spine_owned is not None and frames:
+        off = {j: (pose[j], v) for j, v in spine_owned.items() if abs(pose[j] - v) > 0.5}
+        if off:
+            errors.append(f"{label}: ends at " + ", ".join(f"{j}={a:g}" for j, (a, _) in off.items())
+                          + " deg but its pose_ref is the spine-owned pose " + ", ".join(
+                              f"{j}={b:g}" for j, (_, b) in off.items()) + " deg that the spine actually runs")
     if frames and duration is not None and frames[-1].get("t_ms", 0) > duration:
         errors.append(f"{label}: last frame at {frames[-1]['t_ms']} ms is after duration_ms {duration}")
     if loop and frames:                     # wrap: from the end pose to the first frame's targets
         first = frames[0]
+        wrapped = dict(pose)
         for j, v in (first.get("joints") or {}).items():
             if j in pose:
                 segs.append(("wrap", j, pose[j], v, first["t_ms"]))
+                wrapped[j] = v
+        if safety is not None and spine_owned is None:
+            envelope_errors(label, "loop wrap", wrapped, safety, codec, errors)
     for i, j, a, b, dt in segs:
         if j not in joints:
             continue
@@ -116,6 +185,8 @@ def validate(path: Path, quiet=False) -> int:
     tools = {t["name"]: t for t in spec["body_tools"]}
     express_names = re.findall(r"[a-z]+", tools["express"]["args"]["name"])
     joints, rest, patterns = load_limits()
+    env = {"safety": json.loads((PROTO / "limits.json").read_text())["safety"], "codec": _codec(),
+           "h2_safe": head_pitch_rev_b()}
     doc = json.loads(path.read_text())
     errors, warnings = [], []
     stats = {"segments": 0, "max_fraction": 0.0, "frames": 0}
@@ -166,10 +237,11 @@ def validate(path: Path, quiet=False) -> int:
         stats["frames"] += len(frames)
         dur = s.get("duration_ms")
         check_frames(label, frames, dur, joints, rest, loop=bool(s.get("loop")),
-                     quiet_listen=bool(s.get("while_person_speaking")), errors=errors, warnings=warnings, stats=stats)
+                     quiet_listen=bool(s.get("while_person_speaking")), errors=errors, warnings=warnings, stats=stats,
+                     spine_owned=spine_pose(s, env["safety"]), **env)
         for vname, v in (s.get("variants") or {}).items():
             check_frames(f"{label} variant {vname}", v.get("frames", []), dur, joints, rest,
-                         errors=errors, warnings=warnings, stats=stats)
+                         errors=errors, warnings=warnings, stats=stats, **env)
         if sid in played_by_express and not s.get("loop") and isinstance(dur, (int, float)) and dur > EXPRESS_MAX_MS:
             errors.append(f"{label}: played by express but lasts {dur} ms (> {EXPRESS_MAX_MS})")
         if isinstance(dur, (int, float)) and not s.get("loop") and dur > CLIP_MAX_MS:
@@ -184,7 +256,7 @@ def validate(path: Path, quiet=False) -> int:
     for gname, g in gestures.items():
         label = f"gesture {gname}"
         check_frames(label, g.get("frames", []), g.get("duration_ms"), joints, rest,
-                     errors=errors, warnings=warnings, stats=stats)
+                     errors=errors, warnings=warnings, stats=stats, **env)
         stats["frames"] += len(g.get("frames", []))
         if g.get("duration_ms", 0) > EXPRESS_MAX_MS:
             errors.append(f"{label}: lasts more than {EXPRESS_MAX_MS} ms")

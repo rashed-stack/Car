@@ -39,11 +39,15 @@ model broke the second rule in 2 of the 5 runs of ar-03 (r2, r5; r4a used both f
 A7. **Shipped skills.** spec `brain.skills` says six ship (morning brief, focus keeper, agent
 concierge, home control, house messenger, wind-down). This package ships those six plus six more
 the brief asked for (low-battery-pad, show-and-tell, guest-welcome, quiet-hours, read-message,
-teach-a-place).
+teach-a-place). **Updated 2026-12-04 (review I-8):** only the spec's six are in `skills/`, which the
+application loads; the other six wait in `skills_pending/`, not loaded, until the founder decides.
+`check_skills.py` fails if `skills/` differs from the spec's "Six ship with it" list.
 
 A8. **Tuck pose angles are provisional.** `expressions.json` "Full privacy" uses
-`limits.json poses.tuck_cdeg` (N1 -48, N2 -43, H1 148), which the protocol builder marks as a
-placeholder to confirm on the neck rig.
+`limits.json poses.tuck_cdeg`, which the protocol builder marks as a placeholder to confirm on the neck
+rig. **Updated 2026-12-04 (review I-9):** the frames said N1 -48, N2 -43, H2 0, but the revision B tuck the
+spine runs is N1 -40, N2 -20, H1 148, H2 -20 (`safety.pose_tuck_cdeg`). The frames now end at that pose,
+and the validator fails a spine-owned state whose last frame differs from its `pose_ref`.
 
 A9. **Motor figures.** Research note 06 lists the wheel motor at 0.25 N-m rated, 0.85 N-m
 locked-rotor, about 260 g; spec.json says 0.2 N-m, 250 g. Neither is used in this package (no
@@ -99,3 +103,20 @@ one reconnect. The harness waits for the link before applying the scenario's sta
 of link failures during turns was 0 in all 39 model scenarios. On the robot the controller is
 separate hardware, but if the SDK client shares an event loop with `Body`'s heartbeat, the same stall
 would make the spine stop the wheels. Suggest keeping the SDK client out of bodyd's event loop.
+
+## C. Review fixes of 2026-12-04 (review/mind findings I-3, I-8, I-9, I-13, S21)
+
+Open spec proposals this package depends on (review/mind/SPEC_CHANGES_PROPOSED.md), each warned by name:
+
+- **Q19** (expressions beyond the revision B head pitch range): `working` holds H2 at -25 and -28 deg in 12
+  frames; the revision B head is collision-free only from -20 to +22.5 deg. `validate_expressions.py` prints
+  a warning naming Q19 for each such frame; the character is unchanged until revision C.
+- **Q20** (the spec's privacy sentence): "Audio is deleted after transcription; camera frames are dropped
+  from history after each turn" is true of the robot's own copy only. `PRIVACY.md` lists every data flow.
+- **Q13** (retention days, from the brain fixes) is quoted in `PRIVACY.md`.
+
+C1. **Read-only connectors were refused in the evaluation.** Since the brain's per-connector table
+(review B06), a tool with no entry is asked aloud; the evaluation's simulated owner said no unless the last
+turn was a yes, so calendar, mail and job reads were refused (seen in fix1 skill-01 and skill-03). The
+evaluation now lays `evals/owner_connectors.json` (read-only tools allow) over the policy, as an owner's
+table would. Sending and buying still ask or are refused.

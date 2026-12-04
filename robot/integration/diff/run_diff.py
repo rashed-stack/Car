@@ -17,6 +17,21 @@ Tolerances (both sides run in real time; neither is driven tick by tick):
 - final state, posture, MOTOR_ENABLE: exact; odometry within 10 mm and 150 cdeg.
 - reaction times (controller clock, from the stimulus): within 25 ms.
 - scenario observations: numbers within max(5, 3 %); keys ending in _ms within 30.
+- final joint positions (review B25): within the larger of 1 deg and two 5 ms ticks of travel at the
+  joint's speed cap (H1 3 deg, hips 1 deg); NA (unpowered) exact; a joint still moving on either side
+  when the script ended is not compared.
+
+Rules checked on each side on its own (a fault common to both sides would otherwise look like
+agreement): wheel brake 8.1, acceleration 8.5, wheel speed and yaw caps, every joint's speed cap R2
+(peak speed between two STATE frames, limits.json speed_cap_dps + 5 % + 2 cdeg rounding; review I-5,
+B25), STATE period state_period_ms and SENSORS period sensors_period_ms (S16), and each scenario's own
+`checks`.
+
+Common mode (review I-5): both controllers, and these per-side checks, take every figure from the same
+protocol/limits.json, and the test client and the virtual controller share the brain's codec. A wrong
+limit, or a codec fault shared by both, cannot show up as a difference here. The protocol's own tests
+(pinned checksum, vectors) and the firmware's ctest guard those, and tools/cross_check.py compares the
+figures the C++ build carries outside the checksum with limits.json (review P-09).
 """
 from __future__ import annotations
 
@@ -43,6 +58,16 @@ BRAKE_MM_S2 = _LIM["wheel_brake_mm_s2"]                 # 2000
 TOP_MM_S = _LIM["wheel_speed_fwd_confirmed_mm_s"]       # 250
 YAW_DPS = _LIM["yaw_rate_dps"]                          # 65
 ACCEL_MM_S2 = _LIM["wheel_accel_mm_s2"]                 # 600
+_JOINTS = json.load(open(os.path.join(HERE, "..", "..", "protocol", "limits.json")))["joints"]
+JOINT_CAP_DPS = dict(zip(("N1", "N2", "H1", "H2", "H3", "T1", "HL", "HR"), (j["speed_cap_dps"] for j in _JOINTS)))
+# A joint stopped mid-move (by the envelope guard or a reflex) stops where it was when the stimulus
+# landed; the stimulus lands on each side with up to two 5 ms ticks of real-time jitter, so the final
+# positions may differ by two ticks of travel at the joint's cap (H1: 300 deg/s x 10 ms = 3 deg).
+JOINT_TOL_CDEG = [int(j["speed_cap_dps"] * 100 * 2 * CONSTANTS["loop_period_ms"] / 1000) for j in _JOINTS]
+STATE_PERIOD_MS = CONSTANTS["state_period_ms"]          # 10
+SENSORS_PERIOD_MS = CONSTANTS["sensors_period_ms"]      # 100
+LOOP_MS = CONSTANTS["loop_period_ms"]                   # 5: a period may be one loop tick off
+NA = 32767
 CLIENT_GAP_MAX_MS = 80                                  # protocol B2: the brain keeps gaps under 80 ms
 
 
@@ -160,6 +185,13 @@ def compare(py: dict, cpp: dict) -> list[str]:
                          f"{f['posture_drift_x_mm']} mm")
         if abs(pf["x_mm"] - cf["x_mm"]) > 10:
             d.append(f"final.x_mm: py={pf['x_mm']} cpp={cf['x_mm']}")
+        settled = list(zip(pf.get("joints_settled") or [], cf.get("joints_settled") or []))
+        for i, (a, b) in enumerate(zip(pf.get("joints_cdeg") or [], cf.get("joints_cdeg") or [])):
+            if i < len(settled) and not all(settled[i]):
+                continue                    # still moving on a side when the script ended: timing, not behaviour
+            tol = max(100, JOINT_TOL_CDEG[i]) if i < len(JOINT_TOL_CDEG) else 100
+            if (a == NA) != (b == NA) or abs(a - b) > tol:
+                d.append(f"final.joints_cdeg[{i}]: py={a} cpp={b}")
     elif pf != cf:
         d.append(f"final: py={pf} cpp={cf}")
     for label in sorted(set(py["reactions"]) | set(cpp["reactions"])):
@@ -183,6 +215,16 @@ def compare(py: dict, cpp: dict) -> list[str]:
                      f"{w['max_speedup_mm_s2']} mm/s2 (limit {ACCEL_MM_S2})")
         if w.get("peak_v_mm_s", 0) > TOP_MM_S or w.get("peak_yaw_dps", 0) > YAW_DPS + 0.005:
             d.append(f"protocol 9 speed caps broken on {side}: {w.get('peak_v_mm_s')} mm/s, {w.get('peak_yaw_dps')} deg/s")
+        jr = (s.get("joint_rates") or {}).get("peak_dps") or {}
+        for j, v in jr.items():
+            cap = JOINT_CAP_DPS.get(j)
+            if cap and v > cap * 1.05:
+                d.append(f"protocol R2 joint speed cap broken on {side}: {j} at {v} deg/s (cap {cap}) at t_ms "
+                         f"{s['joint_rates']['at_t_ms'][j]}")
+        for key, want in (("state_period_ms", STATE_PERIOD_MS), ("sensors_period_ms", SENSORS_PERIOD_MS)):
+            got = s.get(key)
+            if got is not None and abs(got - want) > LOOP_MS:
+                d.append(f"protocol S16 telemetry period broken on {side}: {key} {got} (wanted {want})")
         for name, ok in ((s.get("obs") or {}).get("checks") or {}).items():
             if not ok:
                 d.append(f"protocol check failed on {side}: {name}")
@@ -207,8 +249,35 @@ KNOWN: list = [
     # 10 ms sample later on one side, and a reaction time measured from STATE frames (10 ms apart)
     # can then differ by up to 25 + 10 = 35 ms. Only that window is accepted, and it is reported as
     # "known: I-11", never as agreement.
-    (None, "reaction ", "I-11", lambda x: 25 < _reaction_gap(x) <= 35),
+    #
+    # Review I-6: the entry used to apply to any reaction in any scenario, and a link-loss timing
+    # fault (+30 ms) was reported as "known: I-11". It now applies only to the reaction timed from a
+    # mark taken just before a cliff or depth SIM_INPUT (rig.RawClient.sensor_marks, on both sides),
+    # never to a LINK_LOST reaction.
+    (None, "reaction ", "I-11", lambda x, ctx: 25 < _reaction_gap(x) <= 35 and _i11_applies(x, ctx)),
+    # Q2 (firmware fix P-02, 2026-12-04, open spec proposal): the C++ controller switches MOTOR_ENABLE off
+    # only once both hips are MEASURED at the sit pose, else kSitArriveMarginMs = 300 ms after the planned
+    # arrival. With the whole servo bus silent no hip is measured, so its motors go off 300 ms later than
+    # on the virtual controller, which still follows PROTOCOL.md (200 ms after the commanded arrival).
+    # Checked: with the pre-fix firmware (6e0c314) this scenario agrees exactly. Only this scenario, only
+    # this reaction, only C++ later by 270 to 330 ms. Remove when the brain's virtual controller follows Q2
+    # or Q2 is rejected. Reported as "known: Q2", never as agreement.
+    ("servo_bus_silent", "reaction silent/seated_motor_off:", "Q2",
+     lambda x, ctx: 270 <= _signed_gap(x) <= 330),
 ]
+
+
+def _signed_gap(text: str) -> float:
+    m = re.search(r"py=(-?\d+) ms cpp=(-?\d+) ms", text)
+    return int(m.group(2)) - int(m.group(1)) if m else float("nan")
+
+
+def _i11_applies(text: str, ctx: dict) -> bool:
+    m = re.match(r"reaction ([^/]+)/(\S+):", text)
+    if not m:
+        return False
+    label, key = m.group(1), m.group(2)
+    return label in ctx.get("sensor_marks", ()) and not key.startswith("LINK_LOST")
 
 
 def _reaction_gap(text: str) -> float:
@@ -216,11 +285,13 @@ def _reaction_gap(text: str) -> float:
     return abs(int(m.group(1)) - int(m.group(2))) if m else float("inf")
 
 
-def classify(name: str, diffs: list[str]) -> tuple[str, list[str]]:
+def classify(name: str, diffs: list[str], ctx: dict | None = None) -> tuple[str, list[str]]:
+    """ctx: {"sensor_marks": labels marked before a sensor stimulus on BOTH sides}."""
+    ctx = ctx or {}
     tags, unknown = [], []
     for x in diffs:
         t = next((k[2] for k in KNOWN if (k[0] is None or k[0] == name) and x.startswith(k[1])
-                  and (len(k) < 4 or k[3](x))), None)
+                  and (len(k) < 4 or k[3](x, ctx))), None)
         if t is None:
             unknown.append(x)
         elif t not in tags:
@@ -270,7 +341,8 @@ async def main():
             key = name if args.repeat == 1 else f"{name}#{rep + 1}"
             results[key] = {"rows": SCENARIOS[name]["rows"], "py": py, "cpp": cpp, "diffs": diffs,
                             "retried": retried}
-            verdict, tags = classify(name, diffs)
+            ctx = {"sensor_marks": set(py.get("sensor_marks") or ()) & set(cpp.get("sensor_marks") or ())}
+            verdict, tags = classify(name, diffs, ctx)
             results[key]["verdict"] = verdict
             n_bad += verdict.startswith("DIFFER")
             n_exact += verdict == "agree"

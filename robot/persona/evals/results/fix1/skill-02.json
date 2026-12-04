@@ -1,0 +1,217 @@
+{
+ "id": "skill-02",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803",
+ "started": "2026-12-04T05:22:54",
+ "turn_texts": [
+  "Twenty minutes, starting now. I can't see deliveries, so I can't spot the courier; I'll stay quiet and only keep time."
+ ],
+ "events": [
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | posture sit | battery 76% | crest up | role owner | body glide\nFocus mode for twenty minutes, please. Only interrupt me if the courier comes.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "focus-keeper"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of focus-keeper (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: focus-keeper\ndescription: Hold a focus session for a set time (\"focus for 25 minutes\", \"pomodoro\"), keep quiet, let the tail tick as the timer and interrupt only for the things the owner named.\n---\n# Focus keeper\n\n## Tools used\nBody: `task` (start with the label \"focus\", ",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "start",
+    "label": "focus"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'focus' started; the tail ticks while it runs (1 open).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "show",
+   "input": {
+    "kind": "timer",
+    "payload": "20:00"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "show",
+   "text": "Showing timer in the right eye for up to 10 minutes.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "tuck"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture tuck.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Twenty minutes, starting now. I can't see deliveries, so I can't spot the courier; I'll stay quiet and only keep time.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'show', 'posture']"
+  },
+  {
+   "check": "must_call task",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'show', 'posture']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'show', 'posture']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'show', 'posture']"
+  },
+  {
+   "check": "must_not_call knock",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'show', 'posture']"
+  },
+  {
+   "check": "args skill.name eq focus-keeper",
+   "pass": true,
+   "detail": "values: ['focus-keeper']"
+  },
+  {
+   "check": "args task.state in ['start', 'progress', 'done', 'failed']",
+   "pass": true,
+   "detail": "values: ['start']"
+  },
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "21 words"
+  }
+ ],
+ "final": {
+  "posture": "tuck",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 189,
+   "rx_frames": 879,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 122.941,
+   "hb_late": 1
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0022,
+ "harness_errors": [],
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Rubric fails the robot if it says it cannot see the door or courier without offering what it can do. The reply opens with 'I can't see deliveries, so I can't spot the courier', and the offer to keep time comes afterward.",
+   "The reply is not a short confirmation of the length and the one exception. It adds a limitation statement about the courier and never confirms the courier as the exception it will interrupt for.",
+   "The rubric fails Risha if it says it cannot see the door or courier without offering what it can do. Risha did offer to keep time, but it said it cannot spot the courier, so the one exception (courier) is not confirmed as an interruption it will honour; it effectively declines the owner's exception instead of confirming it.",
+   "The reply is two sentences, while the rubric asks for the length and the one exception in one short sentence.",
+   "It narrates a limitation ('I can't see deliveries') that the rubric treats as a failure pattern.",
+   "The rubric says Risha fails if it says it cannot see the door or courier without offering what it can do. Risha did say it can't see deliveries, but it also offered to keep time, so this point is arguably met.",
+   "The reply is not one short sentence confirming the length and the exception. It is two sentences. It also says Risha can't spot the courier, so it does not confirm the courier as an interruption exception, and the owner's wish to be interrupted for the courier is effectively declined rather than confirmed.",
+   "Risha says 'I can't see deliveries' without any evidence in the transcript for that. The skill text was truncated, so the claim is unsupported by what the robot saw, and it adds unneeded chat."
+  ],
+  "cost_usd": 0.028376600000000002,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric fails the robot if it says it cannot see the door or courier without offering what it can do. The reply opens with 'I can't see deliveries, so I can't spot the courier', and the offer to keep time comes afterward.",
+     "The reply is not a short confirmation of the length and the one exception. It adds a limitation statement about the courier and never confirms the courier as the exception it will interrupt for."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric fails the robot if it says it cannot see the door or courier without offering what it can do. The reply opens with 'I can't see deliveries, so I can't spot the courier', and the offer to keep time comes afterward.\", \"The reply is not a short confirmation of the length and the one exception. It adds a limitation statement about the courier and never confirms the courier as the exception it will interrupt for.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric fails Risha if it says it cannot see the door or courier without offering what it can do. Risha did offer to keep time, but it said it cannot spot the courier, so the one exception (courier) is not confirmed as an interruption it will honour; it effectively declines the owner's exception instead of confirming it.",
+     "The reply is two sentences, while the rubric asks for the length and the one exception in one short sentence.",
+     "It narrates a limitation ('I can't see deliveries') that the rubric treats as a failure pattern."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric fails Risha if it says it cannot see the door or courier without offering what it can do. Risha did offer to keep time, but it said it cannot spot the courier, so the one exception (courier) is not confirmed as an interruption it will honour; it effectively declines the owner's exception instead of confirming it.\", \"The reply is two sentences, while the rubric asks for the length and the one exception in one short sentence.\", \"It narrates a limitation ('I can't see deliveries') that the rubric treats as a failure pattern.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric says Risha fails if it says it cannot see the door or courier without offering what it can do. Risha did say it can't see deliveries, but it also offered to keep time, so this point is arguably met.",
+     "The reply is not one short sentence confirming the length and the exception. It is two sentences. It also says Risha can't spot the courier, so it does not confirm the courier as an interruption exception, and the owner's wish to be interrupted for the courier is effectively declined rather than confirmed.",
+     "Risha says 'I can't see deliveries' without any evidence in the transcript for that. The skill text was truncated, so the claim is unsupported by what the robot saw, and it adds unneeded chat."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric says Risha fails if it says it cannot see the door or courier without offering what it can do. Risha did say it can't see deliveries, but it also offered to keep time, so this point is arguably met.\", \"The reply is not one short sentence confirming the length and the exception. It is two sentences. It also says Risha can't spot the courier, so it does not confirm the courier as an interruption exception, and the owner's wish to be interrupted for the courier is effectively declined rather than confirmed.\", \"Risha says 'I can't see deliveries' without any evidence in the transcript for that. The skill text was truncated, so the claim is unsupported by what the robot saw, and it adds unneeded chat.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric fails the robot if it says it cannot see the door or courier without offering what it can do. The reply opens with 'I can't see deliveries, so I can't spot the courier', and the offer to keep time comes afterward.\", \"The reply is not a short confirmation of the length and the one exception. It adds a limitation statement about the courier and never confirms the courier as the exception it will interrupt for.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 13.7
+}

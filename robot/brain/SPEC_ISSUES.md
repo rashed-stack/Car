@@ -276,3 +276,31 @@ R-B7. **Knock needs a surface the brain can see.** CHANGES.md D2c: a surface at 
 R-B8. **Firmware deviations.** Points where the C++ does not follow PROTOCOL.md are in
    `FIRMWARE_FINDINGS.md` (F-1: a turn that replaces a turn the other way brakes faster than
    2000 mm/s2). The virtual controller follows PROTOCOL.md.
+
+## Review fixes (2026-12-04)
+
+Open spec proposals (review 2026-12-04). The package decides these for now and says so: each is logged
+by name at start (`risha_brain/open_proposals.py`; the application's `app_start` event lists them, and the
+owner-mode server prints them to stderr). The full text is in `review/mind/SPEC_CHANGES_PROPOSED.md`.
+
+- **Q13** How long the journal (365 days), forgotten notes (30 days) and the audit log (90 days) are kept.
+- **Q14** Whether slow pace follows a lower cap during a move (R-B2 below; unchanged, 125 mm/s stays).
+- **Q15** The developer switch runs Bash, Write and Edit as the user holding the API key. Each call is now
+  asked aloud and calls that name the key are refused; a separate user or a gateway token is still needed.
+- **Q16** The knock pose and the revision B head (R-C1 below).
+- **Q17** The per-connector table: unknown outside tools are asked; where the owner edits the table.
+- **Q18** Owner mode needs `bodyd` on the robot, and a way for the owner to enable the camera remotely.
+- **Q19, Q20** (persona fixes): expressions beyond the revision B head pitch range, and the spec's privacy
+  sentence. Owned and warned by the persona package; the `see` tool's text now follows the mode (owner mode
+  keeps photos in the Claude Code history; S21).
+
+R-C1. **The knock pose leaves the revision B head pitch range.** The body review found H2 safe only from
+   -20 to +22.5 deg on the revision B head (revision C fixes the part; not re-reported). Every head move the
+   brain makes is now kept inside that range (`tool_defaults.json` `head_pitch_rev_b`, `Body.move_joints`,
+   clip checks, look, express). The spec knock pose holds H2 at 32 deg and the spine runs it, so the brain
+   cannot keep it inside; it logs a warning naming Q16 on every knock. `persona/expressions.json` (not this
+   package) still has working-face frames at H2 -25 and -28. The brain does not play them: it reads that
+   file only for the expression names in the prompt and plays its own `data/expressions.json` (now -18 and -20).
+   If the persona frames are ever played, `Body.move_joints` clamps H2 to -20.
+
+R-B2 (update). Review B24 asked for this again; it is now proposal Q14. Nothing changed in the code.
