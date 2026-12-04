@@ -23,3 +23,9 @@ copy of /home/user/Car/robot taken 2026-12-04 07:10 UTC, for old-code proofs).
   link fell during bring-up). Note: a thread version was tried first and still showed 146-228 ms gaps; dropped.
   4 new tests, all 4 fail on old code. 10-minute stress run (new) and 5-minute run (old) started 07:43 UTC.
   The shared computer's load average is 8 to 36 (other teams), far above the asked 2 to 4; reported as measured.
+- (found at 13:00 UTC after a restart of the shared computer; not written by the earlier session) finished before the
+  restart: stress runs hb/new_600.log, new_600_pi.log, old_300.log, new/old_freeze.log (load average 31-46, far over
+  the asked 2-4); brain tests 680 passed (brain_after.log); run_all after (run_all_after.log, 08:35) FAILED several
+  steps under the high load; diff rerun (work-after/diff2.txt) 71 of 73 agree, 1 known I-11, 1 DIFFER b_turn_rate_cap.
+- 13:05 UTC: computer now idle (load 0.0, 4 cores). Re-running diff and stress runs at the asked load.
+  Still open: I-11 known entry (needed for 0 known), step e, final runs, landing, FIXES-leftovers-brain.md.
