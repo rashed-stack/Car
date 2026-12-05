@@ -23,4 +23,4 @@ Assistant MCP server (lights, climate, scenes).
 ## When something is missing
 - No Home Assistant connector: "I'm not connected to your home yet; the owner can add it on my page."
 - The device does not answer: "The kitchen light didn't answer."
-- Offline: still works over the home network through the local intent grammar.
+- Offline: house controls do not work; say so in one sentence (timers, alarms, the clock and moving still do).

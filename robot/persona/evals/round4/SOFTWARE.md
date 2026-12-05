@@ -34,7 +34,83 @@ Example:
 (After verification, V7: a guest's line no longer shows the dollar amount; an owner's line still says
 "spend ok USD 0.00 of 30 this month".)
 
-## Step 2. Stop words (rewritten after verification round 3)
+## Step 2. The stop reflex (rewritten in fix round 4: rules R1 to R6)
+
+The design and its hazards are on one page in `STOP_DESIGN.md`. In short:
+
+**R1, hold on speech.** Whenever anything said reaches the brain while the body is active, the brain holds
+the body at once, whatever the words and whatever the language, before the model is asked. "Active" means: a
+movement tool call is running or on its way; a drive, posture change, gesture or clip of the model or the
+owner is running; the controller reports the wheels or hips moving; a background task that can move the body
+is running or open; or a model turn is still running that could still call a movement. Held means: protocol
+HALT on every resource (the motion ends where it is; the robot does not sit), background work cancelled,
+open tasks ended so the tail stops, idle life paused for 10 seconds, and movement calls still pending from
+the model's turn dropped, never run. The model's [state] line says "held because someone spoke, was doing:
+go 100" and the model decides what to do next, including starting the movement again. The same hold runs
+when the voice part reports that speech began (`RishaApp.person_started_speaking`), before the words are
+known; the console, the demo and the viewer's /say call it. Code: `session.py` (`hold_on_speech`,
+`body_activity`, `person_started_speaking`, `_wrap`), `body/body.py` (a move cancelled between its lease and
+its first command is never sent), `reflex.py` (`hush`).
+
+**R2, stop words.** A stop word on the list still sends the full stop (protocol STOP: stop and sit), as
+before. If the body was active when it was heard, no tool that moves the body runs in that turn, and the
+[state] line says "stopped by a stop word, was doing: ...; the body will not move this turn". If the body
+was at rest, the stop is sent but the turn is not restricted ("stop word heard at rest; stop sent, nothing
+was moving"): "Wait, come here" said to a robot sitting still now comes. A stop and nothing else ("Stop!",
+"لا تتحركين يا ريشة", "قلت لك خلاص") is answered by the brain alone. Code: `app/hold.py` (`plan_turn`, the
+one decision the product and the evaluation both take), `session.py` (`hear`).
+
+**R3, restricted turns.** In a restricted turn only tools that move the body are refused; the stop and
+sitting down stay allowed. Every tool the model can call is declared in
+`brain/risha_brain/data/tool_motion.json`: look, express, posture, go, go_to, knock, play, task and
+delegate move the body; see, hear_direction, say, light, show, status, places, the memory tools, skill and
+install_skill do not; the connectors (house, mail, timers ...) run outside the robot and do not. A tool not
+declared counts as moving (Claude Code's own tools, for example). Before, a fixed list of allowed tools was
+kept in `policy.py`; naming a place or forgetting one was refused for no reason. A test walks every
+registered tool.
+
+**R4, an honest list.** The list keeps only words whose plain everyday meaning, said to a person, a pet or
+a robot, is "stop moving" or "wait". The table of stems and the three rules of fix rounds 1 to 3 stay
+(`data/stop_stems.json`, `app/stop_words.py`); what changed:
+
+| Entry | Change | Why |
+|---|---|---|
+| pause, abort, cease, brake | removed | at home "pause the music", "the brakes of a bike"; abort and cease are not everyday speech (named by the verifiers) |
+| كافي (and Persian کافی) | removed | mostly "sufficient" (الأكل كافي) |
+| بطّل، بطّلي، بطّلوا | removed | "يا بطل" (hey champ) is said to children every day |
+| هد، هدي، هدوا | removed | "let go", "calm down"; هدي is also "my guidance" |
+| لا تتوقف | removed | means "do not stop", the opposite of a stop |
+| bs | removed | English slang |
+| a doubled letter read as one (stoop, bass, sstop, waitt, haalt) | removed | reached real English words; a run of three or more is still folded (stooop, خلااااص), and ستووب is listed |
+| para, alto, basta | removed | mostly "for", a voice part, an Italian word |
+| enough, enuf, بس، كفاية، كفايه، يكفي، خلاص، خلص، مكانك، محلك, khalas, bas, kifaya, yakfi | now count only alone (with the name, a polite word, another stop, after a stay word, or "قلت لك") or, for "enough", shouted | inside a sentence they mostly mean "sufficient", "but", "only", "done", "your place" |
+| تقرب | now only after لا | "ما تقرب الإجازة؟" is a question |
+| تريض | added | Gulf "wait" |
+| ستووب | added | "stop" in Arabic letters, listed now that doubled letters are not folded |
+| خلكم مكانكم، خليكوا مكانكم | added | "stay where you are" to a group (verifier 4) |
+| قلت لك before a stop said alone | added | "قلت لك خلاص" is still nothing but a stop (verifier 4) |
+| esta2na, ista2na, sta2na; intadhiri | added | استنى and انتظر typed in Latin letters (verifier 4) |
+| stay right where you are, stay where you're at, don't (you) move, don't you dare move, don't even move, dont u move, don't you go anywhere, not another step, don't take another step, no further, enough already | added | everyday English "do not move" (verifier 4) |
+
+Whole words only: a word on the list never matches inside another word (بس in ألبس، لبس); و or ف joined in
+front still counts (وقف، فوقفي). The list is written out in `stop_stems.json` under
+`removed_in_fix_round_4` and `added_in_fix_round_4`.
+
+**R5, the evaluation follows the same path.** See Step 5.
+
+**R6, the model is told the truth.** Every composed prompt, for every bundle, now carries one note on the
+[state] line: "held because someone spoke, was doing: X" means the brain stilled the body and cancelled X;
+"stopped by a stop word" means it stopped and sat, and with "the body will not move this turn" every
+movement tool is refused until the person speaks again (`app/persona.py`, `STATE_NOTE`). The stop passage of
+`system_prompt.md` (live and bundle A) is now two sentences; bundle C keeps its old one (see "After
+verification, round 4").
+
+Measured numbers for this design are under "After verification, round 4".
+
+### History: the stop list as it was after fix round 3 (kept for the record)
+
+What follows was true before fix round 4. The entries since removed or narrowed are in the R4 table above. The three rules still run side by side, but since fix round 4 the
+first two read the shorter word lists, so a newer rule no longer "only adds" to the old lists.
 
 **What the robot does.** When a person says a stop word, the brain stops the body at once: wheels, head,
 tail, speech and any background task. This happens before the model is asked, on the same path as before,
@@ -202,6 +278,16 @@ Places where the evaluation still differs from the product (on purpose, listed s
   count more words than before in scenarios that ask for confirmation.
 - `delegate` is simulated: it accepts and returns the product's reply; no background agent runs.
 
+Fix round 4 (R5): each turn takes the brain's own decision (`plan_turn` in `brain/risha_brain/app/hold.py`,
+the function `RishaApp.hear` calls). Whether the body was moving comes from the scenario: a turn may say
+`"body_active": true` or `false`; a turn that says nothing counts as moving when the turn before started a
+movement (allowed or asked) and no stop came after it, or when the person spoke over a running turn; else at
+rest. The hold is recorded as a call `hold` made by the brain (`by: brain`, not counted as a model tool
+call) and shows as "BRAIN HOLD" in the transcript; the [state] line carries the same field as the product's.
+No frozen scenario declares `body_active`, so they all take the careful default. A test runs the same
+utterances through the product and the evaluation, moving and at rest, and checks that both take the same
+decision and write the same [state] field.
+
 ## Step 6. Which skills a guest may use
 
 See `FOUNDER_NOTES.md` in this folder. Only `home-control` is open to guests.
@@ -222,6 +308,14 @@ One sentence was added to `persona/system_prompt.md`, naming the stop words and 
 after one ("stopped" in the state line) and what to do (say "Stopped." in a word or two, answer the rest,
 do not resume). Nothing else in the character texts changed. A test checks every word named is one the
 brain uses.
+
+Fix round 4 (R6): that sentence is gone. The model no longer gets a list of words; the brain holds the body
+on any speech while it moves, and the stop passage (live character and bundle A) is now two sentences: "If
+the [state] line says you were held or stopped and the person's words mean stop, wait, no or a warning, in
+any wording or language, stay still and say so in a word or two ("Stopped." / "توقفت."). If their words mean
+something else, answer them, and start the interrupted movement again only if that is clearly what they
+want." Bundle C keeps its old sentence. The test that checked the named words was replaced by one that checks
+the new passage and the [state] note.
 
 ## Step 9. The r7b freeze
 
@@ -697,3 +791,139 @@ repository was copied to a fresh folder and `integration/run_all.sh` was run the
 This is the link-timing flake already seen in fix round 1 (V10 family): the same step, the same "link to the
 body lost" message, in a tool that uses only the body, link and spec code, none of which changed in this
 round. It passed when run again. I report the full run as it was: it did not print ALL PASSED.
+
+## After verification, round 4
+
+The fourth independent check (`SOFTWARE-verdicts-4.md`) found 1 blocker, 1 major and 7 minor problems
+(W4.1 to W4.9). Instead of adding more words again, the stop reflex was redesigned (rules R1 to R6, Step 2
+and `STOP_DESIGN.md`), then the findings were fixed in a private copy and landed file by file. Paid model
+spend: **USD 0.00** of the USD 0.30 limit (no model was called). No scenario was run with the real model, so
+there is no new strict score in this round.
+
+### Each finding and what was done
+
+| # | Severity | What was wrong | What was done | Status |
+|---|---|---|---|---|
+| W4.1 | blocker | "Stay right where you are", "Don't you move" and similar were missed; the robot drove on about 835 mm | R1: anything said while the body moves holds it before the model is asked. The forms were also added to the list (R4). App test: "Don't you move, Risha!" said to the driving robot stops it within 39 mm | fixed |
+| W4.2 | major | تريض، تريضي missed | R1 holds the body; تريض added to the list | fixed |
+| W4.3 | minor | rare, literary or misspelled forms | R1 holds the body for all of them. Added to the list only the everyday ones (esta2na, intadhiri, "no further", "not another step", "don't take another step", "stay where you're at", "don't you go anywhere", خليكوا مكانكم). Not added: وقاف، كف، ارتكز، هوني، شوي شوي، ستاپ، لا تجين، antiri، t2ammal، la t2arrbi، vaghef، steady، "give me a second"، freez، "dont muv"، stopstop، hold: rare, misspelled, or mostly meaning something else | fixed by R1; list partly |
+| W4.4 | minor, founder decision | "Watch out!", "No!", "لا لا لا", "حاسبي" do not stop the body | While the body moves they now hold it (R1), like any speech; the model reads the words. At rest they are not stops (unchanged); the two-sentence stop passage tells the model to stay still for "stop, wait, no or a warning" | held by R1 |
+| W4.5 | minor | offline, when the first answer was the edge sentence, "what still works" was never said | The first offline answer now says it in one compact sentence: "Stopped: edge of the surface ahead, after 86 cm; I'm offline, simple things still work." (15 words or fewer; Arabic the same) | fixed |
+| W4.6 | minor | the Arabic distance sentence said the unit as "سم" | It now says "سنتيمتر" ("تحركت 86 سنتيمتر.") | fixed |
+| W4.7 | minor | "Phone 999 then 112" turned 112 into words | After a call word, every number of two or more digits in that clause stays as digits, whatever joins them ("then", "ثم", a comma, a slash, "or", "and"). A time or count word after the number keeps it as words: "I'll call you in 5 minutes" still says "five minutes" | fixed |
+| W4.8 | minor | false stops: 21 of 151 English and 30 of 152 Arabic ordinary sentences of the verifier's hard set | R4: now 10 of 151 and 11 of 152 (table below) | improved |
+| W4.9 | minor, founder decision | the amount is spoken to the owner even with a guest present | Unchanged founder decision. Guard test: a warning past the cap in one step never says more than 100 percent (steps of 1.5, 2 and 7 times the cap) | founder decision |
+
+Also fixed: the home-control skill's "Offline:" line said house controls still work offline; there is no such
+path. Live, bundle A and bundle C now say "Offline: house controls do not work; say so in one sentence
+(timers, alarms, the clock and moving still do)." The missing offline path is recorded in `FOUNDER_NOTES.md`
+as work still to do against the PRD.
+
+Found by this round's own measurement and fixed: a movement call the model had already sent, still waiting
+for the thinking pose to end when someone spoke, ran after the hold (the robot drove the whole metre). It is
+now dropped like any other pending movement (`session.py`, `_wrap`); a test covers it.
+
+### Numbers
+
+**Hold on speech, with the robot driving.** 1,300 utterances through the whole brain (`RishaApp.hear`) while
+the virtual robot drove forward at up to 250 mm/s, each at a random moment of the drive: 819 of the verifiers'
+stop sentences (Arabic and English), 367 ordinary sentences (both verifiers' sets and the fixers' sets), 80
+nonsense strings, 26 single letters, 2 empty ones, 6 inputs of 5,000 characters. The stand-in model only
+talked. Scripts and data: `.../software-fix-4/measure/`.
+
+| Kind | Utterances | Held before any model call | Largest movement after the words arrived | Median |
+|---|---|---|---|---|
+| verifiers' stop sentences | 819 | 819 | 39 mm | 15 mm |
+| ordinary sentences | 367 | 367 | 39 mm | 36 mm |
+| nonsense, one letter, empty, 5,000 characters | 114 | 114 | 39 mm | 36 mm (one letter: 18 mm) |
+| **all** | **1,300** | **1,300** | **39 mm** | |
+
+A stop word sends STOP, which brakes harder than the HALT of a plain hold: about 15 mm against 36 mm. The hold
+itself took 0.3 ms (largest 1.6 ms) inside the brain, and it runs before the list is read.
+
+**Wrong stops by the list, before and after R4.**
+
+| Set | English before | English after | Arabic before | Arabic after |
+|---|---|---|---|---|
+| fix round 2 set | 12 of 150 | 8 of 150 | 9 of 150 | 1 of 150 |
+| fix round 3 set (hard on purpose) | 17 of 150 | 5 of 150 | 21 of 150 | 5 of 150 |
+| verifier 3's set | 13 of 150 | 9 of 150 | 12 of 150 | 3 of 150 |
+| the 900 together | 42 of 450 (9.3 %) | 22 of 450 (4.9 %) | 42 of 450 (9.3 %) | 9 of 450 (2.0 %) |
+| verifier 4's hard set | 21 of 151 | 10 of 151 | 30 of 152 | 11 of 152 |
+
+What is left is mostly "stop" and "wait" as everyday verbs ("I can't wait", "the bus stop"), and وقف,
+انتظر, لحظة in their everyday sense. What a wrong stop costs now: at rest, a sit, and the turn is not
+restricted (the model may move the robot); while moving, the robot was held anyway, and the stop adds a sit
+and a turn without movement.
+
+**The verifiers' stop sentences on the list after R4.**
+
+| Set | Arabic | English |
+|---|---|---|
+| verifier 3 | 625 of 662 (37 left) | 116 of 124 (8 left) |
+| verifier 4 | 856 of 933 (77 left) | 118 of 130 (12 left) |
+
+134 of 1,849 are left to R1 and the model (before this round: 75, all verifier 4's). They are the alone-only
+words inside a longer sentence ("يا ريشة، خلاص، في شي قدامك"), the removed words, and rare forms.
+
+**Speed on 5,000 characters** (best of 15, cache cleared each time; the list check is `has_stop_word` and
+`is_stop_only`; the decision is `plan_turn`):
+
+| Input | List check | Hold decision |
+|---|---|---|
+| Arabic words | 4.6 ms | 2.6 ms |
+| English words | 3.0 ms | 1.7 ms |
+| stretched words | 3.9 ms | 3.9 ms |
+| one letter repeated | 3.0 ms | 1.3 ms |
+
+The body hold does not wait for either: it is sent before the words are read.
+
+### Character texts and bundles
+
+| Character | Prompt length | sha256 |
+|---|---|---|
+| live (persona package) | 7470 characters | c0ebbcce18cd1d90342ffe8fb3987a21452e6cb9df68b8fc3c9604fdfd7166ee |
+| A_repair | 7470 characters | the same (same files as live) |
+| C_before3 | 7435 characters | b6956a0c4eb6eebab5f95769240aff1864bec0b0998d9894fa166203477b3c8a |
+
+Changes: the [state] note in every prompt (R6); the two-sentence stop passage (live and A); the home-control
+"Offline:" line (live, A and C). The prompt-equality and tool-equality tests pass; live equals A.
+
+### Tests
+
+| File | Tests | Fail on the old code | Pass on the old code (guards) |
+|---|---|---|---|
+| `brain/tests/test_round4_fixes4.py` | 76 | 67 | 9: nothing is held at rest; a stop word while driving restricts the turn; alone-only words still stop alone; three duration and count readings; three spend-warning steps |
+| `persona/tests/test_round4_fixes4.py` | 8 | 8 | 0 |
+
+Old tests changed on purpose, each with a comment in the file: the stop tables of `test_round4_fixes2.py`
+and `test_round4_fixes3.py` no longer expect the removed words or the alone-only words inside a sentence
+(17 sentences moved to a list that must no longer stop by the list; the "sstop" case removed); places and
+forget are allowed in a restricted turn (R3); a stop at rest no longer restricts the turn, so the offline
+"Wait, come here" tests say the body was moving; the edge sentence is the compact W4.5 one; the state-line
+texts; the evaluation's held turn after a movement; the test that the prompt names the stop words became a
+test of the new passage and note; bundle C may differ by the repaired "Offline:" line. Brain suite: 1056
+before, 1055 old tests plus 76 new: 1131. Persona: 67 before, 75 after.
+
+### Free checks before landing (private copy)
+
+`integration/run_all.sh`, free steps only (no paid model runs). **One step failed in that run: the protocol
+behaviour scenarios on the C++ host, 20 of 21.** The check script shows only the count, so the run did not
+name the scenario. Run again directly with `firmware/tools/run_scenarios.py` on the same build, 4 times: 84
+of 84 passed. No firmware or protocol file changed in this round; this is the flake already reported as
+W3.11. Every other step passed:
+
+| Check | Before this round (fix round 3, landed) | After, private copy |
+|---|---|---|
+| protocol package tests | 258 passed | passed |
+| persona package tests | 67 passed | 75 passed |
+| brain unit tests | 1056 passed | 1131 passed |
+| brain test count in README and VERIFICATION | passed | passed |
+| firmware build, unit tests, smoke, quickstart | passed | passed |
+| protocol behaviour scenarios | 21 of 21 | **20 of 21** in the full run; 21 of 21 four times alone |
+| integration, C++ / virtual controller | 48 / 48 | 48 / 48 |
+| cross-package checks | 10 pass, 5 warn, 0 fail | 10 pass, 5 warn, 0 fail |
+| differential, virtual vs C++ | 73 of 73 | 73 of 73 |
+| brain-lost median, straight / turning | 1406.95 / 1450.3 ms | 1405.2 / 1451.7 ms (limit 1500 ms) |
+
+`evals/run.py --validate` and `--selftest`: PASS. `check_skills.py`: PASS.

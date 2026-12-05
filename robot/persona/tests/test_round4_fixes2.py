@@ -22,7 +22,9 @@ pytest.importorskip("claude_agent_sdk")
 
 def test_n3_offline_after_a_stop_the_evaluation_refuses_the_move_like_the_product(monkeypatch, tmp_path):
     from risha_brain.reflex import NO_MODEL_TEXT
-    sc = scenario(["Wait, come here"], role="owner", offline="offline: no internet", voice=[30, 0.6])
+    # fix round 4 (R2, R5): the turn is restricted only when the body was moving; the scenario says it was
+    sc = scenario([{"text": "Wait, come here", "body_active": True}], role="owner", offline="offline: no internet",
+                  voice=[30, 0.6])
     r = play(monkeypatch, tmp_path, sc, [[("text", "Should not be said.")]])
     assert FakeSDK.instances[0].queries == []
     calls = [(e["tool"], e.get("by"), e.get("decision")) for e in r.rec.events if e["kind"] == "call"]

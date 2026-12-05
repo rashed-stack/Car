@@ -299,8 +299,11 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] centre of mass inboard of the wheel line, standing: stated 53.70, recomputed 53.72 mm
   [PASS] firmware brake deceleration at least 2 x below pitch-over: 2.97 x
   [PASS] brain-lost sit budget: tall to sit at the reflex rate: stated 958, recomputed 957.8 ms
-  [PASS] brain-lost sit budget: brake from the floor-confirmed cap: stated 90, recomputed 90.00 ms
-  [PASS] brain-lost sit (brake + tall-to-sit + motor-enable off) inside the deadline: 1248 ms of 1500 ms
+  [PASS] brain-lost sit budget: brake from the highest wheel speed at the lowest brake rate: stated 100, recomputed 100.0 ms
+  [PASS] brain-lost sit budget: level brake from the floor-confirmed cap (kept, not in the total): stated 90, recomputed 90.00 ms
+  [PASS] brain-lost sit budget: total_terms name the terms of total: ['brake_from_highest_wheel_speed', 'hips_tall_to_sit_at_45_deg_s', 'motor_enable_off_after_sit', 'tick_allowance']
+  [PASS] brain-lost sit budget: six ticks of the design-limit loop: stated 42, recomputed 42 ms
+  [PASS] brain-lost: detection + sit budget leaves at least 100 ms of the deadline: 100 + 1300 = 1400 ms of 1500 ms
   [PASS] slope stop-and-sit angle is above the day-one rating
   [PASS] slope stop-and-sit angle leaves a factor of 2 to the first simulated failure: first failure 14.0 deg, rule 7 deg
   [PASS] slope stop-and-sit angle is below the first simulated failure at the lowest friction tried (0.3): first failure 9.2 deg at friction 0.3, rule 7 deg (1.3 times)
@@ -484,7 +487,8 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] joint speed caps in the safety table match the joint table
   [PASS] torque caps in the safety table match the joint table
   [PASS] wheel speed caps in the safety table match the joint table
-  [PASS] look tool angles equal the head joint ranges: yaw -150..150, pitch -30..35
+  [PASS] look tool angles equal the envelope's H1 range and H2 band: yaw -148..148, pitch -28..29; envelope H1 [-148, 148], H2 [-28, 29]
+  [PASS] envelope inside the head joint ranges: H1 [-148, 148] in [-150, 150], H2 [-28, 29] in [-30, 35]
   [PASS] no body tool exposes joint angles, torque or raw motor commands (constraint 3): look, express, posture, go, go_to, knock, play, stop, see, hear_direction, say, light, show, task, status, places
   [PASS] brain-loss and command-expiry limits are in the spine
   [PASS] gate G0 text carries the motor bench requirements: Hub motor at 18 V meets 0.10 N-m continuous, 0.25 N-m for 2 s, 120 rpm, 35 dBA; the mule with a dummy mass crosses a 6 mm square edge and stops at desk edges; otherwise the fallback is declared
@@ -562,14 +566,46 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] document states first-unit budget under the parts table
   [PASS] at-a-glance parts row states the spec total and budget: | Prototype parts | USD 1,376.84 with spares and set-up tools; budget USD 1,580 for the first robot (most prices unverified) |
   [PASS] document states floor-confirmation loss speed and noise-test speed
+  [PASS] chest-speaker fallback line states the spec's audio.fallback (driver size): ay across the chest, the 36 mm driver (revision C) in 70 cc)
+  [PASS] document states audit-fix rules in the safety table (parked edge trip, desk rating, knock bench gate)
+  [PASS] document states centre of mass inboard of the wheel line (stranded, not dropped)
+  [PASS] document states brain-side rules in the document (brain-lost budget, loop rule, sit-done rule, head pitch band, knock forces)
   [PASS] product name carries neither 'Claude' nor 'Anthropic' (constraint 8)
   [PASS] brand line follows '{Name}, Powered by Claude'
   [PASS] brain has at least 4 GB (8 GB preferred) and a separate realtime controller (constraint 2)
 
+--- Brain-side rules (revision C: control, poses, security)
+  [PASS] heartbeat loss: periods x heartbeat period equals lost_ms: stated 100, recomputed 100.0 ms
+  [PASS] transmit blocked counts as link loss no later than the heartbeat loss: 100 ms, heartbeat loss 100 ms
+  [PASS] loop rule: the window sum in late_rule is late_window_ticks x the design-limit period: 20 x 7 = 140 ms
+  [PASS] loop periods: nominal <= estimated chip <= design limit: 5 <= 6.5 <= 7 ms
+  [PASS] cliff edge-to-brake time at the design-limit loop stays inside the 60 ms the edge margins were simulated with (arithmetic): 2 readings x 14 ms + 5 + 20 = 53 ms
+  [PASS] stale cliff reading: readings x sample period equals stale_after_ms: stated 20, recomputed 20 ms
+  [PASS] back-off only in the travel poses (wheels.travel_poses): {'seated': 0, 'standing': 20, 'tall': 0}
+  [PASS] back-off by pose never above backoff_max_mm: 20 mm, max 20
+  [PASS] parked edge trip moves the wheels only in the travel poses (one back-off rule, final merge D2)
+  [PASS] edge reflex action sits with the wheels held (audit A1 kept through the brain-side merge): Brake at 2 m/s2 (1.8 in slope mode), back off up to 20 mm (standing, inside the retrace allowance; backoff_rule), sit with the wheels held (posture.wheel_hold)
+  [PASS] hips wait for the wheels, then hold them (Q6 with audit A1)
+  [PASS] sit-done bounds: arrive margin < arrive margin + no-progress <= give-up: 300 < 800 <= 10000 ms
+  [PASS] the slowest hip the firmware tests use (5 deg/s) reaches sit from tall inside sit_give_up_ms: 8620 ms for 43.1 deg, give-up 10000 ms
+  [PASS] wheel-speed plausibility persists longer than the longest brake: 200 ms against 100 ms (0.18 m/s at 1.8 m/s2)
+  [PASS] knock approach: approach_n1_deg x lever within 15% of final_approach_mm: 11 deg x 117 mm = 22.5 mm against 25 mm
+  [PASS] knock approach has one source (firmware_figures carries no number of its own)
+  [PASS] knock: simulated held force inside its limit: 7.74 N of 8 N
+  [PASS] knock: simulated impact inside its limit: 8.39 N of 12 N
+  [WARN] knock: held-force margin at least 0.5 N (force plate in the safety week must confirm it): 0.26 N to spare (simulated 7.74 N, limit 8 N)
+  [PASS] knock: the quoted worst figures are the worst of the surface rows
+  [PASS] knock: a stiffer tip that exceeds the impact limit keeps the knock behind its bench gate: 10_10x_stiffer
+  [PASS] every named pose's head pitch lies inside the head-pitch band (Q23; spine poses included): all inside
+  [PASS] head-pitch envelope: H2 range top equals H2_max_base: [-28, 29], base 29
+  [PASS] retention: the owner can never shorten the undo below 7 days: shortest 7 days, default 7
+  [PASS] retention: undelivered guest messages are kept a positive number of days: 7 days
+  [PASS] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 37 entries; bad: none
+
 ================================================================================================
 SUMMARY
 ================================================================================================
-  checks passed 395, warnings 4, failures 0
+  checks passed 428, warnings 5, failures 0
 
   Key numbers (recomputed)
     default robot: roll-up 2379 g, design 2522 g, cap 2750 g
@@ -585,5 +621,6 @@ SUMMARY
     [WARN] STS3250 supply range confirmed for a full 3S pack (12.6 V): brief 02 lists it at 6-12 V (unverified); a full 3S pack is 12.6 V. Open until the bench gate has run
     [WARN] keel interface: revision C hard-limit change awaiting the lead's approval (P1): changed: keel_interface.mechanical.core_plate, keel_interface.mechanical.undercarriage_plate, keel_interface.mechanical.bolt_pattern_mm.y, keel_interface.mechanical.bolt_pattern_mm.positions[0][1], keel_interface.mechanical.bolt_pattern_mm.positions[1][1]
     [WARN] camera's downward view is clear of the bill to at least 30 degrees below the axis: the bill tip sits 12 degrees below the camera axis, so the central view below that is hidden (pad markers in the last half metre)
+    [WARN] knock: held-force margin at least 0.5 N (force plate in the safety week must confirm it): 0.26 N to spare (simulated 7.74 N, limit 8 N)
 
-  RESULT: PASS (no failures; 4 warnings listed above)
+  RESULT: PASS (no failures; 5 warnings listed above)

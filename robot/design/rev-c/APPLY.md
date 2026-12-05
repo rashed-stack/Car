@@ -9,6 +9,7 @@ These are the steps, in order, to replace revision B with revision C and regener
 - Nothing here has been tested on hardware.
 - I ran only these steps, on scratch copies or as dry runs: step 1's budget check (in `design/rev-c`), the two `patch --dry-run` commands (both apply cleanly), and step 4's generator (read-only, output to scratch).
 - The audit-fix lane (`evidence/AUDIT-FIX.md`) ran steps 1 (spec, merge_master, budgets), 2 (CAD chain with views.py), 3 (drawings) and 6 (one full run_all.sh, derive_dyn, the plots) on a private copy, and the brain tests and protocol generators of steps 4 and 7 in copies, with its own two diffs on top (`proposals/auditfix_cad.diff`, `proposals/auditfix_sim.diff`). Its expected figures below replace the earlier ones where they differ.
+- The closeout lane (`evidence/CLOSEOUT.md`, re-audit R1 to R5) corrected step 5's slope-mode rule, re-made `dyn_sim.diff` so step 6's dry run is clean, repaired the code block under "To change revision C later", and added `proposals/closeout.patch.json` (spec, 5 operations) and `proposals/closeout_sim.diff` (sim). It ran step 1 (spec, merge_master, budgets) in `design/rev-c` and the step 6 patches on a clean copy of the official `sim/`, but not the full simulation: the next engineer runs `run_all.sh` once, from empty results.
 - Do not commit until every step's expected result is met, or the difference is written down.
 
 ## 0. Freeze and back up
@@ -51,6 +52,8 @@ cd design && python3 budgets.py --save && cd ..
 2. STS3250 at 12.6 V unconfirmed.
 3. The bill hides the camera's view below 12 degrees.
 4. The keel P1 change is awaiting approval.
+
+Section 7 also checks (closeout lane, re-audit R1 and R3) that the chest-speaker fallback line names the spec's driver, that the stranded-robot sentence gives the spec's centre of mass inboard of the wheel line (54 mm), and that the safety table states the audit-fix rules (wheel hold, slope entry, parked edge trip, desk rating, knock bench gate). `tools/stale_figures.py` lists any other revision B figure left in the document (22 hits on the candidate, all history or unrelated: `evidence/closeout/logs/stale_figures.txt`).
 
 The report's mass line reads 2522 g design and 2379 g roll-up (reconcile lane: the drawn outriggers and the cliff leads add 7 g; it was 2515 / 2372). The "keel interface" line must say "0 of revision A's values changed outside the listed revision C change". This check now runs in `design/`; in revision B it was silently skipped there.
 
@@ -191,7 +194,7 @@ New behaviour to add, each with a test:
 - two more cliff reads (multiplexer channels 5 and 6) in the 100 Hz loop, and the side expected-floor row (12.0 / 33.8 / 53.0 mm);
 - the retrace log and allowance: at most 200 mm, heading within 3 degrees, the clearing events; refuse any other reverse;
 - the arc limiter: 30 deg/s, faster wheel at the cap;
-- slope mode on R24, with hysteresis 2.0 deg / 200 ms on and 1.5 deg / 500 ms off; 0.12 m/s, 30 deg/s, brake 1.8 m/s2 on every path, no boost;
+- slope mode on R24: on at the first reading of 2.0 deg or more (`wheels.slope_mode.persistence_ms` 0, no time to enter; audit A2), off below 1.5 deg for 500 ms (`release_persistence_ms`); the wheels do not start until the slope figure has been valid for 200 ms after power-up, a set-down, a body change or a hip move (`start_settle_ms`, `entry_rule`); 0.12 m/s, 30 deg/s, brake 1.8 m/s2 on every path, no boost. Do not add a 200 ms delay before slope mode starts: that was the old rule and brings back the slope-entry problem;
 - in slope mode, TALL refused (ERR_POSTURE), and a robot in TALL when slope mode starts is lowered to STAND (0.66 s) (`wheels.slope_mode.poses_allowed`, reconcile lane);
 - WHEEL_* refused in TALL;
 - knock: 0.40 N-m cap from 25 mm above the estimate; N1 contact detection; press 3 degrees past the measured contact;
@@ -203,9 +206,10 @@ New behaviour to add, each with a test:
 ## 6. Simulation (dyn lane's `proposals/dyn_sim.diff`)
 
 ```sh
-patch -p2 --dry-run < design/rev-c/proposals/dyn_sim.diff      # checked: 12 files apply cleanly
+patch -p2 --dry-run < design/rev-c/proposals/dyn_sim.diff      # prints 12 "checking file sim/..." lines and nothing else; exit status 0
 patch -p2           < design/rev-c/proposals/dyn_sim.diff
 patch -p2           < design/rev-c/proposals/auditfix_sim.diff  # audit A1, A2, A6, A8, A12
+patch -p2           < design/rev-c/proposals/closeout_sim.diff  # re-audit R2, R4: spec stamp covers every input read, more quoted-figure rows, pose_change_slope job
 cd sim && ./run_all.sh && cd ..                                                    # Py-sim; MUJOCO_GL=egl; runs exp_revc.py and revc_claims.py itself
 cd sim && python derive_dyn.py results/derived_dyn.json && cd ..
 # plot_revc.py also reads the dyn lane's rejected 65 deg/s case, which run_all does not make: copy it in for the plot only, then remove it
@@ -214,7 +218,11 @@ cp design/rev-c/evidence/dyn/results/revc_spin_65_slope7_rejected.json sim/resul
 cd sim && python plot_revc.py results/edge_margins.png results/spin.png && rm results/revc_spin_65_slope7_rejected.json && cd ..
 ```
 
+The dry run checks `dyn_sim.diff` against the official `sim/` only: the two later diffs patch files that `dyn_sim.diff` creates, so dry-run each one only after the one before it is applied (each then prints its "checking file" lines and exits 0). The closeout lane re-made `dyn_sim.diff` as one section per file (re-audit R5): the earlier file patched four files twice, so its dry run printed "1 out of 1 hunk FAILED" and "can't find file" although the real apply was clean. The new file gives exactly the same `sim/` (checked byte for byte, `evidence/closeout/logs/sim_diff_chain_check.log`).
+
 `auditfix_sim.diff` adds: the wheel hold during pose changes (`simlib.py`); a spec stamp in every result file, and `make_report.py` fails on a result made from a different spec (A6); the pose-change and slope-entry jobs in `exp_revc.py` (A1, A2); finer forward offsets (A8); and rows in `revc_claims.py` that compare every edge figure the spec quotes with the result (A6, A12).
+
+`closeout_sim.diff` (re-audit R2, R4; `evidence/CLOSEOUT.md`) adds: the spec stamp now covers every spec value the simulation reads as an input (found by recording every read in a quick-mode run), with a written reason for each value left out (`simlib.STAMP_NOT_READ_AS_INPUT`); quoted-figure rows for the pose-change leftovers, the slope-entry figures, the pitch-over step, the brake margin by slope, the tail-swing cases and the knock forces by surface; the `pose_change_slope` job in `exp_revc.py` (about 1.5 min); four stamp unit tests. **All results made before this diff are stale under the new stamp**: run `run_all.sh` once, from empty results.
 
 - The diff changes `exp_glide.py` and `media.py`. It adds `exp_revc.py`, `derive_dyn.py` and `plot_revc.py`.
 - The model reads `design/spec.json` at run time, so it picks up the mech lane's joint and sensor positions (H2, H3, T1, depth sensor, side cliff sensors).
@@ -233,7 +241,8 @@ cd sim && python plot_revc.py results/edge_margins.png results/spin.png && rm re
   - held-slope first failure 14.0 / 12.0 / 9.25 degrees at friction 0.5 / 0.4 / 0.3;
   - knock forces 7.81 N held, 8.12 N impact;
   - pose changes with the wheel hold, after an edge stop: 16.71 mm forward, 29.09 mm retrace; slope entry 16.6 mm (start on a slope), 16.66 mm (rising slope);
-  - `make_report.py`: safety rows disagreeing 1, listed (the bench-gated shelf back-off, C-22), 0 unlisted, "spec stamp: 0 of 51 results run with other spec values"; `pytest`: 42 passed, 2 xfailed.
+  - pose changes on a desk sloping toward the edge (`pose_change_slope`, closeout): 6.9 degrees, tall to sit 7.84 mm, tall to stand 8.94 mm, stand to sit 12.76 mm, 256 runs, 0 falls;
+  - `make_report.py`: safety rows disagreeing 1, listed (the bench-gated shelf back-off, C-22), 0 unlisted, "spec stamp: 0 of 52 results run with other spec values or unstamped"; `revc_claims.py` 143 rows; `pytest`: 48 passed, 2 xfailed (the closeout lane's expectation: its own run with the audit-fix stamp gave 43 passed plus the 5 new stamp tests, which need the new stamp, and with the new stamp 47 passed plus the stale-results test, which fails until this full run).
 - Any difference over 0.5 mm or 0.05 must be explained before going on. `revc_claims.py` now checks this itself: a quoted edge figure more than 0.05 mm above the simulated one, or more than 0.5 mm below it (0.01 / 0.05 for the brake margin), is a disagreeing safety row and `make_report.py` fails.
 - The audit-fix figures (pose changes, slope entry, finer forward offsets) are in `evidence/AUDIT-FIX.md`; use those where they differ from the list above.
 
@@ -316,9 +325,9 @@ Keep `design/rev-c/` as the record: CHANGES.md, evidence/, merge/ and tools/.
    ```sh
    python3 tools/apply_patch.py ../spec.revB.json merge/revc.patch.json spec.json
    python3 tools/apply_patch.py spec.json proposals/reconcile.patch.json spec.json
-   ```
    python3 tools/apply_patch.py spec.json proposals/auditfix.patch.json spec.json
+   python3 tools/apply_patch.py spec.json proposals/closeout.patch.json spec.json
    ```
-   `merge/revc.patch.json` holds the merge lane's 194 operations; `proposals/reconcile.patch.json` (37 operations, built by `tools/build_reconcile_patch.py` and `tools/add_derived.py`) goes on top, then `proposals/auditfix.patch.json` (built by `tools/build_auditfix_patch.py`: its `inputs` part by hand, its `derived` part from `derive_dyn.py` and the audit-fix attack results). To rebuild the merge lane's own part, apply the mech, dyn and re-based text patches in turn to a scratch spec, then run `tools/build_merge_patch.py <that spec> merge/merge.patch.json`.
-3. Then run `python3 tools/merge_master.py spec.json MASTER_SPEC.md --report merge/merge_master.log`, `python3 tools/changed_paths.py ../spec.revB.json spec.json changed_paths.json proposals/mech.patch.json proposals/dyn.patch.json merge/text.rebased.patch.json merge/merge.patch.json proposals/reconcile.patch.json` and `python3 budgets.py --save` from `design/rev-c`.
+   `merge/revc.patch.json` holds the merge lane's 194 operations; `proposals/reconcile.patch.json` (37 operations, built by `tools/build_reconcile_patch.py` and `tools/add_derived.py`) goes on top, then `proposals/auditfix.patch.json` (built by `tools/build_auditfix_patch.py`: its `inputs` part by hand, its `derived` part from `derive_dyn.py` and the audit-fix attack results), then `proposals/closeout.patch.json` (5 operations, built by `tools/build_closeout_patch.py` from `sim/results/revc_pose_change_slope.json` and `revc_pose_change.json`). To rebuild the merge lane's own part, apply the mech, dyn and re-based text patches in turn to a scratch spec, then run `tools/build_merge_patch.py <that spec> merge/merge.patch.json`.
+3. Then run `python3 tools/merge_master.py spec.json MASTER_SPEC.md --report merge/merge_master.log`, `python3 tools/changed_paths.py ../spec.revB.json spec.json changed_paths.json proposals/mech.patch.json proposals/dyn.patch.json merge/text.rebased.patch.json merge/merge.patch.json proposals/reconcile.patch.json proposals/auditfix.patch.json proposals/closeout.patch.json` and `python3 budgets.py --save` from `design/rev-c`.
 4. Repeat from step 1.

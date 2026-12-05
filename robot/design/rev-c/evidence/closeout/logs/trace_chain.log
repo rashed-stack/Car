@@ -1,0 +1,9 @@
+gen_mjcf rc=0 0 s
+exp_glide rc=0 586 s
+exp_wade rc=0 6 s
+exp_revc rc=1 118 s
+revc_claims rc=1 0 s
+derive_dyn rc=1 1 s
+make_report rc=1 1 s
+pytest rc=1 5 failed, 33 passed, 2 xfailed, 9 errors in 10.41s
+CHAIN_DONE

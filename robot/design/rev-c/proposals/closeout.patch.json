@@ -1,0 +1,62 @@
+[
+ {
+  "op": "set",
+  "path": "safety_limits.cliff.bench_confirmation",
+  "old": "Revision C margins (stability.edge_stop_margin_mm) already include a 60 ms edge-to-brake time and the 25 deg cone: forward 15.5 mm (rule 15), single fault 12.7 (rule 10), reversing by the retrace rule 17.5 (rule 10), turning on the spot 14.8 (rule 10). The week-7 edge programme measures the edge-to-brake time and where each sensor type first reports a drop (cliff.beam.bench_gate); if the time is over 60 ms or a sensor reports later than its spot radius past the edge, the caps are re-derived (sim/exp_revc.py) before the robot drives near an edge",
+  "new": "Revision C margins (stability.edge_stop_margin_mm) already include a 60 ms edge-to-brake time and the 25 deg cone: forward 15.4 mm (rule 15), single fault 11.9 (rule 10), reversing by the retrace rule 17.5 (rule 10), turning on the spot 15.2 (rule 10). The week-7 edge programme measures the edge-to-brake time and where each sensor type first reports a drop (cliff.beam.bench_gate); if the time is over 60 ms or a sensor reports later than its spot radius past the edge, the caps are re-derived (sim/exp_revc.py) before the robot drives near an edge",
+  "why": "The sentence still quoted the margins from before the audit-fix re-derivation (15.5, 12.7, 14.8 mm); it now quotes stability.edge_stop_margin_mm",
+  "source": "R1"
+ },
+ {
+  "op": "add",
+  "path": "stability.pose_change_edge_mm.closest_with_hold_mm",
+  "new": {
+   "level": {
+    "tall->sit at 45 deg/s": 8.94
+   },
+   "slope_2deg_toward_edge": {
+    "stand->sit at 45 deg/s": 13.7,
+    "tall->stand at 29.5 deg/s": 9.9,
+    "tall->sit at 45 deg/s": 8.78,
+    "sit->stand at 29.5 deg/s": 14.24
+   },
+   "slope_5deg_toward_edge": {
+    "stand->sit at 45 deg/s": 13.13,
+    "tall->stand at 29.5 deg/s": 9.31,
+    "tall->sit at 45 deg/s": 8.2,
+    "sit->stand at 29.5 deg/s": 13.67
+   },
+   "slope_6.9deg_toward_edge": {
+    "stand->sit at 45 deg/s": 12.76,
+    "tall->stand at 29.5 deg/s": 8.94,
+    "tall->sit at 45 deg/s": 7.84,
+    "sit->stand at 29.5 deg/s": 13.31
+   }
+  },
+  "why": "Re-audit R4: the leftover was quoted for a level desk only; on a desk sloping 6.9 deg toward an edge behind, tall->sit ends 7.84 mm from it (level 8.94)",
+  "source": "R4"
+ },
+ {
+  "op": "set",
+  "path": "stability.pose_change_edge_mm.basis",
+  "old": "audit-fix A1: (1) settled robot, nearest wheel centre 15 mm from an edge (normal 0 = ahead ... 315), hips moved at the posture or reflex rate, nothing driven, wheel hold on (spec rule) or off (information); design and hard-cap mass, friction 0.3/0.8. (2) cliff_run (forward, cone, 60 ms) or retrace_run, then the reflex back-off away from the tripped row until it reads floor (at most backoff_max_mm, reverse cap) and sit (reflex rate), stand, tall, stand with the wheel hold; closest approach of any wheel centre. With the hold the drive wheels do not roll; the tail contact still moves with the body (tall to sit 6.0 mm, tall to stand 4.9 mm toward an edge behind): a parked robot changing pose 15 mm from an edge can end 8.9 mm from it, on the desk; the stern row then reads the edge and safety_limits.cliff.stationary_trip applies (not simulated)",
+  "new": "audit-fix A1: (1) settled robot, nearest wheel centre 15 mm from an edge (normal 0 = ahead ... 315), hips moved at the posture or reflex rate, nothing driven, wheel hold on (spec rule) or off (information); design and hard-cap mass, friction 0.3/0.8. (2) cliff_run (forward, cone, 60 ms) or retrace_run, then the reflex back-off away from the tripped row until it reads floor (at most backoff_max_mm, reverse cap) and sit (reflex rate), stand, tall, stand with the wheel hold; closest approach of any wheel centre. With the hold the drive wheels do not roll; the tail contact still moves with the body (tall to sit 6.0 mm, tall to stand 4.9 mm toward an edge behind): a parked robot changing pose 15 mm from an edge can end 8.9 mm from it, on the desk; the stern row then reads the edge and safety_limits.cliff.stationary_trip applies (not simulated). closest_with_hold_mm: closest approach of any wheel centre to an edge during the pose change, wheel hold on, placed 15 mm from the edge; level = the pose_change grid (eight directions, friction 0.3/0.8); slope_<d>deg_toward_edge = sim/exp_revc.py pose_change_slope: the desk slopes d deg down towards the edge (gravity turned), edge ahead, left, behind or right, design and hard-cap mass, friction 0.3/0.5, the creep while settling on the slope included (256 runs including 64 on a level desk with the same set-up, 0 falls). On the steepest slope below the stop-and-sit slope (6.9 deg) tall->sit at the reflex rate ends 7.84 mm from an edge behind and tall->stand (the move slope mode itself commands, wheels.slope_mode.poses_allowed) 8.94 mm, against 8.94 mm on a level desk: about 1.1 mm worse, still on the desk; the stern row then reads the edge and safety_limits.cliff.stationary_trip applies (not simulated)",
+  "why": "Re-audit R4: state the slope figure next to the level one",
+  "source": "R4"
+ },
+ {
+  "op": "set",
+  "path": "stability.edge_outside_rating_mm.basis",
+  "old": "Audit-fix lane, tools/auditfix_attack.py (the audit's attack.py functions): cone, 60 ms, design and hard-cap mass, friction 0.3 and 0.5 (chamfer) or 0.25 (low friction), 0.5 deg-coarse approach angles; closest approach of any wheel centre to where the flat desk top ends. Outside the rating (safety_limits.cliff.desk_assumptions); no run fell off",
+  "new": "Audit-fix lane, tools/auditfix_attack.py (the audit's attack.py functions): cone, 60 ms, design and hard-cap mass, friction 0.3 and 0.5 (chamfer) or 0.25 (low friction), 0.5 deg-coarse approach angles; closest approach of any wheel centre to where the flat desk top ends. Outside the rating (safety_limits.cliff.desk_assumptions); no run fell off. Not made by sim/run_all.sh and read by no automatic check (revc_claims.py, make_report.py, budgets.py): re-run tools/auditfix_attack.py (chamfer, lowmu, shove) to check these figures after any change to the wheels, brakes, sensors or mass",
+  "why": "Re-audit R2: the attack-only figures are checked by nothing; the spec now says so",
+  "source": "R2"
+ },
+ {
+  "op": "add",
+  "path": "stability.knock_stiffer_tip_N_basis",
+  "new": "stability.knock_stiffer_tip_N: impact and held force at the bill tip, sim/exp_revc.py knock profile with the tip contact stiffness and damping varied (audit-fix lane, tools/auditfix_attack.py knock; key = surface error in mm, then the tip variant). Not made by sim/run_all.sh and read by no automatic check: re-run tools/auditfix_attack.py knock after any change to the knock profile, N1 or the bill tip. safety_limits.knock.bench_gate keeps the knock off until the measured tip gives at most 12 N impact and 8 N held",
+  "why": "Re-audit R2: knock_stiffer_tip_N had no basis and is checked by nothing; stated next to it (a sibling key, so the block stays a table of cases)",
+  "source": "R2"
+ }
+]

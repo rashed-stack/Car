@@ -1,0 +1,360 @@
+diff -ruN a/robot/sim/exp_revc.py b/robot/sim/exp_revc.py
+--- a/robot/sim/exp_revc.py	2026-12-05 05:08:59.504671082 +0000
++++ b/robot/sim/exp_revc.py	2026-12-05 05:08:59.506784176 +0000
+@@ -620,7 +620,7 @@
+                                           all_triggered=all(r["triggered"] for r in runs), trigger_sensors=sorted(set(str(r["trigger_sensor"]) for r in runs)),
+                                           worst_mass=w["mass"], worst_friction=w["floor_friction"], runs=len(runs))
+             rows.append(dict(spot_past_edge_mm=-off, angle_deg=ang, by=by))
+-            x = by[_key(60, CONE)]
++            x = by[_key(DELAYS[-1], CONE)]          # closeout: 60 ms in a full run; quick mode has 45 ms only (was a KeyError)
+             print("placed_forward spot %4.1f mm past, %5.2f deg: worst %.1f mm (placed %.1f, change %.1f, peak %.3f m/s) [%.0f s]" % (
+                 -off, ang, x["worst_mm"], x["placed_wheel_mm"], x["worst_change_mm"], x["peak_speed_m_s"], time.time() - t0), flush=True)
+     res = dict(rows=rows, speed_m_s=V_FWD, cone_half_deg=CONE, wall_s=round(time.time() - t0, 1),
+@@ -932,8 +932,69 @@
+     return res
+ 
+ 
++def _slope_edge_sim(pose, normal_deg, gap_mm, mass, mu, slope_deg):
++    """Closeout (re-audit R4): as _edge_world_sim, but the desk slopes slope_deg down towards the edge (gravity turned).
++    The robot settles on the slope with the wheels commanded still and the wheel hold on before the pose change, so the
++    creep while settling counts against the result.  Same set-up as the re-audit's tools/reaudit_attack.py slope_pose."""
++    a = normal_deg * RAD
++    nrm = np.array([math.cos(a), math.sin(a)])
++    g0 = SPEC["torque_checks"]["gravity"]
++    th = slope_deg * RAD
++    grav = [g0 * math.sin(th) * nrm[0], g0 * math.sin(th) * nrm[1], -g0 * math.cos(th)]
++    g = Sim(pose=pose, mass=mass)
++    E.settle(g, pose, 0.6)
++    pts = {w: g.d.geom_xpos[g.m.geom(w).id][:2].copy() for w in E.EDGE_WHEELS}
++    dmax = max(float(p @ nrm) for p in pts.values())
++    e0 = nrm * (dmax + gap_mm / 1000.0)
++    sim = Sim(pose=pose, extra_world=E.big_desk_xml(e0, nrm), floor=False, mass=mass, floor_friction=mu)
++    sim.m.opt.gravity[:] = grav
++    sim.pose_wheel_hold = True
++    sim.drive(0.0, 0.0)
++    E.settle(sim, pose, 0.6)
++    gid = {w: sim.m.geom(w).id for w in E.EDGE_WHEELS}
++    marg = lambda: min(float(((e0 - sim.d.geom_xpos[gid[w]][:2]) @ nrm) * 1000) for w in E.EDGE_WHEELS)
++    return sim, marg
++
++
++def pose_change_slope(record=None):
++    """Closeout (re-audit R4).  Pose changes with the wheel hold, the nearest wheel placed 15 mm from an edge on a desk that
++    slopes down towards that edge (level, 2, 5 and 6.9 deg, the steepest below the stop-and-sit slope), edge ahead, left, behind
++    and right, design and hard-cap mass, friction 0.3 and 0.5.  Includes tall -> stand at the posture rate, which slope
++    mode itself commands (slope_mode.poses_allowed), and the reflex sits.  closest_mm: closest approach of any wheel
++    centre to the edge during the move, measured from the edge, which includes the creep while settling on the slope."""
++    t0 = time.time()
++    reflex, rate = PO["reflex_sit_rate_deg_s"], PO["posture_rate_deg_s"]
++    changes = [("stand", "sit", reflex), ("tall", "stand", rate), ("tall", "sit", reflex), ("sit", "stand", rate)]
++    slopes_ = (6.9,) if QUICK else (0.0, 2.0, 5.0, 6.9)     # 0: the level case with the same set-up, for comparison
++    normals = (180.0,) if QUICK else (0.0, 90.0, 180.0, 270.0)
++    masses = ("cap",) if QUICK else ("design", "cap")
++    mus = (0.3,) if QUICK else (0.3, 0.5)
++    res = {}
++    for sd in slopes_:
++        for p0, p1, r in changes:
++            worst, rows = None, []
++            for nm in normals:
++                for m in masses:
++                    for mu in mus:
++                        sim, marg = _slope_edge_sim(p0, nm, 15.0, m, mu, sd)
++                        m0 = marg()
++                        lo = _hip_move(sim, p1, r, 2.0, marg, hold=True)
++                        row = dict(slope_deg=sd, edge_normal_deg=nm, mass=m, mu=mu, start_after_settle_mm=round(m0, 2), closest_mm=round(lo, 2),
++                                   end_mm=round(marg(), 2), toward_mm=round(15.0 - lo, 2), fell=bool(sim.d.qpos[2] < -0.03))
++                        rows.append(row)
++                        if worst is None or row["closest_mm"] < worst["closest_mm"]:
++                            worst = row
++            key = "%g_%s->%s" % (sd, p0, p1)
++            res[key] = dict(rate_deg_s=r, worst=worst, rows=rows)
++            print("pose_change_slope %-18s worst %s [%.0f s]" % (key, worst, time.time() - t0), flush=True)
++    jdump("revc_pose_change_slope", dict(cases=res, placed_mm=15.0, wheel_hold=True, quick=QUICK, wall_s=round(time.time() - t0, 1),
++                                         method="closeout R4: desk sloping down towards the edge (gravity turned), 15 mm from the edge, wheel hold on; "
++                                                "closest approach of any wheel centre during the move, settling creep included"))
++    return res
++
++
+ PARTS = dict(straight=straight, retrace=retrace, backoff=backoff, spin=spin, arcs=arcs, slopes=slopes, brake=brake, hold=hold, knock=knock, placed_forward=placed_forward, slope_turns=slope_turns, forward_fine=forward_fine,
+-             pose_change=pose_change, slope_entry=slope_entry)
++             pose_change=pose_change, slope_entry=slope_entry, pose_change_slope=pose_change_slope)
+ 
+ if __name__ == "__main__":
+     names = sys.argv[1:] or list(PARTS)
+diff -ruN a/robot/sim/revc_claims.py b/robot/sim/revc_claims.py
+--- a/robot/sim/revc_claims.py	2026-12-05 05:08:59.508539668 +0000
++++ b/robot/sim/revc_claims.py	2026-12-05 05:08:59.510171924 +0000
+@@ -26,7 +26,8 @@
+ def figures():
+     """Audit-fix A6/A12: every figure the spec quotes from exp_revc.py results, keyed by its spec path and computed the way
+     derive_dyn.py computes it (derive_dyn.py writes these into the patch; the rows below check that the spec still says them).
+-    Returns {path: (value, kind)} with kind 'mm' or 'margin' (higher is better) or 'N' (lower is better)."""
++    Returns {path: (value, kind)} with kind 'mm' or 'margin' (higher is better), 'N' or 'toward' (lower is better) or 'count'
++    (must be equal).  Path keys after a block name may contain dots inside a key ("6.9"): _get resolves them."""
+     st, ff, rt, sp, ar, sl, tu, pf, bo, br, kn = [ld(n) for n in ("straight", "forward_fine", "retrace", "spin", "arcs", "slopes", "slope_turns",
+                                                                   "placed_forward", "backoff", "brake", "knock")]
+     w = lambda case: min(st["cases"][case]["worst"].values(), key=lambda x: x["worst_mm"])
+@@ -50,27 +51,83 @@
+     f["stability.brake_margin"] = (round(min(r["margin"] for r in lvl), 2), "margin")
+     f["contact_forces_N[0].simulated_N.held_N"] = (round(kn["worst_held_N"], 2), "N")
+     f["contact_forces_N[0].simulated_N.impact_N"] = (round(kn["worst_impact_N"], 2), "N")
+-    for n in ("pose_change", "slope_entry"):
++    # closeout R2: the other figures derive_dyn.py writes into the spec, so that every quoted figure has a row
++    lvl_rows = [r for r in br["rows"].values() if r["slope_deg"] == 0.0]
++    f["stability.pitch_over_step_m_s2"] = (min(r["first_tail_lift_m_s2"] for r in lvl_rows), "margin")
++    for r in br["rows"].values():
++        f["stability.brake_margin_by_slope.%s_%s" % ("%g_deg" % round(r["slope_deg"], 2), r["mass"])] = (r["margin"], "margin")
++    for k, x in sp["worst"].items():
++        f["stability.tail_swing_simulated_mm.worst_by_case.%s" % k] = (x["worst_mm"], "mm")
++    f["stability.tail_swing_simulated_mm.yaw_cap_deg_s"] = (sp["yaw_deg_s"], "count")
++    f["stability.tail_swing_simulated_mm.runs_each"] = (max(x["runs"] for p in sp["points"] for x in p["by"].values()), "count")
++    hi = max(tu["spin"], key=lambda k: float(k.split("_dir")[0]))
++    f["stability.tail_swing_simulated_mm.slope_mode_yaw_deg_s"] = (tu["spin"][hi]["yaw_deg_s"], "count")
++    pf_low = [x for r in pf["rows"] for x in r["by"].values() if x["placed_wheel_mm"] < RULE_FWD]
++    if pf_low:
++        f[em + "placed_then_forward_set_down_under_rule_worst_change"] = (round(min(x["worst_change_mm"] for x in pf_low), 1), "count")
++    f[em + "reflex_backoff_placed_worst_change"] = (min(r["worst_change_during_backoff_mm"] for r in bo["placed"]), "count")
++    for k, x in kn["rows"].items():
++        f["contact_forces_N[0].simulated_N.by_surface_error_mm.%s.impact_N" % k] = (round(x["peak_N"], 2), "N")
++        f["contact_forces_N[0].simulated_N.by_surface_error_mm.%s.held_N" % k] = (round(x["steady_N"], 2), "N")
++    f["stability.pose_change_edge_mm.rule_mm.forward_stop_then_poses_worst"] = (RULE_FWD, "count")
++    f["stability.pose_change_edge_mm.rule_mm.retrace_stop_then_poses_worst"] = (RULE_REV, "count")
++    f["stability.slope_entry_edge_mm.rule_mm"] = (RULE_FWD, "count")
++    pce = "stability.pose_change_edge_mm."
++    for n in ("pose_change", "slope_entry", "pose_change_slope"):
+         if (R / ("revc_%s.json" % n)).exists():
+             x = ld(n)
+             if n == "pose_change":
+                 sq = x["sequences"]
+-                f["stability.pose_change_edge_mm.forward_stop_then_poses_worst"] = (sq["forward_stop_backoff_poses"]["worst"]["after_stop_closest_mm"], "mm")
+-                f["stability.pose_change_edge_mm.retrace_stop_then_poses_worst"] = (sq["retrace_stop_backoff_poses"]["worst"]["after_stop_closest_mm"], "mm")
+-            else:
++                f[pce + "forward_stop_then_poses_worst"] = (sq["forward_stop_backoff_poses"]["worst"]["after_stop_closest_mm"], "mm")
++                f[pce + "retrace_stop_then_poses_worst"] = (sq["retrace_stop_backoff_poses"]["worst"]["after_stop_closest_mm"], "mm")
++                # closeout R2: the stated pose-change leftover (how far a wheel moves toward the edge), with and without the hold
++                for g_ in x["grid"]:
++                    blk = "toward_edge_with_hold_mm" if g_["wheel_hold"] else "toward_edge_without_hold_mm"
++                    f[pce + blk + ".%s at %g deg/s" % (g_["change"], g_["rate_deg_s"])] = (g_["worst"]["toward_mm"], "toward")
++                tl = [g_ for g_ in x["grid"] if g_["wheel_hold"] and g_["change"] == "tall->sit"]
++                if tl:
++                    f[pce + "closest_with_hold_mm.level.tall->sit at %g deg/s" % tl[0]["rate_deg_s"]] = (tl[0]["worst"]["closest_mm"], "mm")
++            elif n == "slope_entry":
+                 f["stability.slope_entry_edge_mm.started_on_slope_worst"] = (min(v["worst"]["worst_mm"] for k, v in x.items() if k.startswith("start_on_slope_")), "mm")
+                 f["stability.slope_entry_edge_mm.rising_slope_worst"] = (x["rising_slope"]["worst"]["worst_mm"], "mm")
++                # closeout R2: the slope-entry figures quoted by slope, the run count, falls and the brake before the first reading
++                for k, v in x.items():
++                    if k.startswith("start_on_slope_"):
++                        f["stability.slope_entry_edge_mm.started_on_slope_by_deg.%g" % v["slope_deg"]] = (round(v["worst"]["worst_mm"], 1), "mm")
++                f["stability.slope_entry_edge_mm.rising_slope_runs"] = (x["rising_slope"]["runs"], "count")
++                f["stability.slope_entry_edge_mm.rising_slope_falls"] = (x["rising_slope"]["falls"], "count")
++                b = x["brake_before_first_reading"]
++                f["stability.slope_entry_edge_mm.brake_margin_before_first_reading"] = (round(b["worst_margin"], 2), "margin")
++                f["stability.slope_entry_edge_mm.brake_margin_before_first_reading_slope_deg"] = (round(min(r["slope_deg"] for r in b["rows"].values()), 2), "count")
++            else:
++                # closeout R4: the same leftover on a desk sloping down towards the edge
++                for k, v in x["cases"].items():
++                    sd, ch = k.split("_", 1)
++                    if float(sd) == 0.0:
++                        continue
++                    f[pce + "closest_with_hold_mm.slope_%sdeg_toward_edge.%s at %g deg/s" % (sd, ch, v["rate_deg_s"])] = (v["worst"]["closest_mm"], "mm")
+     return f
+ 
+ 
+-def _get(path):
++def _get(path, spec=None):
++    """Value at a dotted path; keys may themselves contain dots ("6.9", "at 29.5 deg/s"): the longest matching key wins."""
+     import re
+-    cur = SPEC
+-    for key, idx in re.findall(r"\.?([^.\[\]]+)|\[(\d+)\]", path):
+-        try:
+-            cur = cur[key] if key else cur[int(idx)]
+-        except (KeyError, IndexError, TypeError):
++    cur, rest = (SPEC if spec is None else spec), path
++    while rest:
++        if rest.startswith("["):
++            m = re.match(r"\[(\d+)\]\.?", rest)
++            if not m or not isinstance(cur, list) or int(m.group(1)) >= len(cur):
++                return None
++            cur, rest = cur[int(m.group(1))], rest[m.end():]
++            continue
++        if not isinstance(cur, dict):
++            return None
++        ks = [k for k in cur if rest == k or rest.startswith(k + ".") or rest.startswith(k + "[")]
++        if not ks:
+             return None
++        k = max(ks, key=len)
++        cur, rest = cur[k], rest[len(k):]
++        rest = rest[1:] if rest.startswith(".") else rest
+     return cur
+ 
+ 
+@@ -85,6 +142,10 @@
+             ok, why = False, "the spec does not quote it"
+         elif kind == "N":
+             ok, why = (v - 0.05 <= q <= v + 0.5), "quoted force may be up to 0.5 N above the result, never below it"
++        elif kind == "toward":
++            ok, why = (v - 0.05 <= q <= v + 0.5), "quoted movement toward the edge may be up to 0.5 mm above the result, at most 0.05 mm below it"
++        elif kind == "count":
++            ok, why = (q == v), "quoted count or setting must equal the result"
+         elif kind == "margin":
+             ok, why = (v - 0.05 <= q <= v + 0.01), "quoted margin may be up to 0.05 below the result, at most 0.01 above"
+         else:
+diff -ruN a/robot/sim/simlib.py b/robot/sim/simlib.py
+--- a/robot/sim/simlib.py	2026-12-05 05:08:59.511949698 +0000
++++ b/robot/sim/simlib.py	2026-12-05 05:08:59.513678975 +0000
+@@ -32,17 +32,41 @@
+ # experiments read.  Figures the spec quotes FROM the results (stability.*, contact_forces_N, the slope and cliff text
+ # that restates simulated margins) are left out, so writing them back does not make the results stale.
+ STAMP_PATHS = ("parts", "joints", "actuators", "sensors", "undercarriages", "mass_rollup_g", "expressive_poses_deg",
+-               "torque_checks.gravity", "stability.brake_margin_min_rule",
++               "torque_checks", "stability.brake_margin_min_rule",
+                "safety_limits.wheels", "safety_limits.cliff", "safety_limits.knock", "safety_limits.posture",
+                "safety_limits.joint_speed_deg_s", "safety_limits.torque", "safety_limits.neck_head_keepout",
+-               "safety_limits.slope.stop_and_sit_deg", "safety_limits.slope.persistence_ms")
+-STAMP_EXCLUDE = ("safety_limits.cliff.bench_confirmation", "safety_limits.cliff.worst_case_basis", "safety_limits.knock.basis")
++               "safety_limits.slope.stop_and_sit_deg", "safety_limits.slope.persistence_ms",
++               # closeout (re-audit R2): every other path the simulation scripts read in a traced quick-mode run
++               # (closeout tools/spec_trace.py), unless listed in STAMP_EXCLUDE or in STAMP_NOT_READ_AS_INPUT below
++               "centre_of_mass_mm", "controls_and_ports", "landmarks", "frame.keel_plane_z_mm",
++               "stability.brake_decel_m_s2", "stability.pitch_over_limit_m_s2", "stability.stand_pitch_deg", "stability.tall_pitch_deg",
++               "stability.side_tip_sitting_deg", "stability.side_tip_standing_deg", "stability.side_tip_tall_deg", "stability.rise_at_collar_mm",
++               "stability.stop_distance_mm", "stability.tail_swing_speed_m_s_at_yaw_cap",
++               "safety_limits.battery", "safety_limits.brain_heartbeat.sit_budget_ms", "contact_forces_N")
++# Inside stamped blocks: figures the spec quotes FROM the simulation results ("[*]" = every list entry).
++STAMP_EXCLUDE = ("safety_limits.cliff.bench_confirmation", "safety_limits.cliff.worst_case_basis", "safety_limits.knock.basis",
++                 "torque_checks.hips.dynamic_simulated", "contact_forces_N[*].simulated_N")
++# Paths the simulation reads that are NOT inputs, with the reason (closeout R2; the traced read list is in
++# design/rev-c/evidence/closeout).  tests/test_stamp.py checks that changing any of them leaves the stamp unchanged.
++STAMP_NOT_READ_AS_INPUT = {
++    "revision": "the label; recorded in every stamp, but changing it alone (APPLY step 1) does not change a result",
++    "colours": "render colours only (images); no physics, no figure",
++    "safety_limits.slope.first_failure_by_friction_deg": "quoted from the hold results (derive_dyn); revc_claims.main rebuilds its rows against the current spec at every make_report",
++    "stability.brake_margin": "quoted from the brake results (derive_dyn); checked live by revc_claims.quoted_rows",
++    "stability.pitch_over_step_m_s2": "quoted from the brake results (derive_dyn); checked live by revc_claims.quoted_rows (closeout row)",
++    "stability.tail_swing_simulated_mm": "quoted from the spin results (derive_dyn); worst_at_yaw_cap and worst_on_slopes checked live by revc_claims.quoted_rows",
++    "stability.edge_stop_margin_mm": "quoted from the exp_revc results (derive_dyn); checked live by revc_claims.quoted_rows (cliff_only_0.20_nominal is a revision B information figure)",
++    "stability.sensor_lead_mm": "measured on the model by derive_dyn (side_lead) and written back; stamping it would make each write-back stale its own run; the sensor positions it comes from are stamped (sensors)",
++    "stability.pose_change_edge_mm": "quoted from exp_revc pose_change / pose_change_slope; checked live by revc_claims.quoted_rows",
++    "stability.slope_entry_edge_mm": "quoted from exp_revc slope_entry; checked live by revc_claims.quoted_rows",
++}
+ STAMP_SUMMARY = ("safety_limits.wheels.speed_m_s", "safety_limits.wheels.speed_floor_confirmed_m_s", "safety_limits.wheels.reverse_m_s",
+                  "safety_limits.wheels.yaw_rate_deg_s", "safety_limits.wheels.brake_m_s2", "safety_limits.wheels.arc_rule.yaw_rate_deg_s",
+                  "safety_limits.wheels.slope_mode.speed_m_s", "safety_limits.wheels.slope_mode.brake_m_s2",
+                  "safety_limits.wheels.slope_mode.poses_allowed", "safety_limits.wheels.travel_poses.poses",
+                  "safety_limits.knock.n1_cap_Nm", "safety_limits.knock.final_approach_mm", "safety_limits.cliff.beam.field_of_view_deg",
+-                 "mass_rollup_g.design_mass")
++                 "mass_rollup_g.design_mass", "stability.brake_decel_m_s2", "torque_checks.wheels.assumed_tyre_friction",
++                 "safety_limits.battery.rails_off_V")
+ 
+ 
+ def _spec_get(spec, path):
+@@ -54,22 +78,40 @@
+     return cur
+ 
+ 
++def _drop(d, keys):
++    """Remove the path keys (list of dict keys, "[*]" for every list entry, "[i]" for one) from d, in place."""
++    if not keys or d is None:
++        return
++    k, rest = keys[0], keys[1:]
++    if k == "[*]" or (k.startswith("[") and k.endswith("]")):
++        if not isinstance(d, list):
++            return
++        items = d if k == "[*]" else ([d[int(k[1:-1])]] if int(k[1:-1]) < len(d) else [])
++        for x in items:
++            if rest:
++                _drop(x, rest)
++        return
++    if isinstance(d, dict):
++        if not rest:
++            d.pop(k, None)
++        else:
++            _drop(d.get(k), rest)
++
++
+ def spec_stamp(spec=None):
+     """(sha256 of the simulation inputs, a short readable summary) for a spec (default: the one loaded)."""
+     import copy
+     import hashlib
++    import re
+     spec = SPEC if spec is None else spec
+     sel = {}
+     for p in STAMP_PATHS:
+         sel[p] = copy.deepcopy(_spec_get(spec, p))
+     for p in STAMP_EXCLUDE:
+-        root = next(q for q in STAMP_PATHS if p.startswith(q + "."))
+-        keys = p[len(root) + 1:].split(".")
+-        d = sel[root]
+-        for k in keys[:-1]:
+-            d = d.get(k) if isinstance(d, dict) else None
+-        if isinstance(d, dict):
+-            d.pop(keys[-1], None)
++        root = next(q for q in STAMP_PATHS if p.startswith(q + ".") or p.startswith(q + "["))
++        keys = re.findall(r"\[[^\]]*\]|[^.\[\]]+", p[len(root):])
++        if isinstance(sel[root], (dict, list)):
++            _drop(sel[root], keys)
+     sha = hashlib.sha256(json.dumps(sel, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+     return sha, {p: _spec_get(spec, p) for p in STAMP_SUMMARY}
+ 
+diff -ruN a/robot/sim/tests/test_stamp.py b/robot/sim/tests/test_stamp.py
+--- a/robot/sim/tests/test_stamp.py	2026-12-05 05:08:59.515579587 +0000
++++ b/robot/sim/tests/test_stamp.py	2026-12-05 05:08:59.517126291 +0000
+@@ -34,3 +34,58 @@
+     s = copy.deepcopy(SPEC)
+     s["stability"]["edge_stop_margin_mm"]["cliff_only_worst"] = 99.0       # a quoted figure is not an input
+     assert spec_stamp(s)[0] == base
++
++
++# Closeout (re-audit R2): spec values the simulation reads that the audit-fix stamp missed (re-audit mutations r10, r11
++# and its stamp-hole list).  Each change must make every earlier result stale.
++@pytest.mark.parametrize("path,new", [
++    ("stability.brake_decel_m_s2", 1.5),                               # r10: the brake the brake runs use
++    ("torque_checks.wheels.assumed_tyre_friction", 1.2),               # r11: the model tyre friction (gen_mjcf)
++    ("safety_limits.battery.rails_off_V", 12.0),                       # read by exp_glide (battery sag runs)
++    ("contact_forces_N[0].lever_mm", 234),                              # the bill-tip lever (exp_glide knock force)
++])
++def test_stamp_sees_closeout_inputs(path, new):
++    import copy
++    import re
++    from simlib import SPEC, spec_stamp
++    s = copy.deepcopy(SPEC)
++    base = spec_stamp(s)[0]
++    keys = re.findall(r"[^.\[\]]+|\[\d+\]", path)
++    d = s
++    for k in keys[:-1]:
++        d = d[int(k[1:-1])] if k.startswith("[") else d[k]
++    last = keys[-1]
++    if last.startswith("["):
++        d[int(last[1:-1])] = new
++    else:
++        assert last in d, path
++        d[last] = new
++    assert spec_stamp(s)[0] != base, "%s = %s does not change the spec stamp" % (path, new)
++
++
++def test_stamp_ignores_quoted_closeout_figures():
++    """Figures the spec quotes from the results (written back after a run) must not make the results stale."""
++    import copy
++    from simlib import SPEC, spec_stamp
++    base = spec_stamp(SPEC)[0]
++    s = copy.deepcopy(SPEC)
++    s["contact_forces_N"][0]["simulated_N"]["held_N"] = 1.0
++    s["stability"]["pose_change_edge_mm"]["toward_edge_with_hold_mm"]["tall->sit at 45 deg/s"] = 1.0
++    s["safety_limits"]["cliff"]["bench_confirmation"] = "changed text"
++    assert spec_stamp(s)[0] == base
++
++
++def test_stamp_ignores_every_listed_non_input():
++    """Closeout R2: each path in simlib.STAMP_NOT_READ_AS_INPUT is outside the stamp (changing it keeps the stamp)."""
++    import copy
++    from simlib import SPEC, STAMP_NOT_READ_AS_INPUT, spec_stamp
++    base = spec_stamp(SPEC)[0]
++    for path in STAMP_NOT_READ_AS_INPUT:
++        s = copy.deepcopy(SPEC)
++        keys = path.split(".")
++        d = s
++        for k in keys[:-1]:
++            d = d[k]
++        assert keys[-1] in d, path
++        d[keys[-1]] = "changed"
++        assert spec_stamp(s)[0] == base, path

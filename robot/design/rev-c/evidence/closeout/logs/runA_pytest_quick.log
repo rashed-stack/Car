@@ -1,0 +1,174 @@
+....F....x...........................x......FFFF.F                       [100%]
+=================================== FAILURES ===================================
+_________________ test_cliff_claims_cover_every_pose_and_angle _________________
+
+claims = ({'brake': {'runs': {'0.20': {'stop_mm': 19.19416321933992, 'tail_static_N': 9.69068985184806, 'tail_min_N': 4.0243895...s cap, hard-cap mass, vs the 60% cap at 9.6 V (N-m)', 'spec': 1.4112, 'sim': 1.261648556838511, 'unit': '', ...}, ...])
+
+    def test_cliff_claims_cover_every_pose_and_angle(claims):
+        R, c = claims
+        for pose in ("stand", "tall"):
+            assert any("reversing at the reverse cap, %s pose" % pose in x["claim"] for x in c)
+        sw = R["edge_sweep"]
+        assert not sw["quick"], "edge_sweep results are from the quick mode: run run_all.sh"
+        a = sw["angles_deg"]
+        assert min(a) == 0 and max(a) >= 87.5
+        assert max(y - x for x, y in zip(a[:-1], a[1:])) <= 2.5 + 1e-9
+        assert max(y - x for x, y in zip(a[:-1], a[1:]) if x >= 60) <= 1.25 + 1e-9, "finer steps in the glancing region"
+        assert set(sw["poses"]) == {"stand", "tall"}     # sitting, the robot does not travel
+        assert min(sw["floor_friction"]) <= 0.3 and max(sw["floor_friction"]) >= 0.8
+        assert set(sw["edge_to_brake_ms"]) >= {45, 60}
+        assert set(sw["masses"]) == {"design", "cap"}
+        for k in ("forward_stand", "forward_tall", "depth_fault_stand", "depth_fault_tall", "reverse_stand", "reverse_tall"):
+            assert k in sw["sweeps"] and len(sw["sweeps"][k]["points"]) == len(a)
+        et = R["edge_turn"]
+        assert not et["quick"] and set(et["spin"]) == {"stand", "tall"}
+        assert {(s["case"], s["pose"], s["turning"]) for s in et["arcs"].values()} == {(c, p, t) for c in ("forward", "reverse") for p in ("stand", "tall")
+                                                                                      for t in ("left", "right")}
+>       assert min(E.SPIN_APPROACH) == 0 and max(E.SPIN_APPROACH) >= 87.5      # every angle is tried; the geometry rules some out
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert (45.0 == 0)
+E        +  where 45.0 = min((45.0,))
+E        +    where (45.0,) = E.SPIN_APPROACH
+
+tests/test_claims.py:86: AssertionError
+_______ test_stamp_sees_closeout_inputs[stability.brake_decel_m_s2-1.5] ________
+
+path = 'stability.brake_decel_m_s2', new = 1.5
+
+    @pytest.mark.parametrize("path,new", [
+        ("stability.brake_decel_m_s2", 1.5),                               # r10: the brake the brake runs use
+        ("torque_checks.wheels.assumed_tyre_friction", 1.2),               # r11: the model tyre friction (gen_mjcf)
+        ("safety_limits.battery.rails_off_V", 12.0),                       # read by exp_glide (battery sag runs)
+        ("contact_forces_N[0].lever_mm", 234),                              # the bill-tip lever (exp_glide knock force)
+    ])
+    def test_stamp_sees_closeout_inputs(path, new):
+        import copy
+        import re
+        from simlib import SPEC, spec_stamp
+        s = copy.deepcopy(SPEC)
+        base = spec_stamp(s)[0]
+        keys = re.findall(r"[^.\[\]]+|\[\d+\]", path)
+        d = s
+        for k in keys[:-1]:
+            d = d[int(k[1:-1])] if k.startswith("[") else d[k]
+        last = keys[-1]
+        if last.startswith("["):
+            d[int(last[1:-1])] = new
+        else:
+            assert last in d, path
+            d[last] = new
+>       assert spec_stamp(s)[0] != base, "%s = %s does not change the spec stamp" % (path, new)
+E       AssertionError: stability.brake_decel_m_s2 = 1.5 does not change the spec stamp
+E       assert 'c0d558c367e45065237c87613b6f753a0f7f1926d8e5545b271db15e8c929ce7' != 'c0d558c367e45065237c87613b6f753a0f7f1926d8e5545b271db15e8c929ce7'
+
+tests/test_stamp.py:63: AssertionError
+_ test_stamp_sees_closeout_inputs[torque_checks.wheels.assumed_tyre_friction-1.2] _
+
+path = 'torque_checks.wheels.assumed_tyre_friction', new = 1.2
+
+    @pytest.mark.parametrize("path,new", [
+        ("stability.brake_decel_m_s2", 1.5),                               # r10: the brake the brake runs use
+        ("torque_checks.wheels.assumed_tyre_friction", 1.2),               # r11: the model tyre friction (gen_mjcf)
+        ("safety_limits.battery.rails_off_V", 12.0),                       # read by exp_glide (battery sag runs)
+        ("contact_forces_N[0].lever_mm", 234),                              # the bill-tip lever (exp_glide knock force)
+    ])
+    def test_stamp_sees_closeout_inputs(path, new):
+        import copy
+        import re
+        from simlib import SPEC, spec_stamp
+        s = copy.deepcopy(SPEC)
+        base = spec_stamp(s)[0]
+        keys = re.findall(r"[^.\[\]]+|\[\d+\]", path)
+        d = s
+        for k in keys[:-1]:
+            d = d[int(k[1:-1])] if k.startswith("[") else d[k]
+        last = keys[-1]
+        if last.startswith("["):
+            d[int(last[1:-1])] = new
+        else:
+            assert last in d, path
+            d[last] = new
+>       assert spec_stamp(s)[0] != base, "%s = %s does not change the spec stamp" % (path, new)
+E       AssertionError: torque_checks.wheels.assumed_tyre_friction = 1.2 does not change the spec stamp
+E       assert 'c0d558c367e45065237c87613b6f753a0f7f1926d8e5545b271db15e8c929ce7' != 'c0d558c367e45065237c87613b6f753a0f7f1926d8e5545b271db15e8c929ce7'
+
+tests/test_stamp.py:63: AssertionError
+___ test_stamp_sees_closeout_inputs[safety_limits.battery.rails_off_V-12.0] ____
+
+path = 'safety_limits.battery.rails_off_V', new = 12.0
+
+    @pytest.mark.parametrize("path,new", [
+        ("stability.brake_decel_m_s2", 1.5),                               # r10: the brake the brake runs use
+        ("torque_checks.wheels.assumed_tyre_friction", 1.2),               # r11: the model tyre friction (gen_mjcf)
+        ("safety_limits.battery.rails_off_V", 12.0),                       # read by exp_glide (battery sag runs)
+        ("contact_forces_N[0].lever_mm", 234),                              # the bill-tip lever (exp_glide knock force)
+    ])
+    def test_stamp_sees_closeout_inputs(path, new):
+        import copy
+        import re
+        from simlib import SPEC, spec_stamp
+        s = copy.deepcopy(SPEC)
+        base = spec_stamp(s)[0]
+        keys = re.findall(r"[^.\[\]]+|\[\d+\]", path)
+        d = s
+        for k in keys[:-1]:
+            d = d[int(k[1:-1])] if k.startswith("[") else d[k]
+        last = keys[-1]
+        if last.startswith("["):
+            d[int(last[1:-1])] = new
+        else:
+            assert last in d, path
+            d[last] = new
+>       assert spec_stamp(s)[0] != base, "%s = %s does not change the spec stamp" % (path, new)
+E       AssertionError: safety_limits.battery.rails_off_V = 12.0 does not change the spec stamp
+E       assert 'c0d558c367e45065237c87613b6f753a0f7f1926d8e5545b271db15e8c929ce7' != 'c0d558c367e45065237c87613b6f753a0f7f1926d8e5545b271db15e8c929ce7'
+
+tests/test_stamp.py:63: AssertionError
+______ test_stamp_sees_closeout_inputs[contact_forces_N[0].lever_mm-234] _______
+
+path = 'contact_forces_N[0].lever_mm', new = 234
+
+    @pytest.mark.parametrize("path,new", [
+        ("stability.brake_decel_m_s2", 1.5),                               # r10: the brake the brake runs use
+        ("torque_checks.wheels.assumed_tyre_friction", 1.2),               # r11: the model tyre friction (gen_mjcf)
+        ("safety_limits.battery.rails_off_V", 12.0),                       # read by exp_glide (battery sag runs)
+        ("contact_forces_N[0].lever_mm", 234),                              # the bill-tip lever (exp_glide knock force)
+    ])
+    def test_stamp_sees_closeout_inputs(path, new):
+        import copy
+        import re
+        from simlib import SPEC, spec_stamp
+        s = copy.deepcopy(SPEC)
+        base = spec_stamp(s)[0]
+        keys = re.findall(r"[^.\[\]]+|\[\d+\]", path)
+        d = s
+        for k in keys[:-1]:
+            d = d[int(k[1:-1])] if k.startswith("[") else d[k]
+        last = keys[-1]
+        if last.startswith("["):
+            d[int(last[1:-1])] = new
+        else:
+            assert last in d, path
+            d[last] = new
+>       assert spec_stamp(s)[0] != base, "%s = %s does not change the spec stamp" % (path, new)
+E       AssertionError: contact_forces_N[0].lever_mm = 234 does not change the spec stamp
+E       assert 'c0d558c367e45065237c87613b6f753a0f7f1926d8e5545b271db15e8c929ce7' != 'c0d558c367e45065237c87613b6f753a0f7f1926d8e5545b271db15e8c929ce7'
+
+tests/test_stamp.py:63: AssertionError
+__________________ test_stamp_ignores_every_listed_non_input ___________________
+
+    def test_stamp_ignores_every_listed_non_input():
+        """Closeout R2: each path in simlib.STAMP_NOT_READ_AS_INPUT is outside the stamp (changing it keeps the stamp)."""
+        import copy
+>       from simlib import SPEC, STAMP_NOT_READ_AS_INPUT, spec_stamp
+E       ImportError: cannot import name 'STAMP_NOT_READ_AS_INPUT' from 'simlib' (/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/closeout/runA/robot/sim/simlib.py)
+
+tests/test_stamp.py:81: ImportError
+=========================== short test summary info ============================
+FAILED tests/test_claims.py::test_cliff_claims_cover_every_pose_and_angle - a...
+FAILED tests/test_stamp.py::test_stamp_sees_closeout_inputs[stability.brake_decel_m_s2-1.5]
+FAILED tests/test_stamp.py::test_stamp_sees_closeout_inputs[torque_checks.wheels.assumed_tyre_friction-1.2]
+FAILED tests/test_stamp.py::test_stamp_sees_closeout_inputs[safety_limits.battery.rails_off_V-12.0]
+FAILED tests/test_stamp.py::test_stamp_sees_closeout_inputs[contact_forces_N[0].lever_mm-234]
+FAILED tests/test_stamp.py::test_stamp_ignores_every_listed_non_input - Impor...
+6 failed, 42 passed, 2 xfailed in 9.67s

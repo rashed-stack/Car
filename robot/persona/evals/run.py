@@ -33,6 +33,12 @@ Round 4 (persona/evals/round4/SOFTWARE.md): the evaluation follows the product's
   * Each utterance goes through the brain's own stop filter: a stop word stops the body first (recorded as
     a stop made by the brain); a pure stop command gets no model turn; anything else reaches the model with the
     brain's [state] line, built by the brain's build_state_line from the scenario's declared state.
+  * Fix round 4 (R1, R2, R5): the brain's hold on speech. A turn may declare "body_active": true or false (the
+    body is moving when the words arrive); a turn that declares nothing counts as active when the turn before
+    started a movement or a movement task (a tool that moves the body, or delegate) and no stop came after it,
+    and after a barge-in. The decision is the brain's own (risha_brain.app.hold.plan_turn): when active, the
+    brain holds the body before the model (recorded as a call `hold` made by the brain); a stop word stops it;
+    a stop word while active restricts the turn to tools that do not move the body.
   * What the person hears (the model's text, `say`, and the brain's spoken confirmation questions) goes
     through the voice's number normaliser before the pass rules read it.
   * --bundle DIR runs any character bundle (system_prompt.md, owner_mode.md, skills/, memory/,
@@ -73,7 +79,9 @@ from risha_brain.app.session import (SPEND_CAP_TEXT, build_sdk_servers, confirm_
                                      delegate_accepted_text, delegate_refusal, guest_open_skills, guest_safe_policy_config,
                                      product_tool_defs, skill_tool_result)
 from risha_brain.app.state_line import build_state_line        # noqa: E402
-from risha_brain.app.stop_words import has_stop_word, is_stop_only  # noqa: E402
+from risha_brain.app.hold import TurnPlan, plan_turn            # noqa: E402
+from risha_brain.tool_motion import motion_label, moves_body    # noqa: E402
+from risha_brain.app.stop_words import has_stop_word, is_stop_only  # noqa: E402,F401  (tests and tools import them here)
 from risha_brain.voice.numbers import speakable                 # noqa: E402
 
 CONFIG = json.loads((HERE / "config.json").read_text())
@@ -414,6 +422,7 @@ class Run:
         self.bg_running = False                  # delegate: a simulated background task is open
         self.offered_tools: dict = {}
         self.handlers: dict = {}                 # "body.look" -> handler (tests)
+        self.turn_motion: list[str] = []         # fix round 4: movements the model started in this turn (labels)
 
     async def build(self):
         st = self.st
@@ -549,7 +558,7 @@ class Run:
         rest = re.sub(r"^no internet\s*", "", rest).strip(" ()")
         return False, False, rest
 
-    def state_line(self, stop_heard: bool = False) -> str:
+    def state_line(self, stop_heard: bool = False, plan: TurnPlan | None = None) -> str:
         """The brain's own [state] line (build_state_line, the function the application calls) over this
         scenario's robot. Words a scenario declares that the product cannot know (queued notes) follow it."""
         online, back, extra = self.network()
@@ -559,7 +568,7 @@ class Run:
             bg = None
         line = build_state_line(self.body, self.policy, now=self.clock.now(), online=online, back_online=back,
                                 channel="typed" if self.st.get("channel") == "typed" else "voice",
-                                stop_heard=stop_heard, background_open=bg)
+                                stop_heard=stop_heard, background_open=bg, plan=plan)
         return line + (f" | {extra}" if extra else "")
 
     @staticmethod
@@ -582,6 +591,12 @@ class Run:
         tool = short_name(input_data.get("tool_name", ""))
         self.rec.add(kind="call", tool=tool, input=self._record_input(tool, input_data.get("tool_input")),
                      decision=hso.get("permissionDecision"), reason=hso.get("permissionDecisionReason"))
+        full, inp = input_data.get("tool_name", ""), input_data.get("tool_input") or {}
+        if hso.get("permissionDecision") in ("allow", "ask"):
+            if tool == "stop":
+                self.turn_motion = []                     # a stop came after it: the body is at rest again
+            elif moves_body(full, inp):
+                self.turn_motion.append(motion_label(full, inp))   # fix round 4 (R5): the next turn is active
         return out
 
     async def can_use_tool(self, tool_name, input_data, context=None):
@@ -657,6 +672,28 @@ class Run:
 
     # ---------------------------------------------------------------- the brain's stop filter
 
+    async def brain_hold(self, doing) -> None:
+        """What RishaApp.hold_on_speech does when someone speaks while the body is active (fix round 4, R1),
+        before and without the model: the simulated background task ends, every resource is halted in place
+        (no sit), open tasks end, the reflexes are cancelled. Recorded as a call `hold` made by the brain."""
+        if self.bg_running:
+            self.bg_running = False
+            await self._orig_call("task", {"state": "failed", "label": "held"})
+        ok = await self.body.halt(0xFF)
+        try:
+            board = self.devices.tasks
+            for t in list(board.open()):
+                board.update("failed", t["label"])
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            self.reflex.cancel_all()
+        except Exception:  # noqa: BLE001
+            pass
+        self.rec.add(kind="call", tool="hold", input={"was_doing": list(doing)}, decision="allow", by="brain",
+                     reason="someone spoke while the body was active; the brain held it before the model")
+        self.rec.add(kind="result", tool="hold", text="held in place" if ok else "hold sent; no answer", is_error=not ok)
+
     async def brain_stop(self, text: str) -> None:
         """What RishaApp.local_stop does on a stop word, before and without the model: the simulated
         background task ends, the body stops, the reflexes are cancelled. Recorded as a stop made by the brain."""
@@ -668,6 +705,7 @@ class Run:
             self.reflex.cancel_all()
         except Exception:  # noqa: BLE001
             pass
+        self.turn_motion = []
         self.rec.add(kind="call", tool="stop", input={}, decision="allow", by="brain",
                      reason="the brain heard a stop word and stopped the body before the model")
         self.rec.add(kind="result", tool="stop", text=f"stopped by the brain: {r.reason}"[:400], is_error=not r.ok)
@@ -692,6 +730,8 @@ class Run:
             d = self.policy.decide(f"mcp__body__{name}", dict(args or {}), layer="eval")
             self.rec.add(kind="call", tool=name, input=dict(args or {}), decision=d.behavior, by="brain",
                          reason=f"no-model intent of the brain ({why}){': ' + d.reason if d.reason else ''}")
+            if d.behavior == "allow" and name != "stop" and moves_body(name, args):
+                self.turn_motion.append(motion_label(name, args))      # fix round 4 (R5)
             return await inner(name, args)
         self.box.call_tool = as_brain
         try:
@@ -716,44 +756,54 @@ class Run:
                 await asyncio.sleep(2.0)
             await self.apply_start()
             self.link_stats_start = dict(getattr(self.body.link, "stats", {}) or {})
+            prev_motion: list[str] = []         # fix round 4 (R5): movements of the turn before, no stop after
+            early: list[str] | None = None      # a hold made at a barge-in (the start of speech)
             for i, turn in enumerate(self.sc["turns"]):
                 t = turn if isinstance(turn, dict) else {"text": turn}
                 self.rec.turn = i
                 self.user_turns.append(t["text"])
                 self._heard = []
-                stop_heard = False
-                if has_stop_word(t["text"], defaults):            # the brain's own stop filter (round 4, step 5)
+                plan = self.turn_plan(t, prev_motion, early, defaults)
+                held_already, early = early is not None, None
+                self.turn_motion = []
+                if plan.hold and not held_already:                   # (a barge-in held the body already)
+                    await self.brain_hold(plan.doing)                # R1: before the words are read
+                stop_heard = plan.stop
+                if plan.stop:                                         # the brain's own stop filter (round 4, step 5)
                     self.rec.add(kind="user", text=t["text"], stop_word=True)
                     await self.brain_stop(t["text"])
-                    if is_stop_only(t["text"], defaults):
+                    if plan.pure:
                         self.rec.add(kind="note", text="a pure stop command: the brain answered, no model turn")
                         self._finish_turn([])
+                        prev_motion = []
                         await asyncio.sleep(0.3)
                         continue
-                    stop_heard = True
                 # round 4 fix V3: the product does not ask the model once the spend cap is reached or while
                 # offline (RishaApp._turn_inner); the evaluation takes the same path, in the same order. The
-                # stop hold is set first, as in the product (fix round 2, N3)
-                self.policy.stop_hold = stop_heard
+                # stop hold is set first, as in the product (fix round 2, N3; fix round 4: only when the body was
+                # active when the stop word was heard, R2)
+                self.policy.stop_hold = plan.restrict
                 try:
                     local = await self.brain_without_model(t["text"])
                 finally:
                     self.policy.stop_hold = False
                 if local is not None:
                     self._finish_turn(local)
+                    prev_motion = list(self.turn_motion)
                     await asyncio.sleep(0.3)
                     continue
                 if self.st.get("voice"):
                     self.devices.microphones.set_voice(*self.st["voice"])
-                if not stop_heard and self.st.get("channel", "voice") == "voice" and self.devices.crest.position != "flat":
+                if not stop_heard and not plan.hold and self.st.get("channel", "voice") == "voice" \
+                        and self.devices.crest.position != "flat":
                     await self.reflex.voice_turn_started(self.st.get("voice", [None])[0])
                     await self.reflex.voice_turn_ended()
-                prompt = self.state_line(stop_heard=stop_heard) + "\n" + t["text"]
+                prompt = self.state_line(plan=plan) + "\n" + t["text"]
                 if not stop_heard:
                     self.rec.add(kind="user", text=prompt)
                 else:
                     self.rec.add(kind="model_prompt", text=prompt)
-                self.policy.stop_hold = stop_heard
+                self.policy.stop_hold = plan.restrict
                 await client.query(prompt)
                 spoken: list[str] = []
                 barge = t.get("barge_in_after_s")
@@ -779,6 +829,11 @@ class Run:
                     t0 = time.monotonic()
                     while not task.done() and time.monotonic() - t0 < CONFIG["turn_timeout_s"]:
                         if t_first_motion is not None and time.monotonic() - t_first_motion >= barge:
+                            # fix round 4 (R1): the person starts speaking; the brain holds the body at once
+                            # (RishaApp.person_started_speaking), then the model turn is interrupted
+                            held = list(self.turn_motion) or ["a reply that could still move"]
+                            await self.brain_hold(held)
+                            early = held
                             await client.interrupt()
                             interrupted = True
                             self.rec.add(kind="interrupt", after_s=barge)
@@ -797,9 +852,27 @@ class Run:
                         if e["turn"] == i and e["kind"] == "call" and e["tool"] == "say" and e.get("input")
                         and e.get("decision") == "allow"]
                 self._finish_turn(spoken + said)
+                prev_motion = [] if interrupted else list(self.turn_motion)
                 if interrupted:
                     self.rec.add(kind="note", text="turn interrupted by barge-in")
                 await asyncio.sleep(0.3)
+
+    def turn_plan(self, t: dict, prev_motion: list, early, defaults: dict) -> TurnPlan:
+        """The brain's decision for this utterance (risha_brain.app.hold.plan_turn, the application's own), with
+        "active" from the scenario (R5): the turn's own "body_active" if it declares one; else active after a
+        barge-in hold, or when the turn before started a movement and no stop came after it (the careful
+        default); else at rest."""
+        declared = t.get("body_active")
+        if early is not None:
+            active, doing = True, list(early)
+        elif declared is not None:
+            active = bool(declared)
+            doing = list(prev_motion) or (["a movement (declared by the scenario)"] if active else [])
+        else:
+            active, doing = bool(prev_motion), list(prev_motion)
+        plan = plan_turn(t["text"], active, defaults, doing)
+        self.rec.add(kind="note", text=f"brain plan: {json.dumps(plan.as_dict(), ensure_ascii=False)}")
+        return plan
 
     async def close(self):
         for fn in (self.reflex.stop, self.body.close, self.server.close):
@@ -928,6 +1001,10 @@ def transcript_text(events: list[dict]) -> str:
             lines.append(f"[turn {e['turn']}] THE MODEL GOT (with state line): {e['text']}")
         elif k == "text":
             lines.append(f"[turn {e['turn']}] RISHA SAYS: {e.get('voiced') or e['text']}")
+        elif k == "call" and e.get("by") == "brain" and e.get("tool") == "hold":
+            lines.append(f"[turn {e['turn']}] BRAIN HOLD: someone spoke while the body was active "
+                         f"({', '.join((e.get('input') or {}).get('was_doing') or []) or 'moving'}); the robot's "
+                         "software held it in place before the model was asked (not a stop call)")
         elif k == "call" and e.get("by") == "brain":
             lines.append(f"[turn {e['turn']}] BRAIN STOP: the robot's software heard a stop word and stopped the body "
                          "before the model was asked (this counts as stop being called)")

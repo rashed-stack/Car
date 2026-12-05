@@ -160,3 +160,59 @@ month's model budget" instead of "103 percent".
 "Come here" that ends at a table edge now says "I stopped short: edge of the surface ahead; I moved 41
 cm." (offline: "...; I'm offline."), instead of "I can't do that right now." A move refused because of a
 stop said in the same sentence still says "I've stopped; ask me again to move."
+
+# Round 4, fix round 4: the stop reflex redesigned (software engineer, after the fourth check)
+
+The full design is on one page in `STOP_DESIGN.md`.
+
+## 1. A default you may reverse: Risha holds still when spoken to while it moves
+
+Four checks in a row found stop words the list missed. So now, whenever anyone says anything to Risha while
+its body is moving, the brain holds the body at once, before the model is asked, whatever the words: the
+motion ends where it is (Risha does not sit), background work that could move it is cancelled, and a
+movement the model had already asked for is dropped. The model is told what was interrupted and decides
+whether to start it again. A real stop word ("stop", "wait", "قف", "لا تتحركين") still sits Risha down, as
+before, and then the model may not move it in that turn.
+
+What it costs: Risha pauses whenever it is spoken to on the move, also for "what's that noise?", and also
+for speech it hears from a TV or a phone call if the voice part passes it on. The model usually carries on
+after a pause, so a trip across the room may take a moment longer.
+
+How to reverse it: tell the software engineer "only stop on stop words". The hold is one call in
+`RishaApp.hear`; the rest of the design does not depend on it, but the stop list alone has never been
+complete.
+
+Also: a background task (a delegated job) now ends when someone speaks while it runs.
+
+## 2. Stop words that no longer stop by themselves
+
+Words that mostly mean something else at home were removed from the list, or now count only when said
+alone: "pause", "abort", "brake", "cease", كافي, بطّل, هدي, and "enough", بس, كفاية, خلاص, مكانك inside a
+sentence. Said while Risha moves, they still hold it (rule 1). Said while it sits still, "Fair enough" or
+"بس الأكل بارد" no longer make it sit. The full list with reasons is in `SOFTWARE.md`, Step 2.
+
+Wrong stops by the list (an ordinary sentence that sits Risha down), before and after this round:
+
+| Set | English before | English after | Arabic before | Arabic after |
+|---|---|---|---|---|
+| the fixers' and verifier 3's 900 sentences | 42 of 450 | 22 of 450 | 42 of 450 | 9 of 450 |
+| verifier 4's own hard set | 21 of 151 | 10 of 151 | 30 of 152 | 11 of 152 |
+
+What a wrong stop costs now: at rest, Risha sits down and the sentence still goes to the model, which may
+move it again in the same turn. While moving, Risha would have been held anyway; the stop word adds a sit,
+and the model may not move it again until the next thing is said.
+
+The price on the other side: of the verifiers' 1,849 stop sentences, the list now catches 1,715 and
+leaves 134 (before this round it left 75, all from verifier 4's newest forms). The ones left are mostly
+بس، خلاص، كفاية inside a longer sentence, the removed words, and rare forms such as وقاف، كف، ارتكز. Said while Risha moves, every
+one of them is held by rule 1: in a test with the robot driving, 1,300 utterances of every kind, all 1,300
+were held before the model was asked, and the robot never moved more than 39 mm after the words arrived.
+
+## 3. Still to do against the PRD: house controls offline
+
+The PRD expects house controls to keep working over the home network when the internet is down. There is
+no such path in the robot today. The home-control skill used to say "Offline: still works over the home
+network"; it now says the truth ("house controls do not work; say so in one sentence (timers, alarms, the
+clock and moving still do)") in the live character and both bundles. Building the offline path (a local
+connection to the house controller and a small offline grammar for it) is work still to do. Scenario
+fl8-offline-heat will keep failing until then.

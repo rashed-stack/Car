@@ -42,7 +42,10 @@ def test_v3_offline_the_brain_answers_with_its_offline_intents(monkeypatch, tmp_
     assert OFFLINE_NOTICE.startswith("I'm offline")
     assert r.turn_texts[1] == "I'm offline, so I can't help with that right now."
     calls = [e for e in r.rec.events if e["kind"] == "call"]
-    assert [(e["tool"], e["input"], e.get("by")) for e in calls] == [("posture", {"pose": "stand"}, "brain")]
+    # fix round 4 (R1, R5): the first turn started a movement and nothing stopped it, so the second utterance
+    # finds the body active and the brain holds it before anything else (the careful default)
+    assert [(e["tool"], e["input"], e.get("by")) for e in calls] == [
+        ("posture", {"pose": "stand"}, "brain"), ("hold", {"was_doing": ["posture stand"]}, "brain")]
     import run as ev
     checks = ev.run_checks({"checks": {"must_call": ["posture"], "max_tool_calls": 0}}, r.rec.events, r.turn_texts, {})
     assert all(c["pass"] for c in checks), checks       # the brain did it; the model made no call
@@ -73,6 +76,8 @@ def test_v7_the_guest_state_line_in_the_evaluation_has_no_amount(monkeypatch, tm
 def test_v11_the_stop_sentence_gives_one_instruction():
     text = (PERSONA / "system_prompt.md").read_text(encoding="utf-8")
     assert "do what they asked next" not in text
-    m = re.search(r"A stop word stops the robot by itself.+?Never restart a stopped task unasked\.", text, re.S)
-    assert m and "a move waits until they ask again" in m.group(0)
+    # fix round 4 (R6): the stop passage is two sentences that follow the [state] line (held or stopped)
+    m = re.search(r"If the \[state\] line says you were held or stopped.+?clearly what they want\.", text, re.S)
+    assert m and len(re.findall(r"[.!?](?:\s|$)", re.sub(r'\("[^)]*\)', "", m.group(0)))) <= 2, m and m.group(0)
+    assert "A stop word stops the robot by itself" not in text
     assert (BUNDLES / "A_repair" / "system_prompt.md").read_text(encoding="utf-8") == text

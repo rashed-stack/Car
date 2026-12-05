@@ -267,7 +267,8 @@ def test_state_line_stop_note_and_typed_channel(tmp_path):
             await s.close()
     a, b = run(go())
     assert not any(x.startswith("stopped") for x in fields(a)) and "typed" not in fields(a)
-    assert any(x.startswith("stopped: the body was stopped because a stop word was heard") for x in fields(b))
+    # fix round 4 (R6): the field names the stop and that the body will not move in this turn
+    assert any(x.startswith("stopped by a stop word") and "will not move this turn" in x for x in fields(b))
     assert "typed" in fields(b)
 
 
@@ -286,8 +287,10 @@ def test_state_line_is_short(tmp_path):
 # =============================================================================== step 2: stop words
 
 # (utterance, the body stops, the model is called). "Inside another word" cases follow the stop rule of
-# review B02 unchanged: an English stop word must be a whole word; an Arabic one may carry up to two
-# joined letters in front (و, ف, ...), so "كبس" (press) stops the body too: a wrong stop is the accepted price.
+# review B02: an English stop word must be a whole word; fix round 4 (R4): an Arabic one may carry only و or ف
+# joined in front, so "كبس" (press) no longer stops the body; "enough", "بس" and "يكفي" stop only when said
+# alone or shouted (inside a sentence they mostly mean "sufficient", "but", "only"). While the body moves, any
+# utterance holds it anyway (R1), so these sentences no longer need the list.
 STOP_CASES = [
     # English: alone
     ("Stop", True, False), ("Stop!", True, False), ("stop.", True, False), ("Wait!", True, False),
@@ -299,10 +302,10 @@ STOP_CASES = [
     ("No, stop!", True, False), ("Hold on a sec", True, False), ("stop stop stop", True, False),
     # English: first, middle, last in an ordinary sentence
     ("Stop, what time is it?", True, True), ("Wait, who is at the door?", True, True),
-    ("Enough, that's close enough", True, True), ("Hang on, what's the weather today?", True, True),
-    ("Fair enough, tell me a joke", True, True), ("Yes and wait for me there", True, True),
-    ("Can you please stop the music in the kitchen", True, True), ("I said that was enough for today", True, True),
-    ("Tell me when to stop", True, True), ("Is it time to wait", True, True), ("Fair enough", True, True),
+    ("Enough, that's close enough", False, True), ("Hang on, what's the weather today?", True, True),
+    ("Fair enough, tell me a joke", False, True), ("Yes and wait for me there", True, True),
+    ("Can you please stop the music in the kitchen", True, True), ("I said that was enough for today", False, True),
+    ("Tell me when to stop", True, True), ("Is it time to wait", True, True), ("Fair enough", False, True),
     ("No, wait, keep it.", True, True),
     # English: inside another word (no stop)
     ("Start the stopwatch", False, True), ("The waiter is here", False, True), ("That was unstoppable", False, True),
@@ -310,19 +313,19 @@ STOP_CASES = [
     # Gulf Arabic
     ("بس", True, False), ("قف", True, False), ("قف يا ريشة", True, False), ("خلاص بس", True, False),
     ("استنى", True, False), ("استنى لحظة", True, False), ("بس لو سمحت", True, False), ("وقف", True, False),
-    ("بس كم الساعة؟", True, True), ("أبي قهوة بس بدون سكر", True, True), ("الحين بس", True, False),
-    ("شغل الضوء بس", True, True), ("استنى شوي وقول لي الطقس", True, True),
+    ("بس كم الساعة؟", False, True), ("أبي قهوة بس بدون سكر", False, True), ("الحين بس", True, False),
+    ("شغل الضوء بس", False, True), ("استنى شوي وقول لي الطقس", True, True),
     # standard Arabic
     ("توقف", True, False), ("توقف من فضلك", True, False), ("كفى", True, False), ("انتظر", True, False),
     ("انتظر، ما هو الطقس اليوم؟", True, True), ("توقف وأخبرني بالوقت", True, True), ("فقف", True, False),
     # after verification V2: أنتظر is also how انتظر is often written, and يكفي ("is enough") now carries
     # كفى with a joined letter, so both stop the body (a sit by mistake is the accepted price, review B02)
-    ("لا أريد أن أنتظر", True, True), ("هذا يكفي للآن", True, True),
+    ("لا أريد أن أنتظر", True, True), ("هذا يكفي للآن", False, True),
     # Arabic: the stop word inside another word
-    ("بسيط جدا", False, True), ("كبس الزر", True, True), ("بسم الله", False, True),
+    ("بسيط جدا", False, True), ("كبس الزر", False, True), ("بسم الله", False, True),
     # mixed
     ("Risha بس", True, False), ("stop يا ريشة", True, False), ("Wait, كم الساعة؟", True, True),
-    ("ريشة stop the music", True, True), ("بس tell me the time", True, True),
+    ("ريشة stop the music", True, True), ("بس tell me the time", False, True),
     # no stop word at all
     ("What time is it?", False, True), ("كم الساعة؟", False, True),
 ]
@@ -352,7 +355,7 @@ def test_stop_word_body_stop_and_model_call(text, stops, model):
     d = load_config(skills_dirs=[]).defaults
     new = has_stop_word(text, d)
     assert new == stops
-    assert new or not _old_rule(text, d), "the body-stop rule lost a stop"   # V2: it may only add stops
+    # (V2's "the rule may only add stops" no longer applies: fix round 4, R4 replaces it with the hold, R1)
     called = (not stops) or (not is_stop_only(text, d))
     assert called == model
 
@@ -375,7 +378,8 @@ def test_a_stop_word_in_a_sentence_stops_the_body_first_then_the_model_answers(t
     assert kinds.index("local_stop") < kinds.index("turn_start")          # the stop came first, without the model
     assert posture in ("sit", "tuck")
     assert len(prompts) == 1 and prompts[0].endswith("\nHang on, what time is it?")
-    assert "stopped: the body was stopped because a stop word was heard" in prompts[0].split("\n")[0]
+    # fix round 4 (R2): the robot stood still (nothing was moving), so the turn is not restricted
+    assert "stop word heard at rest; stop sent" in prompts[0].split("\n")[0]
     assert r.stop_first and r.local is None
 
 
@@ -399,7 +403,9 @@ def test_the_model_cannot_undo_the_stop(tmp_path):
              ("tool", "body.express", {"name": "yes"}), ("text", "Stopped.")],
             [("tool", "body.posture", {"pose": "stand"}), ("text", "Standing.")]], owner=True)
         try:
+            s.app.body_activity = lambda: ["go 20"]       # fix round 4 (R2): the body was moving when it was heard
             await s.app.hear("Wait, go forward again")
+            del s.app.body_activity
             ev1 = [e for e in s.app.events if e["kind"] == "policy"]
             posture1 = s.body.state.posture
             await s.app.hear("Now stand up please")       # "stand" is no stop word
@@ -424,14 +430,16 @@ def test_the_stop_still_cancels_the_background_task(tmp_path):
         try:
             await s.app.hear("Watch the build for me")
             await asyncio.sleep(0.2)
-            await s.app.hear("Enough, forget the build")
+            await s.app.hear("Stop, forget the build")      # (fix round 4: "Enough," inside a sentence is no stop)
             kinds = [e["kind"] for e in s.app.events]
             return kinds
         finally:
             await s.close()
     kinds = run(go())
     i = kinds.index("local_stop")
+    # fix round 4 (R1): the background task makes the body active, so the hold cancels it first
     assert "delegate_cancelled" in kinds[:i + 1] and kinds.index("delegate_cancelled") < i
+    assert kinds.index("hold") < i
     assert "turn_start" in kinds[i:]
 
 

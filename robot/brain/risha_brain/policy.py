@@ -196,17 +196,18 @@ def _atomic_write(path: Path, text: str, mode: int = 0o600):
 
 
 SKILL_TOOL_NAME = "mcp__mind__skill"
-# Round 4 fix after verification (V1): in the model turn that follows a stop word only these body tools
-# run; none of them moves the robot (head, neck, tail and wheels stay still) and posture may only sit.
-# Everything else (go, go_to, knock, play, look, express, task with its ticking tail, standing up) and the
-# background worker (delegate) is refused for that turn. An allow-list, so a new body tool is refused
-# there until someone decides it is safe.
-STOP_HOLD_ALLOWED = ("stop", "status", "see", "hear_direction", "say", "light", "show", "places")
+# Round 4 fix after verification (V1), rebuilt in fix round 4 (R2, R3): in the model turn that follows a stop
+# word heard while the body was active, only the tools that can move the body are refused (the stop itself and
+# sitting down excepted); every other tool follows the usual rules. Which tools move the body is declared in
+# data/tool_motion.json (tool_motion.py); a tool that is not declared counts as moving, so a new tool is refused
+# there until someone declares it. STOP_HOLD_ALLOWED is kept as the body tools that stay allowed in that turn.
+from .tool_motion import declarations as _motion_declarations, refused_after_stop  # noqa: E402
+
+STOP_HOLD_ALLOWED = tuple(n for n, d in _motion_declarations()["servers"]["body"].items()
+                          if not d.get("moves", True) or d.get("after_stop") == "always")
 STOP_HOLD_POSES = ("sit",)
-STOP_HOLD_PLACES_OPS = ("list",)     # fix round 2 (N6): in the stop turn places may only be listed
-STOP_HOLD_OUTSIDE = ("mcp__mind__delegate",)
-STOP_HOLD_REASON = ("the body was stopped because a stop word was heard; it stays still until the person "
-                    "asks again")
+STOP_HOLD_REASON = ("the body was stopped because a stop word was heard while it was moving; it stays still "
+                    "until the person asks again")
 
 
 class SpendMeter:
@@ -328,7 +329,8 @@ class Policy:
         # round 4, step 6: the skills a guest may read (shipped skills whose header says `guest: open`);
         # the application fills this from the persona. Empty: every skill is closed to guests.
         self.guest_skills: set = set()
-        # round 4, step 2: True during the model turn that follows a stop word; motion tools are refused
+        # round 4, step 2; fix round 4 (R2): True during the model turn that follows a stop word heard while the
+        # body was active; the tools that move the body are refused (tool_motion.py)
         self.stop_hold = False
         tools = [t["name"] for t in load_spec()["body_tools"]]
         self.body_tool_names = tuple(tools)
@@ -453,8 +455,8 @@ class Policy:
         return tool_name + "|" + json.dumps(tool_input, sort_keys=True, default=str)
 
     def _decide(self, tool_name: str, tool_input: dict) -> Decision:
-        if self.stop_hold and tool_name in STOP_HOLD_OUTSIDE:
-            return Decision("deny", STOP_HOLD_REASON + "; no new background task in this turn", rule="stop_hold")
+        if self.stop_hold and refused_after_stop(tool_name, tool_input):       # fix round 4, R3
+            return Decision("deny", STOP_HOLD_REASON, rule="stop_hold")
         if tool_name.startswith(BODY_PREFIX) or tool_name in self.body_tool_names:
             return self._decide_body(tool_name.removeprefix(BODY_PREFIX), tool_input)
         return self._decide_outside(tool_name, tool_input)
@@ -469,9 +471,7 @@ class Policy:
             return Decision("deny", "the remote session has not been announced yet", rule="remote_undisclosed")
         if name == "status":
             return Decision("allow", rule="read_only")
-        if self.stop_hold and ((name not in STOP_HOLD_ALLOWED and
-                                not (name == "posture" and str(args.get("pose", "")) in STOP_HOLD_POSES))
-                               or (name == "places" and str(args.get("op", "")) not in STOP_HOLD_PLACES_OPS)):
+        if self.stop_hold and refused_after_stop(name, args):                   # fix round 4, R3
             return Decision("deny", STOP_HOLD_REASON, rule="stop_hold")
         role = self.role
         if role == "guest" and name not in cfg["guest"]:

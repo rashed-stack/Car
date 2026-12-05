@@ -371,3 +371,22 @@ $ python3 evals/run.py --selftest                           -> RESULT: PASS
 New tests against the code before this round: brain 30 of 55 fail (25 guards pass); persona 2 of 2 fail.
 No character text changed: live and bundle A prompt 7663 characters, sha256 77e54076b77347ce...; bundle C
 unchanged (7170 characters, cf7e2a27538e6e6b...).
+
+## Round 4, fix round 4, after the fourth software check (2026-12-05)
+
+The stop reflex redesigned (rules R1 to R6, `evals/round4/STOP_DESIGN.md`) and findings W4.1 to W4.9 of
+`evals/round4/SOFTWARE-verdicts-4.md`; what was done for each: `evals/round4/SOFTWARE.md`, sections "Step 2"
+and "After verification, round 4". Paid model spend: USD 0.00.
+
+```
+                                  before this round         after, private copy
+persona package tests             67 passed                 75 passed
+brain unit tests                  1056 passed               1131 passed
+$ python3 evals/run.py --validate                           -> RESULT: PASS
+$ python3 evals/run.py --selftest                           -> RESULT: PASS
+```
+
+New tests against the code before this round: brain 67 of 76 fail (9 guards pass); persona 8 of 8 fail.
+Character texts changed: the stop passage of the live character and bundle A (two sentences), the [state]
+note in every composed prompt, and the home-control "Offline:" line (live, A and C). Live and bundle A
+prompt: 7470 characters, sha256 c0ebbcce18cd1d90...; bundle C: 7435 characters, sha256 b6956a0c4eb6eeba...

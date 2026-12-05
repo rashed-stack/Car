@@ -406,6 +406,38 @@ def _call_number(prev: list[str], written: str) -> bool:
 _OR_BEFORE = re.compile(rf"(?:^|\s)([{D}]{{2,}})\s*(?:,|/|\bor\b|\band\b|أو|او|و)\s*$", re.I)
 
 
+_CLAUSE_END = re.compile(r"[.!?؟;؛\n](?=\s|$)")
+
+
+def _in_call_clause(text: str, start: int) -> bool:
+    """Fix round 4 (W4.7): after a call word, every number of that clause is a number to call, whatever joins
+    them ("Phone 999 then 112", "اتصل على 997 ثم 999", "call 999 / 112"). A clause ends at . ! ? ؟ ; ؛ or a new
+    line followed by a space (so a decimal point does not end it)."""
+    seg = text[:start]
+    b = max((m.end() for m in _CLAUSE_END.finditer(seg)), default=0)
+    for w in seg[b:].split():
+        w = w.strip(":#,.;،()\"'").lower()
+        if w in _CALL_WORDS or (len(w) > 2 and w[0] in "وف" and w[1:] in _CALL_WORDS):
+            return True
+    return False
+
+
+_COUNT_AFTER = {"second", "seconds", "minute", "minutes", "min", "mins", "hour", "hours", "day", "days", "week",
+                "weeks", "time", "times", "o'clock", "ثانية", "ثواني", "ثوان", "دقيقة", "دقائق", "دقايق", "ساعة",
+                "ساعات", "يوم", "أيام", "ايام", "أسبوع", "اسبوع", "مرة", "مرات"}
+
+
+def _call_clause_number(text: str, start: int, end: int, digits: str) -> bool:
+    """W4.7: a number of two or more digits in a clause that began with a call word, unless a time or count word
+    follows it ("I'll call you in 5 minutes" still reads "five minutes")."""
+    if len(re.sub(r"\D", "", digits)) < 2:
+        return False
+    nxt = text[end:].split(None, 1)
+    if nxt and nxt[0].strip(".,!?؟،;:").lower() in _COUNT_AFTER:
+        return False
+    return _in_call_clause(text, start)
+
+
 def _second_call_number(text: str, start: int, depth: int = 0) -> bool:
     """The second (or later) number of a list of numbers to call: "Call 999 or 112", "اتصل على 997 أو 999"
     (fix round 3, W3.9). The number just before, joined by "or", "and", a comma or a slash, is a number to call."""
@@ -513,7 +545,7 @@ def _replace(m: re.Match, text: str) -> str:
     start, end = m.span()
     prev = _prev_words(text, start)
     if any(w in _CODE_WORDS for w in prev) or text[max(0, start - 1):start] == "#" or _call_number(prev, m.group(0)) \
-            or _second_call_number(text, start):
+            or _second_call_number(text, start) or (kind == "number" and not g("unit") and _call_clause_number(text, start, end, m.group(0))):
         return m.group(0)
     lang = _lang_at(text, start, end)
     last = prev[-1] if prev else ""

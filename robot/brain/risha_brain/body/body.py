@@ -477,6 +477,12 @@ class Body:
                 if not ack.ok:
                     beh.cancel()
                     return self._refusal_from_ack(ack), [], ack
+            if beh.cancelled:
+                # round 4, fix round 4 (R1): a halt or stop came while the lease was on its way; the command
+                # is never sent (no await between this check and the send)
+                if leases:
+                    await self._quiet(self.link.command("HALT", mask=leases))
+                return MotionResult(False, "cancelled before it began", "HALTED"), [], None
             ack = await self.link.command(cmd, **fields)
         except LinkError as e:
             beh.cancel()
@@ -681,6 +687,9 @@ class Body:
         beh.deadline = self._now() + 30.0
         try:
             ack = await self._lease(mask, name)
+            if ack.ok and beh.cancelled:                  # fix round 4 (R1): halted while the lease was sent
+                await self._quiet(self.link.command("HALT", mask=mask))
+                return MotionResult(False, "cancelled before it began", "HALTED"), [], None
             if ack.ok:
                 ack = await self.link.command("JOINT_MOVE", **fields)
                 if ack.ok:
@@ -865,6 +874,9 @@ class Body:
         try:
             while result is None:
                 now = self._now()
+                if beh.cancelled:                         # fix round 4 (R1): halted or stopped from outside
+                    result = MotionResult(False, "halted", "HALTED")
+                    break
                 if not beh.active(now):
                     result = MotionResult(False, "took too long", "TIMEOUT")
                     break
@@ -890,6 +902,9 @@ class Body:
                 else:
                     v = min(m["wheel_speed_fwd_mm_s"], max(25.0, remaining * 1.5))
                     w = max(-45.0, min(45.0, bearing * 3.0))
+                if beh.cancelled:                         # fix round 4 (R1): halted during the lease above;
+                    result = MotionResult(False, "halted", "HALTED")   # no await between check and send
+                    break
                 ack = await self._quiet(self.link.stream("WHEEL_VELOCITY", v_mm_s=int(v), yaw_rate_cdps=int(w * 100),
                                                          flags=flags, ttl_ms=ttl))
                 blocked = ack is not None and not ack.ok

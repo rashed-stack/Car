@@ -1,0 +1,30 @@
+[
+ {
+  "op": "add",
+  "path": "open_decisions[+]",
+  "new": "Desk rating: the robot is rated for desks with a square edge and a top it grips (tyre friction 0.3 or more) (safety_limits.cliff.desk_assumptions). On a 2 mm bevel the forward stop ends 14.26 mm from where the flat top ends (rule 15) and driving slower does not cure it; on a very slippery top a steady 5 N sideways push can slide a parked robot off. Accept this rating and say it in the user guide, or fund a design change (wider sensor spacing or slower caps re-derived for bevelled edges) after the week-7 edge bench, which adds a 3 mm bevelled or rounded edge. Default: the rating as written. [Decide by week 7 (edge bench). Owner: founder.]",
+  "why": "An open decision the audits raised (AUDIT.md), written into the spec so the founder page and the spec agree.",
+  "source": "A9"
+ },
+ {
+  "op": "add",
+  "path": "open_decisions[+]",
+  "new": "Knock bench gate: the knock stays switched off until the bill tip's stiffness is measured on the week-7 bench and the measured impact is at most 12 N and the held force at most 8 N (safety_limits.knock.bench_gate). In simulation at the knock pose (H2 28) the estimated tip gives 7.74 N held and 8.39 N impact; a tip 3 times stiffer 9.16 N and 10 times stiffer 14.81 N impact (over the limit). Accept the gate (the knock may arrive a few weeks after the other moves), or ship without the knock. Default: the gate. [Decide by week 7 (tip bench). Owner: founder.]",
+  "why": "An open decision the audits raised (AUDIT.md), written into the spec so the founder page and the spec agree.",
+  "source": "A11, Q16"
+ },
+ {
+  "op": "add",
+  "path": "open_decisions[+]",
+  "new": "Pose change from tall at an edge: with the wheels held, going from tall to sitting still moves the tail contact 6.04 mm toward an edge behind, because the body changes shape; a robot parked 15 mm from an edge ends 8.94 mm from it on a level desk and 7.84 mm on a desk sloping 6.9 degrees toward the edge (on the desk; the stern sensors then see the edge and the parked-trip rule applies). Accept, or have the spine refuse TALL whenever a stern sensor is near an edge (needs a rule and a bench test). Default: accept. [Decide by week 7 (edge bench). Owner: founder, with the lead.]",
+  "why": "An open decision the audits raised (AUDIT.md), written into the spec so the founder page and the spec agree.",
+  "source": "A1, R4"
+ },
+ {
+  "op": "add",
+  "path": "open_decisions[+]",
+  "new": "Parked robot at an edge: when an edge sensor trips while the robot stands still, the spine holds the wheels and refuses to drive toward that edge; only a standing robot moves away by itself (seated or tall it waits for the brain), and the hub motors cannot resist a sideways push (about 5 N for 1 s on a slippery desk can slide it off). Not simulated. Accept, or add a hardware brake or a seated-pose escape (new parts or new simulation). Default: accept, bench-tested in week 7. [Decide by week 7 (edge bench). Owner: founder, with the lead.]",
+  "why": "An open decision the audits raised (AUDIT.md), written into the spec so the founder page and the spec agree.",
+  "source": "A10, Q5"
+ }
+]

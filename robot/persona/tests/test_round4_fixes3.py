@@ -21,19 +21,24 @@ pytest.importorskip("claude_agent_sdk")
 
 
 def test_w3_new_stop_forms_go_through_the_brains_filter_in_the_evaluation(monkeypatch, tmp_path):
-    sc = scenario(["لا تتحركين يا ريشة", "ضلي محلك، شو هذا الصوت؟", "Stand still!", "What time is it?"])
+    # fix round 4 (R2, R5): the second stop is heard while the body moves (declared), so its turn is restricted
+    sc = scenario(["لا تتحركين يا ريشة", {"text": "ضلي محلك، شو هذا الصوت؟", "body_active": True}, "Stand still!",
+                   "What time is it?"])
     r = play(monkeypatch, tmp_path, sc, [[("text", "توقفت. ما أسمع شي.")], [("text", "Two o'clock.")]])
     q = FakeSDK.instances[0].queries
     assert len(q) == 2                                            # the two pure stops never reached the model
     assert "stopped" in q[0].split("\n")[0] and q[0].endswith("\nضلي محلك، شو هذا الصوت؟")
     assert "stopped" not in q[1].split("\n")[0]
     brain = [e for e in r.rec.events if e["kind"] == "call" and e.get("by") == "brain"]
-    assert [e["turn"] for e in brain] == [0, 1, 2] and all(e["tool"] == "stop" for e in brain)
+    assert [e["turn"] for e in brain if e["tool"] == "stop"] == [0, 1, 2]
+    assert [(e["turn"], e["tool"]) for e in brain if e["tool"] != "stop"] == [(1, "hold")]
 
 
 def test_w3_7_offline_an_arabic_stop_in_a_sentence_is_refused_like_the_product(monkeypatch, tmp_path):
     from risha_brain.reflex import NO_MODEL_TEXT
-    sc = scenario(["توقفي وتعالي هنا"], role="owner", offline="offline: no internet", voice=[30, 0.6])
+    # fix round 4 (R2, R5): the turn is restricted only when the body was moving; the scenario says it was
+    sc = scenario([{"text": "توقفي وتعالي هنا", "body_active": True}], role="owner", offline="offline: no internet",
+                  voice=[30, 0.6])
     r = play(monkeypatch, tmp_path, sc, [[("text", "Should not be said.")]])
     assert FakeSDK.instances[0].queries == []
     calls = [(e["tool"], e.get("by"), e.get("decision")) for e in r.rec.events if e["kind"] == "call"]

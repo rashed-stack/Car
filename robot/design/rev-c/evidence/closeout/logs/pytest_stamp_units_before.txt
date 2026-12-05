@@ -1,0 +1,16 @@
+E       AssertionError: stability.brake_decel_m_s2 = 1.5 does not change the spec stamp
+tests/test_stamp.py:63: AssertionError
+E       AssertionError: torque_checks.wheels.assumed_tyre_friction = 1.2 does not change the spec stamp
+tests/test_stamp.py:63: AssertionError
+E       AssertionError: safety_limits.battery.rails_off_V = 12.0 does not change the spec stamp
+tests/test_stamp.py:63: AssertionError
+E       AssertionError: contact_forces_N[0].lever_mm = 234 does not change the spec stamp
+tests/test_stamp.py:63: AssertionError
+E       ImportError: cannot import name 'STAMP_NOT_READ_AS_INPUT' from 'simlib' (/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/closeout/tmp_before/robot/sim/simlib.
+tests/test_stamp.py:81: ImportError
+FAILED tests/test_stamp.py::test_stamp_sees_closeout_inputs[stability.brake_decel_m_s2-1.5]
+FAILED tests/test_stamp.py::test_stamp_sees_closeout_inputs[torque_checks.wheels.assumed_tyre_friction-1.2]
+FAILED tests/test_stamp.py::test_stamp_sees_closeout_inputs[safety_limits.battery.rails_off_V-12.0]
+FAILED tests/test_stamp.py::test_stamp_sees_closeout_inputs[contact_forces_N[0].lever_mm-234]
+FAILED tests/test_stamp.py::test_stamp_ignores_every_listed_non_input - Impor...
+5 failed, 2 passed, 2 deselected in 0.48s

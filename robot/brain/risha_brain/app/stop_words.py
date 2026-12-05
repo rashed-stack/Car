@@ -34,6 +34,15 @@ stops:
      letter read as one or two letters (sstop, stoop, ستووب), and words that are a stop only alone ("Stay!",
      "one sec", ثانية). The rule marks which tokens belong to a stop command (_marks), which also tells
      is_stop_only what is left over.
+
+Fix round 4 (R4): the body's safety no longer rests on this list. Any utterance heard while the body is active
+holds it (R1, app/hold.py), so the list holds only the words and phrases whose plain everyday meaning is "stop
+moving" or "wait", and the earlier rule "a change may only add stops" no longer applies. Words that mostly mean
+something else inside a sentence (enough, بس, خلاص, يكفي, مكانك) stop only when said alone or shouted; words
+that fail the test were removed (stop_stems.json, removed_in_fix_round_4). Whole words only: a list word
+matches with و or ف joined in front, never inside another word (بس in ألبس, which the old two-letter prefix
+rule found), and a doubled letter is read as written (stoop, bass are words); runs of three or more letters are
+still read as one or two.
 """
 from __future__ import annotations
 
@@ -79,11 +88,15 @@ def _is_stop_token(t: str, words: set) -> bool:
         return True
     if "'" in t and t.split("'", 1)[0] in words:        # "stop's", "wait'll"
         return True
-    # Arabic words often carry a joined prefix (و, ف) of at most two letters: "فقف", "وتوقف"
-    if t.isascii():
+    # an Arabic word may carry و or ف joined in front: "فقف", "وتوقف" (fix round 4: only these two, so that a
+    # list word is never found inside another word, as بس was in ألبس)
+    if t.isascii() or t[:1] not in _JOINED:
         return False                                    # (an ASCII token cannot end in an Arabic word)
     na = words.na if isinstance(words, _Words) else _non_ascii(words)
-    return t[1:] in na or t[2:] in na                   # (t itself was checked above)
+    return t[1:] in na                                  # (t itself was checked above)
+
+
+_JOINED = ("و", "ف")                                # the letters joined in front of an Arabic word
 
 
 def _non_ascii(words) -> frozenset:
@@ -132,8 +145,8 @@ def _rule_b02(text: str, defaults: dict) -> bool:
     joined = " " + " ".join(toks) + " "
     if any(f" {p} " in joined for p in defaults.get("local_stop_phrases", [])):
         return True
-    na = _non_ascii(words)                              # a token that ends in an Arabic word after a
-    return any(t[k:] in na for t in set(toks) if not t.isascii() for k in (0, 1, 2))   # prefix of 0-2 letters
+    na = _non_ascii(words)                              # an Arabic word, alone or with و or ف in front
+    return any(t in na or (t[:1] in _JOINED and t[1:] in na) for t in set(toks) if not t.isascii())
 
 
 _earlier_rule = _rule_b02          # the name the fix round 1 tests use
@@ -168,10 +181,13 @@ def _grammar() -> dict:
     prefixes = [""] + [_fold2(p) for p in data["joined_prefixes"]]
     negs = {k: {_fold2(n) for n in v} for k, v in data["negations"].items()}
     forms, after_neg = set(), {}                        # after_neg: form -> the negation words it needs
+    alone_forms: set = set()                            # fix round 4: stops only when said alone (alone rows)
     for row in data["arabic_stems"]:
         stem, neg = _fold2(row["stem"]), row.get("after_negation")
         for e in endings[row["endings"]]:
-            if neg:
+            if row.get("alone"):
+                alone_forms |= {p + stem + e for p in prefixes}
+            elif neg:
                 f = stem + e
                 after_neg.setdefault(f, set()).update(negs[neg])
                 for n in negs[neg]:                     # the negation joined in front: لاتتحرك، ماتتحركين
@@ -182,7 +198,7 @@ def _grammar() -> dict:
     lend = data["latin_endings"]
     latin_neg = set(data["latin_negations"])
     for r in data["latin_words"]:
-        forms.add(_fold2(r["word"]))
+        (alone_forms if r.get("alone") else forms).add(_fold2(r["word"]))
     for row in data["latin_stems"]:
         out = set(row["forms"]) | {s + e for s in row["stems"] for e in lend[row["endings"]]}
         if row.get("forms_take_endings"):
@@ -198,9 +214,10 @@ def _grammar() -> dict:
     phrases = {tuple(_words(r["phrase"])) for r in data["english_phrases"]}
     stay = data["arabic_stay"]
     stay_verbs = {p + _fold2(v) for v in stay["verbs"] for p in prefixes}
-    stay_places = {_fold2(v) for v in stay["places"]}
+    stay_places = {_fold2(v) for v in stay["places"]} | alone_forms      # ضل مكانك: an alone word after 'stay'
     alone = {tuple(_words(r["phrase"])): bool(r["pure"]) for key in ("english_alone", "arabic_alone")
              for r in data[key]}
+    alone.update({(f,): True for f in alone_forms})
     shout = [_fold2(r["phrase"]) for key in ("english_alone", "arabic_alone") for r in data[key] if r.get("shouted")]
     shout_rx = re.compile(r"(?<![^\W_])(?:" + "|".join("".join(re.escape(ch) + "+" for ch in w) for w in shout)
                           + r")\s*!") if shout else None
@@ -229,8 +246,9 @@ _RUN_ANY = re.compile(r"(.)\1*")
 
 @lru_cache(maxsize=8192)
 def _cands(t: str) -> tuple:
-    """The ways to read a token: as written, and with each run of a repeated letter as one or as two letters
-    (stooop, sstop, waitt, ستووب, خلااااص; اا is read as ا). Only the readings that are words of the table are
+    """The ways to read a token: as written, and with each run of three or more of the same letter as one or as
+    two letters (stooop, waaait, خلااااص); a doubled letter is read as written (fix round 4: stoop and bass are
+    words). Only the readings that are words of the table are
     kept: a table word with every run read as one letter is looked up, then each of its runs must be no longer
     than the token's run and at most two letters. So the cost does not grow with the number of runs."""
     one = _RUN2.sub(r"\1", t)
@@ -240,7 +258,7 @@ def _cands(t: str) -> tuple:
     tr = [len(m.group(0)) for m in _RUN_ANY.finditer(t)]
     out = [t]
     for w, wr in words:
-        if w != t and all(wl <= tl for tl, wl in zip(tr, wr)):
+        if w != t and all(wl == tl or (tl >= 3 and wl <= 2) for tl, wl in zip(tr, wr)):   # a run of 2 stays 2
             out.append(w)
     return tuple(out)
 

@@ -19,7 +19,7 @@ text edit [P20 (F6)]: replaced 1 x 'Security updates for at least five years are
 text edit [cad SPEC_ISSUES B3; drawings SPEC_ISSUES B7]: replaced 1 x '| Swept circle when turning on the spot (about the axle midpoint) | 380 |\n'
 text edit [protocol SPEC_ISSUES B-2; firmware B-4]: replaced 1 x '| Step for emergency stops; ramp over 0.2 s for planned stops |'
 text edit [protocol SPEC_ISSUES B-5, B-6; firmware B-5; re-based by the merge lane (R-14)]: replaced 1 x 'Floor slope measured by the IMU (any direction) above 7 degrees for 0.5 s: stop, sit, refu'
-text edit [integration SI-B1; firmware B-15; re-based by the merge lane (R-5)]: replaced 1 x '(budget 1248 of 1500 ms) |'
+text edit [integration SI-B1; firmware B-15; re-based by the merge lane (R-5)]: replaced 1 x '(budget 1300 of 1500 ms) |'
 string sync parts[39].role: skipped, the new text is already there and contains the old
 string sync parts[40].role: skipped, the new text is already there and contains the old
 string sync sensors[3].note: skipped, the new text is already there and contains the old
@@ -28,19 +28,40 @@ string sync audio.speaker.driver: replaced 1 x '40 mm, 4 ohm, 5 W full-range'
 string sync safety_limits.slope.rule: skipped, the new text is already there and contains the old
 string sync bom_prototype[5].item: replaced 1 x 'Speaker 40 mm 4 ohm 5 W and analog class-D amplifier'
 string sync bom_production_estimate.lines[3].line: replaced 1 x 'Speaker, 40 mm, and chamber gasket'
+string sync bom_production_estimate.lines[5].line: replaced 1 x 'Eyes: two bare 1.43 in AMOLED panels, driver, domes'
 string sync bom_production_estimate.lines[6].line: replaced 1 x 'Depth sensor and four cliff sensors'
 string sync keel_interface.mechanical.core_plate: replaced 1 x '6061 aluminium, 96 x 64 x 4 mm, four tapped M4 holes'
 string sync keel_interface.mechanical.undercarriage_plate: replaced 1 x '6061 aluminium, 96 x 64 x 3 mm, four 4.5 mm clearance holes'
 string sync judges_findings_resolved[3].fix: replaced 1 x 'Fixed bill; 40 mm driver in a 60 cc sealed chamber; speech shown by light'
 string sync electronics.buses[5].devices: replaced 1 x 'Identity memory, four cliff sensors behind a multiplexer, GPIO expander'
+string sync electronics.connectors[3].type: replaced 1 x 'USB-C receptacle, power delivery sink and USB 2.0 service'
+string sync electronics.processor_count: replaced 1 x 'Three processor types: Raspberry Pi (brain), RP2350 (spine; a second one in the Wade pelvi'
+string sync audience.secondary: replaced 1 x 'The other people in that household, who get guest abilities (conversation, timers, house c'
+string sync brain.processes[7].job: replaced 1 x 'Local page at risha.local: Wi-Fi set-up by temporary access point, API key entry, MCP serv'
+string sync brain.unix_users: replaced 1 x "Three Linux users. `body` owns the spine's serial port and nothing else can open it. `rish"
+string sync brain.mode_notes[3]: replaced 1 x "Owner unlock: tools that touch the owner's accounts, and approvals forwarded by the knock,"
+string sync brain.mode_notes[4]: replaced 1 x 'Remote sessions are disclosed: violet iris rings and violet speculum for the whole session'
+string sync brain.mode_notes[5]: replaced 1 x "Product-mode permissions: body tools, memory, the owner's MCP servers and web search. No s"
+string sync brain.memory[0]: replaced 1 x 'Plain Markdown on the robot under /home/risha/memory/: people.md, places.md, preferences.m'
+string sync brain.memory[2]: replaced 1 x "People are known by what they say ('it's Omar'), not by biometrics. No voiceprints, no fac"
+string sync brain.offline: replaced 1 x 'With no internet Risha keeps: wake word, on-device speech (Moonshine v2 streaming, MIT), a'
+string sync brain.no_brick[1]: replaced 1 x 'The body tool protocol, the spine firmware, the keel interface and the skills format are p'
+string sync demonstrations[3].needs: replaced 1 x 'Owner mode; someone at the robot enabled the remote camera beforehand'
+string sync demonstrations[4].script: replaced 1 x "A coding agent on the owner's laptop reaches a step that needs permission. A documented Pr"
 string sync mobility.day_one[2]: skipped, the new text is already there and contains the old
 string sync risks[5].fallback: replaced 1 x 'Default stays 0.20 m/s; refuse to travel where no floor is seen; the hull bottoms out with'
 string sync decision_log[5].chosen: replaced 1 x 'Microphones and speaker together in the head; fixed bill; 40 mm driver in 60 cc'
 string sync decision_log[7].chosen: replaced 1 x 'Cliff sensors outboard and 40 mm ahead of the wheels, two more beside the tail wheel, yaw '
 string sync audit.still_open[4]: skipped, the new text is already there and contains the old
 revision B block frozen to the official text; revision C block inserted
+merge edit [D-8 knock tool]: skipped, body_tools[knock].limits is the brain-side text (Q16)
 merge edit [header]: replaced 1 x 'Version 1.2, revision B, 2026-12-04 (revision A was 1.1, 2026-12-01). This is the single s'
 merge edit [D-1 width]: replaced 1 x '| Size, sitting (reference pose) | 309 mm tall with the crest up (290 mm crest flat), 176 '
+merge edit [A5 at a glance cost]: replaced 1 x '| Prototype parts | USD 1,360.84 with spares and set-up tools; budget USD 1,565 for the fi'
+merge edit [A5 parts table from spec.json]: replaced 1 x '| Item | Qty | Unit USD | Line USD | Verified | Basis |\n|---|---|---|---|---|---|\n| **Brai'
+merge edit [A5 first-unit budget]: replaced 1 x 'budget **about USD 1,565** for the first robot'
+merge edit [A5 noise test speed]: replaced 1 x '(at most 35 dB(A) at 1 m gliding at 0.20 m/s)'
+merge edit [A5 floor confirmation]: replaced 1 x 'Losing floor confirmation above 0.20 m/s is not a stop: the speed comes down to 0.20 m/s a'
 merge edit [D-2 rpm]: replaced 1 x '- Speed for the 0.25 m/s top speed: 47.75 rpm'
 merge edit [D-2 noise gate]: replaced 1 x 'at most 35 dBA at 1 m at 0.2 m/s;'
 merge edit [derived pad share]: replaced 1 x 'Sitting, the belly is 6 mm off the surface and the pads carry 76% of the weight'
@@ -55,6 +76,54 @@ merge edit [P1 keel]: replaced 1 x '- Bolt pattern: 80 x 50 mm, at (x, y) = (40,
 merge edit [D-2..D-7 Glide]: replaced 1 x "0.20 m/s by default; 0.25 m/s while the spine's own depth sensor confirms 300 mm of flat f"
 merge edit [D-8 knock pose]: replaced 1 x 'N1 leans forward until the bill tip is 10 mm above the surface, then finds it at 10 deg/s'
 merge edit [R-3 day one]: replaced 1 x '| Glide at 0.20 m/s, and 0.25 m/s where the depth sensor confirms 300 mm of floor; reverse'
-merge edit [D-8 knock tool]: replaced 1 x '(final 10 mm at 10 deg/s on N1, silicone-capped tip)'
 merge edit [D-3, D-4, D-6, D-7 safety rows]: replaced 1 x '| Wheel speed, acceleration, yaw | 0.15 m/s (0.18 m/s with 300 mm of floor confirmed by th'
 merge edit [derived fall energy]: replaced 1 x '| 6 | A fall from a desk: 18.4 J from 0.75 m |'
+merge edit [R3 chest speaker fallback]: replaced 1 x '- Fallback: if the week-3 head-balance gate or the week-4 barge-in test fails, the speaker'
+merge edit [R1 parked trip, desk rating]: replaced 1 x '| Cliff | Any of the six sensors reads more than 20 mm beyond the floor distance expected '
+merge edit [R1 knock bench gate]: replaced 1 x '| Knock | Held force at most 8 N, impact at most 12 N. Move at the normal caps to the knoc'
+merge edit [R3 centre of mass inboard]: replaced 1 x 'the hull bottoms out with the centre of mass about 55 mm inboard: the robot is stranded, n'
+brain-side edit [ctrl 1 heartbeat row]: already made by the generator or string sync
+brain-side edit [ctrl 2 brain-lost budget]: replaced 1 x '| Firmware update |  | Prototype: the spine is updated only with its BOOTSEL button held a'
+brain-side edit [ctrl 3 stop button]: already made by the generator or string sync
+brain-side edit [ctrl 4 firmware update]: already made by the generator or string sync
+brain-side edit [ctrl 5 cliff action]: already made by the generator or string sync
+brain-side edit [ctrl 5 cliff limit]: replaced 1 x '45 ms worst case from edge to brake |'
+brain-side edit [ctrl 6 new rows]: replaced 1 x '| Cliff while parked (audit A10) | A trip while the wheels are commanded still (parked, si'
+brain-side edit [ctrl 7 sit done]: replaced 1 x '| Joint speed (deg/s) | N1 150, N2 150, H1 300, H2 240, H3 240, T1 400, hips 60; commanded'
+brain-side edit [ctrl 8, poses E-8 knock row]: replaced 1 x '| Knock | Held force at most 8 N, impact at most 12 N. Move at the normal caps to the knoc'
+brain-side edit [ctrl 9, 10 processors]: replaced 1 x 'Link to the brain: USB serial, framed and checksummed, 20 Hz heartbeat, plus one hardware '
+brain-side edit [ctrl 11 block diagram]: replaced 1 x 'spine --MOTOR_ENABLE, in series with the stop button--> undercarriage rail switch'
+brain-side edit [ctrl 12 BOM]: none until the switch is quoted (CTRL.md Q8); [ctrl 13] open decisions come from the spec; [ctrl 14] withdrawn
+brain-side edit [poses E-1]: replaced 1 x 'head pitch keeps its full -30 to +35 degree range with a 36 mm speaker (was 40 mm) and the'
+brain-side edit [poses E-2]: replaced 1 x '- **Head (P2, P3):** the head pitch joint keeps its -30 to +35 degree travel with a 36 mm '
+brain-side edit [poses E-3]: replaced 1 x '- Sounds are its own: a designed adult voice and about 24 short synthesised sounds (soft c'
+brain-side edit [poses E-4]: replaced 1 x 'simulated at most 7.74 N held and 8.39 N impact over surfaces 10 mm off the estimate, incl'
+brain-side edit [poses E-4b summary bullet]: already made by the generator or string sync
+brain-side edit [poses E-5 processors]: already made by the generator or string sync
+brain-side edit [poses E-6]: replaced 1 x '- **Dabble and knock (done sitting):** the knock pose is N2 52 and H2 32 degrees, and N1 l'
+brain-side edit [poses E-7 look row]: already made by the generator or string sync
+brain-side edit [poses E-10]: replaced 1 x '- Head packaging is checked in the revision B CAD (cad/check.py head sweep over H1 -150..1'
+brain-side edit [sec 7.1 eyes row]: replaced 1 x '| Eyes | Two Waveshare ESP32-S3 AMOLED boards, radios off | One controller driving two bar'
+brain-side edit [sec 7.4 USB-C row]: already made by the generator or string sync
+brain-side edit [sec 7.4 service access]: paragraph after the connector table, from electronics.service_access
+brain-side edit [sec 2 audience]: already made by the generator or string sync
+brain-side edit [sec 3.6 USB note]: already made by the generator or string sync
+brain-side edit [sec 10.1 users]: already made by the generator or string sync
+brain-side edit [sec 10.2 go pace]: already made by the generator or string sync
+brain-side edit [sec 10.2 see]: already made by the generator or string sync
+brain-side edit [sec 10.4 memory path]: already made by the generator or string sync
+brain-side edit [sec 10.4 memory people]: already made by the generator or string sync
+brain-side edit [sec 10.6 owner unlock]: already made by the generator or string sync
+brain-side edit [sec 10.6 remote sessions]: already made by the generator or string sync
+brain-side edit [sec 10.6 product mode]: already made by the generator or string sync
+brain-side edit [sec 10.7 no brick]: already made by the generator or string sync
+brain-side edit [sec 10.7 offline]: already made by the generator or string sync
+brain-side edit [sec 11.1 demo 4]: already made by the generator or string sync
+brain-side edit [sec 11.1 demo 5]: already made by the generator or string sync
+brain-side edit [sec 13 eyes line]: already made by the generator or string sync
+brain-side edit [sec 10.4 retention, guests]: replaced 1 x "- Offline: 'remember this' queues a note for Claude; the last synced agenda stays readable"
+brain-side edit [sec 10.6 owner-mode body]: replaced 1 x '- Remote sessions are disclosed: violet iris rings and violet speculum for the whole sessi'
+brain-side edit [sec 10.11 new section]: replaced 1 x '\n## 11. Wow demonstrations'
+brain-side edit [sec 13 compliance radio]: replaced 1 x 'one pre-certified radio with its antenna untouched; no Bluetooth;'
+brain-side edit [sec 13 compliance]: replaced 1 x 'payments kept off the device;'
+brain-side edit [sec 17]: open decisions 24 to 33 come from the spec

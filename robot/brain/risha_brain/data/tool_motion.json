@@ -1,0 +1,38 @@
+{
+  "about": "Round 4, fix round 4 (R3): which tools can move the robot's body. In a turn where a stop word was heard while the body was active, only tools that can move the body are refused; every other tool follows the usual rules of who may do what. A tool that is not declared here counts as moving. 'moves' is true, false, or an object {argument: [values]} meaning the tool moves only when that argument has one of those values. 'after_stop' names the moves still allowed in that turn: 'always' (the stop tool itself) or {argument: [values]} (sitting down, which the stop does anyway).",
+  "servers": {
+    "body": {
+      "look": {"moves": true, "why": "turns the head"},
+      "express": {"moves": true, "why": "head, neck and tail gestures"},
+      "posture": {"moves": true, "after_stop": {"pose": ["sit"]}, "why": "stands, sits or tucks the body"},
+      "go": {"moves": true, "why": "drives the wheels"},
+      "go_to": {"moves": true, "why": "drives the wheels"},
+      "knock": {"moves": true, "why": "taps with the bill"},
+      "play": {"moves": true, "why": "plays a movement clip"},
+      "stop": {"moves": true, "after_stop": "always", "why": "stops and sits; always allowed"},
+      "see": {"moves": false, "why": "takes a photo"},
+      "hear_direction": {"moves": false, "why": "reads the microphones"},
+      "say": {"moves": false, "why": "speech"},
+      "light": {"moves": false, "why": "crest lights"},
+      "show": {"moves": false, "why": "the eye display"},
+      "task": {"moves": true, "why": "the tail ticks while a task is open"},
+      "status": {"moves": false, "why": "reads the body state"},
+      "places": {"moves": false, "why": "names, lists or forgets places; does not drive"}
+    },
+    "memory": {
+      "remember": {"moves": false, "why": "writes a note"},
+      "recall": {"moves": false, "why": "reads notes"},
+      "forget": {"moves": false, "why": "removes a note"}
+    },
+    "mind": {
+      "skill": {"moves": false, "why": "reads a skill's text"},
+      "install_skill": {"moves": false, "why": "writes a skill; its clips are only checked, not played"},
+      "delegate": {"moves": true, "why": "starts a background task; the tail ticks while it runs"}
+    }
+  },
+  "outside_servers": {
+    "moves": false,
+    "why": "Connectors (house controls, timers, mail, messages, calendars, search, shops, jobs) run outside the robot and have no link to the body controller; only the brain's own body server does. A server named body, memory or mind is never an outside server."
+  },
+  "builtin_tools_about": "Claude Code's own tools (Read, Write, Edit, Glob, Grep, Bash; owner developer switch only) are not declared, so they count as moving: a shell command could reach the body link."
+}

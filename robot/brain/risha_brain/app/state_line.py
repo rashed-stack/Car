@@ -17,12 +17,22 @@ Example (a guest, daytime, sitting, nothing special):
 a guest's never do (round 4 fix V7). Right after a stop word the posture reads "sitting down (stopped)"
 until the body reports "sit" (round 4 fix V5). The words "role guest", "offline", "spend warn", "spend capped" and "quiet hours on"
 are the ones the persona's system prompt refers to.
+
+Fix round 4 (R1, R2, R6): the last field says what the brain did with this utterance before the model was asked
+(hold.hold_field): "held because someone spoke, was doing: go_to kitchen" (the body was active and was held,
+whatever the words), "stopped by a stop word, was doing: go 100; the body will not move this turn" (a stop word
+while the body was active), or "stop word heard at rest; stop sent, nothing was moving". The note the
+application adds to every prompt explains these fields (persona.compose_system_prompt, STATE_NOTE).
 """
 from __future__ import annotations
 
 import datetime as _dt
 
-STOP_NOTE = "stopped: the body was stopped because a stop word was heard; do not resume by yourself"
+from .hold import TurnPlan, hold_field
+
+# what the old stop_heard=True means: a stop word heard while the body was active (the turn is restricted)
+_STOP_HEARD = TurnPlan(active=True, hold=True, stop=True, pure=False, restrict=True)
+STOP_NOTE = hold_field(_STOP_HEARD)
 
 
 def _camera(policy) -> str:
@@ -69,10 +79,15 @@ def _remote(policy) -> str:
 
 
 def build_state_line(body, policy, *, now: _dt.datetime, online: bool | None, back_online: bool = False,
-                     channel: str = "voice", stop_heard: bool = False, background_open: bool | None = None) -> str:
+                     channel: str = "voice", stop_heard: bool = False, background_open: bool | None = None,
+                     plan: TurnPlan | None = None) -> str:
     """The [state] line from the brain's real state. `online` is the application's network state (None:
     not known yet); `back_online` marks the first turn after the model came back; `channel` is "voice" or
-    "typed"; `stop_heard` adds the stop note (round 4, step 2)."""
+    "typed"; `plan` is this turn's hold and stop decision (hold.plan_turn; fix round 4); `stop_heard=True` without
+    a plan means a stop word heard while the body was active (round 4, step 2)."""
+    if plan is None and stop_heard:
+        plan = _STOP_HEARD
+    stop_heard = bool(plan and plan.stop)
     s = body.state
     link = bool(getattr(s, "link_up", False))
     bits = [f"{now:%a %H:%M}", f"mode {getattr(policy, 'mode', 'unknown')}", f"role {policy.role}"]
@@ -113,6 +128,7 @@ def build_state_line(body, policy, *, now: _dt.datetime, online: bool | None, ba
         bits.append("background task open")
     if channel and channel != "voice":
         bits.append(channel)
-    if stop_heard:
-        bits.append(STOP_NOTE)
+    note = hold_field(plan)
+    if note:
+        bits.append(note)
     return "[state] " + " | ".join(bits)

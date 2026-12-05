@@ -53,8 +53,7 @@ async def main(args):
             for p in ConsoleWake.PHRASES:
                 if low.startswith(p):
                     text = text[len(p):].lstrip(" ,")
-            if not app._turn_active:
-                await app.person_started_speaking()
+            await app.person_started_speaking()        # holds an active body at once (fix round 4, R1)
             t = app.submit(text)
             pending.add(t)
             t.add_done_callback(pending.discard)

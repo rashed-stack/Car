@@ -64,7 +64,7 @@ evals/config.json       models, turn limits, concurrency
 evals/failures_appendix.py
 evals/prompt_history/   the prompt text used in each round
 evals/results/<round>/  one JSON per scenario + summary.json + summary.md
-tests/                  offline tests (no model): 67 passed (2026-12-05, round 4, after verification round 3)
+tests/                  offline tests (no model): 75 passed (2026-12-05, round 4, after verification round 4)
 EVAL_REPORT.md          rounds, pass rates, every failure, changes, what still fails
 TRAINING.md             one page for the founder: how to change Risha and measure it
 SPEC_ISSUES.md          problems found in the spec and in robot/brain

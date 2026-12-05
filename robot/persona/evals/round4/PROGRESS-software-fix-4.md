@@ -17,3 +17,5 @@ Spend so far: USD 0.00 of 0.30
 - [x] drive measurement (measure/drive_measure.py, 4 workers): 1300 utterances, 1300 held before any model call, largest movement after 39 mm (logs/drive_summary.txt)
 - [x] list measurement (measure/list_measure.py; list_new.json / list_old.json)
 - [x] FOUNDER_NOTES fix round 4 section; persona README/VERIFICATION counts; brain doc counts (1131); validate/selftest/check_skills PASS; run_all private copy started
+- [x] run_all private copy: all passed except protocol scenarios 20/21 once (21/21 x4 alone, W3.11 flake); SOFTWARE.md 'After verification, round 4' written
+- [x] landed 39 files (33 changed, 6 new) at 04:43 UTC, each checked unchanged since copy; backups in .../software-fix-4/backup

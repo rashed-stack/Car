@@ -73,7 +73,9 @@ def test_v1_after_a_stop_word_nothing_the_model_calls_moves_the_robot(tmp_path):
             await s.body.posture("stand", owner_asked=True, driver="owner")
             audit = s.app.policy.audit
             n0 = len(audit.of_kind("decision"))
+            s.app.body_activity = lambda: ["go_to kitchen"]   # fix round 4 (R2): it was moving when it heard "Wait"
             await s.app.hear("Wait, go back to the kitchen")
+            del s.app.body_activity
             dec = audit.of_kind("decision")[n0:]
             for _ in range(60):
                 if s.body.state.seated:

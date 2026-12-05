@@ -2,7 +2,11 @@
 
 One long-lived ClaudeSDKClient session holds the conversation. Each utterance goes through:
 
-  local stop words  -> Body.stop() at once, interrupt the model turn (never waits for the model)
+  hold on speech    -> while the body is active, any utterance (and the start of speech) halts it at once,
+                       cancels background work that can move it and drops pending movement calls; the model
+                       is told what was interrupted (round 4, fix round 4, R1; app/hold.py)
+  local stop words  -> Body.stop() at once, interrupt the model turn (never waits for the model); heard while
+                       the body was active, no tool that moves the body runs in that turn (R2, R3)
   pending confirm   -> a spoken yes or no answers the policy's question
   barge-in          -> a turn in progress is interrupted, then the new utterance runs
   reflex ack        -> Reflexes.voice_turn_started() moves the head before the model is asked
@@ -30,7 +34,6 @@ from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
-from ..body.body import WHEELS
 from ..paths import load_spec
 from ..policy import Policy, _atomic_write
 from ..tools import ToolBox
@@ -41,6 +44,8 @@ from .memory import MEMORY_TOOLS, MemoryBook, memory_call
 from .persona import DEFAULT_EXPRESSIONS, SKILL_TOOL, Persona, compose_system_prompt, load_persona, read_skill
 from .state_line import build_state_line
 from .stop_words import has_stop_word, is_stop_only
+from .hold import TurnPlan, plan_turn
+from ..tool_motion import motion_label, moves_body
 from ..voice.numbers import speakable
 from ..reflex import NO_MODEL_TEXT
 
@@ -90,6 +95,7 @@ class TurnResult:
     model: str | None = None
     cost_estimated_usd: float | None = None  # review I-4: a turn cut off before its result message
     stop_first: bool = False               # round 4: a stop word stopped the body before this model turn
+    plan: dict | None = None               # fix round 4: the hold and stop decision of this utterance (hold.py)
 
     def as_dict(self) -> dict:
         d = dict(self.__dict__)
@@ -298,6 +304,13 @@ class RishaApp:
         self.body_specs = [sp for sp in SPECS if sp.name not in hidden]
         self.offered_tools: dict = {}            # server -> [(name, description, schema)] last offered
         self._back_online_note = False           # the next state line says "net back online"
+        # fix round 4 (R1): every hold starts a new generation; a model turn remembers the generation it began in,
+        # and a movement call of an older turn is dropped and never runs
+        self._hold_gen = 0
+        self._turn_gen = 0
+        self._moving_calls: dict[int, str] = {}   # movement tool calls running now -> a label for the state line
+        self._early_hold: tuple | None = None     # what the hold at the start of speech interrupted (and when)
+        self.early_hold_s = 30.0                  # how long that hold waits for its words
 
     # ------------------------------------------------------------------ events
 
@@ -398,7 +411,7 @@ class RishaApp:
                                   files=self.config.defaults.get("memory_prompt_files"))
         return compose_system_prompt(self.persona, mem, self._recap)
 
-    def state_block(self, *, stop_heard: bool = False, channel: str = "voice") -> str:
+    def state_block(self, *, stop_heard: bool = False, channel: str = "voice", plan: TurnPlan | None = None) -> str:
         """The [state] line (round 4, step 1): built by state_line.build_state_line from the brain's own
         state, the same function the persona evaluation calls."""
         try:
@@ -408,24 +421,51 @@ class RishaApp:
         online = self.online if (self.connected or not self.online) else None
         line = build_state_line(self.body, self.policy, now=self.wall(), online=online,
                                 back_online=self._back_online_note, channel=channel, stop_heard=stop_heard,
-                                background_open=bg)
+                                background_open=bg, plan=plan)
         self._back_online_note = False
         return line
 
     # ------------------------------------------------------------------ tool servers
 
     def _wrap(self, name: str, fn):
+        def held_since_turn_began() -> bool:
+            return self._turn is not None and self._turn_gen != self._hold_gen
+
+        def dropped(args):
+            # fix round 4 (R1): someone spoke while this turn was running and the body was held; a movement
+            # call still pending from it is dropped, never run
+            self.emit("tool_dropped", name=name, input=dict(args or {}))
+            call = ToolCall(name, dict(args or {}), self._ms(), self._ms(), "dropped: held", True)
+            self._turn.tools.append(call)
+            return {"content": [{"type": "text", "text": "Not done: someone spoke while this turn was running, so "
+                                 "the body was held and this movement was dropped."}], "is_error": True}
+
         async def handler(args):
-            await self._end_thinking(move_back=name not in ("body.look", "body.express", "body.play"))
+            moving = moves_body(name, args or {})
+            if moving and held_since_turn_began():
+                return dropped(args)
+            pending = object()
+            if moving:                                   # seen as active while the thinking pose ends (R1)
+                self._moving_calls[id(pending)] = motion_label(name, args or {})
+            try:
+                await self._end_thinking(move_back=name not in ("body.look", "body.express", "body.play"))
+            finally:
+                self._moving_calls.pop(id(pending), None)
+            if moving and held_since_turn_began():      # held while the thinking pose ended: still dropped
+                return dropped(args)
             self._tools_in_flight += 1
             call = ToolCall(name, dict(args or {}), self._ms())
             if self._turn is not None:
                 self._turn.tools.append(call)
+            key = id(call)
+            if moving:
+                self._moving_calls[key] = motion_label(name, args or {})
             self.emit("tool_start", name=name, input=call.input)
             try:
                 result = await fn(args or {})
             finally:
                 self._tools_in_flight -= 1
+                self._moving_calls.pop(key, None)
                 self._last_progress = self.clock()
             content = result.get("content", [])
             call.text = " ".join(c.get("text", "") for c in content if c.get("type") == "text")[:500]
@@ -757,11 +797,92 @@ class RishaApp:
     # ------------------------------------------------------------------ utterances
 
     async def person_started_speaking(self, bearing_deg: float | None = None) -> float | None:
-        """For a real voice pipeline: call at voice-activity start so the acknowledgement does not wait
-        for the end of the turn. The next hear() reuses this acknowledgement."""
-        if self.reflex:
+        """For a real voice pipeline: call at voice-activity start, before the words are known. If the body is
+        active it is held at once (fix round 4, R1), and the next hear() knows what was interrupted. Then, when
+        no turn is running and nothing was held, the physical acknowledgement starts here so that it does not
+        wait for the end of the turn; the next hear() reuses it. Safe to call at any time."""
+        doing = await self.hold_on_speech("speech began")
+        if doing:
+            self._early_hold = (tuple(doing), self.clock())
+        if self.reflex and not self._turn_active and not doing:
             self._acked_early = round(await self.reflex.voice_turn_started(bearing_deg), 1)
         return self._acked_early
+
+    # ------------------------------------------------------------------ the hold on speech (fix round 4, R1)
+
+    REFLEX_DRIVERS = ("idle", "reflex")       # the brain's own small gestures: idle life, nods, the tail tick
+
+    def body_activity(self) -> list[str]:
+        """What is going on now that can move the body, a few words each; empty when the body is at rest
+        (R1). Active means: a movement tool call running; a body behaviour of the model or the owner (a drive,
+        a posture change, a gesture, a clip); the wheels or hips moving by the controller's report; a
+        background task that can move the body (the delegate worker, or an open task whose tail ticks); a
+        model turn still running that could still call a movement. Synchronous and cheap: it runs first."""
+        out = list(dict.fromkeys(self._moving_calls.values()))
+        body = self.body
+        try:
+            now = body._now()
+            for b in list(getattr(body, "_behaviours", ())):
+                if b.active(now) and b.driver not in self.REFLEX_DRIVERS and not self._moving_calls \
+                        and b.name not in out:
+                    out.append(b.name)             # (a running tool call already names its own behaviour)
+        except Exception:  # noqa: BLE001 - a body without behaviours (tests): skip
+            pass
+        try:
+            s = body.state
+            if s.link_up and (abs(s.speed_mm_s) > 5.0 or abs(s.yaw_rate_dps) > 2.0 or
+                              {"WHEELS", "HIPS"} & set(s.active)) and not out:
+                out.append("wheels or hips moving")
+        except Exception:  # noqa: BLE001
+            pass
+        if self._bg is not None and not self._bg.done():
+            out.append("background task")
+        try:
+            out += [f"task {t['label']}" for t in body.devices.tasks.open()]
+        except Exception:  # noqa: BLE001
+            pass
+        if self._turn_active and not self.policy.stop_hold and not out:
+            out.append("a reply that could still move")
+        return out
+
+    async def hold_on_speech(self, why: str = "speech") -> list[str]:
+        """R1: if the body is active, hold it now, whatever is being said: background work that can move it is
+        cancelled, every resource is halted in place (protocol HALT; the robot does not sit), open tasks are
+        ended so the tail stops, movement calls still pending from the running turn are dropped (a new
+        generation), and the reflexes' idle life waits. Returns what was interrupted (empty: nothing was active,
+        nothing was done). Before any model call; the model is never waited for."""
+        doing = self.body_activity()
+        if not doing:
+            return []
+        t0 = self.clock()
+        self._hold_gen += 1
+        bg = self._cancel_background("held: someone spoke")    # first, so the worker cannot start a move after it
+        ok = False
+        try:
+            ok = await self.body.halt(0xFF)
+        except Exception:  # noqa: BLE001
+            log.exception("hold: halt failed")
+        try:
+            board = self.body.devices.tasks
+            for t in list(board.open()):
+                board.update("failed", t["label"])
+        except Exception:  # noqa: BLE001
+            pass
+        if self.reflex:
+            self.reflex.cancel_all()
+            try:
+                self.reflex.hush(10.0)
+            except AttributeError:
+                pass
+        self.emit("hold", why=why, doing=doing, ok=ok, ms=round((self.clock() - t0) * 1000, 1))
+        await self._await_background(bg)
+        return doing
+
+    def _take_early_hold(self) -> tuple:
+        early, self._early_hold = self._early_hold, None
+        if early and self.clock() - early[1] <= self.early_hold_s:
+            return early[0]
+        return ()
 
     def is_local_stop(self, text: str) -> bool:
         """True when the utterance holds a stop word anywhere ("please stop", "stop please", "wait",
@@ -799,16 +920,21 @@ class RishaApp:
         return res
 
     async def hear(self, text: str, *, bearing_deg: float | None = None, source: str = "voice") -> TurnResult:
+        # fix round 4 (R1): the hold comes first, before the words are read and before any model call
+        doing = await self.hold_on_speech("utterance")
+        early = self._take_early_hold()
+        doing = list(dict.fromkeys(list(early) + doing))
         text = text.strip()
         self.emit("heard", text=text, source=source)
-        stop_heard = False
-        if self.is_local_stop(text):
-            res = await self.local_stop(text)        # the body stop, exactly as before (review B02)
-            if self.is_stop_only(text):
+        plan = plan_turn(text, bool(doing), self.config.defaults, doing)       # the same in the evaluation (R5)
+        self.emit("turn_plan", **plan.as_dict())
+        if plan.stop:
+            res = await self.local_stop(text)        # the full stop (protocol STOP), as before (review B02, R2)
+            if plan.pure:
+                res.plan = plan.as_dict()
                 return res
             # round 4, step 2: the stop stands; the rest of the sentence goes to the model with a note
-            stop_heard = True
-            self.emit("stop_then_model", text=text)
+            self.emit("stop_then_model", text=text, restricted=plan.restrict)
         if self._confirm_future is not None and not self._confirm_future.done():
             if self._is_echo(text):
                 self.emit("confirm_ignored", why="echo of the question", text=text)
@@ -825,12 +951,8 @@ class RishaApp:
         if self._turn_active:
             self._superseded = True
             self.emit("barge_in", text=text)
-            # a person talking over a running turn: the wheels stop in place first, then the model is
-            # interrupted (review B02); the new turn decides what happens next
-            try:
-                await self.body.halt(WHEELS)
-            except Exception:  # noqa: BLE001
-                log.exception("halt on barge-in failed")
+            # a person talking over a running turn: the body was held above (R1; before fix round 4 only the
+            # wheels were halted here), then the model is interrupted (review B02); the new turn decides
             self.cancel_speech()
             if self.client is not None:
                 try:
@@ -838,18 +960,24 @@ class RishaApp:
                 except Exception:  # noqa: BLE001
                     pass
         async with self._turn_lock:
-            return await self._turn_inner(text, bearing_deg, source, stop_heard=stop_heard)
+            return await self._turn_inner(text, bearing_deg, source, plan=plan)
 
-    async def _turn_inner(self, text, bearing_deg, source, *, stop_heard: bool = False) -> TurnResult:
+    async def _turn_inner(self, text, bearing_deg, source, *, stop_heard: bool = False,
+                          plan: TurnPlan | None = None) -> TurnResult:
+        if plan is None:                         # a caller of the old signature: a stop word while active
+            plan = TurnPlan(active=stop_heard, hold=stop_heard, stop=stop_heard, pure=False, restrict=stop_heard)
+        stop_heard = plan.stop
         self._turn_t0 = self.clock()
         self._superseded = False
-        res = TurnResult(model=self.voice.model, stop_first=stop_heard)
+        res = TurnResult(model=self.voice.model, stop_first=stop_heard, plan=plan.as_dict())
         self._turn = res
+        self._turn_gen = self._hold_gen
         self._turn_active = True
-        # round 4, step 2: after a stop word the model cannot move the body again in this turn
-        self.policy.stop_hold = stop_heard
+        # R2: after a stop word heard while the body was active, no tool that moves the body runs in this turn
+        self.policy.stop_hold = plan.restrict
+        quiet = plan.stop or plan.hold           # held or stopped: no nod and no thinking pose (the body stays still)
         try:
-            if self.reflex and source == "voice" and not stop_heard:
+            if self.reflex and source == "voice" and not quiet:
                 if self._acked_early is None:
                     res.ack_ms = round(await self.reflex.voice_turn_started(bearing_deg), 1)
                 else:
@@ -876,14 +1004,14 @@ class RishaApp:
             if not self.connected:
                 self._ensure_reconnect()
                 return await self._offline(text, res)
-            if self.reflex and not stop_heard:   # the thinking pose runs alongside the model call
+            if self.reflex and not quiet:        # the thinking pose runs alongside the model call
                 self._thinking_on = asyncio.create_task(self.reflex.thinking(True))
             deep = await self._maybe_deep(text, res)
             if self._superseded:                 # barged in before the model was even asked
                 res.interrupted = True
                 return res
             channel = "voice" if source == "voice" else "typed"
-            prompt = (self.state_block(stop_heard=stop_heard, channel=channel) + "\n"
+            prompt = (self.state_block(channel=channel, plan=plan) + "\n"
                       if self.config.defaults.get("state_block", True) else "") + text
             self.emit("turn_start", prompt=prompt)
             lost = None

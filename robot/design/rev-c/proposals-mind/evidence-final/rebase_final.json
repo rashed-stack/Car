@@ -1,0 +1,215 @@
+[
+ {
+  "kind": "content",
+  "index": 23,
+  "path": "safety_limits.cliff.action",
+  "field": "new",
+  "before": "Brake at 2 m/s2 (1.8 in slope mode), back off up to 20 mm (standing, inside the retrace allowance; backoff_rule), sit",
+  "after": "Brake at 2 m/s2 (1.8 in slope mode), back off up to 20 mm (standing, inside the retrace allowance; backoff_rule), sit with the wheels held (posture.wheel_hold)",
+  "why": "D1: keeps the audit-fix wheel hold (A1, re-audit R1 note) and adds the brain-side back-off conditions (Q5). gen_limits still finds 'Brake at 2 m/s2' and 'back off up to 20 mm'.",
+  "evidence": "evidence/closeout (R1 table: 'keep with the wheels held'); stability.pose_change_edge_mm (sim/exp_revc.py pose_change)"
+ },
+ {
+  "kind": "content",
+  "index": 20,
+  "path": "safety_limits.cliff.backoff_rule",
+  "field": "new",
+  "before": "Only after a forward stop on the bow or side row, only standing, and only inside the retrace allowance (wheels.reverse_rule): at most the smaller of backoff_max_mm and the allowance left, at the reverse cap, heading held; it stops as soon as the triggered row reads floor or any other row triggers. Without an allowance it runs at reflex_backoff_speed_m_s only once the bench gate enables it (off by default). After a stern-row stop the spine brakes and sits with no back-off",
+  "after": "Only after a forward stop on the bow or side row, only standing, and only inside the retrace allowance (wheels.reverse_rule): at most the smaller of backoff_max_mm and the allowance left, at the reverse cap, heading held; it stops as soon as the triggered row reads floor or any other row triggers. Without an allowance it runs at reflex_backoff_speed_m_s only once the bench gate enables it (off by default). After a stern-row stop the spine brakes and sits with no back-off. A trip while the wheels are commanded still follows cliff.stationary_trip, with the same per-pose rule (backoff_by_pose_mm): only a standing robot moves its wheels",
+  "why": "D2: one rule for moving and parked trips; links Q5 to the audit-fix parked-trip rule (A10).",
+  "evidence": "wheels.travel_poses (wheels move only standing, the basis of every simulated edge margin, sim/exp_revc.py)"
+ },
+ {
+  "kind": "added",
+  "index": 21,
+  "path": "safety_limits.cliff.stationary_trip",
+  "field": "op",
+  "before": null,
+  "after": "A trip while the wheels are commanded still (parked, sitting, standing or tall): the spine keeps the hub speed loops at zero (held, not freewheeling), raises CLIFF with the row, refuses any wheel command towards the tripped row, and tells the brain. Only a standing robot moves away by itself (cliff.backoff_by_pose_mm; wheels move only standing, wheels.travel_poses): if the stern row tripped and the bow and side rows read floor, it drives forward away from the edge at the reverse cap until the stern row reads floor (at most backoff_max_mm); if the bow row tripped it backs off only when the no-allowance back-off is enabled (reverse_rule, bench-gated); a side-row trip is held (the wheels cannot move the robot sideways). Seated or tall the wheels stay held and the robot does not move by itself; the brain may stand it first (a pose change with the wheel hold, stability.pose_change_edge_mm), and the standing rule then applies. Not simulated. Limit, not cured: the hub motors cannot resist a sideways push, so on a slippery desk (friction 0.3) a steady push of about 5 N for 1 s or more can slide a parked robot off (stability.edge_outside_rating_mm.shove)",
+  "why": "D2: the parked-trip escape is limited to the standing pose (was: any pose).",
+  "evidence": "wheels.travel_poses; backoff_by_pose_mm (Q5); A10 response (rule not simulated)"
+ },
+ {
+  "kind": "added",
+  "index": 22,
+  "path": "safety_limits.cliff.no_reading",
+  "field": "op",
+  "before": null,
+  "after": "A sensor that returns no floor (glass, glossy black), or whose reading has gone stale (cliff.stale_reading), is treated as a cliff (reason NO_FLOOR): brake, back off only as backoff_rule allows, sit with the wheels held",
+  "why": "D3: the no-reading sentence now names the stale reading and the back-off rule.",
+  "evidence": "cliff.stale_reading (Q4, CTRL.md); cliff.backoff_rule (Q5)"
+ },
+ {
+  "kind": "content",
+  "index": 16,
+  "path": "safety_limits.posture.hips_wait_for_wheels",
+  "field": "new",
+  "before": "A posture change that finds the wheels moving brakes them (planned stop) and starts the hips only when both wheels are at rest; the reflex sit does the same with an emergency stop",
+  "after": "A posture change that finds the wheels moving brakes them (planned stop) and starts the hips only when both wheels are at rest; the reflex sit does the same with an emergency stop; during the hip move the wheels are then held in place (posture.wheel_hold)",
+  "why": "D4: Q6 (hips wait for the wheels to stop) and A1 (wheels held during every hip move) are one sequence: stop, then hold.",
+  "evidence": "stability.pose_change_edge_mm (sim/exp_revc.py pose_change, with the hold)"
+ },
+ {
+  "kind": "content",
+  "index": 3,
+  "path": "safety_limits.brain_heartbeat.sit_budget_ms.basis",
+  "field": "new",
+  "before": "Conservative sum, worst case of every revision C mode: brake from the highest wheel rim speed allowed (0.18 m/s; arcs and spins are lower) at the lowest brake rate (1.8 m/s2, slope mode), 100 ms; then the hips from TALL to SIT at the reflex rate; then motor enable off; plus six ticks of the 7 ms design-limit loop (total_terms). brake_from_floor_confirmed_cap (90 ms, the level brake at 2.0 m/s2) is kept for the body-side tools (sim/exp_glide.py) and is not part of total. Revision C drives only standing, so braking and a tall-to-sit never happen in the same sit; the sum covers both. It holds only while the spine enforces wheels.travel_poses and wheels.arc_rule: in simulation a spine that still lets the outer wheel reach 0.24 m/s in TALL took 1428 ms (72 ms to spare), and over the TCP host build a tall arc took 1403 to 1412 ms, over this budget. A slow or jammed hip servo can miss the deadline; safety_limits.posture.sit_done_rule bounds how long the motors then stay on",
+  "after": "Conservative sum, worst case of every revision C mode: brake from the highest wheel rim speed allowed (0.18 m/s; arcs and spins are lower) at the lowest brake rate (1.8 m/s2, slope mode), 100 ms; then the hips from TALL to SIT at the reflex rate; then motor enable off; plus six ticks of the 7 ms design-limit loop (total_terms). brake_from_floor_confirmed_cap (90 ms, the level brake at 2.0 m/s2) is kept for the body-side tools (sim/exp_glide.py) and is not part of total. Revision C drives only standing, so braking and a tall-to-sit never happen in the same sit; the sum covers both. It holds only while the spine enforces wheels.travel_poses and wheels.arc_rule: in simulation a spine that still lets the outer wheel reach 0.24 m/s in TALL took 1428 ms (72 ms to spare), and over the TCP host build a tall arc took 1403 to 1412 ms, over this budget. A slow or jammed hip servo can miss the deadline; safety_limits.posture.sit_done_rule bounds how long the motors then stay on. Since audit A2 slope mode starts on the first slope reading, so a robot driving at 0.18 m/s onto a slope brakes at 1.8 m/s2: that is the 100 ms term. The wheel hold during the reflex sit (posture.wheel_hold, audit A1) acts on the hub motors only and does not lengthen the hip move",
+  "why": "D5: the budget already uses the slope-mode brake from 0.18 m/s; states that the audit-fix rules do not change its terms.",
+  "evidence": "budgets.py brain-lost checks; CTRL.md Q21 table (firmware host sim, simulated_worst_ms)"
+ },
+ {
+  "kind": "content",
+  "index": 45,
+  "path": "contact_forces_N[where=Bill tip during a knock].simulated_N",
+  "field": "new",
+  "before": {
+   "held_N": 7.74,
+   "impact_N": 8.39,
+   "by_surface_error_mm": {
+    "-10": {
+     "impact_N": 0.0,
+     "held_N": 0.0
+    },
+    "0": {
+     "impact_N": 7.74,
+     "held_N": 7.73
+    },
+    "2.5": {
+     "impact_N": 7.74,
+     "held_N": 7.73
+    },
+    "5": {
+     "impact_N": 7.72,
+     "held_N": 7.71
+    },
+    "8": {
+     "impact_N": 7.7,
+     "held_N": 7.69
+    },
+    "10": {
+     "impact_N": 7.67,
+     "held_N": 7.67
+    },
+    "12": {
+     "impact_N": 7.65,
+     "held_N": 7.65
+    },
+    "10_tip_3x_stiffer": {
+     "impact_N": 8.39,
+     "held_N": 7.74
+    },
+    "10_light_damping": {
+     "impact_N": 7.75,
+     "held_N": 7.47
+    }
+   },
+   "basis": "Revision C profile with the poses lane's knock pose (N2 52, H2 28): sim/exp_revc.py knock (DYN's script, unchanged) re-run by the reconcile lane on the current candidate (2522 g) with only expressive_poses_deg.knock.H2 set to 28; 25 mm slow approach, N1 capped at 0.40 N-m for the whole descent, press 3 deg past measured contact (the sim does not apply the spine's N1 73 deg clamp, so its press is deeper than the spine's on surfaces at or below nominal: conservative); surface 10 mm low to 12 mm high; contact stiffness and damping are estimates. Held force 7.74 N against the 8 N limit is a margin of 0.26 N (3 percent) in a model whose head mass at the tip is unverified: the force plate at the safety week must confirm it. The same run at H2 32 gives 7.81 N held and 8.12 N impact (the candidate's row)"
+  },
+  "after": {
+   "held_N": 7.74,
+   "impact_N": 8.39,
+   "by_surface_error_mm": {
+    "-10": {
+     "impact_N": 0.0,
+     "held_N": 0.0
+    },
+    "0": {
+     "impact_N": 7.74,
+     "held_N": 7.73
+    },
+    "2.5": {
+     "impact_N": 7.74,
+     "held_N": 7.73
+    },
+    "5": {
+     "impact_N": 7.72,
+     "held_N": 7.71
+    },
+    "8": {
+     "impact_N": 7.7,
+     "held_N": 7.69
+    },
+    "10": {
+     "impact_N": 7.67,
+     "held_N": 7.67
+    },
+    "12": {
+     "impact_N": 7.65,
+     "held_N": 7.65
+    },
+    "10_tip_3x_stiffer": {
+     "impact_N": 8.39,
+     "held_N": 7.74
+    },
+    "10_light_damping": {
+     "impact_N": 7.75,
+     "held_N": 7.47
+    }
+   },
+   "basis": "Revision C profile with the poses lane's knock pose (N2 52, H2 28): sim/exp_revc.py knock (DYN's script, unchanged) re-run by the reconcile lane on the current candidate (2522 g) with only expressive_poses_deg.knock.H2 set to 28; 25 mm slow approach, N1 capped at 0.40 N-m for the whole descent, press 3 deg past measured contact (the sim does not apply the spine's N1 73 deg clamp, so its press is deeper than the spine's on surfaces at or below nominal: conservative); surface 10 mm low to 12 mm high; contact stiffness and damping are estimates. Held force 7.74 N against the 8 N limit is a margin of 0.26 N (3 percent) in a model whose head mass at the tip is unverified: the force plate at the safety week must confirm it. The same run at H2 32 gives 7.81 N held and 8.12 N impact (the candidate's row). Re-run by the final-merge lane on the merged simulation (dyn, audit-fix and close-out sim diffs): identical rows (proposals-mind/evidence-final/revc_knock_h2_28_merged.json)"
+  },
+  "why": "D6: knock rows re-run at H2 28 on the merged simulation; identical to the brain-side lane's rows (7.74 N held, 8.39 N impact).",
+  "evidence": "proposals-mind/evidence-final/revc_knock_h2_28_merged.json (sim/exp_revc.py knock)"
+ },
+ {
+  "kind": "added",
+  "index": 46,
+  "path": "stability.knock_stiffer_tip_N",
+  "field": "op",
+  "before": null,
+  "after": {
+   "12_3x_stiffer": {
+    "impact_N": 9.16,
+    "held_N": 7.73
+   },
+   "12_light_damping": {
+    "impact_N": 7.76,
+    "held_N": 7.4
+   },
+   "15": {
+    "impact_N": 7.57,
+    "held_N": 7.57
+   },
+   "10_soft_0.3k": {
+    "impact_N": 7.56,
+    "held_N": 7.55
+   },
+   "10_10x_stiffer": {
+    "impact_N": 14.81,
+    "held_N": 7.78
+   },
+   "0_3x_stiffer": {
+    "impact_N": 8.13,
+    "held_N": 7.76
+   },
+   "5_3x_stiffer": {
+    "impact_N": 8.23,
+    "held_N": 7.76
+   }
+  },
+  "why": "D6: stiffer-tip knock figures re-run at H2 28 (10x stiffer tip on a 10 mm high surface: 14.81 N impact, was 12.9 N at H2 32).",
+  "evidence": "proposals-mind/evidence-final/knock_stiffer_tip_h2_28.json (audit-fix tools/auditfix_attack.py knock; H2 32 control reproduces the old figures exactly)"
+ },
+ {
+  "kind": "added",
+  "index": 47,
+  "path": "stability.knock_stiffer_tip_N_basis",
+  "field": "op",
+  "before": null,
+  "after": "stability.knock_stiffer_tip_N: impact and held force at the bill tip, sim/exp_revc.py knock profile at the revision C knock pose (N2 52, H2 28) with the tip contact stiffness and damping varied (audit-fix tools/auditfix_attack.py knock, re-run by the final-merge lane after the knock pose moved from H2 32 to 28; key = surface error in mm, then the tip variant). Not made by sim/run_all.sh and read by no automatic check: re-run tools/auditfix_attack.py knock after any change to the knock profile, N1, the knock pose or the bill tip. safety_limits.knock.bench_gate keeps the knock off until the measured tip gives at most 12 N impact and 8 N held",
+  "why": "D6: basis says the figures are at H2 28.",
+  "evidence": "same"
+ },
+ {
+  "kind": "old re-read",
+  "index": 23,
+  "path": "safety_limits.cliff.action",
+  "field": "old",
+  "before": "Brake at 2 m/s2, back off up to 20 mm, sit",
+  "after": "Brake at 2 m/s2 (1.8 in slope mode), back off up to 20 mm, sit with the wheels held (posture.wheel_hold)",
+  "why": "old value moved in the candidate (audit fix or close-out); new value decided above",
+  "evidence": "apply_patch --check refusal"
+ }
+]

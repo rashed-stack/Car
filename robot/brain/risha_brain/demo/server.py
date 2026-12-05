@@ -239,8 +239,7 @@ class DemoServer:
             elif method == "POST" and path == "/say":
                 text = json.loads(body or b"{}").get("text", "").strip()
                 if text:
-                    if not self.stack.app._turn_active:
-                        await self.stack.app.person_started_speaking()
+                    await self.stack.app.person_started_speaking()    # holds an active body (fix round 4, R1)
                     self.stack.app.submit(text, source="voice")
                 await self._send(writer, 200, b'{"ok": true}', "application/json")
             elif method == "POST" and path == "/inject":

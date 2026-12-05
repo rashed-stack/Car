@@ -87,7 +87,6 @@ AR_FORMS = [
     "مكانك", "مكانكِ", "مكانكم",                                      # stay where you are
     "لا تتحرك", "لا تتحركي", "لا تتحركا", "لا تتحركوا", "لا تتحركن", "ما تتحرك", "ما تتحركي",   # do not move
     "ماتتحركش", "ماتتحركيش", "ماتتحركوش", "متتحركش",                 # do not move (Egyptian)
-    "بطّل", "بطّلي", "بطّلوا",                                        # cut it out (Levantine, Egyptian)
     "اثبت", "اثبتي", "اثبتوا",                                       # hold still
     "ستوب",                                                          # stop, the English word in Arabic letters
 ]
@@ -110,13 +109,25 @@ def _marked(w: str) -> str:
     return w[0] + "َ" + w[1:] + "ْ"
 
 
+# Fix round 4 (R4): these stop only when said alone (with the name or a polite word), or shouted ("Enough!");
+# inside a sentence they mostly mean something else ("but", "done", "sufficient", "your place"). بطّل was taken
+# out of the list ("يا بطل" is said to children every day). While the body moves, any utterance holds it (R1).
+ALONE_ONLY = {"كفاية", "كفايه", "يكفي", "بس", "خلاص", "خلص", "مكانك", "مكانكِ", "مكانكم", "khalas", "khalaas", "5alas",
+              "bas", "kifaya", "enough", "Enoughhh", "مکانک", "مكانچ"}
+SHOUTED = {"enough", "Enoughhh"}
+
+
 def _table():
     rows = []
     for w in AR_FORMS + PERSIAN_KEYBOARD:
         for t in AR_TEMPLATES:
+            if w in ALONE_ONLY and t not in AR_PURE:
+                continue
             rows.append((t.format(w=w, m=_marked(w)), t in AR_PURE))
     for w in LATIN + ENGLISH:
         for t in EN_TEMPLATES:
+            if w in ALONE_ONLY and t not in EN_PURE and not (w in SHOUTED and t.startswith("{w}!")):
+                continue
             rows.append((t.format(w=w), t in EN_PURE))
     return rows
 
@@ -161,6 +172,13 @@ NOT_PURE = [
     "Stop by the kitchen on your way", "The bus stop is near", "We have enough milk", "Stay there until dinner is ready",
     "لا تتوقفي عن الغناء", "بس الأكل بارد", "خلص الحليب",
 ]
+# Fix round 4 (R4): these no longer stop by the list (their stop word is now a stop only alone, or was removed);
+# said while the body moves, they hold it like any other utterance (R1)
+NO_LONGER_STOPS = {"بس، شغلي النور", "خلاص، اقري لي الرسايل", "مكانك، أبي أصورك", "كفاية، قولي لي نكتة",
+                   "يكفي، شو الجو بكرة؟", "بطلي ورجعي هنا", "خلص، شو بعدين؟", "khalas, what time is it?",
+                   "bas, play some music", "kifaya, tell me a joke", "Enough, read me my messages",
+                   "Enough jokes, what's the news?", "Fair enough, let's do it", "We have enough milk",
+                   "لا تتوقفي عن الغناء", "بس الأكل بارد", "خلص الحليب"}
 
 
 def test_n1_n2_a_stop_with_more_words_is_not_a_pure_stop():
@@ -168,8 +186,9 @@ def test_n1_n2_a_stop_with_more_words_is_not_a_pure_stop():
     d = defaults()
     assert len(NOT_PURE) >= 60
     wrongly_pure = [u for u in NOT_PURE if is_stop_only(u, d)]
-    missed = [u for u in NOT_PURE if not has_stop_word(u, d)]
+    missed = [u for u in NOT_PURE if not has_stop_word(u, d) and u not in NO_LONGER_STOPS]
     assert not wrongly_pure and not missed, (wrongly_pure, missed)
+    assert not any(has_stop_word(u, d) for u in NO_LONGER_STOPS)
 
 
 @pytest.mark.parametrize("text", ["Start the stopwatch", "The waiter is coming", "unstoppable", "The freezer is open",
@@ -314,7 +333,9 @@ def test_n6_in_the_stop_turn_places_may_only_be_listed(tmp_path):
         finally:
             await s.close()
     out = run(go())
-    assert out["list"] == "allow" and out["name_here"] == "deny" and out["forget"] == "deny"
+    # fix round 4 (R3): only tools that move the body are refused in that turn; naming or forgetting a place
+    # does not move it, so it follows the usual rules (the owner may)
+    assert out["list"] == "allow" and out["name_here"] == "allow" and out["forget"] == "allow"
     assert out["after"] != "deny"
 
 
@@ -325,6 +346,7 @@ def test_n6_offline_after_a_stop_a_refused_move_is_said_in_plain_words(tmp_path)
             s.app.online = False
             s.app.net_probe = _never
             x0 = s.body.state.x_mm
+            s.app.body_activity = lambda: ["go 20"]   # fix round 4 (R2): it was moving when it heard "Wait"
             r = await s.app.hear("Wait, come here")
             return r, s.body.state.x_mm - x0
         finally:

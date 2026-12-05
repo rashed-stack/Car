@@ -1,0 +1,9 @@
+MUTATION [p=s["stability"]["pose_change_edge_mm"]["toward_edge_with_hold_mm"]; p["tall->sit at 45 deg/s"]=1.0; p["tall->stand at 29.5 deg/s"]=0.5] make_report rc=1; 
+disagrees    Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_with_hold_mm.tall->stand at 29.5 deg/s = 0.5; the  spec 0.5      sim 4.92
+disagrees    Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_with_hold_mm.tall->sit at 45 deg/s = 1.0; the resu spec 1.0      sim 6.04
+MUTATION [s["stability"]["pose_change_edge_mm"]["closest_with_hold_mm"]["slope_6.9deg_toward_edge"]["tall->sit at 45 deg/s"]=9.0] make_report rc=1; 
+disagrees    Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_6.9deg_toward_edge.tall->sit at 45  spec 9.0      sim 7.84
+MUTATION [s["stability"]["slope_entry_edge_mm"]["started_on_slope_by_deg"]["6.9"]=18.0] make_report rc=1; 
+disagrees    Revision C: the spec quotes stability.slope_entry_edge_mm.started_on_slope_by_deg.6.9 = 18.0; the results give 16.6      spec 18.0     sim 16.6
+MUTATION [s["stability"]["pitch_over_step_m_s2"]=5.5] make_report rc=1; 
+disagrees    Revision C: the spec quotes stability.pitch_over_step_m_s2 = 5.5; the results give 4.95                                  spec 5.5      sim 4.95

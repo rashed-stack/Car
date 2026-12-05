@@ -1,7 +1,7 @@
 diff -ruN a/robot/sim/derive_dyn.py b/robot/sim/derive_dyn.py
 --- a/robot/sim/derive_dyn.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/robot/sim/derive_dyn.py	2026-12-04 07:09:34.000000000 +0000
-@@ -0,0 +1,101 @@
++++ b/robot/sim/derive_dyn.py	2026-12-05 04:41:21.557000735 +0000
+@@ -0,0 +1,117 @@
 +#!/usr/bin/env python3
 +"""Read results/revc_*.json (exp_revc.py) and the posed model, and write the derived figures that the dyn spec patch carries
 +(gen_patch.py reads them).  Nothing in the patch's derived ops is typed by hand.
@@ -66,6 +66,21 @@ diff -ruN a/robot/sim/derive_dyn.py b/robot/sim/derive_dyn.py
 +             "down closer than the rule, how much closer it then got). Sensor beam, timing and friction are assumptions; "
 +             "not tested on hardware"}
 +hold = ld("hold")
++# Revision C (reconcile lane, prove-sim F2): the tall pose's held-slope figures are read from lowmu_tilt.json (they were typed
++# as '13.0 / 11.25 / 9.0', which mixed 'holds at' and 'slides at' figures), and the slope-mode pose rule is stated.
++tall_txt = ""
++try:
++    _lt = json.loads((R / "lowmu_tilt.json").read_text())
++    _tall = {"%.1f" % h["floor_friction"]: h for h in _lt["held"] if h["pose"] == "tall" and h["direction"] == "side"}
++    _pa = (SPEC["safety_limits"]["wheels"].get("slope_mode") or {}).get("poses_allowed")
++    if all(m in _tall for m in ("0.5", "0.4", "0.3")):
++        tall_txt = "; tall, side slope, slides at %s (holds at %s) deg (sim/results/lowmu_tilt.json)%s" % (
++            " / ".join("%g" % _tall[m]["fails_deg"] for m in ("0.5", "0.4", "0.3")),
++            " / ".join("%g" % _tall[m]["held_deg"] for m in ("0.5", "0.4", "0.3")),
++            (", so TALL is refused from the slope-mode threshold (wheels.slope_mode.poses_allowed: %s) and these standing figures cover every pose held on a slope"
++             % ", ".join(_pa)) if _pa else "")
++except (FileNotFoundError, KeyError):
++    tall_txt = ""
 +rows = hold["rows"]
 +byf = {}
 +for mu in ("0.5", "0.4", "0.3"):
@@ -76,9 +91,10 @@ diff -ruN a/robot/sim/derive_dyn.py b/robot/sim/derive_dyn.py
 +                   basis="Revision C: held slopes (1 s ramp, 15 s hold, wheels braked; bisection to 0.25 deg; sim/exp_revc.py hold, exp_glide.slope_threshold), "
 +                         "standing (the only travelling pose), side, front and rear; first failure at friction 0.5 / 0.4 / 0.3 = %s deg, so %s times the "
 +                         "7 deg stop-and-sit slope. The ramped tilt table of revision B reported the angle after the slide had begun (finding D3). Tall is "
-+                         "stationary in revision C; its held figures are in sim/results/lowmu_tilt.json (13.0 / 11.25 / 9.0)" % (
++                         "stationary in revision C%s" % (
 +                             " / ".join("%g" % byf[m] for m in ("0.5", "0.4", "0.3") if m in byf),
-+                             " / ".join("%.2f" % (byf[m] / SPEC["safety_limits"]["slope"]["stop_and_sit_deg"]) for m in ("0.5", "0.4", "0.3") if m in byf)))
++                             " / ".join("%.2f" % (byf[m] / SPEC["safety_limits"]["slope"]["stop_and_sit_deg"]) for m in ("0.5", "0.4", "0.3") if m in byf),
++                             tall_txt))
 +rws = br["rows"]
 +lvl = [r for r in rws.values() if r["slope_deg"] == 0.0]
 +out["brake"] = dict(level_margin=round(min(r["margin"] for r in lvl), 2), level_lift=min(r["first_tail_lift_m_s2"] for r in lvl),
@@ -105,7 +121,7 @@ diff -ruN a/robot/sim/derive_dyn.py b/robot/sim/derive_dyn.py
 +print(json.dumps(out, indent=1)[:3000])
 diff -ruN a/robot/sim/exp_glide.py b/robot/sim/exp_glide.py
 --- a/robot/sim/exp_glide.py	2026-12-04 00:12:56.000000000 +0000
-+++ b/robot/sim/exp_glide.py	2026-12-04 08:43:44.000000000 +0000
++++ b/robot/sim/exp_glide.py	2026-12-05 04:41:21.555842951 +0000
 @@ -52,6 +52,40 @@
      return row
  
@@ -520,9 +536,76 @@ diff -ruN a/robot/sim/exp_glide.py b/robot/sim/exp_glide.py
          claim("Edge margin at floor friction 0.3-0.4, depth sensor wrongly confirming floor at the floor-confirmed cap (mm)",
                CLs.get("min_axle_to_edge_mm_single_fault"), df["min_axle_to_edge_mm"], direction="sim>=spec", safety=True, reason="spec = single-fault rule minimum; closest approach"),
          claim("Turn on the spot at the %g deg/s yaw cap over a desk edge at floor friction 0.3-0.4: worst contact-to-edge margin (mm)" % cap,
+@@ -2094,23 +2224,50 @@
+                 held.append(dict(floor_friction=mu, pose=pose, direction=d, held_deg=t["held_deg"], fails_deg=t["fails_deg"], mode=t.get("mode"),
+                                  trials=t["trials"]))
+                 print("slope held: mu %.1f %-5s %-5s holds %.2f, fails %s (%s)" % (mu, pose, d, t["held_deg"], t["fails_deg"], t.get("mode")), flush=True)
+-    first = {}
+-    for mu in LOW_MUS + (0.5,):
+-        cand = [h for h in held if abs(h["floor_friction"] - mu) < 1e-9 and h["fails_deg"] is not None]
+-        b = min(cand, key=lambda h: h["fails_deg"])
+-        first["%.1f" % mu] = dict(deg=b["fails_deg"], held_deg=b["held_deg"], pose=b["pose"], direction=b["direction"], kind=b["mode"])
+-    res = dict(rows=rows, held=held, first_failure=first, first_failure_tilt_table=ramp_first, rear_lift_off_min_deg=rear_lift, rule_deg=rule,
++    # Revision C (reconcile lane, prove-sim F1): the spec may name the poses the robot may hold on a slope
++    # (safety_limits.wheels.slope_mode.poses_allowed; TALL is refused from the slope-mode threshold).  The safety rows then
++    # cover those poses; the first failure over every pose is kept (first_failure_any_pose) and reported as information,
++    # and the refused pose gets its own safety row for the time it takes to lower out of it.
++    allowed = (SLOPE_MODE or {}).get("poses_allowed")
++
++    def first_of(poses):
++        out = {}
++        for mu in LOW_MUS + (0.5,):
++            cand = [h for h in held if abs(h["floor_friction"] - mu) < 1e-9 and h["fails_deg"] is not None and (poses is None or h["pose"] in poses)]
++            b = min(cand, key=lambda h: h["fails_deg"])
++            out["%.1f" % mu] = dict(deg=b["fails_deg"], held_deg=b["held_deg"], pose=b["pose"], direction=b["direction"], kind=b["mode"])
++        return out
++    first_any = first_of(None)
++    first = first_of(allowed)
++    refused = [p for p in ("sit", "stand", "tall") if allowed and p not in allowed]
++    res = dict(rows=rows, held=held, first_failure=first, first_failure_any_pose=first_any, poses_allowed_on_slopes=allowed,
++               first_failure_tilt_table=ramp_first, rear_lift_off_min_deg=rear_lift, rule_deg=rule,
+                ratio_to_rule={k: round(v["deg"] / rule, 2) for k, v in first.items()} if rule else None,
+                method="first_failure: bisection on held slopes (1 s ramp, 15 s hold, wheels braked, contact-centre model, 0.25 deg resolution); a "
+                       "trial fails if the robot slides over 5 mm, yaws over 2 deg or an uphill support carries under 0.05 N for 30 ms. "
+                       "first_failure_tilt_table: gravity rotated at 3 deg/s, first failure = lower of lift-off and 2 deg of yaw (reports late)")
+     claims = []
++    scope_txt = ("any pose and direction tried" if not allowed else
++                 "poses the robot may hold on a slope (%s; slope_mode.poses_allowed) and every direction tried" % ", ".join(allowed))
+     for k in sorted(first):
+-        claims.append(claim("Slope: first failure on a held slope at floor friction %s, any pose and direction tried (deg)" % k, spec_by_mu.get(k), first[k]["deg"],
++        claims.append(claim("Slope: first failure on a held slope at floor friction %s, %s (deg)" % (k, scope_txt), spec_by_mu.get(k), first[k]["deg"],
+                             direction="sim>=spec", tol=0.0, safety=True,
+                             reason="%s pose, %s slope, %s; holds at %.2f; %.2fx the %g deg rule; the tilt table at 3 deg/s gives %.1f (late)" % (
+                                 first[k]["pose"], first[k]["direction"], first[k]["kind"], first[k]["held_deg"], first[k]["deg"] / rule, rule,
+                                 ramp_first[k]["deg"])))
++    if refused:
++        why = "the %s pose is refused from the slope-mode threshold (%g deg; safety_limits.wheels.slope_mode.poses_allowed)" % (
++            "/".join(refused), SLOPE_MODE.get("threshold_deg"))
++        for k in sorted(first_any):
++            fa = first_any[k]
++            claims.append(scope(claim("Slope: first failure on a held slope at floor friction %s, any pose and direction tried (deg)" % k, spec_by_mu.get(k), fa["deg"],
++                                      direction="sim>=spec", tol=0.0, safety=True,
++                                      reason="%s pose, %s slope, %s; holds at %.2f" % (fa["pose"], fa["direction"], fa["kind"], fa["held_deg"])), why))
++        worst = min((h for h in held if h["pose"] in refused and h["fails_deg"] is not None), key=lambda h: h["fails_deg"])
++        claims.append(claim("Slope: a refused pose (%s), held only while the robot lowers out of it, holds every slope up to the stop-and-sit slope at "
++                            "every friction tried (deg)" % "/".join(refused), rule, worst["held_deg"], direction="sim>=spec", tol=0.0, safety=True,
++                            reason="worst: %s pose, %s slope, friction %.1f: holds at %.2f, slides at %.2f; above the %g deg slope the robot stops and sits" % (
++                                worst["pose"], worst["direction"], worst["floor_friction"], worst["held_deg"], worst["fails_deg"], rule)))
+     claims.append(claim("Slope: first failure at floor friction 0.5 over the 7 deg rule ('a factor of 2 at friction 0.5')", 2.0,
+                         round(first["0.5"]["deg"] / rule, 2), direction="sim>=spec", tol=0.0, safety=True,
+                         reason="spec safety_limits.slope.basis; held-slope first failure %.2f deg" % first["0.5"]["deg"]))
+@@ -2130,7 +2287,7 @@
+     a.axhline(2 * rule, color=C["grey"], ls=":", label="twice the rule")
+     a.set_xlabel("floor friction coefficient (assumed)"); a.set_ylabel("slope at first failure (deg)")
+     a.set_ylim(0, 18); a.legend(frameon=False, fontsize=8, loc="lower right")
+-    save(f, "lowmu_tilt", "Slope at first failure against floor friction (tall pose, side slope is worst)")
++    save(f, "lowmu_tilt", "Slope at first failure against floor friction (%s; side slope is worst)" % ("poses held on slopes: " + ", ".join(allowed) if allowed else "tall pose"))
+     return res
+ 
+ 
 diff -ruN a/robot/sim/exp_revc.py b/robot/sim/exp_revc.py
 --- a/robot/sim/exp_revc.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/robot/sim/exp_revc.py	2026-12-04 07:09:34.000000000 +0000
++++ b/robot/sim/exp_revc.py	2026-12-05 04:41:21.555025312 +0000
 @@ -0,0 +1,670 @@
 +#!/usr/bin/env python3
 +"""Revision C motion-safety experiments (design lane "dyn").
@@ -1196,14 +1279,14 @@ diff -ruN a/robot/sim/exp_revc.py b/robot/sim/exp_revc.py
 +        print("== %s done in %.0f s" % (n, time.time() - t), flush=True)
 diff -ruN a/robot/sim/known_conflicts.py b/robot/sim/known_conflicts.py
 --- a/robot/sim/known_conflicts.py	2026-12-04 00:13:17.000000000 +0000
-+++ b/robot/sim/known_conflicts.py	2026-12-04 08:45:26.000000000 +0000
++++ b/robot/sim/known_conflicts.py	2026-12-05 04:41:21.556492455 +0000
 @@ -1,4 +1,4 @@
 -"""Safety rows that are known to disagree with design/spec.json (revision B), each tied to a spec-change proposal in
 +"""Safety rows that are known to disagree with design/spec.json, each tied to a spec-change proposal in
  review/body/SPEC_CHANGES_PROPOSED.md.  make_report.py and tests/test_claims.py use this list:
  
  - a safety row (claim with safety=True) that disagrees and is NOT listed here makes make_report.py exit non-zero and
-@@ -9,59 +9,27 @@
+@@ -9,59 +9,21 @@
  from the row: sim, spec, and neg = -sim for the 'margin less its rule' rows); SIM_REPORT.md prints them at the top.  `match` is a substring of the claim text in results/*.json.
  Proposals: P11 glancing edge (D1), P12 tall reversing (D2, F1), P13 slope figures (D3), P14 beam width (D4), P15 knock on a
  higher surface (D5), P16 slope plus edge (D6), P17 brake margin on a slope (D8), P18 closest approach (D9).
@@ -1212,8 +1295,11 @@ diff -ruN a/robot/sim/known_conflicts.py b/robot/sim/known_conflicts.py
 +wheels in the tall pose, reversing arcs) are gone, because exp_glide.py now reports those cases as information rows
 +(exp_glide.refused_by_rules), and the revision C reverse is checked by revc_claims.py.  The entries for the knock profile and
 +the brake on the 7 deg slope are gone because the harness now models the revision C knock profile and slope-mode brake and
-+both rows agree.  What is left: the held-slope rows (finding D3 is not closed by revision C: the tall pose still holds
-+less than the standing figures the spec now states) and one bench-gated revision C item (CHANGES.md C-22).
++both rows agree.  What is left: one bench-gated revision C item (CHANGES.md C-22).
++Revision C (reconcile lane): the four held-slope rows (D3) are gone.  The spec now refuses TALL from the slope-mode
++threshold (safety_limits.wheels.slope_mode.poses_allowed: sit, stand), so the held-slope safety rows cover sit and stand,
++where the spec's standing figures hold; the any-pose figures (tall slides first) are information rows, and a new safety
++row checks that tall holds every slope up to the stop-and-sit slope while the robot lowers out of it.
  """
  
  KNOWN_CONFLICTS = [
@@ -1253,17 +1339,13 @@ diff -ruN a/robot/sim/known_conflicts.py b/robot/sim/known_conflicts.py
 -    dict(match="Edge margin at floor friction 0.3-0.4, worst reversing at the reverse cap", proposal="P12, P18", findings="F1, D2, D9",
 -         plain="On slippery floors, reversing leaves %(sim).1f mm (rule %(spec)g mm)."),
 -    # ---- held slope (lowmu_tilt)
-+    # ---- held slope (lowmu_tilt): the spec states standing figures; the tall pose, which the robot may hold on a slope, fails first
-     dict(match="Slope: first failure on a held slope at floor friction 0.3", proposal="P13", findings="D3",
+-    dict(match="Slope: first failure on a held slope at floor friction 0.3", proposal="P13", findings="D3",
 -         plain="At floor friction 0.3 a held slope makes the robot slide at %(sim).2f degrees, not %(spec)g."),
-+         plain="At floor friction 0.3 a held slope makes the robot slide at %(sim).2f degrees in its worst pose (tall), not %(spec)g (the spec's standing figure)."),
-     dict(match="Slope: first failure on a held slope at floor friction 0.4", proposal="P13", findings="D3",
+-    dict(match="Slope: first failure on a held slope at floor friction 0.4", proposal="P13", findings="D3",
 -         plain="At floor friction 0.4 it slides at %(sim).2f degrees, not %(spec)g."),
-+         plain="At floor friction 0.4 it slides at %(sim).2f degrees (tall), not %(spec)g."),
-     dict(match="Slope: first failure on a held slope at floor friction 0.5", proposal="P13", findings="D3",
+-    dict(match="Slope: first failure on a held slope at floor friction 0.5", proposal="P13", findings="D3",
 -         plain="At floor friction 0.5 it slides at %(sim).2f degrees, not %(spec)g."),
-+         plain="At floor friction 0.5 it slides at %(sim).2f degrees (tall), not %(spec)g."),
-     dict(match="Slope: first failure at floor friction 0.5 over the 7 deg rule", proposal="P13", findings="D3",
+-    dict(match="Slope: first failure at floor friction 0.5 over the 7 deg rule", proposal="P13", findings="D3",
 -         plain="The 'factor of 2' between the 7 degree rule and the first slide at friction 0.5 is %(sim).2f."),
 -    # ---- knock
 -    dict(match="Knock (rev B profile as written): impact peak in any phase", proposal="P15", findings="D5",
@@ -1273,7 +1355,6 @@ diff -ruN a/robot/sim/known_conflicts.py b/robot/sim/known_conflicts.py
 -    # ---- brake
 -    dict(match="Brake margin (step) facing down the 7 deg stop-and-sit slope", proposal="P17", findings="D8",
 -         plain="Braking hard while facing down a 7 degree slope, the pitch-over margin is %(sim).2f (rule at least %(spec)g)."),
-+         plain="The 'factor of 2' between the 7 degree rule and the first slide at friction 0.5 is %(sim).2f (tall pose)."),
 +    # ---- revision C, bench-gated (DYN.md D-3 and 'Week-12 desk-edge demonstration'; CHANGES.md C-22)
 +    dict(match="Revision C: back-off with no retrace allowance on a shelf, cone", proposal="C-22", findings="DYN D-3 (bench-gated)",
 +         plain="Backing off with no path to retrace, on a shelf with a second edge close behind, ends %(sim).1f mm from the back edge (rule %(spec)g mm). "
@@ -1281,7 +1362,7 @@ diff -ruN a/robot/sim/known_conflicts.py b/robot/sim/known_conflicts.py
  ]
 diff -ruN a/robot/sim/make_report.py b/robot/sim/make_report.py
 --- a/robot/sim/make_report.py	2026-12-03 23:27:32.000000000 +0000
-+++ b/robot/sim/make_report.py	2026-12-04 08:45:10.000000000 +0000
++++ b/robot/sim/make_report.py	2026-12-05 04:41:21.555268781 +0000
 @@ -11,8 +11,13 @@
  
  HERE = Path(__file__).resolve().parent
@@ -1300,7 +1381,7 @@ diff -ruN a/robot/sim/make_report.py b/robot/sim/make_report.py
  
 diff -ruN a/robot/sim/media.py b/robot/sim/media.py
 --- a/robot/sim/media.py	2026-12-04 02:57:39.000000000 +0000
-+++ b/robot/sim/media.py	2026-12-04 07:09:34.000000000 +0000
++++ b/robot/sim/media.py	2026-12-05 04:41:21.555330365 +0000
 @@ -170,6 +170,22 @@
                                                                                            r["trigger_sensor"], r["fell"]))
  
@@ -1335,7 +1416,7 @@ diff -ruN a/robot/sim/media.py b/robot/sim/media.py
      for n in sys.argv[1:] or list(JOBS):
 diff -ruN a/robot/sim/plot_revc.py b/robot/sim/plot_revc.py
 --- a/robot/sim/plot_revc.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/robot/sim/plot_revc.py	2026-12-04 07:09:34.000000000 +0000
++++ b/robot/sim/plot_revc.py	2026-12-05 04:41:21.555376451 +0000
 @@ -0,0 +1,86 @@
 +#!/usr/bin/env python3
 +"""Plot revision B against revision C desk-edge margins (results/edge_sweep.json from the official package copy, results/revc_*.json).
@@ -1425,7 +1506,7 @@ diff -ruN a/robot/sim/plot_revc.py b/robot/sim/plot_revc.py
 +    print("wrote", sys.argv[2])
 diff -ruN a/robot/sim/report_text.py b/robot/sim/report_text.py
 --- a/robot/sim/report_text.py	2026-12-04 00:13:17.000000000 +0000
-+++ b/robot/sim/report_text.py	2026-12-04 15:34:55.000000000 +0000
++++ b/robot/sim/report_text.py	2026-12-05 04:41:21.555441194 +0000
 @@ -154,7 +154,7 @@
      bm = _c(claims, "Brake margin (step) facing down the 5 deg")
      bm7 = _c(claims, "Brake margin (step) facing down the %g deg" % slope_rule)
@@ -1446,7 +1527,7 @@ diff -ruN a/robot/sim/report_text.py b/robot/sim/report_text.py
      s7 = sorted(k for k in ds if k.endswith("_%g" % slope_rule))
 diff -ruN a/robot/sim/revc_claims.py b/robot/sim/revc_claims.py
 --- a/robot/sim/revc_claims.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/robot/sim/revc_claims.py	2026-12-04 08:45:01.000000000 +0000
++++ b/robot/sim/revc_claims.py	2026-12-05 04:41:21.555501653 +0000
 @@ -0,0 +1,129 @@
 +#!/usr/bin/env python3
 +"""Safety rows for the revision C motion rules, read from results/revc_*.json (exp_revc.py), checked against the rules in
@@ -1579,7 +1660,7 @@ diff -ruN a/robot/sim/revc_claims.py b/robot/sim/revc_claims.py
 +    main()
 diff -ruN a/robot/sim/run_all.sh b/robot/sim/run_all.sh
 --- a/robot/sim/run_all.sh	2026-12-03 22:37:02.000000000 +0000
-+++ b/robot/sim/run_all.sh	2026-12-04 08:45:10.000000000 +0000
++++ b/robot/sim/run_all.sh	2026-12-05 04:41:21.555559263 +0000
 @@ -8,5 +8,10 @@
  python exp_glide.py
  python exp_wade.py
@@ -1593,7 +1674,7 @@ diff -ruN a/robot/sim/run_all.sh b/robot/sim/run_all.sh
  python -m pytest -q tests
 diff -ruN a/robot/sim/tests/test_claims.py b/robot/sim/tests/test_claims.py
 --- a/robot/sim/tests/test_claims.py	2026-12-04 00:12:56.000000000 +0000
-+++ b/robot/sim/tests/test_claims.py	2026-12-04 08:45:51.000000000 +0000
++++ b/robot/sim/tests/test_claims.py	2026-12-05 04:41:21.555613123 +0000
 @@ -36,7 +36,8 @@
  def test_safety_rows_exist(claims):
      R, c = claims
@@ -1663,116 +1744,7 @@ diff -ruN a/robot/sim/tests/test_claims.py b/robot/sim/tests/test_claims.py
  
 diff -ruN a/robot/sim/tests/test_lowmu.py b/robot/sim/tests/test_lowmu.py
 --- a/robot/sim/tests/test_lowmu.py	2026-12-03 22:37:02.000000000 +0000
-+++ b/robot/sim/tests/test_lowmu.py	2026-12-04 08:45:46.000000000 +0000
-@@ -49,7 +49,8 @@
-     assert first["0.3"]["deg"] < first["0.5"]["deg"], "lower friction must fail at a lower slope"
- 
- 
--@pytest.mark.xfail(strict=True, reason="known conflict F1/D9 / proposal P12: closest approach reversing is under 10 mm")
-+@pytest.mark.xfail(strict=True, reason="known conflict F1/D9 / proposal P12: closest approach reversing is under 10 mm "
-+                                      "(revision C refuses this reverse: retrace only; the physics is unchanged)")
- def test_reverse_edge_stop_at_low_friction_holds_the_rule():
-     r = E.cliff_run(SL["wheels"]["reverse_m_s"], "stand", 0, True, mass="cap", mu=0.3, phase_ms=6.7)
-     assert not r["fell"]
---- a/robot/sim/exp_glide.py
-+++ b/robot/sim/exp_glide.py
-@@ -2224,23 +2224,50 @@
-                 held.append(dict(floor_friction=mu, pose=pose, direction=d, held_deg=t["held_deg"], fails_deg=t["fails_deg"], mode=t.get("mode"),
-                                  trials=t["trials"]))
-                 print("slope held: mu %.1f %-5s %-5s holds %.2f, fails %s (%s)" % (mu, pose, d, t["held_deg"], t["fails_deg"], t.get("mode")), flush=True)
--    first = {}
--    for mu in LOW_MUS + (0.5,):
--        cand = [h for h in held if abs(h["floor_friction"] - mu) < 1e-9 and h["fails_deg"] is not None]
--        b = min(cand, key=lambda h: h["fails_deg"])
--        first["%.1f" % mu] = dict(deg=b["fails_deg"], held_deg=b["held_deg"], pose=b["pose"], direction=b["direction"], kind=b["mode"])
--    res = dict(rows=rows, held=held, first_failure=first, first_failure_tilt_table=ramp_first, rear_lift_off_min_deg=rear_lift, rule_deg=rule,
-+    # Revision C (reconcile lane, prove-sim F1): the spec may name the poses the robot may hold on a slope
-+    # (safety_limits.wheels.slope_mode.poses_allowed; TALL is refused from the slope-mode threshold).  The safety rows then
-+    # cover those poses; the first failure over every pose is kept (first_failure_any_pose) and reported as information,
-+    # and the refused pose gets its own safety row for the time it takes to lower out of it.
-+    allowed = (SLOPE_MODE or {}).get("poses_allowed")
-+
-+    def first_of(poses):
-+        out = {}
-+        for mu in LOW_MUS + (0.5,):
-+            cand = [h for h in held if abs(h["floor_friction"] - mu) < 1e-9 and h["fails_deg"] is not None and (poses is None or h["pose"] in poses)]
-+            b = min(cand, key=lambda h: h["fails_deg"])
-+            out["%.1f" % mu] = dict(deg=b["fails_deg"], held_deg=b["held_deg"], pose=b["pose"], direction=b["direction"], kind=b["mode"])
-+        return out
-+    first_any = first_of(None)
-+    first = first_of(allowed)
-+    refused = [p for p in ("sit", "stand", "tall") if allowed and p not in allowed]
-+    res = dict(rows=rows, held=held, first_failure=first, first_failure_any_pose=first_any, poses_allowed_on_slopes=allowed,
-+               first_failure_tilt_table=ramp_first, rear_lift_off_min_deg=rear_lift, rule_deg=rule,
-                ratio_to_rule={k: round(v["deg"] / rule, 2) for k, v in first.items()} if rule else None,
-                method="first_failure: bisection on held slopes (1 s ramp, 15 s hold, wheels braked, contact-centre model, 0.25 deg resolution); a "
-                       "trial fails if the robot slides over 5 mm, yaws over 2 deg or an uphill support carries under 0.05 N for 30 ms. "
-                       "first_failure_tilt_table: gravity rotated at 3 deg/s, first failure = lower of lift-off and 2 deg of yaw (reports late)")
-     claims = []
-+    scope_txt = ("any pose and direction tried" if not allowed else
-+                 "poses the robot may hold on a slope (%s; slope_mode.poses_allowed) and every direction tried" % ", ".join(allowed))
-     for k in sorted(first):
--        claims.append(claim("Slope: first failure on a held slope at floor friction %s, any pose and direction tried (deg)" % k, spec_by_mu.get(k), first[k]["deg"],
-+        claims.append(claim("Slope: first failure on a held slope at floor friction %s, %s (deg)" % (k, scope_txt), spec_by_mu.get(k), first[k]["deg"],
-                             direction="sim>=spec", tol=0.0, safety=True,
-                             reason="%s pose, %s slope, %s; holds at %.2f; %.2fx the %g deg rule; the tilt table at 3 deg/s gives %.1f (late)" % (
-                                 first[k]["pose"], first[k]["direction"], first[k]["kind"], first[k]["held_deg"], first[k]["deg"] / rule, rule,
-                                 ramp_first[k]["deg"])))
-+    if refused:
-+        why = "the %s pose is refused from the slope-mode threshold (%g deg; safety_limits.wheels.slope_mode.poses_allowed)" % (
-+            "/".join(refused), SLOPE_MODE.get("threshold_deg"))
-+        for k in sorted(first_any):
-+            fa = first_any[k]
-+            claims.append(scope(claim("Slope: first failure on a held slope at floor friction %s, any pose and direction tried (deg)" % k, spec_by_mu.get(k), fa["deg"],
-+                                      direction="sim>=spec", tol=0.0, safety=True,
-+                                      reason="%s pose, %s slope, %s; holds at %.2f" % (fa["pose"], fa["direction"], fa["kind"], fa["held_deg"])), why))
-+        worst = min((h for h in held if h["pose"] in refused and h["fails_deg"] is not None), key=lambda h: h["fails_deg"])
-+        claims.append(claim("Slope: a refused pose (%s), held only while the robot lowers out of it, holds every slope up to the stop-and-sit slope at "
-+                            "every friction tried (deg)" % "/".join(refused), rule, worst["held_deg"], direction="sim>=spec", tol=0.0, safety=True,
-+                            reason="worst: %s pose, %s slope, friction %.1f: holds at %.2f, slides at %.2f; above the %g deg slope the robot stops and sits" % (
-+                                worst["pose"], worst["direction"], worst["floor_friction"], worst["held_deg"], worst["fails_deg"], rule)))
-     claims.append(claim("Slope: first failure at floor friction 0.5 over the 7 deg rule ('a factor of 2 at friction 0.5')", 2.0,
-                         round(first["0.5"]["deg"] / rule, 2), direction="sim>=spec", tol=0.0, safety=True,
-                         reason="spec safety_limits.slope.basis; held-slope first failure %.2f deg" % first["0.5"]["deg"]))
-@@ -2260,7 +2287,7 @@
-     a.axhline(2 * rule, color=C["grey"], ls=":", label="twice the rule")
-     a.set_xlabel("floor friction coefficient (assumed)"); a.set_ylabel("slope at first failure (deg)")
-     a.set_ylim(0, 18); a.legend(frameon=False, fontsize=8, loc="lower right")
--    save(f, "lowmu_tilt", "Slope at first failure against floor friction (tall pose, side slope is worst)")
-+    save(f, "lowmu_tilt", "Slope at first failure against floor friction (%s; side slope is worst)" % ("poses held on slopes: " + ", ".join(allowed) if allowed else "tall pose"))
-     return res
- 
- 
---- a/robot/sim/known_conflicts.py
-+++ b/robot/sim/known_conflicts.py
-@@ -14,20 +14,14 @@
- wheels in the tall pose, reversing arcs) are gone, because exp_glide.py now reports those cases as information rows
- (exp_glide.refused_by_rules), and the revision C reverse is checked by revc_claims.py.  The entries for the knock profile and
- the brake on the 7 deg slope are gone because the harness now models the revision C knock profile and slope-mode brake and
--both rows agree.  What is left: the held-slope rows (finding D3 is not closed by revision C: the tall pose still holds
--less than the standing figures the spec now states) and one bench-gated revision C item (CHANGES.md C-22).
-+both rows agree.  What is left: one bench-gated revision C item (CHANGES.md C-22).
-+Revision C (reconcile lane): the four held-slope rows (D3) are gone.  The spec now refuses TALL from the slope-mode
-+threshold (safety_limits.wheels.slope_mode.poses_allowed: sit, stand), so the held-slope safety rows cover sit and stand,
-+where the spec's standing figures hold; the any-pose figures (tall slides first) are information rows, and a new safety
-+row checks that tall holds every slope up to the stop-and-sit slope while the robot lowers out of it.
- """
- 
- KNOWN_CONFLICTS = [
--    # ---- held slope (lowmu_tilt): the spec states standing figures; the tall pose, which the robot may hold on a slope, fails first
--    dict(match="Slope: first failure on a held slope at floor friction 0.3", proposal="P13", findings="D3",
--         plain="At floor friction 0.3 a held slope makes the robot slide at %(sim).2f degrees in its worst pose (tall), not %(spec)g (the spec's standing figure)."),
--    dict(match="Slope: first failure on a held slope at floor friction 0.4", proposal="P13", findings="D3",
--         plain="At floor friction 0.4 it slides at %(sim).2f degrees (tall), not %(spec)g."),
--    dict(match="Slope: first failure on a held slope at floor friction 0.5", proposal="P13", findings="D3",
--         plain="At floor friction 0.5 it slides at %(sim).2f degrees (tall), not %(spec)g."),
--    dict(match="Slope: first failure at floor friction 0.5 over the 7 deg rule", proposal="P13", findings="D3",
--         plain="The 'factor of 2' between the 7 degree rule and the first slide at friction 0.5 is %(sim).2f (tall pose)."),
-     # ---- revision C, bench-gated (DYN.md D-3 and 'Week-12 desk-edge demonstration'; CHANGES.md C-22)
-     dict(match="Revision C: back-off with no retrace allowance on a shelf, cone", proposal="C-22", findings="DYN D-3 (bench-gated)",
-          plain="Backing off with no path to retrace, on a shelf with a second edge close behind, ends %(sim).1f mm from the back edge (rule %(spec)g mm). "
---- a/robot/sim/tests/test_lowmu.py
-+++ b/robot/sim/tests/test_lowmu.py
++++ b/robot/sim/tests/test_lowmu.py	2026-12-05 04:41:21.556739465 +0000
 @@ -36,8 +36,9 @@
      assert E.slope_hold_run("tall", "side", 0.3, SLOPE["first_failure_by_friction_deg"]["0.3"] + 1.0)["failed"]
  
@@ -1784,7 +1756,17 @@ diff -ruN a/robot/sim/tests/test_lowmu.py b/robot/sim/tests/test_lowmu.py
      first = _res("lowmu_tilt")["first_failure"]
      for k, spec in SLOPE["first_failure_by_friction_deg"].items():
          assert first[k]["deg"] >= spec - 0.25, (k, first[k]["deg"], spec)
-@@ -69,3 +70,15 @@
+@@ -49,7 +50,8 @@
+     assert first["0.3"]["deg"] < first["0.5"]["deg"], "lower friction must fail at a lower slope"
+ 
+ 
+-@pytest.mark.xfail(strict=True, reason="known conflict F1/D9 / proposal P12: closest approach reversing is under 10 mm")
++@pytest.mark.xfail(strict=True, reason="known conflict F1/D9 / proposal P12: closest approach reversing is under 10 mm "
++                                      "(revision C refuses this reverse: retrace only; the physics is unchanged)")
+ def test_reverse_edge_stop_at_low_friction_holds_the_rule():
+     r = E.cliff_run(SL["wheels"]["reverse_m_s"], "stand", 0, True, mass="cap", mu=0.3, phase_ms=6.7)
+     assert not r["fell"]
+@@ -68,3 +70,15 @@
      c = res["cases"][cap]
      assert not c["any_fell"] and c["all_triggered"]
      assert c["worst"]["min_contact_to_edge_mm"] >= CLIFF["min_axle_to_edge_mm_reversing"]
@@ -1800,40 +1782,3 @@ diff -ruN a/robot/sim/tests/test_lowmu.py b/robot/sim/tests/test_lowmu.py
 +    held = [h for h in r["held"] if h["pose"] not in allowed]
 +    assert held, "no held-slope runs for the refused pose"
 +    assert min(h["held_deg"] for h in held) >= SLOPE["stop_and_sit_deg"]
---- a/robot/sim/derive_dyn.py
-+++ b/robot/sim/derive_dyn.py
-@@ -62,6 +62,21 @@
-              "down closer than the rule, how much closer it then got). Sensor beam, timing and friction are assumptions; "
-              "not tested on hardware"}
- hold = ld("hold")
-+# Revision C (reconcile lane, prove-sim F2): the tall pose's held-slope figures are read from lowmu_tilt.json (they were typed
-+# as '13.0 / 11.25 / 9.0', which mixed 'holds at' and 'slides at' figures), and the slope-mode pose rule is stated.
-+tall_txt = ""
-+try:
-+    _lt = json.loads((R / "lowmu_tilt.json").read_text())
-+    _tall = {"%.1f" % h["floor_friction"]: h for h in _lt["held"] if h["pose"] == "tall" and h["direction"] == "side"}
-+    _pa = (SPEC["safety_limits"]["wheels"].get("slope_mode") or {}).get("poses_allowed")
-+    if all(m in _tall for m in ("0.5", "0.4", "0.3")):
-+        tall_txt = "; tall, side slope, slides at %s (holds at %s) deg (sim/results/lowmu_tilt.json)%s" % (
-+            " / ".join("%g" % _tall[m]["fails_deg"] for m in ("0.5", "0.4", "0.3")),
-+            " / ".join("%g" % _tall[m]["held_deg"] for m in ("0.5", "0.4", "0.3")),
-+            (", so TALL is refused from the slope-mode threshold (wheels.slope_mode.poses_allowed: %s) and these standing figures cover every pose held on a slope"
-+             % ", ".join(_pa)) if _pa else "")
-+except (FileNotFoundError, KeyError):
-+    tall_txt = ""
- rows = hold["rows"]
- byf = {}
- for mu in ("0.5", "0.4", "0.3"):
-@@ -72,9 +87,10 @@
-                    basis="Revision C: held slopes (1 s ramp, 15 s hold, wheels braked; bisection to 0.25 deg; sim/exp_revc.py hold, exp_glide.slope_threshold), "
-                          "standing (the only travelling pose), side, front and rear; first failure at friction 0.5 / 0.4 / 0.3 = %s deg, so %s times the "
-                          "7 deg stop-and-sit slope. The ramped tilt table of revision B reported the angle after the slide had begun (finding D3). Tall is "
--                         "stationary in revision C; its held figures are in sim/results/lowmu_tilt.json (13.0 / 11.25 / 9.0)" % (
-+                         "stationary in revision C%s" % (
-                              " / ".join("%g" % byf[m] for m in ("0.5", "0.4", "0.3") if m in byf),
--                             " / ".join("%.2f" % (byf[m] / SPEC["safety_limits"]["slope"]["stop_and_sit_deg"]) for m in ("0.5", "0.4", "0.3") if m in byf)))
-+                             " / ".join("%.2f" % (byf[m] / SPEC["safety_limits"]["slope"]["stop_and_sit_deg"]) for m in ("0.5", "0.4", "0.3") if m in byf),
-+                             tall_txt))
- rws = br["rows"]
- lvl = [r for r in rws.values() if r["slope_deg"] == 0.0]
- out["brake"] = dict(level_margin=round(min(r["margin"] for r in lvl), 2), level_lift=min(r["first_tail_lift_m_s2"] for r in lvl),

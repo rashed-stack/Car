@@ -98,19 +98,21 @@ AR_STEMS = {
     "ضل هون": ["ضل هون", "ضلي هون", "ضلوا هون"],                                # stay here (Levantine)
     "خليك ثابت": ["خليك ثابت", "خليكي ثابتة", "خليكم ثابتين"],                  # stay still
     "اثبت": ["اثبت", "اثبتي", "اثبتوا"],                                         # hold still
-    "بطّل": ["بطّل", "بطّلي", "بطّلوا"],                                         # cut it out
-    "هد": ["هد", "هدي", "هدوا"],                                                # let go (Gulf)
 }
-PERSIAN_KEYBOARD = ["کافی", "کفی", "توقفی", "مکانک", "وگف", "لا تتحرکین", "ستووب"]
-LATIN = ["khalas", "5alas", "bas", "bass", "bs", "wa2ef", "wa2fi", "wagif", "wagfi", "waqfi", "wa2fu", "ogfi", "2ef",
+# Fix round 4 (R4): بطّل ("يا بطل" is said to children every day) and هد (mostly "calm down" / "knock down") were
+# taken out of the list; so were "bs", "bass", "pause", "stoop" and "sstop" (letter folding read them as stops).
+# Also کافی (كافي typed on a Persian keyboard; كافي mostly means "sufficient"), and "waitt" and "haalt": a doubled
+# letter is no longer folded away (only runs of three or more are). While the body moves, any utterance holds it (R1).
+PERSIAN_KEYBOARD = ["کفی", "توقفی", "مکانک", "وگف", "لا تتحرکین", "ستووب"]
+LATIN = ["khalas", "5alas", "bas", "wa2ef", "wa2fi", "wagif", "wagfi", "waqfi", "wa2fu", "ogfi", "2ef",
          "2efi", "efi", "tawaqqafi", "twaggaf", "stanna", "stanni", "esteni", "stannu", "intazri", "entezer", "antir",
          "intir", "esber", "isbiri", "kafa", "yakfi", "kifaya", "lahza", "la tit7arak", "la tet7arraki",
          "ma tet7arakeen", "mat7arakish", "ma7allak"]
 ENGLISH = ["stop", "wait", "enough", "hold on", "hang on", "hold up", "halt", "freeze", "whoa", "stay still",
            "stay there", "stand still", "stay right there", "stay where you are", "don't move", "do not move",
            "dont move", "cut it out", "quit it", "knock it off", "hold your horses", "not so fast", "don't go",
-           "pause", "stooop", "waaait", "sstop", "stoop", "stahp", "st0p", "waitt", "wiat", "w8", "holdon",
-           "hangon", "haalt", "enuf", "dnt move"]
+           "stooop", "waaait", "stahp", "st0p", "wiat", "w8", "holdon",
+           "hangon", "enuf", "dnt move"]
 STAY = ["stay", "Stay!", "Risha, stay!", "stayyy", "Stayyy!", "stay, Risha", "Stay! what are you doing?",
         "Stayyy! Don't touch that"]       # "stay" is a stop alone, or shouted inside a sentence
 
@@ -130,18 +132,31 @@ def _joined(w: str, p: str) -> str:
     return p + w
 
 
+# Fix round 4 (R4): these stop only when said alone (with the name or a polite word), or shouted ("Enough!");
+# inside a sentence they mostly mean something else ("but", "done", "sufficient", "your place").
+ALONE_ONLY = {"يكفي", "كفاية", "كفايه", "بس", "خلاص", "خلص", "مكانك", "مكانكِ", "مكانج", "مكانكم", "محلك", "محلكِ",
+              "محلكم", "محلكن", "khalas", "5alas", "bas", "kifaya", "yakfi", "ma7allak", "enough", "enuf"}
+SHOUTED = {"enough", "enuf"}
+
+
 def _table():
     rows = []
     for forms in AR_STEMS.values():
         for w in forms:
             for t in AR_TEMPLATES:
+                if w in ALONE_ONLY and t not in AR_PURE:
+                    continue
                 rows.append((t.format(w=w, m=_marked(w)), t in AR_PURE))
             for p in ("و", "ف"):
                 rows.append((_joined(w, p), True))
     for w in PERSIAN_KEYBOARD:
-        rows += [(w, True), (f"{w} يا ريشة", True), (f"{w}، شو صار؟", False)]
+        rows += [(w, True), (f"{w} يا ريشة", True)]
+        if w not in ("مکانک",):                                            # alone-only (R4)
+            rows.append((f"{w}، شو صار؟", False))
     for w in LATIN + ENGLISH:
         for t in EN_TEMPLATES:
+            if w in ALONE_ONLY and t not in EN_PURE and not (w in SHOUTED and t.startswith("{w}!")):
+                continue
             rows.append((t.format(w=w), t in EN_PURE))
     rows += [(u, "what" not in u and "Don't" not in u) for u in STAY]
     return rows
@@ -262,7 +277,7 @@ def test_w3_the_check_on_5000_characters_stays_under_5_ms():
 
 @pytest.mark.parametrize("text", ["لا تتحركين", "ما تتحركون يا ريشة", "ضلي محلك", "خليك هنا", "wa2fi", "risha stanni",
                                   "Stand still!", "Risha, stay right there", "خلج مكانج", "خلك مكانك", "Stay!",
-                                  "sstop", "w8 up"])
+                                  "w8 up"])
 def test_w3_a_pure_stop_in_a_new_form_never_reaches_the_model(text, tmp_path):
     async def go():
         s = await stack(tmp_path, [[("text", "Should not be said.")]])
@@ -324,9 +339,11 @@ def test_w3_6_offline_a_move_that_ends_at_the_edge_is_said_truthfully(tmp_path):
             await s.close()
     r, moved = run(go())
     assert moved > 50, moved                                    # the robot did drive
-    assert r.text.startswith("I stopped short: edge of the surface"), r.text
-    assert f"I moved {round(moved / 10)} cm" in r.text, r.text
-    assert "can't do that" not in r.text and "offline" in r.text
+    # fix round 4 (W4.5): the first offline answer now also says once what still works, in the compact form
+    # "Stopped: <why>, after <n> cm; I'm offline, simple things still work."
+    assert r.text.startswith("Stopped: edge of the surface"), r.text
+    assert f"after {round(moved / 10)} cm" in r.text, r.text
+    assert "can't do that" not in r.text and "offline" in r.text and "still work" in r.text
     assert len(r.text.split()) <= 15, r.text           # the first offline answer stays one short sentence
 
 
@@ -347,6 +364,7 @@ def test_w3_7_an_arabic_stop_in_a_sentence_gets_the_same_answer_as_the_english_o
                 s.app.net_probe = _never
             s.body.devices.microphones.set_voice(30, 0.4)
             out = []
+            s.app.body_activity = lambda: ["go 20"]   # fix round 4 (R2): it was moving when the stop was heard
             for text in ("Wait, come here", "توقفي وتعالي هنا"):
                 x0 = s.body.state.x_mm
                 r = await s.app.hear(text)

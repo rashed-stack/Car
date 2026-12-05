@@ -48,6 +48,11 @@ NO_MODEL_TEXT = {
         "offline_suffix_short": "; I'm offline.",
         "short": "I stopped short: {why}; I moved {cm} cm.",
         "short_nomove": "I couldn't do that: {why}.",
+        # fix round 4 (W4.5): the first offline answer that reports a short move still says what works, in
+        # one sentence of at most 15 words
+        "short_offline": "Stopped: {why}, after {cm} cm; I'm offline, simple things still work.",
+        "short_offline_bare": "Stopped after {cm} cm; I'm offline, simple things still work.",
+        "short_nomove_offline": "Couldn't: {why}; I'm offline, simple things still work.",
     },
     "ar": {
         "offline_first": "أنا بدون إنترنت ولا أقدر على هذا؛ أقدر أتحرك وأضبط مؤقت وأسجل ملاحظة.",
@@ -57,8 +62,11 @@ NO_MODEL_TEXT = {
         "held": "توقفت؛ اطلب مني مرة ثانية وأتحرك.",
         "cant": "ما أقدر أسوي هذا الحين.",
         "offline_suffix_short": "؛ أنا بدون إنترنت.",
-        "short": "وقفت قبل ما أوصل{why}؛ تحركت {cm} سم.",
+        "short": "وقفت قبل ما أوصل{why}؛ تحركت {cm} سنتيمتر.",          # the unit as a word (W4.6)
         "short_nomove": "ما قدرت{why}.",
+        "short_offline": "وقفت{why} بعد {cm} سنتيمتر؛ أنا بدون إنترنت، والأشياء البسيطة تشتغل.",
+        "short_offline_bare": "وقفت بعد {cm} سنتيمتر؛ أنا بدون إنترنت، والأشياء البسيطة تشتغل.",
+        "short_nomove_offline": "ما قدرت{why}؛ أنا بدون إنترنت، والأشياء البسيطة تشتغل.",
     },
 }
 # Round 4, fix round 3 (W3.6): a move the body began and could not finish is said truthfully in plain words
@@ -130,6 +138,8 @@ class Reflexes:
         self._thinking = False
         self._before_thinking: dict | None = None
         self._offline_said = False
+        self._hush_until = 0.0                # fix round 4 (R1): no idle life for a while after a hold
+        self._last_short = None               # fix round 4 (W4.5): (reason, cm) of a move that ended early
         self.last_ack_ms: float | None = None
         self.ack_log: list[dict] = []
         self.idle_moves = 0
@@ -166,6 +176,10 @@ class Reflexes:
         self._thinking = False
         self._before_thinking = None
         self._tail_wake.set()
+
+    def hush(self, seconds: float):
+        """After the body was held because someone spoke (fix round 4, R1): no idle life for `seconds`."""
+        self._hush_until = max(self._hush_until, self._now() + seconds)
 
     def tasks_changed(self):
         self._tail_wake.set()
@@ -234,7 +248,7 @@ class Reflexes:
 
     def _idle_allowed(self) -> bool:
         return (self.idle_enabled and not self._thinking and not self.body.person_speaking
-                and not self._quiet_body() and self.body.busy() is None)
+                and not self._quiet_body() and self.body.busy() is None and self._now() >= self._hush_until)
 
     async def _idle_loop(self):
         """Slow breathing, an occasional tail flick, slow blinks. Lowest priority: it starts only
@@ -416,6 +430,7 @@ class Reflexes:
                 self._offline_said = True
                 self.dev.eyes.set_glyph("cloud_slash")
                 notice_due = True
+        self._last_short = None
         reply, matched = await self._intent(text, lang, capped=capped)
         if capped:
             words = reply if matched else tx["cap"]
@@ -425,11 +440,25 @@ class Reflexes:
             else:
                 words = reply.rstrip(".") + tx["offline_suffix"]
                 if len(words.split()) > 15:             # one sentence of at most 15 words (fix round 2, 3b)
-                    words = reply.rstrip(".") + tx["offline_suffix_short"]
+                    words = self._short_offline(tx) or reply.rstrip(".") + tx["offline_suffix_short"]
         else:
             words = reply if matched else tx["offline_later"]
         self.dev.speaker.say(words, *self.voice())
         return words
+
+    def _short_offline(self, tx: dict) -> str | None:
+        """Fix round 4 (W4.5): a short move reported in the first offline answer, in the compact form that still
+        says what works offline (PRD section 7), within 15 words; without the reason if that is too long."""
+        if not self._last_short:
+            return None
+        why, cm = self._last_short
+        for key, kw in (("short_offline", {"why": why, "cm": cm}), ("short_offline_bare", {"cm": cm})):
+            if cm is None:
+                key, kw = "short_nomove_offline", {"why": why}
+            words = tx[key].format(**kw)
+            if len(words.split()) <= 15:
+                return words
+        return None
 
     async def _offline_intent(self, t: str) -> str:
         reply, matched = await self._intent(t, "en")
@@ -512,7 +541,9 @@ class Reflexes:
             why = _BODY_REASON.search(r.text)
             why = why.group(1) if why else code.lower().replace("_", " ")
         if mm is None or mm < 5:
+            self._last_short = (why, None)
             return tx["short_nomove"].format(why=why)
+        self._last_short = (why, round(mm / 10))
         return tx["short"].format(why=why, cm=round(mm / 10))
 
     async def _intent_ar(self, text: str, *, capped: bool = False) -> tuple[str, bool]:

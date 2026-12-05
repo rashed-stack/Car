@@ -864,10 +864,24 @@ if "sit_budget_ms" in S["safety_limits"]["brain_heartbeat"]:
     vb = S["safety_limits"]["wheels"]["speed_floor_confirmed_m_s"]
     sit_ms = (JOINT["HL"]["poses_deg"]["tall"] - ST["hip_arm_deg"]["seated_float"]) / S["safety_limits"]["brain_heartbeat"]["reflex_sit_rate_deg_s"] * 1000
     R.near("brain-lost sit budget: tall to sit at the reflex rate", SB["hips_tall_to_sit_at_45_deg_s"], sit_ms, tol_abs=1.0, tol_rel=0, unit="ms")
-    R.near("brain-lost sit budget: brake from the floor-confirmed cap", SB["brake_from_floor_confirmed_cap"], 1000 * vb / brk, tol_abs=1.0, tol_rel=0, unit="ms")
-    tot = SB["brake_from_floor_confirmed_cap"] + SB["hips_tall_to_sit_at_45_deg_s"] + SB["motor_enable_off_after_sit"]
-    R.ok("brain-lost sit (brake + tall-to-sit + motor-enable off) inside the deadline", tot <= SB["deadline"] and SB["total"] == tot,
-         "%d ms of %d ms" % (tot, SB["deadline"]))
+    if "brake_from_highest_wheel_speed" in SB:
+        # Control lane Q21: highest wheel speed at the lowest brake rate of any mode, plus design-limit loop ticks.
+        _brk_lo = min(brk, S["safety_limits"]["wheels"].get("slope_mode", {}).get("brake_m_s2", brk))
+        R.near("brain-lost sit budget: brake from the highest wheel speed at the lowest brake rate", SB["brake_from_highest_wheel_speed"], 1000 * vb / _brk_lo, tol_abs=1.0, tol_rel=0, unit="ms")
+        if "brake_from_floor_confirmed_cap" in SB:   # kept as the level figure for the body-side tools; not part of total (reconcile)
+            R.near("brain-lost sit budget: level brake from the floor-confirmed cap (kept, not in the total)", SB["brake_from_floor_confirmed_cap"], 1000 * vb / brk, tol_abs=1.0, tol_rel=0, unit="ms")
+            R.ok("brain-lost sit budget: total_terms name the terms of total", SB.get("total_terms") == ["brake_from_highest_wheel_speed", "hips_tall_to_sit_at_45_deg_s", "motor_enable_off_after_sit", "tick_allowance"], str(SB.get("total_terms")))
+        _tick = S["realtime_controller"]["loop_timing"]["design_limit_period_ms"]
+        R.near("brain-lost sit budget: six ticks of the design-limit loop", SB["tick_allowance"], 6 * _tick, tol_abs=0.5, tol_rel=0, unit="ms")
+        tot = SB["brake_from_highest_wheel_speed"] + SB["hips_tall_to_sit_at_45_deg_s"] + SB["motor_enable_off_after_sit"] + SB["tick_allowance"]
+        _det = S["safety_limits"]["brain_heartbeat"]["lost_ms"]
+        R.ok("brain-lost: detection + sit budget leaves at least 100 ms of the deadline", SB["total"] == tot and _det + tot <= SB["deadline"] - 100,
+             "%d + %d = %d ms of %d ms" % (_det, tot, _det + tot, SB["deadline"]))
+    else:
+        R.near("brain-lost sit budget: brake from the floor-confirmed cap", SB["brake_from_floor_confirmed_cap"], 1000 * vb / brk, tol_abs=1.0, tol_rel=0, unit="ms")
+        tot = SB["brake_from_floor_confirmed_cap"] + SB["hips_tall_to_sit_at_45_deg_s"] + SB["motor_enable_off_after_sit"]
+        R.ok("brain-lost sit (brake + tall-to-sit + motor-enable off) inside the deadline", tot <= SB["deadline"] and SB["total"] == tot,
+             "%d ms of %d ms" % (tot, SB["deadline"]))
 if "slope" in S["safety_limits"]:
     SLP = S["safety_limits"]["slope"]
     R.ok("slope stop-and-sit angle is above the day-one rating", SLP["stop_and_sit_deg"] > S["undercarriages"]["glide"]["day_one_rating"]["slope_deg"])
@@ -1267,8 +1281,17 @@ R.ok("torque caps in the safety table match the joint table",
 R.ok("wheel speed caps in the safety table match the joint table",
      SL["wheels"]["speed_m_s"] == JOINT["DL"]["speed_cap_m_s"] and SL["wheels"]["speed_floor_confirmed_m_s"] == JOINT["DL"]["speed_cap_floor_confirmed_m_s"])
 look = next(t for t in S["body_tools"] if t["name"] == "look")["args"]
-R.ok("look tool angles equal the head joint ranges", look["yaw_deg"] == "%d..%d" % tuple(JOINT["H1"]["range_deg"]) and look["pitch_deg"] == "%d..%d" % tuple(JOINT["H2"]["range_deg"]),
-     "yaw %s, pitch %s" % (look["yaw_deg"], look["pitch_deg"]))
+_env = S["safety_limits"].get("neck_head_keepout", {}).get("envelope_deg", {})
+if "head_clearance" in S["safety_limits"].get("neck_head_keepout", {}):
+    # Poses lane (Q19, Q23): the look tool's angles are the envelope's yaw range and head-pitch band, not the joint table's hard range.
+    R.ok("look tool angles equal the envelope's H1 range and H2 band", look["yaw_deg"] == "%g..%g" % tuple(_env["H1"]) and look["pitch_deg"] == "%g..%g" % tuple(_env["H2"]),
+         "yaw %s, pitch %s; envelope H1 %s, H2 %s" % (look["yaw_deg"], look["pitch_deg"], _env["H1"], _env["H2"]))
+    R.ok("envelope inside the head joint ranges", JOINT["H1"]["range_deg"][0] <= _env["H1"][0] and _env["H1"][1] <= JOINT["H1"]["range_deg"][1]
+         and JOINT["H2"]["range_deg"][0] <= _env["H2"][0] and _env["H2"][1] <= JOINT["H2"]["range_deg"][1], "H1 %s in %s, H2 %s in %s"
+         % (_env["H1"], JOINT["H1"]["range_deg"], _env["H2"], JOINT["H2"]["range_deg"]))
+else:
+    R.ok("look tool angles equal the head joint ranges", look["yaw_deg"] == "%d..%d" % tuple(JOINT["H1"]["range_deg"]) and look["pitch_deg"] == "%d..%d" % tuple(JOINT["H2"]["range_deg"]),
+         "yaw %s, pitch %s" % (look["yaw_deg"], look["pitch_deg"]))
 tool_names = [t["name"] for t in S["body_tools"]]
 R.ok("no body tool exposes joint angles, torque or raw motor commands (constraint 3)",
      not any(k in " ".join(tool_names) for k in ("joint", "torque", "motor", "servo", "raw")), ", ".join(tool_names))
@@ -1549,11 +1572,128 @@ else:
     if SL["wheels"].get("reverse_rule"):          # revision C prose that quotes the speed caps
         has("floor-confirmation loss speed and noise-test speed", "Losing floor confirmation above %g m/s" % SL["wheels"]["speed_m_s"],
             "gliding at %g m/s" % SL["wheels"]["speed_m_s"])
+    if S.get("audio", {}).get("fallback"):      # closeout R3: the chest-speaker fallback line quotes audio.fallback (driver size)
+        fb = S["audio"]["fallback"]
+        fbl = [l for l in MD.split("\n") if l.startswith("- Fallback: if the week-3 head-balance gate")]
+        R.ok("chest-speaker fallback line states the spec's audio.fallback (driver size)", len(fbl) == 1 and fbl[0] == "- Fallback: " + fb[0].lower() + fb[1:],
+             fbl[0][-60:] if len(fbl) == 1 else "%d lines found" % len(fbl), level=PL)
+    if SL["cliff"].get("stationary_trip"):        # closeout R1: the audit-fix rules are stated in the safety table
+        has("audit-fix rules in the safety table (parked edge trip, desk rating, knock bench gate)", SL["cliff"]["stationary_trip"],
+            SL["cliff"]["desk_assumptions"], SL["knock"]["bench_gate"], SL["posture"]["wheel_hold"]["rule"], SL["wheels"]["slope_mode"]["entry_rule"])
+    if SL["wheels"].get("reverse_rule"):          # closeout R3: the stranded-robot sentence quotes the centre of mass inboard of the wheel line
+        has("centre of mass inboard of the wheel line (stranded, not dropped)", "centre of mass about %d mm inboard: the robot is stranded" % round(S["stability"]["com_inboard_of_wheel_line_mm"]))
+    if "loop_timing" in S.get("realtime_controller", {}):   # final merge: the brain-side edits that merge_master.py writes from the spec
+        _sb = SL["brain_heartbeat"]["sit_budget_ms"]
+        _ko = SL["neck_head_keepout"]["envelope_deg"]
+        _kr = [c for c in S["contact_forces_N"] if c["where"] == "Bill tip during a knock"][0]["simulated_N"]
+        has("brain-side rules in the document (brain-lost budget, loop rule, sit-done rule, head pitch band, knock forces)",
+            "(budget %d of %d ms)" % (_sb["total"], _sb["deadline"]),
+            "total %d ms; with detection (%d ms) %d ms of the %d ms deadline" % (_sb["total"], SL["brain_heartbeat"]["lost_ms"], SL["brain_heartbeat"]["lost_ms"] + _sb["total"], _sb["deadline"]),
+            S["realtime_controller"]["loop_timing"]["late_rule"], SL["posture"]["sit_done_rule"],
+            "commanded head pitch stays between %g and +%g degrees" % (_ko["H2"][0], _ko["H2_max_base"]),
+            "simulated at most %g N held and %g N impact" % (_kr["held_N"], _kr["impact_N"]), SL["cliff"]["stationary_trip"])
     banned = [w for w in ("Claude", "Anthropic") if w.lower() in S["name"].lower()]
     R.ok("product name carries neither 'Claude' nor 'Anthropic' (constraint 8)", not banned)
     R.ok("brand line follows '{Name}, Powered by Claude'", S["brand_line"] == "%s, Powered by Claude" % S["name"])
     R.ok("brain has at least 4 GB (8 GB preferred) and a separate realtime controller (constraint 2)",
          S["compute"]["min_ram_gb"] >= 4 and "RP2350" in S["realtime_controller"]["prototype"] + S["realtime_controller"]["product"])
+
+# --------------------------------------------------------------------------
+# Brain-side rules (revision C, proposals-mind Q1 to Q31; final-merge lane). The checks APPLY_MIND.md step 2 describes,
+# plus the rules where an audit fix and a brain-side decision meet (proposals-mind/evidence-final/rebase_final.json).
+# Each block runs only when the spec has the keys, so revision B still runs.
+_SL = S["safety_limits"]
+_RC = S.get("realtime_controller", {})
+if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbeat"]:
+    R.sub("Brain-side rules (revision C: control, poses, security)")
+    _HB = _SL["brain_heartbeat"]
+    if "lost_after_heartbeat_periods" in _HB:
+        R.near("heartbeat loss: periods x heartbeat period equals lost_ms", _HB["lost_ms"], _HB["lost_after_heartbeat_periods"] * 1000.0 / _HB["heartbeat_hz"], tol_abs=0.5, tol_rel=0, unit="ms")
+    if "transmit_blocked_ms" in _HB:
+        R.ok("transmit blocked counts as link loss no later than the heartbeat loss", _HB["transmit_blocked_ms"] <= _HB["lost_ms"], "%d ms, heartbeat loss %d ms" % (_HB["transmit_blocked_ms"], _HB["lost_ms"]))
+    _LT = _RC.get("loop_timing")
+    if _LT:
+        _win = _LT["late_window_ticks"] * _LT["design_limit_period_ms"]
+        R.ok("loop rule: the window sum in late_rule is late_window_ticks x the design-limit period", ("last %d gaps above %d ms" % (_LT["late_window_ticks"], _win)) in _LT["late_rule"],
+             "%d x %g = %g ms" % (_LT["late_window_ticks"], _LT["design_limit_period_ms"], _win))
+        R.ok("loop periods: nominal <= estimated chip <= design limit", _LT["nominal_period_ms"] <= _LT["estimated_chip_period_ms"] <= _LT["design_limit_period_ms"],
+             "%g <= %g <= %g ms" % (_LT["nominal_period_ms"], _LT["estimated_chip_period_ms"], _LT["design_limit_period_ms"]))
+        _cr = _SL["cliff"]
+        _gap = math.ceil(_cr["sensor_sample_period_ms"] / _LT["design_limit_period_ms"]) * _LT["design_limit_period_ms"]   # a read falls on the first tick at or after its 10 ms mark
+        _e2b = _cr["confirm_readings"] * _gap + _cr["sensor_latency_ms"] + _cr["reaction_ms"]
+        R.ok("cliff edge-to-brake time at the design-limit loop stays inside the 60 ms the edge margins were simulated with (arithmetic)", _e2b <= 60,
+             "%d readings x %g ms + %d + %d = %g ms" % (_cr["confirm_readings"], _gap, _cr["sensor_latency_ms"], _cr["reaction_ms"], _e2b))
+    _CL = _SL["cliff"]
+    if "stale_reading" in _CL:
+        _sr = _CL["stale_reading"]
+        R.near("stale cliff reading: readings x sample period equals stale_after_ms", _sr["stale_after_ms"], _sr["stale_after_readings"] * _CL["sensor_sample_period_ms"], tol_abs=0.5, tol_rel=0, unit="ms")
+    if "backoff_by_pose_mm" in _CL:
+        _bp = _CL["backoff_by_pose_mm"]
+        _tp = {"stand": "standing", "sit": "seated", "tall": "tall"}
+        _travel = [_tp.get(p, p) for p in _SL["wheels"]["travel_poses"]["poses"]]
+        R.ok("back-off only in the travel poses (wheels.travel_poses)", all(v == 0 for k, v in _bp.items() if k not in _travel), str(_bp))
+        R.ok("back-off by pose never above backoff_max_mm", max(_bp.values()) <= _CL["backoff_max_mm"], "%d mm, max %d" % (max(_bp.values()), _CL["backoff_max_mm"]))
+        if "stationary_trip" in _CL:
+            R.ok("parked edge trip moves the wheels only in the travel poses (one back-off rule, final merge D2)", "Only a standing robot moves away by itself" in _CL["stationary_trip"]
+                 and "backoff_by_pose_mm" in _CL["stationary_trip"])
+    if "wheel_hold" in _SL.get("posture", {}):
+        R.ok("edge reflex action sits with the wheels held (audit A1 kept through the brain-side merge)", "with the wheels held" in _CL["action"], _CL["action"])
+        if "hips_wait_for_wheels" in _SL["posture"]:
+            R.ok("hips wait for the wheels, then hold them (Q6 with audit A1)", "wheel_hold" in _SL["posture"]["hips_wait_for_wheels"])
+    _PO = _SL.get("posture", {})
+    if "sit_give_up_ms" in _PO:
+        R.ok("sit-done bounds: arrive margin < arrive margin + no-progress <= give-up", _PO["sit_arrive_margin_ms"] < _PO["sit_arrive_margin_ms"] + _PO["sit_no_progress_ms"] <= _PO["sit_give_up_ms"],
+             "%d < %d <= %d ms" % (_PO["sit_arrive_margin_ms"], _PO["sit_arrive_margin_ms"] + _PO["sit_no_progress_ms"], _PO["sit_give_up_ms"]))
+        _trav = JOINT["HL"]["poses_deg"]["tall"] - ST["hip_arm_deg"]["seated_float"]
+        _slow = 1000.0 * _trav / 5.0
+        R.ok("the slowest hip the firmware tests use (5 deg/s) reaches sit from tall inside sit_give_up_ms", _slow <= _PO["sit_give_up_ms"], "%.0f ms for %.1f deg, give-up %d ms" % (_slow, _trav, _PO["sit_give_up_ms"]))
+    _W = _SL["wheels"]
+    if "speed_plausibility" in _W:
+        _brk_lo = min(_W["brake_m_s2"], _W.get("slope_mode", {}).get("brake_m_s2", _W["brake_m_s2"]))
+        _long = 1000.0 * _W["speed_floor_confirmed_m_s"] / _brk_lo
+        R.ok("wheel-speed plausibility persists longer than the longest brake", _W["speed_plausibility"]["persist_ms"] > _long, "%d ms against %.0f ms (%.2f m/s at %.1f m/s2)" % (_W["speed_plausibility"]["persist_ms"], _long, _W["speed_floor_confirmed_m_s"], _brk_lo))
+    _KN = _SL["knock"]
+    _krow = next((c for c in S.get("contact_forces_N", []) if c.get("where") == "Bill tip during a knock"), None)
+    if "approach_n1_deg" in _KN and _krow:
+        _tip = math.radians(_KN["approach_n1_deg"]) * _krow["lever_mm"]
+        R.ok("knock approach: approach_n1_deg x lever within 15% of final_approach_mm", abs(_tip - _KN["final_approach_mm"]) <= 0.15 * _KN["final_approach_mm"],
+             "%g deg x %g mm = %.1f mm against %g mm" % (_KN["approach_n1_deg"], _krow["lever_mm"], _tip, _KN["final_approach_mm"]))
+        _ff = _KN.get("firmware_figures", {})
+        R.ok("knock approach has one source (firmware_figures carries no number of its own)", not isinstance(_ff.get("approach"), (int, float)) and "approach_n1_deg" in str(_ff.get("approach", "approach_n1_deg")))
+    if _krow and isinstance(_krow.get("simulated_N"), dict):
+        _sim = _krow["simulated_N"]
+        R.ok("knock: simulated held force inside its limit", _sim["held_N"] <= _krow["force_N"], "%g N of %g N" % (_sim["held_N"], _krow["force_N"]))
+        R.ok("knock: simulated impact inside its limit", _sim["impact_N"] <= _krow["impact_force_N"], "%g N of %g N" % (_sim["impact_N"], _krow["impact_force_N"]))
+        R.ok("knock: held-force margin at least 0.5 N (force plate in the safety week must confirm it)", _krow["force_N"] - _sim["held_N"] >= 0.5,
+             "%.2f N to spare (simulated %g N, limit %g N)" % (_krow["force_N"] - _sim["held_N"], _sim["held_N"], _krow["force_N"]), level="WARN")
+        _bys = _sim.get("by_surface_error_mm", {})
+        if _bys:
+            R.ok("knock: the quoted worst figures are the worst of the surface rows", abs(_sim["held_N"] - max(v["held_N"] for v in _bys.values())) < 0.005
+                 and abs(_sim["impact_N"] - max(v["impact_N"] for v in _bys.values())) < 0.005)
+    _KS = ST.get("knock_stiffer_tip_N")
+    if _KS:
+        _over = [k for k, v in _KS.items() if v["impact_N"] > _KN["impact_force_max_N"]]
+        R.ok("knock: a stiffer tip that exceeds the impact limit keeps the knock behind its bench gate", not _over or "bench_gate" in _KN, ", ".join(_over) or "none over")
+    _NK = _SL.get("neck_head_keepout", {}).get("envelope_deg", {})
+    if "H2_max_base" in _NK and "single_source" in _SL.get("neck_head_keepout", {}):
+        _bad = []
+        for _pn, _pv in S["expressive_poses_deg"].items():
+            if not isinstance(_pv, dict):
+                continue
+            _lim = _NK["H2_max_base"] - _NK["H2_per_abs_H1"] * abs(_pv.get("H1", 0)) - _NK["H2_per_abs_H3"] * abs(_pv.get("H3", 0))
+            if not (_NK["H2"][0] <= _pv.get("H2", 0) <= _lim + 1e-9):
+                _bad.append("%s H2 %g (band %g..%.2f)" % (_pn, _pv.get("H2", 0), _NK["H2"][0], _lim))
+        R.ok("every named pose's head pitch lies inside the head-pitch band (Q23; spine poses included)", not _bad, "; ".join(_bad) or "all inside")
+        R.ok("head-pitch envelope: H2 range top equals H2_max_base", _NK["H2"][1] == _NK["H2_max_base"], "%s, base %g" % (_NK["H2"], _NK["H2_max_base"]))
+    _BR = S.get("brain", {}).get("retention")
+    if _BR:
+        _m = re.search(r"undo to (\d+) days at the shortest", _BR.get("owner_may_change", ""))
+        R.ok("retention: the owner can never shorten the undo below 7 days", bool(_m) and int(_m.group(1)) >= 7 and _BR["forgotten_note_undo_days"] >= 7,
+             "shortest %s days, default %d" % (_m.group(1) if _m else "not stated", _BR["forgotten_note_undo_days"]))
+        R.ok("retention: undelivered guest messages are kept a positive number of days", _BR["undelivered_message_days"] > 0, "%d days" % _BR["undelivered_message_days"])
+    _OD = S.get("open_decisions", [])
+    _badod = [i + 13 for i, d in enumerate(_OD[12:]) if not re.search(r"\[Decide (by|before) [^\]]*Owner: [^\]]+\]\s*$", d)]
+    R.ok("open decisions 13 onwards each end with [Decide by ... Owner: ...]", not _badod, "%d entries; bad: %s" % (len(_OD), _badod or "none"))
 
 # ==========================================================================
 # SUMMARY

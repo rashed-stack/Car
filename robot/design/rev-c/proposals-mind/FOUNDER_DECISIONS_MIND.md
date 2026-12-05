@@ -1,3 +1,5 @@
+> Replaced by `design/rev-c/FOUNDER_DECISIONS.md` (final-merge lane, 2026-12-05). Kept as the record; do not use for decisions.
+
 # Founder decisions from the brain-side lanes (revision C)
 
 These are the choices from the three brain-side lanes (control, poses, security) that are yours to make.

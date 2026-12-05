@@ -1,0 +1,207 @@
+{
+ "side_expected_mm": {
+  "seated": 12.0,
+  "standing": 33.8,
+  "tall": 53.0
+ },
+ "side_lead": {
+  "ahead": 24.1,
+  "outboard": 24.0
+ },
+ "edge_stop_margin_mm": {
+  "cliff_only_worst": 15.5,
+  "depth_rule_worst": 16.2,
+  "depth_fault_worst": 12.2,
+  "reversing_worst": 17.5,
+  "arc_worst": 17.9,
+  "turn_on_the_spot_worst": 15.2,
+  "slopes_forward_worst": 16.1,
+  "slopes_reversing_worst": 17.5,
+  "turn_on_the_spot_slopes_worst": 13.0,
+  "arcs_slopes_worst": 17.5,
+  "placed_then_forward_worst": 15.7,
+  "placed_then_forward_set_down_under_rule_worst_change": -0.0,
+  "reflex_backoff_placed_worst_change": 0.0,
+  "basis": "Revision C, sim/exp_revc.py: closest approach of any wheel centre during the stop; worst over design and hard-cap mass, tyre friction 0.3/0.5/0.8, sampling phase, edge-to-brake 45 and 60 ms, thin ray and 25 deg cone; standing; every approach angle 0 to 89.5 deg; reversing = the retrace rule; slopes up to the stop-and-sit slope in five directions (turning: four); turning on the spot at 50 deg/s (30 in slope mode); forward includes a finer start and phase grid near the worst angles (forward_fine); placed_then_forward = set down with a floor spot up to 10 mm past the edge and told to go forward (worst where it was set down at the rule or further back; where it was set down closer than the rule, how much closer it then got). Sensor beam, timing and friction are assumptions; not tested on hardware"
+ },
+ "hold": {
+  "by_friction": {
+   "0.5": 14.0,
+   "0.4": 12.0,
+   "0.3": 9.25
+  },
+  "stand_first_failure_mu05": 14.0,
+  "basis": "Revision C: held slopes (1 s ramp, 15 s hold, wheels braked; bisection to 0.25 deg; sim/exp_revc.py hold, exp_glide.slope_threshold), standing (the only travelling pose), side, front and rear; first failure at friction 0.5 / 0.4 / 0.3 = 14 / 12 / 9.25 deg, so 2.00 / 1.71 / 1.32 times the 7 deg stop-and-sit slope. The ramped tilt table of revision B reported the angle after the slide had begun (finding D3). Tall is stationary in revision C; tall, side slope, slides at 13.25 / 11.5 / 9 (holds at 13 / 11.25 / 8.75) deg (sim/results/lowmu_tilt.json), so TALL is refused from the slope-mode threshold (wheels.slope_mode.poses_allowed: sit, stand) and these standing figures cover every pose held on a slope"
+ },
+ "brake": {
+  "level_margin": 2.48,
+  "level_lift": 4.95,
+  "by_slope": {
+   "0_deg_design": 2.475,
+   "1.99_deg_design": 2.325,
+   "2_deg_design": 2.583,
+   "5_deg_design": 2.333,
+   "7_deg_design": 2.139,
+   "0_deg_cap": 2.475,
+   "1.99_deg_cap": 2.325,
+   "2_deg_cap": 2.583,
+   "5_deg_cap": 2.333,
+   "7_deg_cap": 2.167
+  },
+  "basis": "Revision C: step brake (unlimited jerk), standing (tall does not travel), facing down the slope; tail unloaded 30 ms or more; 0.05 m/s2 grid (sim/exp_revc.py brake). Brake 2.0 m/s2 below the slope-mode threshold, 1.8 m/s2 from it. Worst margin 2.14 (rule at least 2.0 at every slope up to the stop-and-sit slope)"
+ },
+ "spin": {
+  "worst_at_yaw_cap": 15.2,
+  "yaw_cap_deg_s": 50.0,
+  "worst_on_slopes": 13.0,
+  "slope_mode_yaw_deg_s": 30.0,
+  "any_fell_on_slopes": false,
+  "any_fell": false,
+  "runs_each": 12,
+  "worst_by_case": {
+   "45ms_cone": 16.6,
+   "45ms_ray": 19.3,
+   "60ms_cone": 15.2,
+   "60ms_ray": 18.2
+  },
+  "basis": "Revision C sim/exp_revc.py spin and slope_turns: turning on the spot at the yaw cap (50 deg/s level, 30 in slope mode), standing, every approach angle of the tail path to the edge (2.5 deg steps), design and hard-cap mass, friction 0.3/0.5/0.8, two phases, 45 and 60 ms, ray and 25 deg cone; closest approach of any wheel contact; slopes just under the slope-mode threshold and at the stop-and-sit slope, downhill towards, across (both sides) and away from the edge, 60 ms"
+ },
+ "knock": {
+  "held_N": 7.81,
+  "impact_N": 8.12,
+  "by_surface_error_mm": {
+   "-10": {
+    "impact_N": 0.0,
+    "held_N": 0.0
+   },
+   "0": {
+    "impact_N": 6.73,
+    "held_N": 6.71
+   },
+   "2.5": {
+    "impact_N": 7.8,
+    "held_N": 7.8
+   },
+   "5": {
+    "impact_N": 7.78,
+    "held_N": 7.77
+   },
+   "8": {
+    "impact_N": 7.75,
+    "held_N": 7.74
+   },
+   "10": {
+    "impact_N": 7.71,
+    "held_N": 7.7
+   },
+   "12": {
+    "impact_N": 7.71,
+    "held_N": 7.68
+   },
+   "10_tip_3x_stiffer": {
+    "impact_N": 8.12,
+    "held_N": 7.81
+   },
+   "10_light_damping": {
+    "impact_N": 7.89,
+    "held_N": 7.37
+   }
+  },
+  "basis": "Revision C profile (sim/exp_revc.py knock, exp_glide.knock_tap): 25 mm slow approach, N1 capped at 0.40 N-m for the whole descent, press 3 deg past measured contact; surface 10 mm low to 12 mm high; contact stiffness and damping are estimates"
+ },
+ "quoted": {
+  "stability.edge_stop_margin_mm.cliff_only_worst": 15.5,
+  "stability.edge_stop_margin_mm.depth_rule_worst": 16.2,
+  "stability.edge_stop_margin_mm.depth_fault_worst": 12.2,
+  "stability.edge_stop_margin_mm.reversing_worst": 17.5,
+  "stability.edge_stop_margin_mm.arc_worst": 17.9,
+  "stability.edge_stop_margin_mm.turn_on_the_spot_worst": 15.2,
+  "stability.edge_stop_margin_mm.slopes_forward_worst": 16.1,
+  "stability.edge_stop_margin_mm.slopes_reversing_worst": 17.5,
+  "stability.edge_stop_margin_mm.turn_on_the_spot_slopes_worst": 13.0,
+  "stability.edge_stop_margin_mm.arcs_slopes_worst": 17.5,
+  "stability.edge_stop_margin_mm.placed_then_forward_worst": 15.7,
+  "stability.tail_swing_simulated_mm.worst_at_yaw_cap": 15.2,
+  "stability.tail_swing_simulated_mm.worst_on_slopes": 13.0,
+  "stability.brake_margin": 2.48,
+  "contact_forces_N[0].simulated_N.held_N": 7.81,
+  "contact_forces_N[0].simulated_N.impact_N": 8.12,
+  "stability.pitch_over_step_m_s2": 4.95,
+  "stability.brake_margin_by_slope.0_deg_design": 2.475,
+  "stability.brake_margin_by_slope.1.99_deg_design": 2.325,
+  "stability.brake_margin_by_slope.2_deg_design": 2.583,
+  "stability.brake_margin_by_slope.5_deg_design": 2.333,
+  "stability.brake_margin_by_slope.7_deg_design": 2.139,
+  "stability.brake_margin_by_slope.0_deg_cap": 2.475,
+  "stability.brake_margin_by_slope.1.99_deg_cap": 2.325,
+  "stability.brake_margin_by_slope.2_deg_cap": 2.583,
+  "stability.brake_margin_by_slope.5_deg_cap": 2.333,
+  "stability.brake_margin_by_slope.7_deg_cap": 2.167,
+  "stability.tail_swing_simulated_mm.worst_by_case.45ms_cone": 16.6,
+  "stability.tail_swing_simulated_mm.worst_by_case.45ms_ray": 19.3,
+  "stability.tail_swing_simulated_mm.worst_by_case.60ms_cone": 15.2,
+  "stability.tail_swing_simulated_mm.worst_by_case.60ms_ray": 18.2,
+  "stability.tail_swing_simulated_mm.yaw_cap_deg_s": 50.0,
+  "stability.tail_swing_simulated_mm.runs_each": 12,
+  "stability.tail_swing_simulated_mm.slope_mode_yaw_deg_s": 30.0,
+  "stability.edge_stop_margin_mm.placed_then_forward_set_down_under_rule_worst_change": -0.0,
+  "stability.edge_stop_margin_mm.reflex_backoff_placed_worst_change": 0.0,
+  "contact_forces_N[0].simulated_N.by_surface_error_mm.-10.impact_N": 0.0,
+  "contact_forces_N[0].simulated_N.by_surface_error_mm.-10.held_N": 0.0,
+  "contact_forces_N[0].simulated_N.by_surface_error_mm.0.impact_N": 6.73,
+  "contact_forces_N[0].simulated_N.by_surface_error_mm.0.held_N": 6.71,
+  "contact_forces_N[0].simulated_N.by_surface_error_mm.2.5.impact_N": 7.8,
+  "contact_forces_N[0].simulated_N.by_surface_error_mm.2.5.held_N": 7.8,
+  "contact_forces_N[0].simulated_N.by_surface_error_mm.5.impact_N": 7.78,
+  "contact_forces_N[0].simulated_N.by_surface_error_mm.5.held_N": 7.77,
+  "contact_forces_N[0].simulated_N.by_surface_error_mm.8.impact_N": 7.75,
+  "contact_forces_N[0].simulated_N.by_surface_error_mm.8.held_N": 7.74,
+  "contact_forces_N[0].simulated_N.by_surface_error_mm.10.impact_N": 7.71,
+  "contact_forces_N[0].simulated_N.by_surface_error_mm.10.held_N": 7.7,
+  "contact_forces_N[0].simulated_N.by_surface_error_mm.12.impact_N": 7.71,
+  "contact_forces_N[0].simulated_N.by_surface_error_mm.12.held_N": 7.68,
+  "contact_forces_N[0].simulated_N.by_surface_error_mm.10_tip_3x_stiffer.impact_N": 8.12,
+  "contact_forces_N[0].simulated_N.by_surface_error_mm.10_tip_3x_stiffer.held_N": 7.81,
+  "contact_forces_N[0].simulated_N.by_surface_error_mm.10_light_damping.impact_N": 7.89,
+  "contact_forces_N[0].simulated_N.by_surface_error_mm.10_light_damping.held_N": 7.37,
+  "stability.pose_change_edge_mm.rule_mm.forward_stop_then_poses_worst": 15,
+  "stability.pose_change_edge_mm.rule_mm.retrace_stop_then_poses_worst": 10,
+  "stability.slope_entry_edge_mm.rule_mm": 15,
+  "stability.pose_change_edge_mm.forward_stop_then_poses_worst": 16.71,
+  "stability.pose_change_edge_mm.retrace_stop_then_poses_worst": 29.09,
+  "stability.pose_change_edge_mm.toward_edge_with_hold_mm.stand->sit at 45 deg/s": 1.14,
+  "stability.pose_change_edge_mm.toward_edge_without_hold_mm.stand->sit at 45 deg/s": 11.05,
+  "stability.pose_change_edge_mm.toward_edge_with_hold_mm.stand->sit at 29.5 deg/s": 1.13,
+  "stability.pose_change_edge_mm.toward_edge_without_hold_mm.stand->sit at 29.5 deg/s": 11.01,
+  "stability.pose_change_edge_mm.toward_edge_with_hold_mm.sit->stand at 29.5 deg/s": 0.37,
+  "stability.pose_change_edge_mm.toward_edge_without_hold_mm.sit->stand at 29.5 deg/s": 10.27,
+  "stability.pose_change_edge_mm.toward_edge_with_hold_mm.stand->tall at 29.5 deg/s": 0.06,
+  "stability.pose_change_edge_mm.toward_edge_without_hold_mm.stand->tall at 29.5 deg/s": 8.78,
+  "stability.pose_change_edge_mm.toward_edge_with_hold_mm.tall->stand at 29.5 deg/s": 4.92,
+  "stability.pose_change_edge_mm.toward_edge_without_hold_mm.tall->stand at 29.5 deg/s": 13.68,
+  "stability.pose_change_edge_mm.toward_edge_with_hold_mm.tall->sit at 45 deg/s": 6.04,
+  "stability.pose_change_edge_mm.toward_edge_without_hold_mm.tall->sit at 45 deg/s": 26.28,
+  "stability.pose_change_edge_mm.closest_with_hold_mm.level.tall->sit at 45 deg/s": 8.94,
+  "stability.slope_entry_edge_mm.started_on_slope_worst": 16.6,
+  "stability.slope_entry_edge_mm.rising_slope_worst": 16.66,
+  "stability.slope_entry_edge_mm.started_on_slope_by_deg.2": 16.7,
+  "stability.slope_entry_edge_mm.started_on_slope_by_deg.5": 16.6,
+  "stability.slope_entry_edge_mm.started_on_slope_by_deg.6.9": 16.6,
+  "stability.slope_entry_edge_mm.rising_slope_runs": 672,
+  "stability.slope_entry_edge_mm.rising_slope_falls": 0,
+  "stability.slope_entry_edge_mm.brake_margin_before_first_reading": 2.25,
+  "stability.slope_entry_edge_mm.brake_margin_before_first_reading_slope_deg": 3.04,
+  "stability.pose_change_edge_mm.closest_with_hold_mm.slope_2deg_toward_edge.stand->sit at 45 deg/s": 13.7,
+  "stability.pose_change_edge_mm.closest_with_hold_mm.slope_2deg_toward_edge.tall->stand at 29.5 deg/s": 9.9,
+  "stability.pose_change_edge_mm.closest_with_hold_mm.slope_2deg_toward_edge.tall->sit at 45 deg/s": 8.78,
+  "stability.pose_change_edge_mm.closest_with_hold_mm.slope_2deg_toward_edge.sit->stand at 29.5 deg/s": 14.24,
+  "stability.pose_change_edge_mm.closest_with_hold_mm.slope_5deg_toward_edge.stand->sit at 45 deg/s": 13.13,
+  "stability.pose_change_edge_mm.closest_with_hold_mm.slope_5deg_toward_edge.tall->stand at 29.5 deg/s": 9.31,
+  "stability.pose_change_edge_mm.closest_with_hold_mm.slope_5deg_toward_edge.tall->sit at 45 deg/s": 8.2,
+  "stability.pose_change_edge_mm.closest_with_hold_mm.slope_5deg_toward_edge.sit->stand at 29.5 deg/s": 13.67,
+  "stability.pose_change_edge_mm.closest_with_hold_mm.slope_6.9deg_toward_edge.stand->sit at 45 deg/s": 12.76,
+  "stability.pose_change_edge_mm.closest_with_hold_mm.slope_6.9deg_toward_edge.tall->stand at 29.5 deg/s": 8.94,
+  "stability.pose_change_edge_mm.closest_with_hold_mm.slope_6.9deg_toward_edge.tall->sit at 45 deg/s": 7.84,
+  "stability.pose_change_edge_mm.closest_with_hold_mm.slope_6.9deg_toward_edge.sit->stand at 29.5 deg/s": 13.31
+ }
+}

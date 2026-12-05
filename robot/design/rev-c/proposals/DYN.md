@@ -2,6 +2,8 @@
 
 Lane dyn, 2026-12-04.
 
+> Closeout note (2026-12-05): this is the dyn lane's record. Figures and rules it states that later lanes changed: slope-mode entry (now on the first reading, C-63), the quoted edge margins (forward 15.4 mm, single fault 11.9 mm, arcs 17.9, turning on the spot 15.2 level and 13.0 on slopes, C-70), the wheel hold during pose changes (C-62). The spec (`spec.json`) and `CHANGES.md` are current.
+
 - **Files.**
   - `proposals/dyn.patch.json` (73 operations). It applies on top of `mech.patch.json` with `tools/apply_patch.py`.
   - `proposals/dyn_sim.diff`: the simulation changes, made against `robot/sim`.
@@ -56,7 +58,7 @@ Lane dyn, 2026-12-04.
 | Arc (moving and turning) | 0.20 m/s with 65 deg/s | yaw **30 deg/s**, faster wheel at the forward cap, giving a body speed of **0.112 m/s** (0.082 in slope mode); no boost | wheels.arc_rule |
 | Turn on the spot | 65 deg/s | **50 deg/s**; **30 deg/s** in slope mode | wheels.yaw_rate_deg_s, wheels.slope_mode.turn_on_the_spot_yaw_deg_s |
 | Travel poses | stand and tall | **stand only** (TALL refuses WHEEL_* with ERR_POSTURE) | wheels.travel_poses |
-| Slope mode | none | on at **2.0 deg** (R24 figure, 200 ms), off below **1.5 deg** (500 ms). In it: cap **0.12 m/s**, no boost, spin 30 deg/s, brake **1.8 m/s²** | wheels.slope_mode |
+| Slope mode | none | on at **2.0 deg** (R24 figure, 200 ms; superseded by audit-fix C-63: on at the first reading, persistence 0, 200 ms start settle), off below **1.5 deg** (500 ms). In it: cap **0.12 m/s**, no boost, spin 30 deg/s, brake **1.8 m/s²** | wheels.slope_mode |
 | Brake (every path) | 2.0 m/s² | 2.0 m/s²; **1.8 m/s²** in slope mode | wheels.brake_m_s2, wheels.brake_rule |
 | Planned acceleration | 0.6 m/s² | 0.6 m/s² (unchanged) | wheels.accel_m_s2 |
 | Stop-and-sit slope | 7 deg, 0.5 s | unchanged | slope.stop_and_sit_deg |

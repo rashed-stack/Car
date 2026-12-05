@@ -13,7 +13,9 @@ Steps (each one refuses and writes nothing if a text it expects is not there exa
  4. The "Revision B" summary block is frozen to the official revision B text (it is history; the generator would
     otherwise fill it with revision C numbers), and a "Revision C" block, built from the spec, is put before it.
  5. The merge lane's paragraph edits (merge_md_edits below): prose that paraphrases a value revision C changed.
- 6. Refuse if any sentinel figure is left.
+ 6. The brain-side edits (mind_md_edits below; final-merge lane): the three proposals-mind/*_master_spec_edits.md files,
+    every figure read from the spec; edits the generator or the string sync already make are checked, not repeated.
+ 7. Refuse if any sentinel figure is left.
 """
 import json
 import os
@@ -83,6 +85,7 @@ def revc_block(S):
     MR = S["mass_rollup_g"]
     KO = S["safety_limits"]["neck_head_keepout"]["envelope_deg"]
     kn = S["safety_limits"]["knock"]
+    CL_ = S["safety_limits"]["cliff"]
     pr = S["price"]
     return "\n".join([
         ("## Revision C (%s)" % S["date"]) if _adopted(S) else ("## Revision C (candidate, %s)" % S["date"]),
@@ -91,7 +94,7 @@ def revc_block(S):
          "checked by an independent audit (`design/rev-c/AUDIT.md`), and adopted by the steps in `design/rev-c/APPLY.md`. ") if _adopted(S) else
         ("Revision C is a candidate built from three design lanes (mechanical P1 to P10, motion safety D-1 to D-8, and the spec text sweep) "
          "and is not yet adopted: the official files stay at revision B until the steps in `design/rev-c/APPLY.md` are run. ") +
-        "`design/rev-c/CHANGES.md` lists every change (C-1 and up) with its evidence and cost; `FOUNDER_DECISIONS_REVC.md` lists what it asks of the founder.",
+        "`design/rev-c/CHANGES.md` lists every change (C-1 and up) with its evidence and cost; `FOUNDER_DECISIONS.md` lists what it asks of the founder.",
         "",
         "- **Mass:** %d g design (%d g roll-up plus 6%%), hard cap 2750 g. Side tip on the worst roller row of the tail wheel: %s degrees standing, %s sitting, %s tall (rule 20)."
         % (MR["design_mass"], MR["rollup"], g(ST["side_tip_standing_deg"]), g(ST["side_tip_sitting_deg"]), g(ST["side_tip_tall_deg"])),
@@ -101,15 +104,17 @@ def revc_block(S):
         "- **Cliff sensors (D-1):** six, a side pair on outriggers at (80, +/-96, 12) mm; the robot is %d mm wide over them (drawn in the 3D model). Cliff beam assumed a 25 degree cone." % S["envelope_mm"]["width"],
         "- **Pose changes at an edge (audit A1):** every hip move holds the drive wheels' angle in the world, so sitting, standing and rising to tall no longer roll the robot along the desk; "
         "after an edge stop, the back-off and the sit, the closest wheel stays %s mm from the edge ahead (rule 15) and %s mm from an edge behind (rule 10)."
-        % (g(S["stability"].get("pose_change_edge_mm", {}).get("forward_stop_then_poses_worst", float("nan"))), g(S["stability"].get("pose_change_edge_mm", {}).get("retrace_stop_then_poses_worst", float("nan")))),
+        % (g(S["stability"].get("pose_change_edge_mm", {}).get("forward_stop_then_poses_worst", float("nan"))), g(S["stability"].get("pose_change_edge_mm", {}).get("retrace_stop_then_poses_worst", float("nan"))))
+        + _leftover_sentence(S),
         "- **Speeds (D-2 to D-7):** forward %s m/s (was 0.20), %s m/s with the floor confirmed (was 0.25); arcs at most %s deg/s; turn on the spot %s deg/s (was 65); "
         "reverse %s m/s only back along the path just driven, at most %d mm; wheels move only standing; slope mode from the first reading of %s degrees (%s m/s, %s deg/s, brake %s m/s2)."
         % (g(W["speed_m_s"]), g(W["speed_floor_confirmed_m_s"]), g(W["arc_rule"]["yaw_rate_deg_s"]), g(W["yaw_rate_deg_s"]), g(W["reverse_m_s"]),
            W["reverse_rule"]["allowance_max_mm"], g(SM["threshold_deg"]), g(SM["speed_m_s"]), g(SM["turn_on_the_spot_yaw_deg_s"]), g(SM["brake_m_s2"])),
-        "- **Desk edge (simulated, cone and 60 ms):** forward %s mm (rule 15), single fault %s (rule 10), reversing by retracing %s (rule 10), turning on the spot %s (rule 10), arcs %s (rule 15)."
+        "- **Desk edge (simulated, cone and 60 ms" + (", square edge, tyre friction 0.3 or more" if CL_.get("desk_assumptions") else "") + "):** forward %s mm (rule 15), single fault %s (rule 10), reversing by retracing %s (rule 10), turning on the spot %s (rule 10), arcs %s (rule 15)."
         % (g(EM["cliff_only_worst"]), g(EM["depth_fault_worst"]), g(EM["reversing_worst"]), g(EM["turn_on_the_spot_worst"]), g(EM["arc_worst"])),
         "- **Knock (D-8):** slow approach from %s mm above the surface with N1 capped at %s N-m; simulated at most %s N held and %s N impact."
-        % (g(kn["final_approach_mm"]), g(kn["n1_cap_Nm"]), g(S["contact_forces_N"][0]["simulated_N"]["held_N"]), g(S["contact_forces_N"][0]["simulated_N"]["impact_N"])),
+        % (g(kn["final_approach_mm"]), g(kn["n1_cap_Nm"]), g(S["contact_forces_N"][0]["simulated_N"]["held_N"]), g(S["contact_forces_N"][0]["simulated_N"]["impact_N"]))
+        + (" Off until the week-7 bench gate (audit A11): the measured bill tip must give at most %s N impact and %s N held." % (g(kn["impact_force_max_N"]), g(kn["held_force_max_N"])) if kn.get("bench_gate") else ""),
         "- **Cost:** prototype BOM USD %s (was 1,360.84), first-unit budget USD %s (was 1,565)." % ("{:,.2f}".format(pr["prototype_bom_usd"]), "{:,}".format(pr["prototype_first_unit_budget_usd"])),
         "",
     ])
@@ -121,6 +126,22 @@ def line(md, prefix):
     if len(hits) != 1:
         raise SystemExit("line starting %r: %d matches" % (prefix[:80], len(hits)))
     return hits[0]
+
+
+def _leftover_sentence(S):
+    """Closeout R4: the tail-contact leftover of a pose change from TALL at an edge, level and on a slope toward the edge."""
+    c = S["stability"].get("pose_change_edge_mm", {}).get("closest_with_hold_mm")
+    if not c:
+        return ""
+    lv = c["level"]["tall->sit at 45 deg/s"]
+    sk = [k for k in c if k.startswith("slope_")]
+    if not sk:
+        return ""
+    k = max(sk, key=lambda k: float(k.split("_")[1].replace("deg", "")))
+    sl = c[k]
+    return (" Leftover: from TALL the tail contact still moves with the body; during the reflex sit a robot parked with a wheel 15 mm from an edge behind "
+            "comes within %s mm of it on a level desk and within %s mm on a desk sloping %s degrees toward the edge (still on the desk; reverse rule 10 mm)."
+            % (g(lv), g(sl["tall->sit at 45 deg/s"]), k.split("_")[1].replace("deg", "")))
 
 
 def merge_md_edits(S, md):
@@ -240,7 +261,10 @@ def merge_md_edits(S, md):
     old = line(md, "| Glide at 0.20 m/s, and 0.25 m/s where the depth sensor confirms")
     E.append((old, "| %s |%s" % (S["mobility"]["day_one"][1], old.split("|", 2)[2]), 1, "R-3 day one"))
     old = "(final 10 mm at 10 deg/s on N1, silicone-capped tip)"
-    E.append((old, "(final %s mm at 10 deg/s on N1 capped at %s N-m, silicone-capped tip)" % (g(kn["final_approach_mm"]), g(kn["n1_cap_Nm"])), 1, "D-8 knock tool"))
+    if old in md or "final 25 mm" not in [b for b in S["body_tools"] if b["name"] == "knock"][0]["limits"]:
+        E.append((old, "(final %s mm at 10 deg/s on N1 capped at %s N-m, silicone-capped tip)" % (g(kn["final_approach_mm"]), g(kn["n1_cap_Nm"])), 1, "D-8 knock tool"))
+    else:   # final merge: the brain-side patch (Q16) rewrote body_tools[knock].limits; the generator writes it as it is
+        log.append("merge edit [D-8 knock tool]: skipped, body_tools[knock].limits is the brain-side text (Q16)")
     # 10.3 safety layer: new rows after the wheel speed row
     old = line(md, "| Wheel speed, acceleration, yaw |")
     rows = [old,
@@ -253,7 +277,208 @@ def merge_md_edits(S, md):
     # 15. risk 6 fall energy
     old = "| 6 | A fall from a desk: 18.4 J from 0.75 m |"
     E.append((old, "| 6 | %s |" % S["risks"][5]["risk"], 1, "derived fall energy"))
+    # closeout R3: the chest-speaker fallback paraphrases audio.fallback (lower-case "if"), so the string sync misses it
+    old = line(md, "- Fallback: if the week-3 head-balance gate")
+    fb = S["audio"]["fallback"]
+    E.append((old, "- Fallback: " + fb[0].lower() + fb[1:], 1, "R3 chest speaker fallback"))
+    # closeout R1: the safety table states the audit-fix rules for a parked robot (A10), the desk rating (A9) and the knock gate (A11)
+    old = line(md, "| Cliff | Any of the six sensors")
+    E.append((old, old + "\n| Cliff while parked (audit A10) | %s | Hold the wheels; refuse wheel commands toward the tripped row |" % CL["stationary_trip"]
+                   + "\n| Desk rating (audit A9) | %s | Stated in the user guide; outside the rating until the week-7 edge bench |" % CL["desk_assumptions"], 1, "R1 parked trip, desk rating"))
+    old = line(md, "| Knock | Held force at most 8 N")
+    E.append((old, old[:-1].rstrip() + " Disabled until the bench gate is met (audit A11): %s |" % kn["bench_gate"], 1, "R1 knock bench gate"))
+    # closeout R3 (tools/stale_figures.py): the stranded-robot sentence quoted revision B's 55 mm
+    old = "the hull bottoms out with the centre of mass about 55 mm inboard: the robot is stranded, not dropped"
+    E.append((old, "the hull bottoms out with the centre of mass about %d mm inboard: the robot is stranded, not dropped" % round(ST["com_inboard_of_wheel_line_mm"]), 1, "R3 centre of mass inboard"))
     return E
+
+
+def _human(k):
+    return k.replace("_", " ").replace(" s", " (s)") if k.endswith("_s") else k.replace("_", " ")
+
+
+def _dict_bullets(d, indent=""):
+    out = []
+    for k, v in d.items():
+        if isinstance(v, dict):
+            out.append("%s- **%s:**" % (indent, _human(k)))
+            out += _dict_bullets(v, indent + "  ")
+        elif isinstance(v, list):
+            out.append("%s- **%s:** %s" % (indent, _human(k), "; ".join(str(x) for x in v)))
+        else:
+            out.append("%s- **%s:** %s" % (indent, _human(k), v))
+    return out
+
+
+def mind_md_edits(S, md):
+    """Final-merge lane: the brain-side MASTER_SPEC edits (proposals-mind/ctrl_, poses_ and sec_master_spec_edits.md),
+    folded into the tool. Edits the generator or the string sync already make (because the brain-side patch changed the
+    spec string MASTER_SPEC quotes) are not repeated: each is checked and logged. Every figure is read from the spec."""
+    if "loop_timing" not in S.get("realtime_controller", {}):
+        log.append("brain-side edits: spec has no brain-side part; none applied")
+        return md
+    SL = S["safety_limits"]
+    HB, SB, LT = SL["brain_heartbeat"], SL["brain_heartbeat"]["sit_budget_ms"], S["realtime_controller"]["loop_timing"]
+    PO, CL, W, KN = SL["posture"], SL["cliff"], SL["wheels"], SL["knock"]
+    KO = SL["neck_head_keepout"]["envelope_deg"]
+    KP = S["expressive_poses_deg"]["knock"]
+    CF = [c for c in S["contact_forces_N"] if c["where"] == "Bill tip during a knock"][0]
+    sim = CF["simulated_N"]
+    PG = S["realtime_controller"]["power_up_grace"]
+    SP = W["speed_plausibility"]
+    SW = SB["simulated_worst_ms"]
+
+    def present(text, tag):
+        if text in md or text.replace(" | ", " / ") in md:   # the generator writes argument choices with " / "
+            log.append("brain-side edit [%s]: already made by the generator or string sync" % tag)
+            return True
+        return False
+
+    # ---- control lane (ctrl_master_spec_edits.md)
+    # edit 1 (heartbeat row): made by text_lane_edits from deadline_basis; checked here
+    if not present("(budget %d of %d ms). %s" % (SB["total"], SB["deadline"], HB["deadline_basis"]), "ctrl 1 heartbeat row"):
+        raise SystemExit("brain-side edit [ctrl 1]: the heartbeat row does not carry the brain-side deadline basis")
+    # edit 2: the brain-lost budget paragraph after the limit table
+    fw = line(md, "| Firmware update |")
+    para = ("**Brain-lost budget.** Brake from the highest wheel speed allowed (%s m/s) at the lowest brake rate (%s m/s2, slope mode), %d ms; "
+            "hips from tall to sit at %s deg/s, %d ms; motors off %d ms after the hips are measured at sit; six ticks of the %s ms design-limit loop, %d ms; "
+            "total %d ms; with detection (%d ms) %d ms of the %d ms deadline. In simulation the worst case revision C allows (tall, not moving, 7 ms loop) took %d ms "
+            "from the last heartbeat. The budget holds only while the spine refuses wheels in TALL and enforces the arc rule: in simulation a spine that let the outer "
+            "wheel reach 0.24 m/s in TALL took %d ms. A slow or jammed hip servo can miss the deadline; the spine then raises SERVO_STALL, and motor enable goes low at "
+            "the latest about %.1f s after the planned arrival for a jammed hip, or %d s for a slow one. Simulation only; nothing has run on hardware."
+            % (g(W["speed_floor_confirmed_m_s"]), g(W["slope_mode"]["brake_m_s2"]), SB["brake_from_highest_wheel_speed"], g(HB["reflex_sit_rate_deg_s"]),
+               SB["hips_tall_to_sit_at_45_deg_s"], SB["motor_enable_off_after_sit"], g(LT["design_limit_period_ms"]), SB["tick_allowance"], SB["total"],
+               HB["lost_ms"], HB["lost_ms"] + SB["total"], SB["deadline"], SW["worst_allowed_by_revision_c"], SW["not_allowed_tall_arc_0.18_50dps_7ms_brake_1.8"],
+               (PO["sit_arrive_margin_ms"] + PO["sit_no_progress_ms"]) / 1000.0, PO["sit_give_up_ms"] // 1000))
+    md = must(md, fw + "\n", fw + "\n\n" + para + "\n", 1, "brain-side edit [ctrl 2 brain-lost budget]")
+    # edits 3 and 4 (stop button, firmware update): the rows quote safety_limits.stop_button and firmware_update
+    for tag, p in (("ctrl 3 stop button", "stop_button"), ("ctrl 4 firmware update", "firmware_update")):
+        if not present(SL[p], tag):
+            raise SystemExit("brain-side edit [%s]: row does not quote the spec" % tag)
+    # edit 5: cliff row (action from the spec; limit column gets the stale-reading rule and the 10 ms time base)
+    present(CL["action"], "ctrl 5 cliff action")
+    old = "45 ms worst case from edge to brake |"
+    md = must(md, old, "45 ms worst case from edge to brake. A sensor whose reading counter has not advanced over %d scheduled readings (%d ms at the %d ms sampling) "
+                       "counts as giving no reading; cliff sensors are read on a %d ms time base (realtime_controller.loop_timing.cliff_sampling_rule) |"
+              % (CL["stale_reading"]["stale_after_readings"], CL["stale_reading"]["stale_after_ms"], CL["sensor_sample_period_ms"], CL["sensor_sample_period_ms"]),
+              1, "brain-side edit [ctrl 5 cliff limit]")
+    # edit 6: four new rows after the cliff rows
+    cl = line(md, "| Cliff while parked (audit A10) |")
+    brk_long = round(1000.0 * W["speed_floor_confirmed_m_s"] / W["slope_mode"]["brake_m_s2"])
+    rows = [cl,
+            "| Wheel speed check | Either wheel's measured speed more than %d mm/s from the command for %d ms (longer than the longest brake, %d ms) | Fault WHEEL_BUS; "
+            "the travel cap counts the larger of measured and commanded travel. Figures confirmed on the hub-motor bench |" % (SP["mismatch_mm_s"], SP["persist_ms"], brk_long),
+            "| Loop timing | Nominal %s ms; design limit %s ms. %s | Fault INTERNAL: stop and sit |" % (g(LT["nominal_period_ms"]), g(LT["design_limit_period_ms"]), LT["late_rule"]),
+            "| Power-up grace | %s | Fault SERVO_BUS or WHEEL_BUS |" % PG["rule"],
+            "| Spine transmit queue | No room in the USB buffer for %d ms | Link lost: the same as a lost heartbeat (%s) |" % (HB["transmit_blocked_ms"], HB["transmit_rule"])]
+    md = must(md, cl, "\n".join(rows), 1, "brain-side edit [ctrl 6 new rows]")
+    # edit 7: joint speed row (sit-done rule, hips wait for the wheels)
+    js = line(md, "| Joint speed (deg/s) |")
+    md = must(md, js, js[:-len("| Clamp |")].rstrip() + ". %s %s | Clamp |" % (PO["sit_done_rule"], PO["hips_wait_for_wheels"]), 1, "brain-side edit [ctrl 7 sit done]")
+    # edit 8 (with poses E-8): knock row
+    kr = line(md, "| Knock | Held force at most 8 N")
+    old = "moves at %s deg/s or less (tip %s m/s)" % (g(KN["final_approach_n1_deg_s"]), g(KN["tip_speed_max_m_s"]))
+    new = ("moves at %s deg/s or less (tip at most %s m/s towards the surface; %s degrees of N1 from the knock pose)"
+           % (g(KN["final_approach_n1_deg_s"]), g(KN["tip_speed_max_m_s"]), g(KN["approach_n1_deg"])))
+    kr2 = kr.replace(old, new).replace("of the knock pose's reach Disabled until", "of the knock pose's reach. Disabled until")
+    if kr2.count(new) != 1:
+        raise SystemExit("brain-side edit [poses E-8]: knock row text not found")
+    FF = KN["firmware_figures"]
+    kr2 = kr2[:-1].rstrip() + (" Spine figures: the %s mm approach is %s deg of N1 (safety_limits.knock.approach_n1_deg); N1 is capped at %s N-m (%s %% of stall) for the "
+                               "whole descent; %s. %s |" % (g(KN["final_approach_mm"]), g(KN["approach_n1_deg"]), g(KN["n1_cap_Nm"]), g(round(100 * FF["n1_torque_cap_fraction"], 1)),
+                                                             FF["contact_rule"], FF["reach_rule"]))
+    md = must(md, kr, kr2, 1, "brain-side edit [ctrl 8, poses E-8 knock row]")
+    # edits 9, 10: processor paragraph (second checksum, loop timing)
+    old = "Link to the brain: USB serial, framed and checksummed, 20 Hz heartbeat, plus one hardware brain-alive line."
+    LC = S["realtime_controller"]["limits_checksum"]
+    md = must(md, old, old + " The spine's limit table is checked at every connection: %s %s The spine's loop runs every %s ms. %s %s"
+              % (LC["rule"], LC["on_mismatch"], g(LT["nominal_period_ms"]), LT["why"], LT["cliff_sampling_rule"]), 1, "brain-side edit [ctrl 9, 10 processors]")
+    # edit 11: block diagram
+    old = "spine --MOTOR_ENABLE, in series with the stop button--> undercarriage rail switch"
+    md = must(md, old, old + "\nstop button second pole (normally closed) --sense--> spine GPIO (pull-up; high = pressed or broken wire)", 1, "brain-side edit [ctrl 11 block diagram]")
+    log.append("brain-side edit [ctrl 12 BOM]: none until the switch is quoted (CTRL.md Q8); [ctrl 13] open decisions come from the spec; [ctrl 14] withdrawn")
+    # ---- poses lane (poses_master_spec_edits.md)
+    old = "head pitch keeps its full -30 to +35 degree range with a 36 mm speaker (was 40 mm) and the pitch axis 3 mm aft;"
+    hc = SL["neck_head_keepout"]["head_clearance"]
+    new = ("the head pitch joint keeps its -30 to +35 degree travel with a 36 mm speaker (was 40 mm) and the pitch axis 3 mm aft, but commanded head pitch stays "
+           "between %s and +%s degrees (safety_limits.neck_head_keepout.head_clearance);" % (g(KO["H2"][0]), g(KO["H2_max_base"])))
+    md = must(md, old, new, 1, "brain-side edit [poses E-1]")
+    hb = line(md, "- **Head (P2, P3):**")
+    md = must(md, hb, hb + "\n- **Head pitch band and knock (brain side, Q16, Q19, Q23):** the spine accepts head pitch from %s to %s - %s |H1| - |H3|/2 degrees; look up is %s degrees; "
+              "the knock holds the head at %s degrees and starts its slow, torque-capped descent %s degrees of N1 (%s mm at the bill tip) above the surface. Every spine posture path, "
+              "expression, gesture and skill clip was checked on the revision C 3D model, moves between frames included."
+              % (g(KO["H2"][0]), g(KO["H2_max_base"]), g(KO["H2_per_abs_H1"]), g(S["expressive_poses_deg"]["look_up"]["H2"]), g(KP["H2"]), g(KN["approach_n1_deg"]),
+                 g(KN["final_approach_mm"])), 1, "brain-side edit [poses E-2]")
+    old = line(md, "- Sounds are its own:")
+    rules = [r for r in S["expression_rules"] if r.startswith("Every expression, gesture, skill clip and look target")]
+    md = must(md, old, old + "\n- " + rules[0], 1, "brain-side edit [poses E-3]")
+    old = "simulated at most %s N held and %s N impact over surfaces %s mm off the estimate, including a 3x stiffer tip." % (g(sim["held_N"]), g(sim["impact_N"]), g(KN["surface_tolerance_mm"]))
+    md = must(md, old, old[:-1] + ", with the head at %s degrees; the held force leaves only %.2f N to the %s N limit, with an unverified head mass, so the force plate at the safety "
+              "week must confirm it. A surface more than about %s mm below the knock pose's reach is a miss: the spine never drives N1 past %s degrees, so the bill does not touch it."
+              % (g(KP["H2"]), CF["force_N"] - sim["held_N"], g(CF["force_N"]), g(KN["reach_band_mm"]["below"]), g(KO["N1"][1])), 1, "brain-side edit [poses E-4]")
+    present("simulated at most %s N held and %s N impact." % (g(sim["held_N"]), g(sim["impact_N"])), "poses E-4b summary bullet")
+    present("H2 from %s up to %s - %s |H1| - |H3|/2" % (g(KO["H2"][0]), g(KO["H2_max_base"]), g(KO["H2_per_abs_H1"])), "poses E-5 processors")
+    old = line(md, "- **Dabble and knock (done sitting):**")
+    i = old.index("the knock pose is N2")
+    j = old.index("Confirmed on the week-2 neck rig.")
+    md = must(md, old, old[:i] + ("the knock pose is N2 %s and H2 %s degrees, and N1 leans forward to %s degrees short of the pose (the bill tip %s mm above the estimated surface "
+                                  "on the revision C model), then descends at %s deg/s with N1 capped at %s N-m and presses at most %s degrees past the measured contact, never "
+                                  "past N1 %s degrees (expressive_poses_deg.knock, safety_limits.knock.approach_n1_deg). "
+                                  % (g(KP["N2"]), g(KP["H2"]), g(KN["approach_n1_deg"]), g(KN["final_approach_mm"]), g(KN["final_approach_n1_deg_s"]), g(KN["n1_cap_Nm"]),
+                                     g(KN["press_past_contact_deg"]), g(KO["N1"][1]))) + old[j:], 1, "brain-side edit [poses E-6]")
+    look = [b for b in S["body_tools"] if b["name"] == "look"][0]
+    present("yaw_deg: %s; pitch_deg: %s" % (look["args"]["yaw_deg"], look["args"]["pitch_deg"]), "poses E-7 look row")
+    old = line(md, "- Head packaging is checked in the revision B CAD")
+    md = must(md, old, old + ". Revision C adds a real-gap map inside the head (Manifold.min_gap, brain-side poses lane): the CAD contact rule (over 0.5 mm3 and 0.1 mm deep) "
+              "passed the pitch and roll motor cases while they overlapped 0.3 mm at +41 degrees, so the head pitch band is set by the measured gap, not by the contact rule",
+              1, "brain-side edit [poses E-10]")
+    # ---- security lane (sec_master_spec_edits.md)
+    E = S["electronics"]
+    old = "| Eyes | Two Waveshare ESP32-S3 AMOLED boards, radios off | One controller driving two bare panels |"
+    md = must(md, old, "| Eyes | Two Waveshare ESP32-S3 AMOLED boards whose firmware contains no radio code (build check, assembly scan) | One controller without a radio (RP2350 class) driving two bare panels |",
+              1, "brain-side edit [sec 7.1 eyes row]")
+    present(E["radio"], "sec 7.1 radio sentence")
+    old = line(md, "| USB-C | ")
+    present(E["connectors"][3]["type"], "sec 7.4 USB-C row")
+    i = md.index(old)
+    j = md.index("\n\n", i)
+    SA = E["service_access"]
+    md = md[:j] + "\n\n**Service access.** %s. %s. %s." % (SA["external"], SA["internal"], SA["recovery"]) + md[j:]
+    log.append("brain-side edit [sec 7.4 service access]: paragraph after the connector table, from electronics.service_access")
+    for tag, txt in (("sec 2 audience", S["audience"]["secondary"]), ("sec 3.6 USB note", S["controls_and_ports"][5]["note"]),
+                     ("sec 10.1 users", S["brain"]["unix_users"]), ("sec 10.2 go pace", [b for b in S["body_tools"] if b["name"] == "go"][0]["args"]["pace"]),
+                     ("sec 10.2 see", [b for b in S["body_tools"] if b["name"] == "see"][0]["limits"]), ("sec 10.4 memory path", S["brain"]["memory"][0]),
+                     ("sec 10.4 memory people", S["brain"]["memory"][2]), ("sec 10.6 owner unlock", S["brain"]["mode_notes"][3]),
+                     ("sec 10.6 remote sessions", S["brain"]["mode_notes"][4]), ("sec 10.6 product mode", S["brain"]["mode_notes"][5]),
+                     ("sec 10.7 no brick", S["brain"]["no_brick"][1]), ("sec 10.7 offline", S["brain"]["offline"]),
+                     ("sec 11.1 demo 4", S["demonstrations"][3]["needs"]), ("sec 11.1 demo 5", S["demonstrations"][4]["script"]),
+                     ("sec 13 eyes line", S["bom_production_estimate"]["lines"][5]["line"])):
+        if not present(txt, tag):
+            raise SystemExit("brain-side edit [%s]: the document does not quote the spec text" % tag)
+    BR = S["brain"]
+    RT, GM = BR["retention"], BR["policy_defaults"]["guest_memory"]
+    old = line(md, "- Offline: 'remember this' queues a note for Claude;")
+    md = must(md, old, old + ("\n- **Retention.** Journal %d days; a forgotten note stays restorable %d days; audit log %d days; an undelivered guest message %d days. %s. Never kept: %s. %s."
+                              % (RT["journal_days"], RT["forgotten_note_undo_days"], RT["audit_days"], RT["undelivered_message_days"], RT["audit_content"], RT["never_kept"], RT["owner_may_change"]))
+              + ("\n- **Guests and memory.** %s. %s. %s." % (GM["leave_message"], GM["forget_me"], GM["not_allowed"])), 1, "brain-side edit [sec 10.4 retention, guests]")
+    old = line(md, "- Remote sessions are disclosed:")
+    OB = BR["owner_mode_body"]
+    md = must(md, old, old + "\n- %s. %s" % (OB["path"], OB["ships_after"]), 1, "brain-side edit [sec 10.6 owner-mode body]")
+    PD = BR["policy_defaults"]
+    sec = ["### 10.11 Permissions, privacy and security", "",
+           "Written from the spec (brain.policy_defaults.house_controls, confirmation, connector_table; brain.local_page; brain.secrets_at_rest; brain.privacy_notice).", "",
+           "**House controls.**"] + _dict_bullets(PD["house_controls"]) + ["", "**Confirmations.**"] + _dict_bullets(PD["confirmation"]) + \
+          ["", "**Connector table.**"] + _dict_bullets(PD["connector_table"]) + ["", "**The local page.**"] + _dict_bullets(BR["local_page"]) + \
+          ["", "**Secrets at rest.**"] + _dict_bullets(BR["secrets_at_rest"]) + ["", "**Privacy on the box.** \"%s\"" % BR["privacy_notice"]["box_text"]] + \
+          _dict_bullets({k: v for k, v in BR["privacy_notice"].items() if k != "box_text"}) + [""]
+    md = must(md, "\n## 11. Wow demonstrations", "\n" + "\n".join(sec) + "\n## 11. Wow demonstrations", 1, "brain-side edit [sec 10.11 new section]")
+    old = "one pre-certified radio with its antenna untouched; no Bluetooth;"
+    md = must(md, old, "one pre-certified radio with its antenna untouched, and no other radio in the product (the production eye driver has none); no Bluetooth;", 1, "brain-side edit [sec 13 compliance radio]")
+    old = "payments kept off the device;"
+    md = must(md, old, "payments kept off the device (paying tools locked to 'never' when a connector is added); a charge-only USB-C port; secrets on an encrypted partition keyed to "
+                       "the device; a paired, authenticated local page;", 1, "brain-side edit [sec 13 compliance]")
+    log.append("brain-side edit [sec 17]: open decisions 24 to 33 come from the spec")
+    return md
 
 
 def build(spec_path):
@@ -280,6 +505,7 @@ def build(spec_path):
     log.append("revision B block frozen to the official text; revision C block inserted")
     for old, new, count, tag in merge_md_edits(S, md):
         md = must(md, old, new, count, "merge edit [%s]" % tag)
+    md = mind_md_edits(S, md)
     left = [x for x in MM.SENTINELS if x in md]
     if left:
         raise SystemExit("sentinel figures left: %s" % left)

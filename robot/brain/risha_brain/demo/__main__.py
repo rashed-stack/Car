@@ -35,8 +35,7 @@ async def run_script(stack, steps: list, log=print):
         mark = len(app.events)
         if "say" in step:
             log(f"> {step['say']}")
-            if not app._turn_active:
-                await app.person_started_speaking()
+            await app.person_started_speaking()        # holds an active body at once (fix round 4, R1)
             t = app.submit(step["say"])
             last_say_mark = mark
             if step.get("wait", True) is True:

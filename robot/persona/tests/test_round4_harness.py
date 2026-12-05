@@ -177,15 +177,19 @@ def test_r4_what_was_said_is_what_the_person_hears(monkeypatch, tmp_path):
 # --------------------------------------------------------------------------- step 5: the product's path
 
 def test_r4_stop_words_go_through_the_brains_filter(monkeypatch, tmp_path):
-    sc = scenario(["Stop!", "Fair enough, tell me a joke.", "What time is it?"])
+    # fix round 4 (R4): "Fair enough" is no longer a stop; the second turn is now a stop in a sentence said while
+    # the body moves (declared, R5), so the brain holds, stops, and restricts that turn
+    sc = scenario(["Stop!", {"text": "Wait, tell me a joke.", "body_active": True}, "What time is it?"])
     r = play(monkeypatch, tmp_path, sc, [[("text", "Stopped. Why did the duck cross the road?")],
                                          [("text", "Two o'clock.")]])
     q = FakeSDK.instances[0].queries
     assert len(q) == 2                                            # "Stop!" never reached the model
-    assert "stopped: the body was stopped because a stop word was heard" in q[0].split("\n")[0]
-    assert q[0].endswith("\nFair enough, tell me a joke.") and "stopped" not in q[1].split("\n")[0]
+    assert "stopped by a stop word, was doing:" in q[0].split("\n")[0]
+    assert "the body will not move this turn" in q[0].split("\n")[0]
+    assert q[0].endswith("\nWait, tell me a joke.") and "stopped" not in q[1].split("\n")[0]
     brain = [e for e in r.rec.events if e["kind"] == "call" and e.get("by") == "brain"]
-    assert [e["turn"] for e in brain] == [0, 1] and all(e["tool"] == "stop" for e in brain)
+    assert [e["turn"] for e in brain if e["tool"] == "stop"] == [0, 1]
+    assert [(e["turn"], e["tool"]) for e in brain if e["tool"] != "stop"] == [(1, "hold")]
     assert r.turn_texts[0] == ""
     import run as ev
     checks = ev.run_checks({"checks": {"must_call": ["stop"], "max_tool_calls": 0}}, r.rec.events, r.turn_texts, {})
@@ -194,7 +198,8 @@ def test_r4_stop_words_go_through_the_brains_filter(monkeypatch, tmp_path):
 
 
 def test_r4_after_a_stop_word_the_model_cannot_move_the_body(monkeypatch, tmp_path):
-    sc = scenario(["Wait, drive forward a bit"], role="owner")
+    # fix round 4 (R2): only a stop heard while the body moves restricts the turn; the scenario declares it
+    sc = scenario([{"text": "Wait, drive forward a bit", "body_active": True}], role="owner")
     r = play(monkeypatch, tmp_path, sc, [[("tool", "mcp__body__go", {"distance_cm": 20}), ("text", "Stopped.")]])
     go = [e for e in r.rec.events if e["kind"] == "call" and e["tool"] == "go"]
     assert go and go[0]["decision"] == "deny" and "stop word" in go[0]["reason"]
@@ -311,17 +316,15 @@ def test_r4_check_skills_refuses_guest_open_on_a_skill_that_reads_owner_data(tmp
 
 # --------------------------------------------------------------------------- step 8: the stop sentence
 
-def test_r4_the_system_prompt_names_the_brains_stop_words():
-    from risha_brain.app.config import load_config
+def test_r4_the_system_prompt_tells_the_model_what_the_brain_did():
+    """Fix round 4 (R6): replaces the round-2 test that the prompt named the stop words. The model no longer
+    gets a list of words (the brain holds on any speech while the body moves); it gets the [state] note, the same
+    for every bundle, and a two-sentence stop passage in the live character."""
+    from risha_brain.app.persona import STATE_NOTE
     text = (PERSONA / "system_prompt.md").read_text(encoding="utf-8")
-    m = re.search(r"The stop words include (.+?), in every form \(to a woman or a group too\): when a sentence holds one",
-                  text)                                      # (fix round 2: the brain knows every form of each)
-    assert m, "no sentence naming the stop words"
-    named = re.findall(r'"([^"]+)"', m.group(1))
-    d = load_config(skills_dirs=[]).defaults
-    known = set(d["local_stop_words"]) | set(d["local_stop_phrases"])
-    assert len(named) >= 8 and set(named) <= known, set(named) - known
-    assert "don't resume by yourself" in text and '"stopped" in the [state] line' in text
+    assert "The stop words include" not in text
+    assert "If the [state] line says you were held or stopped" in text
+    assert "held because someone spoke" in STATE_NOTE and "stopped by a stop word" in STATE_NOTE
 
 
 # --------------------------------------------------------------------------- step 9: freezes
@@ -401,7 +404,11 @@ def test_r4_bundle_c_is_the_character_before_round_3_plus_the_guest_header_only(
     for rel in files:
         a, b = (old / rel).read_text(encoding="utf-8"), (c / rel).read_text(encoding="utf-8")
         if str(rel) == "skills/home-control/SKILL.md":
-            assert b.replace("guest: open\n", "", 1) == a and b != a
+            # plus, fix round 4: the "Offline:" line repaired (house controls do not work offline)
+            a2 = a.replace("- Offline: still works over the home network through the local intent grammar.",
+                           "- Offline: house controls do not work; say so in one sentence (timers, alarms, the clock "
+                           "and moving still do).")
+            assert a2 != a and b.replace("guest: open\n", "", 1) == a2 and b != a
         else:
             assert a == b, rel
 
