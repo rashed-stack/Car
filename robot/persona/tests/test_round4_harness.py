@@ -314,7 +314,8 @@ def test_r4_check_skills_refuses_guest_open_on_a_skill_that_reads_owner_data(tmp
 def test_r4_the_system_prompt_names_the_brains_stop_words():
     from risha_brain.app.config import load_config
     text = (PERSONA / "system_prompt.md").read_text(encoding="utf-8")
-    m = re.search(r"The stop words are (.+?): when a sentence holds one", text)
+    m = re.search(r"The stop words include (.+?), in every form \(to a woman or a group too\): when a sentence holds one",
+                  text)                                      # (fix round 2: the brain knows every form of each)
     assert m, "no sentence naming the stop words"
     named = re.findall(r'"([^"]+)"', m.group(1))
     d = load_config(skills_dirs=[]).defaults

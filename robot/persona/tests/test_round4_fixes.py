@@ -26,7 +26,8 @@ def test_v3_spend_cap_reached_the_model_is_not_asked(monkeypatch, tmp_path):
     sc = scenario(["Stand up.", "What's in the news today?"], role="owner", spend="capped")
     r = play(monkeypatch, tmp_path, sc, [[("text", "Should not be said.")]])
     assert FakeSDK.instances[0].queries == []
-    assert r.turn_texts == [SPEND_CAP_TEXT, SPEND_CAP_TEXT]
+    # fix round 2 (3c): at the cap a simple body command still works, without the model
+    assert r.turn_texts == ["Standing.", SPEND_CAP_TEXT]
     assert not [e for e in r.rec.events if e["kind"] == "call" and e.get("by") != "brain"]
 
 
@@ -36,7 +37,9 @@ def test_v3_offline_the_brain_answers_with_its_offline_intents(monkeypatch, tmp_
                   offline="offline: no internet")
     r = play(monkeypatch, tmp_path, sc, [[("text", "Should not be said.")]])
     assert FakeSDK.instances[0].queries == []
-    assert r.turn_texts[0].startswith(OFFLINE_NOTICE.split(".")[0]) and r.turn_texts[0].endswith("Standing.")
+    # fix round 2 (3b): the first offline answer is one sentence of at most 15 words
+    assert r.turn_texts[0] == "Standing; I'm offline, but simple things still work." and len(r.turn_texts[0].split()) <= 15
+    assert OFFLINE_NOTICE.startswith("I'm offline")
     assert r.turn_texts[1] == "I'm offline, so I can't help with that right now."
     calls = [e for e in r.rec.events if e["kind"] == "call"]
     assert [(e["tool"], e["input"], e.get("by")) for e in calls] == [("posture", {"pose": "stand"}, "brain")]

@@ -146,7 +146,7 @@ def test_b03_network_down_offline_answers_at_once_and_says_the_notice_once(tmp_p
             r = await s.app.hear(words)
             out.append((words, time.monotonic() - t, r.local, r.text))
         await s.app.speech_done()
-        notices = [x for x in s.said if "I'm offline. I can still" in x]
+        notices = [x for x in s.said if "I can still" in x or "simple things still work" in x]   # (shorter, round 4 fix 2)
         timers = list(s.reflex.timers)
         await s.close()
         return out, notices, timers

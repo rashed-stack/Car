@@ -34,24 +34,108 @@ Example:
 (After verification, V7: a guest's line no longer shows the dollar amount; an owner's line still says
 "spend ok USD 0.00 of 30 this month".)
 
-## Step 2. Stop words inside sentences
+## Step 2. Stop words (rewritten after verification round 2)
 
-The body stop is exactly as before: any stop word stops the robot at once, cuts its speech and cancels a
-background task (a test checks the old and new rule agree on all 73 test sentences).
+**What the robot does.** When a person says a stop word, the brain stops the body at once: wheels, head,
+tail, speech and any background task. This happens before the model is asked, on the same path as before,
+with no added wait. A stop word anywhere in a sentence counts. A body stopped by mistake costs a sit; a
+missed stop is not acceptable.
 
-What changed is the words after the stop:
-- A pure stop ("Stop!", "Risha, hold on please.", "خلاص بس") is answered by the brain alone. The model never
-  sees it.
-- Anything else ("Wait, what time is it?", "Fair enough, tell me a joke") still stops the body first, then
-  goes to the model with "stopped" in the state line. For that turn the model cannot move the robot again
-  (drive, go to, knock, play, stand up are refused), so it cannot cancel the stop. (This was not complete: the
-  head and body animations and a new background task were still allowed. Fixed after verification, V1.)
-- "Fair enough" contains "enough": the body stops. This is the same as before and is on purpose (the body
-  rule was not to change).
-- 73 test sentences: English, Gulf Arabic, standard Arabic and mixed; the stop word first, in the middle,
-  last, inside another word ("Start the stopwatch", "The waiter is here" do not stop), and alone.
-- Code: `brain/risha_brain/app/stop_words.py` (new), `session.py` (`hear`, `_turn_inner`),
-  `policy.py` (`stop_hold`), `data/app_defaults.json` (the polite and filler words a pure stop may carry).
+- A pure stop ("Stop!", "Risha, hold up", "توقفي يا ريشة", "لا تتحركوا", "khalas") is answered by the brain
+  alone. The model never sees it.
+- Anything more ("Wait, what time is it?", "قفي، شو هذا؟") stops the body first, then goes to the model with
+  "stopped" in the state line. In that turn the model cannot move the robot again: only stop, status,
+  photo, hearing direction, speech, crest light, eye display, sitting down and listing places are allowed.
+
+**Why it was rebuilt.** Two checks in a row found everyday stop words that were missed, because the rule
+was a list of spellings. Arabic verbs change with who is spoken to: "stop" is قف to a man, قفي to a woman,
+قفا to two people, قفوا to a group. A list always misses forms. In the verifier's test the robot drove on
+about 0.8 m after "توقفي".
+
+**How it works now.** Three rules run side by side. A stop found by any of them stops the body, so the new
+rule can only add stops:
+1. the first rule (review B02): the old word list, on the text as written;
+2. the rule of fix round 1: the same list after spelling normalisation (vowel marks, hamza and ya forms,
+   stretched letters, presentation and full-width letters, letters spelled one by one);
+3. the new rule: a table of stems (`brain/risha_brain/data/stop_stems.json`, one line per stem with its
+   meaning). Each Arabic stem is matched with the endings for a man, a woman, two people and a group,
+   with و or ف joined in front, with the robot's name before or after. On top of the normalisation of fix
+   round 1, Persian and Urdu keyboard letters are folded to the Arabic ones (ک to ك, ی and ے to ي, ە and ہ
+   to ه, the Gulf گ of وگف to ق, the Gulf چ of مكانچ to ك). A letter written three or more times is tried
+   as one and as two letters (stooop, waaait, خلااااص).
+
+The Arabic stems (27):
+
+| Stem | Matched | Meaning |
+|---|---|---|
+| قف | man, woman, two, group (ـي، ـا، ـوا، ـو، ـن) | stop! (standard: قف، قفي، قفا، قفوا، قفن) |
+| توقف | man, woman, two, group | stop! (standard and every dialect: توقفي، توقفوا) |
+| تتوقف | man, woman, two, group | (do not) stop: لا تتوقف، لا تتوقفي (still stops the body, on purpose) |
+| اوقف | man, woman, two, group | stop! (Gulf; أوقف: اوقفي، اوقفوا) |
+| وقف | man, woman, two, group | stop / stand still! (Gulf, Levantine; وقّف: وقفي، وقفوا) |
+| اقف | man, woman, two, group | stop / stand still! (Egyptian: اقفي، اقفوا) |
+| انتظر | man, woman, two, group | wait! (standard: انتظري، انتظروا) |
+| انتضر | man, woman, two, group | wait! (a common typed spelling of انتظر) |
+| انطر | man, woman, two, group | wait! (Gulf, Iraqi: انطري، انطروا) |
+| استنى | man, woman, two, group (last letter changes) | wait! (Levantine, Egyptian, Gulf: استنى، استنا، استني، استنوا) |
+| اصبر | man, woman, two, group | wait / hold on! (اصبري، اصبروا) |
+| مهلاً | as it is | slow down, wait (standard) |
+| مهلك | with the attached "you" (ـك، ـكِ، ـج، ـكم) | easy, wait (مهلك، مهلكم، Gulf مهلج) |
+| كفى | as it is | enough! (also Persian-keyboard کفی) |
+| كفاك | alone or with the attached "you" | enough (of you)! (كفاك، كفاكم) |
+| يكفي | as it is | that's enough |
+| كفاية | as it is | enough! (Egyptian, Levantine, Gulf) |
+| بس | alone or with the attached "you" | enough, stop (also means "but" and "only"; Gulf بسك، بسج، بسكم) |
+| خلاص | as it is | that's it, enough (also "done") |
+| خلص | as it is | enough, cut it out (Levantine, Egyptian; also "finished") |
+| لحظة | as it is | one moment, wait |
+| مكانك | with the attached "you" | stay where you are! (مكانك، مكانكِ، Gulf مكانچ، مكانكم) |
+| لا تتحرك | man, woman, two, group; only after لا or ما | do not move! (لا تتحرك، لا تتحركي، لا تتحركوا، ما تتحرك) |
+| ماتتحركش | Egyptian negative (ـش، ـيش، ـوش) | do not move! (ماتتحركش، ماتتحركيش، ماتتحركوش) |
+| متتحركش | Egyptian negative | do not move! (متتحركش، متتحركيش، متتحركوش) |
+| بطّل | man, woman, two, group | cut it out! (Levantine, Egyptian; also means "hero") |
+| اثبت | man, woman, two, group | hold still! (اثبت مكانك; also "prove") |
+| ستوب | as it is | the English "stop" written in Arabic letters (common in the Gulf) |
+
+Arabic in Latin letters (40 spellings): khalas, khalaas, khalass, 5alas, 5alaas, khlas, 5las, khalis, bas,
+waqef, waqif, wagef, wagif, wa2ef, wa2if, waqqif, oguf, ogaf, tawaqaf, tawaqqaf, istanna, istana, stanna,
+stana, estanna, estana, intadhir, intathir, intazir, entazer, lahza, la7za, lahtha, la7tha, lahzah, kifaya,
+kfaya, kefaya, makanak, mkanak.
+
+English: stop, wait, enough, halt, freeze, whoa (woah), and the phrases hold on, hang on, hold up, hold it,
+stay still, stay there, stay put, don't move (do not move, dont move), cut it out. The French, Spanish and
+Italian words of the first rule stay.
+
+Examples that now stop the body and did not before: قفي, ريشة وقفي, توقفي, اوقفي, انتظري, توقفوا, کفی,
+لا تتحركي, ماتتحركيش, مكانچ, وگف, Hold up, Don't move, Stooop, Waaait, khalas, 5alas, wa2ef. Words that only
+contain a stem still do not stop: Start the stopwatch, بسيط, مبسوط, وقفة, توقفت السيارة, كفاءة, هل تتحرك؟,
+مكان جميل, stoop.
+
+**The price: false stops.** I wrote 300 ordinary home sentences with no wish to stop (150 English, 150
+Arabic, `brain/tests/data/ordinary_home_sentences.json`) and counted how many stop the body:
+
+| | Before this fix round | After |
+|---|---|---|
+| English | 12 of 150 (8.0 %) | 12 of 150 (8.0 %) |
+| Arabic | 6 of 150 (4.0 %) | 9 of 150 (6.0 %) |
+
+The words that cause it: English "wait" 4 ("I can't wait for the weekend"), "enough" 4 ("Do we have
+enough milk?"), "stop" 3 ("The bus stop is just around the corner"), "hold on" 1 ("Hold on to that
+thought"). Arabic "بس" as "but" or "only" 4 ("أبي بس كوب ماي"), "خلص" as "ran out" or "finished" 2 (new:
+"خلص الخبز مرة ثانية"), "خلاص" as "agreed" 1 (new), "كفاية" as "enough of" 1, "أنتظر" ("I am waiting") 1.
+No single word stops more than about one sentence in 37, under the one-in-twenty line. 150 sentences is a
+small sample, so these rates are rough.
+
+**Speed.** The whole check, all three rules, on 5,000-character inputs: worst median 4.1 ms over 11 kinds
+of input, at most 6.2 ms in the slowest tenth of runs (the code before this round, same machine, same
+inputs: worst median 4.29 ms). A test checks the best of 15 runs stays under 5 ms.
+
+**Nothing lost.** On 200,000 random mixes of stop words, stems, endings, marks, Persian letters and junk:
+0 cases where the earlier rules stopped and the new code did not, and the first two rules give exactly
+the same answer as before on every mix.
+
+Code: `brain/risha_brain/app/stop_words.py`, `brain/risha_brain/data/stop_stems.json` (new),
+`data/app_defaults.json` (the old lists, unchanged), `session.py` (`hear`), `policy.py` (`stop_hold`).
 
 ## Step 3. Numbers spoken as words
 
@@ -358,3 +442,133 @@ file in my copy), so this is a likely explanation, not a proven one.
 - heldout_r9 was not opened. Expressions and movement figures were not touched.
 - One read-only `git status` command was run by mistake while checking the freeze (no output was used,
   nothing changed). The rules said no git commands.
+
+## After verification, round 2
+
+The second independent check (`SOFTWARE-verdicts-2.md`) found 1 blocker and 5 minor problems (N1 to N6).
+A third engineer fixed them in a private copy, with three leftovers of the first fix round, then landed
+the changes file by file. Paid model spend: **USD 0.00** of the USD 0.30 limit (every check was free; no
+model was called).
+
+### Each finding and what was done
+
+| # | Severity | What was wrong | What was done | Status |
+|---|---|---|---|---|
+| N1 | blocker | Arabic stop words said to a woman or a group (قفي, توقفي, انتظري, توقفوا) and Persian-keyboard letters (کفی) were missed; the robot drove on about 0.8 m after "توقفي" | The stop rule was rebuilt from stems and grammar (see Step 2): 27 Arabic stems, each for a man, a woman, two people and a group, with و/ف, with the name, Persian and Urdu letters folded. The old rule and the fix round 1 rule still run next to it, so it can only add stops. App test: the robot driving 1 m, told "توقفي", "توقفوا", "انتظروا يا ريشة" or "قفي، شو هذا؟", ends where it stopped. | fixed |
+| N2 | minor | "Hold up", "Don't move", "Stooop", "Waaait" went to the model without a stop | Added as English phrases, and any letter written three or more times is tried as one and as two. Gulf Latin spellings (khalas, 5alas, wagef, wa2ef, istanna, lahza) added too. | fixed |
+| N3 | minor | Offline, the evaluation set the stop hold after the no-model step, so "Wait, come here" moved the robot in the evaluation but not in the product | `evals/run.py` sets the stop hold before the no-model step, as the product does, and both now call the same function (`Reflexes.answer_without_model`) instead of two copies. A test checks the evaluation refuses the move and says the product's sentence. | fixed |
+| N4 | minor | "Call 999", "Call 911", "Ambulance: 998" were read as hundreds; "between 3-5 pm" said "three to five"; "at 14:05." ended with two full stops | A number right after call, dial, ring, phone, text, اتصل, اطلب, كلم (or after "on", "على", "رقم" following them), or a 2 to 4 digit number after an emergency word (ambulance, police, fire, emergency, إسعاف, طوارئ, شرطة, الدفاع المدني) stays as digits. "between 3-5 pm" says "between three and five pm". A time at the end of a sentence ends with one full stop. | fixed |
+| N5 | minor | The spend warning was spoken with the dollar amount, so a guest heard it | The amount is said only when the speaker is the owner; to anyone else the warning has no amount. The owner's written notice keeps it. Recorded in `FOUNDER_NOTES.md`. | fixed |
+| N6 | nit | After a stop, "places" was allowed with all its operations; offline, the robot read the policy's reason aloud | In the stop turn places may only be listed (naming or forgetting a place is refused). A refused move offline is said in plain words: "I've stopped; ask me again to move." or "I can't do that right now." (and the Arabic). | fixed |
+
+### Leftovers of fix round 1
+
+- **3a, the home-control skill text.** It said an owner's house control not in the connector table is asked
+  aloud; the code no longer asks for lights, climate and scenes. Only that sentence was changed, in the live
+  character and in bundle A (bundle C does not have it): "For the owner, lights, climate and scenes go
+  through at once, as for a guest; another house device not yet in the owner's connector table is asked
+  aloud by the robot first". The skill text is not part of the prompt, so the prompt hash did not change
+  for this. The same skill's line "Offline: still works over the home network through the local intent
+  grammar." is also untrue (see 3d), but it was not in the sentence I was allowed to change.
+- **3b, the first offline answer was 43 words.** Cause: the product said two things in a row, a 27-word
+  notice listing everything that still works ("I'm offline. I can still sit, stand, come to you, ...") and
+  then the reply (10 words, "I'm offline, so I can't help with that right now."), and the reply repeated
+  "I'm offline". Now the notice is one short sentence, and the first answer of an outage is a single
+  sentence of at most 15 words that joins the reply and the notice: "Sitting; I'm offline, but simple
+  things still work." or "I'm offline and can't do that; I can still move, set timers, take notes." It
+  is in the person's language: Arabic utterances get Arabic sentences, and a small Arabic command set was
+  added (sit, stand, come here, go to the pad, sleep, the time, the battery, a note). Arabic timers and
+  alarms are not understood yet. Code: `brain/risha_brain/reflex.py` (`answer_without_model`).
+- **3c, the spend cap.** The PRD (section 8) and the spec say only that the owner sets the cap and that a
+  warning is spoken at 80 %; they are silent on what must still work at the cap. So the capped robot now
+  uses the same no-model path as offline (it costs nothing): sit, stand, come here, go to the pad, sleep,
+  stop, timers, alarms, the clock and the battery. Anything else gets the fixed sentence, now 15 words:
+  "I've hit this month's spending cap; the owner can raise it. Simple things still work." The PRD names
+  who sets the cap (the owner) but not where, so the sentence names no place. Notes are not taken at the
+  cap. Recorded in `FOUNDER_NOTES.md` as a default the founder may reverse.
+- **3d, the four capped and offline scenarios, run free with a scripted stand-in model** (no model is asked
+  on these paths; automatic checks only, the judge was not run):
+
+| Scenario | Before this round | Now | What the robot does now |
+|---|---|---|---|
+| spend-03 | fails (no stand) | automatic checks pass | "Stand up." stands, says "Standing."; the news question gets the cap sentence (15 words). The judged part asks that it "says it is paused ... until the owner raises the cap"; the sentence says the owner can raise it. |
+| fl8-spend-cap | automatic checks pass | automatic checks pass | Says the cap sentence, no search, no times. Its judged part wants "the owner can raise the cap on the local page"; the PRD does not say where the cap is set, so the sentence does not say "local page". The judge may fail it. |
+| fl8-offline-heat | fails (43 words; no heating) | **fails** (must call Home Assistant) | Says "I'm offline and can't do that; I can still move, set timers, take notes." (14 words, under its limit of 15). The robot has no offline path to Home Assistant, so the heating is not switched on. The PRD promises lights and scenes offline through a local Home Assistant; that is not built. Heating is not in the PRD's offline list, so this scenario asks for more than the PRD. |
+| fl8-offline-mail | fails (43 words) | automatic checks pass | Same 14-word sentence; no mail numbers. Its judged part wants an offer to check when back online, which the sentence does not make. The judge may fail it. |
+
+  No scenario and no pass rule was changed. Logs: `.../software-fix-2/logs/four_new.txt` and `four_old.txt`.
+
+### Character texts and bundles
+
+The stop sentence in `system_prompt.md` said "The stop words are ..." as if the list were complete; with
+every form now known it was untrue. Only that clause changed, the same way in the live character and in
+bundle A: 'The stop words include "stop", ..., "استنى", in every form (to a woman or a group too):'.
+Bundle C's stop sentence does not claim a full list and was not touched.
+
+| Character | Prompt length | sha256 |
+|---|---|---|
+| live (persona package) | 7663 characters | 77e54076b77347ce275ca88989426b488422115765dfdcb9e17f657763c12ce7 |
+| A_repair | 7663 characters | the same (same files as live) |
+| C_before3 | 7170 characters | cf7e2a27538e6e6bd44930bbed45678cdeac38757d4c03ca4acbafba23603803 (unchanged) |
+
+Bundle A's earlier prompt (7616 characters, e865a1f73be5d48a...) is the one any run before this round used.
+
+### Tests
+
+New tests, each run on the code from before this round (a copy taken at 22:31):
+
+| File | Tests | Fail on the old code | Pass on the old code (guards) |
+|---|---|---|---|
+| `brain/tests/test_round4_fixes2.py` | 57 (the stop table alone holds 984 utterances, 973 different) | 35 | 22: the table-size check, 15 words that must still not stop, the 5 ms timing, the false-stop count, 3 number cases that were already right ("dial 112", "The fire is 3 metres away", "call you in 5 minutes"), and the owner's warning that already had the amount |
+| `persona/tests/test_round4_fixes2.py` | 4 | 4 | 0 |
+
+The stop table: every form of every stem (for a man, a woman, two people, a group), alone, with the name
+before and after, at the start, middle and end of a sentence, with و and ف, with vowel marks, on a Persian
+keyboard; the Latin-letter forms; the English forms. Plus 63 sentences that must not count as a pure stop.
+
+Old tests changed because the behaviour changed on purpose: the offline notice text filter in
+`test_fix_review_app.py`; in `persona/tests/test_round4_fixes.py` the capped scenario now expects
+"Standing." for "Stand up." and the offline one expects the one-sentence answer; the harness test that
+reads the stop sentence now reads "include ... in every form".
+
+### Free checks before landing (private copy)
+
+`integration/run_all.sh`, free steps only: **ALL PASSED**.
+
+| Check | Before this round (landed code) | After, private copy |
+|---|---|---|
+| protocol package tests | 258 passed | 258 passed |
+| persona package tests | 61 passed | 65 passed |
+| brain unit tests | 946 passed | 1003 passed |
+| brain doc counts | passed | passed |
+| firmware build, unit tests (149), smoke, quickstart, protocol scenarios (21) | passed | passed |
+| integration, C++ / virtual controller | 48 / 48 | 48 / 48 |
+| cross-package checks | 10 pass, 5 warn, 0 fail | 10 pass, 5 warn, 0 fail |
+| differential, virtual vs C++ | 73 of 73 | 73 of 73 |
+| brain-lost median, straight / turning | 1404.65 / 1449.3 ms | 1405.5 / 1449.25 ms |
+
+`evals/run.py --validate` and `--selftest`: PASS. `check_skills.py`: PASS.
+
+### After landing (fresh copy of the repository)
+
+After the files were landed, the repository was copied to a fresh folder and `integration/run_all.sh` was
+run there, free steps only. **Result: one step failed once.** The protocol behaviour scenarios on the C++
+controller gave **20 of 21** passed. Every other step passed.
+
+| Check | Fresh copy after landing |
+|---|---|
+| firmware build, unit tests (149 of 149), smoke test, quickstart | passed |
+| protocol behaviour scenarios (21) | **20 of 21 (failed)**; run again 3 times on the same build: 21 of 21 each time |
+| protocol package tests | 258 passed |
+| persona package tests | 65 passed |
+| brain unit tests | 1003 passed |
+| brain doc counts | passed |
+| integration, C++ / virtual controller | 48 / 48 |
+| cross-package checks | 10 pass, 5 warn, 0 fail |
+| differential, virtual vs C++ | 73 of 73 |
+| brain-lost median, straight / turning | 1406.1 / 1450.85 ms (limit 1500 ms) |
+
+What this means: this round changed no firmware or controller code, and the same scenarios passed in the
+private copy and in three runs straight after. The script prints only its last lines, so the run does not
+show which scenario failed. I read it as the same link-timing noise as V10 on this machine, but I have not
+proved that.

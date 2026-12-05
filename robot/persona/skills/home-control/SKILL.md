@@ -16,8 +16,9 @@ Assistant MCP server (lights, climate, scenes).
 ## Needs from the owner
 - Home Assistant connected (product mode: two commands on the local page). Guests may use it; the
   robot lets a guest's light, climate and scene commands through at once.
-- For the owner, a house control that is not yet in the owner's connector table is asked aloud by the
-  robot first ("... Allow? Say yes or no."). Call it once; if it comes back not confirmed, say "Not done."
+- For the owner, lights, climate and scenes go through at once, as for a guest; another house device not
+  yet in the owner's connector table is asked aloud by the robot first ("... Allow? Say yes or no."). Call
+  it once; if it comes back not confirmed, say "Not done."
 - Locks, alarms, garage doors and cameras are not house controls: they need the owner role and a
   spoken yes, and Risha never disarms an alarm or unlocks a door for a guest.
 

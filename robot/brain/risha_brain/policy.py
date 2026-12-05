@@ -203,6 +203,7 @@ SKILL_TOOL_NAME = "mcp__mind__skill"
 # there until someone decides it is safe.
 STOP_HOLD_ALLOWED = ("stop", "status", "see", "hear_direction", "say", "light", "show", "places")
 STOP_HOLD_POSES = ("sit",)
+STOP_HOLD_PLACES_OPS = ("list",)     # fix round 2 (N6): in the stop turn places may only be listed
 STOP_HOLD_OUTSIDE = ("mcp__mind__delegate",)
 STOP_HOLD_REASON = ("the body was stopped because a stop word was heard; it stays still until the person "
                     "asks again")
@@ -468,8 +469,9 @@ class Policy:
             return Decision("deny", "the remote session has not been announced yet", rule="remote_undisclosed")
         if name == "status":
             return Decision("allow", rule="read_only")
-        if self.stop_hold and (name not in STOP_HOLD_ALLOWED and
-                               not (name == "posture" and str(args.get("pose", "")) in STOP_HOLD_POSES)):
+        if self.stop_hold and ((name not in STOP_HOLD_ALLOWED and
+                                not (name == "posture" and str(args.get("pose", "")) in STOP_HOLD_POSES))
+                               or (name == "places" and str(args.get("op", "")) not in STOP_HOLD_PLACES_OPS)):
             return Decision("deny", STOP_HOLD_REASON, rule="stop_hold")
         role = self.role
         if role == "guest" and name not in cfg["guest"]:

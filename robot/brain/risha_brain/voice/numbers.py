@@ -25,7 +25,9 @@ Round 4 fixes after verification (V4, V6): phone numbers written 555-1234, 800 1
 and groups joined by several dashes (an ISBN) are left as written; "5G", "4K" and other number-letter codes are
 left as written; "the 1990s", "the 80s" are decades, not seconds; digits spelled one by one after a code word
 are all left as written ("code 1 2 3 4"); "1 000" is one thousand; a typographic minus (−5) is a minus;
-"at 9.30" is a time; Arabic "من 3-5" says "من" once. Arabic grammar: minutes (وخمس دقائق, ودقيقة,
+"at 9.30" is a time; Arabic "من 3-5" says "من" once. Fix round 2 (N4): a number to call stays as digits
+("Call 999", "dial 112", "Ambulance: 998", "اتصل على 997"); "between 3-5 pm" is "between three and five
+pm"; a time at the end of a sentence ("at 14:05.") ends with one full stop. Arabic grammar: minutes (وخمس دقائق, ودقيقة,
 ودقيقتان), hundreds of thousands and millions (أربعمئة وأربعة آلاف, مئة ألف وألفان), feminine nouns (ثلاث
 ساعات, اثنتا عشرة ساعة, اثنتان وعشرون درجة), "1 كتاب" said "كتاب واحد" and "2000 كتاب" said "ألفا كتاب".
 
@@ -380,6 +382,27 @@ def clock_words(h: int, m: int, ampm: str | None, lang: str, after_hour_word: bo
 _CODE_WORDS = {"pin", "code", "passcode", "password", "otp", "pincode", "رمز", "الرمز", "كود", "الكود", "السري",
                "المرور", "zip", "postcode", "ending", "dial", "extension", "ext"}
 
+# Round 4, fix round 2 (N4): a number to call stays as digits, so "Call 999" is never "nine hundred
+# ninety-nine". A call word right before the number (or before "on", "at", "number", على, رقم), or an
+# emergency word among the three words before it.
+_CALL_WORDS = {"call", "dial", "ring", "phone", "text", "اتصل", "اتصلي", "اتصلوا", "اطلب", "اطلبي", "اطلبوا",
+               "كلم", "كلمي", "دق", "دقي"}
+_CALL_LINKS = {"on", "at", "number", "the", "على", "علي", "رقم", "برقم", "ب"}
+_EMERGENCY_WORDS = {"ambulance", "emergency", "emergencies", "police", "fire", "firefighters", "coastguard",
+                    "إسعاف", "الإسعاف", "اسعاف", "الاسعاف", "طوارئ", "الطوارئ", "الشرطة", "شرطة", "الشرطه",
+                    "النجدة", "النجده", "الإطفاء", "الاطفاء", "المدني"}
+
+
+def _call_number(prev: list[str], written: str) -> bool:
+    """A number to call: right after a call word, or a short number (2 to 4 digits, nothing joined to it)
+    after an emergency word ("Ambulance: 998", "the police on 999")."""
+    if not prev:
+        return False
+    if prev[-1] in _CALL_WORDS or (len(prev) > 1 and prev[-2] in _CALL_WORDS and prev[-1] in _CALL_LINKS):
+        return True
+    return re.fullmatch(rf"[{D}]{{2,4}}", written) is not None and any(w in _EMERGENCY_WORDS for w in prev)
+
+
 _N = (rf"[{D}]{{1,3}}(?:[,٬][{D}]{{3}})+(?:[.٫][{D}]+)?"
       rf"|(?<![{D}][ \u00a0\u202f\u2009])[{D}]{{1,3}}(?:[ \u00a0\u202f\u2009][{D}]{{3}})+(?![{D}]|[ \u00a0\u202f\u2009,.][{D}])"   # 1 000 (V4)
       rf"|[{D}]+(?:[.٫][{D}]+)?")
@@ -476,7 +499,7 @@ def _replace(m: re.Match, text: str) -> str:
         return m.group(0)
     start, end = m.span()
     prev = _prev_words(text, start)
-    if any(w in _CODE_WORDS for w in prev) or text[max(0, start - 1):start] == "#":
+    if any(w in _CODE_WORDS for w in prev) or text[max(0, start - 1):start] == "#" or _call_number(prev, m.group(0)):
         return m.group(0)
     lang = _lang_at(text, start, end)
     last = prev[-1] if prev else ""
@@ -505,7 +528,7 @@ def _replace(m: re.Match, text: str) -> str:
         if lang == "ar":
             out = f"{a} و{b}" if last == "بين" else f"{a} إلى {b}" if last == "من" else f"من {a} إلى {b}"
         else:
-            out = f"{a} to {b}"
+            out = f"{a} and {b}" if last == "between" else f"{a} to {b}"     # "between 3-5 pm" (N4)
         return out + (" " + _unit_words(g("runit"), g("r2"), lang) if g("runit") else "")
     if kind == "ordinal":
         n = int(_num(g("onum")))
@@ -567,6 +590,8 @@ def speakable(text: str) -> str:
             out.append(noun + " " + ("واحدة" if _ar_feminine(noun, 1) else "واحد"))
             pos += len(gap) + len(noun)
             continue
+        if rep.endswith(".") and text[pos:pos + 1] == "." and rep != m.group(0):
+            rep = rep[:-1]                                   # "at 14:05." -> "two oh five p.m." (N4)
         out.append(rep)
     out.append(text[pos:])
     return "".join(out)

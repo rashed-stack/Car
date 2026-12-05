@@ -7,6 +7,7 @@
     await reflex.thinking(True) / thinking(False)
     reply = await reflex.set_online(False)     # offline degraded mode; says once what still works
     reply = await reflex.offline_utterance("set a timer for 5 minutes")
+    words = await reflex.answer_without_model(text, capped=False)   # offline or at the spend cap: one sentence
 
 Every motion goes through Body, so the controller's limits apply, and leases are renewed only while
 one of these behaviours is active (Body's Behaviour). Timings use the event loop's clock, so the
@@ -32,8 +33,31 @@ ACK_BUDGET_MS = next(s["budget_ms"] for s in load_spec()["brain"]["latency_budge
 LARGE_MASK = 0b100011                        # N1, N2, T1: frozen while a person speaks
 TAIL_TICK_HZ = 0.5                           # task tool spec: "Tail ticks at 0.5 Hz while a task is open"
 OFFLINE_PULSE_S = 10.0                       # spec expression 'Offline': slow white pulse every 10 s
-OFFLINE_NOTICE = ("I'm offline. I can still sit, stand, come to you, go to my pad, sleep and stop, "
-                  "run timers and alarms, tell the time and my battery, and take a note for later.")
+# Round 4, fix round 2 (3b): the notice was 27 words, and the first offline answer was the notice plus the reply
+# (43 words in fl8-offline-heat). Now the notice is one short sentence, and the first offline answer is a single
+# sentence of at most 15 words that joins the reply and the notice (answer_without_model).
+OFFLINE_NOTICE = "I'm offline, but I can still move, stop, set timers and take notes."
+NO_MODEL_TEXT = {
+    "en": {
+        "offline_first": "I'm offline and can't do that; I can still move, set timers, take notes.",
+        "offline_suffix": "; I'm offline, but simple things still work.",
+        "offline_later": "I'm offline, so I can't help with that right now.",
+        "cap": "I've hit this month's spending cap; the owner can raise it. Simple things still work.",
+        "held": "I've stopped; ask me again to move.",
+        "cant": "I can't do that right now.",
+    },
+    "ar": {
+        "offline_first": "أنا بدون إنترنت ولا أقدر على هذا؛ أقدر أتحرك وأضبط مؤقت وأسجل ملاحظة.",
+        "offline_suffix": "؛ أنا بدون إنترنت، لكن الأشياء البسيطة تشتغل.",
+        "offline_later": "أنا بدون إنترنت، فما أقدر على هذا الحين.",
+        "cap": "وصلت لحد الصرف هذا الشهر، والمالك يقدر يرفعه؛ الأشياء البسيطة ما زالت تشتغل.",
+        "held": "توقفت؛ اطلب مني مرة ثانية وأتحرك.",
+        "cant": "ما أقدر أسوي هذا الحين.",
+    },
+}
+_ARABIC = re.compile("[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]")
+_AR_FOLD = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
+_AR_MARKS = re.compile("[\u0610-\u061a\u064b-\u065f\u0670\u0640]")
 
 _UNITS = {"second": 1, "sec": 1, "minute": 60, "min": 60, "hour": 3600}
 _SMALL = {w: i for i, w in enumerate(
@@ -356,18 +380,61 @@ class Reflexes:
         self.dev.speaker.say(reply, *self.voice())
         return reply
 
+    async def answer_without_model(self, text: str, *, capped: bool = False) -> str:
+        """What the robot says and does when the model is not asked: offline (spec brain.offline) or with the
+        monthly spend cap reached (round 4, fix round 2: the same no-model path; it costs nothing). One
+        sentence in the person's language (Arabic when the utterance has Arabic letters, else English):
+          offline, first answer of an outage: the intent's reply joined with the offline notice, or the
+            notice alone when no intent fits (at most 15 words, one sentence);
+          offline later: the intent's reply, or "I'm offline, so I can't help with that right now.";
+          capped: the intent's reply (simple body commands, timers, alarms, clock, battery), or the fixed
+            cap sentence. Notes are not taken at the cap (they wait for the model, which is capped too).
+        A refused move is said in plain words, never the policy's reason. The words are spoken here and
+        returned (shared by the application and the persona evaluation)."""
+        lang = "ar" if _ARABIC.search(text) else "en"
+        tx = NO_MODEL_TEXT[lang]
+        notice_due = False
+        if not capped:
+            was, self.online = self.online, False
+            if was or not self._offline_said:
+                self._offline_said = True
+                self.dev.eyes.set_glyph("cloud_slash")
+                notice_due = True
+        reply, matched = await self._intent(text, lang, capped=capped)
+        if capped:
+            words = reply if matched else tx["cap"]
+        elif notice_due:
+            words = reply.rstrip(".") + tx["offline_suffix"] if matched else tx["offline_first"]
+        else:
+            words = reply if matched else tx["offline_later"]
+        self.dev.speaker.say(words, *self.voice())
+        return words
+
     async def _offline_intent(self, t: str) -> str:
+        reply, matched = await self._intent(t, "en")
+        return reply if matched else NO_MODEL_TEXT["en"]["offline_later"]
+
+    def _refused(self, lang: str) -> str:
+        """A refused move in plain words (round 4, fix round 2, N6): never the policy's internal reason."""
+        pol = getattr(self.toolbox, "policy", None)
+        return NO_MODEL_TEXT[lang]["held" if getattr(pol, "stop_hold", False) else "cant"]
+
+    async def _intent(self, text: str, lang: str, *, capped: bool = False) -> tuple[str, bool]:
+        """(reply, matched) for the fixed intent grammar."""
+        if lang == "ar":
+            return await self._intent_ar(text, capped=capped)
+        t = text.strip().lower()
         body = self.body
         tool = self._box().call_tool
         if re.search(r"\b(stop|freeze|halt)\b", t):
             await tool("stop", {})
-            return "Stopped."
+            return "Stopped.", True
         tn = numbers_in_words_to_digits(t)           # "five minutes" as well as "5 minutes" (B2); timers only
         m = re.search(r"\btimer\b.*?(\d+)\s*(second|sec|minute|min|hour)s?", tn)
         if m:
             n, unit = int(m.group(1)), m.group(2)
             self._add_timer(n * _UNITS[unit], f"{n} {unit}")
-            return f"Timer set for {n} {unit}{'s' if n != 1 else ''}."
+            return f"Timer set for {n} {unit}{'s' if n != 1 else ''}.", True
         m = re.search(r"\balarm\b.*?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?", t)
         if m:
             hour, minute = int(m.group(1)) % 24, int(m.group(2) or 0)
@@ -376,33 +443,56 @@ class Reflexes:
             if m.group(3) == "am" and hour == 12:
                 hour = 0
             when = self._add_alarm(hour, minute)
-            return f"Alarm set for {when:%H:%M}."
+            return f"Alarm set for {when:%H:%M}.", True
         if re.search(r"what(?:'s| is) the time|what time is it|\bclock\b", t):
-            return f"It's {_dt.datetime.fromtimestamp(self.wall_clock()):%H:%M}."
+            return f"It's {_dt.datetime.fromtimestamp(self.wall_clock()):%H:%M}.", True
         if re.search(r"\bbattery\b|charge level", t):
             pct = body.state.battery_pct
-            return "I can't read my battery right now." if pct is None else f"Battery is at {pct} percent."
+            return ("I can't read my battery right now." if pct is None else f"Battery is at {pct} percent."), True
         m = re.match(r"(?:please )?(?:remember|note)(?: this| that)?[:,]?\s*(.+)", t)
-        if m:
+        if m and not capped:
             self.queued_notes.append(m.group(1))
-            return "Noted. I'll pass that to Claude when I'm back online."
-        if re.search(r"\b(go to )?(your |the |my )?pad\b|\bgo charge\b|\bdock\b", t):
-            r = await tool("go_to", {"target": "pad"})
-            return "On my pad." if not r.is_error else r.text
-        if re.search(r"\bcome (over )?here\b|\bcome to me\b", t):
-            r = await tool("go_to", {"target": "voice"})
-            return "Here I am." if not r.is_error else r.text
-        if re.search(r"\b(go to )?sleep\b|good ?night", t):
-            r = await tool("posture", {"pose": "tuck"})
-            self.dev.eyes.set_lids("closed")
-            return "Good night." if not r.is_error else r.text
-        if re.search(r"\bsit( down)?\b", t):
-            r = await tool("posture", {"pose": "sit"})
-            return "Sitting." if not r.is_error else r.text
-        if re.search(r"\bstand( up)?\b|\bget up\b", t):
-            r = await tool("posture", {"pose": "stand"})
-            return "Standing." if not r.is_error else r.text
-        return "I'm offline, so I can't help with that right now."
+            return "Noted. I'll pass that to Claude when I'm back online.", True
+        moves = [(r"\b(go to )?(your |the |my )?pad\b|\bgo charge\b|\bdock\b", "go_to", {"target": "pad"}, "On my pad."),
+                 (r"\bcome (over )?here\b|\bcome to me\b", "go_to", {"target": "voice"}, "Here I am."),
+                 (r"\b(go to )?sleep\b|good ?night", "posture", {"pose": "tuck"}, "Good night."),
+                 (r"\bsit( down)?\b", "posture", {"pose": "sit"}, "Sitting."),
+                 (r"\bstand( up)?\b|\bget up\b", "posture", {"pose": "stand"}, "Standing.")]
+        return await self._move_intent(t, moves, "en")
+
+    async def _move_intent(self, t: str, moves, lang: str) -> tuple[str, bool]:
+        tool = self._box().call_tool
+        for rx, name, args, done in moves:
+            if re.search(rx, t):
+                r = await tool(name, args)
+                if not r.is_error and args.get("pose") == "tuck":
+                    self.dev.eyes.set_lids("closed")
+                return (done if not r.is_error else self._refused(lang)), True
+        return "", False
+
+    async def _intent_ar(self, text: str, *, capped: bool = False) -> tuple[str, bool]:
+        """A small Arabic intent grammar (round 4, fix round 2): sit, stand, come here, go to the pad, sleep,
+        the clock, the battery and a note (Gulf, Levantine, Egyptian and standard forms). Timers and alarms
+        in Arabic are not understood yet."""
+        t = " " + _AR_MARKS.sub("", text).translate(_AR_FOLD) + " "
+        body = self.body
+        if re.search(r"كم الساعه|الساعه كم|كم صارت الساعه", t):
+            return f"الساعة {_dt.datetime.fromtimestamp(self.wall_clock()):%H:%M}.", True
+        if re.search(r"بطاري", t):
+            pct = body.state.battery_pct
+            return ("ما أقدر أقرأ البطارية الحين." if pct is None else f"البطارية {pct} بالمئة."), True
+        m = re.search(r"(?:سجلي|سجل|دوني|دون|تذكري|تذكر|اكتبي|اكتب)(?: ملاحظه)?[:،,]?\s+(.+)", t.strip())
+        if m and not capped:
+            self.queued_notes.append(m.group(1).strip())
+            return "سجلتها، وأوصلها لما يرجع الإنترنت.", True
+        w = r"(?:^|[\s،,.!؟?])"
+        moves = [(w + r"(?:روحي|روح|ارجعي|ارجع)\s+(?:على\s+|ل|الى\s+)?(?:قاعدت|الشاحن|شاحن)|" + w + r"(?:اشحني|اشحن)(?:$|[\s،,.!؟?])",
+                  "go_to", {"target": "pad"}, "أنا على قاعدتي."),
+                 (w + r"(?:تعالي|تعال|تعالوا|تعالو)(?:$|[\s،,.!؟?])", "go_to", {"target": "voice"}, "ها أنا هنا."),
+                 (w + r"(?:نامي|نام|ناموا)(?:$|[\s،,.!؟?])|تصبح(?:ين)? علي خير", "posture", {"pose": "tuck"}, "تصبح على خير."),
+                 (w + r"(?:اقعدي|اقعد|اجلسي|اجلس|اقعدوا|اجلسوا)(?:$|[\s،,.!؟?])", "posture", {"pose": "sit"}, "جلست."),
+                 (w + r"(?:قومي|قوم|قوموا)(?:$|[\s،,.!؟?])", "posture", {"pose": "stand"}, "قمت.")]
+        return await self._move_intent(t, moves, "ar")
 
     def _add_timer(self, seconds: float, label: str):
         entry = {"label": label, "due": self._now() + seconds, "fired": False}

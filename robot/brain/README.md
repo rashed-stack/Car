@@ -22,7 +22,7 @@ Install from `requirements-robot.lock` (pinned, with hashes). Figures of that da
 
 ## Use
 
-Last full run: <!-- suite-count -->946 passed in 153 s (2026-12-04)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
+Last full run: <!-- suite-count -->1003 passed in 194 s (2026-12-04)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
 
 ```
 cd robot/brain
@@ -142,7 +142,9 @@ controller or another process), `owner=True`, `crest`, `memory_dir`, `persona_di
 
 ### What the application does on each utterance
 
-1. Local stop words ("stop", "halt", "freeze", ...) stop the body at once and interrupt the model turn.
+1. Local stop words ("stop", "halt", "freeze", "hold up", "قف", "توقفي", "انتظروا", "khalas", ...) stop the body at once
+   and interrupt the model turn. Arabic stems are matched for every gender and number (`data/stop_stems.json`,
+   `app/stop_words.py`; round 4, fix round 2).
 2. A pending confirmation (the policy's "ask") is answered by a spoken yes or no.
 3. Speaking over a turn in progress (barge-in) interrupts it; the new utterance runs next.
 4. The reflex layer acknowledges physically before anything remote happens (median 0.76 ms, at most

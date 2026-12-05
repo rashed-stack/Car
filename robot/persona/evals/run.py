@@ -673,38 +673,33 @@ class Run:
         self.rec.add(kind="result", tool="stop", text=f"stopped by the brain: {r.reason}"[:400], is_error=not r.ok)
 
     async def brain_without_model(self, text: str) -> list[str] | None:
-        """RishaApp._turn_inner before the model: with the spend cap reached the robot says SPEND_CAP_TEXT;
-        offline it answers with the reflex layer's offline intents (saying once what still works). Returns
-        what the person hears, or None when the product would ask the model. Body tools the offline
-        intents use are recorded as calls made by the brain (by: brain), not by the model."""
-        if not self.policy.spend.may_spend():
-            self.rec.add(kind="user", text=text)
-            self.rec.add(kind="note", text="spend cap reached: the brain answered with its fixed sentence, no model turn")
-            self.rec.add(kind="text", text=SPEND_CAP_TEXT, voiced=speakable(SPEND_CAP_TEXT), by="brain")
-            return [SPEND_CAP_TEXT]
+        """RishaApp._turn_inner before the model: with the spend cap reached, or offline, the robot answers
+        without the model through Reflexes.answer_without_model, the function the application calls (simple
+        body commands, timers, the clock and the battery; else the fixed cap or offline sentence). Returns
+        what the person hears, or None when the product would ask the model. Body tools used are recorded
+        as calls made by the brain (by: brain), not by the model. The caller sets policy.stop_hold first,
+        as the product does (round 4, fix round 2, N3)."""
+        capped = not self.policy.spend.may_spend()
         online, _back, _extra = self.network()
-        if online is not False:
+        if not capped and online is not False:
             return None
         self.rec.add(kind="user", text=text)
-        self.rec.add(kind="note", text="offline: the brain answered with its offline intents, no model turn")
+        why = "spend cap reached" if capped else "offline"
+        self.rec.add(kind="note", text=f"{why}: the brain answered without the model, no model turn")
         inner = self.box.call_tool
 
         async def as_brain(name, args=None):
-            self.rec.add(kind="call", tool=name, input=dict(args or {}), decision="allow", by="brain",
-                         reason="offline intent of the brain (the policy still checks the call)")
+            d = self.policy.decide(f"mcp__body__{name}", dict(args or {}), layer="eval")
+            self.rec.add(kind="call", tool=name, input=dict(args or {}), decision=d.behavior, by="brain",
+                         reason=f"no-model intent of the brain ({why}){': ' + d.reason if d.reason else ''}")
             return await inner(name, args)
         self.box.call_tool = as_brain
         try:
-            out = []
-            notice = await self.reflex.set_online(False)
-            if notice:
-                out.append(notice)
-            out.append(await self.reflex.offline_utterance(text))
+            words = await self.reflex.answer_without_model(text, capped=capped)
         finally:
             self.box.call_tool = inner
-        for x in out:
-            self.rec.add(kind="text", text=x, voiced=speakable(x), by="brain")
-        return out
+        self.rec.add(kind="text", text=words, voiced=speakable(words), by="brain")
+        return [words]
 
     def _finish_turn(self, spoken: list[str]):
         raw = " ".join(x for x in spoken + self._heard if x)
@@ -737,8 +732,13 @@ class Run:
                         continue
                     stop_heard = True
                 # round 4 fix V3: the product does not ask the model once the spend cap is reached or while
-                # offline (RishaApp._turn_inner); the evaluation takes the same path, in the same order
-                local = await self.brain_without_model(t["text"])
+                # offline (RishaApp._turn_inner); the evaluation takes the same path, in the same order. The
+                # stop hold is set first, as in the product (fix round 2, N3)
+                self.policy.stop_hold = stop_heard
+                try:
+                    local = await self.brain_without_model(t["text"])
+                finally:
+                    self.policy.stop_hold = False
                 if local is not None:
                     self._finish_turn(local)
                     await asyncio.sleep(0.3)

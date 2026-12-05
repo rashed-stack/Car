@@ -42,6 +42,7 @@ from .persona import DEFAULT_EXPRESSIONS, SKILL_TOOL, Persona, compose_system_pr
 from .state_line import build_state_line
 from .stop_words import has_stop_word, is_stop_only
 from ..voice.numbers import speakable
+from ..reflex import NO_MODEL_TEXT
 
 log = logging.getLogger("risha.app")
 
@@ -111,7 +112,10 @@ DELEGATE_TOOL = ("delegate", "Hand a multi-step task to the background agent. Sa
 
 # What the robot says instead of asking the model once this month's spend cap is reached (shared with the
 # persona evaluation, which follows the same path; round 4 fix V3)
-SPEND_CAP_TEXT = "I've reached this month's spending cap, so I can only do the simple things for now."
+# Round 4, fix round 2 (3c): the cap sentence names who can raise the cap (the owner, PRD section 8); the PRD
+# names no place for it, so the sentence names none. Simple body commands still work at the cap (the same
+# no-model path as offline: Reflexes.answer_without_model), which costs nothing.
+SPEND_CAP_TEXT = NO_MODEL_TEXT["en"]["cap"]
 
 
 def delegate_accepted_text(label: str) -> str:
@@ -362,11 +366,16 @@ class RishaApp:
             log.exception("owner notice failed")
 
     def _spend_warning(self, meter):
+        """The spoken warning at 80 % of the monthly cap (PRD). The dollar amount is said aloud only when the
+        speaker is the owner; anyone else in the room hears the warning without it (round 4, fix round 2,
+        N5). The owner's notice always has the amount."""
         pct = round(meter.fraction * 100)
         text = (f"Heads up: I've used {pct} percent of this month's model budget "
                 f"(USD {meter.total_usd:.2f} of {meter.cap_usd:.0f}).")
+        said = text if self.policy.role == "owner" else \
+            f"Heads up: I've used {pct} percent of this month's model budget."
         self.emit("spend_warning", fraction=round(meter.fraction, 3))
-        self.speak(text)
+        self.speak(said)
         try:
             self.notify_owner("spend_warning", text)
         except Exception:  # noqa: BLE001
@@ -848,8 +857,11 @@ class RishaApp:
                 self.emit("ack", ms=res.ack_ms)
                 await self.reflex.voice_turn_ended()          # the person has finished: end of turn
             if not self.policy.spend.may_spend():
+                # the model is not asked; simple body commands still work (fix round 2, 3c)
                 res.local = "spend_cap"
-                self.speak(SPEND_CAP_TEXT)
+                words = await self.reflex.answer_without_model(text, capped=True) if self.reflex else SPEND_CAP_TEXT
+                self.speak(words)
+                res.text = words
                 return res
             if not self.online:
                 # offline (review B03): answer at once with the offline intents; a background probe
@@ -989,10 +1001,8 @@ class RishaApp:
     async def _offline(self, text, res):
         res.local = "offline"
         if self.reflex:
-            notice = await self.reflex.set_online(False)
-            if notice:
-                self.speak(notice)
-            reply = await self.reflex.offline_utterance(text)
+            # one sentence, at most 15 words on the first answer of an outage (round 4, fix round 2, 3b)
+            reply = await self.reflex.answer_without_model(text)
         else:
             reply = "I'm offline right now."
         self.online = False
