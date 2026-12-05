@@ -100,7 +100,16 @@ python cad/wade_keel.py                     # the Wade side of the new keel patt
 
 The brain-side part changes no CAD input: the head band (H2 -28 to +29) and the knock pose (H2 28) lie inside the range the CAD already proves free (`margin.py`), and `expressive.py` reads the poses from the spec.
 
-**Expected (run, `logs/cad_*.log`):** CAD_EXPECTED
+**Expected (run, `logs/cad_*.log`):** 
+- the two patches exit 0 (`mech_cad.diff` dry run clean);
+- `build.py`: 67 parts + 24 Wade, 0 invalid solids; assemblies sit 4.15 MB, stand-and-tall 4.32 MB, Wade 3.31 MB (all under 5 MB);
+- `check.py`: 32 PASS, 1 WARN (the combined N1 x N2 workspace map, as in revision B), 0 FAIL; sitting envelope 262.0 x 204.4 x 308.8 mm (PASS within 1.5 mm); heights 315.6 standing, 318.1 tall; "8 mm driver can reach each keel screw: blocked by none"; sitting side tip within 0.3 degrees of the spec's 21.7;
+- `expressive.py`: 15 of 15 expressive poses free (the knock at H2 28 included);
+- `cliff.py`: the spec bow sensor's cone is clear sitting, standing and tall;
+- `tip.py`: 21.59 / 24.48 / 21.98 degrees on the worst roller row (sitting / standing / tall), model mass 2379 g, rule 20 degrees PASS;
+- `margin.py`: PASS, H2 free from -36 to +41 degrees, 0 of 2450 head-grid samples blocked;
+- keepout with a 2-degree margin: PASS, 0 of 9828 samples blocked (15 min on one core here);
+- `wade_keel.py`: PASS, 4 of 4 screws clear.
 
 `views.py` must run before the drawings: the repository's `cad/out/views/` is revision B, and the drawings check then fails on width 176.
 
@@ -113,7 +122,7 @@ sed -i 's/"revision": "B"/"revision": "C"/' drawings/layout.json
 cd drawings && python make_all.py && python check.py -v && cd ..      # Py-cad
 ```
 
-**Expected (run, `logs/draw_*.log`):** DRAW_EXPECTED
+**Expected (run, `logs/draw_*.log`):** `make_all.py` writes 15 sheets and the PDF; `check.py -v`: **155 passed, 0 failed, 0 warnings**, including "overall width: spec 204, CAD 204.4" and the title-block revision "C" on every sheet.
 
 Sheets whose numbers change: keel plates and pattern (front screws at (40, +/-8), `y` 16 front / 50 rear); neck (N1 floor -46, N1 + N2 106, tuck -38); head (H2 axis x 34, H3 axis z 240, 36 mm speaker, mic board 56 mm, 118.6 mm across the eyes); general arrangement (width 204 over the outriggers, six cliff sensors, fender window); tail (T1 z 109.5); parts list (fenders 19 g, cliff sensors 6 + 5 g). Check by eye: the plan view shows the two outriggers.
 
@@ -136,7 +145,13 @@ cd sim && python plot_revc.py results/edge_margins.png results/spin.png && rm re
 - The brain-side part needs no simulation code change: `sit_budget_ms.brake_from_floor_confirmed_cap` (90 ms) is kept and `exp_glide.py` reads it; the knock runs at the brain-side pose (H2 28) because `exp_revc.py` reads it from the spec.
 - Each later diff patches files the one before creates: dry-run each only after the one before is applied.
 
-**Expected (run, `logs/run_all.txt`, `logs/sim_chain.txt`):** SIM_EXPECTED
+**Expected (run, `logs/run_all.txt`, `logs/sim_chain.txt`):** 
+- `run_all.sh` exit 0 (2 h 54 min here at `nice -n 19`), `derive_dyn.py` and `plot_revc.py` exit 0;
+- `make_report.py`: 214 rows agree, 32 disagree (information-only rows: refused cases and the no-hold pose changes), safety rows disagreeing **1, listed** (the bench-gated shelf back-off with no retrace allowance, 8.6 mm against 10, C-22), **0 unlisted**; "spec stamp: 0 of 52 results run with other spec values or unstamped"; `revc_claims.py` 143 rows;
+- sim `pytest`: 48 passed, 2 xfailed;
+- models 2522 g (Glide), 2379 g (roll-up), 2640 g (Wade);
+- `derive_dyn.py`: 156 values. Of the 83 the audit-fix lane had (`evidence/auditfix/json/derived_dyn.json`), 63 are identical and 20 differ: all are knock rows, because the brain-side knock pose moved H2 from 32 to 28, and they equal the spec's knock rows exactly (7.74 N held, 8.39 N impact; 10 mm higher surface with a 3x stiffer tip);
+- the figures: forward 15.5 mm (spec 15.4 from the finer grid); depth rule 16.2; depth fault at 0.18 m/s 12.2 (spec 11.9 from the finer grid); retrace reverse 17.5; arcs 17.9 (17.5 on slopes); spin 15.2 level, 13.0 on slopes; brake margin 2.48 level, 2.14 at 7 degrees; held slope first failure 14.0 / 12.0 / 9.25 degrees at friction 0.5 / 0.4 / 0.3; pose changes on a 6.9-degree desk sloping toward the edge: tall to sit 7.84 mm, tall to stand 8.94 mm, stand to sit 12.76 mm, no falls; slope rising under a robot 16.66 mm.
 
 Any difference over 0.5 mm (0.05 for margins) from these figures must be explained before going on. **Check by eye:** `results/edge_margins.png` has every revision C point above the dashed 15 mm rule line.
 
@@ -149,7 +164,7 @@ cd docs && python3 bom.py && python3 gen_risks.py && python3 check_docs.py && cd
 **Must give** `RESULT: PASS` once the documents and two scripts are updated. **Today (run, `logs/docs_step.log`, `logs/docs_check_after_sim.log`) it fails; the docs owner's work:**
 - `bom.py` stops: it asserts the first-unit budget equals the parts total x 1.15 within USD 1. Revision C rounds to USD 10 (1,376.84 x 1.15 = 1,583.37, budget USD 1,580; merge patch "Total x 1.15, rounded to 10"). Change the assertion to the rounding rule.
 - `gen_risks.py` stops: its correction "18.7 J from 0.75 m" is no longer in the spec (revision C says 18.6 J). Remove the correction, as the script asks.
-- `check_docs.py`: DOCS_EXPECTED
+- `check_docs.py`: 112 FAIL after the full simulation (83 before it): revision B figures in the hand-written documents (by file named in the FAIL line: STATUS 30, SAFETY_AND_COMPLIANCE 28, BUILD_GUIDE 19, RISKS 13, FOUNDER_DECISIONS 7, PRD 6, VERIFICATION 4, README 3, WEEK_12_FILM 2, BOM 2, SPEC_ISSUES 1, BUSINESS 1), for example top speed 0.25 m/s, 65 deg/s, knock 6.4 N held, brake margin 1.88, BOM USD 1,360.84, price USD 4,600, and sim claims the revision C results no longer contain.
 - Figures to write into the hand-written documents: design mass 2522 g; top speed 0.18 m/s (0.15 without floor confirmation); turning 50 deg/s; six cliff sensors; width 204 mm over the outriggers; prototype parts USD 1,376.84, first-unit budget USD 1,580; side tip 21.7 degrees; fall energy 18.6 J; brain lost to seated 1,400 ms (100 ms detection + 1,300 ms budget, deadline 1,500 ms); the open decisions 13 to 37 with their decide-by weeks (from `design/rev-c/FOUNDER_DECISIONS.md`).
 - Brain-side docs (APPLY_MIND step 9): `RUN_ON_ROBOT.md` (encrypted `/var/lib/risha`, users `setup` and `mcp`, polkit rules, lost-robot list), `OWNER_MODE.md` lines 64, 71, 106 (Q18), the pairing guide (Q27), the compliance line (Q29).
 
@@ -210,7 +225,11 @@ B=/tmp/risha-fw; cmake -S firmware -B $B -DCMAKE_BUILD_TYPE=Release && cmake --b
 $B/risha_mcu_host --port 27199 &  python3 firmware/tools/host_smoke.py --port 27199; kill %1
 ```
 
-**Run (`logs/fw_*.log`):** FW_EXPECTED
+**Run (`logs/fw_*.log`):** 
+- both patches exit 0; the host build (Release) exits 0, and the stricter build-time spec checks of `poses_firmware.diff` pass against the merged spec;
+- gen_headers negative test, run by hand: a `limits.json` with `env_h2_max_base_cdeg` 3300 stops it ("limits.json env_h2_max_base_cdeg = 3300 but design/spec.json says 2900");
+- ctest: **25 failed, 124 passed** of 149. 23 are the revision B speeds, accelerations, checksums and stale envelope vectors the brain-side lane also saw; the 2 more (`fix_p01_slow_loop_latches_internal_and_still_sits`, `fix_p01_late_ticks_latch_internal`) are the old loop-rule tests that `q1_window_rule.diff` changes by design and the firmware team must rewrite;
+- `host_smoke.py` **fails**: it sends a revision B frame (`speed_mm_s` 200, yaw 65) that the revision C catalogue refuses. Firmware team: read the speeds from `limits.json`.
 
 **Firmware work not written (firmware team), each with a test:**
 - headers from the new `limits.json`; the two tests that pin the limits checksum (`test_vectors`, `test_link`) take the new value;
@@ -259,7 +278,10 @@ cd persona && python3 validate_expressions.py && python3 check_skills.py && pyth
 RISHA_WORK=/tmp/risha-int integration/run_all.sh      # reuses the firmware build in $RISHA_WORK/build; about 20 minutes
 ```
 
-**Run (`logs/integration.log`):** INT_EXPECTED
+**Run (`logs/integration.log`):** exit 1.
+- Passed: the build (reused), the brain quickstart against the C++ host, and the brain-lost timing through the whole stack, 20 straight and 20 turning.
+- **Brain-lost timing:** `brain_lost.py` still drives in TALL at 0.18 m/s (the revision B scenario; the spine does not refuse wheels in TALL yet). Straight: max 1,423.4 ms; turning at the yaw cap: max 1,409.5 ms. Both are inside the 1,500 ms deadline but over the 1,400 ms (100 ms detection + 1,300 ms budget) the brain-side part claims. The spec says so: the budget holds only once the spine enforces the travel poses and the arc rule (firmware step 7, Q21).
+- Failed, each for a reason above: ctest, host smoke, the protocol scenarios (stale `vectors.json`), the protocol, persona and brain package tests, the brain test count in README/VERIFICATION, the integration tests (8 failed, 40 passed on each controller: the pinned limits checksum, revision B 200 mm/s frames, and two head-pitch tests against the revision B `collision_free.json`), `cross_check.py` (one FAIL: brain expression frames at H2 -25 and -28 outside the revision B collision-free range -20 to 22.5), and the differential test.
 
 **Integration work not written:** `collision_free.json` H2 -2800..2900, revision "C"; `cross_check.py head_pitch` compares the brain's revision B pitch only while the spec revision starts with "B"; `e2e/run_e2e_revb.py` uses `collision_free.json` only when the revisions match; `brain_lost.py` drives standing at 0.18 m/s, arcs and spins at the revision C caps, plus "tall, not moving", and warns above 1,400 ms; the second checksum's coverage; the Q24 differential scenarios; `cross_check guest_house_controls`, `confirm_question`, `guest_memory` (SEC.md). **Must pass:** `cross_check.py` with no FAIL; `brain_lost.py` 20 runs standing and 20 turning under 1,400 ms.
 

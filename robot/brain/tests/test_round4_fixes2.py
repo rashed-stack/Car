@@ -16,7 +16,6 @@ Every test here fails on the code as it was before this fix round, except the gu
 import asyncio
 import json
 import statistics
-import time
 import warnings
 from pathlib import Path
 
@@ -206,16 +205,11 @@ def test_n1_the_check_on_5000_characters_stays_under_5_ms():
     machine does not fail the test), stays under 5 ms."""
     d = defaults()
     cases = ["كيف حالك اليوم يا صديقي " * 220, "hello world " * 420, "خلااااااص ستوووووب " * 270, "ووو " * 1250]
+    from speed import best_ms                   # fix round 6 (W6.2): best of 15, thread time; the limit is unchanged
     for c in cases:
         c = c[:5000]
-        best = min(_timed(has_stop_word, c, d) for _ in range(15))
+        best = best_ms(has_stop_word, c, d)
         assert best < 5.0, (c[:20], best)
-
-
-def _timed(fn, *a):
-    t0 = time.perf_counter()
-    fn(*a)
-    return (time.perf_counter() - t0) * 1000
 
 
 def test_n1_false_stops_on_ordinary_home_sentences_stay_as_measured():

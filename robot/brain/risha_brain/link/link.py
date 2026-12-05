@@ -113,6 +113,9 @@ class Link:
         self.hello: dict | None = None
         self.limits: dict | None = None        # {"joints": [8], "motion": MOTION_LIMITS, "safety": SAFETY_LIMITS} as reported
         self.limits_ok: bool | None = None     # reported limits match HELLO_ACK limits_crc32
+        # fix round 6 (G1): the body installs a check here that counts any movement command sent around its gate
+        # (Body._send). It only records: raw protocol tests send commands directly on purpose.
+        self.motion_tripwire = None
         self.stats = {"tx_frames": 0, "rx_frames": 0, "rx_errors": 0, "retries": 0, "link_failures": 0,
                       "unmatched": 0, "gaps": {n: 0 for n in UNSOLICITED}, "reconnects": 0,
                       "hb_max_gap_ms": 0.0, "hb_late": 0}
@@ -201,6 +204,8 @@ class Link:
         Raises ValueError for a field outside its catalogue range (the brain refuses to send it),
         LinkDown when the link is down or three attempts get no answer, CommandAbandoned when STOP
         was sent meanwhile."""
+        if self.motion_tripwire is not None:
+            self.motion_tripwire(name)
         msg = MESSAGES_BY_NAME[name]
         if not msg.get("retry"):
             raise ValueError(f"{name} is not a retried command; use stream()")
@@ -228,6 +233,8 @@ class Link:
     async def stream(self, name: str, **fields) -> Ack | None:
         """Send RENEW or WHEEL_VELOCITY (never retried). Returns the Ack, or None if none came in
         time; three misses in a row are a link failure."""
+        if self.motion_tripwire is not None:
+            self.motion_tripwire(name)
         msg = MESSAGES_BY_NAME[name]
         if msg.get("retry") or msg["response"] is None:
             raise ValueError(f"{name} is not a stream command")

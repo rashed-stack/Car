@@ -23,6 +23,7 @@ import re
 import time
 
 from .body import Body
+from .body.gate import motion_request
 from .body.gestures import GestureEngine
 from .paths import load_spec
 
@@ -262,20 +263,24 @@ class Reflexes:
                 j = self.body.state.joints_deg
                 pick = self._rng.random()
                 try:
-                    if pick < 0.7 and j.get("N2") is not None:
-                        base = j["N2"]
-                        r = await self.body.move_joints({"N2": base + 1.5}, duration_ms=1200, driver="idle", name="breathe")
-                        if r.ok and self._idle_allowed():
-                            await self.body.move_joints({"N2": base}, duration_ms=1200, driver="idle", name="breathe")
-                    elif not self.dev.tasks.open():
-                        r = await self.body.move_joints({"T1": 10.0}, duration_ms=150, driver="idle", name="tail flick")
-                        if r.ok:
-                            await self.body.move_joints({"T1": 0.0}, duration_ms=250, driver="idle", name="tail flick")
+                    with motion_request(self.body, "idle", fresh=True):    # fix round 6 (G1): one request per move
+                        await self._idle_move(pick, j)
                     self.idle_moves += 1
                 except Exception:
                     log.exception("idle move failed")
         except asyncio.CancelledError:
             pass
+
+    async def _idle_move(self, pick: float, j: dict):
+        if pick < 0.7 and j.get("N2") is not None:
+            base = j["N2"]
+            r = await self.body.move_joints({"N2": base + 1.5}, duration_ms=1200, driver="idle", name="breathe")
+            if r.ok and self._idle_allowed():
+                await self.body.move_joints({"N2": base}, duration_ms=1200, driver="idle", name="breathe")
+        elif not self.dev.tasks.open():
+            r = await self.body.move_joints({"T1": 10.0}, duration_ms=150, driver="idle", name="tail flick")
+            if r.ok:
+                await self.body.move_joints({"T1": 0.0}, duration_ms=250, driver="idle", name="tail flick")
 
     # ---------------------------------------------------------- tail tick
 
@@ -289,7 +294,8 @@ class Reflexes:
                 open_tasks = self.dev.tasks.open()
                 if not open_tasks or self.body.person_speaking or self._quiet_body():
                     if ticking and not self.body.person_speaking and not self._quiet_body():
-                        await self.body.move_joints({"T1": 0.0}, duration_ms=200, driver="reflex", name="tail rest")
+                        with motion_request(self.body, "tail rest", fresh=True):          # fix round 6 (G1)
+                            await self.body.move_joints({"T1": 0.0}, duration_ms=200, driver="reflex", name="tail rest")
                     ticking = False
                     self._tail_wake.clear()
                     try:
@@ -299,7 +305,9 @@ class Reflexes:
                     continue
                 ticking = True
                 t0 = self._now()
-                r = await self.body.move_joints({"T1": 12.0 * side}, duration_ms=200, driver="reflex", name="tail tick")
+                with motion_request(self.body, "tail tick", fresh=True):                  # fix round 6 (G1)
+                    r = await self.body.move_joints({"T1": 12.0 * side}, duration_ms=200, driver="reflex",
+                                                    name="tail tick")
                 if r.ok:
                     self.tail_ticks += 1
                     side = -side

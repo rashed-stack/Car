@@ -392,3 +392,9 @@ Audit-fix lane (C-62 to C-73):
 - The tail-contact travel left under the wheel hold (up to 6.04 mm from tall to sit) is stated, not cured.
 - The knock was not re-run with a measured tip stiffness: nothing has been measured.
 - No hardware was used. The brain and protocol fixes in the ripple list were tried only in scratch copies; no other team's folder was edited.
+
+Final-merge lane (C-81 to C-120, the brain-side part):
+- The CAD, drawing and simulation proofs were run from clean on the merged candidate (`evidence/FINAL.md`): all pass. The package tests of protocol, firmware, brain, persona and integration were run in a scratch copy and still fail, almost all on revision B figures in the tests; I did not change those packages.
+- The brain-side code (firmware Q1 to Q24 rules, brain Q13 to Q31, protocol SIM_STATUS and LIMITS_EXT) is described in the ripple tables, not written.
+- The parked-trip rule (D2) and the stale-reading rule (D3) are firmware rules no simulation exercises.
+- The knock's held force (7.74 N against 8 N) and the 1,400 ms brain-lost budget are not measured; the host build gave up to 1,423 ms while it still lets the robot drive in TALL.

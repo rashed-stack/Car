@@ -46,6 +46,7 @@ from .state_line import build_state_line
 from .stop_words import has_stop_word, is_stop_only
 from .hold import TurnPlan, plan_turn
 from ..tool_motion import motion_label, moves_body
+from ..body.gate import motion_request
 from ..voice.numbers import speakable
 from ..reflex import NO_MODEL_TEXT
 
@@ -311,6 +312,10 @@ class RishaApp:
         self._moving_calls: dict[int, str] = {}   # movement tool calls running now -> a label for the state line
         self._early_hold: tuple | None = None     # what the hold at the start of speech interrupted (and when)
         self.early_hold_s = 30.0                  # how long that hold waits for its words
+        # fix round 6 (G1): the value of the body's hold counter that the running turn (and its background worker)
+        # carries; the gate refuses their movement commands once anyone has spoken or a stop was sent since
+        self._turn_token: int | None = None
+        self._bg_token: int | None = None
 
     # ------------------------------------------------------------------ events
 
@@ -441,6 +446,13 @@ class RishaApp:
                                  "the body was held and this movement was dropped."}], "is_error": True}
 
         async def handler(args):
+            # fix round 6 (G1): the call carries the value of its turn (the model's tool calls arrive on the agent
+            # library's own task, so it is passed here, not inherited)
+            token = self._bg_token if name.startswith("bg.") else self._turn_token if self._turn is not None else None
+            with motion_request(self.body, name, token=token):
+                return await gated(args)
+
+        async def gated(args):
             moving = moves_body(name, args or {})
             if moving and held_since_turn_began():
                 return dropped(args)
@@ -801,12 +813,19 @@ class RishaApp:
         active it is held at once (fix round 4, R1), and the next hear() knows what was interrupted. Then, when
         no turn is running and nothing was held, the physical acknowledgement starts here so that it does not
         wait for the end of the turn; the next hear() reuses it. Safe to call at any time."""
-        doing = await self.hold_on_speech("speech began")
+        token = self._note_hold("speech began")          # fix round 6 (G1): every report that speech began
+        doing = await self.hold_on_speech("speech began", bump=False)
         if doing:
             self._early_hold = (tuple(doing), self.clock())
         if self.reflex and not self._turn_active and not doing:
-            self._acked_early = round(await self.reflex.voice_turn_started(bearing_deg), 1)
+            with motion_request(self.body, "acknowledge", token=token, fresh=token is not None):
+                self._acked_early = round(await self.reflex.voice_turn_started(bearing_deg), 1)
         return self._acked_early
+
+    def _note_hold(self, why: str) -> int | None:
+        """Raise the body's hold counter (fix round 6, G1); None for a stand-in body without a gate."""
+        fn = getattr(self.body, "note_hold", None)
+        return fn(why) if callable(fn) and hasattr(self.body, "hold_count") else None
 
     # ------------------------------------------------------------------ the hold on speech (fix round 4, R1)
 
@@ -845,7 +864,7 @@ class RishaApp:
             out.append("a reply that could still move")
         return out
 
-    async def hold_on_speech(self, why: str = "speech") -> list[str]:
+    async def hold_on_speech(self, why: str = "speech", *, bump: bool = True) -> list[str]:
         """R1: if the body is active, hold it now, whatever is being said: background work that can move it is
         cancelled, every resource is halted in place (protocol HALT; the robot does not sit), open tasks are
         ended so the tail stops, movement calls still pending from the running turn are dropped (a new
@@ -854,6 +873,8 @@ class RishaApp:
         doing = self.body_activity()
         if not doing:
             return []
+        if bump:                                 # (hear() and person_started_speaking() raised it already)
+            self._note_hold(why)
         t0 = self.clock()
         self._hold_gen += 1
         bg = self._cancel_background("held: someone spoke")    # first, so the worker cannot start a move after it
@@ -928,8 +949,12 @@ class RishaApp:
         return res
 
     async def hear(self, text: str, *, bearing_deg: float | None = None, source: str = "voice") -> TurnResult:
+        # fix round 6 (G1): every utterance raises the hold counter first, synchronously, so that no movement
+        # request older than these words sends another movement command (an older turn, a tool call, a
+        # no-model move, a gesture, a background task); this utterance's own requests carry the new value
+        token = self._note_hold("utterance")
         # fix round 4 (R1): the hold comes first, before the words are read and before any model call
-        doing = await self.hold_on_speech("utterance")
+        doing = await self.hold_on_speech("utterance", bump=False)
         early = self._take_early_hold(source)
         doing = list(dict.fromkeys(list(early) + doing))
         text = text.strip()
@@ -937,7 +962,10 @@ class RishaApp:
         plan = plan_turn(text, bool(doing), self.config.defaults, doing)       # the same in the evaluation (R5)
         self.emit("turn_plan", **plan.as_dict())
         if plan.stop:
+            before = getattr(self.body, "hold_count", None)
             res = await self.local_stop(text)        # the full stop (protocol STOP), as before (review B02, R2)
+            if token is not None and before == token and getattr(self.body, "last_stop_n", None) == token + 1:
+                token += 1                           # its own stop: these words' requests may still move after it
             if plan.pure:
                 res.plan = plan.as_dict()
                 return res
@@ -968,10 +996,17 @@ class RishaApp:
                 except Exception:  # noqa: BLE001
                     pass
         async with self._turn_lock:
-            return await self._turn_inner(text, bearing_deg, source, plan=plan)
+            return await self._turn_inner(text, bearing_deg, source, plan=plan, token=token)
 
     async def _turn_inner(self, text, bearing_deg, source, *, stop_heard: bool = False,
-                          plan: TurnPlan | None = None) -> TurnResult:
+                          plan: TurnPlan | None = None, token: int | None = None) -> TurnResult:
+        if token is None:                        # a caller of the old signature: the counter's value now
+            token = getattr(self.body, "hold_count", None)
+        with motion_request(self.body, "turn", token=token, fresh=token is not None):
+            return await self._turn_body(text, bearing_deg, source, stop_heard=stop_heard, plan=plan, token=token)
+
+    async def _turn_body(self, text, bearing_deg, source, *, stop_heard: bool, plan: TurnPlan | None,
+                         token: int | None) -> TurnResult:
         if plan is None:                         # a caller of the old signature: a stop word while active
             plan = TurnPlan(active=stop_heard, hold=stop_heard, stop=stop_heard, pure=False, restrict=stop_heard)
         stop_heard = plan.stop
@@ -979,6 +1014,7 @@ class RishaApp:
         self._superseded = False
         res = TurnResult(model=self.voice.model, stop_first=stop_heard, plan=plan.as_dict())
         self._turn = res
+        self._turn_token = token
         self._turn_gen = self._hold_gen
         self._turn_active = True
         # R2: after a stop word heard while the body was active, no tool that moves the body runs in this turn
@@ -1032,7 +1068,10 @@ class RishaApp:
             except ModelLost as e:
                 res.error = f"model connection lost: {e}"
                 lost = str(e)
+                before = getattr(self.body, "hold_count", None)
                 await self._model_lost(lost)
+                if token is not None and before == token and getattr(self.body, "last_stop_n", None) == token + 1:
+                    token += 1                   # the safe sit was this turn's own stop, nobody spoke since (G1)
             finally:
                 if deep and self.connected:
                     try:
@@ -1043,7 +1082,8 @@ class RishaApp:
                 # the lost utterance goes through the offline intents ("set a timer" still works), unless
                 # the model had already started tools for it: then the safe sit stands (no replay)
                 if not res.tools:
-                    await self._offline(text, res)
+                    with motion_request(self.body, "offline replay", token=token, fresh=token is not None):
+                        await self._offline(text, res)
                     res.error = f"model connection lost: {lost}"
                 return res
             self._recap.append(f"Person: {text}")
@@ -1416,6 +1456,7 @@ class RishaApp:
         if why:
             return {"content": [{"type": "text", "text": why}], "is_error": True}
         await self.toolbox.call_tool("task", {"state": "start", "label": label})
+        self._bg_token = self._turn_token if self._turn is not None else getattr(self.body, "hold_count", None)
         self._bg_cancel_reason = None
         self._bg = asyncio.create_task(self._run_background(task, label))
         self.emit("delegate", task=task, label=label)

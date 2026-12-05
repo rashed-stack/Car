@@ -1149,3 +1149,193 @@ same simulation running, printed ALL PASSED with 1168 brain tests.
 - House controls offline (no path) remain work to do (`FOUNDER_NOTES.md`).
 - W5.8: no change to the link or the timing; the turning margin is 45 ms.
 - The stop list still covers English and Arabic only; other languages rely on R1 and the model.
+
+## After verification, round 6
+
+The sixth independent check (`SOFTWARE-verdicts-6.md`) found 1 blocker (W6.1) and 5 minor problems (W6.2 to
+W6.6), plus information on the real model. This round did not patch W6.1 at the one place it was seen. It put
+**one gate** in front of every movement command the brain can send, so that no older request can move the
+robot after someone has spoken, wherever that request comes from. The design is in `STOP_DESIGN.md` ("The one
+gate"). Paid model spend: **USD 0.00** of the USD 0.30 limit (no model was called). No scenario was run with the
+real model, so there is no new strict score.
+
+### The gate in plain words
+
+- The brain keeps a counter of holds. It goes up by one on every utterance (as the very first thing the brain
+  does with the words), when speech begins (barge-in) and on every stop.
+- Every movement request (a model turn and its tool calls, a no-model answer when offline or at the spend cap,
+  a gesture or clip, a remote command, a background task, the brain's own idle and tail moves) takes the
+  counter's value when it starts. Tasks started by a request inherit its value. The model's tool calls arrive
+  on another task, so the brain hands them the turn's value itself.
+- Every movement command (LEASE, RENEW, JOINT_MOVE, POSTURE, WHEEL_MOVE, WHEEL_VELOCITY, KNOCK, DEV_HIP_MOVE)
+  leaves the brain through one function, `Body._send`. If the command's request is older than the counter, the
+  gate refuses it: nothing is sent, and the request gets the answer "held: someone spoke, so this movement was
+  not sent".
+- STOP, HALT and the safety sit (sitting down, with its own lease and renewals) always pass.
+- The brain's own reflex moves (the nod when someone speaks, idle moves, the tail) take the value of the moment
+  they start, so the words that caused them can move the robot; the words before them cannot.
+- A turn's own stop ("Wait, come here" at rest) does not refuse that same turn's movement: when the turn's stop
+  is the only raise since its words, the turn takes the new value. The same applies after the brain's own safe
+  sit when the model is lost, before the offline answer runs.
+- `STOP_DESIGN.md` lists every place that sends a command, with file and line. A test reads the brain's source
+  and fails if a new place appears that talks to the link without going through the gate. The link also counts
+  any movement command that reaches it without passing the gate (`body.ungated`); it only counts, because the
+  integration tests send raw commands on purpose.
+- The checks of fix round 5 (a gesture stops before its next step once held, and so on) stay as early exits.
+  The gate is the rule that holds when they miss.
+
+### Each finding and what was done
+
+| # | Severity | What was wrong | What was done | Status |
+|---|---|---|---|---|
+| W6.1 | blocker | go_to from sitting: an utterance during the stand-up did not stop the drive that followed it (verifier: 6 of 79, up to 1,197 mm) | The one gate (above). The old code, measured with this round's test at natural timing: words at 825, 826 and 829 ms after the stand-up command let a 447 mm drive through. New code: 0 of 1,200 trials (below) | fixed |
+| W6.2 | minor | The 5,000-character speed tests failed under machine load | **The way the tests measure changed; their limit did not.** Each test now takes the best of 15 runs (was 10 or a single run), times with the processor time of its own thread instead of the wall clock, and pauses the garbage collector while timing (`brain/tests/speed.py`). The limit stays **5 ms** | fixed (how it measures) |
+| W6.3 | minor | Ways of saying stop that are not on the list | Not changed. Every form the verifier tried was held while the robot moved (R1). None of them is a form the table in `stop_stems.json` promises. I checked the near ones: the table names استنى، استنا، استني، استنوا، استناني for 'wait' and 2efi, efi, wa2fi, waqfi, wagfi, ogfi, o2fi for 'stop' in Latin letters, and all of them stop; استناي, qfi and wa9fi are not in the table (w9fi is left out on purpose). Warnings, "sit", "no no" and other languages stay out, with reasons, as in round 5 | no change, on purpose |
+| W6.4 | minor | Wrong stops on ordinary sentences (English 7 of 151, Arabic 2 of 150) | Not changed. At rest a wrong stop costs only a sit, and the turn is not restricted | no change, on purpose |
+| W6.5 | minor, not confirmed | Two utterances a few ms apart: the first turn's movement ran after the second words (stand-in model) | Fixed by the gate: the first turn's tool calls carry the first words' value, which is older than the second words. Own test (gaps of 0, 2 and 10 ms; it fails on the old code) and 126 trials in the systematic test, 0 bad | fixed |
+| W6.6 | minor, not tested | The no-model path (offline or at the spend cap) has the same stand-then-drive pattern | Tested and fixed. On the old code it drove 447 mm even when the words came before its first command. The no-model answer now runs as a request of the words that asked for it; own tests for "Risha, come here please", "come here", "تعالي هنا" and "اشحني", offline and at the cap, all fail on the old code | fixed |
+| MODEL | information | The real model re-moved after the hold in 3 of 18 trials and did not carry on in 6 of 6 | Passed on to the character tuner unchanged. With the gate, a re-move the model asks for in an interrupted turn is refused by the brain; a re-move in a new turn after the person spoke again is a new request and still goes | passed on |
+
+Found on the way, not fixed (not in this round's scope): **"روحي على الشاحن" ('go to the charger') is not
+understood by the no-model path.** The Arabic spelling fold turns على into علي, and the pattern for the pad does
+not match the folded text, so offline or at the spend cap the robot does not go to its pad for this sentence
+("اشحني" works). It is the same on the code before this round. Also found by the new tests on the old code: a
+turn's thinking pose could move the head after a newer hold; the gate now refuses it.
+
+### The systematic test (G3)
+
+Scratch harness `.../software-fix-6/g3/` (`g3lib.py`, `kinds.py`, `run_g3.py`). Each trial builds the whole
+brain (virtual controller, link, body, reflexes, tools, policy, the application with a stand-in model) in
+simulated time, puts the body in the starting posture, starts one movement request and lets a person speak.
+Every frame that leaves the brain is logged with the request it belongs to. A trial fails if a movement command
+of a request older than the words leaves the brain after the words' hold, if any movement command goes around
+the gate, or if the robot travels further after the hold than the protocol's planned-stop braking distance for
+the speed it had + 5 mm (PROTOCOL.md 8.1: 26.7 mm from 200 mm/s, 37.3 mm from 250 mm/s).
+
+54 kinds: look; 13 expressions; 4 postures (stand, tall, tuck, sit); 3 drives; go_to from sitting and from
+standing (voice, a place, the pad); knock; 2 clips by the model; three calls in one turn; a background task
+with tail ticks; a delegated background worker; 2 single tool calls with no model; 2 remote driving commands; a
+gesture, a clip and an idle move from the engine and the reflexes; and 8 no-model intents each offline and at
+the spend cap ("Risha, come here please" from sitting, "come here" from standing, "go to your pad", "stand up",
+"go to sleep", "تعالي هنا", "قومي", "اشحني").
+
+| Lane | Trials | Older request's command after the hold | Command around the gate | Travel past braking + 5 mm | Largest travel after the words |
+|---|---|---|---|---|---|
+| words just before each movement command, at every position of the request (all 54 kinds) | 2,099 | 0 | 0 | 0 | 36.1 mm (limit 42.3) |
+| words at 2,400 seeded random moments (seed 61; 0 to 4 s; owner and guest; ordinary words, stop words, names, empty, Arabic) | 2,400 | 0 | 0 | 0 | 36.1 mm (limit 42.3) |
+| two utterances 0, 1, 2, 3, 5, 10 and 20 ms apart (model drive, offline and capped "come here"; owner and guest) | 126 | 0 | 0 | 0 | 36.1 mm |
+| go_to from sitting at natural timing, words 700 to 899 ms after the stand-up command in 1 ms steps, owner and guest: by the model | 400 | 0 | 0 | 0 | 2.3 mm |
+| the same, offline | 400 | 0 | 0 | 0 | 2.1 mm |
+| the same, at the spend cap | 400 | 0 | 0 | 0 | 2.1 mm |
+| **all** | **5,825** | **0** | **0** | **0** | |
+
+By kind, words before each command / at random moments (all 0 bad, 0 over the braking limit): look 10 / 52;
+expressions 291 / 623; postures 99 / 169; drives 189 / 124; go_to 273 / 169; knock 44 / 50; clips 102 / 91;
+three calls 70 / 47; background task 35 / 46; delegated worker 21 / 43; single tool calls 99 / 103; remote 121 /
+92; engine gesture, clip and idle 65 / 138; no-model offline 340 / 326; no-model at the cap 340 / 327.
+
+In the natural-timing lanes the drive starts 830 ms after the stand-up command; 138 of each 400 trials had the
+words after the drive had begun (held, as before), the rest during the stand-up (the drive was refused). In the
+pair lane, 2 trials with a 20 ms gap sent the first words' drive before the second words arrived; that is
+correct (it was the newest request then), and it was held at once (0.2 mm of travel). The model natural lane
+was run twice: the first run stopped at its first trial because its scratch folder still held a spent cap from
+the pair lane; the second run used a fresh folder.
+
+The G3 lanes were run on the new code only. The old code has no counter to log the request of each frame;
+old-versus-new is shown by the unit tests below (24 of 27 fail on the old code).
+
+### Speed on 5,000 characters (best of 15, thread time, cache cleared each time)
+
+| Input | List check | Hold decision (`plan_turn`) |
+|---|---|---|
+| Arabic words | 2.7 ms | 2.7 ms |
+| English words | 1.8 ms | 1.4 ms |
+| stretched words | 1.7 ms | 3.3 ms |
+| one letter repeated | 2.2 ms | 2.2 ms |
+| random stretched stop-like words | 2.9 ms | 2.8 ms |
+| random stretched other words | 2.0 ms | 2.0 ms |
+
+Measured while the brain suite ran on the same machine (load about 2). The limit in the tests is still 5 ms.
+
+### Character texts and bundles
+
+No character file changed in this round. The composed prompts are the same as after round 5 (measured again):
+
+| Character | Prompt length | sha256 |
+|---|---|---|
+| live (persona package) | 7519 characters | 05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7 |
+| A_repair | 7519 characters | the same |
+| C_before3 | 7484 characters | 13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2 |
+
+### Tests
+
+| File | Tests | Fail on the old code | Pass on the old code (guards) |
+|---|---|---|---|
+| `brain/tests/test_round4_fixes6.py` | 27 | 24 | 3: an uninterrupted drive runs whole; "Wait, come here" at rest still comes; the offline answer after a lost model still moves |
+| `persona/tests/test_round4_fixes6.py` | 1 | 1 | 0 |
+
+The brain tests cover: the static list of senders (a new sender fails the test), the gate itself (an older
+request is refused; STOP, HALT and the safety sit pass), the link's count of commands around the gate, W6.1 for
+the owner, a guest and remote driving, W6.6 offline and at the cap, a stop during a single tool call, W6.5 at 0,
+2 and 10 ms, words before each command of 6 kinds, 120 seeded random moments, and natural timing for the model
+and offline. The three speed tests now use `brain/tests/speed.py` (the measuring change of W6.2).
+
+### Free checks before landing (private copy)
+
+`integration/run_all.sh`, free steps only (no paid model runs), at load about 2: **every step passed except
+brain-lost straight, which failed once in its setup** ("could not stand tall: link to the body lost", before any
+timing was taken). This is the same setup failure seen in fix rounds 1 and 3. Run alone three times right after:
+**3 of 3 passed** (medians 1406.6, 1406.4 and 1404.0 ms; maxima 1410.1, 1414.1 and 1409.9 ms; limit 1500 ms).
+
+| Check | Before this round (fix round 5, landed) | After, private copy |
+|---|---|---|
+| firmware build, unit tests (149), smoke test, quickstart | passed | passed |
+| protocol behaviour scenarios | 21 of 21 | 21 of 21 |
+| protocol / persona / brain tests | 258 / 79 / 1168 passed | 258 / 80 / 1195 passed |
+| brain test count in README and VERIFICATION | passed | passed |
+| integration, C++ / virtual controller | 48 / 48 | 48 / 48 |
+| cross-package checks | 10 pass, 5 warn, 0 fail | 10 pass, 5 warn, 0 fail |
+| differential, virtual vs C++ | 73 of 73 | 73 of 73 |
+| brain-lost, straight | passed | failed once in setup; alone 3 of 3 passed |
+| brain-lost, turning at the yaw cap: median / max | 1450.0 / 1455.4 ms | 1449.9 / 1453.8 ms (limit 1500 ms, margin 46 ms) |
+
+The brain-lost tool sends its own WHEEL_VELOCITY frames straight to the link, on purpose. The new link check
+counts them and writes a warning ("movement command WHEEL_VELOCITY sent around the gate"); it does not block
+them. The brain's own code sends nothing around the gate (0 in every G3 trial and in the test that reads the
+source). The full brain suite was also run alone before this: 1195 passed, including the offline-answer test
+that failed once under load earlier in this round.
+
+### After landing (fresh copy of the repository)
+
+Landed at 10:04 UTC: 16 changed files (each checked to be unchanged in the repository since the private copy
+was taken at 08:53; the replaced versions are kept in `.../software-fix-6/backup/`) and 4 new files
+(`brain/risha_brain/body/gate.py`, `brain/tests/speed.py` and the two `test_round4_fixes6.py`). Then the
+repository was copied to a fresh folder and `integration/run_all.sh` was run there, free steps only, at load
+about 1. **Result: ALL PASSED.**
+
+| Check | Fresh copy after landing |
+|---|---|
+| firmware build, unit tests (149), smoke test, quickstart | passed |
+| protocol behaviour scenarios | 21 of 21 |
+| protocol / persona / brain tests | 258 / 80 / 1195 passed |
+| brain test count in README and VERIFICATION | passed |
+| integration, C++ / virtual controller | 48 / 48 |
+| cross-package checks | 10 pass, 5 warn, 0 fail |
+| differential, virtual vs C++ | 73 of 73 |
+| brain-lost, straight: median / max | 1405.9 / 1410.1 ms: PASS (margin 90 ms) |
+| brain-lost, turning: median / max | 1450.15 / 1454.5 ms: PASS (margin 46 ms) |
+
+### Not done
+
+- No real-model trial was run (USD 0.00 spent). The MODEL information of verifier 6 goes to the character
+  tuner unchanged; the character's stop passage was not changed.
+- The gate decides by order of events in the brain. It cannot see what the controller is doing on its own (a
+  move already started still brakes over the planned-stop distance), and it does not refuse the newest
+  request: if the person speaks and the model then asks for a movement in the new turn, that movement goes.
+- The link's count of commands around the gate only records; it does not block (the integration tools send
+  raw commands on purpose).
+- "روحي على الشاحن" is not understood by the no-model path (found this round, not fixed; see above).
+- W6.3 and W6.4: no change to the stop list.
+- The G3 lanes ran on the new code only; old-versus-new comes from the unit tests.
+- Voice on the real robot (start-of-speech hook, echo cancellation, wake word) and house controls offline
+  remain open, as before.

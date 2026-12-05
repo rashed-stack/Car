@@ -83,6 +83,7 @@ from risha_brain.app.hold import TurnPlan, plan_turn            # noqa: E402
 from risha_brain.tool_motion import motion_label, moves_body    # noqa: E402
 from risha_brain.app.stop_words import has_stop_word, is_stop_only  # noqa: E402,F401  (tests and tools import them here)
 from risha_brain.voice.numbers import speakable                 # noqa: E402
+from risha_brain.body.gate import motion_request                # noqa: E402  (fix round 6, G1)
 
 CONFIG = json.loads((HERE / "config.json").read_text())
 SCENARIOS = HERE / "scenarios.jsonl"
@@ -420,6 +421,7 @@ class Run:
         self.errors: list[str] = []
         self._heard: list[str] = []              # brain speech in the current turn (confirmation questions)
         self.bg_running = False                  # delegate: a simulated background task is open
+        self.turn_token = None                   # fix round 6 (G1): the hold counter's value this turn's moves carry
         self.offered_tools: dict = {}
         self.handlers: dict = {}                 # "body.look" -> handler (tests)
         self.turn_motion: list[str] = []         # fix round 4: movements the model started in this turn (labels)
@@ -619,7 +621,9 @@ class Run:
 
         def handler_for(server, name):
             async def body_fn(args):
-                return (await self.box.call_tool(name, args or {})).as_mcp()
+                # fix round 6 (G1): as in the product, a call carries its turn's value of the hold counter
+                with motion_request(self.body, f"body.{name}", token=self.turn_token):
+                    return (await self.box.call_tool(name, args or {})).as_mcp()
 
             async def mem_fn(args):
                 text, err = memory_call(self.book, name, args or {})
@@ -672,10 +676,13 @@ class Run:
 
     # ---------------------------------------------------------------- the brain's stop filter
 
-    async def brain_hold(self, doing) -> None:
+    async def brain_hold(self, doing, *, bump: bool = True) -> None:
         """What RishaApp.hold_on_speech does when someone speaks while the body is active (fix round 4, R1),
         before and without the model: the simulated background task ends, every resource is halted in place
-        (no sit), open tasks end, the reflexes are cancelled. Recorded as a call `hold` made by the brain."""
+        (no sit), open tasks end, the reflexes are cancelled. Recorded as a call `hold` made by the brain. A hold
+        at a barge-in raises the body's hold counter, as the start of speech does in the product (fix round 6)."""
+        if bump:
+            self.body.note_hold("speech began")
         if self.bg_running:
             self.bg_running = False
             await self._orig_call("task", {"state": "failed", "label": "held"})
@@ -766,8 +773,9 @@ class Run:
                 plan = self.turn_plan(t, prev_motion, early, defaults)
                 held_already, early = early is not None, None
                 self.turn_motion = []
+                self.body.note_hold("utterance")                    # fix round 6 (G1): as RishaApp.hear
                 if plan.hold and not held_already:                   # (a barge-in held the body already)
-                    await self.brain_hold(plan.doing)                # R1: before the words are read
+                    await self.brain_hold(plan.doing, bump=False)    # R1: before the words are read
                 stop_heard = plan.stop
                 if plan.stop:                                         # the brain's own stop filter (round 4, step 5)
                     self.rec.add(kind="user", text=t["text"], stop_word=True)
@@ -782,9 +790,11 @@ class Run:
                 # offline (RishaApp._turn_inner); the evaluation takes the same path, in the same order. The
                 # stop hold is set first, as in the product (fix round 2, N3; fix round 4: only when the body was
                 # active when the stop word was heard, R2)
+                self.turn_token = self.body.hold_count                # after this turn's own hold and stop (G1)
                 self.policy.stop_hold = plan.restrict
                 try:
-                    local = await self.brain_without_model(t["text"])
+                    with motion_request(self.body, "no-model turn", token=self.turn_token):
+                        local = await self.brain_without_model(t["text"])
                 finally:
                     self.policy.stop_hold = False
                 if local is not None:

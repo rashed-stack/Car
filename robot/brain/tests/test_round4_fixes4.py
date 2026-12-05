@@ -16,7 +16,6 @@ Every test here fails on the code as it was before this fix round, except the gu
 """
 import asyncio
 import json
-import time
 import warnings
 
 import pytest
@@ -363,12 +362,9 @@ def test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast(
     d = defaults()
     for c in ("كيف حالك اليوم يا صديقي " * 220, "hello world " * 420, "خلااااااص ستوووووب " * 270):
         c = c[:5000]
-        best = 1e9
-        for _ in range(10):
-            sw._cands.cache_clear()
-            t0 = time.perf_counter()
-            plan_turn(c, True, d, ["go 100"])
-            best = min(best, (time.perf_counter() - t0) * 1000)
+        # fix round 6 (W6.2): best of 15 runs (was 10), thread time; the limit is unchanged
+        from speed import best_ms
+        best = best_ms(plan_turn, c, True, d, ["go 100"], before=sw._cands.cache_clear)
         assert best < 5.0, best
 
 

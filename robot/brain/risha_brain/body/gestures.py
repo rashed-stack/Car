@@ -14,6 +14,7 @@ from pathlib import Path
 from ..paths import load_data
 from ..link.codec import ENVELOPE_JOINTS, envelope_violation, mask_of
 from .body import CORE_JOINTS, H2_SAFE, JOINTS, Body, MotionResult
+from .gate import motion_request
 
 EXPRESSIONS: dict = load_data("expressions.json")["expressions"]
 _CFG = load_data("tool_defaults.json")
@@ -72,7 +73,12 @@ class GestureEngine:
     async def express(self, name: str, intensity: float = 0.7, *, driver: str = "agent") -> tuple[MotionResult, dict]:
         """Play a built-in expression: eyes, light, sound and motion. Returns (result, what was shown).
 
-        Large joints stay still while a person is speaking (the body enforces it)."""
+        Large joints stay still while a person is speaking (the body enforces it). The whole gesture is one
+        movement request (fix round 6, G1): after a hold or a stop the gate sends none of its later steps."""
+        with motion_request(self.body, f"express {name}"):
+            return await self._express(name, intensity, driver)
+
+    async def _express(self, name: str, intensity: float, driver: str) -> tuple[MotionResult, dict]:
         g = EXPRESSIONS[name]
         body, dev = self.body, self.body.devices
         mark = body.halt_mark()          # fix round 5 (W5.1): a stop or halt after this ends the whole gesture
@@ -193,6 +199,11 @@ class GestureEngine:
         return Clip(str(doc.get("name") or name), frames, last_t / 1000.0)
 
     async def play_clip(self, clip: Clip, *, driver: str = "agent") -> MotionResult:
+        """Play a skill's clip; the whole clip is one movement request (fix round 6, G1)."""
+        with motion_request(self.body, f"play {clip.name}"):
+            return await self._play_clip(clip, driver)
+
+    async def _play_clip(self, clip: Clip, driver: str) -> MotionResult:
         prev = 0
         mark = self.body.halt_mark()     # fix round 5 (W5.1): a stop or halt after this ends the whole clip
         mask = mask_of("joint_mask", {j: 0 for _t, fr in clip.frames for j in fr}) or 0xFF

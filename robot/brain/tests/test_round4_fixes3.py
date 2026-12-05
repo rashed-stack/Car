@@ -16,7 +16,6 @@ Every test here fails on the code as it was before this fix round, except the gu
 import asyncio
 import json
 import re
-import time
 import warnings
 from pathlib import Path
 
@@ -264,14 +263,10 @@ def test_w3_the_check_on_5000_characters_stays_under_5_ms():
                       for _ in range(600)),
              " ".join("".join(ch * rnd.randint(1, 4) for ch in rnd.choice(["table", "kitchen", "مطبخ"]))
                       for _ in range(600))]
+    from speed import best_ms                   # fix round 6 (W6.2): best of 15, thread time; the limit is unchanged
     for c in cases:
         c = c[:5000]
-        best = 1e9
-        for _ in range(15):
-            sw._cands.cache_clear()
-            t0 = time.perf_counter()
-            has_stop_word(c, d)
-            best = min(best, (time.perf_counter() - t0) * 1000)
+        best = best_ms(has_stop_word, c, d, before=sw._cands.cache_clear)
         assert best < 5.0, (c[:20], best)
 
 

@@ -20,6 +20,7 @@ from pathlib import Path
 
 from ..body import Body, MicrophonesOff, MotionResult, ShutterClosed
 from ..body.devices import bearing_to
+from ..body.gate import motion_request
 from ..body.gestures import ClipError, GestureEngine
 from ..paths import load_data, load_spec
 from .schema import SERVER_NAME, SPEC_BY_NAME, SPECS, TOOL_NAMES, ToolRefusal, validate_args
@@ -78,7 +79,9 @@ class ToolBox:
         self.calls += 1
         audit = getattr(self.policy, "audit", None)
         try:
-            result = await self._call(name, args)
+            # fix round 6 (G1): one movement request per tool call, or the caller's (a model turn, an utterance)
+            with motion_request(self.body, f"tool {name}"):
+                result = await self._call(name, args)
         except Exception as e:                      # a bug here must not take the agent loop down
             result = ToolResult(f"The {name} tool failed inside the robot ({type(e).__name__}: {e}).", True)
         if audit is not None:

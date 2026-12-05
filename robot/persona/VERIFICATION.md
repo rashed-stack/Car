@@ -406,3 +406,19 @@ New tests against the code before this round: brain 27 of 37 fail (10 guards pas
 No character file changed. The [state] note in every composed prompt gained one sentence ("in hands yes"), so
 every prompt changed: live and bundle A 7519 characters, sha256 05ff800427c91cf5...; bundle C 7484
 characters, sha256 13509c8d299c1ea8...
+
+## Round 4, fix round 6, after the sixth software check (2026-12-05)
+
+Findings W6.1 to W6.6 of `evals/round4/SOFTWARE-verdicts-6.md`; what was done for each:
+`evals/round4/SOFTWARE.md`, section "After verification, round 6" (one gate for every movement command). Paid
+model spend: USD 0.00.
+
+```
+                                  before this round         after, private copy
+persona package tests             79 passed                 80 passed
+brain unit tests                  1168 passed               1195 passed
+```
+
+New tests against the code before this round: brain 24 of 27 fail (3 guards pass); persona 1 of 1 fails.
+No character file changed and no composed prompt changed: live and bundle A 7519 characters, sha256
+05ff800427c91cf5...; bundle C 7484 characters, sha256 13509c8d299c1ea8...
