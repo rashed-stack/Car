@@ -43,6 +43,11 @@ that fail the test were removed (stop_stems.json, removed_in_fix_round_4). Whole
 matches with و or ف joined in front, never inside another word (بس in ألبس, which the old two-letter prefix
 rule found), and a doubled letter is read as written (stoop, bass are words); runs of three or more letters are
 still read as one or two.
+
+Fix round 5 (W5.5): a hyphen between two letters joins them into one word, so "wait-list" and "stop-watch" are
+not stops ("s-t-o-p", letters spelled out, is still "stop"). Five everyday forms were added (don't budge, that's
+far enough, hang about alone, o2fi, and يا بنت between alone words); the list of what was not added and why is in
+stop_stems.json (not_added_in_fix_round_5).
 """
 from __future__ import annotations
 
@@ -58,6 +63,8 @@ _APOSTROPHES = str.maketrans({"\u2019": "'", "\u2018": "'", "\u02bc": "'", "\u20
 _FOLD_LETTERS = {**_AR_LETTERS, **_APOSTROPHES}     # one pass (the two tables share no letter)
 _SPELLED = re.compile(r"(?<![a-z])(?:[a-z][.\s\-]){2,}[a-z](?![a-z])")
 _TOKEN = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)?")
+# fix round 5 (W5.5): a hyphen between two letters or digits joins them into one word ("wait-list" is not "wait")
+_HYPHEN_JOIN = re.compile(r"(?<=[^\W_])[-\u2010\u2011](?=[^\W_])")
 # format characters (zero-width, direction marks): all of them lie in these two ranges (fix round 2 builds
 # the table once instead of testing each character, so a 5,000-character check stays under 5 ms)
 _CF = re.compile("[" + "".join(re.escape(chr(c)) for r in (range(0x20000), range(0xE0000, 0xE1000)) for c in r
@@ -69,7 +76,8 @@ def fold(text: str) -> str:
     t = text if unicodedata.is_normalized("NFKC", text) else unicodedata.normalize("NFKC", text)
     t = _CF.sub("", t)                                                  # zero-width and direction marks
     t = _AR_MARKS.sub("", t).translate(_FOLD_LETTERS).lower()
-    return _SPELLED.sub(lambda m: re.sub(r"[.\s\-]", "", m.group(0)), t)
+    t = _SPELLED.sub(lambda m: re.sub(r"[.\s\-]", "", m.group(0)), t)       # s-t-o-p, s.t.o.p first
+    return _HYPHEN_JOIN.sub("", t) if "-" in t or "\u2010" in t or "\u2011" in t else t
 
 
 def norm_words(text: str) -> list[str]:
@@ -138,7 +146,7 @@ def _rule_fold(text: str, defaults: dict, folded: str | None = None) -> bool:
 def _rule_b02(text: str, defaults: dict) -> bool:
     """The rule of review B02 on the text as written, kept so that the newer rules can only add stops (a
     vowel mark glued between two words, for example, would otherwise join them into one)."""
-    toks = re.findall(r"[^\W_]+(?:'[^\W_]+)?", text.lower())
+    toks = re.findall(r"[^\W_]+(?:'[^\W_]+)?", _HYPHEN_JOIN.sub("", text.lower()))     # (W5.5: wait-list)
     words = set(defaults["local_stop_words"])
     if any(t in words for t in toks):
         return True

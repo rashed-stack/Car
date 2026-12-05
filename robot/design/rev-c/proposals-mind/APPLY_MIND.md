@@ -1,3 +1,5 @@
+> Replaced by `design/rev-c/APPLY.md` (final-merge lane, 2026-12-05): one install guide for everything, the brain-side steps included. Kept as the record; do not follow it.
+
 # Applying the brain-side part of revision C (mind patch)
 
 Reconcile lane, 2026-12-04. This file says, step by step, how to put the brain-side decisions (proposals Q1 to Q31) into

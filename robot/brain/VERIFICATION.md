@@ -43,7 +43,7 @@ Nothing was run on hardware.
 
 ## 1. The test suite
 
-Latest run: <!-- suite-count -->1131 passed in 291 s (2026-12-05)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
+Latest run: <!-- suite-count -->1168 passed in 325 s (2026-12-05)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
 
 ```
 $ cd robot/brain && python3 -m pytest tests -q

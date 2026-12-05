@@ -216,3 +216,27 @@ network"; it now says the truth ("house controls do not work; say so in one sent
 clock and moving still do)") in the live character and both bundles. Building the offline path (a local
 connection to the house controller and a small offline grammar for it) is work still to do. Scenario
 fl8-offline-heat will keep failing until then.
+
+# Round 4, fix round 5: after the fifth software check
+
+The default "Risha holds still when spoken to while it moves" (fix round 4, section 1 above) stays, and you
+may still reverse it. This round closed the gaps the fifth check found in it:
+
+1. **A gesture no longer finishes after the hold.** Before, if someone spoke while Risha was in the middle of
+   a gesture such as "doubt" (head tilt, pause, head back), the rest of the gesture still played: in the
+   checker's test, 20 of 67 held gestures moved the head or tail afterwards, up to 25 degrees. Now no step of
+   a gesture or a skill clip is sent after the hold. The wheels were never affected.
+2. **A typed message no longer "uses up" the hold.** If the voice part reported speech and a phone message
+   arrived before the spoken words, the spoken "Wait, ..." was treated as said to a robot at rest, and the
+   robot could be moved again in that turn. Now the spoken words still count as said while moving.
+3. **"Held" now means one thing.** The status line the model reads said "held no" for "nobody is holding
+   Risha in their hands". It now says "in hands no", so "held" only means "held because someone spoke".
+4. **The stop list.** Five everyday forms were added ("don't budge", "that's far enough", "hang about"
+   said alone, o2fi, "خلاص يا بنت خلاص"), and a hyphenated word such as "wait-list" no longer stops Risha.
+   Warnings ("watch out", حاسبي), "slow down" and other languages were not added on purpose: while Risha
+   moves, anything said holds it, and the model reads the words.
+
+The brain's own small movements (turning toward a speaker, the thinking pose, the tail tick) still do not
+count as moving, on purpose; they are small head and tail moves.
+
+House controls offline (section 3 above) are still work to do.

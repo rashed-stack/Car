@@ -231,7 +231,7 @@ def test_r4_the_evaluation_state_line_equals_the_products(tmp_path):
     ev_line, app_line, ev_stop, app_stop = run_async(go())
     assert ev_line == app_line and ev_stop == app_stop
     for want in ("role owner", "remote session from Sara", "spend warn", "quiet hours on", "crest half",
-                 "camera off (crest)", "battery 12%", "held yes", "mode product"):
+                 "camera off (crest)", "battery 12%", "in hands yes", "mode product"):   # fix round 5 (W5.4)
         assert want in ev_line, want
 
 
@@ -250,7 +250,8 @@ def test_r4_scenario_defaults_are_listed_and_used(tmp_path):
         finally:
             await r.close()
     line = run_async(go())
-    assert re.search(r"^\[state\] \w{3} 14:\d\d \| mode product \| role guest \| posture sit \| battery 76% \| held no "
+    # fix round 5 (W5.4): "in hands no" (was "held no")
+    assert re.search(r"^\[state\] \w{3} 14:\d\d \| mode product \| role guest \| posture sit \| battery 76% \| in hands no "
                      r"\| crest up \| camera on \| net online \| remote none \| quiet hours off \| spend ok this month",
                      line), line
     assert set(ev.SCENARIO_DEFAULTS) >= {"role", "crest", "posture", "battery", "hour", "spend", "offline"}

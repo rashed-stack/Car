@@ -195,7 +195,8 @@ def test_state_line_held(tmp_path):
         finally:
             await s.close()
     a, b = run(go())
-    assert "held no" in fields(a) and "held yes" in fields(b)
+    # fix round 5 (W5.4): the field is "in hands" now; "held" means only the hold on speech
+    assert "in hands no" in fields(a) and "in hands yes" in fields(b)
 
 
 def test_state_line_crest_and_camera(tmp_path):
@@ -254,7 +255,8 @@ def test_state_line_says_unknown_when_the_brain_does_not_know():
     pol = Policy(devices=body.devices)
     line = build_state_line(body, pol, now=_dt.datetime(2026, 12, 4, 14, 5), online=None)
     f = fields(line)
-    assert {"posture unknown", "battery unknown", "held unknown", "net unknown", "body link down"} <= set(f)
+    # fix round 5 (W5.4): "in hands unknown" (was "held unknown")
+    assert {"posture unknown", "battery unknown", "in hands unknown", "net unknown", "body link down"} <= set(f)
     assert "posture stand" not in f                    # the last frame is stale: never shown as true
 
 

@@ -198,6 +198,10 @@ class Body:
         self.lights_log: list[dict] = []
         self.lease_log: list[dict] = []                  # every LEASE this body sent, for audits and tests
         self._joint_goals: dict = {}                     # joint -> (end target cdeg, cmd_seq) of a JOINT_MOVE still running
+        # fix round 5 (W5.1): every stop or halt is counted, with the resources it covered, so that a motion of
+        # several steps (a gesture, a clip) can tell that it was stopped between two of its steps
+        self._halt_n = 0
+        self._halt_log: deque = deque(maxlen=64)         # (number, resource mask)
         self._unsub = self.link.subscribe(self._on_frame)
 
     # ----------------------------------------------------------- life cycle
@@ -969,8 +973,26 @@ class Body:
         res.taps = events[-1]["a"] if events else 0
         return res
 
+    def halt_mark(self) -> int:
+        """A mark to pass to halted_since() later (fix round 5, W5.1)."""
+        return self._halt_n
+
+    def halted_since(self, mark: int, resources: int = 0xFF) -> bool:
+        """True when a stop, or a halt of any of these resources, was sent after `mark` (fix round 5, W5.1). A
+        motion of several steps checks this before each step, so the hold on speech ends the whole of it."""
+        if self._halt_n <= mark:
+            return False
+        if self._halt_n - mark > len(self._halt_log):
+            return True                                  # (more halts than the log keeps: count it as halted)
+        return any(n > mark and m & resources for n, m in self._halt_log)
+
+    def _note_halt(self, resources: int) -> None:
+        self._halt_n += 1
+        self._halt_log.append((self._halt_n, resources))
+
     async def stop(self) -> MotionResult:
         """Stop everything and sit. Always allowed; every local behaviour is cancelled first."""
+        self._note_halt(0xFF)
         for b in self._behaviours:
             b.cancel()
         try:
@@ -981,6 +1003,7 @@ class Body:
 
     async def halt(self, resources: int = 0xFF) -> bool:
         """Stop motion in place on these resources (no sit) and drop their leases."""
+        self._note_halt(resources)
         for b in self._behaviours:
             if b.resources & resources:
                 b.cancel()

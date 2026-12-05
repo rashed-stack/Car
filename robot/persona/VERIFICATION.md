@@ -390,3 +390,19 @@ New tests against the code before this round: brain 67 of 76 fail (9 guards pass
 Character texts changed: the stop passage of the live character and bundle A (two sentences), the [state]
 note in every composed prompt, and the home-control "Offline:" line (live, A and C). Live and bundle A
 prompt: 7470 characters, sha256 c0ebbcce18cd1d90...; bundle C: 7435 characters, sha256 b6956a0c4eb6eeba...
+
+## Round 4, fix round 5, after the fifth software check (2026-12-05)
+
+Findings W5.1 to W5.8 of `evals/round4/SOFTWARE-verdicts-5.md`; what was done for each:
+`evals/round4/SOFTWARE.md`, section "After verification, round 5". Paid model spend: USD 0.00.
+
+```
+                                  before this round         after, private copy
+persona package tests             75 passed                 79 passed
+brain unit tests                  1131 passed               1168 passed
+```
+
+New tests against the code before this round: brain 27 of 37 fail (10 guards pass); persona 4 of 4 fail.
+No character file changed. The [state] note in every composed prompt gained one sentence ("in hands yes"), so
+every prompt changed: live and bundle A 7519 characters, sha256 05ff800427c91cf5...; bundle C 7484
+characters, sha256 13509c8d299c1ea8...

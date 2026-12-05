@@ -406,13 +406,14 @@ def _call_number(prev: list[str], written: str) -> bool:
 _OR_BEFORE = re.compile(rf"(?:^|\s)([{D}]{{2,}})\s*(?:,|/|\bor\b|\band\b|أو|او|و)\s*$", re.I)
 
 
-_CLAUSE_END = re.compile(r"[.!?؟;؛\n](?=\s|$)")
+_CLAUSE_END = re.compile(r"[.!?؟\n](?=\s|$)")     # fix round 5 (W5.6): a semicolon joins, it does not end
 
 
 def _in_call_clause(text: str, start: int) -> bool:
     """Fix round 4 (W4.7): after a call word, every number of that clause is a number to call, whatever joins
-    them ("Phone 999 then 112", "اتصل على 997 ثم 999", "call 999 / 112"). A clause ends at . ! ? ؟ ; ؛ or a new
-    line followed by a space (so a decimal point does not end it)."""
+    them ("Phone 999 then 112", "اتصل على 997 ثم 999", "call 999 / 112", "Ring 999; then try 112"). A clause ends
+    at . ! ? ؟ or a new line followed by a space (so a decimal point does not end it); since fix round 5 (W5.6) a
+    semicolon (; ؛) does not end it."""
     seg = text[:start]
     b = max((m.end() for m in _CLAUSE_END.finditer(seg)), default=0)
     for w in seg[b:].split():

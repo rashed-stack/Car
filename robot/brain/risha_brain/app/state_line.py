@@ -6,12 +6,12 @@ One function, used by the application (RishaApp.state_block) and by the persona 
 Every field comes from the brain's own objects: the body state (link frames), the eye boards (crest),
 the policy (mode, role, remote session, camera, quiet hours, spend meter) and the application (network,
 channel, stop word). A value the brain does not know is written "unknown", never guessed:
-  - with the body link down, posture, battery and "held" are unknown (the last frame is stale);
+  - with the body link down, posture, battery and "in hands" are unknown (the last frame is stale);
   - with no network probe yet, the network is unknown;
   - with an unreadable spend file, the spend is unknown (the meter counts it as capped).
 
 Example (a guest, daytime, sitting, nothing special):
-  [state] Fri 14:05 | mode product | role guest | posture sit | battery 76% | held no | crest up |
+  [state] Fri 14:05 | mode product | role guest | posture sit | battery 76% | in hands no | crest up |
   camera on | net online | remote none | quiet hours off | spend ok this month | body glide
 (one line; wrapped here). The owner's turns also carry the amount ("spend ok USD 4.20 of 30 this month");
 a guest's never do (round 4 fix V7). Right after a stop word the posture reads "sitting down (stopped)"
@@ -23,6 +23,8 @@ Fix round 4 (R1, R2, R6): the last field says what the brain did with this utter
 whatever the words), "stopped by a stop word, was doing: go 100; the body will not move this turn" (a stop word
 while the body was active), or "stop word heard at rest; stop sent, nothing was moving". The note the
 application adds to every prompt explains these fields (persona.compose_system_prompt, STATE_NOTE).
+Fix round 5 (W5.4): whether a person is holding the robot in their hands is "in hands yes/no" (it was "held yes/no"),
+so that "held" means one thing only.
 """
 from __future__ import annotations
 
@@ -99,9 +101,10 @@ def build_state_line(body, policy, *, now: _dt.datetime, online: bool | None, ba
         else:
             bits.append(f"posture {s.posture}")
         bits.append(f"battery {s.battery_pct}%" if s.battery_pct is not None else "battery unknown")
-        bits.append("held yes" if s.held else "held no")
+        # fix round 5 (W5.4): "in hands", not "held": "held" in this line now means only the hold on speech
+        bits.append("in hands yes" if s.held else "in hands no")
     else:
-        bits += ["posture unknown", "battery unknown", "held unknown"]
+        bits += ["posture unknown", "battery unknown", "in hands unknown"]
     crest = getattr(getattr(getattr(body, "devices", None), "crest", None), "position", None) or s.crest
     bits.append(f"crest {crest or 'unknown'}")
     bits.append(_camera(policy))

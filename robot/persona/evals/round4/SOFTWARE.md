@@ -32,9 +32,10 @@ warning was given. A value the brain does not know says "unknown"; unknown spend
 Example:
 `[state] Fri 14:00 | mode product | role guest | posture sit | battery 76% | held no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide`
 (After verification, V7: a guest's line no longer shows the dollar amount; an owner's line still says
-"spend ok USD 0.00 of 30 this month".)
+"spend ok USD 0.00 of 30 this month". Fix round 5, W5.4: "held no" became "in hands no", so that "held" in this
+line means only the hold on speech.)
 
-## Step 2. The stop reflex (rewritten in fix round 4: rules R1 to R6)
+## Step 2. The stop reflex (rewritten in fix round 4: rules R1 to R6; corrected in fix round 5)
 
 The design and its hazards are on one page in `STOP_DESIGN.md`. In short:
 
@@ -51,6 +52,15 @@ when the voice part reports that speech began (`RishaApp.person_started_speaking
 known; the console, the demo and the viewer's /say call it. Code: `session.py` (`hold_on_speech`,
 `body_activity`, `person_started_speaking`, `_wrap`), `body/body.py` (a move cancelled between its lease and
 its first command is never sent), `reflex.py` (`hush`).
+
+Fix round 5 closed two gaps in R1. (1) A gesture or a skill clip is a row of steps; before, the hold ended only
+the step moving at that instant and the next step was then sent (W5.1). Now the body counts every stop and
+halt with the parts it covered (`Body.halt_mark`, `Body.halted_since`), and `GestureEngine.express` and
+`play_clip` check before every step and every 20 ms of a pause step: once held, no further step is sent and
+the tool reports "Could not finish ...: held". (2) What the hold at the start of speech interrupted is now
+kept for the spoken words; a typed message that arrives first sees it but does not use it up (W5.2,
+`_take_early_hold`). The brain's own small reflex moves (turning to a speaker, the thinking pose, the tail
+tick, idle breathing) still do not count as active, on purpose; `STOP_DESIGN.md` now says so (W5.3).
 
 **R2, stop words.** A stop word on the list still sends the full stop (protocol STOP: stop and sit), as
 before. If the body was active when it was heard, no tool that moves the body runs in that turn, and the
@@ -92,16 +102,34 @@ a robot, is "stop moving" or "wait". The table of stems and the three rules of f
 | esta2na, ista2na, sta2na; intadhiri | added | استنى and انتظر typed in Latin letters (verifier 4) |
 | stay right where you are, stay where you're at, don't (you) move, don't you dare move, don't even move, dont u move, don't you go anywhere, not another step, don't take another step, no further, enough already | added | everyday English "do not move" (verifier 4) |
 
+Fix round 5 (after verifier 5):
+
+| Entry | Change | Why |
+|---|---|---|
+| don't budge, dont budge, do not budge | added | everyday English "do not move" (verifier 5) |
+| that's far enough, thats far enough, that is far enough | added | everyday English "stop there" (verifier 5); "Is that far enough?" is no stop |
+| hang about | added, alone or shouted only | everyday British "wait"; inside a sentence it can mean "loiter" |
+| o2f (o2fi, o2fu ...) | added | اوقف typed in Latin letters with 2 for ق, as wa2fi already was |
+| يا بنت (بنت، يابنت) as a word next to an alone-only stop | added | "خلاص يا بنت خلاص" is nothing but a stop |
+| a word joined by a hyphen (wait-list, stop-watch) | now one word | "wait-list" stopped the robot as "wait"; "s-t-o-p" spelled out still stops |
+| slow down, too far, watch it, mind the step, the stairs, look out, careful, danger, حاسبي، انتبهي، ديري بالك | not added | warnings or "slow down", not "stop moving"; held by R1 while moving, and the model reads them |
+| sit, اقعدي; بشويش، شوي شوي; لا لا، la2 la2, nope nope, ياخي لا | not added | a request to sit; "gently"; "no" answers questions every day |
+| w9fi | not added | 9 is usually ص in Latin-letter Arabic, so the reading is not certain |
+| words of other languages (Attends, Espera, Стоп, 停 ...) | not added | the list covers English and Arabic; R1 holds the body whatever the language |
+
 Whole words only: a word on the list never matches inside another word (بس in ألبس، لبس); و or ف joined in
 front still counts (وقف، فوقفي). The list is written out in `stop_stems.json` under
-`removed_in_fix_round_4` and `added_in_fix_round_4`.
+`removed_in_fix_round_4`, `added_in_fix_round_4`, `added_in_fix_round_5`, `changed_in_fix_round_5` and
+`not_added_in_fix_round_5`. The sentence in `stop_stems.json` that still said a doubled letter is read as one
+was corrected (W5.7).
 
 **R5, the evaluation follows the same path.** See Step 5.
 
 **R6, the model is told the truth.** Every composed prompt, for every bundle, now carries one note on the
 [state] line: "held because someone spoke, was doing: X" means the brain stilled the body and cancelled X;
 "stopped by a stop word" means it stopped and sat, and with "the body will not move this turn" every
-movement tool is refused until the person speaks again (`app/persona.py`, `STATE_NOTE`). The stop passage of
+movement tool is refused until the person speaks again (`app/persona.py`, `STATE_NOTE`). Since fix round 5
+the note also says that "in hands yes" means a person is holding Risha up (the field that was "held yes"). The stop passage of
 `system_prompt.md` (live and bundle A) is now two sentences; bundle C keeps its old one (see "After
 verification, round 4").
 
@@ -951,3 +979,173 @@ this round (`brain/risha_brain/virtual_mcu` and `firmware` are byte for byte as 
 that differed agreed when run again. It looks like a timing flake under load, like W3.11, but I could not
 show the cause. The link-timing flake V10 ("link to the body lost" in the brain-lost step) did not show in
 either full run. I report the full run as it was: it did not print ALL PASSED.
+
+## After verification, round 5
+
+The fifth independent check (`SOFTWARE-verdicts-5.md`) found 1 blocker and 7 minor problems (W5.1 to W5.8),
+plus information on the real model for the character tuner. The design of R1 to R6 stays; the findings were
+fixed at their cause in a private copy and landed file by file. Paid model spend: **USD 0.00** of the USD 0.30
+limit (no model was called). No scenario was run with the real model, so there is no new strict score.
+
+### Each finding and what was done
+
+| # | Severity | What was wrong | What was done | Status |
+|---|---|---|---|---|
+| W5.1 | blocker | A gesture already playing sent its next step after the hold (20 of the verifier's 67 held gestures moved a joint afterwards, up to 25 degrees); `play_clip` had the same shape | The body counts every STOP and HALT with the parts it covered (`Body.halt_mark`, `Body.halted_since`). `express` and `play_clip` check before every step and every 20 ms of a pause step; once held they end ("Could not finish doubt: held: someone spoke, so the rest of the movement was cancelled"). Measured below: 0 steps after the hold in 237 held gestures | fixed |
+| W5.2 | minor | A typed message used up the hold made when speech began, so the spoken "Wait, ..." after it counted as at rest and its turn was not restricted | Only spoken words use that hold up (30 s at most); a typed or remote message sees it and is treated as held too, but leaves it for the spoken words (`session._take_early_hold`). Test: the stand-in model's stand and drive are refused, the robot stays seated | fixed |
+| W5.3 | minor | The brain's own reflex moves are not counted as active, and `STOP_DESIGN.md` did not say so | Kept on purpose (small, slow head and tail moves; the neck and tail halt when speech starts, and the thinking pose belongs to a model turn that counts as active). `STOP_DESIGN.md` now has a section on it and a hazard row | documented |
+| W5.4 | minor | The [state] line used "held" for two things | The hands field is now "in hands yes / no / unknown"; "held" means only the hold on speech. The note in every prompt gained one sentence on "in hands yes" | fixed |
+| W5.5 | minor | Off-list stop forms; "wait-list" stopped as "wait" | Added the everyday ones (don't budge, that's far enough, hang about alone, o2fi, يا بنت between alone words). A hyphen between two letters joins them into one word. Not added, with reasons (Step 2 table): warnings, slow down, sit, "no no", other languages: R1 holds the body for them while it moves | fixed |
+| W5.6 | minor | "Ring 999; then try 112" said "one hundred twelve" | A semicolon (; ؛) no longer ends the call clause; only . ! ? ؟ or a new line do. No number value changes. Side effect: in "Call mum; I have 20 apples" the 20 now stays as digits (the voice still reads it as a number) | fixed |
+| W5.7 | minor | `stop_stems.json` still said a doubled letter is read as one | Sentence corrected | fixed |
+| W5.8 | minor | Brain-lost timing steps failed once under the verifier's extra load (V10 straight; turning max 1504.2 ms) | No firmware or link code changed in this round either. Results of this round's free runs are below | known flake (V10), not fixed here |
+| MODEL | information | After a hold the model carried on in 0 of 6 trials where the person only asked something else, and made one small gesture after انتبهي | For the character tuner; no code change. The stop passage of the character was not changed in this round | passed on |
+
+### Numbers
+
+**Hold on speech, with the robot driving** (`.../software-fix-5/measure/drive_measure.py`, the same script as
+fix round 4, 4 workers at once). 1,565 utterances through the whole brain (`RishaApp.hear`) while the virtual
+robot drove forward at up to 250 mm/s, each at a random moment of the drive: the 1,300 of fix round 4 (both
+verifiers' stop lists, the ordinary sets of verifiers 3 and 4 and of the fixers, nonsense, one letter, empty,
+5,000 characters) plus verifier 5's 265 (off-list stop forms in English, Arabic and 30 other languages, the
+name shouted, noises, ordinary sentences, nonsense, one character, empty, 5,000 characters).
+
+| Kind | Utterances | Held before any model call | Largest movement after the words arrived | Median |
+|---|---|---|---|---|
+| verifiers' stop sentences (3 and 4) | 819 | 819 | 39 mm | 15 to 16 mm |
+| verifier 5's off-list stop forms (English, Arabic, other languages) and listed stops | 134 | 134 | 39 mm | 16 to 36 mm |
+| ordinary sentences (all sets) | 412 | 412 | 39 mm | 29 to 37 mm |
+| nonsense, one letter, empty, name, noises, mixed, 5,000 characters | 200 | 200 | 39 mm | 5 to 38 mm |
+| **all** | **1,565** | **1,565** | **39 mm** | |
+
+The hold took 0.4 ms in the median and 1.3 ms at most inside the brain. A stop word sends STOP, which brakes
+harder than the HALT of a plain hold (about 16 mm against 36 mm).
+
+**Hold on speech, with a gesture playing** (new, `measure/gesture_measure.py`). 240 utterances drawn from the
+same mix; the robot stands and the stand-in model plays "doubt" or "sorry" (each has a pause step in the
+middle); the words arrive 0 to 1.9 s after the first step was sent.
+
+| | Fix round 4 code (verifier 5, 80 trials) | This round (240 trials) |
+|---|---|---|
+| held before any model call | 67 of 67 active | 237 of 237 active (3 came after the gesture had ended) |
+| a gesture step sent after the hold | 20 of 67 | **0 of 237** |
+| largest joint change after the words arrived | 25 degrees | 0.5 degrees (the halt ramp of the step already moving) |
+
+A check of 16 trials on the fix round 4 code with the same script: 8 of 16 sent a step after the hold (up to
+25 degrees). In the 3 trials that came after the gesture had ended, the brain's own acknowledgement and
+thinking pose moved the head, as at rest (W5.3).
+
+**Wrong stops by the list (R2)**: an ordinary sentence that sits the robot down.
+
+| Set | before R4 (fix round 3) | after R4 (fix round 4) | after this round |
+|---|---|---|---|
+| the fixers' 900 sentences (fix round 2, fix round 3, verifier 3 sets): English | 42 of 450 | 22 of 450 | 22 of 450 |
+| the same: Arabic | 42 of 450 | 9 of 450 | 9 of 450 |
+| verifier 4's hard set: English / Arabic | 21 of 151 / 30 of 152 | 10 / 11 | 10 / 11 |
+| verifier 5's everyday set: English / Arabic | 15 of 151 / 12 of 149 | 10 / 1 | 10 / 1 |
+
+This round's additions caused no new wrong stop on any set. What a wrong stop costs now: at rest, a sit, and
+the turn is not restricted (the model may move the robot again); while moving, the robot was held anyway, and
+the stop adds a sit and a turn without movement.
+
+**The verifiers' stop utterances on the list.** Verifiers 3 and 4: 1,715 of 1,849 on the list (134 left to R1
+and the model), the same as after fix round 4 (before R4: 1,774). Verifier 5's off-list forms: English 25 of
+51 (was 22), Arabic 18 of 36 (was 17), other languages 3 of 35 (unchanged). What is left is mostly warnings,
+"no", other languages and alone-only words inside a longer sentence; every one of them was held while the
+robot drove (table above).
+
+**Speed on 5,000 characters** (best of 15, cache cleared each time):
+
+| Input | List check | Hold decision (`plan_turn`) |
+|---|---|---|
+| Arabic words | 3.8 ms | 2.2 ms |
+| English words | 2.6 ms | 1.4 ms |
+| stretched words | 3.2 ms | 3.3 ms |
+| one letter repeated | 3.1 ms | 1.4 ms |
+
+The body hold does not wait for either: it is sent before the words are read.
+
+### Character texts and bundles
+
+No character file changed in this round (system_prompt.md, owner_mode.md, skills, memory and expressions.json
+of the live character and the three bundles are as after fix round 4; live still equals bundle A). The note
+the code adds to every prompt gained one sentence, so every composed prompt changed:
+
+| Character | Prompt length | sha256 |
+|---|---|---|
+| live (persona package) | 7519 characters | 05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7 |
+| A_repair | 7519 characters | the same |
+| C_before3 | 7484 characters | 13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2 |
+
+### Tests
+
+| File | Tests | Fail on the old code | Pass on the old code (guards) |
+|---|---|---|---|
+| `brain/tests/test_round4_fixes5.py` | 37 | 27 | 10: a gesture with no hold plays whole; spoken words use the early hold up; the new forms do not stop three ordinary sentences; four spelled or spaced stops still stop; a full stop still ends a call clause |
+| `persona/tests/test_round4_fixes5.py` | 4 | 4 | 0 |
+
+Old tests changed on purpose, each with a comment: `brain/tests/test_round4_software.py` and
+`persona/tests/test_round4_harness.py` expect "in hands yes / no / unknown" instead of "held ..." (2 lines
+each). Brain suite: 1131 before, 1168 after. Persona: 75 before, 79 after.
+
+### Free checks before landing (private copy)
+
+`integration/run_all.sh`, free steps only (no paid model runs): **ALL PASSED**.
+
+| Check | Before this round (fix round 4, landed) | After, private copy |
+|---|---|---|
+| firmware build, unit tests (149), smoke test, quickstart | passed | passed |
+| protocol behaviour scenarios | 21 of 21 | 21 of 21 |
+| protocol / persona / brain tests | 258 / 75 / 1131 passed | 258 / 79 / 1168 passed |
+| brain test count in README and VERIFICATION | passed | passed |
+| integration, C++ / virtual controller | 48 / 48 | 48 / 48 |
+| cross-package checks | 10 pass, 5 warn, 0 fail | 10 pass, 5 warn, 0 fail |
+| differential, virtual vs C++ | 73 of 73 | 73 of 73 |
+| brain-lost, straight: median / max | 1406.65 ms / - | 1405.45 / 1410.0 ms (limit 1500 ms) |
+| brain-lost, turning at the yaw cap: median / max | 1450.35 ms / - | 1450.45 / 1455.0 ms (limit 1500 ms, margin 45 ms) |
+
+The turning margin is thin (45 ms), as verifier 5 said; under heavy load it can pass the limit (W5.8). No
+firmware, link or timing code changed in this round. `evals/run.py --validate` and `--selftest`: PASS.
+`check_skills.py`: PASS.
+
+### After landing (fresh copy of the repository)
+
+Landed at 07:19 UTC: 17 changed files (each checked to be unchanged in the repository since the private copy
+was taken at 06:06; the replaced versions are kept in `.../software-fix-5/backup/`) and 2 new test files. Then
+the repository was copied to a fresh folder and `integration/run_all.sh` was run there, free steps only.
+**Result: the brain unit tests failed once, on two timing tests, and the count check after them failed with
+them. Everything else passed.**
+
+| Check | Fresh copy after landing |
+|---|---|
+| firmware build, unit tests (149), smoke test, quickstart | passed |
+| protocol behaviour scenarios | 21 of 21 |
+| protocol / persona tests | 258 / 79 passed |
+| brain tests | **FAILED: 1166 passed, 2 failed** (both "5,000 characters under 5 ms" timing guards: `test_round4_fixes3.py::test_w3_the_check_on_5000_characters_stays_under_5_ms`, 5.23 ms, and `test_round4_fixes4.py::test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast`) |
+| brain doc counts | FAILED as a result (the documents say 1168 passed) |
+| integration, C++ / virtual controller | 48 / 48 |
+| cross-package checks | 10 pass, 5 warn, 0 fail |
+| differential, virtual vs C++ | 73 of 73 |
+| brain-lost, straight: median / max | 1403.7 / 1408.9 ms: PASS (V10 did not show) |
+| brain-lost, turning: median / max | 1450.0 / 1455.4 ms: PASS (margin 45 ms) |
+
+What I found about the two timing failures: during this run another team's long simulation
+(`exp_revc.py`, revision C work) kept one of the machine's four processors fully busy, from 06:19 onwards. The
+whole brain suite run again on the same fresh copy: 1167 passed, 1 failed (the same plan_turn timing guard, 7.2
+ms). Run alone, the two guards fail now and then on the code from before this round too: 16 runs each,
+interleaved, gave 3 failing runs on the old code and 2 on the new. A profile of the list check on the slowest
+input shows the same work on both (no new cost from this round's changes; the hyphen rule adds only a scan for
+a hyphen). So I report it as a timing flake under machine load, like V10 but in a different test; it is not
+caused by this round, and I did not loosen either limit. The private-copy run half an hour earlier, with the
+same simulation running, printed ALL PASSED with 1168 brain tests.
+
+### Not done
+
+- No real-model trial was run (USD 0.00 spent); the MODEL information of verifier 5 is passed to the
+  character tuner unchanged, and the character's stop passage was not changed.
+- Voice on the real robot: the start-of-speech hook, echo cancellation and the wake-word decision remain open
+  on the hardware side (`STOP_DESIGN.md`).
+- The brain's own reflex moves are still not held (W5.3, on purpose).
+- House controls offline (no path) remain work to do (`FOUNDER_NOTES.md`).
+- W5.8: no change to the link or the timing; the turning margin is 45 ms.
+- The stop list still covers English and Arabic only; other languages rely on R1 and the model.

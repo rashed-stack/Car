@@ -6,18 +6,41 @@ and speed caps apply whatever a gesture or clip asks for.
 """
 from __future__ import annotations
 
+import asyncio
 import json
 from dataclasses import dataclass
 from pathlib import Path
 
 from ..paths import load_data
-from ..link.codec import ENVELOPE_JOINTS, envelope_violation
+from ..link.codec import ENVELOPE_JOINTS, envelope_violation, mask_of
 from .body import CORE_JOINTS, H2_SAFE, JOINTS, Body, MotionResult
 
 EXPRESSIONS: dict = load_data("expressions.json")["expressions"]
 _CFG = load_data("tool_defaults.json")
 EXPRESS_MAX_S = _CFG["express_tool"]["max_seconds"]
 CLIP_MAX_S = _CFG["play_tool"]["max_seconds"]
+
+
+# fix round 5 (W5.1): a gesture or clip of several steps that was stopped or halted between two steps ends there
+HELD = MotionResult(False, "held: someone spoke, so the rest of the movement was cancelled", "HALTED")
+_PAUSE_SLICE_S = 0.02          # a pause step is slept in slices this long, so a hold ends it at once
+
+
+def _held() -> MotionResult:
+    return MotionResult(HELD.ok, HELD.reason, HELD.code)
+
+
+async def _pause(body: Body, seconds: float, mark: int, mask: int) -> bool:
+    """Sleep a pause step; False as soon as the body is stopped or halted on these resources (W5.1)."""
+    loop = asyncio.get_running_loop()
+    end = loop.time() + seconds
+    while True:
+        if body.halted_since(mark, mask):
+            return False
+        left = end - loop.time()
+        if left <= 0:
+            return True
+        await asyncio.sleep(min(_PAUSE_SLICE_S, left))
 
 
 class ClipError(Exception):
@@ -29,6 +52,11 @@ class Clip:
     name: str
     frames: list            # [(t_ms, {joint: degrees})]
     duration_s: float
+
+
+def _gesture_mask(frames) -> int:
+    joints = {j for f in frames for part in ("rel", "abs") for j in f.get(part, {})}
+    return (mask_of("joint_mask", {j: 0 for j in joints}) if joints else 0) or 0xFF
 
 
 def expression_duration_s(name: str) -> float:
@@ -47,6 +75,8 @@ class GestureEngine:
         Large joints stay still while a person is speaking (the body enforces it)."""
         g = EXPRESSIONS[name]
         body, dev = self.body, self.body.devices
+        mark = body.halt_mark()          # fix round 5 (W5.1): a stop or halt after this ends the whole gesture
+        mask = _gesture_mask(g["frames"])
         shown = {"eyes": g["eyes"], "light": None, "sound": g["sound"], "frozen": []}
         dev.eyes.express(g["eyes"], intensity)
         if g["sound"] and not body.person_speaking:
@@ -67,9 +97,13 @@ class GestureEngine:
             for j, deg in frame.get("abs", {}).items():
                 targets[j] = deg * intensity
             if not targets:
-                import asyncio
-                await asyncio.sleep(frame["ms"] / 1000.0)
+                if not await _pause(body, frame["ms"] / 1000.0, mark, mask):
+                    result = _held()
+                    break
                 continue
+            if body.halted_since(mark, mask):     # held between two steps: the next step is never sent (W5.1)
+                result = _held()
+                break
             if body.person_speaking:
                 shown["frozen"] = sorted(set(shown["frozen"]) | {j for j in targets if j in ("N1", "N2", "T1")})
             r = await body.move_joints(targets, duration_ms=frame["ms"], driver=driver, name=f"express {name}")
@@ -160,7 +194,11 @@ class GestureEngine:
 
     async def play_clip(self, clip: Clip, *, driver: str = "agent") -> MotionResult:
         prev = 0
+        mark = self.body.halt_mark()     # fix round 5 (W5.1): a stop or halt after this ends the whole clip
+        mask = mask_of("joint_mask", {j: 0 for _t, fr in clip.frames for j in fr}) or 0xFF
         for i, (t, targets) in enumerate(clip.frames):
+            if self.body.halted_since(mark, mask):
+                return _held()
             caps_ms = 0 if i == 0 else t - prev             # the first frame: get there as the caps allow
             r = await self.body.move_joints(targets, duration_ms=caps_ms, driver=driver, name=f"play {clip.name}")
             if not r.ok:

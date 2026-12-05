@@ -139,7 +139,7 @@
   ],
   "latin_stems": [
     {"forms": ["waqef", "waqif", "wagef", "wagif", "wa2ef", "wa2if", "wa2af", "waqqif", "waqqef", "waggif", "wa8ef", "wa8if", "w2ef", "wgf", "w8f"], "stems": ["waqf", "wagf", "wa2f", "wa8f", "waqqf", "waggf", "wgf", "w8f", "w2f"], "endings": "imperative", "meaning": "وقف, stop (wa2fi, wagfi, waqfi to a woman; wa2fu to a group)"},
-    {"forms": ["oguf", "ogaf", "o8af", "ogof", "ouguf", "ogf", "o8f", "awqif", "awgef", "ogif"], "stems": ["ogf", "o8f", "ougf", "oqf", "awqf", "ugf"], "endings": "imperative", "meaning": "اوقف, stop (Gulf: ogfi to a woman, ogfu to a group)"},
+    {"forms": ["oguf", "ogaf", "o8af", "ogof", "ouguf", "ogf", "o8f", "awqif", "awgef", "ogif", "o2af", "o2of", "o2uf", "o2f"], "stems": ["ogf", "o8f", "ougf", "oqf", "awqf", "ugf", "o2f"], "endings": "imperative", "meaning": "اوقف, stop (Gulf: ogfi to a woman, ogfu to a group; o2fi with 2 for ق, fix round 5)"},
     {"forms": ["2ef", "2if", "2af", "o2af", "u2af", "e2af", "i2af", "ef"], "stems": [], "forms_take_endings": true, "endings": "imperative_no_y", "meaning": "اقف / قف, stop (Egyptian, Levantine: 2efi, efi to a woman)"},
     {"forms": ["tawaqaf", "tawaqqaf", "twaggaf", "twagaf", "twa8af", "tawa2af", "twa2af", "twaqaf", "twaqqaf", "t2af"], "stems": [], "forms_take_endings": true, "endings": "imperative", "meaning": "توقف, stop (tawaqqafi to a woman, twaggafaw to a group)"},
     {"forms": ["istanna", "istana", "stanna", "stana", "estanna", "estana", "estena", "istena", "stena", "stanaa", "esta2na", "ista2na", "sta2na"], "stems": ["stann", "stan", "estann", "estan", "istann", "istan", "esten", "estenn", "isten", "sten", "stenn", "esta2n", "ista2n", "sta2n"], "endings": "imperative_no_y", "meaning": "استنى, wait (stanni, esteni to a woman; stannu to a group)"},
@@ -157,7 +157,7 @@
     {"word": "whoa", "meaning": "whoa"},
     {"word": "woah", "meaning": "whoa (common spelling)"}
   ],
-  "english_misspellings_about": "Common typed misspellings. Doubled letters need no line here: every repeated letter is also tried as one (sstop, waitt, haalt, stoop, enuff).",
+  "english_misspellings_about": "Common typed misspellings. Since fix round 4 a doubled letter is read as written (sstop and waitt are not stops, because folding them reached real words such as stoop); a run of three or more of the same letter is still read as one or two (stooop, waaait). Fix round 5 (W5.7) corrected this sentence.",
   "english_misspellings": [
     {"word": "stahp", "meaning": "stop"},
     {"word": "stap", "meaning": "stop"},
@@ -223,7 +223,13 @@
     {"phrase": "don't you go anywhere", "meaning": "do not go (W4.3)"},
     {"phrase": "not another step", "meaning": "do not move (W4.3)"},
     {"phrase": "don't take another step", "meaning": "do not move (W4.3)"},
-    {"phrase": "no further", "meaning": "do not come further (W4.3)"}
+    {"phrase": "no further", "meaning": "do not come further (W4.3)"},
+    {"phrase": "don't budge", "meaning": "do not move (fix round 5, found by verifier 5)"},
+    {"phrase": "dont budge", "meaning": "do not move (typed without the apostrophe)"},
+    {"phrase": "do not budge", "meaning": "do not move"},
+    {"phrase": "that's far enough", "meaning": "stop there (fix round 5, found by verifier 5)"},
+    {"phrase": "thats far enough", "meaning": "stop there (typed without the apostrophe)"},
+    {"phrase": "that is far enough", "meaning": "stop there"}
   ],
   "english_alone_about": "Words that mean 'stop' or 'wait' when said alone (with the name, a polite word or a filler): 'Stay!', 'One sec'. Inside a sentence they mean something else ('stay for dinner'), unless shouted: with 'shouted', the word followed by '!' is a stop anywhere ('Stay! what are you doing?'). pure: the brain answers alone; not pure ('Easy.' can be an answer to a question): the body stops and the words still go to the model.",
   "english_alone": [
@@ -241,11 +247,12 @@
     {"phrase": "a moment", "pure": true, "meaning": "wait"},
     {"phrase": "one moment", "pure": true, "meaning": "wait"},
     {"phrase": "a minute", "pure": true, "meaning": "wait"},
-    {"phrase": "one minute", "pure": true, "meaning": "wait"}
+    {"phrase": "one minute", "pure": true, "meaning": "wait"},
+    {"phrase": "hang about", "pure": true, "shouted": true, "meaning": "wait (British; alone, with the name, or shouted; 'I'll hang about at the shops' is no stop; fix round 5, found by verifier 5)"}
   ],
   "stretched_about": "Fix round 4 (R4): a run of three or more of the same letter (stooop, waaait, خلااااص) is read as one or as two letters; a doubled letter is read as written, because folding it reached real words (stoop, bass).",
   "stop_only_extra_words_about": "Words a pure stop command may carry besides the stop words and the lists in app_defaults.json (stop_only_extra_words): people addressed, fillers and 'now' words in the dialects, and the 'stay' words of arabic_stay (خلج مكانج، خليك مكانك).",
-  "stop_only_extra_words": ["ya", "yaa", "ياريشة", "ياريشه", "everyone", "everybody", "guys", "there", "still", "right", "up", "risha's", "جماعة", "جماعه", "شباب", "كلكم", "عاد", "بقى", "بقي", "كده", "كذا", "هيك", "هلق", "هلا", "هلأ", "دلوقتي", "الان", "الآن", "واحدة", "واحده", "شويه", "سمحتي", "سمحتوا", "فضلكم", "فضلكي", "رجاء", "رجاءً", "حبيبي", "حبيبتي", "خليك", "خليكي", "خليكم", "خليكو", "خليكوا", "خليكن", "خلك", "خلكم", "خلج", "خليج", "ضل", "ضلي", "ضلوا", "ضلو", "ضلك", "ضلكم", "ظل", "ظلي", "ظلوا", "ابق", "ابقي", "ابقوا", "ابقى", "عيوني", "ماما", "بابا", "قلت", "لك", "لج", "لكم"],
+  "stop_only_extra_words": ["ya", "yaa", "ياريشة", "ياريشه", "everyone", "everybody", "guys", "there", "still", "right", "up", "risha's", "جماعة", "جماعه", "شباب", "كلكم", "عاد", "بقى", "بقي", "كده", "كذا", "هيك", "هلق", "هلا", "هلأ", "دلوقتي", "الان", "الآن", "واحدة", "واحده", "شويه", "سمحتي", "سمحتوا", "فضلكم", "فضلكي", "رجاء", "رجاءً", "حبيبي", "حبيبتي", "خليك", "خليكي", "خليكم", "خليكو", "خليكوا", "خليكن", "خلك", "خلكم", "خلج", "خليج", "ضل", "ضلي", "ضلوا", "ضلو", "ضلك", "ضلكم", "ظل", "ظلي", "ظلوا", "ابق", "ابقي", "ابقوا", "ابقى", "عيوني", "ماما", "بابا", "قلت", "لك", "لج", "لكم", "بنت", "يابنت"],
   "alone_stems_about": "A row or word marked \"alone\": true is a stop only when it is the whole utterance, with the robot's name, a polite or filler word or another stop (\"خلاص!\", \"خلاص بس\", \"يا ريشة مكانك\"), or after a 'stay' word (ضل مكانك). Fix round 4 (R4): these words mostly mean something else inside a sentence at home (بس 'but, only', خلاص 'done', يكفي 'is it enough', مكانك 'your place'); while the body moves, any utterance holds it anyway (R1).",
   "added_in_fix_round_4": [
     {"entry": "تريض (تريّض)", "why": "Gulf 'wait', everyday"},
@@ -254,6 +261,24 @@
     {"entry": "قلت لك / لج / لكم before a stop said alone (قلت لك خلاص، قلت لك بس)", "why": "'I told you: enough' is still nothing but a stop; found by verifier 4"},
     {"entry": "esta2na, ista2na, sta2na; intadhiri, intaziri, intathiri", "why": "استنى and انتظر typed in Latin letters; found by verifier 4"},
     {"entry": "stay right where you are, stay where you're at, don't (you) move, don't you dare move, don't even move, dont u move, don't you go anywhere, not another step, don't take another step, no further, enough already", "why": "everyday English 'do not move' forms; found by verifier 4"}
+  ],
+  "added_in_fix_round_5": [
+    {"entry": "don't budge, dont budge, do not budge", "why": "everyday English 'do not move'; found by verifier 5"},
+    {"entry": "that's far enough, thats far enough, that is far enough", "why": "everyday English 'stop there'; found by verifier 5"},
+    {"entry": "hang about (alone, with the name, or shouted)", "why": "everyday British 'wait'; inside a sentence it can mean 'loiter', so alone only; found by verifier 5"},
+    {"entry": "o2f (o2fi, o2fu ...)", "why": "اوقف typed in Latin letters with 2 for ق, as wa2fi already was; found by verifier 5"},
+    {"entry": "بنت، يابنت as a word a stop said alone may carry", "why": "'خلاص يا بنت خلاص' (enough, girl, enough) is nothing but a stop; found by verifier 5"}
+  ],
+  "changed_in_fix_round_5": [
+    {"entry": "a word joined to another by a hyphen (wait-list, stop-watch)", "why": "is one word, not two; 'wait-list' stopped the robot as 'wait' (verifier 5, W5.5)"}
+  ],
+  "not_added_in_fix_round_5": [
+    {"entry": "slow down, too far, watch it, mind the step, the stairs, look out, careful, danger, حاسبي، انتبهي، ديري بالك", "why": "warnings or 'slow down', not 'stop moving'; while the robot moves any utterance holds it (R1) and the model reads the warning (as W4.4)"},
+    {"entry": "sit, اقعدي", "why": "a request to sit, not to stop; the model sits the robot"},
+    {"entry": "بشويش، شوي شوي", "why": "'gently, slowly'; not a stop"},
+    {"entry": "لا لا، la2 la2, nope nope, ياخي لا, يا بنت لا", "why": "'no' answers questions at home every day; while moving R1 holds the body"},
+    {"entry": "w9fi", "why": "9 is usually ص in Latin-letter Arabic, so the reading is not certain; held by R1 while moving"},
+    {"entry": "words in other languages (Attends, Espera, Fermati, Стоп, 停 ...)", "why": "the list covers English and Arabic (and the few words the earlier lists had); R1 holds the body whatever the language"}
   ],
   "removed_in_fix_round_4": [
     {"entry": "تتوقف (after لا or ما)", "why": "'لا تتوقف' means 'do not stop', the opposite of a stop; plain 'تتوقف' is 'you stop' (a statement)"},

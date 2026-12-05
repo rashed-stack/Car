@@ -150,7 +150,8 @@ def load_persona(persona_dir: Path, skills_dirs: list[Path], *, trusted: list[Pa
 STATE_NOTE = ("Each user message starts with a [state] line from your sensors; it is not spoken by the person. "
               "\"held because someone spoke, was doing: X\" means the brain stilled the body and cancelled X when "
               "the person spoke; \"stopped by a stop word\" means it stopped and sat, and with \"the body will not "
-              "move this turn\" every movement tool is refused until they speak again.")
+              "move this turn\" every movement tool is refused until they speak again. \"in hands yes\" means a person "
+              "is holding you up.")
 
 
 def compose_system_prompt(persona: Persona, memory_excerpt: str = "", recap: list[str] | None = None) -> str:

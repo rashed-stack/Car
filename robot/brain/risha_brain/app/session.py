@@ -878,11 +878,19 @@ class RishaApp:
         await self._await_background(bg)
         return doing
 
-    def _take_early_hold(self) -> tuple:
-        early, self._early_hold = self._early_hold, None
-        if early and self.clock() - early[1] <= self.early_hold_s:
-            return early[0]
-        return ()
+    def _take_early_hold(self, source: str = "voice") -> tuple:
+        """What the hold at the start of speech interrupted. Fix round 5 (W5.2): only the spoken words it was
+        made for use it up; a typed or remote message in between sees it too (it arrived while the body was
+        held) but leaves it for the words still coming, so that they are judged "active" as well."""
+        early = self._early_hold
+        if not early:
+            return ()
+        if self.clock() - early[1] > self.early_hold_s:
+            self._early_hold = None
+            return ()
+        if source == "voice":
+            self._early_hold = None
+        return early[0]
 
     def is_local_stop(self, text: str) -> bool:
         """True when the utterance holds a stop word anywhere ("please stop", "stop please", "wait",
@@ -922,7 +930,7 @@ class RishaApp:
     async def hear(self, text: str, *, bearing_deg: float | None = None, source: str = "voice") -> TurnResult:
         # fix round 4 (R1): the hold comes first, before the words are read and before any model call
         doing = await self.hold_on_speech("utterance")
-        early = self._take_early_hold()
+        early = self._take_early_hold(source)
         doing = list(dict.fromkeys(list(early) + doing))
         text = text.strip()
         self.emit("heard", text=text, source=source)
