@@ -1,0 +1,66 @@
+step 1-2: shimmed ['stability.edge_stop_margin_mm.cliff_only_0.20_nominal', 'stability.edge_stop_margin_mm.depth_fault_at_0.35_worst', 'stability.tail_swing_simulated_mm.worst_at_90_deg_s_revision_A']
+text edit [this lane: stale revision A heights in the side-view sketch (300/286 -> 309/290)]: replaced 1 x "300 |                    /  crest (up)\n286 |             .-----'"
+text edit [P19 (F10 item 2)]: replaced 1 x 'It moves the camera blade with a cam'
+text edit [P19 (F10 item 2)]: replaced 1 x 'The shutter blade shows Saffron in the camera window when shut'
+text edit [docs SPEC_ISSUES 19]: replaced 1 x '2 mm rim with a 12 degree ramp'
+text edit [drawings SPEC_ISSUES B1]: replaced 1 x ' disc 24 mm across and a concentric ring from 20 to 44 mm radius, both raised 3 mm on a bo'
+text edit [drawings SPEC_ISSUES B5]: replaced 1 x "The fixed bill hides the camera's central view more than about 20 degrees below its axis, "
+text edit [docs SPEC_ISSUES 18; P19]: replaced 1 x 'the blade closes and the camera light dies'
+text edit [docs SPEC_ISSUES 18; P19]: replaced 1 x 'Crest lever kit: two slide switches, three LEDs, detent, shutter blade'
+text edit [docs SPEC_ISSUES 15; P19]: replaced 1 x 'A fall from a desk: 18.7 J from 0.75 m'
+text edit [docs SPEC_ISSUES 17]: replaced 1 x 'Brief 03 says to keep speaker and microphones in one rigid part and the judges rated head '
+text edit [cad SPEC_ISSUES B5]: replaced 1 x 'With the real duck fitted the legged robot is 2.66 kg, not 1.90 kg'
+text edit [docs SPEC_ISSUES 13]: replaced 1 x 'waddle and bank (deferred) |'
+text edit [cad SPEC_ISSUES B2; drawings B2; docs 23]: replaced 1 x '(crest flat: 446 / 392; the Wade envelope was not rebuilt in revision B)'
+text edit [this lane: MASTER missed revision B's fail-closed sentence (brain SPEC_ISSUES B23)]: replaced 1 x 'It applies house rules such as quiet hours. Manners, not safety.\n'
+text edit [this lane: MASTER missed revision B's AF13b sentence (persona A7)]: replaced 1 x 'house messenger, wind-down.\n'
+text edit [this lane: MASTER missed revision B's AF13 precedence in the film list (docs 2)]: replaced 1 x 'squatting the true one-leg load with its temperature trace.\n'
+text edit [P20 (F6)]: replaced 1 x 'Security updates for at least five years are reserved at USD 90 a unit (brief 05: USD 1-3 '
+text edit [cad SPEC_ISSUES B3; drawings SPEC_ISSUES B7]: replaced 1 x '| Swept circle when turning on the spot (about the axle midpoint) | 380 |\n'
+text edit [protocol SPEC_ISSUES B-2; firmware B-4]: replaced 1 x '| Step for emergency stops; ramp over 0.2 s for planned stops |'
+text edit [protocol SPEC_ISSUES B-5, B-6; firmware B-5; re-based by the merge lane (R-14)]: replaced 1 x 'Floor slope measured by the IMU (any direction) above 7 degrees for 0.5 s: stop, sit, refu'
+text edit [integration SI-B1; firmware B-15; re-based by the merge lane (R-5)]: replaced 1 x '(budget 1248 of 1500 ms) |'
+string sync parts[39].role: skipped, the new text is already there and contains the old
+string sync parts[40].role: skipped, the new text is already there and contains the old
+string sync sensors[3].note: skipped, the new text is already there and contains the old
+string sync sensors[5].note: replaced 1 x '18 mm behind and 28 mm outboard of the tail wheel contact'
+string sync audio.speaker.driver: replaced 1 x '40 mm, 4 ohm, 5 W full-range'
+string sync safety_limits.cliff.no_reading: skipped, the new text is already there and contains the old
+string sync safety_limits.slope.rule: skipped, the new text is already there and contains the old
+string sync bom_prototype[5].item: replaced 1 x 'Speaker 40 mm 4 ohm 5 W and analog class-D amplifier'
+string sync bom_production_estimate.lines[3].line: replaced 1 x 'Speaker, 40 mm, and chamber gasket'
+string sync bom_production_estimate.lines[6].line: replaced 1 x 'Depth sensor and four cliff sensors'
+string sync keel_interface.mechanical.core_plate: replaced 1 x '6061 aluminium, 96 x 64 x 4 mm, four tapped M4 holes'
+string sync keel_interface.mechanical.undercarriage_plate: replaced 1 x '6061 aluminium, 96 x 64 x 3 mm, four 4.5 mm clearance holes'
+string sync judges_findings_resolved[3].fix: replaced 1 x 'Fixed bill; 40 mm driver in a 60 cc sealed chamber; speech shown by light'
+string sync electronics.buses[5].devices: replaced 1 x 'Identity memory, four cliff sensors behind a multiplexer, GPIO expander'
+string sync mobility.day_one[2]: skipped, the new text is already there and contains the old
+string sync risks[5].fallback: replaced 1 x 'Default stays 0.20 m/s; refuse to travel where no floor is seen; the hull bottoms out with'
+string sync decision_log[5].chosen: replaced 1 x 'Microphones and speaker together in the head; fixed bill; 40 mm driver in 60 cc'
+string sync decision_log[7].chosen: replaced 1 x 'Cliff sensors outboard and 40 mm ahead of the wheels, two more beside the tail wheel, yaw '
+string sync audit.still_open[4]: skipped, the new text is already there and contains the old
+revision B block frozen to the official text; revision C block inserted
+merge edit [header]: replaced 1 x 'Version 1.2, revision B, 2026-12-04 (revision A was 1.1, 2026-12-01). This is the single s'
+merge edit [D-1 width]: replaced 1 x '| Size, sitting (reference pose) | 309 mm tall with the crest up (290 mm crest flat), 176 '
+merge edit [A5 at a glance cost]: replaced 1 x '| Prototype parts | USD 1,360.84 with spares and set-up tools; budget USD 1,565 for the fi'
+merge edit [A5 parts table from spec.json]: replaced 1 x '| Item | Qty | Unit USD | Line USD | Verified | Basis |\n|---|---|---|---|---|---|\n| **Brai'
+merge edit [A5 first-unit budget]: replaced 1 x 'budget **about USD 1,565** for the first robot'
+merge edit [A5 noise test speed]: replaced 1 x '(at most 35 dB(A) at 1 m gliding at 0.20 m/s)'
+merge edit [A5 floor confirmation]: replaced 1 x 'Losing floor confirmation above 0.20 m/s is not a stop: the speed comes down to 0.20 m/s a'
+merge edit [D-2 rpm]: replaced 1 x '- Speed for the 0.25 m/s top speed: 47.75 rpm'
+merge edit [D-2 noise gate]: replaced 1 x 'at most 35 dBA at 1 m at 0.2 m/s;'
+merge edit [derived pad share]: replaced 1 x 'Sitting, the belly is 6 mm off the surface and the pads carry 76% of the weight'
+merge edit [D-7 brake]: replaced 1 x '- Braking: raised slowly, the robot would pitch at 5.98 m/s2 (closed form; 5.63 simulated)'
+merge edit [D-3 slopes]: replaced 1 x '- Slopes (factor of 2 at floor friction 0.5 and above; 12 degrees at friction 0.4 and 9.25'
+merge edit [derived energy]: replaced 1 x '- Kinetic energy: 0.05 J at 0.20 m/s, 0.079 J at the 0.25 m/s top speed (0.154 J at revisi'
+merge edit [D-2 stops]: replaced 1 x '- Stopping distance with the worst-case 45 ms from edge to brake (revision A used 20 ms): '
+merge edit [D-1, D-2 edge paragraph]: replaced 1 x '- Bow cliff sensors look 40 mm ahead of the wheel contact and 12 mm outboard of it, so for'
+merge edit [D-5 spin]: replaced 1 x '- Stern cliff sensors sit 18 mm (seated; 15.2 standing, 13.1 tall: stability.sensor_lead_m'
+merge edit [D-8 knock]: replaced 1 x 'The knock has two limits, held force (at most 8 N, simulated 6.4) and impact (at most 12 N'
+merge edit [P1 keel]: replaced 1 x '- Bolt pattern: 80 x 50 mm, at (x, y) = (40, 25), (40, -25), (-40, 25), (-40, -25). Screws'
+merge edit [D-2..D-7 Glide]: replaced 1 x "0.20 m/s by default; 0.25 m/s while the spine's own depth sensor confirms 300 mm of flat f"
+merge edit [D-8 knock pose]: replaced 1 x 'N1 leans forward until the bill tip is 10 mm above the surface, then finds it at 10 deg/s'
+merge edit [R-3 day one]: replaced 1 x '| Glide at 0.20 m/s, and 0.25 m/s where the depth sensor confirms 300 mm of floor; reverse'
+merge edit [D-8 knock tool]: replaced 1 x '(final 10 mm at 10 deg/s on N1, silicone-capped tip)'
+merge edit [D-3, D-4, D-6, D-7 safety rows]: replaced 1 x '| Wheel speed, acceleration, yaw | 0.15 m/s (0.18 m/s with 300 mm of floor confirmed by th'
+merge edit [derived fall energy]: replaced 1 x '| 6 | A fall from a desk: 18.4 J from 0.75 m |'

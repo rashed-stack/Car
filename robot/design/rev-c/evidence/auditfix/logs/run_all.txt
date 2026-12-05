@@ -1,0 +1,711 @@
+wrote <scratchpad>/revc/audit-fix/robot/sim/models/risha_glide.xml  (22614 bytes; glide, mass mode design)
+  undercarriage                glide
+  mass_mode                    design
+  nbody                        13
+  njnt                         12
+  nu                           10
+  nq                           21
+  nv                           19
+  total_mass_g                 2522.0
+  expected_mass_g              2522
+  com_reference_pose_mm        [13.54, -0.05, 79.8]
+  com_spec_sitting_mm          [13.5, -0.1, 79.8]
+  com_error_mm                 [0.04, 0.05, -0.0]
+  com_standing_mm              [6.29, -0.05, 88.8]
+  com_spec_standing_mm         [6.3, -0.1, 88.8]
+  settle_max_penetration_mm    0.024
+  settle_root_shift_mm         [0.0, 0.0, -0.008]
+  settle_speed_m_s             0.0
+  contacts_at_rest             ['pad_left', 'pad_right', 'tail_roller', 'tyre_left', 'tyre_right']
+wrote <scratchpad>/revc/audit-fix/robot/sim/models/risha_glide_rollup.xml  (22540 bytes; glide, mass mode rollup)
+  undercarriage                glide
+  mass_mode                    rollup
+  nbody                        13
+  njnt                         12
+  nu                           10
+  nq                           21
+  nv                           19
+  total_mass_g                 2379.0
+  expected_mass_g              2379
+  com_reference_pose_mm        [13.54, -0.05, 79.8]
+  com_spec_sitting_mm          [13.5, -0.1, 79.8]
+  com_error_mm                 [0.04, 0.05, -0.0]
+  com_standing_mm              [6.29, -0.05, 88.8]
+  com_spec_standing_mm         [6.3, -0.1, 88.8]
+  settle_max_penetration_mm    0.024
+  settle_root_shift_mm         [0.0, 0.0, -0.008]
+  settle_speed_m_s             0.0
+  contacts_at_rest             ['pad_left', 'pad_right', 'tail_roller', 'tyre_left', 'tyre_right']
+wrote <scratchpad>/revc/audit-fix/robot/sim/models/risha_wade.xml  (19510 bytes; wade, mass mode design)
+  undercarriage                wade
+  mass_mode                    design
+  nbody                        18
+  njnt                         17
+  nu                           16
+  nq                           23
+  nv                           22
+  total_mass_g                 2639.9999
+  expected_mass_g              2640
+  com_reference_pose_mm        [1.57, 0.01, 200.29]
+  com_spec_height_mm           201.0
+  settle_max_penetration_mm    0.018
+  settle_root_shift_mm         [0.695, -0.0, -0.252]
+  settle_speed_m_s             5e-06
+  contacts_at_rest             ['sole_left', 'sole_right']
+wrote <scratchpad>/revc/audit-fix/robot/sim/models/risha_wade_leg_rig.xml  (6600 bytes; wade leg rig, mass mode design)
+  undercarriage                wade
+  mass_mode                    design
+  nbody                        4
+  njnt                         4
+  nu                           3
+  nq                           4
+  nv                           4
+  total_mass_g                 2660.5401
+  expected_mass_g              2660.5400981996727
+  com_reference_pose_mm        [1.64, 38.0, 186.18]
+  settle_max_penetration_mm    0.008
+  settle_root_shift_mm         [-0.371]
+  settle_speed_m_s             2.9e-05
+  contacts_at_rest             ['sole_left']
+== sit_stand (3.0 s wall)
+   Stand pitch (deg)                                                      spec 7.01       sim 6.88       -2% agrees
+   Tall pitch (deg)                                                       spec 12.8       sim 12.7       -1% agrees
+   Hip static torque standing (N-m)                                       spec 0.261      sim 0.234      -10% agrees
+   Wheel contact load standing, per wheel (N)                             spec 8.12       sim 8.22       +1% agrees
+   Hip peak output torque, sit-stand-tall-sit at the 60 deg/s hip cap, ha spec 0.87       sim 0.87       -0% agrees
+   Hip peak command at the 60 deg/s cap, hard-cap mass, vs the 60% cap at spec 1.41       sim 1.26       -11% agrees
+   Reflex sit from tall at 45 deg/s (s)                                   spec 0.958      sim 0.963      +1% agrees
+   Brain lost: brake from the floor-confirmed cap + simulated reflex sit  spec 1.5e+03    sim 1.25e+03   -16% agrees
+   Tall pose reached (hip deg)                                            spec 33         sim 32.6       -1% agrees
+   Rise at collar, stand (mm)                                             spec 16.1       sim 15.9       -1% agrees
+   Rise at collar, tall (mm)                                              spec 28.3       sim 28.1       -1% agrees
+   Sit to stand time (s)                                                  spec None       sim 0.436       not comparable
+== glide20 (1.0 s wall)
+   Wheel torque, hard-floor acceleration at 0.6 m/s2 (N-m per wheel)      spec 0.04       sim 0.0384     -4% agrees
+   Glide 0.20 m/s: speed tracking error (m/s)                             spec None       sim -0.00375    not comparable
+== glide25 (1.1 s wall)
+   Wheel torque, hard-floor acceleration at 0.6 m/s2 (N-m per wheel)      spec 0.04       sim 0.0402     +0% agrees
+   Glide 0.18 m/s: speed tracking error (m/s)                             spec None       sim -0.00382    not comparable
+   Wheel speed needed at the 0.18 m/s top speed (rpm)                     spec 47.8       sim 47.7       -0% agrees
+== turn (1.4 s wall)
+   Tail swing speed at the 50 deg/s yaw cap (m/s)                         spec 0.14       sim 0.143      +3% agrees
+   Turn on the spot 360 deg: final heading error (deg)                    spec None       sim 0.0917      not comparable
+== brake (33.0 s wall)
+   Stop distance from 0.20 m/s incl. 45 ms edge-to-brake (mm)             spec 19         sim 19.2       +1% agrees
+   Stop distance from 0.35 m/s incl. 45 ms edge-to-brake (mm)             spec 46.4       sim 47.6       +3% agrees
+   Pitch-over (tail lift) deceleration, standing, quasi-static (m/s2)     spec 5.93       sim 5.59       -6% agrees
+   Pitch-over (tail lift) deceleration, standing, applied as a step (m/s2 spec 4.95       sim 5          +1% agrees
+   Brake margin = pitch-over / 2.0 m/s2 (step), design mass, stand        spec 2.48       sim 2.5        +1% agrees
+   Brake margin (step), worst of design and hard-cap mass, travelling pos spec 2          sim 2.5        +25% agrees
+   Brake margin (step) facing down the 5 deg rated slope, worst of standi spec 2          sim 2.36       +18% agrees
+   Brake margin (step) facing down the 7 deg stop-and-sit slope, worst of spec 2          sim 2.22       +11% agrees
+   Planned stop from 0.25 m/s with the brake rate ramped over 0.2 s (mm)  spec None       sim 42.9        not comparable
+   Hardest stop the motors can make from 0.35 m/s, spec 0.25 N-m placehol spec None       sim 4.66        not comparable
+   Braking at 2.0 m/s2 from 0.35: tail load kept (fraction of static)     spec None       sim 0.448       not comparable
+== thresholds (24.4 s wall)
+   Square edge 4 mm at 0.15 and 0.18 m/s                                  spec rated      sim climbs (spec motor)  agrees
+   Square edge 6 mm at 0.15 and 0.18 m/s                                  spec rated      sim climbs (spec motor)  agrees
+   Square edge 8 mm at 0.15 and 0.18 m/s                                  spec not rated  sim climbs (spec motor)  agrees (exceeds rating)
+   Rounded edge 8 mm at 0.15 and 0.18 m/s                                 spec rated      sim climbs (spec motor)  agrees
+   Highest square edge climbed at a 0.05 m/s creep, spec motor (mm)       spec None       sim 6           not comparable
+   Drive torque per wheel for a 4 mm square edge (N-m)                    spec 0.134      sim 0.143      +6% agrees
+   Drive torque per wheel for a 6 mm square edge (N-m)                    spec 0.162      sim 0.181      +12% agrees
+   Drive torque per wheel for a 8 mm square edge (N-m)                    spec 0.184      sim 0.237      +29% disagrees
+== tilt (21.0 s wall)
+   Slope: first failure (slip, yaw or lift) on the tilt table, any pose a spec 7          sim 14.2       +103% agrees
+   Side tip angle, sit, static, from the simulated centre of mass and con spec 21.7       sim 30.4       +40% disagrees
+   Side tilt, sit, contact centres: first failure on the tilt table (deg) spec 21.7       sim 24.9       +15% agrees
+   Side tip angle, sit, full tyre and pad width (deg)                     spec None       sim 29.7        not comparable
+   Rear (nose-up) tip angle, sit (deg)                                    spec None       sim 32.7        not comparable
+   Side tip angle, stand, static, from the simulated centre of mass and c spec 24.7       sim 26.9       +9% agrees
+   Side tilt, stand, contact centres: first failure on the tilt table (de spec 24.7       sim 22         -11% agrees
+   Side tip angle, stand, full tyre and pad width (deg)                   spec None       sim 25.3        not comparable
+   Rear (nose-up) tip angle, stand (deg)                                  spec None       sim 30.1        not comparable
+   Side tip angle, tall, static, from the simulated centre of mass and co spec 22         sim 24.5       +12% agrees
+   Side tilt, tall, contact centres: first failure on the tilt table (deg spec 22         sim 20.3       -8% agrees
+   Side tip angle, tall, full tyre and pad width (deg)                    spec None       sim 23.5        not comparable
+   Rear (nose-up) tip angle, tall (deg)                                   spec None       sim 27.8        not comparable
+cliff worst stand 0.15 m/s  0 deg fwd: closest 29.8 mm, at rest 31.9 mm
+cliff worst tall  0.15 m/s  0 deg fwd: closest 40.8 mm, at rest 42.9 mm
+cliff worst stand 0.15 m/s 45 deg fwd: closest 29.6 mm, at rest 31.1 mm
+cliff worst stand 0.15 m/s 70 deg fwd: closest 26.0 mm, at rest 26.8 mm
+cliff worst tall  0.15 m/s 45 deg fwd: closest 37.3 mm, at rest 38.8 mm
+cliff worst tall  0.15 m/s 70 deg fwd: closest 29.6 mm, at rest 30.3 mm
+cliff worst stand 0.05 m/s  0 deg rev: closest 9.3 mm, at rest 10.1 mm
+cliff worst stand 0.05 m/s 30 deg rev: closest 22.2 mm, at rest 22.9 mm
+cliff worst tall  0.05 m/s  0 deg rev: closest 5.2 mm, at rest 6.0 mm
+cliff worst tall  0.05 m/s 30 deg rev: closest 18.6 mm, at rest 19.3 mm
+== cliff (126.5 s wall)
+   Edge stop at the revision B speed rules, the spec's basis cases in eve spec stops on the desk sim stops on the desk in all 17 cases  agrees
+   Wheel axle to desk edge, square-on stop from 0.20 m/s, cliff sensors o spec None       sim 24.4        not comparable
+   Wheel axle to desk edge, square-on stop from 0.35 m/s, cliff sensors o spec 2.4        sim -5.42      -326% disagrees
+   Edge margin, worst case forward at the cliff-only cap (stand and tall; spec 15         sim 26         +74% agrees
+   Refused by the spec's motion rules (information only): Edge margin, wo spec 10         sim 9.32       -7% disagrees
+   Refused by the spec's motion rules (information only): Edge margin, wo spec 10         sim 5.25       -48% disagrees
+   Edge margin, worst case at the floor-confirmed cap with the depth-sens spec 15         sim 29.9       +100% agrees
+   Edge margin at the floor-confirmed cap (0.18 m/s) if the depth sensor  spec 10         sim 26.1       +161% agrees
+edge sweep forward     stand: worst 24.2 mm at 88.75 deg (rule 15; cliff_side_left); 60 ms: 24.2 mm at 88.75 deg; under the rule at []  [279 s]
+edge sweep forward     tall : worst 24.4 mm at 88.75 deg (rule 15; cliff_side_left); 60 ms: 24.4 mm at 88.75 deg; under the rule at []  [553 s]
+edge sweep depth_fault stand: worst 23.8 mm at 60.00 deg (rule 10; cliff_bow_left/cliff_side_left); 60 ms: 22.5 mm at 60.00 deg; under the rule at []  [823 s]
+edge sweep depth_fault tall : worst 24.4 mm at 88.75 deg (rule 10; cliff_side_left); 60 ms: 24.3 mm at 88.75 deg; under the rule at []  [1092 s]
+edge sweep reverse     stand: worst 9.3 mm at 0.00 deg (rule 10; cliff_stern_left); 60 ms: 8.6 mm at 0.00 deg; under the rule at [0.0]  [1490 s]
+edge sweep reverse     tall : worst 5.3 mm at 0.00 deg (rule 10; cliff_stern_left); 60 ms: 4.5 mm at 0.00 deg; under the rule at [0.0, 2.5, 5.0, 7.5, 71.25]  [1897 s]
+== edge_sweep (1897.3 s wall)
+   Edge margin, every approach angle, stand pose, forward at the 0.15 m/s spec 15         sim 24.2       +61% agrees
+   Edge margin, every approach angle, stand pose, forward at the 0.15 m/s spec 15         sim 24.2       +61% agrees
+   Refused by the spec's motion rules (information only): Edge margin, ev spec 15         sim 24.4       +63% agrees
+   Edge margin, every approach angle, tall pose, forward at the 0.15 m/s  spec 15         sim 24.4       +63% agrees
+   Edge margin, every approach angle, stand pose, forward at 0.18 m/s wit spec 10         sim 23.8       +138% agrees
+   Edge margin, every approach angle, stand pose, forward at 0.18 m/s wit spec 10         sim 22.5       +125% agrees
+   Refused by the spec's motion rules (information only): Edge margin, ev spec 10         sim 24.4       +144% agrees
+   Edge margin, every approach angle, tall pose, forward at 0.18 m/s with spec 10         sim 24.3       +143% agrees
+   Refused by the spec's motion rules (information only): Edge margin, ev spec 10         sim 9.3        -7% disagrees
+   Edge margin, every approach angle, stand pose, reversing at the 0.05 m spec 10         sim 8.6        -14% agrees
+   Refused by the spec's motion rules (information only): Edge margin, ev spec 10         sim 5.3        -47% disagrees
+   Edge margin, every approach angle, tall pose, reversing at the 0.05 m/ spec 10         sim 4.5        -55% disagrees
+edge turn: spin stand at 50 deg/s: worst 19.3 mm at approach 77.5 deg (16 approach angles valid)  [101 s]
+edge turn: spin tall at 50 deg/s: worst 16.3 mm at approach 77.5 deg (16 approach angles valid)  [206 s]
+edge turn: arc forward stand turning left : worst 24.0 mm at heading 22.5 deg (rule 15)  [260 s]
+edge turn: arc forward stand turning right: worst 23.0 mm at heading 45.0 deg (rule 15)  [376 s]
+edge turn: arc forward tall  turning left : worst 31.0 mm at heading 90.0 deg (rule 15)  [429 s]
+edge turn: arc forward tall  turning right: worst 27.8 mm at heading 52.5 deg (rule 15)  [538 s]
+edge turn: arc reverse stand turning left : worst 8.8 mm at heading 15.0 deg (rule 10)  [582 s]
+edge turn: arc reverse stand turning right: worst 9.5 mm at heading 82.5 deg (rule 10)  [786 s]
+edge turn: arc reverse tall  turning left : worst 4.8 mm at heading 15.0 deg (rule 10)  [834 s]
+edge turn: arc reverse tall  turning right: worst 7.2 mm at heading 82.5 deg (rule 10)  [1020 s]
+== edge_turn (1019.8 s wall)
+   Turn on the spot at the 50 deg/s yaw cap, stand pose, every approach a spec 10         sim 19.3       +93% agrees
+   Refused by the spec's motion rules (information only): Turn on the spo spec 10         sim 16.3       +63% agrees
+   Arc at the speed cap and the 50 deg/s yaw cap, forward, stand pose, ev spec 15         sim 23         +53% agrees
+   Refused by the spec's motion rules (information only): Arc at the spee spec 15         sim 27.8       +85% agrees
+   Refused by the spec's motion rules (information only): Arc at the spee spec 10         sim 8.8        -12% disagrees
+   Refused by the spec's motion rules (information only): Arc at the spee spec 10         sim 4.8        -52% disagrees
+edge cone forward_stand_square       {'0': 30.2, '7.5': 23.8, '12.5': 19.3}
+edge cone forward_stand_70deg        {'0': 26.0, '7.5': 21.5, '12.5': 18.4}
+edge cone depth_fault_stand_square   {'0': 26.3, '7.5': 19.7, '12.5': 15.5}
+edge cone forward_stand_85deg        {'0': 24.8, '7.5': 20.3, '12.5': 17.3}
+edge cone reverse_stand_square       {'0': 9.3, '7.5': 8.8, '12.5': 6.8}
+edge cone reverse_tall_square        {'0': 5.3, '7.5': 5.3, '12.5': 5.0}
+edge cone reverse_stand_77.5deg      {'0': 16.9, '7.5': 13.0, '12.5': 10.0}
+== edge_cone (46.5 s wall)
+   Edge margins with a 7.5 deg half-angle sensor cone, cases the spec's m spec 0          sim -4.7        disagrees
+   Edge margins with a 7.5 deg half-angle sensor cone (15 deg full angle; spec 0          sim 5.3         agrees
+   Edge margins with a 12.5 deg half-angle sensor cone, cases the spec's  spec 0          sim -5          disagrees
+   Edge margins with a 12.5 deg half-angle sensor cone (25 deg full angle spec 0          sim 2.3         agrees
+edge slope forward_stand      mu 0.3 {'0': 30.2, '3': 29.6, '5': 28.8, '7': 26.4, '9': 23.4}; 7 deg at mu 0.5/1.0: 29.9
+edge slope depth_fault_stand  mu 0.3 {'0': 26.3, '3': 25.4, '5': 23.2, '7': 21.1, '9': 16.0}; 7 deg at mu 0.5/1.0: 26.0
+edge slope forward_tall       mu 0.3 {'0': 41.1, '3': 40.5, '5': 39.8, '7': 37.5, '9': 34.5}; 7 deg at mu 0.5/1.0: 40.8
+edge slope depth_fault_tall   mu 0.3 {'0': 37.2, '3': 36.3, '5': 34.3, '7': 32.1, '9': 26.4}; 7 deg at mu 0.5/1.0: 36.9
+edge slope reverse_stand      mu 0.3 {'0': 9.3, '3': 9.2, '5': 8.9, '7': 8.1, '9': 3.7}; 7 deg at mu 0.5/1.0: 9.3
+edge slope reverse_tall       mu 0.3 {'0': 5.3, '3': 5.1, '5': 4.8, '7': 3.8, '9': -999.0}; 7 deg at mu 0.5/1.0: 5.2
+== edge_slope (36.3 s wall)
+   Edge margins at floor friction 0.3 sloping down towards the edge at th spec 0          sim -5.2        disagrees
+   Edge margins at floor friction 0.3 on a desk sloping down towards the  spec 0          sim 13.2        agrees
+   Edge margins at floor friction 0.3 sloping down towards the edge at th spec 0          sim -6.2        disagrees
+   Edge margins at floor friction 0.3 on a desk sloping down towards the  spec 0          sim 11.1        agrees
+spin at edge 50 deg/s: 32 runs, worst 20.8 mm closest (theta 60, edge 115 mm from the turn centre, cap, mu 0.5), fell False
+spin at edge 90 deg/s: 32 runs, worst 9.4 mm closest (theta 30, edge 115 mm from the turn centre, cap, mu 0.5), fell False
+== spin_edge (16.9 s wall)
+   Turn on the spot at the 50 deg/s yaw cap over a desk edge, the spec's  spec 10         sim 20.8       +108% agrees
+   Same, at rest, against the spec's simulated figure (mm)                spec 14.8       sim 21          not comparable
+low friction edge forward_stand_square       worst 29.8 mm (fell False)
+low friction edge forward_tall_square        worst 40.8 mm (fell False)
+low friction edge forward_stand_70deg        worst 26.0 mm (fell False)
+low friction edge depth_fault_stand_square   worst 26.1 mm (fell False)
+low friction edge reverse_stand_square       worst 9.3 mm (fell False)
+low friction edge reverse_stand_30deg        worst 22.2 mm (fell False)
+low friction edge reverse_tall_square        worst 5.2 mm (fell False)
+low friction edge reverse_tall_30deg         worst 18.6 mm (fell False)
+low friction spin at edge 50 deg/s: 32 runs, worst 20.6 mm closest (fell False)
+== lowmu_cliff (51.5 s wall)
+   Edge stop at floor friction 0.3 and 0.4, revision B speed caps: does t spec stops on the desk sim stops on the desk in every case  agrees
+   Edge margin at floor friction 0.3-0.4, worst forward at the cliff-only spec 15         sim 26         +73% agrees
+   Refused by the spec's motion rules (information only): Edge margin at  spec 10         sim 5.2        -48% disagrees
+   Edge margin at floor friction 0.3-0.4, depth sensor wrongly confirming spec 10         sim 26.1       +161% agrees
+   Turn on the spot at the 50 deg/s yaw cap over a desk edge at floor fri spec 10         sim 20.6       +106% agrees
+slope held: mu 0.3 sit   side  holds 10.00, fails 10.25 (yaw slip)
+slope held: mu 0.3 sit   front holds 14.75, fails 15.0 (yaw slip)
+WARNING: Nan, Inf or huge value in QACC at DOF 16. The simulation is unstable. Time = 14.4110.
+
+slope held: mu 0.3 sit   rear  holds 10.75, fails 11.0 (slide)
+slope held: mu 0.3 stand side  holds 9.00, fails 9.25 (yaw slip)
+slope held: mu 0.3 stand front holds 13.75, fails 14.0 (yaw slip)
+slope held: mu 0.3 stand rear  holds 9.75, fails 10.0 (slide)
+WARNING: Nan, Inf or huge value in QACC at DOF 16. The simulation is unstable. Time = 16.1110.
+
+slope held: mu 0.3 tall  side  holds 8.75, fails 9.0 (yaw slip)
+slope held: mu 0.3 tall  front holds 13.75, fails 14.0 (yaw slip)
+slope held: mu 0.3 tall  rear  holds 9.50, fails 9.75 (slide)
+slope held: mu 0.4 sit   side  holds 12.75, fails 13.0 (yaw slip)
+WARNING: Nan, Inf or huge value in QACC at DOF 18. The simulation is unstable. Time = 9.7090.
+
+slope held: mu 0.4 stand side  holds 11.75, fails 12.0 (yaw slip)
+slope held: mu 0.4 tall  side  holds 11.25, fails 11.5 (yaw slip)
+slope held: mu 0.5 sit   side  holds 14.75, fails 15.0 (yaw slip)
+slope held: mu 0.5 stand side  holds 13.75, fails 14.0 (yaw slip)
+slope held: mu 0.5 tall  side  holds 13.00, fails 13.25 (yaw slip)
+== lowmu_tilt (204.8 s wall)
+   Slope: first failure on a held slope at floor friction 0.3, poses the  spec 9.25       sim 9.25       +0% agrees
+   Slope: first failure on a held slope at floor friction 0.4, poses the  spec 12         sim 12         +0% agrees
+   Slope: first failure on a held slope at floor friction 0.5, poses the  spec 14         sim 14         +0% agrees
+   Refused by the spec's motion rules (information only): Slope: first fa spec 9.25       sim 9          -3% disagrees
+   Refused by the spec's motion rules (information only): Slope: first fa spec 12         sim 11.5       -4% disagrees
+   Refused by the spec's motion rules (information only): Slope: first fa spec 14         sim 13.2       -5% disagrees
+   Slope: a refused pose (tall), held only while the robot lowers out of  spec 7          sim 8.75       +25% agrees
+   Slope: first failure at floor friction 0.5 over the 7 deg rule ('a fac spec 2          sim 2          +0% agrees
+   Slope rule below the first failure at the lowest friction tried (0.3)  spec 7          sim 9.25       +32% agrees
+== neck (1.2 s wall)
+   Fast nod while gliding: body pitch disturbance (deg)                   spec None       sim 0.0812      not comparable
+knock -10                    surface +-10.0 mm: move 0.0 N, approach/press 0.0 N, held 0.00 N
+knock 0                      surface + 0.0 mm: move 0.0 N, approach/press 6.7 N, held 6.71 N
+knock 2.5                    surface + 2.5 mm: move 0.0 N, approach/press 7.8 N, held 7.80 N
+knock 5                      surface + 5.0 mm: move 0.0 N, approach/press 7.8 N, held 7.77 N
+knock 8                      surface + 8.0 mm: move 0.0 N, approach/press 7.8 N, held 7.74 N
+knock 10                     surface +10.0 mm: move 0.0 N, approach/press 7.7 N, held 7.70 N
+knock 12                     surface +12.0 mm: move 0.0 N, approach/press 7.7 N, held 7.68 N
+knock 10_half_speed_move     surface +10.0 mm: move 0.0 N, approach/press 7.7 N, held 7.71 N
+knock proposed_-10           surface +-10.0 mm: move 0.0 N, approach/press 0.0 N, held 0.00 N
+knock proposed_-10_cap_0.40  surface +-10.0 mm: move 0.0 N, approach/press 0.0 N, held 0.00 N
+knock proposed_0             surface + 0.0 mm: move 0.0 N, approach/press 6.7 N, held 6.71 N
+knock proposed_0_cap_0.40    surface + 0.0 mm: move 0.0 N, approach/press 6.7 N, held 6.71 N
+knock proposed_2.5           surface + 2.5 mm: move 0.0 N, approach/press 7.8 N, held 7.80 N
+knock proposed_2.5_cap_0.40  surface + 2.5 mm: move 0.0 N, approach/press 7.8 N, held 7.80 N
+knock proposed_5             surface + 5.0 mm: move 0.0 N, approach/press 7.8 N, held 7.77 N
+knock proposed_5_cap_0.40    surface + 5.0 mm: move 0.0 N, approach/press 7.8 N, held 7.77 N
+knock proposed_10            surface +10.0 mm: move 0.0 N, approach/press 7.7 N, held 7.70 N
+knock proposed_10_cap_0.40   surface +10.0 mm: move 0.0 N, approach/press 7.7 N, held 7.70 N
+knock proposed_12            surface +12.0 mm: move 0.0 N, approach/press 7.7 N, held 7.68 N
+knock proposed_12_cap_0.40   surface +12.0 mm: move 0.0 N, approach/press 7.7 N, held 7.68 N
+== knock (15.8 s wall)
+   Knock, revision A method (N1 at 150 deg/s, 0.48 N-m cap, model contact spec 8          sim 32         +300% disagrees
+   Knock (rev C profile): held force at the bill tip (N)                  spec 8          sim 6.71       -16% agrees
+   Knock (rev C profile): impact peak at the final-approach speed, soft c spec 12         sim 6.73       -44% agrees
+   Knock (rev C profile): impact peak, worst of tip 3x stiffer and light  spec 12         sim 8.14       -32% agrees
+   Knock (rev C profile): bill tip speed at contact (m/s)                 spec 0.025      sim 0.023      -8% agrees
+   Knock without the soft cap (TPU 95A tip, rev B approach) (N)           spec None       sim 19.5        not comparable
+   Knock fault case: final approach at the 150 deg/s N1 cap, soft cap (N) spec None       sim 19.9        not comparable
+   Knock (rev C profile as written): impact peak in any phase with the su spec 12         sim 7.8        -35% agrees
+   Knock (rev C profile as written): held force with the surface 10 mm lo spec 8          sim 7.8        -3% agrees
+   Knock (rev C profile as written): impact peak with the surface 12 mm h spec 12         sim 7.71       -36% agrees
+   Knock, proposed profile (slow approach from 25 mm, N1 capped at 0.40 N spec None       sim 7.8         not comparable
+   Knock sensitivity: revision C profile but N1 capped only for the press spec None       sim 13          not comparable
+== static (0.3 s wall)
+   N1 worst static torque (N-m)                                           spec 0.488      sim 0.504      +3% agrees
+   N2 worst static torque (N-m)                                           spec 0.224      sim 0.238      +6% agrees
+   N1 torque at the neutral S-pose (N-m)                                  spec 0.03       sim 0.0321     +7% agrees
+   N1 torque, 20 deg lean (N-m)                                           spec 0.167      sim 0.142      -15% agrees
+   H2 worst static torque (N-m) vs spec at a 15 mm offset                 spec 0.039      sim 0.0252     -35% agrees
+   N1 margin after the 50% cap at 12 V                                    spec 3.01       sim 2.92       -3% agrees
+== ready (0.2 s wall)
+   Wade ready stance holds, every joint inside its 80% cap (largest fract spec None     sim 0.0958    not comparable
+   Wade knee torque in the ready stance, per knee, double support (N-m)   spec 0.424    sim 0.376    -11% agrees
+== squat (0.8 s wall)
+   Wade double-leg squat to 91 deg: knee torque per knee (N-m)            spec 0.6      sim 0.54     -10% agrees
+== rig (0.6 s wall)
+   Single-leg rig: knee static torque at 90 deg (N-m)                     spec 1.2      sim 0.873    -27% disagrees
+   Single-leg rig: knee capped peak / static at 90 deg (pass if >= 2.5)   spec 2.5      sim 4.49     +80% agrees
+   Single-leg rig: ankle peak torque in the 0.5 Hz squat (N-m)            spec 1.46     sim 1.12     -23% agrees
+   Single-leg rig: knee peak command in the 0.5 Hz squat (N-m)            spec 1.2      sim 1.96     +64% disagrees
+== tilt (2.2 s wall)
+   Wade rear tip angle, double support (deg)                              spec 10.7     sim 10.8     +1% agrees
+   Wade front tip angle, double support (deg)                             spec 15       sim 15.4     +3% agrees
+   Wade side tip angle, double support (deg)                              spec 18.1     sim 18.8     +4% agrees
+{
+ "zero_action_no_randomisation": {
+  "stood_s": 5.0,
+  "terminated": false,
+  "final_tilt_deg": 0.45
+ },
+ "policy_steps": 1500,
+ "wall_s": 3.21,
+ "policy_steps_per_s": 467.8,
+ "sim_seconds_per_wall_second": 9.36,
+ "obs_dim": 46,
+ "act_dim": 10,
+ "substeps": 20,
+ "episodes_ended": 33,
+ "mean_episode_len_steps": 44.39393939393939,
+ "mean_reward_terms": {
+  "track_lin": 0.1092,
+  "track_yaw": 0.0642,
+  "imitation": 0.2334,
+  "torque": -0.0443,
+  "action_rate": -0.3274,
+  "alive": 0.2
+ },
+ "note": "Random actions on one CPU core: episodes end quickly because the robot falls.  No policy has been trained."
+}
+straight forward                    stand  worst 16.2 mm at 51.25 deg (rule 15) below at [] [699 s]
+straight depth_fault                stand  worst 12.8 mm at 0.00 deg (rule 10) below at [] [1365 s]
+straight depth_rule                 stand  worst 16.2 mm at 52.50 deg (rule 15) below at [] [1610 s]
+straight info_reverse_unrestricted  stand  worst 6.1 mm at 0.00 deg (rule 10) below at [0.0, 5.0, 75.0, 77.5] [1719 s]
+straight info_forward_tall          tall  worst 12.7 mm at 88.75 deg (rule 15) below at [85.0, 88.75] [1795 s]
+== straight done in 1796 s
+retrace heading   0.00: {'45ms_cone': (21.1, 18.9, 1.98), '60ms_cone': (18.8, 16.7, 1.98)} [5 s]
+retrace heading   7.50: {'45ms_cone': (22.6, 20.5, 1.96), '60ms_cone': (20.4, 18.2, 1.96)} [11 s]
+retrace heading  15.00: {'45ms_cone': (23.5, 21.5, 1.91), '60ms_cone': (21.4, 19.3, 1.91)} [17 s]
+retrace heading  22.50: {'45ms_cone': (23.4, 21.4, 1.83), '60ms_cone': (21.3, 19.4, 1.82)} [23 s]
+retrace heading  30.00: {'45ms_cone': (23.3, 21.4, 1.71), '60ms_cone': (21.3, 19.5, 1.71)} [29 s]
+retrace heading  37.50: {'45ms_cone': (22.0, 20.3, 1.56), '60ms_cone': (20.2, 18.5, 1.56)} [35 s]
+retrace heading  45.00: {'45ms_cone': (21.1, 19.6, 1.39), '60ms_cone': (19.5, 18.0, 1.39)} [42 s]
+retrace heading  52.50: {'45ms_cone': (18.8, 17.5, 1.2), '60ms_cone': (17.5, 16.2, 1.19)} [49 s]
+retrace heading  60.00: {'45ms_cone': (19.5, 18.5, 0.98), '60ms_cone': (18.4, 17.4, 0.98)} [56 s]
+retrace heading  67.50: {'45ms_cone': (19.6, 18.8, 0.75), '60ms_cone': (18.7, 17.9, 0.75)} [64 s]
+retrace heading  75.00: {'45ms_cone': (18.8, 18.3, 0.51), '60ms_cone': (18.2, 17.7, 0.51)} [75 s]
+retrace heading  82.50: {'45ms_cone': (17.9, 17.6, 0.26), '60ms_cone': (17.6, 17.3, 0.26)} [91 s]
+retrace heading  86.25: {'45ms_cone': (27.5, 27.3, 0.13), '60ms_cone': (27.5, 27.3, 0.13)} [110 s]
+retrace heading  88.75: {'45ms_cone': (35.2, 35.1, 0.04), '60ms_cone': (35.2, 35.1, 0.04)} [128 s]
+retrace heading  90.00: {'45ms_cone': (39.0, 39.0, 0.0), '60ms_cone': (39.0, 39.0, 0.0)} [145 s]
+retrace heading  91.25: {'45ms_cone': (38.5, 38.5, -0.02), '60ms_cone': (38.5, 38.5, -0.02)} [162 s]
+retrace heading  93.75: {'45ms_cone': (37.3, 37.4, -0.05), '60ms_cone': (37.3, 37.4, -0.05)} [180 s]
+retrace heading  97.50: {'45ms_cone': (35.5, 35.6, -0.1), '60ms_cone': (35.5, 35.6, -0.1)} [199 s]
+retrace heading 105.00: {'45ms_cone': (31.7, 31.9, -0.21), '60ms_cone': (31.7, 31.9, -0.21)} [217 s]
+retrace heading 112.50: {'45ms_cone': (41.1, 41.4, -0.31), '60ms_cone': (41.1, 41.4, -0.31)} [235 s]
+retrace heading 120.00: {'45ms_cone': (46.4, 46.9, -0.4), '60ms_cone': (46.4, 46.9, -0.4)} [252 s]
+retrace heading 127.50: {'45ms_cone': (46.0, 46.5, -0.49), '60ms_cone': (46.0, 46.5, -0.49)} [269 s]
+retrace heading 135.00: {'45ms_cone': (45.0, 45.6, -0.57), '60ms_cone': (45.0, 45.6, -0.57)} [287 s]
+retrace heading 142.50: {'45ms_cone': (43.5, 44.1, -0.64), '60ms_cone': (43.5, 44.1, -0.64)} [304 s]
+retrace heading 150.00: {'45ms_cone': (41.5, 42.2, -0.7), '60ms_cone': (41.5, 42.2, -0.7)} [322 s]
+retrace heading 157.50: {'45ms_cone': (39.0, 39.8, -0.75), '60ms_cone': (39.0, 39.8, -0.75)} [339 s]
+retrace heading 165.00: {'45ms_cone': (36.2, 36.9, -0.78), '60ms_cone': (36.2, 36.9, -0.78)} [356 s]
+retrace heading 172.50: {'45ms_cone': (32.9, 33.7, -0.8), '60ms_cone': (32.9, 33.7, -0.8)} [372 s]
+retrace heading 180.00: {'45ms_cone': (29.4, 30.2, -0.81), '60ms_cone': (29.4, 30.2, -0.81)} [390 s]
+== retrace done in 390 s
+backoff    0 deg, bow  2.0 mm past: worst 42.2 mm (placed 42.2, change 0.00), moved [0.0, 0.0, 0.0, 0.0]
+backoff    0 deg, bow 10.0 mm past: worst 34.2 mm (placed 34.2, change 0.00), moved [0.0, 0.0, 0.0, 0.0]
+backoff    0 deg, bow 25.0 mm past: worst 19.2 mm (placed 19.2, change 0.00), moved [np.float64(14.5), np.float64(14.5), np.float64(14.5), np.float64(14.5)]
+backoff   15 deg, bow  2.0 mm past: worst 43.8 mm (placed 43.8, change 0.00), moved [0.0, 0.0, 0.0, 0.0]
+backoff   15 deg, bow 10.0 mm past: worst 35.8 mm (placed 35.8, change 0.00), moved [0.0, 0.0, 0.0, 0.0]
+backoff   15 deg, bow 25.0 mm past: worst 20.8 mm (placed 20.8, change 0.00), moved [np.float64(15.1), np.float64(15.1), np.float64(15.1), np.float64(15.1)]
+backoff   30 deg, bow  2.0 mm past: worst 42.3 mm (placed 42.3, change 0.00), moved [0.0, 0.0, 0.0, 0.0]
+backoff   30 deg, bow 10.0 mm past: worst 34.3 mm (placed 34.3, change 0.00), moved [0.0, 0.0, 0.0, 0.0]
+backoff   30 deg, bow 25.0 mm past: worst 19.3 mm (placed 19.3, change 0.00), moved [np.float64(16.7), np.float64(16.7), np.float64(16.7), np.float64(16.7)]
+backoff   45 deg, bow  2.0 mm past: worst 37.8 mm (placed 37.8, change 0.00), moved [0.0, 0.0, 0.0, 0.0]
+backoff   45 deg, bow 10.0 mm past: worst 29.8 mm (placed 29.8, change 0.00), moved [0.0, 0.0, 0.0, 0.0]
+backoff   45 deg, bow 25.0 mm past: worst 14.8 mm (placed 14.8, change 0.00), moved [np.float64(20.0), np.float64(20.0), np.float64(20.0), np.float64(20.0)]
+backoff   60 deg, bow  2.0 mm past: worst 30.5 mm (placed 30.5, change 0.00), moved [0.0, 0.0, 0.0, 0.0]
+backoff   60 deg, bow 10.0 mm past: worst 22.5 mm (placed 22.5, change 0.00), moved [0.0, 0.0, 0.0, 0.0]
+backoff   60 deg, bow 25.0 mm past: worst 7.5 mm (placed 7.5, change 0.00), moved [np.float64(20.0), np.float64(20.0), np.float64(20.0), np.float64(20.0)]
+backoff on a shelf (cone), back edge 40.0 mm behind the tail: worst 19.2, refused False, stern stop False
+backoff on a shelf (cone), back edge 30.0 mm behind the tail: worst 15.1, refused False, stern stop False
+backoff on a shelf (cone), back edge 25.0 mm behind the tail: worst 10.1, refused False, stern stop True
+backoff on a shelf (cone), back edge 20.0 mm behind the tail: worst 8.9, refused False, stern stop True
+backoff on a shelf (cone), back edge 15.0 mm behind the tail: worst 8.9, refused False, stern stop True
+backoff on a shelf (cone), back edge 12.0 mm behind the tail: worst 8.6, refused False, stern stop True
+backoff on a shelf (ray), back edge 25.0 mm behind the tail: worst 11.4, refused False, stern stop True
+backoff on a shelf (ray), back edge 15.0 mm behind the tail: worst 11.2, refused False, stern stop True
+backoff on a shelf (ray), back edge 10.0 mm behind the tail: worst 10.0, refused True, stern stop False
+backoff on a shelf (ray), back edge  6.0 mm behind the tail: worst 6.0, refused True, stern stop False
+== backoff done in 33 s
+spin revc_spin yaw 50 slope 0 dir 0: {'45ms_cone': (16.6, 77.5), '45ms_ray': (19.3, 77.5), '60ms_cone': (15.2, 40.0), '60ms_ray': (18.2, 77.5)} [220 s]
+== spin done in 220 s
+arc revc_arcs v 0.112 yaw 30 slope 0 turning left: {'45ms_cone': (20.9, 15.0), '60ms_cone': (18.6, 15.0)} [62 s]
+arc revc_arcs v 0.112 yaw 30 slope 0 turning right: {'45ms_cone': (18.3, 60.0), '60ms_cone': (17.9, 37.5)} [194 s]
+== arcs done in 194 s
+slope forward_1.99_dir0            v 0.15 brake 2.0: worst 16.3 at 52.50 (['cliff_bow_left', 'cliff_side_left']) [29 s]
+slope forward_1.99_dir45           v 0.15 brake 2.0: worst 16.6 at 52.50 (['cliff_side_left']) [57 s]
+slope forward_1.99_dir90           v 0.15 brake 2.0: worst 16.2 at 52.50 (['cliff_bow_left', 'cliff_side_left']) [85 s]
+slope forward_1.99_dir135          v 0.15 brake 2.0: worst 16.2 at 52.50 (['cliff_bow_left', 'cliff_side_left']) [112 s]
+slope forward_1.99_dir180          v 0.15 brake 2.0: worst 16.1 at 52.50 (['cliff_bow_left', 'cliff_side_left']) [143 s]
+slope depth_fault_1.99_dir0        v 0.18 brake 2.0: worst 12.5 at 0.00 (['cliff_bow_left']) [172 s]
+slope depth_fault_1.99_dir45       v 0.18 brake 2.0: worst 12.5 at 0.00 (['cliff_bow_left']) [202 s]
+slope depth_fault_1.99_dir90       v 0.18 brake 2.0: worst 12.6 at 0.00 (['cliff_bow_left']) [231 s]
+slope depth_fault_1.99_dir135      v 0.18 brake 2.0: worst 13.0 at 0.00 (['cliff_bow_left']) [258 s]
+slope depth_fault_1.99_dir180      v 0.18 brake 2.0: worst 13.2 at 0.00 (['cliff_bow_left']) [286 s]
+slope retrace_1.99_dir0           : worst 17.5 at heading 82.5 [313 s]
+slope retrace_1.99_dir90          : worst 17.6 at heading 82.5 [338 s]
+slope retrace_1.99_dir180         : worst 17.6 at heading 82.5 [365 s]
+slope forward_7_dir0               v 0.12 brake 1.8: worst 16.6 at 88.75 (['cliff_bow_right', 'cliff_side_left']) [417 s]
+slope forward_7_dir45              v 0.12 brake 1.8: worst 16.6 at 88.75 (['cliff_bow_left', 'cliff_side_left']) [469 s]
+slope forward_7_dir90              v 0.12 brake 1.8: worst 16.7 at 88.75 (['cliff_side_left']) [504 s]
+slope forward_7_dir135             v 0.12 brake 1.8: worst 16.8 at 88.75 (['cliff_side_left']) [529 s]
+slope forward_7_dir180             v 0.12 brake 1.8: worst 16.9 at 88.75 (['cliff_side_left']) [556 s]
+slope retrace_7_dir0              : worst 17.7 at heading 82.5 [582 s]
+slope retrace_7_dir90             : worst 18.1 at heading 82.5 [607 s]
+slope retrace_7_dir180            : worst 18.1 at heading 82.5 [631 s]
+== slopes done in 631 s
+brake design slope 0.00: tail lift at 4.95 m/s2, brake 2.0, margin 2.475
+brake design slope 1.99: tail lift at 4.65 m/s2, brake 2.0, margin 2.325
+brake design slope 2.00: tail lift at 4.65 m/s2, brake 1.8, margin 2.583
+brake design slope 5.00: tail lift at 4.2 m/s2, brake 1.8, margin 2.333
+brake design slope 7.00: tail lift at 3.85 m/s2, brake 1.8, margin 2.139
+brake cap slope 0.00: tail lift at 4.95 m/s2, brake 2.0, margin 2.475
+brake cap slope 1.99: tail lift at 4.65 m/s2, brake 2.0, margin 2.325
+brake cap slope 2.00: tail lift at 4.65 m/s2, brake 1.8, margin 2.583
+brake cap slope 5.00: tail lift at 4.2 m/s2, brake 1.8, margin 2.333
+brake cap slope 7.00: tail lift at 3.9 m/s2, brake 1.8, margin 2.167
+== brake done in 78 s
+hold standing side mu 0.3: {} [12 s]
+hold standing front mu 0.3: {} [23 s]
+hold standing rear mu 0.3: {} [35 s]
+WARNING: Nan, Inf or huge value in QACC at DOF 18. The simulation is unstable. Time = 9.7090.
+
+hold standing side mu 0.4: {} [47 s]
+hold standing front mu 0.4: {} [58 s]
+hold standing rear mu 0.4: {} [71 s]
+hold standing side mu 0.5: {} [82 s]
+hold standing front mu 0.5: {} [84 s]
+hold standing rear mu 0.5: {} [96 s]
+== hold done in 96 s
+knock rev C -10                surface -10.0 mm: move 0.0 N, press 0.0 N, peak 0.0 N, held 0.00 N
+knock rev C 0                  surface  +0.0 mm: move 0.0 N, press 6.7 N, peak 6.7 N, held 6.71 N
+knock rev C 2.5                surface  +2.5 mm: move 0.0 N, press 7.8 N, peak 7.8 N, held 7.80 N
+knock rev C 5                  surface  +5.0 mm: move 0.0 N, press 7.8 N, peak 7.8 N, held 7.77 N
+knock rev C 8                  surface  +8.0 mm: move 0.0 N, press 7.8 N, peak 7.8 N, held 7.74 N
+knock rev C 10                 surface +10.0 mm: move 0.0 N, press 7.7 N, peak 7.7 N, held 7.70 N
+knock rev C 12                 surface +12.0 mm: move 0.0 N, press 7.7 N, peak 7.7 N, held 7.68 N
+knock rev C 10_tip_3x_stiffer  surface +10.0 mm: move 0.0 N, press 8.1 N, peak 8.1 N, held 7.81 N
+knock rev C 10_light_damping   surface +10.0 mm: move 0.0 N, press 7.9 N, peak 7.9 N, held 7.37 N
+== knock done in 5 s
+placed_forward spot -0.0 mm past,  0.00 deg: worst 17.8 mm (placed 44.2, change -26.4, peak 0.152 m/s) [3 s]
+placed_forward spot -0.0 mm past,  7.50 deg: worst 19.2 mm (placed 45.4, change -26.2, peak 0.152 m/s) [5 s]
+placed_forward spot -0.0 mm past, 15.00 deg: worst 19.3 mm (placed 45.8, change -26.5, peak 0.154 m/s) [8 s]
+placed_forward spot -0.0 mm past, 22.50 deg: worst 19.6 mm (placed 45.4, change -25.8, peak 0.155 m/s) [11 s]
+placed_forward spot -0.0 mm past, 30.00 deg: worst 19.1 mm (placed 44.3, change -25.1, peak 0.157 m/s) [13 s]
+placed_forward spot -0.0 mm past, 37.50 deg: worst 18.1 mm (placed 42.4, change -24.2, peak 0.159 m/s) [16 s]
+placed_forward spot -0.0 mm past, 45.00 deg: worst 17.1 mm (placed 39.7, change -22.7, peak 0.159 m/s) [19 s]
+placed_forward spot -0.0 mm past, 52.50 deg: worst 15.7 mm (placed 36.4, change -20.7, peak 0.159 m/s) [22 s]
+placed_forward spot -0.0 mm past, 60.00 deg: worst 16.8 mm (placed 32.8, change -16.0, peak 0.159 m/s) [25 s]
+placed_forward spot -0.0 mm past, 67.50 deg: worst 17.4 mm (placed 31.4, change -14.0, peak 0.159 m/s) [28 s]
+placed_forward spot -0.0 mm past, 75.00 deg: worst 17.6 mm (placed 29.4, change -11.8, peak 0.159 m/s) [31 s]
+placed_forward spot -0.0 mm past, 82.50 deg: worst 17.3 mm (placed 26.9, change -9.6, peak 0.159 m/s) [35 s]
+placed_forward spot -0.0 mm past, 88.75 deg: worst 16.7 mm (placed 24.5, change -7.8, peak 0.159 m/s) [43 s]
+placed_forward spot  3.0 mm past,  0.00 deg: worst 19.3 mm (placed 41.2, change -21.9, peak 0.138 m/s) [46 s]
+placed_forward spot  3.0 mm past,  7.50 deg: worst 20.7 mm (placed 42.4, change -21.7, peak 0.138 m/s) [48 s]
+placed_forward spot  3.0 mm past, 15.00 deg: worst 21.1 mm (placed 42.8, change -21.7, peak 0.140 m/s) [51 s]
+placed_forward spot  3.0 mm past, 22.50 deg: worst 21.7 mm (placed 42.4, change -20.8, peak 0.140 m/s) [54 s]
+placed_forward spot  3.0 mm past, 30.00 deg: worst 20.7 mm (placed 41.3, change -20.6, peak 0.144 m/s) [57 s]
+placed_forward spot  3.0 mm past, 37.50 deg: worst 20.0 mm (placed 39.4, change -19.4, peak 0.146 m/s) [59 s]
+placed_forward spot  3.0 mm past, 45.00 deg: worst 18.1 mm (placed 36.7, change -18.7, peak 0.152 m/s) [62 s]
+placed_forward spot  3.0 mm past, 52.50 deg: worst 16.4 mm (placed 33.4, change -17.0, peak 0.155 m/s) [64 s]
+placed_forward spot  3.0 mm past, 60.00 deg: worst 17.9 mm (placed 29.8, change -11.9, peak 0.144 m/s) [67 s]
+placed_forward spot  3.0 mm past, 67.50 deg: worst 17.7 mm (placed 28.4, change -10.7, peak 0.155 m/s) [70 s]
+placed_forward spot  3.0 mm past, 75.00 deg: worst 17.6 mm (placed 26.4, change -8.8, peak 0.159 m/s) [73 s]
+placed_forward spot  3.0 mm past, 82.50 deg: worst 17.4 mm (placed 23.9, change -6.6, peak 0.159 m/s) [76 s]
+placed_forward spot  3.0 mm past, 88.75 deg: worst 16.7 mm (placed 21.5, change -4.9, peak 0.159 m/s) [82 s]
+placed_forward spot  6.0 mm past,  0.00 deg: worst 22.6 mm (placed 38.2, change -15.6, peak 0.116 m/s) [85 s]
+placed_forward spot  6.0 mm past,  7.50 deg: worst 23.9 mm (placed 39.4, change -15.5, peak 0.116 m/s) [87 s]
+placed_forward spot  6.0 mm past, 15.00 deg: worst 24.7 mm (placed 39.8, change -15.1, peak 0.116 m/s) [90 s]
+placed_forward spot  6.0 mm past, 22.50 deg: worst 24.0 mm (placed 39.4, change -15.4, peak 0.120 m/s) [93 s]
+placed_forward spot  6.0 mm past, 30.00 deg: worst 23.4 mm (placed 38.3, change -14.9, peak 0.122 m/s) [95 s]
+placed_forward spot  6.0 mm past, 37.50 deg: worst 21.8 mm (placed 36.4, change -14.6, peak 0.126 m/s) [98 s]
+placed_forward spot  6.0 mm past, 45.00 deg: worst 20.4 mm (placed 33.7, change -13.3, peak 0.128 m/s) [100 s]
+placed_forward spot  6.0 mm past, 52.50 deg: worst 18.2 mm (placed 30.4, change -12.2, peak 0.132 m/s) [103 s]
+placed_forward spot  6.0 mm past, 60.00 deg: worst 20.5 mm (placed 26.8, change -6.3, peak 0.104 m/s) [106 s]
+placed_forward spot  6.0 mm past, 67.50 deg: worst 20.0 mm (placed 25.4, change -5.4, peak 0.110 m/s) [109 s]
+placed_forward spot  6.0 mm past, 75.00 deg: worst 18.7 mm (placed 23.4, change -4.8, peak 0.126 m/s) [111 s]
+placed_forward spot  6.0 mm past, 82.50 deg: worst 17.3 mm (placed 20.9, change -3.6, peak 0.155 m/s) [114 s]
+placed_forward spot  6.0 mm past, 88.75 deg: worst 16.7 mm (placed 18.5, change -1.9, peak 0.159 m/s) [118 s]
+placed_forward spot 10.0 mm past,  0.00 deg: worst 27.7 mm (placed 34.2, change -6.5, peak 0.073 m/s) [120 s]
+placed_forward spot 10.0 mm past,  7.50 deg: worst 29.0 mm (placed 35.4, change -6.4, peak 0.073 m/s) [123 s]
+placed_forward spot 10.0 mm past, 15.00 deg: worst 29.6 mm (placed 35.8, change -6.2, peak 0.073 m/s) [125 s]
+placed_forward spot 10.0 mm past, 22.50 deg: worst 29.5 mm (placed 35.4, change -6.0, peak 0.073 m/s) [128 s]
+placed_forward spot 10.0 mm past, 30.00 deg: worst 28.7 mm (placed 34.3, change -5.6, peak 0.073 m/s) [130 s]
+placed_forward spot 10.0 mm past, 37.50 deg: worst 26.7 mm (placed 32.4, change -5.7, peak 0.077 m/s) [133 s]
+placed_forward spot 10.0 mm past, 45.00 deg: worst 24.4 mm (placed 29.7, change -5.3, peak 0.079 m/s) [135 s]
+placed_forward spot 10.0 mm past, 52.50 deg: worst 23.1 mm (placed 26.4, change -3.3, peak 0.066 m/s) [137 s]
+placed_forward spot 10.0 mm past, 60.00 deg: worst 22.1 mm (placed 22.8, change -0.7, peak 0.029 m/s) [140 s]
+placed_forward spot 10.0 mm past, 67.50 deg: worst 20.8 mm (placed 21.4, change -0.6, peak 0.029 m/s) [142 s]
+placed_forward spot 10.0 mm past, 75.00 deg: worst 19.0 mm (placed 19.4, change -0.4, peak 0.029 m/s) [144 s]
+placed_forward spot 10.0 mm past, 82.50 deg: worst 16.7 mm (placed 16.9, change -0.2, peak 0.029 m/s) [146 s]
+placed_forward spot 10.0 mm past, 88.75 deg: worst 14.5 mm (placed 14.5, change -0.0, peak 0.029 m/s) [149 s]
+== placed_forward done in 149 s
+spin revc_spin_slope_1.99_dir0 yaw 50 slope 1.99 dir 0: {'60ms_cone': (14.4, 40.0), '60ms_ray': (17.4, 77.5)} [103 s]
+arc revc_arcs_slope_1.99_dir0 v 0.112 yaw 30 slope 1.99 turning left: {'60ms_cone': (17.5, 15.0)} [17 s]
+arc revc_arcs_slope_1.99_dir0 v 0.112 yaw 30 slope 1.99 turning right: {'60ms_cone': (17.6, 45.0)} [52 s]
+spin revc_spin_slope_1.99_dir90 yaw 50 slope 1.99 dir 90: {'60ms_cone': (14.6, 40.0), '60ms_ray': (17.8, 77.5)} [106 s]
+arc revc_arcs_slope_1.99_dir90 v 0.112 yaw 30 slope 1.99 turning left: {'60ms_cone': (19.1, 15.0)} [17 s]
+arc revc_arcs_slope_1.99_dir90 v 0.112 yaw 30 slope 1.99 turning right: {'60ms_cone': (17.8, 60.0)} [51 s]
+spin revc_spin_slope_1.99_dir180 yaw 50 slope 1.99 dir 180: {'60ms_cone': (15.7, 42.5), '60ms_ray': (19.0, 77.5)} [105 s]
+arc revc_arcs_slope_1.99_dir180 v 0.112 yaw 30 slope 1.99 turning left: {'60ms_cone': (19.5, 15.0)} [17 s]
+arc revc_arcs_slope_1.99_dir180 v 0.112 yaw 30 slope 1.99 turning right: {'60ms_cone': (18.2, 45.0)} [51 s]
+spin revc_spin_slope_1.99_dir270 yaw 50 slope 1.99 dir 270: {'60ms_cone': (15.2, 40.0), '60ms_ray': (18.5, 77.5)} [104 s]
+spin revc_spin_slope_7_dir0 yaw 30 slope 7 dir 0: {'60ms_cone': (13.0, 67.5), '60ms_ray': (15.0, 77.5)} [110 s]
+arc revc_arcs_slope_7_dir0 v 0.082 yaw 30 slope 7 turning left: {'60ms_cone': (18.7, 15.0)} [20 s]
+arc revc_arcs_slope_7_dir0 v 0.082 yaw 30 slope 7 turning right: {'60ms_cone': (18.0, 45.0)} [60 s]
+spin revc_spin_slope_7_dir90 yaw 30 slope 7 dir 90: {'60ms_cone': (18.6, 77.5), '60ms_ray': (21.6, 77.5)} [115 s]
+arc revc_arcs_slope_7_dir90 v 0.082 yaw 30 slope 7 turning left: {'60ms_cone': (22.8, 15.0)} [21 s]
+arc revc_arcs_slope_7_dir90 v 0.082 yaw 30 slope 7 turning right: {'60ms_cone': (19.6, 52.5)} [63 s]
+spin revc_spin_slope_7_dir180 yaw 30 slope 7 dir 180: {'60ms_cone': (19.6, 77.5), '60ms_ray': (22.9, 77.5)} [121 s]
+arc revc_arcs_slope_7_dir180 v 0.082 yaw 30 slope 7 turning left: {'60ms_cone': (23.6, 90.0)} [21 s]
+arc revc_arcs_slope_7_dir180 v 0.082 yaw 30 slope 7 turning right: {'60ms_cone': (18.8, 60.0)} [60 s]
+spin revc_spin_slope_7_dir270 yaw 30 slope 7 dir 270: {'60ms_cone': (20.1, 77.5), '60ms_ray': (23.3, 77.5)} [116 s]
+== slope_turns done in 1218 s
+forward_fine forward 0.150 m/s: worst {'worst_mm': 15.53, 'angle_deg': 51.25, 'start_mm': 1.0, 'mass': 'cap', 'friction': 0.3, 'phase_ms': 2.5, 'fell': False, 'trigger_sensor': 'cliff_bow_left'} (1344 runs) [161 s]
+forward_fine depth_fault 0.180 m/s: worst {'worst_mm': 12.16, 'angle_deg': 0.0, 'start_mm': 10.0, 'mass': 'cap', 'friction': 0.3, 'phase_ms': 5.0, 'fell': False, 'trigger_sensor': 'cliff_bow_left'} (504 runs) [222 s]
+== forward_fine done in 223 s
+pose_change stand->sit   45.0 deg/s hold True : worst {'start_mm': 14.99, 'closest_mm': 13.85, 'end_mm': 14.26, 'toward_mm': 1.14, 'edge_normal_deg': 180.0, 'mass': 'design', 'mu': 0.3, 'fell': False} [11 s]
+pose_change stand->sit   45.0 deg/s hold False: worst {'start_mm': 14.99, 'closest_mm': 3.94, 'end_mm': 3.95, 'toward_mm': 11.05, 'edge_normal_deg': 180.0, 'mass': 'design', 'mu': 0.3, 'fell': False} [22 s]
+pose_change stand->sit   29.5 deg/s hold True : worst {'start_mm': 14.99, 'closest_mm': 13.86, 'end_mm': 14.23, 'toward_mm': 1.13, 'edge_normal_deg': 180.0, 'mass': 'design', 'mu': 0.3, 'fell': False} [35 s]
+pose_change stand->sit   29.5 deg/s hold False: worst {'start_mm': 14.99, 'closest_mm': 3.98, 'end_mm': 3.98, 'toward_mm': 11.01, 'edge_normal_deg': 180.0, 'mass': 'design', 'mu': 0.3, 'fell': False} [46 s]
+pose_change sit->stand   29.5 deg/s hold True : worst {'start_mm': 14.99, 'closest_mm': 14.62, 'end_mm': 15.77, 'toward_mm': 0.37, 'edge_normal_deg': 180.0, 'mass': 'design', 'mu': 0.3, 'fell': False} [58 s]
+pose_change sit->stand   29.5 deg/s hold False: worst {'start_mm': 15.01, 'closest_mm': 4.73, 'end_mm': 4.82, 'toward_mm': 10.27, 'edge_normal_deg': 0.0, 'mass': 'design', 'mu': 0.3, 'fell': False} [70 s]
+pose_change stand->tall  29.5 deg/s hold True : worst {'start_mm': 15.01, 'closest_mm': 14.95, 'end_mm': 15.02, 'toward_mm': 0.06, 'edge_normal_deg': 0.0, 'mass': 'design', 'mu': 0.3, 'fell': False} [82 s]
+pose_change stand->tall  29.5 deg/s hold False: worst {'start_mm': 15.01, 'closest_mm': 6.23, 'end_mm': 6.37, 'toward_mm': 8.78, 'edge_normal_deg': 0.0, 'mass': 'cap', 'mu': 0.3, 'fell': False} [94 s]
+pose_change tall->stand  29.5 deg/s hold True : worst {'start_mm': 14.99, 'closest_mm': 10.07, 'end_mm': 10.07, 'toward_mm': 4.92, 'edge_normal_deg': 180.0, 'mass': 'design', 'mu': 0.3, 'fell': False} [105 s]
+pose_change tall->stand  29.5 deg/s hold False: worst {'start_mm': 14.99, 'closest_mm': 1.3, 'end_mm': 1.4, 'toward_mm': 13.68, 'edge_normal_deg': 180.0, 'mass': 'design', 'mu': 0.3, 'fell': False} [115 s]
+pose_change tall->sit    45.0 deg/s hold True : worst {'start_mm': 14.99, 'closest_mm': 8.94, 'end_mm': 9.35, 'toward_mm': 6.04, 'edge_normal_deg': 180.0, 'mass': 'design', 'mu': 0.3, 'fell': False} [126 s]
+pose_change tall->sit    45.0 deg/s hold False: worst {'start_mm': 14.98, 'closest_mm': -11.29, 'end_mm': -11.29, 'toward_mm': 26.28, 'edge_normal_deg': 180.0, 'mass': 'cap', 'mu': 0.3, 'fell': False} [137 s]
+pose_change round trip stand->tall->stand: {'start_mm': 15.01, 'closest_mm': 14.95, 'toward_mm': 0.07, 'edge_normal_deg': 0.0, 'mass': 'cap', 'mu': 0.3} [154 s]
+pose_change round trip stand->sit->stand: {'start_mm': 14.99, 'closest_mm': 13.85, 'toward_mm': 1.14, 'edge_normal_deg': 180.0, 'mass': 'design', 'mu': 0.3} [171 s]
+pose_change round trip stand->tall->sit->stand: {'start_mm': 14.99, 'closest_mm': 13.83, 'toward_mm': 1.16, 'edge_normal_deg': 180.0, 'mass': 'design', 'mu': 0.3} [193 s]
+pose_change forward stop + back-off + sit/stand/tall/stand: {'angle_deg': 88.75, 'mass': 'design', 'mu': 0.3, 'phase_ms': 6.7, 'stop_mm': 16.67, 'sequence_closest_mm': 16.67, 'after_stop_closest_mm': 16.71, 'phases': {'backoff': 16.72, 'backoff_mm': np.float64(0.0), '0_sit': 16.71, '1_stand': 16.71, '2_tall': 16.71, '3_stand': 16.71}, 'trigger': 'cliff_side_left', 'fell': False} [358 s]
+pose_change retrace stop + back-off + sit/stand/tall/stand: {'heading_deg': 180.0, 'mass': 'design', 'mu': 0.5, 'phase_ms': 0.0, 'reverse_leg_closest_mm': 29.45, 'after_stop_closest_mm': 29.09, 'trigger_leg2': None, 'phases': {'0_sit': 29.1, '1_stand': 29.09, '2_tall': 30.23, '3_stand': 30.21}, 'fell': False} [478 s]
+== pose_change done in 478 s
+slope_entry start on 2 deg (v 0.12, brake 1.8): worst 16.7 [171 s]
+slope_entry start on 5 deg (v 0.12, brake 1.8): worst 16.6 [353 s]
+slope_entry start on 6.9 deg (v 0.12, brake 1.8): worst 16.6 [561 s]
+slope_entry rising slope to 5 deg: worst so far {'slope_deg': 5.0, 'ramp_s': 1.0, 'lag_s': 0.2, 'angle_deg': 52.5, 'mass': 'cap', 'mu': 0.3, 'start_mm': 32.7, 'worst_mm': 16.66, 'slope_mode_at_s': 0.7059999999999886, 'triggered': True, 'fell': False} [629 s]
+slope_entry rising slope to 6.9 deg: worst so far {'slope_deg': 5.0, 'ramp_s': 1.0, 'lag_s': 0.2, 'angle_deg': 52.5, 'mass': 'cap', 'mu': 0.3, 'start_mm': 32.7, 'worst_mm': 16.66, 'slope_mode_at_s': 0.7059999999999886, 'triggered': True, 'fell': False} [699 s]
+slope_entry brake at 3.04 deg with the level brake: {'design': {'slope_deg': 3.04, 'brake_m_s2': 2.0, 'first_tail_lift_m_s2': 4.5, 'margin': 2.25}, 'cap': {'slope_deg': 3.04, 'brake_m_s2': 2.0, 'first_tail_lift_m_s2': 4.5, 'margin': 2.25}} [715 s]
+== slope_entry done in 715 s
+agrees       Revision C: forward at the 0.15 m/s cliff-only cap, every approach angle, closest approach (mm)                          spec 15       sim 15.53
+agrees       Revision C: depth sensor wrongly confirming floor at 0.18 m/s (single fault), every approach angle (mm)                  spec 10       sim 12.16
+agrees       Revision C: floor-confirmed cap with the depth rule working, braking to the cliff-only cap (mm)                          spec 15       sim 16.2
+disagrees    Revision C (information only, refused by the rules): reverse unrestricted, worst (mm)                                    spec 10       sim 6.1
+disagrees    Revision C (information only, refused by the rules): forward tall, worst (mm)                                            spec 15       sim 12.7
+agrees       Revision C: reverse by retracing (allowance 200 mm), headings 0-180 deg, reverse-leg closest approach (mm)               spec 10       sim 17.5
+agrees       Revision C: turn on the spot at 50 deg/s, every approach angle, ray and cone, 45 and 60 ms (mm)                          spec 10       sim 15.2
+agrees       Revision C: arc at 30 deg/s with the faster wheel at the cap (0.112 m/s), left and right, every heading (mm)             spec 15       sim 17.9
+agrees       Revision C: forward on a 1.99 deg slope, every direction tried, 60 ms cone (mm)                                          spec 15       sim 16.1
+agrees       Revision C: forward on a 7 deg slope, every direction tried, 60 ms cone (mm)                                             spec 15       sim 16.6
+agrees       Revision C: depth fault on a 1.99 deg slope, every direction tried, 60 ms cone (mm)                                      spec 10       sim 12.5
+agrees       Revision C: retrace on a 1.99 deg slope, every direction tried, 60 ms cone (mm)                                          spec 10       sim 17.5
+agrees       Revision C: retrace on a 7 deg slope, every direction tried, 60 ms cone (mm)                                             spec 10       sim 17.7
+agrees       Revision C: turn on the spot on a 1.99 deg slope at the cap in force there (50 deg/s), four directions (mm)              spec 10       sim 14.4
+agrees       Revision C: turn on the spot on a 7 deg slope at the cap in force there (30 deg/s), four directions (mm)                 spec 10       sim 13.0
+agrees       Revision C: arcs on a 1.99 deg slope, three directions (mm)                                                              spec 15       sim 17.5
+agrees       Revision C: arcs on a 7 deg slope, three directions (mm)                                                                 spec 15       sim 18.0
+agrees       Revision C: set down with a floor spot up to 10 mm past the edge (at or behind the rule), then forward from rest (mm)    spec 15       sim 15.7
+agrees       Revision C: set down closer than the rule, then forward: how much closer the robot then moved (mm)                       spec 0.0      sim 0.0
+agrees       Revision C: back-off when set down with the bow row over the edge: how much closer any wheel moved (mm)                  spec 0.0      sim -0.0
+disagrees    Revision C: back-off with no retrace allowance on a shelf, cone (mm)                                                     spec 10       sim 8.6
+agrees       Revision C: brake margin (step), standing, facing downhill, every slope to the stop-and-sit slope, at the brake in force spec 2.0      sim 2.139
+agrees       Revision C: held slope, standing, first failure at friction 0.3 (deg)                                                    spec 9.25     sim 9.25
+agrees       Revision C: held slope, standing, first failure at friction 0.4 (deg)                                                    spec 12.0     sim 12.0
+agrees       Revision C: held slope, standing, first failure at friction 0.5 (deg)                                                    spec 14.0     sim 14.0
+agrees       Revision C: knock impact, surface within the 10 mm tolerance, nominal tip and both contact variants (N)                  spec 12.0     sim 8.121019085815457
+agrees       Revision C: knock held force, same cases (N)                                                                             spec 8.0      sim 7.812575878990492
+agrees       Revision C: forward cliff stop, reflex back-off and sit, then stand, tall, stand, wheel hold on: closest after the stop  spec 15       sim 16.71
+agrees       Revision C: retrace (reverse) stop, back-off and sit, then stand, tall, stand, wheel hold on: closest after the stop (mm spec 10       sim 29.09
+not comparable Revision C (information only): pose sequence stand->tall->stand from a standing position, wheel hold on: most any wheel  spec None     sim 0.07
+not comparable Revision C (information only): pose sequence stand->sit->stand from a standing position, wheel hold on: most any wheel m spec None     sim 1.14
+not comparable Revision C (information only): pose sequence stand->tall->sit->stand from a standing position, wheel hold on: most any w spec None     sim 1.16
+agrees       Revision C (information only): stand->sit at 45 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)     spec 15       sim 13.85
+disagrees    Revision C (information only): stand->sit at 45 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm from a spec 15       sim 3.94
+agrees       Revision C (information only): stand->sit at 29.5 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)   spec 15       sim 13.86
+disagrees    Revision C (information only): stand->sit at 29.5 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm from spec 15       sim 3.98
+agrees       Revision C (information only): sit->stand at 29.5 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)   spec 15       sim 14.62
+disagrees    Revision C (information only): sit->stand at 29.5 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm from spec 15       sim 4.73
+agrees       Revision C (information only): stand->tall at 29.5 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)  spec 15       sim 14.95
+disagrees    Revision C (information only): stand->tall at 29.5 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm fro spec 15       sim 6.23
+disagrees    Revision C (information only): tall->stand at 29.5 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)  spec 15       sim 10.07
+disagrees    Revision C (information only): tall->stand at 29.5 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm fro spec 15       sim 1.3
+disagrees    Revision C (information only): tall->sit at 45 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)      spec 15       sim 8.94
+disagrees    Revision C (information only): tall->sit at 45 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm from an spec 15       sim -11.29
+agrees       Revision C: started on a 2 deg slope (slope caps from rest, 0.12 m/s, brake 1.8), downhill to the edge, every angle (mm) spec 15       sim 16.7
+agrees       Revision C: started on a 5 deg slope (slope caps from rest, 0.12 m/s, brake 1.8), downhill to the edge, every angle (mm) spec 15       sim 16.6
+agrees       Revision C: started on a 6.9 deg slope (slope caps from rest, 0.12 m/s, brake 1.8), downhill to the edge, every angle (m spec 15       sim 16.6
+agrees       Revision C: slope rising under a robot at the level cap, slope mode on the first reading (mm)                            spec 15       sim 16.66
+agrees       Revision C: brake margin at the level brake on the steepest slope reachable before the first slope reading               spec 2.0      sim 2.25
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.cliff_only_worst = 15.5; the results give 15.5                 spec 15.5     sim 15.5
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.depth_rule_worst = 16.2; the results give 16.2                 spec 16.2     sim 16.2
+disagrees    Revision C: the spec quotes stability.edge_stop_margin_mm.depth_fault_worst = 12.7; the results give 12.2                spec 12.7     sim 12.2
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.reversing_worst = 17.5; the results give 17.5                  spec 17.5     sim 17.5
+disagrees    Revision C: the spec quotes stability.edge_stop_margin_mm.arc_worst = 18.0; the results give 17.9                        spec 18.0     sim 17.9
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.turn_on_the_spot_worst = 14.8; the results give 15.2           spec 14.8     sim 15.2
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.slopes_forward_worst = 16.1; the results give 16.1             spec 16.1     sim 16.1
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.slopes_reversing_worst = 17.5; the results give 17.5           spec 17.5     sim 17.5
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.turn_on_the_spot_slopes_worst = 12.9; the results give 13.0    spec 12.9     sim 13.0
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.arcs_slopes_worst = 17.3; the results give 17.5                spec 17.3     sim 17.5
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.placed_then_forward_worst = 15.7; the results give 15.7        spec 15.7     sim 15.7
+agrees       Revision C: the spec quotes stability.tail_swing_simulated_mm.worst_at_yaw_cap = 14.8; the results give 15.2             spec 14.8     sim 15.2
+agrees       Revision C: the spec quotes stability.tail_swing_simulated_mm.worst_on_slopes = 12.9; the results give 13.0              spec 12.9     sim 13.0
+agrees       Revision C: the spec quotes stability.brake_margin = 2.48; the results give 2.48                                         spec 2.48     sim 2.48
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.held_N = 7.81; the results give 7.81                         spec 7.81     sim 7.81
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.impact_N = 8.12; the results give 8.12                       spec 8.12     sim 8.12
+disagrees    Revision C: the spec quotes stability.pose_change_edge_mm.forward_stop_then_poses_worst = None; the results give 16.71   spec None     sim 16.71
+disagrees    Revision C: the spec quotes stability.pose_change_edge_mm.retrace_stop_then_poses_worst = None; the results give 29.09   spec None     sim 29.09
+disagrees    Revision C: the spec quotes stability.slope_entry_edge_mm.started_on_slope_worst = None; the results give 16.6           spec None     sim 16.6
+disagrees    Revision C: the spec quotes stability.slope_entry_edge_mm.rising_slope_worst = None; the results give 16.66              spec None     sim 16.66
+agrees       Revision C: no fall in any exp_revc.py run at the revision C limits                                                      spec no fall  sim no fall
+revc_claims: 70 rows, 7 safety rows disagree
+agrees       Revision C: forward at the 0.15 m/s cliff-only cap, every approach angle, closest approach (mm)                          spec 15       sim 15.53
+agrees       Revision C: depth sensor wrongly confirming floor at 0.18 m/s (single fault), every approach angle (mm)                  spec 10       sim 12.16
+agrees       Revision C: floor-confirmed cap with the depth rule working, braking to the cliff-only cap (mm)                          spec 15       sim 16.2
+disagrees    Revision C (information only, refused by the rules): reverse unrestricted, worst (mm)                                    spec 10       sim 6.1
+disagrees    Revision C (information only, refused by the rules): forward tall, worst (mm)                                            spec 15       sim 12.7
+agrees       Revision C: reverse by retracing (allowance 200 mm), headings 0-180 deg, reverse-leg closest approach (mm)               spec 10       sim 17.5
+agrees       Revision C: turn on the spot at 50 deg/s, every approach angle, ray and cone, 45 and 60 ms (mm)                          spec 10       sim 15.2
+agrees       Revision C: arc at 30 deg/s with the faster wheel at the cap (0.112 m/s), left and right, every heading (mm)             spec 15       sim 17.9
+agrees       Revision C: forward on a 1.99 deg slope, every direction tried, 60 ms cone (mm)                                          spec 15       sim 16.1
+agrees       Revision C: forward on a 7 deg slope, every direction tried, 60 ms cone (mm)                                             spec 15       sim 16.6
+agrees       Revision C: depth fault on a 1.99 deg slope, every direction tried, 60 ms cone (mm)                                      spec 10       sim 12.5
+agrees       Revision C: retrace on a 1.99 deg slope, every direction tried, 60 ms cone (mm)                                          spec 10       sim 17.5
+agrees       Revision C: retrace on a 7 deg slope, every direction tried, 60 ms cone (mm)                                             spec 10       sim 17.7
+agrees       Revision C: turn on the spot on a 1.99 deg slope at the cap in force there (50 deg/s), four directions (mm)              spec 10       sim 14.4
+agrees       Revision C: turn on the spot on a 7 deg slope at the cap in force there (30 deg/s), four directions (mm)                 spec 10       sim 13.0
+agrees       Revision C: arcs on a 1.99 deg slope, three directions (mm)                                                              spec 15       sim 17.5
+agrees       Revision C: arcs on a 7 deg slope, three directions (mm)                                                                 spec 15       sim 18.0
+agrees       Revision C: set down with a floor spot up to 10 mm past the edge (at or behind the rule), then forward from rest (mm)    spec 15       sim 15.7
+agrees       Revision C: set down closer than the rule, then forward: how much closer the robot then moved (mm)                       spec 0.0      sim 0.0
+agrees       Revision C: back-off when set down with the bow row over the edge: how much closer any wheel moved (mm)                  spec 0.0      sim -0.0
+disagrees    Revision C: back-off with no retrace allowance on a shelf, cone (mm)                                                     spec 10       sim 8.6
+agrees       Revision C: brake margin (step), standing, facing downhill, every slope to the stop-and-sit slope, at the brake in force spec 2.0      sim 2.139
+agrees       Revision C: held slope, standing, first failure at friction 0.3 (deg)                                                    spec 9.25     sim 9.25
+agrees       Revision C: held slope, standing, first failure at friction 0.4 (deg)                                                    spec 12.0     sim 12.0
+agrees       Revision C: held slope, standing, first failure at friction 0.5 (deg)                                                    spec 14.0     sim 14.0
+agrees       Revision C: knock impact, surface within the 10 mm tolerance, nominal tip and both contact variants (N)                  spec 12.0     sim 8.121019085815457
+agrees       Revision C: knock held force, same cases (N)                                                                             spec 8.0      sim 7.812575878990492
+agrees       Revision C: forward cliff stop, reflex back-off and sit, then stand, tall, stand, wheel hold on: closest after the stop  spec 15       sim 16.71
+agrees       Revision C: retrace (reverse) stop, back-off and sit, then stand, tall, stand, wheel hold on: closest after the stop (mm spec 10       sim 29.09
+not comparable Revision C (information only): pose sequence stand->tall->stand from a standing position, wheel hold on: most any wheel  spec None     sim 0.07
+not comparable Revision C (information only): pose sequence stand->sit->stand from a standing position, wheel hold on: most any wheel m spec None     sim 1.14
+not comparable Revision C (information only): pose sequence stand->tall->sit->stand from a standing position, wheel hold on: most any w spec None     sim 1.16
+agrees       Revision C (information only): stand->sit at 45 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)     spec 15       sim 13.85
+disagrees    Revision C (information only): stand->sit at 45 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm from a spec 15       sim 3.94
+agrees       Revision C (information only): stand->sit at 29.5 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)   spec 15       sim 13.86
+disagrees    Revision C (information only): stand->sit at 29.5 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm from spec 15       sim 3.98
+agrees       Revision C (information only): sit->stand at 29.5 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)   spec 15       sim 14.62
+disagrees    Revision C (information only): sit->stand at 29.5 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm from spec 15       sim 4.73
+agrees       Revision C (information only): stand->tall at 29.5 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)  spec 15       sim 14.95
+disagrees    Revision C (information only): stand->tall at 29.5 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm fro spec 15       sim 6.23
+disagrees    Revision C (information only): tall->stand at 29.5 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)  spec 15       sim 10.07
+disagrees    Revision C (information only): tall->stand at 29.5 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm fro spec 15       sim 1.3
+disagrees    Revision C (information only): tall->sit at 45 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)      spec 15       sim 8.94
+disagrees    Revision C (information only): tall->sit at 45 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm from an spec 15       sim -11.29
+agrees       Revision C: started on a 2 deg slope (slope caps from rest, 0.12 m/s, brake 1.8), downhill to the edge, every angle (mm) spec 15       sim 16.7
+agrees       Revision C: started on a 5 deg slope (slope caps from rest, 0.12 m/s, brake 1.8), downhill to the edge, every angle (mm) spec 15       sim 16.6
+agrees       Revision C: started on a 6.9 deg slope (slope caps from rest, 0.12 m/s, brake 1.8), downhill to the edge, every angle (m spec 15       sim 16.6
+agrees       Revision C: slope rising under a robot at the level cap, slope mode on the first reading (mm)                            spec 15       sim 16.66
+agrees       Revision C: brake margin at the level brake on the steepest slope reachable before the first slope reading               spec 2.0      sim 2.25
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.cliff_only_worst = 15.5; the results give 15.5                 spec 15.5     sim 15.5
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.depth_rule_worst = 16.2; the results give 16.2                 spec 16.2     sim 16.2
+disagrees    Revision C: the spec quotes stability.edge_stop_margin_mm.depth_fault_worst = 12.7; the results give 12.2                spec 12.7     sim 12.2
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.reversing_worst = 17.5; the results give 17.5                  spec 17.5     sim 17.5
+disagrees    Revision C: the spec quotes stability.edge_stop_margin_mm.arc_worst = 18.0; the results give 17.9                        spec 18.0     sim 17.9
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.turn_on_the_spot_worst = 14.8; the results give 15.2           spec 14.8     sim 15.2
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.slopes_forward_worst = 16.1; the results give 16.1             spec 16.1     sim 16.1
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.slopes_reversing_worst = 17.5; the results give 17.5           spec 17.5     sim 17.5
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.turn_on_the_spot_slopes_worst = 12.9; the results give 13.0    spec 12.9     sim 13.0
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.arcs_slopes_worst = 17.3; the results give 17.5                spec 17.3     sim 17.5
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.placed_then_forward_worst = 15.7; the results give 15.7        spec 15.7     sim 15.7
+agrees       Revision C: the spec quotes stability.tail_swing_simulated_mm.worst_at_yaw_cap = 14.8; the results give 15.2             spec 14.8     sim 15.2
+agrees       Revision C: the spec quotes stability.tail_swing_simulated_mm.worst_on_slopes = 12.9; the results give 13.0              spec 12.9     sim 13.0
+agrees       Revision C: the spec quotes stability.brake_margin = 2.48; the results give 2.48                                         spec 2.48     sim 2.48
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.held_N = 7.81; the results give 7.81                         spec 7.81     sim 7.81
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.impact_N = 8.12; the results give 8.12                       spec 8.12     sim 8.12
+disagrees    Revision C: the spec quotes stability.pose_change_edge_mm.forward_stop_then_poses_worst = None; the results give 16.71   spec None     sim 16.71
+disagrees    Revision C: the spec quotes stability.pose_change_edge_mm.retrace_stop_then_poses_worst = None; the results give 29.09   spec None     sim 29.09
+disagrees    Revision C: the spec quotes stability.slope_entry_edge_mm.started_on_slope_worst = None; the results give 16.6           spec None     sim 16.6
+disagrees    Revision C: the spec quotes stability.slope_entry_edge_mm.rising_slope_worst = None; the results give 16.66              spec None     sim 16.66
+agrees       Revision C: no fall in any exp_revc.py run at the revision C limits                                                      spec no fall  sim no fall
+revc_claims: 70 rows, 7 safety rows disagree
+wrote SIM_REPORT.md: {'agrees (exceeds rating)': 1, 'agrees': 135, 'disagrees': 38, 'not comparable': 25}; safety rows disagreeing: 1 listed with a proposal, 6 unlisted; stale list entries: 0; missing results: none
+UNLISTED SAFETY DISAGREEMENT: Revision C: the spec quotes stability.edge_stop_margin_mm.depth_fault_worst = 12.7; the results give 12.2 spec 12.7 sim 12.2
+UNLISTED SAFETY DISAGREEMENT: Revision C: the spec quotes stability.edge_stop_margin_mm.arc_worst = 18.0; the results give 17.9 spec 18.0 sim 17.9
+UNLISTED SAFETY DISAGREEMENT: Revision C: the spec quotes stability.pose_change_edge_mm.forward_stop_then_poses_worst = None; the results give 16.71 spec None sim 16.71
+UNLISTED SAFETY DISAGREEMENT: Revision C: the spec quotes stability.pose_change_edge_mm.retrace_stop_then_poses_worst = None; the results give 29.09 spec None sim 29.09
+UNLISTED SAFETY DISAGREEMENT: Revision C: the spec quotes stability.slope_entry_edge_mm.started_on_slope_worst = None; the results give 16.6 spec None sim 16.6
+UNLISTED SAFETY DISAGREEMENT: Revision C: the spec quotes stability.slope_entry_edge_mm.rising_slope_worst = None; the results give 16.66 spec None sim 16.66
+spec stamp: 0 of 51 results run with other spec values or unstamped

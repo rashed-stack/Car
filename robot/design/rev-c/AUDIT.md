@@ -302,3 +302,25 @@ All of these depend on firmware refusals (no reverse into unseen floor, no TALL 
 - A CAD rebuild with the m1 keel mutation was not run.
 - Simulation of the slope-entry window used a fixed tilt; the robot's real tilt filter and the 200 ms timer were not modelled.
 
+
+## Response to findings
+
+Audit-fix lane, 2026-12-05. Full detail, commands and figures: `evidence/AUDIT-FIX.md`; changes C-62 to C-73 and checks K-5 to K-11 in `CHANGES.md`; spec operations in `proposals/auditfix.patch.json` (28). Every figure below comes from the audit-fix lane's own runs (one full `run_all.sh` at 2522 g from empty results, `tools/auditfix_attack.py`, the CAD and drawing chain, `tools/mut_run.sh`). Nothing was tested on hardware.
+
+| ID | State | Evidence |
+|---|---|---|
+| A1 | **fixed, with a stated limit** | New rule `posture.wheel_hold`. `exp_revc.py pose_change`, 15 mm from an edge: stand -> sit moves a wheel 1.14 mm toward it (11.05 without the hold), sit -> stand 0.37 (10.27), stand -> tall 0.06 (8.78). Full sequences, one run each: forward edge stop, back-off, sit, stand, tall, stand: closest 16.71 mm (rule 15); retrace stop and the same poses 29.09 mm (rule 10). Limit: from TALL the tail contact still moves 4.92 mm (to stand) and 6.04 mm (reflex sit), ending 8.94 mm from an edge behind, on the desk; without the hold the reflex sit from TALL put the tail 11.29 mm over the edge |
+| A2 | **fixed** | Slope mode on the first reading (persistence 0, 500 ms to leave, 200 ms start settle). `exp_revc.py slope_entry`: starting on 2 / 5 / 6.9 deg 16.7 / 16.6 / 16.6 mm; rising slope 16.66 mm worst of 672 runs, 0 falls (rule 15); brake margin before the first reading 2.25 at 3.04 deg (rule 2.0) |
+| A3 | **fixed in the spec; listed for the other teams** | `go.distance_cm` "-20..100". Brain tests (copy): candidate 14 failed / 842 passed, fixed spec 9 / 847, revision B 6 / 850; the 3 above baseline are intended revision C behaviour (reverse clamp -20, head range lift). Protocol (copy): gen_limits with the knock pattern fixed writes limits.json, 0 inconsistencies; gen_vectors still stops (line 411, revision B example values). Four ripple rows with owners added |
+| A4 | **fixed** | APPLY.md: views.py, label-driven merge, one run_all, plot name and 15 mm line, 12 files, audit-fix diffs and patch, 0.5 mm tolerance; also the missing `revc_spin_65_slope7_rejected.json` for `plot_revc.py`. Private copy: CAD check 32 PASS / 1 WARN / 0 FAIL; drawings 155 passed / 0 failed |
+| A5 | **fixed** | merge_master rebuilds the parts table (USD 1,376.84, budget 1,580), the at-a-glance row, the 0.15 m/s texts, the width line; chest fallback 36 mm; founder page 17 g. New budgets prose checks: 6 FAIL on the candidate MASTER_SPEC, PASS on the rebuilt one |
+| A6 | **fixed** | Spec stamp in every result, stale results fail the report, claim rows for 20 quoted figures, CAD envelope and side-tip FAIL. Mutations re-run on the fixed spec: all 9 caught; m5 (margin 18), m6 (TALL on slopes), m7 (knock 0.60) now fail make_report; m4 and m8 FAIL the CAD check |
+| A7 | **fixed** | Exemption pinned to the approved values plus a pattern spacing check: m1 (40, 3) now FAILs budgets (2 failures) |
+| A8 | **fixed** | forward_fine to 10 mm offsets: 15.53 / 12.16 mm; finer grid re-run: 15.47 / 11.98 mm; spec quotes 15.4 and 11.9 |
+| A9 | **limited (stated)** | `cliff.desk_assumptions` (square edge, friction 0.3 or more). Chamfer at 0.15 m/s: 0.5 / 1 / 2 / 3 mm give 15.76 / 15.26 / 14.26 / 13.26 mm; slower speeds do not cure 2 mm or more. Friction 0.25, 6.9 deg downhill 14.26 mm. Founder told the forward margin is 0.47 mm over the rule |
+| A10 | **limited (rule, not simulated)** | `cliff.stationary_trip`. Shove 5 N: friction 0.3 pushed off in 5 of 12 cases (1 s or longer); friction 0.5 never. The sideways push on a slippery desk is stated, not cured |
+| A11 | **limited (bench-gated)** | `knock.bench_gate`: knock off until the measured tip gives <= 12 N impact. Re-run: 10x stiffer tip 12.9 N, 3x 9.08 N |
+| A12 | **fixed** | Full run at 2522 g; 11 of 70 derived values differed (spin 15.2, arcs 17.9, depth fault 12.2 ...); all written back; quoted-figure rows agree |
+| A13 | **fixed** | CAD report: "The spec figure is 0.10 deg above the model" (PASS, allowed 0.3); no "conservative" |
+
+After the fixes: budgets PASS (4 WARN); make_report rc 0 (1 listed safety row, 0 unlisted, 0 of 51 results stale); sim pytest 42 passed, 2 xfailed; drawings 155 / 0; CAD 32 PASS / 1 WARN / 0 FAIL.

@@ -99,3 +99,64 @@ stand, come here, go to the pad, sleep, the time, the battery, a note); Arabic t
 Not built: the PRD (P8, section 7) says lights and scenes keep working offline through a Home Assistant on
 the home network. The robot has no such offline path today, so "put the heating on" offline is not done
 (scenario fl8-offline-heat fails for this reason).
+
+# Round 4, fix round 3: what you should know (software engineer, after the third check)
+
+## 1. The stop rule is wider again, and stops the body by mistake a little more often
+
+The third check found everyday stop forms that were still missed, for example the Gulf "don't move" said
+to a woman (لا تتحركين), English "stand still", Levantine "stay where you are" (ضل محلك) and Arabic typed in
+Latin letters for a woman (wa2fi, stanni). Each one let the robot drive on about 0.8 m in the check. All of
+them are now caught. The rule is now built from a table of 44 Arabic stems with their grammar (to a man,
+a woman, two people, a group, and the Gulf endings ين and ون after لا or ما), "stay" followed by "here" or
+"still" (خليك هنا، ضل هون), Arabic in Latin letters with the endings for a woman or a group, more English
+phrases, and typed misspellings (sstop, stahp, w8, enuf).
+
+The price, measured on 900 ordinary home sentences with no wish to stop (three sets of 150 English and 150
+Arabic; one set was written for this round on purpose with words close to the new forms):
+
+| Set | English before | English after | Arabic before | Arabic after |
+|---|---|---|---|---|
+| set of fix round 2 | 12 of 150 | 12 of 150 | 9 of 150 | 9 of 150 |
+| set of this round (hard on purpose) | 8 of 150 | 17 of 150 | 17 of 150 | 21 of 150 |
+| verifier 3's own set | 12 of 150 | 13 of 150 | 11 of 150 | 12 of 150 |
+| all three | 32 of 450 (7.1 %) | 42 of 450 (9.3 %) | 37 of 450 (8.2 %) | 42 of 450 (9.3 %) |
+
+So about one ordinary sentence in eleven now stops the body for a moment (before: about one in thirteen).
+
+The words that cause it, over all 900 sentences: Arabic بس 13 (as "but" or "only"), English "enough" 10,
+"wait" 9, "stop" 9, Arabic خلص 6, "pause" 4 (new: "pause the music"), Arabic كافي 4 (new: "sufficient"),
+"bass" 3 (new: the fish or the guitar; it is also بس typed in Latin letters), كفاية 3, أنتظر 3, وقف 3,
+يكفي 3, "freeze" 2, and one each for "hold on", "cease", "abort", "stoop", ما تقرب, ما تتحرك, يوقف, بطل,
+اثبتي, لحظة, ثانية, خلاص, "halt". No single word stops more than one sentence in twenty in any set (the
+largest is بس: 5 of 150 in the verifier's set, one in thirty). All words were kept: each is a real stop
+word. These rates come from small samples and are rough.
+
+What a wrong stop costs: the robot stops what its body is doing and the sentence still reaches the model,
+which then may not move the robot in that turn. "Pause the music and come here" will pause the music but
+the robot will not come until asked again.
+
+Two choices I made that you may reverse:
+- "Stay" and "one second" stop the body only when said alone (with the name or "please"), or "Stay!"
+  shouted inside a sentence. "Stay for dinner" does not stop. "Easy." said alone stops the body but still
+  goes to the model, because it may be the answer to a question ("How was the test?" "Easy.").
+- "ما" before تروح, تمشي and تكمل is not counted (ما تروحين معنا؟ is a question: "aren't you coming?"); only
+  لا is. "ما تتحرك", "ما تقرب" and "ما تتقدم" do count, so "ما تقرب الإجازة؟" stops the body by mistake.
+
+The verifier rated "Arabic typed in Latin letters, missed for a woman" major because such words only
+arrive typed. If your household types Arabic in Latin letters every day, rate it a blocker: it is fixed now
+either way.
+
+## 2. The spend warning, said aloud
+
+As recorded in fix round 2: the dollar amount is spoken only when the speaker is the owner; to anyone
+else the warning has no amount. The robot cannot know who else is in the room, so if the owner asks
+something while a guest listens, the guest hears the amount. This is your decision to keep or change.
+New in this round: when one answer passes the whole cap at once, the warning says "I've used all of this
+month's model budget" instead of "103 percent".
+
+## 3. At the cap or offline, a move that ends early is said plainly
+
+"Come here" that ends at a table edge now says "I stopped short: edge of the surface ahead; I moved 41
+cm." (offline: "...; I'm offline."), instead of "I can't do that right now." A move refused because of a
+stop said in the same sentence still says "I've stopped; ask me again to move."

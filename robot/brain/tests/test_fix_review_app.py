@@ -250,7 +250,8 @@ def test_b05_warning_is_spoken_and_sent_to_the_owner_even_on_a_jump_past_the_cap
         await s.close()
         return out
     said, notices, kinds = run(main())
-    assert any("percent of this month's model budget" in x for x in said)
+    # round 4, fix round 3 (W3.8): a jump past the cap says "all of", not "103 percent"
+    assert any("all of this month's model budget" in x for x in said)
     assert notices == ["spend_warning", "spend_capped"] and "spend_warning" in kinds
 
 

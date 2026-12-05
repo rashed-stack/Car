@@ -1,0 +1,73 @@
+agrees       Revision C: forward at the 0.15 m/s cliff-only cap, every approach angle, closest approach (mm)                          spec 15       sim 15.53
+agrees       Revision C: depth sensor wrongly confirming floor at 0.18 m/s (single fault), every approach angle (mm)                  spec 10       sim 12.16
+agrees       Revision C: floor-confirmed cap with the depth rule working, braking to the cliff-only cap (mm)                          spec 15       sim 16.2
+disagrees    Revision C (information only, refused by the rules): reverse unrestricted, worst (mm)                                    spec 10       sim 6.1
+disagrees    Revision C (information only, refused by the rules): forward tall, worst (mm)                                            spec 15       sim 12.7
+agrees       Revision C: reverse by retracing (allowance 200 mm), headings 0-180 deg, reverse-leg closest approach (mm)               spec 10       sim 17.5
+agrees       Revision C: turn on the spot at 50 deg/s, every approach angle, ray and cone, 45 and 60 ms (mm)                          spec 10       sim 15.2
+agrees       Revision C: arc at 30 deg/s with the faster wheel at the cap (0.112 m/s), left and right, every heading (mm)             spec 15       sim 17.9
+agrees       Revision C: forward on a 1.99 deg slope, every direction tried, 60 ms cone (mm)                                          spec 15       sim 16.1
+agrees       Revision C: forward on a 7 deg slope, every direction tried, 60 ms cone (mm)                                             spec 15       sim 16.6
+agrees       Revision C: depth fault on a 1.99 deg slope, every direction tried, 60 ms cone (mm)                                      spec 10       sim 12.5
+agrees       Revision C: retrace on a 1.99 deg slope, every direction tried, 60 ms cone (mm)                                          spec 10       sim 17.5
+agrees       Revision C: retrace on a 7 deg slope, every direction tried, 60 ms cone (mm)                                             spec 10       sim 17.7
+agrees       Revision C: turn on the spot on a 1.99 deg slope at the cap in force there (50 deg/s), four directions (mm)              spec 10       sim 14.4
+agrees       Revision C: turn on the spot on a 7 deg slope at the cap in force there (30 deg/s), four directions (mm)                 spec 10       sim 13.0
+agrees       Revision C: arcs on a 1.99 deg slope, three directions (mm)                                                              spec 15       sim 17.5
+agrees       Revision C: arcs on a 7 deg slope, three directions (mm)                                                                 spec 15       sim 18.0
+agrees       Revision C: set down with a floor spot up to 10 mm past the edge (at or behind the rule), then forward from rest (mm)    spec 15       sim 15.7
+agrees       Revision C: set down closer than the rule, then forward: how much closer the robot then moved (mm)                       spec 0.0      sim 0.0
+agrees       Revision C: back-off when set down with the bow row over the edge: how much closer any wheel moved (mm)                  spec 0.0      sim -0.0
+disagrees    Revision C: back-off with no retrace allowance on a shelf, cone (mm)                                                     spec 10       sim 8.6
+agrees       Revision C: brake margin (step), standing, facing downhill, every slope to the stop-and-sit slope, at the brake in force spec 2.0      sim 2.139
+agrees       Revision C: held slope, standing, first failure at friction 0.3 (deg)                                                    spec 9.25     sim 9.25
+agrees       Revision C: held slope, standing, first failure at friction 0.4 (deg)                                                    spec 12.0     sim 12.0
+agrees       Revision C: held slope, standing, first failure at friction 0.5 (deg)                                                    spec 14.0     sim 14.0
+agrees       Revision C: knock impact, surface within the 10 mm tolerance, nominal tip and both contact variants (N)                  spec 12.0     sim 8.121019085815457
+agrees       Revision C: knock held force, same cases (N)                                                                             spec 8.0      sim 7.812575878990492
+agrees       Revision C: forward cliff stop, reflex back-off and sit, then stand, tall, stand, wheel hold on: closest after the stop  spec 15       sim 16.71
+agrees       Revision C: retrace (reverse) stop, back-off and sit, then stand, tall, stand, wheel hold on: closest after the stop (mm spec 10       sim 29.09
+not comparable Revision C (information only): pose sequence stand->tall->stand from a standing position, wheel hold on: most any wheel  spec None     sim 0.07
+not comparable Revision C (information only): pose sequence stand->sit->stand from a standing position, wheel hold on: most any wheel m spec None     sim 1.14
+not comparable Revision C (information only): pose sequence stand->tall->sit->stand from a standing position, wheel hold on: most any w spec None     sim 1.16
+agrees       Revision C (information only): stand->sit at 45 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)     spec 15       sim 13.85
+disagrees    Revision C (information only): stand->sit at 45 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm from a spec 15       sim 3.94
+agrees       Revision C (information only): stand->sit at 29.5 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)   spec 15       sim 13.86
+disagrees    Revision C (information only): stand->sit at 29.5 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm from spec 15       sim 3.98
+agrees       Revision C (information only): sit->stand at 29.5 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)   spec 15       sim 14.62
+disagrees    Revision C (information only): sit->stand at 29.5 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm from spec 15       sim 4.73
+agrees       Revision C (information only): stand->tall at 29.5 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)  spec 15       sim 14.95
+disagrees    Revision C (information only): stand->tall at 29.5 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm fro spec 15       sim 6.23
+disagrees    Revision C (information only): tall->stand at 29.5 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)  spec 15       sim 10.07
+disagrees    Revision C (information only): tall->stand at 29.5 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm fro spec 15       sim 1.3
+disagrees    Revision C (information only): tall->sit at 45 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)      spec 15       sim 8.94
+disagrees    Revision C (information only): tall->sit at 45 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm from an spec 15       sim -11.29
+agrees       Revision C: started on a 2 deg slope (slope caps from rest, 0.12 m/s, brake 1.8), downhill to the edge, every angle (mm) spec 15       sim 16.7
+agrees       Revision C: started on a 5 deg slope (slope caps from rest, 0.12 m/s, brake 1.8), downhill to the edge, every angle (mm) spec 15       sim 16.6
+agrees       Revision C: started on a 6.9 deg slope (slope caps from rest, 0.12 m/s, brake 1.8), downhill to the edge, every angle (m spec 15       sim 16.6
+agrees       Revision C: slope rising under a robot at the level cap, slope mode on the first reading (mm)                            spec 15       sim 16.66
+agrees       Revision C: brake margin at the level brake on the steepest slope reachable before the first slope reading               spec 2.0      sim 2.25
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.cliff_only_worst = 15.4; the results give 15.5                 spec 15.4     sim 15.5
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.depth_rule_worst = 16.2; the results give 16.2                 spec 16.2     sim 16.2
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.depth_fault_worst = 11.9; the results give 12.2                spec 11.9     sim 12.2
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.reversing_worst = 17.5; the results give 17.5                  spec 17.5     sim 17.5
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.arc_worst = 17.9; the results give 17.9                        spec 17.9     sim 17.9
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.turn_on_the_spot_worst = 15.2; the results give 15.2           spec 15.2     sim 15.2
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.slopes_forward_worst = 16.1; the results give 16.1             spec 16.1     sim 16.1
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.slopes_reversing_worst = 17.5; the results give 17.5           spec 17.5     sim 17.5
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.turn_on_the_spot_slopes_worst = 13.0; the results give 13.0    spec 13.0     sim 13.0
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.arcs_slopes_worst = 17.5; the results give 17.5                spec 17.5     sim 17.5
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.placed_then_forward_worst = 15.7; the results give 15.7        spec 15.7     sim 15.7
+agrees       Revision C: the spec quotes stability.tail_swing_simulated_mm.worst_at_yaw_cap = 15.2; the results give 15.2             spec 15.2     sim 15.2
+agrees       Revision C: the spec quotes stability.tail_swing_simulated_mm.worst_on_slopes = 13.0; the results give 13.0              spec 13.0     sim 13.0
+agrees       Revision C: the spec quotes stability.brake_margin = 2.48; the results give 2.48                                         spec 2.48     sim 2.48
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.held_N = 7.81; the results give 7.81                         spec 7.81     sim 7.81
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.impact_N = 8.12; the results give 8.12                       spec 8.12     sim 8.12
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.forward_stop_then_poses_worst = 16.71; the results give 16.71  spec 16.71    sim 16.71
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.retrace_stop_then_poses_worst = 29.09; the results give 29.09  spec 29.09    sim 29.09
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.started_on_slope_worst = 16.6; the results give 16.6           spec 16.6     sim 16.6
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.rising_slope_worst = 16.66; the results give 16.66             spec 16.66    sim 16.66
+agrees       Revision C: no fall in any exp_revc.py run at the revision C limits                                                      spec no fall  sim no fall
+revc_claims: 70 rows, 1 safety rows disagree
+wrote SIM_REPORT.md: {'agrees (exceeds rating)': 1, 'agrees': 141, 'disagrees': 32, 'not comparable': 25}; safety rows disagreeing: 1 listed with a proposal, 0 unlisted; stale list entries: 0; missing results: none
+spec stamp: 0 of 51 results run with other spec values or unstamped

@@ -1,0 +1,43 @@
+--- a/cad/check.py
++++ b/cad/check.py
+@@ -204,8 +204,10 @@
+     dd = {"height": s["max"][2] - env["height"], "width": s["size_xyz"][1] - env["width"], "depth": s["size_xyz"][0] - env["depth"]}
+     env_data["sit"]["difference_from_envelope"] = {k: round(v, 2) for k, v in dd.items()}
+     worst = max(abs(v) for v in dd.values())
+-    add("envelope_sit", "Sitting envelope against spec %d x %d x %d (depth x width x height), crest up" % (env["depth"], env["width"], env["height"]),
+-        "PASS" if worst <= 1.5 else "WARN",
++    # Revision C (audit-fix, A6): the envelope is a hard figure (width over the outriggers, doorways, cases); a difference
++    # over 3 mm FAILs (it only warned, so a spec width 14 mm off passed the CAD check), 1.5 to 3 mm WARNs
++    add("envelope_sit", "Sitting envelope against spec %d x %d x %d (depth x width x height), crest up (PASS within 1.5 mm, FAIL over 3 mm)" % (env["depth"], env["width"], env["height"]),
++        "PASS" if worst <= 1.5 else ("WARN" if worst <= 3.0 else "FAIL"),
+         "model %.1f x %.1f x %.1f; differences depth %+.1f, width %+.1f, height %+.1f mm; crest flat %.1f against %d"
+         % (s["size_xyz"][0], s["size_xyz"][1], s["max"][2], dd["depth"], dd["width"], dd["height"], zmax, env["notes"]["height_sitting_crest_flat"]), env_data["sit"])
+     for pose in ("stand", "tall"):
+@@ -714,11 +716,15 @@
+            "spec_deg": st["side_tip_sitting_deg"]}
+     worst = min(res["worst_row"].values())
+     rule = 20.0
+-    add("side_tip_sitting", "Sitting side-tip angle with the tail wheel on its worst roller row, against the spec %.1f deg ('conservative') and the 20 deg rule" % st["side_tip_sitting_deg"],
+-        "WARN" if worst < st["side_tip_sitting_deg"] - 0.3 or worst < rule else "PASS",
++    # Revision C (audit-fix, A6 and A13): the spec figure is the parts-table value budgets.py recomputes; it must agree with the
++    # posed model within 0.3 deg.  A spec figure more than 0.3 deg above the model overstates the stability: FAIL (it only
++    # warned).  A spec figure more than 0.3 deg below the model is cautious: WARN.  Below the 20 deg rule: FAIL.
++    _d = st["side_tip_sitting_deg"] - worst
++    add("side_tip_sitting", "Sitting side-tip angle with the tail wheel on its worst roller row, against the spec %.1f deg (within 0.3 deg of the model) and the 20 deg rule" % st["side_tip_sitting_deg"],
++        "FAIL" if (worst < rule or _d > 0.3) else ("WARN" if _d < -0.3 else "PASS"),
+         "tail-wheel rollers touch at y = +/-%.1f mm (x %.1f); pads at %s. Edge pad to tail contact on the row away from the tip: %.1f deg with the model's centre of mass %s, %.1f deg with the spec's %s; on the centreline (spec basis) %.1f / %.1f deg. %s"
+         % (yr, xt, pads, res["worst_row"]["model_com"], res["com_model_mm"], res["worst_row"]["spec_com"], res["com_spec_mm"], res["centreline"]["model_com"], res["centreline"]["spec_com"],
+-           "The spec figure is not conservative (proposal M11)" if worst < st["side_tip_sitting_deg"] - 0.3 else ""), res)
++           ("The spec figure is %.2f deg above the model" % _d) if _d > 0 else ("The spec figure is %.2f deg below the model (cautious)" % -_d)), res)
+ 
+ 
+ # ---------------------------------------------------------------------------
+@@ -1050,7 +1056,7 @@
+         w("| Tail contact on the centreline (the spec's basis) | %.1f deg | %.1f deg |" % (d["centreline"]["model_com"], d["centreline"]["spec_com"]))
+         w("| Tail contact on the roller row away from the tip (worst case) | %.1f deg | %.1f deg |" % (d["worst_row"]["model_com"], d["worst_row"]["spec_com"]))
+         w("")
+-        w("The spec states %.1f deg as conservative. %s" % (d["spec_deg"], by["side_tip_sitting"]["detail"]))
++        w("The spec states %.1f deg (recomputed by budgets.py from the parts table; it must agree with the model within 0.3 deg). %s" % (d["spec_deg"], by["side_tip_sitting"]["detail"]))
+         w("")
+ 
+     if "sweep_head" in by:

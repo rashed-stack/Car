@@ -1,0 +1,201 @@
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 25%]
+........................................................................ [ 33%]
+........................................................................ [ 41%]
+........F.............FsFF.............................................. [ 50%]
+...........................................s..................FF........ [ 58%]
+........................................................................ [ 67%]
+........................................................................ [ 75%]
+........................................................................ [ 83%]
+.............s.......................................................... [ 92%]
+...................................................................      [100%]
+=================================== FAILURES ===================================
+____________ test_c_virtual_controller_uses_the_firmware_sit_margin ____________
+
+    def test_c_virtual_controller_uses_the_firmware_sit_margin():
+        from risha_brain.virtual_mcu import core
+>       assert core.SIT_ARRIVE_MARGIN_MS == _firmware_margin_ms() == 300
+                                            ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_fix_leftovers.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_fix_leftovers.py:114: in _firmware_margin_ms
+    return int(re.search(r"kSitArriveMarginMs\s*=\s*(\d+)", h.read_text()).group(1))
+                                                            ^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('<scratchpad>/revc/audit-fix/ripple/firmware/core/include/risha/controller.h')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<scratchpad>/revc/audit-fix/ripple/firmware/core/include/risha/controller.h'
+
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_____________________ test_i7_the_persona_ships_two_clips ______________________
+
+    def test_i7_the_persona_ships_two_clips():
+>       assert CLIPS == ["agent-concierge/moves/celebrate.json", "wind-down/moves/settle.json"]
+E       AssertionError: assert [] == ['agent-conci.../settle.json']
+E         
+E         Right contains 2 more items, first extra item: 'agent-concierge/moves/celebrate.json'
+E         Use -v to get more diff
+
+tests/test_fix_leftovers_integration.py:75: AssertionError
+____ test_i7_approved_owner_clip_plays_and_unapproved_or_unknown_is_refused ____
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-537/test_i7_approved_owner_clip_pl0')
+
+    def test_i7_approved_owner_clip_plays_and_unapproved_or_unknown_is_refused(tmp_path):
+        async def fn(app):
+            return [await app.toolbox.call_tool("play", {"clip": c}) for c in
+                    ("mine/moves/wave.json", "not-approved/moves/wave.json", "nobody/moves/wave.json",
+                     "../claude-skills/mine/moves/wave.json", "/etc/passwd", "wind-down/moves/nope.json")]
+>       ok, unapproved, unknown, dotdot, absolute, missing = run(_with_app(tmp_path, fn, approve=["mine"]))
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_fix_leftovers_integration.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_fix_leftovers_integration.py:71: in run
+    return asyncio.run(asyncio.wait_for(coro, 60))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/asyncio/runners.py:196: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/asyncio/runners.py:119: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/asyncio/base_events.py:726: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/asyncio/tasks.py:514: in wait_for
+    return await fut
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-537/test_i7_approved_owner_clip_pl0')
+fn = <function test_i7_approved_owner_clip_plays_and_unapproved_or_unknown_is_refused.<locals>.fn at 0x7f56c8ff7ba0>
+approve = ['mine']
+
+    async def _with_app(tmp_path, fn, approve=()):
+        from risha_brain.app.session import RishaApp
+        from risha_brain.body import Body
+        from risha_brain.policy import Policy
+        from risha_brain.virtual_mcu import VirtualMCUServer
+        user = tmp_path / "claude-skills"                         # stands in for ~/.claude/skills
+        user.mkdir(exist_ok=True)
+        _owner_skill(user, "not-approved")
+        folders = [_owner_skill(user, n) for n in approve]
+        _approve(tmp_path / "state", folders)
+        cfg = load_config(memory_dir=tmp_path / "mem", skills_dirs=[user], state_dir=tmp_path / "state")
+>       assert cfg.skills_dirs == [user, SHIPPED]                 # the robot's order: owner folder first
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [PosixPath('/...aude-skills')] == [PosixPath('/...sona/skills')]
+E         
+E         Right contains one more item: PosixPath('<scratchpad>/revc/audit-fix/ripple/persona/skills')
+E         Use -v to get more diff
+
+tests/test_fix_leftovers_integration.py:57: AssertionError
+___ test_i7_shipped_skills_stay_in_the_prompt_when_the_owner_has_many_skills ___
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-537/test_i7_shipped_skills_stay_in0')
+
+    def test_i7_shipped_skills_stay_in_the_prompt_when_the_owner_has_many_skills(tmp_path):
+        from risha_brain.app.session import RishaApp
+        from risha_brain.body import Body
+        from risha_brain.policy import Policy
+        user = tmp_path / "claude-skills"
+        folders = [_owner_skill(user, f"aaa-owner-{i:02d}", clip=False) for i in range(14)]
+        _approve(tmp_path / "state", folders)
+        cfg = load_config(memory_dir=tmp_path / "mem", skills_dirs=[user], state_dir=tmp_path / "state")
+        body = Body("tcp://127.0.0.1:9")                          # never started: only the prompt is built
+        app = RishaApp(body, policy=Policy(body=body), config=cfg)
+>       shipped = sorted(p.name for p in SHIPPED.iterdir() if (p / "SKILL.md").is_file())
+                                         ^^^^^^^^^^^^^^^^^
+
+tests/test_fix_leftovers_integration.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('<scratchpad>/revc/audit-fix/ripple/persona/skills')
+
+    def iterdir(self):
+        """Yield path objects of the directory contents.
+    
+        The children are yielded in arbitrary order, and the
+        special entries '.' and '..' are not included.
+        """
+        root_dir = str(self)
+>       with os.scandir(root_dir) as scandir_it:
+             ^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<scratchpad>/revc/audit-fix/ripple/persona/skills'
+
+/usr/local/lib/python3.13/pathlib/_local.py:575: FileNotFoundError
+_____________________ test_a_doubled_judge_answer_is_read ______________________
+
+    def test_a_doubled_judge_answer_is_read():
+>       parse = _load().parse_judge_answer
+                ^^^^^^^
+
+tests/test_persona_eval_judge.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_persona_eval_judge.py:13: in _load
+    spec.loader.exec_module(mod)
+<frozen importlib._bootstrap_external>:1023: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1160: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7f56c9a93ad0>
+path = '<scratchpad>/revc/audit-fix/ripple/persona/evals/run.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '<scratchpad>/revc/audit-fix/ripple/persona/evals/run.py'
+
+<frozen importlib._bootstrap_external>:1218: FileNotFoundError
+______________ test_unreadable_or_conflicting_answers_still_fail _______________
+
+    def test_unreadable_or_conflicting_answers_still_fail():
+>       parse = _load().parse_judge_answer
+                ^^^^^^^
+
+tests/test_persona_eval_judge.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_persona_eval_judge.py:13: in _load
+    spec.loader.exec_module(mod)
+<frozen importlib._bootstrap_external>:1023: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1160: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7f56c904a9f0>
+path = '<scratchpad>/revc/audit-fix/ripple/persona/evals/run.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '<scratchpad>/revc/audit-fix/ripple/persona/evals/run.py'
+
+<frozen importlib._bootstrap_external>:1218: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_fix_leftovers.py::test_c_virtual_controller_uses_the_firmware_sit_margin
+FAILED tests/test_fix_leftovers_integration.py::test_i7_the_persona_ships_two_clips
+FAILED tests/test_fix_leftovers_integration.py::test_i7_approved_owner_clip_plays_and_unapproved_or_unknown_is_refused
+FAILED tests/test_fix_leftovers_integration.py::test_i7_shipped_skills_stay_in_the_prompt_when_the_owner_has_many_skills
+FAILED tests/test_persona_eval_judge.py::test_a_doubled_judge_answer_is_read
+FAILED tests/test_persona_eval_judge.py::test_unreadable_or_conflicting_answers_still_fail
+6 failed, 850 passed, 3 skipped in 140.09s (0:02:20)

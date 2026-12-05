@@ -1,0 +1,267 @@
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 25%]
+........................................................................ [ 33%]
+........................................................................ [ 41%]
+........F.............FsFF.............................................. [ 50%]
+..............................FF...........s..................FF........ [ 58%]
+........................................................................ [ 67%]
+........................................................................ [ 75%]
+........................................................................ [ 83%]
+.............s..............................F........................... [ 92%]
+...................................................................      [100%]
+=================================== FAILURES ===================================
+____________ test_c_virtual_controller_uses_the_firmware_sit_margin ____________
+
+    def test_c_virtual_controller_uses_the_firmware_sit_margin():
+        from risha_brain.virtual_mcu import core
+>       assert core.SIT_ARRIVE_MARGIN_MS == _firmware_margin_ms() == 300
+                                            ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_fix_leftovers.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_fix_leftovers.py:114: in _firmware_margin_ms
+    return int(re.search(r"kSitArriveMarginMs\s*=\s*(\d+)", h.read_text()).group(1))
+                                                            ^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('<scratchpad>/revc/audit-fix/ripple/firmware/core/include/risha/controller.h')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<scratchpad>/revc/audit-fix/ripple/firmware/core/include/risha/controller.h'
+
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_____________________ test_i7_the_persona_ships_two_clips ______________________
+
+    def test_i7_the_persona_ships_two_clips():
+>       assert CLIPS == ["agent-concierge/moves/celebrate.json", "wind-down/moves/settle.json"]
+E       AssertionError: assert [] == ['agent-conci.../settle.json']
+E         
+E         Right contains 2 more items, first extra item: 'agent-concierge/moves/celebrate.json'
+E         Use -v to get more diff
+
+tests/test_fix_leftovers_integration.py:75: AssertionError
+____ test_i7_approved_owner_clip_plays_and_unapproved_or_unknown_is_refused ____
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-544/test_i7_approved_owner_clip_pl0')
+
+    def test_i7_approved_owner_clip_plays_and_unapproved_or_unknown_is_refused(tmp_path):
+        async def fn(app):
+            return [await app.toolbox.call_tool("play", {"clip": c}) for c in
+                    ("mine/moves/wave.json", "not-approved/moves/wave.json", "nobody/moves/wave.json",
+                     "../claude-skills/mine/moves/wave.json", "/etc/passwd", "wind-down/moves/nope.json")]
+>       ok, unapproved, unknown, dotdot, absolute, missing = run(_with_app(tmp_path, fn, approve=["mine"]))
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_fix_leftovers_integration.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_fix_leftovers_integration.py:71: in run
+    return asyncio.run(asyncio.wait_for(coro, 60))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/asyncio/runners.py:196: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/asyncio/runners.py:119: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/asyncio/base_events.py:726: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/asyncio/tasks.py:514: in wait_for
+    return await fut
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-544/test_i7_approved_owner_clip_pl0')
+fn = <function test_i7_approved_owner_clip_plays_and_unapproved_or_unknown_is_refused.<locals>.fn at 0x7fef96b30720>
+approve = ['mine']
+
+    async def _with_app(tmp_path, fn, approve=()):
+        from risha_brain.app.session import RishaApp
+        from risha_brain.body import Body
+        from risha_brain.policy import Policy
+        from risha_brain.virtual_mcu import VirtualMCUServer
+        user = tmp_path / "claude-skills"                         # stands in for ~/.claude/skills
+        user.mkdir(exist_ok=True)
+        _owner_skill(user, "not-approved")
+        folders = [_owner_skill(user, n) for n in approve]
+        _approve(tmp_path / "state", folders)
+        cfg = load_config(memory_dir=tmp_path / "mem", skills_dirs=[user], state_dir=tmp_path / "state")
+>       assert cfg.skills_dirs == [user, SHIPPED]                 # the robot's order: owner folder first
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [PosixPath('/...aude-skills')] == [PosixPath('/...sona/skills')]
+E         
+E         Right contains one more item: PosixPath('<scratchpad>/revc/audit-fix/ripple/persona/skills')
+E         Use -v to get more diff
+
+tests/test_fix_leftovers_integration.py:57: AssertionError
+___ test_i7_shipped_skills_stay_in_the_prompt_when_the_owner_has_many_skills ___
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-544/test_i7_shipped_skills_stay_in0')
+
+    def test_i7_shipped_skills_stay_in_the_prompt_when_the_owner_has_many_skills(tmp_path):
+        from risha_brain.app.session import RishaApp
+        from risha_brain.body import Body
+        from risha_brain.policy import Policy
+        user = tmp_path / "claude-skills"
+        folders = [_owner_skill(user, f"aaa-owner-{i:02d}", clip=False) for i in range(14)]
+        _approve(tmp_path / "state", folders)
+        cfg = load_config(memory_dir=tmp_path / "mem", skills_dirs=[user], state_dir=tmp_path / "state")
+        body = Body("tcp://127.0.0.1:9")                          # never started: only the prompt is built
+        app = RishaApp(body, policy=Policy(body=body), config=cfg)
+>       shipped = sorted(p.name for p in SHIPPED.iterdir() if (p / "SKILL.md").is_file())
+                                         ^^^^^^^^^^^^^^^^^
+
+tests/test_fix_leftovers_integration.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('<scratchpad>/revc/audit-fix/ripple/persona/skills')
+
+    def iterdir(self):
+        """Yield path objects of the directory contents.
+    
+        The children are yielded in arbitrary order, and the
+        special entries '.' and '..' are not included.
+        """
+        root_dir = str(self)
+>       with os.scandir(root_dir) as scandir_it:
+             ^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<scratchpad>/revc/audit-fix/ripple/persona/skills'
+
+/usr/local/lib/python3.13/pathlib/_local.py:575: FileNotFoundError
+_ test_b14_every_expression_keyframe_and_look_stay_in_the_revision_b_head_pitch_range _
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-544/test_b14_every_expression_keyf0')
+
+    def test_b14_every_expression_keyframe_and_look_stay_in_the_revision_b_head_pitch_range(tmp_path):
+        from risha_brain.body.body import H2_SAFE
+        from risha_brain.paths import load_data
+>       assert H2_SAFE == (-20.0, 22.5)
+E       assert None == (-20.0, 22.5)
+
+tests/test_fix_review_app.py:436: AssertionError
+________________ test_b15_clip_leaving_the_envelope_is_refused _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-544/test_b15_clip_leaving_the_enve0')
+
+    def test_b15_clip_leaving_the_envelope_is_refused(tmp_path):
+        async def main():
+            s = await stack(tmp_path, [])
+            from risha_brain.body.gestures import ClipError
+            g = s.toolbox.gestures
+            try:
+                g.check_clip({"version": 1, "frames": [{"t_ms": 0, "joints": {"N1": 1.0, "N2": 1.0, "H2": -1.0}}]}, "deep nod")
+                refused = None
+            except ClipError as e:
+                refused = str(e)
+            clip = g.check_clip({"version": 1, "frames": [{"t_ms": 0, "joints": {"H2": -1.0}}]}, "low")
+            await s.close()
+            return refused, clip
+        refused, clip = run(main())
+        assert refused and "envelope" in refused
+>       assert clip.frames[0][1]["H2"] == pytest.approx(-20.0)
+E       assert -28.0 == -20.0 ± 2.0e-05
+E         
+E         comparison failed
+E         Obtained: -28.0
+E         Expected: -20.0 ± 2.0e-05
+
+tests/test_fix_review_app.py:473: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q13: retention: journal 365 days, forgotten notes 30 days, audit log 90 days are package choices
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q14: slow pace is fixed when a move starts (125 mm/s) and does not follow a lower cap mid-move
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q15: developer switch: developer tools run as the user whose environment holds the API key
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q16: the spine's knock pose holds H2 at 32 deg, outside the revision B head pitch range -20..22.5 deg
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q17: per-connector table: unknown outside tools are asked; where the owner edits the table is unspecified
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q18: owner mode has no body without bodyd, and no way for the owner to enable the camera remotely
+_____________________ test_a_doubled_judge_answer_is_read ______________________
+
+    def test_a_doubled_judge_answer_is_read():
+>       parse = _load().parse_judge_answer
+                ^^^^^^^
+
+tests/test_persona_eval_judge.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_persona_eval_judge.py:13: in _load
+    spec.loader.exec_module(mod)
+<frozen importlib._bootstrap_external>:1023: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1160: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7fef9696a870>
+path = '<scratchpad>/revc/audit-fix/ripple/persona/evals/run.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '<scratchpad>/revc/audit-fix/ripple/persona/evals/run.py'
+
+<frozen importlib._bootstrap_external>:1218: FileNotFoundError
+______________ test_unreadable_or_conflicting_answers_still_fail _______________
+
+    def test_unreadable_or_conflicting_answers_still_fail():
+>       parse = _load().parse_judge_answer
+                ^^^^^^^
+
+tests/test_persona_eval_judge.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_persona_eval_judge.py:13: in _load
+    spec.loader.exec_module(mod)
+<frozen importlib._bootstrap_external>:1023: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1160: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7fef96c857f0>
+path = '<scratchpad>/revc/audit-fix/ripple/persona/evals/run.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '<scratchpad>/revc/audit-fix/ripple/persona/evals/run.py'
+
+<frozen importlib._bootstrap_external>:1218: FileNotFoundError
+___________________________ test_posture_go_and_stop ___________________________
+
+    @sim_test
+    async def test_posture_go_and_stop():
+        s = await Stack.make(world=World(table=(-300, 600, -500, 500)))
+        call = s.box.call_tool
+        r = await call("go", {"distance_cm": 20})
+        assert r.is_error and r.text == "Did not move: I have to be standing to move (now: sit). Use posture stand first."
+        assert (await call("posture", {"pose": "stand"})).text == "Now in posture stand."
+        assert (await call("posture", {"pose": "stand"})).text == "Already in posture stand."
+        r = await call("go", {"distance_cm": 30, "turn_deg": 90})
+        assert r.text == "Turned 90 deg left, moved 30 cm forward. Stopped: done." and not r.is_error
+        r = await call("go", {"distance_cm": -50, "pace": "slow"})
+>       assert "used -30" in r.text and r.text.startswith("Moved 30 cm back. Stopped: done.")
+E       AssertionError: assert ('used -30' in 'Moved 20 cm back. Stopped: done. Note: distance_cm -50 is outside -20..100; used -20.')
+E        +  where 'Moved 20 cm back. Stopped: done. Note: distance_cm -50 is outside -20..100; used -20.' = ToolResult(text='Moved 20 cm back. Stopped: done. Note: distance_cm -50 is outside -20..100; used -20.', is_error=False, image=None, data={'code': 'DONE', 'distance_mm': -200.0, 'turn_deg': 0.0}).text
+
+tests/test_tools.py:167: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_fix_leftovers.py::test_c_virtual_controller_uses_the_firmware_sit_margin
+FAILED tests/test_fix_leftovers_integration.py::test_i7_the_persona_ships_two_clips
+FAILED tests/test_fix_leftovers_integration.py::test_i7_approved_owner_clip_plays_and_unapproved_or_unknown_is_refused
+FAILED tests/test_fix_leftovers_integration.py::test_i7_shipped_skills_stay_in_the_prompt_when_the_owner_has_many_skills
+FAILED tests/test_fix_review_app.py::test_b14_every_expression_keyframe_and_look_stay_in_the_revision_b_head_pitch_range
+FAILED tests/test_fix_review_app.py::test_b15_clip_leaving_the_envelope_is_refused
+FAILED tests/test_persona_eval_judge.py::test_a_doubled_judge_answer_is_read
+FAILED tests/test_persona_eval_judge.py::test_unreadable_or_conflicting_answers_still_fail
+FAILED tests/test_tools.py::test_posture_go_and_stop - AssertionError: assert...
+9 failed, 847 passed, 3 skipped in 126.28s (0:02:06)

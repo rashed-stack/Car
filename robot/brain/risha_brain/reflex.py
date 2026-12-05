@@ -45,6 +45,9 @@ NO_MODEL_TEXT = {
         "cap": "I've hit this month's spending cap; the owner can raise it. Simple things still work.",
         "held": "I've stopped; ask me again to move.",
         "cant": "I can't do that right now.",
+        "offline_suffix_short": "; I'm offline.",
+        "short": "I stopped short: {why}; I moved {cm} cm.",
+        "short_nomove": "I couldn't do that: {why}.",
     },
     "ar": {
         "offline_first": "أنا بدون إنترنت ولا أقدر على هذا؛ أقدر أتحرك وأضبط مؤقت وأسجل ملاحظة.",
@@ -53,8 +56,21 @@ NO_MODEL_TEXT = {
         "cap": "وصلت لحد الصرف هذا الشهر، والمالك يقدر يرفعه؛ الأشياء البسيطة ما زالت تشتغل.",
         "held": "توقفت؛ اطلب مني مرة ثانية وأتحرك.",
         "cant": "ما أقدر أسوي هذا الحين.",
+        "offline_suffix_short": "؛ أنا بدون إنترنت.",
+        "short": "وقفت قبل ما أوصل{why}؛ تحركت {cm} سم.",
+        "short_nomove": "ما قدرت{why}.",
     },
 }
+# Round 4, fix round 3 (W3.6): a move the body began and could not finish is said truthfully in plain words
+# (the body's reason, and how far it went), not as "I can't do that right now". Arabic words for the reasons
+# the body gives most often; any other reason is left out of the Arabic sentence.
+_AR_REASONS = {
+    "CLIFF": "عند حافة السطح", "NO_FLOOR": "لأني ما أشوف أرضية", "BUMPER": "لأني صدمت بشي", "TILT": "لأني مائلة",
+    "HELD": "لأن أحد رفعني", "BACK_TOUCH": "لأن فيه يد على ظهري", "STUCK": "لأني علقت", "BATTERY": "لأن البطارية ضعيفة",
+    "THERMAL": "لأن المحركات حارة", "ESTOP": "لأن زر الإيقاف مضغوط", "SLOPE": "لأن الأرض مائلة",
+    "PATH_LIMIT": "لأن الطريق طويل", "TRAVEL_CAP": "لأني وصلت حد المسافة",
+}
+_BODY_REASON = re.compile(r"^(?:Did not reach [^:]+|Could not stand up to go|[^:]+): ([^;.]+)")
 _ARABIC = re.compile("[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]")
 _AR_FOLD = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 _AR_MARKS = re.compile("[\u0610-\u061a\u064b-\u065f\u0670\u0640]")
@@ -404,7 +420,12 @@ class Reflexes:
         if capped:
             words = reply if matched else tx["cap"]
         elif notice_due:
-            words = reply.rstrip(".") + tx["offline_suffix"] if matched else tx["offline_first"]
+            if not matched:
+                words = tx["offline_first"]
+            else:
+                words = reply.rstrip(".") + tx["offline_suffix"]
+                if len(words.split()) > 15:             # one sentence of at most 15 words (fix round 2, 3b)
+                    words = reply.rstrip(".") + tx["offline_suffix_short"]
         else:
             words = reply if matched else tx["offline_later"]
         self.dev.speaker.say(words, *self.voice())
@@ -467,8 +488,32 @@ class Reflexes:
                 r = await tool(name, args)
                 if not r.is_error and args.get("pose") == "tuck":
                     self.dev.eyes.set_lids("closed")
-                return (done if not r.is_error else self._refused(lang)), True
+                if not r.is_error:
+                    return done, True
+                return (self._fell_short(r, lang) or self._refused(lang)), True
         return "", False
+
+    def _fell_short(self, r, lang: str) -> str | None:
+        """A move the body tried and could not finish (fix round 3, W3.6): the body's own reason and the distance,
+        in plain words ("I stopped before getting there: edge of the surface ahead; I moved 41 cm."). None for a
+        move that was refused before it began (the policy), which _refused says."""
+        data = r.data or {}
+        code = data.get("code")
+        if not code:
+            return None
+        tx = NO_MODEL_TEXT[lang]
+        if code in ("STOPPED", "HALTED", "SUPERSEDED"):
+            return tx["held"]                       # a person stopped it
+        mm = data.get("distance_mm")
+        if lang == "ar":
+            why = _AR_REASONS.get(code, "")
+            why = " " + why if why else ""
+        else:
+            why = _BODY_REASON.search(r.text)
+            why = why.group(1) if why else code.lower().replace("_", " ")
+        if mm is None or mm < 5:
+            return tx["short_nomove"].format(why=why)
+        return tx["short"].format(why=why, cm=round(mm / 10))
 
     async def _intent_ar(self, text: str, *, capped: bool = False) -> tuple[str, bool]:
         """A small Arabic intent grammar (round 4, fix round 2): sit, stand, come here, go to the pad, sleep,
@@ -485,7 +530,7 @@ class Reflexes:
         if m and not capped:
             self.queued_notes.append(m.group(1).strip())
             return "سجلتها، وأوصلها لما يرجع الإنترنت.", True
-        w = r"(?:^|[\s،,.!؟?])"
+        w = r"(?:^|[\s،,.!؟?])[وف]?"            # و or ف joined in front: "توقفي وتعالي هنا" (fix round 3, W3.7)
         moves = [(w + r"(?:روحي|روح|ارجعي|ارجع)\s+(?:على\s+|ل|الى\s+)?(?:قاعدت|الشاحن|شاحن)|" + w + r"(?:اشحني|اشحن)(?:$|[\s،,.!؟?])",
                   "go_to", {"target": "pad"}, "أنا على قاعدتي."),
                  (w + r"(?:تعالي|تعال|تعالوا|تعالو)(?:$|[\s،,.!؟?])", "go_to", {"target": "voice"}, "ها أنا هنا."),

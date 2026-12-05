@@ -370,10 +370,11 @@ class RishaApp:
         speaker is the owner; anyone else in the room hears the warning without it (round 4, fix round 2,
         N5). The owner's notice always has the amount."""
         pct = round(meter.fraction * 100)
-        text = (f"Heads up: I've used {pct} percent of this month's model budget "
+        used = f"{pct} percent of" if meter.fraction < 1.0 else "all of"   # passed in one step: "all", not "103 percent" (W3.8)
+        text = (f"Heads up: I've used {used} this month's model budget "
                 f"(USD {meter.total_usd:.2f} of {meter.cap_usd:.0f}).")
         said = text if self.policy.role == "owner" else \
-            f"Heads up: I've used {pct} percent of this month's model budget."
+            f"Heads up: I've used {used} this month's model budget."
         self.emit("spend_warning", fraction=round(meter.fraction, 3))
         self.speak(said)
         try:

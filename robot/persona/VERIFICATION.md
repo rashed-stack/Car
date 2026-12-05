@@ -354,3 +354,20 @@ $ python3 evals/run.py --selftest                           -> RESULT: PASS
 
 New tests against the code before this round: brain 35 of 57 fail (22 guards pass); persona 4 of 4 fail.
 Live and bundle A prompt: 7663 characters, sha256 77e54076b77347ce...; bundle C unchanged (cf7e2a27538e6e6b...).
+
+## Round 4, fix round 3, after the third software check (2026-12-05)
+
+Findings W3.1 to W3.11 of `evals/round4/SOFTWARE-verdicts-3.md`; what was done for each:
+`evals/round4/SOFTWARE.md`, sections "Step 2" and "After verification, round 3". Paid model spend: USD 0.00.
+
+```
+                                  before this round         after, private copy
+persona package tests             65 passed                 67 passed
+brain unit tests                  1003 passed               1056 passed
+$ python3 evals/run.py --validate                           -> RESULT: PASS
+$ python3 evals/run.py --selftest                           -> RESULT: PASS
+```
+
+New tests against the code before this round: brain 30 of 55 fail (25 guards pass); persona 2 of 2 fail.
+No character text changed: live and bundle A prompt 7663 characters, sha256 77e54076b77347ce...; bundle C
+unchanged (7170 characters, cf7e2a27538e6e6b...).

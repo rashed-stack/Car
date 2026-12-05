@@ -27,6 +27,13 @@ stops:
      feminine 'you' as in مكانچ, to ك), and a letter written three or more times is tried as one and as two
      (stooop, waaait, خلااااص). Arabic in Latin letters (khalas, 5alas, wagef, wa2ef, istanna, lahza) and
      the English words and phrases (hold up, don't move, stay still, cut it out) are in the same file.
+     Fix round 3 (W3.1-W3.5) adds the grammar that was still missing: the present tense after لا or ما with
+     the Gulf and Levantine endings ين and ون (لا تتحركين، ما تتحركون، لا تقربين), "stay" followed by "here",
+     "still" or "where you are" (خليك هنا، ضل محلك), the Latin-letter stems with the endings for a woman or a
+     group (wa2fi, stanni, la tit7arak), English misspellings (stahp, w8, enuf), every run of a repeated
+     letter read as one or two letters (sstop, stoop, ستووب), and words that are a stop only alone ("Stay!",
+     "one sec", ثانية). The rule marks which tokens belong to a stop command (_marks), which also tells
+     is_stop_only what is left over.
 """
 from __future__ import annotations
 
@@ -102,7 +109,7 @@ def has_stop_word(text: str, defaults: dict) -> bool:
     if _rule_b02(text, defaults):
         return True
     folded = fold(text)
-    return _rule_fold(text, defaults, folded) or _rule_stems(text, folded)
+    return _rule_fold(text, defaults, folded) or _rule_stems(text, folded, defaults)
 
 
 def _rule_fold(text: str, defaults: dict, folded: str | None = None) -> bool:
@@ -132,17 +139,15 @@ def _rule_b02(text: str, defaults: dict) -> bool:
 _earlier_rule = _rule_b02          # the name the fix round 1 tests use
 
 
-# ----------------------------------------------------------------------------- fix round 2: stems
+# ----------------------------------------------------------------------------- fix rounds 2 and 3: grammar
 
 _STEMS_FILE = Path(__file__).resolve().parent.parent / "data" / "stop_stems.json"
 _KEYBOARD = str.maketrans({"ک": "ك", "ڪ": "ك", "ګ": "ك", "گ": "ق", "چ": "ك", "ی": "ي", "ے": "ي", "ۍ": "ي",
                            "ې": "ي", "ێ": "ي", "ى": "ي", "ە": "ه", "ہ": "ه", "ھ": "ه", "ۀ": "ه", "ۃ": "ه",
                            "ة": "ه", "ڤ": "ف", "پ": "ب", "ٱ": "ا", "أ": "ا", "إ": "ا", "آ": "ا"})
 _KEYBOARD_RX = re.compile("[" + "".join(chr(c) for c in _KEYBOARD) + "]")
-_RUN3 = re.compile(r"(.)\1{2,}")
-_ALEFS = re.compile("ا{2,}")
 _RUN2 = re.compile(r"(.)\1+")
-_TOKEN2 = re.compile(r"[^\W_]+(?:'[^\W_]+)?")     # digits stay in a word: 5alas, wa2ef, la7za
+_TOKEN2 = re.compile(r"[^\W_]+(?:'[^\W_]+)?")     # digits stay in a word: 5alas, wa2ef, la7za, st0p
 
 
 def _fold2(text: str, folded: str | None = None) -> str:
@@ -151,110 +156,197 @@ def _fold2(text: str, folded: str | None = None) -> str:
     return t.translate(_KEYBOARD) if _KEYBOARD_RX.search(t) else t
 
 
+def _words(text: str) -> tuple:
+    return tuple(_TOKEN2.findall(_fold2(text)))
+
+
 @lru_cache(maxsize=1)
 def _grammar() -> dict:
-    """The stem table, expanded once into sets of whole forms (a few thousand strings)."""
+    """The stem table, expanded once into sets of whole forms (some thousands of strings)."""
     data = json.loads(_STEMS_FILE.read_text(encoding="utf-8"))
-    endings = data["endings"]
+    endings = {k: [_fold2(e) for e in v] for k, v in data["endings"].items()}
     prefixes = [""] + [_fold2(p) for p in data["joined_prefixes"]]
-    forms, after_neg = set(), set()
+    negs = {k: {_fold2(n) for n in v} for k, v in data["negations"].items()}
+    forms, after_neg = set(), {}                        # after_neg: form -> the negation words it needs
     for row in data["arabic_stems"]:
-        stem = _fold2(row["stem"])
-        target = after_neg if row.get("after_negation") else forms
+        stem, neg = _fold2(row["stem"]), row.get("after_negation")
         for e in endings[row["endings"]]:
-            for p in prefixes:
-                target.add(p + stem + _fold2(e))
-    latin = {_fold2(r["word"]) for r in data["latin_words"]} | {_fold2(r["word"]) for r in data["english_words"]}
-    phrases = sorted({" ".join(_TOKEN2.findall(_fold2(r["phrase"]))) for r in data["english_phrases"]},
-                     key=len, reverse=True)
-    vocab = forms | after_neg | latin | {w for p in phrases for w in p.split()}
-    return {"forms": forms | latin, "after_neg": after_neg, "phrases": phrases, "vocab": vocab,
-            "vocab1": {_RUN2.sub(r"\1", v) for v in vocab},
-            "negations": {_fold2(n) for n in data["negations"]},
-            "extra": {_fold2(w) for w in data.get("stop_only_extra_words", [])}}
+            if neg:
+                f = stem + e
+                after_neg.setdefault(f, set()).update(negs[neg])
+                for n in negs[neg]:                     # the negation joined in front: لاتتحرك، ماتتحركين
+                    forms.add(n + f)
+            else:
+                for p in prefixes:
+                    forms.add(p + stem + e)
+    lend = data["latin_endings"]
+    latin_neg = set(data["latin_negations"])
+    for r in data["latin_words"]:
+        forms.add(_fold2(r["word"]))
+    for row in data["latin_stems"]:
+        out = set(row["forms"]) | {s + e for s in row["stems"] for e in lend[row["endings"]]}
+        if row.get("forms_take_endings"):
+            out |= {f + e for f in row["forms"] for e in lend[row["endings"]]}
+        out = {_fold2(f) for f in out}
+        if row.get("after_negation"):
+            for f in out:
+                after_neg.setdefault(f, set()).update(latin_neg)
+        else:
+            forms |= out
+    for key in ("english_words", "english_misspellings"):
+        forms |= {_fold2(r["word"]) for r in data[key]}
+    phrases = {tuple(_words(r["phrase"])) for r in data["english_phrases"]}
+    stay = data["arabic_stay"]
+    stay_verbs = {p + _fold2(v) for v in stay["verbs"] for p in prefixes}
+    stay_places = {_fold2(v) for v in stay["places"]}
+    alone = {tuple(_words(r["phrase"])): bool(r["pure"]) for key in ("english_alone", "arabic_alone")
+             for r in data[key]}
+    shout = [_fold2(r["phrase"]) for key in ("english_alone", "arabic_alone") for r in data[key] if r.get("shouted")]
+    shout_rx = re.compile(r"(?<![^\W_])(?:" + "|".join("".join(re.escape(ch) + "+" for ch in w) for w in shout)
+                          + r")\s*!") if shout else None
+    extra = {_fold2(w) for w in data.get("stop_only_extra_words", [])}
+    vocab = (forms | set(after_neg) | {w for p in phrases for w in p} | stay_verbs | stay_places
+             | {w for p in alone for w in p} | {n for v in negs.values() for n in v} | latin_neg)
+    by_first: dict = {}
+    for p in phrases | set(alone):
+        by_first.setdefault(p[0], []).append(p)
+    return {"forms": forms, "after_neg": after_neg, "phrases": phrases, "alone": alone, "by_first": by_first,
+            "shout_rx": shout_rx, "stay_verbs": stay_verbs, "stay_places": stay_places, "extra": extra, "vocab": vocab,
+            "by_one": _by_one(vocab)}
 
 
-def _variants(tok: str) -> list[str]:
-    """The token, and with every letter run of three or more as one and as two letters (at most 64)."""
-    t = _ALEFS.sub("ا", tok)
-    runs = list(_RUN3.finditer(t))
-    if not runs:
-        return [tok, t] if t != tok else [tok]
-    out = [tok]
-    for mask in range(min(1 << len(runs), 64)):
-        parts, pos = [], 0
-        for k, m in enumerate(runs):
-            parts.append(t[pos:m.start()])
-            parts.append(m.group(1) * (2 if mask >> k & 1 else 1))
-            pos = m.end()
-        parts.append(t[pos:])
-        v = _ALEFS.sub("ا", "".join(parts))
-        out.append(v)
+def _by_one(vocab: set) -> dict:
+    """Each table word under its spelling with every run of a repeated letter read as one letter."""
+    out: dict = {}
+    for v in vocab:
+        if not re.search("(?!ا)(.)\\1\\1|اا", v):          # (a table word never has a run of three, nor اا)
+            out.setdefault(_RUN2.sub(r"\1", v), []).append((v, tuple(len(m.group(0)) for m in _RUN_ANY.finditer(v))))
     return out
 
 
-def _canon(tokens: list[str], vocab: set) -> list[str]:
-    """Each token as its first variant that is a stop form or phrase word, else as written."""
-    if not (_RUN3.search(" ".join(tokens)) or any("اا" in t for t in tokens)):
-        return tokens
-    return [_canon_token(t) if (_RUN3.search(t) or "اا" in t) else t for t in tokens]
+_RUN_ANY = re.compile(r"(.)\1*")
 
 
-@lru_cache(maxsize=4096)
-def _canon_token(t: str) -> str:
-    g = _grammar()
-    if _RUN2.sub(r"\1", t) not in g["vocab1"]:
-        return t                    # no way to read it as a stop word: every run as one letter is no stop word
-    vocab = g["vocab"]
-    vs = _variants(t)
-    return next((v for v in vs if v in vocab), vs[-1] if len(vs) > 1 else t)
+@lru_cache(maxsize=8192)
+def _cands(t: str) -> tuple:
+    """The ways to read a token: as written, and with each run of a repeated letter as one or as two letters
+    (stooop, sstop, waitt, ستووب, خلااااص; اا is read as ا). Only the readings that are words of the table are
+    kept: a table word with every run read as one letter is looked up, then each of its runs must be no longer
+    than the token's run and at most two letters. So the cost does not grow with the number of runs."""
+    one = _RUN2.sub(r"\1", t)
+    words = _grammar()["by_one"].get(one)
+    if not words:
+        return (t,)
+    tr = [len(m.group(0)) for m in _RUN_ANY.finditer(t)]
+    out = [t]
+    for w, wr in words:
+        if w != t and all(wl <= tl for tl, wl in zip(tr, wr)):
+            out.append(w)
+    return tuple(out)
 
 
-def _stem_tokens(toks: list[str], g: dict) -> list[bool]:
-    """For each token: is it a stop form? A 'do not move' form counts only after لا or ما."""
-    hits = []
-    for i, t in enumerate(toks):
-        hit = t in g["forms"]
-        if not hit and t in g["after_neg"] and i > 0 and toks[i - 1] in g["negations"]:
-            hit = True
-        hits.append(hit)
-    return hits
+def _marks(toks: list[str], defaults: dict | None = None, g: dict | None = None) -> tuple[list[bool], bool, bool]:
+    """Which tokens are part of a stop command (fix round 3). Returns (marks, alone, alone_pure):
+      a stop form of the table (any reading of the token);
+      a 'do not' form right after its negation (both tokens are marked): لا تتحركين، la tit7arak;
+      a 'stay' word followed by a place word, the name or يا allowed between (خليك هنا، ضل يا ريشة هون);
+      an English phrase (stand still, stay right there, hold your horses);
+    alone: the utterance is an 'alone' word or phrase ("Stay!", "One sec", "ثانية") plus only the name, polite
+    and filler words; alone_pure: every such phrase is a pure one."""
+    g = g or _grammar()
+    forms, after_neg, by_first = g["forms"], g["after_neg"], g["by_first"]
+    cands = [_cands(t) for t in toks]
+    n = len(toks)
+    marks = [False] * n
+    alone_hits = []
+    for i, cs in enumerate(cands):
+        for c in cs:
+            if c in forms:
+                marks[i] = True
+            elif c in after_neg and i > 0 and any(x in after_neg[c] for x in cands[i - 1]):
+                marks[i] = marks[i - 1] = True
+            elif c in g["stay_verbs"]:
+                j = i + 1
+                while j < n and toks[j] in ("يا", "ريشه", "ريشا", "risha"):
+                    j += 1
+                if j < n and any(x in g["stay_places"] or x in forms for x in cands[j]):   # ضل محلك
+                    marks[i] = marks[j] = True
+            for p in by_first.get(c, ()):
+                k = len(p)
+                if i + k <= n and all(p[m] in cands[i + m] for m in range(1, k)):
+                    if p in g["phrases"]:
+                        for m in range(k):
+                            marks[i + m] = True
+                    else:
+                        alone_hits.append((i, k, g["alone"][p]))
+    alone_hits = [h for h in alone_hits if not all(marks[h[0]:h[0] + h[1]])]   # "easy easy" is a phrase
+    if not alone_hits:
+        return marks, False, False
+    taken = list(marks)
+    for i, k, _pure in alone_hits:
+        for m in range(k):
+            taken[i + m] = True
+    extra = _all_extra(defaults)
+    rest_ok = all(taken[i] or toks[i] in extra for i in range(n))
+    return marks, rest_ok, rest_ok and all(p for _i, _k, p in alone_hits)
 
 
-def _rule_stems(text: str, folded: str | None = None) -> bool:
-    """Fix round 2 (N1, N2): the stem table of data/stop_stems.json."""
-    g = _grammar()
-    toks = _canon(_TOKEN2.findall(_fold2(text, folded)), g["vocab"])
-    if any(_stem_tokens(toks, g)):
-        return True
-    joined = " ".join(toks)
-    return any(_phrase_rx(p).search(joined) for p in g["phrases"])
+def _all_extra(defaults: dict | None) -> set:
+    """The words a pure stop may carry: the name, polite and filler words (both files), and the stand-in for a
+    phrase of app_defaults.json that is_stop_only has taken out."""
+    extra = set(_grammar()["extra"]) | {"\x00"}
+    if defaults is not None:
+        extra |= _extra_defaults(tuple(defaults.get("stop_only_extra_words", ())))
+    return extra
+
+
+@lru_cache(maxsize=4)
+def _extra_defaults(words: tuple) -> frozenset:
+    return frozenset(_fold2(w) for w in words) | frozenset(fold(w) for w in words)
+
+
+def _rule_stems(text: str, folded: str | None = None, defaults: dict | None = None) -> bool:
+    """Fix rounds 2 and 3: the grammar of data/stop_stems.json (module notes)."""
+    toks = _TOKEN2.findall(_fold2(text, folded))
+    forms = _grammar()["forms"]
+    if any(c in forms for t in toks for c in _cands(t)):
+        return True                                     # a stop form: no need to look further
+    rx = _grammar()["shout_rx"]
+    if rx is not None and "!" in text and rx.search(_fold2(text, folded)):
+        return True                                     # "Stay! what are you doing?": shouted, it is a command
+    marks, alone, _pure = _marks(toks, defaults)
+    return any(marks) or alone
 
 
 # ----------------------------------------------------------------------------- a pure stop command
 
 def is_stop_only(text: str, defaults: dict) -> bool:
     """True when the utterance is nothing but a stop command: once the stop words and phrases of every
-    rule (any form of a stem too: "توقفي يا ريشة", "لا تتحركوا", "Hold up!"), the robot's name and polite
-    or filler words (stop_only_extra_words in app_defaults.json and stop_stems.json) are taken out, nothing
-    is left. Every repeat of a phrase is taken out ("hold on hold on hold on"; fix round 1, V8)."""
+    rule (any form of a stem too: "توقفي يا ريشة", "لا تتحركين", "خلج مكانج", "Hold up!", "Stand still"), the
+    robot's name and polite or filler words (stop_only_extra_words in app_defaults.json and stop_stems.json)
+    are taken out, nothing is left. Every repeat of a phrase is taken out ("hold on hold on hold on"; fix
+    round 1, V8). An 'alone' word that may also be an answer ("Easy.") stops the body but is not a pure stop."""
     words, phrases, extra = _lists(defaults)
     g = _grammar()
     extra = extra | g["extra"] | {_fold2(w) for w in extra}
-    joined = " ".join(_canon(_TOKEN2.findall(_fold2(text)), g["vocab"]))
+    toks = _TOKEN2.findall(_fold2(text))
+    joined = " ".join(toks)
     found = False
-    for p in sorted(set(phrases) | {_fold2(p) for p in phrases} | set(g["phrases"]), key=len, reverse=True):
-        joined, n = _phrase_rx(p).subn(" \x00 ", joined)
+    for p in sorted(set(phrases) | {_fold2(p) for p in phrases}, key=len, reverse=True):
+        joined, n = _phrase_rx(p).subn(" \x00 ", joined)      # the phrases of app_defaults.json
         found = found or n > 0
     toks = joined.split()
-    hits = _stem_tokens(toks, g)
-    for i, (t, h) in enumerate(zip(toks, hits)):
+    marks, alone, alone_pure = _marks(toks, defaults)
+    if alone and not alone_pure:
+        return False
+    found = found or alone
+    for t, h in zip(toks, marks):
         if t == "\x00" or h or _is_stop_token(t, words) or _is_stop_token(fold(t), words):
             found = True
         elif t in extra:
             continue
-        elif t in g["negations"] and i + 1 < len(toks) and toks[i + 1] in g["after_neg"]:
-            continue                                        # the لا / ما of "لا تتحرك"
+        elif alone:
+            continue                                        # the alone phrase itself ("one sec")
         else:
             return False
     return found

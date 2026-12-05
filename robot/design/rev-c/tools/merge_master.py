@@ -70,6 +70,11 @@ def text_lane_edits(S):
     return out
 
 
+def _adopted(S):
+    """Audit-fix A4: the wording follows the revision label (APPLY.md step 1 sets it to plain "C" before running this tool)."""
+    return str(S.get("revision", "")).strip() == "C"
+
+
 def revc_block(S):
     W = S["safety_limits"]["wheels"]
     SM = W["slope_mode"]
@@ -80,10 +85,12 @@ def revc_block(S):
     kn = S["safety_limits"]["knock"]
     pr = S["price"]
     return "\n".join([
-        "## Revision C (candidate, %s)" % S["date"],
+        ("## Revision C (%s)" % S["date"]) if _adopted(S) else ("## Revision C (candidate, %s)" % S["date"]),
         "",
-        "Revision C is a candidate built from three design lanes (mechanical P1 to P10, motion safety D-1 to D-8, and the spec text sweep) "
-        "and is not yet adopted: the official files stay at revision B until the steps in `design/rev-c/APPLY.md` are run. "
+        ("Revision C was built from three design lanes (mechanical P1 to P10, motion safety D-1 to D-8, and the spec text sweep), "
+         "checked by an independent audit (`design/rev-c/AUDIT.md`), and adopted by the steps in `design/rev-c/APPLY.md`. ") if _adopted(S) else
+        ("Revision C is a candidate built from three design lanes (mechanical P1 to P10, motion safety D-1 to D-8, and the spec text sweep) "
+         "and is not yet adopted: the official files stay at revision B until the steps in `design/rev-c/APPLY.md` are run. ") +
         "`design/rev-c/CHANGES.md` lists every change (C-1 and up) with its evidence and cost; `FOUNDER_DECISIONS_REVC.md` lists what it asks of the founder.",
         "",
         "- **Mass:** %d g design (%d g roll-up plus 6%%), hard cap 2750 g. Side tip on the worst roller row of the tail wheel: %s degrees standing, %s sitting, %s tall (rule 20)."
@@ -91,9 +98,12 @@ def revc_block(S):
         "- **Keel (P1, hard-limit change awaiting the lead):** front screws move inboard to (+40, +/-8) so all four can be driven from below; rear pair unchanged.",
         "- **Head (P2, P3):** head pitch keeps its full -30 to +35 degree range with a 36 mm speaker (was 40 mm) and the pitch axis 3 mm aft; microphone board 56 mm (was 65). "
         "Neck envelope N1 floor %s, N1 + N2 at most %s; tuck N1 %s." % (g(KO["N1"][0]), g(KO["N1_plus_N2_max"]), g(S["expressive_poses_deg"]["tuck"]["N1"])),
-        "- **Cliff sensors (D-1):** six, a side pair on outriggers at (80, +/-96, 12) mm; the robot is %d mm wide over them (estimate). Cliff beam assumed a 25 degree cone." % S["envelope_mm"]["width"],
+        "- **Cliff sensors (D-1):** six, a side pair on outriggers at (80, +/-96, 12) mm; the robot is %d mm wide over them (drawn in the 3D model). Cliff beam assumed a 25 degree cone." % S["envelope_mm"]["width"],
+        "- **Pose changes at an edge (audit A1):** every hip move holds the drive wheels' angle in the world, so sitting, standing and rising to tall no longer roll the robot along the desk; "
+        "after an edge stop, the back-off and the sit, the closest wheel stays %s mm from the edge ahead (rule 15) and %s mm from an edge behind (rule 10)."
+        % (g(S["stability"].get("pose_change_edge_mm", {}).get("forward_stop_then_poses_worst", float("nan"))), g(S["stability"].get("pose_change_edge_mm", {}).get("retrace_stop_then_poses_worst", float("nan")))),
         "- **Speeds (D-2 to D-7):** forward %s m/s (was 0.20), %s m/s with the floor confirmed (was 0.25); arcs at most %s deg/s; turn on the spot %s deg/s (was 65); "
-        "reverse %s m/s only back along the path just driven, at most %d mm; wheels move only standing; slope mode from %s degrees (%s m/s, %s deg/s, brake %s m/s2)."
+        "reverse %s m/s only back along the path just driven, at most %d mm; wheels move only standing; slope mode from the first reading of %s degrees (%s m/s, %s deg/s, brake %s m/s2)."
         % (g(W["speed_m_s"]), g(W["speed_floor_confirmed_m_s"]), g(W["arc_rule"]["yaw_rate_deg_s"]), g(W["yaw_rate_deg_s"]), g(W["reverse_m_s"]),
            W["reverse_rule"]["allowance_max_mm"], g(SM["threshold_deg"]), g(SM["speed_m_s"]), g(SM["turn_on_the_spot_yaw_deg_s"]), g(SM["brake_m_s2"])),
         "- **Desk edge (simulated, cone and 60 ms):** forward %s mm (rule 15), single fault %s (rule 10), reversing by retracing %s (rule 10), turning on the spot %s (rule 10), arcs %s (rule 15)."
@@ -135,10 +145,33 @@ def merge_md_edits(S, md):
     # header
     old = line(md, "Version 1.2, revision B, ")
     E.append((old, old.replace("Version 1.2, revision B, %s (revision A was 1.1, 2026-12-01)." % S["date"],
-                               "Version 1.3, revision C candidate, %s (revision B was 1.2, 2026-12-03; revision A was 1.1, 2026-12-01)." % S["date"]), 1, "header"))
-    # 1. at a glance: width
+                               "Version 1.3, revision C%s, %s (revision B was 1.2, 2026-12-03; revision A was 1.1, 2026-12-01)." % ("" if _adopted(S) else " candidate", S["date"])), 1, "header"))
+    # 1. at a glance: width (audit-fix A5: 204 mm is the drawn outrigger width, not an estimate)
     old = line(md, "| Size, sitting (reference pose) |")
-    E.append((old, old.replace("176 mm wide,", "176 mm wide (%d mm over the side cliff-sensor outriggers, estimate)," % env["width"]), 1, "D-1 width"))
+    E.append((old, old.replace("176 mm wide,", "176 mm wide (%d mm over the side cliff-sensor outriggers)," % env["width"]), 1, "D-1 width"))
+    # audit-fix A5: the at-a-glance parts row, the parts table and its budget sentence, from spec.json
+    pr = S["price"]
+    old = line(md, "| Prototype parts |")
+    E.append((old, "| Prototype parts | USD %s with spares and set-up tools; budget USD %s for the first robot (most prices unverified) |"
+              % ("{:,.2f}".format(pr["prototype_bom_usd"]), "{:,}".format(pr["prototype_first_unit_budget_usd"])), 1, "A5 at a glance cost"))
+    i0 = md.index("| Item | Qty | Unit USD | Line USD | Verified | Basis |", md.index("## 12. Prototype bill of materials"))
+    i1 = md.index("| **Prototype total** |", i0)
+    i1 = md.index("\n", i1)
+    rows = ["| Item | Qty | Unit USD | Line USD | Verified | Basis |", "|---|---|---|---|---|---|"]
+    fmt = lambda v: ("%d" % v) if float(v).is_integer() else ("%.2f" % v)
+    for grp in S["bom_prototype_groups_usd"]:
+        rows.append("| **%s** |  |  | **%s** |  |  |" % (grp, "{:,}".format(S["bom_prototype_groups_usd"][grp]) if not float(S["bom_prototype_groups_usd"][grp]).is_integer() else "%d" % S["bom_prototype_groups_usd"][grp]))
+        for b in [b for b in S["bom_prototype"] if b["group"] == grp]:
+            rows.append("| %s | %d | %s | %s | %s | %s |" % (b["item"], b["qty"], ("%g" % b["unit_usd"]), fmt(b["line_usd"]), "yes" if b["verified"] else "no", b["basis"]))
+    rows.append("| **Prototype total** |  |  | **%s** |  |  |" % "{:,.2f}".format(pr["prototype_bom_usd"]))
+    E.append((md[i0:i1], "\n".join(rows), 1, "A5 parts table from spec.json"))
+    old = "budget **about USD 1,565** for the first robot"
+    E.append((old, "budget **about USD %s** for the first robot" % "{:,}".format(pr["prototype_first_unit_budget_usd"]), 1, "A5 first-unit budget"))
+    # audit-fix A5: two sentences that still quoted revision B's 0.20 m/s
+    old = "(at most 35 dB(A) at 1 m gliding at 0.20 m/s)"
+    E.append((old, "(at most 35 dB(A) at 1 m gliding at %s m/s)" % g(fwd), 1, "A5 noise test speed"))
+    old = "Losing floor confirmation above 0.20 m/s is not a stop: the speed comes down to 0.20 m/s at the brake rate and the motion carries on."
+    E.append((old, "Losing floor confirmation above %s m/s is not a stop: the speed comes down to %s m/s at the brake rate and the motion carries on." % (g(fwd), g(fwd)), 1, "A5 floor confirmation"))
     # 6.6 wheel speed
     old = line(md, "- Speed for the 0.25 m/s top speed:")
     E.append((old, "- Speed for the %s m/s top speed (floor confirmed; %s m/s otherwise): %s rpm" % (g(conf), g(fwd), g(S["torque_checks"]["wheels"]["speed_needed_rpm_at_top_speed"])), 1, "D-2 rpm"))
@@ -214,7 +247,8 @@ def merge_md_edits(S, md):
             "| Arcs | %s | Clamp |" % W["arc_rule"]["rule"],
             "| Reverse | %s | Refuse (REVERSE_NOT_RETRACE) |" % W["reverse_rule"]["rule"],
             "| Travel poses | %s | Refuse (ERR_POSTURE) |" % W["travel_poses"]["rule"],
-            "| Slope mode | %s | Clamp |" % SM["rule"]]
+            "| Slope mode | %s %s | Clamp |" % (SM["rule"], SM.get("entry_rule", "")),
+            "| Pose changes (audit A1) | %s | Hold the wheels |" % S["safety_limits"]["posture"]["wheel_hold"]["rule"]]
     E.append((old, "\n".join(rows), 1, "D-3, D-4, D-6, D-7 safety rows"))
     # 15. risk 6 fall energy
     old = "| 6 | A fall from a desk: 18.4 J from 0.75 m |"

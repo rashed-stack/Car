@@ -1,0 +1,620 @@
+--- a/robot/sim/derive_dyn.py
++++ b/robot/sim/derive_dyn.py
+@@ -113,5 +113,9 @@
+                     by_surface_error_mm={k: dict(impact_N=round(x["peak_N"], 2), held_N=round(x["steady_N"], 2)) for k, x in kr.items()},
+                     basis="Revision C profile (sim/exp_revc.py knock, exp_glide.knock_tap): 25 mm slow approach, N1 capped at 0.40 N-m for the whole "
+                           "descent, press 3 deg past measured contact; surface 10 mm low to 12 mm high; contact stiffness and damping are estimates")
++# audit-fix A6/A12: every figure the spec quotes from the results, keyed by spec path (the same function revc_claims.py
++# uses to check that the spec still says them), and the A1 / A2 results
++import revc_claims  # noqa: E402
++out["quoted"] = {k: v for k, (v, kind) in revc_claims.figures().items()}
+ Path(sys.argv[1]).write_text(json.dumps(out, indent=1) + "\n")
+ print(json.dumps(out, indent=1)[:3000])
+--- a/robot/sim/exp_revc.py
++++ b/robot/sim/exp_revc.py
+@@ -636,7 +636,7 @@
+ 
+ # ---------------------------------------------------------------------------------------------- finer start and phase near the worst
+ def forward_fine(record=None):
+-    """Near the worst angles of the sweeps, a finer grid of start position (from rest, the leading floor spot 1 mm past to 6 mm
++    """Near the worst angles of the sweeps, a finer grid of start position (from rest, the leading floor spot 1 mm past to 10 mm
+     short of the edge) and sensor sampling phase (2.5 ms steps); cone, 60 ms."""
+     t0 = time.time()
+     out = {}
+@@ -644,7 +644,7 @@
+                                 ("depth_fault", V_CONF, RULE_FAULT, (0.0, 2.5, 5.0))):
+         worst, n = None, 0
+         for ang in angs:
+-            for off in (-1.0, 0.0, 1.0, 3.0, 6.0):
++            for off in (-1.0, 0.0, 1.0, 3.0, 6.0, 8.0, 10.0):      # audit-fix A8: start offsets to 10 mm (the audit's finer grid found the depth-fault worst at 10)
+                 for m in MASSES:
+                     for mu in MUS:
+                         for ph in (0.0, 2.5, 5.0, 7.5):
+@@ -656,11 +656,284 @@
+         out[name] = dict(speed_m_s=v, rule_mm=rule, runs=n, worst=worst)
+         print("forward_fine %s %.3f m/s: worst %s (%d runs) [%.0f s]" % (name, v, worst, n, time.time() - t0), flush=True)
+     jdump("revc_forward_fine", dict(cases=out, wall_s=round(time.time() - t0, 1),
+-                                    method="cliff_run from rest, start_mm -1..6, phases 0/2.5/5/7.5 ms, design and hard-cap mass, friction 0.3/0.5/0.8, cone, 60 ms"))
++                                    method="cliff_run from rest, start_mm -1..10, phases 0/2.5/5/7.5 ms, design and hard-cap mass, friction 0.3/0.5/0.8, cone, 60 ms"))
+     return out
+ 
+ 
+-PARTS = dict(straight=straight, retrace=retrace, backoff=backoff, spin=spin, arcs=arcs, slopes=slopes, brake=brake, hold=hold, knock=knock, placed_forward=placed_forward, slope_turns=slope_turns, forward_fine=forward_fine)
++# ---------------------------------------------------------------------------------------------- audit-fix A1: pose changes at an edge
++PO = SL["posture"]
++WH = PO.get("wheel_hold") or {}
++J = E.J
++
++
++def _hip_move(sim, pose, rate_deg_s, seconds, marg, hold=True):
++    """Move both hips to `pose` at rate_deg_s with the revision C wheel hold (posture.wheel_hold) on or off; returns the
++    closest approach (mm) during the move."""
++    ang = sim.b.ref["HL"] if pose == "sit" else J["HL"]["poses_deg"][pose]
++    cap = sim.m.actuator_ctrlrange[sim.aid["HL"], 1]
++    sim.pose_wheel_hold = hold
++    sim.drive(0.0, 0.0)
++    for k in ("HL", "HR"):
++        sim.set_target(k, ang * RAD, min(1.0, rate_deg_s * RAD / cap))
++    lo = marg()
++    for _ in range(int(seconds / sim.dt)):
++        sim.step()
++        lo = min(lo, marg())
++    return lo
++
++
++def _edge_world_sim(pose, normal_deg, gap_mm, mass, mu):
++    """Settled robot in `pose` with a desk edge whose outward normal is at normal_deg (0 = ahead, 90 = left, 180 = behind),
++    the nearest wheel centre gap_mm from it."""
++    a = normal_deg * RAD
++    nrm = np.array([math.cos(a), math.sin(a)])
++    g = Sim(pose=pose, mass=mass)
++    E.settle(g, pose, 0.6)
++    pts = {w: g.d.geom_xpos[g.m.geom(w).id][:2].copy() for w in E.EDGE_WHEELS}
++    dmax = max(float(p @ nrm) for p in pts.values())
++    e0 = nrm * (dmax + gap_mm / 1000.0)
++    sim = Sim(pose=pose, extra_world=E.big_desk_xml(e0, nrm), floor=False, mass=mass, floor_friction=mu)
++    E.settle(sim, pose, 0.6)
++    gid = {w: sim.m.geom(w).id for w in E.EDGE_WHEELS}
++    marg = lambda: min(float(((e0 - sim.d.geom_xpos[gid[w]][:2]) @ nrm) * 1000) for w in E.EDGE_WHEELS)
++    return sim, marg
++
++
++def _backoff_then_poses(sim, e0, nrm, row, sign, marg, beam=CONE, poses=(("sit", None), ("stand", None), ("tall", None), ("stand", None))):
++    """After a cliff stop: the reflex back-off away from the tripped row (sign +1 forward, -1 reverse) at the reverse cap
++    until that row reads floor (cone) or backoff_max_mm, then the pose sequence with the wheel hold.  Returns closest
++    approach over the back-off and the poses, and the closest per phase."""
++    names = [q["name"] for q in SPEC["sensors"] if q["name"].startswith("cliff_") and E._cliff_row(q["name"]) == row]
++    expect = {n: E._cliff_expect(n, "standing") for n in names}
++    lo, per = marg(), {}
++    odo = 0.0
++    sim.brake = W["brake_m_s2"]
++    sim.drive(sign * V_REV, 0.0)
++    t0 = sim.d.time
++    while sim.d.time - t0 < 2.0:
++        sim.step()
++        odo += abs(_odo(sim)) * sim.dt
++        lo = min(lo, marg())
++        clear = all(E._cone_reading(sim, n, beam, e0, nrm) <= expect[n] + CL["drop_beyond_expected_mm"] for n in names)
++        if clear or odo >= CL["backoff_max_mm"] / 1000.0 - V_REV ** 2 / (2 * W["brake_m_s2"]):
++            break
++    sim.drive(0.0, 0.0)
++    for _ in range(int(0.3 / sim.dt)):
++        sim.step()
++        lo = min(lo, marg())
++    per["backoff"] = round(lo, 2)
++    per["backoff_mm"] = round(1000 * odo, 1)
++    for i, (pose, rate) in enumerate(poses):
++        r = rate or (PO["reflex_sit_rate_deg_s"] if (i == 0 and pose == "sit") else PO["posture_rate_deg_s"])
++        x = _hip_move(sim, pose, r, 2.0, marg, hold=True)
++        per["%d_%s" % (i, pose)] = round(x, 2)
++        lo = min(lo, x)
++    return lo, per
++
++
++def pose_change(record=None):
++    """Audit-fix A1.  (1) Pose changes with nothing driving, the nearest wheel 15 mm from an edge in eight directions, with
++    the revision C wheel hold (posture.wheel_hold) and, for information, without it.  (2) Whole sequences: the forward cliff
++    stop, the reflex back-off and sit, then stand, tall, stand; and the retrace (reverse) stop on an edge behind, the
++    back-off forward and the same poses.  Closest approach of any wheel centre."""
++    t0 = time.time()
++    reflex, posture_rate = PO["reflex_sit_rate_deg_s"], PO["posture_rate_deg_s"]
++    changes = [("stand", "sit", reflex), ("stand", "sit", posture_rate), ("sit", "stand", posture_rate), ("stand", "tall", posture_rate),
++               ("tall", "stand", posture_rate), ("tall", "sit", reflex)]
++    normals = (0.0, 180.0) if QUICK else tuple(float(a) for a in np.arange(0.0, 359.9, 45.0))
++    mus = (0.5,) if QUICK else (0.3, 0.8)
++    grid = []
++    for p0, p1, rate in changes:
++        for hold in (True, False):
++            worst = None
++            for nm in normals:
++                for m in MASSES:
++                    for mu in mus:
++                        sim, marg = _edge_world_sim(p0, nm, 15.0, m, mu)
++                        m0 = marg()
++                        lo = _hip_move(sim, p1, rate, 2.0, marg, hold=hold)
++                        row = dict(start_mm=round(m0, 2), closest_mm=round(lo, 2), end_mm=round(marg(), 2), toward_mm=round(m0 - lo, 2),
++                                   edge_normal_deg=nm, mass=m, mu=mu, fell=bool(sim.d.qpos[2] < -0.03))
++                        if worst is None or row["closest_mm"] < worst["closest_mm"]:
++                            worst = row
++            grid.append(dict(change="%s->%s" % (p0, p1), rate_deg_s=rate, wheel_hold=hold, worst=worst))
++            print("pose_change %-12s %4.1f deg/s hold %-5s: worst %s [%.0f s]" % ("%s->%s" % (p0, p1), rate, hold, worst, time.time() - t0), flush=True)
++    # round trip from standing (a robot only reaches tall by standing up in place)
++    trips = []
++    for seq in (("tall", "stand"), ("sit", "stand"), ("tall", "sit", "stand")):
++        worst = None
++        for nm in normals:
++            for m in MASSES:
++                for mu in mus:
++                    sim, marg = _edge_world_sim("stand", nm, 15.0, m, mu)
++                    m0, lo = marg(), marg()
++                    for i, p in enumerate(seq):
++                        lo = min(lo, _hip_move(sim, p, reflex if (p == "sit" and i > 0 and seq[i - 1] == "tall") else posture_rate, 2.0, marg))
++                    row = dict(start_mm=round(m0, 2), closest_mm=round(lo, 2), toward_mm=round(m0 - lo, 2), edge_normal_deg=nm, mass=m, mu=mu)
++                    if worst is None or row["toward_mm"] > worst["toward_mm"]:
++                        worst = row
++        trips.append(dict(sequence="stand->" + "->".join(seq), worst=worst))
++        print("pose_change round trip %s: %s [%.0f s]" % (trips[-1]["sequence"], worst, time.time() - t0), flush=True)
++    # whole sequences after a cliff stop
++    seqs = {}
++    angs = (0.0, 52.5) if QUICK else (0.0, 30.0, 45.0, 50.0, 52.5, 55.0, 60.0, 75.0, 88.75)
++    worst = None
++    for ang in angs:
++        for m in MASSES:
++            for mu in MUS:
++                for ph in PHASES:
++                    hold = {}
++                    st = E.start_for(V_FWD, ang)
++                    r = E.cliff_run(V_FWD, POSE, ang, False, record=lambda s_, h=hold: h.__setitem__("sim", s_), mass=m, mu=mu, phase_ms=ph,
++                                    rules=E._delay_rules(60), start_mm=st, beam_half_deg=CONE)
++                    sim = hold["sim"]
++                    a = ang * RAD
++                    nrm = np.array([math.cos(a), math.sin(a)])
++                    pts = E._edge_points(POSE, m)
++                    e0 = nrm * (max(float(p @ nrm) for p in pts.values()) + st / 1000.0)
++                    gid = {w: sim.m.geom(w).id for w in E.EDGE_WHEELS}
++                    marg = lambda: min(float(((e0 - sim.d.geom_xpos[gid[w]][:2]) @ nrm) * 1000) for w in E.EDGE_WHEELS)
++                    lo, per = _backoff_then_poses(sim, e0, nrm, "bow", -1.0, marg)
++                    row = dict(angle_deg=ang, mass=m, mu=mu, phase_ms=ph, stop_mm=round(r["min_over_run_mm"], 2), sequence_closest_mm=round(min(lo, r["min_over_run_mm"]), 2),
++                               after_stop_closest_mm=round(lo, 2), phases=per, trigger=r["trigger_sensor"], fell=r["fell"] or bool(sim.d.qpos[2] < -0.03))
++                    if worst is None or row["after_stop_closest_mm"] < worst["after_stop_closest_mm"]:
++                        worst = row
++    seqs["forward_stop_backoff_poses"] = dict(rule_mm=RULE_FWD, worst=worst)
++    print("pose_change forward stop + back-off + sit/stand/tall/stand: %s [%.0f s]" % (worst, time.time() - t0), flush=True)
++    worst = None
++    heads = (180.0,) if QUICK else (97.5, 120.0, 135.0, 150.0, 165.0, 172.5, 180.0)
++    for h in heads:
++        for m in MASSES:
++            for mu in MUS:
++                for ph in (0.0, 6.7):
++                    hold = {}
++                    r = retrace_run(h, mass=m, mu=mu, phase_ms=ph, delay_ms=60, record=lambda s_, hh=hold: hh.__setitem__("sim", s_))
++                    sim = hold["sim"]
++                    a = h * RAD
++                    nrm = np.array([math.cos(a), math.sin(a)])
++                    pts = E._edge_points(POSE, m)
++                    e0 = nrm * (max(float(p @ nrm) for p in pts.values()) + 15.0 / 1000.0)
++                    gid = {w: sim.m.geom(w).id for w in E.EDGE_WHEELS}
++                    marg = lambda: min(float(((e0 - sim.d.geom_xpos[gid[w]][:2]) @ nrm) * 1000) for w in E.EDGE_WHEELS)
++                    if r["trigger_leg2"]:
++                        lo, per = _backoff_then_poses(sim, e0, nrm, E._cliff_row(r["trigger_leg2"]), +1.0, marg)
++                    else:                       # the retrace ended without a trip: the idle rule sits it after 20 s, then the brain may stand
++                        per = {}
++                        lo = marg()
++                        for i, (p, rr) in enumerate((("sit", posture_rate), ("stand", posture_rate), ("tall", posture_rate), ("stand", posture_rate))):
++                            x = _hip_move(sim, p, rr, 2.0, marg)
++                            per["%d_%s" % (i, p)] = round(x, 2)
++                            lo = min(lo, x)
++                    row = dict(heading_deg=h, mass=m, mu=mu, phase_ms=ph, reverse_leg_closest_mm=round(r["closest_leg2_mm"], 2), after_stop_closest_mm=round(lo, 2),
++                               trigger_leg2=r["trigger_leg2"], phases=per, fell=r["fell"] or bool(sim.d.qpos[2] < -0.03))
++                    if worst is None or row["after_stop_closest_mm"] < worst["after_stop_closest_mm"]:
++                        worst = row
++    seqs["retrace_stop_backoff_poses"] = dict(rule_mm=RULE_REV, worst=worst)
++    print("pose_change retrace stop + back-off + sit/stand/tall/stand: %s [%.0f s]" % (worst, time.time() - t0), flush=True)
++    res = dict(grid=grid, round_trips=trips, sequences=seqs, wheel_hold=WH, wall_s=round(time.time() - t0, 1),
++               method="audit-fix A1: (1) settled robot, nearest wheel centre 15 mm from an edge (normal 0 = ahead ... 315), hips moved at the posture "
++                      "or reflex rate, nothing driven, wheel hold on (spec rule) or off (information); design and hard-cap mass, friction 0.3/0.8. "
++                      "(2) cliff_run (forward, cone, 60 ms) or retrace_run, then the reflex back-off away from the tripped row until it reads floor "
++                      "(at most backoff_max_mm, reverse cap) and sit (reflex rate), stand, tall, stand with the wheel hold; closest approach of any wheel centre")
++    jdump("revc_pose_change", res)
++    return res
++
++
++# ---------------------------------------------------------------------------------------------- audit-fix A2: entering slope mode
++def _slope_hook(slope_deg, nrm, ramp_start_s, ramp_s, state):
++    """record() hook for cliff_run: the desk tilts down towards the edge from 0 to slope_deg over ramp_s starting ramp_start_s
++    after the start (gravity turned), and the spine's slope mode starts on the first sampled reading (10 ms, 5 ms latency) of
++    the threshold or more: forward cap and brake to the slope-mode values (a robot above the slope cap brakes to it at the
++    slope-mode brake), and every later brake at the slope-mode rate."""
++    g = SPEC["torque_checks"]["gravity"]
++    cl = CL
++
++    def hook(sim):
++        if state.get("t0") is None:
++            state["t0"] = sim.d.time - sim.dt
++            state["next"] = state["t0"]
++            state["pending"] = []
++        t = sim.d.time - state["t0"]
++        f = min(1.0, max(0.0, (t - ramp_start_s) / ramp_s)) if ramp_s > 0 else (1.0 if t >= ramp_start_s else 0.0)
++        th = slope_deg * f * RAD
++        sim.m.opt.gravity[:] = [g * math.sin(th) * nrm[0], g * math.sin(th) * nrm[1], -g * math.cos(th)]
++        if sim.d.time >= state["next"]:
++            state["next"] += cl["sensor_sample_period_ms"] / 1000.0
++            state["pending"].append((sim.d.time + cl["sensor_latency_ms"] / 1000.0, slope_deg * f))
++        while state["pending"] and state["pending"][0][0] <= sim.d.time + 1e-12:
++            _, rd = state["pending"].pop(0)
++            if rd >= SM["threshold_deg"] and not state.get("on"):
++                state["on"], state["on_t"] = True, t
++        if state.get("on"):
++            sim.brake = SM["brake_m_s2"]
++            if sim.v_goal > SM["speed_m_s"]:
++                sim.drive(SM["speed_m_s"], sim.w_goal)
++        state["peak_v_on"] = max(state.get("peak_v_on", 0.0), abs(sim.fwd_speed()) if state.get("on") else 0.0)
++    return hook
++
++
++def slope_entry(record=None):
++    """Audit-fix A2.  (1) Set down or started on a slope: slope mode is on before the wheels start (first reading over the
++    threshold; the wheels wait start_settle_ms), so the slope caps apply from rest: slopes 2, 5 and the stop-and-sit slope less
++    0.1, downhill to the edge.  (2) The slope rises under a robot already at the level cap: the desk tilts from 0 to 5 or 6.9 deg
++    over 0.1, 0.3 or 1.0 s, at several distances from the edge; slope mode starts on the first reading over the threshold.
++    (3) The brake margin if an emergency stop comes in the 15 ms before the first reading, at the level brake, on the
++    steepest slope the fastest ramp can reach in that time."""
++    t0 = time.time()
++    out = {}
++    angs = (0.0, 52.5) if QUICK else tuple(float(a) for a in np.arange(0.0, 87.51, 2.5)) + (88.75, 89.5)
++    for sd in ((STOP_DEG - 0.1,) if QUICK else (SM["threshold_deg"], 5.0, STOP_DEG - 0.1)):
++        vf, vc, br = slope_caps(sd)
++        pts = []
++        for ang in angs:
++            w = E.cliff_worst(vf, POSE, ang, False, masses=MASSES, mus=MUS, phases=(0.0, 3.3, 6.7), rules=E._delay_rules(60),
++                              start_mm=E.start_for(vf, ang), beam_half_deg=CONE, slope_deg=sd, slope_dir_deg=0.0, brake_m_s2=br)
++            pts.append(dict(angle_deg=ang, by={"60ms_cone": _pt(w)}))
++        out["start_on_slope_%g" % sd] = dict(slope_deg=sd, speed_m_s=vf, brake_m_s2=br, rule_mm=RULE_FWD, worst=_worst(pts, "60ms_cone"), points=pts)
++        print("slope_entry start on %g deg (v %.2f, brake %.1f): worst %s [%.0f s]" % (sd, vf, br, out["start_on_slope_%g" % sd]["worst"]["worst_mm"], time.time() - t0), flush=True)
++    rows, worst = [], None
++    angs2 = (0.0,) if QUICK else (0.0, 30.0, 52.5, 70.0)
++    for sd in ((STOP_DEG - 0.1,) if QUICK else (5.0, STOP_DEG - 0.1)):
++        for ramp in ((0.1,) if QUICK else (0.1, 0.3, 1.0)):
++            for lag in ((0.1, 0.35) if QUICK else (0.05, 0.1, 0.2, 0.35, 0.6, 1.0, 1.4)):
++                for ang in angs2:
++                    for m in MASSES:
++                        for mu in ((0.3,) if QUICK else (0.3, 0.5)):
++                            a = ang * RAD
++                            nrm = np.array([math.cos(a), math.sin(a)])
++                            st = {}
++                            d0 = (1000 * V_FWD ** 2 / (2 * W["accel_m_s2"]) + 1000 * V_FWD * lag) * math.cos(a) + 3.0
++                            r = E.cliff_run(V_FWD, POSE, ang, False, record=_slope_hook(sd, nrm, 0.3, ramp, st), mass=m, mu=mu, phase_ms=3.3,
++                                            rules=E._delay_rules(60), start_mm=d0, beam_half_deg=CONE, tmax=2.5 + ramp + lag + 2.0)
++                            row = dict(slope_deg=sd, ramp_s=ramp, lag_s=lag, angle_deg=ang, mass=m, mu=mu, start_mm=round(d0, 1), worst_mm=round(r["min_over_run_mm"], 2),
++                                       slope_mode_at_s=st.get("on_t"), triggered=r["triggered"], fell=r["fell"])
++                            rows.append(row)
++                            if worst is None or row["worst_mm"] < worst["worst_mm"]:
++                                worst = row
++        print("slope_entry rising slope to %g deg: worst so far %s [%.0f s]" % (sd, worst, time.time() - t0), flush=True)
++    out["rising_slope"] = dict(rule_mm=RULE_FWD, worst=worst, runs=len(rows), falls=sum(r["fell"] for r in rows), untriggered=sum(not r["triggered"] for r in rows), rows=rows)
++    # (3) brake before the first slope reading: the fastest ramp tried (6.9 deg in 0.1 s) adds at most this much tilt in 15 ms
++    fastest = (STOP_DEG - 0.1) / 0.1
++    s_max = round(SM["threshold_deg"] + fastest * (CL["sensor_sample_period_ms"] + CL["sensor_latency_ms"]) / 1000.0, 2)
++    bk = {}
++    for m in MASSES:
++        rws = [(round(float(a), 2), E.pitch_over_step(float(a), pose=POSE, mass=m, slope_deg=s_max)["tail_off_ms"]) for a in np.arange(3.3, 5.51, 0.05)]
++        first = next((a for a, off in rws if off >= 30), None)
++        bk[m] = dict(slope_deg=s_max, brake_m_s2=W["brake_m_s2"], first_tail_lift_m_s2=first, margin=round(first / W["brake_m_s2"], 3) if first else None)
++    out["brake_before_first_reading"] = dict(rows=bk, worst_margin=min(x["margin"] for x in bk.values()), rule=SPEC["stability"]["brake_margin_min_rule"])
++    print("slope_entry brake at %g deg with the level brake: %s [%.0f s]" % (s_max, bk, time.time() - t0), flush=True)
++    res = dict(out, slope_mode=SM, wall_s=round(time.time() - t0, 1),
++               method="audit-fix A2: cliff_worst on slopes with the slope-mode caps from rest (start_on_slope); cliff_run with a record hook that turns "
++                      "gravity to tilt the desk down towards the edge from 0 to the slope over ramp_s, starting 0.3 s after the start (the robot is "
++                      "then at the level cap), the spine reading the tilt every 10 ms with 5 ms latency and starting slope mode on the first reading "
++                      "of the threshold or more (rising_slope); pitch_over_step at the level brake on the steepest slope reachable before that "
++                      "first reading. Cone, 60 ms, design and hard-cap mass")
++    jdump("revc_slope_entry", res)
++    return res
++
++
++PARTS = dict(straight=straight, retrace=retrace, backoff=backoff, spin=spin, arcs=arcs, slopes=slopes, brake=brake, hold=hold, knock=knock, placed_forward=placed_forward, slope_turns=slope_turns, forward_fine=forward_fine,
++             pose_change=pose_change, slope_entry=slope_entry)
+ 
+ if __name__ == "__main__":
+     names = sys.argv[1:] or list(PARTS)
+--- a/robot/sim/make_report.py
++++ b/robot/sim/make_report.py
+@@ -80,7 +80,31 @@
+     return "\n".join(["| Claim | Spec | Simulated | Difference | Verdict | Notes and source |", "|---|---|---|---|---|---|"] + rows)
+ 
+ 
++def stale_results(R):
++    """Revision C (audit-fix, A6): names of the results this report reads whose spec stamp differs from the current spec's
++    simulation inputs (or that carry no stamp): they were run with other spec values and must be run again."""
++    from simlib import spec_stamp
++    sha, summ = spec_stamp()
++    out = []
++    for name in [n for n in ORDER if n in R] + sorted(n for n in R if n.startswith("revc_") and n not in ORDER):
++        st = R[name].get("spec_stamp") if isinstance(R[name], dict) else None
++        if not st:
++            out.append((name, "no spec stamp"))
++        elif st.get("sha256") != sha:
++            diff = ["%s %s -> %s" % (k, st.get("inputs", {}).get(k), v) for k, v in summ.items() if st.get("inputs", {}).get(k) != v]
++            out.append((name, "run with other spec values" + (": " + "; ".join(diff) if diff else " (outside the summary fields)")))
++    return out
++
++
+ def main():
++    if _REVC:
++        # Revision C (audit-fix, A6): rebuild the revision C rows against the spec as it is now (they compare the spec's
++        # quoted margins with the results), instead of reading a revc_claims.json written earlier
++        import revc_claims
++        try:
++            revc_claims.main()
++        except FileNotFoundError as e:          # exp_revc.py not run: the missing results are reported below
++            print("revc_claims: not rebuilt (%s)" % e)
+     R = load_results()
+     claims, missing = collect_claims(R)
+     counts = {v: sum(1 for c in claims if c["verdict"] == v) for v in VERDICTS}
+@@ -94,7 +118,11 @@
+         print("UNLISTED SAFETY DISAGREEMENT:", c["claim"], "spec", c["spec"], "sim", c["sim"])
+     for k in stale:
+         print("STALE known_conflicts entry (no disagreeing row matches):", k["match"])
+-    return 1 if (unlisted or stale or missing) else 0
++    old = stale_results(R)
++    for n, why in old:
++        print("STALE RESULT results/%s.json: %s" % (n, why))
++    print("spec stamp: %d of %d results run with other spec values or unstamped" % (len(old), len([n for n in R if n in ORDER or n.startswith("revc_")])))
++    return 1 if (unlisted or stale or missing or old) else 0
+ 
+ 
+ if __name__ == "__main__":
+--- a/robot/sim/revc_claims.py
++++ b/robot/sim/revc_claims.py
+@@ -23,6 +23,77 @@
+     return json.loads((R / ("revc_%s.json" % n)).read_text())
+ 
+ 
++def figures():
++    """Audit-fix A6/A12: every figure the spec quotes from exp_revc.py results, keyed by its spec path and computed the way
++    derive_dyn.py computes it (derive_dyn.py writes these into the patch; the rows below check that the spec still says them).
++    Returns {path: (value, kind)} with kind 'mm' or 'margin' (higher is better) or 'N' (lower is better)."""
++    st, ff, rt, sp, ar, sl, tu, pf, bo, br, kn = [ld(n) for n in ("straight", "forward_fine", "retrace", "spin", "arcs", "slopes", "slope_turns",
++                                                                  "placed_forward", "backoff", "brake", "knock")]
++    w = lambda case: min(st["cases"][case]["worst"].values(), key=lambda x: x["worst_mm"])
++    f = {}
++    em = "stability.edge_stop_margin_mm."
++    f[em + "cliff_only_worst"] = (round(min(w("forward")["worst_mm"], ff["cases"]["forward"]["worst"]["worst_mm"]), 1), "mm")
++    f[em + "depth_rule_worst"] = (w("depth_rule")["worst_mm"], "mm")
++    f[em + "depth_fault_worst"] = (round(min(w("depth_fault")["worst_mm"], ff["cases"]["depth_fault"]["worst"]["worst_mm"]), 1), "mm")
++    f[em + "reversing_worst"] = (min(x["worst_mm"] for x in rt["worst"].values()), "mm")
++    f[em + "arc_worst"] = (ar["worst"]["worst_mm"], "mm")
++    f[em + "turn_on_the_spot_worst"] = (min(x["worst_mm"] for x in sp["worst"].values()), "mm")
++    f[em + "slopes_forward_worst"] = (min(r["worst"]["worst_mm"] for r in sl["rows"].values() if r["case"] == "forward"), "mm")
++    f[em + "slopes_reversing_worst"] = (min(r["worst"]["worst_mm"] for r in sl["rows"].values() if r["case"] == "retrace"), "mm")
++    f[em + "turn_on_the_spot_slopes_worst"] = (tu["spin_worst"]["worst_mm"], "mm")
++    f[em + "arcs_slopes_worst"] = (tu["arcs_worst"]["worst_mm"], "mm")
++    pf_ok = [x for r in pf["rows"] for x in r["by"].values() if x["placed_wheel_mm"] >= RULE_FWD]
++    f[em + "placed_then_forward_worst"] = (min(x["worst_mm"] for x in pf_ok), "mm")
++    f["stability.tail_swing_simulated_mm.worst_at_yaw_cap"] = (min(x["worst_mm"] for x in sp["worst"].values()), "mm")
++    f["stability.tail_swing_simulated_mm.worst_on_slopes"] = (tu["spin_worst"]["worst_mm"], "mm")
++    lvl = [r for r in br["rows"].values() if r["slope_deg"] == 0.0]
++    f["stability.brake_margin"] = (round(min(r["margin"] for r in lvl), 2), "margin")
++    f["contact_forces_N[0].simulated_N.held_N"] = (round(kn["worst_held_N"], 2), "N")
++    f["contact_forces_N[0].simulated_N.impact_N"] = (round(kn["worst_impact_N"], 2), "N")
++    for n in ("pose_change", "slope_entry"):
++        if (R / ("revc_%s.json" % n)).exists():
++            x = ld(n)
++            if n == "pose_change":
++                sq = x["sequences"]
++                f["stability.pose_change_edge_mm.forward_stop_then_poses_worst"] = (sq["forward_stop_backoff_poses"]["worst"]["after_stop_closest_mm"], "mm")
++                f["stability.pose_change_edge_mm.retrace_stop_then_poses_worst"] = (sq["retrace_stop_backoff_poses"]["worst"]["after_stop_closest_mm"], "mm")
++            else:
++                f["stability.slope_entry_edge_mm.started_on_slope_worst"] = (min(v["worst"]["worst_mm"] for k, v in x.items() if k.startswith("start_on_slope_")), "mm")
++                f["stability.slope_entry_edge_mm.rising_slope_worst"] = (x["rising_slope"]["worst"]["worst_mm"], "mm")
++    return f
++
++
++def _get(path):
++    import re
++    cur = SPEC
++    for key, idx in re.findall(r"\.?([^.\[\]]+)|\[(\d+)\]", path):
++        try:
++            cur = cur[key] if key else cur[int(idx)]
++        except (KeyError, IndexError, TypeError):
++            return None
++    return cur
++
++
++def quoted_rows():
++    """Audit-fix A6: one safety row per figure the spec quotes from the results.  It agrees when the quoted figure is the
++    result (to the rounding the spec uses) or up to 0.5 mm (0.05 for margins, 0.5 N for forces) on the cautious side; a
++    figure more favourable than the result, or stale by more than that, disagrees."""
++    rows = []
++    for path, (v, kind) in figures().items():
++        q = _get(path)
++        if q is None:
++            ok, why = False, "the spec does not quote it"
++        elif kind == "N":
++            ok, why = (v - 0.05 <= q <= v + 0.5), "quoted force may be up to 0.5 N above the result, never below it"
++        elif kind == "margin":
++            ok, why = (v - 0.05 <= q <= v + 0.01), "quoted margin may be up to 0.05 below the result, at most 0.01 above"
++        else:
++            ok, why = (v - 0.5 <= q <= v + 0.05), "quoted distance may be up to 0.5 mm below the result, at most 0.05 mm above"
++        rows.append(dict(claim="Revision C: the spec quotes %s = %s; the results give %s" % (path, q, v), spec=q, sim=v, unit=kind, diff=None,
++                         verdict="agrees" if ok else "disagrees", safety=True, reason=why + " (audit-fix A6)"))
++    return rows
++
++
+ def main():
+     st, ff, rt, sp, ar, sl, tu, pf, bo, br, ho, kn = [ld(n) for n in ("straight", "forward_fine", "retrace", "spin", "arcs", "slopes", "slope_turns",
+                                                                       "placed_forward", "backoff", "brake", "hold", "knock")]
+@@ -106,6 +177,38 @@
+     le("knock impact, surface within the %g mm tolerance, nominal tip and both contact variants (N)" % tol, KN["impact_force_max_N"], max(x["peak_N"] for x in inb),
+        ", ".join("%s %.2f" % (k, x["peak_N"]) for k, x in rows.items()))
+     le("knock held force, same cases (N)", KN["held_force_max_N"], max(x["steady_N"] for x in inb), ", ".join("%s %.2f" % (k, x["steady_N"]) for k, x in rows.items()))
++    # audit-fix A1: pose changes after a stop, with the wheel hold (posture.wheel_hold)
++    if (R / "revc_pose_change.json").exists():
++        pc = ld("pose_change")
++        sq = pc["sequences"]
++        x = sq["forward_stop_backoff_poses"]["worst"]
++        ge("forward cliff stop, reflex back-off and sit, then stand, tall, stand, wheel hold on: closest after the stop (mm)", RULE_FWD, x["after_stop_closest_mm"],
++           "worst at %.2f deg, %s, friction %s" % (x["angle_deg"], x["mass"], x["mu"]))
++        x = sq["retrace_stop_backoff_poses"]["worst"]
++        ge("retrace (reverse) stop, back-off and sit, then stand, tall, stand, wheel hold on: closest after the stop (mm)", RULE_REV, x["after_stop_closest_mm"],
++           "worst at heading %.1f deg, %s, friction %s" % (x["heading_deg"], x["mass"], x["mu"]))
++        for t in pc["round_trips"]:
++            C.append(claim("Revision C (information only): pose sequence %s from a standing position, wheel hold on: most any wheel moves toward an edge (mm)" % t["sequence"],
++                           None, t["worst"]["toward_mm"], comparable=False, reason="edge normal %g deg; the stop-then-pose rows above are the rule check" % t["worst"]["edge_normal_deg"]))
++        for g_ in pc["grid"]:
++            C.append(claim("Revision C (information only): %s at %g deg/s, wheel hold %s, nearest wheel 15 mm from an edge, closest (mm)" % (
++                g_["change"], g_["rate_deg_s"], "on" if g_["wheel_hold"] else "off (revision C candidate)"), RULE_FWD, g_["worst"]["closest_mm"],
++                direction="sim>=spec", reason="moved %.2f mm toward the edge (normal %g deg)" % (g_["worst"]["toward_mm"], g_["worst"]["edge_normal_deg"])))
++    # audit-fix A2: entering slope mode
++    if (R / "revc_slope_entry.json").exists():
++        se = ld("slope_entry")
++        for k, v in se.items():
++            if k.startswith("start_on_slope_"):
++                ge("started on a %g deg slope (slope caps from rest, %.2f m/s, brake %g), downhill to the edge, every angle (mm)" % (v["slope_deg"], v["speed_m_s"], v["brake_m_s2"]),
++                   RULE_FWD, v["worst"]["worst_mm"], "worst at %.2f deg" % v["worst"]["angle_deg"])
++        x = se["rising_slope"]["worst"]
++        ge("slope rising under a robot at the level cap, slope mode on the first reading (mm)", RULE_FWD, x["worst_mm"],
++           "worst: %g deg over %g s, %s, %d runs, %d not triggered" % (x["slope_deg"], x["ramp_s"], x["mass"], se["rising_slope"]["runs"], se["rising_slope"]["untriggered"]))
++        b = se["brake_before_first_reading"]
++        ge("brake margin at the level brake on the steepest slope reachable before the first slope reading", b["rule"], b["worst_margin"],
++           ", ".join("%s %s at %s deg" % (m, r["margin"], r["slope_deg"]) for m, r in b["rows"].items()))
++    # audit-fix A6: the figures the spec quotes must be the results
++    C.extend(quoted_rows())
+     # nothing fell anywhere
+     def any_fell(o):
+         if isinstance(o, dict):
+@@ -114,6 +217,10 @@
+             return any(any_fell(v) for v in o)
+         return False
+     srcs = dict(straight=st, retrace=rt, spin=sp, arcs=ar, slopes=sl, slope_turns=tu, placed_forward=pf, backoff=bo)
++    if (R / "revc_slope_entry.json").exists():
++        srcs["slope_entry"] = ld("slope_entry")
++    if (R / "revc_pose_change.json").exists():
++        srcs["pose_change"] = {k: v for k, v in ld("pose_change").items() if k != "grid"}     # the grid includes the hold-off information rows
+     fallen = [k for k, v in srcs.items() if any_fell({kk: vv for kk, vv in v.items() if not kk.startswith("info")} if k != "straight" else
+                                                         {c: x for c, x in v["cases"].items() if not c.startswith("info")})]
+     C.append(dict(claim="Revision C: no fall in any exp_revc.py run at the revision C limits", spec="no fall", sim="no fall" if not fallen else "fell in " + ", ".join(fallen),
+--- a/robot/sim/simlib.py
++++ b/robot/sim/simlib.py
+@@ -26,8 +26,59 @@
+ SPEC = G.load_spec()
+ 
+ 
++# Revision C (audit-fix, finding A6): every result file records the spec values it was run with, and make_report.py
++# refuses a result whose stamp differs from the current spec (a stale result).  The stamp covers the simulation's inputs
++# only: the parts, joints, actuators, sensors and undercarriages the model is built from, and the safety limits the
++# experiments read.  Figures the spec quotes FROM the results (stability.*, contact_forces_N, the slope and cliff text
++# that restates simulated margins) are left out, so writing them back does not make the results stale.
++STAMP_PATHS = ("parts", "joints", "actuators", "sensors", "undercarriages", "mass_rollup_g", "expressive_poses_deg",
++               "torque_checks.gravity", "stability.brake_margin_min_rule",
++               "safety_limits.wheels", "safety_limits.cliff", "safety_limits.knock", "safety_limits.posture",
++               "safety_limits.joint_speed_deg_s", "safety_limits.torque", "safety_limits.neck_head_keepout",
++               "safety_limits.slope.stop_and_sit_deg", "safety_limits.slope.persistence_ms")
++STAMP_EXCLUDE = ("safety_limits.cliff.bench_confirmation", "safety_limits.cliff.worst_case_basis", "safety_limits.knock.basis")
++STAMP_SUMMARY = ("safety_limits.wheels.speed_m_s", "safety_limits.wheels.speed_floor_confirmed_m_s", "safety_limits.wheels.reverse_m_s",
++                 "safety_limits.wheels.yaw_rate_deg_s", "safety_limits.wheels.brake_m_s2", "safety_limits.wheels.arc_rule.yaw_rate_deg_s",
++                 "safety_limits.wheels.slope_mode.speed_m_s", "safety_limits.wheels.slope_mode.brake_m_s2",
++                 "safety_limits.wheels.slope_mode.poses_allowed", "safety_limits.wheels.travel_poses.poses",
++                 "safety_limits.knock.n1_cap_Nm", "safety_limits.knock.final_approach_mm", "safety_limits.cliff.beam.field_of_view_deg",
++                 "mass_rollup_g.design_mass")
++
++
++def _spec_get(spec, path):
++    cur = spec
++    for k in path.split("."):
++        if not isinstance(cur, dict) or k not in cur:
++            return None
++        cur = cur[k]
++    return cur
++
++
++def spec_stamp(spec=None):
++    """(sha256 of the simulation inputs, a short readable summary) for a spec (default: the one loaded)."""
++    import copy
++    import hashlib
++    spec = SPEC if spec is None else spec
++    sel = {}
++    for p in STAMP_PATHS:
++        sel[p] = copy.deepcopy(_spec_get(spec, p))
++    for p in STAMP_EXCLUDE:
++        root = next(q for q in STAMP_PATHS if p.startswith(q + "."))
++        keys = p[len(root) + 1:].split(".")
++        d = sel[root]
++        for k in keys[:-1]:
++            d = d.get(k) if isinstance(d, dict) else None
++        if isinstance(d, dict):
++            d.pop(keys[-1], None)
++    sha = hashlib.sha256(json.dumps(sel, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
++    return sha, {p: _spec_get(spec, p) for p in STAMP_SUMMARY}
++
++
+ def jdump(name, obj):
+     RESULTS.mkdir(exist_ok=True)
++    if isinstance(obj, dict):
++        sha, summ = spec_stamp()
++        obj = dict(obj, spec_stamp=dict(sha256=sha, revision=SPEC.get("revision"), inputs=summ))
+     def conv(o):
+         if isinstance(o, (np.floating,)):
+             return float(o)
+@@ -79,6 +130,11 @@
+         # steady speed error goes to zero as an integrating loop would.  Both gains are estimates.
+         self.wheel_ki = 20.0
+         self.wheel_int = {"DL": 0.0, "DR": 0.0}
++        # Revision C pose-change wheel hold (safety_limits.posture.wheel_hold): while the hips move, the hub speed command
++        # (measured against the swing arm) is offset by minus the hip rate (hip encoder) and minus the torso pitch rate (IMU
++        # gyro), so the wheel keeps its angle in the world and the tyre does not roll.  Off by default: only the experiments
++        # that model the revision C spine turn it on (exp_revc pose_change).
++        self.pose_wheel_hold = False
+         self.reset(pose)
+ 
+     # ---- state ----------------------------------------------------------------------
+@@ -207,6 +263,10 @@
+             self.w_cmd += float(np.clip(dw, -self.yaw_accel * self.dt, self.yaw_accel * self.dt))
+             vl = (self.v_cmd - self.w_cmd * self.track / 2) / self.r_wheel
+             vr = (self.v_cmd + self.w_cmd * self.track / 2) / self.r_wheel
++            if self.pose_wheel_hold:
++                wy = float(d.qvel[4])               # torso pitch rate (free joint, body frame y)
++                vl -= float(d.qvel[m.jnt_dofadr[m.actuator_trnid[self.aid["HL"], 0]]]) + wy
++                vr -= float(d.qvel[m.jnt_dofadr[m.actuator_trnid[self.aid["HR"], 0]]]) + wy
+             for name, w in (("DL", vl), ("DR", vr)):
+                 i = self.aid[name]
+                 qd = d.qvel[m.jnt_dofadr[m.actuator_trnid[i, 0]]]
+--- a/robot/sim/tests/test_stamp.py
++++ b/robot/sim/tests/test_stamp.py
+@@ -0,0 +1,36 @@
++"""Audit-fix A6: the results the report reads were run with the current spec, and the figures the spec quotes from them
++are the results.  Run after run_all.sh has written results/."""
++import sys
++from pathlib import Path
++
++import pytest
++
++HERE = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(HERE))
++import exp_glide as E  # noqa: E402
++import make_report as MR  # noqa: E402
++
++
++def test_results_stamped_with_current_spec():
++    R = MR.load_results()
++    stale = MR.stale_results(R)
++    assert not stale, "results run with other spec values: %s" % stale
++
++
++@pytest.mark.skipif(not E.RETRACE_ONLY, reason="revision C rules only")
++def test_spec_quotes_the_results():
++    import revc_claims
++    bad = [r for r in revc_claims.quoted_rows() if r["verdict"] != "agrees"]
++    assert not bad, "\n".join("%s (%s)" % (r["claim"], r["reason"]) for r in bad)
++
++
++def test_stamp_sees_a_safety_value():
++    import copy
++    from simlib import SPEC, spec_stamp
++    s = copy.deepcopy(SPEC)
++    base = spec_stamp(s)[0]
++    s["safety_limits"]["knock"]["n1_cap_Nm"] = s["safety_limits"]["knock"]["n1_cap_Nm"] + 0.2
++    assert spec_stamp(s)[0] != base
++    s = copy.deepcopy(SPEC)
++    s["stability"]["edge_stop_margin_mm"]["cliff_only_worst"] = 99.0       # a quoted figure is not an input
++    assert spec_stamp(s)[0] == base

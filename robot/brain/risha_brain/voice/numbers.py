@@ -403,6 +403,19 @@ def _call_number(prev: list[str], written: str) -> bool:
     return re.fullmatch(rf"[{D}]{{2,4}}", written) is not None and any(w in _EMERGENCY_WORDS for w in prev)
 
 
+_OR_BEFORE = re.compile(rf"(?:^|\s)([{D}]{{2,}})\s*(?:,|/|\bor\b|\band\b|أو|او|و)\s*$", re.I)
+
+
+def _second_call_number(text: str, start: int, depth: int = 0) -> bool:
+    """The second (or later) number of a list of numbers to call: "Call 999 or 112", "اتصل على 997 أو 999"
+    (fix round 3, W3.9). The number just before, joined by "or", "and", a comma or a slash, is a number to call."""
+    m = _OR_BEFORE.search(text[:start])
+    if not m or depth > 5:
+        return False
+    s0 = m.start(1)
+    return _call_number(_prev_words(text, s0), m.group(1)) or _second_call_number(text, s0, depth + 1)
+
+
 _N = (rf"[{D}]{{1,3}}(?:[,٬][{D}]{{3}})+(?:[.٫][{D}]+)?"
       rf"|(?<![{D}][ \u00a0\u202f\u2009])[{D}]{{1,3}}(?:[ \u00a0\u202f\u2009][{D}]{{3}})+(?![{D}]|[ \u00a0\u202f\u2009,.][{D}])"   # 1 000 (V4)
       rf"|[{D}]+(?:[.٫][{D}]+)?")
@@ -499,7 +512,8 @@ def _replace(m: re.Match, text: str) -> str:
         return m.group(0)
     start, end = m.span()
     prev = _prev_words(text, start)
-    if any(w in _CODE_WORDS for w in prev) or text[max(0, start - 1):start] == "#" or _call_number(prev, m.group(0)):
+    if any(w in _CODE_WORDS for w in prev) or text[max(0, start - 1):start] == "#" or _call_number(prev, m.group(0)) \
+            or _second_call_number(text, start):
         return m.group(0)
     lang = _lang_at(text, start, end)
     last = prev[-1] if prev else ""

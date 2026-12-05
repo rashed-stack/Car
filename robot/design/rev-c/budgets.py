@@ -1197,11 +1197,22 @@ _reva_path = os.path.join(HERE, "..", "spec.json")
 # was silently skipped. Elsewhere it now compares with revision A's file (design/spec.revA.json) wherever that file is. The one hard-limit
 # change revision C proposes (P1, front keel screws moved inboard) is listed below; it is reported as a WARN awaiting
 # the lead's approval (FOUNDER_DECISIONS_REVC.md), and any other changed keel value still FAILs.
-REVC_KEEL_CHANGES_AWAITING_APPROVAL = {"keel_interface.mechanical.bolt_pattern_mm.positions[0][1]",
-                                       "keel_interface.mechanical.bolt_pattern_mm.positions[1][1]",
-                                       "keel_interface.mechanical.bolt_pattern_mm.y",
-                                       "keel_interface.mechanical.undercarriage_plate",
-                                       "keel_interface.mechanical.core_plate"}
+# Revision C (audit-fix, A7): the exemption is pinned to the exact proposed values, not only to the paths; any other value
+# at these paths FAILs like any other keel change.  After the lead approves decision 19, APPLY.md step 1 renames this to
+# KEEL_CHANGES_APPROVED and the WARN becomes an INFO line naming the approval.
+REVC_KEEL_CHANGES_AWAITING_APPROVAL = {
+    "keel_interface.mechanical.bolt_pattern_mm.positions[0][1]": 8,
+    "keel_interface.mechanical.bolt_pattern_mm.positions[1][1]": -8,
+    "keel_interface.mechanical.bolt_pattern_mm.y": 16,
+    "keel_interface.mechanical.undercarriage_plate": "6061 aluminium, 96 x 64 x 3 mm, four 4.5 mm clearance holes on the revision C pattern (front pair 16 apart, rear pair 50 apart)",
+    "keel_interface.mechanical.core_plate": "6061 aluminium, 96 x 64 x 4 mm, four tapped M4 holes on the revision C pattern (front pair 16 apart, rear pair 50 apart)"}
+
+
+def _keel_value(path):
+    cur = S
+    for key, idx in re.findall(r"\.?([^.\[\]]+)|\[(\d+)\]", path):
+        cur = cur[key] if key else cur[int(idx)]
+    return cur
 _REVC = str(S.get("revision", "")).startswith("C")
 if os.path.basename(os.path.abspath(HERE)) != "rev-b":
     # design/rev-c keeps revision A's file one level up; design/ keeps it beside budgets.py
@@ -1226,10 +1237,18 @@ if _reva_path and os.path.exists(_reva_path):
             _diffs.append(path)
     _cmp(_KA, S["keel_interface"], "keel_interface")
     _added = sorted(set(S["keel_interface"]) - set(_KA)) + ["mechanical." + k for k in sorted(set(S["keel_interface"]["mechanical"]) - set(_KA["mechanical"]))]
-    _pending = [d for d in _diffs if _REVC and d in REVC_KEEL_CHANGES_AWAITING_APPROVAL]
+    _pending = [d for d in _diffs if _REVC and d in REVC_KEEL_CHANGES_AWAITING_APPROVAL and _keel_value(d) == REVC_KEEL_CHANGES_AWAITING_APPROVAL[d]]
     _other = [d for d in _diffs if d not in _pending]
     R.ok("keel interface: every revision A value unchanged (hard limit)", not _other,
          ("changed: " + ", ".join(_other)) if _other else "0 of revision A's values changed outside the listed revision C change; additions for the lead to approve: %s" % (", ".join(_added) or "none"))
+    _bp = S["keel_interface"]["mechanical"]["bolt_pattern_mm"]
+    _pos = _bp["positions"]
+    _fr = sorted(p[1] for p in _pos if p[0] > 0)
+    _rr = sorted(p[1] for p in _pos if p[0] < 0)
+    _xs = sorted(set(p[0] for p in _pos))
+    R.ok("keel bolt pattern: x, y (front) and y_rear equal the spacings of the four positions",
+         len(_fr) == 2 and len(_rr) == 2 and _bp["x"] == _xs[-1] - _xs[0] and _bp["y"] == _fr[1] - _fr[0] and _bp.get("y_rear", _bp["y"]) == _rr[1] - _rr[0],
+         "x %s, y %s, y_rear %s against positions %s" % (_bp["x"], _bp["y"], _bp.get("y_rear"), _pos))
     if _REVC:
         R.ok("keel interface: revision C hard-limit change awaiting the lead's approval (P1)", not _pending, level="WARN", detail=
                "changed: " + ", ".join(_pending))
@@ -1491,6 +1510,45 @@ else:
         if not re.search(r"^\| %s \|.*\(%s, %s, %s\)" % (re.escape(j["name"]), "%g" % o[0], "%g" % o[1], "%g" % o[2]), MD, flags=re.M):
             miss.append(j["name"])
     R.ok("every joint origin is identical in both files", not miss, ", ".join(miss), level=PL)
+    # Revision C (audit-fix, A5): the prototype parts table must add up and match the spec rows; revision B's table
+    # (4 cliff sensors, USD 1,360.84) survived into the candidate while the headline line above passed.
+    if "## 12. Prototype bill of materials" in MD:
+        sec = MD.split("## 12. Prototype bill of materials", 1)[1].split("\n## ", 1)[0]
+        rows, groups, total, cur, bad = [], {}, None, None, []
+        for ln in sec.split("\n"):
+            c = [x.strip() for x in ln.strip().strip("|").split("|")]
+            if len(c) < 4 or not ln.startswith("|") or c[0] in ("Item", "---"):
+                continue
+            num = lambda t: float(t.replace("*", "").replace(",", "")) if t.replace("*", "").replace(",", "").replace(".", "").isdigit() else None
+            if c[0] == "**Prototype total**":
+                total = num(c[3])
+            elif c[0].startswith("**") and not c[1]:
+                cur = c[0].strip("*")
+                groups[cur] = [num(c[3]), 0.0]
+            elif num(c[1]) is not None and num(c[2]) is not None:
+                q, u, l_ = num(c[1]), num(c[2]), num(c[3])
+                rows.append((c[0], q, u, l_))
+                if l_ is None or abs(q * u - l_) > 0.005:
+                    bad.append("%s: %g x %g != %s" % (c[0], q, u, c[3]))
+                if cur:
+                    groups[cur][1] += l_ or 0.0
+        spec_rows = [(b["item"], float(b["qty"]), float(b["unit_usd"])) for b in S["bom_prototype"]]
+        md_rows = [(n, q, u) for n, q, u, _ in rows]
+        R.ok("parts table: every line is quantity x unit price", not bad, "; ".join(bad), level=PL)
+        R.ok("parts table rows equal the spec's bom_prototype rows (item, quantity, unit price)", md_rows == spec_rows,
+             "" if md_rows == spec_rows else "document only: %s; spec only: %s" % ([r for r in md_rows if r not in spec_rows][:4], [r for r in spec_rows if r not in md_rows][:4]), level=PL)
+        gb = ["%s: stated %s, rows %.2f, spec %s" % (g, v[0], v[1], S["bom_prototype_groups_usd"].get(g)) for g, v in groups.items()
+              if v[0] is None or abs(v[0] - v[1]) > 0.005 or abs(v[0] - S["bom_prototype_groups_usd"].get(g, -1)) > 0.005]
+        R.ok("parts table: each group total is the sum of its rows and the spec's group total", groups and not gb, "; ".join(gb), level=PL)
+        R.ok("parts table: the prototype total is the sum of the groups and the spec's total", total is not None and abs(total - sum(v[1] for v in groups.values())) < 0.005
+             and abs(total - PR["prototype_bom_usd"]) < 0.005, "stated %s, groups %.2f, spec %.2f" % (total, sum(v[1] for v in groups.values()), PR["prototype_bom_usd"]), level=PL)
+        has("first-unit budget under the parts table", "budget **about USD {:,}**".format(PR["prototype_first_unit_budget_usd"]))
+    glance = [l for l in MD.split("\n") if l.startswith("| Prototype parts |")]
+    R.ok("at-a-glance parts row states the spec total and budget", len(glance) == 1 and "{:,.2f}".format(PR["prototype_bom_usd"]) in glance[0]
+         and "USD {:,}".format(PR["prototype_first_unit_budget_usd"]) in glance[0], glance[0] if glance else "row missing", level=PL)
+    if SL["wheels"].get("reverse_rule"):          # revision C prose that quotes the speed caps
+        has("floor-confirmation loss speed and noise-test speed", "Losing floor confirmation above %g m/s" % SL["wheels"]["speed_m_s"],
+            "gliding at %g m/s" % SL["wheels"]["speed_m_s"])
     banned = [w for w in ("Claude", "Anthropic") if w.lower() in S["name"].lower()]
     R.ok("product name carries neither 'Claude' nor 'Anthropic' (constraint 8)", not banned)
     R.ok("brand line follows '{Name}, Powered by Claude'", S["brand_line"] == "%s, Powered by Claude" % S["name"])

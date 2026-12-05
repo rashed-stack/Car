@@ -1,0 +1,317 @@
+[
+ {
+  "op": "set",
+  "path": "safety_limits.wheels.slope_mode.persistence_ms",
+  "old": 200,
+  "new": 0,
+  "why": "Slope mode now starts on the first reading over the threshold; the 200 ms persistence left the level caps and the 2.0 m/s2 brake on a steep slope for 0.2 s",
+  "source": "A2"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.wheels.slope_mode.release_persistence_ms",
+  "new": 500,
+  "why": "The 500 ms persistence for leaving slope mode (was only in the rule text) is kept and stated as a field",
+  "source": "A2"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.wheels.slope_mode.start_settle_ms",
+  "new": 200,
+  "why": "After power-up, a set-down, a body change or a hip move the wheels wait until the slope figure has been valid for 200 ms, so they never start on a slope with the level caps",
+  "source": "A2"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.wheels.slope_mode.entry_rule",
+  "new": "Slope mode starts on the first R24 reading of 2 deg or more (no persistence to enter). A robot faster than the slope-mode cap when it starts brakes to 0.12 m/s at the slope-mode brake (1.8 m/s2). Every emergency stop uses the brake for the latest slope reading (1.8 m/s2 from 2 deg). The wheels do not start until the slope figure has been valid for start_settle_ms after power-up, a set-down (pick-up cleared), a body change or a hip move",
+  "why": "Audit A2: closes the 200 ms window in which the level caps ran on a slope (6.9 deg: 14.1 mm against the 15 mm rule, brake margin 1.95)",
+  "source": "A2"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.wheels.slope_mode.rule",
+  "old": "While the measured slope is 2 deg or more (200 ms), the forward cap is 0.12 m/s, turning on the spot is capped at 30 deg/s, the floor-confirmed boost is off and every brake (planned and emergency) is capped at 1.8 m/s2; below 1.5 deg for 500 ms the level caps return. The stop-and-sit rule (slope.stop_and_sit_deg) is unchanged. While slope mode is on the robot holds only SIT or STAND (poses_allowed): the spine refuses TALL (ERR_POSTURE) and, if the robot is in TALL when slope mode starts, lowers it to STAND (19.5 deg of hip travel, 0.66 s at the 29.5 deg/s posture rate), because tall slides first on a held side slope (sim/results/lowmu_tilt.json); it may rise to TALL again once slope mode has cleared",
+  "new": "From the first reading of 2 deg or more (entry_rule), the forward cap is 0.12 m/s, turning on the spot is capped at 30 deg/s, the floor-confirmed boost is off and every brake (planned and emergency) is capped at 1.8 m/s2; below 1.5 deg for 500 ms the level caps return. The stop-and-sit rule (slope.stop_and_sit_deg) is unchanged. While slope mode is on the robot holds only SIT or STAND (poses_allowed): the spine refuses TALL (ERR_POSTURE) and, if the robot is in TALL when slope mode starts, lowers it to STAND (19.5 deg of hip travel, 0.66 s at the 29.5 deg/s posture rate), because tall slides first on a held side slope (sim/results/lowmu_tilt.json); it may rise to TALL again once slope mode has cleared",
+  "why": "The rule text says slope mode starts on the first reading (A2)",
+  "source": "A2"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.posture.wheel_hold",
+  "new": {
+   "rule": "During every hip move (commanded sit, stand and tall, the reflex sits, the posture sequence) the spine holds each drive wheel's angle in the world: the hub speed command is offset by minus the hip rate (hip encoder) and minus the torso pitch rate (IMU gyro), so the tyres do not roll and the robot does not travel along the desk. Simulated with the hold: stability.pose_change_edge_mm",
+   "why": "Audit A1: with the wheels held still against the swing arm a pose change rolls the tyres with the arm; standing to sitting moved the tail wheel 11 mm and tall to sitting at the reflex rate 26 mm, so a robot that had stopped at an edge could sit itself over it",
+   "motors_disabled": "With MOTOR_ENABLE low (stop button, fault, unknown body) the hold is not available: the spine starts no hip move then (the stop button also cuts the servo rails; that slump is not simulated)",
+   "brain_side": "None: the hold is inside the spine's hip moves; the brain's pose commands are unchanged"
+  },
+  "why": "Audit A1: pose changes near an edge moved the wheels with no driving; the hold cancels the tyre roll",
+  "source": "A1"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.cliff.action",
+  "old": "Brake at 2 m/s2, back off up to 20 mm, sit",
+  "new": "Brake at 2 m/s2 (1.8 in slope mode), back off up to 20 mm, sit with the wheels held (posture.wheel_hold)",
+  "why": "The reflex ends with a sit; the sit holds the wheels so it does not roll the robot toward the edge (A1)",
+  "source": "A1"
+ },
+ {
+  "op": "set",
+  "path": "safety_limits.cliff.no_reading",
+  "old": "A sensor that returns no floor (glass, glossy black) is treated as a cliff (reason NO_FLOOR): brake, back off, sit",
+  "new": "A sensor that returns no floor (glass, glossy black) is treated as a cliff (reason NO_FLOOR): brake, back off, sit with the wheels held",
+  "why": "Same as cliff.action (A1)",
+  "source": "A1"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.cliff.stationary_trip",
+  "new": "A trip while the wheels are commanded still (parked, sitting, standing or tall): the spine keeps the hub speed loops at zero (held, not freewheeling), raises CLIFF with the row, refuses any wheel command towards the tripped row, and tells the brain. If the stern row tripped and the bow and side rows read floor, it drives forward away from the edge at the reverse cap until the stern row reads floor (at most backoff_max_mm); if the bow row tripped it backs off only when the no-allowance back-off is enabled (reverse_rule, bench-gated); a side-row trip is held (the wheels cannot move the robot sideways). Not simulated. Limit, not cured: the hub motors cannot resist a sideways push, so on a slippery desk (friction 0.3) a steady push of about 5 N for 1 s or more can slide a parked robot off (stability.edge_outside_rating_mm.shove)",
+  "why": "Audit A10: the spec did not say what the robot does when a cliff sensor trips while it is still",
+  "source": "A10"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.cliff.desk_assumptions",
+  "new": "The revision C edge margins assume a square desk edge and tyre friction 0.3 or more. A rounded or chamfered edge lets the robot stop with a wheel closer to where the flat top ends, and on friction under 0.3 the tyre cannot give the slope-mode brake down a steep slope (simulated: stability.edge_outside_rating_mm). Desks with rounded edges or friction under 0.3 are outside the rating until the week-7 edge bench (which adds a 3 mm chamfered or rounded edge) shows otherwise",
+  "why": "Audit A9: rounded edges and low friction break the forward margin and were not stated as limits",
+  "source": "A9"
+ },
+ {
+  "op": "add",
+  "path": "safety_limits.knock.bench_gate",
+  "new": "Week-7 bench: measure the bill-tip contact stiffness (silicone cap on the PETG bill, force against deflection on a force plate) and re-run sim/exp_revc.py knock with it. The knock stays disabled until the measured impact is at most 12 N and the held force at most 8 N; a tip much stiffer than estimated exceeds the impact limit (stability.knock_stiffer_tip_N)",
+  "why": "Audit A11: the knock's impact depends on an unmeasured tip stiffness",
+  "source": "A11"
+ },
+ {
+  "op": "set",
+  "path": "body_tools[name=go].args.distance_cm",
+  "old": "-20..100 (negative = back along the straight path just driven only, safety_limits.wheels.reverse_rule)",
+  "new": "-20..100",
+  "why": "The brain reads each argument as a range 'lo..hi'; the note after the range made it read distance_cm as free text and refuse every go (audit A3: 31 brain tests failed)",
+  "source": "A3"
+ },
+ {
+  "op": "set",
+  "path": "body_tools[name=go].limits",
+  "old": "0.15 m/s (0.18 m/s only while the depth sensor confirms 300 mm of floor ahead, safety_limits.wheels.floor_confirmation); turning while moving at most 30 deg/s with the outer wheel at the cap (safety_limits.wheels.arc_rule); turn on the spot at most 50 deg/s; slope mode from 2 deg (0.12 m/s, 30 deg/s); reverse 0.05 m/s only back along the path just driven (REVERSE_NOT_RETRACE otherwise); 1.0 m per call; runs under a 2 s lease that only bodyd can renew; returns the distance covered and why it stopped; refused while seated or tall ('posture stand first')",
+  "new": "0.15 m/s (0.18 m/s only while the depth sensor confirms 300 mm of floor ahead, safety_limits.wheels.floor_confirmation); turning while moving at most 30 deg/s with the outer wheel at the cap (safety_limits.wheels.arc_rule); turn on the spot at most 50 deg/s; slope mode from 2 deg (0.12 m/s, 30 deg/s); a negative distance_cm only backs along the straight path just driven (safety_limits.wheels.reverse_rule), at 0.05 m/s (REVERSE_NOT_RETRACE otherwise); 1.0 m per call; runs under a 2 s lease that only bodyd can renew; returns the distance covered and why it stopped; refused while seated or tall ('posture stand first')",
+  "why": "The retrace note moves from the argument range to the limits text (A3)",
+  "source": "A3"
+ },
+ {
+  "op": "set",
+  "path": "audio.fallback",
+  "old": "If the week-3 head-balance gate or the week-4 barge-in test fails, the speaker and the microphone board move together to the chest as one rigid part (Linear-4 array across the chest, 40 mm driver in 70 cc)",
+  "new": "If the week-3 head-balance gate or the week-4 barge-in test fails, the speaker and the microphone board move together to the chest as one rigid part (Linear-4 array across the chest, the 36 mm driver (revision C) in 70 cc)",
+  "why": "Revision C's speaker is 36 mm; the chest fallback quoted the 40 mm driver (audit A5)",
+  "source": "A5"
+ },
+ {
+  "op": "set",
+  "path": "stability.edge_stop_margin_mm.cliff_only_worst",
+  "old": 15.5,
+  "new": 15.4,
+  "why": "The finer search grid (attack fine: 15.47 mm at 51.5 deg, start 0 mm) is lower than forward_fine; the lower figure is quoted (A8)",
+  "source": "A8"
+ },
+ {
+  "op": "set",
+  "path": "stability.edge_stop_margin_mm.depth_fault_worst",
+  "old": 12.7,
+  "new": 11.9,
+  "why": "The finer search grid (attack fine: 11.98 mm at 0 deg, start 10 mm) is lower than forward_fine; the lower figure is quoted (A8)",
+  "source": "A8"
+ },
+ {
+  "op": "set",
+  "path": "stability.edge_stop_margin_mm.arc_worst",
+  "old": 18.0,
+  "new": 17.9,
+  "why": "Re-derived from the full simulation run at 2522 g (derive_dyn.py 'quoted', revc_claims.figures)",
+  "source": "A12"
+ },
+ {
+  "op": "set",
+  "path": "stability.edge_stop_margin_mm.turn_on_the_spot_worst",
+  "old": 14.8,
+  "new": 15.2,
+  "why": "Re-derived from the full simulation run at 2522 g (derive_dyn.py 'quoted', revc_claims.figures)",
+  "source": "A12"
+ },
+ {
+  "op": "set",
+  "path": "stability.edge_stop_margin_mm.turn_on_the_spot_slopes_worst",
+  "old": 12.9,
+  "new": 13.0,
+  "why": "Re-derived from the full simulation run at 2522 g (derive_dyn.py 'quoted', revc_claims.figures)",
+  "source": "A12"
+ },
+ {
+  "op": "set",
+  "path": "stability.edge_stop_margin_mm.arcs_slopes_worst",
+  "old": 17.3,
+  "new": 17.5,
+  "why": "Re-derived from the full simulation run at 2522 g (derive_dyn.py 'quoted', revc_claims.figures)",
+  "source": "A12"
+ },
+ {
+  "op": "set",
+  "path": "stability.tail_swing_simulated_mm.worst_at_yaw_cap",
+  "old": 14.8,
+  "new": 15.2,
+  "why": "Re-derived from the full simulation run at 2522 g (derive_dyn.py 'quoted', revc_claims.figures)",
+  "source": "A12"
+ },
+ {
+  "op": "set",
+  "path": "stability.tail_swing_simulated_mm.worst_on_slopes",
+  "old": 12.9,
+  "new": 13.0,
+  "why": "Re-derived from the full simulation run at 2522 g (derive_dyn.py 'quoted', revc_claims.figures)",
+  "source": "A12"
+ },
+ {
+  "op": "add",
+  "path": "stability.pose_change_edge_mm",
+  "new": {
+   "forward_stop_then_poses_worst": 16.71,
+   "retrace_stop_then_poses_worst": 29.09,
+   "rule_mm": {
+    "forward_stop_then_poses_worst": 15,
+    "retrace_stop_then_poses_worst": 10
+   },
+   "toward_edge_with_hold_mm": {
+    "stand->sit at 45 deg/s": 1.14,
+    "stand->sit at 29.5 deg/s": 1.13,
+    "sit->stand at 29.5 deg/s": 0.37,
+    "stand->tall at 29.5 deg/s": 0.06,
+    "tall->stand at 29.5 deg/s": 4.92,
+    "tall->sit at 45 deg/s": 6.04
+   },
+   "toward_edge_without_hold_mm": {
+    "stand->sit at 45 deg/s": 11.05,
+    "stand->sit at 29.5 deg/s": 11.01,
+    "sit->stand at 29.5 deg/s": 10.27,
+    "stand->tall at 29.5 deg/s": 8.78,
+    "tall->stand at 29.5 deg/s": 13.68,
+    "tall->sit at 45 deg/s": 26.28
+   },
+   "basis": "audit-fix A1: (1) settled robot, nearest wheel centre 15 mm from an edge (normal 0 = ahead ... 315), hips moved at the posture or reflex rate, nothing driven, wheel hold on (spec rule) or off (information); design and hard-cap mass, friction 0.3/0.8. (2) cliff_run (forward, cone, 60 ms) or retrace_run, then the reflex back-off away from the tripped row until it reads floor (at most backoff_max_mm, reverse cap) and sit (reflex rate), stand, tall, stand with the wheel hold; closest approach of any wheel centre. With the hold the drive wheels do not roll; the tail contact still moves with the body (tall to sit 6.0 mm, tall to stand 4.9 mm toward an edge behind): a parked robot changing pose 15 mm from an edge can end 8.9 mm from it, on the desk; the stern row then reads the edge and safety_limits.cliff.stationary_trip applies (not simulated)"
+  },
+  "why": "Simulated pose changes at an edge with the wheel hold (exp_revc.py pose_change)",
+  "source": "A1"
+ },
+ {
+  "op": "add",
+  "path": "stability.slope_entry_edge_mm",
+  "new": {
+   "started_on_slope_worst": 16.6,
+   "rising_slope_worst": 16.66,
+   "rule_mm": 15,
+   "started_on_slope_by_deg": {
+    "2": 16.7,
+    "5": 16.6,
+    "6.9": 16.6
+   },
+   "rising_slope_runs": 672,
+   "rising_slope_falls": 0,
+   "brake_margin_before_first_reading": 2.25,
+   "brake_margin_before_first_reading_slope_deg": 3.04,
+   "basis": "audit-fix A2: cliff_worst on slopes with the slope-mode caps from rest (start_on_slope); cliff_run with a record hook that turns gravity to tilt the desk down towards the edge from 0 to the slope over ramp_s, starting 0.3 s after the start (the robot is then at the level cap), the spine reading the tilt every 10 ms with 5 ms latency and starting slope mode on the first reading of the threshold or more (rising_slope); pitch_over_step at the level brake on the steepest slope reachable before that first reading. Cone, 60 ms, design and hard-cap mass"
+  },
+  "why": "Simulated slope-mode entry (exp_revc.py slope_entry)",
+  "source": "A2"
+ },
+ {
+  "op": "set",
+  "path": "stability.tail_swing_simulated_mm.worst_by_case",
+  "old": {
+   "45ms_cone": 16.5,
+   "45ms_ray": 19.6,
+   "60ms_cone": 14.8,
+   "60ms_ray": 18.4
+  },
+  "new": {
+   "45ms_cone": 16.6,
+   "45ms_ray": 19.3,
+   "60ms_cone": 15.2,
+   "60ms_ray": 18.2
+  },
+  "why": "Spin re-run at 2522 g (derive_dyn.py 'spin')",
+  "source": "A12"
+ },
+ {
+  "op": "set",
+  "path": "stability.edge_stop_margin_mm.basis",
+  "old": "Revision C, sim/exp_revc.py: closest approach of any wheel centre during the stop; worst over design and hard-cap mass, tyre friction 0.3/0.5/0.8, sampling phase, edge-to-brake 45 and 60 ms, thin ray and 25 deg cone; standing; every approach angle 0 to 89.5 deg; reversing = the retrace rule; slopes up to the stop-and-sit slope in five directions (turning: four); turning on the spot at 50 deg/s (30 in slope mode); forward includes a finer start and phase grid near the worst angles (forward_fine); placed_then_forward = set down with a floor spot up to 10 mm past the edge and told to go forward (worst where it was set down at the rule or further back; where it was set down closer than the rule, how much closer it then got). Sensor beam, timing and friction are assumptions; not tested on hardware",
+  "new": "Revision C, sim/exp_revc.py: closest approach of any wheel centre during the stop; worst over design and hard-cap mass, tyre friction 0.3/0.5/0.8, sampling phase, edge-to-brake 45 and 60 ms, thin ray and 25 deg cone; standing; every approach angle 0 to 89.5 deg; reversing = the retrace rule; slopes up to the stop-and-sit slope in five directions (turning: four); turning on the spot at 50 deg/s (30 in slope mode); forward and depth fault include a finer start and phase grid near the worst angles (forward_fine, start offsets up to 10 mm) and a 0.5 deg / 1 ms grid (audit-fix lane, tools/attack.py fine); the lower figure is quoted; placed_then_forward = set down with a floor spot up to 10 mm past the edge and told to go forward (worst where it was set down at the rule or further back; where it was set down closer than the rule, how much closer it then got). Sensor beam, timing and friction are assumptions; not tested on hardware. The desk is assumed square-edged with tyre friction 0.3 or more (safety_limits.cliff.desk_assumptions)",
+  "why": "Basis names the finer grids and the desk assumptions (A8, A9)",
+  "source": "A8"
+ },
+ {
+  "op": "add",
+  "path": "stability.edge_outside_rating_mm",
+  "new": {
+   "chamfer_45deg_forward_to_flat_end": {
+    "0.13 m/s, chamfer 0.5 mm": 16.1,
+    "0.13 m/s, chamfer 1 mm": 15.6,
+    "0.13 m/s, chamfer 2 mm": 14.6,
+    "0.13 m/s, chamfer 3 mm": 13.6,
+    "0.14 m/s, chamfer 0.5 mm": 16.09,
+    "0.14 m/s, chamfer 1 mm": 15.59,
+    "0.14 m/s, chamfer 2 mm": 14.59,
+    "0.14 m/s, chamfer 3 mm": 13.59,
+    "0.15 m/s, chamfer 0.5 mm": 15.76,
+    "0.15 m/s, chamfer 1 mm": 15.26,
+    "0.15 m/s, chamfer 2 mm": 14.26,
+    "0.15 m/s, chamfer 3 mm": 13.26
+   },
+   "friction_0.25_slope_mode_6.9deg_downhill_forward": 14.26,
+   "friction_0.25_level_caps_1.99deg_forward": 15.65,
+   "shove": "5 N on the chassis towards the edge, standing, hard-cap mass, nearest wheel 15 mm from the edge: friction 0.5 moved 0.1 to 2.2 mm, never fell; friction 0.3 pushed off in 5 of 12 cases (1 s or longer)",
+   "rule_mm": 15,
+   "basis": "Audit-fix lane, tools/auditfix_attack.py (the audit's attack.py functions): cone, 60 ms, design and hard-cap mass, friction 0.3 and 0.5 (chamfer) or 0.25 (low friction), 0.5 deg-coarse approach angles; closest approach of any wheel centre to where the flat desk top ends. Outside the rating (safety_limits.cliff.desk_assumptions); no run fell off"
+  },
+  "why": "Edge cases outside the stated rating, simulated (A9, A10)",
+  "source": "A9"
+ },
+ {
+  "op": "add",
+  "path": "stability.knock_stiffer_tip_N",
+  "new": {
+   "12_3x_stiffer": {
+    "impact_N": 9.08,
+    "held_N": 7.8
+   },
+   "12_light_damping": {
+    "impact_N": 7.91,
+    "held_N": 7.32
+   },
+   "15": {
+    "impact_N": 7.64,
+    "held_N": 7.58
+   },
+   "10_soft_0.3k": {
+    "impact_N": 7.68,
+    "held_N": 7.55
+   },
+   "10_10x_stiffer": {
+    "impact_N": 12.9,
+    "held_N": 7.88
+   },
+   "0_3x_stiffer": {
+    "impact_N": 8.14,
+    "held_N": 6.84
+   },
+   "5_3x_stiffer": {
+    "impact_N": 8.92,
+    "held_N": 7.85
+   }
+  },
+  "why": "Knock forces with a stiffer, softer or lightly damped tip (tools/auditfix_attack.py knock), for the bench gate (A11)",
+  "source": "A11"
+ }
+]

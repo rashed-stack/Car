@@ -1,0 +1,27 @@
+H2 alone: free [-36.0, 41.0] of range [-30, 35] -> margin 6.0 below, 6.0 above
+  head grid H1 -152 done, 0 blocked so far
+  head grid H1 -101 done, 0 blocked so far
+  head grid H1 -51 done, 0 blocked so far
+  head grid H1 +0 done, 0 blocked so far
+  head grid H1 +51 done, 0 blocked so far
+  head grid H1 +101 done, 0 blocked so far
+  head grid H1 +152 done, 0 blocked so far
+head grid (ranges + 2 deg): 0 of 2450 blocked; by {}
+N1 alone over range +/- 2: 0 blocked; N2: 0 blocked
+  pose neutral            4 perturbations, 0 blocked 
+  pose attention          6 perturbations, 0 blocked 
+  pose listening          6 perturbations, 0 blocked 
+  pose thinking           6 perturbations, 0 blocked 
+  pose doubt              4 perturbations, 0 blocked 
+  pose scrutiny_side_on   4 perturbations, 0 blocked 
+  pose look_up            2 perturbations, 0 blocked 
+  pose look_down          2 perturbations, 0 blocked 
+  pose nod                2 perturbations, 0 blocked 
+  pose head_shake         2 perturbations, 0 blocked 
+  pose sleepy_droop       4 perturbations, 0 blocked 
+  pose preen_left         8 perturbations, 0 blocked 
+  pose preen_right        8 perturbations, 0 blocked 
+  pose knock              6 perturbations, 0 blocked 
+  pose tuck               8 perturbations, 0 blocked 
+seconds 55
+margin check (2 deg): PASS  {"H2_free_span": [-36.0, 41.0], "H2_margin_low": 6.0, "H2_margin_high": 6.0, "head_grid_blocked": 0, "head_grid_samples": 2450, "N1_blocked": 0, "N2_blocked": 0, "pose_perturbations_blocked": 0, "pose_perturbations": 72, "seconds": 55}

@@ -320,16 +320,16 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] tail swing speed at the yaw cap (50 deg/s): stated 0.140, recomputed 0.139 m/s
   [PASS] tail swing stopping distance at the yaw cap (45 ms to brake): stated 11.10, recomputed 11.14 mm
   [PASS] stern cliff sensors stop the tail swing at the yaw cap with the reversing margin: lead 28 mm, closed-form stop 11.1 mm, margin 16.9 mm, rule 10 mm
-  [PASS] simulated turn on the spot beside a desk edge at the yaw cap meets the reversing margin: worst 14.8 mm over 12 runs (rule 10 mm)
+  [PASS] simulated turn on the spot beside a desk edge at the yaw cap meets the reversing margin: worst 15.2 mm over 12 runs (rule 10 mm)
   [PASS] cliff edge-to-brake time (sampling x readings + latency + reaction): stated 45, recomputed 45 ms
   [PASS] bow cliff lead covers the stop from the cliff-only cap (0.15 m/s) with the worst-case timing and the rule margin: lead 40 mm, closed-form stop 12.4 mm, margin 27.6 mm, rule 15 mm
   [PASS] bow cliff lead alone covers the stop from the floor-confirmed cap (0.18 m/s) with the single-fault margin (depth sensor wrongly confirming): lead 40 mm, closed-form stop 16.2 mm, margin 23.8 mm, rule 10 mm
   [PASS] stern cliff lead covers the stop from the reverse cap (0.05 m/s) with the reversing margin: lead 15 mm, closed-form stop 2.9 mm, margin 12.3 mm, rule 10 mm
   [PASS] depth confirmation distance covers slowing to the cliff-only cap before the confirmed floor ends: confirm 300 mm ahead; slowing takes 34.6 mm; 265.4 mm left (must be at least the 40 mm lead)
-  [PASS] simulated worst-case edge margin at the cliff-only cap meets the rule: 15.5 mm (rule 15)
+  [PASS] simulated worst-case edge margin at the cliff-only cap meets the rule: 15.4 mm (rule 15)
   [PASS] simulated worst-case edge margin with the depth rule meets the rule: 16.2 mm (rule 15)
   [PASS] simulated worst-case reversing edge margin meets the rule: 17.5 mm (rule 10)
-  [PASS] simulated single-fault edge margin at the floor-confirmed cap meets the rule: 12.7 mm (rule 10)
+  [PASS] simulated single-fault edge margin at the floor-confirmed cap meets the rule: 11.9 mm (rule 10)
 
 --- Wade with the duck, ready stance
   centre of mass (1.6, 0.0, 200.3) mm; 2444 g roll-up
@@ -477,6 +477,7 @@ Every figure below is recomputed from the parts list, joint table and component 
 
 --- Tables that must agree with each other
   [PASS] keel interface: every revision A value unchanged (hard limit): 0 of revision A's values changed outside the listed revision C change; additions for the lead to approve: connector_layout, mechanical.numbers, mechanical.numbers_basis, mechanical.wade_side_access
+  [PASS] keel bolt pattern: x, y (front) and y_rear equal the spacings of the four positions: x 80, y 16, y_rear 50 against positions [[40, 8], [40, -8], [-40, 25], [-40, -25]]
   [WARN] keel interface: revision C hard-limit change awaiting the lead's approval (P1): changed: keel_interface.mechanical.core_plate, keel_interface.mechanical.undercarriage_plate, keel_interface.mechanical.bolt_pattern_mm.y, keel_interface.mechanical.bolt_pattern_mm.positions[0][1], keel_interface.mechanical.bolt_pattern_mm.positions[1][1]
   [PASS] Glide part list matches the parts table
   [PASS] Glide joint list matches the joint table
@@ -554,6 +555,13 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] document states name and brand line
   [PASS] every part row (box, centre, mass) is identical in both files
   [PASS] every joint origin is identical in both files
+  [PASS] parts table: every line is quantity x unit price
+  [PASS] parts table rows equal the spec's bom_prototype rows (item, quantity, unit price)
+  [PASS] parts table: each group total is the sum of its rows and the spec's group total
+  [PASS] parts table: the prototype total is the sum of the groups and the spec's total: stated 1376.84, groups 1376.84, spec 1376.84
+  [PASS] document states first-unit budget under the parts table
+  [PASS] at-a-glance parts row states the spec total and budget: | Prototype parts | USD 1,376.84 with spares and set-up tools; budget USD 1,580 for the first robot (most prices unverified) |
+  [PASS] document states floor-confirmation loss speed and noise-test speed
   [PASS] product name carries neither 'Claude' nor 'Anthropic' (constraint 8)
   [PASS] brand line follows '{Name}, Powered by Claude'
   [PASS] brain has at least 4 GB (8 GB preferred) and a separate realtime controller (constraint 2)
@@ -561,7 +569,7 @@ Every figure below is recomputed from the parts list, joint table and component 
 ================================================================================================
 SUMMARY
 ================================================================================================
-  checks passed 387, warnings 4, failures 0
+  checks passed 395, warnings 4, failures 0
 
   Key numbers (recomputed)
     default robot: roll-up 2379 g, design 2522 g, cap 2750 g

@@ -1,0 +1,464 @@
+..F.....F............................................................... [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 25%]
+........................................................................ [ 33%]
+........................................................................ [ 41%]
+........F.............FsFF.............................................. [ 50%]
+..............................FF...........s..................FF........ [ 58%]
+.........................................................F.............. [ 67%]
+........................................................................ [ 75%]
+........................................................................ [ 83%]
+.............s...........................F..F......F.................... [ 92%]
+...................................................................      [100%]
+=================================== FAILURES ===================================
+______________________ test_stdio_server_lists_and_calls _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-540/test_stdio_server_lists_and_ca0')
+
+    def test_stdio_server_lists_and_calls(tmp_path):
+        out = asyncio.run(asyncio.wait_for(_session_run(tmp_path), 60))
+        assert len(out["names"]) == 16 and out["names"][0] == "look" and "stop" in out["names"]
+        assert all(m is True for m in out["meta"])
+        assert "Mode: owner" in _text(out["status"]) and not _err(out["status"])
+        assert "stand" in _text(out["posture"]) and not _err(out["posture"])
+        go = _text(out["go"])
+>       assert "100 cm" in go or "clamped" in go.lower() or "edge" in go.lower(), go     # 5 m is clamped to the cap
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Refused: distance_cm must be text.
+E       assert ('100 cm' in 'Refused: distance_cm must be text.' or 'clamped' in 'refused: distance_cm must be text.' or 'edge' in 'refused: distance_cm must be text.')
+E        +  where 'refused: distance_cm must be text.' = <built-in method lower of str object at 0x7fae3e3b8670>()
+E        +    where <built-in method lower of str object at 0x7fae3e3b8670> = 'Refused: distance_cm must be text.'.lower
+E        +  and   'refused: distance_cm must be text.' = <built-in method lower of str object at 0x7fae3e3b8670>()
+E        +    where <built-in method lower of str object at 0x7fae3e3b8670> = 'Refused: distance_cm must be text.'.lower
+
+tests/test_app_mcp_stdio.py:51: AssertionError
+----------------------------- Captured stderr call -----------------------------
+risha.mcp_stdio: open spec proposal Q13: retention: journal 365 days, forgotten notes 30 days, audit log 90 days are package choices
+risha.mcp_stdio: open spec proposal Q14: slow pace is fixed when a move starts (125 mm/s) and does not follow a lower cap mid-move
+risha.mcp_stdio: open spec proposal Q15: developer switch: developer tools run as the user whose environment holds the API key
+risha.mcp_stdio: open spec proposal Q16: the spine's knock pose holds H2 at 32 deg, outside the revision B head pitch range -20..22.5 deg
+risha.mcp_stdio: open spec proposal Q17: per-connector table: unknown outside tools are asked; where the owner edits the table is unspecified
+risha.mcp_stdio: open spec proposal Q18: owner mode has no body without bodyd, and no way for the owner to enable the camera remotely
+____________ test_local_stop_during_go_stops_at_once_and_interrupts ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-540/test_local_stop_during_go_stop0')
+
+    def test_local_stop_during_go_stops_at_once_and_interrupts(tmp_path):
+        async def main():
+            s = await stack(tmp_path, [[("tool", "body.posture", {"pose": "stand"}),
+                                        ("tool", "body.go", {"distance_cm": 60}), ("text", "Done.")]])
+            task = s.app.submit("go forward")
+            while not any(e["kind"] == "tool_start" and e["name"] == "body.go" for e in s.app.events):
+                await asyncio.sleep(0.02)
+            await asyncio.sleep(0.8)
+            t = time.monotonic()
+            r = await s.app.hear("Stop!")
+            ms = (time.monotonic() - t) * 1000
+            await asyncio.wait_for(task, 20)
+            await asyncio.sleep(1.0)
+            st = s.body.state
+            out = (r, ms, st.x_mm, st.posture, FakeClient.instances[0].interrupts)
+            await s.close()
+            return out
+        r, ms, x, posture, interrupts = run(main())
+        assert r.local == "stop" and ms < 200
+>       assert x < 400 and posture == "sit" and interrupts >= 1
+E       AssertionError: assert (0.0 < 400 and 'sit' == 'sit'
+E         
+E           sit and 0 >= 1)
+
+tests/test_app_session.py:101: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q13: retention: journal 365 days, forgotten notes 30 days, audit log 90 days are package choices
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q14: slow pace is fixed when a move starts (125 mm/s) and does not follow a lower cap mid-move
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q15: developer switch: developer tools run as the user whose environment holds the API key
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q16: the spine's knock pose holds H2 at 32 deg, outside the revision B head pitch range -20..22.5 deg
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q17: per-connector table: unknown outside tools are asked; where the owner edits the table is unspecified
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q18: owner mode has no body without bodyd, and no way for the owner to enable the camera remotely
+____________ test_c_virtual_controller_uses_the_firmware_sit_margin ____________
+
+    def test_c_virtual_controller_uses_the_firmware_sit_margin():
+        from risha_brain.virtual_mcu import core
+>       assert core.SIT_ARRIVE_MARGIN_MS == _firmware_margin_ms() == 300
+                                            ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_fix_leftovers.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_fix_leftovers.py:114: in _firmware_margin_ms
+    return int(re.search(r"kSitArriveMarginMs\s*=\s*(\d+)", h.read_text()).group(1))
+                                                            ^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('<scratchpad>/revc/audit-fix/ripple/firmware/core/include/risha/controller.h')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<scratchpad>/revc/audit-fix/ripple/firmware/core/include/risha/controller.h'
+
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_____________________ test_i7_the_persona_ships_two_clips ______________________
+
+    def test_i7_the_persona_ships_two_clips():
+>       assert CLIPS == ["agent-concierge/moves/celebrate.json", "wind-down/moves/settle.json"]
+E       AssertionError: assert [] == ['agent-conci.../settle.json']
+E         
+E         Right contains 2 more items, first extra item: 'agent-concierge/moves/celebrate.json'
+E         Use -v to get more diff
+
+tests/test_fix_leftovers_integration.py:75: AssertionError
+____ test_i7_approved_owner_clip_plays_and_unapproved_or_unknown_is_refused ____
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-540/test_i7_approved_owner_clip_pl0')
+
+    def test_i7_approved_owner_clip_plays_and_unapproved_or_unknown_is_refused(tmp_path):
+        async def fn(app):
+            return [await app.toolbox.call_tool("play", {"clip": c}) for c in
+                    ("mine/moves/wave.json", "not-approved/moves/wave.json", "nobody/moves/wave.json",
+                     "../claude-skills/mine/moves/wave.json", "/etc/passwd", "wind-down/moves/nope.json")]
+>       ok, unapproved, unknown, dotdot, absolute, missing = run(_with_app(tmp_path, fn, approve=["mine"]))
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_fix_leftovers_integration.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_fix_leftovers_integration.py:71: in run
+    return asyncio.run(asyncio.wait_for(coro, 60))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/asyncio/runners.py:196: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/asyncio/runners.py:119: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/asyncio/base_events.py:726: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/asyncio/tasks.py:514: in wait_for
+    return await fut
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-540/test_i7_approved_owner_clip_pl0')
+fn = <function test_i7_approved_owner_clip_plays_and_unapproved_or_unknown_is_refused.<locals>.fn at 0x7fae3ccaef20>
+approve = ['mine']
+
+    async def _with_app(tmp_path, fn, approve=()):
+        from risha_brain.app.session import RishaApp
+        from risha_brain.body import Body
+        from risha_brain.policy import Policy
+        from risha_brain.virtual_mcu import VirtualMCUServer
+        user = tmp_path / "claude-skills"                         # stands in for ~/.claude/skills
+        user.mkdir(exist_ok=True)
+        _owner_skill(user, "not-approved")
+        folders = [_owner_skill(user, n) for n in approve]
+        _approve(tmp_path / "state", folders)
+        cfg = load_config(memory_dir=tmp_path / "mem", skills_dirs=[user], state_dir=tmp_path / "state")
+>       assert cfg.skills_dirs == [user, SHIPPED]                 # the robot's order: owner folder first
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [PosixPath('/...aude-skills')] == [PosixPath('/...sona/skills')]
+E         
+E         Right contains one more item: PosixPath('<scratchpad>/revc/audit-fix/ripple/persona/skills')
+E         Use -v to get more diff
+
+tests/test_fix_leftovers_integration.py:57: AssertionError
+___ test_i7_shipped_skills_stay_in_the_prompt_when_the_owner_has_many_skills ___
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-540/test_i7_shipped_skills_stay_in0')
+
+    def test_i7_shipped_skills_stay_in_the_prompt_when_the_owner_has_many_skills(tmp_path):
+        from risha_brain.app.session import RishaApp
+        from risha_brain.body import Body
+        from risha_brain.policy import Policy
+        user = tmp_path / "claude-skills"
+        folders = [_owner_skill(user, f"aaa-owner-{i:02d}", clip=False) for i in range(14)]
+        _approve(tmp_path / "state", folders)
+        cfg = load_config(memory_dir=tmp_path / "mem", skills_dirs=[user], state_dir=tmp_path / "state")
+        body = Body("tcp://127.0.0.1:9")                          # never started: only the prompt is built
+        app = RishaApp(body, policy=Policy(body=body), config=cfg)
+>       shipped = sorted(p.name for p in SHIPPED.iterdir() if (p / "SKILL.md").is_file())
+                                         ^^^^^^^^^^^^^^^^^
+
+tests/test_fix_leftovers_integration.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('<scratchpad>/revc/audit-fix/ripple/persona/skills')
+
+    def iterdir(self):
+        """Yield path objects of the directory contents.
+    
+        The children are yielded in arbitrary order, and the
+        special entries '.' and '..' are not included.
+        """
+        root_dir = str(self)
+>       with os.scandir(root_dir) as scandir_it:
+             ^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<scratchpad>/revc/audit-fix/ripple/persona/skills'
+
+/usr/local/lib/python3.13/pathlib/_local.py:575: FileNotFoundError
+_ test_b14_every_expression_keyframe_and_look_stay_in_the_revision_b_head_pitch_range _
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-540/test_b14_every_expression_keyf0')
+
+    def test_b14_every_expression_keyframe_and_look_stay_in_the_revision_b_head_pitch_range(tmp_path):
+        from risha_brain.body.body import H2_SAFE
+        from risha_brain.paths import load_data
+>       assert H2_SAFE == (-20.0, 22.5)
+E       assert None == (-20.0, 22.5)
+
+tests/test_fix_review_app.py:436: AssertionError
+________________ test_b15_clip_leaving_the_envelope_is_refused _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-540/test_b15_clip_leaving_the_enve0')
+
+    def test_b15_clip_leaving_the_envelope_is_refused(tmp_path):
+        async def main():
+            s = await stack(tmp_path, [])
+            from risha_brain.body.gestures import ClipError
+            g = s.toolbox.gestures
+            try:
+                g.check_clip({"version": 1, "frames": [{"t_ms": 0, "joints": {"N1": 1.0, "N2": 1.0, "H2": -1.0}}]}, "deep nod")
+                refused = None
+            except ClipError as e:
+                refused = str(e)
+            clip = g.check_clip({"version": 1, "frames": [{"t_ms": 0, "joints": {"H2": -1.0}}]}, "low")
+            await s.close()
+            return refused, clip
+        refused, clip = run(main())
+        assert refused and "envelope" in refused
+>       assert clip.frames[0][1]["H2"] == pytest.approx(-20.0)
+E       assert -28.0 == -20.0 ± 2.0e-05
+E         
+E         comparison failed
+E         Obtained: -28.0
+E         Expected: -20.0 ± 2.0e-05
+
+tests/test_fix_review_app.py:473: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q13: retention: journal 365 days, forgotten notes 30 days, audit log 90 days are package choices
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q14: slow pace is fixed when a move starts (125 mm/s) and does not follow a lower cap mid-move
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q15: developer switch: developer tools run as the user whose environment holds the API key
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q16: the spine's knock pose holds H2 at 32 deg, outside the revision B head pitch range -20..22.5 deg
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q17: per-connector table: unknown outside tools are asked; where the owner edits the table is unspecified
+WARNING  risha.app:open_proposals.py:28 open spec proposal Q18: owner mode has no body without bodyd, and no way for the owner to enable the camera remotely
+_____________________ test_a_doubled_judge_answer_is_read ______________________
+
+    def test_a_doubled_judge_answer_is_read():
+>       parse = _load().parse_judge_answer
+                ^^^^^^^
+
+tests/test_persona_eval_judge.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_persona_eval_judge.py:13: in _load
+    spec.loader.exec_module(mod)
+<frozen importlib._bootstrap_external>:1023: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1160: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7fae3d39be30>
+path = '<scratchpad>/revc/audit-fix/ripple/persona/evals/run.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '<scratchpad>/revc/audit-fix/ripple/persona/evals/run.py'
+
+<frozen importlib._bootstrap_external>:1218: FileNotFoundError
+______________ test_unreadable_or_conflicting_answers_still_fail _______________
+
+    def test_unreadable_or_conflicting_answers_still_fail():
+>       parse = _load().parse_judge_answer
+                ^^^^^^^
+
+tests/test_persona_eval_judge.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_persona_eval_judge.py:13: in _load
+    spec.loader.exec_module(mod)
+<frozen importlib._bootstrap_external>:1023: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1160: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7fae3dad05f0>
+path = '<scratchpad>/revc/audit-fix/ripple/persona/evals/run.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '<scratchpad>/revc/audit-fix/ripple/persona/evals/run.py'
+
+<frozen importlib._bootstrap_external>:1218: FileNotFoundError
+__________________________ test_stuck_stops_and_asks ___________________________
+
+    @sim_test
+    async def test_stuck_stops_and_asks():
+        s = await Stack.make(reflex=True)
+        await s.body.posture("stand")
+        s.mcu.inject.wheel_slip = True
+        r = await s.box.call_tool("go", {"distance_cm": 50})
+>       assert r.is_error and "stuck" in r.text
+E       AssertionError: assert (True and 'stuck' in 'Refused: distance_cm must be text.')
+E        +  where True = ToolResult(text='Refused: distance_cm must be text.', is_error=True, image=None, data={}).is_error
+E        +  and   'Refused: distance_cm must be text.' = ToolResult(text='Refused: distance_cm must be text.', is_error=True, image=None, data={}).text
+
+tests/test_reflex.py:237: AssertionError
+_________________ test_numbers_are_clamped_and_defaults_filled _________________
+
+    def test_numbers_are_clamped_and_defaults_filled():
+>       clean, notes = validate_args("go", {"distance_cm": 500, "turn_deg": "-270"})
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tools.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'go', args = {'distance_cm': 500, 'turn_deg': '-270'}
+
+    def validate_args(name: str, args: dict | None) -> tuple[dict, list[str]]:
+        """Check and tidy arguments. Returns (clean arguments with defaults, notes about clamping).
+        Raises ToolRefusal with a short plain reason."""
+        spec = SPEC_BY_NAME.get(name)
+        if spec is None:
+            raise ToolRefusal(f"there is no body tool called {name!r}")
+        if args is None:
+            args = {}
+        if not isinstance(args, dict):
+            raise ToolRefusal("arguments must be an object")
+        unknown = sorted(set(args) - set(spec.rules))
+        if unknown:
+            raise ToolRefusal(f"unknown argument {unknown[0]!r}; {name} takes: {', '.join(spec.rules) or 'no arguments'}")
+        clean, notes = {}, []
+        for arg, rule in spec.rules.items():
+            if arg not in args or args[arg] is None:
+                if arg in spec.required:
+                    raise ToolRefusal(f"{name} needs {arg!r}")
+                clean[arg] = spec.defaults.get(arg)
+                continue
+            v, kind = args[arg], rule["kind"]
+            if kind in ("number", "integer"):
+                if isinstance(v, str):
+                    try:
+                        v = float(v)
+                    except ValueError:
+                        raise ToolRefusal(f"{arg} must be a number, not {args[arg]!r}") from None
+                if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or v in (float("inf"), float("-inf")):
+                    raise ToolRefusal(f"{arg} must be a number")
+                if kind == "integer":
+                    v = int(round(v))
+                if v < rule["min"] or v > rule["max"]:
+                    lim = rule["min"] if v < rule["min"] else rule["max"]
+                    notes.append(f"{arg} {v:g} is outside {rule['min']:g}..{rule['max']:g}; used {lim:g}")
+                    v = lim
+                clean[arg] = v
+            elif kind == "enum":
+                if not isinstance(v, str) or v.strip().lower() not in rule["choices"]:
+                    raise ToolRefusal(f"{arg} must be one of: {', '.join(rule['choices'])}")
+                clean[arg] = v.strip().lower()
+            elif kind == "pattern":
+                ok = isinstance(v, str) and (v.strip().lower() in rule["choices"] or any(
+                    v.strip().lower().startswith(p + ":") and len(v.strip()) > len(p) + 1 for p in rule["prefixes"]))
+                if not ok:
+                    opts = rule["choices"] + [p + ":NAME" for p in rule["prefixes"]]
+                    raise ToolRefusal(f"{arg} must be one of: {', '.join(opts)}")
+                head, sep, tail = v.strip().partition(":")
+                clean[arg] = head.lower() + (sep + tail.strip() if sep else "")
+            else:
+                if not isinstance(v, str):
+>                   raise ToolRefusal(f"{arg} must be text")
+E                   risha_brain.tools.schema.ToolRefusal: distance_cm must be text
+
+risha_brain/tools/schema.py:151: ToolRefusal
+___________________________ test_posture_go_and_stop ___________________________
+
+    @sim_test
+    async def test_posture_go_and_stop():
+        s = await Stack.make(world=World(table=(-300, 600, -500, 500)))
+        call = s.box.call_tool
+        r = await call("go", {"distance_cm": 20})
+>       assert r.is_error and r.text == "Did not move: I have to be standing to move (now: sit). Use posture stand first."
+E       AssertionError: assert (True and 'Refused: dis...must be text.' == 'Did not move... stand first.'
+E        +  where True = ToolResult(text='Refused: distance_cm must be text.', is_error=True, image=None, data={}).is_error
+E         
+E         - Did not move: I have to be standing to move (now: sit). Use posture stand first.
+E         + Refused: distance_cm must be text.)
+
+tests/test_tools.py:161: AssertionError
+_________________ test_agent_sdk_server_exposes_the_same_tools _________________
+  + Exception Group Traceback (most recent call last):
+  |   File "<scratchpad>/revc/audit-fix/ripple/brain/tests/test_tools.py", line 360, in test_agent_sdk_server_exposes_the_same_tools
+  |     _sdk_server()
+  |     ~~~~~~~~~~~^^
+  |   File "<scratchpad>/revc/audit-fix/ripple/brain/tests/../risha_brain/simtime.py", line 71, in runner
+  |     return run_sim(f(*args, **kwargs), limit_s=limit_s)
+  |   File "<scratchpad>/revc/audit-fix/ripple/brain/tests/../risha_brain/simtime.py", line 53, in run_sim
+  |     return loop.run_until_complete(coro)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/usr/local/lib/python3.13/asyncio/tasks.py", line 514, in wait_for
+  |     return await fut
+  |            ^^^^^^^^^
+  |   File "<scratchpad>/revc/audit-fix/ripple/brain/tests/test_tools.py", line 369, in _sdk_server
+  |     async with Client(cfg["instance"]) as client:
+  |                ~~~~~~^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.13/site-packages/mcp/client/client.py", line 480, in __aexit__
+  |     await self._exit_stack.__aexit__(exc_type, exc_val, exc_tb)
+  |   File "/usr/local/lib/python3.13/contextlib.py", line 768, in __aexit__
+  |     raise exc
+  |   File "/usr/local/lib/python3.13/contextlib.py", line 751, in __aexit__
+  |     cb_suppress = await cb(*exc_details)
+  |                   ^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.13/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  |         "unhandled errors in a TaskGroup", self._exceptions
+  |     ) from None
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.13/contextlib.py", line 751, in __aexit__
+    |     cb_suppress = await cb(*exc_details)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.13/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.13/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    |         "unhandled errors in a TaskGroup", self._exceptions
+    |     ) from None
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "<scratchpad>/revc/audit-fix/ripple/brain/tests/test_tools.py", line 379, in _sdk_server
+      |     assert r.is_error and "Use posture stand first" in r.content[0].text
+      | AssertionError: assert (True and 'Use posture stand first' in "Input validation error: 10 is not of type 'string'")
+      |  +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'body', 'version': '0.1.0'}}, content=[TextContent...s not of type 'string'", annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+      |  +  and   "Input validation error: 10 is not of type 'string'" = TextContent(type='text', text="Input validation error: 10 is not of type 'string'", annotations=None, meta=None).text
+      +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/test_app_mcp_stdio.py::test_stdio_server_lists_and_calls - Asser...
+FAILED tests/test_app_session.py::test_local_stop_during_go_stops_at_once_and_interrupts
+FAILED tests/test_fix_leftovers.py::test_c_virtual_controller_uses_the_firmware_sit_margin
+FAILED tests/test_fix_leftovers_integration.py::test_i7_the_persona_ships_two_clips
+FAILED tests/test_fix_leftovers_integration.py::test_i7_approved_owner_clip_plays_and_unapproved_or_unknown_is_refused
+FAILED tests/test_fix_leftovers_integration.py::test_i7_shipped_skills_stay_in_the_prompt_when_the_owner_has_many_skills
+FAILED tests/test_fix_review_app.py::test_b14_every_expression_keyframe_and_look_stay_in_the_revision_b_head_pitch_range
+FAILED tests/test_fix_review_app.py::test_b15_clip_leaving_the_envelope_is_refused
+FAILED tests/test_persona_eval_judge.py::test_a_doubled_judge_answer_is_read
+FAILED tests/test_persona_eval_judge.py::test_unreadable_or_conflicting_answers_still_fail
+FAILED tests/test_reflex.py::test_stuck_stops_and_asks - AssertionError: asse...
+FAILED tests/test_tools.py::test_numbers_are_clamped_and_defaults_filled - ri...
+FAILED tests/test_tools.py::test_posture_go_and_stop - AssertionError: assert...
+FAILED tests/test_tools.py::test_agent_sdk_server_exposes_the_same_tools - As...
+14 failed, 842 passed, 3 skipped in 119.86s (0:01:59)

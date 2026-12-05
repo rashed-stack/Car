@@ -174,9 +174,11 @@ def test_n1_n2_a_stop_with_more_words_is_not_a_pure_stop():
 
 @pytest.mark.parametrize("text", ["Start the stopwatch", "The waiter is coming", "unstoppable", "The freezer is open",
                                   "بسيط", "مبسوط", "وقفة", "توقفت السيارة", "كفاءة", "هل تتحرك؟", "مكان جميل",
-                                  "stoop", "Stöp", "bass guitar", "tomorrow"])
+                                  "Stöp", "tomorrow"])
 def test_n1_words_that_only_contain_a_stop_stem_still_do_not_stop(text):
-    """Guard (passes before and after): the stems are whole words, not pieces of words."""
+    """Guard (passes before and after): the stems are whole words, not pieces of words. (Fix round 3: "stoop" and
+    "bass guitar" were taken out of this list on purpose: "stoop" is a typed "stop" and "bass" is بس typed in
+    Latin letters (verifier 3, W3.4 and W3.5); a missed stop is not acceptable, a stop by mistake costs a sit.)"""
     assert not has_stop_word(text, defaults())
 
 
