@@ -19,3 +19,5 @@ Spend so far: USD 0.00 of 0.30
 - [x] FOUNDER_NOTES fix round 4 section; persona README/VERIFICATION counts; brain doc counts (1131); validate/selftest/check_skills PASS; run_all private copy started
 - [x] run_all private copy: all passed except protocol scenarios 20/21 once (21/21 x4 alone, W3.11 flake); SOFTWARE.md 'After verification, round 4' written
 - [x] landed 39 files (33 changed, 6 new) at 04:43 UTC, each checked unchanged since copy; backups in .../software-fix-4/backup
+- [x] fresh copy run_all: all passed except differential 71/73 once (73/73 alone); V10 did not show; SOFTWARE.md after-landing section added
+- [x] scratch cleaned (old-code copy, fresh copy, build folders removed). New files under design/rev-c are not from this step. ALL STEPS DONE. Spend USD 0.00.

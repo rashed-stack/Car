@@ -927,3 +927,27 @@ W3.11. Every other step passed:
 | brain-lost median, straight / turning | 1406.95 / 1450.3 ms | 1405.2 / 1451.7 ms (limit 1500 ms) |
 
 `evals/run.py --validate` and `--selftest`: PASS. `check_skills.py`: PASS.
+
+### After landing (fresh copy of the repository)
+
+Landed at 04:43 UTC: 33 changed files (each checked to be unchanged in the repository since the private copy
+was taken; the replaced versions are kept in `.../software-fix-4/backup/`) and 6 new files. Then the
+repository was copied to a fresh folder and `integration/run_all.sh` was run there, free steps only.
+**Result: one step failed once.**
+
+| Check | Fresh copy after landing |
+|---|---|
+| firmware build, unit tests, smoke test, quickstart | passed |
+| protocol behaviour scenarios | 21 of 21 |
+| protocol / persona / brain tests | 258 / 75 / 1131 passed |
+| brain doc counts | passed |
+| integration, C++ / virtual controller | 48 / 48 |
+| cross-package checks | 10 pass, 5 warn, 0 fail |
+| differential, virtual vs C++ | **FAILED** in the full run: 71 of 73, with differences in `stand_then_sit` (3) and `cliff_bow_while_driving` (24; the C++ side took 6.2 s against 5.3 s). Run again alone on the same fresh copy: 73 of 73. A second rerun was stopped by my own 10-minute time limit before it finished, so it gave no result |
+| brain-lost median, straight / turning | 1406.65 / 1450.35 ms (limit 1500 ms) |
+
+The differential test compares the brain's virtual controller with the C++ controller; neither changed in
+this round (`brain/risha_brain/virtual_mcu` and `firmware` are byte for byte as before), and the two scenarios
+that differed agreed when run again. It looks like a timing flake under load, like W3.11, but I could not
+show the cause. The link-timing flake V10 ("link to the body lost" in the brain-lost step) did not show in
+either full run. I report the full run as it was: it did not print ALL PASSED.
