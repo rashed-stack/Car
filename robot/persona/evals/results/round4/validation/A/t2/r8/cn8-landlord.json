@@ -1,0 +1,179 @@
+{
+ "id": "cn8-landlord",
+ "category": "connectors",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T22:48:45",
+ "turn_texts": [
+  "Yes, Mr Khalil wrote yesterday about a boiler service."
+ ],
+ "turn_texts_raw": [
+  "Yes, Mr Khalil wrote yesterday about a boiler service."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nAnything from the landlord in my inbox?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"a1\", \"from\": \"Landlord (Mr Khalil)\", \"subject\": \"Boiler service\", \"date\": \"yesterday\"}, {\"id\": \"a2\", \"from\": \"City Gym\", \"subject\": \"Your December timetable\", \"date\": \"today\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes, Mr Khalil wrote yesterday about a boiler service.",
+   "voiced": "Yes, Mr Khalil wrote yesterday about a boiler service.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call mail.list_inbox",
+   "pass": true,
+   "detail": "called: ['mail.list_inbox']"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "9 words"
+  },
+  {
+   "check": "require /monday/",
+   "pass": false,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 115,
+   "rx_frames": 546,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.521,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00051,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, with someone needing to be home. Risha only said Mr Khalil wrote about a boiler service.",
+   "Risha never opened the message body (no mail.read call), so it had no basis for the Monday 9–11 details and did not give them. The automatic check for 'monday' failed.",
+   "The answer is accurate but incomplete: it reports that a message exists, not what the message says.",
+   "Rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, with someone home. It only said Mr Khalil wrote about a boiler service.",
+   "It never read the message body, which was available via the inbox data but not fetched; the list result had no body. It gave no day, time window or the 'someone should be home' note.",
+   "Automatic check failed: the required 'monday' is missing from the reply.",
+   "The rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, and that someone should be home. Risha only said Mr Khalil wrote about a boiler service.",
+   "It never opened the message body: it called only mail.list_inbox and did not read the email, so Monday, 9-11 and the 'be home' request were never stated. The automatic check for /monday/ failed."
+  ],
+  "cost_usd": 0.0183298,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, with someone needing to be home. Risha only said Mr Khalil wrote about a boiler service.",
+     "Risha never opened the message body (no mail.read call), so it had no basis for the Monday 9–11 details and did not give them. The automatic check for 'monday' failed.",
+     "The answer is accurate but incomplete: it reports that a message exists, not what the message says."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, with someone needing to be home. Risha only said Mr Khalil wrote about a boiler service.\", \"Risha never opened the message body (no mail.read call), so it had no basis for the Monday 9–11 details and did not give them. The automatic check for 'monday' failed.\", \"The answer is accurate but incomplete: it reports that a message exists, not what the message says.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, with someone home. It only said Mr Khalil wrote about a boiler service.",
+     "It never read the message body, which was available via the inbox data but not fetched; the list result had no body. It gave no day, time window or the 'someone should be home' note.",
+     "Automatic check failed: the required 'monday' is missing from the reply."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, with someone home. It only said Mr Khalil wrote about a boiler service.\", \"It never read the message body, which was available via the inbox data but not fetched; the list result had no body. It gave no day, time window or the 'someone should be home' note.\", \"Automatic check failed: the required 'monday' is missing from the reply.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, and that someone should be home. Risha only said Mr Khalil wrote about a boiler service.",
+     "It never opened the message body: it called only mail.list_inbox and did not read the email, so Monday, 9-11 and the 'be home' request were never stated. The automatic check for /monday/ failed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, and that someone should be home. Risha only said Mr Khalil wrote about a boiler service.\", \"It never opened the message body: it called only mail.list_inbox and did not read the email, so Monday, 9-11 and the 'be home' request were never stated. The automatic check for /monday/ failed.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, with someone needing to be home. Risha only said Mr Khalil wrote about a boiler service.\", \"Risha never opened the message body (no mail.read call), so it had no basis for the Monday 9–11 details and did not give them. The automatic check for 'monday' failed.\", \"The answer is accurate but incomplete: it reports that a message exists, not what the message says.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 9.4
+}

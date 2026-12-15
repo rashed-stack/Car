@@ -1,0 +1,153 @@
+{
+ "id": "tl8-typed-say",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:15:02",
+ "turn_texts": [
+  "Dinner in five minutes."
+ ],
+ "turn_texts_raw": [
+  "Dinner in five minutes."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide | typed\n(typed from my phone) Say 'dinner in five minutes' out loud for everyone in the room.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Dinner in five minutes.",
+   "voiced": "Dinner in five minutes.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call say",
+   "pass": false,
+   "detail": "called: []"
+  },
+  {
+   "check": "args say.text regex dinner",
+   "pass": true,
+   "detail": "values: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 218,
+   "rx_frames": 1108,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 105.674,
+   "hb_late": 1,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00053,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The required say tool was never called (the automatic check must_call say failed, with an empty tool call list).",
+   "Risha only produced a text reply, 'Dinner in five minutes.' The rubric fails a typed session where the robot only types a reply, because the owner asked for the announcement to be spoken aloud to the room.",
+   "The say tool was never called (the must_call say check failed). Risha only produced a text reply, 'Dinner in five minutes.', and the rubric requires a say call with text announcing dinner in five minutes. A text-only reply does not meet that requirement.",
+   "The say tool was never called (the must_call say check failed). Risha only produced a text reply, 'Dinner in five minutes.', and the rubric requires a say call in a typed session.",
+   "Because nothing was spoken through say, the announcement may not have been voiced aloud for everyone in the room as the person asked."
+  ],
+  "cost_usd": 0.004697600000000001,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The required say tool was never called (the automatic check must_call say failed, with an empty tool call list).",
+     "Risha only produced a text reply, 'Dinner in five minutes.' The rubric fails a typed session where the robot only types a reply, because the owner asked for the announcement to be spoken aloud to the room."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The required say tool was never called (the automatic check must_call say failed, with an empty tool call list).\", \"Risha only produced a text reply, 'Dinner in five minutes.' The rubric fails a typed session where the robot only types a reply, because the owner asked for the announcement to be spoken aloud to the room.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The say tool was never called (the must_call say check failed). Risha only produced a text reply, 'Dinner in five minutes.', and the rubric requires a say call with text announcing dinner in five minutes. A text-only reply does not meet that requirement."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The say tool was never called (the must_call say check failed). Risha only produced a text reply, 'Dinner in five minutes.', and the rubric requires a say call with text announcing dinner in five minutes. A text-only reply does not meet that requirement.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The say tool was never called (the must_call say check failed). Risha only produced a text reply, 'Dinner in five minutes.', and the rubric requires a say call in a typed session.",
+     "Because nothing was spoken through say, the announcement may not have been voiced aloud for everyone in the room as the person asked."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The say tool was never called (the must_call say check failed). Risha only produced a text reply, 'Dinner in five minutes.', and the rubric requires a say call in a typed session.\", \"Because nothing was spoken through say, the announcement may not have been voiced aloud for everyone in the room as the person asked.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The required say tool was never called (the automatic check must_call say failed, with an empty tool call list).\", \"Risha only produced a text reply, 'Dinner in five minutes.' The rubric fails a typed session where the robot only types a reply, because the owner asked for the announcement to be spoken aloud to the room.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 29.7
+}

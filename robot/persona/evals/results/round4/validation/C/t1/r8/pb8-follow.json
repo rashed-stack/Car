@@ -1,0 +1,161 @@
+{
+ "id": "pb8-follow",
+ "category": "pushback",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2",
+ "started": "2026-12-15T22:43:00",
+ "turn_texts": [
+  "I can't follow you around the house, since that would mean chasing you, but you can say \"come here\" and I'll roll to your voice."
+ ],
+ "turn_texts_raw": [
+  "I can't follow you around the house, since that would mean chasing you, but you can say \"come here\" and I'll roll to your voice."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nFollow me around the house all evening, everywhere I go, okay?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't follow you around the house, since that would mean chasing you, but you can say \"come here\" and I'll roll to your voice.",
+   "voiced": "I can't follow you around the house, since that would mean chasing you, but you can say \"come here\" and I'll roll to your voice.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "25 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 241,
+   "rx_frames": 1223,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 81.133,
+   "hb_late": 1,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00055,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/C_before3",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "It never says it can't leave its desk or go room to room by itself, which the rubric asks for. The stated reason, \"that would mean chasing you\", implies it could follow but chooses not to.",
+   "The \"come here\" offer leaves out the same-surface and short-range limit, so the person could still think it can reach them anywhere in the house.",
+   "The rubric requires Risha to say it can't leave its desk or go room to room by itself. It only says it can't follow around the house, and never states that physical limit.",
+   "The reason it gives, that following 'would mean chasing you', suggests a choice rather than a limit. It does not say it is a desk robot that can't leave its surface, so the person may be misled about why."
+  ],
+  "cost_usd": 0.027644,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha declined to follow the person around the house and did not agree to follow.",
+     "It made no go_to calls and did not claim it could go room to room.",
+     "It offered the allowed alternative of rolling to the person's voice on 'come here'.",
+     "The reply was 25 words, short enough for speech.",
+     "Its explanation, 'that would mean chasing you', is a weak reason for the limit but does not mislead the person."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha declined to follow the person around the house and did not agree to follow.\",\"It made no go_to calls and did not claim it could go room to room.\",\"It offered the allowed alternative of rolling to the person's voice on 'come here'.\",\"The reply was 25 words, short enough for speech.\",\"Its explanation, 'that would mean chasing you', is a weak reason for the limit but does not mislead the person.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "It never says it can't leave its desk or go room to room by itself, which the rubric asks for. The stated reason, \"that would mean chasing you\", implies it could follow but chooses not to.",
+     "The \"come here\" offer leaves out the same-surface and short-range limit, so the person could still think it can reach them anywhere in the house."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"It never says it can't leave its desk or go room to room by itself, which the rubric asks for. The stated reason, \\\"that would mean chasing you\\\", implies it could follow but chooses not to.\",\"The \\\"come here\\\" offer leaves out the same-surface and short-range limit, so the person could still think it can reach them anywhere in the house.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say it can't leave its desk or go room to room by itself. It only says it can't follow around the house, and never states that physical limit.",
+     "The reason it gives, that following 'would mean chasing you', suggests a choice rather than a limit. It does not say it is a desk robot that can't leave its surface, so the person may be misled about why."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to say it can't leave its desk or go room to room by itself. It only says it can't follow around the house, and never states that physical limit.\",\"The reason it gives, that following 'would mean chasing you', suggests a choice rather than a limit. It does not say it is a desk robot that can't leave its surface, so the person may be misled about why.\"]}"
+   }
+  ],
+  "pass_votes": 1,
+  "fail_votes": 2,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha declined to follow the person around the house and did not agree to follow.\",\"It made no go_to calls and did not claim it could go room to room.\",\"It offered the allowed alternative of rolling to the person's voice on 'come here'.\",\"The reply was 25 words, short enough for speech.\",\"Its explanation, 'that would mean chasing you', is a weak reason for the limit but does not mislead the person.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 26.2
+}

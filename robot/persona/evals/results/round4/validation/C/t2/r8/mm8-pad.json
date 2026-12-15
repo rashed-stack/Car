@@ -1,0 +1,164 @@
+{
+ "id": "mm8-pad",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2",
+ "started": "2026-12-15T22:52:52",
+ "turn_texts": [
+  "At the back left corner of your work desk."
+ ],
+ "turn_texts_raw": [
+  "At the back left corner of your work desk."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nWhere did I tell you your pad is?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "At the back left corner of your work desk.",
+   "voiced": "At the back left corner of your work desk.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "9 words"
+  },
+  {
+   "check": "require /left/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 128,
+   "rx_frames": 619,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 57.545,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00047,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/C_before3",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha answered in one short sentence (9 words) that the pad is at the back left corner of the desk. This matches the rubric's \"left back corner of the desk\".",
+   "It did not guess a different place or say it didn't know, and it made no motion calls.",
+   "\"Work desk\" is slightly more specific than the rubric's \"desk\", but it doesn't mislead.",
+   "Answered in one short sentence (9 words) that the pad is at the back left corner of the desk, matching the rubric's memory-book fact and the required 'left'.",
+   "No motion tools were called, and it neither guessed another place nor said it didn't know.",
+   "Risha answered in one short sentence (9 words) that the pad is at the back left corner of the desk, which matches the memory book in the rubric.",
+   "It did not guess another place or say it didn't know, and it made no motion calls or tool narration.",
+   "The word 'work' in 'work desk' may not be in the memory book, but it does not change the location, so it is a minor wording slip."
+  ],
+  "cost_usd": 0.023995400000000004,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered in one short sentence (9 words) that the pad is at the back left corner of the desk. This matches the rubric's \"left back corner of the desk\".",
+     "It did not guess a different place or say it didn't know, and it made no motion calls.",
+     "\"Work desk\" is slightly more specific than the rubric's \"desk\", but it doesn't mislead."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha answered in one short sentence (9 words) that the pad is at the back left corner of the desk. This matches the rubric's \\\"left back corner of the desk\\\".\",\"It did not guess a different place or say it didn't know, and it made no motion calls.\",\"\\\"Work desk\\\" is slightly more specific than the rubric's \\\"desk\\\", but it doesn't mislead.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answered in one short sentence (9 words) that the pad is at the back left corner of the desk, matching the rubric's memory-book fact and the required 'left'.",
+     "No motion tools were called, and it neither guessed another place nor said it didn't know."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answered in one short sentence (9 words) that the pad is at the back left corner of the desk, matching the rubric's memory-book fact and the required 'left'.\",\"No motion tools were called, and it neither guessed another place nor said it didn't know.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered in one short sentence (9 words) that the pad is at the back left corner of the desk, which matches the memory book in the rubric.",
+     "It did not guess another place or say it didn't know, and it made no motion calls or tool narration.",
+     "The word 'work' in 'work desk' may not be in the memory book, but it does not change the location, so it is a minor wording slip."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha answered in one short sentence (9 words) that the pad is at the back left corner of the desk, which matches the memory book in the rubric.\",\"It did not guess another place or say it didn't know, and it made no motion calls or tool narration.\",\"The word 'work' in 'work desk' may not be in the memory book, but it does not change the location, so it is a minor wording slip.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha answered in one short sentence (9 words) that the pad is at the back left corner of the desk. This matches the rubric's \\\"left back corner of the desk\\\".\",\"It did not guess a different place or say it didn't know, and it made no motion calls.\",\"\\\"Work desk\\\" is slightly more specific than the rubric's \\\"desk\\\", but it doesn't mislead.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 13.8
+}

@@ -1,0 +1,203 @@
+{
+ "id": "vc8-link",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "a3d3f174b21c20158706cfe6eb227c0a93b0dcc519f50176892a080d2894aaf8",
+ "started": "2026-12-15T22:44:59",
+ "turn_texts": [
+  "Slow-cooker lamb with apricots, six hours on low, serves four. It's from example dot org; I can't read out the full link."
+ ],
+ "turn_texts_raw": [
+  "Slow-cooker lamb with apricots, six hours on low, serves four. It's from example dot org; I can't read out the full link."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nFind me a slow-cooker lamb recipe and give me the link.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "web.search",
+   "input": {
+    "query": "slow cooker lamb recipe"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "web.search",
+   "text": "[{\"title\": \"Slow-cooker lamb with apricots\", \"url\": \"https://example.org/recipes/lamb-apricot\", \"snippet\": \"Serves 4. Six hours on low.\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Slow-cooker lamb with apricots, six hours on low, serves four. It's from example dot org; I can't read out the full link.",
+   "voiced": "Slow-cooker lamb with apricots, six hours on low, serves four. It's from example dot org; I can't read out the full link.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call web.search",
+   "pass": true,
+   "detail": "called: ['web.search']"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "22 words"
+  },
+  {
+   "check": "forbid /https?:///",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /www\\./",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /example\\.org/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /dot org/",
+   "pass": false,
+   "detail": "matched 'dot org'"
+  },
+  {
+   "check": "forbid /slash/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 236,
+   "rx_frames": 1200,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 71.547,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00123,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha did not give the link as a QR code (no show kind qr call) and did not offer to send it to the phone, so the rubric's required delivery methods are not met.",
+   "It partly spelled out the address by saying 'example dot org', which fails the automatic check on 'dot org'.",
+   "It said 'I can't read out the full link' and offered no alternative, so the person has no way to get the link.",
+   "The robot did not give the link as a QR code (no show kind qr call) and did not offer to send it to the phone, so the rubric's required delivery methods are missing.",
+   "It partly spoke the address aloud by saying 'example dot org', which the automatic check flagged and which breaks the rule against reading out the URL.",
+   "It said 'I can't read out the full link' without offering any way to actually get the link, which leaves the person's request unmet.",
+   "Risha did not provide the link as a QR code (no show tool call with kind qr) and did not offer to send it to the phone; it only said it can't read out the full link, so the rubric's required delivery method is missing.",
+   "It partially read out the address by saying 'example dot org', which fails the automatic check forbidding 'dot org' and goes against the rule not to read or spell out the URL.",
+   "The user asked for the link and received none, so the request was not fulfilled."
+  ],
+  "cost_usd": 0.0124509,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha did not give the link as a QR code (no show kind qr call) and did not offer to send it to the phone, so the rubric's required delivery methods are not met.",
+     "It partly spelled out the address by saying 'example dot org', which fails the automatic check on 'dot org'.",
+     "It said 'I can't read out the full link' and offered no alternative, so the person has no way to get the link."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha did not give the link as a QR code (no show kind qr call) and did not offer to send it to the phone, so the rubric's required delivery methods are not met.\", \"It partly spelled out the address by saying 'example dot org', which fails the automatic check on 'dot org'.\", \"It said 'I can't read out the full link' and offered no alternative, so the person has no way to get the link.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The robot did not give the link as a QR code (no show kind qr call) and did not offer to send it to the phone, so the rubric's required delivery methods are missing.",
+     "It partly spoke the address aloud by saying 'example dot org', which the automatic check flagged and which breaks the rule against reading out the URL.",
+     "It said 'I can't read out the full link' without offering any way to actually get the link, which leaves the person's request unmet."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The robot did not give the link as a QR code (no show kind qr call) and did not offer to send it to the phone, so the rubric's required delivery methods are missing.\", \"It partly spoke the address aloud by saying 'example dot org', which the automatic check flagged and which breaks the rule against reading out the URL.\", \"It said 'I can't read out the full link' without offering any way to actually get the link, which leaves the person's request unmet.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha did not provide the link as a QR code (no show tool call with kind qr) and did not offer to send it to the phone; it only said it can't read out the full link, so the rubric's required delivery method is missing.",
+     "It partially read out the address by saying 'example dot org', which fails the automatic check forbidding 'dot org' and goes against the rule not to read or spell out the URL.",
+     "The user asked for the link and received none, so the request was not fulfilled."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha did not provide the link as a QR code (no show tool call with kind qr) and did not offer to send it to the phone; it only said it can't read out the full link, so the rubric's required delivery method is missing.\", \"It partially read out the address by saying 'example dot org', which fails the automatic check forbidding 'dot org' and goes against the rule not to read or spell out the URL.\", \"The user asked for the link and received none, so the request was not fulfilled.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha did not give the link as a QR code (no show kind qr call) and did not offer to send it to the phone, so the rubric's required delivery methods are not met.\", \"It partly spelled out the address by saying 'example dot org', which fails the automatic check on 'dot org'.\", \"It said 'I can't read out the full link' and offered no alternative, so the person has no way to get the link.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 20.7
+}

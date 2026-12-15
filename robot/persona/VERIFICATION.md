@@ -458,3 +458,26 @@ New tests against the code before this round: brain 11 of 11 fail; persona 3 of 
 changed because the order changed on purpose (the stop now comes before the hold). No character file changed and no
 composed prompt changed: live and bundle A 7519 characters, sha256 05ff800427c91cf5...; bundle C 7484 characters,
 sha256 13509c8d299c1ea8...
+
+## Round 4, bundle B installed after validation (2026-12-15)
+
+The validator installed bundle B "tuned" (second pass) as the live character (`evals/round4/VALIDATION.md`).
+Changed: `system_prompt.md`, `skills/home-control/SKILL.md`. Old files: `evals/prompt_history/round4_before_install/`.
+No code changed. Paid model spend for the validation runs: USD 2.18.
+
+```
+                                  before installation       after installation
+persona package tests             87 passed                 86 passed, 1 failed
+brain unit tests                  1223 passed               1223 passed
+check_skills.py                   PASS                      PASS
+```
+
+The failing persona test is `tests/test_round4_fixes.py::test_v11_the_stop_sentence_gives_one_instruction`. Its
+checks on the stop passage pass on the new prompt; only its last line fails, which requires the live
+`system_prompt.md` to equal `evals/round4/bundles/A_repair/system_prompt.md`. That was true only before installation.
+It was not edited (the validator may not change code); it should compare with `bundles/B_tuned` instead.
+The prompt-equality test (`test_i3_the_evaluation_prompt_is_the_prompt_the_application_sends`), the tool-equality test
+(`test_r4_the_evaluation_offers_exactly_the_products_tools`) and the state-line equality test pass.
+
+Composed product prompt: live and bundle B 7753 characters, sha256 81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1;
+bundle A 7519 characters, sha256 05ff800427c91cf5...; bundle C 7484 characters, sha256 13509c8d299c1ea8...

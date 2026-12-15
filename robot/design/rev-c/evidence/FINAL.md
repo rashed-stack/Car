@@ -155,3 +155,38 @@ None was missed. b5 and b6 are caught by one check each (budgets.py); a change t
 - I did not write the firmware, brain, protocol or integration code the brain-side part needs (listed per package with its owner in `CHANGES.md`).
 - I did not loosen any check. The checks I added (26 brain-side checks and one prose check in budgets.py, the brain-side presence check in merge_master.py) only add failures.
 - I did not run the paid end-to-end test with the real model, or anything on hardware.
+
+## Final fix (final-fix lane, 2026-12-15)
+
+The final audit (`AUDIT-FINAL.md`, F1 to F12) was answered in a private copy (`scratchpad/revc/final-fix/robot`, below FF). Every figure here comes from a command run in that lane; the logs named are in `evidence/finalfix/logs/` unless a scratchpad path is given.
+
+**In short.** The spine's loop rule is tighter (one gap of at most 10 ms, was 15), so the worst time from an edge to braking is 55 ms, inside the 60 ms the edge margins were simulated with (the old rule allowed 69.5 ms). The stop button is now written down as a power cut that lets the wheels coast, with open decision 38. Four security and privacy rules and the founder page are now guarded by checks. Nothing here ran on hardware.
+
+**Spec.** Seventh patch `proposals/finalfix.patch.json`, 31 operations (29 set, 2 add), built by `tools/build_finalfix_patch.py` from the spec after patch 6.
+
+| | |
+|---|---|
+| `design/rev-c/spec.json` | sha256 `9c21c9ebe5e6c8a4322801056c489dc643cd59da57803cd057a90feeb160c8ce` |
+| the same with the label set to "C" (APPLY step 1; what FF ran on) | sha256 `7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059` |
+
+**Rebuild check (run again at the end, `FF/rebuild2/`).** The official `design/spec.json` (sha256 `3310815d...`, unchanged) plus the six patches listed above and then `proposals/finalfix.patch.json` (31), each `apply_patch.py` exit 0, equals `design/rev-c/spec.json` byte for byte (`cmp`).
+
+**Checks on the candidate.**
+- `budgets.py`: 438 PASS, 5 WARN, 0 FAIL (`budgets-report.txt`). New checks K-18 (one edge-to-brake figure; single gap at most the cliff sample period; 55 ms equals the recomputed worst case; the uneven-tick brain-lost figure, 1,418 ms, is in `deadline_basis`), K-19 (retention, pairing approval, confirmation window, spoken yes), K-20 (stop button coasts, is not in the braked emergency list). K-16's 53 ms text check is replaced by the stricter K-18; no check was loosened.
+- `tools/merge_master.py` exit 0; `tools/make_founder_page.py --check spec.json FOUNDER_DECISIONS.md`: 0 figures not in spec.json and "page equals a rebuild from spec.json byte for byte" (this rebuild, not the figure scan, is the real guard: F8).
+- `tools/changed_paths.py`: 324 paths, 666 leaves, 0 not covered.
+- Edge-to-brake by rule (`evidence/finalfix/tools/e2b_rule.py`, `logs/e2b_rule.log`): single gap 15 ms gives 69.5 ms; 10 ms gives 54.5 ms at worst (bound 55). Arithmetic over tick sequences, not simulated.
+
+**Simulation (full chain from empty results, nice 19, `logs/sim_chain.txt`).** `run_all` exit 0, 18:46:08 to 21:42:48 UTC (2 h 56 min 40 s), derive and plot exit 0. `make_report`: 214 agree, 32 disagree, 25 not comparable, 1 agrees (exceeds rating); safety rows disagreeing: 1 listed, 0 unlisted; spec stamp: 0 of 52 stale. `revc_claims`: 143 rows. Sim pytest: 48 passed, 2 xfailed. Stop distance from 0.20 m/s with 55 ms: spec 21 mm, sim 21.2 mm, agrees; from 0.35 m/s: 49.9 against 51.5 mm, agrees. `derived_dyn.json`: 163 leaves (156 numeric), 0 differ from the final audit's run, so the edge margins (for example 15.5 mm stern, 16.2, 12.2, 17.5, 17.9, 15.2) are unchanged. `finalfix_sim.diff` makes the longer-delay runs start from the simulation's own 45 ms sampling, so 60 ms still means 60 ms.
+
+**CAD and drawings (FF).** CAD check exit 0: 32 PASS, 1 WARN, 0 FAIL. Drawings make exit 0; check 155 passed, 0 failed, 0 warnings. `proposals/mech_cad.diff` re-made with one section per file: dry run exit 0 (16 files), apply exit 0, tree identical (`diff -r`) to the old diff's result.
+
+**Packages (FF, today's official trees).**
+- Protocol: `finalfix_protocol.diff` exit 0; `gen_limits` exit 0, 0 spec inconsistencies; limits.json `cliff_edge_to_brake_ms` 55; `wheel_modes` yaw forward 30, floor-confirmed 30, reverse 0; on the spot 50. Protocol pytest: 20 failed, 238 passed (the 19 APPLY lists, plus `test_revb::test_other_rev_b_limits_come_from_the_spec`, which pins (20, 45)).
+- Firmware: `finalfix_firmware.diff` (gap above 10 ms latches INTERNAL; 11 ms test; the 15 ms tick-period cases check INTERNAL is latched; gen_headers compares `cliff_edge_to_brake_ms`). Build exit 0; ctest 25 failed, 124 passed, the same 25 names as on 2026-12-05 (`logs/fw2_ctest.tail.txt`). Before the test change the first run gave 26 (`logs/q_fw_ctest.tail.txt`): the 15 ms run of `fix_p01_brain_lost_sit_finishes_at_every_tick_period` now faults by design. gen_headers with `cliff_edge_to_brake_ms` 70: exit 1 ("... = 70 but design/spec.json says 55").
+- Brain (today's tree): patches exit 0; pytest 56 failed, 1167 passed (the 53 of 2026-12-05 plus 3; see APPLY step 8).
+- Persona (today's tree): validate and check_skills exit 0; pytest 1 failed, 86 passed (the same manifest test).
+
+**Wrong values (`evidence/finalfix/tools/mut_fix.sh`, `logs/mut_fix.txt`, summary `logs/mut_fix_summary.txt`).** The audit's 37 plus 5 new (f1_single_gap_15, f1_edge_to_brake_45, f1_why_text_53, f5_button_brakes, f7_uneven_ticks_text): **42 of 42 caught**, 0 not caught. The four the audit found uncaught (n6 journal 365 days, n7 pairing without approval, n10 confirmation 300 s, n15 spoken yes for sends) now fail budgets. Afterwards spec and limits restored byte-equal, make_report exit 0, CAD exit 0, budgets PASS. Planted founder-page figures (17.5 mm, 35 degrees, 7.24 N): 3 of 3 caught by the rebuild comparison (`logs/founder_plant.log`).
+
+**Not done in this lane.** No hardware; the stop button's coast-down was neither measured nor simulated (bench G0); 55 ms and 1,418 ms are arithmetic, not simulated; no host smoke, integration or end-to-end run; the package tests that quote revision B figures are still the owners' work.

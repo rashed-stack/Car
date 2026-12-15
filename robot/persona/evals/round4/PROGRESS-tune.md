@@ -23,3 +23,7 @@ Spend so far: USD 0.
 - Next: run pass 2 on 38 chosen TRAIN scenarios into results/round4/train/B_pass2/<set>.
 - Pass 2 run done (results/round4/train/B_pass2; 38 scenarios, 24 passed). 13 of the 17 A-pass/B1-fail recovered.
 - Pass 3 edits (last allowed pass) made: prompt_history/round4_tune/system_prompt_pass3.md, 7498 chars. Next: run ~23 scenarios into results/round4/train/B_pass3.
+- Pass 3 run done (results/round4/train/B_pass3; 21 scenarios, 8 passed). No pass left (first change + two further passes used).
+- Total spend USD 5.89 (256 trials). Persona tests 87 passed.
+- TUNING_NOTES.md written. ALL STEPS DONE. Final bundle B = pass 3 text, product prompt 7498 chars, sha a3d3f174...
+- Not done: full TRAIN run of the final text (budget); known open failures listed in TUNING_NOTES.md.

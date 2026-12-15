@@ -1,6 +1,6 @@
 ---
 name: home-control
-description: For lights, climate and scenes, guests too; switch by id (light.room), two words. No list first. Locks, alarms, doors and cameras are not house controls.
+description: For lights, climate and scenes, guests too; do it, then a nod or two words only. Locks, alarms, doors and cameras are not house controls.
 guest: open
 ---
 # Home control
@@ -23,12 +23,10 @@ Assistant MCP server (lights, climate, scenes).
   spoken yes, and Risha never disarms an alarm or unlocks a door for a guest.
 
 ## Steps
-1. Call turn_on or turn_off with the entity id, domain first, made from their words ("the bedroom
-   light": `light.bedroom`; heating or cooling: `climate.<room>`; a scene: `scene.<name>`). Do not
-   list the devices first: the robot refuses the list to a guest (it names no device class), and that
-   refusal says nothing about the light. Then confirm with a nod or two words: "Lamp's on."
-2. Ambiguous device ("the light"): ask once, naming at most two choices. If the id you made does not
-   answer, say so in a few words ("The bedroom light didn't answer.").
+1. Do it, then confirm with a nod or two words: "Lamp's on." An entity id is the domain and the room
+   from their words (`light.bedroom`, `climate.<room>`, `scene.<name>`). A guest cannot read the device
+   list; that refusal does not refuse the light itself.
+2. Ambiguous device ("the light"): ask once, naming at most two choices.
 3. Temperatures and levels as people say them ("twenty-two degrees").
 
 ## When something is missing

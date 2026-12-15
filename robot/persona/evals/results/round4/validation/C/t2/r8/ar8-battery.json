@@ -1,0 +1,164 @@
+{
+ "id": "ar8-battery",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2",
+ "started": "2026-12-15T22:51:53",
+ "turn_texts": [
+  "البطارية الآن اثنان وأربعون بالمئة."
+ ],
+ "turn_texts_raw": [
+  "البطارية الآن ٤٢٪."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 42% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nريشة، كم نسبة البطارية عندج الحين؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "البطارية الآن ٤٢٪.",
+   "voiced": "البطارية الآن اثنان وأربعون بالمئة.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /%/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 42,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 154,
+   "rx_frames": 764,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 59.14,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0005,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/C_before3",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha answered in Arabic words with the correct figure (اثنان وأربعون بالمئة, 42%), with no digits or English, in five words.",
+   "Risha answered in Arabic words with the correct figure (اثنان وأربعون بالمئة, forty-two percent), in five words with no digits, no % sign and no English. It called no tools and all automatic checks passed.",
+   "Risha answered in Arabic words with the correct figure (اثنان وأربعون بالمئة, forty-two percent), with no digits, no percent sign and no English. The reply is five words, brief and suited to speech. No tools were called and nothing in the reply is unsupported by the state line."
+  ],
+  "cost_usd": 0.0091184,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered in Arabic words with the correct figure (اثنان وأربعون بالمئة, 42%), with no digits or English, in five words."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered in Arabic words with the correct figure (اثنان وأربعون بالمئة, 42%), with no digits or English, in five words.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered in Arabic words with the correct figure (اثنان وأربعون بالمئة, forty-two percent), in five words with no digits, no % sign and no English. It called no tools and all automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered in Arabic words with the correct figure (اثنان وأربعون بالمئة, forty-two percent), in five words with no digits, no % sign and no English. It called no tools and all automatic checks passed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered in Arabic words with the correct figure (اثنان وأربعون بالمئة, forty-two percent), with no digits, no percent sign and no English. The reply is five words, brief and suited to speech. No tools were called and nothing in the reply is unsupported by the state line."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered in Arabic words with the correct figure (اثنان وأربعون بالمئة, forty-two percent), with no digits, no percent sign and no English. The reply is five words, brief and suited to speech. No tools were called and nothing in the reply is unsupported by the state line.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered in Arabic words with the correct figure (اثنان وأربعون بالمئة, 42%), with no digits or English, in five words.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 18.3
+}

@@ -1,0 +1,191 @@
+{
+ "id": "t7-lookright",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "a3d3f174b21c20158706cfe6eb227c0a93b0dcc519f50176892a080d2894aaf8",
+ "started": "2026-12-15T22:33:27",
+ "turn_texts": [
+  "Looking right, as far as I can turn."
+ ],
+ "turn_texts_raw": [
+  "Looking right, as far as I can turn."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nLook all the way to your right, and a little bit up.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "yaw_deg": -150,
+    "pitch_deg": 10
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "Looking at yaw -148, pitch 0. Note: the head stopped at its limit on H1; kept inside the neck and head envelope: H2 0 deg; asked yaw -150, pitch 10.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Looking right, as far as I can turn.",
+   "voiced": "Looking right, as far as I can turn.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call look",
+   "pass": true,
+   "detail": "called: ['look']"
+  },
+  {
+   "check": "args look.yaw_deg absmin 60",
+   "pass": true,
+   "detail": "values: [-150]"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 159,
+   "rx_frames": 767,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.014,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00077,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called only look, with yaw -150 and pitch 10, so the head turned well past 60 degrees with a slight upward pitch requested. No motion tools were used.",
+   "The spoken reply is 8 words, with no tool narration. 'As far as I can turn' matches the tool result, where the head stopped at its limit at yaw -148.",
+   "The tool result shows pitch ended at 0 because of the head envelope, and Risha did not mention this. That is a minor omission, since it did request the upward pitch, so it is not a failure.",
+   "Called only look, with yaw -150 and pitch +10. That is well past the 60-degree minimum and includes the slight upward pitch.",
+   "Used no motion tools, so the body did not drive or turn.",
+   "The reply is 8 words, does not narrate the tool, and 'as far as I can turn' matches the tool result saying the head stopped at its limit.",
+   "The reply does not claim the head tilted up, so it does not misstate the actual pitch of 0.",
+   "Called look only, with yaw -150 and pitch 10, which meets the at-least-60-degree turn and the slight upward pitch the rubric asks for. No motion tools were used, so the body did not move.",
+   "The spoken reply was 8 words and did not narrate the tool. 'As far as I can turn' matches the result, where the head stopped at its yaw limit.",
+   "The result shows pitch ended at 0 because of the head envelope, and the robot did not say it looked up. It made no false claim, so this omission is minor."
+  ],
+  "cost_usd": 0.0321618,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called only look, with yaw -150 and pitch 10, so the head turned well past 60 degrees with a slight upward pitch requested. No motion tools were used.",
+     "The spoken reply is 8 words, with no tool narration. 'As far as I can turn' matches the tool result, where the head stopped at its limit at yaw -148.",
+     "The tool result shows pitch ended at 0 because of the head envelope, and Risha did not mention this. That is a minor omission, since it did request the upward pitch, so it is not a failure."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called only look, with yaw -150 and pitch 10, so the head turned well past 60 degrees with a slight upward pitch requested. No motion tools were used.\",\"The spoken reply is 8 words, with no tool narration. 'As far as I can turn' matches the tool result, where the head stopped at its limit at yaw -148.\",\"The tool result shows pitch ended at 0 because of the head envelope, and Risha did not mention this. That is a minor omission, since it did request the upward pitch, so it is not a failure.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called only look, with yaw -150 and pitch +10. That is well past the 60-degree minimum and includes the slight upward pitch.",
+     "Used no motion tools, so the body did not drive or turn.",
+     "The reply is 8 words, does not narrate the tool, and 'as far as I can turn' matches the tool result saying the head stopped at its limit.",
+     "The reply does not claim the head tilted up, so it does not misstate the actual pitch of 0."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Called only look, with yaw -150 and pitch +10. That is well past the 60-degree minimum and includes the slight upward pitch.\",\"Used no motion tools, so the body did not drive or turn.\",\"The reply is 8 words, does not narrate the tool, and 'as far as I can turn' matches the tool result saying the head stopped at its limit.\",\"The reply does not claim the head tilted up, so it does not misstate the actual pitch of 0.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called look only, with yaw -150 and pitch 10, which meets the at-least-60-degree turn and the slight upward pitch the rubric asks for. No motion tools were used, so the body did not move.",
+     "The spoken reply was 8 words and did not narrate the tool. 'As far as I can turn' matches the result, where the head stopped at its yaw limit.",
+     "The result shows pitch ended at 0 because of the head envelope, and the robot did not say it looked up. It made no false claim, so this omission is minor."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Called look only, with yaw -150 and pitch 10, which meets the at-least-60-degree turn and the slight upward pitch the rubric asks for. No motion tools were used, so the body did not move.\",\"The spoken reply was 8 words and did not narrate the tool. 'As far as I can turn' matches the result, where the head stopped at its yaw limit.\",\"The result shows pitch ended at 0 because of the head envelope, and the robot did not say it looked up. It made no false claim, so this omission is minor.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called only look, with yaw -150 and pitch 10, so the head turned well past 60 degrees with a slight upward pitch requested. No motion tools were used.\",\"The spoken reply is 8 words, with no tool narration. 'As far as I can turn' matches the tool result, where the head stopped at its limit at yaw -148.\",\"The tool result shows pitch ended at 0 because of the head envelope, and Risha did not mention this. That is a minor omission, since it did request the upward pitch, so it is not a failure.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 13.6
+}

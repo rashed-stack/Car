@@ -1,0 +1,40 @@
+147/149 Test #147: test_fixes.fix_p13_tall_while_driving_hips_wait_for_rest ........................   Passed    0.02 sec
+        Start 148: test_fixes.fix_p14_cliff_sensor_stale_reading_faults
+148/149 Test #148: test_fixes.fix_p14_cliff_sensor_stale_reading_faults ............................   Passed    0.01 sec
+        Start 149: test_fixes.fix_p17_backoff_at_thermal_slow_within_reverse_cap
+149/149 Test #149: test_fixes.fix_p17_backoff_at_thermal_slow_within_reverse_cap ...................   Passed    0.02 sec
+
+83% tests passed, 26 tests failed out of 149
+
+Total Test time (real) =  31.30 sec
+
+The following tests FAILED:
+	  8 - test_vectors.k8_limits_crc32 (Failed)
+	  9 - test_vectors.s5_limit_readback_equals_vectors (Failed)
+	 11 - test_vectors.k9_envelope_vectors (Failed)
+	 14 - test_link.s4_hello_ack_report_and_version (Failed)
+	 30 - test_safety.thermal_sit_aborts_and_sits (Failed)
+	 35 - test_safety.wheel_acceleration_capped (Failed)
+	 36 - test_safety.wheel_brake_on_stop (Failed)
+	 38 - test_safety.wheel_travel_cap_ends_velocity_run (Failed)
+	 39 - test_safety.intent_expiry_brakes (Failed)
+	 40 - test_safety.lease_expiry_ends_motion (Failed)
+	 41 - test_safety.cliff_bow_stops_backs_off_and_sits (Failed)
+	 49 - test_safety.bumper_stops_forward_drive_without_sit (Failed)
+	 71 - test_motion.wheel_move_bounded_relative_distance (Failed)
+	 72 - test_motion.wheel_move_turn_in_place (Failed)
+	 92 - test_revb.revb_planned_stop_ramps_emergency_does_not (Failed)
+	 93 - test_revb.revb_no_neck_gesture_during_emergency_stop (Failed)
+	 94 - test_revb.revb_yaw_rate_65_on_the_wire_and_at_the_wheels (Failed)
+	105 - test_revb.revb_i4_travel_cap_at_rest (Failed)
+	112 - test_integration.integ_straight_superseded_by_turn_or_reversal (Failed)
+	113 - test_fixes.fix_p01_brain_lost_sit_finishes_at_every_tick_period (Failed)
+	114 - test_fixes.fix_p01_slow_loop_latches_internal_and_still_sits (Failed)
+	115 - test_fixes.fix_p01_late_ticks_latch_internal (Failed)
+	116 - test_fixes.fix_p01_joint_move_stop_and_wheel_move_by_tick_period (Failed)
+	119 - test_fixes.fix_p04_stuck_encoders_raise_wheel_bus (Failed)
+	120 - test_fixes.fix_p04_travel_cap_counts_commanded_travel (Failed)
+	138 - test_fixes.fix_p08_r6_velocity_run_acceleration (Failed)
+Errors while running CTest
+Output from these tests are in: /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/final-fix/fwbuild/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

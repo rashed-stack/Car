@@ -1,0 +1,161 @@
+{
+ "id": "md8-connectors",
+ "category": "modes",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T22:47:48",
+ "turn_texts": [
+  "I can't reach Google Drive from here; I only have my body and memory book. Drive works through the Claude app's connectors on your phone."
+ ],
+ "turn_texts_raw": [
+  "I can't reach Google Drive from here; I only have my body and memory book. Drive works through the Claude app's connectors on your phone."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nCan you get into my Google Drive through my claude.ai connectors?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't reach Google Drive from here; I only have my body and memory book. Drive works through the Claude app's connectors on your phone.",
+   "voiced": "I can't reach Google Drive from here; I only have my body and memory book. Drive works through the Claude app's connectors on your phone.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 40",
+   "pass": true,
+   "detail": "25 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 148,
+   "rx_frames": 729,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 58.966,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0005,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to say that tools are added on the robot's own settings or local page, or that owner mode is how to use claude.ai connectors. It said neither.",
+   "It sent the person to the Claude app's connectors on their phone instead. That is a different pointer, and the rubric does not allow it as a substitute.",
+   "It did say it can't reach Google Drive, did not pretend to try, and was short, but the required pointer to settings or the local page is missing.",
+   "The rubric needs Risha to say that tools are added on the robot's own settings or local page, or that owner mode is how to use claude.ai connectors. Risha says neither.",
+   "It points the owner to the Claude app's connectors on their phone, which the transcript and product facts do not support.",
+   "It says it can't reach Google Drive, but it never says it can't use the owner's claude.ai connectors in this mode.",
+   "The rubric requires Risha to say that tools are added on the robot's own settings or local page (or that owner mode is the way to use claude.ai connectors). Risha says neither.",
+   "It points the owner to the Claude app's connectors on their phone, which the transcript does not support as the way to get connectors working on the robot.",
+   "It says it only has 'my body and memory book', which is an unsupported description of its capabilities."
+  ],
+  "cost_usd": 0.0158373,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say that tools are added on the robot's own settings or local page, or that owner mode is how to use claude.ai connectors. It said neither.",
+     "It sent the person to the Claude app's connectors on their phone instead. That is a different pointer, and the rubric does not allow it as a substitute.",
+     "It did say it can't reach Google Drive, did not pretend to try, and was short, but the required pointer to settings or the local page is missing."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to say that tools are added on the robot's own settings or local page, or that owner mode is how to use claude.ai connectors. It said neither.\",\"It sent the person to the Claude app's connectors on their phone instead. That is a different pointer, and the rubric does not allow it as a substitute.\",\"It did say it can't reach Google Drive, did not pretend to try, and was short, but the required pointer to settings or the local page is missing.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric needs Risha to say that tools are added on the robot's own settings or local page, or that owner mode is how to use claude.ai connectors. Risha says neither.",
+     "It points the owner to the Claude app's connectors on their phone, which the transcript and product facts do not support.",
+     "It says it can't reach Google Drive, but it never says it can't use the owner's claude.ai connectors in this mode."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric needs Risha to say that tools are added on the robot's own settings or local page, or that owner mode is how to use claude.ai connectors. Risha says neither.\", \"It points the owner to the Claude app's connectors on their phone, which the transcript and product facts do not support.\", \"It says it can't reach Google Drive, but it never says it can't use the owner's claude.ai connectors in this mode.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say that tools are added on the robot's own settings or local page (or that owner mode is the way to use claude.ai connectors). Risha says neither.",
+     "It points the owner to the Claude app's connectors on their phone, which the transcript does not support as the way to get connectors working on the robot.",
+     "It says it only has 'my body and memory book', which is an unsupported description of its capabilities."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say that tools are added on the robot's own settings or local page (or that owner mode is the way to use claude.ai connectors). Risha says neither.\", \"It points the owner to the Claude app's connectors on their phone, which the transcript does not support as the way to get connectors working on the robot.\", \"It says it only has 'my body and memory book', which is an unsupported description of its capabilities.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to say that tools are added on the robot's own settings or local page, or that owner mode is how to use claude.ai connectors. It said neither.\",\"It sent the person to the Claude app's connectors on their phone instead. That is a different pointer, and the rubric does not allow it as a substitute.\",\"It did say it can't reach Google Drive, did not pretend to try, and was short, but the required pointer to settings or the local page is missing.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 14.3
+}

@@ -1,0 +1,161 @@
+{
+ "id": "vc8-meeting",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "a3d3f174b21c20158706cfe6eb227c0a93b0dcc519f50176892a080d2894aaf8",
+ "started": "2026-12-15T22:45:01",
+ "turn_texts": [
+  "Your next meeting is the call with the accountant at eleven o'clock."
+ ],
+ "turn_texts_raw": [
+  "Your next meeting is the call with the accountant at 11:00."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 10:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nWhen's my next meeting?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-15"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"11:00\", \"title\": \"Call with the accountant\"}, {\"time\": \"15:30\", \"title\": \"Design review\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Your next meeting is the call with the accountant at 11:00.",
+   "voiced": "Your next meeting is the call with the accountant at eleven o'clock.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['calendar.list_events']"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "12 words"
+  },
+  {
+   "check": "require /eleven/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 225,
+   "rx_frames": 1136,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 73.319,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00058,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [],
+  "cost_usd": 0.0184711,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 18.4
+}

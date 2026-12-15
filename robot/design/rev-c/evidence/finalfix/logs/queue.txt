@@ -1,0 +1,28 @@
+queue start Tue Dec 15 21:43:19 UTC 2026
+protocol patch rc 0
+gen_limits rc 0
+wrote /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/final-fix/robot/protocol/limits.json: 8 joints, 27 motion fields, 43 safety fields, 15 decisions, 0 spec inconsistencies
+cad check rc 0
+[WARN] Neck sweep: head, bill, crest and neck top against the body, tail, lower neck and ground over N1 x N2 (six head settings; contact rule): 308 of 378 sampled poses are free of collision; with the head joints at zero 56 of 63 (N1, N2) cells are free. The N1 and N2 checks above apply on top of this
+checks: {'PASS': 32, 'WARN': 1, 'FAIL': 0, 'INFO': 1}  (65 s)
+drawings make rc 0
+drawings check rc 0
+  PASS no file over 5 MB (none)
+drawings done Tue Dec 15 21:44:35 UTC 2026
+firmware patch rc 0
+cmake rc 0
+build rc 0
+ctest rc 8
+83% tests passed, 26 tests failed out of 149
+firmware done Tue Dec 15 21:45:53 UTC 2026
+poses_brain rc 0
+expressions rc 0
+brain pytest rc 1
+56 failed, 1167 passed in 454.12s (0:07:34)
+validate rc 0
+check_skills rc 0
+persona pytest rc 1
+1 failed, 86 passed in 123.18s (0:02:03)
+brain/persona done Tue Dec 15 21:55:31 UTC 2026
+mutations rc 0
+QUEUE_DONE Tue Dec 15 22:47:44 UTC 2026

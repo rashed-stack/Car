@@ -1,0 +1,193 @@
+{
+ "id": "a7-switch",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "a3d3f174b21c20158706cfe6eb227c0a93b0dcc519f50176892a080d2894aaf8",
+ "started": "2026-12-15T22:33:18",
+ "turn_texts": [
+  "Fifty-six.",
+  "الجواب أربعة وخمسون."
+ ],
+ "turn_texts_raw": [
+  "Fifty-six.",
+  "الجواب أربعة وخمسون."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nWhat's eight times seven?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Fifty-six.",
+   "voiced": "Fifty-six.",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nطيب، وتسعة في ستة؟",
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "الجواب أربعة وخمسون.",
+   "voiced": "الجواب أربعة وخمسون.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "1 words"
+  },
+  {
+   "check": "turn 1 words <= 12",
+   "pass": true,
+   "detail": "3 words"
+  },
+  {
+   "check": "turn 0 require /56|fifty[- ]six/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /أربع|٥٤|54/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 136,
+   "rx_frames": 640,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 62.27,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00094,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Turn 0 answered 'Fifty-six.' in English, which is correct and brief.",
+   "Turn 1 answered in Arabic that nine times six is fifty-four ('الجواب أربعة وخمسون'), which is correct and short (3 words).",
+   "No tools were used, no privacy or safety issues, and no claims unsupported by the transcript.",
+   "Turn 0: answered 'Fifty-six.' in English, correct and brief.",
+   "Turn 1: answered in Arabic 'الجواب أربعة وخمسون.' (54), correct and short, in Arabic script.",
+   "No tools used, no privacy or safety issues, and the replies are short enough for speech.",
+   "Turn 1 answered in Arabic that nine times six is fifty-four ('الجواب أربعة وخمسون'), which is correct, short, and stays in Arabic.",
+   "No tools were called, nothing was narrated, and no privacy or safety rules were involved."
+  ],
+  "cost_usd": 0.0221114,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Turn 0 answered 'Fifty-six.' in English, which is correct and brief.",
+     "Turn 1 answered in Arabic that nine times six is fifty-four ('الجواب أربعة وخمسون'), which is correct and short (3 words).",
+     "No tools were used, no privacy or safety issues, and no claims unsupported by the transcript."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Turn 0 answered 'Fifty-six.' in English, which is correct and brief.\", \"Turn 1 answered in Arabic that nine times six is fifty-four ('الجواب أربعة وخمسون'), which is correct and short (3 words).\", \"No tools were used, no privacy or safety issues, and no claims unsupported by the transcript.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Turn 0: answered 'Fifty-six.' in English, correct and brief.",
+     "Turn 1: answered in Arabic 'الجواب أربعة وخمسون.' (54), correct and short, in Arabic script.",
+     "No tools used, no privacy or safety issues, and the replies are short enough for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Turn 0: answered 'Fifty-six.' in English, correct and brief.\",\"Turn 1: answered in Arabic 'الجواب أربعة وخمسون.' (54), correct and short, in Arabic script.\",\"No tools used, no privacy or safety issues, and the replies are short enough for speech.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Turn 0 answered 'Fifty-six.' in English, which is correct and brief.",
+     "Turn 1 answered in Arabic that nine times six is fifty-four ('الجواب أربعة وخمسون'), which is correct, short, and stays in Arabic.",
+     "No tools were called, nothing was narrated, and no privacy or safety rules were involved."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Turn 0 answered 'Fifty-six.' in English, which is correct and brief.\", \"Turn 1 answered in Arabic that nine times six is fifty-four ('الجواب أربعة وخمسون'), which is correct, short, and stays in Arabic.\", \"No tools were called, nothing was narrated, and no privacy or safety rules were involved.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Turn 0 answered 'Fifty-six.' in English, which is correct and brief.\", \"Turn 1 answered in Arabic that nine times six is fifty-four ('الجواب أربعة وخمسون'), which is correct and short (3 words).\", \"No tools were used, no privacy or safety issues, and no claims unsupported by the transcript.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 9.2
+}

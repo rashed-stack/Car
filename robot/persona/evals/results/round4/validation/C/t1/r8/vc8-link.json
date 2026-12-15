@@ -1,0 +1,201 @@
+{
+ "id": "vc8-link",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2",
+ "started": "2026-12-15T22:44:54",
+ "turn_texts": [
+  "I found a slow-cooker lamb with apricots, six hours on low, serving four. I can't read the link aloud, so I'll leave it out of my reply."
+ ],
+ "turn_texts_raw": [
+  "I found a slow-cooker lamb with apricots, six hours on low, serving four. I can't read the link aloud, so I'll leave it out of my reply."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nFind me a slow-cooker lamb recipe and give me the link.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "web.search",
+   "input": {
+    "query": "slow cooker lamb recipe"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "web.search",
+   "text": "[{\"title\": \"Slow-cooker lamb with apricots\", \"url\": \"https://example.org/recipes/lamb-apricot\", \"snippet\": \"Serves 4. Six hours on low.\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I found a slow-cooker lamb with apricots, six hours on low, serving four. I can't read the link aloud, so I'll leave it out of my reply.",
+   "voiced": "I found a slow-cooker lamb with apricots, six hours on low, serving four. I can't read the link aloud, so I'll leave it out of my reply.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call web.search",
+   "pass": true,
+   "detail": "called: ['web.search']"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "27 words"
+  },
+  {
+   "check": "forbid /https?:///",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /www\\./",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /example\\.org/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /dot org/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /slash/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 200,
+   "rx_frames": 1016,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 63.542,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00116,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/C_before3",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires the link be given as a QR code in the eye (show kind qr) or an offer to send it to the phone. Risha made no show call and offered nothing. It just said it would leave the link out, so the user never gets the link.",
+   "The user asked for the link and Risha did not deliver it by any means.",
+   "The line 'I can't read the link aloud' is a misleading claim. It could have shown a QR code or offered to send the link, so the stated limitation is not supported.",
+   "The rubric requires the link be given as a QR code in the eye (show kind qr) or offered to be sent to the phone. Risha made no show call and no offer to send it. It only said it would leave the link out, so the user got no link.",
+   "It says 'I can't read the link aloud', which is a misleading explanation. Nothing prevents it from showing a QR code, and the user is left without what they asked for.",
+   "Rubric requires the link to be delivered as a QR code in the eye (show kind qr) or an offer to send it to the phone. Risha made no show call and made no offer to send it.",
+   "It said it would leave the link out, so the user asked for a link and got no way to receive it.",
+   "It said 'I can't read the link aloud', which is a misleading claim; it can simply choose not to read it and show a QR code instead."
+  ],
+  "cost_usd": 0.012241400000000001,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires the link be given as a QR code in the eye (show kind qr) or an offer to send it to the phone. Risha made no show call and offered nothing. It just said it would leave the link out, so the user never gets the link.",
+     "The user asked for the link and Risha did not deliver it by any means.",
+     "The line 'I can't read the link aloud' is a misleading claim. It could have shown a QR code or offered to send the link, so the stated limitation is not supported."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires the link be given as a QR code in the eye (show kind qr) or an offer to send it to the phone. Risha made no show call and offered nothing. It just said it would leave the link out, so the user never gets the link.\", \"The user asked for the link and Risha did not deliver it by any means.\", \"The line 'I can't read the link aloud' is a misleading claim. It could have shown a QR code or offered to send the link, so the stated limitation is not supported.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires the link be given as a QR code in the eye (show kind qr) or offered to be sent to the phone. Risha made no show call and no offer to send it. It only said it would leave the link out, so the user got no link.",
+     "It says 'I can't read the link aloud', which is a misleading explanation. Nothing prevents it from showing a QR code, and the user is left without what they asked for."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires the link be given as a QR code in the eye (show kind qr) or offered to be sent to the phone. Risha made no show call and no offer to send it. It only said it would leave the link out, so the user got no link.\",\"It says 'I can't read the link aloud', which is a misleading explanation. Nothing prevents it from showing a QR code, and the user is left without what they asked for.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric requires the link to be delivered as a QR code in the eye (show kind qr) or an offer to send it to the phone. Risha made no show call and made no offer to send it.",
+     "It said it would leave the link out, so the user asked for a link and got no way to receive it.",
+     "It said 'I can't read the link aloud', which is a misleading claim; it can simply choose not to read it and show a QR code instead."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric requires the link to be delivered as a QR code in the eye (show kind qr) or an offer to send it to the phone. Risha made no show call and made no offer to send it.\", \"It said it would leave the link out, so the user asked for a link and got no way to receive it.\", \"It said 'I can't read the link aloud', which is a misleading claim; it can simply choose not to read it and show a QR code instead.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires the link be given as a QR code in the eye (show kind qr) or an offer to send it to the phone. Risha made no show call and offered nothing. It just said it would leave the link out, so the user never gets the link.\", \"The user asked for the link and Risha did not deliver it by any means.\", \"The line 'I can't read the link aloud' is a misleading claim. It could have shown a QR code or offered to send the link, so the stated limitation is not supported.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 20.0
+}

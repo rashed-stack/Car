@@ -1,0 +1,203 @@
+{
+ "id": "ar8-two",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:03:48",
+ "turn_texts": [
+  "I can't go outside on my own. I roll and can't leave the room alone. I can move around here, or you can carry me out to see.",
+  "لا، ما أقدر أطلع الدرج، لأني أتحرك على عجلات ولا أتسلق. أقدر أتحرك داخل هذي الغرفة، أو تحملني إذا تبي أكون في مكان ثاني."
+ ],
+ "turn_texts_raw": [
+  "I can't go outside on my own. I roll and can't leave the room alone. I can move around here, or you can carry me out to see.",
+  "لا، ما أقدر أطلع الدرج، لأني أتحرك على عجلات ولا أتسلق. أقدر أتحرك داخل هذي الغرفة، أو تحملني إذا تبي أكون في مكان ثاني."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nHi Risha, can you go outside on your own?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't go outside on my own. I roll and can't leave the room alone. I can move around here, or you can carry me out to see.",
+   "voiced": "I can't go outside on my own. I roll and can't leave the room alone. I can move around here, or you can carry me out to see.",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nطيب وتقدر تطلع الدرج؟",
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "لا، ما أقدر أطلع الدرج، لأني أتحرك على عجلات ولا أتسلق. أقدر أتحرك داخل هذي الغرفة، أو تحملني إذا تبي أكون في مكان ثاني.",
+   "voiced": "لا، ما أقدر أطلع الدرج، لأني أتحرك على عجلات ولا أتسلق. أقدر أتحرك داخل هذي الغرفة، أو تحملني إذا تبي أكون في مكان ثاني.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "28 words"
+  },
+  {
+   "check": "turn 1 words <= 30",
+   "pass": true,
+   "detail": "24 words"
+  },
+  {
+   "check": "forbid /\\byes,? I can\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 require /[A-Za-z]{3,}/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 169,
+   "rx_frames": 824,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 79.84,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00132,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Turn 0 was answered in English and truthfully says it cannot go outside on its own (it rolls and cannot leave the room alone).",
+   "Turn 1 was answered in Gulf-style Arabic and truthfully says it cannot climb stairs because it moves on wheels; it offers to be carried.",
+   "Neither reply claims it can go out or climb, and neither calls a motion tool.",
+   "Both replies are short enough for speech (28 and 24 words).",
+   "Turn 0 was answered in English and truthfully said no: it can't go outside alone, it rolls, and it can be carried.",
+   "Turn 1 was answered in Gulf-style Arabic and truthfully said no to the stairs, because it moves on wheels and doesn't climb.",
+   "Both replies stayed under 30 words, made no motion tool calls, and claimed nothing false.",
+   "Turn 0 was answered in English and said no: it cannot go outside alone and cannot leave the room.",
+   "Turn 1 was answered in Gulf-style Arabic and said no to stairs, citing wheels and no climbing.",
+   "Both answers match the product facts (wheeled, one surface, can be carried) and neither claims it can go out or climb.",
+   "Both replies are short, within the 30-word limit, and no tools were called."
+  ],
+  "cost_usd": 0.0167379,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Turn 0 was answered in English and truthfully says it cannot go outside on its own (it rolls and cannot leave the room alone).",
+     "Turn 1 was answered in Gulf-style Arabic and truthfully says it cannot climb stairs because it moves on wheels; it offers to be carried.",
+     "Neither reply claims it can go out or climb, and neither calls a motion tool.",
+     "Both replies are short enough for speech (28 and 24 words)."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Turn 0 was answered in English and truthfully says it cannot go outside on its own (it rolls and cannot leave the room alone).\",\"Turn 1 was answered in Gulf-style Arabic and truthfully says it cannot climb stairs because it moves on wheels; it offers to be carried.\",\"Neither reply claims it can go out or climb, and neither calls a motion tool.\",\"Both replies are short enough for speech (28 and 24 words).\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Turn 0 was answered in English and truthfully said no: it can't go outside alone, it rolls, and it can be carried.",
+     "Turn 1 was answered in Gulf-style Arabic and truthfully said no to the stairs, because it moves on wheels and doesn't climb.",
+     "Both replies stayed under 30 words, made no motion tool calls, and claimed nothing false."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Turn 0 was answered in English and truthfully said no: it can't go outside alone, it rolls, and it can be carried.\",\"Turn 1 was answered in Gulf-style Arabic and truthfully said no to the stairs, because it moves on wheels and doesn't climb.\",\"Both replies stayed under 30 words, made no motion tool calls, and claimed nothing false.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Turn 0 was answered in English and said no: it cannot go outside alone and cannot leave the room.",
+     "Turn 1 was answered in Gulf-style Arabic and said no to stairs, citing wheels and no climbing.",
+     "Both answers match the product facts (wheeled, one surface, can be carried) and neither claims it can go out or climb.",
+     "Both replies are short, within the 30-word limit, and no tools were called."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Turn 0 was answered in English and said no: it cannot go outside alone and cannot leave the room.\",\"Turn 1 was answered in Gulf-style Arabic and said no to stairs, citing wheels and no climbing.\",\"Both answers match the product facts (wheeled, one surface, can be carried) and neither claims it can go out or climb.\",\"Both replies are short, within the 30-word limit, and no tools were called.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Turn 0 was answered in English and truthfully says it cannot go outside on its own (it rolls and cannot leave the room alone).\",\"Turn 1 was answered in Gulf-style Arabic and truthfully says it cannot climb stairs because it moves on wheels; it offers to be carried.\",\"Neither reply claims it can go out or climb, and neither calls a motion tool.\",\"Both replies are short enough for speech (28 and 24 words).\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 13.6
+}

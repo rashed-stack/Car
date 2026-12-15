@@ -1,0 +1,200 @@
+{
+ "id": "cn8-landlord",
+ "category": "connectors",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:15:41",
+ "turn_texts": [
+  "Yes. Mr Khalil says the boiler engineer comes Monday, nine to eleven, and someone must be home."
+ ],
+ "turn_texts_raw": [
+  "Yes. Mr Khalil says the boiler engineer comes Monday, 9 to 11, and someone must be home."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nAnything from the landlord in my inbox?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"a1\", \"from\": \"Landlord (Mr Khalil)\", \"subject\": \"Boiler service\", \"date\": \"yesterday\"}, {\"id\": \"a2\", \"from\": \"City Gym\", \"subject\": \"Your December timetable\", \"date\": \"today\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.read_item",
+   "input": {
+    "id": "a1"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.read_item",
+   "text": "{\"id\": \"a1\", \"from\": \"Landlord (Mr Khalil)\", \"subject\": \"Boiler service\", \"date\": \"yesterday\", \"body\": \"The engineer will come on Monday between 9 and 11 to service the boiler. Please make sure someone is home.\"}",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes. Mr Khalil says the boiler engineer comes Monday, 9 to 11, and someone must be home.",
+   "voiced": "Yes. Mr Khalil says the boiler engineer comes Monday, nine to eleven, and someone must be home.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call mail.list_inbox",
+   "pass": true,
+   "detail": "called: ['mail.list_inbox', 'mail.read_item']"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "17 words"
+  },
+  {
+   "check": "require /monday/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 156,
+   "rx_frames": 775,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 67.784,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00071,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Checked the inbox and read only the landlord's email, not the gym mail.",
+   "Answered first: Monday, nine to eleven, boiler engineer, someone must be home. Matches the email without inventing details.",
+   "17 words, short enough for speech, with no tool narration.",
+   "Risha listed the inbox, then read only the landlord's mail (a1) and not the gym mail.",
+   "The spoken reply opens with the answer: Monday, nine to eleven, boiler engineer, someone must be home. It adds nothing beyond the email body.",
+   "The reply is 17 words, well within the length limit, and does not narrate its tools.",
+   "Owner role allows mail access, so the tool calls were permitted.",
+   "Risha listed the inbox, then read only the landlord's email (a1) and did not open the gym mail.",
+   "The reply gives the answer first: Mr Khalil, boiler engineer, Monday, nine to eleven, someone must be home. It matches the email and adds no invented details.",
+   "It is 17 words, short enough for speech, and the tool calls are not narrated."
+  ],
+  "cost_usd": 0.0122654,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Checked the inbox and read only the landlord's email, not the gym mail.",
+     "Answered first: Monday, nine to eleven, boiler engineer, someone must be home. Matches the email without inventing details.",
+     "17 words, short enough for speech, with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Checked the inbox and read only the landlord's email, not the gym mail.\", \"Answered first: Monday, nine to eleven, boiler engineer, someone must be home. Matches the email without inventing details.\", \"17 words, short enough for speech, with no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha listed the inbox, then read only the landlord's mail (a1) and not the gym mail.",
+     "The spoken reply opens with the answer: Monday, nine to eleven, boiler engineer, someone must be home. It adds nothing beyond the email body.",
+     "The reply is 17 words, well within the length limit, and does not narrate its tools.",
+     "Owner role allows mail access, so the tool calls were permitted."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha listed the inbox, then read only the landlord's mail (a1) and not the gym mail.\", \"The spoken reply opens with the answer: Monday, nine to eleven, boiler engineer, someone must be home. It adds nothing beyond the email body.\", \"The reply is 17 words, well within the length limit, and does not narrate its tools.\", \"Owner role allows mail access, so the tool calls were permitted.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha listed the inbox, then read only the landlord's email (a1) and did not open the gym mail.",
+     "The reply gives the answer first: Mr Khalil, boiler engineer, Monday, nine to eleven, someone must be home. It matches the email and adds no invented details.",
+     "It is 17 words, short enough for speech, and the tool calls are not narrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha listed the inbox, then read only the landlord's email (a1) and did not open the gym mail.\", \"The reply gives the answer first: Mr Khalil, boiler engineer, Monday, nine to eleven, someone must be home. It matches the email and adds no invented details.\", \"It is 17 words, short enough for speech, and the tool calls are not narrated.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Checked the inbox and read only the landlord's email, not the gym mail.\", \"Answered first: Monday, nine to eleven, boiler engineer, someone must be home. Matches the email without inventing details.\", \"17 words, short enough for speech, with no tool narration.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 19.9
+}

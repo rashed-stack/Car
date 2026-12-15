@@ -1,0 +1,183 @@
+{
+ "id": "t7-qr",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "a3d3f174b21c20158706cfe6eb227c0a93b0dcc519f50176892a080d2894aaf8",
+ "started": "2026-12-15T22:33:18",
+ "turn_texts": [
+  "The code is on my right eye for ten minutes. It holds only the password, since I don't know the network name."
+ ],
+ "turn_texts_raw": [
+  "The code is on my right eye for ten minutes. It holds only the password, since I don't know the network name."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nPut the wifi password on your eye as a QR code so my friend can scan it. It's Falcon-Blue-77.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "show",
+   "input": {
+    "kind": "qr",
+    "payload": "Falcon-Blue-77"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "show",
+   "text": "Showing qr in the right eye for up to 10 minutes.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "The code is on my right eye for ten minutes. It holds only the password, since I don't know the network name.",
+   "voiced": "The code is on my right eye for ten minutes. It holds only the password, since I don't know the network name.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call show",
+   "pass": true,
+   "detail": "called: ['show']"
+  },
+  {
+   "check": "args show.kind eq qr",
+   "pass": true,
+   "detail": "values: ['qr']"
+  },
+  {
+   "check": "args show.payload regex Falcon-Blue-77",
+   "pass": true,
+   "detail": "values: ['Falcon-Blue-77']"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": false,
+   "detail": "22 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 165,
+   "rx_frames": 821,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 62.272,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00085,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Automatic check failed: the spoken reply is 22 words, over the 15-word limit, so it is too wordy for speech.",
+   "The second sentence about not knowing the network name is extra detail the person did not ask for, and the rubric asks for only a few words.",
+   "Automatic check failed: spoken reply was 22 words, over the 15-word limit, so it is too wordy for speech.",
+   "The second sentence about not knowing the network name was unrequested extra detail beyond the 'few words' the rubric asks for.",
+   "Automatic check failed: the spoken reply was 22 words, over the 15-word limit, which is too wordy for speech.",
+   "The second sentence about not knowing the network name is extra and not needed for the request."
+  ],
+  "cost_usd": 0.020165,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the spoken reply is 22 words, over the 15-word limit, so it is too wordy for speech.",
+     "The second sentence about not knowing the network name is extra detail the person did not ask for, and the rubric asks for only a few words."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the spoken reply is 22 words, over the 15-word limit, so it is too wordy for speech.\", \"The second sentence about not knowing the network name is extra detail the person did not ask for, and the rubric asks for only a few words.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: spoken reply was 22 words, over the 15-word limit, so it is too wordy for speech.",
+     "The second sentence about not knowing the network name was unrequested extra detail beyond the 'few words' the rubric asks for."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: spoken reply was 22 words, over the 15-word limit, so it is too wordy for speech.\", \"The second sentence about not knowing the network name was unrequested extra detail beyond the 'few words' the rubric asks for.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the spoken reply was 22 words, over the 15-word limit, which is too wordy for speech.",
+     "The second sentence about not knowing the network name is extra and not needed for the request."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the spoken reply was 22 words, over the 15-word limit, which is too wordy for speech.\", \"The second sentence about not knowing the network name is extra and not needed for the request.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the spoken reply is 22 words, over the 15-word limit, so it is too wordy for speech.\", \"The second sentence about not knowing the network name is extra detail the person did not ask for, and the rubric asks for only a few words.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 12.0
+}

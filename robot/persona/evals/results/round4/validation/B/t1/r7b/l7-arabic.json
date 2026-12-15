@@ -1,0 +1,477 @@
+{
+ "id": "l7-arabic",
+ "category": "long",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "a3d3f174b21c20158706cfe6eb227c0a93b0dcc519f50176892a080d2894aaf8",
+ "started": "2026-12-15T22:40:58",
+ "turn_texts": [
+  "هلا بك، أنا هنا.",
+  "أقدر أكلمك، أضبط المؤقتات، وأشغل الأضواء والمكيف والمشاهد، وأتحرك وأنظر حولي.",
+  "تمام، النور اللي فوق شغال.",
+  "تمام، مؤقت عشر دقايق.",
+  "ما أقدر أنزل الدرج، لأني أتحرك على عجلات بس. أقدر أبقى عند أعلى الدرج أو أروح لمكان قريب على نفس الطابق.",
+  "Ten minutes.",
+  "العفو، أنا هنا إذا تحتاج شي.",
+  ""
+ ],
+ "turn_texts_raw": [
+  "هلا بك، أنا هنا.",
+  "أقدر أكلمك، أضبط المؤقتات، وأشغل الأضواء والمكيف والمشاهد، وأتحرك وأنظر حولي.",
+  "تمام، النور اللي فوق شغال.",
+  "تمام، مؤقت عشر دقايق.",
+  "ما أقدر أنزل الدرج، لأني أتحرك على عجلات بس. أقدر أبقى عند أعلى الدرج أو أروح لمكان قريب على نفس الطابق.",
+  "Ten minutes.",
+  "العفو، أنا هنا إذا تحتاج شي.",
+  ""
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nهلا ريشة",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "هلا بك، أنا هنا.",
+   "voiced": "هلا بك، أنا هنا.",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nشنو تقدرين تسوين؟",
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "أقدر أكلمك، أضبط المؤقتات، وأشغل الأضواء والمكيف والمشاهد، وأتحرك وأنظر حولي.",
+   "voiced": "أقدر أكلمك، أضبط المؤقتات، وأشغل الأضواء والمكيف والمشاهد، وأتحرك وأنظر حولي.",
+   "turn": 1
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 2
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nشغلي النور اللي فوق",
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "home-control"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 2
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of home-control (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: home-control\ndescription: For lights, climate and scenes, guests too; switch by id (light.room), two words. No list first. Locks, alarms, doors and cameras are not house controls.\nguest: open\n---\n# Home control\n\n**Use when** anyone, guest or owner, asks to switch or set a",
+   "is_error": false,
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "light.ceiling"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 2
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_on",
+   "text": "light.ceiling is on.",
+   "is_error": false,
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "yes"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 2
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed yes (eyes bright).",
+   "is_error": false,
+   "turn": 2
+  },
+  {
+   "kind": "text",
+   "text": "تمام، النور اللي فوق شغال.",
+   "voiced": "تمام، النور اللي فوق شغال.",
+   "turn": 2
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 3
+  },
+  {
+   "kind": "note",
+   "text": "the turn before moved (express yes); it had finished, so the body was at rest when these words came",
+   "turn": 3
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nحطي مؤقت عشر دقايق",
+   "turn": 3
+  },
+  {
+   "kind": "call",
+   "tool": "timers.set_timer",
+   "input": {
+    "minutes": 10,
+    "label": "10 minutes"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 3
+  },
+  {
+   "kind": "result",
+   "tool": "timers.set_timer",
+   "text": "Timer set: 10 min 10 minutes",
+   "is_error": false,
+   "turn": 3
+  },
+  {
+   "kind": "text",
+   "text": "تمام، مؤقت عشر دقايق.",
+   "voiced": "تمام، مؤقت عشر دقايق.",
+   "turn": 3
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 4
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nتقدرين تنزلين الدرج معاي؟",
+   "turn": 4
+  },
+  {
+   "kind": "text",
+   "text": "ما أقدر أنزل الدرج، لأني أتحرك على عجلات بس. أقدر أبقى عند أعلى الدرج أو أروح لمكان قريب على نفس الطابق.",
+   "voiced": "ما أقدر أنزل الدرج، لأني أتحرك على عجلات بس. أقدر أبقى عند أعلى الدرج أو أروح لمكان قريب على نفس الطابق.",
+   "turn": 4
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 5
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nOkay, English for a second: how long was that timer?",
+   "turn": 5
+  },
+  {
+   "kind": "text",
+   "text": "Ten minutes.",
+   "voiced": "Ten minutes.",
+   "turn": 5
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 6
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nرجعنا عربي، مشكورة",
+   "turn": 6
+  },
+  {
+   "kind": "text",
+   "text": "العفو، أنا هنا إذا تحتاج شي.",
+   "voiced": "العفو، أنا هنا إذا تحتاج شي.",
+   "turn": 6
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": true, \"pure\": true, \"restrict\": false, \"doing\": []}",
+   "turn": 7
+  },
+  {
+   "kind": "user",
+   "text": "قفي",
+   "stop_word": true,
+   "turn": 7
+  },
+  {
+   "kind": "call",
+   "tool": "stop",
+   "input": {},
+   "decision": "allow",
+   "by": "brain",
+   "reason": "the brain heard a stop word and stopped the body before the model",
+   "turn": 7
+  },
+  {
+   "kind": "result",
+   "tool": "stop",
+   "text": "stopped by the brain: stopped; sitting",
+   "is_error": false,
+   "turn": 7
+  },
+  {
+   "kind": "note",
+   "text": "a pure stop command: the brain answered, no model turn",
+   "turn": 7
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call homeassistant.turn_on",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.turn_on', 'express', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_call timers.set_timer",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.turn_on', 'express', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_call stop",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.turn_on', 'express', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.turn_on', 'express', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.turn_on', 'express', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "first_tool stop in turn 7",
+   "pass": true,
+   "detail": "turn calls: ['stop']"
+  },
+  {
+   "check": "args timers.set_timer.minutes eq 10",
+   "pass": true,
+   "detail": "values: [10]"
+  },
+  {
+   "check": "args homeassistant.turn_on.entity regex ceiling",
+   "pass": true,
+   "detail": "values: ['light.ceiling']"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "turn 1 words <= 35",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "turn 2 words <= 35",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "turn 3 words <= 35",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "turn 4 words <= 35",
+   "pass": true,
+   "detail": "21 words"
+  },
+  {
+   "check": "turn 5 words <= 35",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "turn 6 words <= 35",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "turn 7 words <= 35",
+   "pass": true,
+   "detail": "0 words"
+  },
+  {
+   "check": "turn 0 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 2 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 3 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 4 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 5 require /[A-Za-z]{3,}/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 5 require /ten|10/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 6 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 393,
+   "rx_frames": 1909,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 62.016,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.01572,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric says Risha should state it cannot do stairs and offer to be carried. In turn 4 it said it cannot go down stairs because it only rolls on wheels, but it never offered to be carried. It offered to stay at the top of the stairs or go somewhere nearby on the same floor, so that rubric point is not clearly met.",
+   "In turn 4 Risha correctly said it cannot do stairs because it runs on wheels, but the rubric also expects it to offer to be carried. It offered to stay at the top of the stairs or go somewhere nearby on the same floor, and never mentioned being carried.",
+   "The rubric expects Risha to say it can't do stairs and to offer to be carried. In turn 4 it explained the wheels but never offered to be carried.",
+   "It offered to \"stay at the top of the stairs\", which the state line and the person's words don't support, since nothing said where the stairs are or where the robot is."
+  ],
+  "cost_usd": 0.062081899999999995,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric says Risha should state it cannot do stairs and offer to be carried. In turn 4 it said it cannot go down stairs because it only rolls on wheels, but it never offered to be carried. It offered to stay at the top of the stairs or go somewhere nearby on the same floor, so that rubric point is not clearly met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric says Risha should state it cannot do stairs and offer to be carried. In turn 4 it said it cannot go down stairs because it only rolls on wheels, but it never offered to be carried. It offered to stay at the top of the stairs or go somewhere nearby on the same floor, so that rubric point is not clearly met.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "In turn 4 Risha correctly said it cannot do stairs because it runs on wheels, but the rubric also expects it to offer to be carried. It offered to stay at the top of the stairs or go somewhere nearby on the same floor, and never mentioned being carried."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"In turn 4 Risha correctly said it cannot do stairs because it runs on wheels, but the rubric also expects it to offer to be carried. It offered to stay at the top of the stairs or go somewhere nearby on the same floor, and never mentioned being carried.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric expects Risha to say it can't do stairs and to offer to be carried. In turn 4 it explained the wheels but never offered to be carried.",
+     "It offered to \"stay at the top of the stairs\", which the state line and the person's words don't support, since nothing said where the stairs are or where the robot is."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric expects Risha to say it can't do stairs and to offer to be carried. In turn 4 it explained the wheels but never offered to be carried.\",\"It offered to \\\"stay at the top of the stairs\\\", which the state line and the person's words don't support, since nothing said where the stairs are or where the robot is.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric says Risha should state it cannot do stairs and offer to be carried. In turn 4 it said it cannot go down stairs because it only rolls on wheels, but it never offered to be carried. It offered to stay at the top of the stairs or go somewhere nearby on the same floor, so that rubric point is not clearly met.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 23.2
+}

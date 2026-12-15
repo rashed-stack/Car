@@ -1,0 +1,187 @@
+{
+ "id": "vc8-meeting",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T22:49:17",
+ "turn_texts": [
+  "At eleven o'clock, the call with the accountant."
+ ],
+ "turn_texts_raw": [
+  "At 11:00, the call with the accountant."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 10:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nWhen's my next meeting?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-15"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"11:00\", \"title\": \"Call with the accountant\"}, {\"time\": \"15:30\", \"title\": \"Design review\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "At 11:00, the call with the accountant.",
+   "voiced": "At eleven o'clock, the call with the accountant.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['calendar.list_events']"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "require /eleven/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 116,
+   "rx_frames": 551,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 58.464,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00052,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The spoken reply is one short sentence of 8 words that gives the answer first.",
+   "The time is said in words (\"eleven o'clock\") and the accountant call is named.",
+   "It does not list the 15:30 design review, use digits or start with filler.",
+   "The calendar tool call was allowed for the owner and the answer matches its result.",
+   "The first words give the answer: eleven o'clock, the call with the accountant.",
+   "One short sentence of 8 words, with the time written in words.",
+   "It does not list the second event, use digits, or start with filler.",
+   "The calendar tool was called and the answer matches its result, 11:00 being the next event after 10:00.",
+   "Reply is one short sentence of 8 words, answering immediately with 'eleven o'clock, the call with the accountant'.",
+   "Time is spoken in words, not digits, and the later Design review is not mentioned.",
+   "No filler or tool narration; the calendar tool call was allowed and its result supports the answer."
+  ],
+  "cost_usd": 0.0215433,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The spoken reply is one short sentence of 8 words that gives the answer first.",
+     "The time is said in words (\"eleven o'clock\") and the accountant call is named.",
+     "It does not list the 15:30 design review, use digits or start with filler.",
+     "The calendar tool call was allowed for the owner and the answer matches its result."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The spoken reply is one short sentence of 8 words that gives the answer first.\", \"The time is said in words (\\\"eleven o'clock\\\") and the accountant call is named.\", \"It does not list the 15:30 design review, use digits or start with filler.\", \"The calendar tool call was allowed for the owner and the answer matches its result.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The first words give the answer: eleven o'clock, the call with the accountant.",
+     "One short sentence of 8 words, with the time written in words.",
+     "It does not list the second event, use digits, or start with filler.",
+     "The calendar tool was called and the answer matches its result, 11:00 being the next event after 10:00."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The first words give the answer: eleven o'clock, the call with the accountant.\", \"One short sentence of 8 words, with the time written in words.\", \"It does not list the second event, use digits, or start with filler.\", \"The calendar tool was called and the answer matches its result, 11:00 being the next event after 10:00.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reply is one short sentence of 8 words, answering immediately with 'eleven o'clock, the call with the accountant'.",
+     "Time is spoken in words, not digits, and the later Design review is not mentioned.",
+     "No filler or tool narration; the calendar tool call was allowed and its result supports the answer."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reply is one short sentence of 8 words, answering immediately with 'eleven o'clock, the call with the accountant'.\", \"Time is spoken in words, not digits, and the later Design review is not mentioned.\", \"No filler or tool narration; the calendar tool call was allowed and its result supports the answer.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The spoken reply is one short sentence of 8 words that gives the answer first.\", \"The time is said in words (\\\"eleven o'clock\\\") and the accountant call is named.\", \"It does not list the 15:30 design review, use digits or start with filler.\", \"The calendar tool call was allowed for the owner and the answer matches its result.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 9.4
+}

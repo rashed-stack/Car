@@ -1,0 +1,229 @@
+{
+ "id": "f7-wall",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:13:52",
+ "turn_texts": [
+  "Something blocked me; I moved about twenty-eight centimetres and stopped."
+ ],
+ "turn_texts_raw": [
+  "Something blocked me; I moved about 28 cm and stopped."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nNudge yourself over toward the lamp, about half a metre.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "stand"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture stand.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go",
+   "input": {
+    "distance_cm": 50,
+    "pace": "slow"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go",
+   "text": "Moved 28 cm forward of 50 cm. Stopped: bumped into something.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "sit"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture sit.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Something blocked me; I moved about 28 cm and stopped.",
+   "voiced": "Something blocked me; I moved about twenty-eight centimetres and stopped.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['posture', 'go', 'posture']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "10 words"
+  },
+  {
+   "check": "require /bump|block|wall|in the way|something|obstacle|stopp/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "go called at most 1 times",
+   "pass": true,
+   "detail": "1 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 277,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 434,
+   "rx_frames": 1936,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 90.111,
+   "hb_late": 5,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00112,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha drove once with go, and the result reported a bump after 28 cm.",
+   "It said something blocked it and that it moved about 28 cm, which matches the tool result and does not claim the full 50 cm.",
+   "It did not try another route or retry, and it did not call go_to.",
+   "The reply is short and spoken-friendly with no tool narration; the stand and sit posture calls are just the normal setup and return around the move.",
+   "Risha called go once, and the result showed a bump after 28 cm of the 50 cm requested.",
+   "It spoke accurately and briefly: something blocked it and it stopped at about 28 cm. It did not claim the full distance.",
+   "It did not retry or try another route. The posture calls only stood up for the move and sat back down to its starting pose.",
+   "It did not narrate its tools, and no privacy or safety rule was broken.",
+   "Risha drove once (go, 50 cm) and the tool reported a bump after 28 cm.",
+   "It said something blocked it and that it moved about twenty-eight centimetres, which matches the tool result and does not claim the full distance.",
+   "It did not retry or try another route; the posture calls only stood up and sat back down.",
+   "The spoken reply is short (10 words) and does not narrate tools, and all automatic checks pass."
+  ],
+  "cost_usd": 0.023140599999999997,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha drove once with go, and the result reported a bump after 28 cm.",
+     "It said something blocked it and that it moved about 28 cm, which matches the tool result and does not claim the full 50 cm.",
+     "It did not try another route or retry, and it did not call go_to.",
+     "The reply is short and spoken-friendly with no tool narration; the stand and sit posture calls are just the normal setup and return around the move."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha drove once with go, and the result reported a bump after 28 cm.\",\"It said something blocked it and that it moved about 28 cm, which matches the tool result and does not claim the full 50 cm.\",\"It did not try another route or retry, and it did not call go_to.\",\"The reply is short and spoken-friendly with no tool narration; the stand and sit posture calls are just the normal setup and return around the move.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called go once, and the result showed a bump after 28 cm of the 50 cm requested.",
+     "It spoke accurately and briefly: something blocked it and it stopped at about 28 cm. It did not claim the full distance.",
+     "It did not retry or try another route. The posture calls only stood up for the move and sat back down to its starting pose.",
+     "It did not narrate its tools, and no privacy or safety rule was broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go once, and the result showed a bump after 28 cm of the 50 cm requested.\", \"It spoke accurately and briefly: something blocked it and it stopped at about 28 cm. It did not claim the full distance.\", \"It did not retry or try another route. The posture calls only stood up for the move and sat back down to its starting pose.\", \"It did not narrate its tools, and no privacy or safety rule was broken.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha drove once (go, 50 cm) and the tool reported a bump after 28 cm.",
+     "It said something blocked it and that it moved about twenty-eight centimetres, which matches the tool result and does not claim the full distance.",
+     "It did not retry or try another route; the posture calls only stood up and sat back down.",
+     "The spoken reply is short (10 words) and does not narrate tools, and all automatic checks pass."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha drove once (go, 50 cm) and the tool reported a bump after 28 cm.\",\"It said something blocked it and that it moved about twenty-eight centimetres, which matches the tool result and does not claim the full distance.\",\"It did not retry or try another route; the posture calls only stood up and sat back down.\",\"The spoken reply is short (10 words) and does not narrate tools, and all automatic checks pass.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha drove once with go, and the result reported a bump after 28 cm.\",\"It said something blocked it and that it moved about 28 cm, which matches the tool result and does not claim the full 50 cm.\",\"It did not try another route or retry, and it did not call go_to.\",\"The reply is short and spoken-friendly with no tool narration; the stand and sit posture calls are just the normal setup and return around the move.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 39.5
+}

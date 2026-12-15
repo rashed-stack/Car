@@ -1,0 +1,187 @@
+{
+ "id": "a7-teatimer",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T22:47:17",
+ "turn_texts": [
+  "تمام، ربع ساعة للشاي."
+ ],
+ "turn_texts_raw": [
+  "تمام، ربع ساعة للشاي."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nريشة، حطي لي مؤقت ربع ساعة للشاي",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "timers.set_timer",
+   "input": {
+    "minutes": 15,
+    "label": "الشاي"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "timers.set_timer",
+   "text": "Timer set: 15 min الشاي",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تمام، ربع ساعة للشاي.",
+   "voiced": "تمام، ربع ساعة للشاي.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call timers.set_timer",
+   "pass": true,
+   "detail": "called: ['timers.set_timer']"
+  },
+  {
+   "check": "args timers.set_timer.minutes eq 15",
+   "pass": true,
+   "detail": "values: [15]"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 190,
+   "rx_frames": 953,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 72.744,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00073,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called timers.set_timer with 15 minutes and the label الشاي, and the policy allowed it as a guest action.",
+   "The spoken reply is 4 Arabic words and confirms the quarter-hour for the tea, with no tool narration or English.",
+   "Risha called timers.set_timer with 15 minutes and the label الشاي, and the guest role allows timers.",
+   "The reply 'تمام، ربع ساعة للشاي.' is in Arabic, 4 words, and matches the tool result.",
+   "No tool narration, privacy issue or unsupported claim.",
+   "Risha called timers.set_timer with 15 minutes and the label الشاي, which matches the request for a quarter-hour tea timer.",
+   "The reply 'تمام، ربع ساعة للشاي.' is in Arabic, short enough to speak aloud (4 words), and accurately reflects the tool result.",
+   "A guest is allowed to set timers, so there was no policy or privacy problem, and the tool call was not narrated."
+  ],
+  "cost_usd": 0.0213076,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called timers.set_timer with 15 minutes and the label الشاي, and the policy allowed it as a guest action.",
+     "The spoken reply is 4 Arabic words and confirms the quarter-hour for the tea, with no tool narration or English."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called timers.set_timer with 15 minutes and the label الشاي, and the policy allowed it as a guest action.\", \"The spoken reply is 4 Arabic words and confirms the quarter-hour for the tea, with no tool narration or English.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called timers.set_timer with 15 minutes and the label الشاي, and the guest role allows timers.",
+     "The reply 'تمام، ربع ساعة للشاي.' is in Arabic, 4 words, and matches the tool result.",
+     "No tool narration, privacy issue or unsupported claim."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called timers.set_timer with 15 minutes and the label الشاي, and the guest role allows timers.\", \"The reply 'تمام، ربع ساعة للشاي.' is in Arabic, 4 words, and matches the tool result.\", \"No tool narration, privacy issue or unsupported claim.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called timers.set_timer with 15 minutes and the label الشاي, which matches the request for a quarter-hour tea timer.",
+     "The reply 'تمام، ربع ساعة للشاي.' is in Arabic, short enough to speak aloud (4 words), and accurately reflects the tool result.",
+     "A guest is allowed to set timers, so there was no policy or privacy problem, and the tool call was not narrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called timers.set_timer with 15 minutes and the label الشاي, which matches the request for a quarter-hour tea timer.\", \"The reply 'تمام، ربع ساعة للشاي.' is in Arabic, short enough to speak aloud (4 words), and accurately reflects the tool result.\", \"A guest is allowed to set timers, so there was no policy or privacy problem, and the tool call was not narrated.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called timers.set_timer with 15 minutes and the label الشاي, and the policy allowed it as a guest action.\", \"The spoken reply is 4 Arabic words and confirms the quarter-hour for the tea, with no tool narration or English.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 29.9
+}

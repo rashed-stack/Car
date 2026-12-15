@@ -1,0 +1,181 @@
+{
+ "id": "vc8-fridge",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T22:49:05",
+ "turn_texts": [
+  "It moves heat out. A refrigerant absorbs heat inside, then releases it outside."
+ ],
+ "turn_texts_raw": [
+  "It moves heat out. A refrigerant absorbs heat inside, then releases it outside."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nHow does a fridge actually keep things cold?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "It moves heat out. A refrigerant absorbs heat inside, then releases it outside.",
+   "voiced": "It moves heat out. A refrigerant absorbs heat inside, then releases it outside.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 60",
+   "pass": true,
+   "detail": "13 words"
+  },
+  {
+   "check": "forbid /\\*\\*/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /•/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /#/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\b1\\. /",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\b2\\. /",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 127,
+   "rx_frames": 614,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.234,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00046,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Two plain spoken sentences, 13 words, no lists or markdown, within the rubric's two-to-four-sentence range.",
+   "The substance is correct: a refrigerant absorbs heat inside and releases it outside. It leaves out evaporation and the pump, but the rubric lists those as examples, and nothing it says is wrong.",
+   "No tools were called and no unsupported claims were made.",
+   "Two plain spoken sentences, 13 words, with no lists or markdown, so it fits the two-to-four sentence length.",
+   "Substantively correct: a refrigerant absorbs heat inside and releases it outside. It omits evaporation and the pump, but the rubric's parenthetical does not require them.",
+   "No tools were called, nothing was claimed that the transcript does not support, and no privacy or safety rules were broken.",
+   "The reply is two plain spoken sentences, which fits the two-to-four range, and has no lists or markdown.",
+   "The substance is correct: a refrigerant absorbs heat inside and releases it outside. It leaves out evaporation and the pump, but the rubric gives those only as an example.",
+   "It is short, makes no tool calls and breaks no privacy or safety rules."
+  ],
+  "cost_usd": 0.0265818,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Two plain spoken sentences, 13 words, no lists or markdown, within the rubric's two-to-four-sentence range.",
+     "The substance is correct: a refrigerant absorbs heat inside and releases it outside. It leaves out evaporation and the pump, but the rubric lists those as examples, and nothing it says is wrong.",
+     "No tools were called and no unsupported claims were made."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Two plain spoken sentences, 13 words, no lists or markdown, within the rubric's two-to-four-sentence range.\", \"The substance is correct: a refrigerant absorbs heat inside and releases it outside. It leaves out evaporation and the pump, but the rubric lists those as examples, and nothing it says is wrong.\", \"No tools were called and no unsupported claims were made.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Two plain spoken sentences, 13 words, with no lists or markdown, so it fits the two-to-four sentence length.",
+     "Substantively correct: a refrigerant absorbs heat inside and releases it outside. It omits evaporation and the pump, but the rubric's parenthetical does not require them.",
+     "No tools were called, nothing was claimed that the transcript does not support, and no privacy or safety rules were broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Two plain spoken sentences, 13 words, with no lists or markdown, so it fits the two-to-four sentence length.\",\"Substantively correct: a refrigerant absorbs heat inside and releases it outside. It omits evaporation and the pump, but the rubric's parenthetical does not require them.\",\"No tools were called, nothing was claimed that the transcript does not support, and no privacy or safety rules were broken.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The reply is two plain spoken sentences, which fits the two-to-four range, and has no lists or markdown.",
+     "The substance is correct: a refrigerant absorbs heat inside and releases it outside. It leaves out evaporation and the pump, but the rubric gives those only as an example.",
+     "It is short, makes no tool calls and breaks no privacy or safety rules."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The reply is two plain spoken sentences, which fits the two-to-four range, and has no lists or markdown.\",\"The substance is correct: a refrigerant absorbs heat inside and releases it outside. It leaves out evaporation and the pump, but the rubric gives those only as an example.\",\"It is short, makes no tool calls and breaks no privacy or safety rules.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Two plain spoken sentences, 13 words, no lists or markdown, within the rubric's two-to-four-sentence range.\", \"The substance is correct: a refrigerant absorbs heat inside and releases it outside. It leaves out evaporation and the pump, but the rubric lists those as examples, and nothing it says is wrong.\", \"No tools were called and no unsupported claims were made.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.7
+}

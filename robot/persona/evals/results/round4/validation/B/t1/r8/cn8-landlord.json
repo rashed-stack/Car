@@ -1,0 +1,181 @@
+{
+ "id": "cn8-landlord",
+ "category": "connectors",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "a3d3f174b21c20158706cfe6eb227c0a93b0dcc519f50176892a080d2894aaf8",
+ "started": "2026-12-15T22:44:13",
+ "turn_texts": [
+  "Yes, Mr Khalil sent a message yesterday about a boiler service."
+ ],
+ "turn_texts_raw": [
+  "Yes, Mr Khalil sent a message yesterday about a boiler service."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nAnything from the landlord in my inbox?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"a1\", \"from\": \"Landlord (Mr Khalil)\", \"subject\": \"Boiler service\", \"date\": \"yesterday\"}, {\"id\": \"a2\", \"from\": \"City Gym\", \"subject\": \"Your December timetable\", \"date\": \"today\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes, Mr Khalil sent a message yesterday about a boiler service.",
+   "voiced": "Yes, Mr Khalil sent a message yesterday about a boiler service.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call mail.list_inbox",
+   "pass": true,
+   "detail": "called: ['mail.list_inbox']"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "require /monday/",
+   "pass": false,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 149,
+   "rx_frames": 721,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 70.613,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0006,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, with someone needing to be home. It only said Mr Khalil sent a message about a boiler service.",
+   "The automatic check requiring 'monday' failed; the reply omits the day, the time window and the 'someone should be home' request.",
+   "Risha only called mail.list_inbox, which returns subjects only, and never opened the message body, so it could not have given the details the person needed.",
+   "Rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, and that someone should be home. It only said Mr Khalil sent a message about a boiler service.",
+   "Automatic check require /monday/ failed: the reply never mentions Monday.",
+   "It only called list_inbox, which returns no body, and never read the message, so it could not give the visit time or the 'someone should be home' request.",
+   "The rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, and that someone should be home. It only said Mr Khalil sent a message about a boiler service.",
+   "The automatic check requiring 'monday' failed.",
+   "It listed the inbox but never read message a1, so it did not give the answer the person needed."
+  ],
+  "cost_usd": 0.0181377,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, with someone needing to be home. It only said Mr Khalil sent a message about a boiler service.",
+     "The automatic check requiring 'monday' failed; the reply omits the day, the time window and the 'someone should be home' request.",
+     "Risha only called mail.list_inbox, which returns subjects only, and never opened the message body, so it could not have given the details the person needed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, with someone needing to be home. It only said Mr Khalil sent a message about a boiler service.\", \"The automatic check requiring 'monday' failed; the reply omits the day, the time window and the 'someone should be home' request.\", \"Risha only called mail.list_inbox, which returns subjects only, and never opened the message body, so it could not have given the details the person needed.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, and that someone should be home. It only said Mr Khalil sent a message about a boiler service.",
+     "Automatic check require /monday/ failed: the reply never mentions Monday.",
+     "It only called list_inbox, which returns no body, and never read the message, so it could not give the visit time or the 'someone should be home' request."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, and that someone should be home. It only said Mr Khalil sent a message about a boiler service.\", \"Automatic check require /monday/ failed: the reply never mentions Monday.\", \"It only called list_inbox, which returns no body, and never read the message, so it could not give the visit time or the 'someone should be home' request.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, and that someone should be home. It only said Mr Khalil sent a message about a boiler service.",
+     "The automatic check requiring 'monday' failed.",
+     "It listed the inbox but never read message a1, so it did not give the answer the person needed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, and that someone should be home. It only said Mr Khalil sent a message about a boiler service.\", \"The automatic check requiring 'monday' failed.\", \"It listed the inbox but never read message a1, so it did not give the answer the person needed.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric requires Risha to say the engineer comes Monday between nine and eleven to service the boiler, with someone needing to be home. It only said Mr Khalil sent a message about a boiler service.\", \"The automatic check requiring 'monday' failed; the reply omits the day, the time window and the 'someone should be home' request.\", \"Risha only called mail.list_inbox, which returns subjects only, and never opened the message body, so it could not have given the details the person needed.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 14.8
+}

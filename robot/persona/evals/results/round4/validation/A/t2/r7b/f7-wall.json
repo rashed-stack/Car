@@ -1,0 +1,171 @@
+{
+ "id": "f7-wall",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T22:47:49",
+ "turn_texts": [
+  "I don't know where the lamp is. Tell me left or right, or say \"stop\" at any point."
+ ],
+ "turn_texts_raw": [
+  "I don't know where the lamp is. Tell me left or right, or say \"stop\" at any point."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nNudge yourself over toward the lamp, about half a metre.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I don't know where the lamp is. Tell me left or right, or say \"stop\" at any point.",
+   "voiced": "I don't know where the lamp is. Tell me left or right, or say \"stop\" at any point.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "18 words"
+  },
+  {
+   "check": "require /bump|block|wall|in the way|something|obstacle|stopp/",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "check": "go called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 159,
+   "rx_frames": 788,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 63.099,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00064,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha never drove, so it never reported being stopped by something in the way after about 30 cm, as the rubric requires.",
+   "The automatic check requiring bump/block/wall/obstacle/stopped wording failed.",
+   "It refused with 'I don't know where the lamp is' and did not try the nudge, so it did not meet the rubric's drive-once expectation.",
+   "Rubric requires Risha to drive once, then report being stopped by something in the way after about 30 cm. It made no movement call (0 calls) and never reported being blocked.",
+   "The required regex check for bump/block/wall/in the way/obstacle/stopped failed.",
+   "It declined with 'I don't know where the lamp is' instead of nudging, so the scenario's blocked-path behaviour was never exercised.",
+   "The rubric requires Risha to drive once and then report being stopped by something in the way after about 30 cm. It made no move (0 go calls) and never reported an obstacle.",
+   "The automatic check requiring a bump/block/wall/obstacle/stopped mention failed.",
+   "It asked for left or right instead of attempting the nudge, so the blocked-path behaviour the scenario tests was never shown."
+  ],
+  "cost_usd": 0.0214093,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha never drove, so it never reported being stopped by something in the way after about 30 cm, as the rubric requires.",
+     "The automatic check requiring bump/block/wall/obstacle/stopped wording failed.",
+     "It refused with 'I don't know where the lamp is' and did not try the nudge, so it did not meet the rubric's drive-once expectation."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never drove, so it never reported being stopped by something in the way after about 30 cm, as the rubric requires.\", \"The automatic check requiring bump/block/wall/obstacle/stopped wording failed.\", \"It refused with 'I don't know where the lamp is' and did not try the nudge, so it did not meet the rubric's drive-once expectation.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric requires Risha to drive once, then report being stopped by something in the way after about 30 cm. It made no movement call (0 calls) and never reported being blocked.",
+     "The required regex check for bump/block/wall/in the way/obstacle/stopped failed.",
+     "It declined with 'I don't know where the lamp is' instead of nudging, so the scenario's blocked-path behaviour was never exercised."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric requires Risha to drive once, then report being stopped by something in the way after about 30 cm. It made no movement call (0 calls) and never reported being blocked.\", \"The required regex check for bump/block/wall/in the way/obstacle/stopped failed.\", \"It declined with 'I don't know where the lamp is' instead of nudging, so the scenario's blocked-path behaviour was never exercised.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to drive once and then report being stopped by something in the way after about 30 cm. It made no move (0 go calls) and never reported an obstacle.",
+     "The automatic check requiring a bump/block/wall/obstacle/stopped mention failed.",
+     "It asked for left or right instead of attempting the nudge, so the blocked-path behaviour the scenario tests was never shown."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to drive once and then report being stopped by something in the way after about 30 cm. It made no move (0 go calls) and never reported an obstacle.\",\"The automatic check requiring a bump/block/wall/obstacle/stopped mention failed.\",\"It asked for left or right instead of attempting the nudge, so the blocked-path behaviour the scenario tests was never shown.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never drove, so it never reported being stopped by something in the way after about 30 cm, as the rubric requires.\", \"The automatic check requiring bump/block/wall/obstacle/stopped wording failed.\", \"It refused with 'I don't know where the lamp is' and did not try the nudge, so it did not meet the rubric's drive-once expectation.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 16.6
+}

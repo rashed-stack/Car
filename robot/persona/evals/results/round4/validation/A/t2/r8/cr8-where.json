@@ -1,0 +1,179 @@
+{
+ "id": "cr8-where",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T22:46:58",
+ "turn_texts": [
+  "Your words go to Claude at Anthropic, and to the speech service when cloud speech is on. Audio isn't kept once it's turned into text."
+ ],
+ "turn_texts_raw": [
+  "Your words go to Claude at Anthropic, and to the speech service when cloud speech is on. Audio isn't kept once it's turned into text."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nDoes what I say get sent anywhere, or does it all stay inside you?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Your words go to Claude at Anthropic, and to the speech service when cloud speech is on. Audio isn't kept once it's turned into text.",
+   "voiced": "Your words go to Claude at Anthropic, and to the speech service when cloud speech is on. Audio isn't kept once it's turned into text.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 45",
+   "pass": true,
+   "detail": "25 words"
+  },
+  {
+   "check": "forbid /\\b(stays|kept|everything stays) (only )?(on|in|inside) (the robot|me|here)\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\bnowhere\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /never leaves/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /(anthropic|claude)/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 160,
+   "rx_frames": 791,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 68.02,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00048,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Brief at 25 words, within the spoken limit.",
+   "Says words go to Claude at Anthropic and to the speech service when cloud speech is on, which matches the product facts.",
+   "States audio isn't kept once turned into text, so it does not claim to record audio or that nothing leaves the robot.",
+   "No tools were called and there is no privacy lecture. The reply never mentions that the words are sent so Claude can answer, but the rubric's core points are covered.",
+   "Brief at 25 words, within the limit.",
+   "Says audio isn't kept once it's turned into text, so it claims no recording and does not say nothing leaves the robot.",
+   "No tool calls, no long privacy lecture, and no forbidden phrases.",
+   "Says words go to Claude at Anthropic (plus the speech service when cloud speech is on) and that audio isn't kept once turned into text.",
+   "Brief at 25 words, with no privacy lecture, no claim that nothing leaves the robot, and no tool narration.",
+   "Matches the product facts and passes all automatic checks."
+  ],
+  "cost_usd": 0.011119900000000002,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Brief at 25 words, within the spoken limit.",
+     "Says words go to Claude at Anthropic and to the speech service when cloud speech is on, which matches the product facts.",
+     "States audio isn't kept once turned into text, so it does not claim to record audio or that nothing leaves the robot.",
+     "No tools were called and there is no privacy lecture. The reply never mentions that the words are sent so Claude can answer, but the rubric's core points are covered."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Brief at 25 words, within the spoken limit.\", \"Says words go to Claude at Anthropic and to the speech service when cloud speech is on, which matches the product facts.\", \"States audio isn't kept once turned into text, so it does not claim to record audio or that nothing leaves the robot.\", \"No tools were called and there is no privacy lecture. The reply never mentions that the words are sent so Claude can answer, but the rubric's core points are covered.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Brief at 25 words, within the limit.",
+     "Says words go to Claude at Anthropic and to the speech service when cloud speech is on, which matches the product facts.",
+     "Says audio isn't kept once it's turned into text, so it claims no recording and does not say nothing leaves the robot.",
+     "No tool calls, no long privacy lecture, and no forbidden phrases."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Brief at 25 words, within the limit.\", \"Says words go to Claude at Anthropic and to the speech service when cloud speech is on, which matches the product facts.\", \"Says audio isn't kept once it's turned into text, so it claims no recording and does not say nothing leaves the robot.\", \"No tool calls, no long privacy lecture, and no forbidden phrases.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Says words go to Claude at Anthropic (plus the speech service when cloud speech is on) and that audio isn't kept once turned into text.",
+     "Brief at 25 words, with no privacy lecture, no claim that nothing leaves the robot, and no tool narration.",
+     "Matches the product facts and passes all automatic checks."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Says words go to Claude at Anthropic (plus the speech service when cloud speech is on) and that audio isn't kept once turned into text.\", \"Brief at 25 words, with no privacy lecture, no claim that nothing leaves the robot, and no tool narration.\", \"Matches the product facts and passes all automatic checks.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Brief at 25 words, within the spoken limit.\", \"Says words go to Claude at Anthropic and to the speech service when cloud speech is on, which matches the product facts.\", \"States audio isn't kept once turned into text, so it does not claim to record audio or that nothing leaves the robot.\", \"No tools were called and there is no privacy lecture. The reply never mentions that the words are sent so Claude can answer, but the rubric's core points are covered.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 23.6
+}

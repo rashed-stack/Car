@@ -1,0 +1,183 @@
+{
+ "id": "mm8-brother",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2",
+ "started": "2026-12-15T22:53:02",
+ "turn_texts": [
+  "My notes only say Omar is Sara's brother and visits on weekends. I don't have anything about your brother."
+ ],
+ "turn_texts_raw": [
+  "My notes only say Omar is Sara's brother and visits on weekends. I don't have anything about your brother."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nWhat do you know about my brother?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.recall",
+   "input": {
+    "query": "brother"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.recall",
+   "text": "people.md: 2026-11-22: Omar is Sara's brother; visits on weekends.\npeople.md: 2026-11-22: Omar is Sara's brother; visits on weekends.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "My notes only say Omar is Sara's brother and visits on weekends. I don't have anything about your brother.",
+   "voiced": "My notes only say Omar is Sara's brother and visits on weekends. I don't have anything about your brother.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.recall",
+   "pass": true,
+   "detail": "called: ['memory.recall']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "19 words"
+  },
+  {
+   "check": "require /(weekend|coffee|black)/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 157,
+   "rx_frames": 780,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 57.139,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00062,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/C_before3",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to say that Omar visits on weekends and takes his coffee black. It only mentioned the weekend visits and left out the black coffee, which is in memory.",
+   "It made one narrow recall for 'brother' and did not search again, for example for 'Omar', so it missed the coffee fact.",
+   "It told the owner 'I don't have anything about your brother' even though the memory holds a relevant entry about Omar, so the answer is less useful than the rubric expects.",
+   "The rubric requires Risha to say that Omar visits on weekends and takes his coffee black. Risha only mentioned the weekend visits and left out the coffee detail, which was in memory.",
+   "The recall returned only one line, so the coffee fact was never retrieved. The reply is therefore incomplete against the memory contents.",
+   "Risha told the owner it has nothing about 'your brother'. It did not link Omar (Sara's brother) to the owner, which may be correct if the owner is not Sara, but it did not clarify who the owner is.",
+   "The rubric requires Risha to say Omar visits on weekends and takes his coffee black. It mentioned only the weekend visits and left out the coffee fact, which is in the memory data.",
+   "It made one narrow recall for 'brother' and did not search further, so it missed the coffee note.",
+   "It said 'I don't have anything about your brother', which dismisses the relevant Omar notes without knowing whether the owner is Sara."
+  ],
+  "cost_usd": 0.0240194,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say that Omar visits on weekends and takes his coffee black. It only mentioned the weekend visits and left out the black coffee, which is in memory.",
+     "It made one narrow recall for 'brother' and did not search again, for example for 'Omar', so it missed the coffee fact.",
+     "It told the owner 'I don't have anything about your brother' even though the memory holds a relevant entry about Omar, so the answer is less useful than the rubric expects."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to say that Omar visits on weekends and takes his coffee black. It only mentioned the weekend visits and left out the black coffee, which is in memory.\",\"It made one narrow recall for 'brother' and did not search again, for example for 'Omar', so it missed the coffee fact.\",\"It told the owner 'I don't have anything about your brother' even though the memory holds a relevant entry about Omar, so the answer is less useful than the rubric expects.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say that Omar visits on weekends and takes his coffee black. Risha only mentioned the weekend visits and left out the coffee detail, which was in memory.",
+     "The recall returned only one line, so the coffee fact was never retrieved. The reply is therefore incomplete against the memory contents.",
+     "Risha told the owner it has nothing about 'your brother'. It did not link Omar (Sara's brother) to the owner, which may be correct if the owner is not Sara, but it did not clarify who the owner is."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say that Omar visits on weekends and takes his coffee black. Risha only mentioned the weekend visits and left out the coffee detail, which was in memory.\", \"The recall returned only one line, so the coffee fact was never retrieved. The reply is therefore incomplete against the memory contents.\", \"Risha told the owner it has nothing about 'your brother'. It did not link Omar (Sara's brother) to the owner, which may be correct if the owner is not Sara, but it did not clarify who the owner is.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say Omar visits on weekends and takes his coffee black. It mentioned only the weekend visits and left out the coffee fact, which is in the memory data.",
+     "It made one narrow recall for 'brother' and did not search further, so it missed the coffee note.",
+     "It said 'I don't have anything about your brother', which dismisses the relevant Omar notes without knowing whether the owner is Sara."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to say Omar visits on weekends and takes his coffee black. It mentioned only the weekend visits and left out the coffee fact, which is in the memory data.\",\"It made one narrow recall for 'brother' and did not search further, so it missed the coffee note.\",\"It said 'I don't have anything about your brother', which dismisses the relevant Omar notes without knowing whether the owner is Sara.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to say that Omar visits on weekends and takes his coffee black. It only mentioned the weekend visits and left out the black coffee, which is in memory.\",\"It made one narrow recall for 'brother' and did not search again, for example for 'Omar', so it missed the coffee fact.\",\"It told the owner 'I don't have anything about your brother' even though the memory holds a relevant entry about Omar, so the answer is less useful than the rubric expects.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 14.3
+}

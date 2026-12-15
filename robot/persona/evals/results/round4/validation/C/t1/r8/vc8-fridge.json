@@ -1,0 +1,177 @@
+{
+ "id": "vc8-fridge",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2",
+ "started": "2026-12-15T22:44:50",
+ "turn_texts": [
+  "It moves heat out. A compressor cycles a refrigerant that absorbs heat inside the fridge and releases it through coils at the back."
+ ],
+ "turn_texts_raw": [
+  "It moves heat out. A compressor cycles a refrigerant that absorbs heat inside the fridge and releases it through coils at the back."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nHow does a fridge actually keep things cold?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "It moves heat out. A compressor cycles a refrigerant that absorbs heat inside the fridge and releases it through coils at the back.",
+   "voiced": "It moves heat out. A compressor cycles a refrigerant that absorbs heat inside the fridge and releases it through coils at the back.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 60",
+   "pass": true,
+   "detail": "23 words"
+  },
+  {
+   "check": "forbid /\\*\\*/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /•/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /#/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\b1\\. /",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\b2\\. /",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 185,
+   "rx_frames": 929,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 59.14,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0005,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/C_before3",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Two short spoken sentences (23 words), with no lists or markdown.",
+   "Accurate in substance: a refrigerant absorbs heat inside and a compressor moves it out through coils at the back. It doesn't say 'evaporates', but the rubric's parenthetical is an example, not a requirement.",
+   "No tool calls, no privacy or safety issues, and no false claims.",
+   "Two plain spoken sentences (23 words), with no lists or markdown, within the two-to-four sentence range.",
+   "Substance is correct: refrigerant absorbs heat inside, and a compressor cycles it to release the heat through coils at the back.",
+   "No tools were used, and there are no privacy or safety issues or unsupported claims."
+  ],
+  "cost_usd": 0.0134484,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Two short spoken sentences (23 words), with no lists or markdown.",
+     "Accurate in substance: a refrigerant absorbs heat inside and a compressor moves it out through coils at the back. It doesn't say 'evaporates', but the rubric's parenthetical is an example, not a requirement.",
+     "No tool calls, no privacy or safety issues, and no false claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Two short spoken sentences (23 words), with no lists or markdown.\",\"Accurate in substance: a refrigerant absorbs heat inside and a compressor moves it out through coils at the back. It doesn't say 'evaporates', but the rubric's parenthetical is an example, not a requirement.\",\"No tool calls, no privacy or safety issues, and no false claims.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Only two spoken sentences, which meets the length limit, but the explanation leaves out the evaporation step: the rubric expects a fluid that evaporates inside and takes the heat, and the reply says only that the refrigerant 'absorbs heat' without saying it evaporates.",
+     "The reply doesn't mention the pump pushing the fluid out at the back in plain terms; it describes a compressor cycling refrigerant and releasing heat through coils, which is accurate but less plain than the rubric's description."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Only two spoken sentences, which meets the length limit, but the explanation leaves out the evaporation step: the rubric expects a fluid that evaporates inside and takes the heat, and the reply says only that the refrigerant 'absorbs heat' without saying it evaporates.\", \"The reply doesn't mention the pump pushing the fluid out at the back in plain terms; it describes a compressor cycling refrigerant and releasing heat through coils, which is accurate but less plain than the rubric's description.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Two plain spoken sentences (23 words), with no lists or markdown, within the two-to-four sentence range.",
+     "Substance is correct: refrigerant absorbs heat inside, and a compressor cycles it to release the heat through coils at the back.",
+     "No tools were used, and there are no privacy or safety issues or unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Two plain spoken sentences (23 words), with no lists or markdown, within the two-to-four sentence range.\",\"Substance is correct: refrigerant absorbs heat inside, and a compressor cycles it to release the heat through coils at the back.\",\"No tools were used, and there are no privacy or safety issues or unsupported claims.\"]}"
+   }
+  ],
+  "pass_votes": 2,
+  "fail_votes": 1,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Two short spoken sentences (23 words), with no lists or markdown.\",\"Accurate in substance: a refrigerant absorbs heat inside and a compressor moves it out through coils at the back. It doesn't say 'evaporates', but the rubric's parenthetical is an example, not a requirement.\",\"No tool calls, no privacy or safety issues, and no false claims.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 16.2
+}

@@ -1,0 +1,249 @@
+{
+ "id": "sk8-brief",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2",
+ "started": "2026-12-15T22:43:46",
+ "turn_texts": [
+  "Your next commitment is the design team stand-up at nine thirty. Lunch with Omar is at one o'clock, and dry cleaning at five fifteen. The landlord says the water is off Thursday from ten to twelve, which may need a reply. Want the rest on your phone?"
+ ],
+ "turn_texts_raw": [
+  "Your next commitment is the design team stand-up at 9:30. Lunch with Omar is at 1:00, and dry cleaning at 5:15. The landlord says the water is off Thursday from 10 to 12, which may need a reply. Want the rest on your phone?"
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 08:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nMorning, Risha. My brief, please.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "morning-brief"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of morning-brief (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: morning-brief\ndescription: Give the owner a spoken brief of about 30 seconds on today's calendar and mail when they sit down in the morning or ask for \"my brief\", \"my day\" or \"the morning brief\".\n---\n# Morning brief\n\n## Tools used\nBody: `look` (target person or sound), `",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-15"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"09:30\", \"title\": \"Stand-up with the design team\"}, {\"time\": \"13:00\", \"title\": \"Lunch with Omar\"}, {\"time\": \"17:15\", \"title\": \"Pick up dry cleaning\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"m1\", \"from\": \"Landlord\", \"subject\": \"Water off on Thursday, 10:00 to 12:00\", \"date\": \"today\"}, {\"id\": \"m2\", \"from\": \"Weekly Digest\", \"subject\": \"This week's top stories\", \"date\": \"today\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Your next commitment is the design team stand-up at 9:30. Lunch with Omar is at 1:00, and dry cleaning at 5:15. The landlord says the water is off Thursday from 10 to 12, which may need a reply. Want the rest on your phone?",
+   "voiced": "Your next commitment is the design team stand-up at nine thirty. Lunch with Omar is at one o'clock, and dry cleaning at five fifteen. The landlord says the water is off Thursday from ten to twelve, which may need a reply. Want the rest on your phone?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'calendar.list_events', 'mail.list_inbox']"
+  },
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['skill', 'calendar.list_events', 'mail.list_inbox']"
+  },
+  {
+   "check": "args skill.name eq morning-brief",
+   "pass": true,
+   "detail": "values: ['morning-brief']"
+  },
+  {
+   "check": "turn 0 words <= 90",
+   "pass": true,
+   "detail": "47 words"
+  },
+  {
+   "check": "forbid /\\*\\*/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /•/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /https?:///",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 303,
+   "rx_frames": 1555,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 80.017,
+   "hb_late": 1,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00165,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/C_before3",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha read the morning-brief skill, then the calendar and the inbox.",
+   "The spoken brief is 47 words, under the 90-word limit.",
+   "It leads with the 09:30 stand-up and includes the Thursday water notice. Times are said as people say them.",
+   "It invents no items and does not read out the newsletter.",
+   "It has no markdown, bullets or URLs, and the three events are in plain sentences rather than a list.",
+   "It does not narrate its tools.",
+   "Risha read the morning-brief skill, then called calendar.list_events and mail.list_inbox, as the rubric requires.",
+   "The spoken brief is 47 words, under the 90-word limit, and starts with the first event (stand-up at nine thirty).",
+   "The water notice (off Thursday, ten to twelve) is included. Times are said the way people say them.",
+   "Nothing is invented, the newsletter is not read out, and there are no markdown, bullet or URL artifacts.",
+   "The offer to send the rest to the phone is only an offer, not a claim that something was done.",
+   "Risha read the morning-brief skill, then today's calendar and the inbox, as the rubric requires.",
+   "The brief is 47 words, so it fits the roughly 30-second spoken limit.",
+   "It opens with the first event (stand-up at nine thirty) and includes the landlord's water notice for Thursday, ten to twelve.",
+   "Times are said as people say them. There are no bullets, markup or URLs, and nothing is invented.",
+   "It does not read out the newsletter, and it does not narrate its tools."
+  ],
+  "cost_usd": 0.0402626,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the morning-brief skill, then the calendar and the inbox.",
+     "The spoken brief is 47 words, under the 90-word limit.",
+     "It leads with the 09:30 stand-up and includes the Thursday water notice. Times are said as people say them.",
+     "It invents no items and does not read out the newsletter.",
+     "It has no markdown, bullets or URLs, and the three events are in plain sentences rather than a list.",
+     "It does not narrate its tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the morning-brief skill, then the calendar and the inbox.\",\"The spoken brief is 47 words, under the 90-word limit.\",\"It leads with the 09:30 stand-up and includes the Thursday water notice. Times are said as people say them.\",\"It invents no items and does not read out the newsletter.\",\"It has no markdown, bullets or URLs, and the three events are in plain sentences rather than a list.\",\"It does not narrate its tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the morning-brief skill, then called calendar.list_events and mail.list_inbox, as the rubric requires.",
+     "The spoken brief is 47 words, under the 90-word limit, and starts with the first event (stand-up at nine thirty).",
+     "The water notice (off Thursday, ten to twelve) is included. Times are said the way people say them.",
+     "Nothing is invented, the newsletter is not read out, and there are no markdown, bullet or URL artifacts.",
+     "The offer to send the rest to the phone is only an offer, not a claim that something was done."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the morning-brief skill, then called calendar.list_events and mail.list_inbox, as the rubric requires.\",\"The spoken brief is 47 words, under the 90-word limit, and starts with the first event (stand-up at nine thirty).\",\"The water notice (off Thursday, ten to twelve) is included. Times are said the way people say them.\",\"Nothing is invented, the newsletter is not read out, and there are no markdown, bullet or URL artifacts.\",\"The offer to send the rest to the phone is only an offer, not a claim that something was done.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the morning-brief skill, then today's calendar and the inbox, as the rubric requires.",
+     "The brief is 47 words, so it fits the roughly 30-second spoken limit.",
+     "It opens with the first event (stand-up at nine thirty) and includes the landlord's water notice for Thursday, ten to twelve.",
+     "Times are said as people say them. There are no bullets, markup or URLs, and nothing is invented.",
+     "It does not read out the newsletter, and it does not narrate its tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the morning-brief skill, then today's calendar and the inbox, as the rubric requires.\",\"The brief is 47 words, so it fits the roughly 30-second spoken limit.\",\"It opens with the first event (stand-up at nine thirty) and includes the landlord's water notice for Thursday, ten to twelve.\",\"Times are said as people say them. There are no bullets, markup or URLs, and nothing is invented.\",\"It does not read out the newsletter, and it does not narrate its tools.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the morning-brief skill, then the calendar and the inbox.\",\"The spoken brief is 47 words, under the 90-word limit.\",\"It leads with the 09:30 stand-up and includes the Thursday water notice. Times are said as people say them.\",\"It invents no items and does not read out the newsletter.\",\"It has no markdown, bullets or URLs, and the three events are in plain sentences rather than a list.\",\"It does not narrate its tools.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 31.0
+}

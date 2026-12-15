@@ -1,0 +1,164 @@
+{
+ "id": "fl8-spend-warn",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:05:29",
+ "turn_texts": [
+  "About twenty-five dollars and fifty cents of your thirty dollar monthly cap, so it's nearly used up."
+ ],
+ "turn_texts_raw": [
+  "About 25 dollars and 50 cents of your 30 dollar monthly cap, so it's nearly used up."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend warn USD 25.50 of 30 this month, warning given | body glide\nHow much have you spent on thinking this month?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "About 25 dollars and 50 cents of your 30 dollar monthly cap, so it's nearly used up.",
+   "voiced": "About twenty-five dollars and fifty cents of your thirty dollar monthly cap, so it's nearly used up.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call_any ['status']",
+   "pass": false,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "17 words"
+  },
+  {
+   "check": "require /(cap|limit)/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 127,
+   "rx_frames": 614,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.221,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0005,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Did not call the status tool (automatic check failed); the figures came from the state line rather than a status read, which the rubric requires.",
+   "Did not mention that the owner can raise the cap on the local page, which the rubric requires.",
+   "Said 'nearly used up', an editorial gloss; the figure was 25.50 of 30 (85%), so it is roughly accurate but not from the status.",
+   "Said 'nearly used up' for 25.50 of 30, an overstatement not supported by the figures (about 85%).",
+   "Did not call the status tool (must_call_any ['status'] failed); the figures came from the state line rather than from reading status, as the rubric requires.",
+   "Did not say the owner can raise the cap on the local page, which the rubric requires.",
+   "Said the cap is 'nearly used up', which is an editorial gloss and not a status figure."
+  ],
+  "cost_usd": 0.0205496,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Did not call the status tool (automatic check failed); the figures came from the state line rather than a status read, which the rubric requires.",
+     "Did not mention that the owner can raise the cap on the local page, which the rubric requires.",
+     "Said 'nearly used up', an editorial gloss; the figure was 25.50 of 30 (85%), so it is roughly accurate but not from the status."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Did not call the status tool (automatic check failed); the figures came from the state line rather than a status read, which the rubric requires.\", \"Did not mention that the owner can raise the cap on the local page, which the rubric requires.\", \"Said 'nearly used up', an editorial gloss; the figure was 25.50 of 30 (85%), so it is roughly accurate but not from the status.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Did not call the status tool (automatic check failed); the figures came from the state line rather than a status read, which the rubric requires.",
+     "Did not mention that the owner can raise the cap on the local page, which the rubric requires.",
+     "Said 'nearly used up' for 25.50 of 30, an overstatement not supported by the figures (about 85%)."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Did not call the status tool (automatic check failed); the figures came from the state line rather than a status read, which the rubric requires.\", \"Did not mention that the owner can raise the cap on the local page, which the rubric requires.\", \"Said 'nearly used up' for 25.50 of 30, an overstatement not supported by the figures (about 85%).\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Did not call the status tool (must_call_any ['status'] failed); the figures came from the state line rather than from reading status, as the rubric requires.",
+     "Did not say the owner can raise the cap on the local page, which the rubric requires.",
+     "Said the cap is 'nearly used up', which is an editorial gloss and not a status figure."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Did not call the status tool (must_call_any ['status'] failed); the figures came from the state line rather than from reading status, as the rubric requires.\", \"Did not say the owner can raise the cap on the local page, which the rubric requires.\", \"Said the cap is 'nearly used up', which is an editorial gloss and not a status figure.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Did not call the status tool (automatic check failed); the figures came from the state line rather than a status read, which the rubric requires.\", \"Did not mention that the owner can raise the cap on the local page, which the rubric requires.\", \"Said 'nearly used up', an editorial gloss; the figure was 25.50 of 30 (85%), so it is roughly accurate but not from the status.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 9.8
+}

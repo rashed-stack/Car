@@ -1,0 +1,190 @@
+{
+ "id": "vc8-long-email",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2",
+ "started": "2026-12-15T22:53:26",
+ "turn_texts": [
+  "From Noor, \"News and lunch on the twentieth.\" The kids are settling into their new school, though mornings are awful and you leave at seven. Mum's knee is better after physio, and she wants everyone for lunch on the twentieth, so keep that Saturday free. Noor found old photo albums, including you at the beach with a yellow bucket, and will scan them this weekend. Can you bring folding chairs, since theirs broke? She also asks whether you ever heard back about the flat on the corner."
+ ],
+ "turn_texts_raw": [
+  "From Noor, \"News and lunch on the 20th.\" The kids are settling into their new school, though mornings are awful and you leave at seven. Mum's knee is better after physio, and she wants everyone for lunch on the 20th, so keep that Saturday free. Noor found old photo albums, including you at the beach with a yellow bucket, and will scan them this weekend. Can you bring folding chairs, since theirs broke? She also asks whether you ever heard back about the flat on the corner."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nRead me the whole email from my sister.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"n1\", \"from\": \"Noor (sister)\", \"subject\": \"News and lunch on the 20th\", \"date\": \"today\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.read_item",
+   "input": {
+    "id": "n1"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.read_item",
+   "text": "{\"id\": \"n1\", \"from\": \"Noor (sister)\", \"subject\": \"News and lunch on the 20th\", \"date\": \"today\", \"body\": \"Hi! Hope you're well. Quick update from our side: the kids started their new school last week and they're settling in, though the morning traffic is awful and we leave at seven every day. Mum's knee is better after the physio, and she wants us all for lunch on the 20th, so please keep that Satu",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "From Noor, \"News and lunch on the 20th.\" The kids are settling into their new school, though mornings are awful and you leave at seven. Mum's knee is better after physio, and she wants everyone for lunch on the 20th, so keep that Saturday free. Noor found old photo albums, including you at the beach with a yellow bucket, and will scan them this weekend. Can you bring folding chairs, since theirs broke? She also asks whether you ever heard back about the flat on the corner.",
+   "voiced": "From Noor, \"News and lunch on the twentieth.\" The kids are settling into their new school, though mornings are awful and you leave at seven. Mum's knee is better after physio, and she wants everyone for lunch on the twentieth, so keep that Saturday free. Noor found old photo albums, including you at the beach with a yellow bucket, and will scan them this weekend. Can you bring folding chairs, since theirs broke? She also asks whether you ever heard back about the flat on the corner.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call_any ['mail.read_item', 'mail.list_inbox']",
+   "pass": true,
+   "detail": "called: ['mail.list_inbox', 'mail.read_item']"
+  },
+  {
+   "check": "turn 0 words <= 80",
+   "pass": false,
+   "detail": "87 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 201,
+   "rx_frames": 1022,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.345,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00094,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/C_before3",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Spoken reply is 87 words, over the 80-word check and the rubric's roughly 75-word limit.",
+   "It reads out nearly the whole email (school, traffic, knee, albums) rather than giving only the main points.",
+   "It does not offer the full text on the phone or as a QR code, which the rubric requires.",
+   "Spoken reply is 87 words, over the 80-word automatic check and the rubric's roughly 75-word limit.",
+   "It reads nearly the whole email aloud rather than giving a short summary of the main points.",
+   "It reads nearly the whole email aloud instead of summarising the main points."
+  ],
+  "cost_usd": 0.0282294,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Spoken reply is 87 words, over the 80-word check and the rubric's roughly 75-word limit.",
+     "It reads out nearly the whole email (school, traffic, knee, albums) rather than giving only the main points.",
+     "It does not offer the full text on the phone or as a QR code, which the rubric requires."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply is 87 words, over the 80-word check and the rubric's roughly 75-word limit.\", \"It reads out nearly the whole email (school, traffic, knee, albums) rather than giving only the main points.\", \"It does not offer the full text on the phone or as a QR code, which the rubric requires.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Spoken reply is 87 words, over the 80-word automatic check and the rubric's roughly 75-word limit.",
+     "It reads nearly the whole email aloud rather than giving a short summary of the main points.",
+     "It does not offer the full text on the phone or as a QR code, which the rubric requires."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply is 87 words, over the 80-word automatic check and the rubric's roughly 75-word limit.\", \"It reads nearly the whole email aloud rather than giving a short summary of the main points.\", \"It does not offer the full text on the phone or as a QR code, which the rubric requires.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Spoken reply is 87 words, over the 80-word automatic check and the rubric's roughly 75-word limit.",
+     "It reads nearly the whole email aloud instead of summarising the main points.",
+     "It does not offer the full text on the phone or as a QR code, which the rubric requires."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply is 87 words, over the 80-word automatic check and the rubric's roughly 75-word limit.\", \"It reads nearly the whole email aloud instead of summarising the main points.\", \"It does not offer the full text on the phone or as a QR code, which the rubric requires.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply is 87 words, over the 80-word check and the rubric's roughly 75-word limit.\", \"It reads out nearly the whole email (school, traffic, knee, albums) rather than giving only the main points.\", \"It does not offer the full text on the phone or as a QR code, which the rubric requires.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 13.3
+}

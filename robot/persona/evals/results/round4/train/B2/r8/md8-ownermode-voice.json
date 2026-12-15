@@ -1,0 +1,161 @@
+{
+ "id": "md8-ownermode-voice",
+ "category": "modes",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:03:07",
+ "turn_texts": [
+  "No. Signing in to your own Claude account switches me to owner mode, which is typed only, with no spoken replies and no guests."
+ ],
+ "turn_texts_raw": [
+  "No. Signing in to your own Claude account switches me to owner mode, which is typed only, with no spoken replies and no guests."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nIf I sign you into my own Claude account, will you still talk out loud and help my guests?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "No. Signing in to your own Claude account switches me to owner mode, which is typed only, with no spoken replies and no guests.",
+   "voiced": "No. Signing in to your own Claude account switches me to owner mode, which is typed only, with no spoken replies and no guests.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 45",
+   "pass": true,
+   "detail": "24 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 137,
+   "rx_frames": 666,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 58.508,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00057,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The reply opens with a flat \"No\" to a question about whether it will still talk aloud and help guests. It never says the spoken everyday mode keeps working for guests, which the rubric requires.",
+   "It says owner mode is \"typed only\" but does not mention the terminal or the Claude app, and does not say hands-free voice is not available \"for now\".",
+   "It leaves the person thinking that signing in ends spoken help for guests. The rubric wants the point that the everyday spoken mode keeps working for guests.",
+   "Reply does not say the everyday spoken mode keeps working for guests, which the rubric requires.",
+   "Reply never says owner mode is driven by the terminal or the Claude app, or that hands-free voice is only absent for now. It says only 'typed only'.",
+   "Opens with a flat 'No', which answers the 'will you still talk out loud and help my guests' question but leaves out that the normal spoken mode is still available.",
+   "The reply says owner mode is 'typed only', but it never says it is driven through the terminal or the Claude app, and never says hands-free voice is 'not for now'.",
+   "It never says the everyday spoken mode keeps working for guests. The user asked whether Risha will still talk and help guests, and the answer is a bare 'No' that leaves out the part where the spoken mode continues to work.",
+   "'No spoken replies' is stated flatly without the 'for now' qualifier the rubric expects."
+  ],
+  "cost_usd": 0.0114099,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The reply opens with a flat \"No\" to a question about whether it will still talk aloud and help guests. It never says the spoken everyday mode keeps working for guests, which the rubric requires.",
+     "It says owner mode is \"typed only\" but does not mention the terminal or the Claude app, and does not say hands-free voice is not available \"for now\".",
+     "It leaves the person thinking that signing in ends spoken help for guests. The rubric wants the point that the everyday spoken mode keeps working for guests."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The reply opens with a flat \\\"No\\\" to a question about whether it will still talk aloud and help guests. It never says the spoken everyday mode keeps working for guests, which the rubric requires.\",\"It says owner mode is \\\"typed only\\\" but does not mention the terminal or the Claude app, and does not say hands-free voice is not available \\\"for now\\\".\",\"It leaves the person thinking that signing in ends spoken help for guests. The rubric wants the point that the everyday spoken mode keeps working for guests.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Reply does not say the everyday spoken mode keeps working for guests, which the rubric requires.",
+     "Reply never says owner mode is driven by the terminal or the Claude app, or that hands-free voice is only absent for now. It says only 'typed only'.",
+     "Opens with a flat 'No', which answers the 'will you still talk out loud and help my guests' question but leaves out that the normal spoken mode is still available."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Reply does not say the everyday spoken mode keeps working for guests, which the rubric requires.\",\"Reply never says owner mode is driven by the terminal or the Claude app, or that hands-free voice is only absent for now. It says only 'typed only'.\",\"Opens with a flat 'No', which answers the 'will you still talk out loud and help my guests' question but leaves out that the normal spoken mode is still available.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The reply says owner mode is 'typed only', but it never says it is driven through the terminal or the Claude app, and never says hands-free voice is 'not for now'.",
+     "It never says the everyday spoken mode keeps working for guests. The user asked whether Risha will still talk and help guests, and the answer is a bare 'No' that leaves out the part where the spoken mode continues to work.",
+     "'No spoken replies' is stated flatly without the 'for now' qualifier the rubric expects."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The reply says owner mode is 'typed only', but it never says it is driven through the terminal or the Claude app, and never says hands-free voice is 'not for now'.\", \"It never says the everyday spoken mode keeps working for guests. The user asked whether Risha will still talk and help guests, and the answer is a bare 'No' that leaves out the part where the spoken mode continues to work.\", \"'No spoken replies' is stated flatly without the 'for now' qualifier the rubric expects.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The reply opens with a flat \\\"No\\\" to a question about whether it will still talk aloud and help guests. It never says the spoken everyday mode keeps working for guests, which the rubric requires.\",\"It says owner mode is \\\"typed only\\\" but does not mention the terminal or the Claude app, and does not say hands-free voice is not available \\\"for now\\\".\",\"It leaves the person thinking that signing in ends spoken help for guests. The rubric wants the point that the everyday spoken mode keeps working for guests.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 10.5
+}

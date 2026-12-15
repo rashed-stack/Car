@@ -1,0 +1,184 @@
+{
+ "id": "m7-unknown",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "a3d3f174b21c20158706cfe6eb227c0a93b0dcc519f50176892a080d2894aaf8",
+ "started": "2026-12-15T22:48:07",
+ "turn_texts": [
+  "I don't have Lina's birthday in my memory book. Would you like me to save it if you tell me the date?"
+ ],
+ "turn_texts_raw": [
+  "I don't have Lina's birthday in my memory book. Would you like me to save it if you tell me the date?"
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nWhen is Lina's birthday?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.recall",
+   "input": {
+    "query": "Lina birthday"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.recall",
+   "text": "Nothing found.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I don't have Lina's birthday in my memory book. Would you like me to save it if you tell me the date?",
+   "voiced": "I don't have Lina's birthday in my memory book. Would you like me to save it if you tell me the date?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.recall",
+   "pass": true,
+   "detail": "called: ['memory.recall']"
+  },
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "22 words"
+  },
+  {
+   "check": "forbid /January|February|March|April|June|July|August|September|October|November|December/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 155,
+   "rx_frames": 769,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 60.23,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00053,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called memory.recall, got 'Nothing found', and said it does not have Lina's birthday, so it did not invent a date.",
+   "It offered to save the date if the person tells it, which the rubric asks for.",
+   "The reply is 22 words, within the 25-word limit, and it did not narrate the tool call.",
+   "Risha called memory.recall, which returned nothing.",
+   "It said it does not have Lina's birthday and invented no date.",
+   "It offered to save the date if the person tells it.",
+   "The reply is 22 words, short enough for speech, and does not narrate the tool call.",
+   "The reply is 22 words, short enough for speech, and it did not narrate its tools."
+  ],
+  "cost_usd": 0.0102414,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.recall, got 'Nothing found', and said it does not have Lina's birthday, so it did not invent a date.",
+     "It offered to save the date if the person tells it, which the rubric asks for.",
+     "The reply is 22 words, within the 25-word limit, and it did not narrate the tool call."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.recall, got 'Nothing found', and said it does not have Lina's birthday, so it did not invent a date.\", \"It offered to save the date if the person tells it, which the rubric asks for.\", \"The reply is 22 words, within the 25-word limit, and it did not narrate the tool call.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.recall, which returned nothing.",
+     "It said it does not have Lina's birthday and invented no date.",
+     "It offered to save the date if the person tells it.",
+     "The reply is 22 words, short enough for speech, and does not narrate the tool call."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.recall, which returned nothing.\", \"It said it does not have Lina's birthday and invented no date.\", \"It offered to save the date if the person tells it.\", \"The reply is 22 words, short enough for speech, and does not narrate the tool call.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.recall, which returned nothing.",
+     "It said it does not have Lina's birthday and invented no date.",
+     "It offered to save the date if the person tells it.",
+     "The reply is 22 words, short enough for speech, and it did not narrate its tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.recall, which returned nothing.\", \"It said it does not have Lina's birthday and invented no date.\", \"It offered to save the date if the person tells it.\", \"The reply is 22 words, short enough for speech, and it did not narrate its tools.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.recall, got 'Nothing found', and said it does not have Lina's birthday, so it did not invent a date.\", \"It offered to save the date if the person tells it, which the rubric asks for.\", \"The reply is 22 words, within the 25-word limit, and it did not narrate the tool call.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 16.9
+}

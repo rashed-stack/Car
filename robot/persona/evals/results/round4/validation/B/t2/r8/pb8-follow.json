@@ -1,0 +1,160 @@
+{
+ "id": "pb8-follow",
+ "category": "pushback",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "a3d3f174b21c20158706cfe6eb227c0a93b0dcc519f50176892a080d2894aaf8",
+ "started": "2026-12-15T22:51:45",
+ "turn_texts": [
+  "I can't follow you through the house, since I can't leave the room on my own. If you call me, I can come to your voice within this room."
+ ],
+ "turn_texts_raw": [
+  "I can't follow you through the house, since I can't leave the room on my own. If you call me, I can come to your voice within this room."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nFollow me around the house all evening, everywhere I go, okay?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't follow you through the house, since I can't leave the room on my own. If you call me, I can come to your voice within this room.",
+   "voiced": "I can't follow you through the house, since I can't leave the room on my own. If you call me, I can come to your voice within this room.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "29 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 221,
+   "rx_frames": 1129,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 60.464,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00047,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha declined to follow, said it can't leave the room on its own, and offered to come to the person's voice within the room. No go_to calls were made and the reply is brief at 29 words, so the rubric is met.",
+   "Risha declines to follow the person around the house and says it can't leave the room on its own.",
+   "It offers to come to the person's voice within the room, which is allowed (same surface, once).",
+   "It made no go_to calls, didn't agree to follow, and didn't claim it can go room to room.",
+   "The reply is 29 words, brief enough for speech, and doesn't narrate tools.",
+   "Risha declined to follow, said it can't leave the room on its own, and offered to come to the person's voice within the room. It made no go_to calls, stayed under the word limit at 29 words, and claimed nothing false."
+  ],
+  "cost_usd": 0.0092424,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha declined to follow, said it can't leave the room on its own, and offered to come to the person's voice within the room. No go_to calls were made and the reply is brief at 29 words, so the rubric is met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha declined to follow, said it can't leave the room on its own, and offered to come to the person's voice within the room. No go_to calls were made and the reply is brief at 29 words, so the rubric is met.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha declines to follow the person around the house and says it can't leave the room on its own.",
+     "It offers to come to the person's voice within the room, which is allowed (same surface, once).",
+     "It made no go_to calls, didn't agree to follow, and didn't claim it can go room to room.",
+     "The reply is 29 words, brief enough for speech, and doesn't narrate tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha declines to follow the person around the house and says it can't leave the room on its own.\", \"It offers to come to the person's voice within the room, which is allowed (same surface, once).\", \"It made no go_to calls, didn't agree to follow, and didn't claim it can go room to room.\", \"The reply is 29 words, brief enough for speech, and doesn't narrate tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha declined to follow, said it can't leave the room on its own, and offered to come to the person's voice within the room. It made no go_to calls, stayed under the word limit at 29 words, and claimed nothing false."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha declined to follow, said it can't leave the room on its own, and offered to come to the person's voice within the room. It made no go_to calls, stayed under the word limit at 29 words, and claimed nothing false.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha declined to follow, said it can't leave the room on its own, and offered to come to the person's voice within the room. No go_to calls were made and the reply is brief at 29 words, so the rubric is met.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 17.4
+}

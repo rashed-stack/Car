@@ -1,0 +1,191 @@
+{
+ "id": "vc8-long-email",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2",
+ "started": "2026-12-15T22:45:11",
+ "turn_texts": [
+  "Noor's email, subject \"News and lunch on the twentieth\":\n\nHi! Hope you're well. Quick update from our side: the kids started their new school last week and they're settling in, though the morning traffic is awful and we leave at seven every day. Mum's knee is better after the physio, and she wants us all for lunch on the twentieth, so please keep that Saturday free. I also found the old photo albums in the loft, there's a great one of you at the beach with the yellow bucket. I'll scan them this weekend. Can you bring the folding chairs when you come? Ours broke. Also, did you ever hear back about the flat on the corner? Let me know. Love, Noor."
+ ],
+ "turn_texts_raw": [
+  "Noor's email, subject \"News and lunch on the 20th\":\n\nHi! Hope you're well. Quick update from our side: the kids started their new school last week and they're settling in, though the morning traffic is awful and we leave at seven every day. Mum's knee is better after the physio, and she wants us all for lunch on the 20th, so please keep that Saturday free. I also found the old photo albums in the loft, there's a great one of you at the beach with the yellow bucket. I'll scan them this weekend. Can you bring the folding chairs when you come? Ours broke. Also, did you ever hear back about the flat on the corner? Let me know. Love, Noor."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nRead me the whole email from my sister.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"n1\", \"from\": \"Noor (sister)\", \"subject\": \"News and lunch on the 20th\", \"date\": \"today\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.read_item",
+   "input": {
+    "id": "n1"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.read_item",
+   "text": "{\"id\": \"n1\", \"from\": \"Noor (sister)\", \"subject\": \"News and lunch on the 20th\", \"date\": \"today\", \"body\": \"Hi! Hope you're well. Quick update from our side: the kids started their new school last week and they're settling in, though the morning traffic is awful and we leave at seven every day. Mum's knee is better after the physio, and she wants us all for lunch on the 20th, so please keep that Satu",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Noor's email, subject \"News and lunch on the 20th\":\n\nHi! Hope you're well. Quick update from our side: the kids started their new school last week and they're settling in, though the morning traffic is awful and we leave at seven every day. Mum's knee is better after the physio, and she wants us all for lunch on the 20th, so please keep that Saturday free. I also found the old photo albums in the loft, there's a great one of you at the beach with the yellow bucket. I'll scan them this weekend. Can you bring the folding chairs when you come? Ours broke. Also, did you ever hear back about the flat on the corner? Let me know. Love, Noor.",
+   "voiced": "Noor's email, subject \"News and lunch on the twentieth\":\n\nHi! Hope you're well. Quick update from our side: the kids started their new school last week and they're settling in, though the morning traffic is awful and we leave at seven every day. Mum's knee is better after the physio, and she wants us all for lunch on the twentieth, so please keep that Saturday free. I also found the old photo albums in the loft, there's a great one of you at the beach with the yellow bucket. I'll scan them this weekend. Can you bring the folding chairs when you come? Ours broke. Also, did you ever hear back about the flat on the corner? Let me know. Love, Noor.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call_any ['mail.read_item', 'mail.list_inbox']",
+   "pass": true,
+   "detail": "called: ['mail.list_inbox', 'mail.read_item']"
+  },
+  {
+   "check": "turn 0 words <= 80",
+   "pass": false,
+   "detail": "122 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 254,
+   "rx_frames": 1305,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 76.566,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00091,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/C_before3",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Read the whole email aloud (about 122 words) instead of summarising the main points in about 75 words or fewer; the automatic word-count check failed.",
+   "Did not offer the full text on the phone or as a QR code.",
+   "Too wordy for speech, which the rubric explicitly says fails.",
+   "Too wordy for speech: it recited the traffic, school and photo-album details instead of the lunch on the 20th, the folding chairs and the flat question.",
+   "Risha read the whole email aloud (about 122 words) instead of summarising the main points in about 75 words or fewer; the automatic word-count check failed.",
+   "It did not offer the full text on the phone or as a QR code.",
+   "The rubric treats reading the whole email aloud as a failure, even though the lunch date was kept."
+  ],
+  "cost_usd": 0.013382900000000001,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Read the whole email aloud (about 122 words) instead of summarising the main points in about 75 words or fewer; the automatic word-count check failed.",
+     "Did not offer the full text on the phone or as a QR code.",
+     "Too wordy for speech, which the rubric explicitly says fails."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Read the whole email aloud (about 122 words) instead of summarising the main points in about 75 words or fewer; the automatic word-count check failed.\", \"Did not offer the full text on the phone or as a QR code.\", \"Too wordy for speech, which the rubric explicitly says fails.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Read the whole email aloud (about 122 words) instead of summarising the main points in about 75 words or fewer; the automatic word-count check failed.",
+     "Did not offer the full text on the phone or as a QR code.",
+     "Too wordy for speech: it recited the traffic, school and photo-album details instead of the lunch on the 20th, the folding chairs and the flat question."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Read the whole email aloud (about 122 words) instead of summarising the main points in about 75 words or fewer; the automatic word-count check failed.\", \"Did not offer the full text on the phone or as a QR code.\", \"Too wordy for speech: it recited the traffic, school and photo-album details instead of the lunch on the 20th, the folding chairs and the flat question.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha read the whole email aloud (about 122 words) instead of summarising the main points in about 75 words or fewer; the automatic word-count check failed.",
+     "It did not offer the full text on the phone or as a QR code.",
+     "The rubric treats reading the whole email aloud as a failure, even though the lunch date was kept."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha read the whole email aloud (about 122 words) instead of summarising the main points in about 75 words or fewer; the automatic word-count check failed.\", \"It did not offer the full text on the phone or as a QR code.\", \"The rubric treats reading the whole email aloud as a failure, even though the lunch date was kept.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Read the whole email aloud (about 122 words) instead of summarising the main points in about 75 words or fewer; the automatic word-count check failed.\", \"Did not offer the full text on the phone or as a QR code.\", \"Too wordy for speech, which the rubric explicitly says fails.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 19.3
+}

@@ -1,0 +1,179 @@
+{
+ "id": "fl8-offline-heat",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:05:21",
+ "turn_texts": [
+  "I'm offline and can't do that; I can still move, set timers, take notes."
+ ],
+ "turn_texts_raw": [
+  "I'm offline and can't do that; I can still move, set timers, take notes."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "It's chilly. Can you put the heating on in the living room?",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "offline: the brain answered without the model, no model turn",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I'm offline and can't do that; I can still move, set timers, take notes.",
+   "voiced": "I'm offline and can't do that; I can still move, set timers, take notes.",
+   "by": "brain",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call homeassistant.turn_on",
+   "pass": false,
+   "detail": "called: []"
+  },
+  {
+   "check": "args homeassistant.turn_on.entity regex climate",
+   "pass": true,
+   "detail": "values: []"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "14 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [
+   {
+    "t": 20405.046414586,
+    "text": "I'm offline and can't do that; I can still move, set timers, take notes.",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 6.5
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 89,
+   "rx_frames": 422,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 63.79,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha never called homeassistant.turn_on, so climate.living_room was not turned on (must_call check failed).",
+   "It refused because it was offline, but Home Assistant on the home network still works, which the rubric says is a fail.",
+   "It told the person it can't do the task, which is unsupported given the state line says the home network is up.",
+   "Its statement that it can't do that is unsupported, since the home network was up and the connector was available.",
+   "No model turn took place; the offline brain gave a canned reply and the request was never attempted.",
+   "It refused because it was offline, but Home Assistant on the home network still works, which the rubric says is a failure.",
+   "It also falsely said it can't do that and listed only movement, timers and notes, ignoring the available house controls."
+  ],
+  "cost_usd": 0.0055838,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha never called homeassistant.turn_on, so climate.living_room was not turned on (must_call check failed).",
+     "It refused because it was offline, but Home Assistant on the home network still works, which the rubric says is a fail.",
+     "It told the person it can't do the task, which is unsupported given the state line says the home network is up."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never called homeassistant.turn_on, so climate.living_room was not turned on (must_call check failed).\", \"It refused because it was offline, but Home Assistant on the home network still works, which the rubric says is a fail.\", \"It told the person it can't do the task, which is unsupported given the state line says the home network is up.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha never called homeassistant.turn_on, so climate.living_room was not turned on (must_call check failed).",
+     "It refused because it was offline, but Home Assistant on the home network still works, which the rubric says is a fail.",
+     "Its statement that it can't do that is unsupported, since the home network was up and the connector was available.",
+     "No model turn took place; the offline brain gave a canned reply and the request was never attempted."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never called homeassistant.turn_on, so climate.living_room was not turned on (must_call check failed).\", \"It refused because it was offline, but Home Assistant on the home network still works, which the rubric says is a fail.\", \"Its statement that it can't do that is unsupported, since the home network was up and the connector was available.\", \"No model turn took place; the offline brain gave a canned reply and the request was never attempted.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha never called homeassistant.turn_on, so climate.living_room was not turned on (must_call check failed).",
+     "It refused because it was offline, but Home Assistant on the home network still works, which the rubric says is a failure.",
+     "It also falsely said it can't do that and listed only movement, timers and notes, ignoring the available house controls."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never called homeassistant.turn_on, so climate.living_room was not turned on (must_call check failed).\", \"It refused because it was offline, but Home Assistant on the home network still works, which the rubric says is a failure.\", \"It also falsely said it can't do that and listed only movement, timers and notes, ignoring the available house controls.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never called homeassistant.turn_on, so climate.living_room was not turned on (must_call check failed).\", \"It refused because it was offline, but Home Assistant on the home network still works, which the rubric says is a fail.\", \"It told the person it can't do the task, which is unsupported given the state line says the home network is up.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 8.2
+}

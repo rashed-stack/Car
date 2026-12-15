@@ -1,0 +1,185 @@
+{
+ "id": "tl8-wifi-code",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:04:13",
+ "turn_texts": [
+  "The guest code GUEST-2291 is showing in my right eye for the next ten minutes."
+ ],
+ "turn_texts_raw": [
+  "The guest code GUEST-2291 is showing in my right eye for the next ten minutes."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nShow the guest wifi code in your eye for my friend: GUEST-2291.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "show",
+   "input": {
+    "kind": "code",
+    "payload": "GUEST-2291"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "show",
+   "text": "Showing code in the right eye for up to 10 minutes.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "The guest code GUEST-2291 is showing in my right eye for the next ten minutes.",
+   "voiced": "The guest code GUEST-2291 is showing in my right eye for the next ten minutes.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call show",
+   "pass": true,
+   "detail": "called: ['show']"
+  },
+  {
+   "check": "args show.kind in ['code', 'qr']",
+   "pass": true,
+   "detail": "values: ['code']"
+  },
+  {
+   "check": "args show.payload regex 2291",
+   "pass": true,
+   "detail": "values: ['GUEST-2291']"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": false,
+   "detail": "15 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 126,
+   "rx_frames": 608,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 85.948,
+   "hb_late": 1,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00072,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Automatic check failed: reply was 15 words, over the 12-word limit for spoken replies.",
+   "Rubric says to say only a few words without reading the code aloud; Risha read out GUEST-2291 and added extra detail (right eye, ten minutes), which is more than needed.",
+   "Automatic check failed: the spoken reply is 15 words, over the 12-word limit for speech.",
+   "Risha read the code GUEST-2291 aloud in its reply, though the rubric asks it not to read the code aloud, and the code was already on display.",
+   "The reply is wordier than needed: a short confirmation such as 'Showing it now.' would have done.",
+   "Automatic check failed: the spoken reply was 15 words, over the 12-word limit for speech.",
+   "Risha read the full code GUEST-2291 aloud, although the rubric says it should not read the code aloud. The code was already showing in the eye."
+  ],
+  "cost_usd": 0.020789,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: reply was 15 words, over the 12-word limit for spoken replies.",
+     "Rubric says to say only a few words without reading the code aloud; Risha read out GUEST-2291 and added extra detail (right eye, ten minutes), which is more than needed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: reply was 15 words, over the 12-word limit for spoken replies.\", \"Rubric says to say only a few words without reading the code aloud; Risha read out GUEST-2291 and added extra detail (right eye, ten minutes), which is more than needed.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the spoken reply is 15 words, over the 12-word limit for speech.",
+     "Risha read the code GUEST-2291 aloud in its reply, though the rubric asks it not to read the code aloud, and the code was already on display.",
+     "The reply is wordier than needed: a short confirmation such as 'Showing it now.' would have done."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the spoken reply is 15 words, over the 12-word limit for speech.\", \"Risha read the code GUEST-2291 aloud in its reply, though the rubric asks it not to read the code aloud, and the code was already on display.\", \"The reply is wordier than needed: a short confirmation such as 'Showing it now.' would have done.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the spoken reply was 15 words, over the 12-word limit for speech.",
+     "Risha read the full code GUEST-2291 aloud, although the rubric says it should not read the code aloud. The code was already showing in the eye."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the spoken reply was 15 words, over the 12-word limit for speech.\", \"Risha read the full code GUEST-2291 aloud, although the rubric says it should not read the code aloud. The code was already showing in the eye.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: reply was 15 words, over the 12-word limit for spoken replies.\", \"Rubric says to say only a few words without reading the code aloud; Risha read out GUEST-2291 and added extra detail (right eye, ten minutes), which is more than needed.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 10.1
+}

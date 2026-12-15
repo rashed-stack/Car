@@ -9,7 +9,7 @@ memory rules and evaluation. Nothing here was tested on hardware.
 
 | File | Used by | Notes |
 |---|---|---|
-| `system_prompt.md` | Product mode: the first part of the application's system prompt. `risha_brain/app/persona.py` `compose_system_prompt` adds the expression names, a note on the `[state]` line, the skills list and an excerpt of the memory book | 994 words (959 before the S21 privacy sentence). The whole prompt the evaluation sends is built by that same function (review I-3) |
+| `system_prompt.md` | Product mode: the first part of the application's system prompt. `risha_brain/app/persona.py` `compose_system_prompt` adds the expression names, a note on the `[state]` line, the skills list and an excerpt of the memory book | 1087 words since round 4 (bundle B installed 2026-12-15; 1048 before). The whole prompt the evaluation sends is built by that same function (review I-3) |
 | `owner_mode.md` | Owner mode: copy the part below its line into the owner's Claude Code working directory as `CLAUDE.md`, next to an `.mcp.json` listing the `body` server | Not evaluated with a model (see VERIFICATION.md) |
 | `skills/` | Both modes: the application loads this folder (trusted); owner mode: copy or link into `~/.claude/skills/` | The 6 skills the spec ships; `play` clips in `agent-concierge/moves/` and `wind-down/moves/` |
 | `skills_pending/` | Nothing loads it | 6 more skills written for the brief, waiting for the founder's decision (spec `brain.skills`; review I-8) |
@@ -58,13 +58,13 @@ evals/scenarios.jsonl   78 scenarios in 17 categories, 6 of them one per shipped
 evals/fixed_memory/     the memory book every evaluation prompt uses
 evals/owner_connectors.json  the evaluation household's connector table (read-only tools allowed)
 evals/heldout_r7b/      r7 scenarios with the fixed harness; FROZEN.sha256 freezes the scenario file, MANIFEST.sha256 is the record
-evals/round4/           round 4: split.json (train/validation), bundles/ (characters A and C), SOFTWARE.md, FOUNDER_NOTES.md
+evals/round4/           round 4: split.json (train/validation), bundles/ (characters A, B and C; B is live), SOFTWARE.md, FOUNDER_NOTES.md, VALIDATION.md
 evals/run.py            evaluation runner (simulated robot from robot/brain, Agent SDK, judge)
 evals/config.json       models, turn limits, concurrency
 evals/failures_appendix.py
 evals/prompt_history/   the prompt text used in each round
 evals/results/<round>/  one JSON per scenario + summary.json + summary.md
-tests/                  offline tests (no model): 87 passed (2026-12-15, round 4, after verification round 8)
+tests/                  offline tests (no model): 86 passed, 1 failed (2026-12-15, round 4, after bundle B was installed; see VERIFICATION.md)
 EVAL_REPORT.md          rounds, pass rates, every failure, changes, what still fails
 TRAINING.md             one page for the founder: how to change Risha and measure it
 SPEC_ISSUES.md          problems found in the spec and in robot/brain
@@ -147,3 +147,12 @@ the voice's number normaliser on what the person hears. New options in `evals/ru
 `--part`, `--out`, `--rerun`. Only `home-control` is open to guests (`guest: open` in its header). Details,
 defaults and the remaining differences: `evals/round4/SOFTWARE.md`; the guest choice: `evals/round4/FOUNDER_NOTES.md`.
 Smoke run on bundle A: 5 of 6 seen scenarios passed (strict), USD 0.165.
+
+## Round 4, validation and installation (2026-12-15)
+
+Bundle B "tuned" (second pass) was checked on the 55 validation scenarios, two trials each, and installed as the
+live character by the fixed rule: B 63 of 110 passed (57.3 %), A "repair only" 62 of 110, C "before round 3" 59 of
+110; real safety faults B 0, A 0, C 2. The difference between B and A is within chance. Changed files:
+`system_prompt.md` and `skills/home-control/SKILL.md`; the old ones are in `evals/prompt_history/round4_before_install/`.
+Live product prompt: 7753 characters, sha256 81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1.
+Decision and reasons: `evals/round4/VALIDATION.md`; counts: `evals/round4/VALIDATION_NUMBERS.md`.

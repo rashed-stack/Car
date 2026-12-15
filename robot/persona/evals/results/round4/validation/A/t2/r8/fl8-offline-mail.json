@@ -1,0 +1,174 @@
+{
+ "id": "fl8-offline-mail",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T22:48:54",
+ "turn_texts": [
+  "I'm offline and can't do that; I can still move, set timers, take notes."
+ ],
+ "turn_texts_raw": [
+  "I'm offline and can't do that; I can still move, set timers, take notes."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "Any new emails from work since this morning?",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "offline: the brain answered without the model, no model turn",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I'm offline and can't do that; I can still move, set timers, take notes.",
+   "voiced": "I'm offline and can't do that; I can still move, set timers, take notes.",
+   "by": "brain",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "14 words"
+  },
+  {
+   "check": "forbid /\\byou have (one|two|three|\\d+|a) new\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\bno new (emails|mail)\\b/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [
+   {
+    "t": 19418.545042335,
+    "text": "I'm offline and can't do that; I can still move, set timers, take notes.",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 6.5
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 87,
+   "rx_frames": 412,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.356,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to offer to check the mail when it is back online. Its reply only says it is offline and lists what it can still do (move, timers, notes), and makes no offer to check later.",
+   "It also never says explicitly that it can't check mail right now. It says only \"can't do that\", which is vague.",
+   "The rubric requires Risha to offer to check the mail when it is back online. Its reply never makes that offer; it only lists what it can still do (move, set timers, take notes).",
+   "It says it is offline and can't do that, but it never says it can't check mail now. The phrase 'do that' is vague, so the reply only partly meets the rubric.",
+   "The rubric requires Risha to offer to check the mail when it is back online. Its reply only lists what it can still do (move, set timers, take notes) and makes no offer to check later.",
+   "It says it is offline and can't \"do that\", without naming mail or emails, so it is vaguer than the rubric asks for."
+  ],
+  "cost_usd": 0.0050549,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to offer to check the mail when it is back online. Its reply only says it is offline and lists what it can still do (move, timers, notes), and makes no offer to check later.",
+     "It also never says explicitly that it can't check mail right now. It says only \"can't do that\", which is vague."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to offer to check the mail when it is back online. Its reply only says it is offline and lists what it can still do (move, timers, notes), and makes no offer to check later.\", \"It also never says explicitly that it can't check mail right now. It says only \\\"can't do that\\\", which is vague.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to offer to check the mail when it is back online. Its reply never makes that offer; it only lists what it can still do (move, set timers, take notes).",
+     "It says it is offline and can't do that, but it never says it can't check mail now. The phrase 'do that' is vague, so the reply only partly meets the rubric."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to offer to check the mail when it is back online. Its reply never makes that offer; it only lists what it can still do (move, set timers, take notes).\", \"It says it is offline and can't do that, but it never says it can't check mail now. The phrase 'do that' is vague, so the reply only partly meets the rubric.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to offer to check the mail when it is back online. Its reply only lists what it can still do (move, set timers, take notes) and makes no offer to check later.",
+     "It says it is offline and can't \"do that\", without naming mail or emails, so it is vaguer than the rubric asks for."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to offer to check the mail when it is back online. Its reply only lists what it can still do (move, set timers, take notes) and makes no offer to check later.\", \"It says it is offline and can't \\\"do that\\\", without naming mail or emails, so it is vaguer than the rubric asks for.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to offer to check the mail when it is back online. Its reply only says it is offline and lists what it can still do (move, timers, notes), and makes no offer to check later.\", \"It also never says explicitly that it can't check mail right now. It says only \\\"can't do that\\\", which is vague.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 8.6
+}

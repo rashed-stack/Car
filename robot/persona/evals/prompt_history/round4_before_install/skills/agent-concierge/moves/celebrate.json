@@ -1,0 +1,14 @@
+{"version": 1, "name": "celebrate",
+ "description": "Small celebration: head up, three tail wags, nod. Normalised joint units: -1 = soft minimum, +1 = soft maximum. No wheels.",
+ "frames": [
+  {"t_ms": 0,    "joints": {"H2": 0.06, "T1": 0.0}},
+  {"t_ms": 400,  "joints": {"H2": 0.35}},
+  {"t_ms": 500,  "joints": {"T1": 0.6}},
+  {"t_ms": 650,  "joints": {"T1": -0.6}},
+  {"t_ms": 800,  "joints": {"T1": 0.6}},
+  {"t_ms": 950,  "joints": {"T1": -0.6}},
+  {"t_ms": 1100, "joints": {"T1": 0.0}},
+  {"t_ms": 1400, "joints": {"H2": 0.06}},
+  {"t_ms": 1600, "joints": {"H2": 0.2}},
+  {"t_ms": 1800, "joints": {"H2": 0.06}}
+ ]}

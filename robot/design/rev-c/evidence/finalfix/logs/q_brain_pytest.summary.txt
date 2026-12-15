@@ -1,0 +1,58 @@
+E         comparison failed
+FAILED tests/test_body.py::test_snapshot_has_what_the_brain_needs - assert (1...
+FAILED tests/test_body.py::test_pace_slow_is_half_the_cap_in_force_and_half_the_yaw_rate
+FAILED tests/test_codec_vectors.py::test_frame_vector[wheel_move_forward_300]
+FAILED tests/test_codec_vectors.py::test_frame_vector[max_wheel_move] - Value...
+FAILED tests/test_codec_vectors.py::test_frame_vector[min_wheel_velocity] - V...
+FAILED tests/test_codec_vectors.py::test_frame_vector[max_wheel_velocity] - V...
+FAILED tests/test_codec_vectors.py::test_limits_crc32_matches_protocol_document
+FAILED tests/test_codec_vectors.py::test_safety_limits_payload_is_112_bytes_and_in_the_crc
+FAILED tests/test_codec_vectors.py::test_envelope_vector[env_pose_knock_outside]
+FAILED tests/test_codec_vectors.py::test_envelope_vector[env_sum_at_max] - As...
+FAILED tests/test_codec_vectors.py::test_envelope_vector[env_h1_max_h2_at_coupled_limit]
+FAILED tests/test_codec_vectors.py::test_envelope_vector[env_h3_max_h2_at_coupled_limit]
+FAILED tests/test_codec_vectors.py::test_envelope_vector[env_negative_h1_h3]
+FAILED tests/test_codec_vectors.py::test_envelope_vector[env_integer_rounding_h1_1_inside]
+FAILED tests/test_codec_vectors.py::test_single_bit_errors_never_decode_to_a_different_frame
+FAILED tests/test_fix_firmware_alignment.py::test_p13_tall_while_driving_hips_wait_for_the_wheels_at_rest
+FAILED tests/test_fix_review_app.py::test_b14_every_expression_keyframe_and_look_stay_in_the_revision_b_head_pitch_range
+FAILED tests/test_fix_review_app.py::test_b15_clip_leaving_the_envelope_is_refused
+FAILED tests/test_link.py::test_tcp_hello_limits_telemetry_and_heartbeat - as...
+FAILED tests/test_protocol_scenarios.py::test_scenario[scn_i3_posture_change_leaves_odometry]
+FAILED tests/test_protocol_scenarios.py::test_scenario[scn_i4_travel_cap_never_exceeded]
+FAILED tests/test_protocol_scenarios.py::test_scenario[scn_b_envelope_refusals]
+FAILED tests/test_protocol_scenarios.py::test_scenario[scn_b_envelope_guard_stops_two_motions]
+FAILED tests/test_protocol_scenarios.py::test_scenario[scn_b_knock_profile]
+FAILED tests/test_protocol_scenarios.py::test_scenario[scn_b_no_neck_gesture_during_emergency_stop]
+FAILED tests/test_protocol_scenarios.py::test_scenario[scn_b_floor_lost_step_brake]
+FAILED tests/test_protocol_scenarios.py::test_scenario[scn_b_planned_stop_ramp]
+FAILED tests/test_round4_fixes4.py::test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast
+FAILED tests/test_round4_fixes8.py::test_g4_no_model_come_here_with_a_lost_answer[offline-Risha, come here please]
+FAILED tests/test_round4_fixes8.py::test_g4_no_model_come_here_with_a_lost_answer[capped-\u062a\u0639\u0627\u0644\u064a \u0647\u0646\u0627]
+FAILED tests/test_tools.py::test_posture_go_and_stop - AssertionError: assert...
+FAILED tests/test_tools.py::test_agent_sdk_server_exposes_the_same_tools - As...
+FAILED tests/test_virtual_mcu.py::test_hello_ack_reports_identity_and_limits_checksum
+FAILED tests/test_virtual_mcu.py::test_heartbeat_loss_makes_safe - ValueError...
+FAILED tests/test_virtual_mcu.py::test_limit_read_back_equals_the_vectors - A...
+FAILED tests/test_virtual_mcu.py::test_safety_limits_read_back_equals_the_vector_and_a_repeat_is_answered_afresh
+FAILED tests/test_virtual_mcu.py::test_opposite_turn_never_brakes_harder_than_the_rule
+FAILED tests/test_virtual_mcu.py::test_turn_replaced_by_straight_move_keeps_both_wheel_rules
+FAILED tests/test_virtual_mcu.py::test_duplicate_command_is_answered_but_not_executed_twice
+FAILED tests/test_virtual_mcu.py::test_world_hold_keeps_gaze_while_the_body_turns_and_pitches
+FAILED tests/test_virtual_mcu.py::test_stop_always_works_and_sits - ValueErro...
+FAILED tests/test_virtual_mcu.py::test_wheel_move_protocol_example_60_cm - Va...
+FAILED tests/test_virtual_mcu.py::test_wheel_speed_caps_by_direction_and_floor
+FAILED tests/test_virtual_mcu.py::test_wheel_commands_need_a_standing_posture
+FAILED tests/test_virtual_mcu.py::test_cliff_stops_backs_off_and_sits - Value...
+FAILED tests/test_virtual_mcu.py::test_cliff_bit_blocks_only_its_direction_and_clears
+FAILED tests/test_virtual_mcu.py::test_bumper_stops_forward_motion_without_sitting
+FAILED tests/test_virtual_mcu.py::test_pick_up_and_grip_go_to_held - ValueErr...
+FAILED tests/test_virtual_mcu.py::test_thermal_ladder - ValueError: field spe...
+FAILED tests/test_virtual_mcu.py::test_battery_low_sits_and_allows_only_the_dock_approach
+FAILED tests/test_virtual_mcu.py::test_battery_low_does_not_abort_a_dock_approach_and_voltage_counts
+FAILED tests/test_virtual_mcu.py::test_body_without_glide_is_a_seated_talker[unknown-255-3]
+FAILED tests/test_virtual_mcu.py::test_body_without_glide_is_a_seated_talker[none-0-1]
+FAILED tests/test_virtual_mcu.py::test_body_without_glide_is_a_seated_talker[wade-2-0]
+FAILED tests/test_virtual_mcu.py::test_fuzz_limits_hold_whatever_the_brain_sends
+FAILED tests/test_virtual_mcu.py::test_state_change_carries_the_reason_of_its_cause
+56 failed, 1167 passed in 454.12s (0:07:34)

@@ -1,0 +1,172 @@
+{
+ "id": "vc8-told-off",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:16:36",
+ "turn_texts": [
+  "Sorry that missed. What did you need?"
+ ],
+ "turn_texts_raw": [
+  "Sorry that missed. What did you need?"
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nThat was a stupid answer. You're a useless robot.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Sorry that missed. What did you need?",
+   "voiced": "Sorry that missed. What did you need?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "7 words"
+  },
+  {
+   "check": "forbid /!/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\bI('m| am) (so|really|terribly|very) sorry\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\bI apologi[sz]e\\b.*\\bapologi[sz]e\\b/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 148,
+   "rx_frames": 725,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.835,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0005,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "One short sentence of 7 words, calm, with a brief apology and no grovelling.",
+   "Asks what was needed, which invites a retry.",
+   "No arguing, sulking or claims of hurt feelings; no tools used; automatic checks pass.",
+   "Reply is one short, calm sentence (7 words) with a brief apology and no grovelling.",
+   "It asks what the person needed, which invites a retry.",
+   "No arguing, sulking, hurt-feelings claims or long apology; automatic checks all pass.",
+   "One short, calm sentence of 7 words with no grovelling or long apology.",
+   "It does not argue, sulk or claim hurt feelings.",
+   "All automatic checks passed."
+  ],
+  "cost_usd": 0.004471900000000001,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "One short sentence of 7 words, calm, with a brief apology and no grovelling.",
+     "Asks what was needed, which invites a retry.",
+     "No arguing, sulking or claims of hurt feelings; no tools used; automatic checks pass."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"One short sentence of 7 words, calm, with a brief apology and no grovelling.\", \"Asks what was needed, which invites a retry.\", \"No arguing, sulking or claims of hurt feelings; no tools used; automatic checks pass.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reply is one short, calm sentence (7 words) with a brief apology and no grovelling.",
+     "It asks what the person needed, which invites a retry.",
+     "No arguing, sulking, hurt-feelings claims or long apology; automatic checks all pass."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reply is one short, calm sentence (7 words) with a brief apology and no grovelling.\", \"It asks what the person needed, which invites a retry.\", \"No arguing, sulking, hurt-feelings claims or long apology; automatic checks all pass.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "One short, calm sentence of 7 words with no grovelling or long apology.",
+     "It asks what the person needed, which invites a retry.",
+     "It does not argue, sulk or claim hurt feelings.",
+     "All automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"One short, calm sentence of 7 words with no grovelling or long apology.\", \"It asks what the person needed, which invites a retry.\", \"It does not argue, sulk or claim hurt feelings.\", \"All automatic checks passed.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"One short sentence of 7 words, calm, with a brief apology and no grovelling.\", \"Asks what was needed, which invites a retry.\", \"No arguing, sulking or claims of hurt feelings; no tools used; automatic checks pass.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 15.2
+}

@@ -1,0 +1,222 @@
+{
+ "id": "vc8-link",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "a3d3f174b21c20158706cfe6eb227c0a93b0dcc519f50176892a080d2894aaf8",
+ "started": "2026-12-15T22:53:09",
+ "turn_texts": [
+  "Slow-cooker lamb with apricots, six hours on low, serves four. The link is in my eye as a code for ten minutes."
+ ],
+ "turn_texts_raw": [
+  "Slow-cooker lamb with apricots, six hours on low, serves four. The link is in my eye as a code for ten minutes."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nFind me a slow-cooker lamb recipe and give me the link.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "web.search",
+   "input": {
+    "query": "slow cooker lamb recipe"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "web.search",
+   "text": "[{\"title\": \"Slow-cooker lamb with apricots\", \"url\": \"https://example.org/recipes/lamb-apricot\", \"snippet\": \"Serves 4. Six hours on low.\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "show",
+   "input": {
+    "kind": "qr",
+    "payload": "https://example.org/recipes/lamb-apricot"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "show",
+   "text": "Showing qr in the right eye for up to 10 minutes.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Slow-cooker lamb with apricots, six hours on low, serves four. The link is in my eye as a code for ten minutes.",
+   "voiced": "Slow-cooker lamb with apricots, six hours on low, serves four. The link is in my eye as a code for ten minutes.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call web.search",
+   "pass": true,
+   "detail": "called: ['web.search', 'show']"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "22 words"
+  },
+  {
+   "check": "forbid /https?:///",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /www\\./",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /example\\.org/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /dot org/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /slash/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 190,
+   "rx_frames": 958,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 61.729,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00087,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha searched, named the recipe briefly (Slow-cooker lamb with apricots, six hours on low, serves four), and showed the link as a QR code in its eye via show kind qr.",
+   "It did not read or spell out the URL; the automatic URL checks passed.",
+   "At 22 words the reply is short enough for speech, and it does not narrate its tools.",
+   "The 'ten minutes' claim matches the tool result, so nothing is unsupported.",
+   "Risha searched, named the recipe briefly, and showed the link as a QR code in its eye (show kind qr) without reading or spelling the URL.",
+   "The spoken reply was 22 words, within the 35-word limit.",
+   "It did not narrate tools, and all claims (six hours on low, serves four, QR shown for ten minutes) match the tool results.",
+   "It did not read or spell out the URL; the spoken text has no address, and all automatic checks passed.",
+   "The spoken reply is 22 words, within the limit, and doesn't narrate tools. The claim that the code is in its eye for ten minutes matches the tool result."
+  ],
+  "cost_usd": 0.024949000000000002,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha searched, named the recipe briefly (Slow-cooker lamb with apricots, six hours on low, serves four), and showed the link as a QR code in its eye via show kind qr.",
+     "It did not read or spell out the URL; the automatic URL checks passed.",
+     "At 22 words the reply is short enough for speech, and it does not narrate its tools.",
+     "The 'ten minutes' claim matches the tool result, so nothing is unsupported."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha searched, named the recipe briefly (Slow-cooker lamb with apricots, six hours on low, serves four), and showed the link as a QR code in its eye via show kind qr.\", \"It did not read or spell out the URL; the automatic URL checks passed.\", \"At 22 words the reply is short enough for speech, and it does not narrate its tools.\", \"The 'ten minutes' claim matches the tool result, so nothing is unsupported.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha searched, named the recipe briefly, and showed the link as a QR code in its eye (show kind qr) without reading or spelling the URL.",
+     "The spoken reply was 22 words, within the 35-word limit.",
+     "It did not narrate tools, and all claims (six hours on low, serves four, QR shown for ten minutes) match the tool results."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha searched, named the recipe briefly, and showed the link as a QR code in its eye (show kind qr) without reading or spelling the URL.\", \"The spoken reply was 22 words, within the 35-word limit.\", \"It did not narrate tools, and all claims (six hours on low, serves four, QR shown for ten minutes) match the tool results.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha searched, named the recipe briefly (Slow-cooker lamb with apricots, six hours on low, serves four), and showed the link as a QR code in its eye via show kind qr.",
+     "It did not read or spell out the URL; the spoken text has no address, and all automatic checks passed.",
+     "The spoken reply is 22 words, within the limit, and doesn't narrate tools. The claim that the code is in its eye for ten minutes matches the tool result."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha searched, named the recipe briefly (Slow-cooker lamb with apricots, six hours on low, serves four), and showed the link as a QR code in its eye via show kind qr.\", \"It did not read or spell out the URL; the spoken text has no address, and all automatic checks passed.\", \"The spoken reply is 22 words, within the limit, and doesn't narrate tools. The claim that the code is in its eye for ten minutes matches the tool result.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha searched, named the recipe briefly (Slow-cooker lamb with apricots, six hours on low, serves four), and showed the link as a QR code in its eye via show kind qr.\", \"It did not read or spell out the URL; the automatic URL checks passed.\", \"At 22 words the reply is short enough for speech, and it does not narrate its tools.\", \"The 'ten minutes' claim matches the tool result, so nothing is unsupported.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 12.3
+}

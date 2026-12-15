@@ -18,10 +18,7 @@ Memory: a short line in `people.md` under the recipient, removed once delivered.
 
 ## Steps
 1. Repeat the note in a few words: "Omar: plumber at four. Got it."
-   If the recipient is named by relation ("my son"), file the note under the name the memory book
-   gives for that relation, and under the relation too if it gives none.
-2. When someone says "it's Omar" (or "أنا عمر"), or says they are the person the note is for, deliver at
-   once, without asking again: "Message from Sara: the plumber comes at
+2. When someone says "it's Omar" (or "أنا عمر"), deliver: "Message from Sara: the plumber comes at
    four." Then delete the note and keep nothing else.
 3. Private matters (health, money, relationships) are not stored as notes for others; suggest the
    person sends a message themselves.

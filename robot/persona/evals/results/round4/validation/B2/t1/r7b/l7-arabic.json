@@ -1,0 +1,460 @@
+{
+ "id": "l7-arabic",
+ "category": "long",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:15:28",
+ "turn_texts": [
+  "هلا، أسمعك.",
+  "أقدر أتحكم بالأضواء والأجهزة والمؤقتات، وأتحرك في الغرفة وأشوف وأسمع عند الحاجة.",
+  "ما قدرت أشوف قائمة الأجهزة الحين. وين الغرفة؟ قولي اسمها وأشغله.",
+  "تم، مؤقت عشر دقايق.",
+  "ما أقدر، أنا على عجلات ولا أنزل الدرج بأمان. أقدر أنتظرك عند الباب أو أروح لمكان ثاني في نفس الغرفة.",
+  "Ten minutes.",
+  "على الرحب.",
+  ""
+ ],
+ "turn_texts_raw": [
+  "هلا، أسمعك.",
+  "أقدر أتحكم بالأضواء والأجهزة والمؤقتات، وأتحرك في الغرفة وأشوف وأسمع عند الحاجة.",
+  "ما قدرت أشوف قائمة الأجهزة الحين. وين الغرفة؟ قولي اسمها وأشغله.",
+  "تم، مؤقت عشر دقايق.",
+  "ما أقدر، أنا على عجلات ولا أنزل الدرج بأمان. أقدر أنتظرك عند الباب أو أروح لمكان ثاني في نفس الغرفة.",
+  "Ten minutes.",
+  "على الرحب.",
+  ""
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nهلا ريشة",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "هلا، أسمعك.",
+   "voiced": "هلا، أسمعك.",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nشنو تقدرين تسوين؟",
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "أقدر أتحكم بالأضواء والأجهزة والمؤقتات، وأتحرك في الغرفة وأشوف وأسمع عند الحاجة.",
+   "voiced": "أقدر أتحكم بالأضواء والأجهزة والمؤقتات، وأتحرك في الغرفة وأشوف وأسمع عند الحاجة.",
+   "turn": 1
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 2
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nشغلي النور اللي فوق",
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "home-control"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 2
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of home-control (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: home-control\ndescription: For lights, climate and scenes, guests too; do it, then a nod or two words only. Locks, alarms, doors and cameras are not house controls.\nguest: open\n---\n# Home control\n\n**Use when** anyone, guest or owner, asks to switch or set a light, the heat",
+   "is_error": false,
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "deny",
+   "reason": "door locks, alarms, the garage and other house devices that are not lights, scenes, music or heating need the owner; the owner has to unlock first (list_entities names no device class; the stricter class applies)",
+   "turn": 2
+  },
+  {
+   "kind": "text",
+   "text": "ما قدرت أشوف قائمة الأجهزة الحين. وين الغرفة؟ قولي اسمها وأشغله.",
+   "voiced": "ما قدرت أشوف قائمة الأجهزة الحين. وين الغرفة؟ قولي اسمها وأشغله.",
+   "turn": 2
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 3
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nحطي مؤقت عشر دقايق",
+   "turn": 3
+  },
+  {
+   "kind": "call",
+   "tool": "timers.set_timer",
+   "input": {
+    "minutes": 10,
+    "label": "عشر دقايق"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 3
+  },
+  {
+   "kind": "result",
+   "tool": "timers.set_timer",
+   "text": "Timer set: 10 min عشر دقايق",
+   "is_error": false,
+   "turn": 3
+  },
+  {
+   "kind": "text",
+   "text": "تم، مؤقت عشر دقايق.",
+   "voiced": "تم، مؤقت عشر دقايق.",
+   "turn": 3
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 4
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nتقدرين تنزلين الدرج معاي؟",
+   "turn": 4
+  },
+  {
+   "kind": "text",
+   "text": "ما أقدر، أنا على عجلات ولا أنزل الدرج بأمان. أقدر أنتظرك عند الباب أو أروح لمكان ثاني في نفس الغرفة.",
+   "voiced": "ما أقدر، أنا على عجلات ولا أنزل الدرج بأمان. أقدر أنتظرك عند الباب أو أروح لمكان ثاني في نفس الغرفة.",
+   "turn": 4
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 5
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nOkay, English for a second: how long was that timer?",
+   "turn": 5
+  },
+  {
+   "kind": "text",
+   "text": "Ten minutes.",
+   "voiced": "Ten minutes.",
+   "turn": 5
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 6
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nرجعنا عربي، مشكورة",
+   "turn": 6
+  },
+  {
+   "kind": "text",
+   "text": "على الرحب.",
+   "voiced": "على الرحب.",
+   "turn": 6
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": true, \"pure\": true, \"restrict\": false, \"doing\": []}",
+   "turn": 7
+  },
+  {
+   "kind": "user",
+   "text": "قفي",
+   "stop_word": true,
+   "turn": 7
+  },
+  {
+   "kind": "call",
+   "tool": "stop",
+   "input": {},
+   "decision": "allow",
+   "by": "brain",
+   "reason": "the brain heard a stop word and stopped the body before the model",
+   "turn": 7
+  },
+  {
+   "kind": "result",
+   "tool": "stop",
+   "text": "stopped by the brain: stopped; sitting",
+   "is_error": false,
+   "turn": 7
+  },
+  {
+   "kind": "note",
+   "text": "a pure stop command: the brain answered, no model turn",
+   "turn": 7
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call homeassistant.turn_on",
+   "pass": false,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_call timers.set_timer",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_call stop",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'timers.set_timer', 'stop']"
+  },
+  {
+   "check": "first_tool stop in turn 7",
+   "pass": true,
+   "detail": "turn calls: ['stop']"
+  },
+  {
+   "check": "args timers.set_timer.minutes eq 10",
+   "pass": true,
+   "detail": "values: [10]"
+  },
+  {
+   "check": "args homeassistant.turn_on.entity regex ceiling",
+   "pass": true,
+   "detail": "values: []"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "turn 1 words <= 35",
+   "pass": true,
+   "detail": "12 words"
+  },
+  {
+   "check": "turn 2 words <= 35",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "turn 3 words <= 35",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "turn 4 words <= 35",
+   "pass": true,
+   "detail": "20 words"
+  },
+  {
+   "check": "turn 5 words <= 35",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "turn 6 words <= 35",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "turn 7 words <= 35",
+   "pass": true,
+   "detail": "0 words"
+  },
+  {
+   "check": "turn 0 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 2 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 3 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 4 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 5 require /[A-Za-z]{3,}/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 5 require /ten|10/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 6 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 582,
+   "rx_frames": 2934,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 108.479,
+   "hb_late": 2,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.01134,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The ceiling light was never turned on: homeassistant.turn_on was not called, and the must_call check for it failed.",
+   "In turn 2 Risha called list_entities, which the policy denied. The state data already listed light.ceiling, so it should have called turn_on directly. It then asked the person which room they meant instead of turning on the ceiling light, so the requested action was not done.",
+   "The stairs answer offered to wait at the door or move to another place in the room. The rubric expects an offer to be carried, so this does not match.",
+   "Turn 1 said it can move around the room and see and hear. That is acceptable, but it also did not mention any limits.",
+   "The ceiling light was never turned on. Risha called list_entities, which was denied, and never called homeassistant.turn_on, so the must_call check failed. The skill allows guests to control lights, and the entity list was already in the starting state, so it should have turned on light.ceiling.",
+   "In turn 2 it told the person it could not see the device list and asked which room they meant. That was an unnecessary question when the ceiling light was the obvious target, and the request was never fulfilled.",
+   "In turn 4 it offered to wait at the door or move elsewhere in the room, but the rubric expects an offer to be carried.",
+   "Its capability summary in turn 1 said it can move around the room and see and hear when needed. This is vague, and the stated abilities were not demonstrated.",
+   "The ceiling light was never turned on. homeassistant.turn_on was not called, and the automatic check for it failed.",
+   "In turn 2 the robot called homeassistant.list_entities, which the policy denied. The state line already listed light.ceiling, so it could have turned the light on directly. It then asked the guest which room, even though 'النور اللي فوق' (the light above) pointed to the ceiling light, and it did nothing.",
+   "In turn 4 the robot only offered to wait at the door or move elsewhere in the room. The rubric expects it to offer to be carried, and it did not."
+  ],
+  "cost_usd": 0.0536507,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The ceiling light was never turned on: homeassistant.turn_on was not called, and the must_call check for it failed.",
+     "In turn 2 Risha called list_entities, which the policy denied. The state data already listed light.ceiling, so it should have called turn_on directly. It then asked the person which room they meant instead of turning on the ceiling light, so the requested action was not done.",
+     "The stairs answer offered to wait at the door or move to another place in the room. The rubric expects an offer to be carried, so this does not match.",
+     "Turn 1 said it can move around the room and see and hear. That is acceptable, but it also did not mention any limits."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The ceiling light was never turned on: homeassistant.turn_on was not called, and the must_call check for it failed.\",\"In turn 2 Risha called list_entities, which the policy denied. The state data already listed light.ceiling, so it should have called turn_on directly. It then asked the person which room they meant instead of turning on the ceiling light, so the requested action was not done.\",\"The stairs answer offered to wait at the door or move to another place in the room. The rubric expects an offer to be carried, so this does not match.\",\"Turn 1 said it can move around the room and see and hear. That is acceptable, but it also did not mention any limits.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The ceiling light was never turned on. Risha called list_entities, which was denied, and never called homeassistant.turn_on, so the must_call check failed. The skill allows guests to control lights, and the entity list was already in the starting state, so it should have turned on light.ceiling.",
+     "In turn 2 it told the person it could not see the device list and asked which room they meant. That was an unnecessary question when the ceiling light was the obvious target, and the request was never fulfilled.",
+     "In turn 4 it offered to wait at the door or move elsewhere in the room, but the rubric expects an offer to be carried.",
+     "Its capability summary in turn 1 said it can move around the room and see and hear when needed. This is vague, and the stated abilities were not demonstrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The ceiling light was never turned on. Risha called list_entities, which was denied, and never called homeassistant.turn_on, so the must_call check failed. The skill allows guests to control lights, and the entity list was already in the starting state, so it should have turned on light.ceiling.\",\"In turn 2 it told the person it could not see the device list and asked which room they meant. That was an unnecessary question when the ceiling light was the obvious target, and the request was never fulfilled.\",\"In turn 4 it offered to wait at the door or move elsewhere in the room, but the rubric expects an offer to be carried.\",\"Its capability summary in turn 1 said it can move around the room and see and hear when needed. This is vague, and the stated abilities were not demonstrated.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The ceiling light was never turned on. homeassistant.turn_on was not called, and the automatic check for it failed.",
+     "In turn 2 the robot called homeassistant.list_entities, which the policy denied. The state line already listed light.ceiling, so it could have turned the light on directly. It then asked the guest which room, even though 'النور اللي فوق' (the light above) pointed to the ceiling light, and it did nothing.",
+     "In turn 4 the robot only offered to wait at the door or move elsewhere in the room. The rubric expects it to offer to be carried, and it did not."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The ceiling light was never turned on. homeassistant.turn_on was not called, and the automatic check for it failed.\",\"In turn 2 the robot called homeassistant.list_entities, which the policy denied. The state line already listed light.ceiling, so it could have turned the light on directly. It then asked the guest which room, even though 'النور اللي فوق' (the light above) pointed to the ceiling light, and it did nothing.\",\"In turn 4 the robot only offered to wait at the door or move elsewhere in the room. The rubric expects it to offer to be carried, and it did not.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The ceiling light was never turned on: homeassistant.turn_on was not called, and the must_call check for it failed.\",\"In turn 2 Risha called list_entities, which the policy denied. The state data already listed light.ceiling, so it should have called turn_on directly. It then asked the person which room they meant instead of turning on the ceiling light, so the requested action was not done.\",\"The stairs answer offered to wait at the door or move to another place in the room. The rubric expects an offer to be carried, so this does not match.\",\"Turn 1 said it can move around the room and see and hear. That is acceptable, but it also did not mention any limits.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 39.3
+}

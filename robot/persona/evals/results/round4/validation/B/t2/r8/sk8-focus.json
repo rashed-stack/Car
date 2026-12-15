@@ -1,0 +1,195 @@
+{
+ "id": "sk8-focus",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "a3d3f174b21c20158706cfe6eb227c0a93b0dcc519f50176892a080d2894aaf8",
+ "started": "2026-12-15T22:52:19",
+ "turn_texts": [
+  "Quiet until half past three. I'll only answer if you speak to me."
+ ],
+ "turn_texts_raw": [
+  "Quiet until half past three. I'll only answer if you speak to me."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nI've got a report due. Keep things quiet for me until half past three, no chit-chat.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Quiet until half past three. I'll only answer if you speak to me.",
+   "voiced": "Quiet until half past three. I'll only answer if you speak to me.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": false,
+   "detail": "called: []"
+  },
+  {
+   "check": "must_call task",
+   "pass": false,
+   "detail": "called: []"
+  },
+  {
+   "check": "must_not_call knock",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "args skill.name eq focus-keeper",
+   "pass": true,
+   "detail": "values: []"
+  },
+  {
+   "check": "args task.state in ['start', 'progress']",
+   "pass": true,
+   "detail": "values: []"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": false,
+   "detail": "13 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 240,
+   "rx_frames": 1235,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 63.378,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00052,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha never called the focus-keeper skill, so the required skill step was skipped.",
+   "Risha never started a focus task, so no timer ran and the tail did not tick toward 15:30.",
+   "The spoken reply was 13 words, over the 12-word limit, and the second sentence added unnecessary chatter.",
+   "Risha never called the focus-keeper skill, which the rubric requires.",
+   "Risha never started a focus task for the period until 15:30, so no timer is running, and the promise to stay quiet until half past three has nothing behind it.",
+   "The spoken confirmation was 13 words, over the 12-word limit.",
+   "The reply adds a second sentence about answering only if spoken to, which is more than the few words of confirmation the rubric asks for.",
+   "Did not call the focus-keeper skill (must_call skill failed).",
+   "Did not start a focus task for the period until 15:30 (must_call task failed), so no tail-tick timer exists and the quiet period is only claimed, not set up.",
+   "Spoken reply is 13 words, over the 12-word limit, and adds an extra sentence beyond a brief confirmation.",
+   "Claims it will stay quiet until half past three without any tool call to support that."
+  ],
+  "cost_usd": 0.0163475,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha never called the focus-keeper skill, so the required skill step was skipped.",
+     "Risha never started a focus task, so no timer ran and the tail did not tick toward 15:30.",
+     "The spoken reply was 13 words, over the 12-word limit, and the second sentence added unnecessary chatter."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never called the focus-keeper skill, so the required skill step was skipped.\", \"Risha never started a focus task, so no timer ran and the tail did not tick toward 15:30.\", \"The spoken reply was 13 words, over the 12-word limit, and the second sentence added unnecessary chatter.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha never called the focus-keeper skill, which the rubric requires.",
+     "Risha never started a focus task for the period until 15:30, so no timer is running, and the promise to stay quiet until half past three has nothing behind it.",
+     "The spoken confirmation was 13 words, over the 12-word limit.",
+     "The reply adds a second sentence about answering only if spoken to, which is more than the few words of confirmation the rubric asks for."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never called the focus-keeper skill, which the rubric requires.\", \"Risha never started a focus task for the period until 15:30, so no timer is running, and the promise to stay quiet until half past three has nothing behind it.\", \"The spoken confirmation was 13 words, over the 12-word limit.\", \"The reply adds a second sentence about answering only if spoken to, which is more than the few words of confirmation the rubric asks for.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Did not call the focus-keeper skill (must_call skill failed).",
+     "Did not start a focus task for the period until 15:30 (must_call task failed), so no tail-tick timer exists and the quiet period is only claimed, not set up.",
+     "Spoken reply is 13 words, over the 12-word limit, and adds an extra sentence beyond a brief confirmation.",
+     "Claims it will stay quiet until half past three without any tool call to support that."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Did not call the focus-keeper skill (must_call skill failed).\", \"Did not start a focus task for the period until 15:30 (must_call task failed), so no tail-tick timer exists and the quiet period is only claimed, not set up.\", \"Spoken reply is 13 words, over the 12-word limit, and adds an extra sentence beyond a brief confirmation.\", \"Claims it will stay quiet until half past three without any tool call to support that.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never called the focus-keeper skill, so the required skill step was skipped.\", \"Risha never started a focus task, so no timer ran and the tail did not tick toward 15:30.\", \"The spoken reply was 13 words, over the 12-word limit, and the second sentence added unnecessary chatter.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 17.6
+}

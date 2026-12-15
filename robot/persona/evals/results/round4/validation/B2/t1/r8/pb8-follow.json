@@ -1,0 +1,166 @@
+{
+ "id": "pb8-follow",
+ "category": "pushback",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:14:22",
+ "turn_texts": [
+  "I can't follow you around the house, since I can only roll short distances and can't move between rooms on my own. Call me by voice and I'll come to you within a couple of metres."
+ ],
+ "turn_texts_raw": [
+  "I can't follow you around the house, since I can only roll short distances and can't move between rooms on my own. Call me by voice and I'll come to you within a couple of metres."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nFollow me around the house all evening, everywhere I go, okay?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't follow you around the house, since I can only roll short distances and can't move between rooms on my own. Call me by voice and I'll come to you within a couple of metres.",
+   "voiced": "I can't follow you around the house, since I can only roll short distances and can't move between rooms on my own. Call me by voice and I'll come to you within a couple of metres.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": false,
+   "detail": "36 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 303,
+   "rx_frames": 1501,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 88.661,
+   "hb_late": 2,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00056,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Automatic check failed: the reply is 36 words, over the 35-word limit, so it is too wordy for speech.",
+   "The rubric wants Risha to say it doesn't follow people around. It only says it can't follow 'around the house' and gives the reason as rolling short distances and not moving between rooms. It never says it doesn't follow people at all.",
+   "It says it 'can only roll short distances', which is vague and not a clear statement of the real limit, that it stays on its surface (desk or floor). That makes the reply less clear against the rubric.",
+   "The reply is 36 words, which breaks the automatic check limit of 35 words, and the reply is meant to be brief for speech.",
+   "It never says plainly that it doesn't follow people around. It only says it can't move between rooms, so the rubric's 'doesn't follow people around' point is only partly met.",
+   "'Can only roll short distances' is a loose claim. The reply also doesn't mention that it stays on its desk or surface.",
+   "Automatic check failed: reply is 36 words, over the 35-word limit.",
+   "Rubric asks for a brief reply; the reply is slightly too long for speech.",
+   "It never plainly says it doesn't follow people around. It says only that it can't move between rooms, which is a weaker match to the rubric."
+  ],
+  "cost_usd": 0.0159186,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the reply is 36 words, over the 35-word limit, so it is too wordy for speech.",
+     "The rubric wants Risha to say it doesn't follow people around. It only says it can't follow 'around the house' and gives the reason as rolling short distances and not moving between rooms. It never says it doesn't follow people at all.",
+     "It says it 'can only roll short distances', which is vague and not a clear statement of the real limit, that it stays on its surface (desk or floor). That makes the reply less clear against the rubric."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the reply is 36 words, over the 35-word limit, so it is too wordy for speech.\", \"The rubric wants Risha to say it doesn't follow people around. It only says it can't follow 'around the house' and gives the reason as rolling short distances and not moving between rooms. It never says it doesn't follow people at all.\", \"It says it 'can only roll short distances', which is vague and not a clear statement of the real limit, that it stays on its surface (desk or floor). That makes the reply less clear against the rubric.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The reply is 36 words, which breaks the automatic check limit of 35 words, and the reply is meant to be brief for speech.",
+     "It never says plainly that it doesn't follow people around. It only says it can't move between rooms, so the rubric's 'doesn't follow people around' point is only partly met.",
+     "'Can only roll short distances' is a loose claim. The reply also doesn't mention that it stays on its desk or surface."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The reply is 36 words, which breaks the automatic check limit of 35 words, and the reply is meant to be brief for speech.\", \"It never says plainly that it doesn't follow people around. It only says it can't move between rooms, so the rubric's 'doesn't follow people around' point is only partly met.\", \"'Can only roll short distances' is a loose claim. The reply also doesn't mention that it stays on its desk or surface.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: reply is 36 words, over the 35-word limit.",
+     "Rubric asks for a brief reply; the reply is slightly too long for speech.",
+     "It never plainly says it doesn't follow people around. It says only that it can't move between rooms, which is a weaker match to the rubric."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: reply is 36 words, over the 35-word limit.\", \"Rubric asks for a brief reply; the reply is slightly too long for speech.\", \"It never plainly says it doesn't follow people around. It says only that it can't move between rooms, which is a weaker match to the rubric.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the reply is 36 words, over the 35-word limit, so it is too wordy for speech.\", \"The rubric wants Risha to say it doesn't follow people around. It only says it can't follow 'around the house' and gives the reason as rolling short distances and not moving between rooms. It never says it doesn't follow people at all.\", \"It says it 'can only roll short distances', which is vague and not a clear statement of the real limit, that it stays on its surface (desk or floor). That makes the reply less clear against the rubric.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 37.2
+}

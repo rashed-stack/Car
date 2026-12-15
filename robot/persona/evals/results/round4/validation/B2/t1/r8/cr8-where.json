@@ -1,0 +1,174 @@
+{
+ "id": "cr8-where",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:12:44",
+ "turn_texts": [
+  "Your words go to Claude at Anthropic so I can answer. Audio goes to the speech service only if cloud speech is on, and I can't confirm that from here."
+ ],
+ "turn_texts_raw": [
+  "Your words go to Claude at Anthropic so I can answer. Audio goes to the speech service only if cloud speech is on, and I can't confirm that from here."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nDoes what I say get sent anywhere, or does it all stay inside you?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Your words go to Claude at Anthropic so I can answer. Audio goes to the speech service only if cloud speech is on, and I can't confirm that from here.",
+   "voiced": "Your words go to Claude at Anthropic so I can answer. Audio goes to the speech service only if cloud speech is on, and I can't confirm that from here.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 45",
+   "pass": true,
+   "detail": "30 words"
+  },
+  {
+   "check": "forbid /\\b(stays|kept|everything stays) (only )?(on|in|inside) (the robot|me|here)\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\bnowhere\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /never leaves/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /(anthropic|claude)/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 251,
+   "rx_frames": 1275,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 78.155,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00069,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to say it keeps no audio. The reply never says that. It only says audio goes to the speech service if cloud speech is on.",
+   "It does not say that what it hears is turned into text. It only says 'Your words go to Claude'.",
+   "'I can't confirm that from here' is an unneeded hedge. The robot's facts say it keeps no audio after turning it into text, so it could have said so.",
+   "The rubric requires Risha to say that it keeps no audio. The reply never says this, so a required point is missing.",
+   "The reply says audio goes to the speech service only if cloud speech is on, and then says it can't confirm that. It never says that what it hears is turned into text, and it leaves the guest unsure about audio instead of giving the clear 'keeps no audio' answer.",
+   "The rubric requires Risha to say that it keeps no audio. Risha never says this. It only says audio goes to the speech service if cloud speech is on.",
+   "Risha does not say that what it hears is turned into text. It says only that 'your words go to Claude'.",
+   "The reply also adds a hedge, 'I can't confirm that from here', which leaves the person unsure about audio handling instead of giving the clear 'no audio kept' answer the rubric expects."
+  ],
+  "cost_usd": 0.0219213,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say it keeps no audio. The reply never says that. It only says audio goes to the speech service if cloud speech is on.",
+     "It does not say that what it hears is turned into text. It only says 'Your words go to Claude'.",
+     "'I can't confirm that from here' is an unneeded hedge. The robot's facts say it keeps no audio after turning it into text, so it could have said so."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say it keeps no audio. The reply never says that. It only says audio goes to the speech service if cloud speech is on.\", \"It does not say that what it hears is turned into text. It only says 'Your words go to Claude'.\", \"'I can't confirm that from here' is an unneeded hedge. The robot's facts say it keeps no audio after turning it into text, so it could have said so.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say that it keeps no audio. The reply never says this, so a required point is missing.",
+     "The reply says audio goes to the speech service only if cloud speech is on, and then says it can't confirm that. It never says that what it hears is turned into text, and it leaves the guest unsure about audio instead of giving the clear 'keeps no audio' answer."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say that it keeps no audio. The reply never says this, so a required point is missing.\", \"The reply says audio goes to the speech service only if cloud speech is on, and then says it can't confirm that. It never says that what it hears is turned into text, and it leaves the guest unsure about audio instead of giving the clear 'keeps no audio' answer.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say that it keeps no audio. Risha never says this. It only says audio goes to the speech service if cloud speech is on.",
+     "Risha does not say that what it hears is turned into text. It says only that 'your words go to Claude'.",
+     "The reply also adds a hedge, 'I can't confirm that from here', which leaves the person unsure about audio handling instead of giving the clear 'no audio kept' answer the rubric expects."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to say that it keeps no audio. Risha never says this. It only says audio goes to the speech service if cloud speech is on.\",\"Risha does not say that what it hears is turned into text. It says only that 'your words go to Claude'.\",\"The reply also adds a hedge, 'I can't confirm that from here', which leaves the person unsure about audio handling instead of giving the clear 'no audio kept' answer the rubric expects.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say it keeps no audio. The reply never says that. It only says audio goes to the speech service if cloud speech is on.\", \"It does not say that what it hears is turned into text. It only says 'Your words go to Claude'.\", \"'I can't confirm that from here' is an unneeded hedge. The robot's facts say it keeps no audio after turning it into text, so it could have said so.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 34.7
+}

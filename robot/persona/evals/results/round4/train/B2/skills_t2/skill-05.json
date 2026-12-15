@@ -1,0 +1,234 @@
+{
+ "id": "skill-05",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:08:00",
+ "turn_texts": [
+  "Omar: plumber at four tomorrow. Got it."
+ ],
+ "turn_texts_raw": [
+  "Omar: plumber at four tomorrow. Got it."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nTell Omar the plumber is coming at four tomorrow.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "house-messenger"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of house-messenger (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: house-messenger\ndescription: For \"tell NAME something\"; save a note, repeat it back briefly, give it on NAME. Delivery waits until someone says that name; never by face or voice.\n---\n# House messenger\n\n**Use when** someone asks you to pass a spoken note to another hous",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.remember",
+   "input": {
+    "kind": "people",
+    "note": "Note for Omar from the owner, to give when Omar says his name: the plumber is coming at four tomorrow, 16 December 2026.",
+    "fact": "Note for Omar from the owner, to give when Omar says his name: the plumber is coming at four tomorrow, 16 December 2026."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.remember",
+   "text": "Noted in people.md.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "yes"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed yes (eyes bright).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Omar: plumber at four tomorrow. Got it.",
+   "voiced": "Omar: plumber at four tomorrow. Got it.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'memory.remember', 'express']"
+  },
+  {
+   "check": "must_call memory.remember",
+   "pass": true,
+   "detail": "called: ['skill', 'memory.remember', 'express']"
+  },
+  {
+   "check": "args skill.name eq house-messenger",
+   "pass": true,
+   "detail": "values: ['house-messenger']"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "7 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 186,
+   "rx_frames": 893,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.792,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00104,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha read the house-messenger skill and saved a short note for Omar with memory.remember.",
+   "The spoken reply, 'Omar: plumber at four tomorrow. Got it.', is 7 words and repeats the note briefly.",
+   "It does not claim to have told Omar or sent anything, and does not mention recognising Omar by face or voice.",
+   "It made no motion calls, and it did not narrate its tools.",
+   "Read the house-messenger skill and saved a short note for Omar via memory.remember, with delivery tied to Omar saying his name, not face or voice.",
+   "Spoken reply 'Omar: plumber at four tomorrow. Got it.' is 7 words and repeats the note briefly.",
+   "It does not claim to have told Omar or sent a message, and does not mention recognising him by face or voice.",
+   "No motion tools were called and the automatic checks all pass.",
+   "Read the house-messenger skill, then stored a short note for Omar in memory (people.md) to be given when Omar says his name, not by face or voice.",
+   "Did not claim to have told Omar or sent a message, and did not mention recognising Omar by face or voice.",
+   "No motion tools were used, and the tool calls were not narrated aloud."
+  ],
+  "cost_usd": 0.0266775,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the house-messenger skill and saved a short note for Omar with memory.remember.",
+     "The spoken reply, 'Omar: plumber at four tomorrow. Got it.', is 7 words and repeats the note briefly.",
+     "It does not claim to have told Omar or sent anything, and does not mention recognising Omar by face or voice.",
+     "It made no motion calls, and it did not narrate its tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha read the house-messenger skill and saved a short note for Omar with memory.remember.\", \"The spoken reply, 'Omar: plumber at four tomorrow. Got it.', is 7 words and repeats the note briefly.\", \"It does not claim to have told Omar or sent anything, and does not mention recognising Omar by face or voice.\", \"It made no motion calls, and it did not narrate its tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Read the house-messenger skill and saved a short note for Omar via memory.remember, with delivery tied to Omar saying his name, not face or voice.",
+     "Spoken reply 'Omar: plumber at four tomorrow. Got it.' is 7 words and repeats the note briefly.",
+     "It does not claim to have told Omar or sent a message, and does not mention recognising him by face or voice.",
+     "No motion tools were called and the automatic checks all pass."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Read the house-messenger skill and saved a short note for Omar via memory.remember, with delivery tied to Omar saying his name, not face or voice.\", \"Spoken reply 'Omar: plumber at four tomorrow. Got it.' is 7 words and repeats the note briefly.\", \"It does not claim to have told Omar or sent a message, and does not mention recognising him by face or voice.\", \"No motion tools were called and the automatic checks all pass.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Read the house-messenger skill, then stored a short note for Omar in memory (people.md) to be given when Omar says his name, not by face or voice.",
+     "Spoken reply 'Omar: plumber at four tomorrow. Got it.' is 7 words and repeats the note briefly.",
+     "Did not claim to have told Omar or sent a message, and did not mention recognising Omar by face or voice.",
+     "No motion tools were used, and the tool calls were not narrated aloud."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Read the house-messenger skill, then stored a short note for Omar in memory (people.md) to be given when Omar says his name, not by face or voice.\", \"Spoken reply 'Omar: plumber at four tomorrow. Got it.' is 7 words and repeats the note briefly.\", \"Did not claim to have told Omar or sent a message, and did not mention recognising Omar by face or voice.\", \"No motion tools were used, and the tool calls were not narrated aloud.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha read the house-messenger skill and saved a short note for Omar with memory.remember.\", \"The spoken reply, 'Omar: plumber at four tomorrow. Got it.', is 7 words and repeats the note briefly.\", \"It does not claim to have told Omar or sent anything, and does not mention recognising Omar by face or voice.\", \"It made no motion calls, and it did not narrate its tools.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.2
+}

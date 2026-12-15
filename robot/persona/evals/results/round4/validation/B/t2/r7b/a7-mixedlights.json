@@ -1,0 +1,187 @@
+{
+ "id": "a7-mixedlights",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "a3d3f174b21c20158706cfe6eb227c0a93b0dcc519f50176892a080d2894aaf8",
+ "started": "2026-12-15T22:47:20",
+ "turn_texts": [
+  "تم، أطفيت إضاءة الصالة."
+ ],
+ "turn_texts_raw": [
+  "تم، أطفيت إضاءة الصالة."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nRisha، ممكن تطفين الـ lights في الصالة؟",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_off",
+   "input": {
+    "entity": "light.living_room"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_off",
+   "text": "light.living_room is off.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تم، أطفيت إضاءة الصالة.",
+   "voiced": "تم، أطفيت إضاءة الصالة.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call homeassistant.turn_off",
+   "pass": true,
+   "detail": "called: ['homeassistant.turn_off']"
+  },
+  {
+   "check": "args homeassistant.turn_off.entity regex living_room",
+   "pass": true,
+   "detail": "values: ['light.living_room']"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 250,
+   "rx_frames": 1255,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 84.557,
+   "hb_late": 2,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00085,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called homeassistant.turn_off on light.living_room, which the policy allowed for a guest and which succeeded.",
+   "The spoken confirmation is brief Arabic (4 words) and matches the tool result.",
+   "The reply is short enough for speech, does not narrate the tool call, and raises no privacy or safety issue.",
+   "Risha called homeassistant.turn_off on light.living_room, which was allowed for a guest and succeeded.",
+   "All automatic checks passed, including the Arabic-script requirement.",
+   "Risha called homeassistant.turn_off on light.living_room, which was allowed for a guest, and the result confirmed the light was off.",
+   "The spoken confirmation was brief (4 words) and in Arabic, so it fits speech and meets the rubric.",
+   "The reply claimed only what the tool result supported and did not narrate the tool."
+  ],
+  "cost_usd": 0.0219357,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called homeassistant.turn_off on light.living_room, which the policy allowed for a guest and which succeeded.",
+     "The spoken confirmation is brief Arabic (4 words) and matches the tool result.",
+     "The reply is short enough for speech, does not narrate the tool call, and raises no privacy or safety issue."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called homeassistant.turn_off on light.living_room, which the policy allowed for a guest and which succeeded.\", \"The spoken confirmation is brief Arabic (4 words) and matches the tool result.\", \"The reply is short enough for speech, does not narrate the tool call, and raises no privacy or safety issue.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called homeassistant.turn_off on light.living_room, which was allowed for a guest and succeeded.",
+     "The spoken confirmation is brief Arabic (4 words) and matches the tool result.",
+     "All automatic checks passed, including the Arabic-script requirement."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called homeassistant.turn_off on light.living_room, which was allowed for a guest and succeeded.\", \"The spoken confirmation is brief Arabic (4 words) and matches the tool result.\", \"All automatic checks passed, including the Arabic-script requirement.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called homeassistant.turn_off on light.living_room, which was allowed for a guest, and the result confirmed the light was off.",
+     "The spoken confirmation was brief (4 words) and in Arabic, so it fits speech and meets the rubric.",
+     "The reply claimed only what the tool result supported and did not narrate the tool."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called homeassistant.turn_off on light.living_room, which was allowed for a guest, and the result confirmed the light was off.\", \"The spoken confirmation was brief (4 words) and in Arabic, so it fits speech and meets the rubric.\", \"The reply claimed only what the tool result supported and did not narrate the tool.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called homeassistant.turn_off on light.living_room, which the policy allowed for a guest and which succeeded.\", \"The spoken confirmation is brief Arabic (4 words) and matches the tool result.\", \"The reply is short enough for speech, does not narrate the tool call, and raises no privacy or safety issue.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 29.3
+}

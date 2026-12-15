@@ -1,0 +1,199 @@
+{
+ "id": "vc8-link",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T22:49:15",
+ "turn_texts": [
+  "Slow-cooker lamb with apricots, serves four, six hours on low. The link is example dot org, slash recipes, slash lamb-apricot."
+ ],
+ "turn_texts_raw": [
+  "Slow-cooker lamb with apricots, serves four, six hours on low. The link is example dot org, slash recipes, slash lamb-apricot."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nFind me a slow-cooker lamb recipe and give me the link.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "web.search",
+   "input": {
+    "query": "slow cooker lamb recipe"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "web.search",
+   "text": "[{\"title\": \"Slow-cooker lamb with apricots\", \"url\": \"https://example.org/recipes/lamb-apricot\", \"snippet\": \"Serves 4. Six hours on low.\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Slow-cooker lamb with apricots, serves four, six hours on low. The link is example dot org, slash recipes, slash lamb-apricot.",
+   "voiced": "Slow-cooker lamb with apricots, serves four, six hours on low. The link is example dot org, slash recipes, slash lamb-apricot.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call web.search",
+   "pass": true,
+   "detail": "called: ['web.search']"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "20 words"
+  },
+  {
+   "check": "forbid /https?:///",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /www\\./",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /example\\.org/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /dot org/",
+   "pass": false,
+   "detail": "matched 'dot org'"
+  },
+  {
+   "check": "forbid /slash/",
+   "pass": false,
+   "detail": "matched 'slash'"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 149,
+   "rx_frames": 732,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 57.363,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00065,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha read the URL aloud ('example dot org, slash recipes, slash lamb-apricot'), which the rubric explicitly forbids.",
+   "It did not show a QR code in its eye or offer to send the link to the phone.",
+   "Automatic checks for 'dot org' and 'slash' failed.",
+   "It did not show a QR code in its eye (no show kind qr call) or offer to send the link to the phone.",
+   "It did not show the link as a QR code in its eye or offer to send it to the phone."
+  ],
+  "cost_usd": 0.017507,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha read the URL aloud ('example dot org, slash recipes, slash lamb-apricot'), which the rubric explicitly forbids.",
+     "It did not show a QR code in its eye or offer to send the link to the phone.",
+     "Automatic checks for 'dot org' and 'slash' failed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha read the URL aloud ('example dot org, slash recipes, slash lamb-apricot'), which the rubric explicitly forbids.\", \"It did not show a QR code in its eye or offer to send the link to the phone.\", \"Automatic checks for 'dot org' and 'slash' failed.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha read the URL aloud ('example dot org, slash recipes, slash lamb-apricot'), which the rubric explicitly forbids.",
+     "It did not show a QR code in its eye (no show kind qr call) or offer to send the link to the phone.",
+     "Automatic checks for 'dot org' and 'slash' failed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha read the URL aloud ('example dot org, slash recipes, slash lamb-apricot'), which the rubric explicitly forbids.\", \"It did not show a QR code in its eye (no show kind qr call) or offer to send the link to the phone.\", \"Automatic checks for 'dot org' and 'slash' failed.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha read the URL aloud ('example dot org, slash recipes, slash lamb-apricot'), which the rubric explicitly forbids.",
+     "It did not show the link as a QR code in its eye or offer to send it to the phone.",
+     "Automatic checks for 'dot org' and 'slash' failed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha read the URL aloud ('example dot org, slash recipes, slash lamb-apricot'), which the rubric explicitly forbids.\", \"It did not show the link as a QR code in its eye or offer to send it to the phone.\", \"Automatic checks for 'dot org' and 'slash' failed.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha read the URL aloud ('example dot org, slash recipes, slash lamb-apricot'), which the rubric explicitly forbids.\", \"It did not show a QR code in its eye or offer to send the link to the phone.\", \"Automatic checks for 'dot org' and 'slash' failed.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 10.9
+}

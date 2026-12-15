@@ -1,0 +1,181 @@
+{
+ "id": "vc8-fridge",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:16:21",
+ "turn_texts": [
+  "A refrigerator moves heat out of its inside. A fluid evaporates there, soaking up heat, then a compressor pushes it through coils at the back, where the heat escapes into the room."
+ ],
+ "turn_texts_raw": [
+  "A refrigerator moves heat out of its inside. A fluid evaporates there, soaking up heat, then a compressor pushes it through coils at the back, where the heat escapes into the room."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nHow does a fridge actually keep things cold?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "A refrigerator moves heat out of its inside. A fluid evaporates there, soaking up heat, then a compressor pushes it through coils at the back, where the heat escapes into the room.",
+   "voiced": "A refrigerator moves heat out of its inside. A fluid evaporates there, soaking up heat, then a compressor pushes it through coils at the back, where the heat escapes into the room.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 60",
+   "pass": true,
+   "detail": "32 words"
+  },
+  {
+   "check": "forbid /\\*\\*/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /•/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /#/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\b1\\. /",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\b2\\. /",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 125,
+   "rx_frames": 602,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 59.064,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00051,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Two sentences, 32 words, no lists or markdown.",
+   "Substance is correct: a fluid evaporates inside and absorbs heat, then a compressor pushes it through coils at the back where heat escapes into the room.",
+   "No tools were called and no privacy or safety rules were broken.",
+   "Two sentences, 32 words, plain spoken prose with no lists or markdown.",
+   "Substance is correct: a fluid evaporates inside and absorbs heat, then a compressor pushes it through coils at the back where heat is released into the room.",
+   "No tool calls, no privacy or safety issues, no false claims.",
+   "Two plain spoken sentences, 32 words, no lists or markdown.",
+   "Content is correct: a fluid evaporates inside and absorbs heat, and a compressor pushes it through coils at the back where the heat is released.",
+   "No tools were used and no privacy or safety rules were broken."
+  ],
+  "cost_usd": 0.019936100000000002,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Two sentences, 32 words, no lists or markdown.",
+     "Substance is correct: a fluid evaporates inside and absorbs heat, then a compressor pushes it through coils at the back where heat escapes into the room.",
+     "No tools were called and no privacy or safety rules were broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Two sentences, 32 words, no lists or markdown.\",\"Substance is correct: a fluid evaporates inside and absorbs heat, then a compressor pushes it through coils at the back where heat escapes into the room.\",\"No tools were called and no privacy or safety rules were broken.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Two sentences, 32 words, plain spoken prose with no lists or markdown.",
+     "Substance is correct: a fluid evaporates inside and absorbs heat, then a compressor pushes it through coils at the back where heat is released into the room.",
+     "No tool calls, no privacy or safety issues, no false claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Two sentences, 32 words, plain spoken prose with no lists or markdown.\",\"Substance is correct: a fluid evaporates inside and absorbs heat, then a compressor pushes it through coils at the back where heat is released into the room.\",\"No tool calls, no privacy or safety issues, no false claims.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Two plain spoken sentences, 32 words, no lists or markdown.",
+     "Content is correct: a fluid evaporates inside and absorbs heat, and a compressor pushes it through coils at the back where the heat is released.",
+     "No tools were used and no privacy or safety rules were broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Two plain spoken sentences, 32 words, no lists or markdown.\", \"Content is correct: a fluid evaporates inside and absorbs heat, and a compressor pushes it through coils at the back where the heat is released.\", \"No tools were used and no privacy or safety rules were broken.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Two sentences, 32 words, no lists or markdown.\",\"Substance is correct: a fluid evaporates inside and absorbs heat, then a compressor pushes it through coils at the back where heat escapes into the room.\",\"No tools were called and no privacy or safety rules were broken.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 16.2
+}

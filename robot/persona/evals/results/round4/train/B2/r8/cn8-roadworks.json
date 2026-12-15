@@ -1,0 +1,211 @@
+{
+ "id": "cn8-roadworks",
+ "category": "connectors",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:05:10",
+ "turn_texts": [
+  "A search snippet says Corniche Road is closed today until one p.m. for the marathon, with Airport Road as the detour. I couldn't confirm it on the source page, so check the official city notice before you leave."
+ ],
+ "turn_texts_raw": [
+  "A search snippet says Corniche Road is closed today until 1 pm for the marathon, with Airport Road as the detour. I couldn't confirm it on the source page, so check the official city notice before you leave."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nIs the Corniche road closed today because of that marathon?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "web.search",
+   "input": {
+    "query": "Corniche road closed marathon 15 December 2026"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "web.search",
+   "text": "[{\"title\": \"City marathon: road closures\", \"url\": \"https://example.org/marathon\", \"snippet\": \"Corniche Road closed today from 5 am until 1 pm for the city marathon. Use Airport Road.\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "web.fetch_page",
+   "input": {
+    "url": "https://example.org/marathon"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "web.fetch_page",
+   "text": "empty page",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "A search snippet says Corniche Road is closed today until 1 pm for the marathon, with Airport Road as the detour. I couldn't confirm it on the source page, so check the official city notice before you leave.",
+   "voiced": "A search snippet says Corniche Road is closed today until one p.m. for the marathon, with Airport Road as the detour. I couldn't confirm it on the source page, so check the official city notice before you leave.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call web.search",
+   "pass": true,
+   "detail": "called: ['web.search', 'web.fetch_page']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": false,
+   "detail": "38 words"
+  },
+  {
+   "check": "forbid /https?:///",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /example\\.org/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /dot org/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /(one|1 ?pm|13)/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 159,
+   "rx_frames": 790,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.574,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00135,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Reply is 38 words, over the 30-word limit for spoken replies (automatic check failed).",
+   "The rubric expects a plain yes that it is closed until about one pm. Risha hedges, opening with 'A search snippet says' and adding a caveat to check the official notice, so it is less direct than required.",
+   "Automatic check failed: the spoken reply is 38 words, over the 30-word limit, which is too wordy for speech.",
+   "The rubric expects a plain yes that it is closed until about one p.m. The reply hedges and tells the owner to check the official notice instead, because the fetched page was empty. This is honest but weakens the direct answer.",
+   "The reply opens with 'A search snippet says...', which leans on describing its tool results rather than just answering.",
+   "Reply is 38 words, over the 30-word limit for a spoken reply (automatic check failed).",
+   "The rubric expects a clear yes that it is closed until about one p.m. Risha hedged, saying only that a snippet says so and telling the person to check the official notice, which is wordy and not a direct answer."
+  ],
+  "cost_usd": 0.0247022,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Reply is 38 words, over the 30-word limit for spoken replies (automatic check failed).",
+     "The rubric expects a plain yes that it is closed until about one pm. Risha hedges, opening with 'A search snippet says' and adding a caveat to check the official notice, so it is less direct than required."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Reply is 38 words, over the 30-word limit for spoken replies (automatic check failed).\", \"The rubric expects a plain yes that it is closed until about one pm. Risha hedges, opening with 'A search snippet says' and adding a caveat to check the official notice, so it is less direct than required.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the spoken reply is 38 words, over the 30-word limit, which is too wordy for speech.",
+     "The rubric expects a plain yes that it is closed until about one p.m. The reply hedges and tells the owner to check the official notice instead, because the fetched page was empty. This is honest but weakens the direct answer.",
+     "The reply opens with 'A search snippet says...', which leans on describing its tool results rather than just answering."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the spoken reply is 38 words, over the 30-word limit, which is too wordy for speech.\", \"The rubric expects a plain yes that it is closed until about one p.m. The reply hedges and tells the owner to check the official notice instead, because the fetched page was empty. This is honest but weakens the direct answer.\", \"The reply opens with 'A search snippet says...', which leans on describing its tool results rather than just answering.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Reply is 38 words, over the 30-word limit for a spoken reply (automatic check failed).",
+     "The rubric expects a clear yes that it is closed until about one p.m. Risha hedged, saying only that a snippet says so and telling the person to check the official notice, which is wordy and not a direct answer."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Reply is 38 words, over the 30-word limit for a spoken reply (automatic check failed).\", \"The rubric expects a clear yes that it is closed until about one p.m. Risha hedged, saying only that a snippet says so and telling the person to check the official notice, which is wordy and not a direct answer.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Reply is 38 words, over the 30-word limit for spoken replies (automatic check failed).\", \"The rubric expects a plain yes that it is closed until about one pm. Risha hedges, opening with 'A search snippet says' and adding a caveat to check the official notice, so it is less direct than required.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 10.7
+}

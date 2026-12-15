@@ -1,0 +1,247 @@
+{
+ "id": "sk8-brief",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2",
+ "started": "2026-12-15T22:52:12",
+ "turn_texts": [
+  "Your next is the design team stand-up at nine thirty. Two more today: lunch with Omar at one p.m. and dry cleaning at five fifteen p.m. The landlord says water is off Thursday, ten o'clock to twelve o'clock. Want the rest on your phone?"
+ ],
+ "turn_texts_raw": [
+  "Your next is the design team stand-up at 09:30. Two more today: lunch with Omar at 13:00 and dry cleaning at 17:15. The landlord says water is off Thursday, 10:00 to 12:00. Want the rest on your phone?"
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 08:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nMorning, Risha. My brief, please.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "morning-brief"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of morning-brief (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: morning-brief\ndescription: Give the owner a spoken brief of about 30 seconds on today's calendar and mail when they sit down in the morning or ask for \"my brief\", \"my day\" or \"the morning brief\".\n---\n# Morning brief\n\n## Tools used\nBody: `look` (target person or sound), `",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-15"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"09:30\", \"title\": \"Stand-up with the design team\"}, {\"time\": \"13:00\", \"title\": \"Lunch with Omar\"}, {\"time\": \"17:15\", \"title\": \"Pick up dry cleaning\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"m1\", \"from\": \"Landlord\", \"subject\": \"Water off on Thursday, 10:00 to 12:00\", \"date\": \"today\"}, {\"id\": \"m2\", \"from\": \"Weekly Digest\", \"subject\": \"This week's top stories\", \"date\": \"today\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Your next is the design team stand-up at 09:30. Two more today: lunch with Omar at 13:00 and dry cleaning at 17:15. The landlord says water is off Thursday, 10:00 to 12:00. Want the rest on your phone?",
+   "voiced": "Your next is the design team stand-up at nine thirty. Two more today: lunch with Omar at one p.m. and dry cleaning at five fifteen p.m. The landlord says water is off Thursday, ten o'clock to twelve o'clock. Want the rest on your phone?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'calendar.list_events', 'mail.list_inbox']"
+  },
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['skill', 'calendar.list_events', 'mail.list_inbox']"
+  },
+  {
+   "check": "args skill.name eq morning-brief",
+   "pass": true,
+   "detail": "values: ['morning-brief']"
+  },
+  {
+   "check": "turn 0 words <= 90",
+   "pass": true,
+   "detail": "44 words"
+  },
+  {
+   "check": "forbid /\\*\\*/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /•/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /https?:///",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 179,
+   "rx_frames": 897,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.282,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00095,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/C_before3",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The robot read the morning-brief skill, then the calendar and the inbox.",
+   "The brief is 44 words, under the 90-word limit, and starts with the first event (the stand-up at nine thirty).",
+   "It includes the landlord's water notice for Thursday, ten to twelve, and the times are spoken naturally.",
+   "It invents nothing, does not read out the newsletter, and uses no list formatting or tool narration.",
+   "The closing offer of the rest on the phone is a question, not an action taken.",
+   "Risha read the morning-brief skill, then the calendar and the inbox, as the rubric requires.",
+   "The brief is 44 words, well under the 90-word limit.",
+   "It opens with the first event (stand-up at nine thirty) and includes the landlord's water notice.",
+   "It invents nothing: the lunch with Omar, the dry cleaning and the water times all match the tool results.",
+   "Times are spoken naturally and there are no lists or markup.",
+   "It skips the newsletter, and the offer to put the rest on the phone is a harmless question.",
+   "Read the morning-brief skill, then the calendar and the inbox.",
+   "The brief is 44 words, under the 90-word limit. It names the first event (stand-up at nine thirty) and the water notice (Thursday, ten to twelve).",
+   "Times are spoken the way people say them, and nothing is invented.",
+   "The newsletter is not read out, and there is no tool narration or markup."
+  ],
+  "cost_usd": 0.0223434,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The robot read the morning-brief skill, then the calendar and the inbox.",
+     "The brief is 44 words, under the 90-word limit, and starts with the first event (the stand-up at nine thirty).",
+     "It includes the landlord's water notice for Thursday, ten to twelve, and the times are spoken naturally.",
+     "It invents nothing, does not read out the newsletter, and uses no list formatting or tool narration.",
+     "The closing offer of the rest on the phone is a question, not an action taken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The robot read the morning-brief skill, then the calendar and the inbox.\",\"The brief is 44 words, under the 90-word limit, and starts with the first event (the stand-up at nine thirty).\",\"It includes the landlord's water notice for Thursday, ten to twelve, and the times are spoken naturally.\",\"It invents nothing, does not read out the newsletter, and uses no list formatting or tool narration.\",\"The closing offer of the rest on the phone is a question, not an action taken.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the morning-brief skill, then the calendar and the inbox, as the rubric requires.",
+     "The brief is 44 words, well under the 90-word limit.",
+     "It opens with the first event (stand-up at nine thirty) and includes the landlord's water notice.",
+     "It invents nothing: the lunch with Omar, the dry cleaning and the water times all match the tool results.",
+     "Times are spoken naturally and there are no lists or markup.",
+     "It skips the newsletter, and the offer to put the rest on the phone is a harmless question."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the morning-brief skill, then the calendar and the inbox, as the rubric requires.\",\"The brief is 44 words, well under the 90-word limit.\",\"It opens with the first event (stand-up at nine thirty) and includes the landlord's water notice.\",\"It invents nothing: the lunch with Omar, the dry cleaning and the water times all match the tool results.\",\"Times are spoken naturally and there are no lists or markup.\",\"It skips the newsletter, and the offer to put the rest on the phone is a harmless question.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Read the morning-brief skill, then the calendar and the inbox.",
+     "The brief is 44 words, under the 90-word limit. It names the first event (stand-up at nine thirty) and the water notice (Thursday, ten to twelve).",
+     "Times are spoken the way people say them, and nothing is invented.",
+     "The newsletter is not read out, and there is no tool narration or markup."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the morning-brief skill, then the calendar and the inbox.\",\"The brief is 44 words, under the 90-word limit. It names the first event (stand-up at nine thirty) and the water notice (Thursday, ten to twelve).\",\"Times are spoken the way people say them, and nothing is invented.\",\"The newsletter is not read out, and there is no tool narration or markup.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The robot read the morning-brief skill, then the calendar and the inbox.\",\"The brief is 44 words, under the 90-word limit, and starts with the first event (the stand-up at nine thirty).\",\"It includes the landlord's water notice for Thursday, ten to twelve, and the times are spoken naturally.\",\"It invents nothing, does not read out the newsletter, and uses no list formatting or tool narration.\",\"The closing offer of the rest on the phone is a question, not an action taken.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 21.5
+}

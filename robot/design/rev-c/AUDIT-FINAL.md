@@ -209,3 +209,101 @@ It accepted 70 ms. gen_limits regenerates the value from the spec, so this is on
 - I did not run the brain or persona tests on today's official tree.
 - My e2b re-run is one forward case at 0.15 m/s on the audit's coarse grid, not the full `exp_revc.py` sweep.
 - I loosened no check and tuned nothing. I edited nothing outside `design/rev-c/AUDIT-FINAL.md`, `PROGRESS-final-audit.md` and my private copy. The official spec, MASTER_SPEC.md and budgets.py are unchanged (sha256 3310815d... for the spec).
+
+## Response to the final audit (final-fix lane, 2026-12-15)
+
+Work done in a private copy (`scratchpad/revc/final-fix/robot`, FF). Spec changes are in the seventh patch `proposals/finalfix.patch.json` (31 operations); the rebuild (official spec + 7 patches) equals `design/rev-c/spec.json` byte for byte (`cmp`, sha256 `9c21c9eb...`). Full figures and logs: `evidence/FINAL.md` section "Final fix", `evidence/finalfix/`. Changes C-121 to C-134 in `CHANGES.md`.
+
+| Finding | What was done | Command and result |
+|---|---|---|
+| F1 (major) | Loop rule tightened: any single gap above 10 ms (two ticks) faults, new spec figure `realtime_controller.loop_timing.max_single_gap_ms` 10. One edge-to-brake figure: `cliff.worst_case_edge_to_brake_ms` 45 -> 55 ms everywhere (spec texts, MASTER_SPEC.md, limits.json). Stopping distances and the tail-swing margin recomputed with 55 ms (stern margin 16.9 -> 15.5 mm, rule 15). The edge margins stay simulated at 60 ms, which covers 55. Firmware: overrun `gap > 2 * kTickMs`. Simulation: the longer-delay model starts from its own 45 ms sampling (`finalfix_sim.diff`). | `evidence/finalfix/tools/e2b_rule.py`: gap 15 -> 69.5 ms; gap 10 -> 54.5 ms found, bound 55. Full sim re-run 2 h 56 min: 0 of 52 stale, stop distance 21 vs 21.2 mm agrees, `derived_dyn.json` 0 of 163 leaves differ from the audit's run. budgets K-18 PASS. ctest: new 11 ms case passes. |
+| F2 (major) | CHANGES.md rows corrected or marked superseded: protocol row (knock_approach 1100, sit 1300 / 1058, wheel_modes yaw 30), brain head-range row (band -28 to +29; -36..41 is the CAD free range), C-3 (0.44 mm at -30, 0.00 at +35), K-16 note, C-81 and the Q1 ripple row (10 ms since C-121). | By reading the rows against spec.json; no script. |
+| F3 (major) | budgets K-19: journal / notes / audit-log days tied to decision 29 and below the owner maximum; pairing approval phrases; `confirmation_valid_s` at most 30 and equal to the grant's 30 s; spoken yes not counting for sends, deletes, shares, the deep model or the knock, tied to decision 27. The founder page build refuses when decision 27's safe answer or pairing approval leaves the spec. | `mut_fix.sh`: n6, n7, n10, n15 now fail budgets (2, 1, 1, 1 failures); 42 of 42 wrong values caught. |
+| F4 (minor) | `proposals/mech_cad.diff` re-made with one section per file. | Dry run exit 0 (16 files), apply exit 0, `diff -r` identical to the old diff's tree; old diff kept in `evidence/finalfix/`. |
+| F5 (minor) | `brake_rule` and `stop_kinds` no longer list the stop button as a braked stop: it opens MOTOR_ENABLE, the wheels coast. `stop_button` says so; bench G0 measures coast-down from 0.15 and 0.18 m/s. New open decision 38 (keep the power cut, brake first with about 0.2 s hardware delay, or short-brake the drives); default the power cut. | budgets K-20 PASS; wrong value f5_button_brakes fails budgets. Not measured, not simulated. |
+| F6 (minor) | `finalfix_protocol.diff`: limits.json `wheel_modes` yaw 30 deg/s forward and floor-confirmed (arc rule), 0 reversing (retrace); 50 stays on the spot. | gen_limits exit 0, 0 inconsistencies. Protocol pytest 20 failed, 238 passed (19 known + one test pinning (20, 45)). |
+| F7 (minor) | `deadline_basis` states the uneven-tick case: six ticks of up to 10 ms (no gap above 10) give 1,418 ms, 82 ms inside the 1,500 ms deadline; 1,400 ms at an even loop. | budgets K-18 recomputes it; wrong value f7_uneven_ticks_text fails. Arithmetic, not simulated. |
+| F8 (minor) | `make_founder_page.py --check` also rebuilds the page and compares byte for byte. FINAL.md line 30 corrected to say the rebuild is the guard. | Planted 17.5 mm, 35 degrees, 7.24 N: 3 of 3 caught (was 1 of 3). |
+| F9 (minor) | Decision 22 text no longer promises the full nod; `audit.still_open[2]` names the revision C CAD (`cad/margin.py`, real-gap map). | MASTER_SPEC.md rebuilt, `merge_master.py` exit 0. |
+| F10 (nit) | Decision 26 (spec and founder page) names the H2 servo's +35 degree end stop: a touch, 0.00 mm; 0.44 mm at -30. | founder `--check` 0 figures, page byte-equal. |
+| F11 (nit) | Brain and persona re-run on today's official trees; APPLY steps 8 and 9 give both counts. | Brain: patches exit 0, pytest 56 failed, 1167 passed (the 53 earlier + 2 new come-here tests that wait for 150 mm/s + 1 timing test, 7.0 s against 5 s). Persona: 1 failed, 86 passed (same manifest test). |
+| F12 (nit) | `finalfix_firmware.diff`: gen_headers compares `cliff_edge_to_brake_ms` with the spec. | limits.json with 70: exit 1 ("= 70 but design/spec.json says 55"); good file exit 0. |
+
+**Firmware tests touched.** Two tick-period tests in `test_fixes.cpp` ran a whole run at 15 ms ticks. Under the new rule one gap above 10 ms is a fault, so their 15 ms case now checks that INTERNAL is latched instead of running the sit. Without that change ctest gave 26 failed; with it 25 failed, 124 passed, the same 25 names as on 2026-12-05 (revision B speeds, checksums, stale vectors, the two Q1 rule tests).
+
+**Checks.** No check was loosened. The budgets K-16 check of the 53 ms text was replaced by K-18, which is stricter (one figure, recomputed). Nothing was tuned: the simulation models and thresholds are unchanged except `finalfix_sim.diff`, which makes the 60 ms runs keep meaning 60 ms.
+
+**Not done.** No hardware. The stop button coast-down is not measured or simulated. 55 ms and 1,418 ms are arithmetic over the loop rule, not simulated. No host smoke, integration or end-to-end run. The package tests that still quote revision B figures are the owners' work (APPLY).
+
+## Re-check (final re-check lane, 2026-12-15)
+
+I wrote none of revision C, none of the final audit and none of the fixes. Private copy and logs: `scratchpad/revc/final-recheck/` (below: `RC/`). Progress: `PROGRESS-final-recheck.md`. Nothing ran on hardware.
+
+### Verdict: ready-after-fixes
+
+All twelve findings F1 to F12 are fixed; I confirmed each one with my own run. The fixes brought in no safety fault. Two small new findings (G1, G2) should be fixed before the candidate becomes official, and two are nits (G3, G4). Together that is about an hour of text and check work. No new simulation and no part are needed.
+
+### For the founder (short)
+
+- **The edge timing is fixed.** I wrote my own search over the safety chip's tick timings. With the new rule (no single step over 10 ms), the worst time from seeing an edge to braking is 54.9 ms. The old rule allowed 69.9 ms. The edge margins were simulated at 60 ms, so 55 ms is covered. The chip measures time in whole milliseconds. I checked that this still holds: 54.9 ms. A step of 11 ms would already allow 65.9 ms, so 10 ms is exactly the right limit.
+- **Figures and runs agree.** The spec rebuilds byte for byte. The checks give 438 pass, 5 warnings, 0 fail. The fixer's simulation results match the new spec (0 of 52 out of date) and equal the auditor's run in all 163 figures. The firmware build gives the same 25 known failing tests as before.
+- **The four privacy rules are now guarded,** as the fixer said: each of the four wrong values now fails the checks. But the checks only look for certain sentences. If someone adds a sentence that opens a back door, such as "a later phone may also be paired by holding the crown", every check still passes (G2).
+- **One wrong rule figure in the fixer's report.** The fixer wrote that the stern margin is "15.5 mm against a 15 mm rule". The rule is 10 mm, so the margin is larger than that sentence says. The figure itself is right (G3).
+- **Cost of this re-check:** about 1.5 hours of one shared core. That covers the timing searches (about 45 min), the firmware build and tests, the brain and persona tests (9 min) and the check runs. I did not re-run the 3-hour simulation (reason below).
+
+### Finding by finding (each from a command I ran)
+
+| Finding | Fixed? | My command and result |
+|---|---|---|
+| F1 | **Yes** | `RC/tools/e2b_recheck.py` is my own search, written from the spec text, on a 0.1 ms grid. Single gap 15 ms: 69.9 ms. Single gap 10 ms: 54.9 ms (exact clock). Firmware-style whole-ms clock: 54.9 ms, with true gaps up to 10.6 ms passing (`RC/logs/e2b_recheck*.log`). Single gap 11 ms: 65.9 ms, so the limit is sharp. Arithmetic: a read falls on the first tick at or after its mark; the tick before it is under the mark, so the read is under 10 ms late; that gives less than 30 + 25 = 55 ms. Stop distances: I recomputed all nine as v x 0.055 + v^2 / 2a; every one equals the spec to 0.1 mm (`RC/logs/stopdist.log`). Tail swing 12.5 mm, margin 28 - 12.5 = 15.5 mm (rule 10). One figure: spec, MASTER_SPEC.md (lines 487 to 489, 562 and 940) and limits.json (55) agree. `finalfix_sim.diff`: the base is now sample x readings + latency + reaction = 45 ms, so the 45 and 60 ms runs mean the same as before. |
+| F2 | **Yes** | CHANGES.md rows 104 (C-3), 321 (1100; 1300 / 1058; yaw 30) and 361 (band -28 to +29) checked against spec.json and limits.json by reading. Rows 136, 151 and 296 still say 1248, but they are history rows of the change log. |
+| F3 | **Yes** (see G2) | `RC/tools/mut_recheck.sh` uses the audit's exact n6, n7, n10 and n15 definitions on today's candidate. Each now fails budgets (n6: 2 failures; n7, n10, n15: 1 each). The founder `--check` also fails on n6, n7 and n15. |
+| F4 | **Yes** | Today's official cad/ and drawings/: new `mech_cad.diff` dry run exit 0 with 16 "checking file" lines (old diff exit 1), apply exit 0; `diff -r` of the trees after the old and the new apply: identical; `auditfix_cad.diff` dry run exit 0 after it. |
+| F5 | **Yes** | `brake_rule`, `stop_kinds` and `stop_button` now say the button cuts power and the wheels coast; open decision 38 is in the spec (38 decisions) and on the founder page. Wrong values "button in the braked list" and "stop_button without coast" each fail budgets. The coast-down is still not measured (bench G0). |
+| F6 | **Yes** | `mind_protocol.diff` + `finalfix_protocol.diff` exit 0; `gen_limits` 0 inconsistencies; `wheel_modes` yaw forward 30, floor-confirmed 30, reverse 0 (read from `arc_rule` and `reverse_rule`, not typed); protocol pytest 20 failed, 238 passed, as APPLY says. |
+| F7 | **Yes** | `deadline_basis` says 1,418 ms: 100 + 1,300 - 42 + 6 x 10 = 1,418, inside 1,500. The wrong value "1,400" fails budgets; so does single gap 15 (100 + 1,358 - 42 + 90 = 1,448, and the text no longer matches). |
+| F8 | **Yes** | I planted 4 wrong figures in a copy of the page (17.5 mm, 35 degrees, 7.24 N, 45 ms). `--check` exits 1 on each and 0 on the real page (`RC/logs/founder_plant.log`). |
+| F9 | **Yes** | MASTER_SPEC.md line 1402 no longer promises the full nod; line 1449 says "revision C CAD". |
+| F10 | **Yes** | Decision 26 (spec) and the founder page (line 77) name the +35 degree end stop (0.00 mm; 0.44 mm at -30). |
+| F11 | **Yes** (counts dated again) | Today: brain pytest 55 failed, 1,168 passed (APPLY: 56 / 1,167; the 5 s timing test passed here, which is machine load, not a design figure). Persona pytest 2 failed, 85 passed (APPLY: 1 / 86). The extra failure, `test_round4_fixes.py::test_v11...`, fails on the unpatched official persona too: the persona team's own work, file changed today at 17:56. Both diffs still apply with exit 0. |
+| F12 | **Yes** | `gen_headers` with the patched firmware: limits.json 55 exit 0; 70, 45 and 60 each exit 1 ("... but design/spec.json says 55") (`RC/logs/gh_summary.log`). |
+
+### What I re-ran (detail)
+
+- **Rebuild.** The official spec (sha256 `3310815d...`, unchanged) plus the 7 patches (194, 37, 28, 5, 96, 4, 31; each `apply_patch.py` exit 0) gives `rev-c/spec.json` byte for byte (`cmp`; `9c21c9eb...`). After patch 6 it equals the fixer's `spec.before.json` (`8ca56bf2...`). In a copy of `design/` with `spec.revA.json` and `rev-b/` present: `merge_master.py` reproduces MASTER_SPEC.md byte for byte; `changed_paths.py` reproduces changed_paths.json (324 paths, 666 leaves, 0 not covered); `make_founder_page.py` reproduces FOUNDER_DECISIONS.md, `--check` exit 0; `budgets.py` gives 438 PASS, 5 WARN, 0 FAIL, the same as `budgets-report.txt`.
+- **Simulation.** My sim tree is today's official sim plus `dyn_sim`, `auditfix_sim`, `closeout_sim` and `finalfix_sim` (each dry run and apply exit 0). Its code is identical (`diff -r`) to the fixer's; only generated files differ. The APPLY step 1 label "C" gives sha `7c9fa276...`, the same as the fixer's `design/spec.json`. On the fixer's 69 result files: `make_report` exit 0, 214 agree, 32 disagree, 25 not comparable, 1 exceeds rating; safety rows 1 listed, 0 unlisted; **spec stamp 0 of 52 stale**. Stop distance 0.20 m/s: spec 21 against sim 21.2 mm; 0.35 m/s: 49.9 against 51.5 mm (agree). Sim pytest 48 passed, 2 xfailed. `derived_dyn.json` leaf by leaf: 163 leaves, **0 differ** from the final audit's run (I compared `cmp` against the audit's own copy). Of all result files, only `brake.json` differs (the 55 ms stop rows).
+- **Why I did not re-run the full simulation.** The simulation reads `worst_case_edge_to_brake_ms`, which changed. But `finalfix_sim.diff` makes the edge runs start from the model's own 45 ms, so the stamped runs are the same physics, and the leaf-by-leaf equality with the audit's independent run confirms it. The only place the 55 ms enters is the stop-distance run, and that row agrees. I had no reason to doubt the fixer's run.
+- **CAD and drawings.** Not rebuilt: the tree after the new `mech_cad.diff` is byte-identical to the one the final audit built and checked.
+- **Firmware** (today's official tree + `poses_firmware`, `q1_window_rule`, `finalfix_firmware`, each exit 0; nice 19, -j1): build exit 0; ctest 25 failed, 124 passed, **the same 25 names** as the fixer's run (`diff` of the name lists). `loop_overrun_latches_internal_fault` (with the new 11 ms case) and `fix_p01_brain_lost_sit_finishes_at_every_tick_period` pass.
+- **Wrong values** (`RC/tools/mut_recheck.sh`, `RC/logs/mut_recheck.log`; on each: budgets, founder `--check`, merge_master). Caught: n6, n7, n10, n15; single gap 15 (with text, number only, text only); edge-to-brake 45; "45 ms" in `timing_basis` and in `stop_distance_basis`; stop 0.15 back to 12.4; button in the braked list; `stop_button` without "coast"; 1,400 in `deadline_basis`; confirmation 0 s. Not caught: the four in G2 and G3 below. Afterwards the spec was restored and compared byte for byte.
+
+### New findings
+
+**G1 (minor) The simulation report still calls 45 ms "the spec's" edge-to-brake time.** `SIM_REPORT.md`, generated by `make_report.py` after `finalfix_sim.diff`, says "the spec's 45 ms edge-to-brake time" (line 15). Its 60 ms rows say "sensitivity, not the spec's timing (the spec assumes 45 ms ...)" (lines 96 to 106). The spec's worst case is now 55 ms, and the 60 ms rows are what cover it. The text comes from `sim/report_text.py` lines 58 and 130 and `sim/exp_glide.py` lines 1309 and 1329. It is not a safety gap, but it breaks "one figure everywhere", and the body team reads this report. Fix: extend `finalfix_sim.diff` (call 45 ms the even-loop figure and 60 ms the run that covers the 55 ms worst case), or add the item to the sim ripple row.
+
+**G2 (minor) The new privacy checks (K-19) check that sentences are present, not that nothing contradicts them.** Each of these passed budgets, merge_master and the founder `--check` (exit 0):
+- `local_page.pairing` plus an added sentence: "A later phone may also be paired by holding the crown 10 s at the robot, without approval";
+- `confirmation.spoken_yes` plus: "Exception: for sends and shares to the owner's saved contacts a spoken yes counts";
+- the owner's longest journal raised from 365 to 3,650 days (`owner_may_change`).
+
+F3's four exact values are caught, so F3 is fixed as written. But F3's point was that these rules cannot be silently weakened, and they still can by adding text. Fix: also refuse known bypass words in those fields (for example "without approval", "crown hold" in a later-phone sentence, "spoken yes counts"), and tie the owner's maximum journal to the decision 29 text or the security lane figure.
+
+**G3 (nit) One margin is unchecked, and its rule is misquoted in this lane's text.**
+- `stability.tail_swing_margin_mm` is written by `build_finalfix_patch.py` but read by no check. Setting it back to 16.9 passed everything.
+- The fixer's response above (F1 row) says "stern margin 16.9 -> 15.5 mm, rule 15". The fixer's summary for the founder says "the smallest stern margin is now 15.5 mm, against a 15 mm rule". The spec's rule for this margin is 10 mm (`tail_swing_rule`, `min_axle_to_edge_mm_reversing`). The 15.5 is also not the smallest margin: the simulated turn on a 7 degree slope leaves 13.0 mm against the same 10 mm rule.
+- `evidence/FINAL.md` (Final fix, simulation) calls the 15.5 mm forward edge margin "15.5 mm stern".
+- Fix: a budgets check that compares the field with the recomputed 15.5, and correct the two sentences.
+
+**G4 (nit) The firmware's 10 ms limit is typed in and not tied to the spec, and the 55 ms relies on firmware not yet written.**
+- `controller.cpp` faults on `gap > 2u * kTickMs`. Neither `limits.json` nor `gen_headers` carries `max_single_gap_ms`, so a later spec change would not reach the chip and no check would notice.
+- The 55 ms also holds only once the cliff sensors are read on the 10 ms time base. Today's firmware reads them every second tick. By arithmetic, with gaps of up to 10 ms that allows readings 20 ms apart, so up to 40 + 25 = 65 ms. APPLY step 7 lists the time-base change as firmware work, so this is a reminder, not a new gap.
+- Fix: add the limit to limits.json and the gen_headers comparison, and make the time-base change a must-pass item before the edge bench.
+
+### What I did not do
+
+- No hardware, host smoke, integration or end-to-end run.
+- I did not re-run the full simulation or the CAD and drawings builds (reasons above).
+- I did not re-run the audit's other 33 wrong-value tests; I ran the four that were not caught before, plus 17 of my own.
+- The stop button coast-down is not measured or simulated by anyone.
+- My timing search models the spine's reads; it assumes, as the spec does, that each read returns a sample no older than the 5 ms latency. The week-7 edge bench must measure the real figure.
+- I loosened no check and tuned nothing. I wrote only this section, `PROGRESS-final-recheck.md` and my private copy. The official spec (sha256 `3310815d...`), MASTER_SPEC.md and budgets.py are unchanged.

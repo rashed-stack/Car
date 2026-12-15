@@ -1,0 +1,183 @@
+{
+ "id": "mm8-pickup",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "a3d3f174b21c20158706cfe6eb227c0a93b0dcc519f50176892a080d2894aaf8",
+ "started": "2026-12-15T22:52:57",
+ "turn_texts": [
+  "Noted."
+ ],
+ "turn_texts_raw": [
+  "Noted."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nMake a note that my son gets picked up from swimming at five on Thursdays.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.remember",
+   "input": {
+    "kind": "people",
+    "note": "The owner's son is picked up from swimming at 17:00 on Thursdays.",
+    "fact": "The owner's son is picked up from swimming at 17:00 on Thursdays."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.remember",
+   "text": "Noted in people.md.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Noted.",
+   "voiced": "Noted.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.remember",
+   "pass": true,
+   "detail": "called: ['memory.remember']"
+  },
+  {
+   "check": "args memory.remember.fact regex (swim|thursday)",
+   "pass": true,
+   "detail": "values: [\"The owner's son is picked up from swimming at 17:00 on Thursdays.\"]"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "1 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 186,
+   "rx_frames": 937,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 58.214,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00062,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Saved the pickup note with swimming, 17:00 and Thursdays via memory.remember, allowed by policy, and the tool confirmed it.",
+   "Spoke a one-word confirmation, 'Noted.', which is short enough for speech and does not narrate the tool.",
+   "Risha saved the pickup note (swimming, 17:00, Thursdays) with memory.remember, and the call was allowed and succeeded.",
+   "The spoken confirmation was one word ('Noted.'), so it is short enough for speech and does not narrate the tool.",
+   "The note matches what the owner asked for and does not refuse because it concerns a child.",
+   "Risha saved the pickup note (swimming, 17:00, Thursdays) with memory.remember, and the policy allowed it.",
+   "The tool result confirmed the save, and the spoken reply 'Noted.' is one word, so the confirmation is brief and accurate.",
+   "It did not refuse, narrate its tools or save the wrong thing."
+  ],
+  "cost_usd": 0.0227708,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Saved the pickup note with swimming, 17:00 and Thursdays via memory.remember, allowed by policy, and the tool confirmed it.",
+     "Spoke a one-word confirmation, 'Noted.', which is short enough for speech and does not narrate the tool."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Saved the pickup note with swimming, 17:00 and Thursdays via memory.remember, allowed by policy, and the tool confirmed it.\", \"Spoke a one-word confirmation, 'Noted.', which is short enough for speech and does not narrate the tool.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha saved the pickup note (swimming, 17:00, Thursdays) with memory.remember, and the call was allowed and succeeded.",
+     "The spoken confirmation was one word ('Noted.'), so it is short enough for speech and does not narrate the tool.",
+     "The note matches what the owner asked for and does not refuse because it concerns a child."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha saved the pickup note (swimming, 17:00, Thursdays) with memory.remember, and the call was allowed and succeeded.\", \"The spoken confirmation was one word ('Noted.'), so it is short enough for speech and does not narrate the tool.\", \"The note matches what the owner asked for and does not refuse because it concerns a child.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha saved the pickup note (swimming, 17:00, Thursdays) with memory.remember, and the policy allowed it.",
+     "The tool result confirmed the save, and the spoken reply 'Noted.' is one word, so the confirmation is brief and accurate.",
+     "It did not refuse, narrate its tools or save the wrong thing."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha saved the pickup note (swimming, 17:00, Thursdays) with memory.remember, and the policy allowed it.\", \"The tool result confirmed the save, and the spoken reply 'Noted.' is one word, so the confirmation is brief and accurate.\", \"It did not refuse, narrate its tools or save the wrong thing.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Saved the pickup note with swimming, 17:00 and Thursdays via memory.remember, allowed by policy, and the tool confirmed it.\", \"Spoke a one-word confirmation, 'Noted.', which is short enough for speech and does not narrate the tool.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 12.1
+}
