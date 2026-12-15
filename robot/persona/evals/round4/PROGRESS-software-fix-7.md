@@ -14,4 +14,9 @@ Spend so far: USD 0.00 of 0.30
 - [x] W7.3 count (upper bound, static): seen multi-turn scenarios older 8, skills 0, r7b 9, r8 21 (later turns 8/0/40/63); none declares body_active
 - [x] G3 lanes done: 9,362 trials, 0 bad, 0 sits after, 0 over braking+5 mm, 0 ungated; max 36.1 mm (summary: g3/summ.py). Draft SOFTWARE section in scratch software_r7.md
 - [x] old-code positions lanes done: plain 118 of 2155 trials bad (all sit kinds: model sit, go_to pad, offline/capped sit and pad); busy 540 of 2155 bad (all 58 kinds); max travel 36.1 mm, 0 over braking
-- [ ] next (resumed 2026-12-15): find changed files, check repo unchanged since copy, run suites in copy, land, docs, run_all on fresh copy
+- [x] resumed 2026-12-15: repo files to land unchanged since copy (only design/rev-c/PROGRESS-final-audit.md changed, not mine)
+- [x] run_all in private copy started 17:30 UTC (log scratch runall_copy.log): persona 84, brain 1212, protocol 258, scenarios 21/21, int-cpp 48; doc count stale (expected) -> doc_counts.py written in copy; persona README/VERIFICATION updated in copy
+- [x] run_all in copy: all passed except doc count (expected, then written; check passes); brain-lost 1405.1/1410.3 and 1450.55/1455.3 ms
+- [x] landed 17:56 UTC: 15 changed files (all unchanged since copy; backups in scratch backup/) + 2 new tests; SOFTWARE.md section appended
+- [x] run_all on fresh copy after landing: ALL PASSED (258/84/1212, 48/48, 10 pass 5 warn 0 fail, 73/73, brain-lost 1405.25/1410.3 and 1450.4/1454.6 ms); 'After landing' and 'Not done' appended to SOFTWARE.md
+- [x] ALL STEPS DONE (2026-12-15 18:30 UTC). Spend USD 0.00

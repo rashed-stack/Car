@@ -63,6 +63,17 @@ class CommandAbandoned(LinkError):
     """The command was given up because STOP was sent (it is never retried afterwards)."""
 
 
+class GateHeld(CommandAbandoned):
+    """Fix round 7 (W7.1): a movement command given up before it was written, because the body's gate no longer
+    lets it through (someone spoke, or a stop came, while it waited for the link), or because a STOP was sent
+    while it waited for the link. Nothing was written."""
+
+
+# fix round 7 (W7.1): the commands that can make a motor move (PROTOCOL.md 8); body/gate.py uses the same set
+MOTION_NAMES = frozenset({"LEASE", "RENEW", "JOINT_MOVE", "POSTURE", "WHEEL_MOVE", "WHEEL_VELOCITY", "KNOCK",
+                          "DEV_HIP_MOVE"})
+
+
 @dataclass(frozen=True)
 class Ack:
     """The spine's answer to a command."""
@@ -128,6 +139,8 @@ class Link:
         self._stream_misses = 0
         self._cmd_lock = asyncio.Lock()
         self._stopping = 0
+        self._stop_epoch = 0                   # fix round 7 (W7.1): how many STOPs have been sent
+        self.gate_held_on_link = 0             # movement commands given up at the link (W7.1), counted
         self._closed = False
         self._open = False
         self._rx_task = self._hb_task = self._reconnect_task = None
@@ -198,12 +211,17 @@ class Link:
     def heartbeat_helper_active(self) -> bool:
         return self._shm is not None
 
-    async def request(self, name: str, **fields) -> tuple[str, dict]:
+    async def request(self, name: str, *, _gate=None, **fields) -> tuple[str, dict]:
         """Send a retried command (stop-and-wait) and return (response name, fields).
 
         Raises ValueError for a field outside its catalogue range (the brain refuses to send it),
         LinkDown when the link is down or three attempts get no answer, CommandAbandoned when STOP
-        was sent meanwhile."""
+        was sent meanwhile.
+
+        Fix round 7 (W7.1): `_gate` is the body's gate for this command (a function: may it still go?). It is asked
+        again once the command holds the link, right before the frame is written, and before every retry. A
+        movement command also gives up when a STOP was sent while it waited for the link. Either way GateHeld is
+        raised and nothing is written."""
         if self.motion_tripwire is not None:
             self.motion_tripwire(name)
         msg = MESSAGES_BY_NAME[name]
@@ -213,14 +231,21 @@ class Link:
             return await self._stop_request()
         if msg["needs_link"] and not self.is_up:
             raise LinkDown(f"{name}: the link is down")
+        epoch = self._stop_epoch
         async with self._cmd_lock:
             if self._stopping:
                 raise CommandAbandoned(f"{name} given up: STOP in progress")
-            return await self._transact("cmd", name, fields)
+            if name in MOTION_NAMES and self._stop_epoch != epoch:
+                self.gate_held_on_link += 1
+                raise GateHeld(f"{name} given up: STOP sent while it waited for the link")
+            if _gate is not None and not _gate():
+                self.gate_held_on_link += 1
+                raise GateHeld(f"{name} given up: held while it waited for the link")
+            return await self._transact("cmd", name, fields, gate=_gate)
 
-    async def command(self, name: str, **fields) -> Ack:
+    async def command(self, name: str, *, _gate=None, **fields) -> Ack:
         """request() for commands answered by ACK."""
-        rname, f = await self.request(name, **fields)
+        rname, f = await self.request(name, _gate=_gate, **fields)
         if rname != "ACK":
             raise LinkError(f"{name} answered with {rname}")
         return Ack(name, codec.enum_name("result", f["result"]), f["detail"], f["seq"])
@@ -230,9 +255,10 @@ class Link:
         rname, f = await self._stop_request()
         return Ack("STOP", codec.enum_name("result", f["result"]), f["detail"], f["seq"])
 
-    async def stream(self, name: str, **fields) -> Ack | None:
+    async def stream(self, name: str, *, _gate=None, **fields) -> Ack | None:
         """Send RENEW or WHEEL_VELOCITY (never retried). Returns the Ack, or None if none came in
-        time; three misses in a row are a link failure."""
+        time; three misses in a row are a link failure. `_gate` as for request(): asked right before the write
+        (a stream frame never waits for the link's lock)."""
         if self.motion_tripwire is not None:
             self.motion_tripwire(name)
         msg = MESSAGES_BY_NAME[name]
@@ -240,6 +266,9 @@ class Link:
             raise ValueError(f"{name} is not a stream command")
         if not self.is_up:
             raise LinkDown(f"{name}: the link is down")
+        if _gate is not None and not _gate():
+            self.gate_held_on_link += 1
+            raise GateHeld(f"{name} given up: held before it was written")
         seq = self._next_stream_seq()
         frame = codec.encode(name, dict(fields, seq=seq))
         fut = asyncio.get_running_loop().create_future()
@@ -275,6 +304,7 @@ class Link:
 
     async def _stop_request(self):
         self._stopping += 1
+        self._stop_epoch += 1                  # (W7.1) a movement command still waiting for the link gives up
         try:
             p = self._slots["cmd"]
             if p is not None and not p.fut.done():
@@ -287,7 +317,7 @@ class Link:
         finally:
             self._stopping -= 1
 
-    async def _transact(self, slot: str, name: str, fields: dict) -> tuple[str, dict]:
+    async def _transact(self, slot: str, name: str, fields: dict, gate=None) -> tuple[str, dict]:
         msg = MESSAGES_BY_NAME[name]
         seq = self._next_cmd_seq()
         frame = codec.encode(name, dict(fields, seq=seq))    # ValueError: out of range, refused here
@@ -296,6 +326,10 @@ class Link:
         try:
             for attempt in range(1 + self._max_retries):
                 if attempt:
+                    if gate is not None and not gate():
+                        # (W7.1) held since the first try: no retry; the hold's HALT is waiting for the link
+                        self.gate_held_on_link += 1
+                        raise GateHeld(f"{name} given up before a retry: held")
                     self.stats["retries"] += 1
                 self._write(frame)
                 try:

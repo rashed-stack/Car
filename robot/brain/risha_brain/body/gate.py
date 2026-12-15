@@ -1,4 +1,4 @@
-"""One gate for every movement command (round 4, fix round 6).
+"""One gate for every movement command (round 4, fix round 6; checked again at the link in fix round 7).
 
 Every command that can move the body leaves the brain through one function, `Body._send`. The body keeps a
 hold counter that goes up on every utterance that reaches the brain (which covers the hold on speech, R1),
@@ -6,7 +6,12 @@ every report that speech began, and every stop (R2). Every request that may move
 single tool call, a no-model intent, a background task, a gesture or clip, a remote command, an idle move)
 takes the counter's value when it starts, after the hold caused by its own utterance. The gate refuses a
 movement command whose request carries a value older than the counter, whichever tool sent it, and the tool
-ends with "held". STOP, HALT and the safety sit (POSTURE sit, with its own renewals) always pass.
+ends with "held". STOP and HALT always pass; the safety sit is the controller's own, part of STOP.
+
+Fix round 7 (W7.1): the same check is asked again inside the link, once the command holds the link's lock and
+right before its frame is written (and before every retry), so that words heard while the command waited for
+the link still hold it. A STOP also gives up movement commands still waiting for the link. (W7.2): no sit is
+exempt any more: a POSTURE sit is an ordinary movement command of the request that asked for it.
 
 The request travels with the code that runs for it: a context variable, copied into every task started
 from inside the request. Where a call arrives from outside (the model's tool calls come in on the agent
@@ -18,10 +23,11 @@ import contextlib
 import contextvars
 from dataclasses import dataclass
 
+from ..link.link import MOTION_NAMES
+
 # commands that can make a motor move (PROTOCOL.md 8): leases and renewals keep a motion alive
-MOTION_COMMANDS = frozenset({"LEASE", "RENEW", "JOINT_MOVE", "POSTURE", "WHEEL_MOVE", "WHEEL_VELOCITY", "KNOCK",
-                             "DEV_HIP_MOVE"})
-ALWAYS_PASS = frozenset({"STOP", "HALT"})          # and the safety sit: POSTURE sit, marked by the caller
+MOTION_COMMANDS = MOTION_NAMES
+ALWAYS_PASS = frozenset({"STOP", "HALT"})          # STOP makes the controller sit by itself (the safety sit)
 GATE_HELD = "GATE_HELD"                            # the result of a refused command (no frame was sent)
 HELD_TEXT = "held: someone spoke, so this movement was not sent"
 

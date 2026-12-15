@@ -42,10 +42,9 @@ def test_v3_offline_the_brain_answers_with_its_offline_intents(monkeypatch, tmp_
     assert OFFLINE_NOTICE.startswith("I'm offline")
     assert r.turn_texts[1] == "I'm offline, so I can't help with that right now."
     calls = [e for e in r.rec.events if e["kind"] == "call"]
-    # fix round 4 (R1, R5): the first turn started a movement and nothing stopped it, so the second utterance
-    # finds the body active and the brain holds it before anything else (the careful default)
-    assert [(e["tool"], e["input"], e.get("by")) for e in calls] == [
-        ("posture", {"pose": "stand"}, "brain"), ("hold", {"was_doing": ["posture stand"]}, "brain")]
+    # fix round 7 (W7.3): the first turn's stand-up had finished before the second utterance, so the body was at
+    # rest and the brain does not hold it (fix rounds 4 to 6 held it here: the careful default, removed)
+    assert [(e["tool"], e["input"], e.get("by")) for e in calls] == [("posture", {"pose": "stand"}, "brain")]
     import run as ev
     checks = ev.run_checks({"checks": {"must_call": ["posture"], "max_tool_calls": 0}}, r.rec.events, r.turn_texts, {})
     assert all(c["pass"] for c in checks), checks       # the brain did it; the model made no call

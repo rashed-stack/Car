@@ -422,3 +422,21 @@ brain unit tests                  1168 passed               1195 passed
 New tests against the code before this round: brain 24 of 27 fail (3 guards pass); persona 1 of 1 fails.
 No character file changed and no composed prompt changed: live and bundle A 7519 characters, sha256
 05ff800427c91cf5...; bundle C 7484 characters, sha256 13509c8d299c1ea8...
+
+## Round 4, fix round 7, after the seventh software check (2026-12-15)
+
+Findings W7.1 to W7.8 of `evals/round4/SOFTWARE-verdicts-7.md`; what was done for each:
+`evals/round4/SOFTWARE.md`, section "After verification, round 7" (the gate asks again inside the link; no sit is
+exempt; the evaluation holds only a robot that is really moving). Paid model spend: USD 0.00.
+
+```
+                                  before this round         after, private copy
+persona package tests             80 passed                 84 passed
+brain unit tests                  1195 passed               1212 passed
+```
+
+New tests against the code before this round: brain 15 of 17 fail (2 guards pass; one of them fails when the turn
+value is taken out of the model's tool calls); persona 4 of 4 fail. Four older persona tests and one older brain
+test were changed because the rule changed on purpose (listed in SOFTWARE.md). No character file changed and no
+composed prompt changed: live and bundle A 7519 characters, sha256 05ff800427c91cf5...; bundle C 7484
+characters, sha256 13509c8d299c1ea8...

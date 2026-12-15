@@ -1,0 +1,31 @@
+--- a/protocol/gen_limits.py
++++ b/protocol/gen_limits.py
+@@ -483,14 +483,22 @@
+     if safety["hip_pose_rate_cdps"] > jmap["HL"]["speed_cap_dps"] * 100:
+         raise SpecError("posture rate exceeds the hip speed cap")
+ 
+-    def mode(speed):
++    # Revision C (final audit F6): while the wheels move, the yaw cap is the arc rule's (safety_limits.wheels.arc_rule), not the
++    # turn-on-the-spot cap (motion.yaw_rate_dps); reversing never turns (safety_limits.wheels.reverse_rule, retrace only).
++    wl = spec["safety_limits"]["wheels"]
++    arc_dps = _int(wl["arc_rule"]["yaw_rate_deg_s"], "arc yaw rate") if "arc_rule" in wl else motion["yaw_rate_dps"]
++    rev_dps = 0 if wl.get("reverse_rule", {}).get("mode") == "retrace" else motion["yaw_rate_dps"]
++
++    def mode(speed, yaw):
+         return {"speed_mm_s": speed, "accel_mm_s2": motion["wheel_accel_mm_s2"], "brake_mm_s2": motion["wheel_brake_mm_s2"],
+-                "yaw_rate_dps": motion["yaw_rate_dps"]}
++                "yaw_rate_dps": yaw}
+     wheel_modes = {
+-        "forward": mode(motion["wheel_speed_fwd_mm_s"]),
+-        "forward_floor_confirmed": mode(motion["wheel_speed_fwd_confirmed_mm_s"]),
+-        "reverse": mode(motion["wheel_speed_rev_mm_s"]),
+-        "note": "Same numbers as 'motion', grouped per mode. accel is the cap on speeding up and on the planned slowing at the end "
++        "forward": mode(motion["wheel_speed_fwd_mm_s"], arc_dps),
++        "forward_floor_confirmed": mode(motion["wheel_speed_fwd_confirmed_mm_s"], arc_dps),
++        "reverse": mode(motion["wheel_speed_rev_mm_s"], rev_dps),
++        "note": "Speeds and rates from 'motion', grouped per mode. yaw_rate_dps is the cap while the wheels move in that mode: the arc "
++                "rule's cap moving forward, 0 reversing (retrace only); turning on the spot keeps motion.yaw_rate_dps. accel is the cap "
++                "on speeding up and on the planned slowing at the end "
+                 "of a move; brake is the cap on every other deceleration, reached at once for an emergency stop and over "
+                 "safety.planned_stop_ramp_ms for a planned stop (PROTOCOL.md section 8.1). At the SLOW thermal step speed and "
+                 "yaw_rate are multiplied by motion.thermal_slow_pct / 100.",

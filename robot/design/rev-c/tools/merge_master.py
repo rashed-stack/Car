@@ -225,13 +225,15 @@ def merge_md_edits(S, md):
     old = line(md, "- Bow cliff sensors look 40 mm ahead")
     side = [q for q in S["sensors"] if q["name"] == "cliff_side_left"][0]["position_mm"]
     E.append((old, "- Bow cliff sensors look 40 mm ahead of the wheel contact and 12 mm outboard of it. The side pair on outriggers at (%s, +/-%s, %s) mm looks %s mm outboard of the wheel centre, its floor spot %s mm ahead of the wheel contact standing, "
-                   "and covers edges met nearly parallel or at 50 to 90 degrees, where the bow pair is too close to the tyre. Edge to brake takes at most %d ms (10 ms sampling, 5 ms latency, two confirming readings, 20 ms reaction). "
+                   "and covers edges met nearly parallel or at 50 to 90 degrees, where the bow pair is too close to the tyre. Edge to brake takes at most %d ms (%s). "
                    "The cliff beam is assumed to be a %s degree cone that keeps reading the desk while any part of its spot is on it (VL6180X class, not measured; bench gate in week 7). "
-                   "Simulated worst case over design and hard-cap mass, tyre friction 0.3 to 0.8, sampling phase, 45 and 60 ms edge to brake, a thin ray and the cone, closest approach of any wheel at any time: "
+                   "Simulated worst case over design and hard-cap mass, tyre friction 0.3 to 0.8, sampling phase, 45 and 60 ms edge to brake%s, a thin ray and the cone, closest approach of any wheel at any time: "
                    "**%s mm at %s m/s** on the cliff sensors alone (rule at least 15); **%s mm at %s m/s** with the depth sensor confirming 300 mm of floor (rule 15), and %s mm if the depth sensor wrongly confirms floor (single-fault rule 10); "
                    "**%s mm reversing** by the retrace rule (rule 10); **%s mm in arcs** (rule 15). With the cone, revision B's 0.20 m/s left 9.4 mm, so the caps are %s and %s m/s"
                    % (g(side[0]), g(side[1]), g(side[2]), g(LEAD["side_outboard_of_wheel_centre"]), g(LEAD["side_ahead_of_wheel_contact_standing"]), CL["worst_case_edge_to_brake_ms"],
-                      g(CL["beam"]["field_of_view_deg"]), g(EM["cliff_only_worst"]), g(fwd), g(EM["depth_rule_worst"]), g(conf), g(EM["depth_fault_worst"]),
+                      ("10 ms sampling, two confirming readings, up to %s ms of loop jitter (realtime_controller.loop_timing), 5 ms latency, 20 ms reaction" % g(S["realtime_controller"]["loop_timing"]["max_single_gap_ms"])
+                       if "max_single_gap_ms" in S.get("realtime_controller", {}).get("loop_timing", {}) else "10 ms sampling, 5 ms latency, two confirming readings, 20 ms reaction"),
+                      g(CL["beam"]["field_of_view_deg"]), (" (60 ms covers the %d ms worst case)" % CL["worst_case_edge_to_brake_ms"] if CL["worst_case_edge_to_brake_ms"] != 45 else ""), g(EM["cliff_only_worst"]), g(fwd), g(EM["depth_rule_worst"]), g(conf), g(EM["depth_fault_worst"]),
                       g(EM["reversing_worst"]), g(EM["arc_worst"]), g(fwd), g(conf)), 1, "D-1, D-2 edge paragraph"))
     old = line(md, "- Stern cliff sensors sit ")
     i = old.index("Simulated turns on the spot beside a desk edge")
@@ -357,10 +359,10 @@ def mind_md_edits(S, md):
             raise SystemExit("brain-side edit [%s]: row does not quote the spec" % tag)
     # edit 5: cliff row (action from the spec; limit column gets the stale-reading rule and the 10 ms time base)
     present(CL["action"], "ctrl 5 cliff action")
-    old = "45 ms worst case from edge to brake |"
-    md = must(md, old, "45 ms worst case from edge to brake. A sensor whose reading counter has not advanced over %d scheduled readings (%d ms at the %d ms sampling) "
+    old = "%d ms worst case from edge to brake |" % CL["worst_case_edge_to_brake_ms"]   # final-fix lane: the figure is read from the spec (was typed as 45)
+    md = must(md, old, "%d ms worst case from edge to brake. A sensor whose reading counter has not advanced over %d scheduled readings (%d ms at the %d ms sampling) "
                        "counts as giving no reading; cliff sensors are read on a %d ms time base (realtime_controller.loop_timing.cliff_sampling_rule) |"
-              % (CL["stale_reading"]["stale_after_readings"], CL["stale_reading"]["stale_after_ms"], CL["sensor_sample_period_ms"], CL["sensor_sample_period_ms"]),
+              % (CL["worst_case_edge_to_brake_ms"], CL["stale_reading"]["stale_after_readings"], CL["stale_reading"]["stale_after_ms"], CL["sensor_sample_period_ms"], CL["sensor_sample_period_ms"]),
               1, "brain-side edit [ctrl 5 cliff limit]")
     # edit 6: four new rows after the cliff rows
     cl = line(md, "| Cliff while parked (audit A10) |")
@@ -428,7 +430,7 @@ def mind_md_edits(S, md):
                                      g(KN["press_past_contact_deg"]), g(KO["N1"][1]))) + old[j:], 1, "brain-side edit [poses E-6]")
     look = [b for b in S["body_tools"] if b["name"] == "look"][0]
     present("yaw_deg: %s; pitch_deg: %s" % (look["args"]["yaw_deg"], look["args"]["pitch_deg"]), "poses E-7 look row")
-    old = line(md, "- Head packaging is checked in the revision B CAD")
+    old = line(md, "- Head packaging is checked in the revision %s CAD" % ("C" if "revision C CAD" in S["audit"]["still_open"][2] else "B"))   # final-fix F9
     md = must(md, old, old + ". Revision C adds a real-gap map inside the head (Manifold.min_gap, brain-side poses lane): the CAD contact rule (over 0.5 mm3 and 0.1 mm deep) "
               "passed the pitch and roll motor cases while they overlapped 0.3 mm at +41 degrees, so the head pitch band is set by the measured gap, not by the contact rule",
               1, "brain-side edit [poses E-10]")

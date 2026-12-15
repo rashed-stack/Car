@@ -1,0 +1,23 @@
+sed: -e expression #1, char 12: unknown command: `1'
+== plant s/15.4 mm/17.5 mm/
+PAGE DIFFERS from a rebuild of spec.json, first at line 23:
+  page:    | 20 | Driving limits | These limits. The robot then stops 17.5 mm from a desk edge in the worst forward case (rule 15 mm) and 11.9 mm if the depth sensor fails
+  rebuild: | 20 | Driving limits | These limits. The robot then stops 15.4 mm from a desk edge in the worst forward case (rule 15 mm) and 11.9 mm if the depth sensor fails
+rc 1
+sed: -e expression #1, char 36: unknown command: `K'
+== plant s/Keep head look-up at 29 degrees/Keep head look-up at 35 degrees/
+PAGE DIFFERS from a rebuild of spec.json, first at line 72:
+  page:    - **Question:** Keep head look-up at 35 degrees, or go back to 33 degrees where two motors inside the head are only 0.09 mm apart?
+  rebuild: - **Question:** Keep head look-up at 29 degrees, or go back to 33 degrees where two motors inside the head are only 0.09 mm apart?
+rc 1
+sed: -e expression #1, char 16: unknown command: `7'
+== plant s/7.74 N held/7.24 N held/
+PAGE DIFFERS from a rebuild of spec.json, first at line 138:
+  page:    - **Cost:** Keep the gate: the knock may arrive a few weeks after the other moves. In simulation the estimated tip gives 7.24 N held and 8.39 N impact; a tip 3 
+  rebuild: - **Cost:** Keep the gate: the knock may arrive a few weeks after the other moves. In simulation the estimated tip gives 7.74 N held and 8.39 N impact; a tip 3 
+rc 1
+founder --check with n6_journal_365           rc 1:   rebuild: | 29 | How long Risha keeps things (M-6) | 365 / 7 / 30 days | week 8 |
+founder --check with n7_pairing_no_approval   rc 1: REBUILD REFUSED: pairing: the spec no longer needs approval for a new phone
+founder --check with n10_confirm_valid_300    rc 0: page equals a rebuild from spec.json byte for byte
+founder --check with n15_spoken_yes_sends     rc 1: REBUILD REFUSED: decision 27: the spec no longer holds the safe answer the page states
+founder --check with f5_button_brakes         rc 0: page equals a rebuild from spec.json byte for byte

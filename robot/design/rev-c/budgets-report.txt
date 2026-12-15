@@ -304,6 +304,7 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] brain-lost sit budget: total_terms name the terms of total: ['brake_from_highest_wheel_speed', 'hips_tall_to_sit_at_45_deg_s', 'motor_enable_off_after_sit', 'tick_allowance']
   [PASS] brain-lost sit budget: six ticks of the design-limit loop: stated 42, recomputed 42 ms
   [PASS] brain-lost: detection + sit budget leaves at least 100 ms of the deadline: 100 + 1300 = 1400 ms of 1500 ms
+  [PASS] brain-lost with six uneven ticks (each at most max_single_gap_ms) stays inside the deadline, and deadline_basis says so: 100 + 1300 - 42 + 6 x 10 = 1418 ms of 1500 ms
   [PASS] slope stop-and-sit angle is above the day-one rating
   [PASS] slope stop-and-sit angle leaves a factor of 2 to the first simulated failure: first failure 14.0 deg, rule 7 deg
   [PASS] slope stop-and-sit angle is below the first simulated failure at the lowest friction tried (0.3): first failure 9.2 deg at friction 0.3, rule 7 deg (1.3 times)
@@ -313,22 +314,23 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] kinetic energy at 0.25 m/s: stated 0.079, recomputed 0.079 J
   [PASS] kinetic energy at 0.35 m/s: stated 0.154, recomputed 0.154 J
   [PASS] fall energy from a 0.75 m desk: stated 18.60, recomputed 18.56 J
-  [PASS] stopping distance forward_0.20 (45 ms to brake): stated 19.00, recomputed 19.00 mm
-  [PASS] stopping distance forward_0.35 (45 ms to brake): stated 46.40, recomputed 46.38 mm
-  [PASS] stopping distance reverse_0.10 (45 ms to brake): stated 7.000, recomputed 7.000 mm
-  [PASS] stopping distance forward_0.25 (45 ms to brake): stated 26.90, recomputed 26.88 mm
-  [PASS] stopping distance reverse_0.05 (45 ms to brake): stated 2.900, recomputed 2.875 mm
-  [PASS] stopping distance forward_0.15 (45 ms to brake): stated 12.40, recomputed 12.38 mm
-  [PASS] stopping distance forward_0.18 (45 ms to brake): stated 16.20, recomputed 16.20 mm
+  [PASS] stopping distance forward_0.20 (55 ms to brake): stated 21.00, recomputed 21.00 mm
+  [PASS] stopping distance forward_0.35 (55 ms to brake): stated 49.90, recomputed 49.87 mm
+  [PASS] stopping distance reverse_0.10 (55 ms to brake): stated 8.000, recomputed 8.000 mm
+  [PASS] stopping distance forward_0.25 (55 ms to brake): stated 29.40, recomputed 29.38 mm
+  [PASS] stopping distance reverse_0.05 (55 ms to brake): stated 3.400, recomputed 3.375 mm
+  [PASS] stopping distance forward_0.15 (55 ms to brake): stated 13.90, recomputed 13.88 mm
+  [PASS] stopping distance forward_0.18 (55 ms to brake): stated 18.00, recomputed 18.00 mm
   [PASS] tail swing speed at the yaw cap (50 deg/s): stated 0.140, recomputed 0.139 m/s
-  [PASS] tail swing stopping distance at the yaw cap (45 ms to brake): stated 11.10, recomputed 11.14 mm
-  [PASS] stern cliff sensors stop the tail swing at the yaw cap with the reversing margin: lead 28 mm, closed-form stop 11.1 mm, margin 16.9 mm, rule 10 mm
+  [PASS] tail swing stopping distance at the yaw cap (55 ms to brake): stated 12.50, recomputed 12.53 mm
+  [PASS] stern cliff sensors stop the tail swing at the yaw cap with the reversing margin: lead 28 mm, closed-form stop 12.5 mm, margin 15.5 mm, rule 10 mm
   [PASS] simulated turn on the spot beside a desk edge at the yaw cap meets the reversing margin: worst 15.2 mm over 12 runs (rule 10 mm)
-  [PASS] cliff edge-to-brake time (sampling x readings + latency + reaction): stated 45, recomputed 45 ms
-  [PASS] bow cliff lead covers the stop from the cliff-only cap (0.15 m/s) with the worst-case timing and the rule margin: lead 40 mm, closed-form stop 12.4 mm, margin 27.6 mm, rule 15 mm
-  [PASS] bow cliff lead alone covers the stop from the floor-confirmed cap (0.18 m/s) with the single-fault margin (depth sensor wrongly confirming): lead 40 mm, closed-form stop 16.2 mm, margin 23.8 mm, rule 10 mm
-  [PASS] stern cliff lead covers the stop from the reverse cap (0.05 m/s) with the reversing margin: lead 15 mm, closed-form stop 2.9 mm, margin 12.3 mm, rule 10 mm
-  [PASS] depth confirmation distance covers slowing to the cliff-only cap before the confirmed floor ends: confirm 300 mm ahead; slowing takes 34.6 mm; 265.4 mm left (must be at least the 40 mm lead)
+  [PASS] loop rule's single-gap limit is at most the cliff sample period (no cliff reading mark is skipped): 10 ms, sample period 10 ms
+  [PASS] cliff edge-to-brake time (sampling x readings + single-gap jitter + latency + reaction): stated 55, recomputed 55 ms
+  [PASS] bow cliff lead covers the stop from the cliff-only cap (0.15 m/s) with the worst-case timing and the rule margin: lead 40 mm, closed-form stop 13.9 mm, margin 26.1 mm, rule 15 mm
+  [PASS] bow cliff lead alone covers the stop from the floor-confirmed cap (0.18 m/s) with the single-fault margin (depth sensor wrongly confirming): lead 40 mm, closed-form stop 18.0 mm, margin 22.0 mm, rule 10 mm
+  [PASS] stern cliff lead covers the stop from the reverse cap (0.05 m/s) with the reversing margin: lead 15 mm, closed-form stop 3.4 mm, margin 11.8 mm, rule 10 mm
+  [PASS] depth confirmation distance covers slowing to the cliff-only cap before the confirmed floor ends: confirm 300 mm ahead; slowing takes 36.4 mm; 263.6 mm left (must be at least the 40 mm lead)
   [PASS] simulated worst-case edge margin at the cliff-only cap meets the rule: 15.4 mm (rule 15)
   [PASS] simulated worst-case edge margin with the depth rule meets the rule: 16.2 mm (rule 15)
   [PASS] simulated worst-case reversing edge margin meets the rule: 17.5 mm (rule 10)
@@ -579,7 +581,9 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] transmit blocked counts as link loss no later than the heartbeat loss: 100 ms, heartbeat loss 100 ms
   [PASS] loop rule: the window sum in late_rule is late_window_ticks x the design-limit period: 20 x 7 = 140 ms
   [PASS] loop periods: nominal <= estimated chip <= design limit: 5 <= 6.5 <= 7 ms
-  [PASS] cliff edge-to-brake time at the design-limit loop stays inside the 60 ms the edge margins were simulated with (arithmetic): 2 readings x 14 ms + 5 + 20 = 53 ms
+  [PASS] loop rule: late_rule states the single-gap limit max_single_gap_ms: 10 ms
+  [PASS] cliff edge-to-brake time the loop rule allows stays inside the 60 ms the edge margins were simulated with (arithmetic): 2 readings x 10 ms + 10 ms gap + 5 + 20 = 55 ms (spec worst case 55 ms)
+  [PASS] one edge-to-brake figure: every worst-case edge-to-brake figure in the loop and cliff texts is the spec's: figures found [55], worst case 55 ms, simulated 60 ms
   [PASS] stale cliff reading: readings x sample period equals stale_after_ms: stated 20, recomputed 20 ms
   [PASS] back-off only in the travel poses (wheels.travel_poses): {'seated': 0, 'standing': 20, 'tall': 0}
   [PASS] back-off by pose never above backoff_max_mm: 20 mm, max 20
@@ -600,12 +604,18 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] head-pitch envelope: H2 range top equals H2_max_base: [-28, 29], base 29
   [PASS] retention: the owner can never shorten the undo below 7 days: shortest 7 days, default 7
   [PASS] retention: undelivered guest messages are kept a positive number of days: 7 days
-  [PASS] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 37 entries; bad: none
+  [PASS] retention: journal, undo and audit days equal decision 29's safe default: spec 90 / 7 / 30 days, decision 29 90/7/30
+  [PASS] retention: the default journal is shorter than the longest the owner may choose: 90 days, owner may lengthen to 365
+  [PASS] pairing: every phone after the first needs approval on a paired phone during an owner unlock (security lane Q27, as fixed after its verdict): stated
+  [PASS] confirmation: a yes is valid for at most 30 s (security lane Q26, unchanged figure), and the grant text says the same: 30 s; grant text 30 s
+  [PASS] confirmation: a spoken yes does not approve sends, shares, deletes, the deep model or the knock (decision 27's safe default): spoken_yes rule stated; crown-or-phone list missing none; decision 27 states it
+  [PASS] stop button: no rule promises a braked stop from it (it opens MOTOR_ENABLE; the wheels coast) and stop_button says what the wheels do: stop_kinds emergency list, brake_rule causes, stop_button text
+  [PASS] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: none
 
 ================================================================================================
 SUMMARY
 ================================================================================================
-  checks passed 428, warnings 5, failures 0
+  checks passed 438, warnings 5, failures 0
 
   Key numbers (recomputed)
     default robot: roll-up 2379 g, design 2522 g, cap 2750 g

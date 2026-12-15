@@ -21,7 +21,7 @@ import math
 from collections import deque
 from dataclasses import dataclass, field
 
-from ..link import Ack, Link, LinkError
+from ..link import Ack, GateHeld, Link, LinkError
 from ..link.codec import (BITFIELDS, CONSTANTS, ENUMS, ENVELOPE_JOINTS, MESSAGES_BY_NAME, bit_names, enum_name,
                           envelope_h2_max_cdeg, envelope_violation, mask_of)
 from ..paths import load_limits, load_spec
@@ -461,10 +461,10 @@ class Body:
                 return b.name
         return None
 
-    async def _lease(self, mask: int, why: str, *, exempt: bool = False) -> Ack:
+    async def _lease(self, mask: int, why: str) -> Ack:
         ms = self.limits["motion"]["lease_max_ms"]
         self.lease_log.append({"t": self._now(), "mask": mask, "why": why})
-        return await self._send("LEASE", mask=mask, lease_ms=ms, _exempt=exempt)
+        return await self._send("LEASE", mask=mask, lease_ms=ms)
 
     # ------------------------------------------------------------- the gate (fix round 6, G1)
 
@@ -495,30 +495,49 @@ class Body:
             self.ungated += 1
             log.warning("movement command %s sent around the gate", name)
 
-    async def _send(self, cmd: str, *, _stream: bool = False, _exempt: bool = False, **fields):
+    def _held(self, cmd: str, req, where: str) -> Ack:
+        self.gate_refused += 1
+        self.gate_log.append({"t": self._now(), "cmd": cmd, "request": req.label if req else None,
+                              "token": req.token if req else None, "count": self._hold_n, "where": where})
+        return Ack(cmd, GATE_HELD, 0, -1)
+
+    async def _send(self, cmd: str, *, _stream: bool = False, **fields):
         """THE ONE GATE (fix round 6, G1). Every command this brain sends to the body leaves through here. A
         movement command (gate.MOTION_COMMANDS) of a request that started before the last hold or stop is not sent:
-        the answer is a refusal (result GATE_HELD) and the caller ends, reporting that it was held. STOP, HALT and
-        the safety sit (POSTURE sit and its renewals, _exempt) always pass. Lights and the rest are not movement."""
-        if cmd in MOTION_COMMANDS and not _exempt and cmd not in ALWAYS_PASS:
+        the answer is a refusal (result GATE_HELD) and the caller ends, reporting that it was held. STOP and HALT
+        always pass (STOP makes the controller sit by itself: that is the safety sit). Lights and the rest are not
+        movement.
+
+        Fix round 7: the same check is handed to the link, which asks it again once the command holds the link's
+        lock, right before the frame is written, and before each retry (W7.1: words heard while the command waited
+        behind a light or a status read). A STOP sent meanwhile also gives the command up. No sit is exempt (W7.2):
+        a POSTURE sit is a movement command of the request that asked for it, held like any other."""
+        check = None
+        req = None
+        if cmd in MOTION_COMMANDS and cmd not in ALWAYS_PASS:
             req = current_request()
-            if req is not None and req.body_id == id(self) and req.token < self._hold_n:
-                self.gate_refused += 1
-                self.gate_log.append({"t": self._now(), "cmd": cmd, "request": req.label, "token": req.token,
-                                      "count": self._hold_n})
-                return Ack(cmd, GATE_HELD, 0, -1)
+            if req is not None and req.body_id == id(self):
+                if req.token < self._hold_n:
+                    return self._held(cmd, req, "gate")
+                token = req.token
+
+                def check() -> bool:
+                    return token >= self._hold_n
         mark = _IN_GATE.set(True)
         try:
             if cmd == "STOP":
                 return await self.link.stop()
             if _stream:
-                return await self.link.stream(cmd, **fields)
-            return await self.link.command(cmd, **fields)
+                return await self.link.stream(cmd, _gate=check, **fields)
+            return await self.link.command(cmd, _gate=check, **fields)
+        except GateHeld:
+            if cmd not in MOTION_COMMANDS:
+                raise
+            return self._held(cmd, req, "link")
         finally:
             _IN_GATE.reset(mark)
 
-    async def _keeper(self, beh: Behaviour, renew_mask: int, lease_mask: int, done: asyncio.Event,
-                      exempt: bool = False):
+    async def _keeper(self, beh: Behaviour, renew_mask: int, lease_mask: int, done: asyncio.Event):
         """The local behaviour that watches a motion: RENEW every 100 ms, LEASE every second, only
         while the behaviour is active. When it stops, the spine ends the motion by itself."""
         ttl = self.limits["motion"]["intent_ttl_max_ms"]
@@ -529,11 +548,10 @@ class Body:
                 now = self._now()
                 if done.is_set() or not beh.active(now) or not self.link.is_up:
                     break
-                asyncio.ensure_future(self._quiet(self._send("RENEW", mask=renew_mask, ttl_ms=ttl, _stream=True,
-                                                             _exempt=exempt)))
+                asyncio.ensure_future(self._quiet(self._send("RENEW", mask=renew_mask, ttl_ms=ttl, _stream=True)))
                 if lease_mask and now - last_lease >= self.LEASE_PERIOD_S:
                     last_lease = now
-                    await self._quiet(self._lease(lease_mask, beh.name + " (watch)", exempt=exempt))
+                    await self._quiet(self._lease(lease_mask, beh.name + " (watch)"))
         except asyncio.CancelledError:
             pass
 
@@ -556,11 +574,10 @@ class Body:
         wait_mask = uses if wait_mask is None else wait_mask
         cmd_id = MESSAGES_BY_NAME[cmd]["id"]
         mark = self._event_n
-        # the safety sit always passes the gate (fix round 6, G1), with its lease and renewals
-        exempt = cmd == "POSTURE" and fields.get("pose") == ENUMS["pose"]["SIT"]
+        # fix round 7 (W7.2): no sit is exempt from the gate; the safety sit is the controller's own, part of STOP
         try:
             if leases:
-                ack = await self._lease(leases, name, exempt=exempt)
+                ack = await self._lease(leases, name)
                 if not ack.ok:
                     beh.cancel()
                     return self._refusal_from_ack(ack), [], ack
@@ -570,7 +587,7 @@ class Body:
                 if leases:
                     await self._quiet(self._send("HALT", mask=leases))
                 return MotionResult(False, "cancelled before it began", "HALTED"), [], None
-            ack = await self._send(cmd, _exempt=exempt, **fields)
+            ack = await self._send(cmd, **fields)
         except LinkError as e:
             beh.cancel()
             return self._refused("NO_LINK", f"no answer from the body ({e})"), [], None
@@ -584,7 +601,7 @@ class Body:
         if started is not None and not started.done():
             started.set_result(MotionResult(True, "started", "STARTED"))
         done = asyncio.Event()
-        keeper = asyncio.ensure_future(self._keeper(beh, uses, leases, done, exempt))
+        keeper = asyncio.ensure_future(self._keeper(beh, uses, leases, done))
         ended, events = 0, []
         try:
             while ended & wait_mask != wait_mask:

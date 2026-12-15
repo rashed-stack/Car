@@ -1,0 +1,35 @@
+uniform 5          rule ok, worst span 20.0 ms -> edge-to-brake 45.0 ms
+uniform 7          rule ok, worst span 21.0 ms -> edge-to-brake 46.0 ms
+uniform max gap    breaks the rule
+max gap then min   breaks the rule
+RULE max gap 15 ms, min gap 5 ms, mean <= 7 ms over 20: worst span 44.5 ms -> edge-to-brake 69.5 ms (bound by arithmetic: 20 + max gap + 25 = 60.0 ms when max gap <= 10)
+worst sequence reading times around the worst span: [201.0, 211.0, 225.0, 238.0, 245.5]
+
+uniform 5          rule ok, worst span 20.0 ms -> edge-to-brake 45.0 ms
+uniform 7          rule ok, worst span 21.0 ms -> edge-to-brake 46.0 ms
+uniform max gap    breaks the rule
+max gap then min   breaks the rule
+RULE max gap 15 ms, min gap 4.5 ms, mean <= 7 ms over 20: worst span 44.5 ms -> edge-to-brake 69.5 ms (bound by arithmetic: 20 + max gap + 25 = 60.0 ms when max gap <= 10)
+worst sequence reading times around the worst span: [81.0, 91.5, 101.0, 116.0, 120.5]
+
+uniform 5          rule ok, worst span 20.0 ms -> edge-to-brake 45.0 ms
+uniform 7          rule ok, worst span 21.0 ms -> edge-to-brake 46.0 ms
+uniform max gap    breaks the rule
+max gap then min   breaks the rule
+RULE max gap 10 ms, min gap 5 ms, mean <= 7 ms over 20: worst span 29.5 ms -> edge-to-brake 54.5 ms (bound by arithmetic: 20 + max gap + 25 = 55.0 ms when max gap <= 10)
+worst sequence reading times around the worst span: [291.5, 301.0, 313.0, 327.0, 336.0]
+
+uniform 5          rule ok, worst span 20.0 ms -> edge-to-brake 45.0 ms
+uniform 7          rule ok, worst span 21.0 ms -> edge-to-brake 46.0 ms
+uniform max gap    breaks the rule
+max gap then min   rule ok, worst span 21.5 ms -> edge-to-brake 46.5 ms
+RULE max gap 10 ms, min gap 0.5 ms, mean <= 7 ms over 20: worst span 29.5 ms -> edge-to-brake 54.5 ms (bound by arithmetic: 20 + max gap + 25 = 55.0 ms when max gap <= 10)
+worst sequence reading times around the worst span: [60.5, 70.5, 80.5, 96.0, 105.0]
+
+uniform 5          rule ok, worst span 20.0 ms -> edge-to-brake 45.0 ms
+uniform 7          rule ok, worst span 21.0 ms -> edge-to-brake 46.0 ms
+uniform max gap    breaks the rule
+max gap then min   breaks the rule
+RULE max gap 10 ms, min gap 4.5 ms, mean <= 7 ms over 20: worst span 29.5 ms -> edge-to-brake 54.5 ms (bound by arithmetic: 20 + max gap + 25 = 55.0 ms when max gap <= 10)
+worst sequence reading times around the worst span: [44.0, 52.0, 61.0, 77.5, 82.5]
+

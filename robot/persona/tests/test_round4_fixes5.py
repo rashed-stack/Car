@@ -26,9 +26,10 @@ def test_w5_4_every_bundles_prompt_explains_in_hands(bundle, tmp_path):
 
 
 def test_w5_4_the_evaluation_state_line_says_in_hands_and_held_only_for_the_hold(monkeypatch, tmp_path):
-    sc = scenario(["Drive forward a little.", "What's that noise?"], role="owner", posture="stand")
-    play(monkeypatch, tmp_path, sc, [[("tool", "mcp__body__go", {"distance_cm": 20}), ("text", "Going.")],
-                                     [("text", "The fridge.")]])
+    # (fix round 7, W7.3: a task still open, not a finished go, makes the second turn held)
+    sc = scenario(["Do your sums.", "What's that noise?"], role="owner", posture="stand")
+    play(monkeypatch, tmp_path, sc, [[("tool", "mcp__body__task", {"state": "start", "label": "sums"}),
+                                      ("text", "Working.")], [("text", "The fridge.")]])
     q = FakeSDK.instances[0].queries
     first, second = (x.split("\n")[0] for x in q[:2])
     assert "| in hands no |" in first and "| held no |" not in first, first

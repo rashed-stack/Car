@@ -68,7 +68,7 @@ merge edit [derived pad share]: replaced 1 x 'Sitting, the belly is 6 mm off the
 merge edit [D-7 brake]: replaced 1 x '- Braking: raised slowly, the robot would pitch at 5.98 m/s2 (closed form; 5.63 simulated)'
 merge edit [D-3 slopes]: replaced 1 x '- Slopes (factor of 2 at floor friction 0.5 and above; 12 degrees at friction 0.4 and 9.25'
 merge edit [derived energy]: replaced 1 x '- Kinetic energy: 0.05 J at 0.20 m/s, 0.079 J at the 0.25 m/s top speed (0.154 J at revisi'
-merge edit [D-2 stops]: replaced 1 x '- Stopping distance with the worst-case 45 ms from edge to brake (revision A used 20 ms): '
+merge edit [D-2 stops]: replaced 1 x '- Stopping distance with the worst-case 55 ms from edge to brake (revision A used 20 ms): '
 merge edit [D-1, D-2 edge paragraph]: replaced 1 x '- Bow cliff sensors look 40 mm ahead of the wheel contact and 12 mm outboard of it, so for'
 merge edit [D-5 spin]: replaced 1 x '- Stern cliff sensors sit 18 mm (seated; 15.2 standing, 13.1 tall: stability.sensor_lead_m'
 merge edit [D-8 knock]: replaced 1 x 'The knock has two limits, held force (at most 8 N, simulated 6.4) and impact (at most 12 N'
@@ -87,7 +87,7 @@ brain-side edit [ctrl 2 brain-lost budget]: replaced 1 x '| Firmware update |  |
 brain-side edit [ctrl 3 stop button]: already made by the generator or string sync
 brain-side edit [ctrl 4 firmware update]: already made by the generator or string sync
 brain-side edit [ctrl 5 cliff action]: already made by the generator or string sync
-brain-side edit [ctrl 5 cliff limit]: replaced 1 x '45 ms worst case from edge to brake |'
+brain-side edit [ctrl 5 cliff limit]: replaced 1 x '55 ms worst case from edge to brake |'
 brain-side edit [ctrl 6 new rows]: replaced 1 x '| Cliff while parked (audit A10) | A trip while the wheels are commanded still (parked, si'
 brain-side edit [ctrl 7 sit done]: replaced 1 x '| Joint speed (deg/s) | N1 150, N2 150, H1 300, H2 240, H3 240, T1 400, hips 60; commanded'
 brain-side edit [ctrl 8, poses E-8 knock row]: replaced 1 x '| Knock | Held force at most 8 N, impact at most 12 N. Move at the normal caps to the knoc'
@@ -102,7 +102,7 @@ brain-side edit [poses E-4b summary bullet]: already made by the generator or st
 brain-side edit [poses E-5 processors]: already made by the generator or string sync
 brain-side edit [poses E-6]: replaced 1 x '- **Dabble and knock (done sitting):** the knock pose is N2 52 and H2 32 degrees, and N1 l'
 brain-side edit [poses E-7 look row]: already made by the generator or string sync
-brain-side edit [poses E-10]: replaced 1 x '- Head packaging is checked in the revision B CAD (cad/check.py head sweep over H1 -150..1'
+brain-side edit [poses E-10]: replaced 1 x '- Head packaging is checked in the revision C CAD (cad/check.py head sweep over H1 -150..1'
 brain-side edit [sec 7.1 eyes row]: replaced 1 x '| Eyes | Two Waveshare ESP32-S3 AMOLED boards, radios off | One controller driving two bar'
 brain-side edit [sec 7.4 USB-C row]: already made by the generator or string sync
 brain-side edit [sec 7.4 service access]: paragraph after the connector table, from electronics.service_access

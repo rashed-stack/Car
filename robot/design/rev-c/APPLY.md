@@ -10,9 +10,9 @@ This is the one guide, in order, for replacing revision B with revision C, the b
 - Nothing here has been tested on hardware.
 - Do not commit until every step's expected result is met, or the difference is written down.
 
-**What was run, and where (final-merge lane, 2026-12-05).** Every step below was run once in a private copy of the official tree (`scratchpad/revc/final/robot`), in this order, exactly as written. Steps 0 to 4 (design, CAD, drawings, simulation) must give the expected results. Steps 5 to 10 (docs, protocol, firmware, brain, persona, integration) were run in the same copy to record what passes and what fails today: the failures are listed with their reason and are work for the named owner (mostly tests that still quote revision B figures). The logs are under `scratchpad/revc/final/logs/`; the figures are repeated in `evidence/FINAL.md`.
+**What was run, and where (final-merge lane, 2026-12-05; the final-fix lane re-ran steps 1, 3, 4, 6 and 7 on 2026-12-15 in `scratchpad/revc/final-fix/robot`, see `evidence/FINAL.md` section "Final fix").** Every step below was run once in a private copy of the official tree (`scratchpad/revc/final/robot`), in this order, exactly as written. Steps 0 to 4 (design, CAD, drawings, simulation) must give the expected results. Steps 5 to 10 (docs, protocol, firmware, brain, persona, integration) were run in the same copy to record what passes and what fails today: the failures are listed with their reason and are work for the named owner (mostly tests that still quote revision B figures). The logs are under `scratchpad/revc/final/logs/`; the figures are repeated in `evidence/FINAL.md`.
 
-**The spec this guide installs:** `design/rev-c/spec.json`, sha256 `8ca56bf2ea926da87eda0e0a00957e6fd5ebfd39ddf271eb87c73344a6e9c962` (label "C (candidate, ...)"; after step 1 sets the label to "C" the sha is `919859c8fc81d91cd5750238639f179d05c10363636f49c1142429ae42a8f66d`). It is the official revision B spec plus six patches, in this order (rebuild check, `evidence/FINAL.md`):
+**The spec this guide installs:** `design/rev-c/spec.json`, sha256 `9c21c9ebe5e6c8a4322801056c489dc643cd59da57803cd057a90feeb160c8ce` (label "C (candidate, ...)"; after step 1 sets the label to "C" the sha is `7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059`). It is the official revision B spec plus seven patches, in this order (rebuild check, `evidence/FINAL.md`). Before the final-fix lane (patch 7) the shas were `8ca56bf2...` and `919859c8...`:
 
 | # | Patch | Operations | What |
 |---|---|---|---|
@@ -22,6 +22,7 @@ This is the one guide, in order, for replacing revision B with revision C, the b
 | 4 | `proposals/closeout.patch.json` | 5 | re-audit R1 to R5 |
 | 5 | `proposals-mind/mind.rebased.patch.json` | 96 | brain-side Q1 to Q31, re-based by content (D1 to D6) |
 | 6 | `proposals/final.patch.json` | 4 | open decisions 34 to 37 the audits raised |
+| 7 | `proposals/finalfix.patch.json` | 31 | final audit F1, F5, F7, F9, F10 (`AUDIT-FINAL.md`): loop single gap 10 ms, one edge-to-brake figure (55 ms), stop button coasts, decision 38 |
 
 ## Owners
 
@@ -73,8 +74,8 @@ cd design && python3 budgets.py --save && cd ..
 
 **Expected (run, `logs/step1_*.log`):**
 - `merge_master.py` exits 0. With the label "C" it writes the adopted heading, introduction and header itself, then the brain-side edits (step 6 of the tool, the three `*_master_spec_edits.md` files folded in), and its own check that each brain-side text is present. The grep prints nothing.
-- spec sha256 `919859c8...` (label C).
-- `RESULT: PASS (no failures; 5 warnings)`: 428 PASS, 5 WARN, 0 FAIL. The warnings:
+- spec sha256 `7c9fa276...` (label C).
+- `RESULT: PASS (no failures; 5 warnings)`: 438 PASS, 5 WARN, 0 FAIL (428 before the final-fix lane's ten new checks, CHANGES.md K-18 to K-20). The warnings:
   1. Wade over brief 02's 2.5 kg guidance (2640 g, 140 g over).
   2. STS3250 at 12.6 V unconfirmed.
   3. The bill hides the camera's view below 12 degrees.
@@ -90,7 +91,7 @@ Before the brain-side merge the candidate gave 398 PASS, 4 WARN, 0 FAIL. The 30 
 ## 2. CAD (owner: mechanical owner)
 
 ```sh
-patch -p1 --dry-run < design/rev-c/proposals/mech_cad.diff     # applies cleanly to the official cad/ and drawings/
+patch -p1 --dry-run < design/rev-c/proposals/mech_cad.diff     # 16 "checking file" lines, exit 0 (re-made one section per file, final audit F4)
 patch -p1           < design/rev-c/proposals/mech_cad.diff
 patch -p1           < design/rev-c/proposals/auditfix_cad.diff  # audit A6, A13: cad/check.py only
 cd cad && python build.py && python views.py && python check.py && python expressive.py && python cliff.py && python tip.py && python margin.py && cd ..   # Py-cad
@@ -101,7 +102,7 @@ python cad/wade_keel.py                     # the Wade side of the new keel patt
 The brain-side part changes no CAD input: the head band (H2 -28 to +29) and the knock pose (H2 28) lie inside the range the CAD already proves free (`margin.py`), and `expressive.py` reads the poses from the spec.
 
 **Expected (run, `logs/cad_*.log`):** 
-- the two patches exit 0 (`mech_cad.diff` dry run clean);
+- the two patches exit 0; the `mech_cad.diff` dry run exits 0 (the final-fix lane re-made it with one section per file: before, the dry run exited 1 because `params.json` and `body.py` were patched in two sections each, although the real apply was clean);
 - `build.py`: 67 parts + 24 Wade, 0 invalid solids; assemblies sit 4.15 MB, stand-and-tall 4.32 MB, Wade 3.31 MB (all under 5 MB);
 - `check.py`: 32 PASS, 1 WARN (the combined N1 x N2 workspace map, as in revision B), 0 FAIL; sitting envelope 262.0 x 204.4 x 308.8 mm (PASS within 1.5 mm); heights 315.6 standing, 318.1 tall; "8 mm driver can reach each keel screw: blocked by none"; sitting side tip within 0.3 degrees of the spec's 21.7;
 - `expressive.py`: 15 of 15 expressive poses free (the knock at H2 28 included);
@@ -133,6 +134,7 @@ patch -p2 --dry-run < design/rev-c/proposals/dyn_sim.diff      # 12 "checking fi
 patch -p2           < design/rev-c/proposals/dyn_sim.diff
 patch -p2           < design/rev-c/proposals/auditfix_sim.diff  # audit A1, A2, A6, A8, A12
 patch -p2           < design/rev-c/proposals/closeout_sim.diff  # re-audit R2, R4
+patch -p2           < design/rev-c/proposals/finalfix_sim.diff  # final audit F1: the longer-delay model starts from its own 45 ms sampling
 cd sim && rm -rf results && mkdir results && ./run_all.sh && cd ..       # Py-sim; MUJOCO_GL=egl; about 2 h 45 min; runs exp_revc.py, revc_claims.py, make_report.py and pytest
 cd sim && python derive_dyn.py results/derived_dyn.json && cd ..
 # plot_revc.py also reads the dyn lane's rejected 65 deg/s case, which run_all does not make: copy it in for the plot only, then remove it
@@ -165,7 +167,7 @@ cd docs && python3 bom.py && python3 gen_risks.py && python3 check_docs.py && cd
 - `bom.py` stops: it asserts the first-unit budget equals the parts total x 1.15 within USD 1. Revision C rounds to USD 10 (1,376.84 x 1.15 = 1,583.37, budget USD 1,580; merge patch "Total x 1.15, rounded to 10"). Change the assertion to the rounding rule.
 - `gen_risks.py` stops: its correction "18.7 J from 0.75 m" is no longer in the spec (revision C says 18.6 J). Remove the correction, as the script asks.
 - `check_docs.py`: 112 FAIL after the full simulation (83 before it): revision B figures in the hand-written documents (by file named in the FAIL line: STATUS 30, SAFETY_AND_COMPLIANCE 28, BUILD_GUIDE 19, RISKS 13, FOUNDER_DECISIONS 7, PRD 6, VERIFICATION 4, README 3, WEEK_12_FILM 2, BOM 2, SPEC_ISSUES 1, BUSINESS 1), for example top speed 0.25 m/s, 65 deg/s, knock 6.4 N held, brake margin 1.88, BOM USD 1,360.84, price USD 4,600, and sim claims the revision C results no longer contain.
-- Figures to write into the hand-written documents: design mass 2522 g; top speed 0.18 m/s (0.15 without floor confirmation); turning 50 deg/s; six cliff sensors; width 204 mm over the outriggers; prototype parts USD 1,376.84, first-unit budget USD 1,580; side tip 21.7 degrees; fall energy 18.6 J; brain lost to seated 1,400 ms (100 ms detection + 1,300 ms budget, deadline 1,500 ms); the open decisions 13 to 37 with their decide-by weeks (from `design/rev-c/FOUNDER_DECISIONS.md`).
+- Figures to write into the hand-written documents: design mass 2522 g; top speed 0.18 m/s (0.15 without floor confirmation); turning 50 deg/s; six cliff sensors; width 204 mm over the outriggers; prototype parts USD 1,376.84, first-unit budget USD 1,580; side tip 21.7 degrees; fall energy 18.6 J; brain lost to seated 1,400 ms (100 ms detection + 1,300 ms budget, deadline 1,500 ms; up to 1,418 ms with uneven loop ticks); edge to brake at most 55 ms; the stop button cuts wheel power and the wheels coast (decision 38); the open decisions 13 to 38 with their decide-by weeks (from `design/rev-c/FOUNDER_DECISIONS.md`).
 - Brain-side docs (APPLY_MIND step 9): `RUN_ON_ROBOT.md` (encrypted `/var/lib/risha`, users `setup` and `mcp`, polkit rules, lost-robot list), `OWNER_MODE.md` lines 64, 71, 106 (Q18), the pairing guide (Q27), the compliance line (Q29).
 
 Check that no AI model name or identifier appears in any document.
@@ -175,6 +177,7 @@ Check that no AI model name or identifier appears in any document.
 ```sh
 patch -p1 --dry-run < design/rev-c/proposals-mind/mind_protocol.diff
 patch -p1           < design/rev-c/proposals-mind/mind_protocol.diff   # the knock regex fix, the new budget keys, the head-band check
+patch -p1           < design/rev-c/proposals/finalfix_protocol.diff    # final audit F6: wheel_modes yaw 30 moving forward (arc rule), 0 reversing
 cd protocol
 python3 gen_limits.py && python3 gen_messages.py && python3 gen_vectors.py
 python3 -m pytest -q tests
@@ -203,10 +206,13 @@ cd ..
 | env_h2_per_abs_h1_permille | 200 | 175 |
 | knock_approach_cdeg | 400 | 1100 |
 | knock_n1_torque_permille | 163 | 136 |
+| cliff_edge_to_brake_ms | 45 | 55 (final audit F1) |
+| wheel_modes.forward / forward_floor_confirmed yaw_rate_dps | 65 | 30 (arc rule; `finalfix_protocol.diff`) |
+| wheel_modes.reverse yaw_rate_dps | 65 | 0 (retrace only; `finalfix_protocol.diff`) |
 | worst_case_reflex_sit_ms | 1283 | 1300 |
 | worst_case_reflex_sit_hips_ms | 1083 | 1058 |
 
-`wheel_modes.reverse.yaw_rate_dps` still comes out as 50; it must be 0 (`wheels.reverse_rule`: no yaw while reversing). Protocol team.
+Without `finalfix_protocol.diff`, `wheel_modes` carries the turn-on-the-spot yaw (50) in every mode, against the arc rule (30) and the reverse rule (0); the diff fixes it (final audit F6). `tests/test_revb.py::test_other_rev_b_limits_come_from_the_spec` pins the edge-to-brake time at 45 ms and now fails too (20 failed, 238 passed in the final-fix lane's copy): protocol team, read it from the spec; PROTOCOL.md section 13 says 55 ms.
 
 **Protocol work not written (protocol team):**
 - Wire format, minor version step: `cliff_mm` arrays and the `cliff_sensors` bit field grow from 4 to 6 (bow L/R, stern L/R, side L/R); stop reason CLIFF_SIDE; refusal REVERSE_NOT_RETRACE; WHEEL_* refused in TALL with ERR_POSTURE; optional SLOPE_MODE status flag.
@@ -220,20 +226,21 @@ cd ..
 
 ```sh
 patch -p1 < design/rev-c/proposals-mind/poses_firmware.diff                 # gen_headers checks every envelope figure and spine pose
-patch -p1 < design/rev-c/proposals-mind/evidence-ctrl/q1_window_rule.diff   # Q1 loop rule: mean of 20 ticks above 7 ms, or one gap above 15 ms
+patch -p1 < design/rev-c/proposals-mind/evidence-ctrl/q1_window_rule.diff   # Q1 loop rule: mean of 20 ticks above 7 ms
+patch -p1 < design/rev-c/proposals/finalfix_firmware.diff                    # final audit F1, F12: one gap above 10 ms (was 15) faults; gen_headers checks cliff_edge_to_brake_ms
 B=/tmp/risha-fw; cmake -S firmware -B $B -DCMAKE_BUILD_TYPE=Release && cmake --build $B -j1 && (cd $B && ctest -j1)
 $B/risha_mcu_host --port 27199 &  python3 firmware/tools/host_smoke.py --port 27199; kill %1
 ```
 
 **Run (`logs/fw_*.log`):** 
 - both patches exit 0; the host build (Release) exits 0, and the stricter build-time spec checks of `poses_firmware.diff` pass against the merged spec;
-- gen_headers negative test, run by hand: a `limits.json` with `env_h2_max_base_cdeg` 3300 stops it ("limits.json env_h2_max_base_cdeg = 3300 but design/spec.json says 2900");
+- gen_headers negative tests, run by hand: a `limits.json` with `env_h2_max_base_cdeg` 3300 stops it ("limits.json env_h2_max_base_cdeg = 3300 but design/spec.json says 2900"); with `finalfix_firmware.diff`, `cliff_edge_to_brake_ms` 70 stops it too ("... = 70 but design/spec.json says 55"; final audit F12);
 - ctest: **25 failed, 124 passed** of 149. 23 are the revision B speeds, accelerations, checksums and stale envelope vectors the brain-side lane also saw; the 2 more (`fix_p01_slow_loop_latches_internal_and_still_sits`, `fix_p01_late_ticks_latch_internal`) are the old loop-rule tests that `q1_window_rule.diff` changes by design and the firmware team must rewrite;
 - `host_smoke.py` **fails**: it sends a revision B frame (`speed_mm_s` 200, yaw 65) that the revision C catalogue refuses. Firmware team: read the speeds from `limits.json`.
 
 **Firmware work not written (firmware team), each with a test:**
 - headers from the new `limits.json`; the two tests that pin the limits checksum (`test_vectors`, `test_link`) take the new value;
-- two more cliff reads (multiplexer channels 5 and 6) on a 10 ms time base (Q1; at a 7 ms loop readings at most 14 ms apart), the side expected-floor row (12.0 / 33.8 / 53.0 mm);
+- two more cliff reads (multiplexer channels 5 and 6) on a 10 ms time base, each read on the first tick at or after its mark (Q1; with no loop gap above 10 ms no mark is skipped and edge-to-brake stays at or under 55 ms, final audit F1), the side expected-floor row (12.0 / 33.8 / 53.0 mm);
 - the retrace log and allowance (at most 200 mm, heading within 3 degrees), refuse any other reverse; the arc limiter (30 deg/s); WHEEL_* refused in TALL;
 - slope mode on the first reading of 2.0 degrees or more (no delay), off below 1.5 degrees for 500 ms; wheels wait 200 ms of valid slope figure after power-up, set-down, body change or hip move; 0.12 m/s, 30 deg/s, brake 1.8 m/s2, no boost; TALL refused in slope mode, a robot in TALL lowered to STAND;
 - the wheel hold during every hip move (posture.wheel_hold); hips wait for the wheels to stop (Q6);
@@ -310,8 +317,9 @@ python3 tools/apply_patch.py spec.json proposals/auditfix.patch.json spec.json
 python3 tools/apply_patch.py spec.json proposals/closeout.patch.json spec.json
 python3 tools/apply_patch.py spec.json proposals-mind/mind.rebased.patch.json spec.json
 python3 tools/apply_patch.py spec.json proposals/final.patch.json spec.json
+python3 tools/apply_patch.py spec.json proposals/finalfix.patch.json spec.json
 python3 tools/merge_master.py spec.json MASTER_SPEC.md --report merge/merge_master.log
-python3 tools/changed_paths.py ../spec.revB.json spec.json changed_paths.json proposals/mech.patch.json proposals/dyn.patch.json merge/text.rebased.patch.json merge/merge.patch.json proposals/reconcile.patch.json proposals/auditfix.patch.json proposals/closeout.patch.json proposals-mind/mind.rebased.patch.json proposals/final.patch.json
+python3 tools/changed_paths.py ../spec.revB.json spec.json changed_paths.json proposals/mech.patch.json proposals/dyn.patch.json merge/text.rebased.patch.json merge/merge.patch.json proposals/reconcile.patch.json proposals/auditfix.patch.json proposals/closeout.patch.json proposals-mind/mind.rebased.patch.json proposals/final.patch.json proposals/finalfix.patch.json
 python3 budgets.py --save
 python3 tools/make_founder_page.py spec.json FOUNDER_DECISIONS.md && python3 tools/make_founder_page.py --check spec.json FOUNDER_DECISIONS.md
 ```
@@ -320,6 +328,7 @@ The tools that build the patches:
 - `tools/build_merge_patch.py` (merge lane), `tools/build_reconcile_patch.py` and `tools/add_derived.py` (reconcile), `tools/build_auditfix_patch.py` (audit fix), `tools/build_closeout_patch.py` (close-out);
 - `tools/build_mind_rebase.py <spec after patch 4>`: re-bases `proposals-mind/mind.patch.json` by content (decisions D1 to D6 in the tool, log in `proposals-mind/evidence-final/rebase_final.json`). If an "old" value it does not expect has moved, it does not force it: decide the content in the tool and re-run;
 - `tools/build_final_patch.py <spec after patch 5>`: open decisions 34 to 37, figures read from the spec;
-- `tools/make_founder_page.py`: `FOUNDER_DECISIONS.md` from the spec; `--check` lists any figure on the page not found in spec.json.
+- `tools/build_finalfix_patch.py <spec after patch 6>`: the final audit's spec fixes (F1, F5, F7, F9, F10, decision 38), every figure computed from the spec;
+- `tools/make_founder_page.py`: `FOUNDER_DECISIONS.md` from the spec; `--check` lists any figure on the page not found in spec.json, and (final audit F8) rebuilds the page and requires it to equal the file byte for byte; that rebuild is the real guard.
 
 Each was re-run on the rebuilt chain and gave its patch byte for byte (`evidence/FINAL.md`).

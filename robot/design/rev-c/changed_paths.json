@@ -11,15 +11,16 @@
   "proposals/auditfix.patch.json",
   "proposals/closeout.patch.json",
   "proposals-mind/mind.rebased.patch.json",
-  "proposals/final.patch.json"
+  "proposals/final.patch.json",
+  "proposals/finalfix.patch.json"
  ],
- "paths": 306,
- "changed": 203,
- "added": 102,
+ "paths": 324,
+ "changed": 219,
+ "added": 104,
  "unchanged_in_the_end": [
   "safety_limits.slope.first_failure_simulated_deg"
  ],
- "changed_leaves": 655,
+ "changed_leaves": 666,
  "leaves_not_under_a_listed_path": [],
  "entries": [
   {
@@ -1817,16 +1818,19 @@
   {
    "path": "safety_limits.cliff.worst_case_basis",
    "lanes": [
-    "dyn#13"
+    "dyn#13",
+    "finalfix#19"
    ],
    "sources": [
-    "P11, P18"
+    "P11, P18",
+    "F1"
    ],
    "why": [
-    "D1/D2/D4/D6/D9: say what the worst case covers"
+    "D1/D2/D4/D6/D9: say what the worst case covers",
+    "Final audit F1: says which simulated time covers the worst case."
    ],
    "old": "Drive-wheel centre to the edge after the stop, worst over design and hard-cap mass, floor friction 0.5, 0.7 and 1.0, and the sensor sampling phase, every approach (square, 45 and 70 degrees; reversing square and at 30 degrees, with its own minimum because the stern lead is 18 mm); single fault = the depth sensor wrongly confirming floor at the floor-confirmed cap, so only the cliff sensors stop the robot",
-   "new": "Revision C: closest approach of any wheel centre (both tyres and the tail roller) at any time during the stop, worst over design and hard-cap mass, tyre friction 0.3, 0.5 and 0.8, three sensor sampling phases, edge-to-brake 45 and 60 ms, a thin ray and the 25 deg cone (beam); every approach angle 0 to 89.5 deg (2.5 deg steps, 1.25 deg near the worst); forward at both caps, arcs, turning on the spot, the reverse rule (retrace) and the reflex back-off; standing (the only travelling pose); slopes in every direction up to the stop-and-sit slope with the slope-mode caps (sim/exp_revc.py)",
+   "new": "Revision C: closest approach of any wheel centre (both tyres and the tail roller) at any time during the stop, worst over design and hard-cap mass, tyre friction 0.3, 0.5 and 0.8, three sensor sampling phases, edge-to-brake 45 and 60 ms (60 ms covers the 55 ms worst case the loop rule allows, cliff.worst_case_edge_to_brake_ms), a thin ray and the 25 deg cone (beam); every approach angle 0 to 89.5 deg (2.5 deg steps, 1.25 deg near the worst); forward at both caps, arcs, turning on the spot, the reverse rule (retrace) and the reflex back-off; standing (the only travelling pose); slopes in every direction up to the stop-and-sit slope with the slope-mode caps (sim/exp_revc.py)",
    "kind": "changed",
    "index_path": "safety_limits.cliff.worst_case_basis"
   },
@@ -1971,16 +1975,19 @@
   {
    "path": "safety_limits.wheels.brake_rule",
    "lanes": [
-    "dyn#20"
+    "dyn#20",
+    "finalfix#23"
    ],
    "sources": [
-    "D8, P17"
+    "D8, P17",
+    "F5"
    ],
    "why": [
-    "Slope-mode brake"
+    "Slope-mode brake",
+    "Final audit F5: the button cuts MOTOR_ENABLE, so the spine cannot brake the wheels after a press."
    ],
    "old": "Every wheel deceleration the spine commands is capped at 2.0 m/s2, on every path including emergency stops, whatever torque the fitted motor can make (the listing figure, 0.85 N-m, could brake at about 5.6 m/s2 and pitch the robot onto its bow). Emergency stops (cliff, tilt, slope, stop button, brain lost) apply 2.0 m/s2 at once; planned stops ramp the brake rate up over 0.2 s. No new neck gesture starts during an emergency stop",
-   "new": "Every wheel deceleration the spine commands is capped at 2.0 m/s2 (1.8 m/s2 in slope mode, wheels.slope_mode), on every path including emergency stops, whatever torque the fitted motor can make (the listing figure, 0.85 N-m, could brake at about 5.6 m/s2 and pitch the robot onto its bow). Emergency stops (cliff, tilt, slope, stop button, brain lost) apply 2.0 m/s2 at once; planned stops ramp the brake rate up over 0.2 s. No new neck gesture starts during an emergency stop",
+   "new": "Every wheel deceleration the spine commands is capped at 2.0 m/s2 (1.8 m/s2 in slope mode, wheels.slope_mode), on every path including emergency stops, whatever torque the fitted motor can make (the listing figure, 0.85 N-m, could brake at about 5.6 m/s2 and pitch the robot onto its bow). Emergency stops (cliff, tilt, slope, brain lost) apply 2.0 m/s2 at once. The stop button is not a braked stop: it removes the hub motors' power (safety_limits.stop_button) and the wheels coast (open decision 38); planned stops ramp the brake rate up over 0.2 s. No new neck gesture starts during an emergency stop",
    "kind": "changed",
    "index_path": "safety_limits.wheels.brake_rule"
   },
@@ -2210,15 +2217,15 @@
     "reverse_0.10": 7.0
    },
    "new": {
-    "forward_0.20": 19.0,
-    "forward_0.25": 26.9,
-    "reverse_0.05": 2.9,
-    "tail_swing_at_yaw_cap": 11.1,
-    "forward_0.35": 46.4,
-    "reverse_0.10": 7.0,
-    "forward_0.15": 12.4,
-    "forward_0.18": 16.2,
-    "slope_mode_0.12_at_1.8": 9.4
+    "forward_0.20": 21.0,
+    "forward_0.25": 29.4,
+    "reverse_0.05": 3.4,
+    "tail_swing_at_yaw_cap": 12.5,
+    "forward_0.35": 49.9,
+    "reverse_0.10": 8.0,
+    "forward_0.15": 13.9,
+    "forward_0.18": 18.0,
+    "slope_mode_0.12_at_1.8": 10.6
    },
    "kind": "changed",
    "index_path": "stability.stop_distance_mm"
@@ -2242,32 +2249,38 @@
   {
    "path": "stability.tail_swing_margin_mm",
    "lanes": [
-    "dyn#34"
+    "dyn#34",
+    "finalfix#17"
    ],
    "sources": [
-    "derived"
+    "derived",
+    "F1"
    ],
    "why": [
-    "Stern lead outboard of the tail contact minus the closed-form tail-swing stop at 50 deg/s"
+    "Stern lead outboard of the tail contact minus the closed-form tail-swing stop at 50 deg/s",
+    "Recomputed with the 55 ms worst-case edge-to-brake time (final audit F1)."
    ],
    "old": 11.6,
-   "new": 16.9,
+   "new": 15.5,
    "kind": "changed",
    "index_path": "stability.tail_swing_margin_mm"
   },
   {
    "path": "stability.tail_swing_rule",
    "lanes": [
-    "dyn#35"
+    "dyn#35",
+    "finalfix#18"
    ],
    "sources": [
-    "D4, D6"
+    "D4, D6",
+    "F1"
    ],
    "why": [
-    "Cone and slopes; the turn caps"
+    "Cone and slopes; the turn caps",
+    "Final audit F1: the closed-form tail-swing figures with the one edge-to-brake figure."
    ],
    "old": "Turning on the spot, the stern cliff sensor (28 mm outboard of the tail-wheel contact) must stop the tail swing with at least the reversing margin (safety_limits.cliff.min_axle_to_edge_mm_reversing, 10 mm), closed form, worst-case timing. At revision A's 90 deg/s this leaves 0.95 mm; at 65 deg/s it leaves 11.6 mm (simulation: stability.tail_swing_simulated_mm)",
-   "new": "Turning on the spot, the stern cliff sensor (28 mm outboard of the tail-wheel contact) must stop the tail swing with at least the reversing margin (safety_limits.cliff.min_axle_to_edge_mm_reversing, 10 mm), closed form, worst-case timing. At revision A's 90 deg/s this leaves 0.95 mm; at 65 deg/s it leaves 11.6 mm, at revision C's 50 deg/s 16.9 mm (simulation: stability.tail_swing_simulated_mm). Revision C: simulated with the 25 deg cone, 45 and 60 ms, and on slopes in four directions (tail_swing_simulated_mm); 50 deg/s on the level, 30 deg/s in slope mode",
+   "new": "Turning on the spot, the stern cliff sensor (28 mm outboard of the tail-wheel contact) must stop the tail swing with at least the reversing margin (safety_limits.cliff.min_axle_to_edge_mm_reversing, 10 mm), closed form, worst-case timing. With revision C's worst-case timing (55 ms): at revision A's 90 deg/s this would leave -1.6 mm and at revision B's 65 deg/s 9.8 mm (both under the rule); at revision C's 50 deg/s 15.5 mm (revision B's 45 ms gave 0.95, 11.6 and 16.9 mm) (simulation: stability.tail_swing_simulated_mm). Revision C: simulated with the 25 deg cone, 45 and 60 ms, and on slopes in four directions (tail_swing_simulated_mm); 50 deg/s on the level, 30 deg/s in slope mode",
    "kind": "changed",
    "index_path": "stability.tail_swing_rule"
   },
@@ -2341,7 +2354,7 @@
     "placed_then_forward_worst": 15.7,
     "placed_then_forward_set_down_under_rule_worst_change": -0.0,
     "reflex_backoff_placed_worst_change": 0.0,
-    "basis": "Revision C, sim/exp_revc.py: closest approach of any wheel centre during the stop; worst over design and hard-cap mass, tyre friction 0.3/0.5/0.8, sampling phase, edge-to-brake 45 and 60 ms, thin ray and 25 deg cone; standing; every approach angle 0 to 89.5 deg; reversing = the retrace rule; slopes up to the stop-and-sit slope in five directions (turning: four); turning on the spot at 50 deg/s (30 in slope mode); forward and depth fault include a finer start and phase grid near the worst angles (forward_fine, start offsets up to 10 mm) and a 0.5 deg / 1 ms grid (audit-fix lane, tools/attack.py fine); the lower figure is quoted; placed_then_forward = set down with a floor spot up to 10 mm past the edge and told to go forward (worst where it was set down at the rule or further back; where it was set down closer than the rule, how much closer it then got). Sensor beam, timing and friction are assumptions; not tested on hardware. The desk is assumed square-edged with tyre friction 0.3 or more (safety_limits.cliff.desk_assumptions)"
+    "basis": "Revision C, sim/exp_revc.py: closest approach of any wheel centre during the stop; worst over design and hard-cap mass, tyre friction 0.3/0.5/0.8, sampling phase, edge-to-brake 45 and 60 ms (60 ms covers the 55 ms worst case the loop rule allows, cliff.worst_case_edge_to_brake_ms), thin ray and 25 deg cone; standing; every approach angle 0 to 89.5 deg; reversing = the retrace rule; slopes up to the stop-and-sit slope in five directions (turning: four); turning on the spot at 50 deg/s (30 in slope mode); forward and depth fault include a finer start and phase grid near the worst angles (forward_fine, start offsets up to 10 mm) and a 0.5 deg / 1 ms grid (audit-fix lane, tools/attack.py fine); the lower figure is quoted; placed_then_forward = set down with a floor spot up to 10 mm past the edge and told to go forward (worst where it was set down at the rule or further back; where it was set down closer than the rule, how much closer it then got). Sensor beam, timing and friction are assumptions; not tested on hardware. The desk is assumed square-edged with tyre friction 0.3 or more (safety_limits.cliff.desk_assumptions)"
    },
    "kind": "changed",
    "index_path": "stability.edge_stop_margin_mm"
@@ -3107,19 +3120,25 @@
    "lanes": [
     "text#23",
     "merge#1",
-    "merge#2"
+    "merge#2",
+    "finalfix#24",
+    "finalfix#25"
    ],
    "sources": [
     "protocol SPEC_ISSUES B-2; firmware SPEC_ISSUES B-4",
     "merge R-4 (text B-2 x D-2)",
-    "merge R-4 (text B-2 x D-7)"
+    "merge R-4 (text B-2 x D-7)",
+    "F5",
+    "F5"
    ],
    "why": [
     "brake_rule named five emergency causes only; protocol 2.0 section 8.1 classes every stop, and the spec now says the same.",
     "Merge: the text lane's new stop_kinds quotes revision B's 0.20 m/s threshold; revision C's is the forward cap",
-    "Merge: the brake rate is 1.8 m/s2 in slope mode (dyn D-7)"
+    "Merge: the brake rate is 1.8 m/s2 in slope mode (dyn D-7)",
+    "Final audit F5: the stop button is a power cut, not a 2.0 m/s2 stop.",
+    "Final audit F5: the stop button left the list."
    ],
-   "new": "Emergency stop (2.0 m/s2 from the first tick; 1.8 m/s2 in slope mode): every reflex that stops the wheels (protocol 2.0 section 13.2, for example cliff, no floor, tilt, slope), every fault, STOP, the stop button and a lost brain link. Planned stop (brake rate ramped up over 0.2 s): HALT, intent expiry, lease expiry. Planned slowing (0.6 m/s2): the end of a move and the travel cap. Losing floor confirmation above 0.15 m/s is not a stop: the speed comes down to 0.15 m/s at the brake rate and the motion carries on. The brake rule's five named emergency causes are examples, not the whole list",
+   "new": "Emergency stop (2.0 m/s2 from the first tick; 1.8 m/s2 in slope mode): every reflex that stops the wheels (protocol 2.0 section 13.2, for example cliff, no floor, tilt, slope), every fault, STOP and a lost brain link. Power cut (no brake): the stop button opens MOTOR_ENABLE at once; the hub motors' integrated drives lose power and give no designed braking torque, so the wheels coast and the cliff reflex cannot brake them (any drag from the unpowered drives is unverified; not simulated; open decision 38). Planned stop (brake rate ramped up over 0.2 s): HALT, intent expiry, lease expiry. Planned slowing (0.6 m/s2): the end of a move and the travel cap. Losing floor confirmation above 0.15 m/s is not a stop: the speed comes down to 0.15 m/s at the brake rate and the motion carries on. The brake rule's four named emergency causes are examples, not the whole list",
    "kind": "added",
    "index_path": "safety_limits.wheels.stop_kinds"
   },
@@ -3143,19 +3162,22 @@
    "lanes": [
     "text#26",
     "merge#3",
-    "mind#6"
+    "mind#6",
+    "finalfix#22"
    ],
    "sources": [
     "integration SPEC_ISSUES SI-B1; firmware SPEC_ISSUES B-15; AUDIT section 4",
     "merge R-5 (text SI-B1 x D-2), derived",
-    "Q21"
+    "Q21",
+    "F7"
    ],
    "why": [
     "The deadline did not say where it starts, and the budget left out the 100 ms detection; the stricter reading is written down.",
     "Merge: recomputed from lost_ms + sit_budget_ms.total after the dyn lane's brake time fell from 125 to 90 ms (cap 0.18 m/s)",
-    "Re-derived with the revision C budget; the deadline is not relaxed."
+    "Re-derived with the revision C budget; the deadline is not relaxed.",
+    "Final audit F7: the 42 ms tick allowance assumes even 7 ms ticks; state the uneven worst case."
    ],
-   "new": "The 1.5 s runs from the last heartbeat the spine received: detection (lost_ms, 100 ms, two heartbeat periods: one missed beat brings the link down when the next beat is due and even slightly late) plus sit_budget_ms.total (1300 ms, tick allowance included) is 1400 ms, which must stay at or under the 1500 ms deadline (100 ms to spare at loop periods up to the 7 ms design limit, realtime_controller.loop_timing). The budget is claimed only once the spine refuses wheels in TALL and enforces the arc rule",
+   "new": "The 1.5 s runs from the last heartbeat the spine received: detection (lost_ms, 100 ms, two heartbeat periods: one missed beat brings the link down when the next beat is due and even slightly late) plus sit_budget_ms.total (1300 ms, tick allowance included) is 1400 ms, which must stay at or under the 1500 ms deadline (100 ms to spare at an even loop up to the 7 ms design limit, realtime_controller.loop_timing; the loop rule lets six ticks take up to 60 ms when they are uneven (no gap above 10 ms), which gives 1418 ms, still 82 ms inside the deadline: arithmetic, not simulated). The budget is claimed only once the spine refuses wheels in TALL and enforces the arc rule",
    "kind": "added",
    "index_path": "safety_limits.brain_heartbeat.deadline_basis"
   },
@@ -3372,16 +3394,19 @@
   {
    "path": "stability.sensor_lead_note",
    "lanes": [
-    "merge#8"
+    "merge#8",
+    "finalfix#16"
    ],
    "sources": [
-    "merge R-11 (D-2)"
+    "merge R-11 (D-2)",
+    "F1"
    ],
    "why": [
-    "Revision C forward cap and beam assumption (D-2, D-4 in DYN.md)"
+    "Revision C forward cap and beam assumption (D-2, D-4 in DYN.md)",
+    "Final audit F1: one edge-to-brake figure."
    ],
    "old": "The 40 mm bow lead covers the stop from 0.20 m/s with the worst-case 45 ms edge-to-brake time; it does not cover 0.35 m/s (revision A's floor-confirmed cap), which simulated at -1 to -5 mm when the cliff sensors act alone",
-   "new": "The 40 mm bow lead (38.5 recomputed by budgets.py) covers the stop from 0.15 m/s with the worst-case 45 ms edge-to-brake time and the 25 deg cone assumed in revision C (simulated, stability.edge_stop_margin_mm); revision B's 0.20 m/s left 9.4 mm with that cone, and 0.35 m/s (revision A's floor-confirmed cap) simulated at -1 to -5 mm even with a thin ray",
+   "new": "The 40 mm bow lead (38.5 recomputed by budgets.py) covers the stop from 0.15 m/s with the worst-case 55 ms edge-to-brake time and the 25 deg cone assumed in revision C (simulated, stability.edge_stop_margin_mm); revision B's 0.20 m/s left 9.4 mm with that cone, and 0.35 m/s (revision A's floor-confirmed cap) simulated at -1 to -5 mm even with a thin ray",
    "kind": "changed",
    "index_path": "stability.sensor_lead_note"
   },
@@ -3445,16 +3470,19 @@
   {
    "path": "decision_log[7].chosen",
    "lanes": [
-    "merge#13"
+    "merge#13",
+    "finalfix#21"
    ],
    "sources": [
-    "merge R-11 (D-1, D-5)"
+    "merge R-11 (D-1, D-5)",
+    "F1"
    ],
    "why": [
-    "History line updated with the revision C cap"
+    "History line updated with the revision C cap",
+    "Final audit F1: the figure the decision quoted is no longer the worst case."
    ],
    "old": "Cliff sensors outboard and 40 mm ahead of the wheels, two more beside the tail wheel, yaw rate capped at 90 deg/s (65 deg/s in revision B, so the stern pair stops the tail swing with the 45 ms worst-case timing)",
-   "new": "Cliff sensors outboard and 40 mm ahead of the wheels, two more beside the tail wheel, yaw rate capped at 90 deg/s (65 deg/s in revision B, 50 in revision C with a side pair on outriggers, so the stern pair stops the tail swing with the 45 ms worst-case timing)",
+   "new": "Cliff sensors outboard and 40 mm ahead of the wheels, two more beside the tail wheel, yaw rate capped at 90 deg/s (65 deg/s in revision B, 50 in revision C with a side pair on outriggers, so the stern pair stops the tail swing with the worst-case edge-to-brake timing (45 ms in revision B, 55 ms in revision C))",
    "kind": "changed",
    "index_path": "decision_log[7].chosen"
   },
@@ -3730,15 +3758,18 @@
   {
    "path": "open_decisions[21]",
    "lanes": [
-    "merge#32"
+    "merge#32",
+    "finalfix#28"
    ],
    "sources": [
-    "merge R-15 (P2)"
+    "merge R-15 (P2)",
+    "F9"
    ],
    "why": [
-    "A decision revision C asks of the founder (merge lane)"
+    "A decision revision C asks of the founder (merge lane)",
+    "Final audit F9: the smaller speaker alone no longer gives the full range (decision 26 sets it)."
    ],
-   "new": "Revision C speaker: accept a 36 mm driver (was 40 mm; somewhat less loudness and bass) so the head can nod its full range, or keep 40 mm and narrow head pitch to about -20/+22 degrees (seven expressions change). [Decide by week 3 (head v1). Owner: founder, with the audio owner.]",
+   "new": "Revision C speaker: accept a 36 mm driver (was 40 mm; somewhat less loudness and bass) so the head pitch joint keeps room for its -30 to +35 degree travel (commanded head pitch is still held to -28 to +29 degrees, decision 26), or keep 40 mm and narrow head pitch to about -20/+22 degrees (seven expressions change). [Decide by week 3 (head v1). Owner: founder, with the audio owner.]",
    "kind": "added",
    "index_path": "open_decisions[21]"
   },
@@ -4497,16 +4528,19 @@
   {
    "path": "stability.edge_stop_margin_mm.basis",
    "lanes": [
-    "auditfix#25"
+    "auditfix#25",
+    "finalfix#20"
    ],
    "sources": [
-    "A8"
+    "A8",
+    "F1"
    ],
    "why": [
-    "Basis names the finer grids and the desk assumptions (A8, A9)"
+    "Basis names the finer grids and the desk assumptions (A8, A9)",
+    "Final audit F1: says which simulated time covers the worst case."
    ],
    "old": "Simulated (design/rev-b/sim, exp_glide.py cliff): wheel centre to the edge after the stop; sensor timing and the depth sensor model are assumptions; not tested on hardware",
-   "new": "Revision C, sim/exp_revc.py: closest approach of any wheel centre during the stop; worst over design and hard-cap mass, tyre friction 0.3/0.5/0.8, sampling phase, edge-to-brake 45 and 60 ms, thin ray and 25 deg cone; standing; every approach angle 0 to 89.5 deg; reversing = the retrace rule; slopes up to the stop-and-sit slope in five directions (turning: four); turning on the spot at 50 deg/s (30 in slope mode); forward and depth fault include a finer start and phase grid near the worst angles (forward_fine, start offsets up to 10 mm) and a 0.5 deg / 1 ms grid (audit-fix lane, tools/attack.py fine); the lower figure is quoted; placed_then_forward = set down with a floor spot up to 10 mm past the edge and told to go forward (worst where it was set down at the rule or further back; where it was set down closer than the rule, how much closer it then got). Sensor beam, timing and friction are assumptions; not tested on hardware. The desk is assumed square-edged with tyre friction 0.3 or more (safety_limits.cliff.desk_assumptions)",
+   "new": "Revision C, sim/exp_revc.py: closest approach of any wheel centre during the stop; worst over design and hard-cap mass, tyre friction 0.3/0.5/0.8, sampling phase, edge-to-brake 45 and 60 ms (60 ms covers the 55 ms worst case the loop rule allows, cliff.worst_case_edge_to_brake_ms), thin ray and 25 deg cone; standing; every approach angle 0 to 89.5 deg; reversing = the retrace rule; slopes up to the stop-and-sit slope in five directions (turning: four); turning on the spot at 50 deg/s (30 in slope mode); forward and depth fault include a finer start and phase grid near the worst angles (forward_fine, start offsets up to 10 mm) and a 0.5 deg / 1 ms grid (audit-fix lane, tools/attack.py fine); the lower figure is quoted; placed_then_forward = set down with a floor spot up to 10 mm past the edge and told to go forward (worst where it was set down at the rule or further back; where it was set down closer than the rule, how much closer it then got). Sensor beam, timing and friction are assumptions; not tested on hardware. The desk is assumed square-edged with tyre friction 0.3 or more (safety_limits.cliff.desk_assumptions)",
    "kind": "changed",
    "index_path": "stability.edge_stop_margin_mm.basis"
   },
@@ -4830,10 +4864,11 @@
     "design_limit_period_ms": 7,
     "estimated_chip_period_ms": 6.5,
     "late_window_ticks": 20,
-    "late_rule": "Fault INTERNAL when the mean loop period over the last 20 ticks is above the 7 ms design limit (the sum of the last 20 gaps above 140 ms), or when any single gap is above 15 ms (three ticks). A 6.5 ms loop (gaps of 6 and 7 ms) never faults; an 8 ms loop faults after 152 ms",
-    "why": "The brain-lost budget (tick_allowance) was measured in the firmware host simulation at loop periods of 5, 6 and 7 ms. The edge margins were simulated with a 60 ms edge-to-brake time, not with a loop period; at a 7 ms loop the edge-to-brake time is about 53 ms by arithmetic (cliff readings up to 14 ms apart), inside the 60 ms, not simulated. Above 7 ms the spine stops and sits instead of running on figures that were never checked",
+    "late_rule": "Fault INTERNAL when the mean loop period over the last 20 ticks is above the 7 ms design limit (the sum of the last 20 gaps above 140 ms), or when any single gap is above 10 ms (two ticks of the 5 ms loop; max_single_gap_ms). A 6.5 ms loop (gaps of 6 and 7 ms) never faults; an 8 ms loop faults after 152 ms",
+    "why": "The brain-lost budget (tick_allowance) was measured in the firmware host simulation at loop periods of 5, 6 and 7 ms. The edge margins were simulated with a 60 ms edge-to-brake time, not with a loop period. With no gap above 10 ms no 10 ms cliff mark is skipped, so the second confirming reading comes at most 30 ms after the reading before the edge: edge-to-brake at most 55 ms (safety_limits.cliff.worst_case_edge_to_brake_ms; 45 ms on an even 5 ms loop), inside the 60 ms simulated, by arithmetic and not simulated. A search over tick sequences that obey this rule found 54.5 ms at worst; with the earlier 15 ms single-gap limit it found 69.5 ms (final audit F1). A mean above 7 ms, or one gap above 10 ms, and the spine stops and sits instead of running on figures that were never checked",
     "bench_gate": "Measure the worst and mean tick on the RP2350 with every bus running before the first powered bench test; bus traffic moves to DMA, interrupts or the second core if the mean is above 6.5 ms",
-    "cliff_sampling_rule": "Each cliff sensor is read on a 10 ms time base (safety_limits.cliff.sensor_sample_period_ms), not on every second loop tick: a read falls on the first tick at or after its 10 ms mark, so at a 7 ms loop two readings are at most 14 ms apart and 10 ms apart on average. Today's firmware reads them every second tick (14 ms apart at a 7 ms loop): that changes"
+    "cliff_sampling_rule": "Each cliff sensor is read on a 10 ms time base (safety_limits.cliff.sensor_sample_period_ms), not on every second loop tick: a read falls on the first tick at or after its 10 ms mark, so at a 7 ms loop two readings are at most 14 ms apart and 10 ms apart on average. Today's firmware reads them every second tick (14 ms apart at a 7 ms loop): that changes. Under the loop rule (no gap above 10 ms) each read comes less than 10 ms after its mark, so no mark is skipped",
+    "max_single_gap_ms": 10
    },
    "kind": "added",
    "index_path": "realtime_controller.loop_timing"
@@ -5036,16 +5071,19 @@
   {
    "path": "safety_limits.stop_button",
    "lanes": [
-    "mind#25"
+    "mind#25",
+    "finalfix#26"
    ],
    "sources": [
-    "Q8"
+    "Q8",
+    "F5"
    ],
    "why": [
-    "With the old normally-open sense a broken wire read as released and STOP_BUTTON never latched (review P-18)."
+    "With the old normally-open sense a broken wire read as released and STOP_BUTTON never latched (review P-18).",
+    "Final audit F5: state what the hub motors do with power removed."
    ],
    "old": "Hardware: opens MOTOR_ENABLE and both core servo rail gates (the 5 V small-servo rail and the pack-voltage neck-servo rail). No firmware in the path. A second contact on the same button is sensed by the spine (GPIO, low while pressed); it latches fault STOP_BUTTON so that releasing the button does not restore motion until FAULT_CLEAR. The sense input is not in the power path",
-   "new": "Hardware: opens MOTOR_ENABLE and both core servo rail gates (the 5 V small-servo rail and the pack-voltage neck-servo rail). No firmware in the path. A second contact on the same button, normally closed, is sensed by the spine (GPIO pulled up, held low by the closed contact while released; high while pressed or if the sense wire breaks); it latches fault STOP_BUTTON so that releasing the button does not restore motion until FAULT_CLEAR. The sense input is not in the power path. Bench test: pressing, and pulling the sense wire, each latch STOP_BUTTON",
+   "new": "Hardware: opens MOTOR_ENABLE and both core servo rail gates (the 5 V small-servo rail and the pack-voltage neck-servo rail). No firmware in the path. A second contact on the same button, normally closed, is sensed by the spine (GPIO pulled up, held low by the closed contact while released; high while pressed or if the sense wire breaks); it latches fault STOP_BUTTON so that releasing the button does not restore motion until FAULT_CLEAR. The sense input is not in the power path. Bench test: pressing, and pulling the sense wire, each latch STOP_BUTTON. What the wheels do: with MOTOR_ENABLE open the hub motors' integrated drives are unpowered and give no designed braking torque, so a moving robot coasts to a stop on rolling drag (distance not measured: the week-2 hub-motor bench G0 measures the coast-down from 0.15 and 0.18 m/s), and neither the 2.0 m/s2 brake nor the wheel hold (posture.wheel_hold) acts; open decision 38",
    "kind": "changed",
    "index_path": "safety_limits.stop_button"
   },
@@ -5480,15 +5518,18 @@
   {
    "path": "open_decisions[25]",
    "lanes": [
-    "mind#52"
+    "mind#52",
+    "finalfix#30"
    ],
    "sources": [
-    "Q23"
+    "Q23",
+    "F10"
    ],
    "why": [
-    "Poses lane founder question F-1 (Q23)."
+    "Poses lane founder question F-1 (Q23).",
+    "Final audit F10: the H2 end-stop touch belongs with decision 26."
    ],
-   "new": "Revision C head look-up limit: accept 29 degrees (the pitch and roll motors keep at least 0.61 mm apart in the 3D model; look up and the knock's head angle drop by 4 degrees) until the mechanical owner makes room, or keep 33 degrees with a 0.09 mm gap that the neck rig will probably find rubbing. Default: 29 degrees. [Decide by week 2 (neck rig). Owner: founder, with the mechanical owner.]",
+   "new": "Revision C head look-up limit: accept 29 degrees (the pitch and roll motors keep at least 0.61 mm apart in the 3D model; look up and the knock's head angle drop by 4 degrees) until the mechanical owner makes room, or keep 33 degrees with a 0.09 mm gap that the neck rig will probably find rubbing. Separately, the pitch motor's own hard stop at +35 degrees is a touch in the 3D model (0.00 mm; 0.44 mm at -30): commanded pitch never goes there, but whether the joint range becomes -30 to 31 or the parts move is the mechanical owner's call (safety_limits.neck_head_keepout.head_clearance.joint_end_stops). Default: 29 degrees. [Decide by week 2 (neck rig). Owner: founder, with the mechanical owner.]",
    "kind": "added",
    "index_path": "open_decisions[25]"
   },
@@ -6328,6 +6369,292 @@
    "new": "Parked robot at an edge: when an edge sensor trips while the robot stands still, the spine holds the wheels and refuses to drive toward that edge; only a standing robot moves away by itself (seated or tall it waits for the brain), and the hub motors cannot resist a sideways push (about 5 N for 1 s on a slippery desk can slide it off). Not simulated. Accept, or add a hardware brake or a seated-pose escape (new parts or new simulation). Default: accept, bench-tested in week 7. [Decide by week 7 (edge bench). Owner: founder, with the lead.]",
    "kind": "added",
    "index_path": "open_decisions[36]"
+  },
+  {
+   "path": "realtime_controller.loop_timing.max_single_gap_ms",
+   "lanes": [
+    "finalfix#0"
+   ],
+   "sources": [
+    "F1"
+   ],
+   "why": [
+    "The loop rule's single-gap limit as a number, so budgets.py and the firmware read one figure; 10 ms (two ticks) keeps every 10 ms cliff mark."
+   ],
+   "new": 10,
+   "kind": "added",
+   "index_path": "realtime_controller.loop_timing.max_single_gap_ms"
+  },
+  {
+   "path": "realtime_controller.loop_timing.late_rule",
+   "lanes": [
+    "finalfix#1"
+   ],
+   "sources": [
+    "F1"
+   ],
+   "why": [
+    "Final audit F1: with a 15 ms single gap a burst of slow ticks let the cliff edge-to-brake time reach 69.5 ms; 10 ms bounds it at 55 ms."
+   ],
+   "old": "Fault INTERNAL when the mean loop period over the last 20 ticks is above the 7 ms design limit (the sum of the last 20 gaps above 140 ms), or when any single gap is above 15 ms (three ticks). A 6.5 ms loop (gaps of 6 and 7 ms) never faults; an 8 ms loop faults after 152 ms",
+   "new": "Fault INTERNAL when the mean loop period over the last 20 ticks is above the 7 ms design limit (the sum of the last 20 gaps above 140 ms), or when any single gap is above 10 ms (two ticks of the 5 ms loop; max_single_gap_ms). A 6.5 ms loop (gaps of 6 and 7 ms) never faults; an 8 ms loop faults after 152 ms",
+   "kind": "changed",
+   "index_path": "realtime_controller.loop_timing.late_rule"
+  },
+  {
+   "path": "realtime_controller.loop_timing.why",
+   "lanes": [
+    "finalfix#2"
+   ],
+   "sources": [
+    "F1"
+   ],
+   "why": [
+    "Final audit F1: one edge-to-brake figure (the worst case the loop rule allows) instead of 45 ms 'worst case' and 53 ms."
+   ],
+   "old": "The brain-lost budget (tick_allowance) was measured in the firmware host simulation at loop periods of 5, 6 and 7 ms. The edge margins were simulated with a 60 ms edge-to-brake time, not with a loop period; at a 7 ms loop the edge-to-brake time is about 53 ms by arithmetic (cliff readings up to 14 ms apart), inside the 60 ms, not simulated. Above 7 ms the spine stops and sits instead of running on figures that were never checked",
+   "new": "The brain-lost budget (tick_allowance) was measured in the firmware host simulation at loop periods of 5, 6 and 7 ms. The edge margins were simulated with a 60 ms edge-to-brake time, not with a loop period. With no gap above 10 ms no 10 ms cliff mark is skipped, so the second confirming reading comes at most 30 ms after the reading before the edge: edge-to-brake at most 55 ms (safety_limits.cliff.worst_case_edge_to_brake_ms; 45 ms on an even 5 ms loop), inside the 60 ms simulated, by arithmetic and not simulated. A search over tick sequences that obey this rule found 54.5 ms at worst; with the earlier 15 ms single-gap limit it found 69.5 ms (final audit F1). A mean above 7 ms, or one gap above 10 ms, and the spine stops and sits instead of running on figures that were never checked",
+   "kind": "changed",
+   "index_path": "realtime_controller.loop_timing.why"
+  },
+  {
+   "path": "realtime_controller.loop_timing.cliff_sampling_rule",
+   "lanes": [
+    "finalfix#3"
+   ],
+   "sources": [
+    "F1"
+   ],
+   "why": [
+    "Final audit F1: the reason the 55 ms bound holds."
+   ],
+   "old": "Each cliff sensor is read on a 10 ms time base (safety_limits.cliff.sensor_sample_period_ms), not on every second loop tick: a read falls on the first tick at or after its 10 ms mark, so at a 7 ms loop two readings are at most 14 ms apart and 10 ms apart on average. Today's firmware reads them every second tick (14 ms apart at a 7 ms loop): that changes",
+   "new": "Each cliff sensor is read on a 10 ms time base (safety_limits.cliff.sensor_sample_period_ms), not on every second loop tick: a read falls on the first tick at or after its 10 ms mark, so at a 7 ms loop two readings are at most 14 ms apart and 10 ms apart on average. Today's firmware reads them every second tick (14 ms apart at a 7 ms loop): that changes. Under the loop rule (no gap above 10 ms) each read comes less than 10 ms after its mark, so no mark is skipped",
+   "kind": "changed",
+   "index_path": "realtime_controller.loop_timing.cliff_sampling_rule"
+  },
+  {
+   "path": "safety_limits.cliff.worst_case_edge_to_brake_ms",
+   "lanes": [
+    "finalfix#4"
+   ],
+   "sources": [
+    "F1"
+   ],
+   "why": [
+    "Final audit F1: the worst case the loop rule allows (2 x 10 ms readings + 10 ms single-gap jitter + 5 ms latency + 20 ms reaction); was 45 ms, which held only for an even 5 ms loop."
+   ],
+   "old": 45,
+   "new": 55,
+   "kind": "changed",
+   "index_path": "safety_limits.cliff.worst_case_edge_to_brake_ms"
+  },
+  {
+   "path": "safety_limits.cliff.timing_basis",
+   "lanes": [
+    "finalfix#5"
+   ],
+   "sources": [
+    "F1"
+   ],
+   "why": [
+    "Final audit F1: the timing basis adds the loop jitter the rule allows."
+   ],
+   "old": "Assumed for a VL6180X-class single-zone sensor ranging continuously at 100 Hz with a 5 ms maximum convergence time (a lost floor reports as no convergence after that time); worst case: the edge is crossed just after a reading (10 ms), a second reading confirms (10 ms), 5 ms latency, 20 ms spine reaction. Unverified until the cliff sensor is on the bench",
+   "new": "Assumed for a VL6180X-class single-zone sensor ranging continuously at 100 Hz with a 5 ms maximum convergence time (a lost floor reports as no convergence after that time); worst case: the edge is crossed just after a reading, two more readings on the 10 ms time base confirm it (20 ms), a read falls on the first loop tick at or after its mark, which the loop rule lets be up to 10 ms late (realtime_controller.loop_timing.max_single_gap_ms), 5 ms latency, 20 ms spine reaction: 55 ms (45 ms on an even 5 ms loop). The edge margins were simulated at 60 ms. Unverified until the cliff sensor is on the bench",
+   "kind": "changed",
+   "index_path": "safety_limits.cliff.timing_basis"
+  },
+  {
+   "path": "stability.stop_distance_mm[\"forward_0.20\"]",
+   "lanes": [
+    "finalfix#6"
+   ],
+   "sources": [
+    "F1"
+   ],
+   "why": [
+    "Closed-form stop recomputed with the 55 ms worst-case edge-to-brake time (final audit F1)."
+   ],
+   "old": 19.0,
+   "new": 21.0,
+   "kind": "changed",
+   "index_path": "stability.stop_distance_mm.forward_0.20"
+  },
+  {
+   "path": "stability.stop_distance_mm[\"forward_0.25\"]",
+   "lanes": [
+    "finalfix#7"
+   ],
+   "sources": [
+    "F1"
+   ],
+   "why": [
+    "Closed-form stop recomputed with the 55 ms worst-case edge-to-brake time (final audit F1)."
+   ],
+   "old": 26.9,
+   "new": 29.4,
+   "kind": "changed",
+   "index_path": "stability.stop_distance_mm.forward_0.25"
+  },
+  {
+   "path": "stability.stop_distance_mm[\"reverse_0.05\"]",
+   "lanes": [
+    "finalfix#8"
+   ],
+   "sources": [
+    "F1"
+   ],
+   "why": [
+    "Closed-form stop recomputed with the 55 ms worst-case edge-to-brake time (final audit F1)."
+   ],
+   "old": 2.9,
+   "new": 3.4,
+   "kind": "changed",
+   "index_path": "stability.stop_distance_mm.reverse_0.05"
+  },
+  {
+   "path": "stability.stop_distance_mm[\"tail_swing_at_yaw_cap\"]",
+   "lanes": [
+    "finalfix#9"
+   ],
+   "sources": [
+    "F1"
+   ],
+   "why": [
+    "Closed-form stop recomputed with the 55 ms worst-case edge-to-brake time (final audit F1)."
+   ],
+   "old": 16.4,
+   "new": 12.5,
+   "kind": "changed",
+   "index_path": "stability.stop_distance_mm.tail_swing_at_yaw_cap"
+  },
+  {
+   "path": "stability.stop_distance_mm[\"forward_0.35\"]",
+   "lanes": [
+    "finalfix#10"
+   ],
+   "sources": [
+    "F1"
+   ],
+   "why": [
+    "Closed-form stop recomputed with the 55 ms worst-case edge-to-brake time (final audit F1)."
+   ],
+   "old": 46.4,
+   "new": 49.9,
+   "kind": "changed",
+   "index_path": "stability.stop_distance_mm.forward_0.35"
+  },
+  {
+   "path": "stability.stop_distance_mm[\"reverse_0.10\"]",
+   "lanes": [
+    "finalfix#11"
+   ],
+   "sources": [
+    "F1"
+   ],
+   "why": [
+    "Closed-form stop recomputed with the 55 ms worst-case edge-to-brake time (final audit F1)."
+   ],
+   "old": 7.0,
+   "new": 8.0,
+   "kind": "changed",
+   "index_path": "stability.stop_distance_mm.reverse_0.10"
+  },
+  {
+   "path": "stability.stop_distance_mm[\"forward_0.15\"]",
+   "lanes": [
+    "finalfix#12"
+   ],
+   "sources": [
+    "F1"
+   ],
+   "why": [
+    "Closed-form stop recomputed with the 55 ms worst-case edge-to-brake time (final audit F1)."
+   ],
+   "old": 12.4,
+   "new": 13.9,
+   "kind": "changed",
+   "index_path": "stability.stop_distance_mm.forward_0.15"
+  },
+  {
+   "path": "stability.stop_distance_mm[\"forward_0.18\"]",
+   "lanes": [
+    "finalfix#13"
+   ],
+   "sources": [
+    "F1"
+   ],
+   "why": [
+    "Closed-form stop recomputed with the 55 ms worst-case edge-to-brake time (final audit F1)."
+   ],
+   "old": 16.2,
+   "new": 18.0,
+   "kind": "changed",
+   "index_path": "stability.stop_distance_mm.forward_0.18"
+  },
+  {
+   "path": "stability.stop_distance_mm[\"slope_mode_0.12_at_1.8\"]",
+   "lanes": [
+    "finalfix#14"
+   ],
+   "sources": [
+    "F1"
+   ],
+   "why": [
+    "Closed-form stop recomputed with the 55 ms worst-case edge-to-brake time (final audit F1)."
+   ],
+   "old": 9.4,
+   "new": 10.6,
+   "kind": "changed",
+   "index_path": "stability.stop_distance_mm.slope_mode_0.12_at_1.8"
+  },
+  {
+   "path": "stability.stop_distance_basis",
+   "lanes": [
+    "finalfix#15"
+   ],
+   "sources": [
+    "F1"
+   ],
+   "why": [
+    "Final audit F1: one edge-to-brake figure."
+   ],
+   "old": "Closed form v x t + v^2 / (2 x 2.0 m/s2) with t = the worst-case edge-to-brake time 45 ms (safety_limits.cliff.worst_case_edge_to_brake_ms; revision A used 20 ms). forward_0.35 and reverse_0.10 are revision A's caps, kept for comparison only. The tail swing figure takes the tail-wheel contact as decelerating at 2.0 m/s2, which is conservative: on a turn on the spot the drive wheels brake at 2.0 m/s2 at 72 mm from the turn centre, so the tail at 160 mm slows at about 4.4 m/s2",
+   "new": "Closed form v x t + v^2 / (2 x 2.0 m/s2) with t = the worst-case edge-to-brake time 55 ms (safety_limits.cliff.worst_case_edge_to_brake_ms; revision B used 45 ms, revision A 20 ms). forward_0.35 and reverse_0.10 are revision A's caps, kept for comparison only. The tail swing figure takes the tail-wheel contact as decelerating at 2.0 m/s2, which is conservative: on a turn on the spot the drive wheels brake at 2.0 m/s2 at 72 mm from the turn centre, so the tail at 160 mm slows at about 4.4 m/s2",
+   "kind": "changed",
+   "index_path": "stability.stop_distance_basis"
+  },
+  {
+   "path": "open_decisions[37]",
+   "lanes": [
+    "finalfix#27"
+   ],
+   "sources": [
+    "F5"
+   ],
+   "why": [
+    "Final audit F5: the stop button's behaviour at a desk edge is the founder's call."
+   ],
+   "new": "Stop button while driving: the button opens MOTOR_ENABLE in hardware, so the hub motors lose power and the wheels coast; the spine cannot brake them (safety_limits.stop_button). Pressed while the robot drives toward a desk edge at up to 0.18 m/s it may roll further than the 18 mm the braked stop needs (coast-down not measured, not simulated). Accept the plain power cut (the person pressing is at the robot), or make the button brake first: the sense contact makes the spine brake at 2 m/s2 and a hardware delay (about 0.2 s; one timer part, not quoted) opens MOTOR_ENABLE after, or choose hub-motor drives that short-brake when unpowered (bench G0 checks). Default: the power cut as built, with the coast-down measured on bench G0. [Decide before the spine carrier board. Owner: founder, with the lead.]",
+   "kind": "added",
+   "index_path": "open_decisions[37]"
+  },
+  {
+   "path": "audit.still_open[2]",
+   "lanes": [
+    "finalfix#29"
+   ],
+   "sources": [
+    "F9"
+   ],
+   "why": [
+    "Final audit F9: the check named is the revision C one."
+   ],
+   "old": "Head packaging is checked in the revision B CAD (cad/check.py head sweep over H1 -150..150, H2 -30..35, H3 -20..20; cad/keepout.py for the neck and head envelope); the rear-firing speaker (61.4 cc net chamber) still needs the week-3 and week-4 gates; the chest audio module remains the fallback",
+   "new": "Head packaging is checked in the revision C CAD (cad/check.py head sweep over H1 -150..150, H2 -30..35, H3 -20..20; cad/margin.py; cad/keepout.py for the neck and head envelope; the real-gap map in safety_limits.neck_head_keepout.head_clearance); the rear-firing speaker (61.4 cc net chamber) still needs the week-3 and week-4 gates; the chest audio module remains the fallback",
+   "kind": "changed",
+   "index_path": "audit.still_open[2]"
   }
  ]
 }

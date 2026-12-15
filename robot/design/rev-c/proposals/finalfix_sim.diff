@@ -1,0 +1,19 @@
+--- a/robot/sim/exp_glide.py
++++ b/robot/sim/exp_glide.py
+@@ -1230,10 +1230,13 @@
+ 
+ 
+ def _delay_rules(delay_ms):
+-    """Cliff-rule parameters for a worst-case edge-to-brake time of delay_ms (the spec assumes 45 ms: a 10 ms sample just
+-    missed, a 10 ms confirming sample, 5 ms latency, 20 ms reaction).  A longer time is modelled as a longer reaction."""
++    """Cliff-rule parameters for an edge-to-brake time of delay_ms.  The model samples every sample_ms and needs `confirm`
++    readings, then latency and reaction: 45 ms with the spec figures (a 10 ms sample just missed, a 10 ms confirming
++    sample, 5 ms latency, 20 ms reaction).  A longer time is modelled as a longer reaction.
++    Final-fix lane (final audit F1): the base is what the model itself does, not the spec's worst case, which now adds the
++    loop jitter the spine's loop rule allows (55 ms); reading the spec figure here would shorten every simulated delay."""
+     P = _cliff_params()
+-    base = SL["cliff"].get("worst_case_edge_to_brake_ms", 45)
++    base = P["sample_ms"] * P["confirm"] + P["latency_ms"] + P["reaction_ms"]
+     return dict(reaction_ms=P["reaction_ms"] + (delay_ms - base))
+ 
+ 

@@ -227,7 +227,9 @@ def test_g1_no_code_outside_the_link_encodes_a_frame():
 def test_g1_the_gate_refuses_each_movement_command_of_an_older_request_and_passes_stop_halt_and_sit(tmp_path):
     """Straight on the body: a request opened before a hold sends no lease, joint move, posture change, drive,
     velocity stream or knock afterwards; each motion call ends with "held" (code HALTED) and nothing reaches the
-    link. STOP, HALT and the safety sit still pass, for the same old request."""
+    link. STOP and HALT still pass, for the same old request. Changed in fix round 7 (W7.2): the old request's
+    POSTURE sit is refused too (it was let through before); the safety sit is the controller's own, part of
+    STOP, which still passes."""
     async def main():
         s = await robot(tmp_path)
         try:
@@ -254,8 +256,9 @@ def test_g1_the_gate_refuses_each_movement_command_of_an_older_request_and_passe
     for k in ("look", "move_joints", "posture tall", "go", "drive_to"):
         assert not out[k].ok and out[k].code == "HALTED" and out[k].reason.startswith("held"), (k, out[k])
     assert moved == [], moved
-    assert halt_ok and stop.ok and out["posture sit"].ok, (halt_ok, stop, out["posture sit"])
-    assert "HALT" in names and "STOP" in names and refused >= 5 and ungated == 0
+    assert halt_ok and stop.ok, (halt_ok, stop)
+    assert not out["posture sit"].ok and out["posture sit"].reason.startswith("held"), out["posture sit"]
+    assert "HALT" in names and "STOP" in names and refused >= 6 and ungated == 0
 
 
 def test_g1_a_movement_command_sent_around_the_gate_is_counted(tmp_path):

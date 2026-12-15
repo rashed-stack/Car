@@ -23,10 +23,17 @@ def money(x):
 def build(S):
     SL, ST, W = S["safety_limits"], S["stability"], S["safety_limits"]["wheels"]
     OD = S["open_decisions"]
-    assert len(OD) == 37, len(OD)
+    assert len(OD) == 38, len(OD)
+    # Final-fix lane (final audit F3): the page states these safe answers in words; refuse to write it when the spec says otherwise
+    CFm = S["brain"]["policy_defaults"]["confirmation"]
+    assert "For anything that leaves the robot, costs money or touches a security device a spoken yes is not an answer" in CFm["spoken_yes"] \
+        and all(a in CFm["crown_or_phone"] for a in ("Sends", "shares", "deletes")), "decision 27: the spec no longer holds the safe answer the page states"
+    assert "Every later phone needs approval: on an already paired phone" in S["brain"]["local_page"]["pairing"], "pairing: the spec no longer needs approval for a new phone"
+    assert "coast" in SL["stop_button"], "decision 38: the spec does not say what the wheels do when the stop button is pressed"
     MR, PR, ENV = S["mass_rollup_g"], S["price"], S["envelope_mm"]
     SB = SL["brain_heartbeat"]["sit_budget_ms"]
     KO = SL["neck_head_keepout"]["envelope_deg"]
+    KHC = SL["neck_head_keepout"]["head_clearance"]["gap_mm_by_H2_deg"]
     KN = SL["knock"]
     KF = [c for c in S["contact_forces_N"] if c["where"] == "Bill tip during a knock"][0]
     KS = ST["knock_stiffer_tip_N"]
@@ -57,11 +64,11 @@ def build(S):
     P("")
     P("This page replaces `FOUNDER_DECISIONS_REVC.md` and `proposals-mind/FOUNDER_DECISIONS_MIND.md`. It lists every open decision once, "
       "with the numbers they have in `spec.json` (`open_decisions`): decisions 1 to 12 from revision B, decisions 13 to 23 from the spec sweep and revision C, "
-      "decisions 24 to 33 from the brain-side team (their M-1 to M-10), and decisions 34 to 37 from the two audits.")
+      "decisions 24 to 33 from the brain-side team (their M-1 to M-10), decisions 34 to 37 from the two audits, and decision 38 from the final audit.")
     P("")
     P("- Revision C is still a **candidate**. Nothing in it is in force until you say yes.")
     P("- For every question the safe answer is already written into the candidate, so the robot is safe while you decide.")
-    P("- Every figure here comes from `spec.json` (this page is written from it by `tools/make_founder_page.py`, which also checks it). "
+    P("- Every figure here comes from `spec.json`: this page is written from it by `tools/make_founder_page.py`, and its check rebuilds the page from the spec and compares the two byte for byte. "
       "Safety figures come from simulation or the 3D model. Nothing has been tested on a real robot.")
     P("- Most important first: (A) safety and parts that are hard to change later, (B) privacy and security in the home, (C) product and business. "
       "Inside each group, the earliest deadline first.")
@@ -95,7 +102,9 @@ def build(S):
               "%s degrees; the knock holds the head at %s degrees. The motors keep at least 0.61 mm apart." % (g(KO["H2_max_base"]), g(S["expressive_poses_deg"]["knock"]["H2"])),
               ["%s degrees: about 4 degrees less look-up; no expression uses more than 15 degrees, so none changes. The look tool's range becomes %s." % (g(KO["H2_max_base"]), look["args"]["pitch_deg"]),
                "33 degrees: a 0.09 mm gap, likely to rub on the week-2 neck rig. A third way: the mechanical owner moves a motor about 1 mm and the limit can rise again.",
-               "Note: decision 22's smaller speaker alone does not give the full upward range any more; this decision sets it."]))
+               "Note: decision 22's smaller speaker alone does not give the full upward range any more; this decision sets it.",
+               "Also for the mechanical owner: the pitch motor's own hard stop at +35 degrees touches the roll motor in the 3D model (%s mm gap; %s mm at -30). The robot never commands it, "
+               "but a push on the head could reach it. Choice: narrow the joint to -30 to 31 degrees, or move a part." % ("%.2f" % KHC["35"], "%.2f" % KHC["-30"])]))
     A.append((14, "Neck and head moves in normal use", "week 2 (the neck rig)", "founder",
               "Allow neck, head and tail targets in every build inside the envelope the 3D model checked, or keep revision A's development-only rule?",
               "Allowed inside the envelope, which the spine enforces (head pitch from %s up to %s)." % (g(KO["H2"][0]), g(KO["H2_max_base"])),
@@ -148,6 +157,14 @@ def build(S):
               "Yes (normally closed).",
               ["Yes: USD 0 to 2 a robot and up to about 2 g, not yet quoted; the parts list changes only once quoted.",
                "No: pressing still cuts motor power by wire; only the spine's memory of the press is lost if the wire breaks."]))
+    _vb = W["speed_floor_confirmed_m_s"]
+    _sd = 1000 * (_vb * SL["cliff"]["worst_case_edge_to_brake_ms"] / 1000.0 + _vb * _vb / (2 * W["brake_m_s2"]))
+    A.append((38, "What the stop button does to moving wheels", "before the spine carrier board", "founder, with the lead",
+              "The stop button cuts the wheel motors' power by wire, so the wheels coast and the robot cannot brake. Keep that, or make the button brake first and cut the power a moment later?",
+              "Keep the plain power cut for now; the week-2 motor bench measures how far the robot rolls.",
+              ["Keep: the simplest and most trusted kind of stop, but a robot pressed while driving toward a desk edge at %s m/s may roll further than the %d mm a braked stop needs (not measured, not simulated)." % (g(_vb), round(_sd)),
+               "Brake first: the safety chip brakes at %s m/s2 and a small timer part cuts the power about 0.2 s later (one part, price not quoted; a bench test)." % g(W["brake_m_s2"]),
+               "Or choose wheel motors whose drives brake by themselves when unpowered (checked on the same bench)."]))
     A.append((24, "Who may load software on the safety chip (M-1)", "before the production board", "founder",
               "In the product, may only our signed software run on the spine, or may owners enrol their own key?",
               "Only our signed software, for the spine only; the owner's promise for the main computer stays as written.",
@@ -229,7 +246,7 @@ def build(S):
         for n, title, by, owner, q, safe, costs in grp:
             dec(n, title, by, owner, q, safe, costs)
     seen = sorted(d[0] for d in A + B + C)
-    assert seen == list(range(1, 38)), seen
+    assert seen == list(range(1, 39)), seen
     P("## Engineering approvals (for the lead, not the founder)")
     P("")
     P("- **E-1. Depth-sensor check basis.** The budget check measures the depth sensor's front face against the chest window (before: its centre against the widest point). Measured the old way it would fail, so it can be read as a loosening. The lead looks at the CAD cross-section and signs it.")
@@ -237,8 +254,14 @@ def build(S):
     P("")
     P("## Good to know (no decision needed)")
     P("")
-    P("- **Brain lost.** If the main computer stops answering, the robot stops and sits with motors off within %d ms of the last message (promise: %d ms). The worst case revision C allows took %d ms in simulation. It relies on the safety chip refusing to drive in the tall pose, which the firmware does not do yet."
-      % (SL["brain_heartbeat"]["lost_ms"] + SB["total"], SB["deadline"], SB["simulated_worst_ms"]["worst_allowed_by_revision_c"]))
+    _mg = S["realtime_controller"]["loop_timing"]["max_single_gap_ms"]
+    P("- **Brain lost.** If the main computer stops answering, the robot stops and sits with motors off within %d ms of the last message (promise: %d ms); "
+      "if the safety chip's own ticks run uneven, as its timing rule allows, up to %d ms (arithmetic). The worst case revision C allows took %d ms in simulation. "
+      "It relies on the safety chip refusing to drive in the tall pose, which the firmware does not do yet."
+      % (SL["brain_heartbeat"]["lost_ms"] + SB["total"], SB["deadline"], SL["brain_heartbeat"]["lost_ms"] + SB["total"] - SB["tick_allowance"] + 6 * _mg,
+         SB["simulated_worst_ms"]["worst_allowed_by_revision_c"]))
+    P("- **Seeing an edge to braking** takes at most %s ms, the worst the safety chip's timing rule allows (one slow tick of at most %s ms); the edge margins were simulated with %s ms."
+      % (g(SL["cliff"]["worst_case_edge_to_brake_ms"]), g(_mg), 60))
     P("- **Slow pace** is now fixed: %s" % slow.split("(", 1)[1].split(";")[0] + ".")
     P("- **Slope mode** starts on the first tilt reading of %s degrees or more: %s m/s, gentler braking (%s m/s2)." % (g(SM["threshold_deg"]), g(SM["speed_m_s"]), g(SM["brake_m_s2"])))
     P("- **A hip that sticks** while sitting: the motors switch off at the latest about %s s after the hip should have arrived." % g((SL["posture"]["sit_arrive_margin_ms"] + SL["posture"]["sit_no_progress_ms"]) / 1000.0))
@@ -281,10 +304,25 @@ def check(S, page):
 if __name__ == "__main__":
     if sys.argv[1] == "--check":
         S = json.load(open(sys.argv[2]))
-        bad = check(S, open(sys.argv[3]).read())
+        page = open(sys.argv[3]).read()
+        bad = check(S, page)
         for n, ln in bad:
             print("NOT IN SPEC: %s  | %s" % (n, ln))
         print("%d figures not found in spec.json" % len(bad))
+        # Final-fix lane (final audit F8): the figure scan above only finds numbers that appear nowhere in the spec. The real guard is the
+        # rebuild: the page must equal the page this tool writes from the spec, byte for byte, and the build refuses when a safe answer
+        # the page states in words is no longer in the spec.
+        try:
+            want = build(S)
+        except AssertionError as e:
+            print("REBUILD REFUSED: %s" % e)
+            sys.exit(1)
+        if want != page:
+            a, b = page.split("\n"), want.split("\n")
+            k = next((i for i in range(min(len(a), len(b))) if a[i] != b[i]), min(len(a), len(b)))
+            print("PAGE DIFFERS from a rebuild of spec.json, first at line %d:\n  page:    %s\n  rebuild: %s" % (k + 1, (a[k] if k < len(a) else "")[:160], (b[k] if k < len(b) else "")[:160]))
+            sys.exit(1)
+        print("page equals a rebuild from spec.json byte for byte")
         sys.exit(1 if bad else 0)
     S = json.load(open(sys.argv[1]))
     open(sys.argv[2], "w").write(build(S))

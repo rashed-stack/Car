@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/final-fix/diffs/proto/t/firmware/tools/gen_headers.py", line 515, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/final-fix/diffs/proto/t/firmware/tools/gen_headers.py", line 510, in main
+    write_if_changed(os.path.join(d, "limits.h"), gen_limits(cat, lim, spec))
+                                                  ~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/final-fix/diffs/proto/t/firmware/tools/gen_headers.py", line 359, in gen_limits
+    h += spec_checks(lim, spec)
+         ~~~~~~~~~~~^^^^^^^^^^^
+  File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/final-fix/diffs/proto/t/firmware/tools/gen_headers.py", line 291, in spec_checks
+    assert have == want, "limits.json %s = %r but design/spec.json says %r" % (name, have, want)
+           ^^^^^^^^^^^^
+AssertionError: limits.json cliff_edge_to_brake_ms = 70 but design/spec.json says 55

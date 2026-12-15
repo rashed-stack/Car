@@ -44,11 +44,14 @@ def _plans(rec_events):
 
 
 def test_r5_after_a_movement_the_next_utterance_is_held_by_the_brain(monkeypatch, tmp_path):
+    """Changed in fix round 7 (W7.3): only while the movement is still running. A movement that keeps going
+    after its turn (an open task: the tail ticks) makes the next utterance held by the brain."""
     import run as ev
-    sc = scenario(["Drive forward a little.", "What's that noise?"], role="owner", posture="stand")
-    r = play(monkeypatch, tmp_path, sc, [[GO20, ("text", "Going.")], [("text", "The fridge.")]])
+    sc = scenario(["Do your sums.", "What's that noise?"], role="owner", posture="stand")
+    task = ("tool", "mcp__body__task", {"state": "start", "label": "sums"})
+    r = play(monkeypatch, tmp_path, sc, [[task, ("text", "Working.")], [("text", "The fridge.")]])
     q = FakeSDK.instances[0].queries
-    assert "held because someone spoke, was doing: go 20" in q[1].split("\n")[0], q[1].split("\n")[0]
+    assert "held because someone spoke, was doing: task sums" in q[1].split("\n")[0], q[1].split("\n")[0]
     holds = [e for e in r.rec.events if e["kind"] == "call" and e["tool"] == "hold"]
     assert len(holds) == 1 and holds[0]["by"] == "brain" and holds[0]["turn"] == 1
     assert "BRAIN HOLD" in ev.transcript_text(r.rec.events)
@@ -69,8 +72,11 @@ def test_r5_a_declared_rest_overrides_the_careful_default(monkeypatch, tmp_path)
 
 
 def test_r5_a_stop_clears_the_careful_default(monkeypatch, tmp_path):
-    sc = scenario(["Drive forward a little.", "Stop!", "What time is it?"], role="owner", posture="stand")
-    r = play(monkeypatch, tmp_path, sc, [[GO20, ("text", "Going.")], [("text", "Two o'clock.")]])
+    """Changed in fix round 7 (W7.3): the careful default is gone; the task still open makes "Stop!" active,
+    and the stop ends it, so the next turn is at rest."""
+    sc = scenario(["Do your sums.", "Stop!", "What time is it?"], role="owner", posture="stand")
+    task = ("tool", "mcp__body__task", {"state": "start", "label": "sums"})
+    r = play(monkeypatch, tmp_path, sc, [[task, ("text", "Working.")], [("text", "Two o'clock.")]])
     plans = _plans(r.rec.events)
     assert [p["active"] for p in plans] == [False, True, False], plans
 

@@ -1339,3 +1339,201 @@ about 1. **Result: ALL PASSED.**
 - The G3 lanes ran on the new code only; old-versus-new comes from the unit tests.
 - Voice on the real robot (start-of-speech hook, echo cancellation, wake word) and house controls offline
   remain open, as before.
+
+## After verification, round 7
+
+The seventh independent check (`SOFTWARE-verdicts-7.md`) found 2 blockers (W7.1, W7.2), 1 major finding (W7.3)
+and 5 minor ones (W7.4 to W7.8), plus information on the real model. Both blockers were gaps in the one gate of
+fix round 6. This round closes them at the gate itself, not in any one tool. The design is in `STOP_DESIGN.md`
+("The one gate"). Paid model spend: **USD 0.00** of the USD 0.30 limit (no model was called). No scenario was run
+with the real model, so there is no new strict score.
+
+### What changed, in plain words
+
+- **The gate looks again at the last moment (W7.1).** A command sometimes waits a moment for the link to the body
+  while another command is on it (a light, a status read, a lease renewal). Before, the gate looked only before
+  that wait; words heard during the wait did not stop the command. Now the link asks the gate's question again
+  once the command has the link, right before the bytes go out, and again before any retry. If someone spoke
+  meanwhile, nothing is written and the tool says "held". A STOP also makes every movement command still waiting
+  for the link give up.
+- **No sit is exempt any more (W7.2).** Every "sit" used to pass the gate. Now a sit the model, the trip to the
+  pad or the offline answer asked for is held like any other movement of an older request. The safety sit is the
+  controller's own: STOP (a listed stop word, the stop tool, the stuck reflex) still always passes and the robot
+  still sits. A sit asked for by the newer words is a new request and still goes.
+- **The evaluation holds only a robot that is really moving (W7.3).** Before, after any movement the next turn
+  was treated as "moving" (the careful default), even when the movement had already ended, so the model read
+  "arrived" and then "held because someone spoke". Now the evaluation asks the product's own question
+  (`RishaApp.body_activity`) about the simulated robot when the words arrive: a movement still running, an open
+  task, a background task. A movement that has finished leaves the robot at rest, as in the product. It also waits
+  (at most 3 s) for the controller's own sit after a STOP to end before the next words, as a person would. A turn
+  that declares `"body_active": true` while nothing moves now gets a real, slow movement first (a turn in place
+  when standing, a head turn when sitting), so that the hold and the [state] line are true.
+- **A test now guards the turn's value of the model's tool calls (W7.4).** It runs the tool calls on a task
+  outside the turn, as the real agent library does. With the value taken out of `RishaApp._wrap`, the drive in
+  that test runs (50 cm); with it, the gate refuses it.
+
+### Each finding and what was done
+
+| # | Severity | What was wrong | What was done | Status |
+|---|---|---|---|---|
+| W7.1 | blocker | The gate checked before the link's lock; words during the wait let the older command out (verifier: 32 of 32 engineered trials) | The link asks the gate again inside its lock, right before the write and before a retry; a STOP gives up waiting movement commands (`link.py` `request`, `stream`, `_transact`; `body.py` `_send`). Own tests: every position of 5 kinds with the link busy, a status read, the word "stop", a STOP while waiting, no retry after a hold; all fail on the code before this round. Systematic test below: 0 of 9,362 | fixed |
+| W7.2 | blocker | Every POSTURE sit passed the gate (hips -23.6 degrees after "ow, my hand!") | No exemption: removed from `body.py` (`_motion`, `_lease`, `_keeper`, `_send`). The fix round 6 test that expected an old request's sit to pass now expects it to be held. Own tests: the model's sit, the sit at the end of go_to pad (both fail on the old code); guard: "stop" still sits the robot and "sit down" at rest still sits it | fixed |
+| W7.3 | major | The evaluation held a robot whose movement had finished | `persona/evals/run.py`: `activity` (the product's `body_activity`), `settle_between_turns`, `start_declared_motion`, `turn_plan`. Four older persona tests that expected the careful default were changed to the new rule (they now use an open task, which is still moving). 4 new persona tests, all fail on the old code | fixed |
+| W7.4 | minor | No test failed when the turn's value of the model's tool calls was removed | New test with tool calls on a task outside the turn (the way the real library calls them). It passes on the code; it fails when the value is removed (mutation run, the drive ran 50 cm) | fixed (test added) |
+| W7.5 | minor | Ways of saying stop not on the list | No change. All were held while the robot moved (R1). The verifier found 0 misses among 12,152 forms the table promises, so no promised form is missing | no change, on purpose |
+| W7.6 | minor | Wrong stops on everyday sentences (English 8.7 %, Arabic 3.3 %) | No change. At rest a wrong stop costs one sit; the turn is not restricted | no change, on purpose |
+| W7.7 | minor | Not confirmed: a tool call an interrupted turn sends after the next turn began, with the real agent library | Not tested (it needs the real library and model). The limitation stays written in `STOP_DESIGN.md` | not done |
+| W7.8 | minor | The differential test failed once alone, under load | Rerun as the rule says (free checks below) | see below |
+| MODEL | information | The real model re-moved after the hold in 3 of 18 trials | Passed on to the character tuner unchanged. W7.3 meant its "carry on" count measured nothing; with the evaluation fixed it can now be measured | passed on |
+
+How many seen scenarios W7.3 touched: none of the seen scenario files declares `body_active`, so every later turn
+in a multi-turn scenario could get the old false "held" line whenever the turn before moved the body. Counted from
+the files (not from model runs, which decide whether a turn moves): older set 8 multi-turn scenarios (8 later
+turns), skills 0, r7b 9 (40 later turns), r8 21 (63 later turns). That is the most that could be affected; turns
+after a barge-in (11 in these sets) are still held, correctly.
+
+### The systematic test (G3)
+
+Scratch harness `.../software-fix-7/g3/` (`g3lib.py`, `kinds.py`, `run_g3.py`, `lanes.sh`, results in `out/`),
+taken from fix round 6 and changed in three ways: (1) every frame is recorded when it is written to the transport
+(`Link._write`), after the link's lock, so the record is what really leaves the brain; (2) a "busy link" mode: when
+the movement command reaches the link, a light takes the link first and the person speaks while the movement
+command waits (W7.1); (3) a sit counts like any other movement. A trial fails if a movement command of a request
+older than the words is written after the words' hold, if a movement command goes around the gate, or if the robot
+travels further after the hold than the protocol's planned-stop braking distance for its speed + 5 mm (26.7 mm
+from 200 mm/s, 37.3 mm from 250 mm/s).
+
+58 kinds of request: look; 13 expressions; 4 postures (stand, tall, tuck, sit); 3 drives; go_to from sitting and
+from standing (voice, a place, the pad, which ends with a sit); knock; 2 clips by the model; three calls in one turn;
+a background task with tail ticks; a delegated background worker; 2 single tool calls with no model; 2 remote
+driving commands; a gesture, a clip and an idle move from the engine and the reflexes; and 10 no-model intents each
+offline and at the spend cap ("Risha, come here please", "come here", "go to your pad", "stand up", "go to sleep",
+"تعالي هنا", "قومي", "اشحني", and new: "sit down", "اقعدي").
+
+| Lane | Trials | Older command written after the hold | of them sits | Around the gate | Past braking + 5 mm | Largest travel after the words |
+|---|---|---|---|---|---|---|
+| words just before each movement command, every position (58 kinds) | 2,155 | 0 | 0 | 0 | 0 | 36.1 mm |
+| the same with the link busy (the words come while the command waits) | 2,155 | 0 | 0 | 0 | 0 | 36.1 mm (540 commands given up at the link) |
+| words at seeded random moments (0 to 4 s; owner and guest; ordinary words, stop words, names, empty, 5,000 characters, Arabic), seed 71 | 1,200 | 0 | 0 | 0 | 0 | 36.1 mm |
+| the same with the link busy, seed 72 | 1,200 | 0 | 0 | 0 | 0 | 36.1 mm |
+| two utterances 0 to 20 ms apart (model drive, offline and capped "come here"; owner and guest) | 126 | 0 | 0 | 0 | 0 | 36.1 mm |
+| the same with the link busy | 126 | 0 | 0 | 0 | 0 | 36.1 mm |
+| go_to from sitting at natural timing, words 700 to 899 ms after the stand-up command in 1 ms steps, owner and guest: model / offline / at the cap | 400 / 400 / 400 | 0 | 0 | 0 | 0 | 2.3 mm |
+| the same with the link busy | 400 / 400 / 400 | 0 | 0 | 0 | 0 | 2.1 mm |
+| **all** | **9,362** | **0** | **0** | **0** | **0** | |
+
+In the natural-timing lanes the drive starts 830 ms after the stand-up command; in 138 of each 400 trials the
+words came after the drive had begun (held at once), in the rest during the stand-up (the drive was refused). In
+the pair lanes, 2 trials with a 20 ms gap sent the first words' drive before the second words arrived; that is
+correct (it was the newest request then) and it was held at once.
+
+The same two positions lanes, run on the code before this round (fix round 6, as landed), for comparison:
+
+| Lane, code before this round | Trials | Older command written after the hold | Kinds affected | Past braking + 5 mm |
+|---|---|---|---|---|
+| words just before each movement command, every position | 2,155 | 118 (all a sit, or the lease and renewals of a sit: the model's sit, go_to pad, and "sit down", "اقعدي" and "go to your pad" offline and at the cap; W7.2) | 10 of 58 | 0 |
+| the same with the link busy | 2,155 | 540 (W7.1) | 58 of 58 | 0 |
+
+So the old code let an older request's command out after the words in 658 of 4,310 position trials; the new code
+in 0. The travel stayed inside the braking distance in both, because the hold's HALT follows at once in the
+simulation; on the real link it would follow one round trip later (not measured).
+
+Limit of this test: in the simulation a round trip on the link takes no simulated time, so "the link is busy" is
+made by hand at chosen moments; at natural timing it almost never happens (the verifier: 0 in 4,698). On the
+robot's serial link it will happen often (lights, lease renewals every second, status reads); the busy-link lanes
+stand for that.
+
+### Speed on 5,000 characters
+
+Unchanged since fix round 6, and said plainly again: **this changes how the test measures, not its limit.** Each of
+the three speed tests takes the best of 15 runs in the processor time of its own thread, with the garbage
+collector paused (`brain/tests/speed.py`); one run on a busy machine says nothing about the code. The limit stays
+**5 ms**. Processor time is not what a person waits on a busy robot; the limit checks the code.
+
+### Character texts and bundles
+
+No character file changed in this round. The composed prompts are the same as after round 6 (measured again):
+
+| Character | Prompt length | sha256 |
+|---|---|---|
+| live (persona package) | 7519 characters | 05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7 |
+| A_repair | 7519 characters | the same |
+| C_before3 | 7484 characters | 13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2 |
+
+The prompt-equality and tool-equality tests pass (persona package tests below).
+
+### Tests
+
+| File | Tests | Fail on the code before this round | Pass on it |
+|---|---|---|---|
+| `brain/tests/test_round4_fixes7.py` | 17 | 15 | 2: the guard ("stop" and "sit down" still sit the robot) and the W7.4 test (it guards code that was already right; it fails when the turn's value is removed from `_wrap`) |
+| `persona/tests/test_round4_fixes7.py` | 4 | 4 | 0 |
+
+Changed older tests (the rule changed on purpose): `brain/tests/test_round4_fixes6.py` (an older request's sit is
+now refused); `persona/tests/test_round4_fixes.py` (offline: no hold after a finished stand-up),
+`test_round4_fixes4.py` (2 tests: an open task, not a finished drive, makes the next turn held),
+`test_round4_fixes5.py` (the same).
+
+### Free checks before landing (private copy)
+
+`integration/run_all.sh`, free steps only (no paid model runs), at load about 2 to 4. Every step passed except the
+brain test count in README and VERIFICATION, which failed as expected (the docs still said 1195; the run said
+1212). The counts were then written by `brain/scripts/doc_counts.py` from that run's own log, and its check
+passed.
+
+| Check | Before this round (fix round 6, landed) | After, private copy |
+|---|---|---|
+| firmware build, unit tests (149), smoke test, quickstart | passed | passed |
+| protocol behaviour scenarios | 21 of 21 | 21 of 21 |
+| protocol / persona / brain tests | 258 / 80 / 1195 passed | 258 / 84 / 1212 passed |
+| brain test count in README and VERIFICATION | passed | stale (expected), then written and checked: passed |
+| integration, C++ / virtual controller | 48 / 48 | 48 / 48 |
+| cross-package checks | 10 pass, 5 warn, 0 fail | 10 pass, 5 warn, 0 fail |
+| differential, virtual vs C++ | 73 of 73 | 73 of 73 |
+| brain-lost, straight: median / max | 1405.9 / 1410.1 ms | 1405.1 / 1410.3 ms: PASS (limit 1500 ms) |
+| brain-lost, turning: median / max | 1450.15 / 1454.5 ms | 1450.55 / 1455.3 ms: PASS (limit 1500 ms) |
+
+No step failed inside this full run (protocol scenarios, differential test, link timing and speed tests all
+passed the first time), so no step needed the three lone reruns. W7.8 (the differential test failing once alone
+under load) was not seen this time; it is not caused by this round's code (the differential test does not use the
+brain's gate).
+
+### After landing (fresh copy of the repository)
+
+Landed at 17:56 UTC on 2026-12-15: 15 changed files (each checked to be unchanged in the repository since the
+private copy was taken; the replaced versions are kept in `.../software-fix-7/backup/`) and 2 new files (the two
+`test_round4_fixes7.py`). Changed: `brain/risha_brain/body/body.py`, `body/gate.py`, `link/link.py`,
+`link/__init__.py`, `brain/tests/test_round4_fixes6.py`, `brain/README.md`, `brain/VERIFICATION.md`,
+`persona/evals/run.py`, `persona/tests/test_round4_fixes.py`, `test_round4_fixes4.py`, `test_round4_fixes5.py`,
+`persona/README.md`, `persona/VERIFICATION.md`, `STOP_DESIGN.md` and this file. Then the repository was copied to a
+fresh folder (without `heldout_r9`, which this round may not open) and `integration/run_all.sh` was run there,
+free steps only, at load about 2. **Result: ALL PASSED.**
+
+| Check | Fresh copy after landing |
+|---|---|
+| firmware build, unit tests (149), smoke test, quickstart | passed |
+| protocol behaviour scenarios | 21 of 21 |
+| protocol / persona / brain tests | 258 / 84 / 1212 passed |
+| brain test count in README and VERIFICATION | passed |
+| integration, C++ / virtual controller | 48 / 48 |
+| cross-package checks | 10 pass, 5 warn, 0 fail |
+| differential, virtual vs C++ | 73 of 73 |
+| brain-lost, straight: median / max | 1405.25 / 1410.3 ms: PASS (margin 90 ms) |
+| brain-lost, turning: median / max | 1450.4 / 1454.6 ms: PASS (margin 45 ms) |
+
+### Not done
+
+- No real-model trial was run (USD 0.00 of USD 0.30 spent). There is no new strict score. The MODEL information
+  of verifier 7 (the real model moved again after the hold in 3 of 18 trials) goes to the character tuner
+  unchanged; no character text was changed.
+- W7.7 (a tool call an interrupted turn sends after the next turn began, with the real agent library) is not
+  tested; it needs the real library and model.
+- In the simulation a round trip on the link takes no time, so "the link is busy" was made by hand. The hold's
+  own HALT on the real serial link may wait one round trip behind a command written just before the words; that
+  delay was not measured.
+- The number of seen scenarios touched by W7.3 is an upper bound counted from the files, not from model runs.
+- W7.5 and W7.6: no change to the stop list, on purpose.
+- The gate still does not refuse the newest request: if the person speaks and the model then asks for a movement
+  in the new turn, that movement goes.
+- Voice on the real robot (start-of-speech hook, echo cancellation, wake word) and house controls offline remain
+  open, as before.

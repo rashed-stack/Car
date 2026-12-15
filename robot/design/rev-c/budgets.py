@@ -877,6 +877,12 @@ if "sit_budget_ms" in S["safety_limits"]["brain_heartbeat"]:
         _det = S["safety_limits"]["brain_heartbeat"]["lost_ms"]
         R.ok("brain-lost: detection + sit budget leaves at least 100 ms of the deadline", SB["total"] == tot and _det + tot <= SB["deadline"] - 100,
              "%d + %d = %d ms of %d ms" % (_det, tot, _det + tot, SB["deadline"]))
+        _mg = S["realtime_controller"]["loop_timing"].get("max_single_gap_ms")
+        if _mg is not None:
+            # Final-fix lane (final audit F7): six uneven ticks may each be as long as the loop rule's single-gap limit
+            _un = _det + tot - SB["tick_allowance"] + 6 * _mg
+            R.ok("brain-lost with six uneven ticks (each at most max_single_gap_ms) stays inside the deadline, and deadline_basis says so", _un <= SB["deadline"]
+                 and ("which gives %d ms" % _un) in S["safety_limits"]["brain_heartbeat"]["deadline_basis"], "%d + %d - %d + 6 x %g = %d ms of %d ms" % (_det, tot, SB["tick_allowance"], _mg, _un, SB["deadline"]))
     else:
         R.near("brain-lost sit budget: brake from the floor-confirmed cap", SB["brake_from_floor_confirmed_cap"], 1000 * vb / brk, tol_abs=1.0, tol_rel=0, unit="ms")
         tot = SB["brake_from_floor_confirmed_cap"] + SB["hips_tall_to_sit_at_45_deg_s"] + SB["motor_enable_off_after_sit"]
@@ -927,7 +933,16 @@ WL_ = S["safety_limits"]["wheels"]
 if "worst_case_edge_to_brake_ms" in CL:
     # Revision B: the cliff timing is stated; check it adds up, and that the closed-form stop from each cap leaves the rule's margin.
     t_edge_brake = CL["sensor_sample_period_ms"] * CL["confirm_readings"] + CL["sensor_latency_ms"] + CL["reaction_ms"]
-    R.near("cliff edge-to-brake time (sampling x readings + latency + reaction)", CL["worst_case_edge_to_brake_ms"], t_edge_brake, tol_abs=0.01, tol_rel=0, unit="ms")
+    _jit = S.get("realtime_controller", {}).get("loop_timing", {}).get("max_single_gap_ms")
+    if _jit is not None:
+        # Final-fix lane (final audit F1): a read falls on the first tick at or after its 10 ms mark, and the loop rule lets that tick be up to
+        # max_single_gap_ms late; with no gap above the sample period no mark is skipped, so the worst case adds one gap.
+        R.ok("loop rule's single-gap limit is at most the cliff sample period (no cliff reading mark is skipped)", _jit <= CL["sensor_sample_period_ms"],
+             "%g ms, sample period %g ms" % (_jit, CL["sensor_sample_period_ms"]))
+        t_edge_brake += _jit
+        R.near("cliff edge-to-brake time (sampling x readings + single-gap jitter + latency + reaction)", CL["worst_case_edge_to_brake_ms"], t_edge_brake, tol_abs=0.01, tol_rel=0, unit="ms")
+    else:
+        R.near("cliff edge-to-brake time (sampling x readings + latency + reaction)", CL["worst_case_edge_to_brake_ms"], t_edge_brake, tol_abs=0.01, tol_rel=0, unit="ms")
     tw = t_edge_brake / 1000.0
     v0 = WL_["speed_m_s"]
     stop0 = 1000 * (v0 * tw + v0 * v0 / (2 * brk))
@@ -1619,10 +1634,25 @@ if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbea
         R.ok("loop periods: nominal <= estimated chip <= design limit", _LT["nominal_period_ms"] <= _LT["estimated_chip_period_ms"] <= _LT["design_limit_period_ms"],
              "%g <= %g <= %g ms" % (_LT["nominal_period_ms"], _LT["estimated_chip_period_ms"], _LT["design_limit_period_ms"]))
         _cr = _SL["cliff"]
-        _gap = math.ceil(_cr["sensor_sample_period_ms"] / _LT["design_limit_period_ms"]) * _LT["design_limit_period_ms"]   # a read falls on the first tick at or after its 10 ms mark
-        _e2b = _cr["confirm_readings"] * _gap + _cr["sensor_latency_ms"] + _cr["reaction_ms"]
-        R.ok("cliff edge-to-brake time at the design-limit loop stays inside the 60 ms the edge margins were simulated with (arithmetic)", _e2b <= 60,
-             "%d readings x %g ms + %d + %d = %g ms" % (_cr["confirm_readings"], _gap, _cr["sensor_latency_ms"], _cr["reaction_ms"], _e2b))
+        if "max_single_gap_ms" in _LT:
+            # Final-fix lane (final audit F1): the worst case the loop rule allows, not an even 7 ms loop. One figure: worst_case_edge_to_brake_ms.
+            _mg = _LT["max_single_gap_ms"]
+            R.ok("loop rule: late_rule states the single-gap limit max_single_gap_ms", ("any single gap is above %g ms" % _mg) in _LT["late_rule"], "%g ms" % _mg)
+            _e2b = _cr["confirm_readings"] * _cr["sensor_sample_period_ms"] + _mg + _cr["sensor_latency_ms"] + _cr["reaction_ms"]
+            R.ok("cliff edge-to-brake time the loop rule allows stays inside the 60 ms the edge margins were simulated with (arithmetic)",
+                 _e2b <= 60 and _e2b == _cr["worst_case_edge_to_brake_ms"],
+                 "%d readings x %g ms + %g ms gap + %d + %d = %g ms (spec worst case %g ms)" % (_cr["confirm_readings"], _cr["sensor_sample_period_ms"], _mg, _cr["sensor_latency_ms"],
+                                                                                              _cr["reaction_ms"], _e2b, _cr["worst_case_edge_to_brake_ms"]))
+            _txt = " ".join([_LT["why"], _cr["timing_basis"], S["stability"]["stop_distance_basis"], S["stability"]["sensor_lead_note"]])
+            _stale = sorted(set(re.findall(r"(\d+) ms (?:worst case|worst-case)|worst-case (\d+) ms|edge-to-brake (?:time )?(?:is |at most )?(?:about )?(\d+) ms", _txt)))
+            _vals = sorted(set(int(x) for tup in _stale for x in tup if x))
+            R.ok("one edge-to-brake figure: every worst-case edge-to-brake figure in the loop and cliff texts is the spec's", all(v in (_cr["worst_case_edge_to_brake_ms"], 60) for v in _vals),
+                 "figures found %s, worst case %g ms, simulated 60 ms" % (_vals, _cr["worst_case_edge_to_brake_ms"]))
+        else:
+            _gap = math.ceil(_cr["sensor_sample_period_ms"] / _LT["design_limit_period_ms"]) * _LT["design_limit_period_ms"]   # a read falls on the first tick at or after its 10 ms mark
+            _e2b = _cr["confirm_readings"] * _gap + _cr["sensor_latency_ms"] + _cr["reaction_ms"]
+            R.ok("cliff edge-to-brake time at the design-limit loop stays inside the 60 ms the edge margins were simulated with (arithmetic)", _e2b <= 60,
+                 "%d readings x %g ms + %d + %d = %g ms" % (_cr["confirm_readings"], _gap, _cr["sensor_latency_ms"], _cr["reaction_ms"], _e2b))
     _CL = _SL["cliff"]
     if "stale_reading" in _CL:
         _sr = _CL["stale_reading"]
@@ -1691,7 +1721,43 @@ if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbea
         R.ok("retention: the owner can never shorten the undo below 7 days", bool(_m) and int(_m.group(1)) >= 7 and _BR["forgotten_note_undo_days"] >= 7,
              "shortest %s days, default %d" % (_m.group(1) if _m else "not stated", _BR["forgotten_note_undo_days"]))
         R.ok("retention: undelivered guest messages are kept a positive number of days", _BR["undelivered_message_days"] > 0, "%d days" % _BR["undelivered_message_days"])
+    # Final-fix lane (final audit F3): the four security and privacy rules a wrong value slipped past every check. Each is tied to the open
+    # decision's safe default (the page and the spec text say the same) or to the security lane's decided figure (proposals-mind/SEC.md).
     _OD = S.get("open_decisions", [])
+    _PD = S.get("brain", {}).get("policy_defaults", {})
+    if _BR and len(_OD) >= 29:
+        _d29 = re.search(r"journal (\d+) days, forgotten notes restorable (\d+) days, audit log (\d+) days", _OD[28])
+        _ml = re.search(r"lengthen the journal up to (\d+) days", _BR.get("owner_may_change", ""))
+        R.ok("retention: journal, undo and audit days equal decision 29's safe default", bool(_d29) and (int(_d29.group(1)), int(_d29.group(2)), int(_d29.group(3)))
+             == (_BR["journal_days"], _BR["forgotten_note_undo_days"], _BR["audit_days"]),
+             "spec %d / %d / %d days, decision 29 %s" % (_BR["journal_days"], _BR["forgotten_note_undo_days"], _BR["audit_days"], "/".join(_d29.groups()) if _d29 else "not stated"))
+        R.ok("retention: the default journal is shorter than the longest the owner may choose", bool(_ml) and _BR["journal_days"] < int(_ml.group(1)),
+             "%d days, owner may lengthen to %s" % (_BR["journal_days"], _ml.group(1) if _ml else "not stated"))
+    _LP = S.get("brain", {}).get("local_page", {})
+    if "pairing" in _LP:
+        _need = ("Every later phone needs approval: on an already paired phone, during an owner unlock", "a confirm on the approving phone", "every paired phone is told")
+        _miss = [n for n in _need if n not in _LP["pairing"]]
+        R.ok("pairing: every phone after the first needs approval on a paired phone during an owner unlock (security lane Q27, as fixed after its verdict)", not _miss,
+             "missing: %s" % _miss if _miss else "stated")
+    _CF = _PD.get("confirmation", {})
+    if "confirmation_valid_s" in _PD and "grant" in _CF:
+        _gm = re.search(r"for confirmation_valid_s \((\d+) s\)", _CF["grant"])
+        R.ok("confirmation: a yes is valid for at most 30 s (security lane Q26, unchanged figure), and the grant text says the same", _PD["confirmation_valid_s"] <= 30
+             and bool(_gm) and int(_gm.group(1)) == _PD["confirmation_valid_s"], "%d s; grant text %s s" % (_PD["confirmation_valid_s"], _gm.group(1) if _gm else "not stated"))
+    if "spoken_yes" in _CF and len(_OD) >= 27:
+        _cop = _CF.get("crown_or_phone", "")
+        _acts = [a for a in ("Sends", "shares", "deletes in the owner's accounts", "the deep model", "approvals forwarded by the knock") if a not in _cop]
+        _sy = "For anything that leaves the robot, costs money or touches a security device a spoken yes is not an answer" in _CF["spoken_yes"]
+        _d27 = "a spoken yes no longer counts for sends, deletes, shares, the deep model or the knock" in _OD[26]
+        R.ok("confirmation: a spoken yes does not approve sends, shares, deletes, the deep model or the knock (decision 27's safe default)", _sy and _d27 and not _acts,
+             "spoken_yes rule %s; crown-or-phone list missing %s; decision 27 %s" % ("stated" if _sy else "NOT stated", _acts or "none", "states it" if _d27 else "does NOT state it"))
+    _SLw = _SL["wheels"]
+    if "stop_kinds" in _SLw and "MOTOR_ENABLE" in _SL.get("stop_button", ""):
+        # Final-fix lane (final audit F5): the button removes wheel power, so no rule may promise a 2.0 m/s2 brake from it
+        _em = _SLw["stop_kinds"].split("Planned stop")[0]
+        R.ok("stop button: no rule promises a braked stop from it (it opens MOTOR_ENABLE; the wheels coast) and stop_button says what the wheels do",
+             "the stop button" not in _em.split("Power cut")[0] and "stop button," not in _SLw["brake_rule"] and "coast" in _SL["stop_button"],
+             "stop_kinds emergency list, brake_rule causes, stop_button text")
     _badod = [i + 13 for i, d in enumerate(_OD[12:]) if not re.search(r"\[Decide (by|before) [^\]]*Owner: [^\]]+\]\s*$", d)]
     R.ok("open decisions 13 onwards each end with [Decide by ... Owner: ...]", not _badod, "%d entries; bad: %s" % (len(_OD), _badod or "none"))
 

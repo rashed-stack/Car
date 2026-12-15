@@ -1,0 +1,50 @@
+--- a/firmware/core/src/controller.cpp
++++ b/firmware/core/src/controller.cpp
+@@ -880,10 +880,10 @@
+     dt_ = (float)(g > kMaxStepDtMs ? kMaxStepDtMs : g) / 1000.0f;
+     dti_ = (float)(g > 100u ? 100u : g) / 1000.0f;
+   }
+-  // Fault INTERNAL (section 14.1): the loop overran by more than two ticks; or (Q1, P-01) the loop
+-  // ran late, by more than kLateTickSlackMs, on late_ticks_to_fault ticks in a row: the 200 Hz loop
+-  // the spec and every reaction time assume is not being met.
+-  const bool overrun = ticked_ && boot_done_ && gap > 3u * kTickMs;
++  // Fault INTERNAL (section 14.1): one gap above two ticks (10 ms; realtime_controller.loop_timing.max_single_gap_ms,
++  // final audit F1: with no gap above 10 ms no 10 ms cliff mark is skipped and edge-to-brake stays at or under 55 ms;
++  // the earlier three-tick limit let it reach 69.5 ms); or (Q1) the mean period over the window is above the design limit.
++  const bool overrun = ticked_ && boot_done_ && gap > 2u * kTickMs;
+   bool late_run = false;
+   // Q1 (control lane proposal): the mean loop period over the last kLateWindowTicks ticks above the
+   // design limit kLoopDesignLimitMs latches INTERNAL. A 6.5 ms loop (gaps 6 and 7) never trips it.
+--- a/firmware/tests/test_safety.cpp
++++ b/firmware/tests/test_safety.cpp
+@@ -915,12 +915,18 @@
+   CHECK_EQ(r.c.state(), state::FAULT);
+   CHECK_EQ(r.c.lease_mask(), 0);  // every lease revoked; the reflex sit now owns HIPS and WHEELS
+   CHECK(k.until([&] { return seated(r); }, 3000) >= 0);
+-  // 10 ms late (two ticks) is tolerated
++  // a 10 ms gap (two ticks) is tolerated
+   t::Rig q;
+   q.boot();
+   q.hal.advance(5);
+   q.tick();
+   CHECK(!((q.c.faults() >> faults::INTERNAL) & 1));
++  // final audit F1: an 11 ms gap (above two ticks) latches INTERNAL; the earlier rule tolerated up to 15 ms
++  t::Rig u;
++  u.boot();
++  u.hal.advance(6);
++  u.tick();
++  CHECK((u.c.faults() >> faults::INTERNAL) & 1);
+   FaultClear fc;
+   fc.faults = 1u << faults::INTERNAL;
+   CHECK(r.cmd(fc) != result::OK);  // never clears; reset the spine
+--- a/firmware/tools/gen_headers.py
++++ b/firmware/tools/gen_headers.py
+@@ -252,6 +252,8 @@
+         ("floor_tolerance_permille", s["floor_tolerance_permille"], round(w["floor_confirmation"]["tolerance_fraction"] * 1000)),
+         ("cliff_confirm_readings", s["cliff_confirm_readings"], sl["cliff"]["confirm_readings"]),
+         ("cliff_sample_period_ms", s["cliff_sample_period_ms"], sl["cliff"]["sensor_sample_period_ms"]),
++        # final audit F12: the edge-to-brake figure is compared with the spec too (a limits.json with 70 was accepted)
++        ("cliff_edge_to_brake_ms", s["cliff_edge_to_brake_ms"], sl["cliff"]["worst_case_edge_to_brake_ms"]),
+         ("slope_stop_cdeg", s["slope_stop_cdeg"], round(sl["slope"]["stop_and_sit_deg"] * 100)),
+         ("slope_persist_ms", s["slope_persist_ms"], sl["slope"]["persistence_ms"]),
+         ("hip_reflex_sit_dps", s["hip_reflex_sit_dps"], sl["posture"]["reflex_sit_rate_deg_s"]),

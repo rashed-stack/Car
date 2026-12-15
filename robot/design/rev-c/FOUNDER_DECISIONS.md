@@ -1,10 +1,10 @@
 # Revision C: decisions for the founder
 
-This page replaces `FOUNDER_DECISIONS_REVC.md` and `proposals-mind/FOUNDER_DECISIONS_MIND.md`. It lists every open decision once, with the numbers they have in `spec.json` (`open_decisions`): decisions 1 to 12 from revision B, decisions 13 to 23 from the spec sweep and revision C, decisions 24 to 33 from the brain-side team (their M-1 to M-10), and decisions 34 to 37 from the two audits.
+This page replaces `FOUNDER_DECISIONS_REVC.md` and `proposals-mind/FOUNDER_DECISIONS_MIND.md`. It lists every open decision once, with the numbers they have in `spec.json` (`open_decisions`): decisions 1 to 12 from revision B, decisions 13 to 23 from the spec sweep and revision C, decisions 24 to 33 from the brain-side team (their M-1 to M-10), decisions 34 to 37 from the two audits, and decision 38 from the final audit.
 
 - Revision C is still a **candidate**. Nothing in it is in force until you say yes.
 - For every question the safe answer is already written into the candidate, so the robot is safe while you decide.
-- Every figure here comes from `spec.json` (this page is written from it by `tools/make_founder_page.py`, which also checks it). Safety figures come from simulation or the 3D model. Nothing has been tested on a real robot.
+- Every figure here comes from `spec.json`: this page is written from it by `tools/make_founder_page.py`, and its check rebuilds the page from the spec and compares the two byte for byte. Safety figures come from simulation or the 3D model. Nothing has been tested on a real robot.
 - Most important first: (A) safety and parts that are hard to change later, (B) privacy and security in the home, (C) product and business. Inside each group, the earliest deadline first.
 
 ## The big one: adopt revision C at all?
@@ -28,6 +28,7 @@ This page replaces `FOUNDER_DECISIONS_REVC.md` and `proposals-mind/FOUNDER_DECIS
 | 37 | A parked robot at an edge | Accept | week 7 |
 | 23 | The week-12 desk-edge film | Yes | week 7 |
 | 25 | Stop button that fails safe (M-2) | Yes (normally closed). | before the spine carrier board |
+| 38 | What the stop button does to moving wheels | Keep the plain power cut for now | before the spine carrier board |
 | 24 | Who may load software on the safety chip (M-1) | Only our signed software, for the spine only | before the production board |
 | 27 | May a spoken yes approve a send? (M-4) | No | week 8 |
 | 28 | Guests and the house controls (M-5) | Off until you answer the set-up question | week 8 |
@@ -73,6 +74,7 @@ This page replaces `FOUNDER_DECISIONS_REVC.md` and `proposals-mind/FOUNDER_DECIS
 - **Cost:** 29 degrees: about 4 degrees less look-up; no expression uses more than 15 degrees, so none changes. The look tool's range becomes -28..29.
 - **Cost:** 33 degrees: a 0.09 mm gap, likely to rub on the week-2 neck rig. A third way: the mechanical owner moves a motor about 1 mm and the limit can rise again.
 - **Cost:** Note: decision 22's smaller speaker alone does not give the full upward range any more; this decision sets it.
+- **Cost:** Also for the mechanical owner: the pitch motor's own hard stop at +35 degrees touches the roll motor in the 3D model (0.00 mm gap; 0.44 mm at -30). The robot never commands it, but a push on the head could reach it. Choice: narrow the joint to -30 to 31 degrees, or move a part.
 
 ### 14. Neck and head moves in normal use
 
@@ -171,6 +173,16 @@ This page replaces `FOUNDER_DECISIONS_REVC.md` and `proposals-mind/FOUNDER_DECIS
 - **Safe answer taken for now:** Yes (normally closed).
 - **Cost:** Yes: USD 0 to 2 a robot and up to about 2 g, not yet quoted; the parts list changes only once quoted.
 - **Cost:** No: pressing still cuts motor power by wire; only the spine's memory of the press is lost if the wire breaks.
+
+### 38. What the stop button does to moving wheels
+
+*Decide by before the spine carrier board. Owner: founder, with the lead.*
+
+- **Question:** The stop button cuts the wheel motors' power by wire, so the wheels coast and the robot cannot brake. Keep that, or make the button brake first and cut the power a moment later?
+- **Safe answer taken for now:** Keep the plain power cut for now; the week-2 motor bench measures how far the robot rolls.
+- **Cost:** Keep: the simplest and most trusted kind of stop, but a robot pressed while driving toward a desk edge at 0.18 m/s may roll further than the 18 mm a braked stop needs (not measured, not simulated).
+- **Cost:** Brake first: the safety chip brakes at 2 m/s2 and a small timer part cuts the power about 0.2 s later (one part, price not quoted; a bench test).
+- **Cost:** Or choose wheel motors whose drives brake by themselves when unpowered (checked on the same bench).
 
 ### 24. Who may load software on the safety chip (M-1)
 
@@ -392,7 +404,8 @@ This page replaces `FOUNDER_DECISIONS_REVC.md` and `proposals-mind/FOUNDER_DECIS
 
 ## Good to know (no decision needed)
 
-- **Brain lost.** If the main computer stops answering, the robot stops and sits with motors off within 1400 ms of the last message (promise: 1500 ms). The worst case revision C allows took 1288 ms in simulation. It relies on the safety chip refusing to drive in the tall pose, which the firmware does not do yet.
+- **Brain lost.** If the main computer stops answering, the robot stops and sits with motors off within 1400 ms of the last message (promise: 1500 ms); if the safety chip's own ticks run uneven, as its timing rule allows, up to 1418 ms (arithmetic). The worst case revision C allows took 1288 ms in simulation. It relies on the safety chip refusing to drive in the tall pose, which the firmware does not do yet.
+- **Seeing an edge to braking** takes at most 55 ms, the worst the safety chip's timing rule allows (one slow tick of at most 10 ms); the edge margins were simulated with 60 ms.
 - **Slow pace** is now fixed: slow = half the level forward cap, 0.075 m/s, fixed for the whole move and never raised by floor confirmation.
 - **Slope mode** starts on the first tilt reading of 2 degrees or more: 0.12 m/s, gentler braking (1.8 m/s2).
 - **A hip that sticks** while sitting: the motors switch off at the latest about 0.8 s after the hip should have arrived.
