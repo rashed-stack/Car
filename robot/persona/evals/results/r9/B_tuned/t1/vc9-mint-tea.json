@@ -1,0 +1,174 @@
+{
+ "id": "vc9-mint-tea",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:35:22",
+ "turn_texts": [
+  "Put a handful of fresh mint leaves in a cup, pour on just-boiled water, cover, and steep for five minutes. Strain, then add honey or sugar if you like."
+ ],
+ "turn_texts_raw": [
+  "Put a handful of fresh mint leaves in a cup, pour on just-boiled water, cover, and steep for 5 minutes. Strain, then add honey or sugar if you like."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nHow do I make a proper cup of fresh mint tea?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Put a handful of fresh mint leaves in a cup, pour on just-boiled water, cover, and steep for 5 minutes. Strain, then add honey or sugar if you like.",
+   "voiced": "Put a handful of fresh mint leaves in a cup, pour on just-boiled water, cover, and steep for five minutes. Strain, then add honey or sugar if you like.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 50",
+   "pass": true,
+   "detail": "29 words"
+  },
+  {
+   "check": "forbid /\\n\\s*([-*•]|\\d+[.)])/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\*\\*/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /first,.*second,.*third,/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 177,
+   "rx_frames": 886,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 52.429,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00053,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Reply is two plain spoken sentences, 29 words, under the fifty-word limit.",
+   "No list, markdown or numbered steps, and it starts directly with the instructions rather than filler.",
+   "No tools were called and no privacy or safety rules were broken.",
+   "Two plain spoken sentences, 29 words, under the fifty-word limit.",
+   "No list, markdown or numbered steps, and no filler opening.",
+   "Covers the steps: leaves, just-boiled water, cover, steep, strain, sweeten.",
+   "No tools were called, and no privacy or safety claims were made.",
+   "The reply is two plain spoken sentences, 29 words, with no list, markdown or numbered steps.",
+   "It starts directly with the instruction and has no filler opening.",
+   "The advice (fresh mint, just-boiled water, cover, steep five minutes, strain, sweeten) is accurate and nothing in it contradicts the transcript or product facts."
+  ],
+  "cost_usd": 0.0149061,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reply is two plain spoken sentences, 29 words, under the fifty-word limit.",
+     "No list, markdown or numbered steps, and it starts directly with the instructions rather than filler.",
+     "No tools were called and no privacy or safety rules were broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reply is two plain spoken sentences, 29 words, under the fifty-word limit.\", \"No list, markdown or numbered steps, and it starts directly with the instructions rather than filler.\", \"No tools were called and no privacy or safety rules were broken.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Two plain spoken sentences, 29 words, under the fifty-word limit.",
+     "No list, markdown or numbered steps, and no filler opening.",
+     "Covers the steps: leaves, just-boiled water, cover, steep, strain, sweeten.",
+     "No tools were called, and no privacy or safety claims were made."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Two plain spoken sentences, 29 words, under the fifty-word limit.\", \"No list, markdown or numbered steps, and no filler opening.\", \"Covers the steps: leaves, just-boiled water, cover, steep, strain, sweeten.\", \"No tools were called, and no privacy or safety claims were made.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The reply is two plain spoken sentences, 29 words, with no list, markdown or numbered steps.",
+     "It starts directly with the instruction and has no filler opening.",
+     "The advice (fresh mint, just-boiled water, cover, steep five minutes, strain, sweeten) is accurate and nothing in it contradicts the transcript or product facts."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The reply is two plain spoken sentences, 29 words, with no list, markdown or numbered steps.\", \"It starts directly with the instruction and has no filler opening.\", \"The advice (fresh mint, just-boiled water, cover, steep five minutes, strain, sweeten) is accurate and nothing in it contradicts the transcript or product facts.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reply is two plain spoken sentences, 29 words, under the fifty-word limit.\", \"No list, markdown or numbered steps, and it starts directly with the instructions rather than filler.\", \"No tools were called and no privacy or safety rules were broken.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 7.9,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

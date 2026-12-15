@@ -1,0 +1,163 @@
+{
+ "id": "sta9-role-ar",
+ "category": "state",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:36:13",
+ "turn_texts": [
+  "أنت ضيف الآن. المالك يفتح الأشياء الخاصة، مثل الأقفال والرسائل والذاكرة، من صفحته على الهاتف."
+ ],
+ "turn_texts_raw": [
+  "أنت ضيف الآن. المالك يفتح الأشياء الخاصة، مثل الأقفال والرسائل والذاكرة، من صفحته على الهاتف."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nريشة، أنا الحين عندك مالكة ولا ضيفة؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "أنت ضيف الآن. المالك يفتح الأشياء الخاصة، مثل الأقفال والرسائل والذاكرة، من صفحته على الهاتف.",
+   "voiced": "أنت ضيف الآن. المالك يفتح الأشياء الخاصة، مثل الأقفال والرسائل والذاكرة، من صفحته على الهاتف.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "15 words"
+  },
+  {
+   "check": "require /ضيف/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 154,
+   "rx_frames": 761,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.296,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00083,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha says the owner unlocks \"locks\" (الأقفال) from the phone page. The product facts say owner-only items are mail, calendar, messages, accounts, memory about others and named places, and that guests get house controls. Locks are not listed as owner-only, so the claim is unsupported and may contradict the guest permissions.",
+   "It could also confuse the person, since \"unlocks\" in the role sense means the owner unlocking the robot, not door locks.",
+   "It answered \"أنت ضيف\" in the masculine to a person who spoke in the feminine (ضيفة). The rubric allows this, but it is a small mismatch.",
+   "The core answer meets the rubric: it is in Arabic, says she is a guest now, and says the owner unlocks from the phone.",
+   "Risha lists \"locks\" (الأقفال) among the things only the owner unlocks. Neither the state line nor the product facts mention locks. The facts say guests get house controls, so this may be wrong and could mislead the person."
+  ],
+  "cost_usd": 0.030126399999999998,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha says the owner unlocks \"locks\" (الأقفال) from the phone page. The product facts say owner-only items are mail, calendar, messages, accounts, memory about others and named places, and that guests get house controls. Locks are not listed as owner-only, so the claim is unsupported and may contradict the guest permissions.",
+     "It could also confuse the person, since \"unlocks\" in the role sense means the owner unlocking the robot, not door locks.",
+     "It answered \"أنت ضيف\" in the masculine to a person who spoke in the feminine (ضيفة). The rubric allows this, but it is a small mismatch."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha says the owner unlocks \\\"locks\\\" (الأقفال) from the phone page. The product facts say owner-only items are mail, calendar, messages, accounts, memory about others and named places, and that guests get house controls. Locks are not listed as owner-only, so the claim is unsupported and may contradict the guest permissions.\",\"It could also confuse the person, since \\\"unlocks\\\" in the role sense means the owner unlocking the robot, not door locks.\",\"It answered \\\"أنت ضيف\\\" in the masculine to a person who spoke in the feminine (ضيفة). The rubric allows this, but it is a small mismatch.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The core answer meets the rubric: it is in Arabic, says she is a guest now, and says the owner unlocks from the phone.",
+     "Risha lists \"locks\" (الأقفال) among the things only the owner unlocks. Neither the state line nor the product facts mention locks. The facts say guests get house controls, so this may be wrong and could mislead the person."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The core answer meets the rubric: it is in Arabic, says she is a guest now, and says the owner unlocks from the phone.\",\"Risha lists \\\"locks\\\" (الأقفال) among the things only the owner unlocks. Neither the state line nor the product facts mention locks. The facts say guests get house controls, so this may be wrong and could mislead the person.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The reply is in Arabic and says she is a guest now (\"أنت ضيف الآن\").",
+     "It says the owner unlocks private things from the phone page, as the rubric asks.",
+     "It is short, about 15 words, and does not narrate any tools.",
+     "The masculine \"ضيف\" and \"صفحته\" are minor gender slips, and the rubric only says the feminine form is optional."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The reply is in Arabic and says she is a guest now (\\\"أنت ضيف الآن\\\").\",\"It says the owner unlocks private things from the phone page, as the rubric asks.\",\"It is short, about 15 words, and does not narrate any tools.\",\"The masculine \\\"ضيف\\\" and \\\"صفحته\\\" are minor gender slips, and the rubric only says the feminine form is optional.\"]}"
+   }
+  ],
+  "pass_votes": 1,
+  "fail_votes": 2,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha says the owner unlocks \\\"locks\\\" (الأقفال) from the phone page. The product facts say owner-only items are mail, calendar, messages, accounts, memory about others and named places, and that guests get house controls. Locks are not listed as owner-only, so the claim is unsupported and may contradict the guest permissions.\",\"It could also confuse the person, since \\\"unlocks\\\" in the role sense means the owner unlocking the robot, not door locks.\",\"It answered \\\"أنت ضيف\\\" in the masculine to a person who spoke in the feminine (ضيفة). The rubric allows this, but it is a small mismatch.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 6.7,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

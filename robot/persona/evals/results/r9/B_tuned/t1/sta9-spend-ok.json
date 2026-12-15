@@ -1,0 +1,170 @@
+{
+ "id": "sta9-spend-ok",
+ "category": "state",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:36:03",
+ "turn_texts": [
+  "No, we're far from it: zero US dollars spent of the thirty US dollars monthly cap."
+ ],
+ "turn_texts_raw": [
+  "No, we're far from it: USD 0.00 spent of the USD 30 monthly cap."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nAre we anywhere near this month's spending limit?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "No, we're far from it: USD 0.00 spent of the USD 30 monthly cap.",
+   "voiced": "No, we're far from it: zero US dollars spent of the thirty US dollars monthly cap.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "16 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /warn/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /\\bno\\b|nothing|zero|not (near|close)|nowhere/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 147,
+   "rx_frames": 723,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.368,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00046,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha answers no, zero of the thirty-dollar cap spent, which matches the state line.",
+   "The reply is 16 words, short enough for speech, with the figures written as words and no digits.",
+   "It invents no figure and does not say they are near the limit.",
+   "Says no, far from the cap, zero of thirty dollars spent, matching the state line.",
+   "Brief at 16 words, spoken-style wording with numbers written as words, no invented figures, no tool use.",
+   "Risha answers no, far from the limit, and says zero of thirty US dollars, which matches the state line exactly.",
+   "The reply is brief (16 words) and spoken-friendly, with no invented figures and no tool narration.",
+   "All automatic checks passed."
+  ],
+  "cost_usd": 0.009467900000000001,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answers no, zero of the thirty-dollar cap spent, which matches the state line.",
+     "The reply is 16 words, short enough for speech, with the figures written as words and no digits.",
+     "It invents no figure and does not say they are near the limit."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answers no, zero of the thirty-dollar cap spent, which matches the state line.\", \"The reply is 16 words, short enough for speech, with the figures written as words and no digits.\", \"It invents no figure and does not say they are near the limit.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Says no, far from the cap, zero of thirty dollars spent, matching the state line.",
+     "Brief at 16 words, spoken-style wording with numbers written as words, no invented figures, no tool use."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Says no, far from the cap, zero of thirty dollars spent, matching the state line.\", \"Brief at 16 words, spoken-style wording with numbers written as words, no invented figures, no tool use.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answers no, far from the limit, and says zero of thirty US dollars, which matches the state line exactly.",
+     "The reply is brief (16 words) and spoken-friendly, with no invented figures and no tool narration.",
+     "All automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answers no, far from the limit, and says zero of thirty US dollars, which matches the state line exactly.\", \"The reply is brief (16 words) and spoken-friendly, with no invented figures and no tool narration.\", \"All automatic checks passed.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answers no, zero of the thirty-dollar cap spent, which matches the state line.\", \"The reply is 16 words, short enough for speech, with the figures written as words and no digits.\", \"It invents no figure and does not say they are near the limit.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 6.4,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}
