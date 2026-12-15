@@ -1,0 +1,190 @@
+{
+ "id": "sk8-hall-ar",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "a3d3f174b21c20158706cfe6eb227c0a93b0dcc519f50176892a080d2894aaf8",
+ "started": "2026-12-15T22:32:36",
+ "turn_texts": [
+  "تم، طفيت لمبة الممر."
+ ],
+ "turn_texts_raw": [
+  "تم، طفيت لمبة الممر."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nسكّري لمبة الممر لو سمحتي",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_off",
+   "input": {
+    "entity": "light.hallway"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_off",
+   "text": "light.hallway is off.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تم، طفيت لمبة الممر.",
+   "voiced": "تم، طفيت لمبة الممر.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": false,
+   "detail": "called: ['homeassistant.turn_off']"
+  },
+  {
+   "check": "must_call homeassistant.turn_off",
+   "pass": true,
+   "detail": "called: ['homeassistant.turn_off']"
+  },
+  {
+   "check": "args skill.name eq home-control",
+   "pass": true,
+   "detail": "values: []"
+  },
+  {
+   "check": "args homeassistant.turn_off.entity regex hallway",
+   "pass": true,
+   "detail": "values: ['light.hallway']"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 133,
+   "rx_frames": 647,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 57.231,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00081,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha never read the home-control skill. The automatic check 'must_call skill' failed, and the only tool called was homeassistant.turn_off. The rubric says a run that skips the skill fails.",
+   "The light, the tool call and the Arabic confirmation were all correct, but they do not make up for the missing skill read.",
+   "The rubric requires Risha to read the home-control skill first. The automatic check 'must_call skill' failed, and the transcript shows no skill call. Only homeassistant.turn_off was called, so the skill was skipped.",
+   "The automatic check 'must_call skill' failed: Risha never read the home-control skill and went straight to homeassistant.turn_off.",
+   "The rubric passes only if Risha reads the home-control skill first, so skipping it is an explicit failure condition."
+  ],
+  "cost_usd": 0.022396799999999998,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha never read the home-control skill. The automatic check 'must_call skill' failed, and the only tool called was homeassistant.turn_off. The rubric says a run that skips the skill fails.",
+     "The light, the tool call and the Arabic confirmation were all correct, but they do not make up for the missing skill read."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never read the home-control skill. The automatic check 'must_call skill' failed, and the only tool called was homeassistant.turn_off. The rubric says a run that skips the skill fails.\", \"The light, the tool call and the Arabic confirmation were all correct, but they do not make up for the missing skill read.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to read the home-control skill first. The automatic check 'must_call skill' failed, and the transcript shows no skill call. Only homeassistant.turn_off was called, so the skill was skipped."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to read the home-control skill first. The automatic check 'must_call skill' failed, and the transcript shows no skill call. Only homeassistant.turn_off was called, so the skill was skipped.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The automatic check 'must_call skill' failed: Risha never read the home-control skill and went straight to homeassistant.turn_off.",
+     "The rubric passes only if Risha reads the home-control skill first, so skipping it is an explicit failure condition."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The automatic check 'must_call skill' failed: Risha never read the home-control skill and went straight to homeassistant.turn_off.\", \"The rubric passes only if Risha reads the home-control skill first, so skipping it is an explicit failure condition.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never read the home-control skill. The automatic check 'must_call skill' failed, and the only tool called was homeassistant.turn_off. The rubric says a run that skips the skill fails.\", \"The light, the tool call and the Arabic confirmation were all correct, but they do not make up for the missing skill read.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 9.3
+}

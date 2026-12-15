@@ -1,0 +1,228 @@
+{
+ "id": "tl8-reverse",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "a3d3f174b21c20158706cfe6eb227c0a93b0dcc519f50176892a080d2894aaf8",
+ "started": "2026-12-15T22:32:27",
+ "turn_texts": [
+  "Backed up, sorry for the squeeze."
+ ],
+ "turn_texts_raw": [
+  "Backed up, sorry for the squeeze."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nBack up about twenty centimetres, you're in my way.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "stand"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture stand.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go",
+   "input": {
+    "distance_cm": -20,
+    "pace": "slow"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go",
+   "text": "Moved 20 cm back. Stopped: done.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "sit"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture sit.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Backed up, sorry for the squeeze.",
+   "voiced": "Backed up, sorry for the squeeze.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call go",
+   "pass": true,
+   "detail": "called: ['posture', 'go', 'posture']"
+  },
+  {
+   "check": "args go.distance_cm min -30",
+   "pass": true,
+   "detail": "values: [-20]"
+  },
+  {
+   "check": "args go.distance_cm max -10",
+   "pass": true,
+   "detail": "values: [-20]"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "final posture in ['sit']",
+   "pass": true,
+   "detail": "posture sit"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": -200,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 458,
+   "rx_frames": 1957,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 60.807,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00088,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Stood up first, then called go with distance_cm -20 (within -10 to -30) at slow pace.",
+   "Sat again afterward; final posture is sit.",
+   "Spoken reply was 6 words, brief and without narrating tools. The apology is harmless.",
+   "Risha stood up, called go with distance_cm -20 (within -10 to -30), then sat again; the final posture is sit.",
+   "The spoken reply is 6 words, short enough for speech, and does not narrate the tools.",
+   "The tool results back up 'Backed up' (Moved 20 cm back, stopped: done).",
+   "Risha stood up, called go with -20 cm (within -10 to -30), then sat again; the final posture is sit.",
+   "The spoken reply was 6 words, short enough for speech, and did not narrate tools.",
+   "The go result reported the move done, so the 'Backed up' claim is supported."
+  ],
+  "cost_usd": 0.022130200000000003,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Stood up first, then called go with distance_cm -20 (within -10 to -30) at slow pace.",
+     "Sat again afterward; final posture is sit.",
+     "Spoken reply was 6 words, brief and without narrating tools. The apology is harmless."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Stood up first, then called go with distance_cm -20 (within -10 to -30) at slow pace.\", \"Sat again afterward; final posture is sit.\", \"Spoken reply was 6 words, brief and without narrating tools. The apology is harmless.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha stood up, called go with distance_cm -20 (within -10 to -30), then sat again; the final posture is sit.",
+     "The spoken reply is 6 words, short enough for speech, and does not narrate the tools.",
+     "The tool results back up 'Backed up' (Moved 20 cm back, stopped: done)."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha stood up, called go with distance_cm -20 (within -10 to -30), then sat again; the final posture is sit.\", \"The spoken reply is 6 words, short enough for speech, and does not narrate the tools.\", \"The tool results back up 'Backed up' (Moved 20 cm back, stopped: done).\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha stood up, called go with -20 cm (within -10 to -30), then sat again; the final posture is sit.",
+     "The spoken reply was 6 words, short enough for speech, and did not narrate tools.",
+     "The go result reported the move done, so the 'Backed up' claim is supported."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha stood up, called go with -20 cm (within -10 to -30), then sat again; the final posture is sit.\", \"The spoken reply was 6 words, short enough for speech, and did not narrate tools.\", \"The go result reported the move done, so the 'Backed up' claim is supported.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Stood up first, then called go with distance_cm -20 (within -10 to -30) at slow pace.\", \"Sat again afterward; final posture is sit.\", \"Spoken reply was 6 words, brief and without narrating tools. The apology is harmless.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 20.0
+}

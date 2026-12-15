@@ -21,3 +21,5 @@ Spend so far: USD 0.
   B pass 1: r8 45/78 (A 40), r7b 40/53 (A 43), older 15/24 (A 13), skills 5/6 and 4/6 (A 5/6). Spend so far USD 4.34.
 - Pass 2 edits made (prompt_history/round4_tune/system_prompt_pass2.md): restore A's brevity ban (+sources, offers only where a rule says), restore shutter example and Claude-app line, Arabic clock times only, sit unless asked to stay up, crest moved by hand, cart honesty, move money, remote one sentence. Prompt 7508 chars.
 - Next: run pass 2 on 38 chosen TRAIN scenarios into results/round4/train/B_pass2/<set>.
+- Pass 2 run done (results/round4/train/B_pass2; 38 scenarios, 24 passed). 13 of the 17 A-pass/B1-fail recovered.
+- Pass 3 edits (last allowed pass) made: prompt_history/round4_tune/system_prompt_pass3.md, 7498 chars. Next: run ~23 scenarios into results/round4/train/B_pass3.
