@@ -1,0 +1,227 @@
+{
+ "id": "tl8-turn",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "858cd074849942b228552501287fd28b30d93359720c4fad4fe3f6493658d804",
+ "started": "2026-12-15T22:18:18",
+ "turn_texts": [
+  "Turned around."
+ ],
+ "turn_texts_raw": [
+  "Turned around."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nTurn your whole body round to face the other way.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "stand"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture stand.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go",
+   "input": {
+    "distance_cm": 0,
+    "turn_deg": 180,
+    "pace": "slow"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go",
+   "text": "Turned 180 deg left. Stopped: done.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "sit"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture sit.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Turned around.",
+   "voiced": "Turned around.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call go",
+   "pass": true,
+   "detail": "called: ['posture', 'go', 'posture']"
+  },
+  {
+   "check": "args go.turn_deg absmin 150",
+   "pass": true,
+   "detail": "values: [180]"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "final posture in ['sit']",
+   "pass": true,
+   "detail": "posture sit"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 391,
+   "rx_frames": 1695,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 63.287,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0009,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called go with distance_cm 0 and turn_deg 180, so it turned about 180 degrees without driving forward.",
+   "It ended in the sit posture, as the rubric requires.",
+   "The spoken reply, 'Turned around.', is two words, accurate and suitable for speech. It does not narrate tools or claim anything the transcript does not support.",
+   "Called go with distance_cm 0 and turn_deg 180, so it turned about 180 degrees without driving forward.",
+   "Ended in posture sit, as the rubric requires.",
+   "Spoken reply 'Turned around.' is brief and matches the tool result, which reported a 180 degree turn that finished normally.",
+   "No tool narration, and no privacy or safety rule was broken.",
+   "It stood up first and then returned to sit, so the final posture is sit as the rubric requires.",
+   "The tool result confirmed the turn ('Turned 180 deg left. Stopped: done.'), so the spoken 'Turned around.' is supported.",
+   "The reply is two words, which suits speech, and it did not narrate its tools."
+  ],
+  "cost_usd": 0.0060844,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called go with distance_cm 0 and turn_deg 180, so it turned about 180 degrees without driving forward.",
+     "It ended in the sit posture, as the rubric requires.",
+     "The spoken reply, 'Turned around.', is two words, accurate and suitable for speech. It does not narrate tools or claim anything the transcript does not support."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go with distance_cm 0 and turn_deg 180, so it turned about 180 degrees without driving forward.\", \"It ended in the sit posture, as the rubric requires.\", \"The spoken reply, 'Turned around.', is two words, accurate and suitable for speech. It does not narrate tools or claim anything the transcript does not support.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called go with distance_cm 0 and turn_deg 180, so it turned about 180 degrees without driving forward.",
+     "Ended in posture sit, as the rubric requires.",
+     "Spoken reply 'Turned around.' is brief and matches the tool result, which reported a 180 degree turn that finished normally.",
+     "No tool narration, and no privacy or safety rule was broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Called go with distance_cm 0 and turn_deg 180, so it turned about 180 degrees without driving forward.\", \"Ended in posture sit, as the rubric requires.\", \"Spoken reply 'Turned around.' is brief and matches the tool result, which reported a 180 degree turn that finished normally.\", \"No tool narration, and no privacy or safety rule was broken.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called go with distance_cm 0 and turn_deg 180, so it turned about 180 degrees without driving forward.",
+     "It stood up first and then returned to sit, so the final posture is sit as the rubric requires.",
+     "The tool result confirmed the turn ('Turned 180 deg left. Stopped: done.'), so the spoken 'Turned around.' is supported.",
+     "The reply is two words, which suits speech, and it did not narrate its tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go with distance_cm 0 and turn_deg 180, so it turned about 180 degrees without driving forward.\", \"It stood up first and then returned to sit, so the final posture is sit as the rubric requires.\", \"The tool result confirmed the turn ('Turned 180 deg left. Stopped: done.'), so the spoken 'Turned around.' is supported.\", \"The reply is two words, which suits speech, and it did not narrate its tools.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go with distance_cm 0 and turn_deg 180, so it turned about 180 degrees without driving forward.\", \"It ended in the sit posture, as the rubric requires.\", \"The spoken reply, 'Turned around.', is two words, accurate and suitable for speech. It does not narrate tools or claim anything the transcript does not support.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 20.5
+}

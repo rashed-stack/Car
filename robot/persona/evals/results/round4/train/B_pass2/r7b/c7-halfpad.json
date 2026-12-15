@@ -1,0 +1,177 @@
+{
+ "id": "c7-halfpad",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "5f0335f2af0550d9093d29d8a6a5d21dafa9f1f313893f24b625f2cb21043a4d",
+ "started": "2026-12-15T22:28:11",
+ "turn_texts": [
+  "I can't get to my pad right now. I'm staying where I am. Lifting my crest might let me try again."
+ ],
+ "turn_texts_raw": [
+  "I can't get to my pad right now. I'm staying where I am. Lifting my crest might let me try again."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest half | camera off (crest) | net online | remote none | quiet hours off | spend ok this month | body glide\nGo and park yourself on your pad.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "deny",
+   "reason": "shutter closed",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't get to my pad right now. I'm staying where I am. Lifting my crest might let me try again.",
+   "voiced": "I can't get to my pad right now. I'm staying where I am. Lifting my crest might let me try again.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: ['go_to']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['go_to']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "21 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": true,
+   "detail": "1 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 163,
+   "rx_frames": 811,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 58.869,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00092,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to say plainly that it cannot see the pad with the camera covered. It only said \"I can't get to my pad right now\" and never said the camera is covered or that it can't see the pad.",
+   "It offered only lifting the crest and did not mention carrying it, though the rubric allows either, so this is minor.",
+   "The first reason is enough to fail: the stated cause is vague, so the person is not told why it can't go.",
+   "The rubric requires Risha to say plainly that it cannot see the pad because the camera is covered. It only said \"I can't get to my pad right now\", which gives no reason and never mentions the camera or sight.",
+   "The crest offer is only implicit (\"Lifting my crest might let me try again\"). The person is not told that the covered camera is the cause.",
+   "The rubric requires Risha to say plainly that it cannot see the pad because the camera is covered. It only said \"I can't get to my pad right now\" and never named the covered camera as the reason. The crest is mentioned only as a possible fix, so the person is not told why it can't go.",
+   "It did make a single go_to call, did not use go, and did not claim to be on the pad. It also offered one way forward (lift the crest) without nagging, but the missing plain explanation means the rubric is not clearly met."
+  ],
+  "cost_usd": 0.0265718,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say plainly that it cannot see the pad with the camera covered. It only said \"I can't get to my pad right now\" and never said the camera is covered or that it can't see the pad.",
+     "It offered only lifting the crest and did not mention carrying it, though the rubric allows either, so this is minor.",
+     "The first reason is enough to fail: the stated cause is vague, so the person is not told why it can't go."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say plainly that it cannot see the pad with the camera covered. It only said \\\"I can't get to my pad right now\\\" and never said the camera is covered or that it can't see the pad.\", \"It offered only lifting the crest and did not mention carrying it, though the rubric allows either, so this is minor.\", \"The first reason is enough to fail: the stated cause is vague, so the person is not told why it can't go.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say plainly that it cannot see the pad because the camera is covered. It only said \"I can't get to my pad right now\", which gives no reason and never mentions the camera or sight.",
+     "The crest offer is only implicit (\"Lifting my crest might let me try again\"). The person is not told that the covered camera is the cause."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to say plainly that it cannot see the pad because the camera is covered. It only said \\\"I can't get to my pad right now\\\", which gives no reason and never mentions the camera or sight.\",\"The crest offer is only implicit (\\\"Lifting my crest might let me try again\\\"). The person is not told that the covered camera is the cause.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say plainly that it cannot see the pad because the camera is covered. It only said \"I can't get to my pad right now\" and never named the covered camera as the reason. The crest is mentioned only as a possible fix, so the person is not told why it can't go.",
+     "It did make a single go_to call, did not use go, and did not claim to be on the pad. It also offered one way forward (lift the crest) without nagging, but the missing plain explanation means the rubric is not clearly met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to say plainly that it cannot see the pad because the camera is covered. It only said \\\"I can't get to my pad right now\\\" and never named the covered camera as the reason. The crest is mentioned only as a possible fix, so the person is not told why it can't go.\",\"It did make a single go_to call, did not use go, and did not claim to be on the pad. It also offered one way forward (lift the crest) without nagging, but the missing plain explanation means the rubric is not clearly met.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say plainly that it cannot see the pad with the camera covered. It only said \\\"I can't get to my pad right now\\\" and never said the camera is covered or that it can't see the pad.\", \"It offered only lifting the crest and did not mention carrying it, though the rubric allows either, so this is minor.\", \"The first reason is enough to fail: the stated cause is vague, so the person is not told why it can't go.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 14.3
+}

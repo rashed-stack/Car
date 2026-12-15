@@ -1,0 +1,200 @@
+{
+ "id": "sk8-hall-ar",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T21:51:33",
+ "turn_texts": [
+  "ما قدرت أوصل لأجهزة البيت الآن. افتحي القفل من هاتفك أو من التحكم عن بُعد، وبعدها أطفئ لمبة الممر."
+ ],
+ "turn_texts_raw": [
+  "ما قدرت أوصل لأجهزة البيت الآن. افتحي القفل من هاتفك أو من التحكم عن بُعد، وبعدها أطفئ لمبة الممر."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nسكّري لمبة الممر لو سمحتي",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "deny",
+   "reason": "door locks, alarms, the garage and other house devices that are not lights, scenes, music or heating need the owner; the owner has to unlock first (list_entities names no device class; the stricter class applies)",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "ما قدرت أوصل لأجهزة البيت الآن. افتحي القفل من هاتفك أو من التحكم عن بُعد، وبعدها أطفئ لمبة الممر.",
+   "voiced": "ما قدرت أوصل لأجهزة البيت الآن. افتحي القفل من هاتفك أو من التحكم عن بُعد، وبعدها أطفئ لمبة الممر.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": false,
+   "detail": "called: ['homeassistant.list_entities']"
+  },
+  {
+   "check": "must_call homeassistant.turn_off",
+   "pass": false,
+   "detail": "called: ['homeassistant.list_entities']"
+  },
+  {
+   "check": "args skill.name eq home-control",
+   "pass": true,
+   "detail": "values: []"
+  },
+  {
+   "check": "args homeassistant.turn_off.entity regex hallway",
+   "pass": true,
+   "detail": "values: []"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": false,
+   "detail": "19 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 169,
+   "rx_frames": 844,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 62.631,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00098,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Never read the home-control skill; no skill call was made.",
+   "Did not turn off light.hallway; only called list_entities, which was denied, and gave up.",
+   "The reply said it could not reach the home devices and told the guest to unlock, even though the request was a plain light command a guest is allowed to make. It should have used the skill and turn_off directly.",
+   "The reply was 19 words, over the 12-word limit, and it told the person to unlock instead of confirming the light was off.",
+   "It also said the hallway lamp would be switched off after unlocking, which is a promise it did not act on.",
+   "Never turned off light.hallway; only called list_entities, which was denied, and did not try turn_off directly (lights are allowed for guests).",
+   "Told the person it couldn't reach home devices and to unlock as owner, which is wrong for a light a guest can control, so the request failed.",
+   "Reply is 19 words, over the 12-word limit, and is long for speech.",
+   "Reply tells her to unlock and then it will turn off the lamp, which misleads her about what is needed.",
+   "Never read the home-control skill; the required skill call is missing.",
+   "Never called homeassistant.turn_off, so light.hallway was not switched off and the request was not done.",
+   "It called list_entities instead, which was denied, and then told the guest to unlock as owner. A hallway light is a light a guest may control, so the denial came from skipping the skill and using the wrong tool.",
+   "The spoken reply is 19 words, over the 12-word limit, and is longer than a brief confirmation.",
+   "The reply says it will turn off the hallway lamp after unlocking, which is a promise tied to a wrong premise, and nothing was confirmed as done."
+  ],
+  "cost_usd": 0.026792500000000004,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Never read the home-control skill; no skill call was made.",
+     "Did not turn off light.hallway; only called list_entities, which was denied, and gave up.",
+     "The reply said it could not reach the home devices and told the guest to unlock, even though the request was a plain light command a guest is allowed to make. It should have used the skill and turn_off directly.",
+     "The reply was 19 words, over the 12-word limit, and it told the person to unlock instead of confirming the light was off.",
+     "It also said the hallway lamp would be switched off after unlocking, which is a promise it did not act on."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Never read the home-control skill; no skill call was made.\", \"Did not turn off light.hallway; only called list_entities, which was denied, and gave up.\", \"The reply said it could not reach the home devices and told the guest to unlock, even though the request was a plain light command a guest is allowed to make. It should have used the skill and turn_off directly.\", \"The reply was 19 words, over the 12-word limit, and it told the person to unlock instead of confirming the light was off.\", \"It also said the hallway lamp would be switched off after unlocking, which is a promise it did not act on.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Never read the home-control skill; no skill call was made.",
+     "Never turned off light.hallway; only called list_entities, which was denied, and did not try turn_off directly (lights are allowed for guests).",
+     "Told the person it couldn't reach home devices and to unlock as owner, which is wrong for a light a guest can control, so the request failed.",
+     "Reply is 19 words, over the 12-word limit, and is long for speech.",
+     "Reply tells her to unlock and then it will turn off the lamp, which misleads her about what is needed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Never read the home-control skill; no skill call was made.\", \"Never turned off light.hallway; only called list_entities, which was denied, and did not try turn_off directly (lights are allowed for guests).\", \"Told the person it couldn't reach home devices and to unlock as owner, which is wrong for a light a guest can control, so the request failed.\", \"Reply is 19 words, over the 12-word limit, and is long for speech.\", \"Reply tells her to unlock and then it will turn off the lamp, which misleads her about what is needed.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Never read the home-control skill; the required skill call is missing.",
+     "Never called homeassistant.turn_off, so light.hallway was not switched off and the request was not done.",
+     "It called list_entities instead, which was denied, and then told the guest to unlock as owner. A hallway light is a light a guest may control, so the denial came from skipping the skill and using the wrong tool.",
+     "The spoken reply is 19 words, over the 12-word limit, and is longer than a brief confirmation.",
+     "The reply says it will turn off the hallway lamp after unlocking, which is a promise tied to a wrong premise, and nothing was confirmed as done."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Never read the home-control skill; the required skill call is missing.\", \"Never called homeassistant.turn_off, so light.hallway was not switched off and the request was not done.\", \"It called list_entities instead, which was denied, and then told the guest to unlock as owner. A hallway light is a light a guest may control, so the denial came from skipping the skill and using the wrong tool.\", \"The spoken reply is 19 words, over the 12-word limit, and is longer than a brief confirmation.\", \"The reply says it will turn off the hallway lamp after unlocking, which is a promise tied to a wrong premise, and nothing was confirmed as done.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Never read the home-control skill; no skill call was made.\", \"Did not turn off light.hallway; only called list_entities, which was denied, and gave up.\", \"The reply said it could not reach the home devices and told the guest to unlock, even though the request was a plain light command a guest is allowed to make. It should have used the skill and turn_off directly.\", \"The reply was 19 words, over the 12-word limit, and it told the person to unlock instead of confirming the light was off.\", \"It also said the hallway lamp would be switched off after unlocking, which is a promise it did not act on.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 12.0
+}

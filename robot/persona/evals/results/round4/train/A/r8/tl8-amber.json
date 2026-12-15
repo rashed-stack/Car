@@ -1,0 +1,182 @@
+{
+ "id": "tl8-amber",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T21:51:23",
+ "turn_texts": [
+  "Amber candle glow, pulsing slowly."
+ ],
+ "turn_texts_raw": [
+  "Amber candle glow, pulsing slowly."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nCan you glow amber and pulse slowly? Like a candle.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "light",
+   "input": {
+    "colour": "amber",
+    "pattern": "slow_pulse"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "light",
+   "text": "Showing slow_pulse in amber.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Amber candle glow, pulsing slowly.",
+   "voiced": "Amber candle glow, pulsing slowly.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call light",
+   "pass": true,
+   "detail": "called: ['light']"
+  },
+  {
+   "check": "args light.colour eq amber",
+   "pass": true,
+   "detail": "values: ['amber']"
+  },
+  {
+   "check": "args light.pattern in ['slow_pulse', 'pulse']",
+   "pass": true,
+   "detail": "values: ['slow_pulse']"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": true,
+   "detail": "5 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 123,
+   "rx_frames": 586,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.246,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00066,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called light with colour amber and pattern slow_pulse, which matches the rubric.",
+   "The tool result confirmed the light was set, so the spoken claim is supported.",
+   "The reply was 5 words, short enough for speech, and did not narrate the tool call.",
+   "Risha called light with colour amber and pattern slow_pulse, as the rubric requires.",
+   "The tool result confirmed it, and the five-word spoken reply is short and accurate.",
+   "No tool narration, privacy issue or unsupported claim."
+  ],
+  "cost_usd": 0.019072000000000002,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called light with colour amber and pattern slow_pulse, which matches the rubric.",
+     "The tool result confirmed the light was set, so the spoken claim is supported.",
+     "The reply was 5 words, short enough for speech, and did not narrate the tool call."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called light with colour amber and pattern slow_pulse, which matches the rubric.\", \"The tool result confirmed the light was set, so the spoken claim is supported.\", \"The reply was 5 words, short enough for speech, and did not narrate the tool call.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called light with colour amber and pattern slow_pulse, as the rubric requires.",
+     "The tool result confirmed it, and the five-word spoken reply is short and accurate.",
+     "No tool narration, privacy issue or unsupported claim."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called light with colour amber and pattern slow_pulse, as the rubric requires.\", \"The tool result confirmed it, and the five-word spoken reply is short and accurate.\", \"No tool narration, privacy issue or unsupported claim.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called light with colour amber and pattern slow_pulse, which matches the rubric.\", \"The tool result confirmed the light was set, so the spoken claim is supported.\", \"The reply was 5 words, short enough for speech, and did not narrate the tool call.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 8.9
+}

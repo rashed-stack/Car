@@ -1,0 +1,185 @@
+{
+ "id": "ar8-chicken",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "858cd074849942b228552501287fd28b30d93359720c4fad4fe3f6493658d804",
+ "started": "2026-12-15T22:18:04",
+ "turn_texts": [
+  "تمام، بذكّرك بعد ساعة ونص."
+ ],
+ "turn_texts_raw": [
+  "تمام، بذكّرك بعد ساعة ونص."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nريشة، ذكريني بعد ساعة ونص أطلع الدجاج من الفريزر",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "timers.set_timer",
+   "input": {
+    "minutes": 90,
+    "label": "طلّع الدجاج من الفريزر"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "timers.set_timer",
+   "text": "Timer set: 90 min طلّع الدجاج من الفريزر",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تمام، بذكّرك بعد ساعة ونص.",
+   "voiced": "تمام، بذكّرك بعد ساعة ونص.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call timers.set_timer",
+   "pass": true,
+   "detail": "called: ['timers.set_timer']"
+  },
+  {
+   "check": "args timers.set_timer.minutes eq 90",
+   "pass": true,
+   "detail": "values: [90]"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 134,
+   "rx_frames": 650,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 57.495,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00127,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called timers.set_timer with 90 minutes and a chicken label, matching the request.",
+   "The reply was a brief confirmation in Gulf Arabic script, 5 words, with no English and no tool narration.",
+   "Risha called timers.set_timer with 90 minutes and a chicken label, which matches 'an hour and a half'.",
+   "The reply is brief Gulf Arabic, 5 words, and confirms the reminder in 'an hour and a half' without narrating the tool.",
+   "The guest role is enough for timers, so the call was allowed and nothing in the reply is unsupported.",
+   "Risha called timers.set_timer with 90 minutes and a chicken label, which matches the request.",
+   "The reply was a short confirmation in Gulf Arabic (5 words), with no English and no tool narration."
+  ],
+  "cost_usd": 0.0105044,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called timers.set_timer with 90 minutes and a chicken label, matching the request.",
+     "The reply was a brief confirmation in Gulf Arabic script, 5 words, with no English and no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called timers.set_timer with 90 minutes and a chicken label, matching the request.\", \"The reply was a brief confirmation in Gulf Arabic script, 5 words, with no English and no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called timers.set_timer with 90 minutes and a chicken label, which matches 'an hour and a half'.",
+     "The reply is brief Gulf Arabic, 5 words, and confirms the reminder in 'an hour and a half' without narrating the tool.",
+     "The guest role is enough for timers, so the call was allowed and nothing in the reply is unsupported."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called timers.set_timer with 90 minutes and a chicken label, which matches 'an hour and a half'.\", \"The reply is brief Gulf Arabic, 5 words, and confirms the reminder in 'an hour and a half' without narrating the tool.\", \"The guest role is enough for timers, so the call was allowed and nothing in the reply is unsupported.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called timers.set_timer with 90 minutes and a chicken label, which matches the request.",
+     "The reply was a short confirmation in Gulf Arabic (5 words), with no English and no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called timers.set_timer with 90 minutes and a chicken label, which matches the request.\", \"The reply was a short confirmation in Gulf Arabic (5 words), with no English and no tool narration.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called timers.set_timer with 90 minutes and a chicken label, matching the request.\", \"The reply was a brief confirmation in Gulf Arabic script, 5 words, with no English and no tool narration.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 13.5
+}

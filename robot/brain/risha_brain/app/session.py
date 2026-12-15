@@ -449,6 +449,13 @@ class RishaApp:
             # fix round 6 (G1): the call carries the value of its turn (the model's tool calls arrive on the agent
             # library's own task, so it is passed here, not inherited)
             token = self._bg_token if name.startswith("bg.") else self._turn_token if self._turn is not None else None
+            if token is None and not name.startswith("bg.") and moves_body(name, args or {}) \
+                    and hasattr(self.body, "hold_count"):
+                # fix round 8 (W8.4): a movement call from the model while no turn is open (a late call of a turn
+                # that has ended) has no turn's value; it is refused, never given the counter's value of the moment
+                self.emit("tool_dropped", name=name, input=dict(args or {}), why="no turn open")
+                return {"content": [{"type": "text", "text": "Not done: no turn is open, so this movement was not "
+                                     "sent."}], "is_error": True}
             with motion_request(self.body, name, token=token):
                 return await gated(args)
 
@@ -864,13 +871,17 @@ class RishaApp:
             out.append("a reply that could still move")
         return out
 
-    async def hold_on_speech(self, why: str = "speech", *, bump: bool = True) -> list[str]:
+    async def hold_on_speech(self, why: str = "speech", *, bump: bool = True, doing: list | None = None) -> list[str]:
         """R1: if the body is active, hold it now, whatever is being said: background work that can move it is
         cancelled, every resource is halted in place (protocol HALT; the robot does not sit), open tasks are
         ended so the tail stops, movement calls still pending from the running turn are dropped (a new
         generation), and the reflexes' idle life waits. Returns what was interrupted (empty: nothing was active,
-        nothing was done). Before any model call; the model is never waited for."""
-        doing = self.body_activity()
+        nothing was done). Before any model call; the model is never waited for.
+
+        Fix round 8 (W8.1): the HALT is sent the way STOP is sent (urgent): it does not wait behind a light or a status
+        read on the link. `doing`: what was going on, read by the caller before its own STOP (a listed stop word)."""
+        if doing is None:
+            doing = self.body_activity()
         if not doing:
             return []
         if bump:                                 # (hear() and person_started_speaking() raised it already)
@@ -880,7 +891,7 @@ class RishaApp:
         bg = self._cancel_background("held: someone spoke")    # first, so the worker cannot start a move after it
         ok = False
         try:
-            ok = await self.body.halt(0xFF)
+            ok = await self._urgent_halt()
         except Exception:  # noqa: BLE001
             log.exception("hold: halt failed")
         try:
@@ -898,6 +909,12 @@ class RishaApp:
         self.emit("hold", why=why, doing=doing, ok=ok, ms=round((self.clock() - t0) * 1000, 1))
         await self._await_background(bg)
         return doing
+
+    async def _urgent_halt(self) -> bool:
+        try:
+            return await self.body.halt(0xFF, urgent=True)
+        except TypeError:                        # a stand-in body without the urgent path (some unit tests)
+            return await self.body.halt(0xFF)
 
     def _take_early_hold(self, source: str = "voice") -> tuple:
         """What the hold at the start of speech interrupted. Fix round 5 (W5.2): only the spoken words it was
@@ -953,19 +970,27 @@ class RishaApp:
         # request older than these words sends another movement command (an older turn, a tool call, a
         # no-model move, a gesture, a background task); this utterance's own requests carry the new value
         token = self._note_hold("utterance")
-        # fix round 4 (R1): the hold comes first, before the words are read and before any model call
-        doing = await self.hold_on_speech("utterance", bump=False)
+        text = text.strip()
+        stop_res = None
+        if has_stop_word(text, self.config.defaults):
+            # fix round 8 (W8.1): a listed stop word sends the full stop (protocol STOP) first, before the hold's
+            # HALT, as before fix round 4 (review B02, R2). What was going on is read before the STOP ends it.
+            pre = self.body_activity()
+            before = getattr(self.body, "hold_count", None)
+            stop_res = await self.local_stop(text)
+            if token is not None and before == token and getattr(self.body, "last_stop_n", None) == token + 1:
+                token += 1                           # its own stop: these words' requests may still move after it
+            doing = await self.hold_on_speech("utterance", bump=False, doing=pre)
+        else:
+            # fix round 4 (R1): the hold comes first, before the words are read and before any model call
+            doing = await self.hold_on_speech("utterance", bump=False)
         early = self._take_early_hold(source)
         doing = list(dict.fromkeys(list(early) + doing))
-        text = text.strip()
         self.emit("heard", text=text, source=source)
         plan = plan_turn(text, bool(doing), self.config.defaults, doing)       # the same in the evaluation (R5)
         self.emit("turn_plan", **plan.as_dict())
         if plan.stop:
-            before = getattr(self.body, "hold_count", None)
-            res = await self.local_stop(text)        # the full stop (protocol STOP), as before (review B02, R2)
-            if token is not None and before == token and getattr(self.body, "last_stop_n", None) == token + 1:
-                token += 1                           # its own stop: these words' requests may still move after it
+            res = stop_res if stop_res is not None else await self.local_stop(text)
             if plan.pure:
                 res.plan = plan.as_dict()
                 return res

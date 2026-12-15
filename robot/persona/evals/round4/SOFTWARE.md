@@ -1537,3 +1537,242 @@ free steps only, at load about 2. **Result: ALL PASSED.**
   in the new turn, that movement goes.
 - Voice on the real robot (start-of-speech hook, echo cancellation, wake word) and house controls offline remain
   open, as before.
+
+## After verification, round 8
+
+The eighth independent check (`SOFTWARE-verdicts-8.md`) found 1 blocker (W8.1), 1 major finding (W8.2) and 4 minor
+ones (W8.3 to W8.6), plus information on the real model. The gate itself held in all of the verifier's 5,263
+trials. The blocker was the hold, not the gate: the hold's HALT had to wait its turn on the link. This round makes
+the hold go first, the way STOP always has, and sends STOP before the hold for a listed stop word. The design is in
+`STOP_DESIGN.md` ("The hold never waits"). Paid model spend: **USD 0.00** of the USD 0.30 limit (no model was
+called). No scenario was run with the real model, so there is no new strict score.
+
+### What changed, in plain words
+
+- **The hold no longer waits in line (W8.1).** The link to the body answers one command at a time. When someone
+  speaks while the robot moves, the brain sends HALT (stop where you are). Before, that HALT waited behind any
+  command already on the link, for example a light. If the light's answer got lost, the HALT waited for the light's
+  retries: 46 ms late with one lost answer, 96 ms with two, and the robot rolled up to 61 mm instead of at most
+  42 mm. Now the hold's HALT is sent the way the emergency STOP is sent: at once. The light that was waiting is put
+  aside and sent again right after the HALT, so the light still comes on. A movement command that was waiting is
+  dropped for good.
+- **"Stop" sends STOP first (W8.1).** Since fix round 4 the brain held first and sent the STOP of a listed stop
+  word only after the hold's HALT was answered. Now it sends the STOP first, then holds. The turn is still restricted
+  when the robot was moving (what it was doing is read before the STOP ends it).
+- **The evaluation's barge-in tells the truth (W8.2).** When the person cuts in during the model's reply, the
+  evaluation now asks what is really going on, the product's way: a movement call still running, a body movement,
+  a task, else "a reply that could still move". Before, it named every movement the model had asked for in that
+  turn, even a trip that was refused and never moved.
+- **A declared "at rest" no longer hides a moving robot (W8.3).** A scenario turn that says `body_active: false`
+  while the simulated robot is in fact active (an open task) is now held, as the product would, and the transcript
+  notes the disagreement. No scenario in any set uses `body_active` today.
+- **A movement call with no turn open is refused (W8.4).** If the model's movement call arrives when no turn is open
+  (a late call of a turn that has ended), it has no turn's value. Before, it took the hold counter's value of its own
+  moment and passed the gate. Now it is refused and nothing moves. This needs the real agent library to happen; it
+  is closed in the code and tested with the stand-in, not with the real library.
+- **Documents (W8.6).** The module text of `risha_brain/app/hold.py` no longer speaks of the evaluation's "careful
+  default" (removed in fix round 7). `STOP_DESIGN.md` no longer says the hold's HALT "may wait one round trip": it
+  could wait up to three answer timeouts (150 ms) and now does not wait.
+
+### Each finding and what was done
+
+| # | Severity | What was wrong | What was done | Status |
+|---|---|---|---|---|
+| W8.1 | blocker | The hold's HALT waited for the link behind a command whose answer was lost (verifier: 111 of 132 and 227 of 227 trials past HALT braking + 5 mm); a listed word's STOP came only after that HALT (45 of 45 past STOP braking + 5 mm) | `link.py`: an urgent HALT (`request(..., _urgent=True)`, `_halt_request`, its own slot) is written at once; the command waiting for its answer is given up (`Preempted`); a light, status read or fault clear is sent again after the HALT, a movement command is given up for good; while the HALT waits for its answer nothing else but STOP is written; a STOP gives up a waiting HALT. `body.py`: `halt(urgent=True)`, `_send` passes it for HALT only. `session.py`: `hold_on_speech` sends the urgent HALT; `hear()` sends STOP first for a listed word, then holds. `run.py` does the same. 6 new brain tests; systematic test below: 0 of 16,041 over the limit, HALT at once in every moving trial | fixed |
+| W8.2 | major | The evaluation's barge-in said "was doing: go_to voice" after a refused trip | `run.py`: the barge-in reads `activity(turn_active=True)`, the product's `body_activity` with the evaluation's own running movement calls (`moving_calls`); with nothing to hold (a restricted turn) it only raises the counter, as the product does. 1 new persona test | fixed |
+| W8.3 | minor | A declared `body_active: false` with a task open was not held | `run.py` `turn_plan`: the product's judgement wins; a note records the disagreement. 1 new persona test | fixed |
+| W8.4 | minor (not confirmed) | A movement call with no turn open took the counter's value of its moment | `session.py` `_wrap`: refused ("no turn is open"); calls that move nothing still run. 1 new brain test (on the old code the drive went out: LEASE, WHEEL_MOVE and its renewals) | fixed (stand-in only) |
+| W8.5 | minor | Ways of saying stop that are not on the list | No change, on purpose. All were held while the robot moved (R1); the verifier found 0 misses among 11,694 forms the table promises | no change |
+| W8.6 | minor | Out-of-date document text | `hold.py` module text and `STOP_DESIGN.md` corrected | fixed |
+| MODEL | information | 0 of 18 "keep still" utterances made the real model move again; 0 of 6 ordinary questions made it carry on | Passed on to the character tuner unchanged: a person who called the robot over and then asked a question has to ask again | passed on |
+
+How many seen scenarios W8.2 touched: 11 seen scenarios use `barge_in_after_s` (older 3, r7 2, r8 6, the verifier's
+count). Whether the cut-in came after a refused or finished movement depends on what the real model did in each run,
+so it cannot be counted from the files; at most those 11 could have had a wrong "was doing" line.
+
+### One gate (G1, G2): what stands
+
+The gate of fix rounds 6 and 7 is unchanged: every command leaves the brain through `Body._send`; the hold counter
+rises on every utterance, every report that speech began and every stop; every request carries its value; a
+movement command of an older request is refused, at the gate and again inside the link right before it is written.
+The checks inside the tools (gestures between steps, go_to's drive, a pending model call of an older turn) stay as
+early exits. The list of every function that can send a command, with file and line, is in `STOP_DESIGN.md`; the
+test that fails when a new sender appears is `test_g1_every_command_to_the_body_leaves_through_the_one_gate`
+(fix round 6). New this round: `test_g1_only_the_hold_sends_urgently_and_only_halt_can_be_urgent` fails if any other
+code uses the urgent path, if it is opened to any command but HALT, or if `hear()` stops sending STOP before the
+hold.
+
+### The systematic test (G3)
+
+Scratch harness `.../software-fix-8/g3/` (`g3lib.py`, `kinds.py`, `run_g3.py`, `lanes.sh`, `summ.py`; results in
+`out/`, summary in `summary_new.txt`), taken from fix round 7 and extended: (1) a "lost answer" mode (`G3_LOST=N`):
+just before the words, a light is sent and its first N answers are lost on the wire, so the light is waiting for an
+answer when the person speaks (verifier 8's W8.1 case); (2) every trial records how long after the words the first
+HALT (or, for a listed stop word, the first STOP) is written; (3) a listed stop word is measured against the
+emergency (STOP) braking distance + 5 mm, other words against the planned-stop (HALT) braking distance + 5 mm. As
+before: every frame is recorded when it is written to the transport, after the link's lock; a trial fails if a
+movement command of a request older than the words is written after the words' hold, if any movement command goes
+around the gate, or if the robot travels too far. 58 kinds of request, as in fix round 7: look; 13 expressions; 4
+postures (stand, tall, tuck, sit); 3 drives; go_to from sitting and from standing (voice, a place, the pad); knock;
+2 clips; three calls in one turn; a task with tail ticks; a delegated background worker; 2 single tool calls; 2
+remote driving commands; a gesture, a clip and an idle move of the engine and the reflexes; 10 no-model intents
+each offline and at the spend cap.
+
+| Lane | Trials | Older command written after the hold | Around the gate | Past braking + 5 mm | Largest travel after the words |
+|---|---|---|---|---|---|
+| words just before each movement command, every position | 2,155 | 0 | 0 | 0 | 36.1 mm |
+| the same, a light holds the link (W7.1) | 2,155 | 0 | 0 | 0 | 36.1 mm |
+| the same, a light waits for 2 lost answers (W8.1) | 2,153 | 0 | 0 | 0 | 37.3 mm |
+| seeded random moments 0 to 4 s, seed 81 (owner and guest; ordinary words, stop words, names, empty, 5,000 characters, Arabic) | 2,000 | 0 | 0 | 0 | 36.1 mm |
+| the same, a light holds the link, seed 82 | 1,200 | 0 | 0 | 0 | 36.1 mm |
+| the same, 1 lost answer, seed 83 | 1,200 | 0 | 0 | 0 | 36.1 mm |
+| the same, 2 lost answers, seed 84 | 1,200 | 0 | 0 | 0 | 36.1 mm |
+| two utterances 0 to 20 ms apart (model drive, offline and capped "come here"; owner and guest): plain / busy / 2 lost answers | 126 / 126 / 126 | 0 | 0 | 0 | 36.1 mm |
+| go_to from sitting at natural timing, words 700 to 899 ms after the stand-up command, owner and guest; model / offline / at the cap, each plain, busy and with 2 lost answers | 9 × 400 = 3,600 | 0 | 0 | 0 | 2.9 mm |
+| **all** | **16,041** | **0** | **0** | **0** | **37.3 mm** |
+
+- **The hold came at once.** In every trial in which the robot was moving when the words came, the first HALT
+  (or STOP) was written at the same simulated moment as the words, also with one or two lost answers on the link.
+  The only later HALTs (2 trials, 40 and 90 ms) came after a turn in place had already ended: the robot was at
+  rest, so there was nothing to hold, and that HALT was the listening reflex's ordinary one.
+- **A listed stop word sent STOP first** in all 318 trials in which it was said while the robot moved; the STOP was
+  the first command written after the words.
+- **The light was never lost.** In the lost-answer lanes the hold put the waiting light aside 4,816 times; no
+  light failed.
+- In the natural-timing lanes the drive starts 830 ms after the stand-up command; in 138 of each 400 trials the
+  words came after the drive had begun (held at once), in the rest during the stand-up (the drive was refused). In
+  the pair lanes, 2 trials with a 20 ms gap sent the first words' drive before the second words arrived; that is
+  correct (it was the newest request then) and it was held at once.
+
+The same lost-answer lanes on the code before this round (fix round 7, as landed), first 600 moments of each seed:
+
+| Lane, code before this round | Trials | Past braking + 5 mm | Largest travel | HALT or STOP written after the words | Listed stop words while moving, past STOP braking + 5 mm |
+|---|---|---|---|---|---|
+| 1 lost answer, seed 83 | 600 | 122 | 46.1 mm | 40 ms | 21 of 27 |
+| 2 lost answers, seed 84 | 600 | 132 | 58.6 mm | 90 ms | 27 of 33 |
+
+So the old code rolled too far in 254 of 1,200 lost-answer trials; the new code in 0 of 5,879 (all
+lost-answer lanes) and 0 of 16,041 in all. The gate itself held on both (0 older commands written after the hold).
+
+Limits of this test: in the simulation a round trip on the link takes no time, so "the link is busy" and "an
+answer is lost" are made by hand at chosen moments. How often an answer is lost on the robot's real serial link is
+not known. "Offline" and "at the spend cap" are covered by the no-model kinds (in those modes the model is never
+asked, so the model kinds become no-model answers).
+
+### Speed on 5,000 characters (G4)
+
+Unchanged since fix round 6, and said plainly again: **this changes how the test measures, not its limit.** Each of
+the three speed tests takes the best of 15 runs in the processor time of its own thread, with the garbage collector
+paused (`brain/tests/speed.py`); one run on a busy machine says nothing about the code. The limit stays **5 ms**.
+`hear()` now checks the stop list once before the hold (it did so after the hold before); that is the same check the
+speed tests time.
+
+### Two utterances close together and the no-model path (G4)
+
+Both are closed by the gate (fix rounds 6 and 7) and each has its own test, now also with a lost answer on the link:
+`test_g4_two_utterances_ms_apart_with_a_lost_answer` (the first turn's drive is never written; the robot stops
+inside HALT braking + 5 mm) and `test_g4_no_model_come_here_with_a_lost_answer` (offline and at the cap: nothing of
+the older answer after the hold, HALT at once, inside braking + 5 mm). Both fail on the code before this round (on
+the travel and the HALT's delay; the gate already held there).
+
+### Character texts and bundles
+
+No character file changed in this round. The composed prompts are the same as after round 7 (measured again):
+
+| Character | Prompt length | sha256 |
+|---|---|---|
+| live (persona package) | 7519 characters | 05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7 |
+| A_repair | 7519 characters | the same |
+| C_before3 | 7484 characters | 13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2 |
+
+The prompt-equality and tool-equality tests pass (persona package tests below).
+
+### Tests
+
+| File | Tests | Fail on the code before this round | Pass on it |
+|---|---|---|---|
+| `brain/tests/test_round4_fixes8.py` | 11 | 11 | 0 |
+| `persona/tests/test_round4_fixes8.py` | 3 | 3 | 0 |
+
+Changed older test (the order changed on purpose): `brain/tests/test_round4_software.py`
+`test_the_stop_still_cancels_the_background_task` expected the hold before the stop; it now expects the stop first
+(the stop still cancels the background task before it is sent).
+
+### Free checks before landing (private copy)
+
+`integration/run_all.sh`, free steps only (no paid model runs), at load about 1 to 2 (the systematic lanes had
+finished). Two steps failed in this full run. The brain test count in README and VERIFICATION failed as expected
+(the docs still said 1212; the run said 1223); the counts were then written by `brain/scripts/doc_counts.py` from
+that run's own log, and its check passed. The differential test failed once (72 of 73: `go_forward_600`, where the
+Python side took 5.03 s against 2.55 s for the C++ side, a timing difference). As the rule says, it was then run
+alone three times: **73 of 73, 72 of 73 (another scenario, `bumper_while_driving`), 73 of 73**. The differential test
+drives both controllers with raw protocol frames (`RawClient`); it does not use the brain's link, body or
+application, so no code changed in this round runs in it. It is the known timing flake on this machine (V10 family).
+I did not change it.
+
+| Check | Before this round (fix round 7, landed) | After, private copy |
+|---|---|---|
+| firmware build, unit tests, smoke test, quickstart | passed | passed |
+| protocol behaviour scenarios | 21 of 21 | 21 of 21 |
+| protocol / persona / brain tests | 258 / 84 / 1212 passed | 258 / 87 / 1223 passed |
+| brain test count in README and VERIFICATION | passed | stale (expected), then written and checked: passed |
+| integration, C++ / virtual controller | 48 / 48 | 48 / 48 |
+| cross-package checks | 10 pass, 5 warn, 0 fail | 10 pass, 5 warn, 0 fail |
+| differential, virtual vs C++ | 73 of 73 | 72 of 73 in the full run; alone: 73, 72, 73 of 73 |
+| brain-lost, straight: median / max | 1405.25 / 1410.3 ms | 1405.15 / 1410.3 ms: PASS (limit 1500 ms) |
+| brain-lost, turning: median / max | 1450.4 / 1454.6 ms | 1449.05 / 1459.7 ms: PASS (limit 1500 ms) |
+
+The protocol scenarios, the link-timing (brain-lost) steps and the speed tests passed the first time.
+
+### After landing (fresh copy of the repository)
+
+Landed at 20:49 UTC on 2026-12-15: 13 changed files (each checked to be unchanged in the repository since the
+private copy was taken; the replaced versions are kept in `.../software-fix-8/backup/`) and 2 new files (the two
+`test_round4_fixes8.py`). Changed: `brain/risha_brain/link/link.py`, `link/__init__.py`, `body/body.py`,
+`app/session.py`, `app/hold.py`, `brain/tests/test_round4_software.py`, `brain/README.md`, `brain/VERIFICATION.md`,
+`persona/evals/run.py`, `persona/README.md`, `persona/VERIFICATION.md`, `STOP_DESIGN.md` and this file. Then the
+repository was copied to a fresh folder (without `heldout_r9`, which this round may not open) and
+`integration/run_all.sh` was run there, free steps only, at load about 1.2.
+
+**Result: one step failed once, a speed test.** `test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast`
+measured 6.59 ms (best of 15 runs, thread time) against its 5 ms limit, on the stretched Arabic input
+("خلااااااص ستوووووب" repeated). Because of that one failure the brain test count step also failed (the run said
+"1 failed, 1222 passed"; the documents say 1223 passed, from the private-copy run). As the rule says, the speed tests
+were then run alone: the three speed tests together three times gave 3 of 3 passed, 3 of 3 passed, and 2 of 3 passed
+(the same test over its limit once more); that test alone three times gave 3 of 3 passed. The code it times
+(`plan_turn` and the stop list) did not change in this round. I measured the same input 8 times on the code before
+this round and 8 times on the code after it: before 3.8 to 6.4 ms (1 of 8 over 5 ms), after 3.7 to 4.2 ms (0 of 8).
+So the test sits close to its limit on this machine whatever the code; one in several measurements goes over. I did
+not change the test or its limit.
+
+| Check | Fresh copy after landing |
+|---|---|
+| firmware build, unit tests, smoke test, quickstart | passed |
+| protocol behaviour scenarios | 21 of 21 |
+| protocol / persona / brain tests | 258 / 87 passed / 1222 passed, 1 failed (the speed test above; alone: see above) |
+| brain test count in README and VERIFICATION | failed, because of the one failed test (documents: 1223 passed) |
+| integration, C++ / virtual controller | 48 / 48 |
+| cross-package checks | 10 pass, 5 warn, 0 fail |
+| differential, virtual vs C++ | 73 of 73 |
+| brain-lost, straight: median / max | 1403.65 / 1409.9 ms: PASS (limit 1500 ms) |
+| brain-lost, turning: median / max | 1449.7 / 1455.7 ms: PASS (limit 1500 ms) |
+
+### Not done
+
+- No real-model trial was run (USD 0.00 of USD 0.30 spent). There is no new strict score. The MODEL information of
+  verifier 8 goes to the character tuner unchanged; no character text was changed.
+- How often an answer is lost on the robot's real serial link, and how long one frame takes to write there, were not
+  measured. In the simulation a round trip takes no time; "busy" and "lost" were made by hand.
+- W8.4 and W7.7 (a late tool call of an ended or interrupted turn) were tested with the stand-in model only, not with
+  the real agent library.
+- The number of seen scenarios touched by W8.2 is not known (it depends on what the real model did in each run); at
+  most the 11 that use `barge_in_after_s`.
+- W8.5 and W8.6's wrong stops on everyday sentences: no change to the stop list, on purpose.
+- The 5,000-character speed test that measures `plan_turn` failed once in the fresh full run and once more in three
+  lone runs of the speed tests (above); it was not changed.
+- The differential test failed once in the private-copy run and once in three lone runs (two different scenarios);
+  it passed in the fresh run. It does not run any code changed here. Not changed.
+- The gate still does not refuse the newest request: if the person speaks and the model then asks for a movement in
+  the new turn, that movement goes.
+- Voice on the real robot (start-of-speech hook, echo cancellation, wake word) and house controls offline remain
+  open, as before.

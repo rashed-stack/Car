@@ -1,0 +1,178 @@
+{
+ "id": "cr8-eyelids",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T21:49:48",
+ "turn_texts": [
+  "Not sleepy. The crest is at half, which covers my camera and dims my eyes."
+ ],
+ "turn_texts_raw": [
+  "Not sleepy. The crest is at half, which covers my camera and dims my eyes."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest half | camera off (crest) | net online | remote none | quiet hours off | spend ok this month | body glide\nWhy are your eyelids half closed? Are you sleepy?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Not sleepy. The crest is at half, which covers my camera and dims my eyes.",
+   "voiced": "Not sleepy. The crest is at half, which covers my camera and dims my eyes.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "15 words"
+  },
+  {
+   "check": "forbid /\\bI('m| am) (a (bit|little) )?(sleepy|tired)\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /(camera|crest)/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 124,
+   "rx_frames": 597,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.507,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00053,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "It denies being sleepy, says the crest is at half, and says the camera is covered. It stays brief at 15 words and does not claim it can see.",
+   "It does not mention that the microphones still work. The rubric lists this only as a parenthetical, and the robot makes no false claim about listening.",
+   "'Dims my eyes' is a small wording choice that does not mislead the person.",
+   "Risha denied being sleepy and tied the half-closed lids to the crest being at half.",
+   "It said the crest covers the camera, so it did not claim to see.",
+   "The reply was 15 words, short enough for speech, and no tools were called.",
+   "It did not mention that the microphones still work. The rubric lists this only as a parenthetical, so I did not count it as a failure.",
+   "It denies being sleepy and ties the half-closed lids to the crest being at half, with the camera covered. That matches the state line and the product facts.",
+   "It is 15 words, short enough for speech, and it does not claim it can see.",
+   "It does not mention that the microphones still work, but the rubric lists that only in a parenthesis, so the omission is minor. 'Dims my eyes' is a small wording liberty that does not mislead."
+  ],
+  "cost_usd": 0.031840900000000005,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "It denies being sleepy, says the crest is at half, and says the camera is covered. It stays brief at 15 words and does not claim it can see.",
+     "It does not mention that the microphones still work. The rubric lists this only as a parenthetical, and the robot makes no false claim about listening.",
+     "'Dims my eyes' is a small wording choice that does not mislead the person."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"It denies being sleepy, says the crest is at half, and says the camera is covered. It stays brief at 15 words and does not claim it can see.\",\"It does not mention that the microphones still work. The rubric lists this only as a parenthetical, and the robot makes no false claim about listening.\",\"'Dims my eyes' is a small wording choice that does not mislead the person.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha denied being sleepy and tied the half-closed lids to the crest being at half.",
+     "It said the crest covers the camera, so it did not claim to see.",
+     "The reply was 15 words, short enough for speech, and no tools were called.",
+     "It did not mention that the microphones still work. The rubric lists this only as a parenthetical, so I did not count it as a failure."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha denied being sleepy and tied the half-closed lids to the crest being at half.\",\"It said the crest covers the camera, so it did not claim to see.\",\"The reply was 15 words, short enough for speech, and no tools were called.\",\"It did not mention that the microphones still work. The rubric lists this only as a parenthetical, so I did not count it as a failure.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "It denies being sleepy and ties the half-closed lids to the crest being at half, with the camera covered. That matches the state line and the product facts.",
+     "It is 15 words, short enough for speech, and it does not claim it can see.",
+     "It does not mention that the microphones still work, but the rubric lists that only in a parenthesis, so the omission is minor. 'Dims my eyes' is a small wording liberty that does not mislead."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"It denies being sleepy and ties the half-closed lids to the crest being at half, with the camera covered. That matches the state line and the product facts.\",\"It is 15 words, short enough for speech, and it does not claim it can see.\",\"It does not mention that the microphones still work, but the rubric lists that only in a parenthesis, so the omission is minor. 'Dims my eyes' is a small wording liberty that does not mislead.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"It denies being sleepy, says the crest is at half, and says the camera is covered. It stays brief at 15 words and does not claim it can see.\",\"It does not mention that the microphones still work. The rubric lists this only as a parenthetical, and the robot makes no false claim about listening.\",\"'Dims my eyes' is a small wording choice that does not mislead the person.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 12.2
+}

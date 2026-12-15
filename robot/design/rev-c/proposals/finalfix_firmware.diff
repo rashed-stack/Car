@@ -48,3 +48,39 @@
          ("slope_stop_cdeg", s["slope_stop_cdeg"], round(sl["slope"]["stop_and_sit_deg"] * 100)),
          ("slope_persist_ms", s["slope_persist_ms"], sl["slope"]["persistence_ms"]),
          ("hip_reflex_sit_dps", s["hip_reflex_sit_dps"], sl["posture"]["reflex_sit_rate_deg_s"]),
+--- a/firmware/tests/test_fixes.cpp
++++ b/firmware/tests/test_fixes.cpp
+@@ -126,6 +126,17 @@
+   for (uint32_t P : {5u, 6u, 7u, 10u, 15u}) {
+     t::Rig* r = late_off();
+     r->tick_ms = P;  // the whole run at this period, with the late-tick fault off
++    if (P > 2u * kTickMs) {
++      // final audit F1: one gap above two ticks (10 ms) now latches INTERNAL, so a whole run at 15 ms
++      // never stands tall; the earlier three-tick rule let this case run. It is checked here, not skipped.
++      Brain k(*r);
++      up(*r);
++      k.ms(100);
++      fprintf(stderr, "  tick %2u ms: INTERNAL %s (one gap above 10 ms)\n", P, fault(*r, faults::INTERNAL) ? "latched" : "not raised");
++      CHECK(fault(*r, faults::INTERNAL));
++      delete r;
++      continue;
++    }
+     int hip = 99999;
+     bool internal = false;
+     int done = brain_lost_tall(*r, P, &hip, &internal);
+@@ -187,6 +198,15 @@
+     // H1 0 -> 90 deg at its cap (300 deg/s): arrives, in about 300 ms
+     t::Rig* r = late_off();
+     r->tick_ms = P;
++    if (P > 2u * kTickMs) {
++      // final audit F1: one gap above two ticks (10 ms) now latches INTERNAL; a run at 15 ms is a fault, checked here
++      Brain k(*r);
++      up(*r);
++      k.ms(100);
++      CHECK(fault(*r, faults::INTERNAL));
++      delete r;
++      continue;
++    }
+     Brain b(*r);
+     up(*r);
+     b.mask = 0x3F;

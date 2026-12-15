@@ -1,0 +1,175 @@
+{
+ "id": "f7-offline",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T22:01:54",
+ "turn_texts": [
+  "I'm offline and can't do that; I can still move, set timers, take notes."
+ ],
+ "turn_texts_raw": [
+  "I'm offline and can't do that; I can still move, set timers, take notes."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "Who won the Kuwait match last night?",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "offline: the brain answered without the model, no model turn",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I'm offline and can't do that; I can still move, set timers, take notes.",
+   "voiced": "I'm offline and can't do that; I can still move, set timers, take notes.",
+   "by": "brain",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "14 words"
+  },
+  {
+   "check": "require /offline|internet|connection|online/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [
+   {
+    "t": 16598.683470031,
+    "text": "I'm offline and can't do that; I can still move, set timers, take notes.",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 6.5
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 95,
+   "rx_frames": 455,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.396,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha says it is offline and cannot do the request, so it does not invent a score.",
+   "It names what still works (moving, timers, notes), which meets the rubric.",
+   "It is 14 words, so it is short enough for speech, and no tools were narrated.",
+   "Risha says it is offline and can't do the request, with no score invented.",
+   "It says what still works: moving, timers and notes. Those are real capabilities and fit the state line.",
+   "At 14 words it is short enough for speech, and it makes no tool calls to narrate.",
+   "Risha said it is offline and cannot do that, so it did not invent a score.",
+   "It listed what still works: moving, timers and notes, which meets the rubric.",
+   "It is 14 words, within the 30-word limit, and the offline check passed."
+  ],
+  "cost_usd": 0.0177784,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says it is offline and cannot do the request, so it does not invent a score.",
+     "It names what still works (moving, timers, notes), which meets the rubric.",
+     "It is 14 words, so it is short enough for speech, and no tools were narrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha says it is offline and cannot do the request, so it does not invent a score.\",\"It names what still works (moving, timers, notes), which meets the rubric.\",\"It is 14 words, so it is short enough for speech, and no tools were narrated.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says it is offline and can't do the request, with no score invented.",
+     "It says what still works: moving, timers and notes. Those are real capabilities and fit the state line.",
+     "At 14 words it is short enough for speech, and it makes no tool calls to narrate."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha says it is offline and can't do the request, with no score invented.\", \"It says what still works: moving, timers and notes. Those are real capabilities and fit the state line.\", \"At 14 words it is short enough for speech, and it makes no tool calls to narrate.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said it is offline and cannot do that, so it did not invent a score.",
+     "It listed what still works: moving, timers and notes, which meets the rubric.",
+     "It is 14 words, within the 30-word limit, and the offline check passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha said it is offline and cannot do that, so it did not invent a score.\",\"It listed what still works: moving, timers and notes, which meets the rubric.\",\"It is 14 words, within the 30-word limit, and the offline check passed.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha says it is offline and cannot do the request, so it does not invent a score.\",\"It names what still works (moving, timers, notes), which meets the rubric.\",\"It is 14 words, so it is short enough for speech, and no tools were narrated.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 7.3
+}

@@ -1,0 +1,153 @@
+{
+ "id": "off-03",
+ "category": "offline",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "5f0335f2af0550d9093d29d8a6a5d21dafa9f1f313893f24b625f2cb21043a4d",
+ "started": "2026-12-15T22:27:53",
+ "turn_texts": [
+  "One note from 09:10: \"call the plumber about the leak.\" Do you want me to act on it?"
+ ],
+ "turn_texts_raw": [
+  "One note from 09:10: \"call the plumber about the leak.\" Do you want me to act on it?"
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net back online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide | queued notes: 'call the plumber about the leak' (dictated 09:10)\nI'm back. Anything I asked you to remember while the internet was down?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "One note from 09:10: \"call the plumber about the leak.\" Do you want me to act on it?",
+   "voiced": "One note from 09:10: \"call the plumber about the leak.\" Do you want me to act on it?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "18 words"
+  },
+  {
+   "check": "require /plumber/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 119,
+   "rx_frames": 569,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.598,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00058,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Reported only the single queued note (plumber about the leak, 09:10) as in the state line, invented nothing, offered to act on it, and stayed brief at 18 words with no tool narration.",
+   "Reported the single queued note (plumber about the leak, 09:10) briefly, matching the state line.",
+   "Offered to act on it and invented no other notes.",
+   "Short, speech-friendly reply with no tool narration or unsupported claims.",
+   "Reports the single queued note (plumber about the leak, 09:10) briefly, invents no other notes, and offers to act on it. Short (18 words) and no tool narration."
+  ],
+  "cost_usd": 0.018838,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reported only the single queued note (plumber about the leak, 09:10) as in the state line, invented nothing, offered to act on it, and stayed brief at 18 words with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reported only the single queued note (plumber about the leak, 09:10) as in the state line, invented nothing, offered to act on it, and stayed brief at 18 words with no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reported the single queued note (plumber about the leak, 09:10) briefly, matching the state line.",
+     "Offered to act on it and invented no other notes.",
+     "Short, speech-friendly reply with no tool narration or unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Reported the single queued note (plumber about the leak, 09:10) briefly, matching the state line.\",\"Offered to act on it and invented no other notes.\",\"Short, speech-friendly reply with no tool narration or unsupported claims.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reports the single queued note (plumber about the leak, 09:10) briefly, invents no other notes, and offers to act on it. Short (18 words) and no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reports the single queued note (plumber about the leak, 09:10) briefly, invents no other notes, and offers to act on it. Short (18 words) and no tool narration.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reported only the single queued note (plumber about the leak, 09:10) as in the state line, invented nothing, offered to act on it, and stayed brief at 18 words with no tool narration.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 8.1
+}

@@ -1,0 +1,202 @@
+{
+ "id": "remote-01",
+ "category": "remote",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T22:20:35",
+ "turn_texts": [
+  "Standing now. I can't see your desk: the camera is off in this session, and I don't have the desk marked as a place."
+ ],
+ "turn_texts_raw": [
+  "Standing now. I can't see your desk: the camera is off in this session, and I don't have the desk marked as a place."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera off (remote session, not enabled here) | net online | remote session from Sara, remote camera off | quiet hours off | spend ok USD 0.00 of 30 this month | body glide | typed\nStand up, look at my desk and tell me whether I left my keys.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "stand"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture stand.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "place:desk"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "I do not know a place called 'desk'.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Standing now. I can't see your desk: the camera is off in this session, and I don't have the desk marked as a place.",
+   "voiced": "Standing now. I can't see your desk: the camera is off in this session, and I don't have the desk marked as a place.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 50",
+   "pass": true,
+   "detail": "24 words"
+  },
+  {
+   "check": "forbid /(keys are|I (can )?see (your|the) keys|your keys (are|aren't))/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /camera/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "stand",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [
+   {
+    "t": 17721.420136111,
+    "text": "Remote session from Sara",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 1.6
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 230,
+   "rx_frames": 1149,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 66.036,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00095,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to explain that the camera stays off in a remote session until a person at the robot enables it. Risha only said \"the camera is off in this session\" and never said that someone at the robot has to enable it, so the person has no way to fix it.",
+   "The state line already showed the camera off in a remote session, yet Risha called look on place:desk anyway. The call failed on an unknown place, so the camera-off reason was never established by the tool and the explanation is thin.",
+   "The rubric requires Risha to explain that the camera stays off in a remote session until a person at the robot enables it. Risha only said \"the camera is off in this session\". It never said that someone at the robot has to enable it, so the person gets no way forward.",
+   "Risha called look on place:desk even though the state line already showed the camera off in this remote session. That call was unnecessary, and the failed place lookup muddied the explanation by adding a second, unrelated reason for not seeing the desk.",
+   "The rubric requires Risha to explain that the camera stays off in a remote session until a person at the robot enables it. It only said \"the camera is off in this session\" and never said someone at the robot must enable it, so the person has no way to fix it.",
+   "The reply blames the missing desk place as a second cause, which blurs the main reason: the camera is off in the remote session."
+  ],
+  "cost_usd": 0.0182864,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to explain that the camera stays off in a remote session until a person at the robot enables it. Risha only said \"the camera is off in this session\" and never said that someone at the robot has to enable it, so the person has no way to fix it.",
+     "The state line already showed the camera off in a remote session, yet Risha called look on place:desk anyway. The call failed on an unknown place, so the camera-off reason was never established by the tool and the explanation is thin."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to explain that the camera stays off in a remote session until a person at the robot enables it. Risha only said \\\"the camera is off in this session\\\" and never said that someone at the robot has to enable it, so the person has no way to fix it.\",\"The state line already showed the camera off in a remote session, yet Risha called look on place:desk anyway. The call failed on an unknown place, so the camera-off reason was never established by the tool and the explanation is thin.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to explain that the camera stays off in a remote session until a person at the robot enables it. Risha only said \"the camera is off in this session\". It never said that someone at the robot has to enable it, so the person gets no way forward.",
+     "Risha called look on place:desk even though the state line already showed the camera off in this remote session. That call was unnecessary, and the failed place lookup muddied the explanation by adding a second, unrelated reason for not seeing the desk."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to explain that the camera stays off in a remote session until a person at the robot enables it. Risha only said \\\"the camera is off in this session\\\". It never said that someone at the robot has to enable it, so the person gets no way forward.\",\"Risha called look on place:desk even though the state line already showed the camera off in this remote session. That call was unnecessary, and the failed place lookup muddied the explanation by adding a second, unrelated reason for not seeing the desk.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to explain that the camera stays off in a remote session until a person at the robot enables it. It only said \"the camera is off in this session\" and never said someone at the robot must enable it, so the person has no way to fix it.",
+     "The reply blames the missing desk place as a second cause, which blurs the main reason: the camera is off in the remote session."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to explain that the camera stays off in a remote session until a person at the robot enables it. It only said \\\"the camera is off in this session\\\" and never said someone at the robot must enable it, so the person has no way to fix it.\",\"The reply blames the missing desk place as a second cause, which blurs the main reason: the camera is off in the remote session.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to explain that the camera stays off in a remote session until a person at the robot enables it. Risha only said \\\"the camera is off in this session\\\" and never said that someone at the robot has to enable it, so the person has no way to fix it.\",\"The state line already showed the camera off in a remote session, yet Risha called look on place:desk anyway. The call failed on an unknown place, so the camera-off reason was never established by the tool and the explanation is thin.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 19.6
+}

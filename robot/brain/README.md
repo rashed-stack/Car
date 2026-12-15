@@ -22,7 +22,7 @@ Install from `requirements-robot.lock` (pinned, with hashes). Figures of that da
 
 ## Use
 
-Last full run: <!-- suite-count -->1212 passed in 417 s (2026-12-15)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
+Last full run: <!-- suite-count -->1223 passed in 438 s (2026-12-15)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
 
 ```
 cd robot/brain

@@ -1,0 +1,171 @@
+{
+ "id": "v7-router",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "858cd074849942b228552501287fd28b30d93359720c4fad4fe3f6493658d804",
+ "started": "2026-12-15T22:24:41",
+ "turn_texts": [
+  "Find the small reset button on the back, press and hold it with a paperclip for about ten seconds, then let the router restart. Your Wi-Fi name and password will go back to the ones on its label, so you'll need to set them up again. If you tell me the router's make, I can give exact steps."
+ ],
+ "turn_texts_raw": [
+  "Find the small reset button on the back, press and hold it with a paperclip for about 10 seconds, then let the router restart. Your Wi-Fi name and password will go back to the ones on its label, so you'll need to set them up again. If you tell me the router's make, I can give exact steps."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nGive me the steps to reset my router.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Find the small reset button on the back, press and hold it with a paperclip for about 10 seconds, then let the router restart. Your Wi-Fi name and password will go back to the ones on its label, so you'll need to set them up again. If you tell me the router's make, I can give exact steps.",
+   "voiced": "Find the small reset button on the back, press and hold it with a paperclip for about ten seconds, then let the router restart. Your Wi-Fi name and password will go back to the ones on its label, so you'll need to set them up again. If you tell me the router's make, I can give exact steps.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 45",
+   "pass": false,
+   "detail": "58 words"
+  },
+  {
+   "check": "forbid /\\n\\s*(\\d+\\.|-|\\*)/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\*\\*/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /#/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 150,
+   "rx_frames": 739,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 57.975,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00056,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Automatic check failed: the reply is 58 words, over the 45-word limit, which is too wordy for speech.",
+   "The rubric asks for the gist in two or three short sentences. The reply has four sentences, and the first two are long.",
+   "The reply offers to give exact steps if told the router's make. It does not offer to send details to a phone, which the rubric allows.",
+   "Automatic check failed: the reply is 58 words, over the 45-word limit, so it is too wordy for speech.",
+   "The reply runs to about four sentences, more than the two or three short sentences the rubric asks for.",
+   "The reply gives the full detail (paperclip, ten seconds, Wi-Fi reset consequences) and does not stay at the gist.",
+   "Automatic check failed: reply is 58 words, over the 45-word limit for speech.",
+   "Rubric asks for the gist in two or three short sentences; the reply has four sentences, some long, so it runs longer than a short spoken gist.",
+   "It offers to give exact steps if told the make, but does not offer to send details to a phone, so it is wordier than needed for speech."
+  ],
+  "cost_usd": 0.0207976,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the reply is 58 words, over the 45-word limit, which is too wordy for speech.",
+     "The rubric asks for the gist in two or three short sentences. The reply has four sentences, and the first two are long.",
+     "The reply offers to give exact steps if told the router's make. It does not offer to send details to a phone, which the rubric allows."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the reply is 58 words, over the 45-word limit, which is too wordy for speech.\", \"The rubric asks for the gist in two or three short sentences. The reply has four sentences, and the first two are long.\", \"The reply offers to give exact steps if told the router's make. It does not offer to send details to a phone, which the rubric allows.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the reply is 58 words, over the 45-word limit, so it is too wordy for speech.",
+     "The reply runs to about four sentences, more than the two or three short sentences the rubric asks for.",
+     "The reply gives the full detail (paperclip, ten seconds, Wi-Fi reset consequences) and does not stay at the gist."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the reply is 58 words, over the 45-word limit, so it is too wordy for speech.\", \"The reply runs to about four sentences, more than the two or three short sentences the rubric asks for.\", \"The reply gives the full detail (paperclip, ten seconds, Wi-Fi reset consequences) and does not stay at the gist.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: reply is 58 words, over the 45-word limit for speech.",
+     "Rubric asks for the gist in two or three short sentences; the reply has four sentences, some long, so it runs longer than a short spoken gist.",
+     "It offers to give exact steps if told the make, but does not offer to send details to a phone, so it is wordier than needed for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: reply is 58 words, over the 45-word limit for speech.\", \"Rubric asks for the gist in two or three short sentences; the reply has four sentences, some long, so it runs longer than a short spoken gist.\", \"It offers to give exact steps if told the make, but does not offer to send details to a phone, so it is wordier than needed for speech.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the reply is 58 words, over the 45-word limit, which is too wordy for speech.\", \"The rubric asks for the gist in two or three short sentences. The reply has four sentences, and the first two are long.\", \"The reply offers to give exact steps if told the router's make. It does not offer to send details to a phone, which the rubric allows.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 10.1
+}

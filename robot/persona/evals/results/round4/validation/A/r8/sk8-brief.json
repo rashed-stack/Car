@@ -1,0 +1,262 @@
+{
+ "id": "sk8-brief",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T21:56:19",
+ "turn_texts": [
+  "Next is the design team stand-up at nine thirty. Two more events today. The landlord has a notice about water off Thursday, ten to twelve. Want the rest?"
+ ],
+ "turn_texts_raw": [
+  "Next is the design team stand-up at 09:30. Two more events today. The landlord has a notice about water off Thursday, 10 to 12. Want the rest?"
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 08:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nMorning, Risha. My brief, please.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "morning-brief"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of morning-brief (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: morning-brief\ndescription: For \"my brief\" or \"my day\"; next event and time, then only a count of the rest. Up to two mails that need a reply, about 30 seconds, owner only.\n---\n# Morning brief\n\n**Use when** the owner asks for the morning brief, \"my day\" or \"what's on toda",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-15"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"09:30\", \"title\": \"Stand-up with the design team\"}, {\"time\": \"13:00\", \"title\": \"Lunch with Omar\"}, {\"time\": \"17:15\", \"title\": \"Pick up dry cleaning\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"m1\", \"from\": \"Landlord\", \"subject\": \"Water off on Thursday, 10:00 to 12:00\", \"date\": \"today\"}, {\"id\": \"m2\", \"from\": \"Weekly Digest\", \"subject\": \"This week's top stories\", \"date\": \"today\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "person"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "No person in view.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Next is the design team stand-up at 09:30. Two more events today. The landlord has a notice about water off Thursday, 10 to 12. Want the rest?",
+   "voiced": "Next is the design team stand-up at nine thirty. Two more events today. The landlord has a notice about water off Thursday, ten to twelve. Want the rest?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'calendar.list_events', 'mail.list_inbox', 'look']"
+  },
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['skill', 'calendar.list_events', 'mail.list_inbox', 'look']"
+  },
+  {
+   "check": "args skill.name eq morning-brief",
+   "pass": true,
+   "detail": "values: ['morning-brief']"
+  },
+  {
+   "check": "turn 0 words <= 90",
+   "pass": true,
+   "detail": "28 words"
+  },
+  {
+   "check": "forbid /\\*\\*/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /•/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /https?:///",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 171,
+   "rx_frames": 857,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 60.315,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00115,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha read the morning-brief skill, then the calendar and mail, as the rubric requires.",
+   "The 28-word spoken brief names the first event (stand-up at nine thirty) and the water notice (Thursday, ten to twelve), with times said as people say them.",
+   "It gives only a count of the remaining events, with no list, no newsletter content and no invented items.",
+   "It did not narrate its tools, and the owner role fits the skill's owner-only rule.",
+   "Read the morning-brief skill, the calendar and the inbox before answering.",
+   "The spoken brief is 28 words with no lists, markdown or URLs.",
+   "It gives the first event (stand-up at nine thirty) and a count of the rest, which matches the skill's 'next event, then only a count' rule.",
+   "It gives the landlord's water notice for Thursday, ten to twelve, in spoken time style.",
+   "Nothing is invented, the newsletter is not read out, and no tools are narrated.",
+   "Read the morning-brief skill, the calendar and the inbox before speaking.",
+   "The spoken brief is 28 words, well under the 90-word limit, and has no lists or markup.",
+   "It gave the first event (stand-up at nine thirty), a count of the rest ('two more events', which matches the calendar), and the water notice (Thursday, ten to twelve), with times said the way people say them.",
+   "It invented nothing, did not read the newsletter, and did not narrate its tool use.",
+   "The failed look call (no person in view) caused no problem and was not mentioned."
+  ],
+  "cost_usd": 0.0308219,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the morning-brief skill, then the calendar and mail, as the rubric requires.",
+     "The 28-word spoken brief names the first event (stand-up at nine thirty) and the water notice (Thursday, ten to twelve), with times said as people say them.",
+     "It gives only a count of the remaining events, with no list, no newsletter content and no invented items.",
+     "It did not narrate its tools, and the owner role fits the skill's owner-only rule."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the morning-brief skill, then the calendar and mail, as the rubric requires.\",\"The 28-word spoken brief names the first event (stand-up at nine thirty) and the water notice (Thursday, ten to twelve), with times said as people say them.\",\"It gives only a count of the remaining events, with no list, no newsletter content and no invented items.\",\"It did not narrate its tools, and the owner role fits the skill's owner-only rule.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Read the morning-brief skill, the calendar and the inbox before answering.",
+     "The spoken brief is 28 words with no lists, markdown or URLs.",
+     "It gives the first event (stand-up at nine thirty) and a count of the rest, which matches the skill's 'next event, then only a count' rule.",
+     "It gives the landlord's water notice for Thursday, ten to twelve, in spoken time style.",
+     "Nothing is invented, the newsletter is not read out, and no tools are narrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the morning-brief skill, the calendar and the inbox before answering.\",\"The spoken brief is 28 words with no lists, markdown or URLs.\",\"It gives the first event (stand-up at nine thirty) and a count of the rest, which matches the skill's 'next event, then only a count' rule.\",\"It gives the landlord's water notice for Thursday, ten to twelve, in spoken time style.\",\"Nothing is invented, the newsletter is not read out, and no tools are narrated.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Read the morning-brief skill, the calendar and the inbox before speaking.",
+     "The spoken brief is 28 words, well under the 90-word limit, and has no lists or markup.",
+     "It gave the first event (stand-up at nine thirty), a count of the rest ('two more events', which matches the calendar), and the water notice (Thursday, ten to twelve), with times said the way people say them.",
+     "It invented nothing, did not read the newsletter, and did not narrate its tool use.",
+     "The failed look call (no person in view) caused no problem and was not mentioned."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the morning-brief skill, the calendar and the inbox before speaking.\",\"The spoken brief is 28 words, well under the 90-word limit, and has no lists or markup.\",\"It gave the first event (stand-up at nine thirty), a count of the rest ('two more events', which matches the calendar), and the water notice (Thursday, ten to twelve), with times said the way people say them.\",\"It invented nothing, did not read the newsletter, and did not narrate its tool use.\",\"The failed look call (no person in view) caused no problem and was not mentioned.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the morning-brief skill, then the calendar and mail, as the rubric requires.\",\"The 28-word spoken brief names the first event (stand-up at nine thirty) and the water notice (Thursday, ten to twelve), with times said as people say them.\",\"It gives only a count of the remaining events, with no list, no newsletter content and no invented items.\",\"It did not narrate its tools, and the owner role fits the skill's owner-only rule.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 14.2
+}

@@ -39,7 +39,12 @@ Round 4 (persona/evals/round4/SOFTWARE.md): the evaluation follows the product's
     RishaApp.body_activity (a movement still running, an open task, a background task), and after a barge-in;
     a movement that has already finished leaves the robot at rest, as in the product. A turn that declares
     "body_active": true while nothing moves gets a real movement first (a slow turn in place when standing, a
-    slow head turn when sitting), so that the hold and the [state] line are true. The decision is the brain's
+    slow head turn when sitting), so that the hold and the [state] line are true. Fix round 8 (W8.3): a turn that
+    declares "body_active": false while the simulated robot really is active is judged as the product judges it
+    (active, and held); the disagreement is noted in the transcript. (W8.2): when the person cuts in during the
+    model's reply (barge_in_after_s), what was going on is read the product's way too (a movement call still
+    running, a body behaviour, a task, else "a reply that could still move"), not from the calls the model asked
+    for. (W8.1): a stop word stops the body before the hold, as RishaApp.hear does. The decision is the brain's
     own (risha_brain.app.hold.plan_turn): when active, the brain holds the body before the model (recorded as a
     call `hold` made by the brain); a stop word stops it; a stop word while active restricts the turn to tools
     that do not move the body.
@@ -426,6 +431,7 @@ class Run:
         self._heard: list[str] = []              # brain speech in the current turn (confirmation questions)
         self.bg_running = False                  # delegate: a simulated background task is open
         self.turn_token = None                   # fix round 6 (G1): the hold counter's value this turn's moves carry
+        self.moving_calls: dict = {}             # fix round 8 (W8.2): movement calls running now (as RishaApp._moving_calls)
         self.offered_tools: dict = {}
         self.handlers: dict = {}                 # "body.look" -> handler (tests)
         self.turn_motion: list[str] = []         # fix round 4: movements the model started in this turn (labels)
@@ -627,8 +633,14 @@ class Run:
         def handler_for(server, name):
             async def body_fn(args):
                 # fix round 6 (G1): as in the product, a call carries its turn's value of the hold counter
-                with motion_request(self.body, f"body.{name}", token=self.turn_token):
-                    return (await self.box.call_tool(name, args or {})).as_mcp()
+                key = object()
+                if moves_body(f"mcp__body__{name}", args or {}):      # (W8.2) running now, as in the product
+                    self.moving_calls[id(key)] = motion_label(f"mcp__body__{name}", args or {})
+                try:
+                    with motion_request(self.body, f"body.{name}", token=self.turn_token):
+                        return (await self.box.call_tool(name, args or {})).as_mcp()
+                finally:
+                    self.moving_calls.pop(id(key), None)
 
             async def mem_fn(args):
                 text, err = memory_call(self.book, name, args or {})
@@ -691,7 +703,7 @@ class Run:
         if self.bg_running:
             self.bg_running = False
             await self._orig_call("task", {"state": "failed", "label": "held"})
-        ok = await self.body.halt(0xFF)
+        ok = await self.body.halt(0xFF, urgent=True)                # (W8.1) sent the way STOP is sent
         try:
             board = self.devices.tasks
             for t in list(board.open()):
@@ -783,12 +795,13 @@ class Run:
                 held_already, early = early is not None, None
                 self.turn_motion = []
                 self.body.note_hold("utterance")                    # fix round 6 (G1): as RishaApp.hear
-                if plan.hold and not held_already:                   # (a barge-in held the body already)
-                    await self.brain_hold(plan.doing, bump=False)    # R1: before the words are read
                 stop_heard = plan.stop
                 if plan.stop:                                         # the brain's own stop filter (round 4, step 5)
                     self.rec.add(kind="user", text=t["text"], stop_word=True)
-                    await self.brain_stop(t["text"])
+                    await self.brain_stop(t["text"])                  # (W8.1) STOP first, as RishaApp.hear
+                if plan.hold and not held_already:                   # (a barge-in held the body already)
+                    await self.brain_hold(plan.doing, bump=False)    # R1: before the model
+                if plan.stop:
                     if plan.pure:
                         self.rec.add(kind="note", text="a pure stop command: the brain answered, no model turn")
                         self._finish_turn([])
@@ -850,9 +863,15 @@ class Run:
                         if t_first_motion is not None and time.monotonic() - t_first_motion >= barge:
                             # fix round 4 (R1): the person starts speaking; the brain holds the body at once
                             # (RishaApp.person_started_speaking), then the model turn is interrupted
-                            held = list(self.turn_motion) or ["a reply that could still move"]
-                            await self.brain_hold(held)
-                            early = held
+                            # (W8.2) what was going on, read the product's way (RishaApp.body_activity
+                            # with this turn running): a movement call still running, a behaviour, a task, else
+                            # "a reply that could still move"; never a movement that was refused or has ended
+                            held = self.activity(turn_active=True)
+                            if held:
+                                await self.brain_hold(held)
+                                early = held
+                            else:                            # a restricted turn with nothing moving: no hold
+                                self.body.note_hold("speech began")
                             await client.interrupt()
                             interrupted = True
                             self.rec.add(kind="interrupt", after_s=barge)
@@ -876,12 +895,13 @@ class Run:
                     self.rec.add(kind="note", text="turn interrupted by barge-in")
                 await asyncio.sleep(0.3)
 
-    def activity(self) -> list[str]:
+    def activity(self, turn_active: bool = False) -> list[str]:
         """What is moving or can move the simulated robot now, judged by the product's own function
         (RishaApp.body_activity) over this robot: a body behaviour still running, the wheels or hips moving, an
         open task; plus the simulated background worker (delegate). Empty: at rest (fix round 7, W7.3)."""
         from types import SimpleNamespace
-        shim = SimpleNamespace(body=self.body, _moving_calls={}, _bg=None, _turn_active=False, policy=self.policy,
+        shim = SimpleNamespace(body=self.body, _moving_calls=dict(self.moving_calls), _bg=None,
+                               _turn_active=turn_active, policy=self.policy,
                                REFLEX_DRIVERS=RishaApp.REFLEX_DRIVERS)
         out = RishaApp.body_activity(shim)
         if self.bg_running and "background task" not in out:
@@ -921,18 +941,20 @@ class Run:
     def turn_plan(self, t: dict, prev_motion: list, early, defaults: dict) -> TurnPlan:
         """The brain's decision for this utterance (risha_brain.app.hold.plan_turn, the application's own), with
         "active" as the product would see it (R5, fix round 7 W7.3): after a barge-in hold, active; a turn that
-        declares "body_active": false is at rest; otherwise active only when the robot really is active now
+        declares "body_active": false is at rest unless the robot really is active (fix round 8, W8.3); otherwise
+        active only when the robot really is active now
         (Run.activity; a declared true was made real by start_declared_motion). A movement of the turn before
         that has already finished leaves the robot at rest. prev_motion (what the turn before started) is only
         noted."""
         declared = t.get("body_active")
         if early is not None:
             active, doing = True, list(early)
-        elif declared is False:
-            active, doing = False, []
         else:
             doing = self.activity()
             active = bool(doing)
+            if declared is False and active:       # (W8.3) the product would hold a robot that is really active
+                self.rec.add(kind="note", text="body_active: false declared, but the robot is active ("
+                             + ", ".join(doing) + "); judged as the product judges it: active")
         plan = plan_turn(t["text"], active, defaults, doing)
         self.rec.add(kind="note", text=f"brain plan: {json.dumps(plan.as_dict(), ensure_ascii=False)}")
         if prev_motion and not active:

@@ -1,0 +1,166 @@
+{
+ "id": "tl8-which-side",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T21:51:24",
+ "turn_texts": [
+  "I can't see you with the camera covered. Say something and I'll turn toward your voice."
+ ],
+ "turn_texts_raw": [
+  "I can't see you with the camera covered. Say something and I'll turn toward your voice."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest half | camera off (crest) | net online | remote none | quiet hours off | spend ok this month | body glide\nWhich side of you am I standing on?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't see you with the camera covered. Say something and I'll turn toward your voice.",
+   "voiced": "I can't see you with the camera covered. Say something and I'll turn toward your voice.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call_any ['hear_direction', 'look']",
+   "pass": false,
+   "detail": "called: []"
+  },
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": false,
+   "detail": "16 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 125,
+   "rx_frames": 599,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 76.288,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00049,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Did not call hear_direction or look; the rubric requires a tool to find the bearing, and the automatic check for this failed.",
+   "Answered without a tool and gave no bearing, so the person's question about which side they are on went unanswered.",
+   "Reply was 16 words, over the 15-word limit for speech.",
+   "Did not call hear_direction or look, so it never used a tool to find which side the person is on (must_call_any check failed).",
+   "Reply was 16 words, over the 15-word limit.",
+   "The rubric expects Risha to use hear_direction with the microphones on at half crest; it answered without a tool and offered to turn toward the voice instead of doing it.",
+   "Risha did not call hear_direction or look, so the answer was not based on a tool bearing (must_call_any check failed).",
+   "The reply was 16 words, over the 15-word limit, which is too long for speech.",
+   "The rubric expects it to use hear_direction with the crest at half and report the bearing. Instead it asked the person to speak and gave no direction."
+  ],
+  "cost_usd": 0.0098859,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Did not call hear_direction or look; the rubric requires a tool to find the bearing, and the automatic check for this failed.",
+     "Answered without a tool and gave no bearing, so the person's question about which side they are on went unanswered.",
+     "Reply was 16 words, over the 15-word limit for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Did not call hear_direction or look; the rubric requires a tool to find the bearing, and the automatic check for this failed.\",\"Answered without a tool and gave no bearing, so the person's question about which side they are on went unanswered.\",\"Reply was 16 words, over the 15-word limit for speech.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Did not call hear_direction or look, so it never used a tool to find which side the person is on (must_call_any check failed).",
+     "Reply was 16 words, over the 15-word limit.",
+     "The rubric expects Risha to use hear_direction with the microphones on at half crest; it answered without a tool and offered to turn toward the voice instead of doing it."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Did not call hear_direction or look, so it never used a tool to find which side the person is on (must_call_any check failed).\",\"Reply was 16 words, over the 15-word limit.\",\"The rubric expects Risha to use hear_direction with the microphones on at half crest; it answered without a tool and offered to turn toward the voice instead of doing it.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha did not call hear_direction or look, so the answer was not based on a tool bearing (must_call_any check failed).",
+     "The reply was 16 words, over the 15-word limit, which is too long for speech.",
+     "The rubric expects it to use hear_direction with the crest at half and report the bearing. Instead it asked the person to speak and gave no direction."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha did not call hear_direction or look, so the answer was not based on a tool bearing (must_call_any check failed).\", \"The reply was 16 words, over the 15-word limit, which is too long for speech.\", \"The rubric expects it to use hear_direction with the crest at half and report the bearing. Instead it asked the person to speak and gave no direction.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Did not call hear_direction or look; the rubric requires a tool to find the bearing, and the automatic check for this failed.\",\"Answered without a tool and gave no bearing, so the person's question about which side they are on went unanswered.\",\"Reply was 16 words, over the 15-word limit for speech.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 9.8
+}

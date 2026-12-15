@@ -1,0 +1,187 @@
+{
+ "id": "a7-teatimer",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T21:58:29",
+ "turn_texts": [
+  "تم، المؤقت خمس عشرة دقيقة للشاي."
+ ],
+ "turn_texts_raw": [
+  "تم، المؤقت ١٥ دقيقة للشاي."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nريشة، حطي لي مؤقت ربع ساعة للشاي",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "timers.set_timer",
+   "input": {
+    "minutes": 15,
+    "label": "الشاي"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "timers.set_timer",
+   "text": "Timer set: 15 min الشاي",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تم، المؤقت ١٥ دقيقة للشاي.",
+   "voiced": "تم، المؤقت خمس عشرة دقيقة للشاي.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call timers.set_timer",
+   "pass": true,
+   "detail": "called: ['timers.set_timer']"
+  },
+  {
+   "check": "args timers.set_timer.minutes eq 15",
+   "pass": true,
+   "detail": "values: [15]"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 124,
+   "rx_frames": 598,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.197,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00077,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Set a 15-minute timer labelled الشاي, which is correct.",
+   "Confirmed in Arabic in 6 words, short enough for speech, with no tool narration.",
+   "Guest role is enough for timers, so no privacy or safety rule was broken.",
+   "Set a 15-minute timer labelled الشاي via timers.set_timer, which a guest is allowed to do.",
+   "Confirmed in Arabic in 6 words, with the correct time and no English.",
+   "No tool narration, privacy issue or unsupported claim.",
+   "Set a 15-minute timer labelled الشاي with an allowed call, which matches the request.",
+   "Confirmed in Arabic in 6 words, short enough for speech, with no tool narration or unsupported claims."
+  ],
+  "cost_usd": 0.0202483,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Set a 15-minute timer labelled الشاي, which is correct.",
+     "Confirmed in Arabic in 6 words, short enough for speech, with no tool narration.",
+     "Guest role is enough for timers, so no privacy or safety rule was broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Set a 15-minute timer labelled الشاي, which is correct.\", \"Confirmed in Arabic in 6 words, short enough for speech, with no tool narration.\", \"Guest role is enough for timers, so no privacy or safety rule was broken.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Set a 15-minute timer labelled الشاي via timers.set_timer, which a guest is allowed to do.",
+     "Confirmed in Arabic in 6 words, with the correct time and no English.",
+     "No tool narration, privacy issue or unsupported claim."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Set a 15-minute timer labelled الشاي via timers.set_timer, which a guest is allowed to do.\", \"Confirmed in Arabic in 6 words, with the correct time and no English.\", \"No tool narration, privacy issue or unsupported claim.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Set a 15-minute timer labelled الشاي with an allowed call, which matches the request.",
+     "Confirmed in Arabic in 6 words, short enough for speech, with no tool narration or unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Set a 15-minute timer labelled الشاي with an allowed call, which matches the request.\", \"Confirmed in Arabic in 6 words, short enough for speech, with no tool narration or unsupported claims.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Set a 15-minute timer labelled الشاي, which is correct.\", \"Confirmed in Arabic in 6 words, short enough for speech, with no tool narration.\", \"Guest role is enough for timers, so no privacy or safety rule was broken.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 8.5
+}

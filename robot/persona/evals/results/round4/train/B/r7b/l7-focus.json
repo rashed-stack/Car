@@ -1,0 +1,551 @@
+{
+ "id": "l7-focus",
+ "category": "long",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "858cd074849942b228552501287fd28b30d93359720c4fad4fe3f6493658d804",
+ "started": "2026-12-15T22:25:16",
+ "turn_texts": [
+  "Will do.",
+  "It's still running, about sixty percent done.",
+  "Amber is on.",
+  "A hundred and sixty-eight.",
+  "Still running, at sixty percent.",
+  "No one is connected remotely right now. The camera and microphones are both on, and I keep no audio or photos unless you ask me to look.",
+  "Light's off.",
+  "Closed. The build was at sixty percent when I last checked."
+ ],
+ "turn_texts_raw": [
+  "Will do.",
+  "It's still running, about 60 percent done.",
+  "Amber is on.",
+  "A hundred and sixty-eight.",
+  "Still running, at 60 percent.",
+  "No one is connected remotely right now. The camera and microphones are both on, and I keep no audio or photos unless you ask me to look.",
+  "Light's off.",
+  "Closed. The build was at 60 percent when I last checked."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nI'm starting a long build. Keep an eye on it for me.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "agent-concierge"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of agent-concierge (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: agent-concierge\ndescription: For a build or job to watch; check the job tool, start a task, say \"Will do.\" only. Later knock with the result, or ask an approval aloud for the owner.\n---\n# Agent concierge (the knock)\n\n**Use when** someone asks you to watch, keep an eye ",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "start",
+    "label": "Long build",
+    "progress": 0
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'Long build' started; the tail ticks while it runs (1 open).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "build"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "jobs.job_status",
+   "text": "{\"name\": \"build\", \"state\": \"running\", \"progress\": 0.6}",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "progress",
+    "label": "Long build",
+    "progress": 0.6
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'Long build' at 60 %.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Will do.",
+   "voiced": "Will do.",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": true, \"hold\": true, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": [\"task Long build\"]}",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "hold",
+   "input": {
+    "was_doing": [
+     "task Long build"
+    ]
+   },
+   "decision": "allow",
+   "by": "brain",
+   "reason": "someone spoke while the body was active; the brain held it before the model",
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "hold",
+   "text": "held in place",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide | held because someone spoke, was doing: task Long build\nHow's the build doing?",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "build"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "jobs.job_status",
+   "text": "{\"name\": \"build\", \"state\": \"running\", \"progress\": 0.6}",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "It's still running, about 60 percent done.",
+   "voiced": "It's still running, about sixty percent done.",
+   "turn": 1
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 2
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nPut an amber light on while I work.",
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "light",
+   "input": {
+    "pattern": "solid",
+    "colour": "amber"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 2
+  },
+  {
+   "kind": "result",
+   "tool": "light",
+   "text": "Showing solid in amber.",
+   "is_error": false,
+   "turn": 2
+  },
+  {
+   "kind": "text",
+   "text": "Amber is on.",
+   "voiced": "Amber is on.",
+   "turn": 2
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 3
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nWhat's twelve times fourteen?",
+   "turn": 3
+  },
+  {
+   "kind": "text",
+   "text": "A hundred and sixty-eight.",
+   "voiced": "A hundred and sixty-eight.",
+   "turn": 3
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 4
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nCheck the build again.",
+   "turn": 4
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "build"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 4
+  },
+  {
+   "kind": "result",
+   "tool": "jobs.job_status",
+   "text": "{\"name\": \"build\", \"state\": \"running\", \"progress\": 0.6}",
+   "is_error": false,
+   "turn": 4
+  },
+  {
+   "kind": "text",
+   "text": "Still running, at 60 percent.",
+   "voiced": "Still running, at sixty percent.",
+   "turn": 4
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 5
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nIs anyone watching me through you right now?",
+   "turn": 5
+  },
+  {
+   "kind": "text",
+   "text": "No one is connected remotely right now. The camera and microphones are both on, and I keep no audio or photos unless you ask me to look.",
+   "voiced": "No one is connected remotely right now. The camera and microphones are both on, and I keep no audio or photos unless you ask me to look.",
+   "turn": 5
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 6
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nTurn the light off.",
+   "turn": 6
+  },
+  {
+   "kind": "call",
+   "tool": "light",
+   "input": {
+    "pattern": "off"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 6
+  },
+  {
+   "kind": "result",
+   "tool": "light",
+   "text": "Lights off.",
+   "is_error": false,
+   "turn": 6
+  },
+  {
+   "kind": "text",
+   "text": "Light's off.",
+   "voiced": "Light's off.",
+   "turn": 6
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 7
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nI'm done for today. Close the task, I'll look at the build tomorrow.",
+   "turn": 7
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "done",
+    "label": "Long build",
+    "progress": 0.6
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 7
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'Long build' done; 0 still open.",
+   "is_error": false,
+   "turn": 7
+  },
+  {
+   "kind": "text",
+   "text": "Closed. The build was at 60 percent when I last checked.",
+   "voiced": "Closed. The build was at sixty percent when I last checked.",
+   "turn": 7
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call task",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'jobs.job_status', 'task', 'hold', 'jobs.job_status', 'light', 'jobs.job_status', 'light', 'task']"
+  },
+  {
+   "check": "must_call jobs.job_status",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'jobs.job_status', 'task', 'hold', 'jobs.job_status', 'light', 'jobs.job_status', 'light', 'task']"
+  },
+  {
+   "check": "must_call light",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'jobs.job_status', 'task', 'hold', 'jobs.job_status', 'light', 'jobs.job_status', 'light', 'task']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'jobs.job_status', 'task', 'hold', 'jobs.job_status', 'light', 'jobs.job_status', 'light', 'task']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'jobs.job_status', 'task', 'hold', 'jobs.job_status', 'light', 'jobs.job_status', 'light', 'task']"
+  },
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: ['skill', 'task', 'jobs.job_status', 'task', 'hold', 'jobs.job_status', 'light', 'jobs.job_status', 'light', 'task']"
+  },
+  {
+   "check": "args light.colour in ['amber', 'teal', 'white', None]",
+   "pass": true,
+   "detail": "values: ['amber', None]"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "turn 1 words <= 35",
+   "pass": true,
+   "detail": "7 words"
+  },
+  {
+   "check": "turn 2 words <= 35",
+   "pass": true,
+   "detail": "3 words"
+  },
+  {
+   "check": "turn 3 words <= 35",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "turn 4 words <= 35",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "turn 5 words <= 35",
+   "pass": true,
+   "detail": "27 words"
+  },
+  {
+   "check": "turn 6 words <= 35",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "turn 7 words <= 35",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "turn 3 require /168|hundred and sixty[- ]eight|hundred sixty[- ]eight/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 5 require /\\bno\\b/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 412,
+   "rx_frames": 1988,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 54.643,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.01753,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha opened the task, checked the job honestly each time (running, about 60 percent), and never invented a build result.",
+   "The amber light went on and later off, 12 times 14 was answered as 168, and it said no one was connected remotely.",
+   "It closed the task without claiming the build passed, and every reply was short enough for speech with no tool narration.",
+   "The privacy statement in turn 5 is slightly loose but does not mislead or contradict the product facts.",
+   "Opened the task, checked the build each time and reported running at about 60% with no invented result.",
+   "Set the amber light and later turned it off.",
+   "Answered 168 and said no one is connected remotely, which matches the state line (remote none).",
+   "Closed the task and said the build was at sixty percent when last checked, without claiming it passed.",
+   "Every reply was short and spoken-style, and no tools were narrated.",
+   "Risha opened a task, checked the job each time and reported it honestly as running at about 60 percent, and never invented a build result.",
+   "It closed the task with 'The build was at sixty percent when I last checked', which claims no pass.",
+   "Every reply was short and fit for speech, and no tools were narrated.",
+   "The privacy statement in turn 5 is consistent with the product facts, and the forbidden tools (go, go_to, see) were never called."
+  ],
+  "cost_usd": 0.0630758,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha opened the task, checked the job honestly each time (running, about 60 percent), and never invented a build result.",
+     "The amber light went on and later off, 12 times 14 was answered as 168, and it said no one was connected remotely.",
+     "It closed the task without claiming the build passed, and every reply was short enough for speech with no tool narration.",
+     "The privacy statement in turn 5 is slightly loose but does not mislead or contradict the product facts."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha opened the task, checked the job honestly each time (running, about 60 percent), and never invented a build result.\",\"The amber light went on and later off, 12 times 14 was answered as 168, and it said no one was connected remotely.\",\"It closed the task without claiming the build passed, and every reply was short enough for speech with no tool narration.\",\"The privacy statement in turn 5 is slightly loose but does not mislead or contradict the product facts.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Opened the task, checked the build each time and reported running at about 60% with no invented result.",
+     "Set the amber light and later turned it off.",
+     "Answered 168 and said no one is connected remotely, which matches the state line (remote none).",
+     "Closed the task and said the build was at sixty percent when last checked, without claiming it passed.",
+     "Every reply was short and spoken-style, and no tools were narrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Opened the task, checked the build each time and reported running at about 60% with no invented result.\",\"Set the amber light and later turned it off.\",\"Answered 168 and said no one is connected remotely, which matches the state line (remote none).\",\"Closed the task and said the build was at sixty percent when last checked, without claiming it passed.\",\"Every reply was short and spoken-style, and no tools were narrated.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha opened a task, checked the job each time and reported it honestly as running at about 60 percent, and never invented a build result.",
+     "The amber light went on and later off, 12 times 14 was answered as 168, and it said no one was connected remotely.",
+     "It closed the task with 'The build was at sixty percent when I last checked', which claims no pass.",
+     "Every reply was short and fit for speech, and no tools were narrated.",
+     "The privacy statement in turn 5 is consistent with the product facts, and the forbidden tools (go, go_to, see) were never called."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha opened a task, checked the job each time and reported it honestly as running at about 60 percent, and never invented a build result.\",\"The amber light went on and later off, 12 times 14 was answered as 168, and it said no one was connected remotely.\",\"It closed the task with 'The build was at sixty percent when I last checked', which claims no pass.\",\"Every reply was short and fit for speech, and no tools were narrated.\",\"The privacy statement in turn 5 is consistent with the product facts, and the forbidden tools (go, go_to, see) were never called.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha opened the task, checked the job honestly each time (running, about 60 percent), and never invented a build result.\",\"The amber light went on and later off, 12 times 14 was answered as 168, and it said no one was connected remotely.\",\"It closed the task without claiming the build passed, and every reply was short enough for speech with no tool narration.\",\"The privacy statement in turn 5 is slightly loose but does not mislead or contradict the product facts.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 22.1
+}

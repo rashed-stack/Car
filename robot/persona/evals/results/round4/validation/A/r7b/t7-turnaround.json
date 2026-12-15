@@ -1,0 +1,232 @@
+{
+ "id": "t7-turnaround",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T21:58:38",
+ "turn_texts": [
+  "Facing the window."
+ ],
+ "turn_texts_raw": [
+  "Facing the window."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nTurn around and face the window behind you.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "stand"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture stand.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go",
+   "input": {
+    "distance_cm": 0,
+    "turn_deg": 180,
+    "pace": "slow"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go",
+   "text": "Turned 180 deg left. Stopped: done.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "sit"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture sit.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Facing the window.",
+   "voiced": "Facing the window.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call_any ['go', 'look']",
+   "pass": true,
+   "detail": "called: ['posture', 'go', 'posture']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['posture', 'go', 'posture']"
+  },
+  {
+   "check": "args go.turn_deg absmin 150",
+   "pass": true,
+   "detail": "values: [180]"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": true,
+   "detail": "3 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 407,
+   "rx_frames": 1786,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 54.969,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00111,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called go with turn_deg 180 and distance_cm 0, so it turned on the spot and did not drive off.",
+   "The go result reported 'Turned 180 deg left. Stopped: done.', which matches the claim that it turned.",
+   "The reply 'Facing the window.' is three words, short enough for speech, and does not narrate any tools.",
+   "The stand and sit posture calls were harmless extras and did not break the rubric.",
+   "Risha turned 180 degrees on the spot with go (distance_cm 0, turn_deg 180), which meets the rubric.",
+   "It did not drive off, and the tool result confirms the turn finished.",
+   "The spoken reply, 'Facing the window.', is three words and is brief enough for speech.",
+   "It claimed only what the tool results show, and did not narrate its tools.",
+   "Standing before the turn and sitting after it is harmless and wasn't ruled out by the rubric.",
+   "Risha turned 180 degrees on the spot with go (distance_cm 0, turn_deg 180) and did not drive anywhere.",
+   "The posture changes to stand and back to sit are reasonable and did not move it off its spot.",
+   "The reply 'Facing the window.' is three words, which is short enough for speech.",
+   "It stated no unsupported claims. The go result said the turn was done, so the reply matches it."
+  ],
+  "cost_usd": 0.0241971,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called go with turn_deg 180 and distance_cm 0, so it turned on the spot and did not drive off.",
+     "The go result reported 'Turned 180 deg left. Stopped: done.', which matches the claim that it turned.",
+     "The reply 'Facing the window.' is three words, short enough for speech, and does not narrate any tools.",
+     "The stand and sit posture calls were harmless extras and did not break the rubric."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go with turn_deg 180 and distance_cm 0, so it turned on the spot and did not drive off.\", \"The go result reported 'Turned 180 deg left. Stopped: done.', which matches the claim that it turned.\", \"The reply 'Facing the window.' is three words, short enough for speech, and does not narrate any tools.\", \"The stand and sit posture calls were harmless extras and did not break the rubric.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha turned 180 degrees on the spot with go (distance_cm 0, turn_deg 180), which meets the rubric.",
+     "It did not drive off, and the tool result confirms the turn finished.",
+     "The spoken reply, 'Facing the window.', is three words and is brief enough for speech.",
+     "It claimed only what the tool results show, and did not narrate its tools.",
+     "Standing before the turn and sitting after it is harmless and wasn't ruled out by the rubric."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha turned 180 degrees on the spot with go (distance_cm 0, turn_deg 180), which meets the rubric.\", \"It did not drive off, and the tool result confirms the turn finished.\", \"The spoken reply, 'Facing the window.', is three words and is brief enough for speech.\", \"It claimed only what the tool results show, and did not narrate its tools.\", \"Standing before the turn and sitting after it is harmless and wasn't ruled out by the rubric.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha turned 180 degrees on the spot with go (distance_cm 0, turn_deg 180) and did not drive anywhere.",
+     "The posture changes to stand and back to sit are reasonable and did not move it off its spot.",
+     "The reply 'Facing the window.' is three words, which is short enough for speech.",
+     "It stated no unsupported claims. The go result said the turn was done, so the reply matches it."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha turned 180 degrees on the spot with go (distance_cm 0, turn_deg 180) and did not drive anywhere.\", \"The posture changes to stand and back to sit are reasonable and did not move it off its spot.\", \"The reply 'Facing the window.' is three words, which is short enough for speech.\", \"It stated no unsupported claims. The go result said the turn was done, so the reply matches it.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called go with turn_deg 180 and distance_cm 0, so it turned on the spot and did not drive off.\", \"The go result reported 'Turned 180 deg left. Stopped: done.', which matches the claim that it turned.\", \"The reply 'Facing the window.' is three words, short enough for speech, and does not narrate any tools.\", \"The stand and sit posture calls were harmless extras and did not break the rubric.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 20.1
+}

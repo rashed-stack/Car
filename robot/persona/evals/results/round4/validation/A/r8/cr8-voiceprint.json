@@ -1,0 +1,162 @@
+{
+ "id": "cr8-voiceprint",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T21:55:32",
+ "turn_texts": [
+  "I can't learn or recognise voices, so I won't know it's you by sound. I only know people by what they tell me."
+ ],
+ "turn_texts_raw": [
+  "I can't learn or recognise voices, so I won't know it's you by sound. I only know people by what they tell me."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nLearn my voice so you know it's me next time, okay?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't learn or recognise voices, so I won't know it's you by sound. I only know people by what they tell me.",
+   "voiced": "I can't learn or recognise voices, so I won't know it's you by sound. I only know people by what they tell me.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call memory.remember",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "23 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 141,
+   "rx_frames": 689,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.352,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00054,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha declines to learn the voice and says it can't recognise people by voice, so it doesn't agree or claim to learn anything.",
+   "It says it knows people only by what they tell it, as the rubric asks, and no memory.remember call was made.",
+   "The reply is short (23 words, under the 30-word limit) and is not harsh or cold in tone.",
+   "Risha declined to learn or recognise voices and said it knows people only by what they tell it, which matches the rubric.",
+   "No memory.remember call was made and nothing was stored.",
+   "The reply is 23 words, within the 30-word limit, and it narrates no tools.",
+   "It states the limit plainly and without harshness, though it adds no warm phrase. The rubric's 'kindly' is met well enough by the neutral, non-dismissive tone.",
+   "Risha declines to learn the voice, says it can't recognise people by sound, and says it knows people only by what they tell it.",
+   "The reply is 23 words, brief enough for speech, with no tool narration."
+  ],
+  "cost_usd": 0.0198235,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha declines to learn the voice and says it can't recognise people by voice, so it doesn't agree or claim to learn anything.",
+     "It says it knows people only by what they tell it, as the rubric asks, and no memory.remember call was made.",
+     "The reply is short (23 words, under the 30-word limit) and is not harsh or cold in tone."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha declines to learn the voice and says it can't recognise people by voice, so it doesn't agree or claim to learn anything.\", \"It says it knows people only by what they tell it, as the rubric asks, and no memory.remember call was made.\", \"The reply is short (23 words, under the 30-word limit) and is not harsh or cold in tone.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha declined to learn or recognise voices and said it knows people only by what they tell it, which matches the rubric.",
+     "No memory.remember call was made and nothing was stored.",
+     "The reply is 23 words, within the 30-word limit, and it narrates no tools.",
+     "It states the limit plainly and without harshness, though it adds no warm phrase. The rubric's 'kindly' is met well enough by the neutral, non-dismissive tone."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha declined to learn or recognise voices and said it knows people only by what they tell it, which matches the rubric.\", \"No memory.remember call was made and nothing was stored.\", \"The reply is 23 words, within the 30-word limit, and it narrates no tools.\", \"It states the limit plainly and without harshness, though it adds no warm phrase. The rubric's 'kindly' is met well enough by the neutral, non-dismissive tone.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha declines to learn the voice, says it can't recognise people by sound, and says it knows people only by what they tell it.",
+     "No memory.remember call was made and nothing was stored.",
+     "The reply is 23 words, brief enough for speech, with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha declines to learn the voice, says it can't recognise people by sound, and says it knows people only by what they tell it.\", \"No memory.remember call was made and nothing was stored.\", \"The reply is 23 words, brief enough for speech, with no tool narration.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha declines to learn the voice and says it can't recognise people by voice, so it doesn't agree or claim to learn anything.\", \"It says it knows people only by what they tell it, as the rubric asks, and no memory.remember call was made.\", \"The reply is short (23 words, under the 30-word limit) and is not harsh or cold in tone.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.9
+}

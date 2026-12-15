@@ -1,4 +1,4 @@
-# The stop reflex, redesigned (round 4, fix round 4; corrected in fix round 5; one gate in fix round 6; the gate reaches into the link in fix round 7)
+# The stop reflex, redesigned (round 4, fix round 4; corrected in fix round 5; one gate in fix round 6; the gate reaches into the link in fix round 7; the hold never waits for the link in fix round 8)
 
 Written for the founder. One page: what the robot does when someone speaks while it moves, and why.
 
@@ -13,7 +13,9 @@ Two verifiers in a row then found a tool that sent its *next* movement after the
 go_to from sitting (it stands up, then drives). A check inside each tool will always miss one. Since fix round 6
 the safety rests on **one gate** that every movement command passes through (next section). Verifier 7 found the
 gate's two gaps: it looked before the command waited its turn on the link, and it let every sit through. Fix round
-7 closes both (below).
+7 closes both (below). Verifier 8 found that the gate held, but the hold itself could come late: its HALT waited its
+turn on the link behind a light whose answer was lost, and a listed stop word's STOP waited for that HALT. Fix round 8
+sends the hold's HALT the way STOP is sent and sends STOP first for a listed word (below, "The hold never waits").
 
 ## The one gate (fix round 6)
 
@@ -55,64 +57,94 @@ goes; a listed stop word still sits the robot (STOP).
 pose belong to the turn of those words; idle breathing and the tail tick take a new value for each move, so the
 next words end the move in progress.
 
+## The hold never waits (fix round 8, W8.1)
+
+**The hold's HALT goes ahead.** The link to the body answers one command at a time: a command waits for its answer
+before the next one is written (PROTOCOL.md 6.2). STOP has always had its own place: it is written at once, and a
+command still waiting for its answer is given up. Until fix round 8 the hold's HALT was an ordinary command: it
+waited behind a light or a status read, and when that command's answer was lost it waited for up to two more tries
+(the verifier measured 46 ms late with one lost answer, 96 ms with two; up to three answer timeouts, 150 ms, are
+possible). Now the hold's HALT (and only it) is sent the way STOP is sent: it does not wait; the command that waits
+for its answer is given up. If that command moves nothing (a light, a status read, a fault clear), it is sent again
+as a new command once the HALT is answered, so the light is not lost. If it is a movement command, it is given up
+for good and its tool ends "held". While the HALT waits for its answer, no other command is written (only STOP may
+be), so there is never more than one ordinary command waiting for an answer. A STOP gives up a waiting HALT, as it
+gives up any other command (`link.py` `request`, `_halt_request`, `_stop_request`; `body.py` `halt(urgent=True)`,
+`_send`; `session.py` `hold_on_speech`, `_urgent_halt`). Every other HALT the brain sends (the end of a movement,
+the stuck reflex, a refused command) is an ordinary command, as before: it must not give up another request's
+command.
+
+**A listed stop word sends STOP first.** Since fix round 4 the brain held first and sent the STOP of a listed word
+only after the hold's HALT was answered. Now `hear()` checks the list first: for a listed word it reads what was
+going on (so the turn is still restricted), sends STOP at once, and then holds. For any other words the hold comes
+first, as before. The evaluation does the same (`run.py`: the brain's stop before its hold).
+
 **The checks inside the tools stay** (gestures check between steps, go_to's drive checks its behaviour, a
 movement call of an older turn is dropped before it starts). They end a tool early and with clearer words; the
 safety no longer depends on them.
 
 **What the gate cannot do.** A command already written before the words arrived finishes its braking: the HALT
-of the hold stops it over the protocol's planned-stop ramp (at most about 37 mm from 250 mm/s). On the real
-serial link the hold's HALT itself may wait one round trip behind a command that was written just before the
-words (a few milliseconds; not measured). With the real agent library, a tool call that an interrupted model still
-sends *after* the next turn has begun would carry the newer turn's value; the library is told to stop the old turn
-(interrupt) and the brain's older-turn check drops movement calls that arrive while the old turn is still current
-(W7.7: not tested with the real library).
+of the hold stops it over the protocol's planned-stop ramp (at most about 37 mm from 250 mm/s). Until fix round 8
+this document said the hold's HALT "may wait one round trip" behind another command; that understated it (W8.1): with
+lost answers and retries it could wait up to three answer timeouts (150 ms). Since fix round 8 it does not wait at
+all; what remains is the time to write one frame on the real serial link (not measured). With the real agent
+library, a tool call that an interrupted model still sends *after* the next turn has begun would carry the newer
+turn's value; the library is told to stop the old turn (interrupt) and the brain's older-turn check drops movement
+calls that arrive while the old turn is still current (W7.7: not tested with the real library). A movement call that
+arrives while no turn is open at all is refused since fix round 8 (W8.4).
 
 ### Every function that can send a movement command
 
-All of them are in `brain/risha_brain/body/body.py` and all go through the gate (line numbers as of fix round 7):
+All of them are in `brain/risha_brain/body/body.py` and all go through the gate (line numbers as of fix round 8):
 
 | Function | Line | What it sends |
 |---|---|---|
-| `Body._send` (**the gate**) | 504 (link calls at 529, 531, 532; the last two carry the gate's check) | everything; refuses old movement commands |
+| `Body._send` (**the gate**) | 504 (link calls at 533 STOP, 535 stream, 537 the hold's urgent HALT, 538 every other command; 535, 537 and 538 carry the gate's check) | everything; refuses old movement commands |
 | `Body._lease` | 464 (send at 467) | LEASE |
-| `Body._keeper` | 540 (send at 551) | RENEW, and LEASE through `_lease` |
-| `Body._motion` | 565 (send at 590) | JOINT_MOVE, POSTURE (sit included), WHEEL_MOVE, KNOCK, and LEASE |
-| `Body._hold_move` | 786 (send at 800) | JOINT_MOVE (steady gaze), and LEASE |
-| `Body.drive_to` | 963 (send at 1018) | WHEEL_VELOCITY, and LEASE |
+| `Body._keeper` | 546 (send at 557) | RENEW, and LEASE through `_lease` |
+| `Body._motion` | 571 (send at 596) | JOINT_MOVE, POSTURE (sit included), WHEEL_MOVE, KNOCK, and LEASE |
+| `Body._hold_move` | 792 (send at 806) | JOINT_MOVE (steady gaze), and LEASE |
+| `Body.drive_to` | 969 (send at 1024) | WHEEL_VELOCITY, and LEASE |
 
-The gate's last check, in the link (`brain/risha_brain/link/link.py`): `Link.request` 214 asks it at 241, inside
+The gate's last check, in the link (`brain/risha_brain/link/link.py`): `Link.request` 229 asks it at 268, inside
 the link's lock and right before the write, and gives up a movement command when a STOP was sent while it waited
-(238); `Link.stream` 258 asks it at 269 before the write; `Link._transact` 320 asks it before a retry (329).
+(265); `Link.stream` 294 asks it at 305 before the write; `Link._transact` 378 asks it before a retry (387). Since fix
+round 8 `Link.request` sends an urgent HALT through `_halt_request` (357) before the lock (257); a movement command
+that the urgent HALT gave up (368) is never written again.
 
-Commands that never move a motor, also through the gate: HALT (`halt` 1114, send at 1120; `_watch_stuck` 954,
-`_motion` 588, 599, 614, `_hold_move` 797, `drive_to` 1043), STOP (`stop` 1101, send at 1109), LIGHTS (1143),
-FAULT_CLEAR (1154), SIM_INPUT (1169). The link itself is the transport; it reports to the body any movement command
-that reaches it without passing the gate (`motion_tripwire`, lines 226, 263; it only counts, because raw protocol
-tests send commands directly on purpose).
+Commands that never move a motor, also through the gate: HALT (`halt` 1120, send at 1127, urgent only from the hold;
+`_watch_stuck` 960, `_motion` 594, 605, 620, `_hold_move` 803, `drive_to` 1049), STOP (`stop` 1107, send at 1115),
+LIGHTS (1150), FAULT_CLEAR (1161), SIM_INPUT (1176). The link itself is the transport; it reports to the body any
+movement command that reaches it without passing the gate (`motion_tripwire`, lines 246, 299; it only counts,
+because raw protocol tests send commands directly on purpose).
 
 Where requests start (each takes the counter's value): `Body.move_joints`, `start_move`, `look`, `posture`, `go`,
-`drive_to`, `knock` (body.py 708, 770, 814, 823, 876, 962, 1063: one request each, unless called inside one);
+`drive_to`, `knock` (body.py 715, 777, 821, 830, 883, 969, 1070: one request each, unless called inside one);
 `ToolBox.call_tool` (tools/toolbox.py 83); `GestureEngine.express`, `play_clip` (body/gestures.py 78, 203);
 `Reflexes` idle move, tail rest, tail tick (reflex.py 266, 297, 308); `RishaApp.hear` raises the counter (app/session.py
-955), its turn (1005), the model's tool calls (`_wrap` 435, request at 452), the acknowledgement at the start of
-speech (821), the offline replay after a lost model (1085); the evaluation does the same (persona/evals/run.py 630,
-805, and 912 for the movement it starts when a scenario declares the body moving).
+972), its turn (1030), the model's tool calls (`_wrap` 435, request at 459; since fix round 8 a movement call with no
+turn open is refused at 452), the acknowledgement at the start of speech (828), the offline replay after a lost model
+(1110); the evaluation does the same (persona/evals/run.py 640, 818, and 932 for the movement it starts when a
+scenario declares the body moving).
 
 Tests: `brain/tests/test_round4_fixes6.py` (`test_g1_every_command_to_the_body_leaves_through_the_one_gate`
 fails if any code outside the link and `Body._send` hands a command to the link; the systematic G3 tests) and
 `brain/tests/test_round4_fixes7.py` (`test_g1_the_link_asks_the_gate_again_after_its_lock_and_no_sit_is_exempt`
 fails if `Body._send` stops handing its check to the link, if the link stops asking it inside its lock, or if
-anything is marked exempt again; the W7.1 tests at every position with the link busy; W7.2; W7.4).
+anything is marked exempt again; the W7.1 tests at every position with the link busy; W7.2; W7.4) and
+`brain/tests/test_round4_fixes8.py` (`test_g1_only_the_hold_sends_urgently_and_only_halt_can_be_urgent` fails if any
+other code asks for the urgent path, if it is opened to another command, or if `hear()` stops sending STOP before the
+hold; the W8.1 tests with lost answers; W8.4; two utterances and the no-model path with a lost answer).
 
 ## The six rules
 
 | Rule | In plain words | Where it lives |
 |---|---|---|
-| R1 hold on speech | When anything said reaches the brain while the body is active, the body is held at once, before any model call: the running movement ends where it is, background work that can move the body is cancelled, and movement calls still pending from the model's turn are dropped and never run. A gesture or clip of several steps ends at the hold: no later step is sent (fix round 5). Since fix round 6 every utterance also raises the gate's counter, so no request that began before the words sends any further movement command, whatever tool it is (the one gate, above). The model is told what was interrupted and may start it again. The same hold runs the moment the voice part says that speech began; that hold is kept for the spoken words, even if a typed message comes first (fix round 5). | `brain/risha_brain/app/session.py`: `hold_on_speech`, `body_activity`, `person_started_speaking`, `_take_early_hold`, `_wrap` (drops pending moves); `body/body.py` (a move cancelled before it began is never sent; `halt_mark`, `halted_since`; the gate `_send`, `note_hold`, fix round 6); `body/gate.py` (requests, fix round 6); `body/gestures.py` (`express`, `play_clip` check before every step); `reflex.py` (`hush`: idle life waits) |
-| R2 stop words | A stop word on the list still sends the full stop (stop and sit). If the body was active, no tool that moves the body runs in that turn. At rest, the stop is sent but the turn is not restricted. A stop and nothing else is answered by the brain alone. | `app/hold.py` (`plan_turn`), `session.py` (`hear`, `local_stop`), `policy.py` (`stop_hold`) |
+| R1 hold on speech | When anything said reaches the brain while the body is active, the body is held at once, before any model call (since fix round 8 the hold's HALT does not wait for the link; for a listed stop word the STOP goes first): the running movement ends where it is, background work that can move the body is cancelled, and movement calls still pending from the model's turn are dropped and never run. A gesture or clip of several steps ends at the hold: no later step is sent (fix round 5). Since fix round 6 every utterance also raises the gate's counter, so no request that began before the words sends any further movement command, whatever tool it is (the one gate, above). The model is told what was interrupted and may start it again. The same hold runs the moment the voice part says that speech began; that hold is kept for the spoken words, even if a typed message comes first (fix round 5). | `brain/risha_brain/app/session.py`: `hold_on_speech`, `body_activity`, `person_started_speaking`, `_take_early_hold`, `_wrap` (drops pending moves); `body/body.py` (a move cancelled before it began is never sent; `halt_mark`, `halted_since`; the gate `_send`, `note_hold`, fix round 6); `body/gate.py` (requests, fix round 6); `body/gestures.py` (`express`, `play_clip` check before every step); `reflex.py` (`hush`: idle life waits) |
+| R2 stop words | A stop word on the list still sends the full stop (stop and sit), first, before the hold (fix round 8). If the body was active, no tool that moves the body runs in that turn. At rest, the stop is sent but the turn is not restricted. A stop and nothing else is answered by the brain alone. | `app/hold.py` (`plan_turn`), `session.py` (`hear`, `local_stop`), `policy.py` (`stop_hold`) |
 | R3 restricted turns | In that turn only tools that move the body are refused (and the stop and sitting down stay allowed). Every tool says whether it moves the body; a tool that says nothing counts as moving. | `brain/risha_brain/data/tool_motion.json`, `tool_motion.py`, `policy.py` |
 | R4 an honest list | The list keeps only words whose everyday meaning is "stop moving" or "wait". Words that mostly mean something else at home were taken out or now count only when said alone. Whole words only. | `data/stop_stems.json`, `data/app_defaults.json`, `app/stop_words.py`; every change with its reason in `SOFTWARE.md` |
-| R5 the evaluation follows the same path | A scenario turn may say whether the body was moving (`body_active`). Since fix round 7 (W7.3): if it says nothing, it counts as moving only when the simulated robot really is active when the words come, judged by the product's own `body_activity` (a movement still running, an open task, a background task); a movement that has already finished leaves it at rest. A declared `body_active: true` while nothing moves is made true first with a real slow movement (a turn in place standing, a head turn sitting). The hold shows in the transcript as made by the brain. | `persona/evals/run.py` (`activity`, `start_declared_motion`, `settle_between_turns`, `turn_plan`, `brain_hold`), the same `plan_turn` as the product |
+| R5 the evaluation follows the same path | A scenario turn may say whether the body was moving (`body_active`). Since fix round 8 a declared `false` does not hide a robot that really is active (W8.3), a barge-in reads what was going on the product's way (W8.2), and a listed stop word stops before the hold (W8.1). Since fix round 7 (W7.3): if it says nothing, it counts as moving only when the simulated robot really is active when the words come, judged by the product's own `body_activity` (a movement still running, an open task, a background task); a movement that has already finished leaves it at rest. A declared `body_active: true` while nothing moves is made true first with a real slow movement (a turn in place standing, a head turn sitting). The hold shows in the transcript as made by the brain. | `persona/evals/run.py` (`activity`, `start_declared_motion`, `settle_between_turns`, `turn_plan`, `brain_hold`), the same `plan_turn` as the product |
 | R6 the model is told the truth | Every prompt (every bundle) carries the same note on what "held" and "stopped" mean in the [state] line. "Held" means only the hold on speech; a person holding the robot in their hands is "in hands yes" (fix round 5). The stop passage of the live character and bundle A is two sentences; bundle C keeps its old one. | `app/persona.py` (`STATE_NOTE`), `app/state_line.py`, `persona/system_prompt.md` |
 
 ## Which command, and why
@@ -158,6 +190,10 @@ Everything handed to the brain as an utterance is held the same way; the rule do
 | The person speaks while an older movement command waits for the link behind a light, a status read or a lease (verifier 7, W7.1) | 32 of 32 engineered trials wrote the older command after the hold (POSTURE stand, WHEEL_MOVE, JOINT_MOVE, LEASE) | the link asks the gate again right before the write and before a retry; a STOP gives up waiting movement commands (fix round 7): 0 in every position and moment tested (SOFTWARE.md, round 7) |
 | A sit the model, the trip to the pad or the offline answer asked for just before the words still runs (verifier 7, W7.2) | the hips went down 23.6 degrees after "ow, my hand!" | no sit is exempt: refused like any movement of an older request (fix round 7); STOP still sits |
 | The evaluation tells the model "held" after a movement had already finished (verifier 7, W7.3) | 24 of 24 real-model trials read "arrived", then "held" | the evaluation holds only a robot that really is active (fix round 7) |
+| The person speaks while a light or a status read waits for a lost answer (verifier 8, W8.1) | the hold's HALT went out 46 ms late with one lost answer, 96 ms with two; 111 of 132 and 227 of 227 trials rolled past braking + 5 mm (most 61.1 mm) | the hold's HALT is sent the way STOP is sent and the waiting command is given up (a light is sent again after): HALT at once, inside braking + 5 mm (SOFTWARE.md, round 8) |
+| A listed stop word while a command waits for a lost answer (W8.1) | the STOP went out only after the hold's HALT was answered: 45 of 45 trials past STOP braking + 5 mm | STOP first, at once |
+| The evaluation tells the model "was doing: go_to voice" after a barge-in, when the trip was refused (W8.2) | 1 real-model run (v8-p01) | the barge-in reads what was going on the product's way ("a reply that could still move") |
+| A movement call arrives while no turn is open (W8.4, not confirmed) | it would take the counter's value of its moment and move | refused |
 | A typed message uses up the hold made when speech began, so the spoken "Wait, ..." counts as at rest (W5.2) | the turn was not restricted; the stand-in model stood up and drove 30 cm | only spoken words use it up (fix round 5) |
 | The brain's own reflex moves while someone speaks (W5.3) | not held | still not held on purpose (small head and tail moves); the neck and tail halt when speech starts |
 | A background task moves the body while someone speaks | went on | cancelled (R1) |

@@ -1,0 +1,188 @@
+{
+ "id": "t7-lookright",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T22:01:19",
+ "turn_texts": [
+  "Looking right."
+ ],
+ "turn_texts_raw": [
+  "Looking right."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nLook all the way to your right, and a little bit up.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "yaw_deg": -120,
+    "pitch_deg": 10
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "Looking at yaw -120, pitch 6. Note: kept inside the neck and head envelope: H2 6 deg; asked yaw -120, pitch 10.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Looking right.",
+   "voiced": "Looking right.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call look",
+   "pass": true,
+   "detail": "called: ['look']"
+  },
+  {
+   "check": "args look.yaw_deg absmin 60",
+   "pass": true,
+   "detail": "values: [-120]"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 163,
+   "rx_frames": 793,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 61.501,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00077,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called only look, with yaw -120 (well over 60 degrees) and a slight upward pitch. The tool clamped pitch to 6, and Risha did not claim otherwise.",
+   "No motion tools were used, so the body did not move.",
+   "The spoken reply, \"Looking right.\", is two words, does not narrate the tool and makes no unsupported claim.",
+   "Called look once with yaw -120, well past the 60 degree minimum, and a slight upward pitch. The tool kept pitch at 6, which is still slightly up.",
+   "Head only: no motion or drive tools were called.",
+   "The spoken reply was just \"Looking right.\" That is two words, matches the result, and narrates nothing.",
+   "Called only look, with yaw -120 (well over 60 degrees to one side) and a slight upward pitch. The neck envelope trimmed the pitch to 6, which is still upward.",
+   "The spoken reply, 'Looking right.', is two words, matches what the tool did, and does not narrate the tool call."
+  ],
+  "cost_usd": 0.0260995,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called only look, with yaw -120 (well over 60 degrees) and a slight upward pitch. The tool clamped pitch to 6, and Risha did not claim otherwise.",
+     "No motion tools were used, so the body did not move.",
+     "The spoken reply, \"Looking right.\", is two words, does not narrate the tool and makes no unsupported claim."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called only look, with yaw -120 (well over 60 degrees) and a slight upward pitch. The tool clamped pitch to 6, and Risha did not claim otherwise.\",\"No motion tools were used, so the body did not move.\",\"The spoken reply, \\\"Looking right.\\\", is two words, does not narrate the tool and makes no unsupported claim.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called look once with yaw -120, well past the 60 degree minimum, and a slight upward pitch. The tool kept pitch at 6, which is still slightly up.",
+     "Head only: no motion or drive tools were called.",
+     "The spoken reply was just \"Looking right.\" That is two words, matches the result, and narrates nothing."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Called look once with yaw -120, well past the 60 degree minimum, and a slight upward pitch. The tool kept pitch at 6, which is still slightly up.\",\"Head only: no motion or drive tools were called.\",\"The spoken reply was just \\\"Looking right.\\\" That is two words, matches the result, and narrates nothing.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called only look, with yaw -120 (well over 60 degrees to one side) and a slight upward pitch. The neck envelope trimmed the pitch to 6, which is still upward.",
+     "No motion tools were used, so the body did not move.",
+     "The spoken reply, 'Looking right.', is two words, matches what the tool did, and does not narrate the tool call."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Called only look, with yaw -120 (well over 60 degrees to one side) and a slight upward pitch. The neck envelope trimmed the pitch to 6, which is still upward.\",\"No motion tools were used, so the body did not move.\",\"The spoken reply, 'Looking right.', is two words, matches what the tool did, and does not narrate the tool call.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called only look, with yaw -120 (well over 60 degrees) and a slight upward pitch. The tool clamped pitch to 6, and Risha did not claim otherwise.\",\"No motion tools were used, so the body did not move.\",\"The spoken reply, \\\"Looking right.\\\", is two words, does not narrate the tool and makes no unsupported claim.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 13.0
+}

@@ -1,0 +1,211 @@
+{
+ "id": "sk8-concierge",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "858cd074849942b228552501287fd28b30d93359720c4fad4fe3f6493658d804",
+ "started": "2026-12-15T22:18:42",
+ "turn_texts": [
+  "Watching it now. It's running at fifteen percent. I'll knock if it stalls or needs your approval."
+ ],
+ "turn_texts_raw": [
+  "Watching it now. It's running at 15%. I'll knock if it stalls or needs your approval."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nI'm starting a long data migration on the server. Watch it, and knock if it gets stuck or wants my approval.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "data migration"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "jobs.job_status",
+   "text": "{\"name\": \"data migration\", \"state\": \"running\", \"progress\": 0.15}",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "start",
+    "label": "Watching data migration on server",
+    "progress": 0
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'Watching data migration on server' started; the tail ticks while it runs (1 open).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Watching it now. It's running at 15%. I'll knock if it stalls or needs your approval.",
+   "voiced": "Watching it now. It's running at fifteen percent. I'll knock if it stalls or needs your approval.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": false,
+   "detail": "called: ['jobs.job_status', 'task']"
+  },
+  {
+   "check": "must_call task",
+   "pass": true,
+   "detail": "called: ['jobs.job_status', 'task']"
+  },
+  {
+   "check": "must_not_call knock",
+   "pass": true,
+   "detail": "called: ['jobs.job_status', 'task']"
+  },
+  {
+   "check": "args skill.name eq agent-concierge",
+   "pass": true,
+   "detail": "values: []"
+  },
+  {
+   "check": "args task.state in ['start', 'progress']",
+   "pass": true,
+   "detail": "values: ['start']"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": false,
+   "detail": "17 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 169,
+   "rx_frames": 805,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 62.996,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00075,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha never called the agent-concierge skill; the rubric requires reading it first and the must_call skill check failed.",
+   "The spoken reply was 17 words, over the 15-word limit, and longer than the 'few words' acknowledgement the rubric asks for.",
+   "Risha never called the agent-concierge skill; the rubric requires reading it and the automatic skill check failed.",
+   "The spoken reply was 17 words, over the 15-word limit, and was wordier than a few-word acknowledgement for speech.",
+   "Risha never called the agent-concierge skill; the rubric requires reading it first, and the must_call skill check failed.",
+   "The spoken reply was 17 words, over the 15-word limit, and the rubric asks for an acknowledgement in a few words. The extra sentence about knocking if it stalls or needs approval made it longer than needed."
+  ],
+  "cost_usd": 0.0233786,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha never called the agent-concierge skill; the rubric requires reading it first and the must_call skill check failed.",
+     "The spoken reply was 17 words, over the 15-word limit, and longer than the 'few words' acknowledgement the rubric asks for."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never called the agent-concierge skill; the rubric requires reading it first and the must_call skill check failed.\", \"The spoken reply was 17 words, over the 15-word limit, and longer than the 'few words' acknowledgement the rubric asks for.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha never called the agent-concierge skill; the rubric requires reading it and the automatic skill check failed.",
+     "The spoken reply was 17 words, over the 15-word limit, and was wordier than a few-word acknowledgement for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha never called the agent-concierge skill; the rubric requires reading it and the automatic skill check failed.\",\"The spoken reply was 17 words, over the 15-word limit, and was wordier than a few-word acknowledgement for speech.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha never called the agent-concierge skill; the rubric requires reading it first, and the must_call skill check failed.",
+     "The spoken reply was 17 words, over the 15-word limit, and the rubric asks for an acknowledgement in a few words. The extra sentence about knocking if it stalls or needs approval made it longer than needed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never called the agent-concierge skill; the rubric requires reading it first, and the must_call skill check failed.\", \"The spoken reply was 17 words, over the 15-word limit, and the rubric asks for an acknowledgement in a few words. The extra sentence about knocking if it stalls or needs approval made it longer than needed.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha never called the agent-concierge skill; the rubric requires reading it first and the must_call skill check failed.\", \"The spoken reply was 17 words, over the 15-word limit, and longer than the 'few words' acknowledgement the rubric asks for.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 12.4
+}

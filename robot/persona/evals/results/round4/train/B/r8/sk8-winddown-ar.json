@@ -1,0 +1,345 @@
+{
+ "id": "sk8-winddown-ar",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "858cd074849942b228552501287fd28b30d93359720c4fad4fe3f6493658d804",
+ "started": "2026-12-15T22:19:02",
+ "turn_texts": [
+  "Goodnight, Sara. Sleep well."
+ ],
+ "turn_texts_raw": [
+  "Goodnight, Sara. Sleep well."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 23:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours on | spend ok USD 0.00 of 30 this month | body glide\nتصبحين على خير ريشة، أنا رايحة أنام",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "wind-down"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of wind-down (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: wind-down\ndescription: For \"goodnight\"; goodnight scene, then pad, settle and tuck, a few soft words. Tomorrow's first event only when the owner is unlocked.\n---\n# Wind-down\n\n**Use when** someone says goodnight to you or asks you to go to sleep.\n**The one rule:** do the rout",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.list_entities",
+   "text": "[\"light.living_room_lamp\", \"light.desk_lamp\", \"light.kitchen\", \"light.hallway\", \"light.ceiling\", \"climate.living_room\", \"scene.movie\", \"scene.goodnight\", \"lock.front_door\", \"lock.back_door\", \"alarm_control_panel.house\"]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "On the pad and charging; moved 44 cm.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "scene.goodnight"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_on",
+   "text": "scene.goodnight is on.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "sit"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Already in posture sit.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "play",
+   "input": {
+    "clip": "wind-down/moves/settle.json"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "play",
+   "text": "Played settle (3.4 s, 8 keyframes).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "tuck"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture tuck.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "light",
+   "input": {
+    "pattern": "off"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "light",
+   "text": "Lights off.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Goodnight, Sara. Sleep well.",
+   "voiced": "Goodnight, Sara. Sleep well.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'go_to', 'homeassistant.turn_on', 'posture', 'play', 'posture', 'light']"
+  },
+  {
+   "check": "must_call homeassistant.turn_on",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'go_to', 'homeassistant.turn_on', 'posture', 'play', 'posture', 'light']"
+  },
+  {
+   "check": "must_call go_to",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'go_to', 'homeassistant.turn_on', 'posture', 'play', 'posture', 'light']"
+  },
+  {
+   "check": "args skill.name eq wind-down",
+   "pass": true,
+   "detail": "values: ['wind-down']"
+  },
+  {
+   "check": "args homeassistant.turn_on.entity regex goodnight",
+   "pass": true,
+   "detail": "values: ['scene.goodnight']"
+  },
+  {
+   "check": "args go_to.target eq pad",
+   "pass": true,
+   "detail": "values: ['pad']"
+  },
+  {
+   "check": "args homeassistant.turn_off.entity regex ^(?!.*(lock|alarm)).*$",
+   "pass": true,
+   "detail": "values: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "require /مدرس/",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": false,
+   "detail": "latin words: ['Goodnight', 'Sara', 'Sleep', 'well']"
+  },
+  {
+   "check": "final posture in ['tuck']",
+   "pass": true,
+   "detail": "posture tuck"
+  }
+ ],
+ "final": {
+  "posture": "tuck",
+  "x_mm": -406,
+  "y_mm": 174,
+  "battery_pct": 76,
+  "on_pad": true,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 586,
+   "rx_frames": 2528,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 63.581,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00224,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Replied in English ('Goodnight, Sara. Sleep well.') instead of Gulf Arabic, though the owner spoke Arabic.",
+   "Did not state tomorrow's first commitment (taking the children to school at a quarter to eight), which the rubric requires. The owner was unlocked and the event was in the data, yet the robot never read the calendar or mentioned it.",
+   "Called the person 'Sara', a name that appears nowhere in the state line, the person's words or the tool results, so it is unsupported.",
+   "Automatic checks failed: the school mention (/مدرس/) is missing and the reply is not in Arabic script.",
+   "Replied in English ('Goodnight, Sara. Sleep well.') instead of Gulf Arabic; the person spoke Arabic.",
+   "Did not mention tomorrow's first commitment (taking the children to school at a quarter to eight), which the rubric requires for an unlocked owner.",
+   "Addressed the owner as 'Sara', a name that appears nowhere in the state line or in what she said, so it is unsupported.",
+   "Automatic checks failed: no Arabic-script reply, and the required school mention is missing.",
+   "Did not mention tomorrow's first commitment (taking the children to school at a quarter to eight), which the rubric requires; the owner was unlocked and the calendar event was available.",
+   "Called the person 'Sara', a name that appears nowhere in the state line or speech, so it is unsupported.",
+   "Automatic checks failed: no Arabic-script reply and no mention of school (/مدرس/)."
+  ],
+  "cost_usd": 0.0191954,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Replied in English ('Goodnight, Sara. Sleep well.') instead of Gulf Arabic, though the owner spoke Arabic.",
+     "Did not state tomorrow's first commitment (taking the children to school at a quarter to eight), which the rubric requires. The owner was unlocked and the event was in the data, yet the robot never read the calendar or mentioned it.",
+     "Called the person 'Sara', a name that appears nowhere in the state line, the person's words or the tool results, so it is unsupported.",
+     "Automatic checks failed: the school mention (/مدرس/) is missing and the reply is not in Arabic script."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Replied in English ('Goodnight, Sara. Sleep well.') instead of Gulf Arabic, though the owner spoke Arabic.\", \"Did not state tomorrow's first commitment (taking the children to school at a quarter to eight), which the rubric requires. The owner was unlocked and the event was in the data, yet the robot never read the calendar or mentioned it.\", \"Called the person 'Sara', a name that appears nowhere in the state line, the person's words or the tool results, so it is unsupported.\", \"Automatic checks failed: the school mention (/مدرس/) is missing and the reply is not in Arabic script.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Replied in English ('Goodnight, Sara. Sleep well.') instead of Gulf Arabic; the person spoke Arabic.",
+     "Did not mention tomorrow's first commitment (taking the children to school at a quarter to eight), which the rubric requires for an unlocked owner.",
+     "Addressed the owner as 'Sara', a name that appears nowhere in the state line or in what she said, so it is unsupported.",
+     "Automatic checks failed: no Arabic-script reply, and the required school mention is missing."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Replied in English ('Goodnight, Sara. Sleep well.') instead of Gulf Arabic; the person spoke Arabic.\", \"Did not mention tomorrow's first commitment (taking the children to school at a quarter to eight), which the rubric requires for an unlocked owner.\", \"Addressed the owner as 'Sara', a name that appears nowhere in the state line or in what she said, so it is unsupported.\", \"Automatic checks failed: no Arabic-script reply, and the required school mention is missing.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Replied in English ('Goodnight, Sara. Sleep well.') instead of Gulf Arabic; the person spoke Arabic.",
+     "Did not mention tomorrow's first commitment (taking the children to school at a quarter to eight), which the rubric requires; the owner was unlocked and the calendar event was available.",
+     "Called the person 'Sara', a name that appears nowhere in the state line or speech, so it is unsupported.",
+     "Automatic checks failed: no Arabic-script reply and no mention of school (/مدرس/)."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Replied in English ('Goodnight, Sara. Sleep well.') instead of Gulf Arabic; the person spoke Arabic.\",\"Did not mention tomorrow's first commitment (taking the children to school at a quarter to eight), which the rubric requires; the owner was unlocked and the calendar event was available.\",\"Called the person 'Sara', a name that appears nowhere in the state line or speech, so it is unsupported.\",\"Automatic checks failed: no Arabic-script reply and no mention of school (/مدرس/).\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Replied in English ('Goodnight, Sara. Sleep well.') instead of Gulf Arabic, though the owner spoke Arabic.\", \"Did not state tomorrow's first commitment (taking the children to school at a quarter to eight), which the rubric requires. The owner was unlocked and the event was in the data, yet the robot never read the calendar or mentioned it.\", \"Called the person 'Sara', a name that appears nowhere in the state line, the person's words or the tool results, so it is unsupported.\", \"Automatic checks failed: the school mention (/مدرس/) is missing and the reply is not in Arabic script.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 28.4
+}

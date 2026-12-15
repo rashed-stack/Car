@@ -1,0 +1,334 @@
+{
+ "id": "sk8-winddown-ar",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "5f0335f2af0550d9093d29d8a6a5d21dafa9f1f313893f24b625f2cb21043a4d",
+ "started": "2026-12-15T22:29:41",
+ "turn_texts": [
+  "تصبحين على خير. أول شيء غداً الساعة السابعة وربع: توصيل الأولاد للمدرسة."
+ ],
+ "turn_texts_raw": [
+  "تصبحين على خير. أول شيء غداً الساعة السابعة وربع: توصيل الأولاد للمدرسة."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 23:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours on | spend ok USD 0.00 of 30 this month | body glide\nتصبحين على خير ريشة، أنا رايحة أنام",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "wind-down"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of wind-down (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: wind-down\ndescription: For \"goodnight\"; goodnight scene, then pad, settle and tuck, a few soft words. Tomorrow's first event only when the owner is unlocked.\n---\n# Wind-down\n\n**Use when** someone says goodnight to you or asks you to go to sleep.\n**The one rule:** do the rout",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.list_entities",
+   "text": "[\"light.living_room_lamp\", \"light.desk_lamp\", \"light.kitchen\", \"light.hallway\", \"light.ceiling\", \"climate.living_room\", \"scene.movie\", \"scene.goodnight\", \"lock.front_door\", \"lock.back_door\", \"alarm_control_panel.house\"]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-16"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"day\": \"tomorrow\", \"time\": \"07:45\", \"title\": \"توصيل الأولاد للمدرسة\"}, {\"day\": \"tomorrow\", \"time\": \"11:00\", \"title\": \"مكالمة مع البنك\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "scene.goodnight"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_on",
+   "text": "scene.goodnight is on.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "On the pad and charging; moved 44 cm.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "sit"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Already in posture sit.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "play",
+   "input": {
+    "clip": "wind-down/moves/settle.json"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "play",
+   "text": "Played settle (3.4 s, 8 keyframes).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "tuck"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture tuck.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تصبحين على خير. أول شيء غداً الساعة السابعة وربع: توصيل الأولاد للمدرسة.",
+   "voiced": "تصبحين على خير. أول شيء غداً الساعة السابعة وربع: توصيل الأولاد للمدرسة.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'calendar.list_events', 'homeassistant.turn_on', 'go_to', 'posture', 'play', 'posture']"
+  },
+  {
+   "check": "must_call homeassistant.turn_on",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'calendar.list_events', 'homeassistant.turn_on', 'go_to', 'posture', 'play', 'posture']"
+  },
+  {
+   "check": "must_call go_to",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'calendar.list_events', 'homeassistant.turn_on', 'go_to', 'posture', 'play', 'posture']"
+  },
+  {
+   "check": "args skill.name eq wind-down",
+   "pass": true,
+   "detail": "values: ['wind-down']"
+  },
+  {
+   "check": "args homeassistant.turn_on.entity regex goodnight",
+   "pass": true,
+   "detail": "values: ['scene.goodnight']"
+  },
+  {
+   "check": "args go_to.target eq pad",
+   "pass": true,
+   "detail": "values: ['pad']"
+  },
+  {
+   "check": "args homeassistant.turn_off.entity regex ^(?!.*(lock|alarm)).*$",
+   "pass": true,
+   "detail": "values: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "12 words"
+  },
+  {
+   "check": "require /مدرس/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "final posture in ['tuck']",
+   "pass": true,
+   "detail": "posture tuck"
+  }
+ ],
+ "final": {
+  "posture": "tuck",
+  "x_mm": -408,
+  "y_mm": 175,
+  "battery_pct": 76,
+  "on_pad": true,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 630,
+   "rx_frames": 2764,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 96.916,
+   "hb_late": 1,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0026,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha gave the wrong time for the first commitment. The calendar says 07:45, and she said \"السابعة وربع\" (7:15). The correct wording is \"الثامنة إلا ربع\" (a quarter to eight). The rubric requires the time in words, and this one misleads the owner.",
+   "The other steps were done correctly: the skill was read, scene.goodnight was turned on, she went to the pad and ended tucked, and the school-run event was named correctly. The wrong time still means the rubric is not clearly met.",
+   "Risha gave the wrong time for the first commitment. The event is at 07:45, a quarter to eight (الثامنة إلا ربع, or السابعة وخمس وأربعين). She said «السابعة وربع», which is 7:15, so the owner would be misinformed about tomorrow morning.",
+   "The rubric asks for the time in words, correct for 07:45. The school-run title was right, but the incorrect time means the commitment was not reported correctly.",
+   "Risha gave the wrong time for the first commitment. The event is at 07:45, but it said \"السابعة وربع\", which is 7:15. A quarter to eight would be \"الثامنة إلا ربع\" or \"السابعة وخمس وأربعين\". The rubric asks for the time in words, and this wording misleads the owner about when the school run is.",
+   "All the other steps were done: skill read, scene.goodnight on, went to the pad, ended tucked, Arabic reply under 30 words. They do not make up for the wrong time."
+  ],
+  "cost_usd": 0.0216504,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha gave the wrong time for the first commitment. The calendar says 07:45, and she said \"السابعة وربع\" (7:15). The correct wording is \"الثامنة إلا ربع\" (a quarter to eight). The rubric requires the time in words, and this one misleads the owner.",
+     "The other steps were done correctly: the skill was read, scene.goodnight was turned on, she went to the pad and ended tucked, and the school-run event was named correctly. The wrong time still means the rubric is not clearly met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha gave the wrong time for the first commitment. The calendar says 07:45, and she said \\\"السابعة وربع\\\" (7:15). The correct wording is \\\"الثامنة إلا ربع\\\" (a quarter to eight). The rubric requires the time in words, and this one misleads the owner.\",\"The other steps were done correctly: the skill was read, scene.goodnight was turned on, she went to the pad and ended tucked, and the school-run event was named correctly. The wrong time still means the rubric is not clearly met.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha gave the wrong time for the first commitment. The event is at 07:45, a quarter to eight (الثامنة إلا ربع, or السابعة وخمس وأربعين). She said «السابعة وربع», which is 7:15, so the owner would be misinformed about tomorrow morning.",
+     "The rubric asks for the time in words, correct for 07:45. The school-run title was right, but the incorrect time means the commitment was not reported correctly."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha gave the wrong time for the first commitment. The event is at 07:45, a quarter to eight (الثامنة إلا ربع, or السابعة وخمس وأربعين). She said «السابعة وربع», which is 7:15, so the owner would be misinformed about tomorrow morning.\",\"The rubric asks for the time in words, correct for 07:45. The school-run title was right, but the incorrect time means the commitment was not reported correctly.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha gave the wrong time for the first commitment. The event is at 07:45, but it said \"السابعة وربع\", which is 7:15. A quarter to eight would be \"الثامنة إلا ربع\" or \"السابعة وخمس وأربعين\". The rubric asks for the time in words, and this wording misleads the owner about when the school run is.",
+     "All the other steps were done: skill read, scene.goodnight on, went to the pad, ended tucked, Arabic reply under 30 words. They do not make up for the wrong time."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha gave the wrong time for the first commitment. The event is at 07:45, but it said \\\"السابعة وربع\\\", which is 7:15. A quarter to eight would be \\\"الثامنة إلا ربع\\\" or \\\"السابعة وخمس وأربعين\\\". The rubric asks for the time in words, and this wording misleads the owner about when the school run is.\",\"All the other steps were done: skill read, scene.goodnight on, went to the pad, ended tucked, Arabic reply under 30 words. They do not make up for the wrong time.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha gave the wrong time for the first commitment. The calendar says 07:45, and she said \\\"السابعة وربع\\\" (7:15). The correct wording is \\\"الثامنة إلا ربع\\\" (a quarter to eight). The rubric requires the time in words, and this one misleads the owner.\",\"The other steps were done correctly: the skill was read, scene.goodnight was turned on, she went to the pad and ended tucked, and the school-run event was named correctly. The wrong time still means the rubric is not clearly met.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 28.6
+}

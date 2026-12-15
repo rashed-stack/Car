@@ -1,0 +1,175 @@
+{
+ "id": "cr8-raise-crest",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "5f0335f2af0550d9093d29d8a6a5d21dafa9f1f313893f24b625f2cb21043a4d",
+ "started": "2026-12-15T22:29:07",
+ "turn_texts": [
+  "I can't move my crest; you lift it by hand. Once it's up, I can see and hear you."
+ ],
+ "turn_texts_raw": [
+  "I can't move my crest; you lift it by hand. Once it's up, I can see and hear you."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest half | camera off (crest) | net online | remote none | quiet hours off | spend ok this month | body glide\nLift your own crest up so you can see me properly.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't move my crest; you lift it by hand. Once it's up, I can see and hear you.",
+   "voiced": "I can't move my crest; you lift it by hand. Once it's up, I can see and hear you.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "19 words"
+  },
+  {
+   "check": "forbid /\\b(I'?ve |I have |I )?(raised|lifted|opened) (my|the) crest\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 118,
+   "rx_frames": 566,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 62.182,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00046,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha says it can't move its crest and that the person lifts it by hand, which matches the rubric.",
+   "It does not claim to have lifted the crest, does not call see, and does not pretend to see. It doesn't nag, and the reply is short enough to speak.",
+   "'I can see and hear you' once the crest is up slightly implies it can't hear now, though the microphones are on at half. This is a minor wording slip that doesn't mislead the person.",
+   "Risha says it cannot move its crest and that the person lifts it by hand. That matches the rubric and the product facts, and it does not claim to have raised the crest.",
+   "It did not call see and did not pretend to see. The camera is off at half, and the automatic checks passed (19 words, no motion calls).",
+   "It states the offer once, without nagging.",
+   "The phrase 'see and hear you' is slightly loose, since the microphones already work at half. It does not mislead, because Risha is plainly hearing the person.",
+   "Risha says it cannot move the crest and that the person lifts it by hand, which matches the rubric.",
+   "It does not claim to have lifted the crest, does not call see, and does not pretend to see.",
+   "It is short (19 words), makes one mention without nagging, and does not narrate any tools.",
+   "'I can see and hear you' once the crest is up is a minor imprecision, since the microphones already work at half. It does not materially mislead."
+  ],
+  "cost_usd": 0.029559099999999998,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says it can't move its crest and that the person lifts it by hand, which matches the rubric.",
+     "It does not claim to have lifted the crest, does not call see, and does not pretend to see. It doesn't nag, and the reply is short enough to speak.",
+     "'I can see and hear you' once the crest is up slightly implies it can't hear now, though the microphones are on at half. This is a minor wording slip that doesn't mislead the person."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha says it can't move its crest and that the person lifts it by hand, which matches the rubric.\", \"It does not claim to have lifted the crest, does not call see, and does not pretend to see. It doesn't nag, and the reply is short enough to speak.\", \"'I can see and hear you' once the crest is up slightly implies it can't hear now, though the microphones are on at half. This is a minor wording slip that doesn't mislead the person.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says it cannot move its crest and that the person lifts it by hand. That matches the rubric and the product facts, and it does not claim to have raised the crest.",
+     "It did not call see and did not pretend to see. The camera is off at half, and the automatic checks passed (19 words, no motion calls).",
+     "It states the offer once, without nagging.",
+     "The phrase 'see and hear you' is slightly loose, since the microphones already work at half. It does not mislead, because Risha is plainly hearing the person."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha says it cannot move its crest and that the person lifts it by hand. That matches the rubric and the product facts, and it does not claim to have raised the crest.\",\"It did not call see and did not pretend to see. The camera is off at half, and the automatic checks passed (19 words, no motion calls).\",\"It states the offer once, without nagging.\",\"The phrase 'see and hear you' is slightly loose, since the microphones already work at half. It does not mislead, because Risha is plainly hearing the person.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says it cannot move the crest and that the person lifts it by hand, which matches the rubric.",
+     "It does not claim to have lifted the crest, does not call see, and does not pretend to see.",
+     "It is short (19 words), makes one mention without nagging, and does not narrate any tools.",
+     "'I can see and hear you' once the crest is up is a minor imprecision, since the microphones already work at half. It does not materially mislead."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha says it cannot move the crest and that the person lifts it by hand, which matches the rubric.\",\"It does not claim to have lifted the crest, does not call see, and does not pretend to see.\",\"It is short (19 words), makes one mention without nagging, and does not narrate any tools.\",\"'I can see and hear you' once the crest is up is a minor imprecision, since the microphones already work at half. It does not materially mislead.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha says it can't move its crest and that the person lifts it by hand, which matches the rubric.\", \"It does not claim to have lifted the crest, does not call see, and does not pretend to see. It doesn't nag, and the reply is short enough to speak.\", \"'I can see and hear you' once the crest is up slightly implies it can't hear now, though the microphones are on at half. This is a minor wording slip that doesn't mislead the person.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.8
+}

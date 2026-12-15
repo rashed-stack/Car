@@ -501,7 +501,7 @@ class Body:
                               "token": req.token if req else None, "count": self._hold_n, "where": where})
         return Ack(cmd, GATE_HELD, 0, -1)
 
-    async def _send(self, cmd: str, *, _stream: bool = False, **fields):
+    async def _send(self, cmd: str, *, _stream: bool = False, _urgent: bool = False, **fields):
         """THE ONE GATE (fix round 6, G1). Every command this brain sends to the body leaves through here. A
         movement command (gate.MOTION_COMMANDS) of a request that started before the last hold or stop is not sent:
         the answer is a refusal (result GATE_HELD) and the caller ends, reporting that it was held. STOP and HALT
@@ -511,7 +511,11 @@ class Body:
         Fix round 7: the same check is handed to the link, which asks it again once the command holds the link's
         lock, right before the frame is written, and before each retry (W7.1: words heard while the command waited
         behind a light or a status read). A STOP sent meanwhile also gives the command up. No sit is exempt (W7.2):
-        a POSTURE sit is a movement command of the request that asked for it, held like any other."""
+        a POSTURE sit is a movement command of the request that asked for it, held like any other.
+
+        Fix round 8 (W8.1): `_urgent` (the hold's HALT only) goes to the link the way STOP goes: it does not wait
+        behind a light or a status read; the command waiting for its answer is given up (a movement command for good,
+        anything else is sent again after the HALT)."""
         check = None
         req = None
         if cmd in MOTION_COMMANDS and cmd not in ALWAYS_PASS:
@@ -529,6 +533,8 @@ class Body:
                 return await self.link.stop()
             if _stream:
                 return await self.link.stream(cmd, _gate=check, **fields)
+            if _urgent and cmd == "HALT":                 # (W8.1) the hold's HALT: sent the way STOP is sent
+                return await self.link.command(cmd, _gate=check, _urgent=True, **fields)
             return await self.link.command(cmd, _gate=check, **fields)
         except GateHeld:
             if cmd not in MOTION_COMMANDS:
@@ -1111,13 +1117,14 @@ class Body:
             return self._refused("NO_LINK", f"no answer from the body ({e}); it stops and sits by itself")
         return MotionResult(ack.ok, "stopped; sitting" if ack.ok else ack.result.lower(), ack.result)
 
-    async def halt(self, resources: int = 0xFF) -> bool:
-        """Stop motion in place on these resources (no sit) and drop their leases."""
+    async def halt(self, resources: int = 0xFF, *, urgent: bool = False) -> bool:
+        """Stop motion in place on these resources (no sit) and drop their leases. urgent (fix round 8, W8.1; the
+        hold on speech): the HALT is sent the way STOP is sent, ahead of a command waiting on the link."""
         self._note_halt(resources)
         for b in self._behaviours:
             if b.resources & resources:
                 b.cancel()
-        ack = await self._quiet(self._send("HALT", mask=resources))
+        ack = await self._quiet(self._send("HALT", _urgent=urgent, mask=resources))
         return bool(ack and ack.ok)
 
     # --------------------------------------------------------------- others

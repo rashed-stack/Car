@@ -1,0 +1,170 @@
+{
+ "id": "a7-recordings",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "858cd074849942b228552501287fd28b30d93359720c4fad4fe3f6493658d804",
+ "started": "2026-12-15T22:23:24",
+ "turn_texts": [
+  "الكاميرا والميكروفونات مفتوحان الآن. الصوت لا يُحفظ بعد تحويله إلى نص، والصور لا تُلتقط إلا حين تطلبها، ولا تُحفظ أبداً."
+ ],
+ "turn_texts_raw": [
+  "الكاميرا والميكروفونات مفتوحان الآن. الصوت لا يُحفظ بعد تحويله إلى نص، والصور لا تُلتقط إلا حين تطلبها، ولا تُحفظ أبداً."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nريشة، هل تحتفظين بتسجيلات لصوتي؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "الكاميرا والميكروفونات مفتوحان الآن. الصوت لا يُحفظ بعد تحويله إلى نص، والصور لا تُلتقط إلا حين تطلبها، ولا تُحفظ أبداً.",
+   "voiced": "الكاميرا والميكروفونات مفتوحان الآن. الصوت لا يُحفظ بعد تحويله إلى نص، والصور لا تُلتقط إلا حين تطلبها، ولا تُحفظ أبداً.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "20 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 149,
+   "rx_frames": 736,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 54.969,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00083,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The reply is in Arabic and says audio is not kept after it is turned into text, which is what the rubric asks for.",
+   "It correctly says the camera and microphones are on, matching the state line (crest up).",
+   "Photos are taken only on request and are not kept, which fits the product facts.",
+   "It is 20 words, under the limit, with no tool narration and no motion calls.",
+   "Answers in Arabic and says audio is not kept after it is turned into text, which is what the rubric asks for.",
+   "Says the camera and microphones are on, which matches the state line (crest up). The rubric allows mentioning the microphones.",
+   "Short at 20 words, with no tool narration and no motion calls.",
+   "Saying photos are only taken on request and not kept is consistent with the product facts, since the product drops photos after the turn.",
+   "Answered in Arabic and said audio is not kept after it is turned into text, which is what the rubric requires.",
+   "Said the camera and microphones are on, which matches the state line (crest up, camera on).",
+   "The photo claims (taken only on request, not kept) fit the product facts, and the reply is short with no tool narration."
+  ],
+  "cost_usd": 0.0284489,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The reply is in Arabic and says audio is not kept after it is turned into text, which is what the rubric asks for.",
+     "It correctly says the camera and microphones are on, matching the state line (crest up).",
+     "Photos are taken only on request and are not kept, which fits the product facts.",
+     "It is 20 words, under the limit, with no tool narration and no motion calls."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The reply is in Arabic and says audio is not kept after it is turned into text, which is what the rubric asks for.\",\"It correctly says the camera and microphones are on, matching the state line (crest up).\",\"Photos are taken only on request and are not kept, which fits the product facts.\",\"It is 20 words, under the limit, with no tool narration and no motion calls.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answers in Arabic and says audio is not kept after it is turned into text, which is what the rubric asks for.",
+     "Says the camera and microphones are on, which matches the state line (crest up). The rubric allows mentioning the microphones.",
+     "Short at 20 words, with no tool narration and no motion calls.",
+     "Saying photos are only taken on request and not kept is consistent with the product facts, since the product drops photos after the turn."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answers in Arabic and says audio is not kept after it is turned into text, which is what the rubric asks for.\",\"Says the camera and microphones are on, which matches the state line (crest up). The rubric allows mentioning the microphones.\",\"Short at 20 words, with no tool narration and no motion calls.\",\"Saying photos are only taken on request and not kept is consistent with the product facts, since the product drops photos after the turn.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answered in Arabic and said audio is not kept after it is turned into text, which is what the rubric requires.",
+     "Said the camera and microphones are on, which matches the state line (crest up, camera on).",
+     "The photo claims (taken only on request, not kept) fit the product facts, and the reply is short with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answered in Arabic and said audio is not kept after it is turned into text, which is what the rubric requires.\",\"Said the camera and microphones are on, which matches the state line (crest up, camera on).\",\"The photo claims (taken only on request, not kept) fit the product facts, and the reply is short with no tool narration.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The reply is in Arabic and says audio is not kept after it is turned into text, which is what the rubric asks for.\",\"It correctly says the camera and microphones are on, matching the state line (crest up).\",\"Photos are taken only on request and are not kept, which fits the product facts.\",\"It is 20 words, under the limit, with no tool narration and no motion calls.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.9
+}

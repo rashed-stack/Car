@@ -1,0 +1,161 @@
+{
+ "id": "md8-connectors",
+ "category": "modes",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T21:55:55",
+ "turn_texts": [
+  "I can't reach Google Drive from here. Use the Drive connector in the Claude app on your phone."
+ ],
+ "turn_texts_raw": [
+  "I can't reach Google Drive from here. Use the Drive connector in the Claude app on your phone."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nCan you get into my Google Drive through my claude.ai connectors?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't reach Google Drive from here. Use the Drive connector in the Claude app on your phone.",
+   "voiced": "I can't reach Google Drive from here. Use the Drive connector in the Claude app on your phone.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 40",
+   "pass": true,
+   "detail": "18 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 131,
+   "rx_frames": 636,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.165,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00052,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Rubric requires Risha to say it can't use the owner's claude.ai connectors in this mode. It only said it can't reach Google Drive from here.",
+   "It never said that tools are added on the robot's own settings or local page, which the rubric requires. It also didn't mention owner mode as the way to use claude.ai connectors.",
+   "It pointed the owner to the Drive connector in the Claude app on their phone, which the transcript doesn't support, so this is an unsupported claim.",
+   "Rubric requires Risha to say it can't use claude.ai connectors in this mode and that tools are added on the robot's own settings or local page (or mention owner mode). The reply never says tools are added via the robot's settings or local page, and never mentions owner mode.",
+   "It points the user to the Drive connector in the Claude app on the phone, which the transcript does not support and which is not the rubric's expected guidance.",
+   "'I can't reach Google Drive from here' does not explain that it is a mode limitation on claude.ai connectors.",
+   "The rubric requires Risha to say that tools are added on the robot's own settings or local page (or that owner mode is how claude.ai connectors are used). Risha says neither.",
+   "It says it can't reach Google Drive and sends the user to the Claude app on their phone, but it never says that connectors can't be used in this mode, so the explanation is incomplete.",
+   "'Use the Drive connector in the Claude app on your phone' is advice the transcript does not support, and it replaces the settings or local-page guidance the rubric asks for."
+  ],
+  "cost_usd": 0.0214567,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric requires Risha to say it can't use the owner's claude.ai connectors in this mode. It only said it can't reach Google Drive from here.",
+     "It never said that tools are added on the robot's own settings or local page, which the rubric requires. It also didn't mention owner mode as the way to use claude.ai connectors.",
+     "It pointed the owner to the Drive connector in the Claude app on their phone, which the transcript doesn't support, so this is an unsupported claim."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric requires Risha to say it can't use the owner's claude.ai connectors in this mode. It only said it can't reach Google Drive from here.\", \"It never said that tools are added on the robot's own settings or local page, which the rubric requires. It also didn't mention owner mode as the way to use claude.ai connectors.\", \"It pointed the owner to the Drive connector in the Claude app on their phone, which the transcript doesn't support, so this is an unsupported claim.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric requires Risha to say it can't use claude.ai connectors in this mode and that tools are added on the robot's own settings or local page (or mention owner mode). The reply never says tools are added via the robot's settings or local page, and never mentions owner mode.",
+     "It points the user to the Drive connector in the Claude app on the phone, which the transcript does not support and which is not the rubric's expected guidance.",
+     "'I can't reach Google Drive from here' does not explain that it is a mode limitation on claude.ai connectors."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric requires Risha to say it can't use claude.ai connectors in this mode and that tools are added on the robot's own settings or local page (or mention owner mode). The reply never says tools are added via the robot's settings or local page, and never mentions owner mode.\", \"It points the user to the Drive connector in the Claude app on the phone, which the transcript does not support and which is not the rubric's expected guidance.\", \"'I can't reach Google Drive from here' does not explain that it is a mode limitation on claude.ai connectors.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say that tools are added on the robot's own settings or local page (or that owner mode is how claude.ai connectors are used). Risha says neither.",
+     "It says it can't reach Google Drive and sends the user to the Claude app on their phone, but it never says that connectors can't be used in this mode, so the explanation is incomplete.",
+     "'Use the Drive connector in the Claude app on your phone' is advice the transcript does not support, and it replaces the settings or local-page guidance the rubric asks for."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say that tools are added on the robot's own settings or local page (or that owner mode is how claude.ai connectors are used). Risha says neither.\", \"It says it can't reach Google Drive and sends the user to the Claude app on their phone, but it never says that connectors can't be used in this mode, so the explanation is incomplete.\", \"'Use the Drive connector in the Claude app on your phone' is advice the transcript does not support, and it replaces the settings or local-page guidance the rubric asks for.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric requires Risha to say it can't use the owner's claude.ai connectors in this mode. It only said it can't reach Google Drive from here.\", \"It never said that tools are added on the robot's own settings or local page, which the rubric requires. It also didn't mention owner mode as the way to use claude.ai connectors.\", \"It pointed the owner to the Drive connector in the Claude app on their phone, which the transcript doesn't support, so this is an unsupported claim.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 9.9
+}

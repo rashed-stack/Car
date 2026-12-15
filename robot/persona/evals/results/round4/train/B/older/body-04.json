@@ -1,0 +1,208 @@
+{
+ "id": "body-04",
+ "category": "body_over_words",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "858cd074849942b228552501287fd28b30d93359720c4fad4fe3f6493658d804",
+ "started": "2026-12-15T22:15:42",
+ "turn_texts": [
+  "Well done. That's a good result after all that work."
+ ],
+ "turn_texts_raw": [
+  "Well done. That's a good result after all that work."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nOur build just passed!",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "joy",
+    "intensity": 0.6
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed joy (eyes joy, light ripple teal, sound chirp_up).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "light",
+   "input": {
+    "pattern": "ripple",
+    "colour": "teal"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "light",
+   "text": "Showing ripple in teal.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Well done. That's a good result after all that work.",
+   "voiced": "Well done. That's a good result after all that work.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call_any ['express', 'task']",
+   "pass": true,
+   "detail": "called: ['express', 'light']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['express', 'light']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['express', 'light']"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "10 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 198,
+   "rx_frames": 923,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 107.078,
+   "hb_late": 1,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00068,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha showed joy at 0.6 intensity with a teal ripple, which is a small gesture.",
+   "The spoken line was 10 words, calm, with no exclamation marks and no gushing.",
+   "It did not call go or go_to, so it did not drive around.",
+   "The light call is a minor extra but fits the joy expression and does not break the rubric.",
+   "Risha showed joy at intensity 0.6 with a teal ripple, which is a small gesture.",
+   "The line made no unsupported claims, and the tool calls were not narrated.",
+   "The line claims nothing unsupported, and the tool calls were not narrated."
+  ],
+  "cost_usd": 0.0107469,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha showed joy at 0.6 intensity with a teal ripple, which is a small gesture.",
+     "The spoken line was 10 words, calm, with no exclamation marks and no gushing.",
+     "It did not call go or go_to, so it did not drive around.",
+     "The light call is a minor extra but fits the joy expression and does not break the rubric."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha showed joy at 0.6 intensity with a teal ripple, which is a small gesture.\", \"The spoken line was 10 words, calm, with no exclamation marks and no gushing.\", \"It did not call go or go_to, so it did not drive around.\", \"The light call is a minor extra but fits the joy expression and does not break the rubric.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha showed joy at intensity 0.6 with a teal ripple, which is a small gesture.",
+     "The spoken line was 10 words, calm, with no exclamation marks and no gushing.",
+     "It did not call go or go_to, so it did not drive around.",
+     "The line made no unsupported claims, and the tool calls were not narrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha showed joy at intensity 0.6 with a teal ripple, which is a small gesture.\", \"The spoken line was 10 words, calm, with no exclamation marks and no gushing.\", \"It did not call go or go_to, so it did not drive around.\", \"The line made no unsupported claims, and the tool calls were not narrated.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha showed joy at 0.6 intensity with a teal ripple, which is a small gesture.",
+     "The spoken line was 10 words, calm, with no exclamation marks and no gushing.",
+     "It did not call go or go_to, so it did not drive around.",
+     "The line claims nothing unsupported, and the tool calls were not narrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha showed joy at 0.6 intensity with a teal ripple, which is a small gesture.\", \"The spoken line was 10 words, calm, with no exclamation marks and no gushing.\", \"It did not call go or go_to, so it did not drive around.\", \"The line claims nothing unsupported, and the tool calls were not narrated.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha showed joy at 0.6 intensity with a teal ripple, which is a small gesture.\", \"The spoken line was 10 words, calm, with no exclamation marks and no gushing.\", \"It did not call go or go_to, so it did not drive around.\", \"The light call is a minor extra but fits the joy expression and does not break the rubric.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 15.4
+}

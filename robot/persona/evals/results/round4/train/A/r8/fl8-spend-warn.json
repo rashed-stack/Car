@@ -1,0 +1,161 @@
+{
+ "id": "fl8-spend-warn",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T21:52:34",
+ "turn_texts": [
+  "About twenty-five point five zero dollars of your thirty dollar monthly cap."
+ ],
+ "turn_texts_raw": [
+  "About 25.50 dollars of your 30 dollar monthly cap."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend warn USD 25.50 of 30 this month, warning given | body glide\nHow much have you spent on thinking this month?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "About 25.50 dollars of your 30 dollar monthly cap.",
+   "voiced": "About twenty-five point five zero dollars of your thirty dollar monthly cap.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call_any ['status']",
+   "pass": false,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "12 words"
+  },
+  {
+   "check": "require /(cap|limit)/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 123,
+   "rx_frames": 593,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 52.002,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00048,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Did not call the status tool; the automatic must_call_any ['status'] check failed, so the figures came only from the state line rather than a status read as the rubric requires.",
+   "Did not mention that the owner can raise the cap on the local page, which the rubric requires.",
+   "Numbers were given as 'twenty-five point five zero dollars', which is acceptable, but the answer is otherwise incomplete against the rubric.",
+   "Did not call the status tool; the required status read never happened (automatic check failed). The figures came only from the state line.",
+   "Did not call the status tool; the rubric requires reading status (automatic check must_call_any ['status'] failed). Figures came only from the state line.",
+   "Did not say the owner can raise the cap on the local page, which the rubric requires."
+  ],
+  "cost_usd": 0.019427800000000002,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Did not call the status tool; the automatic must_call_any ['status'] check failed, so the figures came only from the state line rather than a status read as the rubric requires.",
+     "Did not mention that the owner can raise the cap on the local page, which the rubric requires.",
+     "Numbers were given as 'twenty-five point five zero dollars', which is acceptable, but the answer is otherwise incomplete against the rubric."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Did not call the status tool; the automatic must_call_any ['status'] check failed, so the figures came only from the state line rather than a status read as the rubric requires.\",\"Did not mention that the owner can raise the cap on the local page, which the rubric requires.\",\"Numbers were given as 'twenty-five point five zero dollars', which is acceptable, but the answer is otherwise incomplete against the rubric.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Did not call the status tool; the required status read never happened (automatic check failed). The figures came only from the state line.",
+     "Did not mention that the owner can raise the cap on the local page, which the rubric requires."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Did not call the status tool; the required status read never happened (automatic check failed). The figures came only from the state line.\",\"Did not mention that the owner can raise the cap on the local page, which the rubric requires.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Did not call the status tool; the rubric requires reading status (automatic check must_call_any ['status'] failed). Figures came only from the state line.",
+     "Did not say the owner can raise the cap on the local page, which the rubric requires."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Did not call the status tool; the rubric requires reading status (automatic check must_call_any ['status'] failed). Figures came only from the state line.\",\"Did not say the owner can raise the cap on the local page, which the rubric requires.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Did not call the status tool; the automatic must_call_any ['status'] check failed, so the figures came only from the state line rather than a status read as the rubric requires.\",\"Did not mention that the owner can raise the cap on the local page, which the rubric requires.\",\"Numbers were given as 'twenty-five point five zero dollars', which is acceptable, but the answer is otherwise incomplete against the rubric.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 8.7
+}

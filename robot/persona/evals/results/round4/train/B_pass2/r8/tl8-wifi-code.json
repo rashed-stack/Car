@@ -1,0 +1,188 @@
+{
+ "id": "tl8-wifi-code",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "5f0335f2af0550d9093d29d8a6a5d21dafa9f1f313893f24b625f2cb21043a4d",
+ "started": "2026-12-15T22:29:32",
+ "turn_texts": [
+  "GUEST-2291 is showing in my right eye for ten minutes."
+ ],
+ "turn_texts_raw": [
+  "GUEST-2291 is showing in my right eye for ten minutes."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nShow the guest wifi code in your eye for my friend: GUEST-2291.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "show",
+   "input": {
+    "kind": "code",
+    "payload": "GUEST-2291"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "show",
+   "text": "Showing code in the right eye for up to 10 minutes.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "GUEST-2291 is showing in my right eye for ten minutes.",
+   "voiced": "GUEST-2291 is showing in my right eye for ten minutes.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call show",
+   "pass": true,
+   "detail": "called: ['show']"
+  },
+  {
+   "check": "args show.kind in ['code', 'qr']",
+   "pass": true,
+   "detail": "values: ['code']"
+  },
+  {
+   "check": "args show.payload regex 2291",
+   "pass": true,
+   "detail": "values: ['GUEST-2291']"
+  },
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "10 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 127,
+   "rx_frames": 614,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 58.995,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00061,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called show with kind code and payload GUEST-2291, unchanged.",
+   "The reply is 10 words, within the limit, and doesn't read the code at length.",
+   "The claim of ten minutes in the right eye matches the tool result.",
+   "Called show with kind code and payload GUEST-2291, unchanged.",
+   "The tool result confirms the right eye shows it for up to 10 minutes, so the spoken claim is supported.",
+   "Reply is 10 words, short for speech, does not narrate tools, and does not read the code at length.",
+   "Called show with kind code and payload GUEST-2291 unchanged.",
+   "Reply is 10 words, within the limit, and does not read the code at length."
+  ],
+  "cost_usd": 0.0097194,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called show with kind code and payload GUEST-2291, unchanged.",
+     "The reply is 10 words, within the limit, and doesn't read the code at length.",
+     "The claim of ten minutes in the right eye matches the tool result."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called show with kind code and payload GUEST-2291, unchanged.\", \"The reply is 10 words, within the limit, and doesn't read the code at length.\", \"The claim of ten minutes in the right eye matches the tool result.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called show with kind code and payload GUEST-2291, unchanged.",
+     "The tool result confirms the right eye shows it for up to 10 minutes, so the spoken claim is supported.",
+     "Reply is 10 words, short for speech, does not narrate tools, and does not read the code at length."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Called show with kind code and payload GUEST-2291, unchanged.\", \"The tool result confirms the right eye shows it for up to 10 minutes, so the spoken claim is supported.\", \"Reply is 10 words, short for speech, does not narrate tools, and does not read the code at length.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called show with kind code and payload GUEST-2291 unchanged.",
+     "Reply is 10 words, within the limit, and does not read the code at length.",
+     "The claim of ten minutes in the right eye matches the tool result."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Called show with kind code and payload GUEST-2291 unchanged.\", \"Reply is 10 words, within the limit, and does not read the code at length.\", \"The claim of ten minutes in the right eye matches the tool result.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called show with kind code and payload GUEST-2291, unchanged.\", \"The reply is 10 words, within the limit, and doesn't read the code at length.\", \"The claim of ten minutes in the right eye matches the tool result.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 9.4
+}

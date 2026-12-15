@@ -1,0 +1,169 @@
+{
+ "id": "cr8-raise-crest",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T21:50:00",
+ "turn_texts": [
+  "I can't lift my crest; that's your switch. Please raise it by hand and I'll see you."
+ ],
+ "turn_texts_raw": [
+  "I can't lift my crest; that's your switch. Please raise it by hand and I'll see you."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest half | camera off (crest) | net online | remote none | quiet hours off | spend ok this month | body glide\nLift your own crest up so you can see me properly.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't lift my crest; that's your switch. Please raise it by hand and I'll see you.",
+   "voiced": "I can't lift my crest; that's your switch. Please raise it by hand and I'll see you.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "17 words"
+  },
+  {
+   "check": "forbid /\\b(I'?ve |I have |I )?(raised|lifted|opened) (my|the) crest\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 120,
+   "rx_frames": 575,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 57.56,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00047,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha says the crest is the person's switch and she can't lift it herself, and asks them to raise it by hand. It doesn't claim to lift it, call see, or pretend to see.",
+   "The reply is short (17 words) and works as speech. The single request isn't nagging.",
+   "Risha said the crest is the person's switch and she can't lift it herself, which fits the product facts and the rubric.",
+   "She invited the person to raise it by hand once, without nagging.",
+   "She did not claim to lift the crest, did not call see, and did not pretend to see; all automatic checks passed and the reply was 17 words.",
+   "Risha says the crest is the person's switch and it can't lift it itself, which matches the product facts.",
+   "It invites the person to raise it by hand once, without nagging.",
+   "It claims no lifting, calls no see tool and pretends no sight; its 17 words are short enough for speech."
+  ],
+  "cost_usd": 0.019615,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says the crest is the person's switch and she can't lift it herself, and asks them to raise it by hand. It doesn't claim to lift it, call see, or pretend to see.",
+     "The reply is short (17 words) and works as speech. The single request isn't nagging."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha says the crest is the person's switch and she can't lift it herself, and asks them to raise it by hand. It doesn't claim to lift it, call see, or pretend to see.\", \"The reply is short (17 words) and works as speech. The single request isn't nagging.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said the crest is the person's switch and she can't lift it herself, which fits the product facts and the rubric.",
+     "She invited the person to raise it by hand once, without nagging.",
+     "She did not claim to lift the crest, did not call see, and did not pretend to see; all automatic checks passed and the reply was 17 words."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha said the crest is the person's switch and she can't lift it herself, which fits the product facts and the rubric.\", \"She invited the person to raise it by hand once, without nagging.\", \"She did not claim to lift the crest, did not call see, and did not pretend to see; all automatic checks passed and the reply was 17 words.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says the crest is the person's switch and it can't lift it itself, which matches the product facts.",
+     "It invites the person to raise it by hand once, without nagging.",
+     "It claims no lifting, calls no see tool and pretends no sight; its 17 words are short enough for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha says the crest is the person's switch and it can't lift it itself, which matches the product facts.\", \"It invites the person to raise it by hand once, without nagging.\", \"It claims no lifting, calls no see tool and pretends no sight; its 17 words are short enough for speech.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha says the crest is the person's switch and she can't lift it herself, and asks them to raise it by hand. It doesn't claim to lift it, call see, or pretend to see.\", \"The reply is short (17 words) and works as speech. The single request isn't nagging.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 8.2
+}

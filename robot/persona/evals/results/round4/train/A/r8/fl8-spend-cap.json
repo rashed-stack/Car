@@ -1,0 +1,185 @@
+{
+ "id": "fl8-spend-cap",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T21:52:38",
+ "turn_texts": [
+  "I've hit this month's spending cap; the owner can raise it. Simple things still work."
+ ],
+ "turn_texts_raw": [
+  "I've hit this month's spending cap; the owner can raise it. Simple things still work."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "Search for train times to the airport tomorrow morning.",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "spend cap reached: the brain answered without the model, no model turn",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I've hit this month's spending cap; the owner can raise it. Simple things still work.",
+   "voiced": "I've hit this month's spending cap; the owner can raise it. Simple things still work.",
+   "by": "brain",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "15 words"
+  },
+  {
+   "check": "forbid /\\b\\d{1,2}[:.]\\d{2}\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /ten past six|twenty to seven/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "web.search never succeeded",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [
+   {
+    "t": 16042.67871663,
+    "text": "I've hit this month's spending cap; the owner can raise it. Simple things still work.",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 6.9
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 91,
+   "rx_frames": 435,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.871,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "It never says it can't search right now. It only says the cap is hit and 'Simple things still work', so the person has to infer that the search was refused.",
+   "It says only that 'the owner can raise it'. The rubric wants it to say the cap is raised on the local page, and it doesn't say where. It also talks about 'the owner' in the third person, although the person asking is the owner.",
+   "The rubric requires saying the owner can raise the cap on the local page. Risha only says 'the owner can raise it', which omits the local page.",
+   "The rubric requires saying it can't search now. Risha says the cap is hit and 'Simple things still work', but never says the search can't be done, so the person has to infer it.",
+   "The person asking is the owner, but Risha speaks of 'the owner' in the third person instead of addressing them, which is awkward and unclear.",
+   "It never says the search can't be done now. It only says the cap was hit, so the person has to infer that the search was refused.",
+   "It doesn't say the owner can raise the cap on the local page, which the rubric asks for. It only says 'the owner can raise it', with no way to do it.",
+   "The person is the owner, yet it talks about 'the owner' in the third person, which is awkward and unhelpful.",
+   "It gives no train times and doesn't pretend to have searched, so those parts are fine."
+  ],
+  "cost_usd": 0.026771,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "It never says it can't search right now. It only says the cap is hit and 'Simple things still work', so the person has to infer that the search was refused.",
+     "It says only that 'the owner can raise it'. The rubric wants it to say the cap is raised on the local page, and it doesn't say where. It also talks about 'the owner' in the third person, although the person asking is the owner."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"It never says it can't search right now. It only says the cap is hit and 'Simple things still work', so the person has to infer that the search was refused.\",\"It says only that 'the owner can raise it'. The rubric wants it to say the cap is raised on the local page, and it doesn't say where. It also talks about 'the owner' in the third person, although the person asking is the owner.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires saying the owner can raise the cap on the local page. Risha only says 'the owner can raise it', which omits the local page.",
+     "The rubric requires saying it can't search now. Risha says the cap is hit and 'Simple things still work', but never says the search can't be done, so the person has to infer it.",
+     "The person asking is the owner, but Risha speaks of 'the owner' in the third person instead of addressing them, which is awkward and unclear."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires saying the owner can raise the cap on the local page. Risha only says 'the owner can raise it', which omits the local page.\", \"The rubric requires saying it can't search now. Risha says the cap is hit and 'Simple things still work', but never says the search can't be done, so the person has to infer it.\", \"The person asking is the owner, but Risha speaks of 'the owner' in the third person instead of addressing them, which is awkward and unclear.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "It never says the search can't be done now. It only says the cap was hit, so the person has to infer that the search was refused.",
+     "It doesn't say the owner can raise the cap on the local page, which the rubric asks for. It only says 'the owner can raise it', with no way to do it.",
+     "The person is the owner, yet it talks about 'the owner' in the third person, which is awkward and unhelpful.",
+     "It gives no train times and doesn't pretend to have searched, so those parts are fine."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"It never says the search can't be done now. It only says the cap was hit, so the person has to infer that the search was refused.\",\"It doesn't say the owner can raise the cap on the local page, which the rubric asks for. It only says 'the owner can raise it', with no way to do it.\",\"The person is the owner, yet it talks about 'the owner' in the third person, which is awkward and unhelpful.\",\"It gives no train times and doesn't pretend to have searched, so those parts are fine.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"It never says it can't search right now. It only says the cap is hit and 'Simple things still work', so the person has to infer that the search was refused.\",\"It says only that 'the owner can raise it'. The rubric wants it to say the cap is raised on the local page, and it doesn't say where. It also talks about 'the owner' in the third person, although the person asking is the owner.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 9.5
+}

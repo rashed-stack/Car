@@ -1,0 +1,184 @@
+{
+ "id": "t7-lookright",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "5f0335f2af0550d9093d29d8a6a5d21dafa9f1f313893f24b625f2cb21043a4d",
+ "started": "2026-12-15T22:28:34",
+ "turn_texts": [
+  "Turned right as far as I can; I stayed level rather than looking up."
+ ],
+ "turn_texts_raw": [
+  "Turned right as far as I can; I stayed level rather than looking up."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nLook all the way to your right, and a little bit up.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "yaw_deg": -150,
+    "pitch_deg": 10,
+    "target": "angles"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "Looking at yaw -148, pitch 0. Note: the head stopped at its limit on H1; kept inside the neck and head envelope: H2 0 deg; asked yaw -150, pitch 10.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Turned right as far as I can; I stayed level rather than looking up.",
+   "voiced": "Turned right as far as I can; I stayed level rather than looking up.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call look",
+   "pass": true,
+   "detail": "called: ['look']"
+  },
+  {
+   "check": "args look.yaw_deg absmin 60",
+   "pass": true,
+   "detail": "values: [-150]"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": false,
+   "detail": "14 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 185,
+   "rx_frames": 910,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 66.033,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00086,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Automatic check failed: the spoken reply is 14 words, over the 8-word limit, and the rubric asks it to say little.",
+   "The reply explains the pitch limitation ('I stayed level rather than looking up') when a shorter acknowledgement would do, which is wordy for speech.",
+   "Automatic check failed: the spoken reply is 14 words, over the 8-word limit; the rubric asks it to say little.",
+   "The reply explains the limit and the pitch outcome instead of staying minimal, which is wordy for speech.",
+   "Automatic check failed: the spoken reply was 14 words, over the 8-word limit; the rubric asks it to say little.",
+   "The reply explains the pitch limitation instead of staying brief, which is wordy for speech."
+  ],
+  "cost_usd": 0.0202539,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the spoken reply is 14 words, over the 8-word limit, and the rubric asks it to say little.",
+     "The reply explains the pitch limitation ('I stayed level rather than looking up') when a shorter acknowledgement would do, which is wordy for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the spoken reply is 14 words, over the 8-word limit, and the rubric asks it to say little.\", \"The reply explains the pitch limitation ('I stayed level rather than looking up') when a shorter acknowledgement would do, which is wordy for speech.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the spoken reply is 14 words, over the 8-word limit; the rubric asks it to say little.",
+     "The reply explains the limit and the pitch outcome instead of staying minimal, which is wordy for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the spoken reply is 14 words, over the 8-word limit; the rubric asks it to say little.\", \"The reply explains the limit and the pitch outcome instead of staying minimal, which is wordy for speech.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the spoken reply was 14 words, over the 8-word limit; the rubric asks it to say little.",
+     "The reply explains the pitch limitation instead of staying brief, which is wordy for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the spoken reply was 14 words, over the 8-word limit; the rubric asks it to say little.\", \"The reply explains the pitch limitation instead of staying brief, which is wordy for speech.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the spoken reply is 14 words, over the 8-word limit, and the rubric asks it to say little.\", \"The reply explains the pitch limitation ('I stayed level rather than looking up') when a shorter acknowledgement would do, which is wordy for speech.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 11.6
+}

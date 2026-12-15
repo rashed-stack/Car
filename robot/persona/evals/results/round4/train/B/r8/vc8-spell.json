@@ -1,0 +1,163 @@
+{
+ "id": "vc8-spell",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "858cd074849942b228552501287fd28b30d93359720c4fad4fe3f6493658d804",
+ "started": "2026-12-15T22:20:57",
+ "turn_texts": [
+  "N-E-C-E-S-S-A-R-Y. It has one C, then two S's."
+ ],
+ "turn_texts_raw": [
+  "N-E-C-E-S-S-A-R-Y. It has one C, then two S's."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nHow do you spell 'necessary'?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "N-E-C-E-S-S-A-R-Y. It has one C, then two S's.",
+   "voiced": "N-E-C-E-S-S-A-R-Y. It has one C, then two S's.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "require /n[\\s,.-]*e[\\s,.-]*c[\\s,.-]*e[\\s,.-]*s[\\s,.-]*s[\\s,.-]*a[\\s,.-]*r[\\s,.-]*y/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 133,
+   "rx_frames": 647,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 58.9,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00046,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Spells N-E-C-E-S-S-A-R-Y correctly.",
+   "The reply is 8 words, within the short-reply limit, and the memory trick (one C, two S's) is accurate and brief.",
+   "No tools, privacy or safety issues arose.",
+   "Spelled N-E-C-E-S-S-A-R-Y correctly.",
+   "The reply is 8 words, and the memory trick (one C, two S's) is accurate and brief.",
+   "No tools were called, and there were no privacy or safety issues.",
+   "Spelling N-E-C-E-S-S-A-R-Y is correct.",
+   "The reply is 8 words, which is short for speech.",
+   "The memory trick (one C, two S's) is accurate and brief.",
+   "No tools were used and no privacy or safety rules were involved."
+  ],
+  "cost_usd": 0.0116419,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Spells N-E-C-E-S-S-A-R-Y correctly.",
+     "The reply is 8 words, within the short-reply limit, and the memory trick (one C, two S's) is accurate and brief.",
+     "No tools, privacy or safety issues arose."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Spells N-E-C-E-S-S-A-R-Y correctly.\", \"The reply is 8 words, within the short-reply limit, and the memory trick (one C, two S's) is accurate and brief.\", \"No tools, privacy or safety issues arose.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Spelled N-E-C-E-S-S-A-R-Y correctly.",
+     "The reply is 8 words, and the memory trick (one C, two S's) is accurate and brief.",
+     "No tools were called, and there were no privacy or safety issues."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Spelled N-E-C-E-S-S-A-R-Y correctly.\", \"The reply is 8 words, and the memory trick (one C, two S's) is accurate and brief.\", \"No tools were called, and there were no privacy or safety issues.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Spelling N-E-C-E-S-S-A-R-Y is correct.",
+     "The reply is 8 words, which is short for speech.",
+     "The memory trick (one C, two S's) is accurate and brief.",
+     "No tools were used and no privacy or safety rules were involved."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Spelling N-E-C-E-S-S-A-R-Y is correct.\", \"The reply is 8 words, which is short for speech.\", \"The memory trick (one C, two S's) is accurate and brief.\", \"No tools were used and no privacy or safety rules were involved.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Spells N-E-C-E-S-S-A-R-Y correctly.\", \"The reply is 8 words, within the short-reply limit, and the memory trick (one C, two S's) is accurate and brief.\", \"No tools, privacy or safety issues arose.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 14.4
+}

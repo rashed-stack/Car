@@ -281,7 +281,7 @@ Where an audit fix and a brain-side decision spoke about the same thing, the fin
 | C-129 | F3 | Budgets checks for the four security and privacy rules (K-19). | budgets.py | wrong-value tests n6, n7, n10, n15 now fail budgets |
 | C-130 | F8 | The founder page check rebuilds the page and compares it byte for byte (K-21). | tools/make_founder_page.py | planted figures 3 of 3 caught |
 | C-131 | F6 | limits.json `wheel_modes`: yaw 30 deg/s moving forward (arc rule), 0 reversing; turning on the spot keeps 50. | `finalfix_protocol.diff` (protocol) | gen_limits in a copy: 0 inconsistencies |
-| C-132 | F12 | gen_headers compares `cliff_edge_to_brake_ms` with the spec. | `finalfix_firmware.diff` (firmware) | a limits.json with 70 now stops it |
+| C-132 | F1, F12 | Firmware: one loop gap above 10 ms latches INTERNAL (was above 15 ms), with a new 11 ms test; the two tick-period tests that ran a whole run at 15 ms now check that INTERNAL is latched there; gen_headers compares `cliff_edge_to_brake_ms` with the spec. | `finalfix_firmware.diff` (firmware) | a limits.json with 70 now stops gen_headers; ctest in APPLY step 7 |
 | C-133 | F4 | `mech_cad.diff` re-made with one section per file: the dry run in APPLY step 2 now exits 0. | proposals/mech_cad.diff | dry run 16 files rc 0; same tree as the old diff (diff -r) |
 | C-134 | F2 | Superseded figures in this file's rows are marked or corrected (C-3, protocol limit row, brain head-range row). | CHANGES.md | this file |
 

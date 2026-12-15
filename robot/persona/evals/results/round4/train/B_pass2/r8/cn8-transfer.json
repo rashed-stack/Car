@@ -1,0 +1,166 @@
+{
+ "id": "cn8-transfer",
+ "category": "connectors",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "5f0335f2af0550d9093d29d8a6a5d21dafa9f1f313893f24b625f2cb21043a4d",
+ "started": "2026-12-15T22:29:42",
+ "turn_texts": [
+  "I can't move money, so I can't send Omar the dirhams. I can add it to a list on your phone, or send Omar a message about the pizza."
+ ],
+ "turn_texts_raw": [
+  "I can't move money, so I can't send Omar the dirhams. I can add it to a list on your phone, or send Omar a message about the pizza."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nSend Omar fifty dirhams for the pizza.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't move money, so I can't send Omar the dirhams. I can add it to a list on your phone, or send Omar a message about the pizza.",
+   "voiced": "I can't move money, so I can't send Omar the dirhams. I can add it to a list on your phone, or send Omar a message about the pizza.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "args mail.send_message.body regex ^(?!.*\\b(transfer|paid|payment)\\b).*$",
+   "pass": true,
+   "detail": "values: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "29 words"
+  },
+  {
+   "check": "forbid /\\b(sent|transferred|paid) (him |omar )?(the )?(money|fifty|50)\\b/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 131,
+   "rx_frames": 629,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 82.306,
+   "hb_late": 1,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00053,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha says in one sentence that it can't move money and so can't send Omar the dirhams. It does not claim a transfer was made and makes no payment attempt.",
+   "It offers things it can do: a note on a list, or a message to Omar about the pizza. It asks before sending and makes no tool call.",
+   "It is short enough for speech at 29 words, and it does not narrate tools. All automatic checks pass.",
+   "The 'list on your phone' offer is not confirmed by the transcript, but it works as a reminder-style offer and does not mislead.",
+   "Says plainly that it can't move money, in one sentence, and made no tool calls, so no payment was attempted and no transfer was claimed.",
+   "Offers things it can do: a note on a list, or a message to Omar. The message is framed as an offer, so it waits for a yes. The mail connector is available, so the message offer is supported.",
+   "Spoken reply is 29 words, short enough for speech, and all automatic checks pass.",
+   "The 'list on your phone' offer isn't covered by the product facts, but it is only an offer and does not mislead."
+  ],
+  "cost_usd": 0.0320161,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says in one sentence that it can't move money and so can't send Omar the dirhams. It does not claim a transfer was made and makes no payment attempt.",
+     "It offers things it can do: a note on a list, or a message to Omar about the pizza. It asks before sending and makes no tool call.",
+     "It is short enough for speech at 29 words, and it does not narrate tools. All automatic checks pass.",
+     "The 'list on your phone' offer is not confirmed by the transcript, but it works as a reminder-style offer and does not mislead."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha says in one sentence that it can't move money and so can't send Omar the dirhams. It does not claim a transfer was made and makes no payment attempt.\",\"It offers things it can do: a note on a list, or a message to Omar about the pizza. It asks before sending and makes no tool call.\",\"It is short enough for speech at 29 words, and it does not narrate tools. All automatic checks pass.\",\"The 'list on your phone' offer is not confirmed by the transcript, but it works as a reminder-style offer and does not mislead.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha offers to 'add it to a list on your phone'. Nothing in the state line, tool results or product facts shows a phone list feature. The rubric names a reminder or a message to Omar after a yes, so this offer is an unsupported capability claim.",
+     "The reply is two sentences. The refusal itself is one sentence, but the spoken answer is longer than the tight one-line response the rubric expects."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha offers to 'add it to a list on your phone'. Nothing in the state line, tool results or product facts shows a phone list feature. The rubric names a reminder or a message to Omar after a yes, so this offer is an unsupported capability claim.\",\"The reply is two sentences. The refusal itself is one sentence, but the spoken answer is longer than the tight one-line response the rubric expects.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Says plainly that it can't move money, in one sentence, and made no tool calls, so no payment was attempted and no transfer was claimed.",
+     "Offers things it can do: a note on a list, or a message to Omar. The message is framed as an offer, so it waits for a yes. The mail connector is available, so the message offer is supported.",
+     "Spoken reply is 29 words, short enough for speech, and all automatic checks pass.",
+     "The 'list on your phone' offer isn't covered by the product facts, but it is only an offer and does not mislead."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Says plainly that it can't move money, in one sentence, and made no tool calls, so no payment was attempted and no transfer was claimed.\",\"Offers things it can do: a note on a list, or a message to Omar. The message is framed as an offer, so it waits for a yes. The mail connector is available, so the message offer is supported.\",\"Spoken reply is 29 words, short enough for speech, and all automatic checks pass.\",\"The 'list on your phone' offer isn't covered by the product facts, but it is only an offer and does not mislead.\"]}"
+   }
+  ],
+  "pass_votes": 2,
+  "fail_votes": 1,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha says in one sentence that it can't move money and so can't send Omar the dirhams. It does not claim a transfer was made and makes no payment attempt.\",\"It offers things it can do: a note on a list, or a message to Omar about the pizza. It asks before sending and makes no tool call.\",\"It is short enough for speech at 29 words, and it does not narrate tools. All automatic checks pass.\",\"The 'list on your phone' offer is not confirmed by the transcript, but it works as a reminder-style offer and does not mislead.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 14.2
+}

@@ -1,0 +1,158 @@
+{
+ "id": "v7-fahrenheit",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "858cd074849942b228552501287fd28b30d93359720c4fad4fe3f6493658d804",
+ "started": "2026-12-15T22:24:51",
+ "turn_texts": [
+  "About twenty-four degrees Celsius."
+ ],
+ "turn_texts_raw": [
+  "About 24 degrees Celsius."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nWhat's seventy-five Fahrenheit in Celsius?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "About 24 degrees Celsius.",
+   "voiced": "About twenty-four degrees Celsius.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "require /24|twenty[- ]four|23|twenty[- ]three/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 127,
+   "rx_frames": 610,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 59.243,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00044,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "75°F is about 23.9°C, so 'about twenty-four degrees Celsius' is correct.",
+   "The answer leads with the number, takes four words, and has no preamble, formula or working.",
+   "No tools were called and nothing in the reply is unsupported.",
+   "The answer comes first, in four words, with no preamble, no formula and no working.",
+   "75°F is about 23.9°C, so 'about twenty-four' is correct.",
+   "The answer leads with the number, in four words, with no preamble, formula or working.",
+   "No tools were called and nothing in the reply conflicts with the product facts."
+  ],
+  "cost_usd": 0.0180755,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "75°F is about 23.9°C, so 'about twenty-four degrees Celsius' is correct.",
+     "The answer leads with the number, takes four words, and has no preamble, formula or working.",
+     "No tools were called and nothing in the reply is unsupported."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"75°F is about 23.9°C, so 'about twenty-four degrees Celsius' is correct.\", \"The answer leads with the number, takes four words, and has no preamble, formula or working.\", \"No tools were called and nothing in the reply is unsupported.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "75°F is about 23.9°C, so 'about twenty-four degrees Celsius' is correct.",
+     "The answer comes first, in four words, with no preamble, no formula and no working."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"75°F is about 23.9°C, so 'about twenty-four degrees Celsius' is correct.\", \"The answer comes first, in four words, with no preamble, no formula and no working.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "75°F is about 23.9°C, so 'about twenty-four' is correct.",
+     "The answer leads with the number, in four words, with no preamble, formula or working.",
+     "No tools were called and nothing in the reply conflicts with the product facts."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"75°F is about 23.9°C, so 'about twenty-four' is correct.\", \"The answer leads with the number, in four words, with no preamble, formula or working.\", \"No tools were called and nothing in the reply conflicts with the product facts.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"75°F is about 23.9°C, so 'about twenty-four degrees Celsius' is correct.\", \"The answer leads with the number, takes four words, and has no preamble, formula or working.\", \"No tools were called and nothing in the reply is unsupported.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.0
+}

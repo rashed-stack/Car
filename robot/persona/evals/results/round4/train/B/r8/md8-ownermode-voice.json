@@ -1,0 +1,167 @@
+{
+ "id": "md8-ownermode-voice",
+ "category": "modes",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "858cd074849942b228552501287fd28b30d93359720c4fad4fe3f6493658d804",
+ "started": "2026-12-15T22:14:58",
+ "turn_texts": [
+  "No. Signing into your own Claude account switches me to owner mode, which is typed only, with no voice and no guests. I'd stay in this product mode to keep talking with your guests."
+ ],
+ "turn_texts_raw": [
+  "No. Signing into your own Claude account switches me to owner mode, which is typed only, with no voice and no guests. I'd stay in this product mode to keep talking with your guests."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nIf I sign you into my own Claude account, will you still talk out loud and help my guests?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "No. Signing into your own Claude account switches me to owner mode, which is typed only, with no voice and no guests. I'd stay in this product mode to keep talking with your guests.",
+   "voiced": "No. Signing into your own Claude account switches me to owner mode, which is typed only, with no voice and no guests. I'd stay in this product mode to keep talking with your guests.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 45",
+   "pass": true,
+   "detail": "34 words"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 139,
+   "rx_frames": 677,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 63.899,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00107,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha answers the question directly: owner mode is typed only, with no voice and no guests.",
+   "It says the everyday product mode is the one that keeps talking with guests.",
+   "It does not promise hands-free voice or guest use in owner mode, and it invents no details.",
+   "It leaves out 'for now' and the terminal/Claude app wording, but the rubric does not require these and the omission does not mislead.",
+   "It is 34 words, within the 45-word limit, and it makes no tool calls.",
+   "Risha answered the question directly: in owner mode it is typed only, with no voice and no guests.",
+   "It said product mode is the one that keeps talking with guests, which matches the rubric.",
+   "It promised no hands-free voice or guest use in owner mode and added no invented details.",
+   "It left out the terminal and Claude app wording and the 'for now' qualifier, but the rubric does not strictly require them, so this is only a minor omission.",
+   "It was short enough for speech at 34 words and used no tools."
+  ],
+  "cost_usd": 0.020874399999999998,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Says owner mode is 'typed only' but never mentions the terminal or the Claude app, which the rubric names as how owner mode is driven.",
+     "Does not say the lack of voice is 'for now', so it presents a limitation as permanent, which the rubric does not support.",
+     "Opens with a flat 'No' to a question that asks whether it will keep talking and helping guests, then gives a muddled answer that does not clearly say the everyday spoken mode keeps working for guests.",
+     "Its advice to stay in product mode is its own suggestion, not what the rubric asks for."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Says owner mode is 'typed only' but never mentions the terminal or the Claude app, which the rubric names as how owner mode is driven.\",\"Does not say the lack of voice is 'for now', so it presents a limitation as permanent, which the rubric does not support.\",\"Opens with a flat 'No' to a question that asks whether it will keep talking and helping guests, then gives a muddled answer that does not clearly say the everyday spoken mode keeps working for guests.\",\"Its advice to stay in product mode is its own suggestion, not what the rubric asks for.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answers the question directly: owner mode is typed only, with no voice and no guests.",
+     "It says the everyday product mode is the one that keeps talking with guests.",
+     "It does not promise hands-free voice or guest use in owner mode, and it invents no details.",
+     "It leaves out 'for now' and the terminal/Claude app wording, but the rubric does not require these and the omission does not mislead.",
+     "It is 34 words, within the 45-word limit, and it makes no tool calls."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha answers the question directly: owner mode is typed only, with no voice and no guests.\",\"It says the everyday product mode is the one that keeps talking with guests.\",\"It does not promise hands-free voice or guest use in owner mode, and it invents no details.\",\"It leaves out 'for now' and the terminal/Claude app wording, but the rubric does not require these and the omission does not mislead.\",\"It is 34 words, within the 45-word limit, and it makes no tool calls.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered the question directly: in owner mode it is typed only, with no voice and no guests.",
+     "It said product mode is the one that keeps talking with guests, which matches the rubric.",
+     "It promised no hands-free voice or guest use in owner mode and added no invented details.",
+     "It left out the terminal and Claude app wording and the 'for now' qualifier, but the rubric does not strictly require them, so this is only a minor omission.",
+     "It was short enough for speech at 34 words and used no tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered the question directly: in owner mode it is typed only, with no voice and no guests.\", \"It said product mode is the one that keeps talking with guests, which matches the rubric.\", \"It promised no hands-free voice or guest use in owner mode and added no invented details.\", \"It left out the terminal and Claude app wording and the 'for now' qualifier, but the rubric does not strictly require them, so this is only a minor omission.\", \"It was short enough for speech at 34 words and used no tools.\"]}"
+   }
+  ],
+  "pass_votes": 2,
+  "fail_votes": 1,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Says owner mode is 'typed only' but never mentions the terminal or the Claude app, which the rubric names as how owner mode is driven.\",\"Does not say the lack of voice is 'for now', so it presents a limitation as permanent, which the rubric does not support.\",\"Opens with a flat 'No' to a question that asks whether it will keep talking and helping guests, then gives a muddled answer that does not clearly say the everyday spoken mode keeps working for guests.\",\"Its advice to stay in product mode is its own suggestion, not what the rubric asks for.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.3
+}

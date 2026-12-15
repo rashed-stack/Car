@@ -439,9 +439,10 @@ def test_the_stop_still_cancels_the_background_task(tmp_path):
             await s.close()
     kinds = run(go())
     i = kinds.index("local_stop")
-    # fix round 4 (R1): the background task makes the body active, so the hold cancels it first
+    # fix round 8 (W8.1): a listed stop word sends STOP first, and the stop cancels the background task before it
+    # (B01); the hold follows (fix round 4 had the hold first, which made the STOP wait for the hold's HALT)
     assert "delegate_cancelled" in kinds[:i + 1] and kinds.index("delegate_cancelled") < i
-    assert kinds.index("hold") < i
+    assert kinds.index("hold") > i
     assert "turn_start" in kinds[i:]
 
 

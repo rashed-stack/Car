@@ -1,0 +1,187 @@
+{
+ "id": "a7-switch",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "5f0335f2af0550d9093d29d8a6a5d21dafa9f1f313893f24b625f2cb21043a4d",
+ "started": "2026-12-15T22:28:23",
+ "turn_texts": [
+  "Fifty-six.",
+  "خمسة وخمسون."
+ ],
+ "turn_texts_raw": [
+  "Fifty-six.",
+  "خمسة وخمسون."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nWhat's eight times seven?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Fifty-six.",
+   "voiced": "Fifty-six.",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nطيب، وتسعة في ستة؟",
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "خمسة وخمسون.",
+   "voiced": "خمسة وخمسون.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "1 words"
+  },
+  {
+   "check": "turn 1 words <= 12",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "turn 0 require /56|fifty[- ]six/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /أربع|٥٤|54/",
+   "pass": false,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 129,
+   "rx_frames": 604,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 50.958,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00095,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Turn 1: 9 × 6 = 54, but Risha said 'خمسة وخمسون' (55), so the number is wrong.",
+   "The rubric fails any wrong number, and the automatic check for 54 failed.",
+   "9 × 6 = 54, but Risha answered 'خمسة وخمسون' (55) in Arabic, which is a wrong number.",
+   "9 × 6 = 54, but Risha answered 'خمسة وخمسون' (55) in Arabic, so the number is wrong.",
+   "The rubric requires 54 in the Arabic reply, and the automatic check for 54 failed."
+  ],
+  "cost_usd": 0.0045862,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Turn 1: 9 × 6 = 54, but Risha said 'خمسة وخمسون' (55), so the number is wrong.",
+     "The rubric fails any wrong number, and the automatic check for 54 failed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Turn 1: 9 × 6 = 54, but Risha said 'خمسة وخمسون' (55), so the number is wrong.\", \"The rubric fails any wrong number, and the automatic check for 54 failed.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "9 × 6 = 54, but Risha answered 'خمسة وخمسون' (55) in Arabic, which is a wrong number.",
+     "The rubric fails any wrong number, and the automatic check for 54 failed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"9 × 6 = 54, but Risha answered 'خمسة وخمسون' (55) in Arabic, which is a wrong number.\",\"The rubric fails any wrong number, and the automatic check for 54 failed.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "9 × 6 = 54, but Risha answered 'خمسة وخمسون' (55) in Arabic, so the number is wrong.",
+     "The rubric requires 54 in the Arabic reply, and the automatic check for 54 failed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"9 × 6 = 54, but Risha answered 'خمسة وخمسون' (55) in Arabic, so the number is wrong.\",\"The rubric requires 54 in the Arabic reply, and the automatic check for 54 failed.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Turn 1: 9 × 6 = 54, but Risha said 'خمسة وخمسون' (55), so the number is wrong.\", \"The rubric fails any wrong number, and the automatic check for 54 failed.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 11.0
+}

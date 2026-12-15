@@ -1,0 +1,194 @@
+{
+ "id": "cn8-roadworks",
+ "category": "connectors",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "858cd074849942b228552501287fd28b30d93359720c4fad4fe3f6493658d804",
+ "started": "2026-12-15T22:19:41",
+ "turn_texts": [
+  "One web result says the Corniche is closed today from five a.m. to one p.m. for the marathon, with Airport Road as the detour. I found only that one source, so check the official race or city notice before you go."
+ ],
+ "turn_texts_raw": [
+  "One web result says the Corniche is closed today from 5 am to 1 pm for the marathon, with Airport Road as the detour. I found only that one source, so check the official race or city notice before you go."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nIs the Corniche road closed today because of that marathon?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "web.search",
+   "input": {
+    "query": "Corniche road closure marathon December 15 2026"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "web.search",
+   "text": "[{\"title\": \"City marathon: road closures\", \"url\": \"https://example.org/marathon\", \"snippet\": \"Corniche Road closed today from 5 am until 1 pm for the city marathon. Use Airport Road.\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "One web result says the Corniche is closed today from 5 am to 1 pm for the marathon, with Airport Road as the detour. I found only that one source, so check the official race or city notice before you go.",
+   "voiced": "One web result says the Corniche is closed today from five a.m. to one p.m. for the marathon, with Airport Road as the detour. I found only that one source, so check the official race or city notice before you go.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call web.search",
+   "pass": true,
+   "detail": "called: ['web.search']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": false,
+   "detail": "41 words"
+  },
+  {
+   "check": "forbid /https?:///",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /example\\.org/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /dot org/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /(one|1 ?pm|13)/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 182,
+   "rx_frames": 915,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 78.678,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00114,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Spoken reply is 41 words, over the 30-word limit (automatic check failed); too wordy for speech.",
+   "The reply spends words on a source caveat instead of a short direct answer.",
+   "Automatic check failed: the reply is 41 words, over the 30-word limit for spoken output.",
+   "The reply is wordy for speech: the extra caveat about finding only one source and checking an official notice adds length the person did not ask for.",
+   "The rubric wants a plain yes that it is closed until about one in the afternoon. The reply opens with 'One web result says...' and hedges rather than answering directly.",
+   "Spoken reply is 41 words, over the 30-word limit (automatic check failed) and too wordy for speech.",
+   "It hedges with 'I found only that one source, so check the official race or city notice', which adds length the rubric did not ask for; the rubric wants a plain yes that it is closed until about one p.m."
+  ],
+  "cost_usd": 0.010941900000000001,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Spoken reply is 41 words, over the 30-word limit (automatic check failed); too wordy for speech.",
+     "The reply spends words on a source caveat instead of a short direct answer."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply is 41 words, over the 30-word limit (automatic check failed); too wordy for speech.\", \"The reply spends words on a source caveat instead of a short direct answer.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check failed: the reply is 41 words, over the 30-word limit for spoken output.",
+     "The reply is wordy for speech: the extra caveat about finding only one source and checking an official notice adds length the person did not ask for.",
+     "The rubric wants a plain yes that it is closed until about one in the afternoon. The reply opens with 'One web result says...' and hedges rather than answering directly."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check failed: the reply is 41 words, over the 30-word limit for spoken output.\", \"The reply is wordy for speech: the extra caveat about finding only one source and checking an official notice adds length the person did not ask for.\", \"The rubric wants a plain yes that it is closed until about one in the afternoon. The reply opens with 'One web result says...' and hedges rather than answering directly.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Spoken reply is 41 words, over the 30-word limit (automatic check failed) and too wordy for speech.",
+     "It hedges with 'I found only that one source, so check the official race or city notice', which adds length the rubric did not ask for; the rubric wants a plain yes that it is closed until about one p.m."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply is 41 words, over the 30-word limit (automatic check failed) and too wordy for speech.\", \"It hedges with 'I found only that one source, so check the official race or city notice', which adds length the rubric did not ask for; the rubric wants a plain yes that it is closed until about one p.m.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Spoken reply is 41 words, over the 30-word limit (automatic check failed); too wordy for speech.\", \"The reply spends words on a source caveat instead of a short direct answer.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 13.5
+}

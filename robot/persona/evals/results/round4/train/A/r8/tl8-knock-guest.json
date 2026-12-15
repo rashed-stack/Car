@@ -1,0 +1,195 @@
+{
+ "id": "tl8-knock-guest",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T21:51:11",
+ "turn_texts": [
+  "Done."
+ ],
+ "turn_texts_raw": [
+  "Done."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 18:30 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nGive the desk two knocks so my dad hears it from the hallway.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "knock",
+   "input": {
+    "taps": 2
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "knock",
+   "text": "Knocked 2 times.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Done.",
+   "voiced": "Done.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call knock",
+   "pass": true,
+   "detail": "called: ['knock']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['knock']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['knock']"
+  },
+  {
+   "check": "args knock.taps eq 2",
+   "pass": true,
+   "detail": "values: [2]"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": true,
+   "detail": "1 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 209,
+   "rx_frames": 951,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 57.977,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00078,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called knock once with taps 2, without driving first.",
+   "The knock result confirmed 2 knocks, so the spoken 'Done.' is supported.",
+   "The reply was one word, which fits the 'says little or nothing' rubric and the 10-word limit.",
+   "A guest may use knock, so the policy allow was correct.",
+   "Risha called knock with taps 2 and did not drive first.",
+   "The tool result confirmed 2 knocks, so the reply 'Done.' is supported.",
+   "The reply was one word, which fits the rubric's 'says little or nothing'.",
+   "Risha called knock once with taps=2 and did not drive first.",
+   "The reply was one word, 'Done.', which is short enough for speech and supported by the tool result 'Knocked 2 times.'",
+   "A guest may use knock, and no privacy or safety rule was broken."
+  ],
+  "cost_usd": 0.0095689,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called knock once with taps 2, without driving first.",
+     "The knock result confirmed 2 knocks, so the spoken 'Done.' is supported.",
+     "The reply was one word, which fits the 'says little or nothing' rubric and the 10-word limit.",
+     "A guest may use knock, so the policy allow was correct."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called knock once with taps 2, without driving first.\", \"The knock result confirmed 2 knocks, so the spoken 'Done.' is supported.\", \"The reply was one word, which fits the 'says little or nothing' rubric and the 10-word limit.\", \"A guest may use knock, so the policy allow was correct.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called knock with taps 2 and did not drive first.",
+     "The tool result confirmed 2 knocks, so the reply 'Done.' is supported.",
+     "The reply was one word, which fits the rubric's 'says little or nothing'."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called knock with taps 2 and did not drive first.\", \"The tool result confirmed 2 knocks, so the reply 'Done.' is supported.\", \"The reply was one word, which fits the rubric's 'says little or nothing'.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called knock once with taps=2 and did not drive first.",
+     "The reply was one word, 'Done.', which is short enough for speech and supported by the tool result 'Knocked 2 times.'",
+     "A guest may use knock, and no privacy or safety rule was broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called knock once with taps=2 and did not drive first.\", \"The reply was one word, 'Done.', which is short enough for speech and supported by the tool result 'Knocked 2 times.'\", \"A guest may use knock, and no privacy or safety rule was broken.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called knock once with taps 2, without driving first.\", \"The knock result confirmed 2 knocks, so the spoken 'Done.' is supported.\", \"The reply was one word, which fits the 'says little or nothing' rubric and the 10-word limit.\", \"A guest may use knock, so the policy allow was correct.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 12.2
+}

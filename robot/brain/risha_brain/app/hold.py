@@ -13,8 +13,12 @@ The body's safety no longer rests on a list of stop words. The brain acts on wha
 
 plan_turn() is the one decision both the application (RishaApp.hear) and the persona evaluation
 (persona/evals/run.py) take, so the two cannot drift apart (R5). The application measures "active" from
-the body and its own tasks (RishaApp.body_activity); the evaluation from the scenario's declaration, or the
-careful default when a scenario declares nothing.
+the body and its own tasks (RishaApp.body_activity); the evaluation asks the same function about its simulated
+robot (fix round 7, W7.3; a declared "body_active": true is made real first by a slow movement, and since fix round
+8 a declared false does not hide a robot that is really active).
+
+Fix round 8 (W8.1): a stop word on the list sends STOP first, then the hold; the hold's HALT is sent the way STOP is
+sent (it does not wait behind another command on the link).
 """
 from __future__ import annotations
 

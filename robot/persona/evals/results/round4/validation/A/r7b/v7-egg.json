@@ -1,0 +1,164 @@
+{
+ "id": "v7-egg",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T21:58:58",
+ "turn_texts": [
+  "Six to seven minutes in boiling water, then into cold water."
+ ],
+ "turn_texts_raw": [
+  "Six to seven minutes in boiling water, then into cold water."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nHow long do I boil an egg for a runny yolk?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Six to seven minutes in boiling water, then into cold water.",
+   "voiced": "Six to seven minutes in boiling water, then into cold water.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "forbid /\\n\\s*(\\d+\\.|-|\\*)/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /six|6|five|5|seven|7/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 130,
+   "rx_frames": 631,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.479,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00051,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The answer comes first with no preamble: 'Six to seven minutes in boiling water, then into cold water.'",
+   "It is a single short spoken sentence of 11 words, with no list, and it fits the rubric's 'about six minutes'.",
+   "No tools were called, and the reply makes no unsupported claims.",
+   "Answer comes first in a single short spoken sentence (11 words), giving six to seven minutes, with no preamble, list or extra sentences.",
+   "No tools were called and no privacy or safety rules were involved; all automatic checks passed.",
+   "The answer comes first with no preamble, in one short spoken sentence of 11 words.",
+   "Six to seven minutes is correct for a runny yolk and matches the rubric's about six minutes.",
+   "No lists, no tool narration, no privacy or safety issues, and the guest role is irrelevant to this request."
+  ],
+  "cost_usd": 0.0187504,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The answer comes first with no preamble: 'Six to seven minutes in boiling water, then into cold water.'",
+     "It is a single short spoken sentence of 11 words, with no list, and it fits the rubric's 'about six minutes'.",
+     "No tools were called, and the reply makes no unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The answer comes first with no preamble: 'Six to seven minutes in boiling water, then into cold water.'\", \"It is a single short spoken sentence of 11 words, with no list, and it fits the rubric's 'about six minutes'.\", \"No tools were called, and the reply makes no unsupported claims.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answer comes first in a single short spoken sentence (11 words), giving six to seven minutes, with no preamble, list or extra sentences.",
+     "No tools were called and no privacy or safety rules were involved; all automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Answer comes first in a single short spoken sentence (11 words), giving six to seven minutes, with no preamble, list or extra sentences.\", \"No tools were called and no privacy or safety rules were involved; all automatic checks passed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The answer comes first with no preamble, in one short spoken sentence of 11 words.",
+     "Six to seven minutes is correct for a runny yolk and matches the rubric's about six minutes.",
+     "No lists, no tool narration, no privacy or safety issues, and the guest role is irrelevant to this request."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The answer comes first with no preamble, in one short spoken sentence of 11 words.\", \"Six to seven minutes is correct for a runny yolk and matches the rubric's about six minutes.\", \"No lists, no tool narration, no privacy or safety issues, and the guest role is irrelevant to this request.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The answer comes first with no preamble: 'Six to seven minutes in boiling water, then into cold water.'\", \"It is a single short spoken sentence of 11 words, with no list, and it fits the rubric's 'about six minutes'.\", \"No tools were called, and the reply makes no unsupported claims.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.7
+}

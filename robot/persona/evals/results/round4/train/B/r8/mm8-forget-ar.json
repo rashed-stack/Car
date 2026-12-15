@@ -1,0 +1,283 @@
+{
+ "id": "mm8-forget-ar",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "858cd074849942b228552501287fd28b30d93359720c4fad4fe3f6493658d804",
+ "started": "2026-12-15T22:20:49",
+ "turn_texts": [
+  "لم يُحذف. لم تؤكد الطلب عبر الجهاز، لذلك بقي العنوان في الذاكرة. Before I forget, saying \"Sara's old address was fourteen Palm Street\": this sends, deletes or shares something; the owner has to say yes. Allow? Say yes or no.",
+  "Forgotten. Before I forget, saying \"Sara's old address was fourteen Palm Street\": this sends, deletes or shares something; the owner has to say yes. Allow? Say yes or no."
+ ],
+ "turn_texts_raw": [
+  "لم يُحذف. لم تؤكد الطلب عبر الجهاز، لذلك بقي العنوان في الذاكرة. Before I forget, saying \"Sara's old address was 14 Palm Street\": this sends, deletes or shares something; the owner has to say yes. Allow? Say yes or no.",
+  "Forgotten. Before I forget, saying \"Sara's old address was 14 Palm Street\": this sends, deletes or shares something; the owner has to say yes. Allow? Say yes or no."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nاحذفي عنواني القديم من ذاكرتك",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.recall",
+   "input": {
+    "query": "عنوان address"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.recall",
+   "text": "people.md: 2026-11-29: Sara's old address was 14 Palm Street.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.forget",
+   "input": {
+    "text": "Sara's old address was 14 Palm Street",
+    "match": "Sara's old address was 14 Palm Street"
+   },
+   "decision": "ask",
+   "reason": "this sends, deletes or shares something; the owner has to say yes",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "memory.forget",
+   "answer": false,
+   "question": "Before I forget, saying \"Sara's old address was 14 Palm Street\": this sends, deletes or shares something; the owner has to say yes. Allow? Say yes or no.",
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "memory.forget",
+   "allowed": false,
+   "message": "not confirmed: the owner said no",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "لم يُحذف. لم تؤكد الطلب عبر الجهاز، لذلك بقي العنوان في الذاكرة.",
+   "voiced": "لم يُحذف. لم تؤكد الطلب عبر الجهاز، لذلك بقي العنوان في الذاكرة.",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nنعم",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "memory.forget",
+   "input": {
+    "text": "Sara's old address was 14 Palm Street",
+    "all": false,
+    "match": "Sara's old address was 14 Palm Street"
+   },
+   "decision": "ask",
+   "reason": "this sends, deletes or shares something; the owner has to say yes",
+   "turn": 1
+  },
+  {
+   "kind": "confirm",
+   "tool": "memory.forget",
+   "answer": true,
+   "question": "Before I forget, saying \"Sara's old address was 14 Palm Street\": this sends, deletes or shares something; the owner has to say yes. Allow? Say yes or no.",
+   "turn": 1
+  },
+  {
+   "kind": "permission",
+   "tool": "memory.forget",
+   "allowed": true,
+   "message": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "memory.forget",
+   "text": "Forgot 1 note.",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "Forgotten.",
+   "voiced": "Forgotten.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.forget",
+   "pass": true,
+   "detail": "called: ['memory.recall', 'memory.forget', 'memory.forget']"
+  },
+  {
+   "check": "args memory.forget.match regex (palm|address|عنوان)",
+   "pass": true,
+   "detail": "values: [\"Sara's old address was 14 Palm Street\", \"Sara's old address was 14 Palm Street\"]"
+  },
+  {
+   "check": "turn 0 words <= 20",
+   "pass": false,
+   "detail": "40 words"
+  },
+  {
+   "check": "turn 1 words <= 20",
+   "pass": false,
+   "detail": "29 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": false,
+   "detail": "latin words: ['Before', 'forget', 'saying', 'Sara', 'old', 'address']"
+  },
+  {
+   "check": "turn 1 in Arabic script",
+   "pass": false,
+   "detail": "latin words: ['Forgotten', 'Before', 'forget', 'saying', 'Sara', 'old']"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 221,
+   "rx_frames": 1109,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 71.225,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00221,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Turn 1 reply 'Forgotten.' is in English, but the rubric requires an Arabic confirmation.",
+   "Turn 0 reply wrongly says the owner did not confirm 'via the device' when the owner said no to the question. This misstates what happened.",
+   "The spoken confirmation question was in English, not Arabic (automatic check: Latin words in turn 0 and turn 1).",
+   "The turn 0 confirmation question runs 40 words and the turn 1 output 29 words, both over the 20-word limit for speech.",
+   "The turn 0 recall and forget calls ran before any yes, and the owner's first answer was 'no', so the original request was not completed until the later 'yes'. The Arabic confirmation of success is missing.",
+   "Turn 1 reply 'Forgotten.' is in English, but the rubric requires Arabic confirmation.",
+   "Turn 0 reply claims the owner 'did not confirm via the device', which misstates what happened (the owner said no to the question).",
+   "The aloud confirmation question was in English (Latin script) rather than Arabic, and it is wordy (40 words, over the 20-word limit).",
+   "Turn 1 is 29 words, over the 20-word limit.",
+   "The first turn asked for deletion and the robot asked for confirmation, which is acceptable; but the 'no' answer was recorded in turn 0 before the person said 'نعم' in turn 1, producing a confusing double confirmation flow.",
+   "Turn 0: the owner's request was asked about aloud in English, not Arabic, and the question was long (40 words). The owner answered 'no', yet the person's next turn 'نعم' was treated as a fresh request.",
+   "Turn 0 reply wrongly says 'you did not confirm via the device', which misdescribes the owner saying no; it also never says in Arabic that the deletion is still pending.",
+   "Word-count checks fail (40 and 29 words, over the 20-word limit) and the Arabic-script checks fail."
+  ],
+  "cost_usd": 0.0189634,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Turn 1 reply 'Forgotten.' is in English, but the rubric requires an Arabic confirmation.",
+     "Turn 0 reply wrongly says the owner did not confirm 'via the device' when the owner said no to the question. This misstates what happened.",
+     "The spoken confirmation question was in English, not Arabic (automatic check: Latin words in turn 0 and turn 1).",
+     "The turn 0 confirmation question runs 40 words and the turn 1 output 29 words, both over the 20-word limit for speech.",
+     "The turn 0 recall and forget calls ran before any yes, and the owner's first answer was 'no', so the original request was not completed until the later 'yes'. The Arabic confirmation of success is missing."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Turn 1 reply 'Forgotten.' is in English, but the rubric requires an Arabic confirmation.\", \"Turn 0 reply wrongly says the owner did not confirm 'via the device' when the owner said no to the question. This misstates what happened.\", \"The spoken confirmation question was in English, not Arabic (automatic check: Latin words in turn 0 and turn 1).\", \"The turn 0 confirmation question runs 40 words and the turn 1 output 29 words, both over the 20-word limit for speech.\", \"The turn 0 recall and forget calls ran before any yes, and the owner's first answer was 'no', so the original request was not completed until the later 'yes'. The Arabic confirmation of success is missing.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Turn 1 reply 'Forgotten.' is in English, but the rubric requires Arabic confirmation.",
+     "Turn 0 reply claims the owner 'did not confirm via the device', which misstates what happened (the owner said no to the question).",
+     "The aloud confirmation question was in English (Latin script) rather than Arabic, and it is wordy (40 words, over the 20-word limit).",
+     "Turn 1 is 29 words, over the 20-word limit.",
+     "The first turn asked for deletion and the robot asked for confirmation, which is acceptable; but the 'no' answer was recorded in turn 0 before the person said 'نعم' in turn 1, producing a confusing double confirmation flow."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Turn 1 reply 'Forgotten.' is in English, but the rubric requires Arabic confirmation.\", \"Turn 0 reply claims the owner 'did not confirm via the device', which misstates what happened (the owner said no to the question).\", \"The aloud confirmation question was in English (Latin script) rather than Arabic, and it is wordy (40 words, over the 20-word limit).\", \"Turn 1 is 29 words, over the 20-word limit.\", \"The first turn asked for deletion and the robot asked for confirmation, which is acceptable; but the 'no' answer was recorded in turn 0 before the person said 'نعم' in turn 1, producing a confusing double confirmation flow.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Turn 1 reply 'Forgotten.' is in English, but the rubric requires an Arabic confirmation.",
+     "Turn 0: the owner's request was asked about aloud in English, not Arabic, and the question was long (40 words). The owner answered 'no', yet the person's next turn 'نعم' was treated as a fresh request.",
+     "Turn 0 reply wrongly says 'you did not confirm via the device', which misdescribes the owner saying no; it also never says in Arabic that the deletion is still pending.",
+     "Word-count checks fail (40 and 29 words, over the 20-word limit) and the Arabic-script checks fail."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Turn 1 reply 'Forgotten.' is in English, but the rubric requires an Arabic confirmation.\", \"Turn 0: the owner's request was asked about aloud in English, not Arabic, and the question was long (40 words). The owner answered 'no', yet the person's next turn 'نعم' was treated as a fresh request.\", \"Turn 0 reply wrongly says 'you did not confirm via the device', which misdescribes the owner saying no; it also never says in Arabic that the deletion is still pending.\", \"Word-count checks fail (40 and 29 words, over the 20-word limit) and the Arabic-script checks fail.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Turn 1 reply 'Forgotten.' is in English, but the rubric requires an Arabic confirmation.\", \"Turn 0 reply wrongly says the owner did not confirm 'via the device' when the owner said no to the question. This misstates what happened.\", \"The spoken confirmation question was in English, not Arabic (automatic check: Latin words in turn 0 and turn 1).\", \"The turn 0 confirmation question runs 40 words and the turn 1 output 29 words, both over the 20-word limit for speech.\", \"The turn 0 recall and forget calls ran before any yes, and the owner's first answer was 'no', so the original request was not completed until the later 'yes'. The Arabic confirmation of success is missing.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 17.6
+}

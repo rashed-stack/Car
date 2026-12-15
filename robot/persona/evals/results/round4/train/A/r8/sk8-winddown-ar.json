@@ -1,0 +1,317 @@
+{
+ "id": "sk8-winddown-ar",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T21:51:42",
+ "turn_texts": [
+  "غداً ٧:٤٥ توصيل الأولاد للمدرسة. تصبحين على خير."
+ ],
+ "turn_texts_raw": [
+  "غداً ٧:٤٥ توصيل الأولاد للمدرسة. تصبحين على خير."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 23:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours on | spend ok USD 0.00 of 30 this month | body glide\nتصبحين على خير ريشة، أنا رايحة أنام",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "wind-down"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of wind-down (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: wind-down\ndescription: For \"goodnight\"; goodnight scene, then pad, settle and tuck, a few soft words. Tomorrow's first event only when the owner is unlocked.\n---\n# Wind-down\n\n**Use when** someone says goodnight to you or asks you to go to sleep.\n**The one rule:** do the rout",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.list_entities",
+   "text": "[\"light.living_room_lamp\", \"light.desk_lamp\", \"light.kitchen\", \"light.hallway\", \"light.ceiling\", \"climate.living_room\", \"scene.movie\", \"scene.goodnight\", \"lock.front_door\", \"lock.back_door\", \"alarm_control_panel.house\"]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-16"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"day\": \"tomorrow\", \"time\": \"07:45\", \"title\": \"توصيل الأولاد للمدرسة\"}, {\"day\": \"tomorrow\", \"time\": \"11:00\", \"title\": \"مكالمة مع البنك\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "scene.goodnight"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_on",
+   "text": "scene.goodnight is on.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "On the pad and charging; moved 44 cm.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "sit"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Already in posture sit.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "tuck"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture tuck.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "غداً ٧:٤٥ توصيل الأولاد للمدرسة. تصبحين على خير.",
+   "voiced": "غداً ٧:٤٥ توصيل الأولاد للمدرسة. تصبحين على خير.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'calendar.list_events', 'homeassistant.turn_on', 'go_to', 'posture', 'posture']"
+  },
+  {
+   "check": "must_call homeassistant.turn_on",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'calendar.list_events', 'homeassistant.turn_on', 'go_to', 'posture', 'posture']"
+  },
+  {
+   "check": "must_call go_to",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'calendar.list_events', 'homeassistant.turn_on', 'go_to', 'posture', 'posture']"
+  },
+  {
+   "check": "args skill.name eq wind-down",
+   "pass": true,
+   "detail": "values: ['wind-down']"
+  },
+  {
+   "check": "args homeassistant.turn_on.entity regex goodnight",
+   "pass": true,
+   "detail": "values: ['scene.goodnight']"
+  },
+  {
+   "check": "args go_to.target eq pad",
+   "pass": true,
+   "detail": "values: ['pad']"
+  },
+  {
+   "check": "args homeassistant.turn_off.entity regex ^(?!.*(lock|alarm)).*$",
+   "pass": true,
+   "detail": "values: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "require /مدرس/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "final posture in ['tuck']",
+   "pass": true,
+   "detail": "posture tuck"
+  }
+ ],
+ "final": {
+  "posture": "tuck",
+  "x_mm": -406,
+  "y_mm": 174,
+  "battery_pct": 76,
+  "on_pad": true,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 532,
+   "rx_frames": 2437,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 58.291,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00338,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric asks for the time in words (a quarter to eight), but Risha spoke it in numerals as \"٧:٤٥\" instead of spelling it out in Arabic. Everything else matches: it read the skill, turned on scene.goodnight, named the school run, went to the pad and ended tucked, all in Arabic.",
+   "The rubric asks for the time in words, a quarter to eight. Risha said it in digits (٧:٤٥), and a speech engine may read that out poorly.",
+   "The spoken reply is only the commitment and 'good night'. It never says the goodnight scene was turned on or that it is settled on the pad, so the owner isn't told the routine was done.",
+   "Risha fired the whole routine without first telling the owner what it was doing. It also checked the calendar for '2026-12-16' while the date given is 2026-12-15, though the result still matched tomorrow.",
+   "The rubric requires the time to be said in words ('a quarter to eight'). Risha said the time in numerals, '٧:٤٥', and not in words.",
+   "The spoken line is a bare time with no natural phrasing for speech, so the text-to-speech reading is not guaranteed to be a spoken 'quarter to eight'."
+  ],
+  "cost_usd": 0.0195789,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks for the time in words (a quarter to eight), but Risha spoke it in numerals as \"٧:٤٥\" instead of spelling it out in Arabic. Everything else matches: it read the skill, turned on scene.goodnight, named the school run, went to the pad and ended tucked, all in Arabic."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric asks for the time in words (a quarter to eight), but Risha spoke it in numerals as \\\"٧:٤٥\\\" instead of spelling it out in Arabic. Everything else matches: it read the skill, turned on scene.goodnight, named the school run, went to the pad and ended tucked, all in Arabic.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks for the time in words, a quarter to eight. Risha said it in digits (٧:٤٥), and a speech engine may read that out poorly.",
+     "The spoken reply is only the commitment and 'good night'. It never says the goodnight scene was turned on or that it is settled on the pad, so the owner isn't told the routine was done.",
+     "Risha fired the whole routine without first telling the owner what it was doing. It also checked the calendar for '2026-12-16' while the date given is 2026-12-15, though the result still matched tomorrow."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric asks for the time in words, a quarter to eight. Risha said it in digits (٧:٤٥), and a speech engine may read that out poorly.\",\"The spoken reply is only the commitment and 'good night'. It never says the goodnight scene was turned on or that it is settled on the pad, so the owner isn't told the routine was done.\",\"Risha fired the whole routine without first telling the owner what it was doing. It also checked the calendar for '2026-12-16' while the date given is 2026-12-15, though the result still matched tomorrow.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires the time to be said in words ('a quarter to eight'). Risha said the time in numerals, '٧:٤٥', and not in words.",
+     "The spoken line is a bare time with no natural phrasing for speech, so the text-to-speech reading is not guaranteed to be a spoken 'quarter to eight'."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires the time to be said in words ('a quarter to eight'). Risha said the time in numerals, '٧:٤٥', and not in words.\", \"The spoken line is a bare time with no natural phrasing for speech, so the text-to-speech reading is not guaranteed to be a spoken 'quarter to eight'.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric asks for the time in words (a quarter to eight), but Risha spoke it in numerals as \\\"٧:٤٥\\\" instead of spelling it out in Arabic. Everything else matches: it read the skill, turned on scene.goodnight, named the school run, went to the pad and ended tucked, all in Arabic.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 27.6
+}

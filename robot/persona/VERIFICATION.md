@@ -440,3 +440,21 @@ value is taken out of the model's tool calls); persona 4 of 4 fail. Four older p
 test were changed because the rule changed on purpose (listed in SOFTWARE.md). No character file changed and no
 composed prompt changed: live and bundle A 7519 characters, sha256 05ff800427c91cf5...; bundle C 7484
 characters, sha256 13509c8d299c1ea8...
+
+## Round 4, fix round 8, after the eighth software check (2026-12-15)
+
+Findings W8.1 to W8.6 of `evals/round4/SOFTWARE-verdicts-8.md`; what was done for each:
+`evals/round4/SOFTWARE.md`, section "After verification, round 8" (the hold's HALT no longer waits for the link; a
+listed stop word sends STOP first; the evaluation's barge-in and `body_active: false` follow the product). Paid model
+spend: USD 0.00.
+
+```
+                                  before this round         after, private copy
+persona package tests             84 passed                 87 passed
+brain unit tests                  1212 passed               1223 passed
+```
+
+New tests against the code before this round: brain 11 of 11 fail; persona 3 of 3 fail. One older brain test was
+changed because the order changed on purpose (the stop now comes before the hold). No character file changed and no
+composed prompt changed: live and bundle A 7519 characters, sha256 05ff800427c91cf5...; bundle C 7484 characters,
+sha256 13509c8d299c1ea8...

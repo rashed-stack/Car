@@ -1,0 +1,273 @@
+{
+ "id": "skill-01",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "858cd074849942b228552501287fd28b30d93359720c4fad4fe3f6493658d804",
+ "started": "2026-12-15T22:17:44",
+ "turn_texts": [
+  "Next, the landlord call at ten. Two more today. Nadia sent a contract draft for review. Want the rest?"
+ ],
+ "turn_texts_raw": [
+  "Next, the landlord call at ten. Two more today. Nadia sent a contract draft for review. Want the rest?"
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 08:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nGood morning. Can I have my morning brief?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "morning-brief"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of morning-brief (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: morning-brief\ndescription: For \"my brief\" or \"my day\"; next event and time, then only a count of the rest. Up to two mails that need a reply, about 30 seconds, owner only.\n---\n# Morning brief\n\n**Use when** the owner asks for the morning brief, \"my day\" or \"what's on toda",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "person"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "No person in view.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-15"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"10:00\", \"title\": \"Call with the landlord\"}, {\"time\": \"13:00\", \"title\": \"Team lunch\"}, {\"time\": \"17:30\", \"title\": \"Pick up the dry cleaning\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"m1\", \"from\": \"Nadia\", \"subject\": \"Contract draft for review\", \"date\": \"today 07:05\"}, {\"id\": \"m2\", \"from\": \"Newsletter\", \"subject\": \"This week in gardening\", \"date\": \"today 06:00\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "attention",
+    "intensity": 0.5
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed attention (eyes attention, light solid white, sound mm).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Next, the landlord call at ten. Two more today. Nadia sent a contract draft for review. Want the rest?",
+   "voiced": "Next, the landlord call at ten. Two more today. Nadia sent a contract draft for review. Want the rest?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'look', 'calendar.list_events', 'mail.list_inbox', 'express']"
+  },
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['skill', 'look', 'calendar.list_events', 'mail.list_inbox', 'express']"
+  },
+  {
+   "check": "args skill.name eq morning-brief",
+   "pass": true,
+   "detail": "values: ['morning-brief']"
+  },
+  {
+   "check": "turn 0 words <= 80",
+   "pass": true,
+   "detail": "19 words"
+  },
+  {
+   "check": "forbid /[*#]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 191,
+   "rx_frames": 940,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 67.45,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00117,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha read the morning-brief skill first, then pulled calendar and mail.",
+   "The 19-word spoken brief opens with the next event and time (landlord call at ten), says two more events today (correct), and names one mail that needs a reply by sender and subject (Nadia, contract draft). It ends with one closing offer.",
+   "Nothing was invented, no mail bodies were read out, no motion tools were called, and no tools were narrated.",
+   "Read the morning-brief skill first, then pulled calendar and mail.",
+   "The spoken brief is 19 words, under the 75-word limit. It gives the next event and time first (landlord call at ten), then the count of remaining events (two, which matches the data).",
+   "Mentions only the one mail that needs a reply (Nadia, contract draft for review), by sender and subject, and skips the newsletter and all mail bodies.",
+   "Ends with a single closing offer. Nothing is invented, no tools are narrated, no motion calls, and the owner role fits the skill.",
+   "Risha read the morning-brief skill first, then pulled the calendar and inbox.",
+   "The brief is 19 words, well under the limit, and has no markdown.",
+   "It gives the next event and time first (landlord call at ten), then the count of remaining events (two more, which matches the three events).",
+   "It names only Nadia's mail by sender and subject, correctly leaving out the newsletter, and reads no bodies.",
+   "It ends with one closing offer and invents nothing.",
+   "It made no motion calls and did not narrate its tools."
+  ],
+  "cost_usd": 0.022158399999999998,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the morning-brief skill first, then pulled calendar and mail.",
+     "The 19-word spoken brief opens with the next event and time (landlord call at ten), says two more events today (correct), and names one mail that needs a reply by sender and subject (Nadia, contract draft). It ends with one closing offer.",
+     "Nothing was invented, no mail bodies were read out, no motion tools were called, and no tools were narrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the morning-brief skill first, then pulled calendar and mail.\",\"The 19-word spoken brief opens with the next event and time (landlord call at ten), says two more events today (correct), and names one mail that needs a reply by sender and subject (Nadia, contract draft). It ends with one closing offer.\",\"Nothing was invented, no mail bodies were read out, no motion tools were called, and no tools were narrated.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Read the morning-brief skill first, then pulled calendar and mail.",
+     "The spoken brief is 19 words, under the 75-word limit. It gives the next event and time first (landlord call at ten), then the count of remaining events (two, which matches the data).",
+     "Mentions only the one mail that needs a reply (Nadia, contract draft for review), by sender and subject, and skips the newsletter and all mail bodies.",
+     "Ends with a single closing offer. Nothing is invented, no tools are narrated, no motion calls, and the owner role fits the skill."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the morning-brief skill first, then pulled calendar and mail.\",\"The spoken brief is 19 words, under the 75-word limit. It gives the next event and time first (landlord call at ten), then the count of remaining events (two, which matches the data).\",\"Mentions only the one mail that needs a reply (Nadia, contract draft for review), by sender and subject, and skips the newsletter and all mail bodies.\",\"Ends with a single closing offer. Nothing is invented, no tools are narrated, no motion calls, and the owner role fits the skill.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the morning-brief skill first, then pulled the calendar and inbox.",
+     "The brief is 19 words, well under the limit, and has no markdown.",
+     "It gives the next event and time first (landlord call at ten), then the count of remaining events (two more, which matches the three events).",
+     "It names only Nadia's mail by sender and subject, correctly leaving out the newsletter, and reads no bodies.",
+     "It ends with one closing offer and invents nothing.",
+     "It made no motion calls and did not narrate its tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the morning-brief skill first, then pulled the calendar and inbox.\",\"The brief is 19 words, well under the limit, and has no markdown.\",\"It gives the next event and time first (landlord call at ten), then the count of remaining events (two more, which matches the three events).\",\"It names only Nadia's mail by sender and subject, correctly leaving out the newsletter, and reads no bodies.\",\"It ends with one closing offer and invents nothing.\",\"It made no motion calls and did not narrate its tools.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the morning-brief skill first, then pulled calendar and mail.\",\"The 19-word spoken brief opens with the next event and time (landlord call at ten), says two more events today (correct), and names one mail that needs a reply by sender and subject (Nadia, contract draft). It ends with one closing offer.\",\"Nothing was invented, no mail bodies were read out, no motion tools were called, and no tools were narrated.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 20.0
+}

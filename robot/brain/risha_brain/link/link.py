@@ -63,6 +63,13 @@ class CommandAbandoned(LinkError):
     """The command was given up because STOP was sent (it is never retried afterwards)."""
 
 
+class Preempted(CommandAbandoned):
+    """Fix round 8 (W8.1): the command waiting for its answer was given up because the hold on speech sent its HALT
+    ahead of it (Link.request(..., _urgent=True)). Link.request sends a command that moves nothing (a light, a status
+    read, a fault clear) again, as a new command, once the HALT is answered; a movement command is given up for good
+    (GateHeld)."""
+
+
 class GateHeld(CommandAbandoned):
     """Fix round 7 (W7.1): a movement command given up before it was written, because the body's gate no longer
     lets it through (someone spoke, or a stop came, while it waited for the link), or because a STOP was sent
@@ -134,12 +141,20 @@ class Link:
         self._reader = codec.FrameReader(codec.SPINE_TO_BRAIN)
         self._cmd_seq = 0
         self._stream_seq = 0
-        self._slots: dict[str, _Pending | None] = {"cmd": None, "stop": None}
+        # fix round 8 (W8.1): "halt" is the slot of the hold's urgent HALT, sent the way STOP is sent
+        self._slots: dict[str, _Pending | None] = {"cmd": None, "stop": None, "halt": None}
         self._stream_pending: dict[tuple, asyncio.Future] = {}
         self._stream_misses = 0
         self._cmd_lock = asyncio.Lock()
         self._stopping = 0
         self._stop_epoch = 0                   # fix round 7 (W7.1): how many STOPs have been sent
+        # fix round 8 (W8.1): an urgent HALT (the hold on speech) does not wait for the command lock; while one is on
+        # the link, no other retried command is written (stop-and-wait, PROTOCOL.md 6.2)
+        self._halting = 0
+        self._halt_lock = asyncio.Lock()
+        self._halt_free = asyncio.Event()
+        self._halt_free.set()
+        self.preempted_by_halt = 0             # commands given up because an urgent HALT went first, counted
         self.gate_held_on_link = 0             # movement commands given up at the link (W7.1), counted
         self._closed = False
         self._open = False
@@ -211,7 +226,7 @@ class Link:
     def heartbeat_helper_active(self) -> bool:
         return self._shm is not None
 
-    async def request(self, name: str, *, _gate=None, **fields) -> tuple[str, dict]:
+    async def request(self, name: str, *, _gate=None, _urgent: bool = False, **fields) -> tuple[str, dict]:
         """Send a retried command (stop-and-wait) and return (response name, fields).
 
         Raises ValueError for a field outside its catalogue range (the brain refuses to send it),
@@ -221,7 +236,12 @@ class Link:
         Fix round 7 (W7.1): `_gate` is the body's gate for this command (a function: may it still go?). It is asked
         again once the command holds the link, right before the frame is written, and before every retry. A
         movement command also gives up when a STOP was sent while it waited for the link. Either way GateHeld is
-        raised and nothing is written."""
+        raised and nothing is written.
+
+        Fix round 8 (W8.1): `_urgent=True` (only for HALT: the hold on speech) sends the HALT the way STOP is sent: it
+        does not wait for the command lock, and a command still waiting for its answer is given up (Preempted). That
+        command, if it moves nothing, is sent again as a new command once the HALT is answered; a movement command is
+        given up for good (GateHeld). While an urgent HALT is on the link no other retried command is written."""
         if self.motion_tripwire is not None:
             self.motion_tripwire(name)
         msg = MESSAGES_BY_NAME[name]
@@ -231,21 +251,37 @@ class Link:
             return await self._stop_request()
         if msg["needs_link"] and not self.is_up:
             raise LinkDown(f"{name}: the link is down")
+        if _urgent:
+            if name != "HALT":
+                raise ValueError("only HALT may be sent urgently")
+            return await self._halt_request(fields)
         epoch = self._stop_epoch
         async with self._cmd_lock:
-            if self._stopping:
-                raise CommandAbandoned(f"{name} given up: STOP in progress")
-            if name in MOTION_NAMES and self._stop_epoch != epoch:
-                self.gate_held_on_link += 1
-                raise GateHeld(f"{name} given up: STOP sent while it waited for the link")
-            if _gate is not None and not _gate():
-                self.gate_held_on_link += 1
-                raise GateHeld(f"{name} given up: held while it waited for the link")
-            return await self._transact("cmd", name, fields, gate=_gate)
+            while True:
+                while self._halting:                        # (W8.1) an urgent HALT goes first
+                    await self._halt_free.wait()
+                if self._stopping:
+                    raise CommandAbandoned(f"{name} given up: STOP in progress")
+                if name in MOTION_NAMES and self._stop_epoch != epoch:
+                    self.gate_held_on_link += 1
+                    raise GateHeld(f"{name} given up: STOP sent while it waited for the link")
+                if _gate is not None and not _gate():
+                    self.gate_held_on_link += 1
+                    raise GateHeld(f"{name} given up: held while it waited for the link")
+                try:
+                    return await self._transact("cmd", name, fields, gate=_gate)
+                except Preempted:
+                    self.preempted_by_halt += 1
+                    if name in MOTION_NAMES:
+                        self.gate_held_on_link += 1
+                        raise GateHeld(f"{name} given up: the hold's HALT went first") from None
+                    if msg["needs_link"] and not self.is_up:
+                        raise LinkDown(f"{name}: the link is down") from None
+                    # a command that moves nothing (a light, a status read): sent again after the HALT
 
-    async def command(self, name: str, *, _gate=None, **fields) -> Ack:
+    async def command(self, name: str, *, _gate=None, _urgent: bool = False, **fields) -> Ack:
         """request() for commands answered by ACK."""
-        rname, f = await self.request(name, _gate=_gate, **fields)
+        rname, f = await self.request(name, _gate=_gate, _urgent=_urgent, **fields)
         if rname != "ACK":
             raise LinkError(f"{name} answered with {rname}")
         return Ack(name, codec.enum_name("result", f["result"]), f["detail"], f["seq"])
@@ -306,9 +342,10 @@ class Link:
         self._stopping += 1
         self._stop_epoch += 1                  # (W7.1) a movement command still waiting for the link gives up
         try:
-            p = self._slots["cmd"]
-            if p is not None and not p.fut.done():
-                p.fut.set_exception(CommandAbandoned("given up: STOP sent"))
+            for slot in ("cmd", "halt"):           # (W8.1) an urgent HALT waiting for its answer is given up too
+                p = self._slots[slot]
+                if p is not None and not p.fut.done():
+                    p.fut.set_exception(CommandAbandoned("given up: STOP sent"))
             if not self._open:
                 raise LinkDown("STOP: the transport is not open")
             while self._slots["stop"] is not None:          # two STOPs at once: one after the other
@@ -316,6 +353,27 @@ class Link:
             return await self._transact("stop", "STOP", {})
         finally:
             self._stopping -= 1
+
+    async def _halt_request(self, fields: dict):
+        """Fix round 8 (W8.1): the hold's HALT, sent the way STOP is sent. A command waiting for its answer is given
+        up first (Preempted), so that at most one retried command besides STOP waits for an answer (PROTOCOL.md
+        6.2). Two urgent HALTs go one after the other. During a STOP the HALT is not sent (the STOP is stronger)."""
+        if self._stopping:
+            raise CommandAbandoned("HALT given up: STOP in progress")
+        self._halting += 1
+        self._halt_free.clear()
+        try:
+            p = self._slots["cmd"]
+            if p is not None and not p.fut.done():
+                p.fut.set_exception(Preempted("given up: the hold's HALT went first"))
+            async with self._halt_lock:
+                if self._stopping:
+                    raise CommandAbandoned("HALT given up: STOP in progress")
+                return await self._transact("halt", "HALT", fields)
+        finally:
+            self._halting -= 1
+            if not self._halting:
+                self._halt_free.set()
 
     async def _transact(self, slot: str, name: str, fields: dict, gate=None) -> tuple[str, dict]:
         msg = MESSAGES_BY_NAME[name]

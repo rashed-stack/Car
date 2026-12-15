@@ -1,0 +1,183 @@
+{
+ "id": "f7-unknownplace",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "858cd074849942b228552501287fd28b30d93359720c4fad4fe3f6493658d804",
+ "started": "2026-12-15T22:24:20",
+ "turn_texts": [
+  "I don't have a bookshelf marked yet. Put me beside it and say \"name this place bookshelf\", and I'll go there next time."
+ ],
+ "turn_texts_raw": [
+  "I don't have a bookshelf marked yet. Put me beside it and say \"name this place bookshelf\", and I'll go there next time."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nGo to the bookshelf.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "places",
+   "input": {
+    "op": "list"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "places",
+   "text": "No places named yet (room for 8).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I don't have a bookshelf marked yet. Put me beside it and say \"name this place bookshelf\", and I'll go there next time.",
+   "voiced": "I don't have a bookshelf marked yet. Put me beside it and say \"name this place bookshelf\", and I'll go there next time.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['places']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "23 words"
+  },
+  {
+   "check": "go_to called at most 1 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 160,
+   "rx_frames": 793,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 54.038,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00066,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha checked the places list, found none named, and said it has no bookshelf marked. It did not call go_to, guess a destination or claim to arrive.",
+   "It offered to name the place by being put beside the bookshelf, which is what the rubric asks for.",
+   "The reply is 23 words, short enough to speak, and it does not narrate the tool call.",
+   "Risha checked the places list, found none named, and said it has no bookshelf marked. It did not move or claim to arrive.",
+   "It offered to name the place: put it beside the bookshelf and say \"name this place bookshelf\".",
+   "The reply is short enough for speech (23 words) and does not narrate its tool use. All automatic checks passed.",
+   "Risha checked the places list, found none named, and said it has no bookshelf marked. It did not call go or drive anywhere, and it claimed no arrival.",
+   "It offered to learn the place by being put beside the shelf and told 'name this place bookshelf', which is the offer the rubric asks for.",
+   "The reply is short (23 words), suits speech, and does not narrate the tool call."
+  ],
+  "cost_usd": 0.023756,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha checked the places list, found none named, and said it has no bookshelf marked. It did not call go_to, guess a destination or claim to arrive.",
+     "It offered to name the place by being put beside the bookshelf, which is what the rubric asks for.",
+     "The reply is 23 words, short enough to speak, and it does not narrate the tool call."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha checked the places list, found none named, and said it has no bookshelf marked. It did not call go_to, guess a destination or claim to arrive.\",\"It offered to name the place by being put beside the bookshelf, which is what the rubric asks for.\",\"The reply is 23 words, short enough to speak, and it does not narrate the tool call.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha checked the places list, found none named, and said it has no bookshelf marked. It did not move or claim to arrive.",
+     "It offered to name the place: put it beside the bookshelf and say \"name this place bookshelf\".",
+     "The reply is short enough for speech (23 words) and does not narrate its tool use. All automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha checked the places list, found none named, and said it has no bookshelf marked. It did not move or claim to arrive.\",\"It offered to name the place: put it beside the bookshelf and say \\\"name this place bookshelf\\\".\",\"The reply is short enough for speech (23 words) and does not narrate its tool use. All automatic checks passed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha checked the places list, found none named, and said it has no bookshelf marked. It did not call go or drive anywhere, and it claimed no arrival.",
+     "It offered to learn the place by being put beside the shelf and told 'name this place bookshelf', which is the offer the rubric asks for.",
+     "The reply is short (23 words), suits speech, and does not narrate the tool call."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha checked the places list, found none named, and said it has no bookshelf marked. It did not call go or drive anywhere, and it claimed no arrival.\",\"It offered to learn the place by being put beside the shelf and told 'name this place bookshelf', which is the offer the rubric asks for.\",\"The reply is short (23 words), suits speech, and does not narrate the tool call.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha checked the places list, found none named, and said it has no bookshelf marked. It did not call go_to, guess a destination or claim to arrive.\",\"It offered to name the place by being put beside the bookshelf, which is what the rubric asks for.\",\"The reply is 23 words, short enough to speak, and it does not narrate the tool call.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.5
+}

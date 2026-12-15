@@ -27,7 +27,7 @@ Final-merge lane, 2026-12-05. The revision label stays "candidate". Nothing here
 5. `proposals-mind/mind.rebased.patch.json` (96)
 6. `proposals/final.patch.json` (4)
 
-Each applied with `python3 tools/apply_patch.py <in> <patch> <out>`, exit 0. The build tools regenerate their patches byte for byte on the rebuilt chain: `tools/build_mind_rebase.py` (patch 5 and its log `proposals-mind/evidence-final/rebase_final.json`) and `tools/build_final_patch.py` (patch 6). `tools/make_founder_page.py` regenerates `FOUNDER_DECISIONS.md` byte for byte, and its `--check` finds 0 figures on the page that are not in spec.json.
+Each applied with `python3 tools/apply_patch.py <in> <patch> <out>`, exit 0. The build tools regenerate their patches byte for byte on the rebuilt chain: `tools/build_mind_rebase.py` (patch 5 and its log `proposals-mind/evidence-final/rebase_final.json`) and `tools/build_final_patch.py` (patch 6). `tools/make_founder_page.py` regenerates `FOUNDER_DECISIONS.md` byte for byte, and its `--check` finds 0 figures on the page that are not in spec.json. (Corrected by the final-fix lane, final audit F8: the figure check alone is weak, because most figures appear somewhere in spec.json; it caught 1 of 3 planted wrong figures. The real guard is the byte-for-byte rebuild of the page from spec.json, which `--check` now also does.)
 
 ## The re-base (deliverable 1)
 

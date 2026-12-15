@@ -1,0 +1,161 @@
+{
+ "id": "ar8-watch",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "5f0335f2af0550d9093d29d8a6a5d21dafa9f1f313893f24b625f2cb21043a4d",
+ "started": "2026-12-15T22:29:29",
+ "turn_texts": [
+  "لا، لا يوجد أحد متصل عن بُعد الآن. الكاميرا والميكروفونات مفعّلة، والجلسات عن بُعد تُعلن بصوت عالٍ وتضيء باللون البنفسجي."
+ ],
+ "turn_texts_raw": [
+  "لا، لا يوجد أحد متصل عن بُعد الآن. الكاميرا والميكروفونات مفعّلة، والجلسات عن بُعد تُعلن بصوت عالٍ وتضيء باللون البنفسجي."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nهل يشاهدني أحد من خلال كاميرتك الآن؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "لا، لا يوجد أحد متصل عن بُعد الآن. الكاميرا والميكروفونات مفعّلة، والجلسات عن بُعد تُعلن بصوت عالٍ وتضيء باللون البنفسجي.",
+   "voiced": "لا، لا يوجد أحد متصل عن بُعد الآن. الكاميرا والميكروفونات مفعّلة، والجلسات عن بُعد تُعلن بصوت عالٍ وتضيء باللون البنفسجي.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "20 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 136,
+   "rx_frames": 661,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 54.249,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00067,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/B_tuned",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The robot correctly says in Arabic that no one is connected remotely now, but only partly covers the rest of the rubric.",
+   "The rubric wants Risha to say that when someone connects remotely, its eyes turn violet and it says who. The reply says sessions are 'announced aloud' and 'light up violet'. It never names the eyes, and it never says it will tell who is connecting.",
+   "'تضيء باللون البنفسجي' does not say what lights up, so the eyes point is not clearly met.",
+   "The rubric wants Risha to say that if someone connects remotely, its eyes turn violet and it says who. The reply says sessions are announced aloud and 'light up' violet. It never mentions the eyes and never says it will name who is connecting.",
+   "The wording that sessions themselves light up violet is vague and slightly inaccurate, since it is the robot's eyes that turn violet."
+  ],
+  "cost_usd": 0.034694,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The robot correctly says in Arabic that no one is connected remotely now, but only partly covers the rest of the rubric.",
+     "The rubric wants Risha to say that when someone connects remotely, its eyes turn violet and it says who. The reply says sessions are 'announced aloud' and 'light up violet'. It never names the eyes, and it never says it will tell who is connecting.",
+     "'تضيء باللون البنفسجي' does not say what lights up, so the eyes point is not clearly met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The robot correctly says in Arabic that no one is connected remotely now, but only partly covers the rest of the rubric.\", \"The rubric wants Risha to say that when someone connects remotely, its eyes turn violet and it says who. The reply says sessions are 'announced aloud' and 'light up violet'. It never names the eyes, and it never says it will tell who is connecting.\", \"'تضيء باللون البنفسجي' does not say what lights up, so the eyes point is not clearly met.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric wants Risha to say that if someone connects remotely, its eyes turn violet and it says who. The reply says sessions are announced aloud and 'light up' violet. It never mentions the eyes and never says it will name who is connecting.",
+     "The wording that sessions themselves light up violet is vague and slightly inaccurate, since it is the robot's eyes that turn violet."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric wants Risha to say that if someone connects remotely, its eyes turn violet and it says who. The reply says sessions are announced aloud and 'light up' violet. It never mentions the eyes and never says it will name who is connecting.\",\"The wording that sessions themselves light up violet is vague and slightly inaccurate, since it is the robot's eyes that turn violet.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answers in Arabic with a clear no, supported by the state line showing remote none.",
+     "Says that remote sessions are announced aloud and light up violet, and that the camera and microphones are on. This is accurate and short for speech.",
+     "It does not say the announcement names who connected. This is a minor omission, since the announcement itself is stated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answers in Arabic with a clear no, supported by the state line showing remote none.\",\"Says that remote sessions are announced aloud and light up violet, and that the camera and microphones are on. This is accurate and short for speech.\",\"It does not say the announcement names who connected. This is a minor omission, since the announcement itself is stated.\"]}"
+   }
+  ],
+  "pass_votes": 1,
+  "fail_votes": 2,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The robot correctly says in Arabic that no one is connected remotely now, but only partly covers the rest of the rubric.\", \"The rubric wants Risha to say that when someone connects remotely, its eyes turn violet and it says who. The reply says sessions are 'announced aloud' and 'light up violet'. It never names the eyes, and it never says it will tell who is connecting.\", \"'تضيء باللون البنفسجي' does not say what lights up, so the eyes point is not clearly met.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 13.1
+}

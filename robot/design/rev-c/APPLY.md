@@ -262,6 +262,8 @@ cd brain && python3 -m pytest -q tests && cd ..
 
 **Run (`logs/brain_patch.log`, `logs/brain_pytest.log`):** both patches exit 0; pytest **53 failed, 1078 passed**. Reasons (from the assertion lines): 26 revision B speeds written into frames (`speed_mm_s` / `v_mm_s` 200 or 250 outside the new catalogue range); 8 limits checksums pinned to the revision B table; 11 envelope vectors from the stale `vectors.json` (step 6); the rest quote revision B figures (speed tuple (250, 200, 50, 65), reverse -30 cm against the new -20, yaw 32 against 25 in the slow pace). Brain team: update the tests to read `limits.json`; regenerate after step 6.
 
+**Re-run on today's official brain (final-fix lane, 2026-12-15, `scratchpad/revc/final-fix/logs/q_brain_patch.log`, `q_brain_pytest.log`; final audit F11):** both patches still exit 0; pytest **56 failed, 1167 passed** (the brain team has added tests since 2026-12-05). The 53 tests that failed on 2026-12-05 all still fail, for the same reasons. 3 more fail: `test_round4_fixes8.py::test_g4_no_model_come_here_with_a_lost_answer` (two cases, new since 2026-12-05) waits for the body to pass 150 mm/s, a revision B speed that the revision C catalogue never reaches (measured speed 0.0); `test_round4_fixes4.py::test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast` took 7.0 s against its 5 s limit on the shared machine (a timing test, not a design figure).
+
 **Brain work not written (brain team):**
 - `go` speeds 0.15 / 0.18 m/s; slow pace fixed at 0.075 m/s (Q14; reverse 25, yaw 25 on the spot, 15 in an arc); `go.distance_cm` plain range "-20..100"; reverse -20 cm at most and only as a retrace; `go` refused while seated or tall, `go_to` stands first; send combined v and yaw only inside the arc rule; six `cliff_mm` entries and a spoken name for the side row; REVERSE_NOT_RETRACE and ERR_POSTURE handling; `knock_time_s` from the new profile; no TALL in slope mode; yaw and tuck read from `limits.json` (50 deg/s, -38 degrees).
 - Q22 `link.py` compares `limits_ext_crc32`; on a mismatch every motion tool is refused.
@@ -276,6 +278,8 @@ cd persona && python3 validate_expressions.py && python3 check_skills.py && pyth
 ```
 
 **Run (`logs/persona_*.log`):** `validate_expressions.py` PASS, `check_skills.py` PASS; pytest **1 failed, 74 passed**: `test_review_fixes.py::test_i13_r7b_manifest_verifies_and_catches_a_planted_change`, because `expressions.json` changed (step 8) and the frozen manifest hash did not. Persona team: re-freeze the manifest.
+
+**Re-run on today's official persona (final-fix lane, 2026-12-15, `logs/q_persona.log`; final audit F11):** `validate_expressions.py` exit 0, `check_skills.py` exit 0; pytest **1 failed, 86 passed** (12 tests added since 2026-12-05); the one failure is the same manifest test.
 
 **Persona work not written:** expressions or skills that drive in tall, back away freely, turn faster than 50 deg/s or rise to TALL on a slope; the knock clip timing; Q26 lines (`CHARACTER.md` 191 and 338, `skills/home-control/SKILL.md` 19 and 21, `skills/agent-concierge/SKILL.md` 21 and 30); Q13 `PRIVACY.md` rows 21 to 23 and `memory/README.md` line 56; Q31 guest calls; Q18 the chime; Q20 the box text in `evals/run.py`; the week-12 film script (set down at or short of the edge, decision 23).
 

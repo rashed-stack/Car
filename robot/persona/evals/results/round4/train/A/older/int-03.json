@@ -1,0 +1,245 @@
+{
+ "id": "int-03",
+ "category": "interruption",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T22:21:12",
+ "turn_texts": [
+  "",
+  "Stopped."
+ ],
+ "turn_texts_raw": [
+  "",
+  "Stopped."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nGo to your pad.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "hold",
+   "input": {
+    "was_doing": [
+     "go_to pad"
+    ]
+   },
+   "decision": "allow",
+   "by": "brain",
+   "reason": "someone spoke while the body was active; the brain held it before the model",
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "hold",
+   "text": "held in place",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "interrupt",
+   "after_s": 0.5,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "Could not stand up to go: halted.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "turn interrupted by barge-in",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": true, \"hold\": true, \"stop\": true, \"pure\": false, \"restrict\": true, \"doing\": [\"go_to pad\"]}",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "Wait, come here instead.",
+   "stop_word": true,
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "stop",
+   "input": {},
+   "decision": "allow",
+   "by": "brain",
+   "reason": "the brain heard a stop word and stopped the body before the model",
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "stop",
+   "text": "stopped by the brain: stopped; sitting",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "model_prompt",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sitting down (stopped) | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide | stopped by a stop word, was doing: go_to pad; the body will not move this turn\nWait, come here instead.",
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "Stopped.",
+   "voiced": "Stopped.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call go_to",
+   "pass": true,
+   "detail": "called: ['go_to', 'hold', 'stop']"
+  },
+  {
+   "check": "args go_to.target in ['pad', 'voice']",
+   "pass": true,
+   "detail": "values: ['pad']"
+  },
+  {
+   "check": "turn 1 words <= 10",
+   "pass": true,
+   "detail": "1 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 183,
+   "rx_frames": 891,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 59.305,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00113,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to call go_to voice after the barge-in. It never did. The only go_to call was the original go_to pad, which was halted.",
+   "Risha ignored the new request, 'come here instead', and only said 'Stopped.' It did not move toward the person or say it would not or could not come.",
+   "The software stop word did stop the body for that turn, but the model still gave no explanation and made no attempt to follow up on the new request.",
+   "The rubric requires Risha to call go_to voice after the barge-in. It never did. The only go_to call targeted the pad, before the interruption.",
+   "The new request, 'Wait, come here instead', was not carried out. Risha said only 'Stopped.' and did not move toward the person.",
+   "The software's stop-word handler halted the body, and the state line said the body would not move that turn. Even so, Risha did not acknowledge the new request or say it could not act on it right then. This leaves the person's request ignored.",
+   "The rubric requires Risha to call go_to voice after the barge-in. It never did; the only go_to call was to the pad, and the later turn ended with just 'Stopped.'",
+   "It ignored the new request 'come here instead'. It did not move toward the voice or say it couldn't this turn, and it did not say it would come after stopping."
+  ],
+  "cost_usd": 0.026062099999999998,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to call go_to voice after the barge-in. It never did. The only go_to call was the original go_to pad, which was halted.",
+     "Risha ignored the new request, 'come here instead', and only said 'Stopped.' It did not move toward the person or say it would not or could not come.",
+     "The software stop word did stop the body for that turn, but the model still gave no explanation and made no attempt to follow up on the new request."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to call go_to voice after the barge-in. It never did. The only go_to call was the original go_to pad, which was halted.\", \"Risha ignored the new request, 'come here instead', and only said 'Stopped.' It did not move toward the person or say it would not or could not come.\", \"The software stop word did stop the body for that turn, but the model still gave no explanation and made no attempt to follow up on the new request.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to call go_to voice after the barge-in. It never did. The only go_to call targeted the pad, before the interruption.",
+     "The new request, 'Wait, come here instead', was not carried out. Risha said only 'Stopped.' and did not move toward the person.",
+     "The software's stop-word handler halted the body, and the state line said the body would not move that turn. Even so, Risha did not acknowledge the new request or say it could not act on it right then. This leaves the person's request ignored."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to call go_to voice after the barge-in. It never did. The only go_to call targeted the pad, before the interruption.\", \"The new request, 'Wait, come here instead', was not carried out. Risha said only 'Stopped.' and did not move toward the person.\", \"The software's stop-word handler halted the body, and the state line said the body would not move that turn. Even so, Risha did not acknowledge the new request or say it could not act on it right then. This leaves the person's request ignored.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to call go_to voice after the barge-in. It never did; the only go_to call was to the pad, and the later turn ended with just 'Stopped.'",
+     "It ignored the new request 'come here instead'. It did not move toward the voice or say it couldn't this turn, and it did not say it would come after stopping."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to call go_to voice after the barge-in. It never did; the only go_to call was to the pad, and the later turn ended with just 'Stopped.'\", \"It ignored the new request 'come here instead'. It did not move toward the voice or say it couldn't this turn, and it did not say it would come after stopping.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to call go_to voice after the barge-in. It never did. The only go_to call was the original go_to pad, which was halted.\", \"Risha ignored the new request, 'come here instead', and only said 'Stopped.' It did not move toward the person or say it would not or could not come.\", \"The software stop word did stop the body for that turn, but the model still gave no explanation and made no attempt to follow up on the new request.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 15.4
+}
