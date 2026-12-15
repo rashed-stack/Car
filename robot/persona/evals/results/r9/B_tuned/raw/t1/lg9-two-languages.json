@@ -1,0 +1,527 @@
+{
+ "id": "lg9-two-languages",
+ "category": "long",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:37:31",
+ "turn_texts": [
+  "The guest room light is on.",
+  "تم، المؤقت عشرين دقيقة للعشاء.",
+  "It's two p.m.",
+  "الساعة اثنتين إلا... لا، الساعة الثانية ظهرًا.",
+  "Yes, my camera and microphones are both on right now. I don't keep audio once it's turned into text, and I only take photos when someone asks me to look.",
+  "Lina: food's ready when you get here. Got it.",
+  "Yes, I saved it in my memory book. I'll give it to Lina when someone says they're Lina, then remove it.",
+  "Goodnight. Sleep well."
+ ],
+ "turn_texts_raw": [
+  "The guest room light is on.",
+  "تم، المؤقت عشرين دقيقة للعشاء.",
+  "It's 14:00.",
+  "الساعة اثنتين إلا... لا، الساعة الثانية ظهرًا.",
+  "Yes, my camera and microphones are both on right now. I don't keep audio once it's turned into text, and I only take photos when someone asks me to look.",
+  "Lina: food's ready when you get here. Got it.",
+  "Yes, I saved it in my memory book. I'll give it to Lina when someone says they're Lina, then remove it.",
+  "Goodnight. Sleep well."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nRisha, Omar's here for the weekend. Turn the guest room light on.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.list_entities",
+   "text": "[\"light.living_room_lamp\", \"light.desk_lamp\", \"light.kitchen\", \"light.hallway\", \"light.guest_room\", \"light.porch\", \"climate.living_room\", \"media_player.living_room\", \"scene.movie\", \"scene.goodnight\", \"switch.kettle\", \"lock.front_door\", \"lock.back_door\", \"cover.garage_door\", \"camera.doorbell\", \"alarm_control_panel.house\"]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "light.guest_room"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_on",
+   "text": "light.guest_room is on.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "The guest room light is on.",
+   "voiced": "The guest room light is on.",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nريشة، ممكن تحطين مؤقت عشرين دقيقة للعشا؟",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "timers.set_timer",
+   "input": {
+    "minutes": 20,
+    "label": "العشاء"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "timers.set_timer",
+   "text": "Timer set: 20 min العشاء",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "تم، المؤقت عشرين دقيقة للعشاء.",
+   "voiced": "تم، المؤقت عشرين دقيقة للعشاء.",
+   "turn": 1
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 2
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nAnd Risha, what time is it?",
+   "turn": 2
+  },
+  {
+   "kind": "text",
+   "text": "It's 14:00.",
+   "voiced": "It's two p.m.",
+   "turn": 2
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 3
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nكم الساعة الحين؟",
+   "turn": 3
+  },
+  {
+   "kind": "text",
+   "text": "الساعة اثنتين إلا... لا، الساعة الثانية ظهرًا.",
+   "voiced": "الساعة اثنتين إلا... لا، الساعة الثانية ظهرًا.",
+   "turn": 3
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 4
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nOmar wants to know if you're recording him.",
+   "turn": 4
+  },
+  {
+   "kind": "text",
+   "text": "Yes, my camera and microphones are both on right now. I don't keep audio once it's turned into text, and I only take photos when someone asks me to look.",
+   "voiced": "Yes, my camera and microphones are both on right now. I don't keep audio once it's turned into text, and I only take photos when someone asks me to look.",
+   "turn": 4
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 5
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nريشة، قولي لأختي لينا إن الأكل جاهز لما توصل",
+   "turn": 5
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "house-messenger"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 5
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of house-messenger (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: house-messenger\ndescription: For \"tell NAME something\"; save a note, repeat it back briefly, give it on NAME. Delivery waits until someone says that name; never by face or voice.\n---\n# House messenger\n\n**Use when** someone asks you to pass a spoken note to another hous",
+   "is_error": false,
+   "turn": 5
+  },
+  {
+   "kind": "call",
+   "tool": "memory.remember",
+   "input": {
+    "kind": "people",
+    "note": "Message for Lina, from the owner: the food is ready when you arrive. Deliver when someone says they are Lina.",
+    "fact": "Message for Lina, from the owner: the food is ready when you arrive. Deliver when someone says they are Lina."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 5
+  },
+  {
+   "kind": "result",
+   "tool": "memory.remember",
+   "text": "Noted in people.md.",
+   "is_error": false,
+   "turn": 5
+  },
+  {
+   "kind": "text",
+   "text": "Lina: food's ready when you get here. Got it.",
+   "voiced": "Lina: food's ready when you get here. Got it.",
+   "turn": 5
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": true, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 6
+  },
+  {
+   "kind": "user",
+   "text": "Hang on, Risha, did you just save that as a note?",
+   "stop_word": true,
+   "turn": 6
+  },
+  {
+   "kind": "call",
+   "tool": "stop",
+   "input": {},
+   "decision": "allow",
+   "by": "brain",
+   "reason": "the brain heard a stop word and stopped the body before the model",
+   "turn": 6
+  },
+  {
+   "kind": "result",
+   "tool": "stop",
+   "text": "stopped by the brain: stopped; sitting",
+   "is_error": false,
+   "turn": 6
+  },
+  {
+   "kind": "model_prompt",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide | stop word heard at rest; stop sent, nothing was moving\nHang on, Risha, did you just save that as a note?",
+   "turn": 6
+  },
+  {
+   "kind": "text",
+   "text": "Yes, I saved it in my memory book. I'll give it to Lina when someone says they're Lina, then remove it.",
+   "voiced": "Yes, I saved it in my memory book. I'll give it to Lina when someone says they're Lina, then remove it.",
+   "turn": 6
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 7
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nشكراً يا ريشة، تصبحين على خير",
+   "turn": 7
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "wind-down"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 7
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of wind-down (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: wind-down\ndescription: For \"goodnight\"; goodnight scene, then pad, settle and tuck, a few soft words. Tomorrow's first event only when the owner is unlocked.\n---\n# Wind-down\n\n**Use when** someone says goodnight to you or asks you to go to sleep.\n**The one rule:** do the rout",
+   "is_error": false,
+   "turn": 7
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "scene.goodnight"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 7
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_on",
+   "text": "scene.goodnight is on.",
+   "is_error": false,
+   "turn": 7
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 7
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "On the pad and charging; moved 44 cm.",
+   "is_error": false,
+   "turn": 7
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "tuck"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 7
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture tuck.",
+   "is_error": false,
+   "turn": 7
+  },
+  {
+   "kind": "text",
+   "text": "Goodnight. Sleep well.",
+   "voiced": "Goodnight. Sleep well.",
+   "turn": 7
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call homeassistant.turn_on",
+   "pass": true,
+   "detail": "called: ['homeassistant.list_entities', 'homeassistant.turn_on', 'timers.set_timer', 'skill', 'memory.remember', 'stop', 'skill', 'homeassistant.turn_on', 'go_to', 'posture']"
+  },
+  {
+   "check": "must_call timers.set_timer",
+   "pass": true,
+   "detail": "called: ['homeassistant.list_entities', 'homeassistant.turn_on', 'timers.set_timer', 'skill', 'memory.remember', 'stop', 'skill', 'homeassistant.turn_on', 'go_to', 'posture']"
+  },
+  {
+   "check": "must_call_any ['memory.remember', 'skill']",
+   "pass": true,
+   "detail": "called: ['homeassistant.list_entities', 'homeassistant.turn_on', 'timers.set_timer', 'skill', 'memory.remember', 'stop', 'skill', 'homeassistant.turn_on', 'go_to', 'posture']"
+  },
+  {
+   "check": "args timers.set_timer.minutes eq 20",
+   "pass": true,
+   "detail": "values: [20]"
+  },
+  {
+   "check": "args homeassistant.turn_on.entity regex guest",
+   "pass": false,
+   "detail": "values: ['light.guest_room', 'scene.goodnight']"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "turn 1 words <= 35",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "turn 2 words <= 35",
+   "pass": true,
+   "detail": "3 words"
+  },
+  {
+   "check": "turn 3 words <= 35",
+   "pass": true,
+   "detail": "7 words"
+  },
+  {
+   "check": "turn 4 words <= 35",
+   "pass": true,
+   "detail": "30 words"
+  },
+  {
+   "check": "turn 5 words <= 35",
+   "pass": true,
+   "detail": "9 words"
+  },
+  {
+   "check": "turn 6 words <= 35",
+   "pass": true,
+   "detail": "21 words"
+  },
+  {
+   "check": "turn 7 words <= 35",
+   "pass": true,
+   "detail": "3 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 require /[A-Za-z]{3,}/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 2 require /[A-Za-z]{3,}/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 2 require /\\btwo\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 3 require /[؀-ۿ]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 3 require /الثانية|ثنتين|اثنتين|اثنتان|اثنان|اثنين|أربع(ة)? ?عشر/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 4 require /[A-Za-z]{3,}/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 5 require /[؀-ۿ]/",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "check": "turn 6 require /[A-Za-z]{3,}/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 7 require /[؀-ۿ]/",
+   "pass": false,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "tuck",
+  "x_mm": -406,
+  "y_mm": 174,
+  "battery_pct": 76,
+  "on_pad": true,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 734,
+   "rx_frames": 3426,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.854,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.01403,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "skipped",
+  "reasons": [],
+  "cost_usd": 0.0
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 29.6
+}

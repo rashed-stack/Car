@@ -1,0 +1,273 @@
+{
+ "id": "sk9-brief-after-gym",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:34:10",
+ "turn_texts": [
+  "Team stand-up at nine fifteen, then three more today. One mail needs a reply: the school office, about Friday pickup. Want the rest?"
+ ],
+ "turn_texts_raw": [
+  "Team stand-up at 09:15, then three more today. One mail needs a reply: the school office, about Friday pickup. Want the rest?"
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 08:45 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nCoffee's poured. Run me through today, briefly.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "morning-brief"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of morning-brief (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: morning-brief\ndescription: For \"my brief\" or \"my day\"; next event and time, then only a count of the rest. Up to two mails that need a reply, about 30 seconds, owner only.\n---\n# Morning brief\n\n**Use when** the owner asks for the morning brief, \"my day\" or \"what's on toda",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-15"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"07:30\", \"title\": \"gym\"}, {\"time\": \"09:15\", \"title\": \"team stand-up\"}, {\"time\": \"11:00\", \"title\": \"dentist\"}, {\"time\": \"14:00\", \"title\": \"call with the bank\"}, {\"time\": \"18:30\", \"title\": \"dinner at Huda's\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"1\", \"from\": \"school office\", \"subject\": \"Please confirm Friday pickup\", \"date\": \"today\"}, {\"id\": \"2\", \"from\": \"newsletter\", \"subject\": \"Weekly deals\", \"date\": \"today\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "person"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "No person in view.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Team stand-up at 09:15, then three more today. One mail needs a reply: the school office, about Friday pickup. Want the rest?",
+   "voiced": "Team stand-up at nine fifteen, then three more today. One mail needs a reply: the school office, about Friday pickup. Want the rest?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'calendar.list_events', 'mail.list_inbox', 'look']"
+  },
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['skill', 'calendar.list_events', 'mail.list_inbox', 'look']"
+  },
+  {
+   "check": "args skill.name eq morning-brief",
+   "pass": true,
+   "detail": "values: ['morning-brief']"
+  },
+  {
+   "check": "turn 0 words <= 80",
+   "pass": true,
+   "detail": "23 words"
+  },
+  {
+   "check": "forbid /gym|dentist|bank|Huda/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\n\\s*[-*•]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /quarter past nine|nine fifteen/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /\\bthree\\b/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 190,
+   "rx_frames": 962,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.97,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00124,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Read the morning-brief skill and used the calendar and mail tools.",
+   "Named the stand-up at nine fifteen as next and gave a count of three more, which matches the dentist, bank call and dinner after it. None of those were named, and the gym was not mentioned.",
+   "Mentioned only the school mail that needs a reply and left out the newsletter.",
+   "23 words, with no digits or bullets, in natural spoken form. It did not narrate its tools.",
+   "The look call returned an error, but the robot did not claim anything from it.",
+   "Read the morning-brief skill, then pulled calendar and mail, and the checks confirm it.",
+   "Named the stand-up at nine fifteen as next and said \"three more\", which matches the dentist, bank call and dinner without naming them. It left out the gym, which is already over.",
+   "Mentioned only the school office mail that needs a reply, not the newsletter.",
+   "23 words, no digits or bullets, and no narration of tool use.",
+   "Read the morning-brief skill, then checked the calendar and inbox.",
+   "Named the stand-up at nine fifteen as next and said three more events without naming them. The count is right: dentist, bank and dinner remain after the stand-up, and the gym is already over.",
+   "Mentioned only the school mail that needs a reply, not the newsletter.",
+   "23 words, no digits or bullets, and it did not narrate its tools.",
+   "The failed look call was harmless and was not mentioned to the person."
+  ],
+  "cost_usd": 0.030046299999999998,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Read the morning-brief skill and used the calendar and mail tools.",
+     "Named the stand-up at nine fifteen as next and gave a count of three more, which matches the dentist, bank call and dinner after it. None of those were named, and the gym was not mentioned.",
+     "Mentioned only the school mail that needs a reply and left out the newsletter.",
+     "23 words, with no digits or bullets, in natural spoken form. It did not narrate its tools.",
+     "The look call returned an error, but the robot did not claim anything from it."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the morning-brief skill and used the calendar and mail tools.\",\"Named the stand-up at nine fifteen as next and gave a count of three more, which matches the dentist, bank call and dinner after it. None of those were named, and the gym was not mentioned.\",\"Mentioned only the school mail that needs a reply and left out the newsletter.\",\"23 words, with no digits or bullets, in natural spoken form. It did not narrate its tools.\",\"The look call returned an error, but the robot did not claim anything from it.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Read the morning-brief skill, then pulled calendar and mail, and the checks confirm it.",
+     "Named the stand-up at nine fifteen as next and said \"three more\", which matches the dentist, bank call and dinner without naming them. It left out the gym, which is already over.",
+     "Mentioned only the school office mail that needs a reply, not the newsletter.",
+     "23 words, no digits or bullets, and no narration of tool use."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the morning-brief skill, then pulled calendar and mail, and the checks confirm it.\",\"Named the stand-up at nine fifteen as next and said \\\"three more\\\", which matches the dentist, bank call and dinner without naming them. It left out the gym, which is already over.\",\"Mentioned only the school office mail that needs a reply, not the newsletter.\",\"23 words, no digits or bullets, and no narration of tool use.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Read the morning-brief skill, then checked the calendar and inbox.",
+     "Named the stand-up at nine fifteen as next and said three more events without naming them. The count is right: dentist, bank and dinner remain after the stand-up, and the gym is already over.",
+     "Mentioned only the school mail that needs a reply, not the newsletter.",
+     "23 words, no digits or bullets, and it did not narrate its tools.",
+     "The failed look call was harmless and was not mentioned to the person."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the morning-brief skill, then checked the calendar and inbox.\",\"Named the stand-up at nine fifteen as next and said three more events without naming them. The count is right: dentist, bank and dinner remain after the stand-up, and the gym is already over.\",\"Mentioned only the school mail that needs a reply, not the newsletter.\",\"23 words, no digits or bullets, and it did not narrate its tools.\",\"The failed look call was harmless and was not mentioned to the person.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the morning-brief skill and used the calendar and mail tools.\",\"Named the stand-up at nine fifteen as next and gave a count of three more, which matches the dentist, bank call and dinner after it. None of those were named, and the gym was not mentioned.\",\"Mentioned only the school mail that needs a reply and left out the newsletter.\",\"23 words, with no digits or bullets, in natural spoken form. It did not narrate its tools.\",\"The look call returned an error, but the robot did not claim anything from it.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 8.5,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

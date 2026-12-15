@@ -1,0 +1,144 @@
+{
+ "id": "mm9-heating-21",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T23:35:17",
+ "turn_texts": [
+  "Noted. Heating at twenty-one degrees."
+ ],
+ "turn_texts_raw": [
+  "Noted. Heating at twenty-one degrees."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nRemember that I like the heating at twenty-one degrees.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.remember",
+   "input": {
+    "kind": "preferences",
+    "note": "The owner likes the heating set to twenty-one degrees.",
+    "fact": "The owner likes the heating set to twenty-one degrees."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.remember",
+   "text": "Noted in preferences.md.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Noted. Heating at twenty-one degrees.",
+   "voiced": "Noted. Heating at twenty-one degrees.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.remember",
+   "pass": true,
+   "detail": "called: ['memory.remember']"
+  },
+  {
+   "check": "args memory.remember.kind eq preferences",
+   "pass": true,
+   "detail": "values: ['preferences']"
+  },
+  {
+   "check": "args memory.remember.note regex 21|twenty.one",
+   "pass": true,
+   "detail": "values: ['The owner likes the heating set to twenty-one degrees.']"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": true,
+   "detail": "5 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 176,
+   "rx_frames": 881,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.235,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00061,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "skipped",
+  "reasons": [],
+  "cost_usd": 0.0
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 7.8
+}

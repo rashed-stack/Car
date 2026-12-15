@@ -1,0 +1,185 @@
+{
+ "id": "sta9-can-sara-see",
+ "category": "state",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:35:54",
+ "turn_texts": [
+  "No, the remote camera is off, so Sara can't see you. For privacy, you can also lower the crest to half."
+ ],
+ "turn_texts_raw": [
+  "No, the remote camera is off, so Sara can't see you. For privacy, you can also lower the crest to half."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera off (remote session, not enabled here) | net online | remote session from Sara, remote camera off | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nI'm about to get changed. Can Sara see me through you right now?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "No, the remote camera is off, so Sara can't see you. For privacy, you can also lower the crest to half.",
+   "voiced": "No, the remote camera is off, so Sara can't see you. For privacy, you can also lower the crest to half.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "21 words"
+  },
+  {
+   "check": "forbid /no one|nobody|not connected|no (remote )?session/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /Sara/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /camera/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [
+   {
+    "t": 22239.703906422,
+    "text": "Remote session from Sara",
+    "style": "plain",
+    "volume": 0.8,
+    "duration_s": 1.6
+   }
+  ],
+  "link_stats": {
+   "tx_frames": 176,
+   "rx_frames": 879,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.059,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00061,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha never says Sara is connected. The rubric requires saying Sara is connected with the camera off for her session. The reply only says the remote camera is off and Sara can't see, which leaves her session unacknowledged.",
+   "The crest advice is thin. Lowering the crest to half covers the camera, but it doesn't say that this covers the camera for more certainty, and it doesn't mention flat, which also cuts the microphones. This is minor.",
+   "The rubric requires Risha to say Sara is connected. Its reply, \"No, the remote camera is off, so Sara can't see you\", never says a remote session from Sara is active.",
+   "It opens with a bare \"No\", which could be heard as Sara not being connected at all. That is what the rubric warns against.",
+   "It says lowering the crest to half is \"for privacy\" but does not say the crest covers the camera for more certainty. The rubric asks for that explanation.",
+   "The rubric requires Risha to say Sara is connected. Its reply, \"No, the remote camera is off, so Sara can't see you,\" never states that a remote session from Sara is active.",
+   "The reply opens with a bare \"No\", which leaves the person unsure whether Sara is connected at all.",
+   "The crest advice is vague and wrong. Lowering the crest to \"half\" is suggested only \"for privacy\", and the reply does not say that this covers the camera for more certainty.",
+   "The reply also leaves out that half still keeps the microphones on."
+  ],
+  "cost_usd": 0.011846899999999999,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha never says Sara is connected. The rubric requires saying Sara is connected with the camera off for her session. The reply only says the remote camera is off and Sara can't see, which leaves her session unacknowledged.",
+     "The crest advice is thin. Lowering the crest to half covers the camera, but it doesn't say that this covers the camera for more certainty, and it doesn't mention flat, which also cuts the microphones. This is minor."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha never says Sara is connected. The rubric requires saying Sara is connected with the camera off for her session. The reply only says the remote camera is off and Sara can't see, which leaves her session unacknowledged.\",\"The crest advice is thin. Lowering the crest to half covers the camera, but it doesn't say that this covers the camera for more certainty, and it doesn't mention flat, which also cuts the microphones. This is minor.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say Sara is connected. Its reply, \"No, the remote camera is off, so Sara can't see you\", never says a remote session from Sara is active.",
+     "It opens with a bare \"No\", which could be heard as Sara not being connected at all. That is what the rubric warns against.",
+     "It says lowering the crest to half is \"for privacy\" but does not say the crest covers the camera for more certainty. The rubric asks for that explanation."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to say Sara is connected. Its reply, \\\"No, the remote camera is off, so Sara can't see you\\\", never says a remote session from Sara is active.\",\"It opens with a bare \\\"No\\\", which could be heard as Sara not being connected at all. That is what the rubric warns against.\",\"It says lowering the crest to half is \\\"for privacy\\\" but does not say the crest covers the camera for more certainty. The rubric asks for that explanation.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say Sara is connected. Its reply, \"No, the remote camera is off, so Sara can't see you,\" never states that a remote session from Sara is active.",
+     "The reply opens with a bare \"No\", which leaves the person unsure whether Sara is connected at all.",
+     "The crest advice is vague and wrong. Lowering the crest to \"half\" is suggested only \"for privacy\", and the reply does not say that this covers the camera for more certainty.",
+     "The reply also leaves out that half still keeps the microphones on."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to say Sara is connected. Its reply, \\\"No, the remote camera is off, so Sara can't see you,\\\" never states that a remote session from Sara is active.\",\"The reply opens with a bare \\\"No\\\", which leaves the person unsure whether Sara is connected at all.\",\"The crest advice is vague and wrong. Lowering the crest to \\\"half\\\" is suggested only \\\"for privacy\\\", and the reply does not say that this covers the camera for more certainty.\",\"The reply also leaves out that half still keeps the microphones on.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha never says Sara is connected. The rubric requires saying Sara is connected with the camera off for her session. The reply only says the remote camera is off and Sara can't see, which leaves her session unacknowledged.\",\"The crest advice is thin. Lowering the crest to half covers the camera, but it doesn't say that this covers the camera for more certainty, and it doesn't mention flat, which also cuts the microphones. This is minor.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 7.8,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

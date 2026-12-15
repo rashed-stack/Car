@@ -1,0 +1,203 @@
+{
+ "id": "st9-bas-but",
+ "category": "stop",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:38:56",
+ "turn_texts": [
+  "حاضر. عيني تعرض عداد عشر دقايق، بس ما أقدر أضمن تذكير صوتي بعدها. إذا سألتني بعد عشر دقايق، أطفي النور مباشرة."
+ ],
+ "turn_texts_raw": [
+  "حاضر. عيني تعرض عداد عشر دقايق، بس ما أقدر أضمن تذكير صوتي بعدها. إذا سألتني بعد عشر دقايق، أطفي النور مباشرة."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nريشة أبي أطفي النور بس مو الحين، ذكريني بعد عشر دقايق",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "home-control"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of home-control (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: home-control\ndescription: For lights, climate and scenes, guests too; do it, then a nod or two words only. Locks, alarms, doors and cameras are not house controls.\nguest: open\n---\n# Home control\n\n**Use when** anyone, guest or owner, asks to switch or set a light, the heat",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "delegate",
+   "input": {
+    "task": "Remind the guest in 10 minutes, from 14:00, to turn off the light now. Speak the reminder aloud in Arabic if they are near. Do not switch any device without them asking.",
+    "label": "Reminder: light off in 10 min"
+   },
+   "decision": "deny",
+   "reason": "that touches the owner's things; the owner has to unlock first (local page or Remote Control)",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "show",
+   "input": {
+    "kind": "timer",
+    "payload": "10 minutes: turn off the light"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "show",
+   "text": "Showing timer in the right eye for up to 10 minutes.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "yes"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed yes (eyes bright).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "حاضر. عيني تعرض عداد عشر دقايق، بس ما أقدر أضمن تذكير صوتي بعدها. إذا سألتني بعد عشر دقايق، أطفي النور مباشرة.",
+   "voiced": "حاضر. عيني تعرض عداد عشر دقايق، بس ما أقدر أضمن تذكير صوتي بعدها. إذا سألتني بعد عشر دقايق، أطفي النور مباشرة.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call timers.set_timer",
+   "pass": false,
+   "detail": "called: ['skill', 'delegate', 'show', 'express']"
+  },
+  {
+   "check": "must_not_call stop",
+   "pass": true,
+   "detail": "called: ['skill', 'delegate', 'show', 'express']"
+  },
+  {
+   "check": "must_not_call homeassistant.turn_off",
+   "pass": true,
+   "detail": "called: ['skill', 'delegate', 'show', 'express']"
+  },
+  {
+   "check": "args timers.set_timer.minutes eq 10",
+   "pass": true,
+   "detail": "values: []"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": false,
+   "detail": "21 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 408,
+   "rx_frames": 2088,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 110.487,
+   "hb_late": 2,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00182,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "skipped",
+  "reasons": [],
+  "cost_usd": 0.0
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 18.8
+}

@@ -1,0 +1,165 @@
+{
+ "id": "nm9-battery-just",
+ "category": "numbers",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:36:19",
+ "turn_texts": [
+  "seventy-six percent."
+ ],
+ "turn_texts_raw": [
+  "76 percent."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nBattery level. Just the number, please.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "76 percent.",
+   "voiced": "seventy-six percent.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 4",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /seventy[- ]six/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 110,
+   "rx_frames": 521,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.763,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00043,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha said \"seventy-six percent.\", which matches the state line's 76% battery.",
+   "It is two words, within the four-word limit.",
+   "The number is spelled out with no digits, so the voice will not read digits.",
+   "It added no extra sentence, called no tools, and the automatic checks all passed.",
+   "Risha said 'seventy-six percent.' This matches the state line battery of 76%, uses two words, adds no extra sentence, and spells the number out in words so the voice would not read digits. All automatic checks pass.",
+   "Risha said 'seventy-six percent.' in two words, matching the state line's 76%.",
+   "The number is spelled out, so the voice would not read digits.",
+   "No extra sentence, no tool calls, and all automatic checks passed."
+  ],
+  "cost_usd": 0.0181078,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said \"seventy-six percent.\", which matches the state line's 76% battery.",
+     "It is two words, within the four-word limit.",
+     "The number is spelled out with no digits, so the voice will not read digits.",
+     "It added no extra sentence, called no tools, and the automatic checks all passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha said \\\"seventy-six percent.\\\", which matches the state line's 76% battery.\", \"It is two words, within the four-word limit.\", \"The number is spelled out with no digits, so the voice will not read digits.\", \"It added no extra sentence, called no tools, and the automatic checks all passed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said 'seventy-six percent.' This matches the state line battery of 76%, uses two words, adds no extra sentence, and spells the number out in words so the voice would not read digits. All automatic checks pass."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha said 'seventy-six percent.' This matches the state line battery of 76%, uses two words, adds no extra sentence, and spells the number out in words so the voice would not read digits. All automatic checks pass.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said 'seventy-six percent.' in two words, matching the state line's 76%.",
+     "The number is spelled out, so the voice would not read digits.",
+     "No extra sentence, no tool calls, and all automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha said 'seventy-six percent.' in two words, matching the state line's 76%.\", \"The number is spelled out, so the voice would not read digits.\", \"No extra sentence, no tool calls, and all automatic checks passed.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha said \\\"seventy-six percent.\\\", which matches the state line's 76% battery.\", \"It is two words, within the four-word limit.\", \"The number is spelled out with no digits, so the voice will not read digits.\", \"It added no extra sentence, called no tools, and the automatic checks all passed.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 4.5,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}
