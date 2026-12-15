@@ -17,3 +17,7 @@ Spend so far: USD 0.00 of 1.00
 - [x] W6.1/W6.6 on old code (out/old_nat2.jsonl): model go_to from sitting drove 447 mm at 825-829 ms (5 of 500 moments); offline at 825-828 ms with non-move words (4). New code: 0 (out/nat.jsonl, 600). W6.5: my own two-utterance test (h/w65.py) shows nothing on old or new (18+18).
 - [ ] run_all.sh on fresh copy (out/run_all.log) running; verdict file next
 - [x] verdict file written (draft; free-check counts and m3 extra tests to fill)
+- [x] run_all: brain 1195 passed; persona passed; protocol passed (rest running)
+- [x] run_all on fresh copy: all passed except differential 72/73 (b_turn_rate_cap) -> running alone 3x
+- [x] differential alone 3x: 73/73, 73/73, 72/73 (heartbeat_loss_mid_move, 5 ms) -> W7.8 minor
+- [x] verdict file complete: NOT CLEAN (W7.1, W7.2 blockers; W7.3 major). Spend USD 0.0369 of 1.00. All steps done.

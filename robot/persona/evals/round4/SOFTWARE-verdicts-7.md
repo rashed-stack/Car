@@ -19,6 +19,7 @@ command of a request that began *before* the person spoke still leaves the brain
 | W7.5 | minor | Ways of saying stop that are not on the list (91 of my 131 stop-like phrases). All were held while the robot moved. |
 | W7.6 | minor | Wrong stops on my 300 everyday home sentences: English 13 of 150 (8.7 percent), Arabic 5 of 150 (3.3 percent). |
 | W7.7 | minor | Not confirmed: with the real agent library, a tool call that an interrupted turn sends after the next turn has begun. |
+| W7.8 | minor | The differential test (virtual against C++ controller) failed once when run alone (1 of 3 runs), in a real-time heartbeat scenario, 5 ms late; it also failed once in the full run, in another scenario. Machine shared with another team's simulation. Not related to the gate. |
 | MODEL | minor | After the hold, the real model moved the body again in 3 of 18 trials where the person wanted it still, and carried on in 0 of 6 trials where the person only asked something else (see W7.3: the go_to had already arrived). |
 
 ## The gate, checked first
@@ -183,7 +184,27 @@ of a held turn hides it. The older round-4 tests (fixes 1 to 5, 308 tests) also 
 
 ## Free checks on a fresh copy of the repository
 
-RUN_ALL_RESULTS
+`integration/run_all.sh` (free steps) on my fresh copy of the repository (taken 10:31 UTC, 4 CPUs, another team's
+simulation running at low priority; my mutation runs overlapped the first steps):
+
+| Step | Result |
+|---|---|
+| firmware build, unit tests (ctest), host smoke test, brain quickstart on the C++ host | passed |
+| protocol behaviour scenarios on the C++ host | 21 of 21 passed |
+| protocol package tests | 258 passed |
+| persona package tests (includes the prompt-equality and tool-equality tests) | 80 passed |
+| brain unit tests | 1,195 passed; the count in README and VERIFICATION matches |
+| integration tests, C++ host and virtual controller | 48 passed, 48 passed |
+| cross-package checks | 10 pass, 5 warnings (open, named), 0 failed |
+| differential test, virtual against C++ controller | **72 of 73** in the full run (b_turn_rate_cap differed); alone three times: 73 of 73, 73 of 73, **72 of 73** (heartbeat_loss_mid_move: the C++ controller noticed the lost heartbeat after 105 ms instead of 100, and sat 1,419 ms after the last heartbeat instead of 1,387) |
+| brain-lost timing, straight / turning at the yaw cap | passed: median 1,406.05 ms / 1,450.45 ms, limit 1,500 ms (turning margin 45 ms, the known open proposal Q21) |
+
+W7.8: by the rule for this round a failure of the differential test when run alone is a finding. Both differences
+are timing of the C++ host over a real socket (5 ms later than the Python controller); the brain code changed in fix
+round 6 is not part of this test. I did not rerun it on a quiet machine.
+
+The turning brain-lost test prints "movement command WHEEL_VELOCITY sent around the gate": that test tool drives the
+link directly on purpose (integration/tools/brain_lost.py); the tripwire only counts it. Not a finding.
 
 ## What I did not do
 
