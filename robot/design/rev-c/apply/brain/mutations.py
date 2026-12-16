@@ -1,5 +1,7 @@
 """One mutation per new refusal and privacy rule: apply it to a copy of brain/, run the named test, expect a
-failure, restore. Usage: python3 mutations.py <brain copy> > mutations.log"""
+failure, restore. Usage: python3 mutations.py <copy of robot/>/brain > mutations.log
+The brain/ folder must sit in a copy of the whole robot/ tree (its tests read ../protocol/limits.json and
+../design/spec.json); a brain/ folder on its own gives collection errors, which are reported, never counted."""
 import os
 import subprocess
 import sys
@@ -132,6 +134,41 @@ MUT += [
     ("M37", "Q19 a gesture lasts at most the express tool's 6 s", GEN, "    if total > max_ms:", "    if False:",
      EX + "test_the_generator_refuses_a_state_longer_than_the_express_tool_allows"),
 ]
+# CHECK-MIND fix round 1 (M2, M3, M4): one test per rule the independent check found unguarded
+MUT += [
+    ("M38", "wheel hold during hip moves (check V01)", VM,
+     "        if self.rsit is not None and self.rsit.phase == \"hips\":\n            return True\n        pm = self._owner(6)",
+     "        return False\n        pm = self._owner(6)", M + "test_wheel_hold_during_every_hip_move_posture_and_reflex_sit"),
+    ("M39", "wheel hold during the reflex sit's hip move", VM,
+     "        if self.rsit is not None and self.rsit.phase == \"hips\":\n            return True\n        pm = self._owner(6)",
+     "        pm = self._owner(6)", M + "test_wheel_hold_during_every_hip_move_posture_and_reflex_sit"),
+    ("M40", "back-off decided only standing, layer 1 (check V10)", VM,
+     "        if self.posture != PO[\"STAND\"]:\n            return 0\n        if moving:",
+     "        if self.posture not in (PO[\"STAND\"], PO[\"TALL\"]):\n            return 0\n        if moving:",
+     M + "test_no_backoff_in_tall_layer_1_the_decision"),
+    ("M41", "TALL back-off figure, layer 2", VM, "             PO[\"TALL\"]: self.R[\"backoff_tall_mm\"]}.get(self.posture, 0)",
+     "             PO[\"TALL\"]: self.R[\"backoff_stand_mm\"]}.get(self.posture, 0)", M + "test_no_backoff_in_tall_layer_2_the_figure"),
+    ("M42", "sit-done bound, no progress 500 ms (check V11)", VM,
+     "self.now - rs.prog_t >= self.R[\"sit_no_progress_ms\"]", "self.now - rs.prog_t >= 100 * self.R[\"sit_no_progress_ms\"]",
+     M + "test_sit_done_bound_ends_a_sit_whose_hips_stop_progressing"),
+    ("M43", "back-off in reverse only inside the retrace allowance (check V13)", VM,
+     "        if allow > 0:\n            return float(min(v, allow))", "        if allow > 0:\n            return float(v)",
+     M + "test_edge_backoff_in_reverse_stays_inside_the_retrace_allowance"),
+    ("M44", "Q13 the app applies audit_retention_days (check B17)", SES,
+     "        self.policy.audit.retention_days = float(d.get(\"audit_retention_days\", AUDIT_RETENTION_DAYS))\n", "",
+     PR + "test_q13_the_app_applies_its_audit_figure_before_the_first_tidy"),
+    ("M45", "Q13 the app sets the figure before the first tidy", SES,
+     "        self.policy.audit.retention_days = float(d.get(\"audit_retention_days\", AUDIT_RETENTION_DAYS))\n"
+     "        if self.policy.audit.path is None:\n",
+     "        if self.policy.audit.path is None:\n            self.policy.audit.retention_days = 90.0\n",
+     PR + "test_q13_the_app_applies_its_audit_figure_before_the_first_tidy"),
+    ("M46", "Q13 AuditLog default is the app figure (was 90 days)", POL,
+     "keep: int = 3, retention_days: float = AUDIT_RETENTION_DAYS):", "keep: int = 3, retention_days: float = 90.0):",
+     PR + "test_q13_audit_log_default_is_the_app_figure"),
+    ("M47", "Q13 the owner-mode stdio server tidies its audit log at start", "risha_brain/mcp_stdio.py",
+     "                try:\n                    audit.tidy()\n", "                try:\n                    pass\n",
+     "tests/test_app_mcp_stdio.py::test_stdio_server_tidies_its_audit_log_to_the_app_figure"),
+]
 if os.environ.get("ONLY"):
     MUT = [m for m in MUT if m[0] in os.environ["ONLY"].split(",")]
 
@@ -155,8 +192,12 @@ for mid, rule, f, old, new, test in MUT:
         p.write_text(orig, encoding="utf-8")
     last = [ln for ln in r.stdout.splitlines() if " passed" in ln or " failed" in ln or " error" in ln]
     failed = [ln.split(" - ")[0].replace("FAILED ", "") for ln in r.stdout.splitlines() if ln.startswith("FAILED")]
-    verdict = ("caught: " + (failed[0] if failed else "") + " (" + (last[-1] if last else "?") + ")") if r.returncode else \
-        "NOT CAUGHT (" + (last[-1] if last else "?") + ")"
-    bad += r.returncode == 0
+    # only a failing test is a catch; a collection error (e.g. a brain/ copy without the robot/ tree around it, so
+    # protocol/limits.json is missing) is reported as such and counted as not caught (CHECK-MIND fix round 1)
+    if failed:
+        verdict = "caught: " + failed[0] + " (" + (last[-1] if last else "?") + ")"
+    else:
+        verdict = ("ERROR, NOT A CATCH (" if r.returncode else "NOT CAUGHT (") + (last[-1] if last else "?") + ")"
+        bad += 1
     print(f"| {mid} | {rule} | `{f}` | `{test}` | {verdict} |", flush=True)
 print(f"\n{len(MUT)} mutations, {len(MUT) - bad} caught, {bad} not caught or not applied")

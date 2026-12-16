@@ -75,6 +75,10 @@ M = [
   'if self._p_stall[j].update(stuck, now, self.J[j]["stall_ms"]):',
   'if self._p_stall[j].update(stuck, now, 3 * self.J[j]["stall_ms"]):',
   ("diff", "c_q24_stall_n1_at_the_cap")),
+ ("6", "wheel hold while the hips move (virtual controller; CHECK-MIND M2)", "brain/risha_brain/virtual_mcu/core.py",
+  "        if self.rsit is not None and self.rsit.phase == \"hips\":\n            return True\n        pm = self._owner(6)",
+  "        return False\n        pm = self._owner(6)",
+  ("diff", "c_hip_move_with_the_wheels_commanded")),
 ]
 
 

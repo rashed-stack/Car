@@ -87,7 +87,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/API.md b/b
 +- Devices: `SimEyes.flash(colour, duration_ms)`.
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/README.md b/brain/README.md
 --- a/brain/README.md	2026-12-15 20:49:08.000000000 +0000
-+++ b/brain/README.md	2026-12-16 09:44:39.736681195 +0000
++++ b/brain/README.md	2026-12-16 16:02:03.372131753 +0000
 @@ -20,9 +20,25 @@
  the spec owners as proposals Q13-Q18 and are logged by name at start (`SPEC_ISSUES.md`, "Review fixes").
  Install from `requirements-robot.lock` (pinned, with hashes). Figures of that day: `VERIFICATION.md` section 0.
@@ -111,7 +111,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/README.md 
  ## Use
  
 -Last full run: <!-- suite-count -->1223 passed in 438 s (2026-12-15)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
-+Last full run: <!-- suite-count -->1324 passed in 473 s (2026-12-16)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
++Last full run: <!-- suite-count -->1332 passed in 506 s (2026-12-16)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
  
  ```
  cd robot/brain
@@ -146,7 +146,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/README.md 
     (set in `model_routing.json`).
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/SPEC_ISSUES.md b/brain/SPEC_ISSUES.md
 --- a/brain/SPEC_ISSUES.md	2026-12-04 05:27:52.000000000 +0000
-+++ b/brain/SPEC_ISSUES.md	2026-12-16 09:35:40.560331299 +0000
++++ b/brain/SPEC_ISSUES.md	2026-12-16 15:53:11.195198294 +0000
 @@ -284,8 +284,9 @@
  owner-mode server prints them to stderr). The full text is in `review/mind/SPEC_CHANGES_PROPOSED.md`.
  
@@ -158,7 +158,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/SPEC_ISSUE
    asked aloud and calls that name the key are refused; a separate user or a gateway token is still needed.
  - **Q16** The knock pose and the revision B head (R-C1 below).
  - **Q17** The per-connector table: unknown outside tools are asked; where the owner edits the table.
-@@ -304,3 +305,57 @@
+@@ -304,3 +305,67 @@
     If the persona frames are ever played, `Body.move_joints` clamps H2 to -20.
  
  R-B2 (update). Review B24 asked for this again; it is now proposal Q14. Nothing changed in the code.
@@ -216,16 +216,26 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/SPEC_ISSUE
 +   mode started on a level floor; the C++ build did not. The safety step now compares with the reference that
 +   made the reading. Test:
 +   `test_revc_motion.py::test_motors_cut_standing_on_a_level_floor_do_not_start_slope_mode`.
++
++RC-10. **The audit log's 30 days (Q13, founder decision 29) rested on one line (CHECK-MIND M4, fixed 2026-12-16).**
++   `AuditLog` kept 90 days unless told otherwise; the app set 30 days only after its first tidy (so the tidy at
++   start used 90), and the owner-mode stdio server built its log with the 90-day default and never tidied it. Now
++   `policy.AUDIT_RETENTION_DAYS` is read from `app_defaults.json` ("audit_retention_days", the one value) and is
++   every AuditLog's default; the app sets the figure in force before its first tidy; the stdio server tidies at
++   start. Tests: `test_revc_privacy.py::test_q13_audit_log_default_is_the_app_figure`,
++   `test_revc_privacy.py::test_q13_the_app_applies_its_audit_figure_before_the_first_tidy`,
++   `test_app_mcp_stdio.py::test_stdio_server_tidies_its_audit_log_to_the_app_figure` (each fails with its part
++   removed: bundle mutations M44 to M47).
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/VERIFICATION.md b/brain/VERIFICATION.md
 --- a/brain/VERIFICATION.md	2026-12-15 20:49:08.000000000 +0000
-+++ b/brain/VERIFICATION.md	2026-12-16 09:45:00.996976594 +0000
++++ b/brain/VERIFICATION.md	2026-12-16 16:02:03.374246159 +0000
 @@ -1,4 +1,4 @@
 -# Verification record: brain, design revision B, protocol 2.0
 +# Verification record: brain, design revision C, protocol 2.1 (revision B sections kept below)
  
  Every number on this page was measured on 2026-12-03 in the project container: Linux x86-64,
  Python 3.13.18, claude_agent_sdk 0.2.172, mcp 2.3.0, pytest 9.1.1, pytest-asyncio 1.5.0.
-@@ -8,7 +8,32 @@
+@@ -8,7 +8,37 @@
  PROTOCOL.md; those places are in `FIRMWARE_FINDINGS.md`. The revision A record is in
  `VERIFICATION_REVA.md` and is not repeated here.
  
@@ -237,12 +247,12 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/VERIFICATI
 +
 +| Check | Command | Result |
 +|---|---|---|
-+| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1324 passed in 473 s (2026-12-16)<!-- /suite-count -->, 0 failed, 0 skipped |
++| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1332 passed in 506 s (2026-12-16)<!-- /suite-count -->, 0 failed, 0 skipped |
 +| Before the brain work (after the step 8 patches) | same | 408 failed, 858 passed (1266) |
 +| Revision B base | same | 1223 passed |
 +| Quickstart on the virtual controller | `examples/quickstart.py` | exit 0: stands, turns 90 deg and glides 40 cm, rises to tall, `go` refused in tall (no motion), sits |
 +| Quickstart on the C++ host build | `risha_mcu_host --port P` and `examples/quickstart.py tcp://127.0.0.1:P` | exit 0, the same six answers; HELLO protocol 2.1, `limits_ok` and `limits_ext_ok` True; host 1808 ticks, worst tick 431 us |
-+| Mutation proof | 37 revision C rules removed one at a time, the named test run each time | 37 of 37 caught (table in `design/rev-c/apply/brain/REPORT.md`) |
++| Mutation proof | 47 revision C rules removed one at a time, the named test run each time (37, plus 10 from the CHECK-MIND fix round) | 47 of 47 caught (table in `design/rev-c/apply/brain/REPORT.md`) |
 +| Expressions from the persona file (Q19/Q23) | `python3 scripts/gen_expressions.py --check` | exit 0: `risha_brain/data/expressions.json` is the generated copy of `persona/expressions.json` (13 expressions, 9169 bytes) |
 +| STOP_DESIGN figures | `PYTHONPATH=.:tests python3 scripts/stop_design_figures.py` | HALT from 180 mm/s: 22.8 mm by formula, 21.9 mm on the virtual controller; from 150 mm/s: 17.3 / 16.6 mm |
 +
@@ -254,17 +264,22 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/VERIFICATI
 +`protocol/vectors.json` runs in full again; 3 new tests for RC-7, RC-8 and RC-9 in `test_revc_motion.py`, 1 new in
 +`test_protocol_scenarios.py`; `test_virtual_mcu.py::test_wheel_speed_caps_by_direction_and_floor` rewritten for
 +the rounded spin cap (RC-8). Counted by `design/rev-c/apply/brain/test_inventory.py`.
++CHECK-MIND fix round 1, 2026-12-16: 8 new tests, one per rule the independent check found unguarded:
++`test_revc_motion.py` 5 (wheel hold during every hip move, the sit-done bound, the back-off inside the retrace
++allowance, no back-off in TALL layer 1 and layer 2), `test_revc_privacy.py` 2 and `test_app_mcp_stdio.py` 1 (the
++audit log's 30 days, RC-10). `test_round4_fixes8.py` now reads the brake rate and the planned-stop ramp from
++limits.json (it typed 2000 mm/s2 and 200 ms; CHECK-MIND M7).
 +
 +## 0a. Review fixes, 2026-12-04
  
  Run in the project container (Linux x86-64, 4 cores shared with background CAD and simulation jobs),
  one heavy job at a time, each with `nice -n 10`. Load is the 1-minute `uptime` average at the start.
-@@ -43,7 +68,7 @@
+@@ -43,7 +73,7 @@
  
  ## 1. The test suite
  
 -Latest run: <!-- suite-count -->1223 passed in 438 s (2026-12-15)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
-+Latest run: <!-- suite-count -->1324 passed in 473 s (2026-12-16)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
++Latest run: <!-- suite-count -->1332 passed in 506 s (2026-12-16)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
  
  ```
  $ cd robot/brain && python3 -m pytest tests -q
@@ -550,13 +565,13 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
      return f"Unknown memory tool {name}", True
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/app/session.py b/brain/risha_brain/app/session.py
 --- a/brain/risha_brain/app/session.py	2026-12-15 20:49:08.000000000 +0000
-+++ b/brain/risha_brain/app/session.py	2026-12-16 07:42:23.999047321 +0000
++++ b/brain/risha_brain/app/session.py	2026-12-16 15:37:41.328888410 +0000
 @@ -35,7 +35,7 @@
  from typing import Any, Callable
  
  from ..paths import load_spec
 -from ..policy import Policy, _atomic_write
-+from ..policy import CROWN_HOLD_MIN_S, POLICY_TABLE_DIR, Policy, _atomic_write
++from ..policy import AUDIT_RETENTION_DAYS, CROWN_HOLD_MIN_S, POLICY_TABLE_DIR, Policy, _atomic_write
  from ..tools import ToolBox
  from ..tools import SPECS
  from ..voice.base import ConsoleTTS, SentenceChunker
@@ -664,13 +679,21 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          self._listeners: list[Callable[[dict], Any]] = []
          self._turn_lock = asyncio.Lock()
          self._turn_active = False
-@@ -360,16 +403,18 @@
+@@ -354,22 +397,26 @@
+             sp.on_warning = self._spend_warning
+         if sp.on_cap is None:
+             sp.on_cap = self._spend_capped
++        d = self.config.defaults
++        # Q13: the audit log keeps the figure in force (app_defaults.json, or the owner's own), set before the
++        # first tidy so that the tidy at start already uses it (CHECK-MIND M4: it used to run with the old figure)
++        self.policy.audit.retention_days = float(d.get("audit_retention_days", AUDIT_RETENTION_DAYS))
+         if self.policy.audit.path is None:
+             self.policy.audit.path = sd / "audit.jsonl"
+             try:
                  self.policy.audit.tidy()
              except OSError:
                  log.exception("audit tidy failed")
 -        owner_table = sd / "connectors.json"
-+        d = self.config.defaults
-+        self.policy.audit.retention_days = float(d.get("audit_retention_days", 30))       # Q13
 +        # revision C (Q17): the owner's table is setupd's file under /var/lib/risha/policy, readable but not
 +        # writable by the brain's own user; a file the brain could write is refused and the defaults stay
 +        self.policy_dir = Path(os.environ.get("RISHA_POLICY_DIR") or d.get("policy_dir") or POLICY_TABLE_DIR)
@@ -692,7 +715,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
      def _notice_file(self, kind: str, text: str):
          """Default owner notification: a line in <state>/owner_notices.jsonl for the local page and the
-@@ -533,6 +578,11 @@
+@@ -533,6 +580,11 @@
          def mem_fn(n):
              async def fn(args):
                  text, err = memory_call(self.memory, n, args)
@@ -704,7 +727,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
                  return {"content": [{"type": "text", "text": text}], "is_error": err}
              return fn
  
-@@ -566,9 +616,7 @@
+@@ -566,9 +618,7 @@
      def options(self, role: RoleModel | None = None, *, system_prompt: str | None = None, servers=None, hook=None):
          from claude_agent_sdk import ClaudeAgentOptions, HookMatcher
          role = role or self.voice
@@ -715,7 +738,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          return ClaudeAgentOptions(
              system_prompt=system_prompt or self.system_prompt(),
              mcp_servers=servers if servers is not None else self._servers(),
-@@ -675,7 +723,9 @@
+@@ -675,7 +725,9 @@
          self._lag_task = asyncio.create_task(self._lag_watch())
          self.memory.write_persona_copy(self.persona.prompt)
          try:
@@ -726,7 +749,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          except OSError:
              log.exception("memory tidy failed")
          from ..open_proposals import warn_open
-@@ -771,15 +821,80 @@
+@@ -771,15 +823,80 @@
      async def _confirm(self, req) -> bool:
          q = self.confirm_question(req)
          self._confirm_question = q
@@ -808,7 +831,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
      @staticmethod
      def _norm_words(text: str) -> list[str]:
-@@ -1005,10 +1120,19 @@
+@@ -1005,10 +1122,19 @@
                  # a yes that arrives while the question is still being spoken is not an answer (B09)
                  self.emit("confirm_ignored", why="question still being spoken", text=text)
                  return TurnResult(local="confirm_ignored")
@@ -828,7 +851,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          if self._turn_active:
              self._superseded = True
              self.emit("barge_in", text=text)
-@@ -1145,8 +1269,10 @@
+@@ -1145,8 +1271,10 @@
              self.emit("deep_refused", reason="owner only")
              return False
          if deep.needs_spoken_confirmation:
@@ -1551,7 +1574,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          async with self._cmd_lock:
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/mcp_stdio.py b/brain/risha_brain/mcp_stdio.py
 --- a/brain/risha_brain/mcp_stdio.py	2026-12-04 04:35:52.000000000 +0000
-+++ b/brain/risha_brain/mcp_stdio.py	2026-12-16 05:30:22.200254403 +0000
++++ b/brain/risha_brain/mcp_stdio.py	2026-12-16 15:37:04.141888989 +0000
 @@ -19,8 +19,8 @@
  Every owner-mode session counts as a remote session (review B12/S1): the owner drives it from a terminal
  or the Claude app, not from the robot. At the first tool call the robot says "Remote session from the
@@ -1579,8 +1602,20 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          self.reflex = None
          self.virtual = virtual
          self.audit_path = audit_path or os.environ.get("RISHA_AUDIT",
-@@ -85,10 +86,9 @@
-                                      audit=AuditLog(self.audit_path))
+@@ -81,14 +82,19 @@
+                 Path(self.audit_path).parent.mkdir(parents=True, exist_ok=True)
+                 self.body = Body(target, Devices.simulated())
+                 await self.body.start(timeout=10.0)
+-                self.policy = Policy(body=self.body, devices=self.body.devices, mode="owner",
+-                                     audit=AuditLog(self.audit_path))
++                # the audit log keeps AuditLog's default, the app's figure (Q13, founder decision 29), and is
++                # tidied to it at start as the app's is (CHECK-MIND M4)
++                audit = AuditLog(self.audit_path)
++                try:
++                    audit.tidy()
++                except OSError:
++                    log.exception("audit tidy failed")
++                self.policy = Policy(body=self.body, devices=self.body.devices, mode="owner", audit=audit)
                  self.box = ToolBox(self.body, self.policy, skills_dir=self.skills_dir)
                  log.info("body connected at %s", target)
 -                if not self.local_console:
@@ -1593,7 +1628,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
      def tools(self):
          from mcp.types import Tool
-@@ -147,8 +147,7 @@
+@@ -147,8 +153,7 @@
  
  async def serve(args) -> None:
      from mcp.server.stdio import stdio_server
@@ -1603,7 +1638,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
      server = bts.build()
      try:
          try:
-@@ -164,8 +163,6 @@
+@@ -164,8 +169,6 @@
  def main(argv=None):
      p = argparse.ArgumentParser(prog="python3 -m risha_brain.mcp_stdio", description=__doc__.splitlines()[0])
      p.add_argument("--controller", help="tcp://host:port of bodyd; default $RISHA_CONTROLLER (never a serial path)")
@@ -1638,8 +1673,8 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/policy.py b/brain/risha_brain/policy.py
 --- a/brain/risha_brain/policy.py	2026-12-05 04:43:21.000000000 +0000
-+++ b/brain/risha_brain/policy.py	2026-12-16 07:42:24.406054670 +0000
-@@ -35,6 +35,32 @@
++++ b/brain/risha_brain/policy.py	2026-12-16 15:36:26.975542806 +0000
+@@ -35,6 +35,36 @@
  MONEY_REFUSAL = ("Risha never moves money. I can prepare the draft or the cart and hand it to the "
                   "owner's phone.")
  
@@ -1652,6 +1687,10 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
 +# Q17: an input field with one of these whole names (any letter case, camelCase or kebab-case) means money
 +MONEY_FIELDS = ("amount", "price", "total", "currency", "payment_method", "card", "iban", "account_number")
 +POLICY_TABLE_DIR = "/var/lib/risha/policy"     # Q17: setupd's table, readable but not writable by risha
++# Q13, founder decision 29: how long the audit log keeps a line. The one value is app_defaults.json
++# "audit_retention_days"; it is every AuditLog's default, so a log built anywhere (the app, the owner-mode stdio
++# server, a test) keeps that figure unless the caller gives another (CHECK-MIND M4).
++AUDIT_RETENTION_DAYS = float(load_data("app_defaults.json")["audit_retention_days"])
 +_CURRENCY = r"(?:[$\u20ac\u00a3\u00a5]|USD|EUR|GBP|JPY|CHF|CAD|AUD|SAR|AED|QAR|KWD|EGP|ريال|درهم|دينار)"
 +MONEY_VALUE_RES = (
 +    re.compile(r"^[A-Z]{2}\d{2}(?: ?[A-Z0-9]){11,30}$"),                      # an IBAN
@@ -1672,7 +1711,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
  def load_policy_defaults() -> dict:
      """policy_defaults.json with the numbers design/spec.json `brain.policy_defaults` fixes laid over it
-@@ -69,6 +95,7 @@
+@@ -69,6 +99,7 @@
      reason: str = ""
      updated_input: dict | None = None
      rule: str = ""
@@ -1680,7 +1719,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
      @property
      def allowed(self) -> bool:
-@@ -82,6 +109,14 @@
+@@ -82,6 +113,14 @@
      tool_input: dict
      reason: str
      role: str
@@ -1695,7 +1734,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
  
  class AuditLog:
-@@ -89,9 +124,11 @@
+@@ -89,12 +128,14 @@
      is given, appended to that file (mode 0600). The file is rotated at `max_bytes` and `keep` old
      files are kept (review B19); lines older than `retention_days` are dropped by tidy().
      The text of memory calls (notes, forget text) is never written: a forgotten note must not live
@@ -1707,8 +1746,12 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
 +    _BODY = None
  
      def __init__(self, path: str | Path | None = None, clock=time.time, *, max_bytes: int = 1_000_000,
-                  keep: int = 3, retention_days: float = 90.0):
-@@ -106,7 +143,10 @@
+-                 keep: int = 3, retention_days: float = 90.0):
++                 keep: int = 3, retention_days: float = AUDIT_RETENTION_DAYS):
+         self.path = Path(path) if path else None
+         self.entries: deque = deque(maxlen=5000)
+         self._clock = clock
+@@ -106,7 +147,10 @@
          entry = {"ts": _dt.datetime.fromtimestamp(self._clock(), _dt.timezone.utc).isoformat(timespec="milliseconds"),
                   "kind": kind}
          tool = str(fields.get("tool") or "")
@@ -1720,7 +1763,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              for k in ("input", "result"):
                  if k in fields and fields[k] is not None:
                      fields[k] = self._redact(fields[k])
-@@ -123,12 +163,14 @@
+@@ -123,12 +167,14 @@
          return entry
  
      @staticmethod
@@ -1738,7 +1781,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
      def _rotate_if_needed(self):
          try:
-@@ -304,7 +346,7 @@
+@@ -304,7 +350,7 @@
  class Policy:
      def __init__(self, *, devices=None, config: dict | None = None, audit: AuditLog | None = None,
                   confirm=None, clock=time.time, spend: SpendMeter | None = None, mode: str = "product",
@@ -1747,7 +1790,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          base = load_policy_defaults()
          if config:
              for k, v in config.items():
-@@ -318,7 +360,12 @@
+@@ -318,7 +364,12 @@
          self.spend = spend or SpendMeter(base["spend"]["monthly_cap_usd"], base["spend"]["warn_fraction"], clock,
                                           path=spend_path)
          self.mode = mode                             # "product" | "owner"
@@ -1761,7 +1804,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          self._unlock_until = 0.0
          self._unlock_source = None
          self.remote_active = False
-@@ -379,15 +426,26 @@
+@@ -379,15 +430,26 @@
  
      def mark_disclosed(self):
          self.remote_disclosed = True
@@ -1792,7 +1835,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          if self.body is not None:
              self.body.remote_session = False
          self.audit.record("remote_end", owner=self.remote_owner)
-@@ -402,7 +460,8 @@
+@@ -402,7 +464,8 @@
          if self._crest() != "up":
              return False, "shutter closed"
          if self.remote_active and not self.remote_camera_enabled:
@@ -1802,7 +1845,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          return True, ""
  
      def microphones_available(self) -> tuple[bool, str]:
-@@ -521,6 +580,45 @@
+@@ -521,6 +584,45 @@
                  return True
          return any(p in joined or p in short for p in phrase_list)
  
@@ -1848,7 +1891,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
      def connector_decision(self, tool_name: str) -> str | None:
          """'allow', 'confirm' or 'never' from the per-connector table (spec brain.policy_defaults
          sensitive_tools), or None when the tool has no entry."""
-@@ -559,40 +657,147 @@
+@@ -559,40 +661,147 @@
              for x in v:
                  Policy._input_strings(x, out, depth + 1)
  
@@ -2020,7 +2063,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
      def _decide_outside(self, tool_name: str, tool_input: dict) -> Decision:
          cfg = self.config["outside_tools"]
-@@ -602,23 +807,16 @@
+@@ -602,23 +811,16 @@
          short_low = short.lower()
          if self._word_hit(words, joined, short_low, cfg["money_words"], cfg.get("money_phrases", ())):
              return Decision("deny", MONEY_REFUSAL, rule="never_moves_money")
@@ -2050,7 +2093,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          if not tool_name.startswith("mcp__") and table is None:
              unknown = conn.get("unknown_builtin", "never")
              if unknown != "allow":
-@@ -634,19 +832,24 @@
+@@ -634,19 +836,24 @@
                  return Decision("allow", rule="guest_skill_open")
              return Decision("deny", "that skill is for the owner; the owner has to unlock first",
                              rule="guest_skill_closed")
@@ -2087,7 +2130,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          guest_ok = any(fnmatch.fnmatchcase(tool_name, p) for p in cfg["guest_patterns"])
          # round 4, step 7: what a guest may do, the owner may do without being asked (before, an owner's
          # light command not yet in the connector table was asked aloud while a guest's went through)
-@@ -661,11 +864,12 @@
+@@ -661,11 +868,12 @@
              key = self._grant_key(tool_name, tool_input)
              if self._grants.get(key, 0.0) > self.clock():
                  return Decision("allow", "confirmed by the owner", rule="confirmed")
@@ -2104,7 +2147,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          return Decision("allow", rule="owner")
  
      async def authorize(self, tool_name: str, tool_input: dict | None = None, *, layer: str = "hook") -> Decision:
-@@ -677,7 +881,7 @@
+@@ -677,7 +885,7 @@
          answer, why = False, "nobody is set up to confirm"
          if self.confirm is not None:
              try:
@@ -2207,7 +2250,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          if getattr(self.policy, "mode", "product") == "owner":
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/virtual_mcu/core.py b/brain/risha_brain/virtual_mcu/core.py
 --- a/brain/risha_brain/virtual_mcu/core.py	2026-12-04 14:51:37.000000000 +0000
-+++ b/brain/risha_brain/virtual_mcu/core.py	2026-12-16 09:01:23.926915509 +0000
++++ b/brain/risha_brain/virtual_mcu/core.py	2026-12-16 15:39:33.712536747 +0000
 @@ -1,9 +1,10 @@
  """VirtualMCU: a Python model of the Risha safety controller ("the spine").
  
@@ -2256,7 +2299,16 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
  
  class Inject:
-@@ -195,6 +200,12 @@
+@@ -152,6 +157,8 @@
+         self.drop_responses = 0                   # the next n responses are lost on the way out
+         self.drop_commands = 0                    # the next n command frames are lost on the way in
+         self.mute = False                         # nothing at all is sent (dead link)
++        self.hip_rate_cdps = 0.0                  # > 0: the hip servos follow their command at most this fast
++                                                  # (a slow servo, as the firmware test hal's hip_rate_cdps)
+ 
+ 
+ class BatteryModel:
+@@ -195,6 +202,12 @@
  # they answer but lag, SERVO_STALL is raised for the lagging hip and the hips stay powered. A
  # firmware-chosen figure, not in limits.json; tests/test_fix_leftovers.py reads it from the header.
  SIT_ARRIVE_MARGIN_MS = 300
@@ -2269,7 +2321,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  PLANNED_REASONS = (RE["HALTED"], RE["INTENT_EXPIRED"], RE["LEASE_EXPIRED"])
  EMERGENCY, PLANNED, SLOWING = 0, 1, 2          # wheel stop kinds, hardest first (PROTOCOL.md 8.1)
  
-@@ -269,9 +280,16 @@
+@@ -269,9 +282,16 @@
      """PROTOCOL.md 13.1, with the cliff back-off of 13.2 in front when asked for.
      phase: brake, backoff, hips, motor_off."""
  
@@ -2287,7 +2339,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          self.moved = 0.0
          self.planned = False
          self.t = now
-@@ -299,6 +317,7 @@
+@@ -299,6 +319,7 @@
          self.M = self.L["motion"]
          self.S = self.L["safety"]
          self.J = self.L["joints"]
@@ -2295,7 +2347,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          self.spec = load_spec()
          self.tick_ms = self.L["link"]["loop_period_ms"]
          self.dt = self.tick_ms / 1000.0
-@@ -322,8 +341,7 @@
+@@ -322,8 +343,7 @@
          self.half_track = self.L["bodies"]["glide"]["track_um"] / 2000.0
          pos = {s["name"]: s["position_mm"] for s in self.spec["sensors"]}
          self.axle_x = pos["wheel_encoders"][0]
@@ -2305,7 +2357,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          self.depth_x = pos["depth_8x8"][0] - self.axle_x
          self.bumper_x = pos["bumper_left"][0] - self.axle_x
          self.dock_x = self.spec["dock"]["dock_point_on_robot_mm"][0] - self.axle_x
-@@ -338,6 +356,8 @@
+@@ -338,6 +358,8 @@
          self.inject = Inject()
          self.battery = BatteryModel(self.spec, self.sim, battery_time_scale)
          self.limits_crc32 = codec.limits_crc32(self.L, self.body_type)
@@ -2314,7 +2366,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          self.reader = codec.FrameReader(codec.BRAIN_TO_SPINE)
          self.out = bytearray()
          self.event_log: list[dict] = []        # every event, sent or not, for tests
-@@ -365,10 +385,22 @@
+@@ -365,10 +387,22 @@
          self.battery_low = False
          self.battery_reported = BA["NORMAL"]
          self.hot_joint, self.hot_C = 0, 0.0
@@ -2341,7 +2393,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          self.inh_bumper = self.inh_tilt = self.inh_slope = self.inh_back = self.inh_hatch = False
          self.inh_held = False
          self.motor_enable = False
-@@ -398,12 +430,12 @@
+@@ -398,12 +432,12 @@
          self.takeover_mask = 0
          self.lights = {"pattern": 0, "colour": 0, "brightness_pct": 0, "param": 0, "until_ms": None}
          self.dup = None
@@ -2356,7 +2408,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          self.depth_eff = self.sim.depth_floor_mm
          self.depth_frames: list[tuple[int, bool]] = []     # (time, flat floor out to 300 mm), newest first
          self.floor_ok = False
-@@ -441,20 +473,74 @@
+@@ -441,20 +475,88 @@
          return self.J[j]["speed_cap_dps"] * self.slow_factor()
  
      def yaw_cap_dps(self) -> float:
@@ -2432,10 +2484,24 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
 +            return float(min(v, allow))
 +        return float(v if self.R["backoff_no_allowance_enabled"] else 0)
 +
++    def edge_backoff_dir(self, moving: bool, rising: int, now_rows: int) -> int:
++        """13.5, layer 1 of "the wheels move by themselves only standing": which way a cliff trip backs off (0 none,
++        -1 reverse, +1 forward), decided only standing. Layer 2 is the posture's figure (backoff_limit_mm). Each
++        layer is tested on its own (CHECK-MIND M3), as in the firmware (Controller::edge_backoff_dir)."""
++        if self.posture != PO["STAND"]:
++            return 0
++        if moving:
++            return -1 if self.v_c > 0 and rising & (ROW_BOW | ROW_SIDE) and not now_rows & ROW_STERN else 0
++        if now_rows == ROW_STERN:
++            return 1
++        if now_rows == ROW_BOW and self.R["backoff_no_allowance_enabled"]:
++            return -1                            # cliff.stationary_trip: only with the bench-gated back-off
++        return 0
++
      def joint_present(self, j: int) -> bool:
          return j < 6 or self.glide
  
-@@ -515,9 +601,10 @@
+@@ -515,9 +617,10 @@
      seated = seated_posture
  
      def cliff_trigger_dmm(self, sensor: int) -> float:
@@ -2448,7 +2514,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          if self.seated_posture:
              return float(row[0])
          if self.posture == PO["STAND"]:
-@@ -565,9 +652,9 @@
+@@ -565,9 +668,9 @@
              v |= INH["BATTERY_LOW"]
          if self.dock_power:
              v |= INH["ON_PAD"]
@@ -2460,7 +2526,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              v |= INH["CLIFF_STERN"]
          if self.inh_bumper:
              v |= INH["BUMPER"]
-@@ -591,11 +678,14 @@
+@@ -591,11 +694,14 @@
              v |= INH["SLOPE"]
          if not self.boot_done:
              v |= INH["BOOTING"]
@@ -2476,7 +2542,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
      @property
      def io(self) -> int:
-@@ -770,6 +860,7 @@
+@@ -770,6 +876,7 @@
  
      def _step_joints(self):
          self.joint_moved = [False] * 8
@@ -2484,7 +2550,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          for j in range(8):
              if self.inh_held:
                  self.seg[j] = None                 # R14: no joint is driven anywhere
-@@ -796,6 +887,7 @@
+@@ -796,6 +903,7 @@
              if abs(new - self.cmd[j]) > 1e-9:
                  self.joint_moved[j] = True
              self.cmd[j] = new
@@ -2492,7 +2558,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
      def drive_joint(self, j: int, desired: float):
          """Kept for callers: a one-tick move of joint j toward `desired` at its cap in force."""
-@@ -927,16 +1019,27 @@
+@@ -927,16 +1035,27 @@
          if change:
              self.start_reflex_sit()          # 8.4: abandon the change and sit (nothing when seated)
  
@@ -2524,7 +2590,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          if self.wmode == "backoff":
              self.wmode = "brake"
          self.brake(EMERGENCY)                # 13.1 step 1: an emergency stop
-@@ -1097,8 +1200,8 @@
+@@ -1097,8 +1216,8 @@
              self.flush_events()                      # LINK_LOST goes out under the old numbering
              self.noted_reason = RE["NONE"]           # the restart is the command's doing (I-1)
          result = RES["OK"]
@@ -2535,7 +2601,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          elif self.alive_low() and not self.envelope_skipped():
              result = RES["ERR_NO_LINK"]
          if result == RES["OK"]:
-@@ -1118,7 +1221,7 @@
+@@ -1118,7 +1237,7 @@
              "build_flags": flags, "body_type": self.body_type, "identity_status": self.identity_status,
              "body_hw_rev": self.identity["body_hw_rev"], "body_serial": list(self.identity["body_serial"]),
              "limits_crc32": self.limits_crc32, "uptime_ms": self.now & 0xFFFFFFFF,
@@ -2544,7 +2610,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
      def status_fields(self) -> dict:
          j, temp = self.hottest()
-@@ -1151,6 +1254,10 @@
+@@ -1151,6 +1270,10 @@
      def _cmd_get_motion_limits(self, cid, seq, f):
          return "MOTION_LIMITS", dict(codec.motion_limits_fields(self.L), seq=seq)
  
@@ -2555,7 +2621,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
      def _cmd_get_safety_limits(self, cid, seq, f):
          return "SAFETY_LIMITS", dict(codec.safety_limits_fields(self.L), seq=seq)
  
-@@ -1166,9 +1273,9 @@
+@@ -1166,9 +1289,9 @@
          # wire SIM_INPUT one tick later (taken at the start of the next tick, applied at its end). Everything
          # else acts at once, as before (within one 5 ms tick of the firmware, inside every tolerance).
          # set_inputs() called directly (tests) still acts at once on the readings too.
@@ -2567,7 +2633,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          self._sense_pending = True
          return RES["OK"]
  
-@@ -1177,6 +1284,7 @@
+@@ -1177,6 +1300,7 @@
              self._sense_staged = False
              self._sense_cliff_mm = list(self.sim.cliff_mm)
              self._sense_depth_mm = self.sim.depth_floor_mm
@@ -2575,7 +2641,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
      def set_inputs(self, f: dict | None = None, **kw):
          """What SIM_INPUT does. With keyword arguments only the named inputs change;
-@@ -1190,9 +1298,13 @@
+@@ -1190,9 +1314,13 @@
                      k = "inputs"
                  f[k] = v
          self.sim.bits = f["inputs"]
@@ -2590,7 +2656,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          if (f["battery_mV"], f["battery_pct"]) != (self.sim.battery_mV, self.sim.battery_pct):
              self.battery.set(f["battery_mV"], f["battery_pct"])
          self.sim.battery_mV, self.sim.battery_pct = f["battery_mV"], f["battery_pct"]
-@@ -1285,7 +1397,7 @@
+@@ -1285,7 +1413,7 @@
  
      def _motion_checks(self, uses: int, leases: int, blocking: int, glide: bool = False,
                         posture_ok=None, flags: int = 0, neck_gesture: bool = False, knock: bool = False,
@@ -2599,7 +2665,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          if glide and not self.glide:                                         # C5
              return RES["ERR_UNSUPPORTED_BODY"], self.body_type
          if self.faults:                                                      # C6
-@@ -1299,6 +1411,10 @@
+@@ -1299,6 +1427,10 @@
              return RES["ERR_INHIBIT"], inh & blocking
          if posture_ok is not None and self.posture not in posture_ok:        # C9
              return RES["ERR_POSTURE"], self.posture
@@ -2610,7 +2676,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          missing = leases & ~self.lease_mask
          if missing:                                                          # C10
              return RES["ERR_NO_LEASE"], missing
-@@ -1410,9 +1526,17 @@
+@@ -1410,9 +1542,17 @@
              uses, leases, blocking, glide = HW | (NECK_HEAD if self.owned_path else 0), 0, INH["HELD"], False
          else:
              uses, leases, blocking, glide = HW | NECK_HEAD, NECK_HEAD, INH["HELD"], False
@@ -2629,7 +2695,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          was_owned = self.owned_path != 0
          if pose == POSE["SIT"] and was_owned:
              uses |= NECK_HEAD
-@@ -1478,18 +1602,30 @@
+@@ -1478,18 +1618,30 @@
          p.active = False
          return True
  
@@ -2664,7 +2730,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          if refuse:
              return refuse
          detail = 0
-@@ -1512,13 +1648,17 @@
+@@ -1512,13 +1664,17 @@
  
      def _cmd_wheel_velocity(self, cid, seq, f):
          v, w = f["v_mm_s"], f["yaw_rate_cdps"] / 100.0
@@ -2685,7 +2751,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              detail |= 1 << BITFIELDS["clamp_detail_wheels"]["YAW_RATE"]
          run = self._owner(7)
          if run is not None and run.kind == WHEEL_VEL and run.ending is None:
-@@ -1535,6 +1675,10 @@
+@@ -1535,6 +1691,10 @@
          return (RES["OK_CLAMPED"], detail) if detail else RES["OK"]
  
      def _cmd_knock(self, cid, seq, f):
@@ -2696,7 +2762,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          refuse = self._motion_checks(NECK_HEAD, NECK_HEAD, INH["HELD"], posture_ok=(PO["SIT"],),
                                       neck_gesture=True, knock=True)
          if refuse:
-@@ -1612,13 +1756,21 @@
+@@ -1612,13 +1772,21 @@
          w = self.world
          sample = self.now % self.S["cliff_sample_period_ms"] == 0
          self.cliff_sampled = sample
@@ -2719,7 +2785,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
                  if not w.on_surface(*self._sensor_world(sx, sy)):
                      flat += w.drop_mm
                  self.cliff_read[i] = int(_clamp(round(flat), 1, 254))
-@@ -1633,6 +1785,13 @@
+@@ -1633,6 +1801,13 @@
          if w.pad is not None:
              dx, dy = self._sensor_world(self.dock_x, 0.0)
              near_pad = math.hypot(dx - w.pad[0], dy - w.pad[1]) <= self.dock_tol
@@ -2733,7 +2799,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          self.dock_power = bool(self.sim.bits & SIMB["DOCK_POWER"]) or (near_pad and self.hips_down())
          self._read_attitude()
          self.at_wall = w.wall_x is not None and self._sensor_world(self.bumper_x, 0.0)[0] >= w.wall_x
-@@ -1646,7 +1805,8 @@
+@@ -1646,7 +1821,8 @@
  
      def _read_attitude(self):
          """Ideal plant: the pitch commanded for the pose plus the injected error."""
@@ -2743,7 +2809,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          self.roll_cdeg = self.sim.roll_err_cdeg
  
      # ---- reflexes, in the order of PROTOCOL.md 13.2
-@@ -1668,11 +1828,15 @@
+@@ -1668,11 +1844,15 @@
              self.raise_fault(FLT["WHEEL_BUS"])
          if self._p["imu"].update(self.inject.imu_silent, now, silent):
              self.raise_fault(FLT["IMU"])
@@ -2760,7 +2826,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              if self._p_stall[j].update(stuck, now, self.J[j]["stall_ms"]):
                  self._p_stall[j].since = None
                  stall.append(j)
-@@ -1714,51 +1878,77 @@
+@@ -1714,51 +1894,68 @@
      def _safety(self):
          now, b, R = self.now, self.sim.bits, self.L["reflex"]
          prev_thermal = self.thermal_step
@@ -2820,24 +2886,17 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
 +                first = RE["CLIFF_SIDE"] if s_cliff & 0x30 else (RE["CLIFF"] if s_cliff else RE["NO_FLOOR"])
                  stopped = 0
                  if not self.seated_posture:
-+                    # Edge reflex by pose (13.5): the wheels move by themselves only standing. Moving
-+                    # forward and stopped on the bow or side row: back off inside the retrace allowance;
-+                    # on the stern row while moving: none. Parked: a stern trip alone drives forward; a bow
-+                    # trip backs off only with the bench-gated no-allowance back-off; a side trip is held.
-                     d = 0
+-                    d = 0
 -                    if now_rows != 3:
 -                        if rising & 1 and self.v_c > 0:
 -                            d = -1
 -                        if rising & 2 and self.v_c < 0:
-+                    moving = self.v_c != 0.0 or self.d_c != 0.0
-+                    if self.posture == PO["STAND"]:
-+                        if moving:
-+                            if self.v_c > 0 and rising & (ROW_BOW | ROW_SIDE) and not now_rows & ROW_STERN:
-+                                d = -1
-+                        elif now_rows == ROW_STERN:
-                             d = 1
-+                        elif now_rows == ROW_BOW and self.R["backoff_no_allowance_enabled"]:
-+                            d = -1
+-                            d = 1
++                    # Edge reflex by pose (13.5): the wheels move by themselves only standing. Moving
++                    # forward and stopped on the bow or side row: back off inside the retrace allowance;
++                    # on the stern row while moving: none. Parked: a stern trip alone drives forward; a bow
++                    # trip backs off only with the bench-gated no-allowance back-off; a side trip is held.
++                    d = self.edge_backoff_dir(self.v_c != 0.0 or self.d_c != 0.0, rising, now_rows)
                      stopped = self.abort(HW, first)
                      self.start_reflex_sit(d)
                      if self.rsit is not None:
@@ -2855,7 +2914,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
                      self._event("REFLEX", why, stopped if why == first else 0, a=sset, b=largest)
          else:
              self.cliff_rows = 0
-@@ -1774,7 +1964,10 @@
+@@ -1774,7 +1971,10 @@
          self.inh_bumper = bool(pressed)
          # R13 tilt and R24 slope (neither while held)
          if not self.inh_held and not self.inject.imu_silent:
@@ -2867,7 +2926,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              re_ = self.roll_cdeg
              lim = self.M["tilt_limit_cdeg"]
              off = abs(pe) > lim or abs(re_) > lim
-@@ -1800,8 +1993,22 @@
+@@ -1800,8 +2000,22 @@
                  self._reflex("SLOPE", stopped, a=pe, b=re_)
              if self._p["slope_clear"].update(e2 < clear2, now, persist) and self.inh_slope:
                  self.inh_slope = False
@@ -2890,7 +2949,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          # R15 back touch, R16 hatch
          for bit, attr, reason in ((SIMB["TOUCH_BACK"], "inh_back", "BACK_TOUCH"),
                                    (SIMB["HATCH_OPEN"], "inh_hatch", "HATCH")):
-@@ -1875,6 +2082,83 @@
+@@ -1875,6 +2089,83 @@
              if gone:
                  self._expire(mo, gone, RE["LEASE_EXPIRED"])
  
@@ -2974,7 +3033,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
      def _emit_steps(self):
          """THERMAL_STEP and BATTERY_STEP: one each per tick with the step finally reached, after the
          MOTION_END / REFLEX / FAULT_RAISED events and before STATE_CHANGE (PROTOCOL.md 10.3)."""
-@@ -1900,7 +2184,7 @@
+@@ -1900,7 +2191,7 @@
      # ---- motions and reflex sequences
  
      def _step_motion(self, mo: Motion):
@@ -2983,7 +3042,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          hips = self.L["poses"]["hips"]
          if mo.kind == JOINT:
              if mo.phase == 0 and self.now >= mo.t_end and self.joints_at(j for j in range(6) if (mo.mask >> j) & 1):
-@@ -1962,7 +2246,7 @@
+@@ -1962,7 +2253,7 @@
                      rate = self.S["hip_pose_rate_cdps"] * self.slow_factor()
                      sit = float(hips["sit_cdeg"])
                      T = self.plan_joints({6: sit, 7: sit}, 0, rate)
@@ -2992,7 +3051,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              elif mo.phase == PH_SIT_HIPS:
                  if self.hips_at(float(hips["sit_cdeg"])):
                      arrived = self._sit_arrived(float(hips["sit_cdeg"]), mo.t_end)
-@@ -1988,6 +2272,11 @@
+@@ -1988,6 +2279,11 @@
          elif mo.kind == WHEEL_MOVE:
              if mo.ending is not None:
                  return
@@ -3004,7 +3063,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              if mo.phase == 0:                    # turn in place
                  if self.v_c != 0.0:              # take over from a wheel motion still running
                      self.ramp_wheels(0.0, self.d_c, brake_r)
-@@ -1995,7 +2284,7 @@
+@@ -1995,7 +2291,7 @@
                  if self.d_c * mo.turn_sign < 0:  # turning the other way: stop the turn first, never
                      self.ramp_wheels(0.0, 0.0, brake_r)      # faster than wheel_brake_mm_s2 (8.1)
                      return                       # (FIRMWARE_FINDINGS.md F-1: the C++ flips at once)
@@ -3013,7 +3072,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
                  nx = _trap_next(abs(self.d_c), ycap, accel, brake_r, mo.turn_total - mo.s_done, self.dt)
                  self.d_c, self.v_c = mo.turn_sign * nx, 0.0
                  mo.s_done += nx * self.dt
-@@ -2021,23 +2310,39 @@
+@@ -2021,23 +2317,39 @@
          elif mo.kind == WHEEL_VEL:
              if mo.ending is not None:
                  return
@@ -3057,7 +3116,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              over = self.v_c > vmax + 0.01 or self.v_c < vmin - 0.01 or abs(self.d_c) > dmax + 0.01
              self.ramp_wheels(tv, td, brake_r if over else accel)
          elif mo.kind == KNOCK:
-@@ -2104,7 +2409,7 @@
+@@ -2104,7 +2416,7 @@
              return
          if self.inh_held:
              return                                   # hips hold; the sit waits
@@ -3066,7 +3125,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          if rs.phase == "brake":
              if self.wmode not in ("brake", "idle"):
                  self.brake(EMERGENCY)
-@@ -2112,8 +2417,10 @@
+@@ -2112,8 +2424,10 @@
                  rs.phase = "backoff" if rs.backoff_dir else "hips"
          if rs.phase == "backoff":
              self.wmode = "backoff"
@@ -3079,7 +3138,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              if not self.cliff_rows & trig or self.cliff_rows & other:
                  rem = 0.0
              # firmware P-17: the reverse cap in force (halved at thermal SLOW), as the output guard
-@@ -2128,21 +2435,45 @@
+@@ -2128,21 +2442,45 @@
                  return
          if rs.phase == "hips":
              sit = float(self.L["poses"]["hips"]["sit_cdeg"])
@@ -3128,7 +3187,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          elif rs.phase == "motor_off":
              if self.now - rs.t >= self.L["reflex"]["motor_enable_off_after_sit_ms"]:
                  # step 3 is part of the sit: HIPS and WHEELS stay busy, posture TRANSITION, until here (I-2)
-@@ -2198,7 +2529,7 @@
+@@ -2198,7 +2536,7 @@
                  self.end(mo, mo.mask, RE["OUT_OF_ENVELOPE"])
  
      def _step_wheels(self):
@@ -3137,16 +3196,22 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          if self.inh_held or not self.motor_enable or not self.glide:
              self.v_c = self.d_c = 0.0
              if self.wmode not in ("move", "vel"):
-@@ -2252,7 +2583,7 @@
+@@ -2252,8 +2590,12 @@
          self.odom_x += v * math.cos(math.radians(self.heading)) * dt
          self.odom_y += v * math.sin(math.radians(self.heading)) * dt
          for j in range(8):
 -            if j not in self.inject.blocked_joints:
+-                self.meas[j] = self.cmd[j]
 +            if j not in self.inject.blocked_joints and not (self.sim.stalled >> j) & 1:
-                 self.meas[j] = self.cmd[j]
++                if j >= 6 and self.inject.hip_rate_cdps > 0:
++                    step = self.inject.hip_rate_cdps * dt
++                    self.meas[j] += _clamp(self.cmd[j] - self.meas[j], -step, step)
++                else:
++                    self.meas[j] = self.cmd[j]
          self._finish_planned_stops()
          self._update_thermal(dt)
-@@ -2317,7 +2648,7 @@
+         load = 600.0 + (300.0 if self.motor_enable else 0.0) + abs(v) * 4.0 + 150.0 * sum(self.joint_moved)
+@@ -2317,7 +2659,7 @@
                  "servo_temp_C": [int(_clamp(round(t[j]), -127, 127)) if present[j] else -128 for j in range(8)],
                  "servo_load_pct": [(30 if self.joint_moved[j] else 10 if j < 6 or self.motor_enable else 0)
                                     if present[j] else -128 for j in range(8)],
@@ -3155,7 +3220,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
                  "depth_floor_mm": self.depth_eff, "io": self.io, "thermal_step": self.thermal_step}
  
      def _telemetry(self):
-@@ -2330,3 +2661,55 @@
+@@ -2330,3 +2672,55 @@
              self._unsolicited("STATE", self.state_fields())
          if k % max(1, self.L["link"]["sensors_period_ms"] // self.tick_ms) == 0:
              self._unsolicited("SENSORS", self.sensors_fields())
@@ -3439,7 +3504,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/harn
                          yaw_rate_dps=yaw, flags=flags, ttl_ms=ttl)
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_app_mcp_stdio.py b/brain/tests/test_app_mcp_stdio.py
 --- a/brain/tests/test_app_mcp_stdio.py	2026-12-04 04:36:36.000000000 +0000
-+++ b/brain/tests/test_app_mcp_stdio.py	2026-12-16 05:47:11.031625142 +0000
++++ b/brain/tests/test_app_mcp_stdio.py	2026-12-16 15:32:45.008790499 +0000
 @@ -50,8 +50,8 @@
      go = _text(out["go"])
      assert "100 cm" in go or "clamped" in go.lower() or "edge" in go.lower(), go     # 5 m is clamped to the cap
@@ -3451,7 +3516,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
      assert "remote session" in _text(out["status"])
      assert not _err(out["stop"])
      assert _err(out["bad"])
-@@ -79,16 +79,28 @@
+@@ -79,16 +79,45 @@
      assert any("Remote session from the owner" in t for t in spoken)
  
  
@@ -3487,6 +3552,23 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +    assert before and allowed and not after and "shutter" in sounds
 +    with pytest.raises(TypeError):
 +        BodyToolServer(virtual=True, local_console=True)
++
++
++def test_stdio_server_tidies_its_audit_log_to_the_app_figure(tmp_path):
++    """CHECK-MIND M4: the owner-mode server's audit log keeps app_defaults.json's audit_retention_days and is
++    tidied to it at start (it kept the old 90-day default and was never tidied)."""
++    import datetime as dt
++    import json
++    import time
++    from risha_brain.paths import load_data
++    days = load_data("app_defaults.json")["audit_retention_days"]
++    with open(tmp_path / "audit.jsonl", "w") as f:
++        for a in (days + 1, days - 1):
++            ts = dt.datetime.fromtimestamp(time.time() - a * 86400, dt.timezone.utc).isoformat(timespec="milliseconds")
++            f.write(json.dumps({"ts": ts, "kind": f"age_{a}"}) + "\n")
++    asyncio.run(asyncio.wait_for(_session_run(tmp_path), 60))
++    audit = (tmp_path / "audit.jsonl").read_text()
++    assert "age_%d" % (days + 1) not in audit and "age_%d" % (days - 1) in audit and "mcp__body__go" in audit
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_app_session.py b/brain/tests/test_app_session.py
 --- a/brain/tests/test_app_session.py	2026-12-03 21:23:28.000000000 +0000
 +++ b/brain/tests/test_app_session.py	2026-12-16 05:56:53.990619746 +0000
@@ -3575,7 +3657,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
          out = (r1, r2, getattr(FakeClient.instances[0], "models", []), s.app.config)
          await s.close()
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_body.py b/brain/tests/test_body.py
---- a/brain/tests/test_body.py	2026-12-16 09:31:30.377746909 +0000
+--- a/brain/tests/test_body.py	2026-12-16 16:04:05.161081296 +0000
 +++ b/brain/tests/test_body.py	2026-12-16 05:45:45.638003082 +0000
 @@ -11,6 +11,7 @@
  
@@ -4528,14 +4610,14 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +    await s.close()
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_revc_motion.py b/brain/tests/test_revc_motion.py
 --- a/brain/tests/test_revc_motion.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/brain/tests/test_revc_motion.py	2026-12-16 09:01:18.693765078 +0000
-@@ -0,0 +1,254 @@
++++ b/brain/tests/test_revc_motion.py	2026-12-16 15:33:53.279844184 +0000
+@@ -0,0 +1,335 @@
 +"""Revision C motion rules on the virtual safety controller (APPLY.md step 8). Every figure is read from
 +limits.json ("motion", "rules") or from the regenerated vectors; none is quoted here."""
 +from harness import H, HW, N1, NECK_HEAD, WHEELS
 +from risha_brain.link import codec
 +from risha_brain.paths import load_limits
-+from risha_brain.virtual_mcu.core import FLT, INH, PO, POSE, SSF
++from risha_brain.virtual_mcu.core import FLT, INH, PO, POSE, ROW_STERN, SSF
 +
 +L = load_limits()
 +M = L["motion"]
@@ -4784,10 +4866,91 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +    h = H(host_build=False)
 +    h.lease(NECK_HEAD)
 +    assert h.ack("KNOCK", taps=2, ttl_ms=250) == ("ERR_DEV_ONLY", 0)
++
++
++# ------------------------------------------------------------------ CHECK-MIND M2, M3: one test per rule and layer
++
++def test_wheel_hold_during_every_hip_move_posture_and_reflex_sit():
++    """M2 (mutation V01): the wheels are held, and SIM_STATUS says WHEEL_HOLD, through every hip move: a commanded
++    posture change and the hip phase of a reflex sit."""
++    h = H()
++    h.lease(HW)
++    h.ok("POSTURE", pose=POSE["STAND"], flags=0, ttl_ms=250)
++    seen = []
++    h.run_until(lambda: seen.append((h.m.wheel_hold, h.m.sim_status_fields()["flags"] & SSF["WHEEL_HOLD"]))
++                or (h.m.posture == PO["STAND"] and not h.m.wheel_hold), renew=HW, lease=HW)
++    assert any(a and b for a, b in seen), "no wheel hold seen during SIT to STAND"
++    assert h.cmd("STOP")[0] == "ACK"
++    hips = []
++    h.run_until(lambda: hips.append((h.m.wheel_hold, h.m.sim_status_fields()["flags"] & SSF["WHEEL_HOLD"]))
++                if h.m.rsit is not None and h.m.rsit.phase == "hips" else h.m.rsit is None and h.m.posture == PO["SIT"])
++    assert hips and all(a and b for a, b in hips), "the reflex sit's hip move must hold the wheels on every tick"
++
++
++def test_sit_done_bound_ends_a_sit_whose_hips_stop_progressing():
++    """M2 (mutation V11), spec posture.sit_done_rule, as the firmware's fix_p02 test: hip servos at 1 deg/s move
++    under 1 deg in sit_no_progress_ms, so past the planned arrival + margin the sit ends unpowered where the hips
++    stopped, at most sit_no_progress_ms (+ two ticks) later; not sit_give_up_ms later."""
++    h = H()
++    h.stand()
++    h.m.inject.hip_rate_cdps = 100.0
++    assert h.cmd("STOP")[0] == "ACK"
++    h.run_until(lambda: h.m.rsit is not None and h.m.rsit.planned, limit_ms=2000)
++    deadline = h.m.rsit.deadline
++    h.run_until(lambda: not h.m.motor_enable, limit_ms=R["sit_give_up_ms"] + 5000)
++    assert h.m.now <= deadline + R["sit_no_progress_ms"] + 2 * TICK, (h.m.now, deadline)
++    # rests unpowered where the hips stopped, short of the sit angle (the hips stay where they are)
++    assert abs(h.m.meas[6] - L["poses"]["hips"]["sit_cdeg"]) > L["reflex"]["hip_pose_tolerance_cdeg"]
++
++
++def test_edge_backoff_in_reverse_stays_inside_the_retrace_allowance():
++    """M2 (mutation V13), spec cliff.backoff_rule: driving slowly from rest, the retrace allowance at a bow trip is
++    under backoff_stand_mm; the reflex backs off no further than that allowance."""
++    h = H()
++    h.stand()
++    assert h.wheel_move(distance=600, speed=15)[0] == "OK"
++    h.run_until(lambda: h.m.retrace_mm >= R["backoff_stand_mm"] / 2, renew=WHEELS, lease=HW)
++    allow = h.m.retrace_mm
++    assert allow < R["backoff_stand_mm"]
++    assert h.m.backoff_limit_mm(-1) == min(R["backoff_stand_mm"], int(allow))
++    h.sim(cliff_mm=[int(h.m.cliff_trigger_dmm(0) / 10.0) + 2, 0, 0, 0, 0, 0])
++    h.run_until(lambda: h.m.inhibit & INH["CLIFF_BOW"], renew=WHEELS)
++    h.run_until(lambda: h.m.v_body == 0)
++    x_peak = h.m.odom_x
++    h.run_until(lambda: h.m.rsit is None)
++    back = x_peak - h.m.odom_x
++    assert 0.5 * allow < back <= allow + 1.0, (back, allow)
++
++
++def test_no_backoff_in_tall_layer_1_the_decision():
++    """M3 (mutation V10): in TALL no cliff trip of any row, moving or parked, gives a back-off direction; standing,
++    a parked stern trip does (the call is live). Tested without the figure: with a TALL figure the size of the
++    STAND one, a parked stern trip in TALL still does not move the wheels."""
++    h = H()
++    h.stand()
++    assert h.m.edge_backoff_dir(False, ROW_STERN, ROW_STERN) == 1
++    h.stand("TALL")
++    assert all(h.m.edge_backoff_dir(bool(mv), r, n) == 0 for mv in (0, 1) for r in range(8) for n in range(8))
++    h.m.R = dict(h.m.R, backoff_tall_mm=R["backoff_stand_mm"])        # layer 2 taken away for this test only
++    x0 = h.m.odom_x
++    h.sim(cliff_mm=[0, 0, int(h.m.cliff_trigger_dmm(2) / 10.0) + 2, 0, 0, 0])
++    h.run_until(lambda: h.m.inhibit & INH["CLIFF_STERN"])
++    h.run_until(lambda: h.m.rsit is None)
++    assert abs(h.m.odom_x - x0) < 0.5 and h.posture_name() == "SIT"
++
++
++def test_no_backoff_in_tall_layer_2_the_figure():
++    """M3: in TALL the back-off may go rules.backoff_tall_mm (0), forward or in reverse; standing, backoff_stand_mm."""
++    h = H()
++    h.stand()
++    assert h.m.backoff_limit_mm(1) == R["backoff_stand_mm"]
++    h.stand("TALL")
++    assert h.m.backoff_limit_mm(1) == R["backoff_tall_mm"] == 0
++    assert h.m.backoff_limit_mm(-1) == 0
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_revc_privacy.py b/brain/tests/test_revc_privacy.py
 --- a/brain/tests/test_revc_privacy.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/brain/tests/test_revc_privacy.py	2026-12-16 05:34:23.401744083 +0000
-@@ -0,0 +1,282 @@
++++ b/brain/tests/test_revc_privacy.py	2026-12-16 15:32:45.008257133 +0000
+@@ -0,0 +1,322 @@
 +"""Revision C privacy and security rules (design/rev-c/proposals-mind/SEC.md): Q25 house classes per device,
 +Q26 who may answer a confirmation, Q17 money fields and the read-only owner table, Q13 retention and the
 +audit log, Q15 no developer switch, Q18 owner mode and the camera, Q31 guest memory."""
@@ -5012,6 +5175,46 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +    assert a.tidy() == 1
 +
 +
++def _audit_lines(path, clock, ages_days):
++    """An audit file with one line per age (days before clock())."""
++    with open(path, "w") as f:
++        for a in ages_days:
++            ts = dt.datetime.fromtimestamp(clock() - a * 86400, dt.timezone.utc).isoformat(timespec="milliseconds")
++            f.write(json.dumps({"ts": ts, "kind": f"age_{a}"}) + "\n")
++
++
++def test_q13_audit_log_default_is_the_app_figure(tmp_path):
++    """CHECK-MIND M4: every AuditLog keeps app_defaults.json's audit_retention_days unless told otherwise (it
++    was 90 days, so a log built without the app's line, such as the owner-mode stdio server's, kept 90)."""
++    from risha_brain.paths import load_data
++    days = load_data("app_defaults.json")["audit_retention_days"]
++    assert P.AUDIT_RETENTION_DAYS == days
++    clock = FakeClock(12)
++    a = AuditLog(tmp_path / "a.jsonl", clock=clock)
++    assert a.retention_days == days
++    _audit_lines(tmp_path / "a.jsonl", clock, (days + 1, days - 1))
++    assert a.tidy() == 1
++    assert "age_%d" % (days - 1) in (tmp_path / "a.jsonl").read_text()
++
++
++def test_q13_the_app_applies_its_audit_figure_before_the_first_tidy(tmp_path):
++    """CHECK-MIND M4 (mutation B17): the app sets the audit figure in force (app_defaults.json or the owner's own,
++    here 12 days) on its audit log, and the tidy at start already uses it."""
++    from risha_brain.app.config import load_config
++    from risha_brain.app.session import RishaApp
++    state = tmp_path / "state"
++    state.mkdir()
++    import time as _t
++    _audit_lines(state / "audit.jsonl", _t.time, (13, 11))
++    cfg = load_config(persona_dir=tmp_path / "nopersona", memory_dir=tmp_path / "mem", skills_dirs=[],
++                      state_dir=state, overrides={"audit_retention_days": 12})
++    app = RishaApp(None, config=cfg)
++    assert app.policy.mode == "product" and app.policy.audit.path == state / "audit.jsonl"
++    assert app.policy.audit.retention_days == 12
++    text = (state / "audit.jsonl").read_text()
++    assert "age_13" not in text and "age_11" in text
++
++
 +def test_q15_no_developer_switch():
 +    with pytest.raises(TypeError):
 +        Policy(devices=Devices.simulated(), developer_switch=True)
@@ -5095,8 +5298,47 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
      for name, args in MOVES_AFTER_STOP:
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_round4_fixes8.py b/brain/tests/test_round4_fixes8.py
 --- a/brain/tests/test_round4_fixes8.py	2026-12-15 20:49:08.000000000 +0000
-+++ b/brain/tests/test_round4_fixes8.py	2026-12-16 06:06:25.277811381 +0000
-@@ -335,7 +335,9 @@
++++ b/brain/tests/test_round4_fixes8.py	2026-12-16 15:31:33.328982163 +0000
+@@ -29,26 +29,32 @@
+ from test_round4_fixes7 import MOTION, ByText, Wire, no_model, robot, settle, sit, stand  # noqa: E402
+ 
+ from risha_brain.link import codec  # noqa: E402
++from risha_brain.paths import load_limits  # noqa: E402
+ from risha_brain.simtime import run_sim  # noqa: E402
+ 
+ BRAIN = Path(__file__).resolve().parents[1]
+ LIGHTS_ID = codec.MESSAGES_BY_NAME["LIGHTS"]["id"]
+-J = 2000.0 / 0.2          # PROTOCOL.md 8.1 planned stop: the deceleration rises 0 to 2000 mm/s2 over 200 ms
++# PROTOCOL.md 8.1 planned stop: the deceleration rises from 0 to the brake rate over planned_stop_ramp_ms. Both
++# figures are read from limits.json (revision C keeps both at their revision B values).
++_LIM = load_limits()
++BRAKE = float(_LIM["motion"]["wheel_brake_mm_s2"])
++RAMP_S = _LIM["safety"]["planned_stop_ramp_ms"] / 1000.0
++J = BRAKE / RAMP_S
+ 
+ 
+ def halt_brake_mm(v: float) -> float:
+     """PROTOCOL.md 8.1, planned stop (HALT): the distance to stop from v mm/s."""
+     v = abs(v)
+-    if v <= 0.5 * J * 0.2 ** 2:
++    if v <= 0.5 * J * RAMP_S ** 2:
+         t = math.sqrt(2 * v / J)
+         return v * t - J * t ** 3 / 6
+-    vr = v - 0.5 * J * 0.2 ** 2
+-    return v * 0.2 - J * 0.2 ** 3 / 6 + vr * vr / (2 * 2000.0)
++    vr = v - 0.5 * J * RAMP_S ** 2
++    return v * RAMP_S - J * RAMP_S ** 3 / 6 + vr * vr / (2 * BRAKE)
+ 
+ 
+ def stop_brake_mm(v: float) -> float:
+-    """PROTOCOL.md 8.1, emergency stop (STOP): 2000 mm/s2 from the first tick."""
+-    return v * v / (2 * 2000.0)
++    """PROTOCOL.md 8.1, emergency stop (STOP): the brake rate from the first tick."""
++    return v * v / (2 * BRAKE)
+ 
+ 
+ def lose_light_answers(s, n: int) -> dict:
+@@ -335,7 +341,9 @@
              task = s.app.submit(words)
              mcu = s.server.mcu
              for _ in range(4000):
@@ -5142,7 +5384,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 -    assert security == ["ask", "ask"]                  # locks still need the owner's spoken yes
 +    assert security == ["ask", "ask"]                  # locks still need the owner (revision C: the phone)
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_tools.py b/brain/tests/test_tools.py
---- a/brain/tests/test_tools.py	2026-12-16 09:31:30.377940023 +0000
+--- a/brain/tests/test_tools.py	2026-12-16 16:04:05.161407900 +0000
 +++ b/brain/tests/test_tools.py	2026-12-16 05:48:50.067199652 +0000
 @@ -164,7 +164,10 @@
      r = await call("go", {"distance_cm": 30, "turn_deg": 90})

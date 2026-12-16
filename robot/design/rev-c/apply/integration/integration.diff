@@ -1,6 +1,6 @@
 diff -ruN -x __pycache__ -x .pytest_cache a/integration/README.md b/integration/README.md
 --- a/integration/README.md	2026-12-04 18:00:35.000000000 +0000
-+++ b/integration/README.md	2026-12-16 09:49:14.901095780 +0000
++++ b/integration/README.md	2026-12-16 15:42:33.630353260 +0000
 @@ -20,9 +20,12 @@
    stated test count against this run (`scripts/doc_counts.py --check`)
  - runs the integration tests on the C++ host and again on the virtual controller
@@ -10,7 +10,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/integration/README.md b/integration/
 -  20 runs while turning at 65 deg/s (`tools/brain_lost.py`, `--turn`)
 +- checks that `collision_free.json` is the tool output of the stored revision C gap map
 +  (`tools/make_collision_free.py gapmap.json --check`)
-+- runs the differential test (81 scenarios)
++- runs the differential test (82 scenarios)
 +- times "brain lost" through the whole stack against the spec's budget of 1,400 ms (detection 100 ms +
 +  sit 1,300 ms): 20 runs standing at the confirmed top speed (180 mm/s), 20 runs in arcs (30 deg/s) and
 +  spins (50 deg/s), 10 runs tall and not moving (`tools/brain_lost.py --budget`, `--turn`, `--tall`)
@@ -24,7 +24,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/integration/README.md b/integration/
 -| `tests/` | pytest, 48 tests (2026-12-04): the brain's real Body, Policy, ToolBox and owner-mode server against the C++ host (`test_brain_on_cpp.py`), the review fixes with planted faults (`test_review_fixes.py`), and every shipped skill clip played through the brain app, one test per clip (`test_skill_clips.py`, review I-7). `RISHA_INTEGRATION_CONTROLLER=py` runs them on the virtual controller |
 -| `diff/scenarios.py`, `diff/scenarios_revb.py`, `diff/scenarios_review.py`, `diff/run_diff.py` | differential test: 73 scenarios (27 for revision B and the rulings I-1 to I-8, 2 for the review: telemetry rates and joint speed caps) on both controllers, compared with stated tolerances, plus protocol checks on each side alone (braking, speeding up, caps, joint speed caps R2, telemetry periods S16, each scenario's `checks`); the table of known differences `KNOWN` is empty since 2026-12-04: the Q2 entry (servo_bus_silent motors off, 270 to 330 ms) was removed when the virtual controller took the firmware's sit rule, and the I-11 entry (cliff and depth stimuli, 25 to 35 ms) when it took the firmware's SIM_INPUT timing (review/mind/FIXES-leftovers-brain.md item c) |
 +| `tests/` | pytest, 72 tests (2026-12-16; 48 on 2026-12-04): the brain's real Body, Policy, ToolBox and owner-mode server against the C++ host (`test_brain_on_cpp.py`), the review fixes with planted faults (`test_review_fixes.py`), and every shipped skill clip played through the brain app, one test per clip (`test_skill_clips.py`, review I-7), and the revision C checks (`test_revc_integration.py`: collision_free.json and its tool, both checksums, guest controls, the confirmation question, guest memory, brain_lost). `RISHA_INTEGRATION_CONTROLLER=py` runs them on the virtual controller |
-+| `diff/scenarios.py`, `diff/scenarios_revb.py`, `diff/scenarios_review.py`, `diff/scenarios_revc.py`, `diff/run_diff.py` | differential test: 81 scenarios (27 for revision B and the rulings I-1 to I-8, 2 for the review: telemetry rates and joint speed caps, 8 for revision C: the Q24 scenarios stall on N1 at the cap, knock at the surface limit, every light pattern, slope mode on and off, cliff stop with back-off, and the wheels refused in TALL, reverse only as a retrace, arc and spin caps; times keyed `_tick_ms` are compared within one STATE period, 10 ms, and `_seq` sequences exactly) on both controllers, compared with stated tolerances, plus protocol checks on each side alone (braking, speeding up, caps, joint speed caps R2, telemetry periods S16, each scenario's `checks`); the table of known differences `KNOWN` is empty since 2026-12-04: the Q2 entry (servo_bus_silent motors off, 270 to 330 ms) was removed when the virtual controller took the firmware's sit rule, and the I-11 entry (cliff and depth stimuli, 25 to 35 ms) when it took the firmware's SIM_INPUT timing (review/mind/FIXES-leftovers-brain.md item c) |
++| `diff/scenarios.py`, `diff/scenarios_revb.py`, `diff/scenarios_review.py`, `diff/scenarios_revc.py`, `diff/run_diff.py` | differential test: 82 scenarios (27 for revision B and the rulings I-1 to I-8, 2 for the review: telemetry rates and joint speed caps, 9 for revision C: the Q24 scenarios stall on N1 at the cap, knock at the surface limit, every light pattern, slope mode on and off, cliff stop with back-off, and the wheels refused in TALL, reverse only as a retrace, arc and spin caps, and the wheels commanded during and right after a hip move (wheel hold, start settle; CHECK-MIND M2, M5); times keyed `_tick_ms` are compared within one STATE period, 10 ms, and `_seq` sequences exactly) on both controllers, compared with stated tolerances, plus protocol checks on each side alone (braking, speeding up, caps, joint speed caps R2, telemetry periods S16, each scenario's `checks`); the table of known differences `KNOWN` is empty since 2026-12-04: the Q2 entry (servo_bus_silent motors off, 270 to 330 ms) was removed when the virtual controller took the firmware's sit rule, and the I-11 entry (cliff and depth stimuli, 25 to 35 ms) when it took the firmware's SIM_INPUT timing (review/mind/FIXES-leftovers-brain.md item c) |
  | `diff/RESULTS.md`, `diff/results.json`, `diff/last_run.txt` | output of the last full differential run |
  | `e2e/run_e2e_cpp.py`, `e2e/run_e2e_revb.py` | paid: the brain app's motion and failure scenarios with the real model, a fresh C++ host per scenario; `run_e2e_revb.py` adds `turn_edge` and `look_outside` |
  | `e2e/REPORT.md`, `e2e/transcripts/` | output of the paid run |
@@ -43,7 +43,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/integration/README.md b/integration/
  python3 -m pytest                                    # integration tests on the C++ host
  RISHA_INTEGRATION_CONTROLLER=py python3 -m pytest    # the same tests on the virtual controller
 -python3 diff/run_diff.py                             # all 73 scenarios
-+python3 diff/run_diff.py                             # all 81 scenarios
++python3 diff/run_diff.py                             # all 82 scenarios
  python3 diff/run_diff.py --list                      # scenario names and reflex rows covered
  python3 diff/run_diff.py tilt_while_standing --repeat 5
  python3 e2e/run_e2e_cpp.py edge                      # paid, one scenario
@@ -149,16 +149,51 @@ diff -ruN -x __pycache__ -x .pytest_cache a/integration/SPEC_ISSUES.md b/integra
 +  the paid model run after landing (`design/rev-c/apply/LANDING-MIND.md`, paid checks).
 diff -ruN -x __pycache__ -x .pytest_cache a/integration/VERIFICATION.md b/integration/VERIFICATION.md
 --- a/integration/VERIFICATION.md	2026-12-04 18:00:35.000000000 +0000
-+++ b/integration/VERIFICATION.md	2026-12-16 10:53:42.917035713 +0000
-@@ -1,5 +1,91 @@
++++ b/integration/VERIFICATION.md	2026-12-16 16:37:30.346512496 +0000
+@@ -1,5 +1,126 @@
  # Integration verification: commands run and their real output
  
-+## C. Revision C install, 2026-12-16 (latest; sections 0 to 5 below are the revision B record)
++## C. Revision C install, 2026-12-16 (latest; C.0 is the newest; sections 0 to 5 below are the revision B record)
 +
 +Run in a private copy of the repository with the design, protocol, firmware, brain and persona bundles of
 +`design/rev-c/apply/` applied, then this package's work. Spec `design/spec.json` sha256 7c9fa276..., protocol
 +2.1. `$WORK` is the private work folder given to `run_all.sh` through `RISHA_WORK`. Every heavy command ran with
 +`nice -n 19`, one at a time. Nothing ran on hardware; no paid model call was made. Logs: `design/rev-c/apply/integration/logs/`.
++
++### C.0 After the CHECK-MIND fix round 1 (2026-12-16; newest)
++
++The independent check of the mind-side bundles (`design/rev-c/apply/CHECK-MIND.md`, M1 to M8) led to fixes in
++the firmware (a STATE frame reported 4 mm/s inside the start settle after a hip move, M5; tests for the start
++settle and for each layer of "no back-off in TALL"), the brain (the audit log's 30-day figure now holds in every
++path, M4; tests for the wheel hold, the sit-done bound and the retrace allowance) and here: a differential
++scenario `c_hip_move_with_the_wheels_commanded` (M2, M5) and `harness/scen.py` reading the half track from
++limits.json (M7). `RISHA_WORK=$WORK bash run_all.sh` (`logs/fix1_run_all.log`), exit 1:
++
++| Step | Result |
++|---|---|
++| build, ctest, host smoke, quickstart | passed (ctest 185 of 185) |
++| protocol scenarios, protocol, persona | passed (31 of 31, 334, 99) |
++| brain unit tests, brain test count | passed (1332 passed) |
++| integration tests, C++ host | 72 passed |
++| integration tests, virtual controller | FAILED: 1 failed, 71 passed (below) |
++| collision_free.json, cross-package checks | passed (18 pass, 0 warnings, 0 failed) |
++| differential test | 82 of 82 agree |
++| brain lost (max standing / arcs and spins / tall) | passed: 994.1 / 973.8 / 1285.2 ms, every run under 1,400 ms |
++
++The one failure: `tests/test_skill_clips.py::test_shipped_clip_plays_through_the_app[wind-down/moves/settle.json]`
++read H2 0.0 against -6.65 deg after the brain's link dropped mid-test ("the heartbeat helper stopped: the event
++loop had not checked in for 45932754 ms"). That figure is the machine's whole uptime clock, so the helper read a
++check-in time near zero: a fault in the heartbeat helper's shared record (`brain/risha_brain/link/`, unchanged
++since the base and not touched by revision C), on the safe side (the link drops and the robot sits). The cause is
++not found in this round; it is reported, not fixed. Run alone three times: 3 passed
++(`logs/fix1_skill_clips_settle_alone.log`); the whole virtual-controller suite run alone: 72 passed
++(`logs/fix1_integration_py_alone.log`). No limit was changed.
++
++The new scenario run alone three times: 3 of 3 agree, the drive starting 195 to 200 ms after the hip move ends
++(start settle 200 ms) with no body speed reported inside the settle (`logs/fix1_diff_hip_move.log`). With the
++wheel hold removed from the virtual controller (brain mutation V01) it differs: "SIM_STATUS showed WHEEL_HOLD"
++fails on the virtual side (`logs/fix1_diff_hip_move_V01_removed.log`). The same removal is entry 16 of
++`design/rev-c/apply/integration/mutate_integration.py`: CAUGHT (`logs/fix1_mutation.log`; entries 1 to 15 as in C.4).
 +
 +### C.1 Before this work: `RISHA_WORK=$WORK bash run_all.sh` exit 1 (`logs/run_all_before.log`)
 +
@@ -230,7 +265,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/integration/VERIFICATION.md b/integr
 +RISHA_WORK=$WORK bash run_all.sh                                    # C.2
 +python3 tools/make_collision_free.py gapmap.json --check            # exit 0
 +python3 tools/cross_check.py --build $WORK/build                    # 18 pass, 0 warnings, 0 failed
-+python3 diff/run_diff.py --out $WORK/diff                           # 81 of 81 agree
++python3 diff/run_diff.py --out $WORK/diff                           # 82 of 82 agree (81 before C.0)
 +python3 tools/brain_lost.py --repeat 20 --budget                    # standing, 180 mm/s
 +python3 tools/brain_lost.py --repeat 20 --turn --budget             # arcs 30 deg/s, spins 50 deg/s
 +python3 tools/brain_lost.py --repeat 10 --tall --budget             # tall, not moving
@@ -817,8 +852,8 @@ diff -ruN -x __pycache__ -x .pytest_cache a/integration/diff/scenarios_revb.py b
      rf = [e.f for e in evs(c, j, "REFLEX")]
 diff -ruN -x __pycache__ -x .pytest_cache a/integration/diff/scenarios_revc.py b/integration/diff/scenarios_revc.py
 --- a/integration/diff/scenarios_revc.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/integration/diff/scenarios_revc.py	2026-12-16 08:50:48.866649505 +0000
-@@ -0,0 +1,389 @@
++++ b/integration/diff/scenarios_revc.py	2026-12-16 15:36:36.237897330 +0000
+@@ -0,0 +1,434 @@
 +"""Revision C scenarios for the differential test (protocol 2.1; spec realtime_controller.host_build_telemetry, Q24).
 +
 +The spec's test for the host-build telemetry: "stall on N1 at the cap, knock on a surface 10 mm high, every light
@@ -1208,6 +1243,51 @@ diff -ruN -x __pycache__ -x .pytest_cache a/integration/diff/scenarios_revc.py b
 +    ck("spin: yaw at most the yaw cap", 0 < spin_yaw <= YAW + 0.5)
 +    return {"arc_peak_yaw_dps": round(worst_yaw, 1), "arc_faster_wheel_mm_s": round(worst_wheel),
 +            "spin_peak_yaw_dps": round(spin_yaw, 1), "checks": ck}
++
++
++@scenario("c_hip_move_with_the_wheels_commanded", "posture.wheel_hold, slope_mode.entry_rule start settle, TALL refusal")
++async def c_hip_wheels(c):
++    """CHECK-MIND M2 (after the independent check's own scenario): wheels commanded during a hip move, in TALL, and
++    right after TALL to STAND. Both controllers hold the wheels through the hip move (SIM_STATUS WHEEL_HOLD), refuse
++    the drive in TALL, and start the drive only after wheel_start_settle_ms; neither reports a body speed inside the
++    settle (CHECK-MIND M5: the C++ controller once reported a hold's last 4 mm/s as travel)."""
++    ck = Checks()
++    await connect(c)
++    k = await stand(c)
++    await asyncio.sleep(RULES["wheel_start_settle_ms"] / 1000.0 + 0.05)
++    x0 = c.last_state["odom_x_mm"]
++    await c.cmd("LEASE", mask=HIPS_WHEELS, lease_ms=2000)
++    i = len(c.frames)
++    r_tall = await c.cmd("POSTURE", pose=POSE["TALL"], flags=0, ttl_ms=250)
++    await asyncio.sleep(0.1)
++    r_go_during = await go(c, 100)
++    await wait_ev(c, "MOTION_END", start=i, timeout=4)
++    await asyncio.sleep(0.1)
++    x_tall = c.last_state["odom_x_mm"]
++    r_go_tall = await go(c, 100)
++    j = len(c.frames)
++    r_stand = await c.cmd("POSTURE", pose=POSE["STAND"], flags=0, ttl_ms=250)
++    end = await wait_ev(c, "MOTION_END", start=j, timeout=4)
++    m = len(c.frames)
++    r_go = await go(c, 100)
++    await asyncio.sleep(1.6)
++    k.cancel()
++    after = [s for s in frames(c, "STATE", m) if end and s["t_ms"] >= end["t_ms"]]
++    first_move = first(after, lambda s: s["wheel_v_mm_s"] > 0)
++    start = (first_move["t_ms"] - end["t_ms"]) if (first_move and end) else None
++    early = [s["wheel_v_mm_s"] for s in after
++             if s["t_ms"] - end["t_ms"] < RULES["wheel_start_settle_ms"] - TICK and s["wheel_v_mm_s"] != 0]
++    hold = [s["flags"] for s in frames(c, "SIM_STATUS", i)]
++    ck("a drive during the hip move is not obeyed", r_go_during[0] != "OK" or abs(x_tall - x0) <= 2)
++    ck("odometry still within 2 mm after STAND to TALL (wheel hold)", abs(x_tall - x0) <= 2)
++    ck("TALL: WHEEL_MOVE refused ERR_POSTURE", r_go_tall[0] == "ERR_POSTURE")
++    ck("after TALL to STAND the wheels wait the start settle", start is not None
++       and start >= RULES["wheel_start_settle_ms"] - TICK)
++    ck("no body speed reported inside the settle", not early)
++    ck("SIM_STATUS showed WHEEL_HOLD", any(f & SSF["WHEEL_HOLD"] for f in hold))
++    return {"tall": r_tall, "go_during": r_go_during, "odom_moved_mm": x_tall - x0, "go_tall": r_go_tall,
++            "stand": r_stand, "go": r_go, "start_after_hip_end_tick_ms": start, "speed_inside_settle": early,
++            "wheel_hold_seen": any(f & SSF["WHEEL_HOLD"] for f in hold), "checks": ck}
 diff -ruN -x __pycache__ -x .pytest_cache a/integration/e2e/run_e2e_revb.py b/integration/e2e/run_e2e_revb.py
 --- a/integration/e2e/run_e2e_revb.py	2026-12-04 05:57:14.000000000 +0000
 +++ b/integration/e2e/run_e2e_revb.py	2026-12-16 08:14:38.551612436 +0000
@@ -9649,7 +9729,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/integration/harness/rig.py b/integra
              # a cliff or depth stimulus: the mark just before it times a reaction to a sensor reading,
 diff -ruN -x __pycache__ -x .pytest_cache a/integration/harness/scen.py b/integration/harness/scen.py
 --- a/integration/harness/scen.py	2026-12-04 05:37:25.000000000 +0000
-+++ b/integration/harness/scen.py	2026-12-16 08:38:30.215748304 +0000
++++ b/integration/harness/scen.py	2026-12-16 15:31:30.032597082 +0000
 @@ -82,8 +82,17 @@
      return k
  
@@ -9669,6 +9749,16 @@ diff -ruN -x __pycache__ -x .pytest_cache a/integration/harness/scen.py b/integr
      return await c.cmd("WHEEL_MOVE", distance_mm=distance_mm, turn_cdeg=turn_cdeg, speed_mm_s=speed,
                         yaw_rate_dps=yaw, flags=flags, ttl_ms=ttl)
  
+@@ -98,7 +107,8 @@
+     return out
+ 
+ 
+-HALF_TRACK_MM = 72.0          # limits.json bodies.glide.track_um / 2
++HALF_TRACK_MM = __import__("json").load(open(__import__("os").path.join(
++    __import__("os").path.dirname(__file__), "..", "..", "protocol", "limits.json")))["bodies"]["glide"]["track_um"] / 2000.0
+ 
+ 
+ def wheel_rates(states: list[dict]) -> dict:
 diff -ruN -x __pycache__ -x .pytest_cache a/integration/run_all.sh b/integration/run_all.sh
 --- a/integration/run_all.sh	2026-12-04 05:32:27.000000000 +0000
 +++ b/integration/run_all.sh	2026-12-16 08:25:57.879826849 +0000

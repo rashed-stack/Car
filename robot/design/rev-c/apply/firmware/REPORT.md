@@ -2,6 +2,17 @@
 
 ## For the founder (read this first)
 
+- **Update after the independent check (2026-12-16, fix round 1).** The check found two gaps in the tests
+  of the safety controller and one small reporting error. All three are fixed:
+  - After the hips move, the wheels must wait 200 ms before a drive starts. One kind of drive command
+    had no test of that wait. It has one now.
+  - "No backing away while tall" is held in two places in the code. Each place now has its own test.
+    Before, removing either one alone went unnoticed.
+  - Right after a hip move, the controller could report a speed of 4 mm/s for 10 ms while the robot stood
+    still. It now reports 0. The robot's movement did not change: this was the report only.
+  - Tests: 185 of 185 pass (was 183). Every one of the 37 rule removals is now caught (was 32 of 34).
+  - Cost: no money; about 10 minutes of computer time to re-check.
+
 - **What this is.** The safety controller's code ("the spine") is ready for revision C. Nothing is
   installed in the official folders yet. The change is one patch file, `firmware.diff`, plus the commands
   to apply and check it, `REGENERATE.md`.
@@ -187,3 +198,40 @@ found three faults in the firmware; the integration lane fixed each at its cause
   removals above.
 - New diff: `firmware.diff` sha256 `3c5a87a6a3efbb4f87e211eddedf246e12439eb914cb5a49d52d20dd44f77846`, 294275 bytes. Applied on a fresh copy of the base by following `apply/LANDING-MIND.md`
   (`apply/integration/logs/fresh_landing.log`).
+
+## CHECK-MIND fix round 1 (2026-12-16): `firmware.diff` re-made
+
+The independent check of the mind-side bundles (`apply/CHECK-MIND.md`) found M1, M3 and M5 in the firmware. Each
+was fixed at its cause, with a test that fails when the rule is removed. Recorded as firmware SPEC_ISSUES C-13.
+
+| Finding | Cause and fix | File | Test (fails without it) |
+|---|---|---|---|
+| M1: the wheel start settle of a WHEEL_MOVE after a hip move had no unit test (check mutation F24 passed 183 of 183) | test gap | `tests/test_revc.cpp` | new `revc_wheel_move_waits_the_start_settle_after_tall_to_stand`: WHEEL_MOVE sent 0 to 3 ticks after TALL to STAND ends, STATE on even and odd ticks; no wheel speed out and none reported for `wheel_start_settle_ms` less one tick, the drive starts within the settle plus 3 ticks |
+| M5: one STATE frame of 4 mm/s, 10 ms after a hip move ended | a drive accepted in the tick a hold ended took the wheels out of the hold at once; the hold's last mm/s, braked out next tick, counted as body speed (and about 0.04 mm odometry). Now a drive accepted while a hold brakes out keeps that braking the posture's until rest (`comp_out_`); the drive still waits the settle | `core/src/motion.cpp` (step_wheels) | the same test: with the old condition, 1 STATE frame of 4 mm/s inside the settle (mutation M37) |
+| M3: "no back-off in TALL" tested only as a whole (F16 and F17 each survived alone) | test gap; the decision was inline in `safety_step` | `core/src/safety.cpp` (decision moved, unchanged, into `Controller::edge_backoff_dir`), `core/include/risha/controller.h` (`edge_backoff_dir` and `backoff_limit_mm` are public read-only calls) | new `revc_no_backoff_in_tall_each_layer`: layer 1, in TALL none of 128 trip cases gives a direction; layer 2, the TALL figure is `rules.backoff_tall_mm` (0) both ways; standing the same calls give +1 and `backoff_stand_mm` |
+
+Mutations, each applied alone, the named tests run (`logs/fix1_single_test_mutations.log`):
+
+| Mutation | `revc_no_backoff_in_tall_each_layer` | `revc_wheel_move_waits_the_start_settle_after_tall_to_stand` | `revc_edge_reflex_by_pose` | `revc_wheel_start_settle_after_hip_move_and_imu_loss` |
+|---|---|---|---|---|
+| F16 back-off decided in any posture but SIT | fails | passes | passes | passes |
+| F17 TALL back-off figure taken from STAND | fails | passes | passes | passes |
+| F24 WHEEL_MOVE settle removed | passes | fails | passes | passes |
+| F27 (M5 fix removed) | passes | fails | passes | passes |
+
+The bundle's `mutate.py` now has 37 entries: M25, M32 and M33 point at `edge_backoff_dir`; M35 (F17), M36 (F24)
+and M37 (M5) are new. Run on M19, M20, M25, M32, M33, M35, M36, M37 (Release with ASan and UBSan, full suite
+each): **8 of 8 caught**; M25 and M32, which survived before, are caught by `revc_no_backoff_in_tall_each_layer`;
+the restored copy passes 185 of 185 (`logs/fix1_mutation.log`). The other 29 entries change no line touched here
+and were not re-run.
+
+- Tests before and after: 183 then **185** (`logs/fix1_ctest.log`, Release, `ctest -j2`, 22.2 s; the integration
+  run's own ctest is in `apply/integration/logs/`). New: the two tests above. None changed, removed or skipped.
+- Files in the diff that changed: `core/include/risha/controller.h`, `core/src/motion.cpp`, `core/src/safety.cpp`,
+  `tests/test_revc.cpp`, `README.md` (185 tests), `SPEC_ISSUES.md` (C-13), `VERIFICATION.md` (summary, C.1,
+  C.3 rows, the figures block re-made by `tools/make_figures.py`). The file list (36 files) is unchanged.
+- New diff: `firmware.diff` sha256 `5bf9f98440b3d3a0ae0b23d01e65910d173cdf5c2ed3d502890a20588ec67767`,
+  304416 bytes (previous `3c5a87a6...`). Applied on a fresh copy of the base by following `apply/LANDING-MIND.md`
+  (`apply/integration/logs/fix1_fresh_landing.log`: every step as expected; its `run_all.sh` ALL PASSED).
+- Behaviour: no limit and no figure changed. The only change a person could see is the speed in the telemetry: 0
+  instead of 4 mm/s for one 10 ms report.

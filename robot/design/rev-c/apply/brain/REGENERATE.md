@@ -8,6 +8,11 @@ Checked on a fresh copy of the base on 2026-12-16 with the design, protocol and 
 first (`logs/fresh_*.log`): the result is byte for byte the tested private copy. Checked again on a second
 fresh copy after the Q19/Q23 work (continuation 2; `logs/fresh2_*.log`): byte for byte the private copy.
 
+**Newest figures (CHECK-MIND fix round 1, 2026-12-16).** `brain.diff` was re-made by the integration lane and
+again by the fix round of the independent check. Where a figure below differs, these are the current ones: pytest
+**1332 passed**, 0 failed, 0 skipped; mutations 47 of 47. `../LANDING-MIND.md` step 4 has the commands as they
+are run today.
+
 ## 1. Check the base
 
 ```sh
@@ -112,6 +117,7 @@ python3 design/rev-c/apply/brain/mutations.py /some/scratch/brain > /some/scratc
 python3 design/rev-c/apply/brain/test_inventory.py <revision B brain/tests> brain/tests
 ```
 
-Expected: "37 mutations, 37 caught" (`logs/mutations.log`; each mutation is undone after its test;
-`ONLY=M33,M34` runs a subset). The inventory: 413 test functions before, 459 after; 350 unchanged, 54
-rewritten, 9 renamed, 46 new (`logs/test_inventory.txt`).
+Expected: "47 mutations, 47 caught" (`logs/fix1_mutations.log`; 37 before the CHECK-MIND fix round,
+`logs/mutations.log`; each mutation is undone after its test; `ONLY=M33,M34` runs a subset; only a failing test
+counts as a catch, a collection error is reported). The inventory: 413 test functions before, 471 after; 351
+unchanged, 53 rewritten, 9 renamed, 58 new (`logs/fix1_test_inventory.txt`).

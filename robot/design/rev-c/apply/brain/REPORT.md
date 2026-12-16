@@ -2,6 +2,16 @@
 
 ## For the founder
 
+**Update after the independent check (2026-12-16, fix round 1).**
+- You chose to keep the audit log for 30 days (decision 29). The brain did apply 30 days, but only after it had
+  tidied the log once at start with the old figure, 90 days. The owner-mode helper used 90 days and never tidied.
+  Now 30 days is the one setting everywhere, applied before the first tidy, and three tests check it.
+- Four rules of the stand-in controller (the one the brain uses in tests) had no test of their own: the wheels
+  held still while the hips move; the sit that gives up when a hip stops moving; backing away only along the path
+  just driven; no backing away while tall. Each has its own test now.
+- Tests: 1,332 pass (was 1,324). All 47 rule removals are caught (was 37 of 37 plus 4 that slipped through).
+- Cost: no money; the test suite still takes about 8 minutes.
+
 **What changed.** The robot's brain now follows revision C. In short:
 - It drives slower: 0.15 m/s normally, 0.18 m/s only when it can see 30 cm of floor ahead. "Slow" is always 0.075 m/s.
 - It drives only when standing. Seated or tall, it says "posture stand first". "Go to" stands up by itself first.
@@ -215,3 +225,38 @@ RC-6 to RC-9.
   removals above.
 - New diff: `brain.diff` sha256 `1f87dc468284e05f46e7aa372daf65c5edbf6e9002fcd5770827ba00d7f1280a`, 316666 bytes. Applied on a fresh copy of the base by following `apply/LANDING-MIND.md`
   (`apply/integration/logs/fresh_landing.log`).
+
+## CHECK-MIND fix round 1 (2026-12-16): `brain.diff` re-made
+
+The independent check (`apply/CHECK-MIND.md`) found M2, M3, M4 and M7 in the brain. Each was fixed at its cause.
+
+| Finding | Cause and fix | File | Test (fails without it; bundle mutation) |
+|---|---|---|---|
+| M4: decision 29's 30-day audit retention rested on one untested line; `AuditLog` default 90 days; `mcp_stdio.py` used the default and never tidied | `policy.AUDIT_RETENTION_DAYS` is read from `app_defaults.json` "audit_retention_days" (the one value) and is every AuditLog's default. Found on the way: the app set the figure only **after** its tidy at start, so that tidy used 90 days; it now sets it first. The stdio server tidies at start. Brain SPEC_ISSUES RC-10 | `risha_brain/policy.py`, `risha_brain/app/session.py`, `risha_brain/mcp_stdio.py` | `test_revc_privacy.py::test_q13_audit_log_default_is_the_app_figure` (M46), `::test_q13_the_app_applies_its_audit_figure_before_the_first_tidy` (M44 = check B17, M45 the old order), `test_app_mcp_stdio.py::test_stdio_server_tidies_its_audit_log_to_the_app_figure` (M47) |
+| M2: wheel hold during hip moves (check V01) unguarded | test gap | `tests/test_revc_motion.py` | `test_wheel_hold_during_every_hip_move_posture_and_reflex_sit`: WHEEL_HOLD in the property and in SIM_STATUS during SIT to STAND and on every tick of a reflex sit's hip phase (M38, M39) |
+| M2: sit-done bound (check V11) unguarded | test gap; the virtual controller had no slow-servo input. Added `Inject.hip_rate_cdps` (the firmware test hal's `hip_rate_cdps`) | `risha_brain/virtual_mcu/core.py`, `tests/test_revc_motion.py` | `test_sit_done_bound_ends_a_sit_whose_hips_stop_progressing`: hips at 1 deg/s, motors off at most `sit_no_progress_ms` + 2 ticks after the deadline, hips short of the sit angle (M42) |
+| M2: back-off inside the retrace allowance (check V13) unguarded | test gap | `tests/test_revc_motion.py` | `test_edge_backoff_in_reverse_stays_inside_the_retrace_allowance`: driving 15 mm/s from rest, allowance under `backoff_stand_mm` at the trip, back-off between half the allowance and the allowance + 1 mm (M43) |
+| M3: "no back-off in TALL" only as a whole (check V10) | the decision moved, unchanged, into `VirtualMCU.edge_backoff_dir` (as the firmware's) | `risha_brain/virtual_mcu/core.py`, `tests/test_revc_motion.py` | `test_no_backoff_in_tall_layer_1_the_decision` (with the TALL figure raised to the STAND one for that test, a stern trip in TALL still does not move; M40) and `test_no_backoff_in_tall_layer_2_the_figure` (M41) |
+| M7: `test_round4_fixes8` typed J = 2000/0.2 | the brake rate and the planned-stop ramp read from limits.json (`motion.wheel_brake_mm_s2`, `safety.planned_stop_ramp_ms`); same values today | `tests/test_round4_fixes8.py` | the file's 9 test functions (11 cases) pass with the read figures |
+
+- The bundle's `mutations.py`: M38 to M47 added (10). It also counted a pytest collection error as a catch; now
+  only a failing test counts, and the docstring says the brain folder must sit in a copy of the robot tree (as
+  REGENERATE step 6 does). All 47 run in such a copy: **47 of 47 caught** (`logs/fix1_mutations.log`). The
+  check's own run with V01+V11+V13 applied to the full suite (1,323 passed) is answered by M38, M42 and M43.
+- Tests before and after: 1,324 passed, then **1,332 passed in 506 s** (`logs/fix1_pytest_tail.log`; README and
+  VERIFICATION written by `scripts/doc_counts.py`, `--check` exit 0). Test functions 471 (413 in revision B):
+  351 unchanged, 53 rewritten, 9 renamed, 58 new (`logs/fix1_test_inventory.txt`). New in this round: 8 (5 in
+  `test_revc_motion.py`, 2 in `test_revc_privacy.py`, 1 in `test_app_mcp_stdio.py`). None removed, skipped or
+  marked xfail; no limit or check loosened.
+- Files in the diff that changed: `risha_brain/policy.py`, `risha_brain/app/session.py`, `risha_brain/mcp_stdio.py`,
+  `risha_brain/virtual_mcu/core.py`, `tests/test_revc_motion.py`, `tests/test_revc_privacy.py`,
+  `tests/test_app_mcp_stdio.py`, `tests/test_round4_fixes8.py`, `README.md`, `VERIFICATION.md`, `SPEC_ISSUES.md`
+  (RC-10). The file list (47 files) is unchanged.
+- **For the landing team:** `tests/test_round4_fixes8.py` belongs to character round 4. It is unchanged in the
+  official tree since the base (checked 2026-12-16). If round 4 changes it before landing, the hunk around `J = `
+  may need carrying by hand: read the brake rate and the ramp from limits.json as above.
+- New diff: `brain.diff` sha256 `2859a7f34798d1bcfc6f4f7e23b3b71bc36a3daf54d3451841d98065804941ad`, 330611
+  bytes (previous `1f87dc46...`). Applied on a fresh copy of the base by following `apply/LANDING-MIND.md`
+  (`apply/integration/logs/fix1_fresh_landing.log`: every step as expected; its `run_all.sh` ALL PASSED).
+- Behaviour: the robot moves exactly as before. The audit log now keeps 30 days from the first tidy, and the
+  owner-mode helper's log too.

@@ -19,6 +19,12 @@
   from an arc straight into a spin let the turn jump); and three in the brain's simulated controller (the same arc
   fault; turn caps rounded differently from the real controller; slope mode starting on a level floor when the
   motors were cut). Those three bundles' diffs were re-made; each REPORT says so.
+- **Update, CHECK-MIND fix round 1 (2026-12-16).** The independent check found eight small gaps, none a
+  blocker. All are fixed: one more side-by-side scenario (82 now, all equal), the body no longer reports a 4 mm/s
+  blip for 10 ms after a hip move, and the 30-day audit log now holds everywhere. The whole guide was followed
+  again on a fresh copy: every step as expected and the full check run `ALL PASSED`. One test missed once in the
+  private copy's full run after a link drop in old heartbeat code (safe side; passed 3 of 3 alone); its cause is
+  not found yet (section "CHECK-MIND fix round 1").
 - **Your decisions.** None new. The open founder defaults stay in one named constant each (guest house controls
   off; the knock compiled off on the robot until the week-7 bench).
 - **Cost.** USD 0: no paid model call. The two paid checks after landing are in the landing guide (about USD 2 to
@@ -152,6 +158,48 @@ the brain bundle's (its REPORT, M33 and M34) and passed in the brain suite here.
 
 Paid steps skipped in every run (no paid model calls in this stage).
 
+## CHECK-MIND fix round 1 (2026-12-16): `integration.diff` re-made
+
+The independent check of the mind-side bundles (`apply/CHECK-MIND.md`) asked for a differential scenario with the
+wheels commanded during and right after a hip move (M2, M5), the half track read from limits.json (M7) and three
+changes to the landing guide (M6, M8; the answer to each finding is at the end of `CHECK-MIND.md`).
+
+| Finding | Change | File | Proved by |
+|---|---|---|---|
+| M2, M5 | New scenario `c_hip_move_with_the_wheels_commanded` (the 82nd; adapted from the check's own `k_hip_move_with_the_wheels_commanded`): WHEEL_MOVE sent during TALL to STAND and again right after it ends. It returns when the drive starts after the hip move ends (`_tick_ms`, compared within 10 ms), whether any body speed was reported inside the start settle, and whether SIM_STATUS showed WHEEL_HOLD; checks on each side: "no body speed reported inside the settle", "SIM_STATUS showed WHEEL_HOLD" | `integration/diff/scenarios_revc.py` | alone three times: 3 of 3 agree, the drive starting 195 to 200 ms after the hip move (settle 200 ms), no speed inside the settle (`logs/fix1_diff_hip_move.log`); with the wheel hold removed from the virtual controller (brain mutation V01): DIFFER (`logs/fix1_diff_hip_move_V01_removed.log`); `mutate_integration.py` entry 16, the same removal: CAUGHT (`logs/fix1_mutation.log`) |
+| M7 | `HALF_TRACK_MM` is `bodies.glide.track_um` / 2000 from limits.json (72.0, as typed before) | `integration/harness/scen.py` | `python3 -c "from harness.scen import HALF_TRACK_MM; print(HALF_TRACK_MM)"` prints 72.0; the differential 82 of 82 |
+| M6, M8 | The guide lists `test_w3_...` (and every known miss) with its alone-run command; step 3's scenario line is its own block | `apply/LANDING-MIND.md` | the fresh landing below: that block printed `93 of 93 scenario runs passed` |
+
+The C++ side of M5 (one STATE frame of 4 mm/s, 10 ms after a hip move ends) was fixed at its cause in the firmware
+(`firmware/SPEC_ISSUES.md` C-13, firmware REPORT); the scenario's settle check now holds on both controllers.
+
+**run_all.sh in the private copy** (`logs/fix1_run_all.log`, integration VERIFICATION C.0), exit 1: every step
+passed (ctest 185, protocol scenarios 31 of 31, protocol 334, persona 99, brain 1332, integration on the C++ host
+72, cross-package 18 pass 0 warnings 0 failed, differential 82 of 82, brain lost max 994.1 / 973.8 / 1285.2 ms)
+except the integration tests on the virtual controller: 1 failed, 71 passed.
+`tests/test_skill_clips.py::test_shipped_clip_plays_through_the_app[wind-down/moves/settle.json]` read the head
+at 0.0 against -6.65 deg after the brain's heartbeat helper dropped the link mid-test ("the event loop had not
+checked in for 45932754 ms": that is the machine's uptime clock at the time, so the helper read a check-in time
+near zero). The helper (`brain/risha_brain/link/hb_helper.py` and its record in `link.py`) is unchanged since the
+base and not touched by revision C; the fault is on the safe side (the link drops and the robot sits). **Not fixed
+in this round: the cause is not found.** Run alone three times: 3 passed (`logs/fix1_skill_clips_settle_alone.log`);
+the whole virtual-controller suite alone: 72 passed (`logs/fix1_integration_py_alone.log`). No limit changed.
+
+**The landing guide on a fresh copy of the base** (`logs/fix1_fresh_landing.log`): every ```sh block of the new
+`LANDING-MIND.md` run in order; every step gave its expected result, with no miss this time: 36 files, ctest 185 of
+185, 93 of 93 scenario runs (step 3's line on its own), brain 2, 3, 47 files and 1332 passed, persona 18 files,
+integration 20 files, and its `run_all.sh` ended `ALL PASSED` (`logs/fix1_fresh_run_all.log`: protocol scenarios
+31 of 31, protocol 334, persona 99, brain 1332, integration 72 and 72, cross-package 18 pass 0 warnings 0 failed,
+differential 82 of 82, brain lost max 990.0 / 974.5 / 1288.7 ms). Afterwards `protocol/`, `firmware/`, `brain/`,
+`persona/`, `integration/` and `design/` are byte for byte the private copy, apart from the four revision B
+backups that step 7 removes (`logs/fix1_fresh_compare.log`).
+
+- Files in the diff that changed: `README.md` (82 scenarios), `VERIFICATION.md` (section C.0),
+  `diff/scenarios_revc.py`, `harness/scen.py`. The file list (20 files) is unchanged. Test functions of the
+  integration package unchanged (no test file changed).
+- New diff: `integration.diff` sha256 `19277d19917caa87a5a943b17bd8753c1decc4cc04d00f760a35436f00e5a6db`, 301872
+  bytes (previous `9562b218...`).
+
 ## Not done
 
 - **Not installed.** Stage 2: the bundle is ready; the official `integration/` folder is untouched.
@@ -162,11 +210,14 @@ Paid steps skipped in every run (no paid model calls in this stage).
   is (SI-C3).
 - **`turn_edge`** geometry not re-checked at revision C (paid; SI-C6).
 - Hardware: nothing was run on the robot.
+- **The heartbeat helper's one link drop** in the fix round's run (a check-in time read as near zero;
+  `test_skill_clips` settle clip on the virtual controller): cause not found, not fixed; safe side; passed alone
+  3 of 3. Brain `link/hb_helper.py` is unchanged since the base; worth a look by the brain team.
 
 ## Files in this bundle
 
-- `integration.diff`: `diff -ruN` of `integration/` against the base, text only (20 files, 295,931 bytes, sha256 9562b218de851b4190790c6460b1fdd9822ad7e518d19a10029b2ae169d7b8d4).
+- `integration.diff`: `diff -ruN` of `integration/` against the base, text only (20 files, 301,872 bytes, sha256 19277d19917caa87a5a943b17bd8753c1decc4cc04d00f760a35436f00e5a6db; re-made in the CHECK-MIND fix round 1).
 - `base.sha256`: the base's `integration/` files (38 files).
 - `REGENERATE.md`: commands in order with the expected result of each.
-- `mutate_integration.py`: the rule-removal table. `test_inventory.py`: the test inventory.
+- `mutate_integration.py`: the rule-removal table (16 entries since the fix round). `test_inventory.py`: the test inventory.
 - `logs/`: every log quoted here, each under 1 MB; `$WORK` stands for the private work folder, `$FRESH` for the fresh copy of the base.

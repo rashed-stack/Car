@@ -9,8 +9,9 @@ usage: python3 mutate.py ROBOT_DIR WORK_DIR [N ...]
   WORK_DIR   an empty scratch folder; WORK_DIR/mutation.log gets one line per rule
   N          run only these entries (1-based); default: all
 About 40 to 80 s per entry after a first full build of a few minutes (Release, ASan + UBSan).
-Expected: every line names at least one failing test, except M25 and M32, which another layer of the
-same limit still holds (M33 removes all three layers and is caught).
+Expected: every line names at least one failing test. (Before the CHECK-MIND fix round, M25 and M32 survived
+because another layer of the same limit still held; each layer now has its own test,
+revc_no_backoff_in_tall_each_layer.)
 """
 import os, re, shutil, subprocess, sys, time
 
@@ -82,7 +83,7 @@ M = [
  ("parked bow trip: no back-off (bench gate shut)", "core/src/safety.cpp",
   "} else if (now_rows == kRowBow && lim::rules::backoff_no_allowance_enabled) {", "} else if (now_rows == kRowBow) {"),
  ("wheels move by themselves only standing (tall: held)", "core/src/safety.cpp",
-  "        if (posture_ == posture::STAND) {\n          if (moving) {", "        if (posture_ == posture::STAND || posture_ == posture::TALL) {\n          if (moving) {"),
+  "  if (posture_ != posture::STAND) return 0;\n", "  if (posture_ != posture::STAND && posture_ != posture::TALL) return 0;\n"),
  ("knock behind the bench gate", "core/src/controller.cpp",
   "if (id == ID_KNOCK && !(lim::rules::knock_enabled || cfg_.host_build ||", "if (id == ID_KNOCK && !(true || cfg_.host_build ||"),
  ("Q2 sit-done bound (no progress 500 ms / give up 10 s)", "core/src/motion.cpp",
@@ -98,14 +99,24 @@ M = [
  ("Q24 SIM_STATUS every 10 ms", "core/src/controller.cpp",
   "now_ - last_sim_status_tx_ >= 10u", "now_ - last_sim_status_tx_ >= 20u"),
  ("tall: no back-off (STAND-only rule and the tall figure 0 both removed)", "core/src/safety.cpp",
-  "        if (posture_ == posture::STAND) {\n          if (moving) {", "        if (posture_ == posture::STAND || posture_ == posture::TALL) {\n          if (moving) {",
+  "  if (posture_ != posture::STAND) return 0;\n", "  if (posture_ != posture::STAND && posture_ != posture::TALL) return 0;\n",
   None, ("core/src/motion.cpp", "case posture::TALL: v = lim::rules::backoff_tall_mm;", "case posture::TALL: v = lim::rules::backoff_stand_mm;")),
  ("tall: no back-off, all three layers removed", "core/src/safety.cpp",
-  "        if (posture_ == posture::STAND) {\n          if (moving) {", "        if (posture_ == posture::STAND || posture_ == posture::TALL) {\n          if (moving) {",
+  "  if (posture_ != posture::STAND) return 0;\n", "  if (posture_ != posture::STAND && posture_ != posture::TALL) return 0;\n",
   None, ("core/src/motion.cpp", "case posture::TALL: v = lim::rules::backoff_tall_mm;", "case posture::TALL: v = lim::rules::backoff_stand_mm;"),
   ("core/include/risha/controller.h", "(uint16_t)lim::rules::backoff_tall_mm", "(uint16_t)lim::rules::backoff_stand_mm")),
  ("Q21 brain lost: heartbeat_lost_ms then the reflex sit", "core/src/controller.cpp",
   "now_ - last_hb_ >= (uint32_t)lim::k_heartbeat_lost_ms", "now_ - last_hb_ >= (uint32_t)lim::k_heartbeat_lost_ms + 400"),
+ # CHECK-MIND fix round 1 (M1, M3, M5): one rule per entry, each with its own test
+ ("tall: back-off figure from STAND alone (motion.cpp; check mutation F17)", "core/src/motion.cpp",
+  "    case posture::TALL: v = lim::rules::backoff_tall_mm; if (b[2] < v) v = b[2]; break;",
+  "    case posture::TALL: v = lim::rules::backoff_stand_mm; break;"),
+ ("WHEEL_MOVE waits the wheel start settle (check mutation F24)", "core/src/motion.cpp",
+  "        if (settling()) { ramp_wheels(0, 0, brake_r); break; }\n        m.started = true;\n      }\n      if (m.phase == 0) {",
+  "        m.started = true;\n      }\n      if (m.phase == 0) {"),
+ ("a wheel hold braking out under a new drive is the posture's, not travel (M5)", "core/src/motion.cpp",
+  "  else if ((wmode_ == WheelMode::Move || wmode_ == WheelMode::Vel) && !(comp_out_ && settling())) comp_out_ = false;",
+  "  else if (wmode_ == WheelMode::Move || wmode_ == WheelMode::Vel) comp_out_ = false;"),
 ]
 
 log = open(os.path.join(W, "mutation.log"), "a")

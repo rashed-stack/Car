@@ -7,6 +7,12 @@ diffs: it already contains `proposals-mind/poses_firmware.diff`, `proposals-mind
 and `proposals/finalfix_firmware.diff`, plus all of the revision C firmware work. Do not apply those three
 as well. Checked on a fresh copy of the base on 2026-12-16 (`logs/fresh_check.log`).
 
+**Newest figures (CHECK-MIND fix round 1, 2026-12-16).** `firmware.diff` was re-made twice after this guide was
+first written: by the integration lane (SPEC_ISSUES C-10 to C-12) and by the fix round of the independent check
+(C-13 and two new tests). Where a figure below differs, these are the current ones: ctest **185 of 185**;
+`run_scenarios.py --repeat 3` **93 of 93** (with the protocol bundle's re-made vectors); `mutate.py` **37
+entries, every one caught**. `../LANDING-MIND.md` step 3 has the commands as they are run today.
+
 ## 1. Check the base
 
 ```sh
@@ -90,13 +96,15 @@ Expected (`logs/gen_headers_negative.log`): four `PASS`; the three changed copie
 ## 5. Optional: the rule-removal table
 
 ```sh
-python3 design/rev-c/apply/firmware/mutate.py . /some/empty/scratch/folder        # all 34, about 45 min
-python3 design/rev-c/apply/firmware/mutate.py . /some/empty/scratch/folder 28 33  # two of them, about 8 min
+python3 design/rev-c/apply/firmware/mutate.py . /some/empty/scratch/folder        # all 37, about 50 min
+python3 design/rev-c/apply/firmware/mutate.py . /some/empty/scratch/folder 25 35 36 37  # the fix round's, about 10 min
 ```
 
 It copies `firmware/`, `protocol/` and `design/spec.json` into the scratch folder and only ever edits
-the copy. Expected: every line names at least one failing test, except M25 and M32 (another layer of
-the same limit holds; M33 removes all layers and is caught). Run on the fresh copy for M28 and M33:
+the copy. Expected: every line names at least one failing test (before the CHECK-MIND fix round M25 and M32
+survived because another layer of the same limit held; each layer now has its own test,
+`revc_no_backoff_in_tall_each_layer`). The fix round's run of M19, M20, M25, M32, M33, M35 to M37:
+`logs/fix1_mutation.log` (8 of 8 caught, restored copy 185 of 185). Run on the fresh copy for M28 and M33:
 `logs/mutate_bundle_check.log`. The full table from the private copy: `logs/mutation_table.md`.
 
 ## 6. Not covered here
