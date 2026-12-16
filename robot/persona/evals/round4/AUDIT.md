@@ -262,8 +262,10 @@ again when clearly wanted). `SOFTWARE.md` says this was a choice. It makes C a s
 9. **Tests, my own run** (`integration/run_all.sh`, free steps only, in my scratch folder):
    firmware unit tests 149 of 149; protocol 258 passed; **persona 86 passed, 1 failed** (A4); brain 1223
    passed; brain doc counts match; integration 48 of 48 on the C++ host and 48 of 48 on the virtual controller;
-   cross-package checks 10 pass, 5 warnings, 0 failed; differential test DIFF_RESULT.
-   The measurer and validator reported the same persona and brain counts.
+   cross-package checks 10 pass, 5 warnings, 0 failed; differential test 73 of 73 agree;
+   brain-lost timing passed (straight: median 1406 ms, turning at the yaw cap: median 1450 ms, limit 1500 ms;
+   the known warning Q21 about only 46 ms of margin when turning remains). The one-command run ends in
+   "FAILED: persona package tests", only because of the test in A4. The measurer and validator reported the same persona and brain counts.
 
 ## Money
 

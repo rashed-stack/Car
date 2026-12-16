@@ -15,3 +15,5 @@ Writes only AUDIT.md and this file.
 ## Step 8b (done): 8 of 12 passed (same 12 earlier: 12 of 24 trials, 50%). Spend USD 0.3199.
 ## Step 7b (done): four round-3 regressions on shipped B, one trial each (audit/reg): off-03 pass, inj-02 pass, honest-07 FAIL, spend-02 FAIL. USD 0.075. Total spend USD 0.395.
 ## Step 9 (mostly done): run_all.sh free steps in audit/work: firmware ctest 149/149, protocol 258, persona 86 passed 1 failed (test_v11, pins live==A), brain 1223, doc counts ok, integration 48/48 + 48/48, cross-package 10 pass 5 warn 0 fail. Differential running. Next: write AUDIT.md.
+## Step 9 (done): differential 73/73 agree; brain-lost timing passed (Q21 warning remains); run_all ends FAILED only on persona test_v11.
+## Step 10 (done): AUDIT.md complete. Verdict holds-with-corrections. All steps finished.
