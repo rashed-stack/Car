@@ -200,6 +200,25 @@ backups that step 7 removes (`logs/fix1_fresh_compare.log`).
 - New diff: `integration.diff` sha256 `19277d19917caa87a5a943b17bd8753c1decc4cc04d00f760a35436f00e5a6db`, 301872
   bytes (previous `9562b218...`).
 
+## CHECK-MIND round 2 (2026-12-16): no change to `integration.diff`
+
+Round 2 (findings M101 to M104, `apply/CHECK-MIND.md`) changed the firmware and brain bundles only; no file under
+`integration/` changed, and `integration.diff` is still `19277d19...`. The new figures the whole-stack run sees:
+ctest 186, brain 1,338. This bundle gained two logs of that round:
+
+- `logs/fix2_run_all.log`: `run_all.sh` (free steps) in the private copy: `ALL PASSED`, exit 0. ctest 186,
+  protocol scenarios 31 of 31, protocol 334, persona 99, brain 1,338 (522 s) and its count, integration 72 on the
+  C++ host and 72 on the virtual controller, collision_free, cross-package 18 pass 0 warnings 0 failed,
+  differential 82 of 82 agree, brain lost max 988.5 ms standing, 974.0 ms in arcs and spins, 1,284.1 ms tall
+  (budget 1,400 ms). A first attempt was stopped by me at the persona step (`logs/fix2_run_all_try1_stopped.log`):
+  a docstring edit of brain `app/memory.py` had drifted the r7b measurement record; the edit was undone.
+- `logs/fix2_fresh_landing.log` and `logs/fix2_fresh_run_all.log`: `LANDING-MIND.md` followed on a fresh copy of
+  the base (the guide's section "Proof").
+
+The heartbeat helper's link drop (below, "Not done") was seen once more in round 2, in a brain test
+(`test_round4_fixes4.py::test_r1_the_hold_comes_before_the_model_turn_and_tells_the_model_what_was_interrupted`,
+first full brain run; brain REPORT round 2): the same signature, a check-in time read as 0.
+
 ## Not done
 
 - **Not installed.** Stage 2: the bundle is ready; the official `integration/` folder is untouched.

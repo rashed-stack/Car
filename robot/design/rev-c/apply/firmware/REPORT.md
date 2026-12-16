@@ -2,6 +2,17 @@
 
 ## For the founder (read this first)
 
+- **Update after the re-check (2026-12-16, round 2).** The re-check found two more gaps in the tests of the
+  safety controller's edge rules. Both are closed. The robot moves exactly as before.
+  - "No backing away while tall" and "no backing away toward a second edge" are each held in two places.
+    The second place hid the first: a mistake in the first place moved no wheel, so no test noticed it.
+    The controller now notes which way it decided to back away, and the tests check that decision as well
+    as the wheels. Each place now has its own test, in both directions.
+  - Tests: 186 of 186 pass (was 185). All 42 rule removals are caught (was 37); the 5 new ones are the
+    two places of each edge rule.
+  - Cost: no money; the controller uses 8 bytes more memory (8992 instead of 8984 bytes in the simulator
+    build); about 10 minutes of computer time to re-check.
+
 - **Update after the independent check (2026-12-16, fix round 1).** The check found two gaps in the tests
   of the safety controller and one small reporting error. All three are fixed:
   - After the hips move, the wheels must wait 200 ms before a drive starts. One kind of drive command
@@ -235,3 +246,46 @@ and were not re-run.
   (`apply/integration/logs/fix1_fresh_landing.log`: every step as expected; its `run_all.sh` ALL PASSED).
 - Behaviour: no limit and no figure changed. The only change a person could see is the speed in the telemetry: 0
   instead of 4 mm/s for one 10 ms report.
+
+## CHECK-MIND round 2 (2026-12-16): `firmware.diff` re-made
+
+The re-check of the fix round (`apply/CHECK-MIND.md`, "Re-check, round 1") found M102 and M103 in the firmware: two
+edge rules built in two layers, where the second layer hid a fault in the first. Both are test gaps (no behaviour
+was wrong); each is fixed with a test per layer that fails when that layer alone is removed. Recorded as firmware
+SPEC_ISSUES C-14. Progress: `design/rev-c/PROGRESS-install-mind-fix-2.md`.
+
+| Finding | Cause and fix | File | Test (fails without it) |
+|---|---|---|---|
+| M102: the reflex could stop asking `edge_backoff_dir` (the decision inline without the posture check) with 185 of 185 passing (check mutation N01) | the layer-1 test called `edge_backoff_dir` directly; through the whole chain the TALL figure (0 mm) held the wheels anyway. The check proposed raising the TALL figure with a `BuildConfig` for the test: not possible, `BuildConfig::backoff_mm` can only lower the generated figures, and that rule is kept. Instead the core records the direction the reflex decided at its last cliff trip (`Controller::last_edge_backoff_dir()`, observer only, nothing in the core reads it) | `core/include/risha/controller.h`, `core/src/safety.cpp` (one line after the decision) | `revc_no_backoff_in_tall_each_layer`, new whole-chain part: in TALL a parked trip of each row (bow, stern, side) decides 0 and moves under 0.5 mm (0.06 mm, the brake settling); standing, a parked stern trip decides +1 and moves 20.1 mm (the observer is live) |
+| M103: "no back-off toward a row that has no floor" (layer 1 the decision, layer 2 the back-off's own stop on the other row): each layer alone could be removed with every test passing (N03, N04) | test gap | `tests/test_revc.cpp` | new `revc_no_backoff_toward_a_row_with_no_floor_each_layer`: layer 1 by direct call (moving bow or side trip with the stern row off: 0; parked stern trip with the bow or side row off: 0; the same calls without the second row: -1 and +1); layer 1 through the whole chain: stern row off before the drive, bow trip at 150 mm/s, decided 0, reversed 0.00 mm, sat; bow row off before standing, parked stern trip, decided 0, moved 0.00 mm, sat; layer 2 forward: the bow row trips as the forward back-off starts, it stops after 0.38 mm of the 20 mm. Layer 2 in reverse: `fix_p07_backoff_stops_when_the_other_row_triggers` (unchanged) |
+
+Mutations (each alone, Release, full ctest of 186; `logs/fix2_mutations.jsonl`, the round's own tool
+`logs/fix2_mut.py`, run in a copy of the private tree):
+
+| Mutation | Rule removed | Result |
+|---|---|---|
+| N01 | the reflex asks `edge_backoff_dir` (inline decision, no posture check) | CAUGHT: `revc_no_backoff_in_tall_each_layer` (survived in the re-check) |
+| F16 | back-off decided in any posture but SIT | CAUGHT: `revc_no_backoff_in_tall_each_layer` |
+| F17 | TALL back-off figure from STAND | CAUGHT: `revc_no_backoff_in_tall_each_layer` |
+| N03 | layer 1: a moving bow trip reverses with the stern row off | CAUGHT: `revc_no_backoff_toward_a_row_with_no_floor_each_layer` (survived in the re-check) |
+| N04 | layer 1: a parked stern trip drives forward with the bow row off | CAUGHT: the same (survived in the re-check) |
+| L2R | layer 2, reverse: no stop when the stern row trips | CAUGHT: `fix_p07_backoff_stops_when_the_other_row_triggers` |
+| L2F | layer 2, forward: no stop when the bow or side row trips | CAUGHT: `revc_no_backoff_toward_a_row_with_no_floor_each_layer` (no test before) |
+| N03b, N04b | both layers | CAUGHT: `fix_p07_backoff_stops_when_the_other_row_triggers` and the new test |
+| OBS | the observer never set | CAUGHT: both tests (the observer the tests read is live) |
+
+The bundle's `mutate.py` now has 42 entries: M38 (N01), M39 (N03), M40 (N04), M41 (L2R), M42 (L2F). Run on
+M38 to M42 (Release with ASan and UBSan, full ctest each): **5 of 5 caught**; the restored copy passes 186 of 186
+(`logs/fix2_mutation.log`). The other 37 entries change no line touched here and were not re-run.
+
+- Tests before and after: 185 then **186** (`logs/fix2_ctest.log`, Release, `ctest -j2`, 23.7 s). New:
+  `revc_no_backoff_toward_a_row_with_no_floor_each_layer`. Extended (its old checks unchanged, a whole-chain part
+  added): `revc_no_backoff_in_tall_each_layer`; the `trip()` helper of `test_revc.cpp` also returns the decision.
+  None removed, skipped or weakened.
+- Files in the diff that changed: `core/include/risha/controller.h`, `core/src/safety.cpp`, `tests/test_revc.cpp`,
+  `README.md` (186 tests), `SPEC_ISSUES.md` (C-14), `VERIFICATION.md` (summary, C.1, C.3 rows M38 to M42, the
+  figures block re-made by `tools/make_figures.py`, `logs/fix2_make_figures.log`). The file list (36 files) is
+  unchanged.
+- New diff: `firmware.diff` sha256 `a91cba36abf38e1e210a172b64fe10367e6f3e843cd09f71f5a917966b16fc63`, 314535 bytes (previous `5bf9f984...`). Applied on a fresh copy
+  of the base by following `apply/LANDING-MIND.md` (`apply/integration/logs/fix2_fresh_landing.log`).
+- Behaviour: no limit, figure or decision changed. Memory: `sizeof(Controller)` 8984 to 8992 bytes (host build).

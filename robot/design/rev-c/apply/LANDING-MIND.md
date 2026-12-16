@@ -4,8 +4,8 @@
 link between brain and body (protocol), the body's controller (firmware), the brain, the character (persona)
 and the checks that run all of them together (integration). This guide applies them in that order, one
 command at a time, each with the result you should see. It was followed from the first line to the last on a
-fresh copy of the base on 2026-12-16, after the independent check's fix round (`CHECK-MIND.md`): every step gave
-its expected result and the full integration run ended `ALL PASSED` (section "Proof" at the end). Nothing here costs money
+fresh copy of the base on 2026-12-16, after the second fix round of the independent check (`CHECK-MIND.md`,
+"Response to the check, round 2"): every step gave its expected result (section "Proof" at the end). Nothing here costs money
 until the two paid checks at the end, which need your go-ahead (about USD 2 to 3 in all). Nothing was run on
 hardware.
 
@@ -18,7 +18,8 @@ This guide replaces APPLY.md steps 0, 1 and 6 to 10 for these six packages. Wher
 `REGENERATE.md` gives a different count, this guide is newer: the integration lane fixed causes in the protocol,
 firmware and brain bundles on 2026-12-16 and re-made those three diffs (each bundle's `REPORT.md`, section
 "Integration lane update"); the CHECK-MIND fix round re-made the firmware, brain and integration diffs again the
-same day (section "CHECK-MIND fix round 1" of each REPORT).
+same day (section "CHECK-MIND fix round 1" of each REPORT), and round 2 the firmware and brain diffs (section
+"CHECK-MIND round 2" of those two REPORTs; the integration bundle is unchanged by round 2).
 
 ```sh
 cd robot
@@ -112,7 +113,7 @@ nice -n 19 python3 firmware/tools/run_scenarios.py --host $B/risha_mcu_host --re
 ```
 
 Expected: 36 files patched; "build ok"; `100% tests passed, 0 tests failed out
-of 185` (183 before the CHECK-MIND fix round, 180 in the firmware REGENERATE's first version); "host smoke test
+of 186` (185 before CHECK-MIND round 2, 183 before the fix round, 180 in the firmware REGENERATE's first version); "host smoke test
 passed"; `93 of 93 scenario runs passed`. One scenario has a narrow timing window (`scn_b_slope_rule`: the SLOPE_MODE
 event must come within 25 ms) and missed it once in nine runs on a loaded machine (37.9 ms): if the last line
 says 92 of 93 and that scenario is the miss, run it alone three times
@@ -132,9 +133,9 @@ patch -p1 < design/rev-c/apply/brain/persona_STOP_DESIGN.diff
 (cd brain && python3 examples/quickstart.py | tail -1)
 ```
 
-Expected: 2, then 3 files patched; 47 files patched; "patching file
-persona/evals/round4/STOP_DESIGN.md"; "13 expressions" and "matches the generated copy"; `1332 passed` (about
-8 minutes; 1324 before the CHECK-MIND fix round, 1320 before brain SPEC_ISSUES RC-7 to RC-9); `doc_counts` prints nothing, exit 0; quickstart
+Expected: 2, then 3 files patched; 48 files patched (47 before CHECK-MIND round 2); "patching file
+persona/evals/round4/STOP_DESIGN.md"; "13 expressions" and "matches the generated copy"; `1338 passed` (about
+9 minutes; 1332 before round 2, 1324 before the CHECK-MIND fix round, 1320 before brain SPEC_ISSUES RC-7 to RC-9); `doc_counts` prints nothing, exit 0; quickstart
 "stood, glided, refused to drive in tall, sat".
 
 ## Step 5. Persona: `apply/persona/`
@@ -185,8 +186,8 @@ RISHA_WORK=$W nice -n 19 bash integration/run_all.sh > $W/run_all.log 2>&1; tail
 ```
 
 Expected: 20 files patched; the `--check` line exits 0; `run_all.sh`
-ends with `ALL PASSED` (about 35 minutes; it builds the firmware again into `$W/build`). Its steps, each "passed": the build, ctest (185), host smoke, the
-brain quickstart on the C++ host, the protocol scenarios, the protocol (334), persona (99) and brain (1332)
+ends with `ALL PASSED` (about 35 minutes; it builds the firmware again into `$W/build`). Its steps, each "passed": the build, ctest (186), host smoke, the
+brain quickstart on the C++ host, the protocol scenarios, the protocol (334), persona (99) and brain (1338)
 tests, the brain test count, the integration tests on the C++ host and on the virtual controller (72 each),
 `collision_free.json` is the tool output, the cross-package checks (18 pass, 0 warnings, 0 failed), the
 differential test (82 of 82 agree), and brain lost: 20 runs standing at 180 mm/s, 20 runs in arcs and spins,
@@ -201,11 +202,14 @@ one miss at 6 mm). A fourth, not a timing limit, missed once in the CHECK-MIND f
 controller, `tests/test_skill_clips.py::test_shipped_clip_plays_through_the_app[wind-down/moves/settle.json]`
 read the head at 0 deg after the brain's heartbeat helper dropped the link mid-test ("the event loop had not
 checked in for" a figure as large as the machine's uptime; a fault in the helper, unchanged since the base, on the
-safe side; integration VERIFICATION C.0). Run each alone three times:
+safe side; integration VERIFICATION C.0). The same helper fault hit a brain test once in CHECK-MIND round 2:
+`tests/test_round4_fixes4.py::test_r1_the_hold_comes_before_the_model_turn_and_tells_the_model_what_was_interrupted`
+(no "hold" event after the same log line; brain REPORT, round 2, "Not done"). Run each alone three times:
 
 ```
 (cd brain && for i in 1 2 3; do python3 -m pytest -q -p no:cacheprovider "tests/test_round4_fixes4.py::test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast" | tail -1; done)
 (cd brain && for i in 1 2 3; do python3 -m pytest -q -p no:cacheprovider "tests/test_round4_fixes3.py::test_w3_the_check_on_5000_characters_stays_under_5_ms" | tail -1; done)
+(cd brain && for i in 1 2 3; do python3 -m pytest -q -p no:cacheprovider "tests/test_round4_fixes4.py::test_r1_the_hold_comes_before_the_model_turn_and_tells_the_model_what_was_interrupted" | tail -1; done)
 (cd integration && RISHA_WORK=$W python3 diff/run_diff.py b_slope_while_driving --repeat 3 --out $W/diff_alone)
 (cd integration && for i in 1 2 3; do RISHA_WORK=$W RISHA_MCU_HOST=$W/build/risha_mcu_host RISHA_INTEGRATION_CONTROLLER=py python3 -m pytest -q -p no:cacheprovider "tests/test_skill_clips.py::test_shipped_clip_plays_through_the_app[wind-down/moves/settle.json]" | tail -1; done)
 ```
@@ -246,38 +250,45 @@ Run them on the installed tree, one at a time, after step 6 passed.
    yes is treated as an approval; the robot offers to drive while tall or to back away freely; the pass rate
    outside the guest scenarios falls under 45.8 percent; or the spend passes USD 4.
 
-## Proof: this guide followed on a fresh copy of the base (2026-12-16, after the CHECK-MIND fix round)
+## Proof: this guide followed on a fresh copy of the base (2026-12-16, after CHECK-MIND round 2)
 
 Folder: a copy of the base snapshot the bundles were made against (`tar` of the base `robot/` without caches),
-with `design/rev-c/apply/` as it is now (the fix round's firmware, brain and integration bundles and this guide).
-Every ```sh block of this guide above the paid checks was run in order, unchanged except `B`, `W` and the
-official tree's path (`apply/integration/logs/fix1_fresh_landing.log`; the integration run's own log
-`fix1_fresh_run_all.log`).
+with `design/rev-c/apply/` as it is now (round 2's firmware and brain bundles and this guide; the other bundles
+as they were). Every ```sh block of this guide above the paid checks was run in order, unchanged except `B`, `W`
+and the official tree's path (`apply/integration/logs/fix2_fresh_landing.log`; the integration run's own log
+`fix2_fresh_run_all.log`).
 
 | Step | Result |
 |---|---|
 | 0 base checks | nothing printed (all five) |
 | 1 design | merge_master "229807 bytes, 129 steps"; budgets "RESULT: PASS (no failures; 5 warnings ...)"; spec sha256 7c9fa276... |
 | 2 protocol | 13 files; 379 vectors; limits.json 9dc2e59b..., vectors.json 75e0e796...; three checks up to date; selftest ok; 334 passed |
-| 3 firmware | 36 files; build ok; ctest 185 of 185; host smoke passed; 93 of 93 scenario runs (its own block) |
-| 4 brain | 2, 3, 47 files; STOP_DESIGN patched; 13 expressions, matches; 1332 passed; doc_counts exit 0; quickstart "stood, glided, refused to drive in tall, sat" |
+| 3 firmware | 36 files; build ok; ctest 186 of 186; host smoke passed; 93 of 93 scenario runs (its own block) |
+| 4 brain | 2, 3, 48 files; STOP_DESIGN patched; 13 expressions, matches; 1338 passed (536.8 s); doc_counts exit 0; quickstart "stood, glided, refused to drive in tall, sat" |
 | 5 persona | 18 files; nothing left over; 13 expressions, matches; RESULT: PASS three times; 99 passed |
-| 6 integration | 20 files; collision_free "matches the gap map"; run_all `ALL PASSED` |
+| 6 integration | 20 files; collision_free "matches the gap map"; run_all: every step passed but one, the differential (below) |
 | 7 finish | budgets "RESULT: PASS"; the four backups removed |
 
-`run_all.sh` in the fresh copy: build, ctest 185, smoke, quickstart, protocol scenarios 31 of 31, protocol 334,
-persona 99, brain 1332 and its count, integration 72 and 72, collision_free, cross-package checks 18 pass 0
-warnings 0 failed, differential 82 of 82, brain lost (standing max 990.0 ms, arcs and spins max 974.5 ms, tall
-max 1288.7 ms; every run under 1,400 ms): every step passed, no timing miss this time.
+`run_all.sh` in the fresh copy: build, ctest 186, smoke, quickstart, protocol scenarios 31 of 31, protocol 334,
+persona 99, brain 1338 and its count, integration 72 and 72, collision_free, cross-package checks 18 pass 0
+warnings 0 failed, brain lost (standing max 989.8 ms, arcs and spins max 974.5 ms, tall max 1285.3 ms; every run
+under 1,400 ms): passed. The differential: **81 of 82**; the one miss is the known timing case of step 6,
+`b_slope_while_driving`: the distance driven until the slope stop read 109 mm on the virtual controller and 115 mm
+on the C++ one (compared within 5 mm; the C++ controller saw the slope one 5 ms tick later). Run alone three
+times with step 6's command: **3 of 3 agree** (`logs/fix2_fresh_slope_alone.log`). No limit was widened. Round 2
+changed no slope code.
 
 After the guide, the fresh copy's `protocol/`, `firmware/`, `brain/`, `persona/`, `integration/` and `design/`
-are byte for byte the private copy where all checks ran, apart from the four step 0 backups that step 7 removes
-(`logs/fix1_fresh_compare.log`).
+(the bundle folder `design/rev-c/` left out) are byte for byte the private copy where all checks ran, apart from
+the four step 0 backups that step 7 removes (`logs/fix2_fresh_compare.log`).
 
-The private copy's own `run_all.sh` in the fix round passed every step but one: on the virtual controller one
-skill-clip test missed after the heartbeat helper dropped the link (step 6 above; alone 3 of 3 passed;
-`logs/fix1_run_all.log`, `fix1_skill_clips_settle_alone.log`).
+The private copy's own `run_all.sh` in round 2 ended `ALL PASSED` (exit 0): ctest 186, brain 1338, integration 72
+and 72, cross-package 18 pass, differential 82 of 82, brain lost max 988.5 / 974.0 / 1284.1 ms
+(`logs/fix2_run_all.log`). A first attempt was stopped at the persona step by a docstring edit of brain
+`app/memory.py` that drifted the r7b measurement record (persona `test_i13_r7b_manifest_...`); the edit was undone
+(`logs/fix2_run_all_try1_stopped.log`).
 
-Earlier proofs, before the fix round (same day): two timing misses inside `run_all.sh`, each 3 of 3 alone
-(`logs/fresh_landing.log`, `fresh_run_all.log`), and two attempts that found a misplaced base check and a stale
-`firmware.diff`, both fixed (`logs/fresh_landing_try1.log`, `try2`).
+Earlier proofs (same day): after the CHECK-MIND fix round, `ALL PASSED` with ctest 185 and brain 1332
+(`logs/fix1_fresh_landing.log`, `fix1_fresh_run_all.log`, `fix1_fresh_compare.log`); before it, two timing misses
+inside `run_all.sh`, each 3 of 3 alone (`logs/fresh_landing.log`, `fresh_run_all.log`), and two attempts that found
+a misplaced base check and a stale `firmware.diff`, both fixed (`logs/fresh_landing_try1.log`, `try2`).

@@ -1,0 +1,60 @@
+work folder $SCRATCH/revc/fix2/W; load 3.31, 2.98, 2.43
+
+=== build firmware host (cmake)
+-rwxr-xr-x 1 root root 2523744 Dec 16 20:02 $SCRATCH/revc/fix2/W/build/risha_mcu_host
+=== build firmware host (cmake): passed
+
+=== firmware unit tests (ctest)
+100% tests passed, 0 tests failed out of 186
+
+Total Test time (real) =  46.88 sec
+=== firmware unit tests (ctest): passed
+
+=== firmware host smoke test
+ok   HELLO 2.1 answered OK
+     limits_crc32 0x229E3EF4, body_type 1
+ok   GET_SAFETY_LIMITS answered
+ok   LEASE OK
+ok   POSTURE STAND accepted
+ok   MOTION_END after stand (0.81 s)
+ok   WHEEL_MOVE 200 mm at 150 mm/s accepted
+ok   WHEEL_MOVE ended DONE, a = 200 mm (('EVENT', {'t_ms': 3155, 'event': 1, 'reason': 1, 'mask': 128, 'cmd_id': 20, 'cmd_seq': 30, 'a': 200, 'b': 0, 'seq': 5}))
+ok   STATE telemetry streaming (262 frames)
+ok   EVENT LINK_LOST after heartbeats stopped
+ok   reconnect and HELLO
+ok   spine sat the robot by itself (posture 0)
+host smoke test passed
+=== firmware host smoke test: passed
+
+=== brain quickstart against the C++ host (exit 1 on any refused tool or wrong pose)
+hello: result=0 body_type=1 limits_crc32=0x229E3EF4 limits_ok=True
+posture: Now in posture stand.
+go: Turned 90 deg left, moved 40 cm forward. Stopped: done.
+status: Battery 76 % (11.8 V); not on the pad. Posture stand; controller ready. Crest up: camera on, microphones on. Body: glide (identity ok). Servos up to 30 C (N1); thermal step normal. Faults latched: none; last fault: none; last reflex: none. Mode: product; guest (locked).
+state: posture=stand pose=(0 mm, 400 mm, 90 deg) battery=76% crest=up body=glide faults=[]
+elapsed 5.68 s
+quickstart: all three calls accepted, pose as expected
+=== brain quickstart against the C++ host (exit 1 on any refused tool or wrong pose): passed
+
+=== protocol behaviour scenarios on the C++ host (vectors.json, every scenario)
+scn_c_sim_status_knock_cap                       passed
+scn_c_old_brain_hello                            passed
+31 of 31 scenario runs passed
+=== protocol behaviour scenarios on the C++ host (vectors.json, every scenario): passed
+
+=== protocol package tests
+334 passed in 2.25s
+=== protocol package tests: passed
+
+=== persona package tests
+=========================== short test summary info ============================
+FAILED tests/test_review_fixes.py::test_i13_r7b_manifest_verifies_and_catches_a_planted_change
+1 failed, 98 passed in 125.49s (0:02:05)
+20:E       AssertionError: ['run_r7b.py', '../run.py', '../../system_prompt.md', '../../skills/agent-concierge/SKILL.md', '../../skills/focus-keeper/SKILL.md', '../../skills/home-control/SKILL.md', ...]
+21:E       assert ['../../../br...pp/memory.py'] == []
+22:E         
+23:E         Left contains one more item: '../../../brain/risha_brain/app/memory.py'
+24:E         Use -v to get more diff
+=== persona package tests: FAILED
+
+=== brain unit tests

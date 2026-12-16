@@ -1,0 +1,6 @@
+M38 edge reflex asks edge_backoff_dir (the decision inline, no posture check; check N01) | core/src/safety.cpp | 1 tests failed out of 186 failed: test_revc.revc_no_backoff_in_tall_each_layer (116 s)
+M39 no reverse back-off with the stern row off, layer 1 (check N03) | core/src/safety.cpp | 1 tests failed out of 186 failed: test_revc.revc_no_backoff_toward_a_row_with_no_floor_each_layer (48 s)
+M40 no forward back-off with the bow or side row off, layer 1 (check N04) | core/src/safety.cpp | 1 tests failed out of 186 failed: test_revc.revc_no_backoff_toward_a_row_with_no_floor_each_layer (48 s)
+M41 reverse back-off stops when the stern row trips, layer 2 | core/src/motion.cpp | 1 tests failed out of 186 failed: test_fixes.fix_p07_backoff_stops_when_the_other_row_triggers (57 s)
+M42 forward back-off stops when the bow or side row trips, layer 2 | core/src/motion.cpp | 1 tests failed out of 186 failed: test_revc.revc_no_backoff_toward_a_row_with_no_floor_each_layer (49 s)
+RESTORED: build 0, 100% tests passed, 0 tests failed out of 186

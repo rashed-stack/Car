@@ -11,7 +11,7 @@ usage: python3 mutate.py ROBOT_DIR WORK_DIR [N ...]
 About 40 to 80 s per entry after a first full build of a few minutes (Release, ASan + UBSan).
 Expected: every line names at least one failing test. (Before the CHECK-MIND fix round, M25 and M32 survived
 because another layer of the same limit still held; each layer now has its own test,
-revc_no_backoff_in_tall_each_layer.)
+revc_no_backoff_in_tall_each_layer. Round 2 added M38 to M42, one layer each of the two edge rules.)
 """
 import os, re, shutil, subprocess, sys, time
 
@@ -117,6 +117,22 @@ M = [
  ("a wheel hold braking out under a new drive is the posture's, not travel (M5)", "core/src/motion.cpp",
   "  else if ((wmode_ == WheelMode::Move || wmode_ == WheelMode::Vel) && !(comp_out_ && settling())) comp_out_ = false;",
   "  else if (wmode_ == WheelMode::Move || wmode_ == WheelMode::Vel) comp_out_ = false;"),
+ # CHECK-MIND round 2 (M102, M103): each layer of the two edge rules alone, through the whole chain
+ ("edge reflex asks edge_backoff_dir (the decision inline, no posture check; check N01)", "core/src/safety.cpp",
+  "const int dir = edge_backoff_dir(v_c_ != 0 || w_c_ != 0, rising, now_rows);",
+  "const int dir = (v_c_ > 0 && (rising & (kRowBow | kRowSide)) && !(now_rows & kRowStern)) ? -1 : "
+  "((v_c_ == 0 && w_c_ == 0 && now_rows == kRowStern) ? +1 : 0);"),
+ ("no reverse back-off with the stern row off, layer 1 (check N03)", "core/src/safety.cpp",
+  "  if (moving) return (v_c_ > 0 && (rising & (kRowBow | kRowSide)) && !(now_rows & kRowStern)) ? -1 : 0;",
+  "  if (moving) return (v_c_ > 0 && (rising & (kRowBow | kRowSide))) ? -1 : 0;"),
+ ("no forward back-off with the bow or side row off, layer 1 (check N04)", "core/src/safety.cpp",
+  "  if (now_rows == kRowStern) return +1;", "  if (now_rows & kRowStern) return +1;"),
+ ("reverse back-off stops when the stern row trips, layer 2", "core/src/motion.cpp",
+  "uint8_t other = sit_.backoff_dir < 0 ? kRowStern : (uint8_t)(kRowBow | kRowSide);",
+  "uint8_t other = sit_.backoff_dir < 0 ? (uint8_t)0 : (uint8_t)(kRowBow | kRowSide);"),
+ ("forward back-off stops when the bow or side row trips, layer 2", "core/src/motion.cpp",
+  "uint8_t other = sit_.backoff_dir < 0 ? kRowStern : (uint8_t)(kRowBow | kRowSide);",
+  "uint8_t other = sit_.backoff_dir < 0 ? kRowStern : (uint8_t)0;"),
 ]
 
 log = open(os.path.join(W, "mutation.log"), "a")

@@ -1,0 +1,29 @@
+=================================== FAILURES ===================================
+_ test_r1_the_hold_comes_before_the_model_turn_and_tells_the_model_what_was_interrupted _
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1238/test_r1_the_hold_comes_before_0')
+
+    def test_r1_the_hold_comes_before_the_model_turn_and_tells_the_model_what_was_interrupted(tmp_path):
+        async def main():
+            s = await stack(tmp_path, [[GO, ("text", "Going.")], [("text", "Just the fridge.")]], owner=True)
+            try:
+                t1 = await _driving(s)
+                await s.app.hear("what's that noise?")
+                await _settle(t1)
+                return kinds(s), FakeClient.instances[0].prompts
+            finally:
+                await s.close()
+        k, prompts = run(main())
+>       hold = k.index("hold")
+               ^^^^^^^^^^^^^^^
+E       ValueError: 'hold' is not in list
+
+tests/test_round4_fixes4.py:114: ValueError
+------------------------------ Captured log call -------------------------------
+WARNING  risha.app:open_proposals.py:29 open spec proposal Q16: the knock pose against the revision C head pitch range is not checked on a bench; the knock stays off on the robot (rules.knock_enabled 0)
+WARNING  risha.app:open_proposals.py:29 open spec proposal Q18: owner mode has no body without bodyd on the robot
+WARNING  risha.link:link.py:755 link failure: the heartbeat helper stopped: the event loop had not checked in for 58333129 ms (limit 1000 ms; stopped 0 ms ago)
+=========================== short test summary info ============================
+=========================== short test summary info ============================
+FAILED tests/test_round4_fixes4.py::test_r1_the_hold_comes_before_the_model_turn_and_tells_the_model_what_was_interrupted
+1 failed, 1337 passed in 519.55s (0:08:39)

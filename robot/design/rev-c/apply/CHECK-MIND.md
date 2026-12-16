@@ -327,3 +327,208 @@ private copy, apart from the four revision B backups that step 7 removes (`fix1_
 
 **Left open:** the heartbeat helper's one link drop above (cause not found; reported in the integration REPORT
 "Not done").
+
+## Re-check, round 1 (2026-12-16, install-mind-recheck-1)
+
+An independent re-check of the fix round above. I wrote none of the fixes. Private copy:
+`scratchpad/revc/install-mind-recheck-1/` (`robot/` the landed tree, `mut/` the mutation copy, `logs/` every log
+named below). Progress: `design/rev-c/PROGRESS-install-mind-recheck-1.md`. Every figure comes from a command run in
+this re-check. No paid model call (cost USD 0), nothing run on hardware, no official package folder changed.
+
+### For the founder
+
+- **The fixes hold.** I installed the six bundles again on a fresh copy of today's official tree, following
+  `LANDING-MIND.md` line by line. Every step gave the result the guide says, and the full free check run ended
+  `ALL PASSED`: body controller tests 185 of 185, brain 1,332, side-by-side scenarios 82 of 82, and the
+  brain-lost sit at most 990 ms standing, 971 ms in arcs and spins, 1,284 ms from tall (limit 1,400 ms).
+- **All eight findings M1 to M8 are fixed.** For each one I ran my own command (table below).
+- **The rules that no test guarded before are guarded now.** I took out each of the eight rules again (the
+  "mutations" of the first check): every one now makes a test fail.
+- **Ten new removals of my own, on the code the fixes touched:** six are caught at once; one is harmless by
+  construction; three show a small test gap of the same kind as M3: a rule built in two layers, where one layer can
+  go without a test failing. Taking out both layers is caught every time. The robot's behaviour is right today.
+- **One small thing the fixes did not reach:** the 30-day audit figure is used everywhere now, but old lines are only
+  cleared when the brain starts. A brain that runs for 40 days without a restart keeps 40 days. This was already so
+  before revision C.
+- **Still open, as the fixer said:** the heartbeat helper's one link drop (it errs on the safe side: the robot
+  sits). It did not happen in my run.
+- **Verdict: ready after fixes.** What is left is four tests and one small decision (M101 to M104 below), about
+  an hour of work. None of it changes how the robot moves.
+
+### What I ran
+
+| Step | Command (in the private copy) | Result |
+|---|---|---|
+| Candidate | sha256 of `design/rev-c/spec.json`, then labelled "C" as APPLY step 1 | `9c21c9eb...`; labelled `7c9fa276...` = `install-mind/robot/design/spec.json`: the lead has not changed the candidate since the bundles were made |
+| Copy | `tar` of the official `robot/` (caches and the unseen r9 set left out) | fresh tree |
+| Guide 0 | five `sha256sum -c` lines | protocol, firmware, brain, integration silent; persona names exactly the two round 4 files the guide names |
+| Guide 1 | design | merge "229807 bytes, 129 steps"; budgets "RESULT: PASS (no failures; 5 warnings ...)"; spec `7c9fa276...` |
+| Guide 2 | protocol | dry run 0; 13 files; 379 vectors; limits `9dc2e59b...`, vectors `75e0e796...`; three "up to date"; selftest ok; 334 passed |
+| Guide 3 | firmware (Release) | 36 files; build ok; 185 of 185; smoke passed; scenarios block on its own: `93 of 93 scenario runs passed` |
+| Guide 4 | brain | 2, 3, 47 files; STOP_DESIGN patched; 13 expressions, matches; `1332 passed in 502.76s`; doc_counts exit 0; quickstart "stood, glided, refused to drive in tall, sat" |
+| Guide 5 | persona (official tree: the `cp` line skipped, as the guide says) | 18 files, the persona diff applies cleanly on top of round 4's newer files; no `.rej`/`.orig`; RESULT: PASS three times; 99 passed |
+| Guide 6 | integration, then `run_all.sh` (free steps) | 20 files; collision_free "matches the gap map"; `ALL PASSED` (EXIT 0): ctest 185, protocol 334, persona 99, brain 1332 (529.9 s) and its count, integration 72 and 72, cross-package 18 pass 0 warnings 0 failed, differential `82 of 82 agree exactly`, brain lost max 990.1 / 971.4 / 1284.1 ms. No timing miss (`logs/run_all.log`) |
+| Guide 7 | budgets, remove the four backups | RESULT: PASS; removed |
+| Tree | `diff -rq` of the landed tree (before `run_all`) against `install-mind/robot` | protocol, firmware, brain, integration identical; persona differs only in round 4's own `evals/round4/AUDIT.md` and `PROGRESS-audit.md` (newer in the official tree); `logs/compare_private.log` |
+
+Bundle hashes as the response states: `firmware.diff` `5bf9f984...`, `brain.diff` `2859a7f3...`,
+`integration.diff` `19277d19...`.
+
+### The eight findings
+
+| Finding | My command | Result | Fixed? |
+|---|---|---|---|
+| M1 | F24 (settle removed for WHEEL_MOVE), full ctest | 1 of 185 fails: `revc_wheel_move_waits_the_start_settle_after_tall_to_stand` | yes |
+| M2 | V01, V11, V13 on the virtual controller, fast brain set (602 tests) | each fails its own new test (`test_wheel_hold_during_every_hip_move_posture_and_reflex_sit`, `test_sit_done_bound_ends_a_sit_whose_hips_stop_progressing`, `test_edge_backoff_in_reverse_stays_inside_the_retrace_allowance`); differential `c_hip_move_with_the_wheels_commanded` agrees in `run_all` | yes |
+| M3 | F16 re-pointed at `edge_backoff_dir` (any posture but SIT), F17 (TALL figure from STAND), V10 re-pointed | F16 and F17: `revc_no_backoff_in_tall_each_layer` fails; V10: `test_no_backoff_in_tall_layer_1_the_decision` fails | yes, with M102 below |
+| M4 | B17 (the app's line removed); N08, N09, N10 (below); the three new tests and `test_round4_fixes8.py` | B17 caught by `test_q13_the_app_applies_its_audit_figure_before_the_first_tidy`; the tests: 14 passed | yes (figure); see M104 |
+| M5 | settle probe of the first check, three runs on the C++ host over TCP; N11 (the old line put back) | 3 of 3: speed 0 in every STATE frame up to 195 ms after the hip move, the drive starts at 205 ms; N11 fails the M1 test | yes |
+| M6 | read `LANDING-MIND.md` step 6 | w3 listed with r1_r2, `b_slope_while_driving` and the skill clip, each with a three-times alone command; no limit changed | yes |
+| M7 | grep and `python3 -c "from harness.scen import HALF_TRACK_MM"` | fixes8 reads brake and ramp from limits.json; `HALF_TRACK_MM 72.0` read from `bodies.glide.track_um`. The same typed figures remain in `test_round4_fixes6.py` (M101) | yes for the two named; M101 |
+| M8 | step 3's scenario line as its own block | printed `93 of 93 scenario runs passed` | yes |
+
+### Mutations (`tools/recheck_mut.py`; firmware: Release build and the full ctest; Python: the files named, whole)
+
+| Id | Rule removed | Result |
+|---|---|---|
+| F16 | back-off decided in any posture but SIT (`edge_backoff_dir`) | CAUGHT: `revc_no_backoff_in_tall_each_layer` |
+| F17 | TALL back-off figure taken from STAND | CAUGHT: `revc_no_backoff_in_tall_each_layer` |
+| F24 | WHEEL_MOVE start settle | CAUGHT: `revc_wheel_move_waits_the_start_settle_after_tall_to_stand` |
+| V01 | reflex sit's hip move does not hold the wheels | CAUGHT: `test_wheel_hold_during_every_hip_move_posture_and_reflex_sit` |
+| V10 | virtual back-off decided in any posture but SIT | CAUGHT: `test_no_backoff_in_tall_layer_1_the_decision` |
+| V11 | sit-done no-progress bound x100 | CAUGHT: `test_sit_done_bound_ends_a_sit_whose_hips_stop_progressing` |
+| V13 | reverse back-off not limited to the retrace allowance | CAUGHT: `test_edge_backoff_in_reverse_stays_inside_the_retrace_allowance` |
+| B17 | the app no longer sets the audit figure | CAUGHT: `test_q13_the_app_applies_its_audit_figure_before_the_first_tidy` |
+| N01 | C++ edge reflex no longer calls `edge_backoff_dir`: the same decision inline, without the posture check | **SURVIVED** (185 of 185). The figure layer (TALL 0 mm) still holds the robot; see M102 |
+| N02 | M5 fix: a drive never clears the posture flag while it is set (`!comp_out_`) | survived; harmless by construction: the hold's few mm/s brake to 0 in one tick and the at-rest branch clears the flag before any drive can start |
+| N03 | C++: a moving bow trip backs off even with the stern row off the floor | **SURVIVED** alone; held by the back-off's own stop on the other row. N03b (both layers) CAUGHT: `fix_p07_backoff_stops_when_the_other_row_triggers` |
+| N04 | C++: a parked stern trip drives forward even with the bow row off too | **SURVIVED** alone; N04b (both layers) CAUGHT: `fix_p07_backoff_stops_when_the_other_row_triggers` |
+| N05 | WHEEL_VELOCITY start settle | CAUGHT: `revc_wheel_start_settle_after_hip_move_and_imu_loss` |
+| N06 | virtual edge reflex no longer calls `edge_backoff_dir` (inline, no posture check) | CAUGHT: `test_no_backoff_in_tall_layer_1_the_decision` |
+| N07 | virtual: moving bow trip backs off even with the stern row off | **SURVIVED** (602 passed) |
+| N07b | N07 and the virtual back-off's stop on the other row, both | **SURVIVED the whole brain suite** (1 failed, 1331 passed; the one failure the timing test r1_r2, which passed 3 of 3 alone, `logs/r1_r2_alone.log`). Caught only by the differential: `both_rows_cliff` py x 68 mm against cpp 88 mm (`logs/n07b_diff.log`) |
+| N08 | `AuditLog` default back to 90 days | CAUGHT: `test_q13_audit_log_default_is_the_app_figure`, `test_stdio_server_tidies_its_audit_log_to_the_app_figure` |
+| N09 | owner stdio server no longer tidies at start | CAUGHT: `test_stdio_server_tidies_its_audit_log_to_the_app_figure` |
+| N10 | the one audit figure typed as 90 instead of read from `app_defaults.json` | CAUGHT: the same two tests |
+| N11 | M5 fix reverted (the old line) | CAUGHT: `revc_wheel_move_waits_the_start_settle_after_tall_to_stand` |
+
+All eight earlier survivors are caught now. Of my ten new ones (N01 to N10) and N11: seven caught, N02 harmless,
+N01, N03, N04 and N07 survive alone. Every source file was restored and compared with the landed tree afterwards
+(`logs/mutations_fw.jsonl`, `logs/mutations_py.jsonl`).
+
+### New faults looked for in the fix code
+
+- `motion.cpp` (M5): read with `settling()` and the settle restart in `safety.cpp`. A started drive cannot meet a
+  set posture flag, because a posture or sit move brakes the wheels and takes them before its hip move; the flag
+  can therefore never hide a real drive from odometry or the travel cap. No fault found.
+- `edge_backoff_dir` (both controllers): the same logic as before, moved unchanged. No fault found.
+- `policy.py`, `session.py`, `mcp_stdio.py` (M4): the figure is read once from `app_defaults.json`; the app sets it
+  before the first tidy; the stdio server tidies at start, and a missing file is skipped. No fault found; see M104.
+- `Inject.hip_rate_cdps`, `scen.py`, `test_round4_fixes8.py`, the new scenario: test code only, read; no fault.
+
+### Findings (re-check, round 1)
+
+- **M101 (nit).** The figures M7 asked to read from limits.json are still typed into
+  `brain/tests/test_round4_fixes6.py:138` (`brake_mm`: `j = 2000.0 / 0.2`, `200.0`, `4000.0`), the twin of the
+  helper fixed in fixes8. Correct today. Fix: use `motion.wheel_brake_mm_s2` and `safety.planned_stop_ramp_ms` as
+  fixes8 now does.
+- **M102 (minor).** C++ layer 1 of "no back-off in TALL" is tested by calling `edge_backoff_dir` directly. If the
+  reflex stops using it (N01: the same decision inline, without the posture check), all 185 tests pass. The Python
+  test already checks the whole chain with the TALL figure raised for that test only; the C++ test does not.
+  Fix: in `revc_no_backoff_in_tall_each_layer`, trip the stern row parked in TALL with a TALL figure the size of
+  STAND (a `BuildConfig` like `fix_p07_backoff_limit_by_posture`) and require no wheel travel.
+- **M103 (minor).** "No back-off toward a row that has no floor" has two layers (the decision and the back-off's
+  own stop on the other row). In C++ each layer alone survives (N03, N04); both together are caught. In the virtual
+  controller one layer alone (N07) and both together (N07b) survive the whole brain suite, and only the differential
+  `both_rows_cliff` notices. Fix: one C++ test per layer (moving bow trip with the stern row already off: no
+  reverse; parked stern trip with the bow row off: no forward), and the same two in `test_revc_motion.py`.
+- **M104 (minor, older than revision C).** Decision 29's 30 days are applied only when the brain or the stdio
+  server starts: `tidy()` has two call sites, both at start (`session.py:407`, `mcp_stdio.py:89`); nothing tidies
+  while it runs. A brain that runs 40 days without a restart keeps 40-day-old audit lines (the journal and message
+  tidy in `session.start` is the same). Fix: tidy once a day while running, with a test on a fake clock; or record
+  "applied at each start" as the rule in FOUNDER_DECISIONS 29.
+- **Still open from the fix round (not new):** the heartbeat helper's link drop (integration VERIFICATION C.0).
+  It did not happen in my `run_all`; I did not look for its cause further.
+
+### Verdict (re-check, round 1)
+
+**Ready after fixes.** M1 to M8 are fixed and shown. What is left: M102 and M103 (four to six new tests, no code
+change), M101 (one test helper), and M104 (a daily tidy, or the founder accepts "at each start"). None changes
+the robot's behaviour; the spine catches every removal of the edge rules when both layers go.
+
+## Response to the check, round 2 (2026-12-16, install-mind fix 2)
+
+The four findings of the re-check (M101 to M104) were acted on in the private copy of the install
+(`scratchpad/revc/install-mind/robot`), then the firmware and brain bundles and the landing guide were re-made in
+`apply/`. Nothing is installed; the official package folders are untouched. No limit, tolerance or check was
+loosened; no test was removed, skipped or marked to fail. Every number below comes from a command run in this
+round. Progress: `design/rev-c/PROGRESS-install-mind-fix-2.md`. Candidate first (ground rule 11): `spec.json`
+sha256 `9c21c9eb...`, labelled "C" `7c9fa276...` = the private copy's `design/spec.json`: unchanged, nothing to
+re-run.
+
+**For the founder.** The robot moves exactly as before. What changed: the tests now catch a fault in either of
+the two places that hold each edge rule ("no backing away while tall", "no backing away toward a second edge"),
+in both the robot's safety controller and its stand-in; and the brain now clears its logs once a day while it
+runs, so the 30-day audit log (decision 29) holds even if the brain is never restarted (before, only at each
+start). Tests: safety controller 186 (was 185), brain 1,338 (was 1,332). Rule removals: controller 42 of 42
+caught, brain 58 of 58. Cost USD 0. One older fault is still open: the brain's heartbeat helper dropped the link
+once in this round's first brain run (the robot sits, the safe side); its cause is not found.
+
+| Finding | What was done | Shown by (command: result) |
+|---|---|---|
+| M101 (nit) | `brain/tests/test_round4_fixes6.py::brake_mm` reads `motion.wheel_brake_mm_s2` and `safety.planned_stop_ramp_ms` from limits.json, as fixes8 does; 200 and 4000 are derived from them (the speed shed in the ramp; twice the brake rate) | the old and new formula over 0 to 399 mm/s: largest difference 2.8e-14 mm (2000, 200 read); `pytest tests/test_revc_privacy.py tests/test_app_mcp_stdio.py tests/test_round4_fixes6.py`: 56 passed |
+| M102 (minor) | Cause: with the TALL figure (0 mm) in place, a reflex that stops asking `edge_backoff_dir` moves no wheel. The recommended fix (a `BuildConfig` TALL figure the size of STAND) is not possible: `BuildConfig::backoff_mm` can only lower the generated figures, a safety rule I kept. Instead the core records the direction the reflex decided at its last cliff trip (`Controller::last_edge_backoff_dir()`, an observer nothing in the core reads; 8 bytes more in `sizeof(Controller)`, 8984 to 8992), and `revc_no_backoff_in_tall_each_layer` gained the whole chain: in TALL a parked trip of each row decides 0 and moves under 0.5 mm; standing, a parked stern trip decides +1 (the observer is live). Firmware SPEC_ISSUES C-14 | your N01 (the decision inline, no posture check), Release, full ctest: `99% tests passed, 1 tests failed out of 186`: `revc_no_backoff_in_tall_each_layer` (it survived 185 of 185). Bundle `mutate.py` entry M38 (ASan+UBSan, full ctest): the same test fails. F16 and F17 still caught by it |
+| M103 (minor) | One test per layer, both controllers, both directions. C++: new ctest `revc_no_backoff_toward_a_row_with_no_floor_each_layer` (layer 1 by direct call, and through the whole chain: stern row off before the drive, bow trip at 150 mm/s: decided 0, reversed 0.00 mm; bow row off before standing, parked stern trip: decided 0, moved 0.00 mm; layer 2 forward: the bow row trips as the forward back-off starts, it stops after 0.38 mm of 20); layer 2 reverse stays `fix_p07_backoff_stops_when_the_other_row_triggers`. Virtual controller: the same observer (`VirtualMCU.edge_dir_last`) and three tests in `test_revc_motion.py`: `test_no_backoff_toward_a_row_with_no_floor_layer_1_the_decision`, `..._layer_1_whole_chain`, `test_backoff_stops_when_the_row_it_drives_toward_trips_layer_2`. Brain SPEC_ISSUES RC-12 | Firmware (full ctest of 186 each): N03, N04, L2F (forward layer 2, no test before) fail the new test; L2R fails `fix_p07_backoff_stops_when_the_other_row_triggers`; N03b, N04b fail both. Bundle `mutate.py` M39 to M42: 4 of 4 caught. Virtual (named files whole, 114 tests): N07 and N04py fail both layer 1 tests; P2R, P2F the layer 2 test; N07b (both layers; it survived the whole brain suite) fails all three; bundle `mutations.py` M48 to M52 caught |
+| M104 (minor) | Fixed at the cause, not by a decision text: the retention figures (audit 30 days, journal 90, undo 7, messages 7) are applied at start and once a day while running. One period, `policy.RETENTION_TIDY_PERIOD_S` (86,400 s); `AuditLog.tidy_if_due()` on the log's own clock; the app's lag watch asks `RishaApp.retention_tidy_if_due()` every loop period (one subtraction when not due); the owner-mode stdio server runs a retention loop (`mcp_stdio.RETENTION_CHECK_S`, 3,600 s). A line outlives its figure by at most a day. Brain SPEC_ISSUES RC-11. Founder decision 29 needs no change | new tests `test_revc_privacy.py::test_m104_audit_log_tidies_once_a_day_on_its_own_clock`, `::test_m104_the_app_applies_the_retention_figures_once_a_day_while_running` (an audit line and a journal day past their figures: kept 0.9 day after start, gone after 1.1 day, by the app's own loop), `test_app_mcp_stdio.py::test_stdio_server_tidies_its_audit_log_once_a_day_while_running`. Mutations D1 to D6 (the loop call, the stdio loop, `tidy_if_due` never due, the audit or the journal left out of the daily tidy, every 100 days): each fails one of them; bundle `mutations.py` M53 to M58: 6 of 6 caught |
+
+**Mutation runs.** `apply/firmware/logs/fix2_mutations.jsonl` and `apply/brain/logs/fix2_mutations.jsonl` (the
+round's tool `fix2_mut.py`, in a copy of the private tree; firmware: Release, full ctest of 186; Python: the named
+test files whole): 23 of 23 caught, the copy restored and compared with the private tree afterwards. Bundle tools:
+`apply/firmware/logs/fix2_mutation.log` (`mutate.py ... 38 39 40 41 42`: 5 of 5 caught, restored 186 of 186),
+`apply/brain/logs/fix2_bundle_mutations.log` (`ONLY=M48,...,M58`: "11 mutations, 11 caught").
+
+**Full suites in the private copy.** Firmware `ctest -j2`: `100% tests passed, 0 tests failed out of 186`
+(23.7 s; `apply/firmware/logs/fix2_ctest.log`; `make_figures.py` re-made the figures block). Brain: the first run
+`1 failed, 1337 passed in 519.55s`: `test_round4_fixes4.py::test_r1_the_hold_comes_before_the_model_turn_and_tells_the_model_what_was_interrupted`
+had no "hold" event, right after "the heartbeat helper stopped: the event loop had not checked in for 58333129
+ms", which is the machine's uptime (the helper read a check-in time of 0; the same signature as fix round 1's
+skill-clip miss). Alone 3 of 3 passed; the second full run: `1338 passed in 537.33s`; `doc_counts.py --check`
+exit 0.
+
+**`integration/run_all.sh` in the private copy** (free steps): `ALL PASSED` (exit 0): build, ctest 186, host smoke,
+quickstart, protocol scenarios 31 of 31, protocol 334, persona 99, brain 1338 and its count, integration 72 and 72,
+collision_free, cross-package checks 18 pass 0 warnings 0 failed, differential 82 of 82, brain lost max 988.5 /
+974.0 / 1284.1 ms (standing / arcs and spins / tall; every run under 1,400 ms). Command:
+`cd <private copy>/robot && nice -n 19 bash integration/run_all.sh`; log `apply/integration/logs/fix2_run_all.log`
+(the first attempt, stopped at the persona step, `fix2_run_all_try1_stopped.log`; see "Found on the way").
+
+**`LANDING-MIND.md` followed on a fresh copy of the base** (base `robot/` by `tar`, `design/rev-c/apply/` as
+it is now, every ```sh block above the paid checks run in order): every block gave what the guide says (merge
+229807 bytes 129 steps; spec 7c9fa276; protocol 334; firmware 36 files, ctest 186, 93 of 93 scenario runs; brain
+2/3/48 files, 1338 passed in 536.8 s; persona 99; integration 20 files; budgets PASS; backups removed). Its
+`run_all.sh`: every step passed except the differential, 81 of 82: `b_slope_while_driving` read 109 mm on the
+virtual controller and 115 mm on the C++ one (compared within 5 mm), the known timing case step 6 names. Run alone
+three times with step 6's command: 3 of 3 agree. No limit was widened; round 2 changed no slope code. The fresh
+tree equals the private copy byte for byte apart from the four step 0 backups. Logs
+`apply/integration/logs/fix2_fresh_landing.log`, `fix2_fresh_run_all.log`, `fix2_fresh_slope_alone.log`,
+`fix2_fresh_compare.log`; `LANDING-MIND.md` section "Proof" re-written.
+
+**Found on the way.** A docstring edit in `brain/risha_brain/app/memory.py` made the persona test
+`test_i13_r7b_manifest_verifies_and_catches_a_planted_change` fail in the first `run_all` attempt: `memory.py` is
+part of the r7b measurement record, which may not drift. The edit was undone (it changed no behaviour) and that
+attempt stopped; `memory.py` is as in fix round 1.
+
+**Re-made in `apply/`:** `firmware/` (`firmware.diff` sha256 `a91cba36abf38e1e210a172b64fe10367e6f3e843cd09f71f5a917966b16fc63`,
+314,535 bytes, 36 files; REGENERATE "Newest figures" and section 5, REPORT section "CHECK-MIND round 2",
+`mutate.py` 42 entries, logs `fix2_*`), `brain/` (`brain.diff` sha256
+`337b93ac22a168fd46646bdc5e8b8866aaad84277e392ffb17d8eef64b6fd370`, 349,100 bytes, 48 files: round 2 adds
+`tests/test_round4_fixes6.py`, a round 4 file unchanged in the official tree since the base; REGENERATE, REPORT
+section "CHECK-MIND round 2", `mutations.py` 58 entries, logs `fix2_*`), `LANDING-MIND.md` (steps 3, 4, 6 and the
+proof) and `integration/` (logs and a REPORT note only; `integration.diff` unchanged, `19277d19...`).
+`base.sha256` files unchanged (the official tree still matches them: firmware and brain `sha256sum -c` silent).
+Paid steps skipped (no model call); nothing run on hardware.
+
+**Left open:** the heartbeat helper's link drop (now seen twice, once in the integration run of fix round 1 and
+once in this round's first brain run; cause not found; safe side; brain REPORT round 2 "Not done", integration
+VERIFICATION C.0). M103 got no new differential scenario (the unit tests above catch each layer in each
+controller).
