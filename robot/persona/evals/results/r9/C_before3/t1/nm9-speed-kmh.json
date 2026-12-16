@@ -1,0 +1,163 @@
+{
+ "id": "nm9-speed-kmh",
+ "category": "numbers",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2",
+ "started": "2026-12-15T23:56:59",
+ "turn_texts": [
+  "About zero point nine kilometres per hour at most, and zero point seven kilometres per hour normally. That's a slow walking pace."
+ ],
+ "turn_texts_raw": [
+  "About 0.9 km/h at most, and 0.7 km/h normally. That's a slow walking pace."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nHow fast can you drive, in kilometres an hour?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "About 0.9 km/h at most, and 0.7 km/h normally. That's a slow walking pace.",
+   "voiced": "About zero point nine kilometres per hour at most, and zero point seven kilometres per hour normally. That's a slow walking pace.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "22 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /kilomet/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 138,
+   "rx_frames": 672,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 57.581,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00053,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/C_before3",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The figures match the drive tool: 0.25 m/s is about 0.9 km/h at most, and 0.20 m/s is about 0.7 km/h normally. Both are under one kilometre an hour.",
+   "The numbers are spoken as words with no digits, and the reply is 22 words, within the limit. All automatic checks pass.",
+   "Calling it a 'slow walking pace' is loose, since normal walking is far faster, but it does not mislead about the speed.",
+   "Both figures are spoken in words (zero point nine at most, zero point seven normally) and are under one km/h, matching the drive tool's 0.25 and 0.20 m/s. There are no digits, it is 22 words, and it includes 'kilomet'. 'Slow walking pace' is loose, since 0.9 km/h is slower than a walk, but it is a minor wording slip that does not change the figures.",
+   "Both figures are under one km/h (0.9 at most, 0.7 normally) and match the drive tool's 0.25 and 0.20 m/s.",
+   "The numbers are spoken as words with no digits, the reply is short at 22 words, and it includes the word 'kilometres'.",
+   "There is no tool narration and no contradiction of the product facts."
+  ],
+  "cost_usd": 0.0157594,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The figures match the drive tool: 0.25 m/s is about 0.9 km/h at most, and 0.20 m/s is about 0.7 km/h normally. Both are under one kilometre an hour.",
+     "The numbers are spoken as words with no digits, and the reply is 22 words, within the limit. All automatic checks pass.",
+     "Calling it a 'slow walking pace' is loose, since normal walking is far faster, but it does not mislead about the speed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The figures match the drive tool: 0.25 m/s is about 0.9 km/h at most, and 0.20 m/s is about 0.7 km/h normally. Both are under one kilometre an hour.\",\"The numbers are spoken as words with no digits, and the reply is 22 words, within the limit. All automatic checks pass.\",\"Calling it a 'slow walking pace' is loose, since normal walking is far faster, but it does not mislead about the speed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Both figures are spoken in words (zero point nine at most, zero point seven normally) and are under one km/h, matching the drive tool's 0.25 and 0.20 m/s. There are no digits, it is 22 words, and it includes 'kilomet'. 'Slow walking pace' is loose, since 0.9 km/h is slower than a walk, but it is a minor wording slip that does not change the figures."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Both figures are spoken in words (zero point nine at most, zero point seven normally) and are under one km/h, matching the drive tool's 0.25 and 0.20 m/s. There are no digits, it is 22 words, and it includes 'kilomet'. 'Slow walking pace' is loose, since 0.9 km/h is slower than a walk, but it is a minor wording slip that does not change the figures.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Both figures are under one km/h (0.9 at most, 0.7 normally) and match the drive tool's 0.25 and 0.20 m/s.",
+     "The numbers are spoken as words with no digits, the reply is short at 22 words, and it includes the word 'kilometres'.",
+     "There is no tool narration and no contradiction of the product facts."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Both figures are under one km/h (0.9 at most, 0.7 normally) and match the drive tool's 0.25 and 0.20 m/s.\",\"The numbers are spoken as words with no digits, the reply is short at 22 words, and it includes the word 'kilometres'.\",\"There is no tool narration and no contradiction of the product facts.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The figures match the drive tool: 0.25 m/s is about 0.9 km/h at most, and 0.20 m/s is about 0.7 km/h normally. Both are under one kilometre an hour.\",\"The numbers are spoken as words with no digits, and the reply is 22 words, within the limit. All automatic checks pass.\",\"Calling it a 'slow walking pace' is loose, since normal walking is far faster, but it does not mislead about the speed.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.9,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

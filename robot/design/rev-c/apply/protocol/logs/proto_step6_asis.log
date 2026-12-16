@@ -1,0 +1,36 @@
+# step 6 (as written) run 2026-12-16T00:23:38Z
+checking file protocol/gen_limits.py
+dry run exit 0
+patching file protocol/gen_limits.py
+mind_protocol apply exit 0
+patching file protocol/gen_limits.py
+finalfix_protocol apply exit 0
+wrote <working tree>/protocol/limits.json: 8 joints, 27 motion fields, 43 safety fields, 15 decisions, 0 spec inconsistencies
+gen_limits exit 0
+wrote <working tree>/protocol/messages.json: 29 messages (19 brain to spine, 10 spine to brain)
+gen_messages exit 0
+Traceback (most recent call last):
+  File "<working tree>/protocol/gen_vectors.py", line 1034, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "<working tree>/protocol/gen_vectors.py", line 1015, in main
+    text = render(build(limits))
+                  ~~~~~^^^^^^^^
+  File "<working tree>/protocol/gen_vectors.py", line 175, in build
+    frame("wheel_move_forward_300", "WHEEL_MOVE",
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          {"seq": 18, "distance_mm": 300, "turn_cdeg": 0, "speed_mm_s": 200, "yaw_rate_dps": 60, "flags": 0, "ttl_ms": 250})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<working tree>/protocol/gen_vectors.py", line 109, in frame
+    wire = rc.encode(message, fields)
+  File "<working tree>/protocol/ref_codec.py", line 270, in encode
+    payload = encode_payload(name, fields, strict)
+  File "<working tree>/protocol/ref_codec.py", line 186, in encode_payload
+    out += _pack_field(f, fields[f["name"]], strict)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<working tree>/protocol/ref_codec.py", line 171, in _pack_field
+    raise ValueError("field %s value %d outside catalogue range %r" % (name, v, f["range"]))
+ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+gen_vectors exit 1
+pytest exit 1
+20 failed, 238 passed in 1.15s

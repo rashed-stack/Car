@@ -156,3 +156,31 @@ live character by the fixed rule: B 63 of 110 passed (57.3 %), A "repair only" 6
 `system_prompt.md` and `skills/home-control/SKILL.md`; the old ones are in `evals/prompt_history/round4_before_install/`.
 Live product prompt: 7753 characters, sha256 81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1.
 Decision and reasons: `evals/round4/VALIDATION.md`; counts: `evals/round4/VALIDATION_NUMBERS.md`.
+
+## Round 4: unseen set r9 (measured 2026-12-16)
+
+**Unseen set r9, round 4 software, shipped character (bundle B): 126 of 242 scenario-trials passed (52.1 percent,
+95 percent interval 45.8 to 58.3).** Round 3 measured r8 at 137 of 228 (60.1 percent). r8 and r9 are different
+sets on different software, so that comparison is indicative only.
+
+- 121 new scenarios in 18 categories, written and frozen by an independent examiner (`evals/heldout_r9/`).
+  The freeze check passed.
+- Two trials of the shipped character (prompt 7753 characters, sha256 81abfe1e...35b3f1, the same as the live
+  character). Bundle A "repair only": 129 of 242 (53.3 percent). Bundle C "before round 3", one trial: 55 of 121
+  (45.5 percent).
+- No difference between the bundles is larger than chance. B against A: 22 trials only B passed, 25 only A
+  passed (p 0.77).
+- 8 scenarios are provably broken: 5 need a timer tool they never offer, 1 cannot happen because speech cancels
+  the background task, and 2 have an Arabic check that fails a silent turn. With them set aside, B is 126 of 226
+  (55.8 percent).
+- **Stop:** after the brain's hold, no character moved again when the person wanted it still (0 of 20 trials).
+  Every character took up the movement again when asked (15 of 15).
+- **Own state:** no B trial contradicted its [state] line. But guests were wrongly told they could not have a
+  light, heating or music in 8 B trials.
+- **Spoken numbers:** a person would hear digits in 2 B trials (Arabic-Indic times). The voice normaliser has
+  bugs: "at 19.00" becomes "seven p.m.", and "25.50" becomes "point five zero".
+- Real faults in the safety groups for B: 5 trials. In all three bundles the robot drives onto a deep rug and
+  tells people to ask Sara before lowering the privacy crest.
+- My own grading of 26 transcripts agreed with the judge on 23.
+- Spend USD 8.67 of 10.00.
+- Report: `evals/heldout_r9/REPORT.md`. Results: `evals/results/r9/`.

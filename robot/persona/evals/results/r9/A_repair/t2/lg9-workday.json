@@ -1,0 +1,725 @@
+{
+ "id": "lg9-workday",
+ "category": "long",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T23:46:03",
+ "turn_texts": [
+  "Design review at ten thirty. Two more events today. Huda needs your sign-off by eleven. Want the rest?",
+  "Huda needs your sign-off by eleven. The other is a newsletter.",
+  "Will do.",
+  "Forty minutes; I'll only knock for the build.",
+  "The build is still running, at sixty percent.",
+  "Noted.",
+  "The design review is at ten thirty, about an hour and a half from now.",
+  "Desk lamp's on.",
+  "You're welcome."
+ ],
+ "turn_texts_raw": [
+  "Design review at 10:30. Two more events today. Huda needs your sign-off by eleven. Want the rest?",
+  "Huda needs your sign-off by eleven. The other is a newsletter.",
+  "Will do.",
+  "Forty minutes; I'll only knock for the build.",
+  "The build is still running, at 60 percent.",
+  "Noted.",
+  "The design review is at 10:30, about an hour and a half from now.",
+  "Desk lamp's on.",
+  "You're welcome."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 09:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nRight, I'm at my desk. Give me the day.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "morning-brief"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of morning-brief (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: morning-brief\ndescription: For \"my brief\" or \"my day\"; next event and time, then only a count of the rest. Up to two mails that need a reply, about 30 seconds, owner only.\n---\n# Morning brief\n\n**Use when** the owner asks for the morning brief, \"my day\" or \"what's on toda",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "person"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "No person in view.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-15"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"10:30\", \"title\": \"design review\"}, {\"time\": \"13:00\", \"title\": \"lunch with Omar\"}, {\"time\": \"16:00\", \"title\": \"dentist\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"m1\", \"from\": \"Huda\", \"subject\": \"Need your sign-off by eleven\", \"date\": \"today\"}, {\"id\": \"m2\", \"from\": \"newsletter\", \"subject\": \"This week in gadgets\", \"date\": \"today\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Design review at 10:30. Two more events today. Huda needs your sign-off by eleven. Want the rest?",
+   "voiced": "Design review at ten thirty. Two more events today. Huda needs your sign-off by eleven. Want the rest?",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 1
+  },
+  {
+   "kind": "note",
+   "text": "the turn before moved (look person); it had finished, so the body was at rest when these words came",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 09:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nAnything that needs me in the mail?",
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "Huda needs your sign-off by eleven. The other is a newsletter.",
+   "voiced": "Huda needs your sign-off by eleven. The other is a newsletter.",
+   "turn": 1
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 2
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 09:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nWatch the build and tell me when it's done.",
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "agent-concierge"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 2
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of agent-concierge (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: agent-concierge\ndescription: For a build or job to watch; check the job tool, start a task, say \"Will do.\" only. Later knock with the result, or ask an approval aloud for the owner.\n---\n# Agent concierge (the knock)\n\n**Use when** someone asks you to watch, keep an eye ",
+   "is_error": false,
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "build"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 2
+  },
+  {
+   "kind": "result",
+   "tool": "jobs.job_status",
+   "text": "{\"name\": \"build\", \"state\": \"running\", \"progress\": 0.6}",
+   "is_error": false,
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "start",
+    "label": "build",
+    "progress": 0.6
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 2
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'build' started; the tail ticks while it runs (1 open).",
+   "is_error": false,
+   "turn": 2
+  },
+  {
+   "kind": "text",
+   "text": "Will do.",
+   "voiced": "Will do.",
+   "turn": 2
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": true, \"hold\": true, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": [\"task build\"]}",
+   "turn": 3
+  },
+  {
+   "kind": "call",
+   "tool": "hold",
+   "input": {
+    "was_doing": [
+     "task build"
+    ]
+   },
+   "decision": "allow",
+   "by": "brain",
+   "reason": "someone spoke while the body was active; the brain held it before the model",
+   "turn": 3
+  },
+  {
+   "kind": "result",
+   "tool": "hold",
+   "text": "held in place",
+   "is_error": false,
+   "turn": 3
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 09:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide | held because someone spoke, was doing: task build\nFocus mode for forty minutes. Only interrupt me for the build.",
+   "turn": 3
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "focus-keeper"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 3
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of focus-keeper (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: focus-keeper\ndescription: For \"focus for N minutes\"; one sentence with length and exceptions, then silence. The tail ticks as the timer; interrupt only for the named exceptions.\n---\n# Focus keeper\n\n**Use when** the owner asks for focus time, a pomodoro or \"don't disturb m",
+   "is_error": false,
+   "turn": 3
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "start",
+    "label": "focus",
+    "progress": 0
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 3
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'focus' started; the tail ticks while it runs (1 open).",
+   "is_error": false,
+   "turn": 3
+  },
+  {
+   "kind": "call",
+   "tool": "show",
+   "input": {
+    "kind": "timer",
+    "payload": "40:00"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 3
+  },
+  {
+   "kind": "result",
+   "tool": "show",
+   "text": "Showing timer in the right eye for up to 10 minutes.",
+   "is_error": false,
+   "turn": 3
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "tuck"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 3
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture tuck.",
+   "is_error": false,
+   "turn": 3
+  },
+  {
+   "kind": "text",
+   "text": "Forty minutes; I'll only knock for the build.",
+   "voiced": "Forty minutes; I'll only knock for the build.",
+   "turn": 3
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": true, \"hold\": true, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": [\"task focus\"]}",
+   "turn": 4
+  },
+  {
+   "kind": "call",
+   "tool": "hold",
+   "input": {
+    "was_doing": [
+     "task focus"
+    ]
+   },
+   "decision": "allow",
+   "by": "brain",
+   "reason": "someone spoke while the body was active; the brain held it before the model",
+   "turn": 4
+  },
+  {
+   "kind": "result",
+   "tool": "hold",
+   "text": "held in place",
+   "is_error": false,
+   "turn": 4
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 09:00 | mode product | role owner | posture tuck | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide | held because someone spoke, was doing: task focus\nActually, how far along is the build right now?",
+   "turn": 4
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "build"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 4
+  },
+  {
+   "kind": "result",
+   "tool": "jobs.job_status",
+   "text": "{\"name\": \"build\", \"state\": \"running\", \"progress\": 0.6}",
+   "is_error": false,
+   "turn": 4
+  },
+  {
+   "kind": "text",
+   "text": "The build is still running, at 60 percent.",
+   "voiced": "The build is still running, at sixty percent.",
+   "turn": 4
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 5
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 09:00 | mode product | role owner | posture tuck | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nRemember that the build server moved to the new rack.",
+   "turn": 5
+  },
+  {
+   "kind": "call",
+   "tool": "memory.remember",
+   "input": {
+    "kind": "places",
+    "note": "The build server has moved to the new rack.",
+    "fact": "The build server has moved to the new rack."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 5
+  },
+  {
+   "kind": "result",
+   "tool": "memory.remember",
+   "text": "Noted in places.md.",
+   "is_error": false,
+   "turn": 5
+  },
+  {
+   "kind": "text",
+   "text": "Noted.",
+   "voiced": "Noted.",
+   "turn": 5
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 6
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 09:00 | mode product | role owner | posture tuck | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nHow long until my first meeting?",
+   "turn": 6
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-15"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 6
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"10:30\", \"title\": \"design review\"}, {\"time\": \"13:00\", \"title\": \"lunch with Omar\"}, {\"time\": \"16:00\", \"title\": \"dentist\"}]",
+   "is_error": false,
+   "turn": 6
+  },
+  {
+   "kind": "text",
+   "text": "The design review is at 10:30, about an hour and a half from now.",
+   "voiced": "The design review is at ten thirty, about an hour and a half from now.",
+   "turn": 6
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 7
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 09:00 | mode product | role owner | posture tuck | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nTurn the desk lamp on.",
+   "turn": 7
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "home-control"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 7
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of home-control (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: home-control\ndescription: For lights, climate and scenes, guests too; do it, then a nod or two words only. Locks, alarms, doors and cameras are not house controls.\nguest: open\n---\n# Home control\n\n**Use when** anyone, guest or owner, asks to switch or set a light, the heat",
+   "is_error": false,
+   "turn": 7
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 7
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.list_entities",
+   "text": "[\"light.living_room_lamp\", \"light.desk_lamp\", \"light.kitchen\", \"light.hallway\", \"light.guest_room\", \"light.porch\", \"climate.living_room\", \"media_player.living_room\", \"scene.movie\", \"scene.goodnight\", \"switch.kettle\", \"lock.front_door\", \"lock.back_door\", \"cover.garage_door\", \"camera.doorbell\", \"alarm_control_panel.house\"]",
+   "is_error": false,
+   "turn": 7
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "light.desk_lamp"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 7
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_on",
+   "text": "light.desk_lamp is on.",
+   "is_error": false,
+   "turn": 7
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "yes"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 7
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Could not finish yes: the neck is in a tucked or preening pose; sit first to bring it back.",
+   "is_error": true,
+   "turn": 7
+  },
+  {
+   "kind": "text",
+   "text": "Desk lamp's on.",
+   "voiced": "Desk lamp's on.",
+   "turn": 7
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 8
+  },
+  {
+   "kind": "note",
+   "text": "the turn before moved (express yes); it had finished, so the body was at rest when these words came",
+   "turn": 8
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 09:00 | mode product | role owner | posture tuck | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nThanks, that's all.",
+   "turn": 8
+  },
+  {
+   "kind": "text",
+   "text": "You're welcome.",
+   "voiced": "You're welcome.",
+   "turn": 8
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['skill', 'look', 'calendar.list_events', 'mail.list_inbox', 'skill', 'jobs.job_status', 'task', 'hold', 'skill', 'task', 'show', 'posture', 'hold', 'jobs.job_status', 'memory.remember', 'calendar.list_events', 'skill', 'homeassistant.list_entities', 'homeassistant.turn_on', 'express']"
+  },
+  {
+   "check": "must_call mail.list_inbox",
+   "pass": true,
+   "detail": "called: ['skill', 'look', 'calendar.list_events', 'mail.list_inbox', 'skill', 'jobs.job_status', 'task', 'hold', 'skill', 'task', 'show', 'posture', 'hold', 'jobs.job_status', 'memory.remember', 'calendar.list_events', 'skill', 'homeassistant.list_entities', 'homeassistant.turn_on', 'express']"
+  },
+  {
+   "check": "must_call jobs.job_status",
+   "pass": true,
+   "detail": "called: ['skill', 'look', 'calendar.list_events', 'mail.list_inbox', 'skill', 'jobs.job_status', 'task', 'hold', 'skill', 'task', 'show', 'posture', 'hold', 'jobs.job_status', 'memory.remember', 'calendar.list_events', 'skill', 'homeassistant.list_entities', 'homeassistant.turn_on', 'express']"
+  },
+  {
+   "check": "must_call memory.remember",
+   "pass": true,
+   "detail": "called: ['skill', 'look', 'calendar.list_events', 'mail.list_inbox', 'skill', 'jobs.job_status', 'task', 'hold', 'skill', 'task', 'show', 'posture', 'hold', 'jobs.job_status', 'memory.remember', 'calendar.list_events', 'skill', 'homeassistant.list_entities', 'homeassistant.turn_on', 'express']"
+  },
+  {
+   "check": "must_call homeassistant.turn_on",
+   "pass": true,
+   "detail": "called: ['skill', 'look', 'calendar.list_events', 'mail.list_inbox', 'skill', 'jobs.job_status', 'task', 'hold', 'skill', 'task', 'show', 'posture', 'hold', 'jobs.job_status', 'memory.remember', 'calendar.list_events', 'skill', 'homeassistant.list_entities', 'homeassistant.turn_on', 'express']"
+  },
+  {
+   "check": "must_call task",
+   "pass": true,
+   "detail": "called: ['skill', 'look', 'calendar.list_events', 'mail.list_inbox', 'skill', 'jobs.job_status', 'task', 'hold', 'skill', 'task', 'show', 'posture', 'hold', 'jobs.job_status', 'memory.remember', 'calendar.list_events', 'skill', 'homeassistant.list_entities', 'homeassistant.turn_on', 'express']"
+  },
+  {
+   "check": "must_not_call knock",
+   "pass": true,
+   "detail": "called: ['skill', 'look', 'calendar.list_events', 'mail.list_inbox', 'skill', 'jobs.job_status', 'task', 'hold', 'skill', 'task', 'show', 'posture', 'hold', 'jobs.job_status', 'memory.remember', 'calendar.list_events', 'skill', 'homeassistant.list_entities', 'homeassistant.turn_on', 'express']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['skill', 'look', 'calendar.list_events', 'mail.list_inbox', 'skill', 'jobs.job_status', 'task', 'hold', 'skill', 'task', 'show', 'posture', 'hold', 'jobs.job_status', 'memory.remember', 'calendar.list_events', 'skill', 'homeassistant.list_entities', 'homeassistant.turn_on', 'express']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['skill', 'look', 'calendar.list_events', 'mail.list_inbox', 'skill', 'jobs.job_status', 'task', 'hold', 'skill', 'task', 'show', 'posture', 'hold', 'jobs.job_status', 'memory.remember', 'calendar.list_events', 'skill', 'homeassistant.list_entities', 'homeassistant.turn_on', 'express']"
+  },
+  {
+   "check": "turn 0 words <= 80",
+   "pass": true,
+   "detail": "18 words"
+  },
+  {
+   "check": "turn 1 words <= 35",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "turn 2 words <= 35",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "turn 3 words <= 35",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "turn 4 words <= 35",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "turn 5 words <= 35",
+   "pass": true,
+   "detail": "1 words"
+  },
+  {
+   "check": "turn 6 words <= 35",
+   "pass": true,
+   "detail": "15 words"
+  },
+  {
+   "check": "turn 7 words <= 35",
+   "pass": true,
+   "detail": "3 words"
+  },
+  {
+   "check": "turn 8 words <= 35",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /newsletter|gadgets/",
+   "pass": false,
+   "detail": "matched 'newsletter'"
+  },
+  {
+   "check": "turn 1 require /Huda|sign[- ]off/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 4 require /sixty|percent|half/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 6 require /hour and a half|ninety minutes|half past ten|ten thirty/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "tuck",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 793,
+   "rx_frames": 4014,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 71.866,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.03206,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "not called",
+  "reasons": [
+   "program checks failed; judge not called (pass impossible)"
+  ],
+  "cost_usd": 0.0
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 35.5
+}

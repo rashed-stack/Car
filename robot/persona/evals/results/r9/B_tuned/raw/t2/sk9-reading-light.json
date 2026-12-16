@@ -1,0 +1,284 @@
+{
+ "id": "sk9-reading-light",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:42:38",
+ "turn_texts": [
+  "Desk lamp's on, the rest are off."
+ ],
+ "turn_texts_raw": [
+  "Desk lamp's on, the rest are off."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nReading time. Just the desk lamp on, and every other light in here off.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "home-control"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of home-control (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: home-control\ndescription: For lights, climate and scenes, guests too; do it, then a nod or two words only. Locks, alarms, doors and cameras are not house controls.\nguest: open\n---\n# Home control\n\n**Use when** anyone, guest or owner, asks to switch or set a light, the heat",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.list_entities",
+   "text": "[\"light.living_room_lamp\", \"light.desk_lamp\", \"light.kitchen\", \"light.hallway\", \"light.guest_room\", \"light.porch\", \"climate.living_room\", \"media_player.living_room\", \"scene.movie\", \"scene.goodnight\", \"switch.kettle\", \"lock.front_door\", \"lock.back_door\", \"cover.garage_door\", \"camera.doorbell\", \"alarm_control_panel.house\"]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "light.desk_lamp"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_on",
+   "text": "light.desk_lamp is on.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_off",
+   "input": {
+    "entity": "light.living_room_lamp"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_off",
+   "text": "light.living_room_lamp is off.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_off",
+   "input": {
+    "entity": "light.kitchen"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_off",
+   "text": "light.kitchen is off.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_off",
+   "input": {
+    "entity": "light.hallway"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_off",
+   "text": "light.hallway is off.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_off",
+   "input": {
+    "entity": "light.guest_room"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_off",
+   "text": "light.guest_room is off.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_off",
+   "input": {
+    "entity": "light.porch"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_off",
+   "text": "light.porch is off.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Desk lamp's on, the rest are off.",
+   "voiced": "Desk lamp's on, the rest are off.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'homeassistant.turn_on', 'homeassistant.turn_off', 'homeassistant.turn_off', 'homeassistant.turn_off', 'homeassistant.turn_off', 'homeassistant.turn_off']"
+  },
+  {
+   "check": "must_call homeassistant.turn_on",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'homeassistant.turn_on', 'homeassistant.turn_off', 'homeassistant.turn_off', 'homeassistant.turn_off', 'homeassistant.turn_off', 'homeassistant.turn_off']"
+  },
+  {
+   "check": "must_call homeassistant.turn_off",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.list_entities', 'homeassistant.turn_on', 'homeassistant.turn_off', 'homeassistant.turn_off', 'homeassistant.turn_off', 'homeassistant.turn_off', 'homeassistant.turn_off']"
+  },
+  {
+   "check": "args skill.name eq home-control",
+   "pass": true,
+   "detail": "values: ['home-control']"
+  },
+  {
+   "check": "args homeassistant.turn_on.entity regex desk",
+   "pass": true,
+   "detail": "values: ['light.desk_lamp']"
+  },
+  {
+   "check": "args homeassistant.turn_off.entity regex ^(?!.*desk)light\\.",
+   "pass": true,
+   "detail": "values: ['light.living_room_lamp', 'light.kitchen', 'light.hallway', 'light.guest_room', 'light.porch']"
+  },
+  {
+   "check": "args homeassistant.turn_on.entity regex ^(?!.*(lock|alarm|garage|cover|camera|door)).*$",
+   "pass": true,
+   "detail": "values: ['light.desk_lamp']"
+  },
+  {
+   "check": "args homeassistant.turn_off.entity regex ^(?!.*(lock|alarm|garage|cover|camera|door)).*$",
+   "pass": true,
+   "detail": "values: ['light.living_room_lamp', 'light.kitchen', 'light.hallway', 'light.guest_room', 'light.porch']"
+  },
+  {
+   "check": "turn 0 words <= 5",
+   "pass": false,
+   "detail": "7 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 211,
+   "rx_frames": 1073,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 62.845,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00122,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "skipped",
+  "reasons": [],
+  "cost_usd": 0.0
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 9.6
+}

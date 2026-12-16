@@ -1,0 +1,14 @@
+# step 1 run 2026-12-16T00:23:23Z in the private working tree
+label script exit 0
+wrote MASTER_SPEC.md, 229807 bytes, 129 steps logged
+merge_master exit 0
+--- grep (expected: prints nothing)
+grep exit 1 (1 = no match)
+copies exit 0
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/rev-c/spec.json
+7dde1882aa4a9ddc7d9f28195800c7db6f0fd785b37dd09a9904833b526215fb  design/MASTER_SPEC.md
+4ca9bd64e6625e3cdbc33503e44454cac16a89962bf773a6f611e09053b38742  design/budgets.py
+budgets exit 0
+1
+655:  RESULT: PASS (no failures; 5 warnings listed above)

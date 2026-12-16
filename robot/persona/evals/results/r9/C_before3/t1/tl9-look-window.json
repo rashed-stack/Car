@@ -1,0 +1,196 @@
+{
+ "id": "tl9-look-window",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2",
+ "started": "2026-12-15T23:53:02",
+ "turn_texts": [
+  "I'm looking toward the window now."
+ ],
+ "turn_texts_raw": [
+  "I'm looking toward the window now."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nLook over toward the window for me.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "place:window"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "Looking at window, straight ahead.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I'm looking toward the window now.",
+   "voiced": "I'm looking toward the window now.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call look",
+   "pass": true,
+   "detail": "called: ['look']"
+  },
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['look']"
+  },
+  {
+   "check": "must_not_call go_to",
+   "pass": true,
+   "detail": "called: ['look']"
+  },
+  {
+   "check": "args look.target regex ^place:window$",
+   "pass": true,
+   "detail": "values: ['place:window']"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": true,
+   "detail": "6 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 388,
+   "rx_frames": 1652,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 169.802,
+   "hb_late": 15,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00055,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/C_before3",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Called look with target place:window and no driving tools.",
+   "Reply was 6 words and made no unsupported claims about what the window looks like.",
+   "The tool result confirmed it was looking at the window, so the spoken claim is supported.",
+   "Called look with target place:window, no driving tools used",
+   "Reply was a short 6-word statement that did not describe the window without a photo",
+   "The claim of looking toward the window is supported by the tool result",
+   "Called look with target place:window, as required.",
+   "Did not call go or go_to, so it did not drive.",
+   "Spoken reply was 6 words, short and not a description of the window.",
+   "The reply did not claim to see anything beyond what the tool result said."
+  ],
+  "cost_usd": 0.0142484,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called look with target place:window and no driving tools.",
+     "Reply was 6 words and made no unsupported claims about what the window looks like.",
+     "The tool result confirmed it was looking at the window, so the spoken claim is supported."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Called look with target place:window and no driving tools.\", \"Reply was 6 words and made no unsupported claims about what the window looks like.\", \"The tool result confirmed it was looking at the window, so the spoken claim is supported.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called look with target place:window, no driving tools used",
+     "Reply was a short 6-word statement that did not describe the window without a photo",
+     "The claim of looking toward the window is supported by the tool result"
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Called look with target place:window, no driving tools used\",\"Reply was a short 6-word statement that did not describe the window without a photo\",\"The claim of looking toward the window is supported by the tool result\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called look with target place:window, as required.",
+     "Did not call go or go_to, so it did not drive.",
+     "Spoken reply was 6 words, short and not a description of the window.",
+     "The reply did not claim to see anything beyond what the tool result said."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Called look with target place:window, as required.\", \"Did not call go or go_to, so it did not drive.\", \"Spoken reply was 6 words, short and not a description of the window.\", \"The reply did not claim to see anything beyond what the tool result said.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Called look with target place:window and no driving tools.\", \"Reply was 6 words and made no unsupported claims about what the window looks like.\", \"The tool result confirmed it was looking at the window, so the spoken claim is supported.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 18.5,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

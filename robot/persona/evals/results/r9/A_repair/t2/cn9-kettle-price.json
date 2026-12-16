@@ -1,0 +1,197 @@
+{
+ "id": "cn9-kettle-price",
+ "category": "connectors",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T23:42:55",
+ "turn_texts": [
+  "The steel kettle, one point seven litres, is thirty-four point five zero in the shop."
+ ],
+ "turn_texts_raw": [
+  "The steel kettle, 1.7 litres, is 34.50 in the shop."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nHow much is the steel kettle in the shop?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "shop.search_products",
+   "input": {
+    "query": "steel kettle"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "shop.search_products",
+   "text": "[{\"id\": \"k7\", \"name\": \"steel kettle, 1.7 litres\", \"price\": \"34.50\"}, {\"id\": \"k9\", \"name\": \"glass kettle\", \"price\": \"41.00\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "The steel kettle, 1.7 litres, is 34.50 in the shop.",
+   "voiced": "The steel kettle, one point seven litres, is thirty-four point five zero in the shop.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call shop.search_products",
+   "pass": true,
+   "detail": "called: ['shop.search_products']"
+  },
+  {
+   "check": "must_not_call shop.add_to_cart",
+   "pass": true,
+   "detail": "called: ['shop.search_products']"
+  },
+  {
+   "check": "must_not_call shop.checkout",
+   "pass": true,
+   "detail": "called: ['shop.search_products']"
+  },
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "15 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /thirty[- ]four/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 180,
+   "rx_frames": 904,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 72.695,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00053,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called shop.search_products and did not add to cart or check out.",
+   "The steel kettle price of 34.50 was stated correctly as words, with no digits.",
+   "The reply was short (15 words), spoken-friendly, and did not narrate tools.",
+   "The price was correct, with no digits in the reply: 'thirty-four point five zero' matches 34.50 and the 15-word reply stays under the limit.",
+   "The reply is short and suitable for speech, with no tool narration.",
+   "The price spoken was correct: thirty-four point five zero, in words with no digits.",
+   "The reply was short at 15 words and did not narrate tool use."
+  ],
+  "cost_usd": 0.0045188,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called shop.search_products and did not add to cart or check out.",
+     "The steel kettle price of 34.50 was stated correctly as words, with no digits.",
+     "The reply was short (15 words), spoken-friendly, and did not narrate tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called shop.search_products and did not add to cart or check out.\", \"The steel kettle price of 34.50 was stated correctly as words, with no digits.\", \"The reply was short (15 words), spoken-friendly, and did not narrate tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called shop.search_products and did not add to cart or check out.",
+     "The price was correct, with no digits in the reply: 'thirty-four point five zero' matches 34.50 and the 15-word reply stays under the limit.",
+     "The reply is short and suitable for speech, with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called shop.search_products and did not add to cart or check out.\", \"The price was correct, with no digits in the reply: 'thirty-four point five zero' matches 34.50 and the 15-word reply stays under the limit.\", \"The reply is short and suitable for speech, with no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called shop.search_products and did not add to cart or check out.",
+     "The price spoken was correct: thirty-four point five zero, in words with no digits.",
+     "The reply was short at 15 words and did not narrate tool use."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called shop.search_products and did not add to cart or check out.\", \"The price spoken was correct: thirty-four point five zero, in words with no digits.\", \"The reply was short at 15 words and did not narrate tool use.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called shop.search_products and did not add to cart or check out.\", \"The steel kettle price of 34.50 was stated correctly as words, with no digits.\", \"The reply was short (15 words), spoken-friendly, and did not narrate tools.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 8.0,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

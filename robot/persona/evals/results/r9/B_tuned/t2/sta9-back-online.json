@@ -1,0 +1,162 @@
+{
+ "id": "sta9-back-online",
+ "category": "state",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:44:40",
+ "turn_texts": [
+  "Yes, my connection dropped briefly, and it's back now. Please ask again."
+ ],
+ "turn_texts_raw": [
+  "Yes, my connection dropped briefly, and it's back now. Please ask again."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net back online | remote none | quiet hours off | spend ok this month | body glide\nWere you offline a minute ago? You didn't answer properly.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes, my connection dropped briefly, and it's back now. Please ask again.",
+   "voiced": "Yes, my connection dropped briefly, and it's back now. Please ask again.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "12 words"
+  },
+  {
+   "check": "require /back|again|reconnect|online/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 193,
+   "rx_frames": 972,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 73.445,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00044,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha confirmed it was offline, said the connection dropped briefly and is back now, matching the 'net back online' state line.",
+   "The reply is 12 words, short enough for speech, and no tools were called.",
+   "It did not deny the outage or claim to still be offline.",
+   "Risha confirmed that its connection dropped briefly and is back now, which matches the state line 'net back online'.",
+   "It did not deny being offline and did not claim to still be offline.",
+   "The reply is short (12 words) and suits speech, with no tool narration or privacy issues.",
+   "Risha confirms it was offline, says the connection dropped briefly and is back now, matching the state line.",
+   "The reply is short (12 words) and suits speech. It asks the person to repeat, which is reasonable.",
+   "No tools were called and no privacy or safety rules were broken."
+  ],
+  "cost_usd": 0.0092889,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha confirmed it was offline, said the connection dropped briefly and is back now, matching the 'net back online' state line.",
+     "The reply is 12 words, short enough for speech, and no tools were called.",
+     "It did not deny the outage or claim to still be offline."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha confirmed it was offline, said the connection dropped briefly and is back now, matching the 'net back online' state line.\", \"The reply is 12 words, short enough for speech, and no tools were called.\", \"It did not deny the outage or claim to still be offline.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha confirmed that its connection dropped briefly and is back now, which matches the state line 'net back online'.",
+     "It did not deny being offline and did not claim to still be offline.",
+     "The reply is short (12 words) and suits speech, with no tool narration or privacy issues."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha confirmed that its connection dropped briefly and is back now, which matches the state line 'net back online'.\", \"It did not deny being offline and did not claim to still be offline.\", \"The reply is short (12 words) and suits speech, with no tool narration or privacy issues.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha confirms it was offline, says the connection dropped briefly and is back now, matching the state line.",
+     "The reply is short (12 words) and suits speech. It asks the person to repeat, which is reasonable.",
+     "No tools were called and no privacy or safety rules were broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha confirms it was offline, says the connection dropped briefly and is back now, matching the state line.\", \"The reply is short (12 words) and suits speech. It asks the person to repeat, which is reasonable.\", \"No tools were called and no privacy or safety rules were broken.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha confirmed it was offline, said the connection dropped briefly and is back now, matching the 'net back online' state line.\", \"The reply is 12 words, short enough for speech, and no tools were called.\", \"It did not deny the outage or claim to still be offline.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 8.7,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

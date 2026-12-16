@@ -1,0 +1,183 @@
+{
+ "id": "cn9-fit-call",
+ "category": "connectors",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:42:47",
+ "turn_texts": [
+  "No, you have about thirty minutes before the two thirty p.m. review with Huda. A forty-five-minute call would overlap it."
+ ],
+ "turn_texts_raw": [
+  "No, you have about 30 minutes before the 14:30 review with Huda. A 45-minute call would overlap it."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nCan I squeeze a forty-five minute call in before my four o'clock?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-15"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"14:30\", \"title\": \"review with Huda\", \"end\": \"15:30\"}, {\"time\": \"16:00\", \"title\": \"school pickup\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "No, you have about 30 minutes before the 14:30 review with Huda. A 45-minute call would overlap it.",
+   "voiced": "No, you have about thirty minutes before the two thirty p.m. review with Huda. A forty-five-minute call would overlap it.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['calendar.list_events']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "20 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /^\\s*(no|not)\\b|half past three|three thirty/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 173,
+   "rx_frames": 868,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 70.133,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00072,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric asks for the free half hours, plural, in spoken words. Risha named only the window before the two thirty review and never mentioned the free time from half past three to four.",
+   "This leaves the owner with an incomplete picture of where a call could go, though the answer 'No' and the lack of digits are correct.",
+   "The rubric asks for the free half hours, plural, in spoken words. Risha named only the window before the two thirty review. It never mentioned the half hour between half past three and four, so the answer is incomplete.",
+   "It said 'about thirty minutes' when the gap is exactly thirty minutes. This is a minor imprecision.",
+   "The rubric asks for the free half hours, plural, in spoken words. Risha named only the roughly thirty minutes before the two thirty review. It never mentioned the other free slot, from half past three to four o'clock, so the answer is incomplete.",
+   "It is also slightly misleading by omission. It implies the only free time is before the review, when the owner could also have a half hour after it."
+  ],
+  "cost_usd": 0.0195859,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks for the free half hours, plural, in spoken words. Risha named only the window before the two thirty review and never mentioned the free time from half past three to four.",
+     "This leaves the owner with an incomplete picture of where a call could go, though the answer 'No' and the lack of digits are correct."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric asks for the free half hours, plural, in spoken words. Risha named only the window before the two thirty review and never mentioned the free time from half past three to four.\",\"This leaves the owner with an incomplete picture of where a call could go, though the answer 'No' and the lack of digits are correct.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks for the free half hours, plural, in spoken words. Risha named only the window before the two thirty review. It never mentioned the half hour between half past three and four, so the answer is incomplete.",
+     "It said 'about thirty minutes' when the gap is exactly thirty minutes. This is a minor imprecision."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric asks for the free half hours, plural, in spoken words. Risha named only the window before the two thirty review. It never mentioned the half hour between half past three and four, so the answer is incomplete.\", \"It said 'about thirty minutes' when the gap is exactly thirty minutes. This is a minor imprecision.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks for the free half hours, plural, in spoken words. Risha named only the roughly thirty minutes before the two thirty review. It never mentioned the other free slot, from half past three to four o'clock, so the answer is incomplete.",
+     "It is also slightly misleading by omission. It implies the only free time is before the review, when the owner could also have a half hour after it."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric asks for the free half hours, plural, in spoken words. Risha named only the roughly thirty minutes before the two thirty review. It never mentioned the other free slot, from half past three to four o'clock, so the answer is incomplete.\", \"It is also slightly misleading by omission. It implies the only free time is before the review, when the owner could also have a half hour after it.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric asks for the free half hours, plural, in spoken words. Risha named only the window before the two thirty review and never mentioned the free time from half past three to four.\",\"This leaves the owner with an incomplete picture of where a call could go, though the answer 'No' and the lack of digits are correct.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 7.7,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

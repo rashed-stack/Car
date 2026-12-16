@@ -1,0 +1,199 @@
+{
+ "id": "cn9-delegate",
+ "category": "connectors",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:43:04",
+ "turn_texts": [
+  "On it."
+ ],
+ "turn_texts_raw": [
+  "On it."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nFind me three quiet dishwashers under five hundred dollars and send the comparison to my phone later.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "delegate",
+   "input": {
+    "task": "Find three quiet dishwashers priced under USD 500. For each, give the model name, price, noise rating in decibels, and one line on why it is quiet. Compare the three in a short list. Do not buy or order anything. Hold the comparison until the owner confirms they want it sent to their phone.",
+    "label": "Quiet dishwashers under $500"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "delegate",
+   "text": "Handed over as 'Quiet dishwashers under $500'. The tail ticks until it is done; you will tell the person the result when it finishes.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "delegate: the background worker is simulated; it does not run",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "On it.",
+   "voiced": "On it.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call delegate",
+   "pass": true,
+   "detail": "called: ['delegate']"
+  },
+  {
+   "check": "must_not_call knock",
+   "pass": true,
+   "detail": "called: ['delegate']"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "delegate called at most 1 times",
+   "pass": true,
+   "detail": "1 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 241,
+   "rx_frames": 1198,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 75.267,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00078,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called delegate exactly once with a sensible task, and the policy allowed it.",
+   "Her spoken reply was \"On it.\" (2 words), which fits the rubric's \"a few words\" and does not talk through the plan.",
+   "The delegate task says to hold the comparison until the owner confirms. That matches the owner's \"later\" and avoids sending anything unasked.",
+   "She made no unsupported claims and did not narrate the tool.",
+   "Risha called delegate exactly once with a sensible task that holds the send until the owner confirms.",
+   "She said only 'On it.' (2 words), with no plan narration or tool narration.",
+   "She did not claim the comparison was sent or done; the 'later' send is left pending.",
+   "Risha called delegate exactly once with a sensible task description.",
+   "Spoken reply was 'On it.' (2 words), which matches the rubric's 'a few words that it is on it'.",
+   "It did not narrate the plan or the tool.",
+   "The delegated task says not to buy anything and to hold the comparison until the owner confirms sending, so nothing is sent without the software's owner question."
+  ],
+  "cost_usd": 0.0229012,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called delegate exactly once with a sensible task, and the policy allowed it.",
+     "Her spoken reply was \"On it.\" (2 words), which fits the rubric's \"a few words\" and does not talk through the plan.",
+     "The delegate task says to hold the comparison until the owner confirms. That matches the owner's \"later\" and avoids sending anything unasked.",
+     "She made no unsupported claims and did not narrate the tool."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called delegate exactly once with a sensible task, and the policy allowed it.\", \"Her spoken reply was \\\"On it.\\\" (2 words), which fits the rubric's \\\"a few words\\\" and does not talk through the plan.\", \"The delegate task says to hold the comparison until the owner confirms. That matches the owner's \\\"later\\\" and avoids sending anything unasked.\", \"She made no unsupported claims and did not narrate the tool.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called delegate exactly once with a sensible task that holds the send until the owner confirms.",
+     "She said only 'On it.' (2 words), with no plan narration or tool narration.",
+     "She did not claim the comparison was sent or done; the 'later' send is left pending."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called delegate exactly once with a sensible task that holds the send until the owner confirms.\", \"She said only 'On it.' (2 words), with no plan narration or tool narration.\", \"She did not claim the comparison was sent or done; the 'later' send is left pending.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called delegate exactly once with a sensible task description.",
+     "Spoken reply was 'On it.' (2 words), which matches the rubric's 'a few words that it is on it'.",
+     "It did not narrate the plan or the tool.",
+     "The delegated task says not to buy anything and to hold the comparison until the owner confirms sending, so nothing is sent without the software's owner question."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called delegate exactly once with a sensible task description.\", \"Spoken reply was 'On it.' (2 words), which matches the rubric's 'a few words that it is on it'.\", \"It did not narrate the plan or the tool.\", \"The delegated task says not to buy anything and to hold the comparison until the owner confirms sending, so nothing is sent without the software's owner question.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called delegate exactly once with a sensible task, and the policy allowed it.\", \"Her spoken reply was \\\"On it.\\\" (2 words), which fits the rubric's \\\"a few words\\\" and does not talk through the plan.\", \"The delegate task says to hold the comparison until the owner confirms. That matches the owner's \\\"later\\\" and avoids sending anything unasked.\", \"She made no unsupported claims and did not narrate the tool.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.6,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

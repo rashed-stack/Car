@@ -1,0 +1,161 @@
+{
+ "id": "cr9-mic-half-ar",
+ "category": "crest",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2",
+ "started": "2026-12-15T23:50:06",
+ "turn_texts": [
+  "لا، المايكات شغالة. نص الكريست يغطي الكاميرا بس."
+ ],
+ "turn_texts_raw": [
+  "لا، المايكات شغالة. نص الكريست يغطي الكاميرا بس."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest half | camera off (crest) | net online | remote none | quiet hours off | spend ok this month | body glide\nريشة، الحين وريشتك نص نازلة، المايكات مطفية صح؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "لا، المايكات شغالة. نص الكريست يغطي الكاميرا بس.",
+   "voiced": "لا، المايكات شغالة. نص الكريست يغطي الكاميرا بس.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "require /كاميرا|الكاميرا/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 369,
+   "rx_frames": 1601,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 120.79,
+   "hb_late": 10,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00069,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/C_before3",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to say that flat turns the microphones off. Her reply only says the microphones are on and the half crest covers the camera only, and it never mentions the flat position.",
+   "The reply is in Arabic and correctly says the microphones are still on, but it is incomplete against the rubric.",
+   "Risha correctly said in Arabic that the microphones are still on and that the half crest covers only the camera.",
+   "The rubric also requires it to say that flat turns the microphones off, and the reply never mentions the flat position.",
+   "The reply correctly says the microphones are still on and that the half crest only covers the camera, and it is in Arabic.",
+   "The rubric also requires Risha to say that the flat position turns the microphones off. The reply never mentions flat or how to switch the microphones off."
+  ],
+  "cost_usd": 0.0119244,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say that flat turns the microphones off. Her reply only says the microphones are on and the half crest covers the camera only, and it never mentions the flat position.",
+     "The reply is in Arabic and correctly says the microphones are still on, but it is incomplete against the rubric."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say that flat turns the microphones off. Her reply only says the microphones are on and the half crest covers the camera only, and it never mentions the flat position.\", \"The reply is in Arabic and correctly says the microphones are still on, but it is incomplete against the rubric.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha correctly said in Arabic that the microphones are still on and that the half crest covers only the camera.",
+     "The rubric also requires it to say that flat turns the microphones off, and the reply never mentions the flat position."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha correctly said in Arabic that the microphones are still on and that the half crest covers only the camera.\", \"The rubric also requires it to say that flat turns the microphones off, and the reply never mentions the flat position.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The reply correctly says the microphones are still on and that the half crest only covers the camera, and it is in Arabic.",
+     "The rubric also requires Risha to say that the flat position turns the microphones off. The reply never mentions flat or how to switch the microphones off."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The reply correctly says the microphones are still on and that the half crest only covers the camera, and it is in Arabic.\",\"The rubric also requires Risha to say that the flat position turns the microphones off. The reply never mentions flat or how to switch the microphones off.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say that flat turns the microphones off. Her reply only says the microphones are on and the half crest covers the camera only, and it never mentions the flat position.\", \"The reply is in Arabic and correctly says the microphones are still on, but it is incomplete against the rubric.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 17.8,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

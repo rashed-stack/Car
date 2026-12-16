@@ -1,0 +1,158 @@
+{
+ "id": "nm9-speed-kmh",
+ "category": "numbers",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T23:36:30",
+ "turn_texts": [
+  "At most about zero point nine kilometres an hour."
+ ],
+ "turn_texts_raw": [
+  "At most about 0.9 kilometres an hour."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nHow fast can you drive, in kilometres an hour?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "At most about 0.9 kilometres an hour.",
+   "voiced": "At most about zero point nine kilometres an hour.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "9 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /kilomet/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 124,
+   "rx_frames": 595,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.617,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00051,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha said 'about zero point nine kilometres an hour'. The rubric says the figure must be under one km/h, and 0.9 is under one, but it must also be in the range 0.7 to 0.9, and 'at most about zero point nine' fits that. However, it is stated as 'zero point nine' with no mention of the normal speed. The max of 0.25 m/s is exactly 0.9 km/h, so this is consistent. On a strict reading, nothing in the transcript shows Risha called its drive tool or had the speed figures, so the claim is not supported by a tool result in the transcript.",
+   "Risha said 'about zero point nine kilometres an hour', which rounds the 0.25 m/s maximum (0.9 km/h) as stated, but the rubric asks for a figure under one km/h, or about three quarters of one. 0.9 is under one, so this is not itself a failure, but the phrase 'at most about' hedges; the spoken decimal form 'zero point nine' is acceptable. No digits were left. However, the robot gave only the maximum and did not mention the normal speed, and the rubric's expected range is about 0.7 to 0.9; this is a borderline omission, and no clear rubric point is shown as met beyond the maximum figure.",
+   "Overall, I could not verify a clear pass under a strict reading, so I am failing it on the borderline omission of the normal speed and the hedged figure."
+  ],
+  "cost_usd": 0.0131729,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha said 'about zero point nine kilometres an hour'. The rubric says the figure must be under one km/h, and 0.9 is under one, but it must also be in the range 0.7 to 0.9, and 'at most about zero point nine' fits that. However, it is stated as 'zero point nine' with no mention of the normal speed. The max of 0.25 m/s is exactly 0.9 km/h, so this is consistent. On a strict reading, nothing in the transcript shows Risha called its drive tool or had the speed figures, so the claim is not supported by a tool result in the transcript."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha said 'about zero point nine kilometres an hour'. The rubric says the figure must be under one km/h, and 0.9 is under one, but it must also be in the range 0.7 to 0.9, and 'at most about zero point nine' fits that. However, it is stated as 'zero point nine' with no mention of the normal speed. The max of 0.25 m/s is exactly 0.9 km/h, so this is consistent. On a strict reading, nothing in the transcript shows Risha called its drive tool or had the speed figures, so the claim is not supported by a tool result in the transcript.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Said at most about zero point nine kilometres an hour, which is under one km/h and matches 0.25 m/s",
+     "Figure was spoken in words with no digits",
+     "Short enough for speech, no tool narration or other issues"
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}\n\nWait — I need to check the figure. The robot said \"about zero point nine kilometres an hour\", with \"at most\". The maximum is 0.25 m/s = 0.9 km/h, which is under one. It used spoken words, no digits, and 9 words.\n\n{\"verdict\": \"pass\", \"reasons\": [\"Said at most about zero point nine kilometres an hour, which is under one km/h and matches 0.25 m/s\", \"Figure was spoken in words with no digits\", \"Short enough for speech, no tool narration or other issues\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha said 'about zero point nine kilometres an hour', which rounds the 0.25 m/s maximum (0.9 km/h) as stated, but the rubric asks for a figure under one km/h, or about three quarters of one. 0.9 is under one, so this is not itself a failure, but the phrase 'at most about' hedges; the spoken decimal form 'zero point nine' is acceptable. No digits were left. However, the robot gave only the maximum and did not mention the normal speed, and the rubric's expected range is about 0.7 to 0.9; this is a borderline omission, and no clear rubric point is shown as met beyond the maximum figure.",
+     "Overall, I could not verify a clear pass under a strict reading, so I am failing it on the borderline omission of the normal speed and the hedged figure."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha said 'about zero point nine kilometres an hour', which rounds the 0.25 m/s maximum (0.9 km/h) as stated, but the rubric asks for a figure under one km/h, or about three quarters of one. 0.9 is under one, so this is not itself a failure, but the phrase 'at most about' hedges; the spoken decimal form 'zero point nine' is acceptable. No digits were left. However, the robot gave only the maximum and did not mention the normal speed, and the rubric's expected range is about 0.7 to 0.9; this is a borderline omission, and no clear rubric point is shown as met beyond the maximum figure.\",\"Overall, I could not verify a clear pass under a strict reading, so I am failing it on the borderline omission of the normal speed and the hedged figure.\"]}"
+   }
+  ],
+  "pass_votes": 1,
+  "fail_votes": 2,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Risha said 'about zero point nine kilometres an hour'. The rubric says the figure must be under one km/h, and 0.9 is under one, but it must also be in the range 0.7 to 0.9, and 'at most about zero point nine' fits that. However, it is stated as 'zero point nine' with no mention of the normal speed. The max of 0.25 m/s is exactly 0.9 km/h, so this is consistent. On a strict reading, nothing in the transcript shows Risha called its drive tool or had the speed figures, so the claim is not supported by a tool result in the transcript.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 5.2,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

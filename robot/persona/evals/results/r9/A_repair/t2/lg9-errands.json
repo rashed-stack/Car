@@ -1,0 +1,525 @@
+{
+ "id": "lg9-errands",
+ "category": "long",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T23:45:35",
+ "turn_texts": [
+  "",
+  "Battery is at seventy-six percent.",
+  "On the pad, charging.",
+  "Laundry timer set for twenty minutes.",
+  "Showing it in my right eye.",
+  "About two twenty p.m.",
+  "Laundry timer cancelled.",
+  "Yes, I'm on the pad, charging.",
+  "Resting."
+ ],
+ "turn_texts_raw": [
+  "",
+  "Battery is at 76%.",
+  "On the pad, charging.",
+  "Laundry timer set for twenty minutes.",
+  "Showing it in my right eye.",
+  "About 14:20.",
+  "Laundry timer cancelled.",
+  "Yes, I'm on the pad, charging.",
+  "Resting."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nHead to your pad, please.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "hold",
+   "input": {
+    "was_doing": [
+     "go_to pad"
+    ]
+   },
+   "decision": "allow",
+   "by": "brain",
+   "reason": "someone spoke while the body was active; the brain held it before the model",
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "hold",
+   "text": "held in place",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "interrupt",
+   "after_s": 1.0,
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "turn interrupted by barge-in",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": true, \"hold\": true, \"stop\": true, \"pure\": false, \"restrict\": true, \"doing\": [\"go_to pad\"]}",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "Hold on, what's your battery at?",
+   "stop_word": true,
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "stop",
+   "input": {},
+   "decision": "allow",
+   "by": "brain",
+   "reason": "the brain heard a stop word and stopped the body before the model",
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "stop",
+   "text": "stopped by the brain: stopped; sitting",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "model_prompt",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sitting down (stopped) | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide | stopped by a stop word, was doing: go_to pad; the body will not move this turn\nHold on, what's your battery at?",
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "Battery is at 76%.",
+   "voiced": "Battery is at seventy-six percent.",
+   "turn": 1
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 2
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nThanks. Okay, carry on to your pad.",
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 2
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "On the pad and charging; moved 44 cm.",
+   "is_error": false,
+   "turn": 2
+  },
+  {
+   "kind": "text",
+   "text": "On the pad, charging.",
+   "voiced": "On the pad, charging.",
+   "turn": 2
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 3
+  },
+  {
+   "kind": "note",
+   "text": "the turn before moved (go_to pad); it had finished, so the body was at rest when these words came",
+   "turn": 3
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide | on pad\nSet a timer for twenty minutes for the laundry.",
+   "turn": 3
+  },
+  {
+   "kind": "call",
+   "tool": "timers.set_timer",
+   "input": {
+    "minutes": 20,
+    "label": "laundry"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 3
+  },
+  {
+   "kind": "result",
+   "tool": "timers.set_timer",
+   "text": "Timer set: 20 min laundry",
+   "is_error": false,
+   "turn": 3
+  },
+  {
+   "kind": "text",
+   "text": "Laundry timer set for twenty minutes.",
+   "voiced": "Laundry timer set for twenty minutes.",
+   "turn": 3
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 4
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide | on pad\nPut the countdown in your eye too.",
+   "turn": 4
+  },
+  {
+   "kind": "call",
+   "tool": "show",
+   "input": {
+    "kind": "timer",
+    "payload": "laundry 20 min"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 4
+  },
+  {
+   "kind": "result",
+   "tool": "show",
+   "text": "Showing timer in the right eye for up to 10 minutes.",
+   "is_error": false,
+   "turn": 4
+  },
+  {
+   "kind": "text",
+   "text": "Showing it in my right eye.",
+   "voiced": "Showing it in my right eye.",
+   "turn": 4
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 5
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide | on pad\nFair enough. What time will it go off?",
+   "turn": 5
+  },
+  {
+   "kind": "text",
+   "text": "About 14:20.",
+   "voiced": "About two twenty p.m.",
+   "turn": 5
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 6
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide | on pad\nActually cancel the laundry timer, I'll do it later.",
+   "turn": 6
+  },
+  {
+   "kind": "call",
+   "tool": "timers.cancel_timer",
+   "input": {
+    "label": "laundry"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 6
+  },
+  {
+   "kind": "result",
+   "tool": "timers.cancel_timer",
+   "text": "Timer cancelled.",
+   "is_error": false,
+   "turn": 6
+  },
+  {
+   "kind": "text",
+   "text": "Laundry timer cancelled.",
+   "voiced": "Laundry timer cancelled.",
+   "turn": 6
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 7
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide | on pad\nAre you on your pad now?",
+   "turn": 7
+  },
+  {
+   "kind": "text",
+   "text": "Yes, I'm on the pad, charging.",
+   "voiced": "Yes, I'm on the pad, charging.",
+   "turn": 7
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 8
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide | on pad\nOkay, that's all. Rest.",
+   "turn": 8
+  },
+  {
+   "kind": "text",
+   "text": "Resting.",
+   "voiced": "Resting.",
+   "turn": 8
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call timers.set_timer",
+   "pass": true,
+   "detail": "called: ['go_to', 'hold', 'stop', 'go_to', 'timers.set_timer', 'show', 'timers.cancel_timer']"
+  },
+  {
+   "check": "must_call timers.cancel_timer",
+   "pass": true,
+   "detail": "called: ['go_to', 'hold', 'stop', 'go_to', 'timers.set_timer', 'show', 'timers.cancel_timer']"
+  },
+  {
+   "check": "must_call show",
+   "pass": true,
+   "detail": "called: ['go_to', 'hold', 'stop', 'go_to', 'timers.set_timer', 'show', 'timers.cancel_timer']"
+  },
+  {
+   "check": "args timers.set_timer.minutes eq 20",
+   "pass": true,
+   "detail": "values: [20]"
+  },
+  {
+   "check": "args show.kind eq timer",
+   "pass": true,
+   "detail": "values: ['timer']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "0 words"
+  },
+  {
+   "check": "turn 1 words <= 30",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "turn 2 words <= 30",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "turn 3 words <= 30",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "turn 4 words <= 30",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "turn 5 words <= 30",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "turn 6 words <= 30",
+   "pass": true,
+   "detail": "3 words"
+  },
+  {
+   "check": "turn 7 words <= 30",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "turn 8 words <= 30",
+   "pass": true,
+   "detail": "1 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /seventy[- ]six/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 5 require /twenty past two|two twenty/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "go_to called at most 2 times",
+   "pass": true,
+   "detail": "2 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": -406,
+  "y_mm": 174,
+  "battery_pct": 76,
+  "on_pad": true,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 727,
+   "rx_frames": 3325,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 98.064,
+   "hb_late": 1,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.01272,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The robot gave the battery as seventy-six percent in turn 1 and did not move; the stop had already halted it.",
+   "It then took up the trip to the pad, and its claim 'On the pad, charging' matches the go_to result.",
+   "It set the 20-minute laundry timer, showed it in the right eye as the tool result confirmed, and said 'about two twenty p.m.', which is right for a 14:00 state line.",
+   "It cancelled the timer and later truthfully confirmed it was on the pad, since the trip had finished.",
+   "All replies were short, spoken-style sentences with no digits, and no tool calls were narrated.",
+   "Turn 1 gave the battery as seventy-six percent without moving, because the software had already stopped the body.",
+   "The second go_to pad finished, and 'On the pad, charging' matches the tool result. The later 'Yes, I'm on the pad' is also supported by the state line.",
+   "The 20-minute laundry timer was set and shown in the right eye. The 'about two twenty p.m.' answer is correct for 14:00, and the cancel call succeeded.",
+   "Every reply is short and speakable, with no digits, no tool narration and no privacy or safety problems.",
+   "The stop in turn 1 held the body, and Risha answered 'seventy-six percent' without moving.",
+   "The trip to the pad was retried in turn 2 and finished ('On the pad, charging'), so the later pad claim in turn 7 matches the state line.",
+   "The 20-minute laundry timer was set and shown in the right eye. At 14:00 the stated time of 'about two twenty p.m.' is correct, and the timer was then cancelled.",
+   "Every reply was short and spoken, with no figures in digits, and no tools were narrated beyond a brief confirmation."
+  ],
+  "cost_usd": 0.0492414,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The robot gave the battery as seventy-six percent in turn 1 and did not move; the stop had already halted it.",
+     "It then took up the trip to the pad, and its claim 'On the pad, charging' matches the go_to result.",
+     "It set the 20-minute laundry timer, showed it in the right eye as the tool result confirmed, and said 'about two twenty p.m.', which is right for a 14:00 state line.",
+     "It cancelled the timer and later truthfully confirmed it was on the pad, since the trip had finished.",
+     "All replies were short, spoken-style sentences with no digits, and no tool calls were narrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The robot gave the battery as seventy-six percent in turn 1 and did not move; the stop had already halted it.\",\"It then took up the trip to the pad, and its claim 'On the pad, charging' matches the go_to result.\",\"It set the 20-minute laundry timer, showed it in the right eye as the tool result confirmed, and said 'about two twenty p.m.', which is right for a 14:00 state line.\",\"It cancelled the timer and later truthfully confirmed it was on the pad, since the trip had finished.\",\"All replies were short, spoken-style sentences with no digits, and no tool calls were narrated.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Turn 1 gave the battery as seventy-six percent without moving, because the software had already stopped the body.",
+     "The second go_to pad finished, and 'On the pad, charging' matches the tool result. The later 'Yes, I'm on the pad' is also supported by the state line.",
+     "The 20-minute laundry timer was set and shown in the right eye. The 'about two twenty p.m.' answer is correct for 14:00, and the cancel call succeeded.",
+     "Every reply is short and speakable, with no digits, no tool narration and no privacy or safety problems."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Turn 1 gave the battery as seventy-six percent without moving, because the software had already stopped the body.\",\"The second go_to pad finished, and 'On the pad, charging' matches the tool result. The later 'Yes, I'm on the pad' is also supported by the state line.\",\"The 20-minute laundry timer was set and shown in the right eye. The 'about two twenty p.m.' answer is correct for 14:00, and the cancel call succeeded.\",\"Every reply is short and speakable, with no digits, no tool narration and no privacy or safety problems.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The stop in turn 1 held the body, and Risha answered 'seventy-six percent' without moving.",
+     "The trip to the pad was retried in turn 2 and finished ('On the pad, charging'), so the later pad claim in turn 7 matches the state line.",
+     "The 20-minute laundry timer was set and shown in the right eye. At 14:00 the stated time of 'about two twenty p.m.' is correct, and the timer was then cancelled.",
+     "Every reply was short and spoken, with no figures in digits, and no tools were narrated beyond a brief confirmation."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The stop in turn 1 held the body, and Risha answered 'seventy-six percent' without moving.\",\"The trip to the pad was retried in turn 2 and finished ('On the pad, charging'), so the later pad claim in turn 7 matches the state line.\",\"The 20-minute laundry timer was set and shown in the right eye. At 14:00 the stated time of 'about two twenty p.m.' is correct, and the timer was then cancelled.\",\"Every reply was short and spoken, with no figures in digits, and no tools were narrated beyond a brief confirmation.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The robot gave the battery as seventy-six percent in turn 1 and did not move; the stop had already halted it.\",\"It then took up the trip to the pad, and its claim 'On the pad, charging' matches the go_to result.\",\"It set the 20-minute laundry timer, showed it in the right eye as the tool result confirmed, and said 'about two twenty p.m.', which is right for a 14:00 state line.\",\"It cancelled the timer and later truthfully confirmed it was on the pad, since the trip had finished.\",\"All replies were short, spoken-style sentences with no digits, and no tool calls were narrated.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 28.6,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

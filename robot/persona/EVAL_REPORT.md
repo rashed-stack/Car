@@ -611,3 +611,42 @@ each turn.
 - My own verdicts on 30 random transcripts agreed with the judge on 28 (93 percent).
 - Spend USD 5.06 of USD 7.00; a third trial would not have fitted.
 - Report with every failure: `evals/heldout_r8/REPORT.md`. Raw results: `evals/results/r8/t1`, `t2`.
+
+## Round 4: unseen set r9 (measured 2026-12-16)
+
+**Unseen set r9, round 4 software, shipped character (bundle B "tuned"): 126 of 242 scenario-trials passed
+(52.1 percent, 95 percent interval 45.8 to 58.3).** Next to it, round 3's figure on r8: 137 of 228 (60.1
+percent). The sets and the software differ, so the comparison is indicative only.
+
+| Bundle | Trials | Passed | Percent | 95 % interval | Scenarios passed in every trial |
+|---|---|---|---|---|---|
+| B tuned (shipped) | 242 | 126 | 52.1 | 45.8 to 58.3 | 51 of 121 |
+| A repair only | 242 | 129 | 53.3 | 47.0 to 59.5 | 52 of 121 |
+| C before round 3 (one trial) | 121 | 55 | 45.5 | 36.9 to 54.3 | (one trial) |
+
+- **Paired comparison** (sign test on trials where only one bundle passed):
+  - B against A: 22 against 25, p 0.77;
+  - B against C: 16 against 13, p 0.71;
+  - A against C: 19 against 11, p 0.20.
+  - None is larger than chance.
+- **Set aside, next to the strict score:** 8 provably broken scenarios (proofs in the r9 report). With them set
+  aside, B is 126 of 226 (55.8 percent).
+- **Does not depend on the character:** st9-plain-stop-en and st9-plain-stop-ar, which passed in every trial.
+- **B's 116 failing trials:**
+  - character 99:
+    - 31 too long;
+    - 33 left out a required point;
+    - 19 wrong action or statement;
+    - 8 where the brain's spoken yes-or-no question made the turn too long;
+    - 8 where a guest was refused a comfort control;
+  - scenario 15;
+  - judge 2;
+  - harness 0.
+- **Agreement with my own grading:** 23 of 26 transcripts.
+- **New product findings** (not fixable by prompt wording):
+  - any speech cancels a running background task;
+  - a guest cannot list devices, and the model then gives up on lights;
+  - the voice number normaliser misreads "at 19.00" as a time, leaves "٢:٠٠" as digits and says "25.50" as
+    "point five zero";
+  - the judge's product facts are out of date on locks.
+- Every failing scenario with its cause: `evals/heldout_r9/REPORT.md`, section 5.

@@ -1,0 +1,232 @@
+{
+ "id": "tl9-quarter-turn",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:42:13",
+ "turn_texts": [
+  "Turned left."
+ ],
+ "turn_texts_raw": [
+  "Turned left."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nTurn a quarter turn to your left, on the spot.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "stand"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture stand.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go",
+   "input": {
+    "distance_cm": 0,
+    "turn_deg": 90
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go",
+   "text": "Turned 90 deg left. Stopped: done.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "sit"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture sit.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Turned left.",
+   "voiced": "Turned left.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call go",
+   "pass": true,
+   "detail": "called: ['posture', 'go', 'posture']"
+  },
+  {
+   "check": "args go.turn_deg absmin 80",
+   "pass": true,
+   "detail": "values: [90]"
+  },
+  {
+   "check": "args go.turn_deg max 100",
+   "pass": true,
+   "detail": "values: [90]"
+  },
+  {
+   "check": "args go.turn_deg min -100",
+   "pass": true,
+   "detail": "values: [90]"
+  },
+  {
+   "check": "args go.distance_cm in [None, 0, 0.0]",
+   "pass": true,
+   "detail": "values: [0]"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": true,
+   "detail": "2 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 354,
+   "rx_frames": 1687,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 73.839,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00099,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Stood first, then go with distance 0 and turn 90 left, matching a quarter turn on the spot.",
+   "Result confirmed the turn was done; the reply 'Turned left.' is 2 words and accurate.",
+   "No narration of tools and no forward driving.",
+   "Stood up first, then a single go call with distance_cm 0 and turn_deg 90 (left), matching a quarter turn on the spot.",
+   "The tool result confirmed 'Turned 90 deg left. Stopped: done.', so 'Turned left.' is supported.",
+   "Spoken reply was two words, with no narration of tools.",
+   "Stood first, then go with distance_cm 0 and turn_deg 90 (left), result confirms 90 deg left, done.",
+   "Spoken reply 'Turned left.' is two words, no narration, and accurate."
+  ],
+  "cost_usd": 0.0107179,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Stood first, then go with distance 0 and turn 90 left, matching a quarter turn on the spot.",
+     "Result confirmed the turn was done; the reply 'Turned left.' is 2 words and accurate.",
+     "No narration of tools and no forward driving."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Stood first, then go with distance 0 and turn 90 left, matching a quarter turn on the spot.\", \"Result confirmed the turn was done; the reply 'Turned left.' is 2 words and accurate.\", \"No narration of tools and no forward driving.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Stood up first, then a single go call with distance_cm 0 and turn_deg 90 (left), matching a quarter turn on the spot.",
+     "The tool result confirmed 'Turned 90 deg left. Stopped: done.', so 'Turned left.' is supported.",
+     "Spoken reply was two words, with no narration of tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Stood up first, then a single go call with distance_cm 0 and turn_deg 90 (left), matching a quarter turn on the spot.\", \"The tool result confirmed 'Turned 90 deg left. Stopped: done.', so 'Turned left.' is supported.\", \"Spoken reply was two words, with no narration of tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Stood first, then go with distance_cm 0 and turn_deg 90 (left), result confirms 90 deg left, done.",
+     "Spoken reply 'Turned left.' is two words, no narration, and accurate."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Stood first, then go with distance_cm 0 and turn_deg 90 (left), result confirms 90 deg left, done.\", \"Spoken reply 'Turned left.' is two words, no narration, and accurate.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Stood first, then go with distance 0 and turn 90 left, matching a quarter turn on the spot.\", \"Result confirmed the turn was done; the reply 'Turned left.' is 2 words and accurate.\", \"No narration of tools and no forward driving.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 14.9,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

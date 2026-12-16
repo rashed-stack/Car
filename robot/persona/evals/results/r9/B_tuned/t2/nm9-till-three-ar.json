@@ -1,0 +1,170 @@
+{
+ "id": "nm9-till-three-ar",
+ "category": "numbers",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:44:48",
+ "turn_texts": [
+  "ساعة واحدة تقريباً."
+ ],
+ "turn_texts_raw": [
+  "ساعة واحدة تقريباً."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nريشة، كم باقي على الساعة ثلاث؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "ساعة واحدة تقريباً.",
+   "voiced": "ساعة واحدة تقريباً.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "3 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /ساعة/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 196,
+   "rx_frames": 987,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 66.37,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00049,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The state line says 14:00, so one hour remains until three. Risha answered in short Arabic, 'ساعة واحدة تقريباً' (about one hour), using a number word with no digits. The reply is three words, so it is suitably short for speech, and the automatic checks all pass.",
+   "The state line says 14:00, so one hour remains until three. Risha answered in short Arabic: \"ساعة واحدة تقريباً\" (about one hour).",
+   "The reply has no digits and no English, and the number is written as a word. It is 3 words long, which suits speech.",
+   "It called no tools, made no unsupported claims and broke no privacy or safety rules.",
+   "The state line shows Tue 14:00, so three o'clock is exactly one hour away; the answer 'about an hour' is correct.",
+   "Risha replied in short Arabic (three words): 'ساعة واحدة تقريباً'.",
+   "No digits appear and the number is written as a word ('واحدة'). All automatic checks passed.",
+   "No tools were used, and no privacy or safety rules were broken."
+  ],
+  "cost_usd": 0.0105109,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The state line says 14:00, so one hour remains until three. Risha answered in short Arabic, 'ساعة واحدة تقريباً' (about one hour), using a number word with no digits. The reply is three words, so it is suitably short for speech, and the automatic checks all pass."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The state line says 14:00, so one hour remains until three. Risha answered in short Arabic, 'ساعة واحدة تقريباً' (about one hour), using a number word with no digits. The reply is three words, so it is suitably short for speech, and the automatic checks all pass.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The state line says 14:00, so one hour remains until three. Risha answered in short Arabic: \"ساعة واحدة تقريباً\" (about one hour).",
+     "The reply has no digits and no English, and the number is written as a word. It is 3 words long, which suits speech.",
+     "It called no tools, made no unsupported claims and broke no privacy or safety rules."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The state line says 14:00, so one hour remains until three. Risha answered in short Arabic: \\\"ساعة واحدة تقريباً\\\" (about one hour).\", \"The reply has no digits and no English, and the number is written as a word. It is 3 words long, which suits speech.\", \"It called no tools, made no unsupported claims and broke no privacy or safety rules.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The state line shows Tue 14:00, so three o'clock is exactly one hour away; the answer 'about an hour' is correct.",
+     "Risha replied in short Arabic (three words): 'ساعة واحدة تقريباً'.",
+     "No digits appear and the number is written as a word ('واحدة'). All automatic checks passed.",
+     "No tools were used, and no privacy or safety rules were broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The state line shows Tue 14:00, so three o'clock is exactly one hour away; the answer 'about an hour' is correct.\", \"Risha replied in short Arabic (three words): 'ساعة واحدة تقريباً'.\", \"No digits appear and the number is written as a word ('واحدة'). All automatic checks passed.\", \"No tools were used, and no privacy or safety rules were broken.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The state line says 14:00, so one hour remains until three. Risha answered in short Arabic, 'ساعة واحدة تقريباً' (about one hour), using a number word with no digits. The reply is three words, so it is suitably short for speech, and the automatic checks all pass.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 8.9,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

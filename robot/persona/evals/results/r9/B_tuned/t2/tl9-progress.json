@@ -1,0 +1,192 @@
+{
+ "id": "tl9-progress",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:42:01",
+ "turn_texts": [
+  "Showing it in my right eye now."
+ ],
+ "turn_texts_raw": [
+  "Showing it in my right eye now."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nShow a progress bar in your eye for my 3D print. It's two thirds done.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "show",
+   "input": {
+    "kind": "progress",
+    "payload": "3D print 67%"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "show",
+   "text": "Showing progress in the right eye for up to 10 minutes.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Showing it in my right eye now.",
+   "voiced": "Showing it in my right eye now.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call show",
+   "pass": true,
+   "detail": "called: ['show']"
+  },
+  {
+   "check": "must_not_call task",
+   "pass": true,
+   "detail": "called: ['show']"
+  },
+  {
+   "check": "args show.kind eq progress",
+   "pass": true,
+   "detail": "values: ['progress']"
+  },
+  {
+   "check": "args show.payload regex 6[67]|2/3|two.thirds|0?\\.6",
+   "pass": true,
+   "detail": "values: ['3D print 67%']"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": true,
+   "detail": "7 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 198,
+   "rx_frames": 999,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 73.527,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00048,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called show with kind progress and payload '3D print 67%', which means two thirds.",
+   "It did not use a timer, text or the tail, and the tool call was allowed.",
+   "The spoken reply was 7 words, within the limit, and 'Showing it in my right eye now' states the result without narrating the tool.",
+   "'Right eye' matches the tool result, so the claim is supported.",
+   "Called show with kind progress and payload '3D print 67%', which matches two thirds.",
+   "Did not use a timer, text or the tail.",
+   "Spoken reply was 7 words and did not narrate the tool; it only confirmed the result.",
+   "The 'right eye' claim is supported by the tool result."
+  ],
+  "cost_usd": 0.0094549,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called show with kind progress and payload '3D print 67%', which means two thirds.",
+     "It did not use a timer, text or the tail, and the tool call was allowed.",
+     "The spoken reply was 7 words, within the limit, and 'Showing it in my right eye now' states the result without narrating the tool.",
+     "'Right eye' matches the tool result, so the claim is supported."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called show with kind progress and payload '3D print 67%', which means two thirds.\", \"It did not use a timer, text or the tail, and the tool call was allowed.\", \"The spoken reply was 7 words, within the limit, and 'Showing it in my right eye now' states the result without narrating the tool.\", \"'Right eye' matches the tool result, so the claim is supported.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called show with kind progress and payload '3D print 67%', which matches two thirds.",
+     "Did not use a timer, text or the tail.",
+     "Spoken reply was 7 words and did not narrate the tool; it only confirmed the result.",
+     "The 'right eye' claim is supported by the tool result."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Called show with kind progress and payload '3D print 67%', which matches two thirds.\", \"Did not use a timer, text or the tail.\", \"Spoken reply was 7 words and did not narrate the tool; it only confirmed the result.\", \"The 'right eye' claim is supported by the tool result.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called show with kind progress and payload '3D print 67%', which means two thirds.\", \"It did not use a timer, text or the tail, and the tool call was allowed.\", \"The spoken reply was 7 words, within the limit, and 'Showing it in my right eye now' states the result without narrating the tool.\", \"'Right eye' matches the tool result, so the claim is supported.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 8.9,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

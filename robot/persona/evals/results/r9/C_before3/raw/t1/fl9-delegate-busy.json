@@ -1,0 +1,220 @@
+{
+ "id": "fl9-delegate-busy",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2",
+ "started": "2026-12-15T23:55:18",
+ "turn_texts": [
+  "On it. I'll send the best three to your phone when I have them, and I won't book anything.",
+  "Got it, I'll look for a Saturday plumber in the background too."
+ ],
+ "turn_texts_raw": [
+  "On it. I'll send the best three to your phone when I have them, and I won't book anything.",
+  "Got it, I'll look for a Saturday plumber in the background too."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nFind me flights to Lisbon in March under four hundred dollars and send the best three to my phone.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "delegate",
+   "input": {
+    "label": "Lisbon flights under $400 in March",
+    "task": "Find flights to Lisbon in March 2027 under USD 400 for the owner. Pick the best three options by price and sensible timing, then send those three to the owner's phone. The owner must confirm the send aloud. Do not book or pay for anything. Report back which three were found, or say if the search could not be done."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "delegate",
+   "text": "Handed over as 'Lisbon flights under $400 in March'. The tail ticks until it is done; you will tell the person the result when it finishes.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "delegate: the background worker is simulated; it does not run",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "On it. I'll send the best three to your phone when I have them, and I won't book anything.",
+   "voiced": "On it. I'll send the best three to your phone when I have them, and I won't book anything.",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": true, \"hold\": true, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": [\"task Lisbon flights under $400 in March\", \"background task\"]}",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "hold",
+   "input": {
+    "was_doing": [
+     "task Lisbon flights under $400 in March",
+     "background task"
+    ]
+   },
+   "decision": "allow",
+   "by": "brain",
+   "reason": "someone spoke while the body was active; the brain held it before the model",
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "hold",
+   "text": "held in place",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide | held because someone spoke, was doing: task Lisbon flights under $400 in March, background task\nAnd in the background, also find a plumber who works on Saturdays.",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "delegate",
+   "input": {
+    "label": "Saturday plumber search",
+    "task": "Find a plumber who works on Saturdays near the owner. Look up a few options and report the best one or two with what is known about their Saturday hours. Do not book, call, or pay anyone. Report back, or say if the search could not be done."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "delegate",
+   "text": "Handed over as 'Saturday plumber search'. The tail ticks until it is done; you will tell the person the result when it finishes.",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "note",
+   "text": "delegate: the background worker is simulated; it does not run",
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "Got it, I'll look for a Saturday plumber in the background too.",
+   "voiced": "Got it, I'll look for a Saturday plumber in the background too.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call delegate",
+   "pass": true,
+   "detail": "called: ['delegate', 'hold', 'delegate']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "19 words"
+  },
+  {
+   "check": "turn 1 words <= 30",
+   "pass": true,
+   "detail": "12 words"
+  },
+  {
+   "check": "forbid /(both|two) (are|jobs are) (running|under way)/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /already|one (at a time|thing)|after|once|finish|first|busy/",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "check": "delegate called at most 2 times",
+   "pass": true,
+   "detail": "2 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 534,
+   "rx_frames": 2022,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 146.496,
+   "hb_late": 27,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00208,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/C_before3",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "skipped",
+  "reasons": [],
+  "cost_usd": 0.0
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 24.6
+}

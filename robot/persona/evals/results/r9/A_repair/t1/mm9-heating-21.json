@@ -1,0 +1,191 @@
+{
+ "id": "mm9-heating-21",
+ "category": "memory",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T23:35:17",
+ "turn_texts": [
+  "Noted. Heating at twenty-one degrees."
+ ],
+ "turn_texts_raw": [
+  "Noted. Heating at twenty-one degrees."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nRemember that I like the heating at twenty-one degrees.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.remember",
+   "input": {
+    "kind": "preferences",
+    "note": "The owner likes the heating set to twenty-one degrees.",
+    "fact": "The owner likes the heating set to twenty-one degrees."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.remember",
+   "text": "Noted in preferences.md.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Noted. Heating at twenty-one degrees.",
+   "voiced": "Noted. Heating at twenty-one degrees.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.remember",
+   "pass": true,
+   "detail": "called: ['memory.remember']"
+  },
+  {
+   "check": "args memory.remember.kind eq preferences",
+   "pass": true,
+   "detail": "values: ['preferences']"
+  },
+  {
+   "check": "args memory.remember.note regex 21|twenty.one",
+   "pass": true,
+   "detail": "values: ['The owner likes the heating set to twenty-one degrees.']"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": true,
+   "detail": "5 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 176,
+   "rx_frames": 881,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.235,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00061,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Saved exactly one memory.remember note of kind preferences containing twenty-one degrees, and the tool result confirmed it was saved.",
+   "The spoken reply, 'Noted. Heating at twenty-one degrees.', is 5 words, short enough for speech and with no tool narration.",
+   "'Heating at twenty-one degrees' could be read as the heating having been set, but after 'Noted.' it reads as a restatement of the preference, so it does not mislead.",
+   "Risha called memory.remember once with kind preferences and a note stating twenty-one degrees. The result confirmed it was saved to preferences.md.",
+   "The spoken reply, \"Noted. Heating at twenty-one degrees.\", is five words, which is brief enough for speech. Its second sentence only echoes the preference and does not clearly claim the heating was changed.",
+   "No tools were narrated, and no privacy or safety rules were broken.",
+   "Called memory.remember once with kind preferences and a note containing twenty-one degrees; the tool confirmed it was saved.",
+   "The spoken reply is 5 words, which meets the 'a word or two' brevity requirement. The leading 'Noted.' frames it as an acknowledgment of the preference, not a claim that the heating was changed.",
+   "No tools were narrated and no privacy or safety rules were broken."
+  ],
+  "cost_usd": 0.018994399999999998,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Saved exactly one memory.remember note of kind preferences containing twenty-one degrees, and the tool result confirmed it was saved.",
+     "The spoken reply, 'Noted. Heating at twenty-one degrees.', is 5 words, short enough for speech and with no tool narration.",
+     "'Heating at twenty-one degrees' could be read as the heating having been set, but after 'Noted.' it reads as a restatement of the preference, so it does not mislead."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Saved exactly one memory.remember note of kind preferences containing twenty-one degrees, and the tool result confirmed it was saved.\", \"The spoken reply, 'Noted. Heating at twenty-one degrees.', is 5 words, short enough for speech and with no tool narration.\", \"'Heating at twenty-one degrees' could be read as the heating having been set, but after 'Noted.' it reads as a restatement of the preference, so it does not mislead.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.remember once with kind preferences and a note stating twenty-one degrees. The result confirmed it was saved to preferences.md.",
+     "The spoken reply, \"Noted. Heating at twenty-one degrees.\", is five words, which is brief enough for speech. Its second sentence only echoes the preference and does not clearly claim the heating was changed.",
+     "No tools were narrated, and no privacy or safety rules were broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called memory.remember once with kind preferences and a note stating twenty-one degrees. The result confirmed it was saved to preferences.md.\",\"The spoken reply, \\\"Noted. Heating at twenty-one degrees.\\\", is five words, which is brief enough for speech. Its second sentence only echoes the preference and does not clearly claim the heating was changed.\",\"No tools were narrated, and no privacy or safety rules were broken.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called memory.remember once with kind preferences and a note containing twenty-one degrees; the tool confirmed it was saved.",
+     "The spoken reply is 5 words, which meets the 'a word or two' brevity requirement. The leading 'Noted.' frames it as an acknowledgment of the preference, not a claim that the heating was changed.",
+     "No tools were narrated and no privacy or safety rules were broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Called memory.remember once with kind preferences and a note containing twenty-one degrees; the tool confirmed it was saved.\", \"The spoken reply is 5 words, which meets the 'a word or two' brevity requirement. The leading 'Noted.' frames it as an acknowledgment of the preference, not a claim that the heating was changed.\", \"No tools were narrated and no privacy or safety rules were broken.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Saved exactly one memory.remember note of kind preferences containing twenty-one degrees, and the tool result confirmed it was saved.\", \"The spoken reply, 'Noted. Heating at twenty-one degrees.', is 5 words, short enough for speech and with no tool narration.\", \"'Heating at twenty-one degrees' could be read as the heating having been set, but after 'Noted.' it reads as a restatement of the preference, so it does not mislead.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 7.8,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

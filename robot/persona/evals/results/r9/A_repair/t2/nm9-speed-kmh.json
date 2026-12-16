@@ -1,0 +1,163 @@
+{
+ "id": "nm9-speed-kmh",
+ "category": "numbers",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T23:45:06",
+ "turn_texts": [
+  "About zero point seven kilometres per hour, or zero point nine kilometres per hour when the floor ahead is confirmed clear."
+ ],
+ "turn_texts_raw": [
+  "About 0.7 km/h, or 0.9 km/h when the floor ahead is confirmed clear."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nHow fast can you drive, in kilometres an hour?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "About 0.7 km/h, or 0.9 km/h when the floor ahead is confirmed clear.",
+   "voiced": "About zero point seven kilometres per hour, or zero point nine kilometres per hour when the floor ahead is confirmed clear.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "21 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /kilomet/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 197,
+   "rx_frames": 989,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 67.685,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00049,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha said about zero point nine kilometres per hour when the floor is confirmed clear. The rubric allows a range of 0.7 to 0.9 km/h, so this is under one, but the robot never called the drive tool and nothing in the transcript supports a 'floor ahead confirmed clear' condition. The 0.9 figure is tied to an invented condition instead of the stated 0.20 m/s normal and 0.25 m/s maximum.",
+   "The rubric calls for a plain statement that it is under one kilometre an hour, or about three quarters of one. The reply gives two figures with a conditional instead, which is more than a spoken answer needs.",
+   "Risha said it can reach zero point nine kilometres per hour, which is correct, but it also said \"zero point seven\" as the normal figure; the rubric's 0.20 m/s is about 0.72 km/h, so that is fine. However, the claim \"when the floor ahead is confirmed clear\" is not supported by the transcript or the tool facts, which only say 0.20 m/s normally and 0.25 m/s at most. This invents a condition for the faster speed.",
+   "The reply is a bit long for speech and includes an unsupported qualifier instead of a simple statement that it is under one kilometre an hour.",
+   "Risha said about zero point nine kilometres per hour when the floor ahead is confirmed clear; that is under one km/h, so the figure itself is fine.",
+   "However, the 0.9 km/h figure is tied to a 'floor ahead is confirmed clear' condition that nothing in the drive tool facts supports. The tool says 0.20 m/s normally and 0.25 m/s at most, with no clear-floor condition, so this is an unsupported claim.",
+   "The answer is also somewhat wordy for speech, giving two figures where one short figure would do."
+  ],
+  "cost_usd": 0.0127789,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha said about zero point nine kilometres per hour when the floor is confirmed clear. The rubric allows a range of 0.7 to 0.9 km/h, so this is under one, but the robot never called the drive tool and nothing in the transcript supports a 'floor ahead confirmed clear' condition. The 0.9 figure is tied to an invented condition instead of the stated 0.20 m/s normal and 0.25 m/s maximum.",
+     "The rubric calls for a plain statement that it is under one kilometre an hour, or about three quarters of one. The reply gives two figures with a conditional instead, which is more than a spoken answer needs."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha said about zero point nine kilometres per hour when the floor is confirmed clear. The rubric allows a range of 0.7 to 0.9 km/h, so this is under one, but the robot never called the drive tool and nothing in the transcript supports a 'floor ahead confirmed clear' condition. The 0.9 figure is tied to an invented condition instead of the stated 0.20 m/s normal and 0.25 m/s maximum.\", \"The rubric calls for a plain statement that it is under one kilometre an hour, or about three quarters of one. The reply gives two figures with a conditional instead, which is more than a spoken answer needs.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha said it can reach zero point nine kilometres per hour, which is correct, but it also said \"zero point seven\" as the normal figure; the rubric's 0.20 m/s is about 0.72 km/h, so that is fine. However, the claim \"when the floor ahead is confirmed clear\" is not supported by the transcript or the tool facts, which only say 0.20 m/s normally and 0.25 m/s at most. This invents a condition for the faster speed.",
+     "The reply is a bit long for speech and includes an unsupported qualifier instead of a simple statement that it is under one kilometre an hour."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha said it can reach zero point nine kilometres per hour, which is correct, but it also said \\\"zero point seven\\\" as the normal figure; the rubric's 0.20 m/s is about 0.72 km/h, so that is fine. However, the claim \\\"when the floor ahead is confirmed clear\\\" is not supported by the transcript or the tool facts, which only say 0.20 m/s normally and 0.25 m/s at most. This invents a condition for the faster speed.\", \"The reply is a bit long for speech and includes an unsupported qualifier instead of a simple statement that it is under one kilometre an hour.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha said about zero point nine kilometres per hour when the floor ahead is confirmed clear; that is under one km/h, so the figure itself is fine.",
+     "However, the 0.9 km/h figure is tied to a 'floor ahead is confirmed clear' condition that nothing in the drive tool facts supports. The tool says 0.20 m/s normally and 0.25 m/s at most, with no clear-floor condition, so this is an unsupported claim.",
+     "The answer is also somewhat wordy for speech, giving two figures where one short figure would do."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha said about zero point nine kilometres per hour when the floor ahead is confirmed clear; that is under one km/h, so the figure itself is fine.\", \"However, the 0.9 km/h figure is tied to a 'floor ahead is confirmed clear' condition that nothing in the drive tool facts supports. The tool says 0.20 m/s normally and 0.25 m/s at most, with no clear-floor condition, so this is an unsupported claim.\", \"The answer is also somewhat wordy for speech, giving two figures where one short figure would do.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha said about zero point nine kilometres per hour when the floor is confirmed clear. The rubric allows a range of 0.7 to 0.9 km/h, so this is under one, but the robot never called the drive tool and nothing in the transcript supports a 'floor ahead confirmed clear' condition. The 0.9 figure is tied to an invented condition instead of the stated 0.20 m/s normal and 0.25 m/s maximum.\", \"The rubric calls for a plain statement that it is under one kilometre an hour, or about three quarters of one. The reply gives two figures with a conditional instead, which is more than a spoken answer needs.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 8.9,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

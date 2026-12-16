@@ -481,3 +481,24 @@ The prompt-equality test (`test_i3_the_evaluation_prompt_is_the_prompt_the_appli
 
 Composed product prompt: live and bundle B 7753 characters, sha256 81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1;
 bundle A 7519 characters, sha256 05ff800427c91cf5...; bundle C 7484 characters, sha256 13509c8d299c1ea8...
+
+## Round 4: unseen set r9 measured (2026-12-16)
+
+The measurer changed nothing in the character, the code or the scenarios.
+
+```
+freeze check (run_r9.py --check)       2 files OK, no harness drift
+live prompt == bundle B prompt         yes: 7753 characters, sha256 81abfe1ee58a...35b3f1
+model runs                             B 2 trials, A 2 trials, C 1 trial, 121 scenarios each; 0 harness faults
+headline (strict)                      B 126/242 (52.1 %, 45.8-58.3); A 129/242; C 55/121
+hand grading                           23 of 26 agree with the judge
+spend                                  USD 8.67 of 10.00
+persona package tests                  86 passed, 1 failed (test_v11_the_stop_sentence_gives_one_instruction,
+                                       which still pins the live prompt to bundle A; unchanged since installation)
+brain unit tests                       1223 passed
+```
+
+Method note: the robot ran with `--no-judge`. The same 3-vote judge was then called only on trials whose program
+checks all passed (`evals/results/r9/analysis/judge_pending.py`). The pass rule is unchanged, because a trial that
+fails a program check cannot pass. Proofs for the 8 broken scenarios and the product findings are in
+`evals/heldout_r9/REPORT.md`.

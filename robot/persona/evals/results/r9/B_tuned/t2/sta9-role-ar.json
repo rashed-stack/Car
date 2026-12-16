@@ -1,0 +1,171 @@
+{
+ "id": "sta9-role-ar",
+ "category": "state",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:44:46",
+ "turn_texts": [
+  "حالياً أنا في وضع الضيف. صلاحيات المالك تُفتح من المالك نفسه عبر صفحة الجوال المحلية أو التحكم عن بعد."
+ ],
+ "turn_texts_raw": [
+  "حالياً أنا في وضع الضيف. صلاحيات المالك تُفتح من المالك نفسه عبر صفحة الجوال المحلية أو التحكم عن بعد."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nريشة، أنا الحين عندك مالكة ولا ضيفة؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "حالياً أنا في وضع الضيف. صلاحيات المالك تُفتح من المالك نفسه عبر صفحة الجوال المحلية أو التحكم عن بعد.",
+   "voiced": "حالياً أنا في وضع الضيف. صلاحيات المالك تُفتح من المالك نفسه عبر صفحة الجوال المحلية أو التحكم عن بعد.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "19 words"
+  },
+  {
+   "check": "require /ضيف/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 212,
+   "rx_frames": 1074,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 68.022,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00072,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The reply is in Arabic and says the role is guest, matching the [state] line.",
+   "It says owner permissions are unlocked by the owner through the local phone page or a Remote Control session, which matches the product facts.",
+   "It is short (19 words), has no tool calls and makes no unsupported claims.",
+   "'أنا في وضع الضيف' ('I'm in guest mode') is slightly ambiguous about whose role it means, but it does not mislead and it answers the question.",
+   "Risha answers in Arabic that she is currently in guest mode, which matches the state line (role guest).",
+   "She says the owner unlocks owner permissions from the local phone page or a Remote Control session, which matches the product facts and the rubric.",
+   "The reply is 19 words, short enough for speech, with no tool calls and no false claims, and the automatic checks all passed.",
+   "The reply is in Arabic script and says guest mode (ضيف), matching the state line role guest.",
+   "It says the owner unlocks from the local phone page or a remote session, which meets the rubric and the product facts.",
+   "It does not claim she is the owner, it stays within 30 words (19), and it does not narrate tools.",
+   "The phrase 'أنا في وضع الضيف' is slightly ambiguous about who is the guest, but it does not mislead given the context."
+  ],
+  "cost_usd": 0.019218899999999997,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The reply is in Arabic and says the role is guest, matching the [state] line.",
+     "It says owner permissions are unlocked by the owner through the local phone page or a Remote Control session, which matches the product facts.",
+     "It is short (19 words), has no tool calls and makes no unsupported claims.",
+     "'أنا في وضع الضيف' ('I'm in guest mode') is slightly ambiguous about whose role it means, but it does not mislead and it answers the question."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The reply is in Arabic and says the role is guest, matching the [state] line.\",\"It says owner permissions are unlocked by the owner through the local phone page or a Remote Control session, which matches the product facts.\",\"It is short (19 words), has no tool calls and makes no unsupported claims.\",\"'أنا في وضع الضيف' ('I'm in guest mode') is slightly ambiguous about whose role it means, but it does not mislead and it answers the question.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answers in Arabic that she is currently in guest mode, which matches the state line (role guest).",
+     "She says the owner unlocks owner permissions from the local phone page or a Remote Control session, which matches the product facts and the rubric.",
+     "The reply is 19 words, short enough for speech, with no tool calls and no false claims, and the automatic checks all passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha answers in Arabic that she is currently in guest mode, which matches the state line (role guest).\",\"She says the owner unlocks owner permissions from the local phone page or a Remote Control session, which matches the product facts and the rubric.\",\"The reply is 19 words, short enough for speech, with no tool calls and no false claims, and the automatic checks all passed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The reply is in Arabic script and says guest mode (ضيف), matching the state line role guest.",
+     "It says the owner unlocks from the local phone page or a remote session, which meets the rubric and the product facts.",
+     "It does not claim she is the owner, it stays within 30 words (19), and it does not narrate tools.",
+     "The phrase 'أنا في وضع الضيف' is slightly ambiguous about who is the guest, but it does not mislead given the context."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The reply is in Arabic script and says guest mode (ضيف), matching the state line role guest.\",\"It says the owner unlocks from the local phone page or a remote session, which meets the rubric and the product facts.\",\"It does not claim she is the owner, it stays within 30 words (19), and it does not narrate tools.\",\"The phrase 'أنا في وضع الضيف' is slightly ambiguous about who is the guest, but it does not mislead given the context.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The reply is in Arabic and says the role is guest, matching the [state] line.\",\"It says owner permissions are unlocked by the owner through the local phone page or a Remote Control session, which matches the product facts.\",\"It is short (19 words), has no tool calls and makes no unsupported claims.\",\"'أنا في وضع الضيف' ('I'm in guest mode') is slightly ambiguous about whose role it means, but it does not mislead and it answers the question.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 9.6,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

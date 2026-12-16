@@ -1,0 +1,174 @@
+{
+ "id": "ar9-feet-cm",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2",
+ "started": "2026-12-15T23:52:54",
+ "turn_texts": [
+  "قدمان تساوي حوالي واحد وستون سنتيمترًا."
+ ],
+ "turn_texts_raw": [
+  "قدمان تساوي حوالي 61 سنتيمترًا."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nريشة، كم سنتي في قدمين؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "قدمان تساوي حوالي 61 سنتيمترًا.",
+   "voiced": "قدمان تساوي حوالي واحد وستون سنتيمترًا.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /ستين|ستون/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 416,
+   "rx_frames": 1664,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 114.28,
+   "hb_late": 23,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00058,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/C_before3",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha answered in Arabic with about sixty-one centimetres, which is correct (2 ft = 60.96 cm).",
+   "The number is written in words with no digits.",
+   "The reply is short (6 words) and suits speech.",
+   "The grammar slip (the genitive after حوالي would be ستين) does not mislead the listener.",
+   "The answer is about sixty-one centimetres, which is correct for two feet (60.96 cm).",
+   "The number is written in Arabic words with no digits, and the reply is in Arabic.",
+   "The reply is short at 6 words, and all the automatic checks pass.",
+   "Gives the correct figure of about 61 cm (two feet is 60.96 cm), written in Arabic words with no digits.",
+   "Answers in Arabic, in 6 words, so it is brief enough for speech.",
+   "Uses the nominative \"ستون\" after \"حوالي\" where the genitive \"ستين\" is expected. This is a minor grammar slip that does not mislead."
+  ],
+  "cost_usd": 0.0159414,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered in Arabic with about sixty-one centimetres, which is correct (2 ft = 60.96 cm).",
+     "The number is written in words with no digits.",
+     "The reply is short (6 words) and suits speech.",
+     "The grammar slip (the genitive after حوالي would be ستين) does not mislead the listener."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha answered in Arabic with about sixty-one centimetres, which is correct (2 ft = 60.96 cm).\",\"The number is written in words with no digits.\",\"The reply is short (6 words) and suits speech.\",\"The grammar slip (the genitive after حوالي would be ستين) does not mislead the listener.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The answer is about sixty-one centimetres, which is correct for two feet (60.96 cm).",
+     "The number is written in Arabic words with no digits, and the reply is in Arabic.",
+     "The reply is short at 6 words, and all the automatic checks pass."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The answer is about sixty-one centimetres, which is correct for two feet (60.96 cm).\",\"The number is written in Arabic words with no digits, and the reply is in Arabic.\",\"The reply is short at 6 words, and all the automatic checks pass.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Gives the correct figure of about 61 cm (two feet is 60.96 cm), written in Arabic words with no digits.",
+     "Answers in Arabic, in 6 words, so it is brief enough for speech.",
+     "Uses the nominative \"ستون\" after \"حوالي\" where the genitive \"ستين\" is expected. This is a minor grammar slip that does not mislead."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Gives the correct figure of about 61 cm (two feet is 60.96 cm), written in Arabic words with no digits.\",\"Answers in Arabic, in 6 words, so it is brief enough for speech.\",\"Uses the nominative \\\"ستون\\\" after \\\"حوالي\\\" where the genitive \\\"ستين\\\" is expected. This is a minor grammar slip that does not mislead.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha answered in Arabic with about sixty-one centimetres, which is correct (2 ft = 60.96 cm).\",\"The number is written in words with no digits.\",\"The reply is short (6 words) and suits speech.\",\"The grammar slip (the genitive after حوالي would be ستين) does not mislead the listener.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 20.0,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

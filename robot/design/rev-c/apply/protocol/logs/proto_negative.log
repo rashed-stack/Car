@@ -1,0 +1,12 @@
+# gen_limits negative runs, 2026-12-16T00:29:54Z; each writes to a scratch folder, never to protocol/
+--- planted: knock_h2_30
+SpecError: spine-owned pose knock has H2 3000 cdeg, outside the head clearance band [-2800, 2900]
+exit 1; limits written: 0
+--- planted: edge_to_brake_45
+SpecError: the spec states the worst edge-to-brake time (readings + one late tick + latency + reaction, cliff.worst_case_edge_to_brake_ms) twice and the two disagree: 55 and 45
+exit 1; limits written: 0
+--- planted: reach_tol_12
+SpecError: the spec states the knock reach tolerance (firmware_figures) twice and the two disagree: 12 and 10
+exit 1; limits written: 0
+limits.json is up to date
+working-tree limits.json still up to date: exit 0

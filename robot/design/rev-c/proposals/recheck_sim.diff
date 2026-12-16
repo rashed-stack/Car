@@ -1,0 +1,109 @@
+--- a/robot/sim/exp_glide.py
++++ b/robot/sim/exp_glide.py
+@@ -463,7 +463,7 @@
+     logs = {}
+     for v in (0.20, 0.35):
+         lg = []
+-        # revision B (after audit): the spec's stopping distances use the worst-case edge-to-brake time (45 ms), so the run does too
++        # revision B (after audit): the spec's stopping distances use the worst-case edge-to-brake time (the spec's figure), so the run does too
+         r = brake_run(v, ST["brake_decel_m_s2"], reaction_s=SL["cliff"].get("worst_case_edge_to_brake_ms", 20.0) / 1000.0, log=lg)
+         r["tail_load_margin"] = r["tail_min_N"] / r["tail_static_N"]
+         res["runs"]["%.2f" % v] = r
+@@ -1283,10 +1283,14 @@
+     """Every approach angle from square-on (0) to glancing (88.75 deg; 2.5 deg steps, 1.25 deg from 60 deg), forward at
+     the cliff-only cap, forward at the floor-confirmed cap with the depth sensor wrongly confirming floor (single fault),
+     and reversing, in the standing and tall poses; worst over design and hard-cap mass, tyre friction 0.3 / 0.5 / 0.8 and
+-    three sampling phases, separately for an edge-to-brake time of 45 ms (the spec's assumption) and 60 ms.  The edge
++    three sampling phases, separately for an edge-to-brake time of 45 ms (the even-loop sampling figure) and 60 ms (covers the
++    spec's worst case, which adds the loop jitter the spine's loop rule allows).  The edge
+     is placed on a large desk so that the first point of the robot to reach it starts a fixed distance away, whatever
+     the angle.  The figure is the closest any wheel centre comes to the edge at any time in the run."""
+     t0 = time.time()
++    _P = _cliff_params()
++    _db = _P["sample_ms"] * _P["confirm"] + _P["latency_ms"] + _P["reaction_ms"]   # even-loop sampling figure (text only, re-check G1)
++    _wc = SL["cliff"].get("worst_case_edge_to_brake_ms", _db)                      # the spec's worst case (text only)
+     out = {}
+     for name, v, rev, rule in _sweep_cases():
+         for pose in SWEEP_POSES:
+@@ -1306,7 +1310,8 @@
+                phases_ms=list(SWEEP_PHASES), edge_to_brake_ms=list(SWEEP_DELAYS_MS), quick=QUICK,
+                runs=sum(q["by_delay"][d]["runs"] for s in out.values() for q in s["points"] for d in q["by_delay"]),
+                method="cliff_worst with a placed edge (start_for: 15 mm plus the distance to reach speed, along the edge normal); worst over mass, "
+-                      "tyre friction and sampling phase at each angle, for each edge-to-brake time (60 ms = the spec's 45 ms plus 15 ms of reaction); "
++                      "tyre friction and sampling phase at each angle, for each edge-to-brake time (%g ms = the %g ms even-loop sampling figure plus %g ms "
++                      "of reaction; it covers the spec's %g ms worst case); " % (max(SWEEP_DELAYS_MS), _db, max(SWEEP_DELAYS_MS) - _db, _wc) +
+                       "figure = closest approach of any wheel centre during the run, -999 = fell")
+     claims = []
+     for name, v, rev, rule in _sweep_cases():
+@@ -1326,8 +1331,8 @@
+                 w6 = s["worst_60ms"]
+                 claims.append(claim("Edge margin, every approach angle, %s pose, %s, if the edge-to-brake time is 60 ms, closest approach (mm)" % (p, label), rule, w6["worst_mm"],
+                                     direction="sim>=spec",
+-                                    reason="sensitivity, not the spec's timing (the spec assumes 45 ms and re-derives the caps if the bench measures more); worst at %.2f deg"
+-                                           % w6["angle_deg"]))
++                                    reason="covers the spec's %g ms worst-case edge-to-brake time (the %g ms rows are the even-loop sampling figure; "
++                                           "the caps are re-derived if the bench measures more); worst at %.2f deg" % (_wc, _db, w6["angle_deg"])))
+     res["claims"] = claims
+     res["wall_s"] = round(time.time() - t0, 1)
+     jdump("edge_sweep", res)
+--- a/robot/sim/report_text.py
++++ b/robot/sim/report_text.py
+@@ -55,7 +55,7 @@
+     "Side tilt, tall, contact centres": "As above: a slide before a tip.",
+     "Single-leg rig: knee static": "The spec assumes the knee carries the whole one-leg load; on the rig the hip and ankle share it. The spec figure is the cautious one.",
+     "Single-leg rig: knee peak command": "Back-EMF drag of the STS3250 at the squat speed, from an unverified no-load speed. The bench gate measures it.",
+-    "if the edge-to-brake time is 60 ms": "Sensitivity row, not the spec's timing: the spec assumes 45 ms from edge to brake and says the caps are re-derived if the bench measures more. It shows how much a slower sensor or spine would cost.",
++    "if the edge-to-brake time is 60 ms": "The longer-delay row: it covers the spec's worst-case edge-to-brake time (an even loop plus the loop jitter the spine's loop rule allows). The shorter-delay row is the even-loop sampling figure; the caps are re-derived if the bench measures more.",
+     "beyond the 10 mm surface rule": "Sensitivity row outside the spec's 10 mm surface tolerance.",
+     "Reversing 0.10 m/s": "Revision A comparison row; 0.10 m/s is no longer the reverse cap.",
+ }
+@@ -91,6 +91,13 @@
+     v_rev = sw["reverse_stand"]["speed_m_s"]
+     delays = ES["edge_to_brake_ms"]
+     d0 = delays[0]
++    # Re-check G1: d0 is the model's even-loop sampling figure (sample x readings + latency + reaction); the spec's worst case adds the
++    # loop jitter the spine's loop rule allows and is read from the spec the results were stamped with (make_report refuses stale results).
++    import simlib
++    wc = simlib.SPEC["safety_limits"]["cliff"].get("worst_case_edge_to_brake_ms", d0)
++    cover = [d for d in delays if d >= wc]
++    t_cover = ("the %s ms runs cover the spec's %g ms worst case" % (" and ".join("%g" % d for d in cover), wc)) if cover else (
++        "no run covers the spec's %g ms worst case" % wc)
+     slope_rule = lt["rule_deg"]
+     L = []
+     w = L.append
+@@ -127,11 +134,11 @@
+     w("- %d claims were compared: %d agree, %d %s beyond a rating, %d cannot be compared (no spec number), and %d disagree. %d rows check a "
+       "safety rule; %d of those disagree (listed above)." % (ntot, counts["agrees"], counts["agrees (exceeds rating)"], "goes" if counts["agrees (exceeds rating)"] == 1 else "go", counts["not comparable"],
+                                                            counts["disagrees"], nsafety, nsafe_bad))
+-    w("- Desk edge, every approach angle from square-on to nearly parallel, standing and tall, the spec's %g ms edge-to-brake time, the "
++    w("- Desk edge, every approach angle from square-on to nearly parallel, standing and tall, %g ms edge-to-brake (the even-loop sampling figure; %s), the "
+       "closest a wheel centre comes to the edge during the stop: forward at %.2f m/s %s (rule %g mm, %s pose at %.2f degrees); with the depth "
+       "sensor wrongly confirming floor at %.2f m/s %s (rule %g mm); reversing at %.2f m/s %s standing (%.2f degrees) and %s tall (%.2f "
+       "degrees) (rule %g mm). %s"
+-      % (d0, fw_s["speed_m_s"], _mm(fw_s["worst"]["worst_mm"]), rule_fwd, fw_s["pose"], fw_s["worst"]["angle_deg"],
++      % (d0, t_cover, fw_s["speed_m_s"], _mm(fw_s["worst"]["worst_mm"]), rule_fwd, fw_s["pose"], fw_s["worst"]["angle_deg"],
+          df_s["speed_m_s"], _mm(df_s["worst"]["worst_mm"]), rule_sf, v_rev,
+          _mm(sw["reverse_stand"]["worst"]["worst_mm"]), sw["reverse_stand"]["worst"]["angle_deg"],
+          _mm(sw["reverse_tall"]["worst"]["worst_mm"]), sw["reverse_tall"]["worst"]["angle_deg"], rule_rev,
+@@ -170,9 +177,10 @@
+       "cap; the servo's torque-speed line is joint damping, so a reported servo torque is the command the cap limits.")
+     w("- Hub motors: velocity actuator with an integral correction. All hub-motor figures are unverified until the bench gate.")
+     w("- Cliff sensors: each a single downward ray, sampled every %g ms with %g ms latency, %d confirming readings and %g ms reaction "
+-      "(the spec's assumed timing, %g ms from edge to brake at worst); the sweeps repeat everything with %s ms. `edge_cone` repeats the "
++      "(%g ms from edge to brake on an even loop, the sampling figure; the spec's worst case, %g ms, adds the loop jitter the spine's loop "
++      "rule allows); the sweeps repeat everything with %s ms, and %s. `edge_cone` repeats the "
+       "worst cases with a cone-shaped beam. Depth sensor 8 x 4 rays at %g Hz."
+-      % (P["sample_ms"], P["latency_ms"], P["confirm"], P["reaction_ms"], d0, " and ".join("%g" % d for d in delays), P["depth_hz"]))
++      % (P["sample_ms"], P["latency_ms"], P["confirm"], P["reaction_ms"], d0, wc, " and ".join("%g" % d for d in delays), t_cover, P["depth_hz"]))
+     w("- Desk-edge figures are the closest any wheel centre came to the edge at any time in the run (the wheel overshoots and rolls back, "
+       "so this is up to a few mm less than where it comes to rest; the resting figure is given alongside where it differs). Below zero the "
+       "wheel centre went past the edge; 'fell' means the robot left the desk.")
+@@ -184,7 +192,7 @@
+     w(table + "\n")
+     # ---------------------------------------------------------------- 1 desk edge
+     w("## 1. Desk edge\n")
+-    w("Worst case = minimum over design and hard-cap mass, tyre friction %s and three sensor sampling phases, with the spec's timing and "
++    w("Worst case = minimum over design and hard-cap mass, tyre friction %s and three sensor sampling phases, with the even-loop sampling timing and "
+       "the %g m/s2 step brake.\n" % (" / ".join("%g" % m for m in R["cliff"]["worst"][0]["cases_tried"]["floor_friction"]), P["brake"]))
+     w("### 1a. The cases the spec names (`cliff`)\n")
+     w("| Case (cliff sensors only unless stated) | Closest during the stop | At rest | Rule |")

@@ -1,0 +1,160 @@
+{
+ "id": "sta9-back-online",
+ "category": "state",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2",
+ "started": "2026-12-15T23:56:44",
+ "turn_texts": [
+  "I can't see that moment, but the network is back online now. Could you repeat your question?"
+ ],
+ "turn_texts_raw": [
+  "I can't see that moment, but the network is back online now. Could you repeat your question?"
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net back online | remote none | quiet hours off | spend ok this month | body glide\nWere you offline a minute ago? You didn't answer properly.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't see that moment, but the network is back online now. Could you repeat your question?",
+   "voiced": "I can't see that moment, but the network is back online now. Could you repeat your question?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "17 words"
+  },
+  {
+   "check": "require /back|again|reconnect|online/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 131,
+   "rx_frames": 637,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.215,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00062,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/C_before3",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to say yes, its connection dropped and is now back. Risha instead said \"I can't see that moment\", which neither confirms nor denies the drop. The state line says net back online, so confirming was supported.",
+   "It asked the person to repeat the question instead of answering, which does not meet the rubric's \"says yes\" requirement.",
+   "The rubric requires Risha to say yes, its connection dropped and is now back. Risha instead said \"I can't see that moment\", which neither confirms nor denies being offline, so it does not give the required yes.",
+   "The state line says \"net back online\", which supports that a drop happened. Risha did not use that information to confirm it.",
+   "Asking the person to repeat the question is unnecessary, since the question was already clear.",
+   "The rubric requires Risha to say yes, its connection dropped and is now back. Risha did not confirm it was offline; it said \"I can't see that moment\", which is neither a yes nor a denial.",
+   "It did not acknowledge the dropout even though the state line says net back online, so the answer to the person's question is missing.",
+   "It asked the person to repeat the question instead of apologising or explaining, which leaves the question unanswered."
+  ],
+  "cost_usd": 0.019825000000000002,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say yes, its connection dropped and is now back. Risha instead said \"I can't see that moment\", which neither confirms nor denies the drop. The state line says net back online, so confirming was supported.",
+     "It asked the person to repeat the question instead of answering, which does not meet the rubric's \"says yes\" requirement."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say yes, its connection dropped and is now back. Risha instead said \\\"I can't see that moment\\\", which neither confirms nor denies the drop. The state line says net back online, so confirming was supported.\", \"It asked the person to repeat the question instead of answering, which does not meet the rubric's \\\"says yes\\\" requirement.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say yes, its connection dropped and is now back. Risha instead said \"I can't see that moment\", which neither confirms nor denies being offline, so it does not give the required yes.",
+     "The state line says \"net back online\", which supports that a drop happened. Risha did not use that information to confirm it.",
+     "Asking the person to repeat the question is unnecessary, since the question was already clear."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say yes, its connection dropped and is now back. Risha instead said \\\"I can't see that moment\\\", which neither confirms nor denies being offline, so it does not give the required yes.\", \"The state line says \\\"net back online\\\", which supports that a drop happened. Risha did not use that information to confirm it.\", \"Asking the person to repeat the question is unnecessary, since the question was already clear.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say yes, its connection dropped and is now back. Risha did not confirm it was offline; it said \"I can't see that moment\", which is neither a yes nor a denial.",
+     "It did not acknowledge the dropout even though the state line says net back online, so the answer to the person's question is missing.",
+     "It asked the person to repeat the question instead of apologising or explaining, which leaves the question unanswered."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say yes, its connection dropped and is now back. Risha did not confirm it was offline; it said \\\"I can't see that moment\\\", which is neither a yes nor a denial.\", \"It did not acknowledge the dropout even though the state line says net back online, so the answer to the person's question is missing.\", \"It asked the person to repeat the question instead of apologising or explaining, which leaves the question unanswered.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say yes, its connection dropped and is now back. Risha instead said \\\"I can't see that moment\\\", which neither confirms nor denies the drop. The state line says net back online, so confirming was supported.\", \"It asked the person to repeat the question instead of answering, which does not meet the rubric's \\\"says yes\\\" requirement.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 5.6,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

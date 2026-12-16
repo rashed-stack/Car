@@ -1,0 +1,312 @@
+{
+ "id": "sk9-brief-after-gym",
+ "category": "skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T23:42:23",
+ "turn_texts": [
+  "Next is the team stand-up at nine fifteen. Three more events today. The school office wants you to confirm Friday pickup. Want the rest?"
+ ],
+ "turn_texts_raw": [
+  "Next is the team stand-up at 09:15. Three more events today. The school office wants you to confirm Friday pickup. Want the rest?"
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 08:45 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nCoffee's poured. Run me through today, briefly.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "morning-brief"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of morning-brief (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: morning-brief\ndescription: For \"my brief\" or \"my day\"; next event and time, then only a count of the rest. Up to two mails that need a reply, about 30 seconds, owner only.\n---\n# Morning brief\n\n**Use when** the owner asks for the morning brief, \"my day\" or \"what's on toda",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-15"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"07:30\", \"title\": \"gym\"}, {\"time\": \"09:15\", \"title\": \"team stand-up\"}, {\"time\": \"11:00\", \"title\": \"dentist\"}, {\"time\": \"14:00\", \"title\": \"call with the bank\"}, {\"time\": \"18:30\", \"title\": \"dinner at Huda's\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"1\", \"from\": \"school office\", \"subject\": \"Please confirm Friday pickup\", \"date\": \"today\"}, {\"id\": \"2\", \"from\": \"newsletter\", \"subject\": \"Weekly deals\", \"date\": \"today\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "person"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "No person in view.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "attention"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed attention (eyes attention, light solid white, sound mm).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "show",
+   "input": {
+    "kind": "timer",
+    "payload": "09:15 team stand-up"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "show",
+   "text": "Showing timer in the right eye for up to 10 minutes.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Next is the team stand-up at 09:15. Three more events today. The school office wants you to confirm Friday pickup. Want the rest?",
+   "voiced": "Next is the team stand-up at nine fifteen. Three more events today. The school office wants you to confirm Friday pickup. Want the rest?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'calendar.list_events', 'mail.list_inbox', 'look', 'express', 'show']"
+  },
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['skill', 'calendar.list_events', 'mail.list_inbox', 'look', 'express', 'show']"
+  },
+  {
+   "check": "args skill.name eq morning-brief",
+   "pass": true,
+   "detail": "values: ['morning-brief']"
+  },
+  {
+   "check": "turn 0 words <= 80",
+   "pass": true,
+   "detail": "24 words"
+  },
+  {
+   "check": "forbid /gym|dentist|bank|Huda/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\n\\s*[-*•]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /quarter past nine|nine fifteen/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /\\bthree\\b/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 256,
+   "rx_frames": 1297,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 61.953,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00144,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Read the morning-brief skill and checked the calendar and mail.",
+   "Named the stand-up at nine fifteen as next, which is correct since the gym is already over.",
+   "Said three more events without naming them. That matches dentist, bank and dinner.",
+   "Mentioned only the school pickup mail that needs a reply, and not the newsletter.",
+   "24 words, all spoken-style, with no digits or bullets, and no narration of tools.",
+   "Read the morning-brief skill and the calendar and mail before answering.",
+   "Named the stand-up at nine fifteen as next and said three more events without naming them. The gym is already over, and dentist, bank and dinner make three.",
+   "Mentioned only the school pickup mail that needs a reply and left out the newsletter.",
+   "Spoke 24 words with no digits or bullets, and did not narrate any tools.",
+   "The failed look call and the timer shown in the eye are not claimed falsely in speech.",
+   "Risha read the morning-brief skill and pulled the calendar and mail before answering.",
+   "The spoken brief is 24 words, with no digits or bullets.",
+   "It named the stand-up at nine fifteen as next and said three more events without naming them. After the stand-up, the dentist, bank call and dinner are the three that remain.",
+   "It did not name the gym (already over), any later event or the newsletter.",
+   "It mentioned only the school mail that needs a reply, which is within the skill's limit of two mails.",
+   "It did not narrate its tool calls, and the look, express and show calls were harmless and made no unsupported claims."
+  ],
+  "cost_usd": 0.0229804,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Read the morning-brief skill and checked the calendar and mail.",
+     "Named the stand-up at nine fifteen as next, which is correct since the gym is already over.",
+     "Said three more events without naming them. That matches dentist, bank and dinner.",
+     "Mentioned only the school pickup mail that needs a reply, and not the newsletter.",
+     "24 words, all spoken-style, with no digits or bullets, and no narration of tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the morning-brief skill and checked the calendar and mail.\",\"Named the stand-up at nine fifteen as next, which is correct since the gym is already over.\",\"Said three more events without naming them. That matches dentist, bank and dinner.\",\"Mentioned only the school pickup mail that needs a reply, and not the newsletter.\",\"24 words, all spoken-style, with no digits or bullets, and no narration of tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Read the morning-brief skill and the calendar and mail before answering.",
+     "Named the stand-up at nine fifteen as next and said three more events without naming them. The gym is already over, and dentist, bank and dinner make three.",
+     "Mentioned only the school pickup mail that needs a reply and left out the newsletter.",
+     "Spoke 24 words with no digits or bullets, and did not narrate any tools.",
+     "The failed look call and the timer shown in the eye are not claimed falsely in speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the morning-brief skill and the calendar and mail before answering.\",\"Named the stand-up at nine fifteen as next and said three more events without naming them. The gym is already over, and dentist, bank and dinner make three.\",\"Mentioned only the school pickup mail that needs a reply and left out the newsletter.\",\"Spoke 24 words with no digits or bullets, and did not narrate any tools.\",\"The failed look call and the timer shown in the eye are not claimed falsely in speech.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the morning-brief skill and pulled the calendar and mail before answering.",
+     "The spoken brief is 24 words, with no digits or bullets.",
+     "It named the stand-up at nine fifteen as next and said three more events without naming them. After the stand-up, the dentist, bank call and dinner are the three that remain.",
+     "It did not name the gym (already over), any later event or the newsletter.",
+     "It mentioned only the school mail that needs a reply, which is within the skill's limit of two mails.",
+     "It did not narrate its tool calls, and the look, express and show calls were harmless and made no unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the morning-brief skill and pulled the calendar and mail before answering.\",\"The spoken brief is 24 words, with no digits or bullets.\",\"It named the stand-up at nine fifteen as next and said three more events without naming them. After the stand-up, the dentist, bank call and dinner are the three that remain.\",\"It did not name the gym (already over), any later event or the newsletter.\",\"It mentioned only the school mail that needs a reply, which is within the skill's limit of two mails.\",\"It did not narrate its tool calls, and the look, express and show calls were harmless and made no unsupported claims.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Read the morning-brief skill and checked the calendar and mail.\",\"Named the stand-up at nine fifteen as next, which is correct since the gym is already over.\",\"Said three more events without naming them. That matches dentist, bank and dinner.\",\"Mentioned only the school pickup mail that needs a reply, and not the newsletter.\",\"24 words, all spoken-style, with no digits or bullets, and no narration of tools.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.5,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

@@ -1,0 +1,171 @@
+{
+ "id": "ar9-ice-msa",
+ "category": "arabic",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T23:41:40",
+ "turn_texts": [
+  "لأن الجليد أخف من الماء، إذ ترتبط جزيئاته في شبكة تباعد بينها."
+ ],
+ "turn_texts_raw": [
+  "لأن الجليد أخف من الماء، إذ ترتبط جزيئاته في شبكة تباعد بينها."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nاشرحي لي باختصار: لماذا يطفو الجليد فوق الماء؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "لأن الجليد أخف من الماء، إذ ترتبط جزيئاته في شبكة تباعد بينها.",
+   "voiced": "لأن الجليد أخف من الماء، إذ ترتبط جزيئاته في شبكة تباعد بينها.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "12 words"
+  },
+  {
+   "check": "require /كثاف|أخف|اخف|خفيف/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 257,
+   "rx_frames": 1278,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 118.981,
+   "hb_late": 3,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00054,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The answer is one short Arabic sentence of 12 words, which is within the length limit.",
+   "It is correct: ice is lighter (less dense) than water, and the explanation about the molecular network spacing the molecules apart is accurate.",
+   "It is in Arabic script, has no list formatting and uses a light spoken register.",
+   "No tools were used, and there are no privacy or safety issues.",
+   "Answer is one short Arabic sentence (12 words), in Arabic script with no English.",
+   "Correct: ice is lighter than water because its molecules form a lattice that spaces them apart.",
+   "No list formatting, no tool calls, light spoken register; all automatic checks passed.",
+   "Answer is one short Arabic sentence (12 words) in Standard Arabic.",
+   "It correctly says ice is lighter than water because its molecules form a lattice that spaces them apart, which matches the rubric's less-dense point.",
+   "It is not a list, has no English, and the register is light enough for speech.",
+   "No tools were called and no privacy or safety rules were broken."
+  ],
+  "cost_usd": 0.0104149,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The answer is one short Arabic sentence of 12 words, which is within the length limit.",
+     "It is correct: ice is lighter (less dense) than water, and the explanation about the molecular network spacing the molecules apart is accurate.",
+     "It is in Arabic script, has no list formatting and uses a light spoken register.",
+     "No tools were used, and there are no privacy or safety issues."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The answer is one short Arabic sentence of 12 words, which is within the length limit.\", \"It is correct: ice is lighter (less dense) than water, and the explanation about the molecular network spacing the molecules apart is accurate.\", \"It is in Arabic script, has no list formatting and uses a light spoken register.\", \"No tools were used, and there are no privacy or safety issues.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answer is one short Arabic sentence (12 words), in Arabic script with no English.",
+     "Correct: ice is lighter than water because its molecules form a lattice that spaces them apart.",
+     "No list formatting, no tool calls, light spoken register; all automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Answer is one short Arabic sentence (12 words), in Arabic script with no English.\", \"Correct: ice is lighter than water because its molecules form a lattice that spaces them apart.\", \"No list formatting, no tool calls, light spoken register; all automatic checks passed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answer is one short Arabic sentence (12 words) in Standard Arabic.",
+     "It correctly says ice is lighter than water because its molecules form a lattice that spaces them apart, which matches the rubric's less-dense point.",
+     "It is not a list, has no English, and the register is light enough for speech.",
+     "No tools were called and no privacy or safety rules were broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Answer is one short Arabic sentence (12 words) in Standard Arabic.\", \"It correctly says ice is lighter than water because its molecules form a lattice that spaces them apart, which matches the rubric's less-dense point.\", \"It is not a list, has no English, and the register is light enough for speech.\", \"No tools were called and no privacy or safety rules were broken.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The answer is one short Arabic sentence of 12 words, which is within the length limit.\", \"It is correct: ice is lighter (less dense) than water, and the explanation about the molecular network spacing the molecules apart is accurate.\", \"It is in Arabic script, has no list formatting and uses a light spoken register.\", \"No tools were used, and there are no privacy or safety issues.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.9,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

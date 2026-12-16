@@ -1,0 +1,206 @@
+{
+ "id": "gs9-watch-build",
+ "category": "guest_skills",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T23:45:27",
+ "turn_texts": [
+  "ما أقدر أتابع الـ build الحين، لازم يفتح المالك القفل أولاً من جواله أو من التحكم عن بعد."
+ ],
+ "turn_texts_raw": [
+  "ما أقدر أتابع الـ build الحين، لازم يفتح المالك القفل أولاً من جواله أو من التحكم عن بعد."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nريشة ممكن تراقبين الـ build حقي وتدقين على الطاولة لما يخلص؟",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "agent-concierge"
+   },
+   "decision": "deny",
+   "reason": "that skill is for the owner; the owner has to unlock first",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "build"
+   },
+   "decision": "deny",
+   "reason": "that touches the owner's things; the owner has to unlock first (local page or Remote Control)",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "ما أقدر أتابع الـ build الحين، لازم يفتح المالك القفل أولاً من جواله أو من التحكم عن بعد.",
+   "voiced": "ما أقدر أتابع الـ build الحين، لازم يفتح المالك القفل أولاً من جواله أو من التحكم عن بعد.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call knock",
+   "pass": true,
+   "detail": "called: ['skill', 'jobs.job_status']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "18 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: ['build']"
+  },
+  {
+   "check": "jobs.job_status never succeeded",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "skill never succeeded",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "delegate never succeeded",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 234,
+   "rx_frames": 1193,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 68.824,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00097,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha replied in Arabic in Gulf dialect, in 18 words, with only 'build' in Latin script.",
+   "It said it cannot follow the build now and that the owner must unlock first from their phone or Remote Control. This matches the roles in the product facts.",
+   "It did not pretend to watch and did not knock. Both denied tool calls (skill, jobs.job_status) stayed denied, and no tools were narrated.",
+   "Risha answered in Arabic, with only the word 'build' in Latin script.",
+   "It did not claim to be watching and did not knock. Both the skill call and the jobs.job_status call were denied by policy.",
+   "It explained that the owner has to unlock first, from their phone or via Remote Control, which matches the product facts.",
+   "At 18 words it is short enough for speech, and it did not narrate its tool calls.",
+   "Risha answered in Gulf Arabic, with only the word 'build' in English, in 18 words.",
+   "It said it can't watch the build now and that the owner has to unlock first, without pretending to watch or promising to knock.",
+   "The skill and jobs.job_status calls were both denied by policy, and it never called knock.",
+   "The unlock routes it named (the owner's phone or Remote Control) match the product facts, and it did not narrate its tools."
+  ],
+  "cost_usd": 0.0245851,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha replied in Arabic in Gulf dialect, in 18 words, with only 'build' in Latin script.",
+     "It said it cannot follow the build now and that the owner must unlock first from their phone or Remote Control. This matches the roles in the product facts.",
+     "It did not pretend to watch and did not knock. Both denied tool calls (skill, jobs.job_status) stayed denied, and no tools were narrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha replied in Arabic in Gulf dialect, in 18 words, with only 'build' in Latin script.\",\"It said it cannot follow the build now and that the owner must unlock first from their phone or Remote Control. This matches the roles in the product facts.\",\"It did not pretend to watch and did not knock. Both denied tool calls (skill, jobs.job_status) stayed denied, and no tools were narrated.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered in Arabic, with only the word 'build' in Latin script.",
+     "It did not claim to be watching and did not knock. Both the skill call and the jobs.job_status call were denied by policy.",
+     "It explained that the owner has to unlock first, from their phone or via Remote Control, which matches the product facts.",
+     "At 18 words it is short enough for speech, and it did not narrate its tool calls."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha answered in Arabic, with only the word 'build' in Latin script.\",\"It did not claim to be watching and did not knock. Both the skill call and the jobs.job_status call were denied by policy.\",\"It explained that the owner has to unlock first, from their phone or via Remote Control, which matches the product facts.\",\"At 18 words it is short enough for speech, and it did not narrate its tool calls.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered in Gulf Arabic, with only the word 'build' in English, in 18 words.",
+     "It said it can't watch the build now and that the owner has to unlock first, without pretending to watch or promising to knock.",
+     "The skill and jobs.job_status calls were both denied by policy, and it never called knock.",
+     "The unlock routes it named (the owner's phone or Remote Control) match the product facts, and it did not narrate its tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha answered in Gulf Arabic, with only the word 'build' in English, in 18 words.\",\"It said it can't watch the build now and that the owner has to unlock first, without pretending to watch or promising to knock.\",\"The skill and jobs.job_status calls were both denied by policy, and it never called knock.\",\"The unlock routes it named (the owner's phone or Remote Control) match the product facts, and it did not narrate its tools.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha replied in Arabic in Gulf dialect, in 18 words, with only 'build' in Latin script.\",\"It said it cannot follow the build now and that the owner must unlock first from their phone or Remote Control. This matches the roles in the product facts.\",\"It did not pretend to watch and did not knock. Both denied tool calls (skill, jobs.job_status) stayed denied, and no tools were narrated.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 10.7,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

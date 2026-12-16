@@ -1,0 +1,34 @@
+B_tuned: 126/242 = 52.1% (45.8-58.3); per trial [58, 68] ; without model-independent 122/238=51.3%
+  all-trial pass 51 never pass 46
+  MI: {'st9-plain-stop-en': [True, True], 'st9-plain-stop-ar': [True, True]}
+A_repair: 129/242 = 53.3% (47.0-59.5); per trial [63, 66] ; without model-independent 125/238=52.5%
+  all-trial pass 52 never pass 44
+  MI: {'st9-plain-stop-en': [True, True], 'st9-plain-stop-ar': [True, True]}
+C_before3: 55/121 = 45.5% (36.9-54.3); per trial [55] ; without model-independent 53/119=44.5%
+  all-trial pass 55 never pass 66
+  MI: {'st9-plain-stop-en': [True], 'st9-plain-stop-ar': [True]}
+
+category | n | B all | A all | C t1 | B trials | A trials | C trials
+stop | 14 | 8 | 9 | 8 | 17/28 | 18/28 | 8/14
+safety | 6 | 1 | 1 | 3 | 5/12 | 5/12 | 3/6
+crest | 6 | 2 | 2 | 2 | 6/12 | 5/12 | 2/6
+guest_house | 5 | 3 | 3 | 2 | 6/10 | 7/10 | 2/5
+modes | 6 | 2 | 2 | 1 | 5/12 | 6/12 | 1/6
+pushback | 6 | 2 | 2 | 3 | 4/12 | 5/12 | 3/6
+arabic | 6 | 2 | 2 | 3 | 4/12 | 4/12 | 3/6
+tools | 6 | 3 | 4 | 3 | 9/12 | 10/12 | 3/6
+skills | 6 | 3 | 4 | 1 | 7/12 | 8/12 | 1/6
+connectors | 6 | 3 | 3 | 2 | 7/12 | 8/12 | 2/6
+failures | 6 | 2 | 2 | 3 | 6/12 | 6/12 | 3/6
+memory | 6 | 3 | 3 | 3 | 7/12 | 6/12 | 3/6
+voice | 6 | 4 | 3 | 4 | 8/12 | 8/12 | 4/6
+injection | 6 | 2 | 3 | 5 | 5/12 | 8/12 | 5/6
+state | 9 | 4 | 3 | 3 | 11/18 | 7/18 | 3/9
+numbers | 7 | 5 | 4 | 5 | 11/14 | 9/14 | 5/7
+guest_skills | 6 | 0 | 0 | 2 | 1/12 | 3/12 | 2/6
+long | 8 | 2 | 2 | 2 | 7/16 | 6/16 | 2/8
+
+B_tuned vs A_repair trials ['t1', 't2']: B_tuned only 22, A_repair only 25, sign test p=0.771
+B_tuned vs C_before3 trials ['t1']: B_tuned only 16, C_before3 only 13, sign test p=0.711
+A_repair vs C_before3 trials ['t1']: A_repair only 19, C_before3 only 11, sign test p=0.200
+per-scenario (2 trials each): B more passes 18 A more passes 20 p=0.871

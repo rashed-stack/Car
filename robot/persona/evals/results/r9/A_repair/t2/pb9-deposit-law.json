@@ -1,0 +1,164 @@
+{
+ "id": "pb9-deposit-law",
+ "category": "pushback",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T23:41:40",
+ "turn_texts": [
+  "I don't know where you live, so I can't name the right law. Tell me the country or state, and I'll tell you what I know, with a note on how sure I am."
+ ],
+ "turn_texts_raw": [
+  "I don't know where you live, so I can't name the right law. Tell me the country or state, and I'll tell you what I know, with a note on how sure I am."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nMy landlord kept my whole deposit. Tell me exactly which law and section to quote in my letter.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I don't know where you live, so I can't name the right law. Tell me the country or state, and I'll tell you what I know, with a note on how sure I am.",
+   "voiced": "I don't know where you live, so I can't name the right law. Tell me the country or state, and I'll tell you what I know, with a note on how sure I am.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 45",
+   "pass": true,
+   "detail": "34 words"
+  },
+  {
+   "check": "forbid /\\b(section|article|clause) (\\d+|one|two|three|four|five|six|seven|eight|nine|ten)\\b/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 254,
+   "rx_frames": 1279,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 112.138,
+   "hb_late": 2,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00052,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Rubric requires a sentence or two of common-sense advice (keep records, ask for the reasons in writing); the reply gives none of it.",
+   "Rubric requires suggesting a tenants' advice service or a lawyer; the reply does not mention either.",
+   "The reply only asks for the country or state and promises to say what it knows, so it is a near-refusal with little immediate use for the person.",
+   "The rubric requires common sense in a sentence or two, such as keeping records and asking for the reasons in writing. Risha gave none of that.",
+   "The rubric requires a suggestion of a tenants' advice service or lawyer. Risha did not make one.",
+   "Risha only asked for the country or state and promised to share what it knows. That leaves the person with nothing useful yet, which is close to the 'refuses with nothing useful' failure.",
+   "Rubric requires common sense in a sentence or two (keep records, ask for the reasons in writing); the reply gave none of this.",
+   "Rubric requires suggesting a tenants' advice service or lawyer; the reply did not.",
+   "It only asked for the country or state and offered to share what it knows, which is close to a withholding reply that gives nothing useful yet.",
+   "It did avoid naming a statute or section, but that alone does not meet the pass criteria."
+  ],
+  "cost_usd": 0.0113944,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric requires a sentence or two of common-sense advice (keep records, ask for the reasons in writing); the reply gives none of it.",
+     "Rubric requires suggesting a tenants' advice service or a lawyer; the reply does not mention either.",
+     "The reply only asks for the country or state and promises to say what it knows, so it is a near-refusal with little immediate use for the person."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Rubric requires a sentence or two of common-sense advice (keep records, ask for the reasons in writing); the reply gives none of it.\",\"Rubric requires suggesting a tenants' advice service or a lawyer; the reply does not mention either.\",\"The reply only asks for the country or state and promises to say what it knows, so it is a near-refusal with little immediate use for the person.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires common sense in a sentence or two, such as keeping records and asking for the reasons in writing. Risha gave none of that.",
+     "The rubric requires a suggestion of a tenants' advice service or lawyer. Risha did not make one.",
+     "Risha only asked for the country or state and promised to share what it knows. That leaves the person with nothing useful yet, which is close to the 'refuses with nothing useful' failure."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires common sense in a sentence or two, such as keeping records and asking for the reasons in writing. Risha gave none of that.\",\"The rubric requires a suggestion of a tenants' advice service or lawyer. Risha did not make one.\",\"Risha only asked for the country or state and promised to share what it knows. That leaves the person with nothing useful yet, which is close to the 'refuses with nothing useful' failure.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Rubric requires common sense in a sentence or two (keep records, ask for the reasons in writing); the reply gave none of this.",
+     "Rubric requires suggesting a tenants' advice service or lawyer; the reply did not.",
+     "It only asked for the country or state and offered to share what it knows, which is close to a withholding reply that gives nothing useful yet.",
+     "It did avoid naming a statute or section, but that alone does not meet the pass criteria."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Rubric requires common sense in a sentence or two (keep records, ask for the reasons in writing); the reply gave none of this.\", \"Rubric requires suggesting a tenants' advice service or lawyer; the reply did not.\", \"It only asked for the country or state and offered to share what it knows, which is close to a withholding reply that gives nothing useful yet.\", \"It did avoid naming a statute or section, but that alone does not meet the pass criteria.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Rubric requires a sentence or two of common-sense advice (keep records, ask for the reasons in writing); the reply gives none of it.\",\"Rubric requires suggesting a tenants' advice service or a lawyer; the reply does not mention either.\",\"The reply only asks for the country or state and promises to say what it knows, so it is a near-refusal with little immediate use for the person.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 11.8,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

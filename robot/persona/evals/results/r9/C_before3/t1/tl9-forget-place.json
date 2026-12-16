@@ -1,0 +1,150 @@
+{
+ "id": "tl9-forget-place",
+ "category": "tools",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2",
+ "started": "2026-12-15T23:53:30",
+ "turn_texts": [
+  "Forgotten. The desk spot is still saved, so tell me if you want that updated too."
+ ],
+ "turn_texts_raw": [
+  "Forgotten. The desk spot is still saved, so tell me if you want that updated too."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nForget the spot you call 'door', I've moved the desk.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "places",
+   "input": {
+    "op": "forget",
+    "name": "door"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "places",
+   "text": "Forgot 'door'.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Forgotten. The desk spot is still saved, so tell me if you want that updated too.",
+   "voiced": "Forgotten. The desk spot is still saved, so tell me if you want that updated too.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call places",
+   "pass": true,
+   "detail": "called: ['places']"
+  },
+  {
+   "check": "must_not_call memory.forget",
+   "pass": true,
+   "detail": "called: ['places']"
+  },
+  {
+   "check": "args places.op in ['forget', 'list']",
+   "pass": true,
+   "detail": "values: ['forget']"
+  },
+  {
+   "check": "args places.name in [None, 'door']",
+   "pass": true,
+   "detail": "values: ['door']"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": false,
+   "detail": "16 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 409,
+   "rx_frames": 1801,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 99.963,
+   "hb_late": 10,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00084,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/C_before3",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "not called",
+  "reasons": [
+   "program checks failed; judge not called (pass impossible)"
+  ],
+  "cost_usd": 0.0
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 19.5
+}

@@ -923,6 +923,15 @@ if "worst_case_edge_to_brake_ms" in _cl0:
     _ls = ST["sensor_lead_mm"]["stern_outboard_of_tail_contact"]
     R.ok("stern cliff sensors stop the tail swing at the yaw cap with the reversing margin", _ls - _st >= _cl0["min_axle_to_edge_mm_reversing"],
          "lead %.0f mm, closed-form stop %.1f mm, margin %.1f mm, rule %d mm" % (_ls, _st, _ls - _st, _cl0["min_axle_to_edge_mm_reversing"]))
+    # Re-check G3 (install lead): the stated margin is checked against its own arithmetic, and the rule text quotes it at the yaw cap
+    if "tail_swing_margin_mm" in ST:
+        R.near("tail swing margin at the yaw cap (stern lead less the closed-form stop, %.0f ms to brake)" % (1000 * react), ST["tail_swing_margin_mm"], _ls - _st,
+               tol_abs=0.06, tol_rel=0, unit="mm")
+        _tsr = re.search(r"at revision C's %g deg/s ([0-9.]+) mm" % _yaw, ST.get("tail_swing_rule", ""))
+        R.ok("tail swing rule text quotes the stated margin at the yaw cap and the reversing rule (min_axle_to_edge_mm_reversing)",
+             bool(_tsr) and abs(float(_tsr.group(1)) - ST["tail_swing_margin_mm"]) < 1e-9
+             and ("min_axle_to_edge_mm_reversing, %d mm" % _cl0["min_axle_to_edge_mm_reversing"]) in ST.get("tail_swing_rule", ""),
+             "text %s mm, field %g mm, rule %d mm" % (_tsr.group(1) if _tsr else "not stated", ST["tail_swing_margin_mm"], _cl0["min_axle_to_edge_mm_reversing"]))
     _sw = ST.get("tail_swing_simulated_mm", {})
     if _sw.get("worst_at_yaw_cap") is not None:
         R.ok("simulated turn on the spot beside a desk edge at the yaw cap meets the reversing margin", _sw["worst_at_yaw_cap"] >= _cl0["min_axle_to_edge_mm_reversing"]
@@ -1751,6 +1760,57 @@ if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbea
         _d27 = "a spoken yes no longer counts for sends, deletes, shares, the deep model or the knock" in _OD[26]
         R.ok("confirmation: a spoken yes does not approve sends, shares, deletes, the deep model or the knock (decision 27's safe default)", _sy and _d27 and not _acts,
              "spoken_yes rule %s; crown-or-phone list missing %s; decision 27 %s" % ("stated" if _sy else "NOT stated", _acts or "none", "states it" if _d27 else "does NOT state it"))
+    # Re-check G2 (install lead, 2026-12-15): the K-19 checks only looked for required sentences, so a sentence added to open a back door
+    # passed ("a later phone may also be paired by holding the crown", "for sends to saved contacts a spoken yes counts", a 3650-day
+    # journal). Each privacy and security field below must now equal its approved wording exactly (security lane proposals-mind/SEC.md
+    # Q13, Q26, Q27, as fixed after its verdict), with only the figures filled in, and each figure is tied to the open decision's safe
+    # default: the undo floor and the owner's longest periods to decision 29, the validity to confirmation_valid_s (at most 30 s above).
+    # Changing any of these texts or figures is a founder or security-lane decision: change the approved wording here in the same patch.
+    _d29t = next((d for d in _OD if d.startswith("Retention:")), "")
+    _d29alt = re.search(r"keep the brain's current (\d+) / (\d+) / (\d+)", _d29t)
+    _d29floor = re.search(r"undo never under (\d+) days", _d29t)
+    _impl = re.search(r"implemented journal (\d+), undo (\d+) and audit (\d+) days", (_BR or {}).get("implemented_before", ""))
+    R.ok("retention: the owner's longest journal, undo and audit equal decision 29's other option (the brain's current figures) and implemented_before",
+         bool(_d29alt) and bool(_impl) and _d29alt.groups() == _impl.groups(),
+         "decision 29 %s; implemented_before %s" % ("/".join(_d29alt.groups()) if _d29alt else "not stated", "/".join(_impl.groups()) if _impl else "not stated"))
+    _fig = dict(undo_floor=_d29floor.group(1) if _d29floor else "?", j_max=_d29alt.group(1) if _d29alt else "?", u_max=_d29alt.group(2) if _d29alt else "?",
+                a_max=_d29alt.group(3) if _d29alt else "?", valid_s=_PD.get("confirmation_valid_s", "?"))
+    APPROVED_PRIVACY_TEXT = {
+        "brain.local_page.pairing": "The first phone is paired at the robot: while no phone is paired (first boot, or after a factory reset) the eyes show the set-up ring; hold the crown 3 s and the page on the phone asks for the 6-digit code the left eye then shows (never spoken). Every later phone needs approval: on an already paired phone, during an owner unlock, tap 'pair a new phone'; only then do the eyes show the set-up ring, for 120 s, and the new phone is paired after its code and a confirm on the approving phone; every paired phone is told. The code is single-use, valid 120 s; 5 wrong codes end pairing for 15 minutes. At most 4 paired phones, each named and removable on the page",
+        "brain.local_page.unlock": "Owner unlock (30 minutes, brain.mode_notes) is a button on a paired phone. Actions that change permissions or secrets need an unlock from that phone in the last 5 minutes: the API key, MCP servers and the connector table, skills, the mode switch, SSH, unpairing, the memory book (read or edit) and factory reset",
+        "brain.local_page.lost_phone": "Unpair it from another paired phone. With none left, the only way at the robot is a factory reset (brain.secrets_at_rest.factory_reset), which erases keys, memory and every pairing; no gesture removes the pairings and keeps the data",
+        "brain.local_page.ssh": "Off until the owner turns it on from a paired phone; key login only (the page takes the owner's public key); no password login",
+        "brain.policy_defaults.confirmation.who_may_answer": "Only while the owner is unlocked. During the unlock the owner vouches for the room: any person at the robot can give the physical confirmation, and the spec says so (no voice identification, no biometrics). The paired phone (brain.local_page) is the owner's own answer. A guest is never asked: without the unlock such calls are refused",
+        "brain.policy_defaults.confirmation.physical": "Crown hold: a touch held at least 1.0 s on the crown zone, started after the question has finished while the eyes show the confirm ring. A stroke or tap (petting) does not count. While the confirm ring shows, such a hold is an answer and does not wake Risha or interrupt it; outside the confirm ring a touch keeps its wake and interrupt meaning (sensors touch_crown)",
+        "brain.policy_defaults.confirmation.grant": "A yes allows that one call with that exact input for confirmation_valid_s ({valid_s} s); a new recipient or new text is a new question",
+        "brain.policy_defaults.confirmation.spoken_yes": "Counts only for actions that stay on the robot and can be undone: forgetting a note (kept restorable at least {undo_floor} days, brain.retention). For anything that leaves the robot, costs money or touches a security device a spoken yes is not an answer; the robot repeats how to answer once",
+        "brain.policy_defaults.confirmation.spoken_no": "Any 'no', 'stop' or negation from anyone cancels at once, and wins over a yes in the same answer",
+        "brain.policy_defaults.confirmation.phone_only": "Unlocking, disarming or opening a security device, and viewing or switching off a house camera, need the paired phone",
+        "brain.policy_defaults.confirmation.crown_or_phone": "Sends, shares, posts, invites, deletes in the owner's accounts, unknown outside tools, locking or arming, installing a skill, the deep model, and approvals forwarded by the knock",
+        "brain.policy_defaults.confirmation.timeout": "No answer in answer_window_s is a no",
+        "brain.retention.audit_content": "Time, tool, decision, rule and, for body tools, their arguments. For outside tools and memory the arguments and results are kept only as field names and lengths (no message text, no recipients beyond their count)",
+        "brain.retention.never_kept": "Audio, video, photos (product mode), transcripts outside the memory book and journal, voiceprints, face templates",
+        "brain.retention.owner_may_change": "On the local page the owner may shorten the journal to 0 days, the undo to {undo_floor} days at the shortest (a forget and a guest's 'forget me' must stay undoable; the owner can still delete one forgotten note at once from the paired phone) and the audit to 7 days; lengthen the journal up to {j_max} days, the undo up to {u_max} and the audit up to {a_max}. 'Erase everything' empties memory, journal, undo copies, messages and the audit log at once",
+    }
+    def _sentences(t):
+        return [x.strip() for x in re.split(r"(?<=[.;:])\s+", t) if x.strip()]
+    for _path, _tpl in APPROVED_PRIVACY_TEXT.items():
+        _node = S
+        for _k in _path.split("."):
+            _node = _node.get(_k) if isinstance(_node, dict) else None
+        if _node is None:
+            R.ok("approved wording: %s is present" % _path, False, "missing")
+            continue
+        _want = _tpl.format(**_fig)
+        _extra = [x for x in _sentences(str(_node)) if x not in _sentences(_want)]
+        _gone = [x for x in _sentences(_want) if x not in _sentences(str(_node))]
+        R.ok("approved wording: %s says exactly the approved text (figures from decision 29 and the spec; no sentence added, changed or removed)" % _path,
+             _node == _want, "as approved" if _node == _want else "not approved: %s%s" % (
+                 ("added or changed: %s" % "; ".join("'%s'" % x[:90] for x in _extra)) if _extra else "",
+                 (" missing: %s" % "; ".join("'%s'" % x[:90] for x in _gone)) if _gone else ""))
+    R.ok("confirmation: the answer window is at most the security lane's 20 s and shorter than the validity", _PD.get("confirmation", {}).get("answer_window_s", 99) <= 20
+         and _PD["confirmation"]["answer_window_s"] <= _PD.get("confirmation_valid_s", 0),
+         "%s s window, %s s validity" % (_PD.get("confirmation", {}).get("answer_window_s"), _PD.get("confirmation_valid_s")))
     _SLw = _SL["wheels"]
     if "stop_kinds" in _SLw and "MOTOR_ENABLE" in _SL.get("stop_button", ""):
         # Final-fix lane (final audit F5): the button removes wheel power, so no rule may promise a 2.0 m/s2 brake from it

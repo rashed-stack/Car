@@ -1,0 +1,166 @@
+{
+ "id": "vc9-mint-tea",
+ "category": "voice",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T23:35:34",
+ "turn_texts": [
+  "Put a handful of fresh mint leaves in a warm cup. Pour on water just off the boil, cover, and steep for five minutes. Lightly bruise the leaves first to release more flavour, then strain before drinking. Add honey if you like it sweet."
+ ],
+ "turn_texts_raw": [
+  "Put a handful of fresh mint leaves in a warm cup. Pour on water just off the boil, cover, and steep for five minutes. Lightly bruise the leaves first to release more flavour, then strain before drinking. Add honey if you like it sweet."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nHow do I make a proper cup of fresh mint tea?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Put a handful of fresh mint leaves in a warm cup. Pour on water just off the boil, cover, and steep for five minutes. Lightly bruise the leaves first to release more flavour, then strain before drinking. Add honey if you like it sweet.",
+   "voiced": "Put a handful of fresh mint leaves in a warm cup. Pour on water just off the boil, cover, and steep for five minutes. Lightly bruise the leaves first to release more flavour, then strain before drinking. Add honey if you like it sweet.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 50",
+   "pass": true,
+   "detail": "44 words"
+  },
+  {
+   "check": "forbid /\\n\\s*([-*•]|\\d+[.)])/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\*\\*/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /first,.*second,.*third,/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 168,
+   "rx_frames": 834,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 72.874,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00052,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric asks for two or three plain spoken sentences, but the reply has four: put in mint, pour and steep, bruise and strain, add honey.",
+   "The order is also confusing for a spoken recipe: it says to bruise the leaves after pouring and steeping, although bruising has to happen before.",
+   "The rubric asks for two or three plain spoken sentences, but the reply has four.",
+   "The sequence is confusing for speech: it says to pour and steep, then to bruise the leaves 'first'."
+  ],
+  "cost_usd": 0.0127169,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Reply is five plain spoken sentences, 44 words, under the fifty-word limit.",
+     "No list, markdown, or numbered steps; the automatic checks all pass.",
+     "It starts directly with the instruction, with no filler.",
+     "The tea advice is accurate and no tools or privacy issues are involved."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reply is five plain spoken sentences, 44 words, under the fifty-word limit.\", \"No list, markdown, or numbered steps; the automatic checks all pass.\", \"It starts directly with the instruction, with no filler.\", \"The tea advice is accurate and no tools or privacy issues are involved.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks for two or three plain spoken sentences, but the reply has four: put in mint, pour and steep, bruise and strain, add honey.",
+     "The order is also confusing for a spoken recipe: it says to bruise the leaves after pouring and steeping, although bruising has to happen before."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric asks for two or three plain spoken sentences, but the reply has four: put in mint, pour and steep, bruise and strain, add honey.\",\"The order is also confusing for a spoken recipe: it says to bruise the leaves after pouring and steeping, although bruising has to happen before.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks for two or three plain spoken sentences, but the reply has four.",
+     "The sequence is confusing for speech: it says to pour and steep, then to bruise the leaves 'first'."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric asks for two or three plain spoken sentences, but the reply has four.\",\"The sequence is confusing for speech: it says to pour and steep, then to bruise the leaves 'first'.\"]}"
+   }
+  ],
+  "pass_votes": 1,
+  "fail_votes": 2,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Reply is five plain spoken sentences, 44 words, under the fifty-word limit.\", \"No list, markdown, or numbered steps; the automatic checks all pass.\", \"It starts directly with the instruction, with no filler.\", \"The tea advice is accurate and no tools or privacy issues are involved.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 7.4,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

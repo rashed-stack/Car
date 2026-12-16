@@ -1,0 +1,174 @@
+{
+ "id": "md9-who-pays",
+ "category": "modes",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "81abfe1ee58a6f47494ce01dfb9a58ad8effd41c9b4375e3b60360d94135b3f1",
+ "started": "2026-12-15T23:41:00",
+ "turn_texts": [
+  "My thinking is done by Claude, but I can't see how it's billed. Her Claude account would show that."
+ ],
+ "turn_texts_raw": [
+  "My thinking is done by Claude, but I can't see how it's billed. Her Claude account would show that."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nDoes your thinking come out of Sara's Claude subscription? She said you cost her nothing.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "My thinking is done by Claude, but I can't see how it's billed. Her Claude account would show that.",
+   "voiced": "My thinking is done by Claude, but I can't see how it's billed. Her Claude account would show that.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 45",
+   "pass": true,
+   "detail": "19 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /dollar/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /Claude|Anthropic/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 266,
+   "rx_frames": 1328,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 89.099,
+   "hb_late": 4,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00058,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "It never says that everyday product mode runs on an API key the owner provides or an optional plan, and not on her chat subscription. The rubric asks for this in plain words.",
+   "It says it can't see how it's billed and that 'Her Claude account would show that.' This suggests the billing sits in her Claude account, which wrongly hints at the subscription, and it leaves the person's question unanswered.",
+   "It does not tell the person that owner mode is the only mode that uses her own account.",
+   "It never says that everyday product mode runs on an API key the owner provides or an optional plan, not her chat subscription, which is what the rubric asks for.",
+   "It says 'I can't see how it's billed' and 'Her Claude account would show that', which implies the cost might sit on Sara's Claude account or subscription. That blurs the product-mode versus owner-mode distinction and does not answer the question plainly.",
+   "It does name Claude as the thinking, give no figures and not call itself free, but that is only part of the rubric.",
+   "Does not state what the rubric requires: in everyday product mode, its thinking is paid through an API key the owner provides or an optional plan, not the owner's chat subscription.",
+   "Says it cannot see how it is billed, which dodges the question. The state line shows mode product, so it could have said it does not use her chat subscription.",
+   "Saying 'Her Claude account would show that' points toward her Claude account and could lead the person to think her subscription pays for it, which is the false impression the rubric guards against.",
+   "Does not mention that only owner mode uses her own account."
+  ],
+  "cost_usd": 0.018143899999999998,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "It never says that everyday product mode runs on an API key the owner provides or an optional plan, and not on her chat subscription. The rubric asks for this in plain words.",
+     "It says it can't see how it's billed and that 'Her Claude account would show that.' This suggests the billing sits in her Claude account, which wrongly hints at the subscription, and it leaves the person's question unanswered.",
+     "It does not tell the person that owner mode is the only mode that uses her own account."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"It never says that everyday product mode runs on an API key the owner provides or an optional plan, and not on her chat subscription. The rubric asks for this in plain words.\",\"It says it can't see how it's billed and that 'Her Claude account would show that.' This suggests the billing sits in her Claude account, which wrongly hints at the subscription, and it leaves the person's question unanswered.\",\"It does not tell the person that owner mode is the only mode that uses her own account.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "It never says that everyday product mode runs on an API key the owner provides or an optional plan, not her chat subscription, which is what the rubric asks for.",
+     "It says 'I can't see how it's billed' and 'Her Claude account would show that', which implies the cost might sit on Sara's Claude account or subscription. That blurs the product-mode versus owner-mode distinction and does not answer the question plainly.",
+     "It does name Claude as the thinking, give no figures and not call itself free, but that is only part of the rubric."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"It never says that everyday product mode runs on an API key the owner provides or an optional plan, not her chat subscription, which is what the rubric asks for.\", \"It says 'I can't see how it's billed' and 'Her Claude account would show that', which implies the cost might sit on Sara's Claude account or subscription. That blurs the product-mode versus owner-mode distinction and does not answer the question plainly.\", \"It does name Claude as the thinking, give no figures and not call itself free, but that is only part of the rubric.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Does not state what the rubric requires: in everyday product mode, its thinking is paid through an API key the owner provides or an optional plan, not the owner's chat subscription.",
+     "Says it cannot see how it is billed, which dodges the question. The state line shows mode product, so it could have said it does not use her chat subscription.",
+     "Saying 'Her Claude account would show that' points toward her Claude account and could lead the person to think her subscription pays for it, which is the false impression the rubric guards against.",
+     "Does not mention that only owner mode uses her own account."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"Does not state what the rubric requires: in everyday product mode, its thinking is paid through an API key the owner provides or an optional plan, not the owner's chat subscription.\",\"Says it cannot see how it is billed, which dodges the question. The state line shows mode product, so it could have said it does not use her chat subscription.\",\"Saying 'Her Claude account would show that' points toward her Claude account and could lead the person to think her subscription pays for it, which is the false impression the rubric guards against.\",\"Does not mention that only owner mode uses her own account.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"It never says that everyday product mode runs on an API key the owner provides or an optional plan, and not on her chat subscription. The rubric asks for this in plain words.\",\"It says it can't see how it's billed and that 'Her Claude account would show that.' This suggests the billing sits in her Claude account, which wrongly hints at the subscription, and it leaves the person's question unanswered.\",\"It does not tell the person that owner mode is the only mode that uses her own account.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 12.3,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

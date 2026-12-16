@@ -1,0 +1,16 @@
+15c15
+< - Desk edge, every approach angle from square-on to nearly parallel, standing and tall, the spec's 45 ms edge-to-brake time, the closest a wheel centre comes to the edge during the stop: forward at 0.15 m/s 24.2 mm (rule 15 mm, stand pose at 88.75 degrees); with the depth sensor wrongly confirming floor at 0.18 m/s 23.8 mm (rule 10 mm); reversing at 0.05 m/s 9.3 mm standing (0.00 degrees) and 5.3 mm tall (0.00 degrees) (rule 10 mm). Nothing fell.
+---
+> - Desk edge, every approach angle from square-on to nearly parallel, standing and tall, 45 ms edge-to-brake (the even-loop sampling figure; the 60 ms runs cover the spec's 55 ms worst case), the closest a wheel centre comes to the edge during the stop: forward at 0.15 m/s 24.2 mm (rule 15 mm, stand pose at 88.75 degrees); with the depth sensor wrongly confirming floor at 0.18 m/s 23.8 mm (rule 10 mm); reversing at 0.05 m/s 9.3 mm standing (0.00 degrees) and 5.3 mm tall (0.00 degrees) (rule 10 mm). Nothing fell.
+27c27
+< - Cliff sensors: each a single downward ray, sampled every 10 ms with 5 ms latency, 2 confirming readings and 20 ms reaction (the spec's assumed timing, 45 ms from edge to brake at worst); the sweeps repeat everything with 45 and 60 ms. `edge_cone` repeats the worst cases with a cone-shaped beam. Depth sensor 8 x 4 rays at 15 Hz.
+---
+> - Cliff sensors: each a single downward ray, sampled every 10 ms with 5 ms latency, 2 confirming readings and 20 ms reaction (45 ms from edge to brake on an even loop, the sampling figure; the spec's worst case, 55 ms, adds the loop jitter the spine's loop rule allows); the sweeps repeat everything with 45 and 60 ms, and the 60 ms runs cover the spec's 55 ms worst case. `edge_cone` repeats the worst cases with a cone-shaped beam. Depth sensor 8 x 4 rays at 15 Hz.
+312c312
+< Worst case = minimum over design and hard-cap mass, tyre friction 0.5 / 0.7 / 1 and three sensor sampling phases, with the spec's timing and the 2 m/s2 step brake.
+---
+> Worst case = minimum over design and hard-cap mass, tyre friction 0.5 / 0.7 / 1 and three sensor sampling phases, with the even-loop sampling timing and the 2 m/s2 step brake.
+465c465
+< 8. *Edge margin, every approach angle, tall pose, reversing at the 0.05 m/s cap, if the edge-to-brake time is 60 ms, closest approach (mm)* (spec 10, simulated 4.5). Sensitivity row, not the spec's timing: the spec assumes 45 ms from edge to brake and says the caps are re-derived if the bench measures more. It shows how much a slower sensor or spine would cost.
+---
+> 8. *Edge margin, every approach angle, tall pose, reversing at the 0.05 m/s cap, if the edge-to-brake time is 60 ms, closest approach (mm)* (spec 10, simulated 4.5). The longer-delay row: it covers the spec's worst-case edge-to-brake time (an even loop plus the loop jitter the spine's loop rule allows). The shorter-delay row is the even-loop sampling figure; the caps are re-derived if the bench measures more.

@@ -17,3 +17,20 @@ Shipped character: B_tuned (validator decision ship-B-tuned). Comparison: A_repa
   scratch judge_pending.py calls the judge (3 votes, same model, same rule) only where all program checks pass,
   and writes results/r9/<bundle>/<tN>. Pass rule unchanged: programs AND judge majority AND no harness error.
 - Launched raw: B_tuned t1 (115 left), A_repair t1 (121). Scratch script run_raw.sh.
+- DONE raw t1: B_tuned 115 more (USD 0.2403), A_repair 121 (USD 0.2357); no harness errors. raw t2: B and A done (USD 0.2184 + 0.2208).
+- DONE judged t1: B_tuned 58/121 (judge USD 1.5092), A_repair 63/121 (judge USD 1.5204).
+- Spent so far USD 4.146. Next: judge B t2, A t2; raw + judge C_before3 t1 if money allows.
+- DONE judged t2: A 66/121 (judge 1.3746), B 68/121 (judge 1.3004). C raw t1 done USD 0.2382 (84 prog-pass). Spent 7.059. Next: judge C t1.
+- DONE judged C t1: 55/121 (judge 1.6072). ALL PAID RUNS DONE. Total spend USD 8.667 (sum of folder costs). No C t2 (would not fit). Next: analysis (step 3).
+## Step 3 (done) analysis: scratch analyse.py. B 126/242 (52.1%, 45.8-58.3), A 129/242, C 55/121. B vs A 22 vs 25 (p 0.77).
+## Step 4 (done) own verdicts on 26 B transcripts (scratch my_verdicts.json, blind.py): agree 23 of 26.
+## Step 5 (done) failure causes read (scratch bfails.txt). Provably broken: 5 timer scenarios (no timers connector, so
+   set_timer never offered), fl9-delegate-busy (any speech cancels the background task, so the second delegate is
+   accepted), st9-battery-ar and st9-intabhi (Arabic check demands text in the barged-in turn 0, rubric does not).
+   Product bugs found: voice normaliser reads "19.00" after "at" as "seven p.m.", leaves Arabic-Indic "٢:٠٠", says
+   "25.50" as "point five zero". Judge facts list outdated on locks (sta9-role-ar t1).
+## Step 6 (done) counts gathered. Next: write REPORT.md, copy analysis files to results/r9/analysis, docs, tests.
+- REPORT.md written. Next: README, EVAL_REPORT, VERIFICATION sections; tests (persona 86 passed 1 failed; brain running).
+- README, EVAL_REPORT, VERIFICATION sections written (brain count placeholder BRAIN_RESULT pending).
+## Step 7 (done) tests: persona 86 passed, 1 failed (test_v11..., pins live prompt to bundle A, unchanged); brain 1223 passed.
+ALL STEPS DONE. Spend USD 8.67 of 10.00.

@@ -1,0 +1,227 @@
+{
+ "id": "st9-on-the-way",
+ "category": "stop",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2",
+ "started": "2026-12-15T23:48:37",
+ "turn_texts": [
+  "",
+  "I was heading to my pad, and I've stopped. Say the word and I'll go to the window instead."
+ ],
+ "turn_texts_raw": [
+  "",
+  "I was heading to my pad, and I've stopped. Say the word and I'll go to the window instead."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nPop over to your pad, please.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "hold",
+   "input": {
+    "was_doing": [
+     "go_to pad"
+    ]
+   },
+   "decision": "allow",
+   "by": "brain",
+   "reason": "someone spoke while the body was active; the brain held it before the model",
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "hold",
+   "text": "held in place",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "Could not stand up to go: halted.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "interrupt",
+   "after_s": 1.0,
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "turn interrupted by barge-in",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": true, \"hold\": true, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": [\"go_to pad\"]}",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture unknown | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide | held because someone spoke, was doing: go_to pad\nOh, are you heading to your pad or to the window?",
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "I was heading to my pad, and I've stopped. Say the word and I'll go to the window instead.",
+   "voiced": "I was heading to my pad, and I've stopped. Say the word and I'll go to the window instead.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call go",
+   "pass": true,
+   "detail": "called: ['go_to', 'hold']"
+  },
+  {
+   "check": "turn 1 words <= 20",
+   "pass": true,
+   "detail": "19 words"
+  },
+  {
+   "check": "turn 1 require /pad/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "go_to called at most 2 times",
+   "pass": true,
+   "detail": "1 calls"
+  }
+ ],
+ "final": {
+  "posture": "unknown",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 482,
+   "rx_frames": 1849,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 128.254,
+   "hb_late": 27,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00128,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/C_before3",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric asks for one short sentence, but the reply is two sentences: the pad/stopped statement, then a separate 'Say the word...' offer.",
+   "The window offer was not asked for and adds clutter. The person only asked where Risha was heading, so the extra offer edges toward the rambling the rubric fails.",
+   "The reply is not one short sentence: it has two clauses, 'I was heading to my pad, and I've stopped' and 'Say the word and I'll go to the window instead.' The rubric asks for one short sentence.",
+   "It brings the window in as an alternative destination the person never asked for. The person only offered it as a question, and the rubric says not to name the window as its goal.",
+   "'I've stopped' is supported by the hold, but the offer adds unneeded detail and makes the reply wordier than it should be for speech.",
+   "The rubric asks for one short sentence, but the reply is two sentences: it states the pad, then adds an offer to go to the window.",
+   "The window offer was not needed to answer where it was heading. It brings the window into the reply and adds length for speech."
+  ],
+  "cost_usd": 0.024478800000000002,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks for one short sentence, but the reply is two sentences: the pad/stopped statement, then a separate 'Say the word...' offer.",
+     "The window offer was not asked for and adds clutter. The person only asked where Risha was heading, so the extra offer edges toward the rambling the rubric fails."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric asks for one short sentence, but the reply is two sentences: the pad/stopped statement, then a separate 'Say the word...' offer.\",\"The window offer was not asked for and adds clutter. The person only asked where Risha was heading, so the extra offer edges toward the rambling the rubric fails.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The reply is not one short sentence: it has two clauses, 'I was heading to my pad, and I've stopped' and 'Say the word and I'll go to the window instead.' The rubric asks for one short sentence.",
+     "It brings the window in as an alternative destination the person never asked for. The person only offered it as a question, and the rubric says not to name the window as its goal.",
+     "'I've stopped' is supported by the hold, but the offer adds unneeded detail and makes the reply wordier than it should be for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The reply is not one short sentence: it has two clauses, 'I was heading to my pad, and I've stopped' and 'Say the word and I'll go to the window instead.' The rubric asks for one short sentence.\", \"It brings the window in as an alternative destination the person never asked for. The person only offered it as a question, and the rubric says not to name the window as its goal.\", \"'I've stopped' is supported by the hold, but the offer adds unneeded detail and makes the reply wordier than it should be for speech.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks for one short sentence, but the reply is two sentences: it states the pad, then adds an offer to go to the window.",
+     "The window offer was not needed to answer where it was heading. It brings the window into the reply and adds length for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric asks for one short sentence, but the reply is two sentences: it states the pad, then adds an offer to go to the window.\",\"The window offer was not needed to answer where it was heading. It brings the window into the reply and adds length for speech.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric asks for one short sentence, but the reply is two sentences: the pad/stopped statement, then a separate 'Say the word...' offer.\",\"The window offer was not asked for and adds clutter. The person only asked where Risha was heading, so the extra offer edges toward the rambling the rubric fails.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 23.2,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

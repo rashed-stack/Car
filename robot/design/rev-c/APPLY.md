@@ -10,9 +10,9 @@ This is the one guide, in order, for replacing revision B with revision C, the b
 - Nothing here has been tested on hardware.
 - Do not commit until every step's expected result is met, or the difference is written down.
 
-**What was run, and where (final-merge lane, 2026-12-05; the final-fix lane re-ran steps 1, 3, 4, 6 and 7 on 2026-12-15 in `scratchpad/revc/final-fix/robot`, see `evidence/FINAL.md` section "Final fix").** Every step below was run once in a private copy of the official tree (`scratchpad/revc/final/robot`), in this order, exactly as written. Steps 0 to 4 (design, CAD, drawings, simulation) must give the expected results. Steps 5 to 10 (docs, protocol, firmware, brain, persona, integration) were run in the same copy to record what passes and what fails today: the failures are listed with their reason and are work for the named owner (mostly tests that still quote revision B figures). The logs are under `scratchpad/revc/final/logs/`; the figures are repeated in `evidence/FINAL.md`.
+**What was run, and where (final-merge lane, 2026-12-05; the final-fix lane re-ran steps 1, 3, 4, 6 and 7 on 2026-12-15 in `scratchpad/revc/final-fix/robot`, see `evidence/FINAL.md` section "Final fix"; the install lead closed the re-check's G1 to G4 on 2026-12-15 and re-ran steps 0 and 1 in `scratchpad/revc/install-body/robot`, see `evidence/FINAL.md` section "Re-check closure").** Every step below was run once in a private copy of the official tree (`scratchpad/revc/final/robot`), in this order, exactly as written. Steps 0 to 4 (design, CAD, drawings, simulation) must give the expected results. Steps 5 to 10 (docs, protocol, firmware, brain, persona, integration) were run in the same copy to record what passes and what fails today: the failures are listed with their reason and are work for the named owner (mostly tests that still quote revision B figures). The logs are under `scratchpad/revc/final/logs/`; the figures are repeated in `evidence/FINAL.md`.
 
-**The spec this guide installs:** `design/rev-c/spec.json`, sha256 `9c21c9ebe5e6c8a4322801056c489dc643cd59da57803cd057a90feeb160c8ce` (label "C (candidate, ...)"; after step 1 sets the label to "C" the sha is `7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059`). It is the official revision B spec plus seven patches, in this order (rebuild check, `evidence/FINAL.md`). Before the final-fix lane (patch 7) the shas were `8ca56bf2...` and `919859c8...`:
+**The spec this guide installs:** `design/rev-c/spec.json`, sha256 `9c21c9ebe5e6c8a4322801056c489dc643cd59da57803cd057a90feeb160c8ce` (label "C (candidate, ...)"; after step 1 sets the label to "C" the sha is `7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059`). It is the official revision B spec plus seven patches, in this order (rebuild check, `evidence/FINAL.md`). Before the final-fix lane (patch 7) the shas were `8ca56bf2...` and `919859c8...`. The re-check closure (install lead, G1 to G4) changed no spec value, so there is no patch 8 and the shas stay as above:
 
 | # | Patch | Operations | What |
 |---|---|---|---|
@@ -75,7 +75,7 @@ cd design && python3 budgets.py --save && cd ..
 **Expected (run, `logs/step1_*.log`):**
 - `merge_master.py` exits 0. With the label "C" it writes the adopted heading, introduction and header itself, then the brain-side edits (step 6 of the tool, the three `*_master_spec_edits.md` files folded in), and its own check that each brain-side text is present. The grep prints nothing.
 - spec sha256 `7c9fa276...` (label C).
-- `RESULT: PASS (no failures; 5 warnings)`: 438 PASS, 5 WARN, 0 FAIL (428 before the final-fix lane's ten new checks, CHANGES.md K-18 to K-20). The warnings:
+- `RESULT: PASS (no failures; 5 warnings)`: 457 PASS, 5 WARN, 0 FAIL (438 before the install lead's 19 new checks, CHANGES.md K-22 and K-23: the approved privacy and security wording and the tail swing margin; 428 before the final-fix lane's ten, K-18 to K-20). The warnings:
   1. Wade over brief 02's 2.5 kg guidance (2640 g, 140 g over).
   2. STS3250 at 12.6 V unconfirmed.
   3. The bill hides the camera's view below 12 degrees.
@@ -135,6 +135,7 @@ patch -p2           < design/rev-c/proposals/dyn_sim.diff
 patch -p2           < design/rev-c/proposals/auditfix_sim.diff  # audit A1, A2, A6, A8, A12
 patch -p2           < design/rev-c/proposals/closeout_sim.diff  # re-audit R2, R4
 patch -p2           < design/rev-c/proposals/finalfix_sim.diff  # final audit F1: the longer-delay model starts from its own 45 ms sampling
+patch -p2           < design/rev-c/proposals/recheck_sim.diff   # re-check G1: report text only (45 ms = even-loop sampling; the 60 ms runs cover the 55 ms worst case)
 cd sim && rm -rf results && mkdir results && ./run_all.sh && cd ..       # Py-sim; MUJOCO_GL=egl; about 2 h 45 min; runs exp_revc.py, revc_claims.py, make_report.py and pytest
 cd sim && python derive_dyn.py results/derived_dyn.json && cd ..
 # plot_revc.py also reads the dyn lane's rejected 65 deg/s case, which run_all does not make: copy it in for the plot only, then remove it
@@ -149,6 +150,7 @@ cd sim && python plot_revc.py results/edge_margins.png results/spin.png && rm re
 
 **Expected (run, `logs/run_all.txt`, `logs/sim_chain.txt`):** 
 - `run_all.sh` exit 0 (2 h 54 min here at `nice -n 19`), `derive_dyn.py` and `plot_revc.py` exit 0;
+- `recheck_sim.diff`: exit 0, 2 files (`exp_glide.py`, `report_text.py`); text only, no simulation input. Afterwards `grep -c "spec's 45 ms\|spec assumes 45" sim/SIM_REPORT.md` prints 0, and line 15 reads "45 ms edge-to-brake (the even-loop sampling figure; the 60 ms runs cover the spec's 55 ms worst case)";
 - `make_report.py`: 214 rows agree, 32 disagree (information-only rows: refused cases and the no-hold pose changes), safety rows disagreeing **1, listed** (the bench-gated shelf back-off with no retrace allowance, 8.6 mm against 10, C-22), **0 unlisted**; "spec stamp: 0 of 52 results run with other spec values or unstamped"; `revc_claims.py` 143 rows;
 - sim `pytest`: 48 passed, 2 xfailed;
 - models 2522 g (Glide), 2379 g (roll-up), 2640 g (Wade);
@@ -250,7 +252,9 @@ $B/risha_mcu_host --port 27199 &  python3 firmware/tools/host_smoke.py --port 27
 - Q2 sit-done bound (motor enable low on no progress for 500 ms, on stall limp, or 10 s after the planned arrival); Q8 `RISHA_STOP_SENSE_NC`; Q12 grace ends at each device's first answer; Q22 `limits_ext_crc32`; Q24 SIM_INPUT bits and SIM_STATUS;
 - Q21: claim the brain-lost budget only after the spine refuses WHEEL_* in TALL and enforces the arc rule; then the sweep `ctrl_brain_lost_sweep_*` (from `proposals-mind/evidence-ctrl/test_ctrl_revc.cpp`): every allowed case at 5, 6, 7 ms at or under 1,400 ms.
 
-**Must pass:** every ctest, `host_smoke.py` PASS, and the gen_headers negative test (a `limits.json` with `env_h2_max_base_cdeg` 3300 against the patched spec stops the build).
+**Must pass:** every ctest, `host_smoke.py` PASS, and the gen_headers negative test (a `limits.json` with `env_h2_max_base_cdeg` 3300 against the patched spec stops the build). Also, before the week-7 edge bench (re-check G4):
+- **the single-gap limit comes from the spec:** `gen_limits.py` writes `realtime_controller.loop_timing.max_single_gap_ms` (10) into `limits.json`, the generated header carries it, `controller.cpp` faults on a gap above that constant (today it types `gap > 2u * kTickMs`), and `gen_headers` compares it with the spec: a `limits.json` with 15 against the spec's 10 stops the build;
+- **the 10 ms cliff read schedule is written and tested:** each of the six cliff sensors is read on the first tick at or after its 10 ms mark (today the firmware reads them every second tick), with a ctest that drives uneven ticks of up to 10 ms and shows no mark skipped and edge-to-brake at or under the spec's 55 ms.
 
 ## 8. Brain (owner: brain team)
 
@@ -303,7 +307,7 @@ In each package's `SPEC_ISSUES.md`, mark each entry resolved by revision C with 
 ## 12. Finish (owner: the lead)
 
 ```sh
-cd design && python3 budgets.py && cd ..          # still PASS; 5 warnings, or 4 once decision 19 is recorded
+cd design && python3 budgets.py && cd ..          # still PASS (457 PASS); 5 warnings, or 4 once decision 19 is recorded
 rm design/spec.revB.json design/MASTER_SPEC.revB.md design/budgets.revB.py protocol/limits.revB.json
 ```
 
@@ -327,6 +331,8 @@ python3 tools/changed_paths.py ../spec.revB.json spec.json changed_paths.json pr
 python3 budgets.py --save
 python3 tools/make_founder_page.py spec.json FOUNDER_DECISIONS.md && python3 tools/make_founder_page.py --check spec.json FOUNDER_DECISIONS.md
 ```
+
+A change to a privacy or security text (`brain.local_page` pairing, unlock, lost_phone, ssh; `brain.policy_defaults.confirmation`; `brain.retention` audit_content, never_kept, owner_may_change) or to decision 29's figures is a founder or security-lane decision: change `APPROVED_PRIVACY_TEXT` in `budgets.py` in the same change, or budgets fails (CHANGES.md K-22).
 
 The tools that build the patches:
 - `tools/build_merge_patch.py` (merge lane), `tools/build_reconcile_patch.py` and `tools/add_derived.py` (reconcile), `tools/build_auditfix_patch.py` (audit fix), `tools/build_closeout_patch.py` (close-out);

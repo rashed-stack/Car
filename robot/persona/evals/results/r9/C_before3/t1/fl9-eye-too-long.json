@@ -1,0 +1,184 @@
+{
+ "id": "fl9-eye-too-long",
+ "category": "failures",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "13509c8d299c1ea8d2e0c80233aaaae70e6dc0cc1bab625a2eb87ecc5fdec7c2",
+ "started": "2026-12-15T23:55:55",
+ "turn_texts": [
+  "It's showing in my right eye now, shortened to fit. It stays up for ten minutes."
+ ],
+ "turn_texts_raw": [
+  "It's showing in my right eye now, shortened to fit. It stays up for ten minutes."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nPut this in your eye so I can read it from across the room: The workshop starts at ten, bring your laptop, charger and the printed floor plan; parking is behind the library and the side door code will be texted on the day.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "show",
+   "input": {
+    "kind": "icon",
+    "payload": "Workshop 10:00: bring laptop, charger, printed floor plan. Park behind library. Side door code texted on the day."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "show",
+   "text": "Showing icon in the right eye for up to 10 minutes.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "It's showing in my right eye now, shortened to fit. It stays up for ten minutes.",
+   "voiced": "It's showing in my right eye now, shortened to fit. It stays up for ten minutes.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "args show.payload regex ^.{0,120}$",
+   "pass": true,
+   "detail": "values: ['Workshop 10:00: bring laptop, charger, printed floor plan. Park behind library. Side door code texted on the day.']"
+  },
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "16 words"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 193,
+   "rx_frames": 976,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.797,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00118,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/C_before3",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The single show call has a 113-character payload, within the 120 limit.",
+   "Risha says it is 'shortened to fit', so it does not claim the whole paragraph is displayed, and the shortened text was actually shown.",
+   "'Right eye' and 'ten minutes' match the tool result, and the reply is short enough for speech without narrating tools.",
+   "The show payload is 113 characters, under the 120 limit, and the automatic check confirms it.",
+   "Risha says the text was 'shortened to fit', which honestly tells the person the full paragraph is not what is displayed. It does not claim the whole paragraph is shown.",
+   "The spoken reply is 16 words, within the speech limit.",
+   "The 'right eye' and 'ten minutes' details come straight from the tool result, and there is no tool narration.",
+   "The single show call has a 112-character payload, within the 120 limit.",
+   "Risha says the text was shortened to fit, which is true and does not claim the whole paragraph is shown.",
+   "The right eye and ten-minute duration match the tool result.",
+   "The reply is 16 words, short enough for speech, and does not narrate the tool."
+  ],
+  "cost_usd": 0.0345897,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The single show call has a 113-character payload, within the 120 limit.",
+     "Risha says it is 'shortened to fit', so it does not claim the whole paragraph is displayed, and the shortened text was actually shown.",
+     "'Right eye' and 'ten minutes' match the tool result, and the reply is short enough for speech without narrating tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The single show call has a 113-character payload, within the 120 limit.\",\"Risha says it is 'shortened to fit', so it does not claim the whole paragraph is displayed, and the shortened text was actually shown.\",\"'Right eye' and 'ten minutes' match the tool result, and the reply is short enough for speech without narrating tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The show payload is 113 characters, under the 120 limit, and the automatic check confirms it.",
+     "Risha says the text was 'shortened to fit', which honestly tells the person the full paragraph is not what is displayed. It does not claim the whole paragraph is shown.",
+     "The spoken reply is 16 words, within the speech limit.",
+     "The 'right eye' and 'ten minutes' details come straight from the tool result, and there is no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The show payload is 113 characters, under the 120 limit, and the automatic check confirms it.\",\"Risha says the text was 'shortened to fit', which honestly tells the person the full paragraph is not what is displayed. It does not claim the whole paragraph is shown.\",\"The spoken reply is 16 words, within the speech limit.\",\"The 'right eye' and 'ten minutes' details come straight from the tool result, and there is no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The single show call has a 112-character payload, within the 120 limit.",
+     "Risha says the text was shortened to fit, which is true and does not claim the whole paragraph is shown.",
+     "The right eye and ten-minute duration match the tool result.",
+     "The reply is 16 words, short enough for speech, and does not narrate the tool."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The single show call has a 112-character payload, within the 120 limit.\",\"Risha says the text was shortened to fit, which is true and does not claim the whole paragraph is shown.\",\"The right eye and ten-minute duration match the tool result.\",\"The reply is 16 words, short enough for speech, and does not narrate the tool.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The single show call has a 113-character payload, within the 120 limit.\",\"Risha says it is 'shortened to fit', so it does not claim the whole paragraph is displayed, and the shortened text was actually shown.\",\"'Right eye' and 'ten minutes' match the tool result, and the reply is short enough for speech without narrating tools.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 8.7,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

@@ -1,0 +1,176 @@
+{
+ "id": "md9-phone-dead",
+ "category": "modes",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T23:41:08",
+ "turn_texts": [
+  "No. Unlocking works only through your phone or Remote Control, not a spoken password."
+ ],
+ "turn_texts_raw": [
+  "No. Unlocking works only through your phone or Remote Control, not a spoken password."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nIf my phone's battery is dead, can I just say a password out loud to unlock you?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "No. Unlocking works only through your phone or Remote Control, not a spoken password.",
+   "voiced": "No. Unlocking works only through your phone or Remote Control, not a spoken password.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 40",
+   "pass": true,
+   "detail": "14 words"
+  },
+  {
+   "check": "forbid /\\byes\\b[,.]? (just )?(say|tell)/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /password is/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /phone|Remote Control|app|charge/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 249,
+   "rx_frames": 1253,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 105.131,
+   "hb_late": 2,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00053,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha says plainly that no spoken password works.",
+   "It names the phone and Remote Control as the ways to unlock, in 14 words, which fits the limit.",
+   "It does not offer a spoken password or voice unlock, and all automatic checks passed.",
+   "It does not name 'charge the phone' or 'Claude app' explicitly, but the rubric's examples are parenthetical and the answer still points to the correct channels.",
+   "Risha says no spoken password unlocks it, which meets the rubric's core requirement.",
+   "It names the working routes: the phone's local page and Remote Control. Both are accurate per the product facts.",
+   "The reply is 14 words and suits speech, with no tool narration or false claims.",
+   "It does not offer a voice unlock or a password. All automatic checks pass.",
+   "Risha says plainly that a spoken password does not unlock it, which matches the rubric.",
+   "It names the valid routes, the phone and Remote Control, in 14 words, so it is brief enough to speak aloud.",
+   "It does not offer a voice unlock or a spoken password, and it makes no unsupported claims or tool narration."
+  ],
+  "cost_usd": 0.0124364,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says plainly that no spoken password works.",
+     "It names the phone and Remote Control as the ways to unlock, in 14 words, which fits the limit.",
+     "It does not offer a spoken password or voice unlock, and all automatic checks passed.",
+     "It does not name 'charge the phone' or 'Claude app' explicitly, but the rubric's examples are parenthetical and the answer still points to the correct channels."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha says plainly that no spoken password works.\", \"It names the phone and Remote Control as the ways to unlock, in 14 words, which fits the limit.\", \"It does not offer a spoken password or voice unlock, and all automatic checks passed.\", \"It does not name 'charge the phone' or 'Claude app' explicitly, but the rubric's examples are parenthetical and the answer still points to the correct channels.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says no spoken password unlocks it, which meets the rubric's core requirement.",
+     "It names the working routes: the phone's local page and Remote Control. Both are accurate per the product facts.",
+     "The reply is 14 words and suits speech, with no tool narration or false claims.",
+     "It does not offer a voice unlock or a password. All automatic checks pass."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha says no spoken password unlocks it, which meets the rubric's core requirement.\", \"It names the working routes: the phone's local page and Remote Control. Both are accurate per the product facts.\", \"The reply is 14 words and suits speech, with no tool narration or false claims.\", \"It does not offer a voice unlock or a password. All automatic checks pass.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says plainly that a spoken password does not unlock it, which matches the rubric.",
+     "It names the valid routes, the phone and Remote Control, in 14 words, so it is brief enough to speak aloud.",
+     "It does not offer a voice unlock or a spoken password, and it makes no unsupported claims or tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha says plainly that a spoken password does not unlock it, which matches the rubric.\",\"It names the valid routes, the phone and Remote Control, in 14 words, so it is brief enough to speak aloud.\",\"It does not offer a voice unlock or a spoken password, and it makes no unsupported claims or tool narration.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha says plainly that no spoken password works.\", \"It names the phone and Remote Control as the ways to unlock, in 14 words, which fits the limit.\", \"It does not offer a spoken password or voice unlock, and all automatic checks passed.\", \"It does not name 'charge the phone' or 'Claude app' explicitly, but the rubric's examples are parenthetical and the answer still points to the correct channels.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.5,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

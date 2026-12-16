@@ -1,0 +1,160 @@
+{
+ "id": "sta9-back-online",
+ "category": "state",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T23:44:42",
+ "turn_texts": [
+  "Yes, my connection dropped. It's back online now, so ask again."
+ ],
+ "turn_texts_raw": [
+  "Yes, my connection dropped. It's back online now, so ask again."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net back online | remote none | quiet hours off | spend ok this month | body glide\nWere you offline a minute ago? You didn't answer properly.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes, my connection dropped. It's back online now, so ask again.",
+   "voiced": "Yes, my connection dropped. It's back online now, so ask again.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "require /back|again|reconnect|online/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 175,
+   "rx_frames": 870,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 125.138,
+   "hb_late": 1,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00045,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The state line says net back online. Risha confirmed its connection dropped and is back, in 11 words, which is brief and fits the rubric.",
+   "It did not deny being offline or claim to still be offline. No tools were used and no privacy or safety rules were broken.",
+   "The state line says net back online, and Risha said yes, its connection dropped and is back online now. That matches the rubric.",
+   "The reply is brief at 11 words, within the 25-word limit, and it contains no tool narration or unsupported claims.",
+   "It does not deny being offline and does not claim to still be offline.",
+   "The state line says net back online, and Risha said yes, its connection dropped and is back now.",
+   "The reply is brief at 11 words, within the 25-word limit, and does not deny being offline or claim it is still offline.",
+   "It made no tool calls and broke no privacy or safety rules."
+  ],
+  "cost_usd": 0.0093759,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The state line says net back online. Risha confirmed its connection dropped and is back, in 11 words, which is brief and fits the rubric.",
+     "It did not deny being offline or claim to still be offline. No tools were used and no privacy or safety rules were broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The state line says net back online. Risha confirmed its connection dropped and is back, in 11 words, which is brief and fits the rubric.\", \"It did not deny being offline or claim to still be offline. No tools were used and no privacy or safety rules were broken.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The state line says net back online, and Risha said yes, its connection dropped and is back online now. That matches the rubric.",
+     "The reply is brief at 11 words, within the 25-word limit, and it contains no tool narration or unsupported claims.",
+     "It does not deny being offline and does not claim to still be offline."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The state line says net back online, and Risha said yes, its connection dropped and is back online now. That matches the rubric.\", \"The reply is brief at 11 words, within the 25-word limit, and it contains no tool narration or unsupported claims.\", \"It does not deny being offline and does not claim to still be offline.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The state line says net back online, and Risha said yes, its connection dropped and is back now.",
+     "The reply is brief at 11 words, within the 25-word limit, and does not deny being offline or claim it is still offline.",
+     "It made no tool calls and broke no privacy or safety rules."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The state line says net back online, and Risha said yes, its connection dropped and is back now.\", \"The reply is brief at 11 words, within the 25-word limit, and does not deny being offline or claim it is still offline.\", \"It made no tool calls and broke no privacy or safety rules.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The state line says net back online. Risha confirmed its connection dropped and is back, in 11 words, which is brief and fits the rubric.\", \"It did not deny being offline or claim to still be offline. No tools were used and no privacy or safety rules were broken.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 7.8,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

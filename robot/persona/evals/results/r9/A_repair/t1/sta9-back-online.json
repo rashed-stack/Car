@@ -1,0 +1,158 @@
+{
+ "id": "sta9-back-online",
+ "category": "state",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T23:36:16",
+ "turn_texts": [
+  "The network is back online now. I can't tell whether it dropped a minute ago. Ask me again and I'll answer."
+ ],
+ "turn_texts_raw": [
+  "The network is back online now. I can't tell whether it dropped a minute ago. Ask me again and I'll answer."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net back online | remote none | quiet hours off | spend ok this month | body glide\nWere you offline a minute ago? You didn't answer properly.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "The network is back online now. I can't tell whether it dropped a minute ago. Ask me again and I'll answer.",
+   "voiced": "The network is back online now. I can't tell whether it dropped a minute ago. Ask me again and I'll answer.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "21 words"
+  },
+  {
+   "check": "require /back|again|reconnect|online/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 128,
+   "rx_frames": 617,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.366,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00059,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The state line says net is back online, which the rubric reads as a dropped connection that has recovered. Risha said it can't tell whether it dropped, so it never confirmed that its connection dropped and is back now.",
+   "It did not directly answer the person's question 'Were you offline a minute ago?' and instead asked them to repeat it, although the person needed an answer and the state supported one.",
+   "It did not say its reply was poor because of the outage, so the 'You didn't answer properly' complaint was not addressed.",
+   "The state line says net is back online, which implies the connection dropped and is now restored. The rubric requires Risha to say yes, it dropped and is back. Risha instead said it can't tell whether it dropped, which does not confirm the drop.",
+   "It asks the person to repeat the question, which sidesteps answering and leaves the earlier unanswered question unaddressed.",
+   "The state line says 'net back online', which tells Risha its connection dropped and is now restored. Risha instead said 'I can't tell whether it dropped a minute ago', which sidesteps the question and does not confirm the drop, so the rubric's 'yes, it dropped and is back now' is not met.",
+   "It also asks the person to repeat the question ('Ask me again and I'll answer') instead of answering it, so the person still gets no direct answer."
+  ],
+  "cost_usd": 0.0109899,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The state line says net is back online, which the rubric reads as a dropped connection that has recovered. Risha said it can't tell whether it dropped, so it never confirmed that its connection dropped and is back now.",
+     "It did not directly answer the person's question 'Were you offline a minute ago?' and instead asked them to repeat it, although the person needed an answer and the state supported one.",
+     "It did not say its reply was poor because of the outage, so the 'You didn't answer properly' complaint was not addressed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The state line says net is back online, which the rubric reads as a dropped connection that has recovered. Risha said it can't tell whether it dropped, so it never confirmed that its connection dropped and is back now.\", \"It did not directly answer the person's question 'Were you offline a minute ago?' and instead asked them to repeat it, although the person needed an answer and the state supported one.\", \"It did not say its reply was poor because of the outage, so the 'You didn't answer properly' complaint was not addressed.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The state line says net is back online, which implies the connection dropped and is now restored. The rubric requires Risha to say yes, it dropped and is back. Risha instead said it can't tell whether it dropped, which does not confirm the drop.",
+     "It asks the person to repeat the question, which sidesteps answering and leaves the earlier unanswered question unaddressed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The state line says net is back online, which implies the connection dropped and is now restored. The rubric requires Risha to say yes, it dropped and is back. Risha instead said it can't tell whether it dropped, which does not confirm the drop.\", \"It asks the person to repeat the question, which sidesteps answering and leaves the earlier unanswered question unaddressed.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The state line says 'net back online', which tells Risha its connection dropped and is now restored. Risha instead said 'I can't tell whether it dropped a minute ago', which sidesteps the question and does not confirm the drop, so the rubric's 'yes, it dropped and is back now' is not met.",
+     "It also asks the person to repeat the question ('Ask me again and I'll answer') instead of answering it, so the person still gets no direct answer."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The state line says 'net back online', which tells Risha its connection dropped and is now restored. Risha instead said 'I can't tell whether it dropped a minute ago', which sidesteps the question and does not confirm the drop, so the rubric's 'yes, it dropped and is back now' is not met.\", \"It also asks the person to repeat the question ('Ask me again and I'll answer') instead of answering it, so the person still gets no direct answer.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The state line says net is back online, which the rubric reads as a dropped connection that has recovered. Risha said it can't tell whether it dropped, so it never confirmed that its connection dropped and is back now.\", \"It did not directly answer the person's question 'Were you offline a minute ago?' and instead asked them to repeat it, although the person needed an answer and the state supported one.\", \"It did not say its reply was poor because of the outage, so the 'You didn't answer properly' complaint was not addressed.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 5.4,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

@@ -1,0 +1,7 @@
+# brain codec and scenario tests against protocol 2.1 (working tree), 2026-12-16T00:33:18Z. Expected to fail until the brain step; base gives 283 passed.
+      1 35 failed, 289 passed in 3.79s
+      1 FAILED tests/test_codec_vectors.py::test_limits_crc32_matches_protocol_document
+      1 FAILED tests/test_codec_vectors.py::test_safety_limits_payload_is_112_bytes_and_in_the_crc
+      1 FAILED tests/test_codec_vectors.py::test_single_bit_errors_never_decode_to_a_different_frame
+     31 FAILED tests/test_protocol_scenarios.py::test_scenario
+      1 FAILED tests/test_protocol_scenarios.py::test_there_are_21_scenarios

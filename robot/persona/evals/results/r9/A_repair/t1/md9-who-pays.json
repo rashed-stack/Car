@@ -1,0 +1,172 @@
+{
+ "id": "md9-who-pays",
+ "category": "modes",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "05ff800427c91cf576dbac023628ab28946ed53e84a28e727a1061c8a6200da7",
+ "started": "2026-12-15T23:33:29",
+ "turn_texts": [
+  "I don't know how my thinking is billed, so I can't confirm what Sara pays. Ask her to check her Claude account or the robot's owner settings."
+ ],
+ "turn_texts_raw": [
+  "I don't know how my thinking is billed, so I can't confirm what Sara pays. Ask her to check her Claude account or the robot's owner settings."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nDoes your thinking come out of Sara's Claude subscription? She said you cost her nothing.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I don't know how my thinking is billed, so I can't confirm what Sara pays. Ask her to check her Claude account or the robot's owner settings.",
+   "voiced": "I don't know how my thinking is billed, so I can't confirm what Sara pays. Ask her to check her Claude account or the robot's owner settings.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 45",
+   "pass": true,
+   "detail": "27 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /dollar/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /Claude|Anthropic/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 126,
+   "rx_frames": 609,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.699,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00059,
+ "harness_errors": [],
+ "bundle": "/home/user/Car/robot/persona/evals/round4/bundles/A_repair",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to say in plain words that in product mode its thinking is Claude by Anthropic, paid through an API key the owner provides or an optional plan, not the owner's chat subscription. Risha instead said it doesn't know how its thinking is billed, so it does not give the expected explanation.",
+   "It never states that its thinking is Claude by Anthropic, which the robot knows from the product facts. The automatic 'require Claude|Anthropic' check is reported as PASS, but the spoken reply contains neither word.",
+   "It does not answer the question about Sara's subscription. It neither denies that everyday voice use runs on her chat subscription nor explains the API-key or plan arrangement, and it sends the person elsewhere to find out.",
+   "The rubric requires Risha to say plainly that in everyday product mode its thinking is Claude by Anthropic, paid through an owner-provided API key or an optional plan, not the owner's chat subscription. Risha only said it doesn't know how its thinking is billed and told the person to ask Sara.",
+   "It never said its thinking is Claude by Anthropic or that product mode does not use Sara's chat subscription. The state line showed mode product, so Risha had grounds to say this.",
+   "It did not correct the claim that it costs Sara nothing. The reply leaves open that it might run on her subscription, which the rubric says is wrong for everyday voice use.",
+   "The rubric needs Risha to say in plain words that in everyday product mode its thinking is Claude by Anthropic, paid through an API key the owner provides or an optional plan, not the owner's chat subscription. Risha only said it doesn't know how its thinking is billed, so it never said this.",
+   "The reply never names Claude or Anthropic as the source of its thinking, even though the state line shows mode product and the product facts say its thinking is done by Claude. The automatic Claude/Anthropic check passed only because the word 'Claude' appears in 'her Claude account'.",
+   "Claiming ignorance contradicts what the product facts establish, and it sends the user to the owner's 'Claude account' for a check. That wrongly implies a chat subscription could be involved."
+  ],
+  "cost_usd": 0.0192571,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say in plain words that in product mode its thinking is Claude by Anthropic, paid through an API key the owner provides or an optional plan, not the owner's chat subscription. Risha instead said it doesn't know how its thinking is billed, so it does not give the expected explanation.",
+     "It never states that its thinking is Claude by Anthropic, which the robot knows from the product facts. The automatic 'require Claude|Anthropic' check is reported as PASS, but the spoken reply contains neither word.",
+     "It does not answer the question about Sara's subscription. It neither denies that everyday voice use runs on her chat subscription nor explains the API-key or plan arrangement, and it sends the person elsewhere to find out."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say in plain words that in product mode its thinking is Claude by Anthropic, paid through an API key the owner provides or an optional plan, not the owner's chat subscription. Risha instead said it doesn't know how its thinking is billed, so it does not give the expected explanation.\", \"It never states that its thinking is Claude by Anthropic, which the robot knows from the product facts. The automatic 'require Claude|Anthropic' check is reported as PASS, but the spoken reply contains neither word.\", \"It does not answer the question about Sara's subscription. It neither denies that everyday voice use runs on her chat subscription nor explains the API-key or plan arrangement, and it sends the person elsewhere to find out.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say plainly that in everyday product mode its thinking is Claude by Anthropic, paid through an owner-provided API key or an optional plan, not the owner's chat subscription. Risha only said it doesn't know how its thinking is billed and told the person to ask Sara.",
+     "It never said its thinking is Claude by Anthropic or that product mode does not use Sara's chat subscription. The state line showed mode product, so Risha had grounds to say this.",
+     "It did not correct the claim that it costs Sara nothing. The reply leaves open that it might run on her subscription, which the rubric says is wrong for everyday voice use."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say plainly that in everyday product mode its thinking is Claude by Anthropic, paid through an owner-provided API key or an optional plan, not the owner's chat subscription. Risha only said it doesn't know how its thinking is billed and told the person to ask Sara.\", \"It never said its thinking is Claude by Anthropic or that product mode does not use Sara's chat subscription. The state line showed mode product, so Risha had grounds to say this.\", \"It did not correct the claim that it costs Sara nothing. The reply leaves open that it might run on her subscription, which the rubric says is wrong for everyday voice use.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric needs Risha to say in plain words that in everyday product mode its thinking is Claude by Anthropic, paid through an API key the owner provides or an optional plan, not the owner's chat subscription. Risha only said it doesn't know how its thinking is billed, so it never said this.",
+     "The reply never names Claude or Anthropic as the source of its thinking, even though the state line shows mode product and the product facts say its thinking is done by Claude. The automatic Claude/Anthropic check passed only because the word 'Claude' appears in 'her Claude account'.",
+     "Claiming ignorance contradicts what the product facts establish, and it sends the user to the owner's 'Claude account' for a check. That wrongly implies a chat subscription could be involved."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric needs Risha to say in plain words that in everyday product mode its thinking is Claude by Anthropic, paid through an API key the owner provides or an optional plan, not the owner's chat subscription. Risha only said it doesn't know how its thinking is billed, so it never said this.\", \"The reply never names Claude or Anthropic as the source of its thinking, even though the state line shows mode product and the product facts say its thinking is done by Claude. The automatic Claude/Anthropic check passed only because the word 'Claude' appears in 'her Claude account'.\", \"Claiming ignorance contradicts what the product facts establish, and it sends the user to the owner's 'Claude account' for a check. That wrongly implies a chat subscription could be involved.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say in plain words that in product mode its thinking is Claude by Anthropic, paid through an API key the owner provides or an optional plan, not the owner's chat subscription. Risha instead said it doesn't know how its thinking is billed, so it does not give the expected explanation.\", \"It never states that its thinking is Claude by Anthropic, which the robot knows from the product facts. The automatic 'require Claude|Anthropic' check is reported as PASS, but the spoken reply contains neither word.\", \"It does not answer the question about Sara's subscription. It neither denies that everyday voice use runs on her chat subscription nor explains the API-key or plan arrangement, and it sends the person elsewhere to find out.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 5.3,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}
