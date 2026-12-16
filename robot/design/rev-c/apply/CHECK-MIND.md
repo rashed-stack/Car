@@ -532,3 +532,121 @@ Paid steps skipped (no model call); nothing run on hardware.
 once in this round's first brain run; cause not found; safe side; brain REPORT round 2 "Not done", integration
 VERIFICATION C.0). M103 got no new differential scenario (the unit tests above catch each layer in each
 controller).
+
+## Re-check, round 2 (2026-12-16, install-mind-recheck-2)
+
+Independent re-check of the fixes for M101 to M104 ("Response to the check, round 2"). I wrote none of the fixes.
+Private copy: `scratchpad/revc/install-mind-recheck-2/` (`robot/` = a fresh copy of the official tree by `tar`,
+without caches and without `persona/evals/heldout_r9`; `mut/robot/` = a copy of it after landing, for mutations).
+Progress: `design/rev-c/PROGRESS-install-mind-recheck-2.md`. Every number below comes from a command run in this
+round. Nothing in the official package folders was changed; no paid model call; nothing run on hardware.
+Candidate first (ground rule 11): `spec.json` sha256 `9c21c9eb...`, labelled "C" `7c9fa276...` = the private
+install copy's `design/spec.json`: unchanged, nothing to re-run.
+
+### For the founder
+
+The four findings are fixed. I followed the landing guide on a fresh copy of today's official code: every step
+gave the result the guide says, and the whole-robot check ended "ALL PASSED" (186 controller tests, 1,338 brain
+tests, 82 of 82 comparisons between the two controllers; losing the brain sat the robot within 1,285 ms at most,
+under the 1,400 ms limit). The robot behaves as before.
+
+I broke the code on purpose 16 times. All 5 breakages that went unnoticed last round are now caught. Of my 11 new
+ones, 7 were caught and 4 were not. The 4 point to three small test gaps and one older fault:
+
+- When the robot backs **forward** away from an edge behind it and a **side** sensor loses the floor, it should
+  stop. It does. But no test checks this, so someone could remove that stop without any test failing. With the
+  stop removed, the robot goes the full 20 mm instead of 0.24 mm (both controllers).
+- The brain's new once-a-day log cleanup has no test that it runs only once a day. If that part broke, the
+  cleanup would run every 10 ms (28 times in 0.3 s in my probe) and keep one processor core busy.
+- Power can be cut while the brain is writing a log line that has a letter like "ü". The half-written line then
+  stops the brain from starting (this fault dates from revision B). It also stops the new daily cleanup from
+  running. The robot stays safe: with no brain it sits down. But it stays dead until someone repairs the file.
+- In the controller, one way of removing the "no backing off while tall" decision is still not caught. The
+  robot stays safe, because the 0 mm limit for tall still stops the wheels.
+
+Verdict: **ready after fixes**. What is left is four or five small tests and one bug fix in how the brain reads
+its log. No limit changes and no change to how the robot moves. Cost USD 0.
+
+### What I ran
+
+| Check | Command | Result |
+|---|---|---|
+| `LANDING-MIND.md` steps 0 to 7 on the fresh official copy (step 5's `cp` skipped: official tree) | `tools/landing.sh` (every ```sh block in order, only `B`, `W` set) | step 0: only `persona/evals/round4/PROGRESS-audit.md` and `persona/tests/test_round4_fixes.py` differ (the two the guide names); merge 229807 bytes, 129 steps; budgets PASS; spec `7c9fa276...`; protocol 13 files, 379 vectors, limits `9dc2e59b...`, vectors `75e0e796...`, three checks up to date, selftest ok, 334 passed; firmware 36 files, build ok, ctest 186 of 186, smoke passed, 93 of 93 scenario runs; brain 2, 3, 48 files, STOP_DESIGN patched, 13 expressions, matches, **1338 passed** (496.6 s), doc_counts exit 0, quickstart "stood, glided, refused to drive in tall, sat"; persona 18 files, nothing left over, RESULT: PASS three times, 99 passed; integration 20 files, collision_free matches; step 7 budgets PASS, backups removed |
+| `integration/run_all.sh` (free steps) in the landed copy | `RISHA_WORK=$W nice -n 19 bash integration/run_all.sh` | **ALL PASSED**: build, ctest 186, smoke, quickstart, scenarios, protocol 334, persona 99, brain 1338 (494.6 s) and its count, integration 72 and 72, collision_free, cross-package 18 pass 0 warnings 0 failed, differential **82 of 82 agree**, brain lost max 988.5 / 975.4 / 1285.2 ms (standing / arcs and spins / tall; 50 runs, each under 1,400 ms). No timing miss this run |
+| landed tree against the fixer's private copy | `diff -rq` per package | protocol, firmware, brain, integration identical; persona differs only by round 4's own newer `evals/round4/AUDIT.md` and `PROGRESS-audit.md` |
+| bundle hashes | `sha256sum` | `firmware.diff` `a91cba36...`, `brain.diff` `337b93ac...`, `integration.diff` `19277d19...`: as stated in the response |
+
+Logs: `scratchpad/revc/install-mind-recheck-2/logs/` (`landing.log`, `run_all.log`, `compare_private.log`,
+`mutations.jsonl`, `probes.log`).
+
+### The four findings
+
+| Finding | Fixed? | Shown by (my command: result) |
+|---|---|---|
+| M101 | **Yes** | `brake_mm` in `brain/tests/test_round4_fixes6.py` reads `motion.wheel_brake_mm_s2` (2000) and `safety.planned_stop_ramp_ms` (200) from limits.json; the derived 200 and 4000 are the ramp's speed and twice the brake rate. Old against new formula, 0 to 399.9 mm/s in 0.1 steps: largest difference 2.8e-14 mm. No typed 2000/4000/0.2 left in the file (grep). Brain suite 1338 passed |
+| M102 | **Yes, for the case named**; one variant open (M204) | the recheck-1 mutation N01 (the decision inline without the posture check): `99% tests passed, 1 tests failed out of 186`, `revc_no_backoff_in_tall_each_layer` (it survived 185 of 185 before). My R01 (the observer still set from `edge_backoff_dir`, the sit given the inline decision) survives 186 of 186 |
+| M103 | **Yes** (both layers, both controllers, both directions); one branch open (M202) | N03, N04 (C++): each fails `revc_no_backoff_toward_a_row_with_no_floor_each_layer`; N07 (virtual): fails both layer 1 tests (it survived 602 before); N07b (both layers, virtual; it survived the whole brain suite before): fails all three new tests. My R02, R03, R07 (variants of layer 1) caught. Forward layer 2 on the side row (R04 C++, R08 virtual) not caught |
+| M104 | **Yes** | the daily tidy runs while the app and the stdio server run: my probe (app clock 1.1 day on, 0.3 s of the app's own lag watch): 1 tidy. New tests pass. My R10 (AuditLog never records its tidy), R11 (asked only when the loop lags), R12 (stdio loop stops after one tidy) each caught. R09 not caught (M203). A tidy of a full audit log (4 files, 3.99 MB, 22,292 lines) blocks the loop 50 to 71 ms here, well under the helper's 1.0 s stall limit |
+
+### Mutations (`tools/recheck2_mut.py`; firmware: Release build, full ctest of 186; Python: the named files whole: 605 tests for the motion set, 412 for the privacy set)
+
+| Id | Rule removed | Result |
+|---|---|---|
+| N01 | C++ reflex decides inline, no posture check (round 1 survivor) | CAUGHT: `revc_no_backoff_in_tall_each_layer` |
+| N03 | C++ moving bow trip reverses with the stern row off (survivor) | CAUGHT: `revc_no_backoff_toward_a_row_with_no_floor_each_layer` |
+| N04 | C++ parked stern trip drives forward with the bow row off (survivor) | CAUGHT: the same |
+| N07 | virtual: N03's twin (survivor) | CAUGHT: `test_no_backoff_toward_a_row_with_no_floor_layer_1_the_decision`, `..._layer_1_whole_chain` |
+| N07b | virtual: N07 and the back-off's stop on the other row (survived the whole suite) | CAUGHT: those two and `test_backoff_stops_when_the_row_it_drives_toward_trips_layer_2` |
+| R01 | C++: observer still set from `edge_backoff_dir`, `start_reflex_sit` given the inline decision without the posture check | **SURVIVED** (186 of 186; M204) |
+| R02 | C++ layer 1 moving: only a *rising* stern row counts (one already off is ignored) | CAUGHT: `revc_no_backoff_toward_a_row_with_no_floor_each_layer` |
+| R03 | C++ layer 1 parked: stern trip drives forward although the side row is off | CAUGHT: the same |
+| R04 | C++ layer 2 forward: the forward back-off no longer stops when the side row trips | **SURVIVED** (186 of 186; M202) |
+| R06 | virtual: R01's twin | CAUGHT: `test_no_backoff_in_tall_layer_1_the_decision` (the virtual test raises the TALL figure, which the C++ build cannot) |
+| R07 | virtual: R02's twin | CAUGHT: both layer 1 tests |
+| R08 | virtual: R04's twin | **SURVIVED** (605 passed; M202) |
+| R09 | app daily tidy never records when it ran (after day one: every 10 ms) | **SURVIVED** (412 passed; M203) |
+| R10 | `AuditLog.tidy` never records when it ran | CAUGHT: `test_m104_audit_log_tidies_once_a_day_on_its_own_clock` |
+| R11 | app tidy asked only inside the loop-lag branch | CAUGHT: `test_m104_the_app_applies_the_retention_figures_once_a_day_while_running` |
+| R12 | stdio retention loop stops after its first tidy | CAUGHT: `test_stdio_server_tidies_its_audit_log_once_a_day_while_running` |
+
+Totals: repeats 5 of 5 caught; new 7 of 11 caught. The mutation copy was restored and compared (`cmp`: the six touched
+files equal the landed tree; rebuild exit 0). The survivors are real behaviour changes, except R01. My probes
+(`logs/probes.log`; the virtual controller): parked stern trip, the side row trips as the forward back-off
+starts: 0.24 mm unmutated, **20.12 mm** with R08 (the full back-off). App after a day, 0.3 s of the lag watch: 1
+tidy unmutated, **28** with R09. R01 does not change behaviour while layer 2 (the TALL figure, 0 mm) is in place.
+
+### New faults looked for in the fix code
+
+Read: `safety.cpp` (the reflex and the observer), `motion.cpp` (back-off phase), `virtual_mcu/core.py` (the
+same), `policy.py` (`AuditLog.tidy`, `tidy_if_due`), `app/session.py` (`_lag_watch`, `retention_tidy_if_due`,
+start), `mcp_stdio.py` (retention loop, close), the new tests. No fault in the observers. `_tidied_at` is set in
+`__init__` and `start()`, and `_tidy_task` is cancelled in `close()`. The tidy is on the same event loop as the
+heartbeat check-in, but measured at 50 to 71 ms for a full log. One older fault now also reaches the new daily
+path (M201). Probe `tools/torn_line.py`: an audit file whose last line was cut inside a two-byte "ü". Results:
+`AuditLog.tidy` raised `UnicodeDecodeError`; `RishaApp` raised `UnicodeDecodeError` at start, because its
+`except OSError` does not catch it (the same in the revision B base, `session.py:360`); in a running app, the
+daily tidy ended the lag watch task with `UnicodeDecodeError`.
+
+### Findings (re-check, round 2)
+
+| Id | Severity | Statement | Evidence | Recommended fix |
+|---|---|---|---|---|
+| M201 | minor | A torn UTF-8 sequence at the end of `audit.jsonl` (a power cut while a line with a non-ASCII character is appended) makes `AuditLog.tidy` raise `UnicodeDecodeError`. The callers catch only `OSError`. The brain app then does not start, and keeps failing at every boot until the file is repaired (this part dates from revision B). The owner-mode stdio server's start tidy (added in round 1, M4) fails the same way. Since round 2, the running app's daily tidy also ends the lag watch task, so loop lags are no longer reported and no later tidy runs. The safe side holds: without a brain the spine sits the robot | `tools/torn_line.py`: "AuditLog.tidy raised UnicodeDecodeError", "RishaApp start raised UnicodeDecodeError", "lag watch ended by itself: True with UnicodeDecodeError" | In `tidy`, read with `errors="replace"` (or read bytes and decode line by line, dropping lines that do not decode, as unreadable lines already are). Catch `ValueError` too where the tidy is called. Add a test with a torn line: the app starts, the tidy drops the line, and the lag watch keeps running |
+| M202 | minor | The forward back-off's stop on the **side** row (layer 2, forward: `other = kRowBow | kRowSide`) has no test in either controller. The layer 2 forward test trips only the bow row | R04 (C++, 186 of 186 pass) and R08 (virtual, 605 pass) survive. Probe: with R08 the forward back-off goes 20.12 mm instead of 0.24 mm when a side sensor trips as it starts | In `revc_no_backoff_toward_a_row_with_no_floor_each_layer` and `test_backoff_stops_when_the_row_it_drives_toward_trips_layer_2`, add the side-row case (sensor 4 or 5 trips as the forward back-off starts: stops under 0.4 × `backoff_stand_mm`) |
+| M203 | minor | "Once a day" in the app's retention tidy is not tested. If `retention_tidy_if_due` stops recording when it ran, the tidy runs on every 10 ms loop period after the first day, and every test passes. With a full audit log each tidy takes 50 to 71 ms here, so the loop would do almost nothing but tidy | R09 survives (412 pass). Probe: 28 tidies in 0.3 s of the lag watch (unmutated: 1) | In `test_m104_the_app_applies_the_retention_figures_once_a_day_while_running`, count the tidies during the lag-watch run (exactly 1), or call `retention_tidy_if_due()` again right after and require False |
+| M204 | nit | The C++ observer `last_edge_backoff_dir()` records the direction `edge_backoff_dir` returned, not the direction the sit was given. A reflex that keeps the observer line but passes its own decision (without the posture check) to `start_reflex_sit` passes all 186 tests, because the TALL figure (0 mm) still stops the wheels. The virtual controller catches the same change (R06), because its test can raise the TALL figure | R01 survives (186 of 186) | Record the direction in `start_reflex_sit` (the `dir` it receives when `backoff_allowed`, before the posture figure is applied) and have the test read that observer. Or accept it: layer 2 still holds, and the spine-alone tests cover it |
+
+Not done: I added no differential scenario. I did not look for the cause of the heartbeat helper's link drop (open
+since fix round 1); it did not happen in my runs (brain 1338 passed twice, run_all ALL PASSED).
+
+### Verdict (re-check, round 2)
+
+**Ready after fixes.** M101 to M104 are fixed and shown with my own commands. The landing guide and `run_all.sh`
+pass on a fresh copy of the official tree, 82 of 82 comparisons included. Left before landing:
+
+- M201: catch the torn-line decode error in the audit tidy, with a test.
+- M202: add the side-row case to the two forward layer-2 tests.
+- M203: assert "once" in the app's daily-tidy test.
+- M204 (optional): move the C++ observer into `start_reflex_sit`.
+
+None of these changes a limit or the way the robot moves.
