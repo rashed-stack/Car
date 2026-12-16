@@ -1,0 +1,14 @@
+dry proposals-mind/poses_firmware.diff rc=0
+patching file firmware/tools/gen_headers.py
+patching file firmware/tests/test_revb.cpp
+apply proposals-mind/poses_firmware.diff rc=0
+dry proposals-mind/evidence-ctrl/q1_window_rule.diff rc=0
+patching file firmware/core/src/controller.cpp
+patching file firmware/core/include/risha/controller.h
+apply proposals-mind/evidence-ctrl/q1_window_rule.diff rc=0
+dry proposals/finalfix_firmware.diff rc=0
+patching file firmware/core/src/controller.cpp
+patching file firmware/tests/test_safety.cpp
+patching file firmware/tools/gen_headers.py
+patching file firmware/tests/test_fixes.cpp
+apply proposals/finalfix_firmware.diff rc=0

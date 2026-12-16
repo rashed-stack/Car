@@ -1,0 +1,19 @@
+edge_stop_margin_mm.cliff_only_worst = 15.5
+edge_stop_margin_mm.depth_rule_worst = 16.2
+edge_stop_margin_mm.depth_fault_worst = 12.2
+edge_stop_margin_mm.reversing_worst = 17.5
+edge_stop_margin_mm.arc_worst = 17.9
+edge_stop_margin_mm.turn_on_the_spot_worst = 15.2
+edge_stop_margin_mm.slopes_forward_worst = 16.1
+edge_stop_margin_mm.slopes_reversing_worst = 17.5
+edge_stop_margin_mm.turn_on_the_spot_slopes_worst = 13.0
+edge_stop_margin_mm.arcs_slopes_worst = 17.5
+edge_stop_margin_mm.placed_then_forward_worst = 15.7
+edge_stop_margin_mm.placed_then_forward_set_down_under_rule_worst_change = -0.0
+edge_stop_margin_mm.reflex_backoff_placed_worst_change = 0.0
+hold {'0.5': 14.0, '0.4': 12.0, '0.3': 9.25}
+brake level 2.48 7_deg_design 2.139 min by slope 2.139
+spin 15.2 13.0 fell False False
+knock held 7.74 impact 8.39
+knock by surface {"-10": {"impact_N": 0.0, "held_N": 0.0}, "0": {"impact_N": 7.74, "held_N": 7.73}, "2.5": {"impact_N": 7.74, "held_N": 7.73}, "5": {"impact_N": 7.72, "held_N": 7.71}, "8": {"impact_N": 7.7, "held_N": 7.69}, "10": {"impact_N": 7.67, "held_N": 7.67}, "12": {"impact_N": 7.65, "held_N": 7.65}, "10_tip_3x_stiffer": {"impact_N": 8.39, "held_N": 7.74}, "10_light_damping": {"impact_N": 7.75, "held_N": 7.4
+quoted rows differing from audit-fix: ['contact_forces_N[0].simulated_N.held_N', 'contact_forces_N[0].simulated_N.impact_N']

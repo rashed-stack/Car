@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<private work area>/revc/install-body/robot/docs/bom.py", line 238, in <module>
+    main()
+    ~~~~^^
+  File "<private work area>/revc/install-body/robot/docs/bom.py", line 224, in main
+    res = check(spec)
+  File "<private work area>/revc/install-body/robot/docs/bom.py", line 109, in check
+    assert abs(total * 1.15 - spec["price"]["prototype_first_unit_budget_usd"]) < 1.0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+rc=1

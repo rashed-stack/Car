@@ -1,0 +1,15 @@
+gen_headers.py exit 0: 
+PASS
+exit 0
+limits.json safety.env_h2_max_base_cdeg: 2900 -> 3300 (copy in $S/build/neg_h2_3300)
+gen_headers.py exit 1: AssertionError: limits.json env_h2_max_base_cdeg = 3300 but design/spec.json says 2900
+PASS
+exit 0
+limits.json safety.cliff_edge_to_brake_ms: 55 -> 70 (copy in $S/build/neg_edge_to_brake_70)
+gen_headers.py exit 1: AssertionError: limits.json cliff_edge_to_brake_ms = 70 but design/spec.json says 55
+PASS
+exit 0
+limits.json rules.max_single_gap_ms: 10 -> 15 (copy in $S/build/neg_single_gap_15)
+gen_headers.py exit 1: AssertionError: limits.json rules_max_single_gap_ms = 15 but design/spec.json says 10
+PASS
+exit 0

@@ -1,0 +1,70 @@
+== dyn_sim dry-run
+checking file sim/derive_dyn.py
+checking file sim/exp_glide.py
+checking file sim/exp_revc.py
+checking file sim/known_conflicts.py
+checking file sim/make_report.py
+checking file sim/media.py
+checking file sim/plot_revc.py
+checking file sim/report_text.py
+checking file sim/revc_claims.py
+checking file sim/run_all.sh
+checking file sim/tests/test_claims.py
+checking file sim/tests/test_lowmu.py
+rc=0
+== dyn_sim apply
+patching file sim/derive_dyn.py
+patching file sim/exp_glide.py
+patching file sim/exp_revc.py
+patching file sim/known_conflicts.py
+patching file sim/make_report.py
+patching file sim/media.py
+patching file sim/plot_revc.py
+patching file sim/report_text.py
+patching file sim/revc_claims.py
+patching file sim/run_all.sh
+patching file sim/tests/test_claims.py
+patching file sim/tests/test_lowmu.py
+rc=0
+== auditfix_sim dry-run
+checking file sim/derive_dyn.py
+checking file sim/exp_revc.py
+checking file sim/make_report.py
+checking file sim/revc_claims.py
+checking file sim/simlib.py
+checking file sim/tests/test_stamp.py
+rc=0
+== auditfix_sim apply
+patching file sim/derive_dyn.py
+patching file sim/exp_revc.py
+patching file sim/make_report.py
+patching file sim/revc_claims.py
+patching file sim/simlib.py
+patching file sim/tests/test_stamp.py
+rc=0
+== closeout_sim dry-run
+checking file sim/exp_revc.py
+checking file sim/revc_claims.py
+checking file sim/simlib.py
+checking file sim/tests/test_stamp.py
+rc=0
+== closeout_sim apply
+patching file sim/exp_revc.py
+patching file sim/revc_claims.py
+patching file sim/simlib.py
+patching file sim/tests/test_stamp.py
+rc=0
+== finalfix_sim dry-run
+checking file sim/exp_glide.py
+rc=0
+== finalfix_sim apply
+patching file sim/exp_glide.py
+rc=0
+== recheck_sim dry-run
+checking file sim/exp_glide.py
+checking file sim/report_text.py
+rc=0
+== recheck_sim apply
+patching file sim/exp_glide.py
+patching file sim/report_text.py
+rc=0

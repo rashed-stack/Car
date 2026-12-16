@@ -1,0 +1,90 @@
+# Docs bundle for revision C: report
+
+## For the founder
+
+- **What was done.** Every founder document in `docs/` now describes revision C. This bundle is prepared and tested; it is **not installed**. Applying it is one command (REGENERATE.md).
+- **What the pages now say, in plain words.** The robot glides at 0.15 m/s on its edge sensors alone, and 0.18 m/s only while the depth camera confirms the floor ahead. It never drives in the tall pose. It reverses only by retracing the path it just drove (at most 200 mm). It has six edge sensors, which makes it 204 mm wide. It is rated only for desks with a square edge and a top it grips. The knock stays switched off until a week-7 bench test measures the bill tip. Edge to brake in at most 55 ms; brain lost to seated in at most 1,400 ms (deadline 1,500 ms). The stop button cuts power and a moving robot coasts (decision 38). Parts USD 1,376.84, first-robot budget USD 1,580. 38 founder decisions, each with its decide-by week, and the safe answer to each is already built in.
+- **How we know the pages are right.** The page checker compares 1,024 figures with the spec and sources, 232 labelled figures with named spec fields, 73 figures with the 3D model, simulation and the other packages' records, and the 38 decisions with the spec and the revision C decisions page: **PASS, 0 mismatches**. Its self-test plants 58 wrong figures and catches all of them (60 tests passed).
+- **Cost.** None. No paid service was used; nothing was bought.
+- **What is not done.** The other teams' pages still need the lines listed in section 6 (the robot set-up guide, a pairing guide that does not exist yet). The integration figures on the status page are still revision B's, marked as such. Nothing has been tested on hardware.
+
+## 1. Files in this bundle
+
+| File | What |
+|---|---|
+| `docs.diff` | `diff -ruN -x __pycache__ -x .pytest_cache a/docs b/docs`, base against the private copy; 23 files, text only |
+| `base.sha256` | sha256 of the 25 files of the untouched base `docs/` |
+| `REGENERATE.md` | apply and regenerate commands, expected results, run times |
+| `docs_bundle_test.sh` | the fresh-copy test that was run (private paths) |
+| `logs/` | before and after logs (152 KB in all) |
+
+## 2. Commands and results
+
+| Command (in the private copy unless marked) | Before | After |
+|---|---|---|
+| `python3 bom.py` | AssertionError: budget within USD 1 of total x 1.15 (1,583.37) | rc 0, USD 1376.84 == spec; BOM.md and BOM.csv written; byte-identical on a second run |
+| `python3 gen_risks.py` | AssertionError: "spec no longer says '18.7 J from 0.75 m': remove the correction" | rc 0, "wrote RISKS.md with 19 risks"; byte-identical on a second run |
+| `python3 check_docs.py` (every package at revision C) | RESULT: FAIL, 122 FAIL lines (`logs/docs_full_before_check.log`); 121 with the revision B packages | RESULT: PASS, figures 1,024, labelled 232, measured 73, decisions 38, 0 mismatches, 0.6 s |
+| `python3 check_docs.py` on the untouched revision B tree | RESULT: FAIL, 2 FAIL lines (the firmware record changed format) | not applicable |
+| `python3 -m pytest -q test_check_docs.py` | 1 failed (clean copy), 46 passed | 60 passed, about 33 s |
+| `design/budgets.py` (full revision C tree, for the figures) | not run before | RESULT: PASS, 457 checks passed, 5 warnings, 0 failures |
+| Bundle test: fresh base copy, `sha256sum -c base.sha256` | | rc 0 |
+| then design (-p2), cad, drawings, sim, protocol, firmware, poses_brain, expressions, brain, persona_STOP_DESIGN | | every dry run and apply rc 0 |
+| then `patch -p1 --dry-run` / `patch -p1 < docs.diff` | | 23 "checking file" lines, rc 0 / rc 0; no .rej or .orig; result identical to the private copy |
+| then `check_docs.py`, `bom.py --check`, pytest | | RESULT: PASS (same counts); OK; 60 passed |
+
+All runs: `logs/docs_after_*.log`, `logs/docs_bundle_test.log`. The brain bundle changed during this work (07:01, 1320 tests); the bundle test used that version and STATUS.md quotes it.
+
+## 3. Script changes, and checks replaced or loosened
+
+- `bom.py`: budget rule now the spec's (`round(total * 1.15, -1) == 1580`); side-sensor bullet (USD 16, decision 21); keel connector decision 14 -> 13.
+- `gen_risks.py`: revision B corrections (18.7 J, 2.66 kg) removed; new correction for risk 13's 2.505 kg (asserts the spec still differs); simulation notes read the revision C claims.
+- `check_docs.py` new KEY rules: edge to brake, brain lost to seated, deadline, width, first-unit budget, arcs, retrace allowance, BUSINESS materials row (planted error R4 had slipped through via a stray 625 in the firmware log). New STALE rules: 0.25 m/s, 65 deg/s, USD 1,360.84 / 1,565, 2,505 g, 45 ms edge-to-brake, 1,283 ms. New section 7: the 38 founder decisions. Measured rules replaced, old -> new, as listed in `docs/VERIFICATION.md` section C; package-record rules follow the new record formats (protocol 2.1, firmware, brain `suite-count`).
+- **Loosened, or readable as loosened:** (1) depth-fault KEY also accepts the spec's simulated worst case 11.9 mm besides the 10 mm rule; (2) "warnings?" (one warning now); (3) the 17.5 mm stale rule is live only while the spec's depth-fault worst case is 17.5 mm; (4) the revision B "depth-sensor fault on a 7 degree down-slope" measured rule was removed with no replacement; (5) the firmware brain-lost rule reads the "tall, parked" minimum (1,270 ms) of the new record. Tightened: firmware brain-lost rule also matches a capital B, so STATUS.md's line is now checked.
+- `test_check_docs.py`: all 47 tests kept, each mutation moved to revision C text with the same intent; C9, C10 and S12 plant other figures because what they planted became true in revision C (old -> new: "0 collisions" -> superseded 0.25 m/s; head pitch -30 to +35 -> the 1,283 ms budget; reversing 10.1 mm -> shelf back-off 8.6 mm); N1-N13 added. 58 planted errors, 60 tests.
+
+## 4. Changed figures, document by document
+
+| Document | Revision B -> revision C |
+|---|---|
+| STATUS | Rewritten. Speeds 0.18 / 0.15 m/s, 204 mm, 55 ms, 1,400 ms, USD 1,376.84 / 1,580, design mass 2,522 g (Wade 2,640 g), budgets 457 / 5 / 0, CAD 32 pass / 1 warning / 0 fail / 1 note, head pitch free -30 to 35, head sweep 350 of 350, 15 of 15 poses, 0 of 8,631 blocked, 21 printed parts 536 g 19 h, drawings 155 / 0 / 0, sim tests 50 (48 / 2), claims 272 / 214, 1 of 159 safety rows, edge 15.5 / 17.5 / 15.2 mm, knock 7.74 / 8.39 N, slides 14 / 12 / 9.25, brake margin 2.48 / 2.14, protocol 2.1 333 tests, firmware 180 of 180 and 1,270 ms, brain 1320 tests, checker counts 1,024 / 232 / 73, 58 planted errors |
+| SAFETY_AND_COMPLIANCE | Opening rewritten; A2 limits: 0.20 / 0.25 -> 0.15 / 0.18 m/s, 65 -> 50 deg/s, arcs 30, retrace 200 mm, slope mode 0.12 m/s / 1.8 m/s2, four -> six cliff sensors, 45 -> 55 ms, desk rating, knock 10 -> 25 mm and 0.48 -> 0.40 N-m and bench gate, safe range -48/110 -> -46/106 and 29, brain lost 1,283 -> 1,300 + 100 = 1,400 ms, stop button coasts; A3 side tip 22.7 / 26.0 / 23.3 -> 21.7 / 24.7 / 22.0, CAD 21.4-21.5 -> 21.6-21.7, 18.4 -> 18.6 J; A6 evidence table rebuilt on revision C results; A6b "what revision C fixed"; A7 assumptions; B5 radio line (Q29) |
+| BUILD_GUIDE | Budget 1,565 -> 1,580, parts 1,360.84 -> 1,376.84; 0.20 -> 0.15, 0.25 -> 0.18 m/s, 65 -> 50 deg/s; brake margin 2.38 -> 2.48 and 1.88 -> 2.14, tail lift 4.75 -> 4.95 m/s2; 18.4 -> 18.6 J; knock 10 -> 25 mm, 0.48 -> 0.40 N-m, bench gate; section 3.3 simulation figures; slides 13.0 / 11.25 / 9.0 -> 14 / 12 / 9.25; 45 -> 55 ms; boost rule 66 -> 47.75 rpm; noise test speed 0.20 -> 0.15 m/s; six sensors; safe range; decisions 14 -> 13 and 19 -> home-soak question; new bill-tip bench row |
+| FOUNDER_DECISIONS | Rebuilt from `design/rev-c/FOUNDER_DECISIONS.md`: 38 decisions with safe answers and decide-by weeks (checked one by one), "already built"; USD 1,565 -> 1,580; table mapping the old numbers 13-20 |
+| PRD | Opening bullets, speeds, day-one row, 204 mm, 2,522 g, acceptance G0 / G1, desk rating, knock gate, stop button |
+| RISKS (generated) | Revision B corrections removed; revision C simulation notes (15.53, 12.16, 17.5, 15.2, 17.9, 6.1, 8.6 mm; knock 7.74 / 8.39 N; brake 2.139) |
+| BOM (generated) | USD 1,376.84, budget 1,580 rounded to USD 10, side sensors USD 16, decision 13 |
+| README, WEEK_12_FILM, GLOSSARY, BUSINESS, COMPETITIVE, SPEC_ISSUES, WIRING, NAME, ANTHROPIC_QUESTIONS, PROGRESS | Openings for revision C; WEEK_12_FILM shots 1 and 5 (decisions 23, 35); BUSINESS 1,376.84 / 1,580 (derived 4,600 -> 4,650); COMPETITIVE 2,522 g; SPEC_ISSUES items 30-32 and revision C closes 25-29; WIRING six sensors, coasting, eye radios (Q29); NAME decision 4 -> 2; ANTHROPIC_QUESTIONS letter decision 2 -> 6 |
+| VERIFICATION | New section C with the commands, before and after, rules changed and loosened |
+
+AI model names: `check_docs.py` (MODEL_RE) finds none in any document; a wider search found none either. One competitor cell that named two other AI assistants was reworded; the competitor table still names one third-party assistant product (ChatGPT) as a fact about competitors.
+
+## 5. Decisions and defaults
+
+The safe answer of each of the 38 decisions is the one `design/rev-c/FOUNDER_DECISIONS.md` gives, and the pages say it is already built. Bench-gated features (the knock, the no-allowance shelf back-off) are described as off.
+
+## 6. Lines the other packages' documents must change (not edited here)
+
+Checked against the brain bundle as of 07:01 (it already edits `brain/docs/RUN_ON_ROBOT.md` lines 123-124 and adds a revision C section at lines 146-158, and `brain/owner_mode/OWNER_MODE.md`).
+
+`brain/docs/RUN_ON_ROBOT.md`, still to do:
+1. Section 1 table (lines 9-13): add the users `setup` (runs setupd; alone writes the owner's policy files and the key file) and `mcp` (owner-added local MCP servers, no access to the key, state or memory), spec `brain.unix_users`.
+2. Install block (lines 28-35): add `useradd` lines for `setup` and `mcp`; replace `/home/risha/memory` and `/home/risha/state` with `/var/lib/risha/...` on the encrypted data partition (LUKS2, key wrapped with the computer's one-time-programmable key; spec `brain.secrets_at_rest`, memory under `/var/lib/risha/memory/`), with the prototype caveat (signed boot not locked).
+3. Key file (lines 61-70): `/etc/risha/anthropic.key` owned by `risha` -> written by `setup`, readable by `risha`, on the encrypted partition.
+4. Revision C section (lines 149-153): "owned by root (or a setup user)" -> owned by `setup`, readable not writable by `risha` (spec `policy_defaults.connector_table.stored`).
+5. New: the systemd template unit (one instance per server, `User=mcp`) and the polkit rule that lets `risha` start and stop it and nothing else (spec: not yet built or tested).
+6. New: the lost-robot list (revoke the API key, sign out of the owner's account, revoke service tokens, change the Wi-Fi password, unpair phones) and the factory reset (spec `brain.secrets_at_rest.lost_robot`, `factory_reset`).
+
+`brain/owner_mode/OWNER_MODE.md` lines 64, 71, 106 (Q18): done by the brain bundle (now lines 63-67, 73, 108-109). Nothing left.
+
+Pairing guide (Q27): no pairing guide exists in any package, and the local page (setupd) is not built. It must be written from spec `brain.local_page` (pairing at the robot, approval for later phones, 6-digit code on the eye, 120 s, 5 tries then 15 minutes, at most 4 phones, the certificate fingerprint, lost phone = unpair or factory reset).
+
+Compliance line (Q29): docs-owned; done here (SAFETY_AND_COMPLIANCE B5 and WIRING: eye boards built with no radio code, production eye driver has no radio).
+
+## 7. Not done
+
+- Not installed: nothing in the official `docs/` changed. Only this folder and the progress file were written in the repository.
+- Integration was not re-run for revision C; STATUS.md quotes the revision B run and says so.
+- The brain-side lines and the pairing guide above (other packages).
+- If the brain bundle changes again, STATUS.md's brain test count must follow it (the checker will fail until it does).
+- Nothing was tested on hardware.

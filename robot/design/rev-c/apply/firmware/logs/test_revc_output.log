@@ -1,0 +1,114 @@
+[ RUN  ] revc_q22_limits_ext_pages_and_crc
+  146 LIMITS_EXT values in 6 pages; limits_ext_crc32 0x6B891F21 (generated 0x6B891F21)
+[  OK  ] revc_q22_limits_ext_pages_and_crc
+[ RUN  ] revc_g4_single_gap_limit_from_generated_figure
+  one gap of 10 ms: INTERNAL not raised
+  one gap of 11 ms: INTERNAL latched
+[  OK  ] revc_g4_single_gap_limit_from_generated_figure
+[ RUN  ] ctrl_q1_late_rule_by_period
+  Q1 P 5 ms: INTERNAL never after 2000 ticks (10000 ms)
+  Q1 P 6 ms: INTERNAL never after 2000 ticks (12000 ms)
+  Q1 P 7 ms: INTERNAL never after 2000 ticks (14000 ms)
+  Q1 P 8 ms: INTERNAL latched after 19 ticks (152 ms)
+  Q1 P 10 ms: INTERNAL latched after 19 ticks (190 ms)
+  Q1 P 6/7 alternating: INTERNAL never after 4000 ticks
+  Q1 P 7/9 alternating (mean 8): INTERNAL latched after 19 ticks
+[  OK  ] ctrl_q1_late_rule_by_period
+[ RUN  ] revc_cliff_schedule_no_mark_skipped_tick_search
+  3001 tick sequences, 120236 reads: no mark skipped; a read at most 11 ms after its mark, 21 ms after the read before
+[  OK  ] revc_cliff_schedule_no_mark_skipped_tick_search
+[ RUN  ] revc_cliff_edge_to_brake_tick_search
+  400 runs over 40 tick patterns and 10 phases: last reading before the edge to braking at most 29 ms; + latency 5 + reaction 20 = edge-to-brake 54 ms (spec 55 ms); worst pattern starts 2 10 6 1 2 4 (phase 0)
+[  OK  ] revc_cliff_edge_to_brake_tick_search
+[ RUN  ] revc_cliff_side_row_expected_floor_by_pose
+  standing, side reading 34 mm (floor 33.8, trigger 53.8): floor
+  standing, side reading 54 mm (floor 33.8, trigger 53.8): tripped
+  tall, side reading 53 mm (floor 53.0, trigger 73.0): floor
+  tall, side reading 74 mm (floor 53.0, trigger 73.0): tripped
+[  OK  ] revc_cliff_side_row_expected_floor_by_pose
+[ RUN  ] revc_retrace_allowance_and_reverse_refused
+  allowance 200 mm after 300 mm forward; retraced 150.1 mm; 49.9 mm left
+[  OK  ] revc_retrace_allowance_and_reverse_refused
+[ RUN  ] revc_retrace_velocity_run_ends_at_the_allowance
+  reverse run with 80.2 mm allowance: ended RETRACE_LIMIT after 79.7 mm
+[  OK  ] revc_retrace_velocity_run_ends_at_the_allowance
+[ RUN  ] revc_retrace_cleared_by_turn_heading_and_tall
+  heading drift 10 deg/s: allowance cleared after 305 ms (tolerance 3.0 deg)
+[  OK  ] revc_retrace_cleared_by_turn_heading_and_tall
+[ RUN  ] revc_arc_limiter_30dps_and_no_boost
+  arc asked 180 mm/s at 50 deg/s: top turn 29.4 deg/s, faster wheel 150 mm/s
+[  OK  ] revc_arc_limiter_30dps_and_no_boost
+[ RUN  ] revc_wheels_refused_outside_stand
+[  OK  ] revc_wheels_refused_outside_stand
+[ RUN  ] revc_slope_mode_on_at_once_off_after_persistence
+  slope mode on at the first 2.0 deg reading; off 505 ms after the slope fell under 1.5 deg
+[  OK  ] revc_slope_mode_on_at_once_off_after_persistence
+[ RUN  ] revc_slope_mode_speed_yaw_and_brake_caps
+  slope mode: top speed 120 mm/s, brake step 9 mm/s per tick, spin 29.4 deg/s
+[  OK  ] revc_slope_mode_speed_yaw_and_brake_caps
+[ RUN  ] revc_slope_mode_tall_refused_and_tall_lowered
+  tall on a slope: lowered to STAND in 680 ms, ground travel -0.46 mm
+[  OK  ] revc_slope_mode_tall_refused_and_tall_lowered
+[ RUN  ] revc_wheel_start_settle_after_hip_move_and_imu_loss
+  drive sent as STAND was reached: wheels start 195 ms after
+[  OK  ] revc_wheel_start_settle_after_hip_move_and_imu_loss
+[ RUN  ] revc_wheel_hold_during_every_hip_move
+  sit to stand: ground travel 0.13 mm, hub turned 19.1 mm
+  stand to tall: ground travel -0.09 mm, hub turned 35.1 mm
+  tall to sit: ground travel -0.06 mm, hub turned 70.3 mm
+  reflex sit from tall: ground travel 0.06 mm, hub turned 140.6 mm
+  (tall to sit with the hubs at rest would roll the tyres 35.1 mm)
+[  OK  ] revc_wheel_hold_during_every_hip_move
+[ RUN  ] revc_hips_wait_for_the_wheels_posture
+  POSTURE TALL at 180 mm/s: wheels at rest 185 ms, hips start 195 ms
+[  OK  ] revc_hips_wait_for_the_wheels_posture
+[ RUN  ] revc_edge_reflex_by_pose
+  standing at 150 mm/s, bow trip: backed off 20.3 mm, sat 1
+  standing parked after 8 mm forward, bow trip: backed off 0.0 mm (no bench-gated back-off)
+  standing driving 15 mm/s from rest (allowance 11.8 mm at the trip), bow trip: backed off 11.3 mm
+  standing driving 40 mm/s from rest, bow trip: backed off 20.3 mm
+  standing at 150 mm/s, side trip: backed off 20.3 mm, reason 24
+  standing parked, stern trip: moved +20.1 mm
+  tall parked, sensor 0 trip: moved +0.06 mm, sat 1
+  tall parked, sensor 2 trip: moved +0.06 mm, sat 1
+  tall parked, sensor 4 trip: moved +0.06 mm, sat 1
+[  OK  ] revc_edge_reflex_by_pose
+[ RUN  ] revc_stale_cliff_reading_counts_as_no_floor
+  side sensor stale: braking 15 ms, CLIFF_SENSOR 65 ms after its last reading
+[  OK  ] revc_stale_cliff_reading_counts_as_no_floor
+[ RUN  ] revc_knock_bench_gate
+  knock: N1 capped from 61.0 deg (approach starts 61.0 deg), largest step 0.05 deg per tick
+[  OK  ] revc_knock_bench_gate
+[ RUN  ] revc_q2_jammed_hip_motors_off_bound
+  jammed hip: motors off 1265 ms after the sit began (planned 957 + margin 300 + no progress 500)
+[  OK  ] revc_q2_jammed_hip_motors_off_bound
+[ RUN  ] revc_q8_stop_sense_normally_closed_default
+[  OK  ] revc_q8_stop_sense_normally_closed_default
+[ RUN  ] ctrl_q12_grace_by_period
+  Q12 P 5 ms: hip silent 300 ms after MOTOR_ENABLE: SERVO_BUS 355 ms; hub silent from power-up: WHEEL_BUS 505 ms after MOTOR_ENABLE
+  Q12 P 6 ms: hip silent 300 ms after MOTOR_ENABLE: SERVO_BUS 360 ms; hub silent from power-up: WHEEL_BUS 504 ms after MOTOR_ENABLE
+  Q12 P 7 ms: hip silent 300 ms after MOTOR_ENABLE: SERVO_BUS 364 ms; hub silent from power-up: WHEEL_BUS 504 ms after MOTOR_ENABLE
+[  OK  ] ctrl_q12_grace_by_period
+[ RUN  ] revc_q12_grace_end_without_a_posture_waiting
+  P 5 ms: hub silent from power-up, posture halted at 200 ms: WHEEL_BUS 505 ms after MOTOR_ENABLE
+  P 7 ms: hub silent from power-up, posture halted at 200 ms: WHEEL_BUS 504 ms after MOTOR_ENABLE
+[  OK  ] revc_q12_grace_end_without_a_posture_waiting
+[ RUN  ] revc_q24_sim_input_bits_and_sim_status
+[  OK  ] revc_q24_sim_input_bits_and_sim_status
+[ RUN  ] ctrl_brain_lost_sweep
+  stand_straight_confirmed   worst 938 ms
+  stand_straight_cap         worst 924 ms
+  stand_spin_cap             worst 882 ms
+  stand_arc_rule             worst 924 ms
+  stand_arc_asked_at_caps    worst 924 ms
+  tall_still                 worst 1288 ms
+  slope_straight             worst 918 ms
+  slope_spin                 worst 870 ms
+  slope_asked_at_caps        worst 918 ms
+  slope_entry_while_at_top   worst 918 ms
+  180 runs at 5, 6 and 7 ms: worst 1288 ms (tall_still at 7 ms), budget 1400 ms
+[  OK  ] ctrl_brain_lost_sweep
+[ RUN  ] ctrl_brain_lost_uneven_ticks
+  uneven ticks (12 patterns, tall parked and standing at 180 mm/s): worst 1303 ms (spec 1500 ms)
+[  OK  ] ctrl_brain_lost_uneven_ticks
+27 test(s), 0 failed

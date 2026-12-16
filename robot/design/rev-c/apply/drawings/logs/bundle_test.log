@@ -1,0 +1,38 @@
+design.diff apply rc=0
+  checking file cad/README.md
+  checking file cad/SPEC_ISSUES.md
+  checking file cad/VERIFICATION.md
+  checking file cad/check.py
+  checking file cad/cliff.py
+  checking file cad/keepout.py
+  checking file cad/margin.py
+  checking file cad/params.json
+  checking file cad/render.py
+  checking file cad/risha_cad/body.py
+  checking file cad/risha_cad/core.py
+  checking file cad/risha_cad/duck.py
+  checking file cad/risha_cad/glide.py
+  checking file cad/risha_cad/model.py
+  checking file cad/risha_cad/wade.py
+  checking file cad/tip.py
+  checking file cad/wade_keel.py
+cad.diff dry-run rc=0
+cad.diff apply rc=0
+  checking file drawings/README.md
+  checking file drawings/SPEC_ISSUES.md
+  checking file drawings/VERIFICATION.md
+  checking file drawings/layout.json
+  checking file drawings/risha_draw/s02_exploded.py
+  checking file drawings/risha_draw/s05_glide.py
+  checking file drawings/risha_draw/s06_keel.py
+  checking file drawings/risha_draw/s09_sensors.py
+drawings.diff dry-run rc=0
+drawings.diff apply rc=0
+cad tree vs working tree: diff rc=0 (0 lines differ)
+  cad: 27 text files compared
+drawings tree vs working tree: diff rc=0 (0 lines differ)
+  drawings: 29 text files compared
+a04a64df67a9ef4f94e895414b072b1b916e81ce9bdb91ada81b7051e89b2093  cad/params.json
+399865333eecba2f2555025c3a295b356340fc36e2503c153c0bb3456a3adb47  cad/check.py
+def862e1c6e42e43150483918b0857a8543c889b98b4f4e4b94f215d28d6f0fb  cad/render.py
+484d095f1fb4822b6673a52597d331b213729751f932b3c94b419a6432d2dff8  drawings/layout.json

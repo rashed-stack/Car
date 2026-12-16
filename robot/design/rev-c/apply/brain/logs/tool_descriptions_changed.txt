@@ -1,0 +1,24 @@
+look.description
+  OLD: Point the gaze. Head joints only. Head speed at most the joint caps (H1 300, H2 and H3 240 deg/s); while a person is speaking each head joint at most 20% of its cap (H1 60, H2 and H3 48 deg/s). Targets outside the neck and head envelope (safety_limits.neck_head_keepout) are refused by the spine; the tool clamps to the envelope first and says so
+  NEW: Point the gaze. Head joints only. Head speed at most the joint caps (H1 300, H2 and H3 240 deg/s); while a person is speaking each head joint at most 20% of its cap (H1 60, H2 and H3 48 deg/s). The tool clamps every target into the neck and head envelope read from limits.json (safety_limits.neck_head_keepout: yaw -148..148, roll -18..18, pitch from -28 up to 29 - 0.175 |yaw| - |roll|/2; joints it does not name stay where they are) before sending it, and reports the joints it clamped to the model; the spine refuses anything outside
+look.yaw_deg
+  OLD: -150 to 150
+  NEW: -148 to 148
+look.pitch_deg
+  OLD: -30 to 35
+  NEW: -28 to 29
+go.description
+  OLD: Relative move. 0.20 m/s (0.25 m/s only while the depth sensor confirms 300 mm of floor ahead, safety_limits.wheels.floor_confirmation); reverse 0.05 m/s; 1.0 m per call; runs under a 2 s lease that only bodyd can renew; returns the distance covered and why it stopped; refused while seated ('posture stand first')
+  NEW: Relative move. 0.15 m/s (0.18 m/s only while the depth sensor confirms 300 mm of floor ahead, safety_limits.wheels.floor_confirmation); turning while moving at most 30 deg/s with the outer wheel at the cap (safety_limits.wheels.arc_rule); turn on the spot at most 50 deg/s; slope mode from 2 deg (0.12 m/s, 30 deg/s); a negative distance_cm only backs along the straight path just driven (safety_limits.wheels.reverse_rule), at 0.05 m/s (REVERSE_NOT_RETRACE otherwise); 1.0 m per call; runs under a 2 s lease that only bodyd can renew; returns the distance covered and why it stopped; refused while seated or tall ('posture stand first')
+go.distance_cm
+  OLD: -30 to 100
+  NEW: -20 to 100
+go.pace
+  OLD: slow | normal (slow = half the cap in force and half the yaw rate; normal = the cap in force)
+  NEW: slow | normal (slow = half the level forward cap, 0.075 m/s, fixed for the whole move and never raised by floor confirmation; 0.025 m/s back along the path; half the turn rates, 25 deg/s on the spot and 15 deg/s in an arc; normal = the cap in force, which the spine lowers by itself during the move)
+knock.description
+  OLD: Tap the surface with the soft bill tip. Only when sitting; held tip force at most 8 N and impact at most 12 N (final 10 mm at 10 deg/s on N1, silicone-capped tip); refused unless the depth sensor confirms a surface 150 mm ahead; at most 5 taps
+  NEW: Tap the surface with the soft bill tip. Only when sitting; held tip force at most 8 N and impact at most 12 N (final 25 mm at 10 deg/s on N1 capped at 0.4 N-m, silicone-capped tip); refused unless the depth sensor confirms a surface 150 mm ahead; at most 5 taps
+see.description
+  OLD: Take a photo and return it to Claude. Returns 'shutter closed' unless the crest is up. In a remote session the camera must first be enabled by a person at the robot. Frames are dropped from history after the turn
+  NEW: Take a photo and return it to Claude. Returns 'shutter closed' unless the crest is up. In a remote session, and every owner-mode session is one, the camera stays off until a person at the robot holds the crown after the announcement; that allows the camera for that session only, and each photo is marked by a shutter chime and a white flash of both eyes. In product mode frames are dropped from the session history after the turn; in owner mode they stay in the owner's Claude Code history

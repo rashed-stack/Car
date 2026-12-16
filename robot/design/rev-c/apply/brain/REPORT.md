@@ -1,0 +1,192 @@
+# Brain install for revision C: report
+
+## For the founder
+
+**What changed.** The robot's brain now follows revision C. In short:
+- It drives slower: 0.15 m/s normally, 0.18 m/s only when it can see 30 cm of floor ahead. "Slow" is always 0.075 m/s.
+- It drives only when standing. Seated or tall, it says "posture stand first". "Go to" stands up by itself first.
+- It backs up only along the path it just drove, and at most 20 cm.
+- It turns while driving only gently, at most 30 degrees per second.
+- It knows its six edge sensors. It tells you when an edge is "beside me".
+- It checks that the body's safety settings match its own. If they do not, it talks but does not move.
+- Guests get no home controls until you switch them on.
+- Anything that sends, costs money or touches a lock needs a 1-second hold on the crown, or your phone. A spoken "yes" now only counts for "forget that".
+- Money fields are never sent. The developer switch is gone.
+- The camera in a remote session needs a crown hold at the robot, and each photo makes a shutter sound.
+- Guests can leave you a message or ask to be forgotten.
+- Its expressions (nod, head shake, tail wag, "working", "sorry" and the others) now come from the persona team's file, the one place where they are written. Before, the brain kept its own copy with slightly different movements.
+
+**What it means for behaviour.** These changes make the robot safer near table edges and more private at home.
+- It moves a little slower. It will refuse some requests it used to accept, for example driving while tall, or a long reverse.
+- Each refusal comes with one plain sentence that says what to do instead.
+
+**What it costs.**
+- No hardware or money cost.
+- The test suite takes about 8 minutes on this machine: 1,320 tests, up from 1,223.
+- The expressions look a little different from before. Examples: "yes" nods 10 degrees down instead of 12; "ask" no longer tips the head (the persona file keeps the head still); "sorry" also lowers the neck a little and dips the tail; "refuse" plays no sound of its own (the robot says the refusal in words). The persona team should look at three small points in its own file (see "Not done").
+
+## Results
+
+| | Before (revision B base) | After the step 8 patches, before this work | After |
+|---|---|---|---|
+| Brain test suite | 1223 passed | 408 failed, 858 passed | **1320 passed, 0 failed, 0 skipped** |
+| Quickstart, virtual controller | stand, glide, sit | - | exit 0: stand, glide 40 cm, tall, `go` refused in tall (0 mm moved), sit |
+| Quickstart, C++ host build | - | - | exit 0, the same answers; protocol 2.1; both checksums agree |
+| Mutations (one per new refusal, privacy and expression rule) | - | - | 37 of 37 caught |
+| Expressions from the persona file | - | brain's own copy | `gen_expressions.py --check` exit 0: the generated copy (13 expressions) |
+| Tool description lines | 40 | - | 8 changed (from the revision C spec), checked against limits.json by a test |
+
+Logs: `logs/base_pytest.log`, `logs/before_pytest_summary.txt` and `logs/before_failed.txt`, `logs/run8_pytest.log` (before Q19/Q23, 1313 passed), `logs/run9_pytest.log` (after, 1320 passed), `logs/quickstart_virtual.log`, `logs/quickstart_cpp_host.log` with `logs/quickstart_host_server.log` (1808 ticks, worst tick 431 us), `logs/mutations.log`, `logs/tool_descriptions_changed.txt`.
+
+**Fresh check.** A fresh copy of the base was built by applying, in order:
+1. The design steps 0 and 1: spec `7c9fa276...`, budgets PASS.
+2. The protocol bundle: the generated files have the protocol bundle's sha256.
+3. The firmware bundle.
+4. APPLY step 8's two patches, then `brain.diff` and `persona_STOP_DESIGN.diff`.
+
+Each step exits 0. The result is byte for byte the private copy for `brain/`, `persona/`, `protocol/` and `firmware/`. Logs: `logs/fresh_design.log`, `logs/fresh_protocol_firmware.log`, `logs/fresh_brain_apply.log`, `logs/fresh_brain_pytest.log` (1313 passed, before the Q19/Q23 work).
+
+**Second fresh check (after Q19/Q23).** A new copy of the base, with `design/`, `protocol/` and `firmware/` taken from the first fresh copy (built from their bundles; 0 differences from the private copy), then APPLY step 8's two patches, the new `brain.diff` (47 files), `persona_STOP_DESIGN.diff` and `scripts/gen_expressions.py` (REGENERATE.md step 4). Each exits 0; `brain/`, `persona/`, `protocol/`, `firmware/` and `design/` are byte for byte the private copy. Logs: `logs/fresh2_brain_apply.log`, `logs/fresh2_brain_pytest.log`.
+
+**The quickstart log, described.**
+1. HELLO: result 0, protocol 2.1, `limits_ok=True limits_ext_ok=True`.
+2. `posture stand`: "Now in posture stand."
+3. `go 40 cm, turn 90`: "Turned 90 deg left, moved 40 cm forward. Stopped: done."
+4. `posture tall`: "Now in posture tall."
+5. `go 20 cm`: "Did not move: I drive only when standing, not tall; I have to lower myself to standing first. Use posture stand first." The robot did not move.
+6. `posture sit`: "Now in posture sit."
+7. Status and the final state: sit, (0 mm, 400 mm, 90 deg), no faults.
+
+The C++ host and the virtual controller give the same answers. The only difference is under 1 mm of odometry.
+
+## Work items: file and proving test
+
+| Item | Files | Test that proves it (mutation) |
+|---|---|---|
+| go speeds 0.15 / 0.18 m/s, true ranges in the descriptions | `body/body.py` (`_speed_for`); descriptions from `design/spec.json` | `test_revc_body.py::test_tool_descriptions_state_the_true_ranges`, `test_body.py::test_stand_go_and_leases_only_while_the_move_is_watched` |
+| Slow pace fixed at 75 mm/s (reverse 25, yaw 25 / 15) | `body/body.py` (`_speed_for`, `_yaw_for`) | `test_body.py::test_pace_slow_is_fixed_at_half_the_level_cap_and_half_the_yaw_rate` (M17) |
+| go distance -20..100; reverse only as a retrace of at most 20 cm | `body/body.py`, `virtual_mcu/core.py` (C9a, retrace allowance) | `test_revc_body.py::test_go_back_only_as_a_retrace_of_what_was_driven` (M15), `test_revc_motion.py::test_reverse_is_a_retrace_capped_at_the_allowance_max` (M2, M3), `test_a_turn_on_the_spot_spends_the_retrace_allowance` |
+| go refused seated or tall; go_to stands first | `body/body.py`, `tools/toolbox.py`, `virtual_mcu/core.py` (C9 travel posture) | `test_revc_body.py::test_go_is_refused_tall_in_plain_words_and_go_to_stands_first` (M14, M16), `test_revc_motion.py::test_wheels_move_only_in_stand_and_say_the_posture` (M1) |
+| Speed and yaw together only inside the arc rule (30 deg/s) | `body/body.py` (`_yaw_for` arc), `virtual_mcu/core.py` | `test_revc_motion.py::test_speed_and_yaw_together_only_inside_the_arc_caps` (M4) |
+| Six cliff readings, the side row named | `link/codec.py`, `body/body.py` (`ROW_WORDS`, `_reason_text`), `virtual_mcu/core.py` | `test_revc_motion.py::test_side_cliff_stops_both_ways_with_its_own_reason` (M7), `test_revc_body.py::test_the_side_row_has_a_spoken_name` (M18), `test_body.py::test_snapshot_has_what_the_brain_needs` |
+| REVERSE_NOT_RETRACE and ERR_POSTURE in plain words | `body/body.py` (`_posture_refusal_text`, refusal texts) | `test_revc_body.py` (both refusal tests), `test_tools.py::test_posture_go_and_stop` |
+| Knock time from the new profile; the knock stays bench-gated | `body/body.py` (`knock_time_s`), `virtual_mcu/core.py` (knock gate) | `test_revc_motion.py::test_knock_is_refused_dev_only_on_the_robot_build` (M9); knock tests still run on the host build |
+| No TALL in slope mode; slope caps | `virtual_mcu/core.py`, `body/body.py` (text) | `test_revc_motion.py::test_slope_mode_lowers_tall_refuses_tall_and_caps_speed_and_spin` (M6) |
+| VM: settle, stale cliff, stalled joint, HELLO minor, LIMITS_EXT, SIM_STATUS, envelope guard | `virtual_mcu/core.py`, `link/link.py` | `test_revc_motion.py` (M5, M8, M10), `test_protocol_scenarios.py::test_revc_envelope_guard_stops_two_motions` (M11) |
+| Q22 limits_ext_crc32; every motion tool refused on a mismatch | `link/link.py`, `link/codec.py`, `body/body.py` | `test_revc_body.py::test_q22_a_spine_with_other_settings_gets_no_lease_and_no_motion` (M12, M13) |
+| Q25 house classes per entity, guest switch off, three lines | `policy.py`, `data/policy_defaults.json` | `test_revc_privacy.py::test_q25_*` (M19, M20, M21), `test_fix_leftovers.py::test_q25_*` |
+| Q26 crown hold of at least 1.0 s or the phone; spoken yes only for forget | `policy.py`, `app/session.py` | `test_app_session.py::test_confirm_question_answered_by_a_crown_hold_not_a_spoken_yes` (M22, M23), `test_confirm_by_phone_and_a_spoken_yes_only_for_forget`, `test_revc_privacy.py::test_q26_*` (M32) |
+| Q17 money fields and values denied; owner table read-only | `policy.py`, `app/session.py` | `test_revc_privacy.py::test_q17_*` (M24, M25) |
+| Q13 retention 90 / 7 / 30, messages 7, undo never under 7, audit redacts outside tools | `data/app_defaults.json`, `app/memory.py`, `policy.py` | `test_revc_privacy.py::test_q13_*` (M26, M27) |
+| Q15 developer switch removed | `policy.py`, `app/session.py`, `data/policy_defaults.json` | `test_revc_privacy.py::test_q15_no_developer_switch` (M28), `test_fix_review_app.py::test_b17_*` |
+| Q18 no `--local-console`; camera after a crown hold after the announcement; chime and eye flash | `mcp_stdio.py`, `policy.py`, `tools/toolbox.py`, `body/devices.py` | `test_revc_privacy.py::test_q18_*` (M29), `test_policy.py::test_policy_in_front_of_the_tools` (M30) |
+| Q31 leave_message and forget_me for guests | `app/memory.py`, `app/session.py`, `data/policy_defaults.json`, `data/tool_motion.json`, `reflex.py` | `test_revc_privacy.py::test_q31_*` (M31) |
+| STOP_DESIGN figures from a command | `scripts/stop_design_figures.py`; `persona/evals/round4/STOP_DESIGN.md` (`persona_STOP_DESIGN.diff`) | `logs/stop_design_figures.log` |
+| Q19/Q23 expressions from `persona/expressions.json` | new `scripts/gen_expressions.py`, new `data/expression_map.json` (every brain-side mapping choice), `data/expressions.json` generated; `open_proposals.py` (Q19 removed) | `test_revc_expressions.py` (7 tests; M33 to M37), `test_fix_review_app.py::test_b14_*` and `test_tools.py::test_express_all_thirteen_states_within_six_seconds` play every expression |
+| Round 4 stop design intact | untouched: `Body._send` gate, the hold on speech, stop words | all `test_round4_fixes*.py` pass, 2 rewritten for revision C figures only |
+
+The founder decisions still open use the safe default. Each is one named constant:
+- `policy.py`: `GUEST_HOUSE_CONTROLS_DEFAULT = False`, `SPOKEN_YES_ANSWERS = ("mcp__memory__forget",)`, `CROWN_HOLD_MIN_S = 1.0`, `REMOTE_CAMERA_WITHOUT_PERSON = False`, `POLICY_TABLE_DIR = "/var/lib/risha/policy"`.
+- `app/memory.py`: `UNDO_DAYS_MIN = 7`.
+
+## Mutation table
+
+37 mutations. Each removed one rule in a copy of the package; the named test failed every time. The full table is in `logs/mutations.log`, and the script is `mutations.py`.
+
+| id | rule removed | failing test |
+|---|---|---|
+| M1 | wheels only in STAND | test_revc_motion::test_wheels_move_only_in_stand_and_say_the_posture |
+| M2 | reverse only as a retrace | test_revc_motion::test_reverse_is_a_retrace_capped_at_the_allowance_max |
+| M3 | retrace capped at 200 mm | same |
+| M4 | arc caps | test_revc_motion::test_speed_and_yaw_together_only_inside_the_arc_caps |
+| M5 | start settle 200 ms | test_revc_motion::test_wheels_wait_the_start_settle_after_the_hips_stop |
+| M6 | no TALL in slope mode | test_revc_motion::test_slope_mode_lowers_tall_refuses_tall_and_caps_speed_and_spin |
+| M7 | side cliff reason | test_revc_motion::test_side_cliff_stops_both_ways_with_its_own_reason |
+| M8 | stale cliff = no floor | test_revc_motion::test_a_stale_cliff_sensor_counts_as_no_floor_then_raises_a_fault |
+| M9 | knock bench gate | test_revc_motion::test_knock_is_refused_dev_only_on_the_robot_build |
+| M10 | HELLO minor check | test_revc_motion::test_hello_below_proto_minor_min_is_refused |
+| M11 | envelope guard | test_protocol_scenarios::test_revc_envelope_guard_stops_two_motions |
+| M12 | Q22 link compare | test_revc_body::test_q22_a_spine_with_other_settings_gets_no_lease_and_no_motion |
+| M13 | Q22 body refusal | same |
+| M14 | go refused seated or tall | test_revc_body::test_go_is_refused_tall_in_plain_words_and_go_to_stands_first |
+| M15 | no turning reverse | test_revc_body::test_go_back_only_as_a_retrace_of_what_was_driven |
+| M16 | go_to stands first | test_revc_body::test_go_is_refused_tall_in_plain_words_and_go_to_stands_first |
+| M17 | slow pace fixed | test_body::test_pace_slow_is_fixed_at_half_the_level_cap_and_half_the_yaw_rate |
+| M18 | side row words | test_revc_body::test_the_side_row_has_a_spoken_name |
+| M19 | Q25 guest switch default off | test_revc_privacy::test_q25_guest_switch_is_off_until_the_owner_answers |
+| M20 | Q25 security owner-only | test_revc_privacy::test_q25_guest_house_calls_follow_the_owner_table[True] |
+| M21 | Q25 switch respected | test_revc_privacy::test_q25_guest_house_calls_follow_the_owner_table[False] |
+| M22 | Q26 spoken yes ignored | test_app_session::test_confirm_question_answered_by_a_crown_hold_not_a_spoken_yes |
+| M23 | Q26 hold at least 1.0 s | same |
+| M24 | Q17 money values | test_revc_privacy::test_q17_money_fields_and_values_are_refused_whatever_the_table_says |
+| M25 | Q17 table read-only | test_revc_privacy::test_q17_owner_table_writable_by_the_brain_is_refused |
+| M26 | Q13 audit redaction | test_revc_privacy::test_q13_audit_log_redacts_outside_tools_and_keeps_body_tools |
+| M27 | Q13 undo at least 7 days | test_revc_privacy::test_q13_retention_defaults_and_tidy |
+| M28 | Q15 developer tools refused | test_revc_privacy::test_q15_no_developer_switch |
+| M29 | Q18 hold after announcement | test_revc_privacy::test_q18_camera_only_after_a_crown_hold_after_the_announcement |
+| M30 | Q18 shutter chime | test_policy::test_policy_in_front_of_the_tools |
+| M31 | Q31 guest message | test_revc_privacy::test_q31_guest_memory_calls |
+| M32 | Q26 confirm_by in policy | test_revc_privacy::test_q26_confirm_by_follows_the_kind_of_call |
+| M33 | Q19 offsets measured from the rest pose (generator) | test_revc_expressions::test_every_persona_pose_is_reached_by_the_brain_frames |
+| M34 | Q19 the brain file is the generated copy (hand edit) | test_revc_expressions::test_brain_expressions_are_the_generated_copy_of_the_persona_file |
+| M35 | Q19 thinking played up to its hold (map) | same |
+| M36 | Q19 spoken cues play no sound (generator) | same |
+| M37 | Q19 a gesture lasts at most 6 s (generator) | test_revc_expressions::test_the_generator_refuses_a_state_longer_than_the_express_tool_allows |
+
+## Tests before and after, by name
+
+The full lists are in `logs/test_inventory.txt`. Test functions: 413 before, 459 after.
+- 350 unchanged.
+- 54 rewritten. Each one now reads limits.json or the vectors, or follows a rule that changed by design; each carries a comment.
+- 9 renamed.
+- 46 new.
+- None deleted, skipped or marked xfail.
+
+**Renamed (old → new)**, each because the rule changed by design:
+- `test_app_mcp_stdio::test_owner_at_the_robot_console_is_not_a_remote_session` → `..._is_a_remote_session_too` (Q18)
+- `test_app_session::test_confirm_question_answered_by_a_spoken_yes` → `..._by_a_crown_hold_not_a_spoken_yes` (Q26)
+- `test_app_session::test_think_hard_needs_owner_and_a_spoken_yes` → `..._and_a_crown_hold` (Q26)
+- `test_body::test_pace_slow_is_half_the_cap_in_force_and_half_the_yaw_rate` → `test_pace_slow_is_fixed_at_half_the_level_cap_and_half_the_yaw_rate` (Q14)
+- `test_fix_leftovers::test_c_a_lagging_hip_that_answers_raises_servo_stall_and_keeps_power` → `..._and_gives_up` (Q2)
+- `test_fix_review_app::test_b14_..._revision_b_head_pitch_range` → `test_b14_..._head_pitch_range` (limits range)
+- `test_fix_review_app::test_b17_developer_switch_asks_per_command_and_never_reaches_the_key` → `test_b17_no_developer_switch_and_never_the_key` (Q15)
+- `test_fix_review_app::test_b17_s03_guest_session_offers_no_builtin_tools_even_with_the_switch` → `test_b17_s03_no_session_offers_builtin_tools` (Q15)
+- `test_protocol_scenarios::test_there_are_21_scenarios` → `test_every_scenario_of_the_vectors_is_run` (count read from the vectors)
+
+**Rewritten (54):** see `logs/test_inventory.txt`, section REWRITTEN. They are spread across these files:
+- `test_virtual_mcu.py` 15
+- `test_body.py` 6
+- `test_policy.py` 5
+- `test_fix_leftovers.py` 5
+- `test_fix_review_app.py` 5
+- `test_codec_vectors.py` 3
+- `test_tools.py` 3
+- `test_fix_firmware_alignment.py`, `test_reflex.py` and `test_round4_software.py` 2 each
+- `test_app_mcp_stdio.py`, `test_link.py`, `test_open_proposals.py`, `test_protocol_scenarios.py`, `test_round4_fixes.py` and `test_round4_fixes8.py` 1 each
+
+Some to note:
+- `test_protocol_scenarios::test_scenario[scn_b_envelope_guard_stops_two_motions]` now checks the refusal of a stale vector (SPEC_ISSUES RC-1, firmware C-9). The guard itself runs in the new revision C test.
+- `test_round4_fixes::test_v1` matches the audit input in its redacted form (Q13).
+- `test_open_proposals::test_warn_open_returns_one_line_per_proposal` also checks that Q19 has left the open list.
+- `test_round4_fixes8::test_g4` waits for 3/4 of the level cap read from limits instead of a fixed 150 mm/s, which a 150 mm/s cap never passes.
+
+**New (46):**
+- `test_revc_expressions.py`: 7 (Q19/Q23)
+- `test_revc_motion.py`: 13
+- `test_revc_body.py`: 5
+- `test_revc_privacy.py`: 19 functions, 20 cases
+- `test_protocol_scenarios.py::test_revc_envelope_guard_stops_two_motions`
+- `test_app_session.py::test_confirm_by_phone_and_a_spoken_yes_only_for_forget`
+
+**Timing tests.** None failed in the final runs (run 7 and run 8: 1313 passed each; run 9: 1320 passed), so no rerun was needed.
+
+## Not done
+
+- **Q19/Q23 is done as a generated copy; the mapping is the brain team's proposal.** The persona file (absolute-time frames from rest, eye objects, persona sound names) and the brain's player (segments, eye state names, speaker sound ids) keep their formats. Every choice of the mapping is in `brain/risha_brain/data/expression_map.json` (SPEC_ISSUES RC-2); the persona team should read it once. Not played: working's tail metronome, looping, and light details (segments, second colour, blink count).
+- **Three points for the persona team in `persona/expressions.json`** (not changed here): `sorry` ends with the neck at N2 30 deg, not at rest (25.3 deg); `attention` and `sleepy` end away from rest. Played as offsets from where the head starts, a repeated gesture adds the offset again (the spine's soft ranges and envelope still hold). `asking_permission` keeps the head at rest, so `ask` moves no joint.
+- **Integration (for that team):** `integration/tests/test_review_fixes.py::test_cross_head_pitch_fails_on_a_planted_brain_frame` and `::test_cross_head_pitch_warns_by_name_for_the_spine_poses` fail in the private copy both before and after the Q19/Q23 work (`integration/collision_free.json` is still the revision B range); the `cross_check.py` warning "the brain plays its own copy, clamped" is now out of date.
+- **`persona_STOP_DESIGN.diff` changes a persona file.** The persona team should carry it in its own bundle; it is in this folder only because the figures came from the brain's script.
+- **Tuck.** The brain holds no tuck angle. The spine owns the poses, so "tuck from limits.json" needed no brain change.
+- **The stale vector `scn_b_envelope_guard_stops_two_motions`** is for the protocol team to regenerate.
+- **Steps that would call a real model** (`e2e/run_e2e.py`) were not run: no paid model calls in this stage.
+- **Hardware.** Nothing was run on hardware.

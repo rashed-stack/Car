@@ -1,0 +1,146 @@
+spec numbers indexed: 789; source numbers: 1810; derived: 30
+ANTHROPIC_QUESTIONS.md       figures   10  spec   10  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+BOM.md                       figures   73  spec   73  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+BUILD_GUIDE.md               figures  129  spec  124  source   4  derived   0  FAIL  1  links-to-sibling-not-present 0  bad-links 0
+BUSINESS.md                  figures   89  spec   74  source  13  derived   1  FAIL  1  links-to-sibling-not-present 0  bad-links 0
+COMPETITIVE.md               figures   22  spec   18  source   4  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+FOUNDER_DECISIONS.md         figures  118  spec  102  source  16  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+GLOSSARY.md                  figures   11  spec   10  source   1  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+NAME.md                      figures    0  spec    0  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+PRD.md                       figures   66  spec   65  source   1  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+PROGRESS.md                  figures    0  spec    0  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+PROGRESS_REVB.md             figures    6  spec    6  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+README.md                    figures    3  spec    3  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+RISKS.md                     figures   51  spec   48  source   2  derived   0  FAIL  1  links-to-sibling-not-present 0  bad-links 0
+SAFETY_AND_COMPLIANCE.md     figures  173  spec  143  source  28  derived   0  FAIL  2  links-to-sibling-not-present 0  bad-links 0
+SPEC_ISSUES.md               figures   36  spec   35  source   1  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+STATUS.md                    figures   38  spec   33  source   3  derived   0  FAIL  2  links-to-sibling-not-present 0  bad-links 0
+VERIFICATION.md              figures    0  spec    0  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+WEEK_12_FILM.md              figures   11  spec   11  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+WIRING.md                    figures   59  spec   59  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+TOTAL figures: 895  spec 814  source 73  derived 1  spec/source 0  FAIL 7
+labelled key figures checked against named spec fields: 161, mismatches 35
+measured figures checked against the CAD, drawings, simulation and package records: 66, mismatches 79
+FAIL measured figure: BUILD_GUIDE.md: 'head pitch is free only from -20 to +22.5 degrees': CAD head sweep: H2 free span is -30 in the result files
+FAIL measured figure: BUILD_GUIDE.md: 'head pitch is free only from -20 to +22.5 degrees': CAD head sweep: H2 free span is 35 in the result files
+FAIL measured figure: BUILD_GUIDE.md: 'Reversing square-on in the tall pose leaves 5.3 mm': cannot read sim reversing square-on, tall ("simulation claim starting 'Edge margin, worst case reversing at the reverse cap, tall pose': 0 found")
+FAIL measured figure: BUILD_GUIDE.md: 'reversing at a glancing angle, closest -0.3 mm standing and -3.3 mm tall': cannot read sim glancing reverse ("simulation claim starting 'Edge margin, every approach angle, stand pose, reversing at the 0.05 m/s cap, 45 ms': 0 found")
+FAIL measured figure: BUILD_GUIDE.md: 'forward almost parallel to the edge 12.5 mm': cannot read sim glancing forward ("simulation claim starting 'Edge margin, every approach angle, stand pose, forward at the 0.20 m/s cliff-only cap, 45 ms': 0 found")
+FAIL measured figure: BUILD_GUIDE.md: 'Turning on the spot at every approach angle of the tail: closest 15.9 mm standing and 13.1 mm tall': cannot read sim turning on the spot ("simulation claim starting 'Turn on the spot at the 65 deg/s yaw cap, stand pose': 0 found")
+FAIL measured figure: BUILD_GUIDE.md: '26.3 N on impact if the surface is 10 mm higher': cannot read sim knock, surface 10 mm higher ("simulation claim starting 'Knock (rev B profile as written): impact peak in any phase': 0 found")
+FAIL measured figure: BUILD_GUIDE.md: 'margin falls to 1.88 facing down a 7 degree slope': sim brake margin on a 7 deg slope is 2.22222 in the result files
+FAIL measured figure: BUILD_GUIDE.md: 'slides at 13.0 / 11.25 / 9.0 degrees': sim held-slope first slide is 14 in the result files
+FAIL measured figure: BUILD_GUIDE.md: 'slides at 13.0 / 11.25 / 9.0 degrees': sim held-slope first slide is 12 in the result files
+FAIL measured figure: BUILD_GUIDE.md: 'slides at 13.0 / 11.25 / 9.0 degrees': sim held-slope first slide is 9.25 in the result files
+FAIL measured figure: BUILD_GUIDE.md: '6.4 N held and 6.5 N at impact in the model': cannot read sim knock nominal ("simulation claim starting 'Knock (rev B): held force': 0 found")
+FAIL measured figure: FOUNDER_DECISIONS.md: 'head pitch is free only from -20 to +22.5 degrees': CAD head sweep: H2 free span is -30 in the result files
+FAIL measured figure: FOUNDER_DECISIONS.md: 'head pitch is free only from -20 to +22.5 degrees': CAD head sweep: H2 free span is 35 in the result files
+FAIL measured figure: FOUNDER_DECISIONS.md: '3,770 of 9,135 positions blocked': CAD safe-range check (keepout) is 0 in the result files
+FAIL measured figure: FOUNDER_DECISIONS.md: '3,770 of 9,135 positions blocked': CAD safe-range check (keepout) is 8631 in the result files
+FAIL measured figure: FOUNDER_DECISIONS.md: 'Reversing square-on in the tall pose leaves 5.3 mm': cannot read sim reversing square-on, tall ("simulation claim starting 'Edge margin, worst case reversing at the reverse cap, tall pose': 0 found")
+FAIL measured figure: FOUNDER_DECISIONS.md: 'reversing at a glancing angle the stern sensors see the edge too late: closest -0.3 mm standing and -3.3 mm tall': cannot read sim glancing reverse ("simulation claim starting 'Edge margin, every approach angle, stand pose, reversing at the 0.05 m/s cap, 45 ms': 0 found")
+FAIL measured figure: FOUNDER_DECISIONS.md: 'turning on the spot at 65 deg/s, every approach angle: closest 15.9 mm standing and 13.1 mm tall': cannot read sim turning on the spot ("simulation claim starting 'Turn on the spot at the 65 deg/s yaw cap, stand pose': 0 found")
+FAIL measured figure: RISKS.md: 'Reversing square-on in the standing pose leaves 9.3 mm': cannot read sim reversing square-on, standing ("simulation claim starting 'Edge margin, worst case reversing at the reverse cap, stand pose': 0 found")
+FAIL measured figure: RISKS.md: 'reversing square-on in the tall pose leaves 5.3 mm': cannot read sim reversing square-on, tall ("simulation claim starting 'Edge margin, worst case reversing at the reverse cap, tall pose': 0 found")
+FAIL measured figure: RISKS.md: 'reversing at a glancing angle, closest -0.3 mm standing and -3.3 mm tall': cannot read sim glancing reverse ("simulation claim starting 'Edge margin, every approach angle, stand pose, reversing at the 0.05 m/s cap, 45 ms': 0 found")
+FAIL measured figure: RISKS.md: 'forward almost parallel to the edge leaves 12.5 mm': cannot read sim glancing forward ("simulation claim starting 'Edge margin, every approach angle, stand pose, forward at the 0.20 m/s cliff-only cap, 45 ms': 0 found")
+FAIL measured figure: RISKS.md: 'Turning on the spot at 65 deg/s, every approach angle: closest 15.9 mm standing and 13.1 mm tall': cannot read sim turning on the spot ("simulation claim starting 'Turn on the spot at the 65 deg/s yaw cap, stand pose': 0 found")
+FAIL measured figure: RISKS.md: '26.3 N on impact if the surface is 10 mm higher': cannot read sim knock, surface 10 mm higher ("simulation claim starting 'Knock (rev B profile as written): impact peak in any phase': 0 found")
+FAIL measured figure: RISKS.md: 'margin falls to 1.88 facing down a 7 degree slope': sim brake margin on a 7 deg slope is 2.22222 in the result files
+FAIL measured figure: RISKS.md: '6.4 N held and 6.5 N at impact in the model': cannot read sim knock nominal ("simulation claim starting 'Knock (rev B): held force': 0 found")
+FAIL measured figure: RISKS.md: 'worst sensitivity case 8.2 N in the model': cannot read sim knock sensitivity ("simulation claim starting 'Knock (rev B): impact peak, worst of tip 3x stiffer': 0 found")
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'head pitch is free only from -20 to +22.5 degrees': CAD head sweep: H2 free span is -30 in the result files
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'head pitch is free only from -20 to +22.5 degrees': CAD head sweep: H2 free span is 35 in the result files
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: '3,770 of 9,135 positions blocked': CAD safe-range check (keepout) is 0 in the result files
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: '3,770 of 9,135 positions blocked': CAD safe-range check (keepout) is 8631 in the result files
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: '9 of 15 named poses are free': CAD named poses (expressive.py) is 15 in the result files
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'the CAD gives 21.4-21.5 degrees': CAD sitting side tip, worst roller row is 21.6 in the result files
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'the CAD gives 21.4-21.5 degrees': CAD sitting side tip, worst roller row is 21.7 in the result files
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'Reversing square-on in the standing pose: closest 9.3 mm': cannot read sim reversing square-on, standing ("simulation claim starting 'Edge margin, worst case reversing at the reverse cap, stand pose': 0 found")
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'Reversing square-on in the tall pose: closest 5.3 mm': cannot read sim reversing square-on, tall ("simulation claim starting 'Edge margin, worst case reversing at the reverse cap, tall pose': 0 found")
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'Reversing at a glancing angle, no sensor sees the edge in time: closest -0.3 mm standing and -3.3 mm tall': cannot read sim glancing reverse ("simulation claim starting 'Edge margin, every approach angle, stand pose, reversing at the 0.05 m/s cap, 45 ms': 0 found")
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'forward almost parallel to the edge: 12.5 mm': cannot read sim glancing forward ("simulation claim starting 'Edge margin, every approach angle, stand pose, forward at the 0.20 m/s cliff-only cap, 45 ms': 0 found")
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'Reversing in an arc at the speed and turn caps: 8.6 mm standing, 5.7 mm tall': cannot read sim reversing arc, tall ("simulation claim starting 'Arc at the speed cap and the 65 deg/s yaw cap, reversing, tall pose': 0 found")
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'Turning on the spot at every approach angle of the tail: closest 15.9 mm standing and 13.1 mm tall': cannot read sim turning on the spot ("simulation claim starting 'Turn on the spot at the 65 deg/s yaw cap, stand pose': 0 found")
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: '26.3 N on impact if the surface is 10 mm higher': cannot read sim knock, surface 10 mm higher ("simulation claim starting 'Knock (rev B profile as written): impact peak in any phase': 0 found")
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'held force rises to 8.47 N if the surface is higher': cannot read sim knock held force, surface error ("simulation claim starting 'Knock (rev B profile as written): held force': 0 found")
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'it falls to 1.88 facing down a 7 degree slope': sim brake margin on a 7 deg slope is 2.22222 in the result files
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'slides at 13.0 / 11.25 / 9.0 degrees': sim held-slope first slide is 14 in the result files
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'slides at 13.0 / 11.25 / 9.0 degrees': sim held-slope first slide is 12 in the result files
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'slides at 13.0 / 11.25 / 9.0 degrees': sim held-slope first slide is 9.25 in the result files
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'depth-sensor fault on a 7 degree down-slope leaves 4.7 mm': sim slope plus edge is 21.1 in the result files
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: '6.4 N held and 6.5 N at impact in the model': cannot read sim knock nominal ("simulation claim starting 'Knock (rev B): held force': 0 found")
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'worst sensitivity case (tip 3 times stiffer, or light damping) 8.2 N in the model': cannot read sim knock sensitivity ("simulation claim starting 'Knock (rev B): impact peak, worst of tip 3x stiffer': 0 found")
+FAIL measured figure: STATUS.md: 'Checks (tightened after the review): 24 pass, 9 warnings, 0 fail': cad check.py counts is 32 in the result files
+FAIL measured figure: STATUS.md: 'Checks (tightened after the review): 24 pass, 9 warnings, 0 fail': cad check.py counts is 1 in the result files
+FAIL measured figure: STATUS.md: 'drawings check: 154 passed, 0 failed, 1 warning': drawings check.py counts is 155 in the result files
+FAIL measured figure: STATUS.md: 'drawings check: 154 passed, 0 failed, 1 warning': drawings check.py counts is 0 in the result files
+FAIL measured figure: STATUS.md: 'head pitch is free only from -20 to +22.5 degrees': CAD head sweep: H2 free span is -30 in the result files
+FAIL measured figure: STATUS.md: 'head pitch is free only from -20 to +22.5 degrees': CAD head sweep: H2 free span is 35 in the result files
+FAIL measured figure: STATUS.md: 'head pitch free only from -20 to +22.5 degrees': CAD head sweep: H2 free span is -30 in the result files
+FAIL measured figure: STATUS.md: 'head pitch free only from -20 to +22.5 degrees': CAD head sweep: H2 free span is 35 in the result files
+FAIL measured figure: STATUS.md: '3,770 of 9,135 positions blocked': CAD safe-range check (keepout) is 0 in the result files
+FAIL measured figure: STATUS.md: '3,770 of 9,135 positions blocked': CAD safe-range check (keepout) is 8631 in the result files
+FAIL measured figure: STATUS.md: '3,770 of 9,135 sampled positions blocked': CAD safe-range check (keepout) is 0 in the result files
+FAIL measured figure: STATUS.md: '3,770 of 9,135 sampled positions blocked': CAD safe-range check (keepout) is 8631 in the result files
+FAIL measured figure: STATUS.md: '9 of 15 named poses free': CAD named poses (expressive.py) is 15 in the result files
+FAIL measured figure: STATUS.md: 'head sweep 210 of 350': CAD head sweep grid is 350 in the result files
+FAIL measured figure: STATUS.md: '121 claims compared: 67 agree': simulation claims is 272 in the result files
+FAIL measured figure: STATUS.md: '121 claims compared: 67 agree': simulation claims is 214 in the result files
+FAIL measured figure: STATUS.md: '21 of the 43 safety rows disagree': simulation safety rows is 1 in the result files
+FAIL measured figure: STATUS.md: '21 of the 43 safety rows disagree': simulation safety rows is 159 in the result files
+FAIL measured figure: STATUS.md: 'reversing square-on in the tall pose leaves 5.3 mm': cannot read sim reversing square-on, tall ("simulation claim starting 'Edge margin, worst case reversing at the reverse cap, tall pose': 0 found")
+FAIL measured figure: STATUS.md: 'reversing at a glancing angle, closest -0.3 mm standing and -3.3 mm tall': cannot read sim glancing reverse ("simulation claim starting 'Edge margin, every approach angle, stand pose, reversing at the 0.05 m/s cap, 45 ms': 0 found")
+FAIL measured figure: STATUS.md: 'forward almost parallel to the edge 12.5 mm': cannot read sim glancing forward ("simulation claim starting 'Edge margin, every approach angle, stand pose, forward at the 0.20 m/s cliff-only cap, 45 ms': 0 found")
+FAIL measured figure: STATUS.md: '26.3 N on impact if the surface is 10 mm higher': cannot read sim knock, surface 10 mm higher ("simulation claim starting 'Knock (rev B profile as written): impact peak in any phase': 0 found")
+FAIL measured figure: STATUS.md: 'margin falls to 1.88 facing down a 7 degree slope': sim brake margin on a 7 deg slope is 2.22222 in the result files
+FAIL measured figure: STATUS.md: 'slides at 13.0 / 11.25 / 9.0 degrees': sim held-slope first slide is 14 in the result files
+FAIL measured figure: STATUS.md: 'slides at 13.0 / 11.25 / 9.0 degrees': sim held-slope first slide is 12 in the result files
+FAIL measured figure: STATUS.md: 'slides at 13.0 / 11.25 / 9.0 degrees': sim held-slope first slide is 9.25 in the result files
+FAIL measured figure: STATUS.md: '6.4 N held and 6.5 N at impact in the model': cannot read sim knock nominal ("simulation claim starting 'Knock (rev B): held force': 0 found")
+FAIL measured figure: STATUS.md: '108 of 108 tests with memory-error detectors': cannot read firmware test count (firmware/VERIFICATION.md) ("firmware/VERIFICATION.md: no match for 'memory-error detectors on \\\\(ASan \\\\+ UBSan\\\\) \\\\| (\\\\d+) of (\\\\d+) pass'")
+FAIL measured figure: STATUS.md: 'brain lost to seated 1,395 ms in simulation': cannot read firmware brain-lost time (firmware/VERIFICATION.md) ("firmware/VERIFICATION.md: no match for 'motors off \\\\| min ([\\\\d,]+) ms'")
+FAIL key figure: BOM.md: 'parts cost **USD 1,360.84' not in [1336.94, 1376.84]
+FAIL key figure: BOM.md: 'total and to the spec total USD 1,360.84' not in [1336.94, 1376.84]
+FAIL key figure: BUILD_GUIDE.md: 'brake margin 2.38' not in [2.0, 2.48]
+FAIL key figure: BUILD_GUIDE.md: 'turn on the spot 65 deg/s' not in [50.0]
+FAIL key figure: BUILD_GUIDE.md: '6.4 N held' not in [7.74, 8.0]
+FAIL key figure: BUILD_GUIDE.md: '6.5 N at impact' not in [8.39, 12.0]
+FAIL key figure: BUILD_GUIDE.md: 'Speed 0.20 m/s;' not in [0.15]
+FAIL key figure: BUILD_GUIDE.md: 'fall from a 0.75 m desk is 18.4 J' not in [5.3, 18.6]
+FAIL key figure: FOUNDER_DECISIONS.md: 'Top speed is 0.25 m/s' not in [0.18]
+FAIL key figure: FOUNDER_DECISIONS.md: 'turning on the spot at 65 deg/s' not in [50.0]
+FAIL key figure: PRD.md: 'design mass of 2,505 g' not in [2522, 2640]
+FAIL key figure: PRD.md: '0.25 m/s where the depth sensor' not in [0.18]
+FAIL key figure: PRD.md: '0.25 m/s where the depth sensor' not in [0.18]
+FAIL key figure: PRD.md: 'turn on the spot at up to 65 deg/s' not in [50.0]
+FAIL key figure: PRD.md: 'turning on the spot 65 deg/s' not in [50.0]
+FAIL key figure: PRD.md: '0.25 m/s at most' not in [0.18]
+FAIL key figure: README.md: 'Design mass 2,505 g' not in [2522, 2640]
+FAIL key figure: README.md: 'top speed (0.25 m/s' not in [0.18]
+FAIL key figure: README.md: 'turning (65 deg/s' not in [50.0]
+FAIL key figure: RISKS.md: 'Turning on the spot at 65 deg/s' not in [50.0]
+FAIL key figure: RISKS.md: '6.4 N held' not in [7.74, 8.0]
+FAIL key figure: RISKS.md: '6.5 N at impact' not in [8.39, 12.0]
+FAIL key figure: SAFETY_AND_COMPLIANCE.md: '0.25 m/s only while the depth sensor' not in [0.18]
+FAIL key figure: SAFETY_AND_COMPLIANCE.md: 'turn on the spot 65 deg/s' not in [50.0]
+FAIL key figure: SAFETY_AND_COMPLIANCE.md: 'Turn on the spot at 65 deg/s' not in [50.0]
+FAIL key figure: SAFETY_AND_COMPLIANCE.md: '6.4 N held' not in [7.74, 8.0]
+FAIL key figure: SAFETY_AND_COMPLIANCE.md: '6.5 N at impact' not in [8.39, 12.0]
+FAIL key figure: SAFETY_AND_COMPLIANCE.md: 'fall from a 0.75 m desk would release 18.4 J' not in [5.3, 18.6]
+FAIL key figure: SPEC_ISSUES.md: 'brake margin (2.38' not in [2.0, 2.48]
+FAIL key figure: STATUS.md: 'Design mass 2,505 g' not in [2522, 2640]
+FAIL key figure: STATUS.md: '6.4 N held' not in [7.74, 8.0]
+FAIL key figure: STATUS.md: '6.5 N at impact' not in [8.39, 12.0]
+FAIL key figure: STATUS.md: '0.25 m/s at most' not in [0.18]
+FAIL key figure: WEEK_12_FILM.md: '6.4 N held' not in [7.74, 8.0]
+FAIL key figure: WEEK_12_FILM.md: '6.5 N at impact' not in [8.39, 12.0]
+FAIL figure: BUILD_GUIDE.md: margin 1.88  in 'margin falls to 1.88'
+FAIL figure: BUSINESS.md: price 4600  in 'USD 4,600'
+FAIL figure: RISKS.md: margin 1.88  in 'margin falls to 1.88'
+FAIL figure: SAFETY_AND_COMPLIANCE.md: size 12.3 mm in '12.3 mm'
+FAIL figure: SAFETY_AND_COMPLIANCE.md: margin 1.88  in 'margin against tipping forward is 1.88'
+FAIL figure: STATUS.md: mass 534 g in '534 g'
+FAIL figure: STATUS.md: margin 1.88  in 'margin falls to 1.88'
+RESULT: FAIL
+rc=1

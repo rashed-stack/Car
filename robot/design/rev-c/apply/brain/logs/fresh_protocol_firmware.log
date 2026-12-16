@@ -1,0 +1,56 @@
+patching file protocol/PROTOCOL.md
+patching file protocol/README.md
+patching file protocol/SPEC_ISSUES.md
+patching file protocol/VERIFICATION.md
+patching file protocol/gen_limits.py
+patching file protocol/gen_messages.py
+patching file protocol/gen_vectors.py
+patching file protocol/ref_codec.py
+patching file protocol/tests/test_codec.py
+patching file protocol/tests/test_docs.py
+patching file protocol/tests/test_generators.py
+patching file protocol/tests/test_revb.py
+patching file protocol/tests/test_revc.py
+wrote /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/install-mind/fresh/robot/protocol/limits.json: 8 joints, 27 motion fields, 43 safety fields, 46 rule fields, 146 LIMITS_EXT figures in 6 pages, 17 decisions, 0 spec inconsistencies
+wrote /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/install-mind/fresh/robot/protocol/messages.json: 32 messages (20 brain to spine, 12 spine to brain)
+wrote /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/install-mind/fresh/robot/protocol/vectors.json: 379 vectors checksum 2, cliff 41, envelope 35, error 22, frame 171, identity 11, range 21, scenario 31, stream 12, version 12, wheel_check 21
+9dc2e59be23aac36ebc850c6a0a868ef521a249f0a4d6f6401bdf9e4fffc2204  limits.json
+796c21120fbfd5d09689815db352e2fc89298aa2ea085d45bbf03127273955bd  messages.json
+272d10c0d283b5f6b05b555f31da4cc95a99404beb7f4e54dfb5d815b6de2f36  MESSAGES.md
+e272e8b87c8afc556eebf9008da25698ffeec9c14e4e338b43222a3c9256d75c  vectors.json
+patching file firmware/CMakeLists.txt
+patching file firmware/README.md
+patching file firmware/SPEC_ISSUES.md
+patching file firmware/VERIFICATION.md
+patching file firmware/core/include/risha/cliff_schedule.h
+patching file firmware/core/include/risha/controller.h
+patching file firmware/core/include/risha/hal.h
+patching file firmware/core/include/risha/stop_sense.h
+patching file firmware/core/src/controller.cpp
+patching file firmware/core/src/motion.cpp
+patching file firmware/core/src/safety.cpp
+patching file firmware/hal_sim/sim_hal.cpp
+patching file firmware/hal_sim/sim_hal.h
+patching file firmware/targets/rp2350/CMakeLists.txt
+patching file firmware/targets/rp2350/check_image.cmake
+patching file firmware/targets/rp2350/drivers/i2c_devices.cpp
+patching file firmware/targets/rp2350/drivers/i2c_devices.h
+patching file firmware/targets/rp2350/pin_map.h
+patching file firmware/targets/rp2350/rp2350_hal.cpp
+patching file firmware/targets/rp2350/rp2350_hal.h
+patching file firmware/tests/CMakeLists.txt
+patching file firmware/tests/harness.cpp
+patching file firmware/tests/harness.h
+patching file firmware/tests/test_fixes.cpp
+patching file firmware/tests/test_integration.cpp
+patching file firmware/tests/test_link.cpp
+patching file firmware/tests/test_motion.cpp
+patching file firmware/tests/test_revb.cpp
+patching file firmware/tests/test_revc.cpp
+patching file firmware/tests/test_safety.cpp
+patching file firmware/tests/test_soak.cpp
+patching file firmware/tests/test_vectors.cpp
+patching file firmware/tools/gen_headers.py
+patching file firmware/tools/gen_headers_negative.py
+patching file firmware/tools/host_smoke.py
+patching file firmware/tools/run_scenarios.py

@@ -1,0 +1,38 @@
+spec states: 18; states in file: 18; gestures: 3; frames: 67; speed segments checked: 112; highest speed as a fraction of its cap: 0.92
+  idle_awake         Idle, awake                  frames=6   duration_ms=8000   loop=True
+  attention          Attention                    frames=2   duration_ms=1500   loop=False
+  listening          Listening                    frames=2   duration_ms=2000   loop=True
+  thinking           Thinking (under 3 s)         frames=3   duration_ms=3000   loop=False
+  working            Working (background task)    frames=14  duration_ms=10000  loop=True
+  speaking           Speaking                     frames=2   duration_ms=300    loop=False
+  joy                Joy                          frames=7   duration_ms=1200   loop=False
+  doubt              Doubt                        frames=3   duration_ms=2200   loop=False
+  asking_permission  Asking permission            frames=2   duration_ms=1000   loop=True
+  refusal            Refusal or limit reached     frames=5   duration_ms=900    loop=False
+  knock              Knock (needs you)            frames=0   duration_ms=5400   loop=False
+  task_finished      Task finished                frames=7   duration_ms=1400   loop=False
+  low_battery        Low battery                  frames=2   duration_ms=2500   loop=False
+  offline            Offline                      frames=0   duration_ms=10000  loop=True
+  remote_session     Remote session               frames=0   duration_ms=10000  loop=True
+  camera_off         Camera off (crest half)      frames=0   duration_ms=10000  loop=True
+  full_privacy       Full privacy (crest flat)    frames=1   duration_ms=2600   loop=False
+  held_or_fault      Held or fault                frames=0   duration_ms=500    loop=False
+RESULT: PASS
+rc=0
+skills: 6 in skills/ (spec ships: agent-concierge, focus-keeper, home-control, house-messenger, morning-brief, wind-down)
+  agent-concierge    description 152 chars; tools: express, go_to, knock, look, play, posture, task; clip frames: 10
+  focus-keeper       description 151 chars; tools: express, knock, posture, show, task; clip frames: 0
+  home-control       description 137 chars; tools: express, light, look; clip frames: 0
+  house-messenger    description 162 chars; tools: express, look; clip frames: 0
+  morning-brief      description 144 chars; tools: express, look, show, task; clip frames: 0
+  wind-down          description 134 chars; tools: go_to, light, play, posture; clip frames: 8
+RESULT: PASS
+skills: 6 in skills_pending/
+  guest-welcome      description 177 chars; tools: express, look; clip frames: 0
+  low-battery-pad    description 193 chars; tools: express, go_to, posture, status; clip frames: 0
+  quiet-hours        description 192 chars; tools: knock, light, posture, say, show; clip frames: 0
+  read-message       description 148 chars; tools: express, show; clip frames: 0
+  show-and-tell      description 180 chars; tools: express, look, see; clip frames: 0
+  teach-a-place      description 180 chars; tools: express, go_to, places; clip frames: 0
+RESULT: PASS
+rc=0

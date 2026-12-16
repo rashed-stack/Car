@@ -1,0 +1,108 @@
+scn_i1_halt_ends_move_reason_none                passed
+scn_i1_two_causes_one_tick                       passed
+scn_i2_commanded_sit_ends_with_motors_off        passed
+scn_i2_reflex_sit_busy_until_motors_off          passed
+scn_i3_posture_change_leaves_odometry            passed
+scn_i4_travel_cap_never_exceeded                 passed
+scn_i5_cliff_while_seated                        passed
+scn_i5_both_rows_one_tick                        passed
+scn_i6_abandoned_stand_reports_transition        passed
+scn_i7_servo_bus_silent_whole_bus                passed
+scn_i7_thermal_tie_lowest_index                  passed
+scn_i8_hello_during_boot                         passed
+scn_b_envelope_refusals                          passed
+scn_b_envelope_guard_stops_two_motions           failed
+    expect 0 EVENT {'event': 1, 'reason': 1, 'mask': 8, 'cmd_id': 18} in [140, 180] not met; nearby: []
+    expect 3 EVENT {'event': 1, 'reason': 23, 'mask': 8, 'cmd_id': 18} in [370, 430] not met; nearby: []
+    expect 4 EVENT {'event': 1, 'reason': 23, 'mask': 4, 'cmd_id': 18} in [370, 430] not met; nearby: []
+    count 0 STATE {'joint_pos_cdeg[2]': {'min': 8000, 'max': 32766}} in [450, 1000]: 40, want 0
+scn_b_preen_and_return                           passed
+scn_b_knock_profile                              passed
+scn_b_slope_rule                                 passed
+scn_b_cliff_needs_two_readings                   passed
+scn_b_no_neck_gesture_during_emergency_stop      passed
+scn_b_floor_lost_step_brake                      passed
+scn_b_planned_stop_ramp                          passed
+scn_c_wheels_refused_in_tall                     passed
+scn_c_reverse_is_retrace                         passed
+scn_c_arc_caps                                   passed
+scn_c_slope_mode_caps                            passed
+scn_c_slope_mode_lowers_tall                     passed
+scn_c_side_cliff                                 passed
+scn_c_stale_cliff_reading                        failed
+    expect 0 EVENT {'event': 2, 'reason': 9, 'mask': 0, 'a': 8, 'b': 255} in [20, 50] not met; nearby: [(17.5, {'event': 2, 'reason': 9, 'mask': 0, 'a': 8, 'b': 255}), (67.6, {'event': 3, 'reason': 16, 'mask': 0, 'a': 6, 'b': -1}), (67.6, {'event': 5, 'reason': 16, 'mask': 0, 'a': 2, 'b': 6})]
+scn_c_stalled_joint                              passed
+scn_c_sim_status_knock_cap                       passed
+scn_c_old_brain_hello                            passed
+scn_i1_halt_ends_move_reason_none                passed
+scn_i1_two_causes_one_tick                       passed
+scn_i2_commanded_sit_ends_with_motors_off        passed
+scn_i2_reflex_sit_busy_until_motors_off          passed
+scn_i3_posture_change_leaves_odometry            passed
+scn_i4_travel_cap_never_exceeded                 passed
+scn_i5_cliff_while_seated                        passed
+scn_i5_both_rows_one_tick                        passed
+scn_i6_abandoned_stand_reports_transition        passed
+scn_i7_servo_bus_silent_whole_bus                passed
+scn_i7_thermal_tie_lowest_index                  passed
+scn_i8_hello_during_boot                         passed
+scn_b_envelope_refusals                          passed
+scn_b_envelope_guard_stops_two_motions           failed
+    expect 0 EVENT {'event': 1, 'reason': 1, 'mask': 8, 'cmd_id': 18} in [140, 180] not met; nearby: []
+    expect 3 EVENT {'event': 1, 'reason': 23, 'mask': 8, 'cmd_id': 18} in [370, 430] not met; nearby: []
+    expect 4 EVENT {'event': 1, 'reason': 23, 'mask': 4, 'cmd_id': 18} in [370, 430] not met; nearby: []
+    count 0 STATE {'joint_pos_cdeg[2]': {'min': 8000, 'max': 32766}} in [450, 1000]: 40, want 0
+scn_b_preen_and_return                           passed
+scn_b_knock_profile                              passed
+scn_b_slope_rule                                 passed
+scn_b_cliff_needs_two_readings                   passed
+scn_b_no_neck_gesture_during_emergency_stop      passed
+scn_b_floor_lost_step_brake                      passed
+scn_b_planned_stop_ramp                          passed
+scn_c_wheels_refused_in_tall                     passed
+scn_c_reverse_is_retrace                         passed
+scn_c_arc_caps                                   passed
+scn_c_slope_mode_caps                            passed
+scn_c_slope_mode_lowers_tall                     passed
+scn_c_side_cliff                                 passed
+scn_c_stale_cliff_reading                        passed
+scn_c_stalled_joint                              passed
+scn_c_sim_status_knock_cap                       passed
+scn_c_old_brain_hello                            passed
+scn_i1_halt_ends_move_reason_none                passed
+scn_i1_two_causes_one_tick                       passed
+scn_i2_commanded_sit_ends_with_motors_off        passed
+scn_i2_reflex_sit_busy_until_motors_off          passed
+scn_i3_posture_change_leaves_odometry            passed
+scn_i4_travel_cap_never_exceeded                 passed
+scn_i5_cliff_while_seated                        passed
+scn_i5_both_rows_one_tick                        passed
+scn_i6_abandoned_stand_reports_transition        passed
+scn_i7_servo_bus_silent_whole_bus                passed
+scn_i7_thermal_tie_lowest_index                  passed
+scn_i8_hello_during_boot                         passed
+scn_b_envelope_refusals                          passed
+scn_b_envelope_guard_stops_two_motions           failed
+    expect 0 EVENT {'event': 1, 'reason': 1, 'mask': 8, 'cmd_id': 18} in [140, 180] not met; nearby: []
+    expect 3 EVENT {'event': 1, 'reason': 23, 'mask': 8, 'cmd_id': 18} in [370, 430] not met; nearby: []
+    expect 4 EVENT {'event': 1, 'reason': 23, 'mask': 4, 'cmd_id': 18} in [370, 430] not met; nearby: []
+    count 0 STATE {'joint_pos_cdeg[2]': {'min': 8000, 'max': 32766}} in [450, 1000]: 40, want 0
+scn_b_preen_and_return                           passed
+scn_b_knock_profile                              passed
+scn_b_slope_rule                                 passed
+scn_b_cliff_needs_two_readings                   passed
+scn_b_no_neck_gesture_during_emergency_stop      passed
+scn_b_floor_lost_step_brake                      passed
+scn_b_planned_stop_ramp                          passed
+scn_c_wheels_refused_in_tall                     passed
+scn_c_reverse_is_retrace                         passed
+scn_c_arc_caps                                   passed
+scn_c_slope_mode_caps                            passed
+scn_c_slope_mode_lowers_tall                     passed
+scn_c_side_cliff                                 passed
+scn_c_stale_cliff_reading                        failed
+    expect 0 EVENT {'event': 2, 'reason': 9, 'mask': 0, 'a': 8, 'b': 255} in [20, 50] not met; nearby: [(17.5, {'event': 2, 'reason': 9, 'mask': 0, 'a': 8, 'b': 255}), (67.5, {'event': 3, 'reason': 16, 'mask': 0, 'a': 6, 'b': -1}), (67.5, {'event': 5, 'reason': 16, 'mask': 0, 'a': 2, 'b': 6})]
+scn_c_stalled_joint                              passed
+scn_c_sim_status_knock_cap                       passed
+scn_c_old_brain_hello                            passed
+88 of 93 scenario runs passed

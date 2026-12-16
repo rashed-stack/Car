@@ -1,0 +1,117 @@
+# Brain install (APPLY.md step 8): commands in order, each with its expected result
+
+Run from the repository's `robot/` folder, after `../design-mind/REGENERATE.md` (APPLY.md steps 0 and 1),
+`../protocol/REGENERATE.md` (protocol 2.1, with `limits.json`, `messages.json` and `vectors.json`
+regenerated) and `../firmware/REGENERATE.md` (the C++ host build is used in step 5). `brain.diff` is made
+against the tree **after** APPLY.md step 8's two patch commands, so run those first (step 2 below).
+Checked on a fresh copy of the base on 2026-12-16 with the design, protocol and firmware bundles applied
+first (`logs/fresh_*.log`): the result is byte for byte the tested private copy. Checked again on a second
+fresh copy after the Q19/Q23 work (continuation 2; `logs/fresh2_*.log`): byte for byte the private copy.
+
+## 1. Check the base
+
+```sh
+sha256sum -c --quiet design/rev-c/apply/brain/base.sha256
+```
+
+Expected: prints nothing, exit 0. `base.sha256` lists 145 files: every file under `brain/` of the
+revision B tree (caches left out), `persona/evals/round4/STOP_DESIGN.md`, the two persona files that
+APPLY.md step 8's `expressions.diff` changes, and the two step 8 diffs. Checked against the official tree
+on 2026-12-16: all 145 match.
+
+## 2. APPLY.md step 8's two patches, then the brain diff
+
+```sh
+patch -p1 < design/rev-c/proposals-mind/poses_brain.diff
+patch -p1 < design/rev-c/proposals-mind/expressions.diff
+patch -p1 --dry-run < design/rev-c/apply/brain/brain.diff
+patch -p1           < design/rev-c/apply/brain/brain.diff
+```
+
+Expected: every command exits 0, no `.rej` or `.orig`. The two step 8 patches print 2 and 3 "patching
+file" lines (`logs/step8_patch.log`). `brain.diff` patches 47 files, text only (no binary file changed;
+the generated `risha_brain/data/expressions.json` is left out and rebuilt in step 4):
+
+- code: `risha_brain/link/codec.py`, `link/link.py`, `virtual_mcu/core.py`, `body/body.py`,
+  `body/devices.py`, `tools/toolbox.py`, `policy.py`, `reflex.py`, `mcp_stdio.py`, `open_proposals.py`,
+  `app/session.py`, `app/memory.py`
+- data: `risha_brain/data/app_defaults.json`, `policy_defaults.json`, `tool_motion.json`, new
+  `expression_map.json` (Q19/Q23)
+- examples and scripts: `examples/quickstart.py`, new `scripts/stop_design_figures.py`, new
+  `scripts/gen_expressions.py` (Q19/Q23)
+- docs: `README.md`, `VERIFICATION.md`, `SPEC_ISSUES.md`, `API.md`, `docs/RUN_ON_ROBOT.md`,
+  `owner_mode/OWNER_MODE.md`
+- tests: `tests/harness.py` and 17 test files rewritten, 4 new (`test_revc_motion.py`,
+  `test_revc_body.py`, `test_revc_privacy.py`, `test_revc_expressions.py`)
+
+## 3. The persona file (belongs to the persona bundle)
+
+```sh
+patch -p1 < design/rev-c/apply/brain/persona_STOP_DESIGN.diff
+```
+
+Expected: exit 0, "patching file persona/evals/round4/STOP_DESIGN.md". Two figures of the round 4 stop
+design are rewritten from `brain/scripts/stop_design_figures.py` (the HALT ramp distance at the revision C
+top speed). This is a persona file: the persona team should list it in its own bundle; it is here
+because the brain lane made the figures.
+
+## 4. Generated files
+
+One: `brain/risha_brain/data/expressions.json` (Q19/Q23). It is the brain's copy of
+`persona/expressions.json`, made by a script; it is left out of `brain.diff`. Run it after step 3, and
+again whenever `persona/expressions.json` or `brain/risha_brain/data/expression_map.json` changes:
+
+```sh
+cd brain
+python3 scripts/gen_expressions.py
+python3 scripts/gen_expressions.py --check
+cd ..
+```
+
+Expected: "gen_expressions: wrote .../expressions.json (13 expressions, 9169 bytes)", then
+"gen_expressions --check: expressions.json matches the generated copy", exit 0. The 9169 bytes hold while
+`persona/expressions.json` is the base file plus APPLY step 8's `expressions.diff` (sha256 in the generated
+file's `generated_from`); if the persona team has changed it since, the size differs and that is
+expected; `tests/test_revc_expressions.py` then checks the new copy. If the script stops with
+"gen_expressions: ..." (exit 2), the persona file has a joint, sound cue or length the brain cannot play:
+tell the persona team, do not edit the generated file by hand.
+
+The brain reads `protocol/limits.json`, `messages.json`, `vectors.json` and `design/spec.json` (the tool
+descriptions) at run time; nothing else in `brain/` is generated.
+
+## 5. Test
+
+```sh
+cd brain
+python3 -m pytest -q -p no:cacheprovider tests                 # about 8 minutes; use nice -n 19
+python3 scripts/doc_counts.py --log <that log> --check         # README and VERIFICATION agree with the run
+python3 examples/quickstart.py                                 # the virtual controller
+B=<firmware build dir>; $B/risha_mcu_host --port 27311 &       # the C++ host build (firmware step 4)
+python3 examples/quickstart.py tcp://127.0.0.1:27311; kill %1
+PYTHONPATH=.:tests python3 scripts/stop_design_figures.py
+cd ..
+```
+
+Expected:
+- pytest: `1320 passed`, 0 failed, 0 skipped (`logs/run9_pytest.log`; the same on the second fresh
+  copy, `logs/fresh2_brain_pytest.log`; before the Q19/Q23 work: 1313, `logs/run8_pytest.log`). Revision B base: 1223 passed (`logs/base_pytest.log`); after step 8's
+  patches and before this diff: 408 failed, 858 passed (`logs/before_pytest_summary.txt`,
+  `logs/before_failed.txt`).
+- `doc_counts.py --check`: exit 0.
+- quickstart, both controllers: exit 0 and the last line "quickstart: stood, glided, refused to drive in
+  tall, sat"; HELLO protocol 2.1, `limits_ok=True limits_ext_ok=True` (`logs/quickstart_virtual.log`,
+  `logs/quickstart_cpp_host.log`).
+- figures: "level cap: 150 mm/s, HALT ramp 200 ms, formula 17.3 mm, virtual controller 16.6 mm from 150
+  mm/s" and "floor confirmed: 180 mm/s, ... formula 22.8 mm, virtual controller 21.9 mm from 180 mm/s".
+
+## 6. Optional: mutations and the test inventory
+
+```sh
+cp -a brain design protocol persona review /some/scratch/      # a copy; the script edits files in it
+python3 design/rev-c/apply/brain/mutations.py /some/scratch/brain > /some/scratch/mutations.log
+python3 design/rev-c/apply/brain/test_inventory.py <revision B brain/tests> brain/tests
+```
+
+Expected: "37 mutations, 37 caught" (`logs/mutations.log`; each mutation is undone after its test;
+`ONLY=M33,M34` runs a subset). The inventory: 413 test functions before, 459 after; 350 unchanged, 54
+rewritten, 9 renamed, 46 new (`logs/test_inventory.txt`).

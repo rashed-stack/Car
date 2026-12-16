@@ -1,0 +1,13 @@
+ok   HELLO 2.1 answered OK
+     limits_crc32 0x229E3EF4, body_type 1
+ok   GET_SAFETY_LIMITS answered
+ok   LEASE OK
+ok   POSTURE STAND accepted
+ok   MOTION_END after stand (0.81 s)
+ok   WHEEL_MOVE 200 mm at 150 mm/s accepted
+ok   WHEEL_MOVE ended DONE, a = 200 mm (('EVENT', {'t_ms': 3145, 'event': 1, 'reason': 1, 'mask': 128, 'cmd_id': 20, 'cmd_seq': 30, 'a': 200, 'b': 0, 'seq': 5}))
+ok   STATE telemetry streaming (262 frames)
+ok   EVENT LINK_LOST after heartbeats stopped
+ok   reconnect and HELLO
+ok   spine sat the robot by itself (posture 0)
+host smoke test passed

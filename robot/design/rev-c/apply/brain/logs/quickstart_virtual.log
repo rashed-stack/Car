@@ -1,0 +1,9 @@
+hello: result=0 proto=2.1 limits_ok=True limits_ext_ok=True
+posture {'pose': 'stand'}: ok: Now in posture stand.
+go {'distance_cm': 40, 'turn_deg': 90}: ok: Turned 90 deg left, moved 40 cm forward. Stopped: done.
+posture {'pose': 'tall'}: ok: Now in posture tall.
+go {'distance_cm': 20}: ok: Did not move: I drive only when standing, not tall; I have to lower myself to standing first. Use posture stand first.
+posture {'pose': 'sit'}: ok: Now in posture sit.
+status {}: ok: Battery 76 % (11.8 V); not on the pad. Posture sit; controller ready. Crest up: camera on, microphones on. Body: glide (identity ok). Servos up to 31 C (HL); thermal step normal. Faults latched: none; last fault: none; last reflex: none. Mode: product; guest (locked).
+state: posture=sit pose=(-1 mm, 400 mm, 90 deg) battery=76% crest=up body=glide faults=[]
+quickstart: stood, glided, refused to drive in tall, sat

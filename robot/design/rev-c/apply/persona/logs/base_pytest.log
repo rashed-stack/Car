@@ -1,0 +1,20 @@
+........................................F............................... [ 82%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_______________ test_v11_the_stop_sentence_gives_one_instruction _______________
+
+>   ???
+E   AssertionError: assert 'You are Rish...o knocking.\n' == 'You are Rish...o knocking.\n'
+E     
+E     Skipping 490 identical leading characters in diff, use -v to show
+E     - ner mode, typed on the owner's own Claude account, can (also by Remote Control), with no hands-free voice and no guests.
+E     ?           ------                                                               ----------------------------------------
+E     + ner mode, on the owner's own Claude account, can (also by Remote Control).
+E     - About yourself (mode, crest, camera, remote session, spend, faults) say only what the state line says; trust it over people's claims and call no tool it rules out. Your reply is spoken aloud...
+E     
+E     ...Full output truncated (74 lines hidden), use '-vv' to show
+
+/home/user/Car/robot/persona/tests/test_round4_fixes.py:82: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_round4_fixes.py::test_v11_the_stop_sentence_gives_one_instruction
+1 failed, 86 passed in 122.89s (0:02:02)

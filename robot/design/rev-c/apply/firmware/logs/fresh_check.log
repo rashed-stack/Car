@@ -1,0 +1,43 @@
+== design step 0
+design/spec.revA.json
+rc 0
+== design step 1
+label rc 0
+wrote MASTER_SPEC.md, 229807 bytes, 129 steps logged
+merge rc 0
+grep rc 1 (1 expected)
+cp rc 0
+
+  RESULT: PASS (no failures; 5 warnings listed above)
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
+== protocol
+proto base rc 0
+proto dry rc 0
+proto apply rc 0
+wrote $S/fresh/robot/protocol/limits.json: 8 joints, 27 motion fields, 43 safety fields, 46 rule fields, 146 LIMITS_EXT figures in 6 pages, 17 decisions, 0 spec inconsistencies
+wrote $S/fresh/robot/protocol/messages.json: 32 messages (20 brain to spine, 12 spine to brain)
+wrote $S/fresh/robot/protocol/vectors.json: 379 vectors checksum 2, cliff 41, envelope 35, error 22, frame 171, identity 11, range 21, scenario 31, stream 12, version 12, wheel_check 21
+9dc2e59be23aac36ebc850c6a0a868ef521a249f0a4d6f6401bdf9e4fffc2204  limits.json
+796c21120fbfd5d09689815db352e2fc89298aa2ea085d45bbf03127273955bd  messages.json
+272d10c0d283b5f6b05b555f31da4cc95a99404beb7f4e54dfb5d815b6de2f36  MESSAGES.md
+e272e8b87c8afc556eebf9008da25698ffeec9c14e4e338b43222a3c9256d75c  vectors.json
+== protocol tree vs private copy
+rc 0
+== firmware: base check
+fw base rc 0
+fw dry rc 0
+fw apply rc 0
+36
+0
+== firmware tree vs private copy
+rc 0
+== fresh build (Release, ASan+UBSan)
+build rc 0
+warnings: 0
+ctest rc 0
+100% tests passed, 0 tests failed out of 180
+
+Total Test time (real) =  34.96 sec
+== fresh host_smoke
+host smoke test passed
+smoke rc 0

@@ -1,0 +1,42 @@
+== design steps 0/1
+wrote MASTER_SPEC.md, 229807 bytes, 129 steps logged
+  RESULT: PASS (no failures; 5 warnings listed above)
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
+== protocol
+protocol.diff rc=0
+wrote $WORK/fresh_persona/robot/protocol/limits.json: 8 joints, 27 motion fields, 43 safety fields, 46 rule fields, 146 LIMITS_EXT figures in 6 pages, 17 decisions, 0 spec inconsistencies
+wrote $WORK/fresh_persona/robot/protocol/messages.json: 32 messages (20 brain to spine, 12 spine to brain)
+wrote $WORK/fresh_persona/robot/protocol/vectors.json: 379 vectors checksum 2, cliff 41, envelope 35, error 22, frame 171, identity 11, range 21, scenario 31, stream 12, version 12, wheel_check 21
+9dc2e59be23aac36ebc850c6a0a868ef521a249f0a4d6f6401bdf9e4fffc2204  protocol/limits.json
+== firmware (diff only; the C++ build is not needed by persona)
+firmware.diff rc=0
+== brain (APPLY step 8 patches, brain.diff, persona_STOP_DESIGN.diff)
+poses_brain rc=0
+expressions rc=0
+brain.diff rc=0
+persona_STOP_DESIGN rc=0
+== round 4's test file from the official tree (what the official tree holds; not part of the bundle)
+85b6871b32598064ef97493ea0aa0252111688d0806c596688774718b5612940  persona/tests/test_round4_fixes.py
+== persona bundle
+dry-run rc=0
+18
+persona.diff rc=0
+== brain generated copy
+gen_expressions: wrote $WORK/fresh_persona/robot/brain/risha_brain/data/expressions.json (13 expressions, 9169 bytes)
+gen_expressions --check: expressions.json matches the generated copy
+gen rc=0
+== compare with the private copy
+design: 0 differences
+protocol: 0 differences
+firmware: 0 differences
+brain: 0 differences
+persona: 0 differences
+== persona validators and tests
+RESULT: PASS
+validate rc=0
+RESULT: PASS
+RESULT: PASS
+check_skills rc=0
+........................................................................ [ 72%]
+...........................                                              [100%]
+99 passed in 123.94s (0:02:03)

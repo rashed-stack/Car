@@ -1,0 +1,49 @@
+== base.sha256
+rc=0
+== /home/user/Car/robot/design/rev-c/apply/design/design.diff
+dry rc=0
+apply rc=0
+== /home/user/Car/robot/design/rev-c/apply/cad/cad.diff
+dry rc=0
+apply rc=0
+== /home/user/Car/robot/design/rev-c/apply/drawings/drawings.diff
+dry rc=0
+apply rc=0
+== /home/user/Car/robot/design/rev-c/apply/sim/sim.diff
+dry rc=0
+apply rc=0
+== /home/user/Car/robot/design/rev-c/apply/protocol/protocol.diff
+dry rc=0
+apply rc=0
+== /home/user/Car/robot/design/rev-c/apply/firmware/firmware.diff
+dry rc=0
+apply rc=0
+== poses_brain
+rc=0
+== expressions
+rc=0
+== /home/user/Car/robot/design/rev-c/apply/brain/brain.diff
+dry rc=0
+apply rc=0
+== /home/user/Car/robot/design/rev-c/apply/brain/persona_STOP_DESIGN.diff
+dry rc=0
+apply rc=0
+== docs.diff
+dry rc=0
+checking file lines: 23
+apply rc=0
+rej/orig: 0
+== docs identical to the private copy:
+rc=0
+== check_docs
+WIRING.md                    figures   65  spec   65  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+TOTAL figures: 1024  spec 968  source 54  derived 2  spec/source 0  FAIL 0
+labelled key figures checked against named spec fields: 232, mismatches 0
+measured figures checked against the CAD, drawings, simulation and package records: 73, mismatches 0
+founder decisions checked against the spec and the revision C decisions page: 38, mismatches 0
+RESULT: PASS
+rc=0
+== bom.py --check
+contribution at three landed costs matches spec: OK; unverified lines 37/37
+== pytest
+60 passed in 32.90s

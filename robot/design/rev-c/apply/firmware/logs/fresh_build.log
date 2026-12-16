@@ -1,0 +1,65 @@
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found Python3: /usr/local/bin/python3 (found version "3.13.18") found components: Interpreter 
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: $S/fresh_build
+[  2%] Generating message and limit headers from the protocol package
+[  2%] Built target risha_gen
+[  5%] Building CXX object CMakeFiles/risha_core.dir/core/src/codec.cpp.o
+[  8%] Building CXX object CMakeFiles/risha_core.dir/core/src/controller.cpp.o
+[ 10%] Building CXX object CMakeFiles/risha_core.dir/core/src/safety.cpp.o
+[ 13%] Building CXX object CMakeFiles/risha_core.dir/core/src/motion.cpp.o
+[ 16%] Building CXX object CMakeFiles/risha_core.dir/gen/risha_gen/msgs.cpp.o
+[ 18%] Linking CXX static library librisha_core.a
+[ 21%] Built target risha_core
+[ 24%] Building CXX object CMakeFiles/risha_sim.dir/hal_sim/sim_hal.cpp.o
+[ 27%] Linking CXX static library librisha_sim.a
+[ 27%] Built target risha_sim
+[ 29%] Building CXX object CMakeFiles/risha_mcu_host.dir/host/main.cpp.o
+[ 32%] Linking CXX executable risha_mcu_host
+[ 32%] Built target risha_mcu_host
+[ 35%] Building CXX object tests/CMakeFiles/risha_harness.dir/harness.cpp.o
+[ 37%] Building CXX object tests/CMakeFiles/risha_harness.dir/test_main.cpp.o
+[ 40%] Linking CXX static library librisha_harness.a
+[ 40%] Built target risha_harness
+[ 43%] Building CXX object tests/CMakeFiles/test_vectors.dir/test_vectors.cpp.o
+[ 45%] Linking CXX executable test_vectors
+[ 45%] Built target test_vectors
+[ 48%] Building CXX object tests/CMakeFiles/test_link.dir/test_link.cpp.o
+[ 51%] Linking CXX executable test_link
+[ 51%] Built target test_link
+[ 54%] Building CXX object tests/CMakeFiles/test_safety.dir/test_safety.cpp.o
+[ 56%] Linking CXX executable test_safety
+[ 56%] Built target test_safety
+[ 59%] Building CXX object tests/CMakeFiles/test_motion.dir/test_motion.cpp.o
+[ 62%] Linking CXX executable test_motion
+[ 62%] Built target test_motion
+[ 64%] Building CXX object tests/CMakeFiles/test_state_machine.dir/test_state_machine.cpp.o
+[ 67%] Linking CXX executable test_state_machine
+[ 67%] Built target test_state_machine
+[ 70%] Building CXX object tests/CMakeFiles/test_fuzz.dir/test_fuzz.cpp.o
+[ 72%] Linking CXX executable test_fuzz
+[ 72%] Built target test_fuzz
+[ 75%] Building CXX object tests/CMakeFiles/test_soak.dir/test_soak.cpp.o
+[ 78%] Linking CXX executable test_soak
+[ 78%] Built target test_soak
+[ 81%] Building CXX object tests/CMakeFiles/test_revb.dir/test_revb.cpp.o
+[ 83%] Linking CXX executable test_revb
+[ 83%] Built target test_revb
+[ 86%] Building CXX object tests/CMakeFiles/test_integration.dir/test_integration.cpp.o
+[ 89%] Linking CXX executable test_integration
+[ 89%] Built target test_integration
+[ 91%] Building CXX object tests/CMakeFiles/test_fixes.dir/test_fixes.cpp.o
+[ 94%] Linking CXX executable test_fixes
+[ 94%] Built target test_fixes
+[ 97%] Building CXX object tests/CMakeFiles/test_revc.dir/test_revc.cpp.o
+[100%] Linking CXX executable test_revc
+[100%] Built target test_revc

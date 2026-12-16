@@ -1,0 +1,26 @@
+spec numbers indexed: 653; source numbers: 1718; derived: 30
+ANTHROPIC_QUESTIONS.md       figures   10  spec   10  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+BOM.md                       figures   73  spec   73  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+BUILD_GUIDE.md               figures  129  spec  125  source   4  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+BUSINESS.md                  figures   89  spec   73  source  14  derived   2  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+COMPETITIVE.md               figures   22  spec   17  source   5  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+FOUNDER_DECISIONS.md         figures  118  spec   98  source  20  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+GLOSSARY.md                  figures   11  spec   11  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+NAME.md                      figures    0  spec    0  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+PRD.md                       figures   66  spec   66  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+PROGRESS.md                  figures    0  spec    0  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+PROGRESS_REVB.md             figures    6  spec    6  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+README.md                    figures    3  spec    3  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+RISKS.md                     figures   51  spec   48  source   3  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+SAFETY_AND_COMPLIANCE.md     figures  173  spec  146  source  27  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+SPEC_ISSUES.md               figures   36  spec   35  source   1  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+STATUS.md                    figures   38  spec   33  source   5  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+VERIFICATION.md              figures    0  spec    0  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+WEEK_12_FILM.md              figures   11  spec   11  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+WIRING.md                    figures   59  spec   59  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+TOTAL figures: 895  spec 814  source 79  derived 2  spec/source 0  FAIL 0
+labelled key figures checked against named spec fields: 161, mismatches 0
+measured figures checked against the CAD, drawings, simulation and package records: 66, mismatches 2
+FAIL measured figure: STATUS.md: '108 of 108 tests with memory-error detectors': cannot read firmware test count (firmware/VERIFICATION.md) ("firmware/VERIFICATION.md: no match for 'memory-error detectors on \\\\(ASan \\\\+ UBSan\\\\) \\\\| (\\\\d+) of (\\\\d+) pass'")
+FAIL measured figure: STATUS.md: 'brain lost to seated 1,395 ms in simulation': cannot read firmware brain-lost time (firmware/VERIFICATION.md) ("firmware/VERIFICATION.md: no match for 'motors off \\\\| min ([\\\\d,]+) ms'")
+RESULT: FAIL

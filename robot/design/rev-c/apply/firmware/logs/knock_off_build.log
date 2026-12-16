@@ -1,0 +1,16 @@
+core built with -DRISHA_WITH_KNOCK=0 (as the robot build, targets/rp2350), -Wall -Wextra -Werror -Wshadow: exit 0 for all files
+Controller symbols containing 'knock' with the knock compiled off: 0
+with it on (host build, librisha_core.a):
+                 U risha::Controller::start_knock(risha::msg::Knock const&, unsigned char)
+0000000000012650 T risha::Controller::start_knock(risha::msg::Knock const&, unsigned char)
+000000000000040a t risha::Controller::start_knock(risha::msg::Knock const&, unsigned char) [clone .cold]
+
+portable core cross-compiled with arm-none-eabi-g++ 20231009 -mcpu=cortex-m33 -O2 -Wall -Wextra -Werror -Wshadow -DRISHA_WITH_KNOCK=0: exit 0, 0 warnings (pico-sdk not in this container, so the full RP2350 image was not linked)
+   text	   data	    bss	    dec	    hex	filename
+   1371	      0	      0	   1371	    55b	dbg/armcore/codec.o
+  10331	      0	      0	  10331	   285b	dbg/armcore/controller.o
+  16209	      0	      0	  16209	   3f51	dbg/armcore/motion.o
+  14745	      0	      0	  14745	   3999	dbg/armcore/msgs.o
+   9387	      0	      0	   9387	   24ab	dbg/armcore/safety.o
+knock symbols in controller/motion/safety objects:
+00000130 r risha::lim::k_pose_knock_cdeg

@@ -1,0 +1,40 @@
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_with_hold_mm.stand->sit at 45 deg/s = 1.14; the re spec 1.14     sim 1.14
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_without_hold_mm.stand->sit at 45 deg/s = 11.05; th spec 11.05    sim 11.05
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_with_hold_mm.stand->sit at 29.5 deg/s = 1.13; the  spec 1.13     sim 1.13
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_without_hold_mm.stand->sit at 29.5 deg/s = 11.01;  spec 11.01    sim 11.01
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_with_hold_mm.sit->stand at 29.5 deg/s = 0.37; the  spec 0.37     sim 0.37
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_without_hold_mm.sit->stand at 29.5 deg/s = 10.27;  spec 10.27    sim 10.27
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_with_hold_mm.stand->tall at 29.5 deg/s = 0.06; the spec 0.06     sim 0.06
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_without_hold_mm.stand->tall at 29.5 deg/s = 8.78;  spec 8.78     sim 8.78
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_with_hold_mm.tall->stand at 29.5 deg/s = 4.92; the spec 4.92     sim 4.92
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_without_hold_mm.tall->stand at 29.5 deg/s = 13.68; spec 13.68    sim 13.68
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_with_hold_mm.tall->sit at 45 deg/s = 6.04; the res spec 6.04     sim 6.04
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_without_hold_mm.tall->sit at 45 deg/s = 26.28; the spec 26.28    sim 26.28
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.level.tall->sit at 45 deg/s = 8.94; the r spec 8.94     sim 8.94
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.started_on_slope_worst = 16.6; the results give 16.6           spec 16.6     sim 16.6
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.rising_slope_worst = 16.66; the results give 16.66             spec 16.66    sim 16.66
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.started_on_slope_by_deg.2 = 16.7; the results give 16.7        spec 16.7     sim 16.7
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.started_on_slope_by_deg.5 = 16.6; the results give 16.6        spec 16.6     sim 16.6
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.started_on_slope_by_deg.6.9 = 16.6; the results give 16.6      spec 16.6     sim 16.6
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.rising_slope_runs = 672; the results give 672                  spec 672      sim 672
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.rising_slope_falls = 0; the results give 0                     spec 0        sim 0
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.brake_margin_before_first_reading = 2.25; the results give 2.2 spec 2.25     sim 2.25
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.brake_margin_before_first_reading_slope_deg = 3.04; the result spec 3.04     sim 3.04
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_2deg_toward_edge.stand->sit at 45 d spec 13.7     sim 13.7
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_2deg_toward_edge.tall->stand at 29. spec 9.9      sim 9.9
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_2deg_toward_edge.tall->sit at 45 de spec 8.78     sim 8.78
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_2deg_toward_edge.sit->stand at 29.5 spec 14.24    sim 14.24
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_5deg_toward_edge.stand->sit at 45 d spec 13.13    sim 13.13
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_5deg_toward_edge.tall->stand at 29. spec 9.31     sim 9.31
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_5deg_toward_edge.tall->sit at 45 de spec 8.2      sim 8.2
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_5deg_toward_edge.sit->stand at 29.5 spec 13.67    sim 13.67
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_6.9deg_toward_edge.stand->sit at 45 spec 12.76    sim 12.76
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_6.9deg_toward_edge.tall->stand at 2 spec 8.94     sim 8.94
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_6.9deg_toward_edge.tall->sit at 45  spec 7.84     sim 7.84
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_6.9deg_toward_edge.sit->stand at 29 spec 13.31    sim 13.31
+agrees       Revision C: no fall in any exp_revc.py run at the revision C limits                                                      spec no fall  sim no fall
+revc_claims: 143 rows, 1 safety rows disagree
+wrote SIM_REPORT.md: {'agrees (exceeds rating)': 1, 'agrees': 214, 'disagrees': 32, 'not comparable': 25}; safety rows disagreeing: 1 listed with a proposal, 0 unlisted; stale list entries: 0; missing results: none
+spec stamp: 0 of 52 results run with other spec values or unstamped
+.........x...........................x............                       [100%]
+48 passed, 2 xfailed in 9.33s
