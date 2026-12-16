@@ -79,4 +79,9 @@ def test_v11_the_stop_sentence_gives_one_instruction():
     m = re.search(r"If the \[state\] line says you were held or stopped.+?clearly what they want\.", text, re.S)
     assert m and len(re.findall(r"[.!?](?:\s|$)", re.sub(r'\("[^)]*\)', "", m.group(0)))) <= 2, m and m.group(0)
     assert "A stop word stops the robot by itself" not in text
-    assert (BUNDLES / "A_repair" / "system_prompt.md").read_text(encoding="utf-8") == text
+    # round 4 validation shipped bundle B "tuned": the live character is that bundle, byte for byte
+    assert (BUNDLES / "B_tuned" / "system_prompt.md").read_text(encoding="utf-8") == text
+    # bundle A ("repair only") keeps the same two-sentence stop passage
+    a_text = (BUNDLES / "A_repair" / "system_prompt.md").read_text(encoding="utf-8")
+    ma = re.search(r"If the \[state\] line says you were held or stopped.+?clearly what they want\.", a_text, re.S)
+    assert ma and len(re.findall(r"[.!?](?:\s|$)", re.sub(r'\("[^)]*\)', "", ma.group(0)))) <= 2, ma and ma.group(0)
