@@ -940,7 +940,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
  **I-3 Odometry during posture changes.** The wheel motion the spine makes during a sit, stand or
 diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MESSAGES.md -x vectors.json -x limits.revB.json a/protocol/README.md b/protocol/README.md
 --- a/protocol/README.md	2026-12-03 18:04:57.000000000 +0000
-+++ b/protocol/README.md	2026-12-16 00:24:08.983252196 +0000
++++ b/protocol/README.md	2026-12-16 08:29:02.005915071 +0000
 @@ -5,23 +5,44 @@
  codec, golden vectors and tests. Two implementations are built from this directory: a Python client
  and a C++17 controller (firmware and host build).
@@ -1006,7 +1006,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
  | `gen_messages.py` | `limits.json` to `messages.json` and `MESSAGES.md` | hand |
  | `gen_vectors.py` | `messages.json` and `limits.json` to `vectors.json` | hand |
 -| `tests/` | pytest suite (258 tests) and a small C++17 cross-check of the framing rules | hand |
-+| `tests/` | pytest suite (333 tests; `test_revc.py` holds the revision C ones) and a small C++17 cross-check of the framing rules | hand |
++| `tests/` | pytest suite (334 tests; `test_revc.py` holds the revision C ones) and a small C++17 cross-check of the framing rules | hand |
  | `CHANGES_REVB.md` | Checklist of every change from protocol 1.0 to 2.0 | hand |
  | `PROGRESS_REVB.md` | Working notes of the revision B update | hand |
  | `SPEC_ISSUES.md` | Problems and gaps found in the spec, and what was done instead | hand |
@@ -1044,7 +1044,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
  - The conformance checklist is `PROTOCOL.md` section 16.
 diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MESSAGES.md -x vectors.json -x limits.revB.json a/protocol/SPEC_ISSUES.md b/protocol/SPEC_ISSUES.md
 --- a/protocol/SPEC_ISSUES.md	2026-12-03 18:02:28.000000000 +0000
-+++ b/protocol/SPEC_ISSUES.md	2026-12-16 00:24:08.986344280 +0000
++++ b/protocol/SPEC_ISSUES.md	2026-12-16 08:29:02.007295771 +0000
 @@ -2,8 +2,9 @@
  
  Errors, inconsistencies and gaps in `design/spec.json` and `design/MASTER_SPEC.md`, with the evidence
@@ -1057,7 +1057,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
  with their key paths, in `limits.json` under `decisions` and `spec_inconsistencies`.
  
  ## Inconsistencies
-@@ -58,16 +59,30 @@
+@@ -58,16 +59,31 @@
  
  | # | Issue | Evidence | What this package does |
  |---|---|---|---|
@@ -1096,10 +1096,11 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
 +| C-5 | `must_also_cover` is prose | `realtime_controller.limits_checksum.must_also_cover` lists nine groups in words | `gen_limits.py` maps each line, by the label it starts with, to a fixed list of `limits.json` paths and stops if a line is added, removed or moved (`limits.json` `limits_ext`) |
 +| C-6 | The knock bench gate and the no-allowance back-off are text | `knock.bench_gate`: "the knock stays disabled"; `reverse_rule.reflex_backoff_without_allowance`: "disabled until bench gate" | Named build values `rules.knock_enabled` = 0 and `rules.backoff_no_allowance_enabled` = 0, each with a `decisions` entry; `gen_limits.py` stops if the spec text changes |
 +| C-7 | The WHEEL_MOVE yaw field in an arc | `wheels.arc_rule` speaks of a yaw rate while moving; WHEEL_MOVE turns on the spot or drives straight, never both | The WHEEL_MOVE yaw field is always the turn-on-the-spot cap (50 deg/s, 30 in slope mode); the arc rule applies to WHEEL_VELOCITY |
++| C-8 | Two scenario vectors did not fit revision C (firmware hand-over C-9; fixed by the integration lane, 2026-12-16) | `scn_b_envelope_guard_stops_two_motions` commanded H2 to 30 deg, outside the revision C band (`env_h2_max_base_cdeg` 2900): both controllers refused the first move, so the guard was never exercised. `scn_c_stale_cliff_reading` expected the reflex from 20 ms after SIM_INPUT, but the stale time counts from the sensor's last fresh reading (`cliff.stale_reading`, `ref_codec.cliff_evaluate`), up to one read period earlier | `gen_vectors.py` now reads the guard's start from the envelope (4 deg under the band at H1 0) and computes its end window from `ref_codec.envelope_violation` in 5 ms ticks; the stale-cliff reflex window opens at `cliff_stale_ms - cliff_read_period_ms` (10 ms), never earlier. Test `test_revc.py::test_c9_scenarios_fit_the_revision_c_rules` fails on the old vectors |
 diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MESSAGES.md -x vectors.json -x limits.revB.json a/protocol/VERIFICATION.md b/protocol/VERIFICATION.md
 --- a/protocol/VERIFICATION.md	2026-12-03 18:05:34.000000000 +0000
-+++ b/protocol/VERIFICATION.md	2026-12-16 00:31:21.917889329 +0000
-@@ -1,155 +1,255 @@
++++ b/protocol/VERIFICATION.md	2026-12-16 08:29:02.006613836 +0000
+@@ -1,155 +1,257 @@
  # Verification
  
  Everything below was run in the build container (Linux x86-64, Python 3.13.18, g++ 13.3.0) on
@@ -1178,7 +1179,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
 +9dc2e59be23aac36ebc850c6a0a868ef521a249f0a4d6f6401bdf9e4fffc2204  limits.json
 +796c21120fbfd5d09689815db352e2fc89298aa2ea085d45bbf03127273955bd  messages.json
 +272d10c0d283b5f6b05b555f31da4cc95a99404beb7f4e54dfb5d815b6de2f36  MESSAGES.md
-+e272e8b87c8afc556eebf9008da25698ffeec9c14e4e338b43222a3c9256d75c  vectors.json
++75e0e7969431812095f043153893992938a2934b8ce2f63ce040bb7432eb7abf  vectors.json
 +# run 2
 +wrote limits.json: 8 joints, 27 motion fields, 43 safety fields, 46 rule fields, 146 LIMITS_EXT figures in 6 pages, 17 decisions, 0 spec inconsistencies
 +wrote messages.json: 32 messages (20 brain to spine, 12 spine to brain)
@@ -1186,7 +1187,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
 +9dc2e59be23aac36ebc850c6a0a868ef521a249f0a4d6f6401bdf9e4fffc2204  limits.json
 +796c21120fbfd5d09689815db352e2fc89298aa2ea085d45bbf03127273955bd  messages.json
 +272d10c0d283b5f6b05b555f31da4cc95a99404beb7f4e54dfb5d815b6de2f36  MESSAGES.md
-+e272e8b87c8afc556eebf9008da25698ffeec9c14e4e338b43222a3c9256d75c  vectors.json
++75e0e7969431812095f043153893992938a2934b8ce2f63ce040bb7432eb7abf  vectors.json
  limits.json is up to date
  messages.json and MESSAGES.md are up to date
  vectors.json is up to date
@@ -1198,6 +1199,8 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
  
 -Passed: regenerating gives byte-identical files. The spec now gives every figure the package needs,
 -so the generator no longer reads `MASTER_SPEC.md` and reports 0 spec inconsistencies (revision A had 2).
++The `vectors.json` sha256 above is after the C-8 fix (SPEC_ISSUES C-8, two scenario vectors; it was `e272e8b8...`).
++
 +Passed: two runs from clean give byte-identical files, and `--check` passes. `gen_limits.py` reports 0 spec inconsistencies; the two new decisions are the bench gates `rules.knock_enabled` = 0 and `rules.backoff_no_allowance_enabled` = 0.
  
 -## 2. Limit-table checksum per body (`limits_crc32`, 308 bytes)
@@ -1228,7 +1231,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
 -$ python3 ref_codec.py --selftest
 -ref_codec selftest ok: protocol 2.0, 29 messages, HELLO frame 040101020326a300
 +$ python3 -m pytest -q tests
-+333 passed in 1.73s
++334 passed in 2.66s
  ```
  
 -## 4. Test suite
@@ -1271,7 +1274,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
 -  10 ms apart" and 45 ms appear where they apply; section 8.12 has the integer test; section 19 has
 -  I-1 to I-8.
 -- Single-bit errors: every single flipped bit in 50 frames (9568 cases) is rejected.
-+Tests per file: `test_codec.py` 245, `test_revc.py` 44 (new), `test_revb.py` 18, `test_generators.py` 16, `test_docs.py` 9, `test_cpp_crosscheck.py` 1. Before: 258 (`test_codec.py` 214).
++Tests per file: `test_codec.py` 245, `test_revc.py` 45 (new; 44 before the C-8 vector fix), `test_revb.py` 18, `test_generators.py` 16, `test_docs.py` 9, `test_cpp_crosscheck.py` 1. Before: 258 (`test_codec.py` 214).
 +
 +Unchanged test functions: 54. Rewritten (13) to read the figure from the generated constants or the spec, or to test the revision C rule:
 +
@@ -1342,12 +1345,16 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
 +g++ exit 0
 +ok 171
 +crosscheck exit 0
-+```
-+
+ ```
+ 
+-Passed: all 143 valid frames decode, check and re-encode identically in C++. This checks framing
+-only; it is not the controller.
 +Passed: all 171 valid frames decode, check and re-encode identically in C++. Framing only.
-+
+ 
+-## 6. The tests notice when a revision B rule is taken out (run on a scratch copy)
 +## 6. The generator stops on a planted spec mismatch
-+
+ 
+-Each line is one deliberate break, then the full suite.
 +```
 +# gen_limits negative runs, 2026-12-16T00:29:54Z; each writes to a scratch folder, never to protocol/
 +--- planted: knock_h2_30
@@ -1361,17 +1368,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
 +exit 1; limits written: 0
 +limits.json is up to date
 +working-tree limits.json still up to date: exit 0
- ```
- 
--Passed: all 143 valid frames decode, check and re-encode identically in C++. This checks framing
--only; it is not the controller.
-+In each case nothing is written. The same cases, and four more, are tests (`test_gen_limits_refuses_a_knock_at_h2_30`, `test_gen_limits_stops_on_a_planted_spec_mismatch`).
- 
--## 6. The tests notice when a revision B rule is taken out (run on a scratch copy)
-+## 7. Each revision C rule, removed once, is caught (mutations on a scratch copy)
- 
--Each line is one deliberate break, then the full suite.
-+Each line is one deliberate removal in a scratch copy of `design/` and `protocol/`, then the three generators (a generator that stops is noted) and the full suite. The copy is deleted afterwards. Script: `design/rev-c/apply/protocol/mutate.py`.
++```
  
 -| Break | Result |
 -|---|---|
@@ -1382,6 +1379,12 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
 -| E. Section 19 (I-1 to I-8) deleted from `PROTOCOL.md` | 2 failed, 256 passed |
 -| F. The I-5 scenarios deleted from the vectors | 3 failed, 255 passed |
 -| G. Spec knock pose moved inside the envelope | generator stops; 6 failed, 252 passed |
++In each case nothing is written. The same cases, and four more, are tests (`test_gen_limits_refuses_a_knock_at_h2_30`, `test_gen_limits_stops_on_a_planted_spec_mismatch`).
++
++## 7. Each revision C rule, removed once, is caught (mutations on a scratch copy)
++
++Each line is one deliberate removal in a scratch copy of `design/` and `protocol/`, then the three generators (a generator that stops is noted) and the full suite. The copy is deleted afterwards. Script: `design/rev-c/apply/protocol/mutate.py`.
++
 +| # | Rule removed | Where | Generators | Suite | Tests that fail |
 +|---|---|---|---|---|---|
 +| M01 | Wheels only in STAND (C9) | `ref_codec.py` | gen_vectors.py stops: AssertionError | 4 failed, 329 passed | `test_generators.py::test_generated_files_are_up_to_date`, `test_generators.py::test_generators_are_deterministic`, `test_revc.py::test_wheel_check_vectors`, `test_revc.py::test_wheels_refused_outside_stand` |
@@ -2174,7 +2177,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
          "about": "Message catalogue for the Risha brain-to-spine link, generated by gen_messages.py. Do not edit by hand.",
 diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MESSAGES.md -x vectors.json -x limits.revB.json a/protocol/gen_vectors.py b/protocol/gen_vectors.py
 --- a/protocol/gen_vectors.py	2026-12-03 17:57:39.000000000 +0000
-+++ b/protocol/gen_vectors.py	2026-12-16 00:24:02.636491981 +0000
++++ b/protocol/gen_vectors.py	2026-12-16 08:26:19.147527232 +0000
 @@ -42,6 +42,27 @@
            the memory does not answer) with the BODY_PRESENT pin ("present").
            HELLO_ACK must report exactly "expect" (PROTOCOL.md section 17.1).
@@ -2203,7 +2206,15 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
    scenario  A behaviour script for the host build (PROTOCOL.md section 16.1).
            Run from the named "setup"; send "steps" at their times (ms after
            the setup ends); the frames the spine sends must contain the
-@@ -67,12 +88,13 @@
+@@ -51,6 +72,7 @@
+ """
+ import argparse
+ import json
++import math
+ import os
+ import re
+ import struct
+@@ -67,12 +89,13 @@
  SETUPS = {
      "host_start": "Host build started with --body glide and no jumper. at_ms 0 is the moment its TCP port accepts the "
                    "connection; the client sends one 0x00 byte at once and nothing else before step 0.",
@@ -2220,7 +2231,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
  }
  SCENARIO_RULES = [
      "The client sends HEARTBEAT every 50 ms from HELLO_ACK OK to the end; it is not listed in 'steps'.",
-@@ -92,6 +114,49 @@
+@@ -92,6 +115,49 @@
      return bytes(b).hex()
  
  
@@ -2270,7 +2281,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
  def build(limits):
      vectors = []
      names = set()
-@@ -139,12 +204,22 @@
+@@ -139,12 +205,22 @@
      # ------------------------------------------------ 1. typical frames, every message
      crc_glide = rc.limits_crc32(limits, glide)
      crc_none = rc.limits_crc32(limits, limits["body_types"]["none"])
@@ -2294,7 +2305,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
      frame("hello_v1_0_old_brain", "HELLO", {"seq": 1, "proto_major": 1, "proto_minor": 0},
            "A protocol 1.0 brain. A 2.x spine answers HELLO_ACK with result ERR_VERSION and the link stays down.")
      frame("heartbeat", "HEARTBEAT", {"seq": 2})
-@@ -152,6 +227,7 @@
+@@ -152,6 +228,7 @@
      frame("get_joint_limits_h1", "GET_JOINT_LIMITS", {"seq": 4, "joint": 2})
      frame("get_motion_limits", "GET_MOTION_LIMITS", {"seq": 5})
      frame("get_safety_limits", "GET_SAFETY_LIMITS", {"seq": 5})
@@ -2302,7 +2313,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
      frame("lease_head_2s", "LEASE", {"seq": 6, "mask": 0x1C, "lease_ms": limits["motion"]["lease_max_ms"]},
            "Lease on H1, H2, H3 for the longest time allowed.")
      frame("lease_hips_wheels", "LEASE", {"seq": 7, "mask": 0xC0, "lease_ms": 2000})
-@@ -173,12 +249,21 @@
+@@ -173,12 +250,21 @@
      frame("posture_stand_leave_dock", "POSTURE", {"seq": 17, "pose": E["pose"]["STAND"], "flags": 2, "ttl_ms": 250},
            "flags = LEAVE_DOCK.")
      frame("wheel_move_forward_300", "WHEEL_MOVE",
@@ -2329,7 +2340,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
      frame("wheel_velocity_zero", "WHEEL_VELOCITY", {"seq": 21, "v_mm_s": 0, "yaw_rate_cdps": 0, "flags": 0, "ttl_ms": 100})
      frame("knock_3", "KNOCK", {"seq": 22, "taps": 3, "ttl_ms": 250})
      frame("halt_wheels", "HALT", {"seq": 23, "mask": 0x80})
-@@ -193,13 +278,14 @@
+@@ -193,13 +279,14 @@
      frame("dev_hip_move", "DEV_HIP_MOVE", {"seq": 28, "left_cdeg": 1350, "right_cdeg": 1350, "duration_ms": 800, "ttl_ms": 250})
  
      frame("sim_input_defaults", "SIM_INPUT",
@@ -2348,7 +2359,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
            "Bow-left cliff sensor reads 131 mm: past the trigger distance in every pose.")
      frame("ack_ok", "ACK", {"seq": 6, "cmd_id": 0x10, "result": E["result"]["OK"], "detail": 0})
      frame("ack_clamped_wheel_speed", "ACK", {"seq": 18, "cmd_id": 0x14, "result": E["result"]["OK_CLAMPED"], "detail": 1},
-@@ -212,19 +298,20 @@
+@@ -212,19 +299,20 @@
             "fw_major": 0, "fw_minor": 1, "fw_patch": 0, "build_flags": 0,
             "body_type": glide, "identity_status": E["identity_status"]["OK"], "body_hw_rev": 1,
             "body_serial": [0x00, 0x04, 0xA3, 0x12, 0x34, 0x56, 0x78, 0x9A],
@@ -2373,7 +2384,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
      status_seated = {
          "seq": 3, "state": E["state"]["READY"], "posture": E["posture"]["SIT"], "inhibit": 0, "faults": 0,
          "fault_joints": 0, "body_type": glide, "identity_status": 0, "battery_mV": 11800, "battery_pct": 76,
-@@ -253,7 +340,7 @@
+@@ -253,7 +341,7 @@
            {"seq": 1, "t_ms": 123460, "state": E["state"]["MOVING"], "posture": E["posture"]["STAND"], "inhibit": 0, "faults": 0,
             "active_mask": 0x80, "lease_mask": 0xC0,
             "joint_pos_cdeg": list(rest) + [limits["poses"]["hips"]["stand_cdeg"]] * 2,
@@ -2382,7 +2393,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
             "pitch_cdeg": limits["poses"]["body_pitch_cdeg"]["stand"], "roll_cdeg": 12, "hb_age_ms": 37})
      frame("state_no_undercarriage", "STATE",
            {"seq": 2, "t_ms": 5000, "state": E["state"]["READY"], "posture": E["posture"]["SIT"], "inhibit": 2, "faults": 0,
-@@ -264,7 +351,7 @@
+@@ -264,7 +352,7 @@
      frame("sensors_typical", "SENSORS",
            {"seq": 0, "t_ms": 123500, "battery_mV": 11800, "battery_mA": 850, "battery_pct": 76, "pack_temp_C": 27,
             "servo_temp_C": [36, 35, 33, 33, 32, 31, 34, 34], "servo_load_pct": [22, 10, 3, -8, 0, 0, 41, 39],
@@ -2391,7 +2402,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
             "thermal_step": 0})
      frame("event_motion_end_done", "EVENT",
            {"seq": 0, "t_ms": 125000, "event": E["event"]["MOTION_END"], "reason": E["reason"]["DONE"], "mask": 0x80,
-@@ -311,8 +398,9 @@
+@@ -311,8 +399,9 @@
            {"seq": 1, "result": E["result"]["ERR_VERSION"], "proto_major": rc.PROTO_MAJOR, "proto_minor": rc.PROTO_MINOR,
             "fw_major": 0, "fw_minor": 2, "fw_patch": 0, "build_flags": 0,
             "body_type": glide, "identity_status": 0, "body_hw_rev": 1, "body_serial": [0x00, 0x04, 0xA3, 0x12, 0x34, 0x56, 0x78, 0x9A],
@@ -2403,7 +2414,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
      state_slope = {"seq": 3, "t_ms": 200000, "state": E["state"]["MOVING"], "posture": E["posture"]["TRANSITION"],
                     "inhibit": 1 << B["inhibit"]["SLOPE"], "faults": 0, "active_mask": 0xC0, "lease_mask": 0,
                     "joint_pos_cdeg": list(rest) + [500, 500], "wheel_v_mm_s": 0, "wheel_yaw_cdps": 0, "odom_x_mm": 10,
-@@ -321,7 +409,7 @@
+@@ -321,7 +410,7 @@
      st3 = dict(status_seated)
      st3.update({"seq": 31, "state": E["state"]["BOOT"], "inhibit": 1 << B["inhibit"]["BOOTING"], "body_type": 0,
                  "identity_status": E["identity_status"]["NOT_PRESENT"], "battery_pct": 255})
@@ -2412,7 +2423,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
      frame("posture_preen_left_seq", "POSTURE", {"seq": 40, "pose": E["pose"]["PREEN_LEFT"], "flags": 0, "ttl_ms": 250},
            "PREEN_LEFT = 6: pose values equal the posture they lead to.")
  
-@@ -350,6 +438,66 @@
+@@ -350,6 +439,66 @@
      ev("event_motion_end_out_of_envelope", "Per-tick envelope guard stopped a head move whose path would leave the envelope.",
         seq=13, t_ms=147000, event=E["event"]["MOTION_END"], reason=E["reason"]["OUT_OF_ENVELOPE"], mask=0x08, cmd_id=0x12, cmd_seq=9)
  
@@ -2479,7 +2490,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
      # ---------------------------------------------- 2. boundary values, every message
      for msg in rc.CATALOGUE["messages"]:
          nm = msg["name"]
-@@ -388,7 +536,6 @@
+@@ -388,7 +537,6 @@
               "fields": full, "hex": _hex(wire), "expect_result": "ERR_RANGE", "expect_detail": problems[0][0],
               "offending_field": problems[0][1], "note": note})
  
@@ -2487,7 +2498,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
      bad_range("range_lease_too_long", "LEASE", {"seq": 60, "mask": 0x80, "lease_ms": m["lease_max_ms"] + 1},
                "The brain can never raise a limit: a lease one millisecond over the maximum is refused, not shortened.")
      bad_range("range_lease_empty_mask", "LEASE", {"seq": 61, "mask": 0, "lease_ms": 1000}, "Empty resource mask.")
-@@ -397,8 +544,8 @@
+@@ -397,8 +545,8 @@
                "Intent time-to-live over the maximum.")
      bad_range("range_ttl_zero", "POSTURE", {"seq": 63, "pose": 1, "flags": 0, "ttl_ms": 0}, "Intent time-to-live of zero.")
      bad_range("range_wheel_move_too_far", "WHEEL_MOVE",
@@ -2498,7 +2509,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
      bad_range("range_wheel_velocity_reverse_too_fast", "WHEEL_VELOCITY",
                {"seq": 65, "v_mm_s": -(m["wheel_speed_rev_mm_s"] + 1), "yaw_rate_cdps": 0, "flags": 0, "ttl_ms": 100},
                "Reverse speed beyond the field range.")
-@@ -410,13 +557,20 @@
+@@ -410,13 +558,20 @@
      bad_range("range_posture_pose_8", "POSTURE", {"seq": 67, "pose": 8, "flags": 0, "ttl_ms": 250}, "Pose 8 is above the field range.")
      bad_range("range_wheel_move_yaw_over_cap", "WHEEL_MOVE",
                {"seq": 74, "distance_mm": 0, "turn_cdeg": 9000, "speed_mm_s": 100, "yaw_rate_dps": m["yaw_rate_dps"] + 1,
@@ -2522,7 +2533,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
      bad_range("range_joint_move_hip_bit", "JOINT_MOVE",
                {"seq": 68, "mask": 0x40, "flags": 0, "duration_ms": 100, "ttl_ms": 250, "target_cdeg": [0] * 6},
                "JOINT_MOVE may not name the hips (bit 6).")
-@@ -481,6 +635,14 @@
+@@ -481,6 +636,14 @@
      error("bad_length_ack_long", rc.encode_raw(0x80, 1, b"\x10\x00\x00\x00\x00"), "BAD_LENGTH", "ACK with five payload bytes instead of four.")
      error("bad_length_stop_with_payload", rc.encode_raw(0x18, 1, b"\x00"), "BAD_LENGTH", "STOP carries no payload.")
      error("bad_length_log_empty", rc.encode_raw(0xA3, 1, b""), "BAD_LENGTH", "LOG needs at least the level byte.")
@@ -2537,7 +2548,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
      error("bad_length_log_102", rc.encode_raw(0xA3, 1, b"\x01" + b"x" * 101), "BAD_LENGTH", "LOG text longer than 100 characters.")
      error("wrong_direction_ack_to_spine", rc.encode("ACK", {"seq": 1, "cmd_id": 0x10, "result": 0, "detail": 0}),
            "WRONG_DIRECTION", "A valid ACK arriving at the spine.", direction="brain_to_spine")
-@@ -572,44 +734,59 @@
+@@ -572,44 +735,59 @@
                    "The %s pose is outside the envelope; it runs only as a spine-owned sequence." % pname)
      env_point("env_n1_at_max", [S["env_n1_max_cdeg"], S["env_n2_min_cdeg"], 0, 0, 0], "N1 at its envelope maximum: inside.")
      env_point("env_n1_over_max", [S["env_n1_max_cdeg"] + 1, S["env_n2_min_cdeg"], 0, 0, 0], "N1 0.01 deg over: N1_RANGE.")
@@ -2622,7 +2633,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
      assert r == "ERR_OUT_OF_ENVELOPE"
      running = list(r5)
      running[2] = 9000
-@@ -627,7 +804,7 @@
+@@ -627,7 +805,7 @@
      env_cmd("env_cmd_jumper_fitted", r5, r5, {"mask": 0x02, "target_cdeg": [0, 8000, 0, 0, 0, 0]},
              "Development build with the jumper fitted: the envelope is not applied (soft range only).", jumper=True)
      r, d = env_cmd("env_cmd_two_bits", r5, r5, {"mask": 0x03, "target_cdeg": [5000, 6001, 0, 0, 0, 0]},
@@ -2631,7 +2642,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
      assert d == (1 << EV["N2_RANGE"]) | (1 << EV["N1_N2_SUM"])
      del zero6
  
-@@ -667,9 +844,12 @@
+@@ -667,9 +845,12 @@
  
      # ----------------------------------------------------------- 8. behaviour scenarios (section 16.1)
      MSG = rc.MESSAGES_BY_NAME
@@ -2646,7 +2657,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
  
      def sim(**over):
          f = dict(defaults)
-@@ -781,40 +961,46 @@
+@@ -781,40 +962,46 @@
               [],
               "The reflex sit from stand takes 524 ms at 45 deg/s plus 200 ms to MOTOR_ENABLE low; HIPS and WHEELS stay busy "
               "until then.")
@@ -2706,7 +2717,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
               [want("EVENT", (10, 35), event=ev_("REFLEX"), reason=RS["CLIFF"], mask=0xC0, a=0x05, b=131)],
               [count("EVENT", (0, 1000), 1, event=ev_("REFLEX"))],
               "Both rows in the same tick, same reason: one REFLEX with a = every sensor that meets the condition.")
-@@ -847,18 +1033,21 @@
+@@ -847,32 +1034,53 @@
               "The host build stays in BOOT for host_boot_ms = 300 ms; a HELLO then gets ACK ERR_STATE and the client repeats it. "
               "Run only when the client connected within 100 ms of the host starting.")
  
@@ -2727,10 +2738,49 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
 -             "N2 80 deg refused; H1 90 with H2 20 refused (limit 15); H1 90 with H2 15 accepted and its straight path stays inside.")
 +             "N2 80 deg refused; H1 90 with H2 20 refused (limit %s); H1 90 with H2 %s accepted and its straight path stays "
 +             "inside." % (dg(h2_max_cdeg(S, 9000, 0)), dg(h2_in)))
++    # Revision C (integration lane, firmware SPEC_ISSUES C-9): the start pitch was 30 deg, outside the revision C
++    # band (env_h2_max_base_cdeg 2900), so the first move was refused and the guard never ran. The start is now
++    # read from the envelope (4 deg under the band at H1 0, as the brain's own guard test), and the windows are
++    # computed: the first move at H2's speed cap, the guard at the first 5 ms tick whose next commanded point
++    # (H1 at its cap toward 90 deg, H2 sinking to 0 over 2 s) breaks the envelope.
++    g_h2 = h2_max_cdeg(S, 0, 0) - 400
++    g_up_ms = int(math.ceil(g_h2 / (jm[3]["speed_cap_dps"] * 100.0) * 1000.0))
++    g_t = 0
++    while g_t < 300:
++        g_t += 5
++        g_h1 = min(9000, jm[2]["speed_cap_dps"] * 100 * g_t // 1000)
++        if rc.envelope_violation(S, [n1r, n2r, g_h1, g_h2 - g_h2 * g_t // 2000, 0]):
++            break
++    assert 0 < g_t < 300 and not rc.envelope_violation(S, [n1r, n2r, 0, g_h2, 0])
      scenario("scn_b_envelope_guard_stops_two_motions", "rev B envelope", "seated",
               [at(0, "LEASE", mask=0x1C, lease_ms=2000),
-               at(20, "JOINT_MOVE", mask=0x08, flags=0, duration_ms=0, ttl_ms=250, target_cdeg=[0, 0, 0, 3000, 0, 0]),
-@@ -890,18 +1079,25 @@
+-              at(20, "JOINT_MOVE", mask=0x08, flags=0, duration_ms=0, ttl_ms=250, target_cdeg=[0, 0, 0, 3000, 0, 0]),
++              at(20, "JOINT_MOVE", mask=0x08, flags=0, duration_ms=0, ttl_ms=250, target_cdeg=[0, 0, 0, g_h2, 0, 0]),
+               at(300, "JOINT_MOVE", mask=0x08, flags=0, duration_ms=2000, ttl_ms=250, target_cdeg=[0, 0, 0, 0, 0, 0]),
+               at(320, "JOINT_MOVE", mask=0x04, flags=0, duration_ms=300, ttl_ms=250, target_cdeg=[0, 0, 9000, 0, 0, 0]),
+               every(100, 400, 900, "RENEW", mask=0x1C, ttl_ms=250)],
+-             [want("EVENT", (140, 180), event=ev_("MOTION_END"), reason=RS["DONE"], mask=0x08, cmd_id=0x12),
++             [want("EVENT", (20 + g_up_ms - 5, 20 + g_up_ms + 35), event=ev_("MOTION_END"), reason=RS["DONE"], mask=0x08,
++                   cmd_id=0x12),
+               want("ACK", (300, 325), cmd_id=0x12, result=R["OK"]),
+               want("ACK", (320, 345), cmd_id=0x12, result=R["OK"]),
+-              want("EVENT", (370, 430), event=ev_("MOTION_END"), reason=RS["OUT_OF_ENVELOPE"], mask=0x08, cmd_id=0x12),
+-              want("EVENT", (370, 430), event=ev_("MOTION_END"), reason=RS["OUT_OF_ENVELOPE"], mask=0x04, cmd_id=0x12)],
+-             [count("STATE", (450, 1000), 0, **{"joint_pos_cdeg[2]": rng(8000, 32766)})],
+-             "H2 sinks slowly from 30 deg while H1 turns fast to 90 deg. Both end points are inside, but about 70 ms after H1 "
+-             "starts the next commanded point would break the H2 limit: both motions end (OUT_OF_ENVELOPE) and the joints hold.")
++              want("EVENT", (320 + g_t - 20, 320 + g_t + 40), event=ev_("MOTION_END"), reason=RS["OUT_OF_ENVELOPE"],
++                   mask=0x08, cmd_id=0x12),
++              want("EVENT", (320 + g_t - 20, 320 + g_t + 40), event=ev_("MOTION_END"), reason=RS["OUT_OF_ENVELOPE"],
++                   mask=0x04, cmd_id=0x12)],
++             [count("STATE", (320 + g_t + 60, 1000), 0, **{"joint_pos_cdeg[2]": rng(8000, 32766)})],
++             "H2 sinks slowly from %s deg (4 deg under the band at H1 0) while H1 turns fast to 90 deg. Both end points are "
++             "inside, but about %d ms after H1 starts the next commanded point would break the H2 limit: both motions end "
++             "(OUT_OF_ENVELOPE) and the joints hold." % (dg(g_h2), g_t))
+     scenario("scn_b_preen_and_return", "rev B postures", "seated",
+              [at(0, "LEASE", mask=0x1F, lease_ms=2000),
+               at(20, "POSTURE", pose=E["pose"]["PREEN_LEFT"], flags=0, ttl_ms=250),
+@@ -890,18 +1098,25 @@
               [],
               "Rest to preen_left in one straight line (460 ms, N2 the slowest joint); JOINT_MOVE refused while outside; "
               "POSTURE SIT returns along the same line.")
@@ -2764,7 +2814,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
      scenario("scn_b_slope_rule", "rev B slope", "standing",
               [at(0, "SIM_INPUT", **sim(pitch_err_cdeg=800)),
                at(1000, "SIM_INPUT", **sim(pitch_err_cdeg=650)),
-@@ -910,24 +1106,26 @@
+@@ -910,24 +1125,26 @@
                at(1200, "SIM_INPUT", **sim()),
                at(1800, "POSTURE", pose=E["pose"]["STAND"], flags=0, ttl_ms=250),
                every(100, 1900, 2700, "RENEW", mask=0xC0, ttl_ms=250)],
@@ -2797,7 +2847,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
                at(1035, "JOINT_MOVE", mask=0x04, flags=0, duration_ms=0, ttl_ms=250, target_cdeg=[0, 0, 1000, 0, 0, 0]),
                at(1300, "JOINT_MOVE", mask=0x04, flags=0, duration_ms=0, ttl_ms=250, target_cdeg=[0, 0, 1000, 0, 0, 0]),
                at(1800, "JOINT_MOVE", mask=0x04, flags=0, duration_ms=0, ttl_ms=250, target_cdeg=[0, 0, 1000, 0, 0, 0])],
-@@ -936,31 +1134,310 @@
+@@ -936,31 +1153,315 @@
                want("ACK", (1300, 1325), cmd_id=0x12, result=R["ERR_BUSY"], detail=0x80),
                want("ACK", (1800, 1825), cmd_id=0x12, result=R["OK"])],
               [],
@@ -2848,9 +2898,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
 +              want("STATE", (1085, 1115), all_frames=True, wheel_v_mm_s=rng(int(ps_v(0.115)) - 10, int(ps_v(0.085)) + 10)),
 +              want("EVENT", (ps_end - 5, ps_end + 45), event=ev_("MOTION_END"), reason=RS["HALTED"], mask=0x80, cmd_id=0x15,
 +                   a=rng(int(ps_a) - 15, int(ps_a) + 15))],
-              [],
--             "HALT is a planned stop: the deceleration ramps from 0 to 2000 mm/s2 over 200 ms, so from 200 mm/s the wheels stop "
--             "200 ms later after about 27 mm (a step stop would take 100 ms and 10 mm).")
++             [],
 +             "HALT is a planned stop: the deceleration ramps from 0 to %d mm/s2 over %d ms, so from %d mm/s the wheels stop "
 +             "%d ms later after about %d mm of ramp (a step stop would take %d ms); MOTION_END a is about %d mm."
 +             % (m["wheel_brake_mm_s2"], S["planned_stop_ramp_ms"], v_fwd, ps_end - 1000, ps_ramp_mm,
@@ -2910,7 +2958,9 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
 +             [want("ACK", (20, 45), cmd_id=0x15, result=R["OK_CLAMPED"], detail=1 << B["clamp_detail_wheels"]["YAW_RATE"]),
 +              want("ACK", (40, 65), cmd_id=0x15, result=R["OK_CLAMPED"], detail=1 << B["clamp_detail_wheels"]["SPEED"]),
 +              want("ACK", (60, 85), cmd_id=0x15, result=R["OK"])],
-+             [],
+              [],
+-             "HALT is a planned stop: the deceleration ramps from 0 to 2000 mm/s2 over 200 ms, so from 200 mm/s the wheels stop "
+-             "200 ms later after about 27 mm (a step stop would take 100 ms and 10 mm).")
 +             "An arc is capped at %d deg/s and the forward cap without the floor-confirmed boost (%d mm/s even with floor "
 +             "confirmed); turning on the spot keeps its own cap (%d deg/s), so %d deg/s is accepted there."
 +             % (ru["arc_yaw_dps"], ru["arc_wheel_speed_mm_s"], yaw_cap, ru["arc_yaw_dps"] + 10))
@@ -2963,9 +3013,14 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
 +    st_ms = ru["cliff_stale_ms"]
 +    scenario("scn_c_stale_cliff_reading", "rev C six cliff sensors", "seated",
 +             [at(0, "SIM_INPUT", **sim(cliff_stale=1 << B["cliff_sensors"]["STERN_RIGHT"]))],
-+             [want("EVENT", (st_ms, st_ms + 30), event=ev_("REFLEX"), reason=RS["NO_FLOOR"], mask=0,
++             # The stale time counts from the sensor's last fresh reading (spec cliff.stale_reading,
++             # ref_codec.cliff_evaluate), which came up to one read period before the SIM_INPUT: the reflex comes
++             # from st_ms - cliff_read_period_ms after it (integration lane, firmware SPEC_ISSUES C-9; was st_ms).
++             [want("EVENT", (st_ms - ru["cliff_read_period_ms"], st_ms + 30), event=ev_("REFLEX"), reason=RS["NO_FLOOR"],
++                   mask=0,
 +                   a=1 << B["cliff_sensors"]["STERN_RIGHT"], b=255),
-+              want("EVENT", (st_ms + ru["cliff_stale_fault_ms"] - 5, st_ms + ru["cliff_stale_fault_ms"] + 40),
++              want("EVENT", (st_ms - ru["cliff_read_period_ms"] + ru["cliff_stale_fault_ms"] - 5,
++                             st_ms + ru["cliff_stale_fault_ms"] + 40),
 +                   event=ev_("FAULT_RAISED"), reason=RS["FAULT"], a=B["faults"]["CLIFF_SENSOR"])],
 +             [],
 +             "A sensor whose reading does not refresh counts as giving no reading after %d ms (NO_FLOOR under the normal "
@@ -3123,7 +3178,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
  
      kinds = {}
      for v in vectors:
-@@ -982,11 +1459,17 @@
+@@ -982,11 +1483,17 @@
                          "expect_detail for current_cdeg, ends_cdeg, jumper (PROTOCOL.md 8.12)",
              "identity": "HELLO_ACK reports 'expect' for the identity memory image_hex (null = no answer) and the BODY_PRESENT "
                          "pin 'present' (PROTOCOL.md 17.1)",
@@ -3761,8 +3816,8 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
      assert m["counts"][0]["window_ms"] == [0, limits["safety"]["cliff_sample_period_ms"] - 1]
 diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MESSAGES.md -x vectors.json -x limits.revB.json a/protocol/tests/test_revc.py b/protocol/tests/test_revc.py
 --- a/protocol/tests/test_revc.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/protocol/tests/test_revc.py	2026-12-16 00:27:48.472837021 +0000
-@@ -0,0 +1,622 @@
++++ b/protocol/tests/test_revc.py	2026-12-16 08:28:42.566780777 +0000
+@@ -0,0 +1,643 @@
 +"""Revision C (protocol 2.1): every new field, message, refusal and checksum.
 +
 +Each figure is read from design/spec.json, limits.json or messages.json; no revision C number is typed here except the
@@ -4310,6 +4365,27 @@ diff -ruN -x __pycache__ -x .pytest_cache -x limits.json -x messages.json -x MES
 +    assert any(e["message"] == "ACK" and e["match"].get("result") == E["result"]["ERR_REVERSE_NOT_RETRACE"] for e in retr["expect"])
 +    old = v["scn_c_old_brain_hello"]
 +    assert any(e["message"] == "HELLO_ACK" and e["match"].get("result") == E["result"]["ERR_VERSION"] for e in old["expect"])
++
++
++def test_c9_scenarios_fit_the_revision_c_rules(limits, vectors):
++    """Firmware hand-over C-9 (fixed by the integration lane, 2026-12-16). The envelope guard scenario must start
++    inside the revision C envelope (it started at H2 30 deg, refused, so the guard was never exercised), and its
++    end window must follow the guard tick the reference envelope gives. The stale-cliff reflex window counts from
++    the sensor's last fresh reading: it opens one read period before cliff_stale_ms after SIM_INPUT, never more."""
++    v = by_name(vectors)
++    S, ru = limits["safety"], limits["rules"]
++    g = v["scn_b_envelope_guard_stops_two_motions"]
++    first = next(s for s in g["steps"] if s["send"] == "JOINT_MOVE")
++    h2 = first["fields"]["target_cdeg"][3]
++    n1r, n2r = limits["poses"]["neck_rest_cdeg"][:2]       # the seated setup holds the neck at rest
++    assert rc.envelope_violation(S, [n1r, n2r, 0, h2, 0]) == 0
++    assert h2 > S["env_h2_max_base_cdeg"] - 1000          # high enough that the sinking H2 meets the H1 limit
++    ends = [e for e in g["expect"] if e["match"].get("reason") == rc.ENUMS["reason"]["OUT_OF_ENVELOPE"]]
++    assert len(ends) == 2 and all(e["window_ms"][0] > 320 for e in ends)
++    st = v["scn_c_stale_cliff_reading"]
++    reflex = next(e for e in st["expect"] if e["match"].get("reason") == rc.ENUMS["reason"]["NO_FLOOR"])
++    assert reflex["window_ms"][0] == ru["cliff_stale_ms"] - ru["cliff_read_period_ms"]
++    assert reflex["window_ms"][1] <= ru["cliff_stale_ms"] + 30
 +
 +
 +def test_revision_c_frames(vectors, limits):

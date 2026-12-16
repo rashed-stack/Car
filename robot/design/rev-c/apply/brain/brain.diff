@@ -87,7 +87,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/API.md b/b
 +- Devices: `SimEyes.flash(colour, duration_ms)`.
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/README.md b/brain/README.md
 --- a/brain/README.md	2026-12-15 20:49:08.000000000 +0000
-+++ b/brain/README.md	2026-12-16 07:00:24.558753460 +0000
++++ b/brain/README.md	2026-12-16 09:44:39.736681195 +0000
 @@ -20,9 +20,25 @@
  the spec owners as proposals Q13-Q18 and are logged by name at start (`SPEC_ISSUES.md`, "Review fixes").
  Install from `requirements-robot.lock` (pinned, with hashes). Figures of that day: `VERIFICATION.md` section 0.
@@ -111,7 +111,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/README.md 
  ## Use
  
 -Last full run: <!-- suite-count -->1223 passed in 438 s (2026-12-15)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
-+Last full run: <!-- suite-count -->1320 passed in 477 s (2026-12-16)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
++Last full run: <!-- suite-count -->1324 passed in 473 s (2026-12-16)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
  
  ```
  cd robot/brain
@@ -146,7 +146,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/README.md 
     (set in `model_routing.json`).
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/SPEC_ISSUES.md b/brain/SPEC_ISSUES.md
 --- a/brain/SPEC_ISSUES.md	2026-12-04 05:27:52.000000000 +0000
-+++ b/brain/SPEC_ISSUES.md	2026-12-16 06:50:42.152679000 +0000
++++ b/brain/SPEC_ISSUES.md	2026-12-16 09:35:40.560331299 +0000
 @@ -284,8 +284,9 @@
  owner-mode server prints them to stderr). The full text is in `review/mind/SPEC_CHANGES_PROPOSED.md`.
  
@@ -158,7 +158,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/SPEC_ISSUE
    asked aloud and calls that name the key are refused; a separate user or a gateway token is still needed.
  - **Q16** The knock pose and the revision B head (R-C1 below).
  - **Q17** The per-connector table: unknown outside tools are asked; where the owner edits the table.
-@@ -304,3 +305,34 @@
+@@ -304,3 +305,57 @@
     If the persona frames are ever played, `Body.move_joints` clamps H2 to -20.
  
  R-B2 (update). Review B24 asked for this again; it is now proposal Q14. Nothing changed in the code.
@@ -170,7 +170,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/SPEC_ISSUE
 +   both refuse its first JOINT_MOVE with ERR_OUT_OF_ENVELOPE (detail H2_HIGH); firmware hand-over issue
 +   C-9. **Here:** the scenario test checks that refusal with the detail computed from limits.json, and
 +   `test_revc_envelope_guard_stops_two_motions` runs the same guard from H2 = 25 deg. The protocol team
-+   should regenerate the vector.
++   should regenerate the vector. **Done (RC-6).**
 +RC-2. **Q19/Q23: the brain plays a generated copy of `persona/expressions.json`.** The two files have
 +   different formats (persona: absolute-time frames from rest, eye objects, persona sound names; brain:
 +   segments, eye state names, speaker sound ids). `scripts/gen_expressions.py` makes
@@ -193,16 +193,39 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/SPEC_ISSUE
 +   `SPOKEN_YES_ANSWERS = ("mcp__memory__forget",)`, `CROWN_HOLD_MIN_S = 1.0`,
 +   `REMOTE_CAMERA_WITHOUT_PERSON = False`, `POLICY_TABLE_DIR = "/var/lib/risha/policy"` (`policy.py`);
 +   `UNDO_DAYS_MIN = 7` (`app/memory.py`).
++RC-6. **The stale vector regenerated (integration lane, 2026-12-16).** The protocol generator now starts
++   `scn_b_envelope_guard_stops_two_motions` inside the revision C envelope (protocol SPEC_ISSUES C-8), so
++   `test_protocol_scenarios.py` runs every scenario in full again; the STALE_REV_B special case is gone and
++   `test_envelope_guard_vector_starts_inside_the_revision_c_envelope` checks the vector's start instead.
++RC-7. **Arc to spin on the virtual controller (integration lane, 2026-12-16).** A spin frame after an arc let the
++   turn pass the arc cap (30 deg/s) while the body still moved forward (32 deg/s at 25 mm/s), against the spec's
++   arc rule ("while the robot moves forward and turns at once"); the C++ build held the cap but then jumped
++   (firmware C-12). Both now hold the arc cap on the target while the forward speed lasts. Test:
++   `test_revc_motion.py::test_arc_to_spin_keeps_the_arc_cap_while_moving_forward`.
++RC-8. **Turn caps rounded as the firmware (integration lane, 2026-12-16).** The spin cap and a WHEEL_MOVE turn cap
++   were exact here (30.00 deg/s) and whole mm/s rim speeds rounded down in the firmware (29.44 deg/s), so a
++   90 deg spin in slope mode ended 50 ms earlier here and the differential test failed its 25 ms tolerance.
++   Both now use the whole-mm/s rim speed rounded down (never above the cap). Test:
++   `test_revc_motion.py::test_turn_caps_are_whole_mm_s_rim_speeds_rounded_down_as_the_firmware`.
++   Rewritten by design: `test_virtual_mcu.py::test_wheel_speed_caps_by_direction_and_floor` checked the spin at
++   exactly 50 deg/s; it now checks the rounded cap (49.34 deg/s on the Glide track, never above 50).
++RC-9. **Slope mode from a level floor on the virtual controller (integration lane, 2026-12-16).** The pitch reading
++   is the posture reference plus the simulated error, read once per tick; the safety step compared it with the
++   reference of a later moment in the same tick. When the motors were cut while standing (battery critical, the
++   stop button while driving) the reference moved between the two, the error looked like 2 deg or more and slope
++   mode started on a level floor; the C++ build did not. The safety step now compares with the reference that
++   made the reading. Test:
++   `test_revc_motion.py::test_motors_cut_standing_on_a_level_floor_do_not_start_slope_mode`.
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/VERIFICATION.md b/brain/VERIFICATION.md
 --- a/brain/VERIFICATION.md	2026-12-15 20:49:08.000000000 +0000
-+++ b/brain/VERIFICATION.md	2026-12-16 07:00:34.953499734 +0000
++++ b/brain/VERIFICATION.md	2026-12-16 09:45:00.996976594 +0000
 @@ -1,4 +1,4 @@
 -# Verification record: brain, design revision B, protocol 2.0
 +# Verification record: brain, design revision C, protocol 2.1 (revision B sections kept below)
  
  Every number on this page was measured on 2026-12-03 in the project container: Linux x86-64,
  Python 3.13.18, claude_agent_sdk 0.2.172, mcp 2.3.0, pytest 9.1.1, pytest-asyncio 1.5.0.
-@@ -8,7 +8,28 @@
+@@ -8,7 +8,32 @@
  PROTOCOL.md; those places are in `FIRMWARE_FINDINGS.md`. The revision A record is in
  `VERIFICATION_REVA.md` and is not repeated here.
  
@@ -214,7 +237,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/VERIFICATI
 +
 +| Check | Command | Result |
 +|---|---|---|
-+| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1320 passed in 477 s (2026-12-16)<!-- /suite-count -->, 0 failed, 0 skipped |
++| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1324 passed in 473 s (2026-12-16)<!-- /suite-count -->, 0 failed, 0 skipped |
 +| Before the brain work (after the step 8 patches) | same | 408 failed, 858 passed (1266) |
 +| Revision B base | same | 1223 passed |
 +| Quickstart on the virtual controller | `examples/quickstart.py` | exit 0: stands, turns 90 deg and glides 40 cm, rises to tall, `go` refused in tall (no motion), sits |
@@ -223,21 +246,25 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/VERIFICATI
 +| Expressions from the persona file (Q19/Q23) | `python3 scripts/gen_expressions.py --check` | exit 0: `risha_brain/data/expressions.json` is the generated copy of `persona/expressions.json` (13 expressions, 9169 bytes) |
 +| STOP_DESIGN figures | `PYTHONPATH=.:tests python3 scripts/stop_design_figures.py` | HALT from 180 mm/s: 22.8 mm by formula, 21.9 mm on the virtual controller; from 150 mm/s: 17.3 / 16.6 mm |
 +
-+Tests: 459 test functions (413 in revision B): 350 unchanged, 54 rewritten (each with a comment naming the
-+revision C rule), 9 renamed because the rule changed by design, 46 new (`test_revc_motion.py` 13,
++Tests: 463 test functions (413 in revision B): 351 unchanged, 53 rewritten (each with a comment naming the
++revision C rule), 9 renamed because the rule changed by design, 50 new (`test_revc_motion.py` 16,
 +`test_revc_body.py` 5, `test_revc_privacy.py` 19 (20 cases), `test_revc_expressions.py` 7,
-+`test_protocol_scenarios.py` 1, `test_app_session.py` 1). None deleted, skipped or marked xfail. One scenario vector is stale (`scn_b_envelope_guard_stops_two_motions`, SPEC_ISSUES RC-1).
++`test_protocol_scenarios.py` 2, `test_app_session.py` 1). None deleted, skipped or marked xfail.
++Integration lane, 2026-12-16: the stale scenario vector is regenerated (RC-6), so every scenario of
++`protocol/vectors.json` runs in full again; 3 new tests for RC-7, RC-8 and RC-9 in `test_revc_motion.py`, 1 new in
++`test_protocol_scenarios.py`; `test_virtual_mcu.py::test_wheel_speed_caps_by_direction_and_floor` rewritten for
++the rounded spin cap (RC-8). Counted by `design/rev-c/apply/brain/test_inventory.py`.
 +
 +## 0a. Review fixes, 2026-12-04
  
  Run in the project container (Linux x86-64, 4 cores shared with background CAD and simulation jobs),
  one heavy job at a time, each with `nice -n 10`. Load is the 1-minute `uptime` average at the start.
-@@ -43,7 +64,7 @@
+@@ -43,7 +68,7 @@
  
  ## 1. The test suite
  
 -Latest run: <!-- suite-count -->1223 passed in 438 s (2026-12-15)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
-+Latest run: <!-- suite-count -->1320 passed in 477 s (2026-12-16)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
++Latest run: <!-- suite-count -->1324 passed in 473 s (2026-12-16)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
  
  ```
  $ cd robot/brain && python3 -m pytest tests -q
@@ -523,7 +550,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
      return f"Unknown memory tool {name}", True
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/app/session.py b/brain/risha_brain/app/session.py
 --- a/brain/risha_brain/app/session.py	2026-12-15 20:49:08.000000000 +0000
-+++ b/brain/risha_brain/app/session.py	2026-12-16 05:32:43.738311463 +0000
++++ b/brain/risha_brain/app/session.py	2026-12-16 07:42:23.999047321 +0000
 @@ -35,7 +35,7 @@
  from typing import Any, Callable
  
@@ -1611,7 +1638,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/policy.py b/brain/risha_brain/policy.py
 --- a/brain/risha_brain/policy.py	2026-12-05 04:43:21.000000000 +0000
-+++ b/brain/risha_brain/policy.py	2026-12-16 05:29:55.659610285 +0000
++++ b/brain/risha_brain/policy.py	2026-12-16 07:42:24.406054670 +0000
 @@ -35,6 +35,32 @@
  MONEY_REFUSAL = ("Risha never moves money. I can prepare the draft or the cart and hand it to the "
                   "owner's phone.")
@@ -2180,7 +2207,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          if getattr(self.policy, "mode", "product") == "owner":
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/virtual_mcu/core.py b/brain/risha_brain/virtual_mcu/core.py
 --- a/brain/risha_brain/virtual_mcu/core.py	2026-12-04 14:51:37.000000000 +0000
-+++ b/brain/risha_brain/virtual_mcu/core.py	2026-12-16 05:17:28.461941049 +0000
++++ b/brain/risha_brain/virtual_mcu/core.py	2026-12-16 09:01:23.926915509 +0000
 @@ -1,9 +1,10 @@
  """VirtualMCU: a Python model of the Risha safety controller ("the spine").
  
@@ -2706,7 +2733,17 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          self.dock_power = bool(self.sim.bits & SIMB["DOCK_POWER"]) or (near_pad and self.hips_down())
          self._read_attitude()
          self.at_wall = w.wall_x is not None and self._sensor_world(self.bumper_x, 0.0)[0] >= w.wall_x
-@@ -1668,11 +1827,15 @@
+@@ -1646,7 +1805,8 @@
+ 
+     def _read_attitude(self):
+         """Ideal plant: the pitch commanded for the pose plus the injected error."""
+-        self.pitch_cdeg = int(round(self.pitch_ref_cdeg())) + self.sim.pitch_err_cdeg
++        self.pitch_read_ref_cdeg = int(round(self.pitch_ref_cdeg()))
++        self.pitch_cdeg = self.pitch_read_ref_cdeg + self.sim.pitch_err_cdeg
+         self.roll_cdeg = self.sim.roll_err_cdeg
+ 
+     # ---- reflexes, in the order of PROTOCOL.md 13.2
+@@ -1668,11 +1828,15 @@
              self.raise_fault(FLT["WHEEL_BUS"])
          if self._p["imu"].update(self.inject.imu_silent, now, silent):
              self.raise_fault(FLT["IMU"])
@@ -2723,7 +2760,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              if self._p_stall[j].update(stuck, now, self.J[j]["stall_ms"]):
                  self._p_stall[j].since = None
                  stall.append(j)
-@@ -1714,51 +1877,77 @@
+@@ -1714,51 +1878,77 @@
      def _safety(self):
          now, b, R = self.now, self.sim.bits, self.L["reflex"]
          prev_thermal = self.thermal_step
@@ -2818,7 +2855,19 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
                      self._event("REFLEX", why, stopped if why == first else 0, a=sset, b=largest)
          else:
              self.cliff_rows = 0
-@@ -1800,8 +1989,22 @@
+@@ -1774,7 +1964,10 @@
+         self.inh_bumper = bool(pressed)
+         # R13 tilt and R24 slope (neither while held)
+         if not self.inh_held and not self.inject.imu_silent:
+-            pe = int(round(self.pitch_cdeg - self.pitch_ref_cdeg()))
++            # the error against the pose the reading was taken in (SPEC_ISSUES RC-9): when the motors cut, the
++            # hips of this ideal plant fold at once, and the pose read later in the tick gave a 7 deg "error" that
++            # started slope mode on a level floor (the C++ build does not; integration differential test)
++            pe = int(round(self.pitch_cdeg - getattr(self, "pitch_read_ref_cdeg", self.pitch_ref_cdeg())))
+             re_ = self.roll_cdeg
+             lim = self.M["tilt_limit_cdeg"]
+             off = abs(pe) > lim or abs(re_) > lim
+@@ -1800,8 +1993,22 @@
                  self._reflex("SLOPE", stopped, a=pe, b=re_)
              if self._p["slope_clear"].update(e2 < clear2, now, persist) and self.inh_slope:
                  self.inh_slope = False
@@ -2841,7 +2890,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          # R15 back touch, R16 hatch
          for bit, attr, reason in ((SIMB["TOUCH_BACK"], "inh_back", "BACK_TOUCH"),
                                    (SIMB["HATCH_OPEN"], "inh_hatch", "HATCH")):
-@@ -1875,6 +2078,83 @@
+@@ -1875,6 +2082,83 @@
              if gone:
                  self._expire(mo, gone, RE["LEASE_EXPIRED"])
  
@@ -2925,7 +2974,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
      def _emit_steps(self):
          """THERMAL_STEP and BATTERY_STEP: one each per tick with the step finally reached, after the
          MOTION_END / REFLEX / FAULT_RAISED events and before STATE_CHANGE (PROTOCOL.md 10.3)."""
-@@ -1900,7 +2180,7 @@
+@@ -1900,7 +2184,7 @@
      # ---- motions and reflex sequences
  
      def _step_motion(self, mo: Motion):
@@ -2934,7 +2983,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          hips = self.L["poses"]["hips"]
          if mo.kind == JOINT:
              if mo.phase == 0 and self.now >= mo.t_end and self.joints_at(j for j in range(6) if (mo.mask >> j) & 1):
-@@ -1962,7 +2242,7 @@
+@@ -1962,7 +2246,7 @@
                      rate = self.S["hip_pose_rate_cdps"] * self.slow_factor()
                      sit = float(hips["sit_cdeg"])
                      T = self.plan_joints({6: sit, 7: sit}, 0, rate)
@@ -2943,7 +2992,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              elif mo.phase == PH_SIT_HIPS:
                  if self.hips_at(float(hips["sit_cdeg"])):
                      arrived = self._sit_arrived(float(hips["sit_cdeg"]), mo.t_end)
-@@ -1988,6 +2268,11 @@
+@@ -1988,6 +2272,11 @@
          elif mo.kind == WHEEL_MOVE:
              if mo.ending is not None:
                  return
@@ -2955,7 +3004,16 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              if mo.phase == 0:                    # turn in place
                  if self.v_c != 0.0:              # take over from a wheel motion still running
                      self.ramp_wheels(0.0, self.d_c, brake_r)
-@@ -2021,23 +2306,37 @@
+@@ -1995,7 +2284,7 @@
+                 if self.d_c * mo.turn_sign < 0:  # turning the other way: stop the turn first, never
+                     self.ramp_wheels(0.0, 0.0, brake_r)      # faster than wheel_brake_mm_s2 (8.1)
+                     return                       # (FIRMWARE_FINDINGS.md F-1: the C++ flips at once)
+-                ycap = math.radians(min(mo.yaw_req, self.yaw_cap_dps())) * self.half_track
++                ycap = self.yaw_rim_cap(min(mo.yaw_req, self.yaw_cap_dps()))   # whole mm/s down, as the firmware (SPEC_ISSUES RC-8)
+                 nx = _trap_next(abs(self.d_c), ycap, accel, brake_r, mo.turn_total - mo.s_done, self.dt)
+                 self.d_c, self.v_c = mo.turn_sign * nx, 0.0
+                 mo.s_done += nx * self.dt
+@@ -2021,23 +2310,39 @@
          elif mo.kind == WHEEL_VEL:
              if mo.ending is not None:
                  return
@@ -2985,18 +3043,21 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
 +                    self.end(mo, mo.mask, getattr(mo, "cap_reason", RE["TRAVEL_CAP"]))   # R7 at rest; leases stay
                  return
              vmax, vmin = self.speed_cap(1.0), -self.speed_cap(-1.0)
-             dmax = math.radians(self.yaw_cap_dps()) * self.half_track
+-            dmax = math.radians(self.yaw_cap_dps()) * self.half_track
++            dmax = self.yaw_rim_cap(self.yaw_cap_dps())   # whole mm/s down, as the firmware (SPEC_ISSUES RC-8)
              tv = _clamp(mo.v_set, vmin, vmax)
              td = _clamp(math.radians(mo.w_set) * self.half_track, -dmax, dmax)
 +            if tv < 0:
 +                td = 0.0                         # no reversing arcs (C9a; rules.reverse_yaw_dps 0)
-+            if tv > 0 and td != 0:               # arc rule
++            # arc rule: also while the body still moves forward under a spin frame (v 0), so the turn stays at the
++            # arc cap until the forward speed is gone (firmware C-12, SPEC_ISSUES RC-7; integration lane 2026-12-16)
++            if (tv > 0 or self.v_c > 0) and td != 0:
 +                tv, td = self.arc_limit(tv, td)
 +                vmax, dmax = self.arc_speed_cap(), self.yaw_rim_cap(self.R["arc_yaw_dps"])
              over = self.v_c > vmax + 0.01 or self.v_c < vmin - 0.01 or abs(self.d_c) > dmax + 0.01
              self.ramp_wheels(tv, td, brake_r if over else accel)
          elif mo.kind == KNOCK:
-@@ -2104,7 +2403,7 @@
+@@ -2104,7 +2409,7 @@
              return
          if self.inh_held:
              return                                   # hips hold; the sit waits
@@ -3005,7 +3066,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          if rs.phase == "brake":
              if self.wmode not in ("brake", "idle"):
                  self.brake(EMERGENCY)
-@@ -2112,8 +2411,10 @@
+@@ -2112,8 +2417,10 @@
                  rs.phase = "backoff" if rs.backoff_dir else "hips"
          if rs.phase == "backoff":
              self.wmode = "backoff"
@@ -3018,7 +3079,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              if not self.cliff_rows & trig or self.cliff_rows & other:
                  rem = 0.0
              # firmware P-17: the reverse cap in force (halved at thermal SLOW), as the output guard
-@@ -2128,21 +2429,45 @@
+@@ -2128,21 +2435,45 @@
                  return
          if rs.phase == "hips":
              sit = float(self.L["poses"]["hips"]["sit_cdeg"])
@@ -3067,7 +3128,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          elif rs.phase == "motor_off":
              if self.now - rs.t >= self.L["reflex"]["motor_enable_off_after_sit_ms"]:
                  # step 3 is part of the sit: HIPS and WHEELS stay busy, posture TRANSITION, until here (I-2)
-@@ -2198,7 +2523,7 @@
+@@ -2198,7 +2529,7 @@
                  self.end(mo, mo.mask, RE["OUT_OF_ENVELOPE"])
  
      def _step_wheels(self):
@@ -3076,7 +3137,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          if self.inh_held or not self.motor_enable or not self.glide:
              self.v_c = self.d_c = 0.0
              if self.wmode not in ("move", "vel"):
-@@ -2252,7 +2577,7 @@
+@@ -2252,7 +2583,7 @@
          self.odom_x += v * math.cos(math.radians(self.heading)) * dt
          self.odom_y += v * math.sin(math.radians(self.heading)) * dt
          for j in range(8):
@@ -3085,7 +3146,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
                  self.meas[j] = self.cmd[j]
          self._finish_planned_stops()
          self._update_thermal(dt)
-@@ -2317,7 +2642,7 @@
+@@ -2317,7 +2648,7 @@
                  "servo_temp_C": [int(_clamp(round(t[j]), -127, 127)) if present[j] else -128 for j in range(8)],
                  "servo_load_pct": [(30 if self.joint_moved[j] else 10 if j < 6 or self.motor_enable else 0)
                                     if present[j] else -128 for j in range(8)],
@@ -3094,7 +3155,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
                  "depth_floor_mm": self.depth_eff, "io": self.io, "thermal_step": self.thermal_step}
  
      def _telemetry(self):
-@@ -2330,3 +2655,55 @@
+@@ -2330,3 +2661,55 @@
              self._unsolicited("STATE", self.state_fields())
          if k % max(1, self.L["link"]["sensors_period_ms"] // self.tick_ms) == 0:
              self._unsolicited("SENSORS", self.sensors_fields())
@@ -3514,7 +3575,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
          out = (r1, r2, getattr(FakeClient.instances[0], "models", []), s.app.config)
          await s.close()
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_body.py b/brain/tests/test_body.py
---- a/brain/tests/test_body.py	2026-12-16 06:22:09.597411222 +0000
+--- a/brain/tests/test_body.py	2026-12-16 09:31:30.377746909 +0000
 +++ b/brain/tests/test_body.py	2026-12-16 05:45:45.638003082 +0000
 @@ -11,6 +11,7 @@
  
@@ -4093,7 +4154,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
      decisions = s.policy.audit.of_kind("decision")
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_protocol_scenarios.py b/brain/tests/test_protocol_scenarios.py
 --- a/brain/tests/test_protocol_scenarios.py	2026-12-03 21:01:40.000000000 +0000
-+++ b/brain/tests/test_protocol_scenarios.py	2026-12-16 06:07:22.713070730 +0000
++++ b/brain/tests/test_protocol_scenarios.py	2026-12-16 08:28:03.894255886 +0000
 @@ -1,5 +1,6 @@
 -"""The 21 behaviour scenarios of protocol/vectors.json (PROTOCOL.md 16.1, rulings I-1 to I-8 and the
 -revision B rules) against the VirtualMCU, run in process on a simulated clock.
@@ -4115,7 +4176,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
          else:
              assert setup == "seated", setup
          self.base = self.m.now
-@@ -157,10 +163,58 @@
+@@ -157,10 +163,59 @@
      return problems
  
  
@@ -4127,12 +4188,10 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +    assert sum(1 for v in SCENARIOS if v["name"].startswith("scn_c_")) >= 1
 +
 +
-+# Revision C narrowed the H2 envelope (safety.env_h2_max_base_cdeg 2900 cdeg). One revision B scenario
-+# still starts with H2 at 30 deg, now outside it, so its first JOINT_MOVE is refused; the C++ host build
-+# refuses it the same way (firmware hand-over, issue C-9: the vector is stale, not the controller). Until
-+# the protocol team regenerates it, that scenario is checked for the refusal, with the detail computed
-+# from limits.json, and the same scenario with the H2 start moved inside the envelope is run in full below.
-+STALE_REV_B = {"scn_b_envelope_guard_stops_two_motions": "firmware C-9"}
++# Revision C narrowed the H2 envelope (safety.env_h2_max_base_cdeg 2900 cdeg). The protocol vector
++# scn_b_envelope_guard_stops_two_motions started with H2 at 30 deg (refused at revision C, firmware C-9); the
++# protocol generator now reads its start from the envelope (integration lane, 2026-12-16), so every scenario
++# runs in full again. _first_move_refused stays as a check that the vector's start is inside the envelope.
 +SAFETY = load_limits()["safety"]
 +
 +
@@ -4153,15 +4212,18 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +    if (got["result"], got["detail"]) != (codec.ENUMS["result"]["ERR_OUT_OF_ENVELOPE"], want):
 +        return ["first JOINT_MOVE: %s, want ERR_OUT_OF_ENVELOPE detail %d" % (got, want)]
 +    return []
++
++
++def test_envelope_guard_vector_starts_inside_the_revision_c_envelope():
++    """Was the STALE_REV_B special case (the first move refused, detail checked). The regenerated vector's first
++    JOINT_MOVE must be inside the envelope, so the guard itself is what the scenario tests."""
++    v = next(x for x in SCENARIOS if x["name"] == "scn_b_envelope_guard_stops_two_motions")
++    assert _first_move_refused(v) == ["the start point is inside the revision C envelope: regenerate the vector"]
  
  
  @pytest.mark.parametrize("v", [pytest.param(v, id=v["name"]) for v in SCENARIOS])
  def test_scenario(v):
-+    if v["name"] in STALE_REV_B:
-+        # rewritten (revision C, see STALE_REV_B): was assert run_scenario(v) == []
-+        assert _first_move_refused(v) == []
-+        return
-+    assert run_scenario(v) == []
+     assert run_scenario(v) == []
 +
 +
 +def test_revc_envelope_guard_stops_two_motions():
@@ -4175,7 +4237,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +    # the first move is shorter from the lower start: it ends (DONE) before the second move is sent
 +    v["expect"][0]["window_ms"] = [v["steps"][1]["at_ms"], v["steps"][2]["at_ms"]]
 +    assert codec.envelope_violation(SAFETY, [0, 0, 0, start, 0]) & (1 << codec.BITFIELDS["envelope_violation"]["H2_HIGH"]) == 0
-     assert run_scenario(v) == []
++    assert run_scenario(v) == []
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_reflex.py b/brain/tests/test_reflex.py
 --- a/brain/tests/test_reflex.py	2026-12-03 21:25:46.000000000 +0000
 +++ b/brain/tests/test_reflex.py	2026-12-16 05:48:45.644427382 +0000
@@ -4466,8 +4528,8 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +    await s.close()
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_revc_motion.py b/brain/tests/test_revc_motion.py
 --- a/brain/tests/test_revc_motion.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/brain/tests/test_revc_motion.py	2026-12-16 06:19:49.611384718 +0000
-@@ -0,0 +1,192 @@
++++ b/brain/tests/test_revc_motion.py	2026-12-16 09:01:18.693765078 +0000
+@@ -0,0 +1,254 @@
 +"""Revision C motion rules on the virtual safety controller (APPLY.md step 8). Every figure is read from
 +limits.json ("motion", "rules") or from the regenerated vectors; none is quoted here."""
 +from harness import H, HW, N1, NECK_HEAD, WHEELS
@@ -4479,6 +4541,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +M = L["motion"]
 +R = L["rules"]
 +TICK = L["link"]["loop_period_ms"]
++RE_SLOPE_MODE = codec.ENUMS["reason"]["SLOPE_MODE"]
 +
 +
 +def _drive(h, mm):
@@ -4568,6 +4631,67 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +        h.run(TICK, renew=WHEELS)
 +        top = max(top, h.m.v_body)
 +    assert 0 < top <= h.m.arc_speed_cap() + 0.01
++
++
++def test_arc_to_spin_keeps_the_arc_cap_while_moving_forward():
++    """SPEC_ISSUES RC-7 (firmware C-12; found by the integration differential scenario c_arc_and_spin_caps): from an
++    arc to a spin the other way, the turn stays at the arc cap while the body still moves forward, and no wheel
++    speeds up faster than the acceleration rule."""
++    import math
++    h = H()
++    h.stand()
++    for _ in range(int(1200 / 50)):
++        h.ack("WHEEL_VELOCITY", v_mm_s=M["wheel_speed_fwd_confirmed_mm_s"], yaw_rate_cdps=M["yaw_rate_dps"] * 100,
++              flags=0, ttl_ms=250)
++        h.run(50, renew=WHEELS)
++    worst_yaw, worst_up = 0.0, 0.0
++    prev = (h.m.vl, h.m.vr)
++    for k in range(int(1000 / TICK)):
++        if k % (50 // TICK) == 0:
++            h.ack("WHEEL_VELOCITY", v_mm_s=0, yaw_rate_cdps=-M["yaw_rate_dps"] * 100, flags=0, ttl_ms=250)
++        h.run(TICK, renew=WHEELS)
++        if h.m.v_c > 0 and h.m.d_c != 0:
++            worst_yaw = max(worst_yaw, abs(math.degrees(h.m.d_c / h.m.half_track)))
++        for a, b in zip(prev, (h.m.vl, h.m.vr)):
++            if a * b >= 0 and abs(b) > abs(a):
++                worst_up = max(worst_up, (abs(b) - abs(a)) * 1000.0 / TICK)
++        prev = (h.m.vl, h.m.vr)
++    assert 0 < worst_yaw <= R["arc_yaw_dps"] + 0.01
++    assert worst_up <= M["wheel_accel_mm_s2"] + 0.5
++
++
++def test_turn_caps_are_whole_mm_s_rim_speeds_rounded_down_as_the_firmware():
++    """SPEC_ISSUES RC-8: the spin cap and a WHEEL_MOVE turn cap are rim speeds in whole mm/s rounded down
++    (firmware yaw_rim_cap), so a 90 deg spin takes as long on both controllers (it was 50 ms shorter here)."""
++    import math
++    h = H()
++    h.stand()
++    for _ in range(int(1500 / 50)):
++        h.ack("WHEEL_VELOCITY", v_mm_s=0, yaw_rate_cdps=M["yaw_rate_dps"] * 100, flags=0, ttl_ms=250)
++        h.run(50, renew=WHEELS)
++    want = math.floor(math.radians(M["yaw_rate_dps"]) * h.m.half_track)
++    assert abs(h.m.d_c) == want
++    h2 = H()
++    h2.stand()
++    assert h2.wheel_move(turn=9000, yaw=M["yaw_rate_dps"])[0] == "OK"
++    top = 0.0
++    for _ in range(int(1500 / TICK)):
++        h2.run(TICK, renew=WHEELS, lease=HW)
++        top = max(top, abs(h2.m.d_c))
++    assert top == want
++
++
++def test_motors_cut_standing_on_a_level_floor_do_not_start_slope_mode():
++    """SPEC_ISSUES RC-9 (integration differential scenarios stop_button_while_driving, battery_critical): the
++    stop button cuts the motors while standing; the hips fold, but the floor is level, so no slope mode."""
++    h = H()
++    h.stand()
++    h.run(300)
++    n = len(h.m.event_log)
++    h.sim(bits=["STOP_BUTTON"])
++    h.run(200)
++    assert not h.m.slope_mode
++    assert not any(e["name"] == "REFLEX" and e.get("reason") == RE_SLOPE_MODE for e in h.m.event_log[n:])
 +
 +
 +# ------------------------------------------------------------------ wheel start settle
@@ -5018,7 +5142,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 -    assert security == ["ask", "ask"]                  # locks still need the owner's spoken yes
 +    assert security == ["ask", "ask"]                  # locks still need the owner (revision C: the phone)
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_tools.py b/brain/tests/test_tools.py
---- a/brain/tests/test_tools.py	2026-12-16 06:22:09.597616655 +0000
+--- a/brain/tests/test_tools.py	2026-12-16 09:31:30.377940023 +0000
 +++ b/brain/tests/test_tools.py	2026-12-16 05:48:50.067199652 +0000
 @@ -164,7 +164,10 @@
      r = await call("go", {"distance_cm": 30, "turn_deg": 90})
@@ -5046,8 +5170,15 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
          r = await client.call_tool("go", {"distance_cm": 10})
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_virtual_mcu.py b/brain/tests/test_virtual_mcu.py
 --- a/brain/tests/test_virtual_mcu.py	2026-12-04 14:51:37.000000000 +0000
-+++ b/brain/tests/test_virtual_mcu.py	2026-12-16 05:44:09.560352107 +0000
-@@ -12,6 +12,8 @@
++++ b/brain/tests/test_virtual_mcu.py	2026-12-16 09:35:20.529613697 +0000
+@@ -1,5 +1,6 @@
+ """The virtual safety controller against PROTOCOL.md: state machine, command checks, every limit
+ and every fault path. Driven tick by tick (no event loop), so times are exact controller times."""
++import math
+ import random
+ 
+ import pytest
+@@ -12,6 +13,8 @@
  
  L = load_limits()
  M = L["motion"]
@@ -5056,7 +5187,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
  TICK = L["link"]["loop_period_ms"]
  
  
-@@ -35,8 +37,12 @@
+@@ -35,8 +38,12 @@
      h = H(hello=False)
      name, f = h.hello()
      assert name == "HELLO_ACK" and f["result"] == 0 and f["body_type"] == 1 and f["identity_status"] == 0
@@ -5071,7 +5202,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
      assert f["build_flags"] == 0b101 and f["reset_reason"] == 4       # DEV_BUILD | HOST_BUILD, HOST_BUILD
  
  
-@@ -77,7 +83,7 @@
+@@ -77,7 +84,7 @@
      h.stand()
      h.wheel_move(distance=1000)
      h.run(1000, renew=WHEELS, lease=HW)
@@ -5080,7 +5211,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
      h.hb = False
      last_hb = h.m.hb_ms
      v0 = h.m.v_body
-@@ -94,9 +100,11 @@
+@@ -94,9 +101,11 @@
  
  
  def test_worst_case_brain_loss_sits_within_deadline():
@@ -5094,7 +5225,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
      top = M["wheel_speed_fwd_confirmed_mm_s"]
      h.wheel_move(distance=1000, speed=top)
      h.run_until(lambda: h.m.v_body >= top - 0.1, renew=WHEELS, lease=HW)
-@@ -131,7 +139,11 @@
+@@ -131,7 +140,11 @@
      assert all(b["t_ms"] - a["t_ms"] == 100 for a, b in zip(sensors, sensors[1:]))
      assert max(s["hb_age_ms"] for s in states) <= 50
      assert sensors[0]["battery_mV"] == 11800 and sensors[0]["battery_pct"] == 76
@@ -5107,7 +5238,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
      assert sensors[0]["io"] & IO["FLOOR_CONFIRMED"] and sensors[0]["servo_temp_C"][0] == 30
      assert sum(n == "LOG" for n, _ in h.frames) == 1            # one LOG line after the link came up
  
-@@ -204,7 +216,7 @@
+@@ -204,7 +217,7 @@
      tick, so a LEASE in the same read as HELLO is not refused with ERR_STATE SAFE_SIT."""
      h = H(hello=False)
      n = len(h.m.event_log)
@@ -5116,7 +5247,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
                  + codec.encode("LEASE", {"seq": 2, "mask": H1, "lease_ms": 500}))
      names = [x[0] for x in out]
      assert names == ["HELLO_ACK", "EVENT", "ACK"], names
-@@ -269,7 +281,8 @@
+@@ -269,7 +282,8 @@
  def test_duplicate_command_is_answered_but_not_executed_twice():
      h = H()
      h.stand()
@@ -5126,7 +5257,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
                                          "yaw_rate_dps": M["yaw_rate_dps"], "flags": 0, "ttl_ms": 250})
      a1 = h.raw(frame)[-1]
      h.run(100, renew=WHEELS)
-@@ -524,8 +537,11 @@
+@@ -524,8 +538,11 @@
      t0 = h.m.now
      res, e, s = _drive(h, distance=600)
      assert res == ("OK", 0) and (h.reason(e), e["a"], e["b"], e["mask"]) == ("DONE", 600, 0, WHEELS)
@@ -5140,7 +5271,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
      assert h.m.odom_x == pytest.approx(600, abs=1)                       # firmware trapezoid: under 1 mm past
  
  
-@@ -533,16 +549,18 @@
+@@ -533,18 +550,24 @@
      h = H()
      h.stand()
      fast, slow, rev = M["wheel_speed_fwd_confirmed_mm_s"], M["wheel_speed_fwd_mm_s"], M["wheel_speed_rev_mm_s"]
@@ -5160,9 +5291,16 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 -    assert abs(e["a"] + 300) <= 1
 +    assert abs(e["a"] + back) <= 1
      res, e, s = _drive(h, turn=-18000)
-     assert res == ("OK", 0) and abs(e["b"] + 18000) <= 50 and s["w_max"] == pytest.approx(M["yaw_rate_dps"], abs=0.01)
+-    assert res == ("OK", 0) and abs(e["b"] + 18000) <= 50 and s["w_max"] == pytest.approx(M["yaw_rate_dps"], abs=0.01)
++    # rewritten (integration lane, RC-8): was w_max == yaw_rate_dps (50.00 deg/s) exactly; the cap is now the
++    # firmware's whole-mm/s rim speed rounded down (yaw_rim_cap), 49.34 deg/s on the Glide track, never above 50
++    spin_cap = math.degrees(h.m.yaw_rim_cap(M["yaw_rate_dps"]) / h.m.half_track)
++    assert spin_cap <= M["yaw_rate_dps"] and spin_cap > M["yaw_rate_dps"] - 1
++    assert res == ("OK", 0) and abs(e["b"] + 18000) <= 50 and s["w_max"] == pytest.approx(spin_cap, abs=0.01)
      assert s["acc"] <= M["wheel_accel_mm_s2"] + 0.01 and abs(h.m.heading) == pytest.approx(180, abs=0.5)
-@@ -577,19 +595,26 @@
+ 
+ 
+@@ -577,19 +600,26 @@
      first_seq = h.sseq
      h.run(200)
      fast = M["wheel_speed_fwd_confirmed_mm_s"]
@@ -5193,7 +5331,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
      # travel cap: keep asking for the top speed; the run ends by itself before 1000 mm
      x0, n = h.m.odom_x, len(h.ends())
      h.m.heading = 0.0
-@@ -694,7 +719,7 @@
+@@ -694,7 +724,7 @@
      h.stand()
      h.wheel_move(distance=800)
      h.run(1000, renew=WHEELS, lease=HW)
@@ -5202,7 +5340,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
      # review I-11 (2026-12-04): a SIM_INPUT's cliff values reach the readings from the tick after the one that
      # handled it, as in the firmware host build. The time is counted, as before, from one tick ahead of the first
      # cliff sample that can read the new value (with the old reading on receipt that tick was the send time).
-@@ -707,7 +732,7 @@
+@@ -707,7 +737,7 @@
      x_peak = h.m.odom_x
      h.run_until(lambda: h.m.v_body == 0)
      x_peak = h.m.odom_x
@@ -5211,7 +5349,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
      h.run_until(lambda: h.m.rsit is None)
      assert x_peak - h.m.odom_x <= M["cliff_backoff_mm"] + 0.01 and h.posture_name() == "SIT"
      assert h.m.lease_mask & HW == 0
-@@ -716,22 +741,24 @@
+@@ -716,22 +746,24 @@
  def test_cliff_bit_blocks_only_its_direction_and_clears():
      h = H()
      h.stand()
@@ -5241,7 +5379,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
      h.run(_first_sample_after_sim(h.m.now) - h.m.now)                   # I-11: cleared at the first reading
      assert not h.m.inhibit & (INH["CLIFF_BOW"] | INH["CLIFF_STERN"])
  
-@@ -766,7 +793,11 @@
+@@ -766,7 +798,11 @@
      assert h.m.v_body == 0 and h.posture_name() == "STAND" and h.m.rsit is None
      h.lease(HW)
      assert h.wheel_move(distance=50) == ("ERR_INHIBIT", INH["BUMPER"])
@@ -5254,7 +5392,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
      h.sim(bits=[])
      h.run(TICK)
      assert not h.m.inhibit & INH["BUMPER"]
-@@ -872,8 +903,8 @@
+@@ -872,8 +908,8 @@
      h.run(TICK)
      e = h.events("THERMAL_STEP")[-1]
      assert (e["a"], e["b"], e["mask"]) == (TH["SLOW"], 55, HIPS) and h.m.inhibit & INH["THERMAL_SLOW"]
@@ -5265,7 +5403,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
      h.run(1500, renew=WHEELS, lease=HW)
      assert h.m.v_body == pytest.approx(half, abs=0.01)
      t0 = h.m.now
-@@ -961,8 +992,9 @@
+@@ -961,8 +997,9 @@
  def test_body_without_glide_is_a_seated_talker(body, btype, ident):
      h = H(hello=False, body=body)
      f = h.hello()[1]
@@ -5277,7 +5415,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
      assert bool(h.m.inhibit & INH["BODY_UNKNOWN"]) == (ident != 0)
      h.lease(0xFF)
      assert h.ack("POSTURE", pose=POSE["STAND"], flags=0, ttl_ms=250) == ("ERR_UNSUPPORTED_BODY", btype)
-@@ -1159,7 +1191,11 @@
+@@ -1159,7 +1196,11 @@
              if abs(b) > abs(a):
                  assert abs(b) - abs(a) <= M["wheel_accel_mm_s2"] * TICK / 1000 + 1e-6
          pl, pr = h.m.vl, h.m.vr

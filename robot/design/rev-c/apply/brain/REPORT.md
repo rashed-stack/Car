@@ -190,3 +190,28 @@ Some to note:
 - **The stale vector `scn_b_envelope_guard_stops_two_motions`** is for the protocol team to regenerate.
 - **Steps that would call a real model** (`e2e/run_e2e.py`) were not run: no paid model calls in this stage.
 - **Hardware.** Nothing was run on hardware.
+
+## Integration lane update (2026-12-16): `brain.diff` re-made
+
+Running the brain's virtual controller and the firmware side by side (APPLY step 10, the differential test) found
+three differences that were faults of the virtual controller; the integration lane fixed each at its cause and
+re-made `brain.diff` (allowed by its task; previous sha256 `0d6bfeac...`). Recorded in brain `SPEC_ISSUES.md`
+RC-6 to RC-9.
+
+| Entry | Change | Test (fails without it) |
+|---|---|---|
+| RC-6 | the protocol re-made the stale vector (protocol C-8), so `test_protocol_scenarios.py` runs every scenario in full; the `STALE_REV_B` special case is gone | new `test_envelope_guard_vector_starts_inside_the_revision_c_envelope` |
+| RC-7 | arc to spin: the arc cap holds while the body still moves forward (`(tv > 0 or v_c > 0) and td != 0`) | new `test_revc_motion.py::test_arc_to_spin_keeps_the_arc_cap_while_moving_forward` (`apply/integration/logs/mut_brain_arc.log`) |
+| RC-8 | turn caps as whole mm/s rim speeds rounded down, as the firmware (`yaw_rim_cap`): 49.34 deg/s for the 50 deg/s cap | new `test_revc_motion.py::test_turn_caps_are_whole_mm_s_rim_speeds_rounded_down_as_the_firmware` (`mut_brain_rounding.log`); rewritten `test_virtual_mcu.py::test_wheel_speed_caps_by_direction_and_floor` (was: spin at exactly 50.00 deg/s; now: the rounded cap, never above 50) |
+| RC-9 | slope mode compares the pitch reading with the reference that made it, so cutting the motors while standing on a level floor no longer starts slope mode | new `test_revc_motion.py::test_motors_cut_standing_on_a_level_floor_do_not_start_slope_mode` (`mut_brain_slope_ref.log`) |
+
+- Files in the diff that changed: `risha_brain/virtual_mcu/core.py`, `tests/test_protocol_scenarios.py`,
+  `tests/test_revc_motion.py`, `tests/test_virtual_mcu.py`, `README.md`, `VERIFICATION.md`, `SPEC_ISSUES.md`.
+  The file list (47 files) is unchanged.
+- Expected results that change from `REGENERATE.md`: pytest `1324 passed`, 0 failed, 0 skipped (README and
+  VERIFICATION written by `scripts/doc_counts.py`; `--check` exit 0). Test functions 463 (351 unchanged, 53
+  rewritten, 9 renamed, 50 new).
+- The 37-entry mutation table of this bundle (`mutations.py`) was not re-run; the three new rules have their own
+  removals above.
+- New diff: `brain.diff` sha256 `1f87dc468284e05f46e7aa372daf65c5edbf6e9002fcd5770827ba00d7f1280a`, 316666 bytes. Applied on a fresh copy of the base by following `apply/LANDING-MIND.md`
+  (`apply/integration/logs/fresh_landing.log`).

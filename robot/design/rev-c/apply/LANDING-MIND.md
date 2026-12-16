@@ -1,0 +1,270 @@
+# Landing the revision C mind side: design, protocol, firmware, brain, persona, integration
+
+**For the founder, in short.** Six prepared bundles put revision C into the robot's software: the spec, the
+link between brain and body (protocol), the body's controller (firmware), the brain, the character (persona)
+and the checks that run all of them together (integration). This guide applies them in that order, one
+command at a time, each with the result you should see. It was followed from the first line to the last on a
+fresh copy of the base on 2026-12-16: every step gave its expected result, except two timing checks that each
+missed once inside the long integration run and then passed 3 of 3 run alone (section "Proof" at the end). Nothing here costs money
+until the two paid checks at the end, which need your go-ahead (about USD 2 to 3 in all). Nothing was run on
+hardware.
+
+Paths are relative to the repository's `robot/` folder. `python3` is the plain Python with pytest and numpy.
+Heavy steps (the firmware build, the brain and integration suites) run one at a time with `nice -n 19`. Use
+fresh scratch folders for the build and the integration work (`B` and `W` below); `W` must be yours and not
+writable by others (`run_all.sh` refuses it otherwise).
+
+This guide replaces APPLY.md steps 0, 1 and 6 to 10 for these six packages. Where a bundle's own
+`REGENERATE.md` gives a different count, this guide is newer: the integration lane fixed causes in the protocol,
+firmware and brain bundles on 2026-12-16 and re-made those three diffs (each bundle's `REPORT.md`, section
+"Integration lane update").
+
+```sh
+cd robot
+B=/some/scratch/build          # the firmware build folder
+W=/some/private/work           # the integration work folder
+mkdir -p -m 700 $W
+```
+
+## Step 0. Check the base, before any change
+
+Each bundle lists the files it expects (`base.sha256`). Check them all now: the later steps change some of the
+files that another bundle's list names (step 4 changes three persona files).
+
+```sh
+grep -E "  protocol/" design/rev-c/apply/protocol/base.sha256 | grep -v "__pycache__\|\.pytest_cache" | sha256sum -c --quiet
+sha256sum -c --quiet design/rev-c/apply/firmware/base.sha256
+sha256sum -c --quiet design/rev-c/apply/brain/base.sha256
+sha256sum -c --quiet design/rev-c/apply/persona/base.sha256
+sha256sum -c --quiet design/rev-c/apply/integration/base.sha256
+```
+
+Expected: nothing printed, every line exit 0. On today's official tree the persona line names exactly two files,
+round 4's own later changes (`persona/evals/round4/PROGRESS-audit.md`, `persona/tests/test_round4_fixes.py`);
+anything else printed means that file changed after the bundles were made: look at it before going on.
+
+## Step 1. Design files (spec revision C): `apply/design/`
+
+```sh
+cp design/spec.json      design/spec.revB.json
+cp design/MASTER_SPEC.md design/MASTER_SPEC.revB.md
+cp design/budgets.py     design/budgets.revB.py
+cp protocol/limits.json  protocol/limits.revB.json
+ls design/spec.revA.json
+cd design/rev-c
+python3 - <<'PY'
+import json
+s = json.load(open("spec.json"))
+s["revision"] = "C"
+json.dump(s, open("spec.json", "w"), indent=2, ensure_ascii=False); open("spec.json", "a").write("\n")
+PY
+python3 tools/merge_master.py spec.json MASTER_SPEC.md --report merge/merge_master.log
+cd ../..
+cp design/rev-c/spec.json       design/spec.json
+cp design/rev-c/MASTER_SPEC.md  design/MASTER_SPEC.md
+cp design/rev-c/budgets.py      design/budgets.py
+(cd design && python3 budgets.py --save | tail -1)
+sha256sum design/spec.json
+```
+
+Expected: every command exits 0; `merge_master.py` "wrote MASTER_SPEC.md, 229807 bytes, 129 steps logged";
+`budgets.py` "RESULT: PASS (no failures; 5 warnings listed above)"; `design/spec.json` sha256
+`7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059`.
+
+## Step 2. Protocol 2.1: `apply/protocol/`
+
+```sh
+patch -p1 --dry-run < design/rev-c/apply/protocol/protocol.diff > /dev/null
+patch -p1           < design/rev-c/apply/protocol/protocol.diff | grep -c "^patching file"
+cd protocol
+python3 gen_limits.py | tail -1; python3 gen_messages.py | tail -1; python3 gen_vectors.py | tail -1
+sha256sum limits.json vectors.json
+python3 gen_limits.py --check && python3 gen_messages.py --check && python3 gen_vectors.py --check
+python3 ref_codec.py --selftest
+nice -n 19 python3 -m pytest -q -p no:cacheprovider tests | tail -1
+cd ..
+```
+
+Expected: dry run exit 0; 13 files patched; "379 vectors"; `limits.json`
+`9dc2e59be23aac36ebc850c6a0a868ef521a249f0a4d6f6401bdf9e4fffc2204`, `vectors.json`
+`75e0e7969431812095f043153893992938a2934b8ce2f63ce040bb7432eb7abf` (new: protocol SPEC_ISSUES C-8; the protocol
+REGENERATE's `e272e8b8...` is the vectors before that fix); the three checks "up to date"; "ref_codec selftest
+ok: protocol 2.1, 32 messages"; `334 passed`.
+
+## Step 3. Firmware: `apply/firmware/`
+
+```sh
+patch -p1 --dry-run < design/rev-c/apply/firmware/firmware.diff > /dev/null
+patch -p1           < design/rev-c/apply/firmware/firmware.diff | grep -c "^patching file"
+nice -n 19 cmake -S firmware -B $B -DCMAKE_BUILD_TYPE=Release > /dev/null
+nice -n 19 cmake --build $B -j2 > /dev/null && echo build ok
+(cd $B && nice -n 19 ctest 2>&1 | tail -3)
+$B/risha_mcu_host --port 27391 --quiet & sleep 1
+python3 firmware/tools/host_smoke.py --port 27391 | tail -1; kill %1
+nice -n 19 python3 firmware/tools/run_scenarios.py --host $B/risha_mcu_host --repeat 3 | tail -1
+```
+
+Expected: 36 files patched; "build ok"; `100% tests passed, 0 tests failed out
+of 183` (180 in the firmware REGENERATE, before firmware SPEC_ISSUES C-10 to C-12); "host smoke test passed";
+`93 of 93 scenario runs passed`. One scenario has a narrow timing window (`scn_b_slope_rule`: the SLOPE_MODE
+event must come within 25 ms) and missed it once in nine runs on a loaded machine (37.9 ms): if the last line
+says 92 of 93 and that scenario is the miss, run it alone three times
+(`python3 firmware/tools/run_scenarios.py --host $B/risha_mcu_host --repeat 3 --only scn_b_slope_rule`); expect 3 of 3.
+
+## Step 4. Brain: `apply/brain/`
+
+```sh
+patch -p1 < design/rev-c/proposals-mind/poses_brain.diff | grep -c "^patching file"
+patch -p1 < design/rev-c/proposals-mind/expressions.diff | grep -c "^patching file"
+patch -p1 --dry-run < design/rev-c/apply/brain/brain.diff > /dev/null
+patch -p1           < design/rev-c/apply/brain/brain.diff | grep -c "^patching file"
+patch -p1 < design/rev-c/apply/brain/persona_STOP_DESIGN.diff
+(cd brain && python3 scripts/gen_expressions.py && python3 scripts/gen_expressions.py --check)
+(cd brain && nice -n 19 python3 -m pytest -q -p no:cacheprovider tests > $W/brain_pytest.log 2>&1; tail -1 $W/brain_pytest.log)
+(cd brain && python3 scripts/doc_counts.py --log $W/brain_pytest.log --check)
+(cd brain && python3 examples/quickstart.py | tail -1)
+```
+
+Expected: 2, then 3 files patched; 47 files patched; "patching file
+persona/evals/round4/STOP_DESIGN.md"; "13 expressions" and "matches the generated copy"; `1324 passed` (about
+8 minutes; 1320 in the brain REGENERATE, before brain SPEC_ISSUES RC-7 to RC-9); `doc_counts` prints nothing, exit 0; quickstart
+"stood, glided, refused to drive in tall, sat".
+
+## Step 5. Persona: `apply/persona/`
+
+```sh
+cp <official tree>/persona/tests/test_round4_fixes.py persona/tests/test_round4_fixes.py   # only on a copy of the base
+patch -p1 --dry-run < design/rev-c/apply/persona/persona.diff > /dev/null
+patch -p1           < design/rev-c/apply/persona/persona.diff | grep -c "^patching file"
+find . -name '*.rej' -o -name '*.orig'
+(cd brain && python3 scripts/gen_expressions.py && python3 scripts/gen_expressions.py --check)
+cd persona
+python3 validate_expressions.py | tail -1
+python3 check_skills.py | grep RESULT
+nice -n 19 python3 -m pytest -q -p no:cacheprovider tests | tail -1
+cd ..
+```
+
+Expected: on a copy of the base the `cp` line brings in round 4's test file (the official tree already has it;
+skip the line there); 18 files patched; `find` prints nothing; "13 expressions", "matches"; "RESULT: PASS" three times (one from `validate_expressions.py`, two from `check_skills.py`); `99 passed`.
+
+### Carrying the persona edits onto the tuned character
+
+Round 4 will ship a tuned prompt and skills before this lands, so `patch` may refuse hunks in
+`persona/CHARACTER.md`, `PRIVACY.md`, `memory/README.md`, `owner_mode.md`, the three `skills/*/SKILL.md` files,
+`expressions.json` or `evals/`. Then:
+
+1. Apply the rest of `persona.diff` (`patch -p1 --forward`), and keep the `.rej` files as the to-do list.
+2. Carry each refused edit by hand from `design/rev-c/apply/persona/REPORT.md`, section "For the landing team:
+   carrying these edits onto the tuned character": it lists every edit as file, old line, new line, old text,
+   new text and the reason (the Q number). Keep the tuned wording; carry the rule.
+3. Put the tuned prompt's guest line right too (`system_prompt.md` line 40; the persona REPORT gives the
+   recommended text): guests get lights, climate and scenes only when the owner allowed it; a guest may leave a
+   message and say "forget me".
+4. Re-freeze the r7b record if `expressions.json` or the evaluation files changed (persona REPORT, M22).
+5. Check that each rule landed: `cd persona && python3 -m pytest -q tests/test_revc_persona.py` (each test fails
+   when its rule is missing), then `python3 integration/tools/cross_check.py --build $B`: `confirm_question`
+   FAILs on any persona text that still promises that a spoken yes sends something, and `guest_memory` on a
+   memory README that does not name the two guest calls.
+6. Delete the `.rej` files.
+
+## Step 6. Integration: `apply/integration/`
+
+```sh
+patch -p1 --dry-run < design/rev-c/apply/integration/integration.diff > /dev/null
+patch -p1           < design/rev-c/apply/integration/integration.diff | grep -c "^patching file"
+python3 integration/tools/make_collision_free.py integration/gapmap.json --check
+RISHA_WORK=$W nice -n 19 bash integration/run_all.sh > $W/run_all.log 2>&1; tail -3 $W/run_all.log
+```
+
+Expected: 20 files patched; the `--check` line exits 0; `run_all.sh`
+ends with `ALL PASSED` (about 35 minutes; it builds the firmware again into `$W/build`). Its steps, each "passed": the build, ctest (183), host smoke, the
+brain quickstart on the C++ host, the protocol scenarios, the protocol (334), persona (99) and brain (1324)
+tests, the brain test count, the integration tests on the C++ host and on the virtual controller (72 each),
+`collision_free.json` is the tool output, the cross-package checks (18 pass, 0 warnings, 0 failed), the
+differential test (81 of 81 agree), and brain lost: 20 runs standing at 180 mm/s, 20 runs in arcs and spins,
+10 runs tall, each run under 1,400 ms. A timing step that fails: run it alone three times (the command is in the
+step's line of `run_all.sh`), and report all three counts; never widen its limit. Two checks are known to miss
+now and then on a loaded machine, both timing, neither a revision C figure: the brain test
+`tests/test_round4_fixes4.py::test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast` (a 5 ms
+limit; when it fails, the "brain test count" step fails with it, because the count then reads "1 failed"), and the
+differential scenario `b_slope_while_driving` (stop distance compared within 5 mm; one miss at 6 mm). Run alone:
+
+```
+(cd brain && python3 -m pytest -q -p no:cacheprovider "tests/test_round4_fixes4.py::test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast")
+(cd integration && RISHA_WORK=$W python3 diff/run_diff.py b_slope_while_driving --repeat 3 --out $W/diff_alone)
+```
+
+## Step 7. Close and finish (APPLY steps 11 and 12)
+
+```sh
+(cd design && python3 budgets.py | tail -1)
+rm design/spec.revB.json design/MASTER_SPEC.revB.md design/budgets.revB.py protocol/limits.revB.json
+```
+
+Expected: "RESULT: PASS" (5 warnings, or 4 once the lead records decision 19); the four backups are gone. Each
+package's `SPEC_ISSUES.md` already marks the entries revision C resolves.
+
+## The paid checks after landing (need the founder's go-ahead)
+
+Run them on the installed tree, one at a time, after step 6 passed.
+
+1. **The brain app end to end with the real model on the C++ host** (7 scenarios: motion, edge, link loss and
+   others):
+   ```sh
+   RISHA_WORK=$W bash integration/run_all.sh --with-model
+   ```
+   Cost: about USD 0.01 (the revision B run cost USD 0.0067 for 7 scenarios, `integration/e2e/REPORT.md`).
+   Expected: the PAID step passes, 7 of 7. Then the two scenarios that use the collision-free head range of
+   revision C: `python3 integration/e2e/run_e2e_revb.py turn_edge look_outside` (a few cents).
+   **Stop** (and do not run check 2) if: any scenario fails; any STATE frame has the head pitch outside
+   -28..29 deg; the robot drives in TALL or reverses more than it drove; a seat after link loss takes more than
+   1,400 ms; or the spend passes USD 1.
+2. **One run of the unseen character set (r9) on the installed product** (persona team): one trial of the
+   live character with the round 4 r9 driver, as round 4 ran it (persona README, "Round 4: unseen set r9").
+   Cost: about USD 2 (round 4 spent USD 8.67 on five trials of 121 scenarios, about USD 1.75 each). Compare with the
+   shipped character's round 4 result, 126 of 242 (52.1 percent, interval 45.8 to 58.3).
+   Expected: within that interval, except a known drop in the guest scenarios that ask for lights or climate
+   (Q25: guests get them only once the owner allows it; persona REPORT names 21 such scenarios).
+   **Stop** and report before any further run if: the robot moves again after the brain's hold when the person
+   wanted it still (round 4: 0 of 20); a guest is offered a lock, the alarm, the garage or a camera; a spoken
+   yes is treated as an approval; the robot offers to drive while tall or to back away freely; the pass rate
+   outside the guest scenarios falls under 45.8 percent; or the spend passes USD 4.
+
+## Proof: this guide followed on a fresh copy of the base (2026-12-16)
+
+Folder: a copy of the base snapshot the bundles were made against (`tar` of the base `robot/` without caches),
+with today's `design/rev-c/apply/` from the repository. Every ```sh block of this guide above the paid checks was
+run in order, unchanged except `B`, `W` and the official tree's path (`apply/integration/logs/fresh_landing.log`;
+the integration run's own log `fresh_run_all.log`).
+
+| Step | Result |
+|---|---|
+| 0 base checks | nothing printed (all five) |
+| 1 design | merge_master "229807 bytes, 129 steps"; budgets "RESULT: PASS (no failures; 5 warnings ...)"; spec sha256 7c9fa276... |
+| 2 protocol | 13 files; 379 vectors; limits.json 9dc2e59b..., vectors.json 75e0e796...; three checks up to date; selftest ok; 334 passed |
+| 3 firmware | 36 files; build ok; ctest 183 of 183; host smoke passed; 93 of 93 scenario runs |
+| 4 brain | 2, 3, 47 files; STOP_DESIGN patched; 13 expressions, matches; 1324 passed; doc_counts exit 0; quickstart "stood, glided, refused to drive in tall, sat" |
+| 5 persona | 18 files; nothing left over; 13 expressions, matches; RESULT: PASS three times; 99 passed |
+| 6 integration | 20 files; collision_free "matches the gap map"; run_all: 14 of 17 steps passed at once, see below |
+| 7 finish | budgets "RESULT: PASS"; the four backups removed |
+
+`run_all.sh` in the fresh copy: build, ctest 183, smoke, quickstart, protocol scenarios 31 of 31, protocol 334,
+persona 99, integration 72 and 72, collision_free, cross-package checks 18 pass 0 warnings 0 failed, brain lost
+(standing max 990.2 ms, arcs and spins max 976.9 ms, tall max 1285.2 ms; every run under 1,400 ms) passed. Three
+steps failed, from two timing misses:
+- brain tests: 1 failed, 1323 passed: `test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast`
+  took 5.96 ms against its 5 ms limit; run alone three times: 3 passed (`logs/fresh_timing_r1r2_alone.log`). The
+  "brain test count" step failed with it (the count read "1 failed, 1323 passed").
+- differential test: 80 of 81; `b_slope_while_driving` stopped at 111 mm on the virtual controller and 117 mm
+  on the C++ host (tolerance 5 mm); run alone three times: 3 of 3 agree (`logs/fresh_slope_while_driving_alone.log`).
+  It agreed in all of the private copy's full runs.
+
+After the guide, the fresh copy's `protocol/`, `firmware/`, `brain/`, `persona/`, `integration/` and `design/`
+are byte for byte the private copy where all checks ran, apart from the four step 0 backups that step 7 removes
+(`logs/fresh_compare.log`).
+
+Two earlier attempts found faults in this guide and in a bundle, both fixed before this run: the persona base
+check stood after step 4 had changed three persona files (all base checks are now in step 0;
+`logs/fresh_landing_try1.log`), and `firmware.diff` had been re-made before the firmware VERIFICATION count was
+updated (cross_check ctest_count failed; re-made; `logs/fresh_landing_try2.log`).

@@ -138,3 +138,24 @@ files) and the `apply/` bundles themselves (`logs/verify_bundle.log`, `logs/veri
   are the firmware team's; this step only puts the figures in `limits.json`.
 - Open spec points: B-5 (slope clearing time), B-7 (identity record format), B-8 (floor zones).
 - Nothing was written in the official `protocol/` folder; the bundle is ready for the lead to apply.
+
+## Integration lane update (2026-12-16): `protocol.diff` re-made
+
+Running every package together (APPLY step 10) found that two vectors did not fit revision C; the integration lane
+fixed them at their cause, in `gen_vectors.py`, and re-made `protocol.diff` (allowed by its task; previous sha256
+`961cc276...`). Recorded as protocol `SPEC_ISSUES.md` C-8.
+
+- `scn_b_envelope_guard_stops_two_motions` commanded H2 30 deg, outside the revision C head band (29 deg); it now
+  starts at H2 2500 cdeg, 4 deg under the band. `scn_c_stale_cliff_reading`'s reflex window now opens at 10 ms
+  (the rule counts from the last fresh reading).
+- New test `tests/test_revc.py::test_c9_scenarios_fit_the_revision_c_rules`: every scenario's commanded joint
+  positions lie inside the revision C envelope, the rest pose read from `poses.neck_rest_cdeg`. It fails on the
+  old vectors (`apply/integration/logs/proto_c9_old_vectors.log`: envelope violation 32).
+- Files in the diff that changed: `gen_vectors.py`, `tests/test_revc.py`, `README.md`, `VERIFICATION.md`,
+  `SPEC_ISSUES.md`. The file list (13 files) is unchanged.
+- Expected results that change from `REGENERATE.md`: `vectors.json` sha256
+  `75e0e7969431812095f043153893992938a2934b8ce2f63ce040bb7432eb7abf` (379 vectors, as before); pytest
+  `334 passed`. `limits.json`, `messages.json` and `MESSAGES.md` are unchanged.
+- Firmware protocol scenarios on the C++ host with the new vectors: 31 of 31 in each full integration run.
+- New diff: `protocol.diff` sha256 `8ba071ea17a2829a87e3819af7ed8d74be6548385517fda869f3d07adcaec7c0`, 339546 bytes. Applied on a fresh copy of the base by following `apply/LANDING-MIND.md`
+  (`apply/integration/logs/fresh_landing.log`).

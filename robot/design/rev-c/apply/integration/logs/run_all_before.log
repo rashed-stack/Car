@@ -1,0 +1,261 @@
+work folder $WORK; load 0.81, 1.00, 1.97
+
+=== build firmware host (cmake)
+-rwxr-xr-x 1 root root 2522656 Dec 16 04:46 $WORK/build/risha_mcu_host
+=== build firmware host (cmake): passed
+
+=== firmware unit tests (ctest)
+100% tests passed, 0 tests failed out of 180
+
+Total Test time (real) =  40.52 sec
+=== firmware unit tests (ctest): passed
+
+=== firmware host smoke test
+ok   HELLO 2.1 answered OK
+     limits_crc32 0x229E3EF4, body_type 1
+ok   GET_SAFETY_LIMITS answered
+ok   LEASE OK
+ok   POSTURE STAND accepted
+ok   MOTION_END after stand (0.81 s)
+ok   WHEEL_MOVE 200 mm at 150 mm/s accepted
+ok   WHEEL_MOVE ended DONE, a = 200 mm (('EVENT', {'t_ms': 3145, 'event': 1, 'reason': 1, 'mask': 128, 'cmd_id': 20, 'cmd_seq': 30, 'a': 200, 'b': 0, 'seq': 5}))
+ok   STATE telemetry streaming (261 frames)
+ok   EVENT LINK_LOST after heartbeats stopped
+ok   reconnect and HELLO
+ok   spine sat the robot by itself (posture 0)
+host smoke test passed
+=== firmware host smoke test: passed
+
+=== brain quickstart against the C++ host (exit 1 on any refused tool or wrong pose)
+hello: result=0 body_type=1 limits_crc32=0x229E3EF4 limits_ok=True
+posture: Now in posture stand.
+go: Turned 90 deg left, moved 40 cm forward. Stopped: done.
+status: Battery 76 % (11.8 V); not on the pad. Posture stand; controller ready. Crest up: camera on, microphones on. Body: glide (identity ok). Servos up to 30 C (N1); thermal step normal. Faults latched: none; last fault: none; last reflex: none. Mode: product; guest (locked).
+state: posture=stand pose=(0 mm, 400 mm, 90 deg) battery=76% crest=up body=glide faults=[]
+elapsed 5.67 s
+quickstart: all three calls accepted, pose as expected
+=== brain quickstart against the C++ host (exit 1 on any refused tool or wrong pose): passed
+
+=== protocol behaviour scenarios on the C++ host (vectors.json, 21)
+scn_c_sim_status_knock_cap                       passed
+scn_c_old_brain_hello                            passed
+29 of 31 scenario runs passed
+=== protocol behaviour scenarios on the C++ host (vectors.json, 21): FAILED
+
+=== protocol package tests
+333 passed in 2.36s
+=== protocol package tests: passed
+
+=== persona package tests
+99 passed in 124.64s (0:02:04)
+=== persona package tests: passed
+
+=== brain unit tests
+=========================== short test summary info ============================
+FAILED tests/test_round4_fixes3.py::test_w3_the_check_on_5000_characters_stays_under_5_ms
+1 failed, 1319 passed in 517.99s (0:08:37)
+41:E           AssertionError: ('tthhheeeere هههنناا ', 5.691539000004298)
+42:E           assert 5.691539000004298 < 5.0
+=== brain unit tests: FAILED
+
+=== brain test count in README/VERIFICATION matches this run (review I-11)
+STALE: README.md: says '1320 passed in 477 s (2026-12-16)', the run says '1 failed, 1319 passed in 518 s (2026-12-16)'
+STALE: VERIFICATION.md: says '1320 passed in 477 s (2026-12-16)', the run says '1 failed, 1319 passed in 518 s (2026-12-16)'
+STALE: VERIFICATION.md: says '1320 passed in 477 s (2026-12-16)', the run says '1 failed, 1319 passed in 518 s (2026-12-16)'
+=== brain test count in README/VERIFICATION matches this run (review I-11): FAILED
+
+=== integration tests (brain on the C++ host)
+=========================== short test summary info ============================
+FAILED tests/test_brain_on_cpp.py::test_hello_and_limits_checksum - assert 58...
+FAILED tests/test_brain_on_cpp.py::test_lease_expiry_ends_the_move - ValueErr...
+FAILED tests/test_brain_on_cpp.py::test_intent_expiry_without_renew - ValueEr...
+FAILED tests/test_brain_on_cpp.py::test_heartbeat_loss_during_move_sits_with_motors_off_inside_1500ms
+FAILED tests/test_brain_on_cpp.py::test_cliff_appears_during_move - ValueErro...
+FAILED tests/test_brain_on_cpp.py::test_tilt - AssertionError: ['SLOPE_MODE',...
+FAILED tests/test_brain_on_cpp.py::test_missing_or_unknown_undercarriage[none-1145130848-NOT_PRESENT]
+FAILED tests/test_brain_on_cpp.py::test_missing_or_unknown_undercarriage[unknown-1145130848-BAD_CHECKSUM]
+FAILED tests/test_brain_on_cpp.py::test_wade_body_refused - AssertionError: a...
+FAILED tests/test_review_fixes.py::test_cross_head_pitch_fails_on_a_planted_brain_frame
+FAILED tests/test_review_fixes.py::test_cross_head_pitch_warns_by_name_for_the_spine_poses
+FAILED tests/test_review_fixes.py::test_i11_stale_firmware_test_count_fails
+12 failed, 36 passed in 60.44s (0:01:00)
+13:E       assert 580796148 == 3425557891
+61:E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+109:E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+137:E       AssertionError: assert 'ERR_POSTURE' == 'OK'
+138:E         
+139:E         - OK
+140:E         + ERR_POSTURE
+204:E                   ValueError: field cliff_mm needs a list of 6 values
+226:E       AssertionError: ['SLOPE_MODE', 'TILT', 'SLOPE']
+227:E       assert ['SLOPE_MODE', 'TILT'] == ['TILT', 'SLOPE']
+228:E         
+229:E         At index 0 diff: 'SLOPE_MODE' != 'TILT'
+230:E         Use -v to get more diff
+243:E       assert (2868030487 == 1145130848)
+256:E       assert (2868030487 == 1145130848)
+266:E       AssertionError: assert ('wade' == 'wade'
+267:E         
+268:E           wade and 2868030487 == 1145130848)
+279:E       AssertionError: assert 'FAIL' not in ['WARN', 'PASS', 'FAIL', 'PASS', 'WARN', 'WARN']
+280:E        +  where ['WARN', 'PASS', 'FAIL', 'PASS', 'WARN', 'WARN'] = _status(<module 'tools.cross_check' from '$WORK/robot/integration/diff/../tools/cross_check.py'>, 'head_pitch')
+=== integration tests (brain on the C++ host): FAILED
+
+=== integration tests (same tests on the virtual controller)
+=========================== short test summary info ============================
+FAILED tests/test_brain_on_cpp.py::test_hello_and_limits_checksum - assert 58...
+FAILED tests/test_brain_on_cpp.py::test_lease_expiry_ends_the_move - ValueErr...
+FAILED tests/test_brain_on_cpp.py::test_intent_expiry_without_renew - ValueEr...
+FAILED tests/test_brain_on_cpp.py::test_heartbeat_loss_during_move_sits_with_motors_off_inside_1500ms
+FAILED tests/test_brain_on_cpp.py::test_cliff_appears_during_move - ValueErro...
+FAILED tests/test_brain_on_cpp.py::test_tilt - AssertionError: ['SLOPE_MODE',...
+FAILED tests/test_brain_on_cpp.py::test_missing_or_unknown_undercarriage[none-1145130848-NOT_PRESENT]
+FAILED tests/test_brain_on_cpp.py::test_missing_or_unknown_undercarriage[unknown-1145130848-BAD_CHECKSUM]
+FAILED tests/test_brain_on_cpp.py::test_wade_body_refused - AssertionError: a...
+FAILED tests/test_review_fixes.py::test_cross_head_pitch_fails_on_a_planted_brain_frame
+FAILED tests/test_review_fixes.py::test_cross_head_pitch_warns_by_name_for_the_spine_poses
+FAILED tests/test_review_fixes.py::test_i11_stale_firmware_test_count_fails
+12 failed, 36 passed in 61.63s (0:01:01)
+13:E       assert 580796148 == 3425557891
+61:E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+109:E           ValueError: field speed_mm_s value 200 outside catalogue range [1, 180]
+137:E       AssertionError: assert 'ERR_POSTURE' == 'OK'
+138:E         
+139:E         - OK
+140:E         + ERR_POSTURE
+204:E                   ValueError: field cliff_mm needs a list of 6 values
+226:E       AssertionError: ['SLOPE_MODE', 'TILT', 'SLOPE']
+227:E       assert ['SLOPE_MODE', 'TILT'] == ['TILT', 'SLOPE']
+228:E         
+229:E         At index 0 diff: 'SLOPE_MODE' != 'TILT'
+230:E         Use -v to get more diff
+243:E       assert (2868030487 == 1145130848)
+256:E       assert (2868030487 == 1145130848)
+266:E       AssertionError: assert ('wade' == 'wade'
+267:E         
+268:E           wade and 2868030487 == 1145130848)
+279:E       AssertionError: assert 'FAIL' not in ['WARN', 'PASS', 'FAIL', 'PASS', 'WARN', 'WARN']
+280:E        +  where ['WARN', 'PASS', 'FAIL', 'PASS', 'WARN', 'WARN'] = _status(<module 'tools.cross_check' from '$WORK/robot/integration/diff/../tools/cross_check.py'>, 'head_pitch')
+=== integration tests (same tests on the virtual controller): FAILED
+
+=== cross-package checks (limits outside the checksum, head pitch, open proposals by name)
+PASS  limits_outside_crc: 50 figure groups outside the checksum match limits.json in $WORK/build/gen/risha_gen/limits.h
+WARN  limits_outside_crc: open proposal Q22 (review P-09): the limits checksum covers motion 32/32, safety 63/63, reflex 0/12, link 0/16, poses 0/37, bodies 0/9; on the robot the brain cannot see a spine built from other figures for the rest
+FAIL  ctest_count: this build has 180 ctest tests; VERIFICATION.md says 149; VERIFICATION.md says 88; VERIFICATION.md says 93
+WARN  head_pitch: spec revision C: integration/collision_free.json is for revision B; update or remove it
+PASS  head_pitch: the brain clamps head pitch to -20.0..22.5 deg, the collision-free range
+FAIL  head_pitch: brain expressions outside the range: working frame 0: H2 -25; working frame 1: H2 -28; working frame 2: H2 -25; working frame 3: H2 -28; working frame 4: H2 -25; working frame 5: H2 -28
+PASS  head_pitch: shipped skill clips: H2 inside the range even read against the soft range
+WARN  head_pitch: open proposal Q19 (review I-1): persona/expressions.json has 12 frames with H2 outside -20.0..22.5 deg (working frame 0 (-25 deg), working frame 1 (-28 deg), working frame 2 (-25 deg), ...); the brain plays its own copy, clamped, so on a robot the head stops at -20 deg
+WARN  head_pitch: open proposals Q16 and Q23 (review P-10, I-1): limits.json lets the spine and JOINT_MOVE use H2 -28..29 deg, and the spine's own poses use H2 preen_left -28, preen_right -28, knock 28 deg, outside the collision-free -20.0..22.5 deg of the revision B head
+PASS  guest_house_controls: a guest may not unlock doors, disarm the alarm or open the garage
+WARN  guest_house_controls: guests lost even the lights: check the house-controls split
+PASS  confirm_question: spoken question: 'Before I send email through mail to someone@example.org, saying "The plumber comes at four": this sends, deletes or shares something; the owner has to say yes. It can\'t be undone. Hold my crown to allow it, or say no.'
+PASS  confirm_question: no skill promises that a guest's yes does not count
+PASS  guest_memory: persona memory README matches the brain (files people.md, places.md, preferences.md; guest memory calls refused)
+WARN  guest_memory: open proposal Q31 (review S20): guests have no memory calls at all, so house-messenger notes from household members who are not the unlocked owner are not kept
+PASS  shipped_clips: all 2 shipped clips play through the app's play tool (skills folders ['/root/.claude/skills', '$WORK/robot/persona/skills'])
+cross-package checks: 8 pass, 6 warnings (open, named), 2 failed
+=== cross-package checks (limits outside the checksum, head pitch, open proposals by name): FAILED
+
+=== differential test, virtual vs C++ controller (all scenarios)
+hello_limits_glide                       agree  [py 0.72 s, cpp 0.78 s]
+body_none                                agree  [py 1.02 s, cpp 1.07 s]
+body_wade                                agree  [py 1.02 s, cpp 1.06 s]
+body_unknown                             agree  [py 1.02 s, cpp 1.07 s]
+hello_wrong_version_and_no_link          agree  [py 0.52 s, cpp 0.57 s]
+malformed_frames                         agree  [py 0.96 s, cpp 0.99 s]
+out_of_range_and_duplicates: retried: test client heartbeat gap 85 ms in the first run
+out_of_range_and_duplicates              agree  [py 1.43 s, cpp 1.55 s]
+refusals_by_state                        agree  [py 0.81 s, cpp 0.86 s]
+stand_then_sit                           DIFFER (1 unexplained)  [py 3.1 s, cpp 3.12 s]
+tall_then_tuck                           DIFFER (1 unexplained)  [py 5.44 s, cpp 5.46 s]
+go_forward_600                           DIFFER (1 unexplained)  [py 7.7 s, cpp 7.71 s]
+turn_then_go                             DIFFER (1 unexplained)  [py 5.34 s, cpp 5.37 s]
+reverse_speed_cap                        DIFFER (1 unexplained)  [py 7.7 s, cpp 7.72 s]
+intent_expiry                            DIFFER (1 unexplained)  [py 4.09 s, cpp 4.11 s]
+lease_expiry                             DIFFER (1 unexplained)  [py 4.1 s, cpp 4.12 s]
+halt_mid_move                            DIFFER (1 unexplained)  [py 5.1 s, cpp 5.12 s]
+stop_mid_move                            DIFFER (1 unexplained)  [py 7.16 s, cpp 7.18 s]
+hello_restart_mid_move                   DIFFER (1 unexplained)  [py 4.1 s, cpp 4.13 s]
+heartbeat_loss_mid_move                  DIFFER (1 unexplained)  [py 5.27 s, cpp 5.3 s]
+tcp_close_mid_move                       DIFFER (1 unexplained)  [py 4.5 s, cpp 4.54 s]
+brain_alive_line_low                     DIFFER (3 unexplained)  [py 1.54 s, cpp 1.55 s]
+cliff_bow_while_driving                  DIFFER (3 unexplained)  [py 2.34 s, cpp 2.36 s]
+no_floor_stern_while_reversing           DIFFER (3 unexplained)  [py 2.34 s, cpp 2.36 s]
+cliff_while_seated                       DIFFER (2 unexplained)  [py 0.66 s, cpp 0.68 s]
+both_rows_cliff                          DIFFER (3 unexplained)  [py 2.33 s, cpp 2.35 s]
+bumper_while_driving                     DIFFER (3 unexplained)  [py 2.34 s, cpp 2.36 s]
+tilt_while_standing                      DIFFER (3 unexplained)  [py 1.54 s, cpp 1.56 s]
+pickup_while_moving                      DIFFER (3 unexplained)  [py 2.34 s, cpp 2.36 s]
+grip_while_standing                      DIFFER (3 unexplained)  [py 1.54 s, cpp 1.56 s]
+wheel_load_gone                          DIFFER (3 unexplained)  [py 1.54 s, cpp 1.54 s]
+back_touch_while_driving                 DIFFER (3 unexplained)  [py 2.14 s, cpp 2.15 s]
+hatch_open_while_standing                DIFFER (3 unexplained)  [py 2.2 s, cpp 2.21 s]
+battery_low_while_standing               DIFFER (3 unexplained)  [py 1.54 s, cpp 1.55 s]
+battery_critical                         DIFFER (3 unexplained)  [py 1.54 s, cpp 1.55 s]
+thermal_steps                            DIFFER (3 unexplained)  [py 1.54 s, cpp 1.55 s]
+stop_button_while_driving                DIFFER (3 unexplained)  [py 2.34 s, cpp 2.36 s]
+servo_bus_silent                         DIFFER (3 unexplained)  [py 1.54 s, cpp 1.55 s]
+wheel_bus_silent                         DIFFER (3 unexplained)  [py 1.84 s, cpp 1.86 s]
+body_removed                             DIFFER (2 unexplained)  [py 0.66 s, cpp 0.68 s]
+idle_sit_after_20s                       DIFFER (1 unexplained)  [py 22.71 s, cpp 22.72 s]
+velocity_travel_cap                      DIFFER (1 unexplained)  [py 8.59 s, cpp 8.6 s]
+dock_and_leave                           DIFFER (2 unexplained)  [py 0.66 s, cpp 0.67 s]
+knock_and_no_surface                     DIFFER (2 unexplained)  [py 4.27 s, cpp 4.3 s]
+lights_and_stop_when_seated              agree  [py 1.01 s, cpp 1.04 s]
+b_envelope_refusals                      DIFFER (8 unexplained)  [py 7.69 s, cpp 7.76 s]
+b_envelope_guard                         DIFFER (4 unexplained)  [py 2.44 s, cpp 2.47 s]
+b_preen_left_then_sit                    agree  [py 2.66 s, cpp 2.71 s]
+b_preen_right_from_stand_link_lost       DIFFER (1 unexplained)  [py 4.78 s, cpp 4.82 s]
+b_slope_rule                             DIFFER (3 unexplained)  [py 1.54 s, cpp 1.55 s]
+b_slope_while_driving                    DIFFER (3 unexplained)  [py 2.14 s, cpp 2.16 s]
+b_cliff_two_readings                     DIFFER (3 unexplained)  [py 1.54 s, cpp 1.55 s]
+b_no_floor_bow_while_driving             DIFFER (3 unexplained)  [py 2.34 s, cpp 2.36 s]
+b_no_floor_while_seated                  DIFFER (2 unexplained)  [py 0.66 s, cpp 0.68 s]
+b_turn_rate_cap                          DIFFER (4 unexplained)  [py 5.4 s, cpp 5.45 s]
+b_opposite_turn_supersedes               DIFFER (5 unexplained)  [py 11.71 s, cpp 11.74 s]
+b_planned_stop_ramp                      DIFFER (9 unexplained)  [py 4.1 s, cpp 4.12 s]
+b_emergency_stop_step                    DIFFER (5 unexplained)  [py 4.5 s, cpp 4.51 s]
+b_floor_lost_brakes_to_200               DIFFER (3 unexplained)  [py 2.14 s, cpp 2.16 s]
+b_floor_not_confirmed_caps_move          DIFFER (3 unexplained)  [py 1.54 s, cpp 1.56 s]
+b_no_neck_gesture_during_estop           DIFFER (3 unexplained)  [py 2.34 s, cpp 2.37 s]
+b_knock_profile                          DIFFER (2 unexplained)  [py 4.37 s, cpp 4.39 s]
+b_knock_while_standing_refused           DIFFER (1 unexplained)  [py 1.69 s, cpp 1.72 s]
+b_stop_button_pulse_latches              DIFFER (3 unexplained)  [py 1.54 s, cpp 1.55 s]
+i1_command_reason_none_and_two_causes    DIFFER (2 unexplained)  [py 1.27 s, cpp 1.29 s]
+i2_sit_ends_with_motors_off              DIFFER (1 unexplained)  [py 4.58 s, cpp 4.6 s]
+i3_posture_change_leaves_odometry        DIFFER (7 unexplained)  [py 8.08 s, cpp 8.11 s]
+i4_travel_cap_at_standstill              DIFFER (1 unexplained)  [py 9.02 s, cpp 9.05 s]
+i5_cliff_events                          DIFFER (2 unexplained)  [py 0.66 s, cpp 0.68 s]
+i6_abandoned_stand_reports_transition    DIFFER (1 unexplained)  [py 1.82 s, cpp 1.84 s]
+i7_which_joint                           DIFFER (2 unexplained)  [py 0.66 s, cpp 0.68 s]
+i8_hello_during_boot                     agree  [py 0.81 s, cpp 0.83 s]
+r_telemetry_rates                        agree  [py 3.32 s, cpp 3.34 s]
+r_joint_speed_caps                       agree  [py 2.48 s, cpp 2.52 s]
+
+13 of 73 agree exactly, 0 differ only in known, recorded ways, 60 have unexplained differences; results in $WORK/diff/results.json
+=== differential test, virtual vs C++ controller (all scenarios): FAILED
+
+=== brain-lost timing through the whole stack, straight (20 repeats)
+  File "$WORK/robot/integration/tools/brain_lost.py", line 208, in main
+    r = await one(a.controller, top_mm_s, a.poll_ms / 1000.0, turn_cdps=(turn if i % 2 == 0 else -turn))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$WORK/robot/integration/tools/brain_lost.py", line 126, in one
+    raise RuntimeError(f"did not reach {top_wanted} mm/s and {turn_cdps} cdeg/s (at {speed_at_cut}, {yaw_at_cut})")
+RuntimeError: did not reach 180 mm/s and 0 cdeg/s (at 0.0, 0)
+=== brain-lost timing through the whole stack, straight (20 repeats): FAILED
+
+=== brain-lost timing through the whole stack, turning at the yaw cap (20 repeats; review P-03)
+           ~~~~~~~~~~~~~^^
+  File "$WORK/robot/integration/tools/brain_lost.py", line 208, in main
+    r = await one(a.controller, top_mm_s, a.poll_ms / 1000.0, turn_cdps=(turn if i % 2 == 0 else -turn))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$WORK/robot/integration/tools/brain_lost.py", line 126, in one
+    raise RuntimeError(f"did not reach {top_wanted} mm/s and {turn_cdps} cdeg/s (at {speed_at_cut}, {yaw_at_cut})")
+RuntimeError: did not reach 180 mm/s and 5000 cdeg/s (at 0.0, 0)
+=== brain-lost timing through the whole stack, turning at the yaw cap (20 repeats; review P-03): FAILED
+
+=== paid end-to-end runs with the real model: skipped (pass --with-model)
+
+FAILED: protocol behaviour scenarios on the C++ host (vectors.json, 21) brain unit tests brain test count in README/VERIFICATION matches this run (review I-11) integration tests (brain on the C++ host) integration tests (same tests on the virtual controller) cross-package checks (limits outside the checksum, head pitch, open proposals by name) differential test, virtual vs C++ controller (all scenarios) brain-lost timing through the whole stack, straight (20 repeats) brain-lost timing through the whole stack, turning at the yaw cap (20 repeats; review P-03)

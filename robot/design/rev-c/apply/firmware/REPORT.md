@@ -163,3 +163,27 @@ bundle. Base check, dry run and apply all exited 0, and the tree was identical t
 build had 0 warnings, ctest passed 180 of 180 and host smoke passed (`logs/fresh_check.log`). After the
 last documentation change, the diff was regenerated and applied again on a fresh base folder:
 `diff -rq` exit 0 (`logs/fresh_recheck.log`).
+
+## Integration lane update (2026-12-16): `firmware.diff` re-made
+
+Running the firmware against the brain's virtual controller side by side (APPLY step 10, the differential test)
+found three faults in the firmware; the integration lane fixed each at its cause and re-made `firmware.diff`
+(allowed by its task; previous sha256 `83ede29d...`). Recorded as firmware `SPEC_ISSUES.md` C-10 to C-12.
+
+| Entry | Fault | Fix | Test (fails without the fix) |
+|---|---|---|---|
+| C-10 | STATE reported the wheel hold's hub speed as body speed: the hubs turn 35.2 mm during a posture change while the body stands still | `controller.h` `posture_v_mm_s_`; `motion.cpp` step_wheels records the hold speed; `send_state` subtracts it | `revc_state_speed_is_the_body_not_the_hold_hub` (`apply/integration/logs/mut_fw_state_speed.log`) |
+| C-11 | a timed light stayed on one 5 ms tick past its duration (105 ms for 100) | the light expiry runs right after the inputs are read, before commands | `revc_timed_lights_end_in_the_tick_their_time_runs_out` (`mut_fw_lights.log`) |
+| C-12 | from an arc straight into a spin, the turn rose at the brake rate and passed the arc cap while the body still moved forward | the arc rule applies while the target or the present forward speed is above 0 | `revc_arc_to_spin_keeps_the_arc_cap_and_the_acceleration_rule` (`mut_fw_arc.log`): worst speed-up 3 mm/s per tick, turn at most 29.0 deg/s |
+
+- Files in the diff that changed: `core/include/risha/controller.h`, `core/src/controller.cpp`,
+  `core/src/motion.cpp`, `tests/test_revc.cpp`, `README.md`, `VERIFICATION.md` (figures block re-made by
+  `tools/make_figures.py`), `SPEC_ISSUES.md`. The file list (36 files) is unchanged.
+- Expected results that change from `REGENERATE.md`: ctest `100% tests passed, 0 tests failed out of 183` (3 new
+  tests in `test_revc`); `run_scenarios.py --repeat 3`: 93 of 93 with the protocol's re-made vectors (protocol
+  C-8; before, 88 of 93). One scenario has a narrow window (`scn_b_slope_rule`, event within 25 ms) and missed it
+  once in nine runs on a loaded machine; alone it passed 3 of 3 (`apply/integration/logs/scenarios_slope_rule_alone.log`).
+- The mutation table of this bundle (`mutate.py`, 34 entries) was not re-run; the three new rules have their own
+  removals above.
+- New diff: `firmware.diff` sha256 `3c5a87a6a3efbb4f87e211eddedf246e12439eb914cb5a49d52d20dd44f77846`, 294275 bytes. Applied on a fresh copy of the base by following `apply/LANDING-MIND.md`
+  (`apply/integration/logs/fresh_landing.log`).

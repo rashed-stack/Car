@@ -1,0 +1,172 @@
+# Integration bundle for revision C (APPLY.md step 10): report
+
+## For the founder
+
+- **What this is.** The checks that run the brain and the body's controller together, brought to revision C,
+  ready to install. Nothing is installed: the official `integration/` folder is untouched. This bundle and the
+  landing guide (`design/rev-c/apply/LANDING-MIND.md`) are what the landing team applies.
+- **Result.** In a private copy with all six bundles applied, the one command that runs every free check
+  (`integration/run_all.sh`) passed completely, twice: every package's tests, the cross-package checks with no
+  failure and no warning, and the side-by-side test of the two controllers (the real controller code and the
+  brain's simulated one), 81 of 81 scenarios equal. Before this work the same command failed 9 of its 15 free steps (it has 17 now: the collision_free check and the tall brain-lost timing are new).
+- **Safety.** When the brain is lost, the robot sits with its motors off within the spec's budget of 1.4 s in
+  every run: at most 0.99 s driving at full speed, 0.97 s while turning, 1.28 s standing tall (run 1; run 2 in
+  `VERIFICATION.md`). The edge reflex, the emergency stop, slope mode and the stop design all checked equal on
+  both controllers.
+- **Fixed at the cause, in other packages.** Running everything together found seven real faults, now fixed
+  in their own packages with a test each: two protocol test frames that did not fit revision C; three in the
+  controller (it reported the wheels' holding turn as driving speed; a timed light stayed on 5 ms too long; going
+  from an arc straight into a spin let the turn jump); and three in the brain's simulated controller (the same arc
+  fault; turn caps rounded differently from the real controller; slope mode starting on a level floor when the
+  motors were cut). Those three bundles' diffs were re-made; each REPORT says so.
+- **Your decisions.** None new. The open founder defaults stay in one named constant each (guest house controls
+  off; the knock compiled off on the robot until the week-7 bench).
+- **Cost.** USD 0: no paid model call. The two paid checks after landing are in the landing guide (about USD 2 to
+  3 in all), with what would stop them.
+
+## Work items (APPLY.md step 10, "Integration work not written")
+
+| # | Item | Carried by | Proved by |
+|---|---|---|---|
+| 1 | `collision_free.json` for revision C (H2 -2800..2900 cdeg), made by the tool that made it | `integration/tools/gapmap.py` (the poses lane's gap-map tool, run on the revision C CAD: 1188 poses) -> `integration/gapmap.json`; `integration/tools/make_collision_free.py` -> `integration/collision_free.json` (revision "C", gap at least 0.6 mm, soft range -28..33 deg) | `test_revc_integration.py`: `test_collision_free_json_is_for_the_spec_revision_and_its_band`, `..._band_follows_its_own_gap_table_and_the_spec_rule`, `..._is_the_tool_output_of_the_stored_revision_c_gap_map`, `test_make_collision_free_stops_at_the_first_degree_under_the_minimum_gap`, `..._refuses_a_map_of_another_revision_and_check_finds_a_changed_file`; `run_all.sh` step "collision_free.json is the tool output"; M1, M2 |
+| 2 | `cross_check.py head_pitch` and the other checks at revision C | `integration/tools/cross_check.py` (the head range only from a file of the spec's revision; the brain's revision B range only while the spec is B; spine poses, envelope, brain and persona frames inside the range; ctest count) | `test_review_fixes.py`: `test_cross_head_pitch_refuses_a_collision_free_file_of_another_revision`, `..._uses_the_brain_revision_b_range_only_at_revision_b`, `..._fails_by_name_for_a_spine_pose_outside_the_range`, `..._fails_on_a_planted_brain_frame`, `test_i11_stale_firmware_test_count_fails`; M3 |
+| 3 | The end-to-end runner uses `collision_free.json` only when the revisions match | `integration/e2e/run_e2e_revb.py` (`collision_free_h2` stops the run on another revision) | `test_review_fixes.py::test_e2e_uses_collision_free_only_for_the_spec_revision`, `test_i1_look_outside_check_counts_a_pitch_outside_the_collision_free_range`; M5 |
+| 4 | `brain_lost.py`: standing at 0.18 m/s; arcs and spins at the revision C caps; "tall, not moving"; warns above 1,400 ms | `integration/tools/brain_lost.py`; `run_all.sh` (three steps with `--budget`) | `test_revc_integration.py`: `test_brain_lost_budget_is_detection_plus_the_spec_sit_total`, `..._turn_runs_arcs_and_spins_at_the_revision_c_caps`, `..._warns_above_the_budget_and_fails_with_budget`, `test_run_all_times_brain_lost_standing_turning_and_tall_against_the_budget`, `test_brain_lost_drives_standing_not_tall`; the run itself (20 + 20 + 10 runs, all under 1,400 ms); M6 to M9 |
+| 5 | The second checksum's coverage | `cross_check.py ext_crc_coverage`: `limits_ext_crc32` covers 100 % of every `must_also_cover` group (146 figures); the build's LIMITS_EXT table equals limits.json's in order; every header figure the controller core uses is under one of the two checksums | `test_revc_integration.py::test_ext_crc_coverage_is_100_percent_and_fails_on_a_figure_left_out`, `..._fails_when_the_core_uses_a_figure_neither_checksum_covers`; M4 |
+| 6 | The Q24 differential scenarios; both controllers agree within one tick | `integration/diff/scenarios_revc.py` (8 scenarios: `c_q24_stall_n1_at_the_cap`, `c_q24_knock_on_a_surface`, `c_q24_every_light_pattern` (patterns 0 to 10), `c_q24_slope_mode_on_and_off`, `c_q24_cliff_stop_with_backoff`, plus `c_wheels_refused_in_tall`, `c_reverse_is_a_retrace`, `c_arc_and_spin_caps`); `diff/run_diff.py` compares `_tick_ms` within one STATE period (10 ms) and `_seq` exactly; `harness/rig.py`, `harness/scen.py` at revision C | the differential run, 81 of 81 agree, twice; M13 to M15 (the rule removed in the virtual controller makes its scenario differ) |
+| 7 | `cross_check guest_house_controls`, `confirm_question`, `guest_memory` (SEC.md) | `cross_check.py`: Q25 guest switch off by default with the spec's refusal lines, security tools never for guests; Q26 the question names account, recipient and count and ends with the crown line, and no persona text promises a spoken yes; Q31 guests make exactly `leave_message` and `forget_me` | `test_revc_integration.py`: four `test_guest_house_controls_*`, two `test_confirm_question_*`, two `test_guest_memory_*`; M10 to M12 |
+
+The "surface 10 mm high" part of item 6 cannot be set over the link (the reach error is not a SIM_INPUT field);
+the scenario checks the surface limit by depth instead, and the firmware ctest covers the reach tolerance
+(integration SPEC_ISSUES SI-C1).
+
+## Fixes in other packages of this lane (each at its cause, with a test)
+
+| Package | Entry | Fault | Test that fails without the fix |
+|---|---|---|---|
+| protocol | C-8 | `scn_b_envelope_guard_stops_two_motions` commanded H2 30 deg (revision C band 29); the stale-cliff window opened at 20 ms | `tests/test_revc.py::test_c9_scenarios_fit_the_revision_c_rules` (fails on the old vectors, `logs/proto_c9_old_vectors.log`) |
+| firmware | C-10 | STATE reported the wheel hold's hub speed as body speed (35 mm of hub travel during a posture change) | `revc_state_speed_is_the_body_not_the_hold_hub` (`logs/mut_fw_state_speed.log`) |
+| firmware | C-11 | a timed light stayed on one 5 ms tick past its duration (105 ms for 100) | `revc_timed_lights_end_in_the_tick_their_time_runs_out` (`logs/mut_fw_lights.log`) |
+| firmware | C-12 | arc straight into a spin: the turn jumped at the brake rate and passed the arc cap while still moving | `revc_arc_to_spin_keeps_the_arc_cap_and_the_acceleration_rule` (`logs/mut_fw_arc.log`) |
+| brain | RC-6 | the stale-vector special case (`STALE_REV_B`) removed: every scenario runs in full | `test_protocol_scenarios.py::test_envelope_guard_vector_starts_inside_the_revision_c_envelope` |
+| brain | RC-7 | virtual controller: arc to spin passed the arc cap while moving | `test_revc_motion.py::test_arc_to_spin_keeps_the_arc_cap_while_moving_forward` (`logs/mut_brain_arc.log`) |
+| brain | RC-8 | virtual controller: exact turn caps, the firmware's are whole mm/s rim speeds rounded down | `test_revc_motion.py::test_turn_caps_are_whole_mm_s_rim_speeds_rounded_down_as_the_firmware` (`logs/mut_brain_rounding.log`) |
+| brain | RC-9 | virtual controller: slope mode on a level floor when the motors were cut standing | `test_revc_motion.py::test_motors_cut_standing_on_a_level_floor_do_not_start_slope_mode` (`logs/mut_brain_slope_ref.log`) |
+
+Re-made diffs (allowed by the task; each bundle's REPORT has a section "Integration lane update"):
+`apply/protocol/protocol.diff` (5 files differ from the earlier diff: `gen_vectors.py`, `tests/test_revc.py` and
+the three notes), `apply/firmware/firmware.diff` (7: `controller.h`, `controller.cpp`, `motion.cpp`,
+`tests/test_revc.cpp`, notes), `apply/brain/brain.diff` (7: `virtual_mcu/core.py`, `tests/test_protocol_scenarios.py`,
+`tests/test_revc_motion.py`, `tests/test_virtual_mcu.py`, notes). The file lists of the three diffs are unchanged.
+
+## Tests before and after, by name
+
+### Integration package tests (`integration/tests/`; `logs/test_inventory.txt`)
+
+Functions: 46 before, 70 after (72 test cases collected: some functions run once per case): 35 unchanged,
+9 rewritten, 26 new, 2 renamed. None deleted, skipped or marked to fail.
+
+Rewritten (the rule changed by design; each has a comment naming the revision C rule):
+
+| Test | Old | New |
+|---|---|---|
+| `test_brain_on_cpp.py::test_hello_and_limits_checksum` | `limits_crc32 == 0xCC2DDD83` (revision B table) | the protocol's generated vector (`0x229E3EF4`), plus the second checksum `limits_ext_crc32` and `limits_ext_ok` (Q22) |
+| `test_brain_on_cpp.py::test_lease_expiry_ends_the_move` | WHEEL_MOVE at 200 mm/s; distance 50 < a < 170 mm | the forward cap read from limits.json; distance bounds from the wheel start settle, the acceleration and the ramp |
+| `test_brain_on_cpp.py::test_intent_expiry_without_renew` | WHEEL_MOVE at 200 mm/s | the forward cap read from limits.json |
+| `test_brain_on_cpp.py::test_heartbeat_loss_during_move_sits_with_motors_off_inside_1500ms` | drove in TALL at 250 mm/s | a WHEEL_MOVE in TALL is refused ERR_POSTURE (checked), then drives standing at 180 mm/s |
+| `test_brain_on_cpp.py::test_cliff_appears_during_move` | four cliff readings; no back-off check | six readings; the back-off standing is `backoff_stand_mm` (20 mm, within 5 mm) |
+| `test_brain_on_cpp.py::test_tilt` | reflexes start TILT, SLOPE | slope mode at once at 2 deg: REFLEX SLOPE_MODE first, then TILT, SLOPE |
+| `test_brain_on_cpp.py::test_missing_or_unknown_undercarriage` | checksum `0x44414F60` (revision B, no hips) | the generated vector's, plus the second checksum |
+| `test_brain_on_cpp.py::test_wade_body_refused` | checksum `0x44414F60` | the generated vector's checksum for a body without hips |
+| `test_review_fixes.py::test_cross_head_pitch_fails_on_a_planted_brain_frame` | planted H2 -25 deg (outside revision B's -20) | a frame 3 deg outside the revision C range |
+
+Renamed: `test_cross_head_pitch_warns_by_name_for_the_spine_poses` (WARN Q23 "knock 32") ->
+`test_cross_head_pitch_fails_by_name_for_a_spine_pose_outside_the_range` (revision C took Q23: a pose outside is a
+FAIL); `test_i1_look_outside_check_refuses_h2_27_deg` -> `test_i1_look_outside_check_counts_a_pitch_outside_the_collision_free_range`
+(27 deg is inside the revision C range).
+
+New: 21 in `test_revc_integration.py` (listed in the work-item table), and in `test_review_fixes.py`
+`test_cross_head_pitch_refuses_a_collision_free_file_of_another_revision`,
+`test_cross_head_pitch_uses_the_brain_revision_b_range_only_at_revision_b`,
+`test_e2e_uses_collision_free_only_for_the_spec_revision`.
+
+### Differential scenarios (`integration/diff/`)
+
+73 scenarios before, 81 after (8 new in `scenarios_revc.py`). Before this work 13 of 73 agreed; after, 81 of 81.
+Revision B scenarios rewritten because their rule changed by design (old check -> new check):
+
+| Scenario | Old | New |
+|---|---|---|
+| `b_envelope_refusals` | keys `h1_90_h2_15`, `h2_3299` | `h1_90_h2_at_its_limit` (H2 edge at H1 90 deg: 1325 cdeg), `h2_band_less_001` (2899) |
+| `b_envelope_guard` | start at H2 3000 | start at the vector's guard figure (2500) |
+| `b_slope_rule` | "R24 6.9 deg for 800 ms: no reflex"; "R24 8 deg for 300 ms: no reflex" | "...: no REFLEX SLOPE" (both) and new "revision C: one REFLEX SLOPE_MODE" |
+| `b_turn_rate_cap` | "8.5 turn 180 at 65 deg/s accepted"; "4 yaw_rate_cdps over 6500 is ERR_RANGE" | "... at the yaw cap accepted"; "... over the yaw cap x 100 is ERR_RANGE"; the WHEEL_VELOCITY stream paced on a fixed schedule |
+| `b_planned_stop_ramp` | "8.1 at 200 mm/s before HALT"; "100 ms after HALT still 120..190 mm/s"; "at rest 190..240 ms" | "8.1 at the forward cap before HALT"; "ramped: 100 ms after HALT still near v0 - B x 0.01 / 2T"; "at rest when the ramp says" (windows from the ramp physics) |
+| `b_emergency_stop_step` | "8.1 at 250 mm/s with floor confirmed"; "at rest 120..150 ms after STOP" | "... at the confirmed top speed ..."; "at rest TOP / BRAKE after STOP" |
+| `i3_posture_change_leaves_odometry` | "I-3 tall to sit leaves odometry" (drove in TALL) | "I-3 stand to tall to sit leaves odometry", new "I-3 tall to stand: odometry still 0" (drives in STAND) |
+| `heartbeat_loss_mid_move`, `stop_mid_move` | stood TALL (the move was refused, nothing moved) | stand in STAND; new check "the move standing at the confirmed top speed is accepted"; seated time polled every 10 ms |
+| `reverse_speed_cap`, `no_floor_stern_while_reversing` | reversed straight from the stand (refused ERR_REVERSE_NOT_RETRACE) | drive 300 mm first, then a retrace; new checks "the retrace is accepted (and clamped)", "never above the reverse cap" |
+| `thermal_steps` | speed 200 mm/s (over the 180 cap: ERR_RANGE) | the confirmed top speed (clamped to 90 mm/s at SLOW) |
+
+A revision B figure quoted in a test or scenario is read from `limits.json` (TOP, FWD, YAW, the brake, the ramp,
+the envelope), never typed in; a comment names the old figure.
+
+## Rule-removal table (`mutate_integration.py`, `logs/mutation.log`)
+
+Each rule removed alone in a copy of the tree; the named test (or scenario) run before and after.
+
+| # | Item | Rule | File | Test or scenario | Mutated | Verdict |
+|---|---|---|---|---|---|---|
+| M1 | 1 | collision_free.json is the tool output of the revision C gap map | `integration/collision_free.json` | `test_collision_free_json_is_the_tool_output_of_the_stored_revision_c_gap_map` | 1 failed in 0.04s | CAUGHT |
+| M2 | 1 | the band stops at the first degree under the minimum gap | `integration/tools/make_collision_free.py` | `test_make_collision_free_stops_at_the_first_degree_under_the_minimum_gap` | 1 failed in 0.03s | CAUGHT |
+| M3 | 2 | head_pitch: a collision_free.json of another revision is a FAIL | `integration/tools/cross_check.py` | `test_cross_head_pitch_refuses_a_collision_free_file_of_another_revision` | 1 failed in 0.16s | CAUGHT |
+| M4 | 2, 5 | ext checksum covers 100 % of must_also_cover | `integration/tools/cross_check.py` | `test_ext_crc_coverage_is_100_percent_and_fails_on_a_figure_left_out` | 1 failed in 0.30s | CAUGHT |
+| M5 | 3 | the e2e run uses collision_free.json only at the spec's revision | `integration/e2e/run_e2e_revb.py` | `test_e2e_uses_collision_free_only_for_the_spec_revision` | 1 failed in 0.70s | CAUGHT |
+| M6 | 4 | budget = detection 100 + sit total 1300 = 1400 ms | `integration/tools/brain_lost.py` | `test_brain_lost_budget_is_detection_plus_the_spec_sit_total` | 1 failed in 0.03s | CAUGHT |
+| M7 | 4 | warning above 1,400 ms | `integration/tools/brain_lost.py` | `test_brain_lost_warns_above_the_budget_and_fails_with_budget` | 1 failed in 0.05s | CAUGHT |
+| M8 | 4 | arcs at the arc cap (30 deg/s) | `integration/tools/brain_lost.py` | `test_brain_lost_turn_runs_arcs_and_spins_at_the_revision_c_caps` | 1 failed in 0.03s | CAUGHT |
+| M9 | 4 | drives standing, not tall | `integration/tools/brain_lost.py` | `test_brain_lost_drives_standing_not_tall` | 1 failed in 0.03s | CAUGHT |
+| M10 | 7 | guest house controls: the guest switch starts off | `integration/tools/cross_check.py` | `test_guest_house_controls_fail_when_the_switch_starts_on` | 1 failed in 0.05s | CAUGHT |
+| M11 | 7 | confirm question: no persona text promises a spoken yes | `integration/tools/cross_check.py` | `test_confirm_question_fails_on_a_persona_text_that_promises_a_spoken_yes` | 1 failed in 0.69s | CAUGHT |
+| M12 | 7 | guest memory: exactly leave_message and forget_me | `integration/tools/cross_check.py` | `test_guest_memory_allows_exactly_two_calls` | 1 failed in 0.06s | CAUGHT |
+| M13 | 6 | Q24 cliff stop: back-off 20 mm standing (virtual controller) | `brain/risha_brain/virtual_mcu/core.py` | `c_q24_cliff_stop_with_backoff` | DIFFER (13 unexplained) | CAUGHT |
+| M14 | 6 | Q24 slope mode off after 500 ms under 1.5 deg (virtual controller) | `brain/risha_brain/virtual_mcu/core.py` | `c_q24_slope_mode_on_and_off` | DIFFER (2 unexplained) | CAUGHT |
+| M15 | 6 | Q24 stall on N1 after stall_ms at the cap (virtual controller) | `brain/risha_brain/virtual_mcu/core.py` | `c_q24_stall_n1_at_the_cap` | DIFFER (2 unexplained) | CAUGHT |
+
+15 of 15 caught. The safety rules of this lane (the brain-lost sit, the edge reflex and back-off, the emergency
+stop, slope mode) are each covered: brain lost by M6 to M9 and the run itself; the edge reflex and back-off by
+M13; the emergency stop in slope mode and slope mode itself by M14; the stall by M15. The round 4 stop design is
+the brain bundle's (its REPORT, M33 and M34) and passed in the brain suite here.
+
+## Runs
+
+| Run | What | Result |
+|---|---|---|
+| before | `run_all.sh` before this work (`logs/run_all_before.log`) | exit 1: 9 steps failed (protocol scenarios 29 of 31; brain 1 timing failure; brain count; integration 12 failed, 36 passed on each controller; cross_check 2 FAIL, 6 WARN; differential 13 of 73 agree; brain lost straight and turning drove in TALL) |
+| 1 | `run_all.sh` after (`logs/run_all_run1.log`) | ALL PASSED: ctest 183/183, protocol 334, persona 99, brain 1324, integration 72 + 72, cross_check 18/0/0, differential 81 of 81, brain lost max 989.8 / 973.8 / 1284.2 ms |
+| 2 | the same again (`logs/run_all_run2.log`) | ALL PASSED, the same counts; brain lost max 990.5 / 969.8 / 1285.0 ms |
+| timing | the baseline's one timing failure (brain `test_w3_the_check_on_5000_characters_stays_under_5_ms`) alone, three times (`logs/timing_w3_alone.log`) | 3 passed (and passed inside both full runs) |
+| timing | firmware scenario `scn_b_slope_rule` (window 25 ms), which missed once (37.9 ms) in nine runs during the work (`logs/scenarios_cpp_run2.log`) | alone 3 of 3 (`logs/scenarios_slope_rule_alone.log`); 31 of 31 inside both full runs |
+| differential | full run before the last scenario fixes (`logs/diff_try3.log`) | 80 of 81: `heartbeat_loss_mid_move` 1265 against 1304 ms, the 50 ms poll on a scenario whose move was refused; rewritten (SI-C3, SI-C4), then 3 of 3 and 81 of 81 in both full runs |
+| guide | `LANDING-MIND.md` followed on a fresh copy of the base (`logs/fresh_landing.log`) | every step as expected (byte for byte the private copy afterwards, `logs/fresh_compare.log`), except two timing misses inside its `run_all.sh`: brain `test_r1_r2_..._are_fast` 5.96 ms against 5 ms (alone: 3 passed; the brain count step failed with it) and `b_slope_while_driving` 111 against 117 mm, tolerance 5 mm (alone: 3 of 3 agree). Two earlier attempts found a misplaced base check in the guide and a stale `firmware.diff`; both fixed (`logs/fresh_landing_try1.log`, `try2`) |
+
+Paid steps skipped in every run (no paid model calls in this stage).
+
+## Not done
+
+- **Not installed.** Stage 2: the bundle is ready; the official `integration/` folder is untouched.
+- **Paid checks.** The brain app end to end with the real model, and one run of the unseen character set on
+  the installed product, need the founder's go-ahead; the landing guide says how and when to stop.
+- **The knock on a surface 10 mm high** cannot be set over the link (SI-C1); covered by the firmware ctest.
+- **`cliff_bow_while_driving`** asks for a reverse after the robot has sat, at revision B and C alike; left as
+  is (SI-C3).
+- **`turn_edge`** geometry not re-checked at revision C (paid; SI-C6).
+- Hardware: nothing was run on the robot.
+
+## Files in this bundle
+
+- `integration.diff`: `diff -ruN` of `integration/` against the base, text only (20 files, 295,931 bytes, sha256 9562b218de851b4190790c6460b1fdd9822ad7e518d19a10029b2ae169d7b8d4).
+- `base.sha256`: the base's `integration/` files (38 files).
+- `REGENERATE.md`: commands in order with the expected result of each.
+- `mutate_integration.py`: the rule-removal table. `test_inventory.py`: the test inventory.
+- `logs/`: every log quoted here, each under 1 MB; `$WORK` stands for the private work folder, `$FRESH` for the fresh copy of the base.

@@ -1,0 +1,33 @@
+scn_i1_halt_ends_move_reason_none                passed
+scn_i1_two_causes_one_tick                       passed
+scn_i2_commanded_sit_ends_with_motors_off        passed
+scn_i2_reflex_sit_busy_until_motors_off          passed
+scn_i3_posture_change_leaves_odometry            passed
+scn_i4_travel_cap_never_exceeded                 passed
+scn_i5_cliff_while_seated                        passed
+scn_i5_both_rows_one_tick                        passed
+scn_i6_abandoned_stand_reports_transition        passed
+scn_i7_servo_bus_silent_whole_bus                passed
+scn_i7_thermal_tie_lowest_index                  passed
+scn_i8_hello_during_boot                         passed
+scn_b_envelope_refusals                          passed
+scn_b_envelope_guard_stops_two_motions           passed
+scn_b_preen_and_return                           passed
+scn_b_knock_profile                              passed
+scn_b_slope_rule                                 failed
+    expect 0 EVENT {'event': 2, 'reason': 26, 'mask': 0, 'a': 800, 'b': 0} in [0, 25] not met; nearby: [(37.9, {'event': 2, 'reason': 26, 'mask': 0, 'a': 800, 'b': 0})]
+scn_b_cliff_needs_two_readings                   passed
+scn_b_no_neck_gesture_during_emergency_stop      passed
+scn_b_floor_lost_step_brake                      passed
+scn_b_planned_stop_ramp                          passed
+scn_c_wheels_refused_in_tall                     passed
+scn_c_reverse_is_retrace                         passed
+scn_c_arc_caps                                   passed
+scn_c_slope_mode_caps                            passed
+scn_c_slope_mode_lowers_tall                     passed
+scn_c_side_cliff                                 passed
+scn_c_stale_cliff_reading                        passed
+scn_c_stalled_joint                              passed
+scn_c_sim_status_knock_cap                       passed
+scn_c_old_brain_hello                            passed
+30 of 31 scenario runs passed

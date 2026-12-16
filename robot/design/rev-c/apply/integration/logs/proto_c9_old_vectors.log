@@ -1,0 +1,8 @@
+>       assert rc.envelope_violation(S, [n1r, n2r, 0, h2, 0]) == 0
+E       AssertionError: assert 32 == 0
+E        +  where 32 = <function envelope_violation at 0x7f927b864360>({'env_n1_min_cdeg': -4600, 'env_n1_max_cdeg': 7300, 'env_n2_min_cdeg': 1000, 'env_n2_max_cdeg': 6000, ...}, [-1330, 2530, 0, 3000, 0])
+E        +    where <function envelope_violation at 0x7f927b864360> = rc.envelope_violation
+tests/test_revc.py:561: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_revc.py::test_c9_scenarios_fit_the_revision_c_rules - Asser...
+1 failed in 0.15s

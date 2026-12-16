@@ -1,0 +1,213 @@
+work folder $WORK; load 0.25, 0.40, 0.41
+
+=== build firmware host (cmake)
+-rwxr-xr-x 1 root root 2522912 Dec 16 08:49 $WORK/build/risha_mcu_host
+=== build firmware host (cmake): passed
+
+=== firmware unit tests (ctest)
+100% tests passed, 0 tests failed out of 183
+
+Total Test time (real) =  36.01 sec
+=== firmware unit tests (ctest): passed
+
+=== firmware host smoke test
+ok   HELLO 2.1 answered OK
+     limits_crc32 0x229E3EF4, body_type 1
+ok   GET_SAFETY_LIMITS answered
+ok   LEASE OK
+ok   POSTURE STAND accepted
+ok   MOTION_END after stand (0.81 s)
+ok   WHEEL_MOVE 200 mm at 150 mm/s accepted
+ok   WHEEL_MOVE ended DONE, a = 200 mm (('EVENT', {'t_ms': 3140, 'event': 1, 'reason': 1, 'mask': 128, 'cmd_id': 20, 'cmd_seq': 30, 'a': 200, 'b': 0, 'seq': 5}))
+ok   STATE telemetry streaming (261 frames)
+ok   EVENT LINK_LOST after heartbeats stopped
+ok   reconnect and HELLO
+ok   spine sat the robot by itself (posture 0)
+host smoke test passed
+=== firmware host smoke test: passed
+
+=== brain quickstart against the C++ host (exit 1 on any refused tool or wrong pose)
+hello: result=0 body_type=1 limits_crc32=0x229E3EF4 limits_ok=True
+posture: Now in posture stand.
+go: Turned 90 deg left, moved 40 cm forward. Stopped: done.
+status: Battery 76 % (11.8 V); not on the pad. Posture stand; controller ready. Crest up: camera on, microphones on. Body: glide (identity ok). Servos up to 30 C (N1); thermal step normal. Faults latched: none; last fault: none; last reflex: none. Mode: product; guest (locked).
+state: posture=stand pose=(0 mm, 400 mm, 90 deg) battery=76% crest=up body=glide faults=[]
+elapsed 5.67 s
+quickstart: all three calls accepted, pose as expected
+=== brain quickstart against the C++ host (exit 1 on any refused tool or wrong pose): passed
+
+=== protocol behaviour scenarios on the C++ host (vectors.json, every scenario)
+scn_c_sim_status_knock_cap                       passed
+scn_c_old_brain_hello                            passed
+31 of 31 scenario runs passed
+=== protocol behaviour scenarios on the C++ host (vectors.json, every scenario): passed
+
+=== protocol package tests
+334 passed in 1.82s
+=== protocol package tests: passed
+
+=== persona package tests
+99 passed in 123.18s (0:02:03)
+=== persona package tests: passed
+
+=== brain unit tests
+1324 passed in 484.89s (0:08:04)
+=== brain unit tests: passed
+
+=== brain test count in README/VERIFICATION matches this run (review I-11)
+=== brain test count in README/VERIFICATION matches this run (review I-11): passed
+
+=== integration tests (brain on the C++ host)
+72 passed in 67.32s (0:01:07)
+=== integration tests (brain on the C++ host): passed
+
+=== integration tests (same tests on the virtual controller)
+72 passed in 68.00s (0:01:07)
+=== integration tests (same tests on the virtual controller): passed
+
+=== collision_free.json is the tool output of the stored revision C gap map
+$WORK/robot/integration/collision_free.json: matches the gap map
+=== collision_free.json is the tool output of the stored revision C gap map: passed
+
+=== cross-package checks (both checksums, head pitch, expressions, guest controls, confirm question, guest memory)
+PASS  limits_outside_crc: 96 figure groups outside the first checksum match limits.json in $WORK/build/gen/risha_gen/limits.h
+PASS  ext_crc_coverage: limits_ext_crc32 covers 100 % of every must_also_cover group (joints 24/24, poses 31/31, bodies 2/2, reflex 12/12, link 16/16, revision C wheel rules 24/24, revision C cliff figures 11/11, revision C knock figures 4/4, firmware timing figures 11/11)
+PASS  ext_crc_coverage: the build's LIMITS_EXT table lists the same 146 figures in the same order
+PASS  ext_crc_coverage: every figure the controller core uses from the header is covered by limits_crc32 or limits_ext_crc32
+PASS  ctest_count: firmware README and VERIFICATION say 183 tests, as ctest -N does
+PASS  head_pitch: integration/collision_free.json is for revision C, the spec's: H2 -28..29 deg
+PASS  head_pitch: the brain clamps head pitch to -28..29 deg (the limits.json envelope (env_h2_min_cdeg), inside the collision-free -28..29 deg
+PASS  head_pitch: brain expressions: every absolute H2 target inside -28..29 deg
+PASS  head_pitch: shipped skill clips: H2 inside the range even read against the soft range
+PASS  head_pitch: persona expressions: H2 inside -28..29 deg
+PASS  head_pitch: limits.json envelope (H2 -28..29 deg) and the spine's poses (tuck -20, preen_left -28, preen_right -28, knock 28, rest 0) inside the range
+PASS  expressions_source: brain/risha_brain/data/expressions.json is what gen_expressions.py makes from persona/expressions.json
+PASS  guest_house_controls: a guest may not unlock doors, disarm the alarm or open the garage
+PASS  guest_house_controls: Q25: guest switch off by default; off: no lights or blinds for guests, said with the spec's line; on: lights and blinds yes; a lock, the garage, a camera and a call naming no device stay refused with the spec's lines, even where the owner's table tried to call them comfort
+PASS  confirm_question: spoken question names the account, the recipient and how many more, the first words and how to answer: 'Before I send email through mail to someone@example.org and 2 more, saying "The plumber comes at four": this sends, deletes or shares something; the owner has to say yes. It can\'t be undone. Hold my crown to allow it, or say no.'
+PASS  confirm_question: no persona text promises that a spoken yes sends something or that a guest's yes does not count
+PASS  guest_memory: guests make exactly leave_message and forget_me (remember, recall and forget stay owner only); the persona memory README says the same (files people.md, places.md, preferences.md)
+PASS  shipped_clips: all 2 shipped clips play through the app's play tool (skills folders ['/root/.claude/skills', '$WORK/robot/persona/skills'])
+cross-package checks: 18 pass, 0 warnings (open, named), 0 failed
+=== cross-package checks (both checksums, head pitch, expressions, guest controls, confirm question, guest memory): passed
+
+=== differential test, virtual vs C++ controller (all scenarios)
+hello_limits_glide                       agree  [py 0.72 s, cpp 0.78 s]
+body_none                                agree  [py 1.02 s, cpp 1.07 s]
+body_wade                                agree  [py 1.02 s, cpp 1.07 s]
+body_unknown                             agree  [py 1.02 s, cpp 1.07 s]
+hello_wrong_version_and_no_link          agree  [py 0.52 s, cpp 0.58 s]
+malformed_frames                         agree  [py 0.96 s, cpp 0.99 s]
+out_of_range_and_duplicates              agree  [py 1.42 s, cpp 1.55 s]
+refusals_by_state                        agree  [py 0.82 s, cpp 0.86 s]
+stand_then_sit                           agree  [py 3.1 s, cpp 3.12 s]
+tall_then_tuck                           agree  [py 5.43 s, cpp 5.46 s]
+go_forward_600                           agree  [py 6.09 s, cpp 6.1 s]
+turn_then_go                             agree  [py 5.36 s, cpp 5.36 s]
+reverse_speed_cap                        agree  [py 7.99 s, cpp 8.01 s]
+intent_expiry                            agree  [py 2.45 s, cpp 2.47 s]
+lease_expiry                             agree  [py 2.86 s, cpp 2.87 s]
+halt_mid_move                            agree  [py 3.27 s, cpp 3.29 s]
+stop_mid_move                            agree  [py 4.49 s, cpp 4.51 s]
+hello_restart_mid_move                   agree  [py 4.1 s, cpp 4.13 s]
+heartbeat_loss_mid_move                  agree  [py 4.6 s, cpp 4.63 s]
+tcp_close_mid_move                       agree  [py 4.5 s, cpp 4.52 s]
+brain_alive_line_low                     agree  [py 3.59 s, cpp 3.61 s]
+cliff_bow_while_driving                  agree  [py 5.32 s, cpp 5.36 s]
+no_floor_stern_while_reversing           agree  [py 6.33 s, cpp 6.34 s]
+cliff_while_seated                       agree  [py 1.21 s, cpp 1.24 s]
+both_rows_cliff                          agree  [py 4.1 s, cpp 4.12 s]
+bumper_while_driving                     agree  [py 4.19 s, cpp 4.22 s]
+tilt_while_standing                      agree  [py 4.4 s, cpp 4.43 s]
+pickup_while_moving                      agree  [py 5.49 s, cpp 5.53 s]
+grip_while_standing                      agree  [py 4.39 s, cpp 4.41 s]
+wheel_load_gone                          agree  [py 4.4 s, cpp 4.41 s]
+back_touch_while_driving                 agree  [py 3.79 s, cpp 3.82 s]
+hatch_open_while_standing                agree  [py 3.86 s, cpp 3.88 s]
+battery_low_while_standing               agree  [py 5.5 s, cpp 5.53 s]
+battery_critical                         agree  [py 4.5 s, cpp 4.53 s]
+thermal_steps                            agree  [py 7.49 s, cpp 7.52 s]
+stop_button_while_driving                agree  [py 3.2 s, cpp 3.24 s]
+servo_bus_silent                         agree  [py 3.49 s, cpp 3.52 s]
+wheel_bus_silent                         agree  [py 3.59 s, cpp 3.62 s]
+body_removed                             agree  [py 1.22 s, cpp 1.25 s]
+idle_sit_after_20s                       agree  [py 22.71 s, cpp 22.71 s]
+velocity_travel_cap                      agree  [py 8.58 s, cpp 8.6 s]
+dock_and_leave                           agree  [py 3.34 s, cpp 3.38 s]
+knock_and_no_surface                     agree  [py 4.62 s, cpp 4.67 s]
+lights_and_stop_when_seated              agree  [py 1.01 s, cpp 1.03 s]
+b_envelope_refusals                      agree  [py 4.12 s, cpp 4.2 s]
+b_envelope_guard                         agree  [py 1.55 s, cpp 1.57 s]
+b_preen_left_then_sit                    agree  [py 2.66 s, cpp 2.7 s]
+b_preen_right_from_stand_link_lost       agree  [py 4.78 s, cpp 4.82 s]
+b_slope_rule                             agree  [py 6.93 s, cpp 6.96 s]
+b_slope_while_driving                    agree  [py 4.8 s, cpp 4.84 s]
+b_cliff_two_readings                     agree  [py 3.61 s, cpp 3.63 s]
+b_no_floor_bow_while_driving             agree  [py 4.12 s, cpp 4.14 s]
+b_no_floor_while_seated                  agree  [py 1.21 s, cpp 1.23 s]
+b_turn_rate_cap                          agree  [py 11.41 s, cpp 11.4 s]
+b_opposite_turn_supersedes               agree  [py 11.71 s, cpp 11.73 s]
+b_planned_stop_ramp                      agree  [py 3.26 s, cpp 3.28 s]
+b_emergency_stop_step                    agree  [py 4.49 s, cpp 4.51 s]
+b_floor_lost_brakes_to_200               agree  [py 3.29 s, cpp 3.31 s]
+b_floor_not_confirmed_caps_move          agree  [py 4.75 s, cpp 4.77 s]
+b_no_neck_gesture_during_estop           agree  [py 4.45 s, cpp 4.49 s]
+b_knock_profile                          agree  [py 4.62 s, cpp 4.66 s]
+b_knock_while_standing_refused           agree  [py 1.68 s, cpp 1.71 s]
+b_stop_button_pulse_latches              agree  [py 2.31 s, cpp 2.32 s]
+i1_command_reason_none_and_two_causes    agree  [py 2.82 s, cpp 2.85 s]
+i2_sit_ends_with_motors_off              agree  [py 4.58 s, cpp 4.6 s]
+i3_posture_change_leaves_odometry        agree  [py 8.7 s, cpp 8.72 s]
+i4_travel_cap_at_standstill              agree  [py 8.99 s, cpp 9.04 s]
+i5_cliff_events                          agree  [py 3.5 s, cpp 3.52 s]
+i6_abandoned_stand_reports_transition    agree  [py 1.81 s, cpp 1.84 s]
+i7_which_joint                           agree  [py 1.81 s, cpp 1.85 s]
+i8_hello_during_boot                     agree  [py 0.81 s, cpp 0.83 s]
+r_telemetry_rates                        agree  [py 3.31 s, cpp 3.33 s]
+r_joint_speed_caps                       agree  [py 2.47 s, cpp 2.53 s]
+c_q24_stall_n1_at_the_cap                agree  [py 1.52 s, cpp 1.55 s]
+c_q24_knock_on_a_surface                 agree  [py 3.43 s, cpp 3.47 s]
+c_q24_every_light_pattern                agree  [py 5.78 s, cpp 5.83 s]
+c_q24_slope_mode_on_and_off              agree  [py 9.33 s, cpp 9.37 s]
+c_q24_cliff_stop_with_backoff            agree  [py 3.56 s, cpp 3.59 s]
+c_wheels_refused_in_tall                 agree  [py 2.35 s, cpp 2.38 s]
+c_reverse_is_a_retrace                   agree  [py 5.15 s, cpp 5.18 s]
+c_arc_and_spin_caps                      agree  [py 4.69 s, cpp 4.7 s]
+
+81 of 81 agree exactly, 0 differ only in known, recorded ways, 0 have unexplained differences; results in $WORK/diff/results.json
+=== differential test, virtual vs C++ controller (all scenarios): passed
+
+=== brain-lost timing through the whole stack, driving standing at the confirmed top speed (20 repeats, each under the spec budget of 1400 ms; Q21)
+  run 15 (straight, stand): speed 180 mm/s, yaw 0 deg/s; last heartbeat to seated with motors off 973.7..988.7 ms; LINK_LOST after 100 ms (controller), seen by the brain 153.7 ms
+  run 16 (straight, stand): speed 180 mm/s, yaw 0 deg/s; last heartbeat to seated with motors off 973.9..988.6 ms; LINK_LOST after 100 ms (controller), seen by the brain 153.7 ms
+  run 17 (straight, stand): speed 180 mm/s, yaw 0 deg/s; last heartbeat to seated with motors off 966.3..980.9 ms; LINK_LOST after 100 ms (controller), seen by the brain 150.9 ms
+  run 18 (straight, stand): speed 180 mm/s, yaw 0 deg/s; last heartbeat to seated with motors off 969.1..983.7 ms; LINK_LOST after 100 ms (controller), seen by the brain 153.7 ms
+  run 19 (straight, stand): speed 180 mm/s, yaw 0 deg/s; last heartbeat to seated with motors off 968.5..983.3 ms; LINK_LOST after 100 ms (controller), seen by the brain 153.2 ms
+  run 20 (straight, stand): speed 180 mm/s, yaw 0 deg/s; last heartbeat to seated with motors off 974.2..988.9 ms; LINK_LOST after 100 ms (controller), seen by the brain 153.8 ms
+brain lost -> seated, motors off (20 runs, cpp, standing, straight at 180 mm/s): min 930.9 / median 984.0 / max 989.8 ms (lower bounds min 916.1 / median 969.3 / max 974.5 ms); budget 1400 ms (margin 410 ms), deadline 1500 ms (margin 510 ms); limit used 1400 ms: PASS
+=== brain-lost timing through the whole stack, driving standing at the confirmed top speed (20 repeats, each under the spec budget of 1400 ms; Q21): passed
+
+=== brain-lost timing through the whole stack, arcs and spins at the revision C caps (20 repeats, under 1400 ms; review P-03)
+  run 14 (spin, stand): speed 0 mm/s, yaw 49 deg/s; last heartbeat to seated with motors off 862.4..877.2 ms; LINK_LOST after 100 ms (controller), seen by the brain 102.2 ms
+  run 15 (arc, stand): speed 113 mm/s, yaw -29 deg/s; last heartbeat to seated with motors off 909.1..923.7 ms; LINK_LOST after 100 ms (controller), seen by the brain 103.9 ms
+  run 16 (spin, stand): speed 0 mm/s, yaw -49 deg/s; last heartbeat to seated with motors off 861.2..876.1 ms; LINK_LOST after 100 ms (controller), seen by the brain 101.0 ms
+  run 17 (arc, stand): speed 113 mm/s, yaw 29 deg/s; last heartbeat to seated with motors off 958.9..973.8 ms; LINK_LOST after 100 ms (controller), seen by the brain 153.8 ms
+  run 18 (spin, stand): speed 0 mm/s, yaw 49 deg/s; last heartbeat to seated with motors off 868.1..882.9 ms; LINK_LOST after 100 ms (controller), seen by the brain 102.9 ms
+  run 19 (arc, stand): speed 113 mm/s, yaw -29 deg/s; last heartbeat to seated with motors off 910.6..925.4 ms; LINK_LOST after 100 ms (controller), seen by the brain 105.3 ms
+  run 20 (spin, stand): speed 0 mm/s, yaw -49 deg/s; last heartbeat to seated with motors off 912.8..927.5 ms; LINK_LOST after 100 ms (controller), seen by the brain 152.6 ms
+brain lost -> seated, motors off (20 runs, cpp, standing, arcs at 30 deg/s (faster wheel 150 mm/s) and spins at 50 deg/s): min 876.1 / median 922.8 / max 973.8 ms (lower bounds min 861.2 / median 908.1 / max 958.9 ms); budget 1400 ms (margin 426 ms), deadline 1500 ms (margin 526 ms); limit used 1400 ms: PASS
+=== brain-lost timing through the whole stack, arcs and spins at the revision C caps (20 repeats, under 1400 ms; review P-03): passed
+
+=== brain-lost timing through the whole stack, tall and not moving (10 repeats, under 1400 ms)
+  run  5 (tall, tall): speed 0 mm/s, yaw 0 deg/s; last heartbeat to seated with motors off 1261.7..1276.6 ms; LINK_LOST after 100 ms (controller), seen by the brain 101.6 ms
+  run  6 (tall, tall): speed 0 mm/s, yaw 0 deg/s; last heartbeat to seated with motors off 1264.9..1279.8 ms; LINK_LOST after 100 ms (controller), seen by the brain 104.8 ms
+  run  7 (tall, tall): speed 0 mm/s, yaw 0 deg/s; last heartbeat to seated with motors off 1269.5..1284.2 ms; LINK_LOST after 100 ms (controller), seen by the brain 104.3 ms
+  run  8 (tall, tall): speed 0 mm/s, yaw 0 deg/s; last heartbeat to seated with motors off 1268.1..1283.0 ms; LINK_LOST after 100 ms (controller), seen by the brain 103.0 ms
+  run  9 (tall, tall): speed 0 mm/s, yaw 0 deg/s; last heartbeat to seated with motors off 1261.0..1275.7 ms; LINK_LOST after 100 ms (controller), seen by the brain 100.7 ms
+  run 10 (tall, tall): speed 0 mm/s, yaw 0 deg/s; last heartbeat to seated with motors off 1262.3..1277.2 ms; LINK_LOST after 100 ms (controller), seen by the brain 102.2 ms
+brain lost -> seated, motors off (10 runs, cpp, tall, not moving): min 1275.7 / median 1279.9 / max 1284.2 ms (lower bounds min 1261.0 / median 1265.1 / max 1269.5 ms); budget 1400 ms (margin 116 ms), deadline 1500 ms (margin 216 ms); limit used 1400 ms: PASS
+=== brain-lost timing through the whole stack, tall and not moving (10 repeats, under 1400 ms): passed
+
+=== paid end-to-end runs with the real model: skipped (pass --with-model)
+
+ALL PASSED
