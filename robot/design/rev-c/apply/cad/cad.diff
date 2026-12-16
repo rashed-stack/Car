@@ -1,0 +1,1723 @@
+diff -ruN -x __pycache__ -x _tmp -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md a/cad/README.md b/cad/README.md
+--- a/cad/README.md	2026-12-03 22:09:30.000000000 +0000
++++ b/cad/README.md	2026-12-16 00:56:43.045947147 +0000
+@@ -1,51 +1,53 @@
+-# Risha CAD (prototype, design intent), revision B
++# Risha CAD (prototype, design intent), revision C
+ 
+-Parametric CadQuery model of the default robot: the duck core on the Glide undercarriage. It is driven by `../design/spec.json` (revision B: part boxes and positions, joints, landmarks, keel interface, colours) plus `params.json` for the shape details the spec does not carry. An envelope-level model of the Wade leg kit with the duck fitted is included.
++Parametric CadQuery model of the default robot: the duck core on the Glide undercarriage. It is driven by `../design/spec.json` (revision C: part boxes and positions, joints, landmarks, keel interface, colours) plus `params.json` for the shape details the spec does not carry. An envelope-level model of the Wade leg kit with the duck fitted is included.
+ 
+-Status: design-intent geometry for looking at, checking fit and making first prints. It is not a released mechanical design. **Nothing here has been printed, assembled or tested on hardware.** Revision B fixed the conflicts that revision A's model found (head pitch, crowded head, neck elbow, chest, heights, crest); `SPEC_ISSUES.md` says which revision B change resolved each one and lists what is still open.
++Status: design-intent geometry for looking at, checking fit and making first prints. It is not a released mechanical design. **Nothing here has been printed, assembled or tested on hardware.** Revision C (`../design/rev-c/CHANGES.md`, rows C-1 to C-16 and C-53 to C-57) fixed what the engineering review of revision B found: the front keel screws can now be reached, the head pitch joint is free over its whole range, the microphone board, fan, tail servo, depth sensor, glide board and hip servos no longer cut their shells, and side cliff sensors sit on outriggers. `SPEC_ISSUES.md` names the revision C change that resolved each entry and lists what is still open.
+ 
+-In short, from the run of 2026-12-03 after the engineering review fixes (M1 to M11; full details in `VERIFICATION.md`, changes in `../review/body/FIXES-engineering.md`):
++In short, from the revision C run of 2026-12-16 (full details in `VERIFICATION.md`, section "Revision C run"):
+ 
+ - 67 robot parts and 24 Wade parts built; 0 invalid solids; every STEP file re-imports as valid solids.
+-- `check.py`: 24 pass, 9 WARN, 0 fail, 1 INFO.
+-  - Checks now use a contact rule: an overlap counts when it is over 0.5 mm3 and over 0.1 mm deep, against the old 50 mm3 threshold.
+-  - Every pair of rigid parts is tested, same link or not.
+-  - An unlisted overlap fails.
+-  - Each WARN names either a spec conflict, with its proposal in `../review/body/SPEC_CHANGES_PROPOSED.md`, or a measured finding.
+-- **Open, waiting for spec decisions:**
+-  - The H2 head pitch is free only from -20 to +22.5 deg, against the spec's -30 to +35 (proposal P2).
+-  - 9 of 15 named expressive poses are free; the other 6 meet the H3 servo.
+-  - The spine's neck and head safe range (`keepout.py check`) finds 3,770 of 9,135 samples blocked, all by the H3 servo at the H2 corners of the envelope.
+-  - The front pair of keel screws cannot be reached past the hip servos (P1).
+-  - The microphone board still cuts the crown wall (P3).
+-- Heights, crest up: sitting 308.8 mm, standing 315.6 mm, tall 318.1 mm (spec 309.0 / 316.0 / 318.2). On the Wade legs: 464.8 mm (spec 465).
+-- Sitting side tip on the tail wheel's worst roller row: 21.4 deg (spec states 22.7, proposal P8).
++- `check.py`: 32 pass, 1 WARN, 0 fail, 1 INFO. The WARN is the combined neck sweep (N1 x N2 with six head settings: 308 of 378 sampled poses free), a map rather than a limit; the N1 and N2 sweeps themselves are free over their whole ranges.
++  - Checks use a contact rule: an overlap counts when it is over 0.5 mm3 and over 0.1 mm deep.
++  - Every pair of rigid parts is tested, same link or not; an unlisted overlap fails. Unlisted overlaps: 0. Overlaps caused by spec positions: 0.
++- Head: 350 of 350 sampled head poses free, H2 free from -30 to +35 deg (the joint range). With a 2-degree margin (`margin.py`) H2 is free from -36 to +41 deg and 0 of 2,450 head-grid samples are blocked. The spine holds commanded head pitch to -28 to +29 deg (spec, founder decision 26).
++- 15 of 15 named expressive poses free (`expressive.py`). The spine's neck and head safe range (`keepout.py check`) is free: see `VERIFICATION.md` for the plain run and for the run with a 2-degree margin (0 of 9,828 samples blocked).
++- Keel: an 8 mm driver reaches all four keel screws from below, blocked by nothing (`check.py`); the Wade side too, 4 of 4 (`wade_keel.py`).
++- Size, crest up: sitting 262.0 x 204.4 x 308.8 mm (spec 262 x 204 x 309; the width is over the side-sensor outriggers); standing 315.6 mm, tall 318.1 mm (spec 316 / 318). On the Wade legs: 464.8 mm (spec 465).
++- Side tip on the tail wheel's worst roller row (`tip.py`): 21.59 / 24.48 / 21.98 deg sitting / standing / tall, model mass 2,379 g; rule 20 deg. The spec's sitting figure 21.7 deg is 0.10 deg above the model (allowed 0.3).
++- Cliff sensors (`cliff.py`): the spec bow sensors' 25-degree view cones are clear sitting, standing and tall.
+ 
+ ## Use
+ 
+ ```
+ . <path to the Python environment>/bin/activate      # cadquery 2.8, trimesh, numpy, scipy, shapely, manifold3d
+-python build.py          # rebuilds everything under out/ (about 1 minute)
++python build.py          # rebuilds everything under out/ (about 1.5 minutes)
++python views.py          # hidden-line SVG views and out/views/views.json (about 6 s); run before the drawings
+ python expressive.py     # named expressive poses; writes out/expressive-poses.json (about 5 s)
+-python keepout.py check  # neck and head safe range; writes out/keepout-check-0.json (about 12 minutes on one core)
+-python check.py          # checks; writes out/check-report.json and CHECK_REPORT.md (about 45 s)
+-python views.py          # hidden-line SVG views and out/views/views.json (about 7 s)
+-python render.py         # shaded renders in out/renders/ (about 40 s; needs Node, Playwright and three.js)
++python keepout.py check  # neck and head safe range; writes out/keepout-check-0.json (about 12 minutes on one core; KO_PART=i/3 splits it)
++KO_MARGIN=2 python keepout.py check   # the same with a 2-degree margin; writes out/keepout-margin-0.json (about 15 minutes)
++python check.py          # checks; writes out/check-report.json and CHECK_REPORT.md (about 50 s)
++python cliff.py          # cliff sensor view cones and wheel contacts; writes out/cliff-study.json (about 30 s)
++python tip.py            # side and forward tip angles on the worst roller row; writes out/tip.json (about 3 s)
++python margin.py         # head and neck free span with a 2-degree margin; writes out/margin-check.json (about 1 minute)
++python wade_keel.py      # Wade side of the keel screw access (about 3 s)
++python render.py         # shaded renders in out/renders/ (needs Node, Playwright and three.js)
+ python print_guide.py    # writes PRINT_GUIDE.md from out/parts.json
+ ```
+ 
+-`build.py` is the only step the others depend on. Options: `--no-wade`, `--no-assemblies`. Run `expressive.py` and `keepout.py check` before `check.py` if you want their results copied into `CHECK_REPORT.md` (they are not counted in its totals). `keepout.py check` can be split: `KO_PART=0/3`, `1/3`, `2/3` run a third each, side by side, and write `out/keepout-check-0.json` to `-2.json`. `keepout.py map` (a denser map over the full joint ranges, used to set the safe range) was not re-run here.
++`build.py` is the only step the others depend on. Options: `--no-wade`, `--no-assemblies`. Run `expressive.py` and `keepout.py check` (plain, not only with `KO_MARGIN`) before `check.py` if you want their results copied into `CHECK_REPORT.md` (they are not counted in its totals). The margin run writes `keepout-margin-*.json`, which `check.py` does not read. `keepout.py check` can be split: `KO_PART=0/3`, `1/3`, `2/3` run a third each, side by side, and write `out/keepout-check-0.json` to `-2.json`. `keepout.py map` (a denser map over the full joint ranges, used to set the safe range) was not re-run here.
+ 
+ Environment variables (all optional):
+ 
+ - `RISHA_SPEC`, `RISHA_PARAMS`: other spec or params files.
+-- `RISHA_TMP`: where `build.py` puts its mesh and BREP caches (default `out/_tmp/`, ignored by git, about 13 MB).
++- `RISHA_TMP`: where `build.py` puts its mesh and BREP caches (default `out/_tmp/`, ignored by git, about 14 MB; `render.py` adds about 52 MB of scene files there).
+ - `RISHA_SCRATCH`: where `render.py` writes its scene files. `RISHA_THREE_ROOT`: a directory containing `node_modules/three` (three.js 0.170 was used; `npm install three` in any directory outside the repository).
+ 
+ ## Layout
+ 
+ ```
+ build.py  check.py  expressive.py  keepout.py  views.py  render.py  print_guide.py
++cliff.py  tip.py  margin.py  wade_keel.py   revision C checks (cliff cones, tip on the roller row, 2-degree margin, Wade keel access)
+ params.json            shape details, tolerances, print settings, display colours, intended nestings
+ risha_cad/
+   core.py              spec and params loading, part record, kernel helpers with fallbacks, compact STEP writer
+@@ -58,13 +60,14 @@
+ render/render.js       three.js renderer run in headless Chromium
+ out/
+   step/<part>.step     67 default-robot parts and 24 Wade parts, robot frame, sitting pose
+-  stl/<part>.stl       22 printed parts, robot frame (see PRINT_GUIDE.md for print orientation)
+-  risha_glide_sit.step         full assembly, sitting (4.78 MB)
+-  risha_glide_stand_tall.step  standing and tall poses as two sub-assemblies (4.97 MB; see below)
+-  risha_glide.glb              coloured mesh, sitting, 46,846 triangles (1.72 MB)
+-  risha_wade_ready.step        Wade envelope model with the duck fitted, ready stance (3.95 MB)
++  stl/<part>.stl       21 printed parts, robot frame (see PRINT_GUIDE.md for print orientation)
++  risha_glide_sit.step         full assembly, sitting (4.15 MB)
++  risha_glide_stand_tall.step  standing and tall poses as two sub-assemblies (4.32 MB; see below)
++  risha_glide.glb              coloured mesh, sitting, 50,186 triangles (1.86 MB)
++  risha_wade_ready.step        Wade envelope model with the duck fitted, ready stance (3.31 MB)
+   parts.json  poses.json  build-log.json  check-report.json  expressive-poses.json  keepout-check-*.json
+-  renders/*.png        13 shaded renders (sitting, standing, tall, exploded, cutaways, Wade)
++  keepout-margin-0.json  cliff-study.json  tip.json  margin-check.json
++  renders/*.png        14 shaded renders (sitting, standing, tall, exploded, cutaways, underside, Wade)
+   views/*.svg          9 line views, with views.json
+ CHECK_REPORT.md  PRINT_GUIDE.md  SPEC_ISSUES.md  VERIFICATION.md  PROGRESS.md  PROGRESS_REVB.md
+ ```
+@@ -72,7 +75,7 @@
+ ## Conventions
+ 
+ - Frame as in the spec: x forward, y to the robot's left, z up, origin on the ground under the keel centre, mm. Reference pose: sitting, neck in the neutral S-pose (N1 -13.3, N2 +25.3 deg), crest up (65 deg).
+-- Joint senses: right-hand about the spec axis. In revision B the H2 axis is (0, -1, 0), so positive H2 looks up by the same rule (it was a CAD exception in revision A). `out/poses.json` holds the 4 x 4 link transforms for sit, stand and tall.
++- Joint senses: right-hand about the spec axis. Since revision B the H2 axis is (0, -1, 0), so positive H2 looks up by the same rule (it was a CAD exception in revision A). `out/poses.json` holds the 4 x 4 link transforms for sit, stand and tall.
+ - Stand and tall: hips at 13.5 and 33 deg, body pitched about the tail-wheel axle until the wheels touch the ground (7.01 and 12.76 deg, solved the same way as `design/budgets.py`). The neck keeps its sitting pose.
+ - `risha_glide_stand_tall.step` holds both poses as sub-assemblies `risha_glide_stand` (at the origin) and `risha_glide_tall` (shifted +300 mm in y so the two do not overlap). They share one copy of the part geometry, which keeps the file under 5 MB.
+ 
+@@ -80,7 +83,7 @@
+ 
+ Every part in `out/parts.json` has a `kind` and a `fidelity`.
+ 
+-- **Shaped parts** (30): head shells (upper and lower, split at z = 244), bill core and soft tip, eye domes, crest blade, torso shell with wing strakes, flank grip pockets, stern saddle scoops, collar slot (48 mm wide, running down the chest so N1 can reach +75 deg; covered by the knit gaiter), tail slot and stern ports, tail, neck links, Glide tub with swing-arm recesses, tail-wheel well and hatch opening, battery hatch, fenders, stern skeg, bow bumper, swing arms, keel plates with the 80 x 50 M4 pattern, dowel hole and closed slot (3 mm web to the lightening windows) and the 24 x 12 connector window, keel-screw access holes in the tub floor, fenders with a 1.8 mm minimum wall, sensor pockets in the fenders, skeg and bumper, speaker chamber (full head width, cut around the neck top's sweep), pads, speculum windows, knit sleeve and gaiters (envelopes).
++- **Shaped parts** (30): head shells (upper and lower, split at z = 244), bill core and soft tip, eye domes, crest blade, torso shell with wing strakes, flank grip pockets, stern saddle scoops, collar slot (48 mm wide, running down the chest so N1 can reach +75 deg; covered by the knit gaiter), tail slot and stern ports, tail, neck links, Glide tub with swing-arm recesses, tail-wheel well and hatch opening, battery hatch, fenders, stern skeg, bow bumper, swing arms, keel plates with the revision C M4 pattern (front pair at (+40, +/-8), rear pair at (-40, +/-25)), dowel hole and closed slot (3 mm web to the lightening windows) and the 24 x 12 connector window, keel-screw access holes in the tub floor, fenders with a 1.8 mm minimum wall and (revision C) an outrigger beam carrying each side cliff sensor, sensor pockets in the fenders, skeg and bumper, conical sight windows through the fenders and skeg under the bow and stern cliff sensors, speaker chamber (full head width, cut around the neck top's sweep), pads, speculum windows, knit sleeve and gaiters (envelopes).
+ - **Purchased-part envelopes** (33): spec boxes at spec positions; servos carry an output boss and horn on the joint axis; hub motors are drawn as wheels with tyres, the tail wheel as a hub with sixteen rollers, the eye modules as round boards on the eye axes. Revision B adds the camera bridge board (the camera is now a small lens head plus a separate board).
+ - **Placeholders** (4, `fidelity`): torso frame, wrist bracket, head cradle, battery-bay liner. They show intent and should be redrawn before making them. The wrist bracket was redrawn in the review fixes: a plate and one rear cheek, clear of the H3 servo over the head sweep. The liner's `kind` is now `sheet`: it is cut from 0.5 mm UL94 V-0 PC sheet as the spec's battery row says, not printed, and it has holes for the keel screws.
+ - **Not modelled** (8 spec rows, listed in `parts.json`): wiring, fasteners, light strips and electrodes, the neck trunk cable. Also not modelled: screw bosses and heat-set insert pockets, clutches K1 and K2, crest cam and switches, the camera shutter slide and its wire, the silicone cap on the bill tip, crown mesh, cooling intake slots, battery rails and latch, bearing seats.
+@@ -91,13 +94,13 @@
+ 
+ - **STEP files are compacted**: no parametric curves on surfaces; point coordinates rounded to 0.001 mm in part files and 0.01 mm in the assemblies; the spaces round '=' in each entity line dropped; long boolean intersection curves re-approximated within 0.08 mm (`params.json`, `step`). Each file is re-imported as it is written and rewritten with more decimals if it does not come back valid. `check.py` re-imports every file with the same kernel and finds them valid; volumes after re-import differ from the build solids by at most 1.20% (`neck_gaiter`, a thin soft part). They have not been opened in any other CAD program.
+ - **Mass figures are estimates** from modelled volume, handbook densities and a perimeter-plus-infill rule. Purchased parts carry the spec mass. Where a spec row includes items the CAD does not draw (ribs, inserts, shafts), the spec names them in `mass_not_modelled_g` and `check.py` adds them before comparing.
+-- **Neck and head**: the head sweep now includes the wrist bracket and head cradle, and uses the contact rule.
+-  - The H2 servo body meets the H3 servo body beyond H2 -20 and +22.5 deg (spec -30 to +35), and at +35 the upper link reaches the speaker chamber: 210 of 350 sampled head poses are free.
++- **Neck and head**: the head sweep includes the wrist bracket and head cradle, and uses the contact rule.
++  - Revision C moved the H2 axis 3 mm aft, fitted a 36 mm speaker and raised H3 by 1 mm: 350 of 350 sampled head poses are free, and H2 is free from -36 to +41 deg with a 2-degree margin.
+   - N1, N2, H1 and H3 are free over their whole ranges.
+-  - Neck folded far with the head turned: 302 of 378 sampled combinations free.
+-  - The spine's safe range (`safety_limits.neck_head_keepout`) is not free at its H2 corners. Spec proposal P2 (H2 -20 to +22, envelope -18 to +20) was built and tested on a copy of the spec: all 15 named poses free and the head sweep clean.
++  - Neck folded far with the head turned: 308 of 378 sampled combinations free (the one WARN).
++  - The pitch and roll servo bodies come close at the H2 end stops (the final audit's gap map: 0.44 mm at -30 deg, touching at +35). The spine never commands beyond -28 to +29 deg; whether the joint range or the parts change is open (`SPEC_ISSUES.md` C1).
+ - **Printed sizes and walls**: `parts.json` `print_bbox_mm` is the printed body alone, without steel pins or inserts. `check.py` compares it with the STL, checks that each STL is one watertight body, and measures wall thickness by inward rays.
+-- **Renders**: exterior renders show exterior parts only. Internal parts are shown in display colours that are not product colours. The eye iris ring is a drawn stand-in for the display image.
++- **Renders**: exterior renders show exterior parts only. The `underside` render leaves out the parts the battery swap removes first and draws the four keel screws (not CAD parts) at the spec bolt pattern. Internal parts are shown in display colours that are not product colours. The eye iris ring is a drawn stand-in for the display image.
+ - **Line views**: polygonal hidden-line removal on a 0.1 mm mesh of the exact solids, exterior parts only. Lines are polylines, not arcs. Three classes per SVG: `outline`, `sharp`, and thin grey `smooth` (tangent edges and facet edges of curves the model approximates with flat faces, such as the fender arches; safe to hide). `views.json` gives, per file, the scale (4 px per mm), the pixel position of the frame origin, the model axes for page right and page up, and the model bounding box. Side views are from the robot's left, so the robot faces left on the page. The top view keeps the same left-facing direction.
+ - **Wade** is boxes and plates at the spec positions, for size and proportion only. It draws 24 of the spec's 30 Wade rows (not drawn: the two hip cross brackets, battery bay, harness, fasteners, joint boots).
+ - The kernel's fillet on the body loft ends and its solid-offset shell were tried and dropped in revision A (they failed or were not usable here); the body ends are rounded with extra loft stations instead. `out/build-log.json` lists any operation that fell back during a build; the current build has none.
+diff -ruN -x __pycache__ -x _tmp -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md a/cad/SPEC_ISSUES.md b/cad/SPEC_ISSUES.md
+--- a/cad/SPEC_ISSUES.md	2026-12-03 21:54:05.000000000 +0000
++++ b/cad/SPEC_ISSUES.md	2026-12-16 00:31:39.561463690 +0000
+@@ -6,6 +6,8 @@
+ 
+ **Status after revision B (2026-12-03):** entries 1 to 18 and 21 are resolved by revision B (the row in `design/rev-b/CHANGES.md` is named under each entry, and the CAD check in this run confirms it). Entries 19, 20 and 22 stay open as CAD choices. New findings from the revision B run are under "Revision B" at the end. The entries below keep their revision A wording so the history is readable; their numbers are revision A numbers.
+ 
++**Status after revision C (2026-12-16):** the entries the engineering review reopened (1, 5, 10, 13, 14, 15 and 19 in part), the review findings E1 to E7 and the revision B findings B2, B3 and B5 are resolved by revision C. Under each entry, "Revision C" names the row in `design/rev-c/CHANGES.md` and gives the figure from the revision C run of 2026-12-16 (`VERIFICATION.md`, section "Revision C run"). Entries 19 (the hull wall), 20 and 22 stay open as CAD choices; they are not spec text. B1, B4 and B6 were findings without a conflict. Two items are left for the mechanical owner after revision C; they are listed under "Revision C" at the end.
++
+ ## Need a decision
+ 
+ **1. Head pitch (H2) has no free travel at envelope level.**
+@@ -13,7 +15,8 @@
+ *Reopened by the engineering review (finding M2): the revision B sweep left out the wrist bracket and head cradle and ignored overlaps under 50 mm3. With them in and the contact rule of review fix M4, the H2 servo body meets the H3 servo body beyond H2 -20 and +22.5 deg. Spec proposal P2 in `review/body/SPEC_CHANGES_PROPOSED.md` (entry E2 below).*
+ 
+ The H2 servo box (`servo_H2_head_pitch`, x 27 to 47) and the H3 servo box (`servo_H3_head_roll`, x 47 to 73) share the face x = 47. The H2 body is on the neck side, so it turns about its own shaft relative to the head, and its corners enter the H3 box at once. Sweep result with the other joints at zero: free at 0 deg only (2.5 deg steps); 77 mm3 of overlap at -2.5 deg, 67 mm3 at +2.5 deg, 2,619 mm3 at -45 deg. The boxes also leave no axial room for the H1 horn (H1 top z = 215.0, H2 bottom z = 215.5) or the H3 horn. The audit's own note says the head was checked as boxes only; this is the result of sweeping them.
+-Used: boxes as specified; 0.5 mm markers drawn in place of the H1 and H3 horns. The head needs repacking (move H3 forward or the pitch axis back) before the stated -45 to +40 deg range means anything.
++Used: boxes as specified; 0.5 mm markers drawn in place of the H1 and H3 horns.
++*Revision C: resolved in revision C, C-3 (H2 axis x 37 -> 34, servo 3 mm aft), C-4 (36 mm speaker) and C-5 (H3 up 1 mm); the commanded head pitch is held to -28 to +29 deg (C-103, founder decision 26, safe default). This run: head sweep 350 of 350 poses free, H2 free span -30 to +35; `margin.py` H2 free from -36 to +41 deg, 0 of 2450 head-grid samples blocked; `expressive.py` 15 of 15 named poses free.* The head needs repacking (move H3 forward or the pitch axis back) before the stated -45 to +40 deg range means anything.
+ 
+ **2. Head pitch is also limited by the rear speaker compartment and the head shell.**
+ *Revision B: Resolved in revision B, rows M3, M4 and M5 (ranges set to what the head clears, head 10 mm longer and 4 mm taller, speaker chamber cut to the neck keep-out). This run: head sweep 350 of 350 free over H1 -150 to +150, H2 -30 to +35, H3 -20 to +20. The knit chin gaiter is still a CAD addition.*
+@@ -39,6 +42,7 @@
+ 
+ `camera_module` (10 x 32 x 32 at 84, 0, 262) reaches z = 278; the egg surface at x = 84 is at about z = 265. 59% of the box (6,085 mm3) is outside the head. `mic_array` (65 diameter x 8 at z 272 to 280) has 13% (3,420 mm3) outside the crown, even with the fuller cross-section used here (superellipse exponent 2.4; a true ellipse is worse).
+ Used: both at their spec positions. The exterior renders hide internal parts; the cutaway renders show both boards sticking out. In the tall pose the camera box is the highest point of the model.
++*Revision C: the microphone board is resolved in revision C, C-8 (56 mm board at (38.5, 0, 270.5)). This run: no unlisted overlap among 61 rigid parts, 0 internal parts outside their shell, 0 spec-caused overlaps.*
+ 
+ **6. Crest geometry cannot meet all of its own numbers.**
+ *Revision B: Resolved in revision B, row M9 (pivot moved, blade 40 mm long, crown reference line 31 deg below horizontal now in the spec). This run: blade free at the 5, 35 and 65 deg detents; crest-flat height 290.0 mm against 290.*
+@@ -66,6 +70,7 @@
+ 
+ **10. Tail servo, fan and power board share volume.** `servo_T1_tail` / `fan_and_duct` 1,800 mm3; `power_board` / `fan_and_duct` 1,215 mm3 (both are overlaps of the spec boxes; each is under the audit's 15% threshold).
+ *Revision B: Resolved in revision B, row M15 (tail servo, power board and fan moved). This run: 0 purchased-part overlaps.*
++*Revision C: the fan / torso shell overlap the review found (P4) is resolved in revision C, C-9 (low-profile fan 29 x 30 x 17 at (-71.5, 0, 87.6)) and C-10 (tail servo and T1 2.5 mm lower). This run: 0 unlisted overlaps, 0 spec-caused overlaps; `fan_and_duct` box 29 x 30 x 17 mm in `out/parts.json`.*
+ 
+ 
+ **11. No depth for the stop button.** The button is at (-76, 0, 128) and the top of the tail servo box is at z = 125 directly below it. A 14 mm deep switch body (assumed size) overlaps the servo by 2,715 mm3.
+@@ -78,14 +83,17 @@
+ 
+ **13. N1 and T1 servo boxes against a rounded torso.** The N1 servo box top is at z = 130, the top of the back, so 4% of it is outside the modelled shell where the chest starts to fall. The T1 box corner (x = -86, z = 125) is 3% outside the rounded stern (12 mm end radius, a CAD choice).
+ *Revision B: Resolved in revision B, rows M10 (N1 lowered) and M15 (T1 moved forward). This run: 0 internal parts outside their shell.*
++*Revision C: the tail servo / shell overlap the review found (P4) is resolved in revision C, C-10 (T1 z 112 -> 109.5). This run: 0 internal parts outside their shell.*
+ 
+ 
+ **14. Depth sensor box orientation.** `depth_sensor` is 13 x 18 x 4 lying flat at (78, 0, 84), which reaches x = 84.5, past the bow at x = 82. Used: a 4 x 18 x 13 board facing forward, tilted 25 deg down, at the same centre.
+ *Revision B: Resolved in revision B, row M17 (board stood up, 4 x 18 x 13 at (76, 0, 84)).*
++*Revision C: the depth sensor / chest shell overlap the review found (P6) is resolved in revision C, C-12 (x 76 -> 72). This run: 0 internal parts outside their shell, 0 unlisted overlaps.*
+ 
+ 
+ **15. Boards in the hull corner.** `glide_board` (14% outside) and `boost_18v_and_motor_switch` (8% outside) reach y = -62 and -63 at x = -58 to -66, where the hull is about 55 mm wide per side (the landmark table gives 100 mm overall at x = -70).
+ *Revision B: Resolved in revision B, row M18 (glide board on edge inboard, boost board on the hull floor). This run: 0 internal parts outside their shell.*
++*Revision C: the glide board / tub wall overlap the review found (P5) is resolved in revision C, C-11 (glide board at (-32.5, -45, 28)); the boost board lies across the hull at (61, 0, 18) (C-2). This run: 0 unlisted overlaps; boost board box 22 x 45 x 12 mm (x, y, z) in `out/parts.json`.*
+ 
+ 
+ **16. Bow bumper box runs into the wheels.** `bow_skirt_bumper` is 120 wide at x 79 to 89, z 6 to 30. The wheels' inner faces are at y = +/-57 and the tyre reaches x = 92 at z = 18; the swing arms occupy y 50 to 56 back to x = 69. Used: a lip 96 mm wide from x = 71 to 88 that follows the bow.
+@@ -104,12 +112,16 @@
+ *Revision B: Still open; a CAD choice, not a spec change (CHANGES.md part 2, "Not resolved"; AUDIT section 5).*
+ *Engineering review (findings M1 and M4): the hip servo envelopes also sit over the front keel screws (no driver access) and stick out of the hull side by 0.5 mm3. Spec proposals P1 and P7 (entries E1 and E4 below).*
+ 
++*Revision C: the two review additions are resolved in revision C: C-1 and C-2 (front keel screws at (+40, +/-8), boost board moved) and C-13 (hip servos 0.8 mm inboard). This run: an 8 mm driver reaches all 4 keel screws, blocked by none; 0 internal parts outside their shell. The hull wall between the hip servo and the swing arm is still a CAD window: open, a CAD choice.*
++
+ 
+ ## Gaps filled with CAD choices
+ 
+ **20. Items the spec does not give.** All are in `params.json`: the body outline between the landmark points (half-width and top-profile control points), 12 and 14 mm end radii, head cross-section exponent, wing strake outline and its two 2.6 / 4.0 mm layers, the six M3 hole positions on each keel plate and two lightening windows in both plates, the neck and chin gaiters, the head cradle between H2 and H3 (no part row in the spec; modelled as a placeholder with no spec part), boss and horn sizes on the servo envelopes (nominal, unverified), tyre thickness, and the display colours of internal parts.
+ *Revision B: Still open; CAD choices kept in params.json (CHANGES.md part 2, "Not resolved").*
+ 
++*Revision C: still open; CAD choices kept in params.json (not spec text).*
++
+ 
+ **21. Hub motor.** Research brief 06 lists the motor at about 260 g against 250 g in the spec and did not return a wheel diameter. Used: the spec envelope (72 diameter x 30) and the spec mass in `parts.json`; nothing in the CAD depends on the listing figures.
+ *Revision B: Resolved in revision B, row D6 (spec hub motor now 260 g, listing figures recorded beside the assumed ones). The CAD envelope (72 x 30 mm) is unchanged; the wheel diameter is still unconfirmed.*
+@@ -118,6 +130,8 @@
+ **22. Small servo shaft position.** The spec centres the H1 and H3 boxes on their joint axes. On the real XL330 the output shaft is offset toward one end of the 34 mm side (from memory, unverified here). Not modelled; it will move those servo bodies by several millimetres when the head is repacked.
+ *Revision B: Still open; a CAD choice (CHANGES.md part 2, "Not resolved"). Revision B places the H2 servo shaft 9.5 mm from its front end as an assumption (row M1); H1 and H3 are still centred.*
+ 
++*Revision C: still open; a CAD choice. Revisit when real XL330 drawings are in hand.*
++
+ 
+ ## Revision B
+ 
+@@ -127,13 +141,16 @@
+ 
+ **B2. Wade walking-carriage heights (406 / 392 mm) cannot be checked: "neck lowered" is not defined.** The spec's basis note asks for these to be recomputed at this step, but no joint angles are given for the walking neck. They are revision A figures: exactly 50 mm under revision A's ready heights (456 / 442), which suggests a round estimate rather than a measured pose. What the model shows with the Wade carriage (crest up / crest flat): tuck 434.5 / 423.7 mm; preen 431.5 / 430.9 mm; the lowest head-level neck inside the spine's normal-build envelope (N1 72, N2 35) 343.7 mm, which puts the head low in front of the chest and is not a walking posture. None of these is 406 / 392.
+ Safer reading used: the 406 / 392 figures are treated as unconfirmed, and nothing in this package depends on them. The spec should name the walking neck pose (N1, N2, H2) in `expressive_poses_deg` or beside the Wade heights; the CAD can then measure it in a minute.
++*Revision C: resolved in revision C, C-36: the spec marks 406 / 392 mm as unconfirmed revision A estimates that nothing depends on. The walking neck pose is still not named; the CAD will measure it once it is.*
+ 
+ **B3. The duck is taller than its stated sitting height in some named poses.** The stated heights (309 sitting, 446 / 465 on Wade) are for the neutral neck. Looking down (`look_down`, H2 -28) tips the head forward and lifts the crest at the back: 330.6 mm crest up on Glide while sitting (21.6 mm over 309), 486.6 mm on Wade. `nod` gives 318.7 mm and `sleepy_droop` 316.7 mm. This is not a conflict, since the spec heights name their pose, but anything that uses the height as a clearance (dock, shelf, carry case, doorway sensor) should use 331 mm on Glide and 487 mm on Wade until the spec gives a "tallest in any named pose" figure.
++*Revision C: resolved in revision C, C-36: the spec's new note (`envelope_mm.notes.height_in_named_poses`) says clearances use the tallest named pose measured by `expressive.py`, with no number typed by hand.*
+ 
+ **B4. Wade kit mass: the model agrees within 5 g.** The model draws 24 of the 30 Wade part rows. With purchased parts at their spec mass and the keel plate estimated from its modelled volume, the drawn parts come to 1226.3 g. The 6 rows not drawn (hip crosses, battery bay, harness, fasteners, joint boots) add 150 g, for 1376.3 g against the spec kit of 1372 g (+4.3 g, +0.3%). The difference is the Wade keel plate: 38.3 g modelled (96 x 64 x 3 mm aluminium with the CAD's holes and windows) against 34 g in the spec. With the duck core at its spec 1072 g, the roll-up is 2448 g (spec 2444) and the design mass 2644 g (spec 2640, with the spec's 8% contingency). Both stay under the 2800 g hard cap. The CAD's keel-plate windows are a CAD choice, so the spec figure is not wrong; weigh the plate when it is cut.
+ 
+ **B5. Revision A Wade mass figures are still in the spec text.** The spec gives the Wade design mass as 2640 g, but these places still carry revision A's 2660 g: `undercarriages.wade.torque_checks.design_mass_kg` 2.66; the open decision "Wade mass: accept 2.66 kg ..."; the decision-log reasons "the kit is 2.66 kg" and "the legged robot is 2.66 kg"; the risk "Wade is 160 g over brief 02 guidance" (budgets.py now says 140 g over); and "inside the 203 g contingency" (now 2640 - 2444 = 196 g).
+ Safer reading used: the torque checks at 2.66 kg are 20 g heavier than revision B and so slightly conservative; they are left as they are. Nothing in the CAD depends on these texts. The documentation builder should update the wording.
++*Revision C: resolved in revision C, C-35: the texts now say 2.64 kg, 140 g over and 196 g contingency; the torque checks keep 2.66 kg with a stated (conservative) basis.*
+ 
+ **B6. Wade parts that the envelope model does not draw.** `hip_cross_left` and `hip_cross_right` (12 g each) have spec boxes but are not drawn; the hip servos and yokes around them are. Not a spec issue; noted so the 24-part count is not read as the whole kit.
+ 
+@@ -143,10 +160,13 @@
+ The CAD package was fixed against the engineering review in `review/body/` (findings M1 to M11). What the package could fix, it fixed: see `review/body/FIXES-engineering.md`. The items below need a spec change. Each one is proposed in `review/body/SPEC_CHANGES_PROPOSED.md` (P1 to P10), and `check.py` reports it as a WARN naming the proposal (`params.json`, `known_spec_conflicts`) until the spec owner decides. Nothing in `design/` was edited.
+ 
+ **E1. Front keel screws cannot be reached (M1, proposal P1).** The 8 mm driver column from under the tub at (+40, +/-25) runs through the hip servo envelopes (1253 mm3 each). The rear pair is now reachable: the tub floor and battery liner have access holes, and the torso frame has screw-tip reliefs. Proposed: front bolts at (+40, +/-8) and the boost board turned and moved forward.
++*Revision C: resolved in revision C, C-1 and C-2 (keel pattern is a hard limit: founder decision 19 with the lead; built here with its safe default, the new pattern), with the Wade side in C-57. This run: `check.py` "A 8 mm driver can reach each keel screw from below ... blocked by parts that are not removed for the swap: none"; `wade_keel.py` PASS, 4 of 4 screws clear.*
+ 
+ **E2. H2 head pitch is free only from -20 to +22.5 deg (M2, proposal P2).** The spec range is -30 to +35 deg, and the keep-out envelope is -28 to +33 deg. The limit is the H2 servo body against the H3 servo body: 24.9 mm3 at -30 deg and 27.3 mm3 at +35 deg. At +35 deg the upper link also meets the speaker chamber. Six of the 15 expressive poses (look_up, look_down, sleepy_droop, preen_left, preen_right, knock) are blocked by the H3 servo, and `keepout.py check` now finds blocked samples at the H2 corners of the envelope. Proposed: H2 range -20 to +22 deg, with the keep-out envelope and the expressive poses clamped to -18 to +20 deg. A test build with this proposal applied gives 15 of 15 poses free and a clean head sweep. Moving H3 forward was also tested and rejected: H3 then cuts into the bill core.
++*Revision C: resolved in revision C, C-3 to C-7 (H2 axis aft, 36 mm speaker, H3 up 1 mm, neck envelope N1 floor -46 and N1 + N2 at most 106, tuck N1 -38); commanded H2 held to -28 to +29 deg (C-103, decision 26). This run: head sweep 350 of 350 free; `expressive.py` 15 of 15 free; `KO_MARGIN=2 keepout.py check` 0 of 9828 samples blocked; `margin.py` 0 of 2450 blocked.*
+ 
+ **E3. Microphone board against the crown wall (M3, proposal P3).** The board at (36, 0, 271) is 65 mm across and cuts the head_shell_upper crown wall (275 mm3). It also touches the speaker chamber (14 mm3) and the crest blade at the 5 deg detent (23 mm3). Proposed: a 56 mm board at x 38.5, which leaves 5.5 mm3 (0.18 mm deep) still to be settled.
++*Revision C: resolved in revision C, C-8 (56 mm board at (38.5, 0, 270.5)). This run: no unlisted overlap (contact rule), 0 spec-caused overlaps; `mic_array` box 56 x 56 x 8 mm in `out/parts.json`.*
+ 
+ **E4. Same-link overlaps the 50 mm3 threshold hid (M4, proposals P4 to P7).** All of these were hidden by the old threshold:
+ 
+@@ -159,9 +179,24 @@
+ | hip servos | hull side | 0.5 mm3 outside the hull | P7 |
+ 
+ Overlaps caused by CAD parts were fixed in the model: bumper/switches, fender/cliff sensors, skeg/cliff sensors, tub/liner, tub/battery, head shell/H3, and shell/crest pin.
++*Revision C: resolved in revision C: P4 by C-9 and C-10, P5 by C-11, P6 by C-12, P7 by C-13. This run: "Overlaps caused by spec positions or sizes: 0 pair(s)"; unlisted overlaps 0 among 61 rigid parts; internal parts outside their shell 0.*
+ 
+ **E5. Sitting side tip is 21.5 deg, not 22.7 (M11, proposal P8).** 22.7 deg holds only with the tail wheel as a point on the centreline. On its worst roller row (y +/-6.5 mm) the figure is 21.5 deg with the spec centre of mass, and 21.4 deg with the CAD's. It still meets the 20 deg rule.
++*Revision C: resolved in revision C, C-14 (tip basis on the roller row) and C-31 (side tip restated 21.7 deg). This run: `tip.py` worst-row side tip 21.59 / 24.48 / 21.98 deg sitting / standing / tall (rule 20 deg, PASS); `check.py` spec 21.7 deg, model 21.6, "The spec figure is 0.10 deg above the model" (within 0.3 deg).*
+ 
+ **E6. Fender mass (M7, proposal P9).** With the walls raised to a printable 1.8 mm minimum, the fenders estimate 19.2 g each against 14 g in the spec.
++*Revision C: resolved in revision C, C-15 (14 -> 19 g) and C-53 (21.5 g with the outrigger beam printed with each fender). This run: `out/parts.json` fender estimate 19.4 g each against the spec's 21.5 g; the mass check finds no fully modelled row over 25% off.*
+ 
+ **E7. Head width across the eyes (M10, proposal P10).** The eye domes measure 114.7 mm across and the shell's eye turrets 118.6 mm, against "about 114" and "up to 8 mm proud". The drawings now dimension the CAD features and warn.
++*Revision C: resolved in revision C, C-16 (118.6 mm across the eyes). This run: the drawings check measures the shell across the eye turrets against the CAD (`drawings/VERIFICATION.md`, revision C run) and no longer warns.*
++
++
++## Revision C
++
++Found while installing revision C in a private copy (run of 2026-12-16, `design/spec.json` revision C, sha256 `7c9fa276...`). Nothing in `design/` was edited. Nothing was tested on hardware.
++
++**C1. The H2 end stop (open, mechanical owner; `design/rev-c/CHANGES.md`, final-fix additions, "Mechanical").** The CAD's free H2 range with the 2-degree margin is -36 to +41 deg (`margin.py`, this run), but the final audit's gap map puts the pitch and roll servo bodies 0.44 mm apart at -30 and touching (0.00 mm) at the +35 joint end stop. Commanded pitch is held to -28 to +29 deg (decision 26, safe default 29 deg), so the end stop is never commanded. Whether the joint range becomes -30 to +31 or the parts move is the mechanical owner's call. Not changed in this install.
++
++**C2. Stop button hole for a normally closed switch (open; founder decision 25, safe default "normally closed").** The CAD cuts a 14 mm hole (`params.json` `stop_button_diameter`). No normally closed switch has been chosen, so the hole was not re-checked against one. Check it when the part is quoted.
++
++**C3. `render.py` had no `underside` view, although APPLY step 2 asks for `python render.py underside cutaway_left`.** Added: sitting, seen from straight below, with the parts the battery swap removes first left out and the four keel screws drawn at the spec bolt pattern (they are not CAD parts). This is a rendering aid only; no check depends on it.
+diff -ruN -x __pycache__ -x _tmp -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md a/cad/VERIFICATION.md b/cad/VERIFICATION.md
+--- a/cad/VERIFICATION.md	2026-12-03 22:10:13.000000000 +0000
++++ b/cad/VERIFICATION.md	2026-12-16 01:03:43.272046818 +0000
+@@ -1,4 +1,147 @@
+-# Verification (revision B, after the engineering review fixes M1 to M11)
++# Verification (revision C; revision B record kept below)
++
++The first section was run on 2026-12-16 in a private copy of the repository, against `design/spec.json` revision C (sha256 `7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059`), following the install guide `design/rev-c/APPLY.md` step 2 exactly as written:
++- Linux x86-64, 4 cores shared with other work, no GPU, no display. Every heavy step under `nice -n 19`, one at a time.
++- `out/` was not deleted first: `build.py` rewrote every file it makes, and the other steps rewrote theirs (the run order is below).
++- Python 3.13.18, cadquery 2.8.0, trimesh 5.2.2, numpy 2.5.5; Node 22.23.5 with Playwright and Chromium (software WebGL); three.js in a scratch directory.
++- Long lines are cut and marked `...`.
++
++**Nothing was tested on hardware, and nothing was printed.** What revision C changed and why: `../design/rev-c/CHANGES.md`, rows C-1 to C-16 (mechanical) and C-53 to C-57 (outriggers, sight windows, STEP writer, Wade). The revision B record (2026-12-03) follows this section for history; its numbers are revision B numbers.
++
++## Revision C run, 2026-12-16
++
++### What changed in the package
++
++From `design/rev-c/proposals/mech_cad.diff` and `auditfix_cad.diff` (APPLY step 2):
++- `params.json`; `risha_cad/body.py`, `core.py`, `duck.py`, `glide.py`, `model.py`, `wade.py`; `check.py` (audit A6, A13); `keepout.py` (`KO_MARGIN`).
++- New scripts: `cliff.py`, `tip.py`, `margin.py`, `wade_keel.py`.
++
++Made in this install (not in the guide's diffs):
++- `render.py`: a new `underside` view, because APPLY step 2 asks for `python render.py underside cutaway_left` and revision B's `render.py` had no such view. Sitting, seen from straight below; the parts the battery swap removes first are left out; the four keel screws (not CAD parts) are drawn at the spec bolt pattern. No check reads it.
++- `README.md`, `SPEC_ISSUES.md`, this file, and the regenerated `CHECK_REPORT.md` and `PRINT_GUIDE.md`.
++
++### Commands, in order, and results
++
++```
++$ patch -p1 --dry-run < design/rev-c/proposals/mech_cad.diff      16 "checking file" lines, exit 0
++$ patch -p1           < design/rev-c/proposals/mech_cad.diff      16 files patched, exit 0
++$ patch -p1           < design/rev-c/proposals/auditfix_cad.diff  patching file cad/check.py, exit 0
++$ cd cad && python build.py && python views.py && python check.py && python expressive.py && python cliff.py && python tip.py && python margin.py && cd ..
++    build 95 s, views 6 s, check 53 s, expressive 4 s, cliff 27 s, tip 3 s, margin 65 s; every exit 0
++$ KO_MARGIN=2 python cad/keepout.py check                         exit 0, 872 s
++$ python cad/wade_keel.py                                         exit 0, 3 s
++```
++
++After the guide's commands, to bring the tracked outputs to revision C (see "Differences from the guide" below):
++
++```
++$ cd cad
++$ KO_PART=0/3 python keepout.py check; KO_PART=1/3 ...; KO_PART=2/3 ...   each exit 0; 251, 246, 196 s
++$ python check.py                                                         exit 0, 45 s
++$ python render.py underside cutaway_left                                 exit 0, 11 s
++$ python render.py                                                        exit 0, 38 s
++$ python print_guide.py                                                   exit 0, 1 s
++```
++
++### `build.py`
++
++```
++  default robot: 67 parts exported  (68 s)
++  assembly risha_glide_sit.step: 4.15 MB  (78 s)
++  assembly risha_glide_stand_tall.step: 4.32 MB  (83 s)
++  GLB: 1.86 MB at tolerance 0.16 mm / 0.35 rad  (85 s)
++  Wade kit: 24 parts exported  (88 s)
++  Wade assembly: 3.31 MB  (91 s)
++Done: 67 parts (+24 Wade), 0 fallback log entries, 0 invalid solids , 92 s
++```
++
++As the guide expects: 67 parts + 24 Wade, 0 invalid solids, 4.15 / 4.32 / 3.31 MB, all under 5 MB. `out/risha_glide.glb` loaded in trimesh: 113 mesh nodes, 50,186 triangles, bounds (-130.0, -102.2, 0) to (132.0, 102.2, 308.8) mm. `out/` is 24 MB without the ignored cache `out/_tmp/`; no tracked file is over 5 MB.
++
++### `check.py` (the second run, after the plain keepout run)
++
++```
++[PASS] Every part STEP re-imports as valid solids with positive volume: 91 STEP files re-imported; 0 problem(s) ...
++[PASS] Every solid valid in the kernel at build time: 67 parts, 113 bodies; invalid: none
++[PASS] Assembly risha_glide_sit.step re-imports: 130 solids (expected 130), valid=True, 4.15 MB
++[PASS] Assembly risha_glide_stand_tall.step re-imports: 260 solids (expected 260), valid=True, 4.32 MB
++[PASS] Sitting envelope against spec 262 x 204 x 309 (depth x width x height), crest up (PASS within 1.5 mm, FAIL over 3 mm): model 262.0 x 204.4 x 308.8 ...
++[PASS] Height standing, crest up, against spec 316: model 315.6 mm (difference -0.4); width 204.4, depth 247.8 ...
++[PASS] Height in the tall pose, crest up, against spec 318: model 318.1 mm (difference -0.1); width 204.4, depth 252.8 ...
++[PASS] Every printed part fits a 256 x 256 x 256 mm bed: 21 printed parts; largest is torso_shell at [170.0, 138.64, 86.0] mm ...
++[PASS] Estimated mass ...: 23 spec rows compared; sum of estimates 728 g (of which 82 g are items the spec rows name as not modelled) against 793 g ... Over 25% off (rows fully modelled): none
++[PASS] Every pair of rigid parts, sitting pose: no unlisted overlap (contact rule: over 0.5 mm3 and 0.1 mm deep): 61 rigid parts ...; unlisted overlaps: 0
++[PASS] Overlaps caused by spec positions or sizes ...: 0 pair(s): none
++[INFO] Intended nestings found (listed in params.json): 8 pair(s) ...
++[PASS] Internal parts that reach outside the outer surface of their shell (contact rule): 0 unlisted part(s); 0 caused by spec positions: none
++[PASS] Each M4 x 10 keel screw has room for its full length above the Glide plate ...: screw tips meet: nothing
++[PASS] A 8 mm driver can reach each keel screw from below (screws M4, into the tapped core plate; removed first: battery_L): 4 screws; blocked by parts that are not removed for the swap: none; blocked because of spec positions: none
++[PASS] Keel plates: every spec hole and slot is cut and keeps plate all round (2.0 mm; 3.0 mm round the dowel slot): 24 features on 2 plates; problems: none
++[PASS] Speaker chamber volume against the 60 cc in the spec: modelled rear compartment: 79.0 cc inside its walls, 64.1 cc after the driver
++[PASS] Crest blade against the head shell and head contents at the 5, 35 and 65 degree detents: 5 deg: free; 35 deg: free; 65 deg: free ...
++[PASS] Sitting: belly clearance against spec 6 mm ...: belly 6.0 mm, lowest fixed point 4.9 mm (belly_contact_board) ...
++[PASS] Standing: clearance against spec (stern 7.6, amidships 18.3, under pads 18.2 mm): model: hull stern 9.1, amidships 18.3, under the pad centres 18.2, skeg 11.4 ...
++[PASS] Tall pose: lowest fixed point at least 4 mm off the ground ...: lowest fixed point 11.6 mm (glide_tub); pitch 12.76 deg (spec 12.8) ...
++[PASS] Skeg underside against the spec clearance_mm (sitting 9.2, standing 11.4, tall 13.3; at least 4 mm) ...
++[PASS] Wheel and swing arm against the fender over the hip range [-14, 35] deg: clear from -14 to 35 deg; wheel or arm meets the fender at: nowhere
++[PASS] Wade envelope model with the duck fitted, ready stance: height crest up 464.8 mm against 465 in the spec; kit width 149.0 mm against 150 ...; file 3.31 MB ...
++[PASS] Printed-part sizes in parts.json (and so in PRINT_GUIDE.md and drawing sheet 13) are the sizes of the STL that is printed: 21 printed parts; differences over 0.3 mm: none
++[PASS] Stated wall thickness of single-wall parts matches the model (within 20%): problems: none
++[PASS] The battery tunnel liner is the spec's flame-rated sheet, not a printed part ...
++[PASS] Every printed STL is one watertight body: 21 STL files; problems: none
++[PASS] Printed walls: ... solid parts thinner than the 1.2 mm skin over more than a quarter of their area: none; local regions under 0.8 mm (over 5% of the area): none
++[PASS] Sitting side-tip angle with the tail wheel on its worst roller row, against the spec 21.7 deg (within 0.3 deg of the model) and the 20 deg rule: ... 21.6 deg with the model's centre of mass [13.2, -0.2, 79.7], 21.7 deg with the spec's [13.5, -0.1, 79.8] ... The spec figure is 0.10 deg above the model
++[PASS] Head sweep: ...: 350 of 350 sampled (H1, H2, H3) poses are free of contact ... H2 [-30.0, 35.0] of [-30, 35], H3 [-20.0, 20.0] of [-20, 20], H1 [-150.0, 150.0] of [-150, 150] deg ...
++[PASS] N1 sweep: ...: free at -50 to +75 deg of range [-50, 75]; first contacts: none
++[PASS] N2 sweep: ...: free at -45 to +90 deg of range [-45, 90]; worst at -45 deg: none
++[WARN] Neck sweep: head, bill, crest and neck top against the body, tail, lower neck and ground over N1 x N2 (six head settings; contact rule): 308 of 378 sampled poses are free of collision; with the head joints at zero 56 of 63 (N1, N2) cells are free ...
++checks: {'PASS': 32, 'WARN': 1, 'FAIL': 0, 'INFO': 1}  (42 s)
++```
++
++As the guide expects: 32 PASS, 1 WARN, 0 FAIL; envelope 262.0 x 204.4 x 308.8 mm; 315.6 standing, 318.1 tall; driver blocked by none; side tip within 0.3 deg of the spec's 21.7. The one WARN is the combined neck map, as in revision B; it is a map of where the neck and head may not go together, which the spine's safe range (`keepout.py`, below) keeps out of. The first `check.py` run in the guide's chain gave the same 32 / 1 / 0 / 1 (50 s).
++
++Before and after, both run on 2026-12-16: the same `build.py` and `check.py` on a copy of the untouched revision B tree gave 67 + 24 parts, 0 invalid, and **24 PASS, 9 WARN, 0 FAIL, 1 INFO** (the nine revision B findings: mass, spec-placed overlaps, containment, keel access, crest, printed walls, side tip, head sweep, neck sweep). Revision C clears eight of the nine; the neck map stays a WARN. No check was loosened, skipped or removed; the audit-fix diff (A6, A13) makes `check.py` stricter.
++
++### Other checks
++
++| Command | Result (this run) | Guide expects |
++|---|---|---|
++| `expressive.py` | 15 of 15 named expressive poses free (the knock included) | 15 of 15 |
++| `cliff.py` | the spec bow sensor (100, 84, 24): view cone blocked by nothing sitting, standing and tall; wheel contact x 60.9 / 60.3 / 55.3 mm | clear in all three |
++| `tip.py` | worst roller row 21.59 / 24.48 / 21.98 deg (sitting / standing / tall), model mass 2379 g; rule 20 deg PASS. Forward 23.58 / 31.50 / 30.86 deg | 21.59 / 24.48 / 21.98, 2379 g, PASS |
++| `margin.py` | PASS; H2 free from -36 to +41 deg (6 deg beyond each end of -30 to +35); 0 of 2450 head-grid samples blocked; N1 and N2 over range +/- 2: 0 blocked; 72 pose perturbations, 0 blocked (62 s) | PASS, -36..+41, 0 of 2450 |
++| `KO_MARGIN=2 keepout.py check` | envelope 156 cells, 9828 samples, 0 blocked: PASS (870 s) | PASS, 0 of 9828 |
++| `keepout.py check`, plain, three parts | 46 + 46 + 45 = 137 cells, 2898 + 2898 + 2835 = 8631 samples, 0 blocked, each part PASS. Straight paths from neutral to all 15 named poses and the two persona working frames: free. preen_left, preen_right, knock and tuck lie outside the safe range ("inside envelope False" in the log); their straight paths from neutral are free too | (not in the guide; see below) |
++| `wade_keel.py` | PASS: all 4 screws blocked by nothing; plan gap from the 8 mm driver column to the nearest hip yaw servo box 14.2 mm (front pair) and 26.0 mm (rear pair) | PASS, 4 of 4 |
++
++Every figure equals the guide's expected figure. Run times differ (the machine was shared).
++
++### Differences from the guide, found while running it
++
++1. Step 2 as written runs `keepout.py check` only with `KO_MARGIN=2`, which writes `out/keepout-margin-0.json`. The tracked `out/keepout-check-0.json` to `-2.json` stayed at revision B, and `CHECK_REPORT.md` copies them: after the guide's chain it still quoted the revision B result (3,770 blocked). The plain run in three parts and a second `check.py` fixed that: `CHECK_REPORT.md` now reads "137 (N1, N2) cells x 63 head settings = 8631 samples ... blocked: 0". The landing team should run these too (`REGENERATE.md` in the apply bundle).
++2. `render.py` had no `underside` view (above). Added.
++
++### Looked at
++
++- `underside`: sitting, from below, bill at the bottom of the picture. Four keel screws are visible through the tub floor: the front pair close together (16 mm apart) just behind the bill, the rear pair wider apart (50 mm) further back. Nothing is in front of them. The two side outriggers stand outboard of the wheels.
++- `cutaway_left`: the boost board lies low across the hull at the front; the fan in the stern is the low-profile one; the speaker at the back of the head is smaller. The sizes from `out/parts.json`, against revision B: boost board 22 x 45 x 12 mm (was 45 x 22 x 12, along the hull), fan and duct 29 x 30 x 17 mm (was 30 x 30 x 20), speaker driver 36 mm across, 15 deep (was 40, 18 deep), microphone board 56 x 56 mm (was 65 x 65).
++- The founder-page renders (three-quarter front, side, rear, standing, tall, cutaway, exploded, underside) were made from `out/renders/`; the same duck as revision B, with the outriggers beside the wheels.
++
++### `views.py`, `render.py`, `print_guide.py`
++
++- `views.py`: 9 SVG files, 6 s (side, front, top, rear, iso sitting; standing and tall side; exploded iso; Wade side).
++- `render.py`: 14 PNG files, 38 s (the revision B 13 plus `underside`).
++- `print_guide.py`: "PRINT_GUIDE.md: 21 printed parts, about 536 g, about 19 h (estimates)". Changed against revision B: the fenders (83.3 x 62.2 x 72.5 mm with the outrigger beam, about 19 g each), battery hatch, lower head shell, speaker chamber, upper neck link, wrist bracket and head cradle sizes.
++
++### Not tested, and why (revision C)
++
++- Hardware: nothing was printed, machined, assembled or measured. Every fit, clearance and mass figure comes from the model.
++- The H2 end stops: the CAD's free range with the 2-degree margin is -36 to +41 deg, but the final audit's gap map puts the pitch and roll servo bodies 0.44 mm apart at -30 and touching at +35. Commanded pitch is held to -28 to +29 deg (decision 26). Open for the mechanical owner (`SPEC_ISSUES.md` C1).
++- The low-profile fan's cooling, the smaller speaker's loudness and the 56 mm microphone board's beam-forming: not measured (CHANGES.md C-4, C-8, C-9).
++- `keepout.py map` (the denser map used to set the safe range) was not re-run.
++- The STEP files were re-imported only with the kernel that wrote them; no slicer was run.
++
++
++# Revision B record (after the engineering review fixes M1 to M11), kept for history
+ 
+ Everything below was run in the build container on 2026-12-03, against `design/spec.json` revision B:
+ - Linux x86-64, 4 cores, no GPU, no display.
+diff -ruN -x __pycache__ -x _tmp -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md a/cad/check.py b/cad/check.py
+--- a/cad/check.py	2026-12-03 21:48:00.000000000 +0000
++++ b/cad/check.py	2026-12-16 00:20:33.797425346 +0000
+@@ -204,8 +204,10 @@
+     dd = {"height": s["max"][2] - env["height"], "width": s["size_xyz"][1] - env["width"], "depth": s["size_xyz"][0] - env["depth"]}
+     env_data["sit"]["difference_from_envelope"] = {k: round(v, 2) for k, v in dd.items()}
+     worst = max(abs(v) for v in dd.values())
+-    add("envelope_sit", "Sitting envelope against spec %d x %d x %d (depth x width x height), crest up" % (env["depth"], env["width"], env["height"]),
+-        "PASS" if worst <= 1.5 else "WARN",
++    # Revision C (audit-fix, A6): the envelope is a hard figure (width over the outriggers, doorways, cases); a difference
++    # over 3 mm FAILs (it only warned, so a spec width 14 mm off passed the CAD check), 1.5 to 3 mm WARNs
++    add("envelope_sit", "Sitting envelope against spec %d x %d x %d (depth x width x height), crest up (PASS within 1.5 mm, FAIL over 3 mm)" % (env["depth"], env["width"], env["height"]),
++        "PASS" if worst <= 1.5 else ("WARN" if worst <= 3.0 else "FAIL"),
+         "model %.1f x %.1f x %.1f; differences depth %+.1f, width %+.1f, height %+.1f mm; crest flat %.1f against %d"
+         % (s["size_xyz"][0], s["size_xyz"][1], s["max"][2], dd["depth"], dd["width"], dd["height"], zmax, env["notes"]["height_sitting_crest_flat"]), env_data["sit"])
+     for pose in ("stand", "tall"):
+@@ -714,11 +716,15 @@
+            "spec_deg": st["side_tip_sitting_deg"]}
+     worst = min(res["worst_row"].values())
+     rule = 20.0
+-    add("side_tip_sitting", "Sitting side-tip angle with the tail wheel on its worst roller row, against the spec %.1f deg ('conservative') and the 20 deg rule" % st["side_tip_sitting_deg"],
+-        "WARN" if worst < st["side_tip_sitting_deg"] - 0.3 or worst < rule else "PASS",
++    # Revision C (audit-fix, A6 and A13): the spec figure is the parts-table value budgets.py recomputes; it must agree with the
++    # posed model within 0.3 deg.  A spec figure more than 0.3 deg above the model overstates the stability: FAIL (it only
++    # warned).  A spec figure more than 0.3 deg below the model is cautious: WARN.  Below the 20 deg rule: FAIL.
++    _d = st["side_tip_sitting_deg"] - worst
++    add("side_tip_sitting", "Sitting side-tip angle with the tail wheel on its worst roller row, against the spec %.1f deg (within 0.3 deg of the model) and the 20 deg rule" % st["side_tip_sitting_deg"],
++        "FAIL" if (worst < rule or _d > 0.3) else ("WARN" if _d < -0.3 else "PASS"),
+         "tail-wheel rollers touch at y = +/-%.1f mm (x %.1f); pads at %s. Edge pad to tail contact on the row away from the tip: %.1f deg with the model's centre of mass %s, %.1f deg with the spec's %s; on the centreline (spec basis) %.1f / %.1f deg. %s"
+         % (yr, xt, pads, res["worst_row"]["model_com"], res["com_model_mm"], res["worst_row"]["spec_com"], res["com_spec_mm"], res["centreline"]["model_com"], res["centreline"]["spec_com"],
+-           "The spec figure is not conservative (proposal M11)" if worst < st["side_tip_sitting_deg"] - 0.3 else ""), res)
++           ("The spec figure is %.2f deg above the model" % _d) if _d > 0 else ("The spec figure is %.2f deg below the model (cautious)" % -_d)), res)
+ 
+ 
+ # ---------------------------------------------------------------------------
+@@ -1050,7 +1056,7 @@
+         w("| Tail contact on the centreline (the spec's basis) | %.1f deg | %.1f deg |" % (d["centreline"]["model_com"], d["centreline"]["spec_com"]))
+         w("| Tail contact on the roller row away from the tip (worst case) | %.1f deg | %.1f deg |" % (d["worst_row"]["model_com"], d["worst_row"]["spec_com"]))
+         w("")
+-        w("The spec states %.1f deg as conservative. %s" % (d["spec_deg"], by["side_tip_sitting"]["detail"]))
++        w("The spec states %.1f deg (recomputed by budgets.py from the parts table; it must agree with the model within 0.3 deg). %s" % (d["spec_deg"], by["side_tip_sitting"]["detail"]))
+         w("")
+ 
+     if "sweep_head" in by:
+diff -ruN -x __pycache__ -x _tmp -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md a/cad/cliff.py b/cad/cliff.py
+--- a/cad/cliff.py	1970-01-01 00:00:00.000000000 +0000
++++ b/cad/cliff.py	2026-12-16 00:20:33.787072287 +0000
+@@ -0,0 +1,156 @@
++"""Revision C (mech lane): cliff-sensor position study near the drive wheels.
++
++    python cliff.py            (after build.py; writes out/cliff-study.json)
++
++Candidate sensor faces on a grid on the left side of the chassis (the right side mirrors it). Each sensor looks straight
++down in the chassis frame (as the spec's bow and stern sensors do), so in the standing and tall poses its view tilts
++with the hull. A candidate counts as having a clear view when a cone of half-angle CONE_DEG round its axis, from 0.5 mm
++below the face to the floor, meets no modelled part in that pose (overlap volume over BLOCK_MM3) - every part is posed
++with out/poses.json, wheels and swing arms included.
++Mount height: the lowest point of the fender, tub, bumper or skeg in a 1 x 1 mm column at the candidate (the face sits
++flush in that underside). Where no chassis part is above the point the sensor would need a bracket (face at z 12, level with the fender underside at the bow, assumed) and
++the column is flagged; a point beyond y 88 also widens the body (spec width 176).
++Categories, measured from the drive-wheel contact in the standing pose (lowest points of the posed tyre):
++  behind          dx < -18 and |dy| <= 15
++  outboard        |dx| <= 20 and dy > 15
++  ahead-outboard  dx > 20 and dy >= 8
++A candidate also needs its sensor body (9 x 9 x 4 mm above the face) clear of the wheel and swing arm over the whole
++hip range.
++Assumptions: VL6180X-class sensor, about 25 deg full cone (half-angle 12.5 deg, the datasheet's emitter / collector
++cone); the sensor board and its pocket are not modelled here (cliff_sensors_x4 is left out of the obstacles).
++"""
++from __future__ import annotations
++
++import json
++import math
++import os
++import sys
++
++import numpy as np
++
++sys.argv = sys.argv[:1]
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import check as C  # noqa: E402
++import manifold3d as m3  # noqa: E402
++from risha_cad import export, kin  # noqa: E402
++
++CONE_DEG = 12.5
++BLOCK_MM3 = 0.05
++HOSTS = ("fender_left", "glide_tub", "bow_skirt_bumper", "stern_skeg")
++
++
++def main():
++    rows = json.load(open(os.path.join(C.OUT, "parts.json")))["parts"]
++    poses = json.load(open(os.path.join(C.OUT, "poses.json")))
++    meshes = export.load_mesh_cache(os.path.join(C.TMP, "meshes.npz"))
++    by = {r["name"]: r for r in rows}
++    mf = {r["name"]: C.union([C.to_manifold(meshes[b["mesh_key"]]) for b in r["bodies"]]) for r in rows
++          if r["name"] != "cliff_sensors_x4" and r["kind"] not in ("visual",)}
++    hostU = C.union([mf[h] for h in HOSTS])
++    out = {"generated_by": "cad/cliff.py", "cone_half_angle_deg": CONE_DEG, "block_mm3": BLOCK_MM3, "poses": {}, "candidates": []}
++    LTs = {p: {k: np.array(v, float) for k, v in poses[p]["link_transforms"].items()} for p in ("sit", "stand", "tall")}
++    posed = {}
++    for p, LT in LTs.items():
++        posed[p] = {}
++        for n, m in mf.items():
++            T = LT.get(by[n]["link"], np.eye(4))
++            mm = C.moved(m, T)
++            lo, hi = C.bounds(mm)
++            posed[p][n] = (mm, lo, hi)
++        V = np.vstack([meshes[b["mesh_key"]].vertices for b in by["hub_motor_left"]["bodies"]])
++        T = LT.get(by["hub_motor_left"]["link"], np.eye(4))
++        W = V @ T[:3, :3].T + T[:3, 3]
++        zl = W[:, 2].min()
++        pt = W[W[:, 2] < zl + 0.3]
++        out["poses"][p] = {"wheel_contact_left_mm": [round(float(pt[:, 0].mean()), 1), round(float(pt[:, 1].mean()), 1), round(float(zl), 2)],
++                           "chassis_pitch_deg": round(math.degrees(math.atan2(-LT["chassis"][2, 0], LT["chassis"][0, 0])), 2) if "chassis" in LT else 0.0}
++    wc = out["poses"]["stand"]["wheel_contact_left_mm"]
++    t = math.tan(math.radians(CONE_DEG))
++
++    def cone_world(p, s):
++        LT = LTs[p]
++        T = LT.get("chassis", np.eye(4))
++        sw = T[:3, :3] @ s + T[:3, 3]
++        ax = T[:3, :3] @ np.array([0, 0, -1.0])
++        L = (sw[2] - 0.5) / max(-ax[2], 1e-6) + 2.0
++        c = m3.Manifold.cylinder(L, 0.3, 0.3 + L * t, 32)            # along +z from 0 to L
++        R = np.diag([1.0, -1.0, -1.0])                                # turn it to point down (-z) in the chassis frame
++        M = np.eye(4)
++        M[:3, :3] = T[:3, :3] @ R
++        M[:3, 3] = T[:3, :3] @ (s + np.array([0, 0, -0.5])) + T[:3, 3]
++        return C.moved(c, M), sw
++
++    # sensor body: a 9 x 9 x 4 mm board-and-holder block above the face; it must stay clear of the wheel and swing arm
++    # over the whole hip range (chassis frame) - chassis parts are its host, so they are not obstacles to it
++    from risha_cad.core import joint
++    hr = joint("HL")["range_deg"]
++    sweep = []
++    for a in np.arange(hr[0], hr[1] + 0.01, 1.0):
++        T = kin.link_transforms({"HL": float(a)})
++        sweep.append(C.moved(mf["hub_motor_left"], T["hub_motor_left"]))
++        sweep.append(C.moved(mf["swing_arm_left"], T["swing_arm_left"]))
++    sweepU = C.union(sweep)
++    out["sensor_body_mm"] = [9, 9, 4]
++    out["hip_range_deg"] = hr
++    for x in np.arange(-10, 121, 2.5):
++        for y in np.arange(56, 101, 4.0):
++            col = hostU ^ m3.Manifold.cube([1.0, 1.0, 46.0]).translate([x - 0.5, y - 0.5, -1.0])
++            if not col.is_empty() and col.volume() > 1e-3:
++                z, mount = round(float(C.bounds(col)[0][2]), 1), "flush in chassis underside"
++            else:
++                z, mount = 12.0, "needs a pod or bracket (no chassis part above)"
++            s = np.array([x, y, z])
++            body = m3.Manifold.cube([9.0, 9.0, 4.0]).translate([x - 4.5, y - 4.5, z])
++            bw = float((body ^ sweepU).volume())
++            res = {"chassis_xyz_mm": [float(x), float(y), round(z, 1)], "mount": mount, "widens_body": bool(y + 4.5 > 88.0),
++                   "body_hits_wheel_or_arm_over_hip_range_mm3": round(bw, 2)}
++            for p in ("sit", "stand", "tall"):
++                cone, sw = cone_world(p, s)
++                clo, chi = C.bounds(cone)
++                hits = {}
++                for n, (m, lo, hi) in posed[p].items():
++                    if np.any(hi < clo) or np.any(lo > chi):
++                        continue
++                    v = float((cone ^ m).volume())
++                    if v > BLOCK_MM3:
++                        hits[n] = round(v, 2)
++                pc = out["poses"][p]["wheel_contact_left_mm"]
++                res[p] = {"world_xyz_mm": [round(float(v), 1) for v in sw], "height_above_floor_mm": round(float(sw[2]), 1),
++                          "dx_from_wheel_contact_mm": round(float(sw[0] - pc[0]), 1), "dy_outboard_of_wheel_contact_mm": round(float(sw[1] - pc[1]), 1),
++                          "clear": not hits, "blocked_by": hits}
++            dx, dy = res["stand"]["dx_from_wheel_contact_mm"], res["stand"]["dy_outboard_of_wheel_contact_mm"]
++            cat = "behind" if dx < -18 and abs(dy) <= 15 else "outboard" if abs(dx) <= 20 and dy > 15 else "ahead-outboard" if dx > 20 and dy >= 8 else None
++            res["category"] = cat
++            out["candidates"].append(res)
++    best = {}
++    for cat in ("behind", "outboard", "ahead-outboard"):
++        ok = [c for c in out["candidates"] if c["category"] == cat and c["stand"]["clear"] and c["tall"]["clear"] and c["body_hits_wheel_or_arm_over_hip_range_mm3"] <= BLOCK_MM3]
++        flush = [c for c in ok if c["mount"].startswith("flush") and not c["widens_body"]]
++        pick = lambda L: min(L, key=lambda c: math.hypot(c["stand"]["dx_from_wheel_contact_mm"], c["stand"]["dy_outboard_of_wheel_contact_mm"])) if L else None
++        best[cat] = {"clear_candidates": len(ok), "clear_flush_inside_body": len(flush), "closest_clear": pick(ok), "closest_clear_flush_inside_body": pick(flush),
++                     "x_range_clear_flush": [min(c["chassis_xyz_mm"][0] for c in flush), max(c["chassis_xyz_mm"][0] for c in flush)] if flush else None,
++                     "y_range_clear_flush": [min(c["chassis_xyz_mm"][1] for c in flush), max(c["chassis_xyz_mm"][1] for c in flush)] if flush else None}
++    out["best"] = best
++    json.dump(out, open(os.path.join(C.OUT, "cliff-study.json"), "w"), indent=1)
++    print("wheel contact (left):", {p: out["poses"][p] for p in out["poses"]})
++    for cat, b in best.items():
++        print("%-15s clear in stand+tall, body clear of the wheel sweep: %3d (flush, inside the body: %3d)" % (cat, b["clear_candidates"], b["clear_flush_inside_body"]))
++        for lab in ("closest_clear_flush_inside_body", "closest_clear"):
++            c = b[lab]
++            if c:
++                print("   %-32s chassis %s %s; stand h %.1f dx %+.1f dy %+.1f; tall h %.1f dx %+.1f dy %+.1f; sit clear %s" % (
++                    lab, c["chassis_xyz_mm"], c["mount"], c["stand"]["height_above_floor_mm"], c["stand"]["dx_from_wheel_contact_mm"], c["stand"]["dy_outboard_of_wheel_contact_mm"],
++                    c["tall"]["height_above_floor_mm"], c["tall"]["dx_from_wheel_contact_mm"], c["tall"]["dy_outboard_of_wheel_contact_mm"], c["sit"]["clear"]))
++    # the spec's bow sensor as placed (z 24, inside the fender), for reference
++    sb = np.array([100.0, 84.0, 24.0])
++    ref = {}
++    for p in ("sit", "stand", "tall"):
++        cone, sw = cone_world(p, sb)
++        ref[p] = {n: round(float((cone ^ m).volume()), 1) for n, (m, lo, hi) in posed[p].items() if float((cone ^ m).volume()) > BLOCK_MM3}
++    out["spec_bow_sensor_view_blocked_by"] = ref
++    print("spec bow sensor (100, 84, 24): view cone blocked by", ref)
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff -ruN -x __pycache__ -x _tmp -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md a/cad/keepout.py b/cad/keepout.py
+--- a/cad/keepout.py	2026-12-03 21:47:01.000000000 +0000
++++ b/cad/keepout.py	2026-12-16 00:20:33.787149344 +0000
+@@ -107,7 +107,17 @@
+                   open(os.path.join(C.OUT, "keepout-map.json"), "w"), indent=1)
+         return 0
+     # check mode: the envelope from the spec (safety_limits.neck_head_keepout)
+-    E = KO["envelope_deg"]
++    E = dict(KO["envelope_deg"])
++    # Revision C (mech lane): KO_MARGIN=m widens every limit of the envelope by m degrees (a stricter test: the
++    # envelope must be free m degrees beyond each of its limits). Results go to out/keepout-margin-<part>.json.
++    KM = float(os.environ.get("KO_MARGIN", "0") or 0)
++    if KM:
++        for k in ("N1", "N2", "H2"):
++            E[k] = [E[k][0] - KM, E[k][1] + KM]
++        for k in ("H1", "H3"):
++            E[k] = [-(abs(E[k][1]) + KM), abs(E[k][1]) + KM]
++        E["N1_plus_N2_max"] = E["N1_plus_N2_max"] + KM
++        E["H2_max_base"] = E["H2_max_base"] + KM
+     step = KO.get("check_step_deg", {"N1": 10.0, "N2": 5.0})
+     part = os.environ.get("KO_PART", "0/1")
+     pi_, pn = (int(x) for x in part.split("/"))
+@@ -153,7 +163,7 @@
+     for f in fails[:40]:
+         print("  BLOCKED", f, flush=True)
+     paths = {}
+-    if pi_ == 0:
++    if pi_ == 0 and not KM:
+         # named poses and listed extra frames: inside the envelope or not; straight joint-space path from neutral, 20 steps
+         neutral = {"N1": SPEC["expressive_poses_deg"]["neutral"]["N1"], "N2": SPEC["expressive_poses_deg"]["neutral"]["N2"], "H1": 0.0, "H2": 0.0, "H3": 0.0}
+         targets = {k: v for k, v in SPEC["expressive_poses_deg"].items() if not k.startswith("_")}
+@@ -174,7 +184,9 @@
+                note="Sampled: N1 every %g deg, N2 every %g deg, plus the sloping edge every 5 deg; %d head settings per cell (H1 7 values, H3 3, H2 at "
+                     "its minimum, 0 and the coupled maximum); tail at both clamp ends against the head. Samples cannot prove the space between them is "
+                     "free" % (step["N1"], step["N2"], len(heads)))
+-    json.dump(res, open(os.path.join(C.OUT, "keepout-check-%d.json" % pi_), "w"), indent=1)
++    if KM:
++        res["margin_deg"] = KM
++    json.dump(res, open(os.path.join(C.OUT, ("keepout-margin-%d.json" if KM else "keepout-check-%d.json") % pi_), "w"), indent=1)
+     ok = not fails and all(p["inside_envelope"] is False or p["path_from_neutral_free"] for p in paths.values())
+     print("keepout check part %s: %s (%d s)" % (part, "PASS" if ok else "FAIL", time.time() - t0))
+     return 0 if ok else 1
+diff -ruN -x __pycache__ -x _tmp -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md a/cad/margin.py b/cad/margin.py
+--- a/cad/margin.py	1970-01-01 00:00:00.000000000 +0000
++++ b/cad/margin.py	2026-12-16 00:20:33.788034488 +0000
+@@ -0,0 +1,170 @@
++"""Revision C (mech lane): joint-limit margin check.
++
++    python margin.py [margin_deg]      (after build.py; default margin 2 deg; writes out/margin-check.json)
++
++Asks whether the model stays free of contact a stated margin BEYOND each limit, using exactly the collision groups
++and the contact rule of check.py / expressive.py / keepout.py (over 0.5 mm3 and over 0.1 mm mean depth):
++
++A. Head joints: the head sweep of check.py (neck top, H2 servo, wrist bracket and head cradle against the head shell,
++   the H3 servo and the head contents) on a grid that runs from (range low - margin) to (range high + margin) for
++   H1 (7 values), H2 (every 1 deg) and H3 (5 values), plus a 1-D H2 sweep every 0.5 deg with H1 and H3 at zero.
++B. N1 alone and N2 alone, each over (range - margin, range + margin) every 2.5 deg, with check.py's pairs.
++C. Every named expressive pose, each listed joint moved by -margin and +margin in turn (one joint at a time), with the
++   collision pairs of expressive.py. The controller clamp and the ground test are not applied to these perturbed
++   poses (a pose at a clamp limit is by definition outside it once moved); the knock pose's bill tip is allowed to
++   reach 2 mm below the surface it touches.
++The neck-and-head envelope (safety_limits.neck_head_keepout) is checked with margin by `KO_MARGIN=2 python keepout.py check`.
++Sampled, mesh-based: samples cannot prove the space between them is free.
++"""
++from __future__ import annotations
++
++import json
++import os
++import sys
++import time
++
++import numpy as np
++
++MARGIN = float(sys.argv[1]) if len(sys.argv) > 1 else 2.0
++sys.argv = sys.argv[:1]
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import check as C  # noqa: E402
++import keepout as K  # noqa: E402
++from risha_cad import export, kin  # noqa: E402
++from risha_cad.core import SPEC, joint  # noqa: E402
++
++
++def main():
++    t0 = time.time()
++    table = json.load(open(os.path.join(C.OUT, "parts.json")))
++    meshes = export.load_mesh_cache(os.path.join(C.TMP, "meshes.npz"))
++    pm = {r["name"]: C.union([C.to_manifold(meshes[b["mesh_key"]]) for b in r["bodies"]]) for r in table["parts"]}
++    G = K.load()
++    grp = lambda names: C.union([pm[n] for n in names])
++    UPPER = grp(["neck_upper_link", "servo_H1_head_yaw"])
++    movers = {"upper link and H1 servo": (UPPER, "neck_upper"), "H2 servo": (pm["servo_H2_head_pitch"], "wrist"),
++              "wrist bracket": (pm["wrist_bracket"], "wrist"), "head cradle": (pm["head_cradle"], "head_cradle")}
++    head_groups = {
++        "head shell": grp(["head_shell_upper", "head_shell_lower"]),
++        "speaker chamber and driver": grp(["head_frame_speaker_chamber", "speaker_driver"]),
++        "H3 servo": pm["servo_H3_head_roll"],
++        "eye modules": grp(["eye_module_left", "eye_module_right"]),
++        "head boards": grp(["mic_array", "amplifier", "usb_hub_head", "camera_module", "crest_lever_assembly", "camera_bridge_board"]),
++    }
++    skip = {("head cradle", "H3 servo")}
++
++    def head_hits(h1, h2, h3):
++        T = kin.link_transforms(dict(H1=h1, H2=h2, H3=h3))
++        mv = {k: C.moved(m, T[lk]) for k, (m, lk) in movers.items()}
++        out = {}
++        for gname, g in head_groups.items():
++            gg = C.moved(g, T["head"])
++            for mname, m in mv.items():
++                if (mname, gname) in skip:
++                    continue
++                v, t, _ = C.contact(m, gg)
++                if v > C.CONTACT_MM3 and t > C.CONTACT_THICK_MM:
++                    out["%s / %s" % (mname, gname)] = round(v, 1)
++        for a_, b_ in (("head cradle", "upper link and H1 servo"), ("head cradle", "wrist bracket")):
++            v = C.touching(mv[a_], mv[b_])
++            if v:
++                out["%s / %s" % (a_, b_)] = round(v, 1)
++        return out
++
++    res = {"generated_by": "cad/margin.py", "margin_deg": MARGIN, "contact_rule": {"volume_mm3": C.CONTACT_MM3, "mean_thickness_mm": C.CONTACT_THICK_MM}}
++    R = {k: joint(k)["range_deg"] for k in ("N1", "N2", "H1", "H2", "H3")}
++    # A1: 1-D H2 every 0.5 deg, from range - 6 to range + 6 so the free span is visible
++    lo, hi = R["H2"]
++    line = []
++    for a in np.arange(lo - MARGIN - 4, hi + MARGIN + 4 + 1e-6, 0.5):
++        h = head_hits(0.0, float(a), 0.0)
++        line.append({"deg": round(float(a), 2), "hits": h})
++    free = [q["deg"] for q in line if not q["hits"]]
++    a = b = 0.0
++    while round(a - 0.5, 2) in free:
++        a = round(a - 0.5, 2)
++    while round(b + 0.5, 2) in free:
++        b = round(b + 0.5, 2)
++    res["H2_1d"] = {"samples": line, "free_span_through_zero_deg": [a, b], "range_deg": [lo, hi],
++                    "margin_low_deg": round(lo - a, 2), "margin_high_deg": round(b - hi, 2)}
++    print("H2 alone: free %s of range %s -> margin %.1f below, %.1f above" % ([a, b], [lo, hi], lo - a, b - hi), flush=True)
++    # A2: grid over the ranges extended by the margin
++    h1s = sorted(set(np.round(np.linspace(R["H1"][0] - MARGIN, R["H1"][1] + MARGIN, 7), 2).tolist() + [0.0]))
++    h2s = sorted(set(np.round(np.arange(R["H2"][0] - MARGIN, R["H2"][1] + MARGIN + 1e-6, 1.0), 2).tolist() + [R["H2"][1] + MARGIN]))
++    h3s = sorted(set(np.round(np.linspace(R["H3"][0] - MARGIN, R["H3"][1] + MARGIN, 5), 2).tolist()))
++    grid_bad, n = [], 0
++    for h1 in h1s:
++        for h3 in h3s:
++            for h2 in h2s:
++                n += 1
++                h = head_hits(h1, h2, h3)
++                if h:
++                    grid_bad.append({"H1": h1, "H2": h2, "H3": h3, "hits": h})
++        print("  head grid H1 %+.0f done, %d blocked so far" % (h1, len(grid_bad)), flush=True)
++    res["head_grid"] = {"H1": h1s, "H2": h2s, "H3": h3s, "samples": n, "blocked": grid_bad}
++    from collections import Counter
++    cnt = Counter(k for q in grid_bad for k in q["hits"])
++    res["head_grid"]["blockers"] = dict(cnt)
++    print("head grid (ranges + %.0f deg): %d of %d blocked; by %s" % (MARGIN, len(grid_bad), n, dict(cnt)), flush=True)
++    for q in grid_bad[:12]:
++        print("    ", q, flush=True)
++    # B: N1 and N2 alone, range +/- margin
++    LOWER = grp(["neck_lower_link", "servo_N2_neck_elbow"])
++    WRIST = grp(["servo_H2_head_pitch", "wrist_bracket"])
++    torso_inside = [r["name"] for r in table["parts"] if r["link"] == "torso" and r["kind"] not in ("soft", "visual") and r["name"] != "servo_N1_neck_base"]
++    nb = {"N1": [], "N2": []}
++    for ang in np.arange(R["N1"][0] - MARGIN, R["N1"][1] + MARGIN + 1e-6, 2.5):
++        T = kin.link_transforms(dict(N1=float(ang)))
++        low = C.moved(LOWER, T["neck_lower"])
++        h = {nm: round(v, 1) for nm in torso_inside for v in [C.touching(low, pm[nm])] if v}
++        if h:
++            nb["N1"].append({"deg": float(ang), "hits": h})
++    for ang in np.arange(R["N2"][0] - MARGIN, R["N2"][1] + MARGIN + 1e-6, 2.5):
++        T = kin.link_transforms(dict(N2=float(ang)))
++        h = {}
++        for an, bn in (("servo_H1_head_yaw", "servo_N2_neck_elbow"), ("servo_H1_head_yaw", "neck_lower_link"), ("neck_upper_link", "neck_lower_link")):
++            v = C.touching(C.moved(pm[an], T["neck_upper"]), C.moved(pm[bn], T["neck_lower"]))
++            if v:
++                h["%s / %s" % (an, bn)] = round(v, 1)
++        v = C.touching(C.moved(WRIST, T["wrist"]), C.moved(LOWER, T["neck_lower"]))
++        if v:
++            h["wrist / lower link"] = round(v, 1)
++        if h:
++            nb["N2"].append({"deg": float(ang), "hits": h})
++    res["neck_single_joint"] = {"N1_range": R["N1"], "N2_range": R["N2"], "blocked": nb}
++    print("N1 alone over range +/- %.0f: %d blocked; N2: %d blocked" % (MARGIN, len(nb["N1"]), len(nb["N2"])), flush=True)
++    # C: named poses, each joint +/- margin
++    poses = {k: v for k, v in SPEC["expressive_poses_deg"].items() if not k.startswith("_")}
++    pres = {}
++    for name, P in poses.items():
++        q0 = {k: float(v) for k, v in P.items() if k in ("N1", "N2", "H1", "H2", "H3")}
++        base = {"N1": kin.REFERENCE["N1"], "N2": kin.REFERENCE["N2"], "H1": 0.0, "H2": 0.0, "H3": 0.0}
++        base.update(q0)
++        bad = []
++        for jn in q0:
++            for d in (-MARGIN, MARGIN):
++                q = dict(base)
++                q[jn] = q[jn] + d
++                h = K.hits(G, q, allow_tip_ground=True)
++                h.pop("ground", None)
++                if h:
++                    bad.append({"joint": jn, "delta": d, "hits": h})
++        pres[name] = {"joints": q0, "perturbed": 2 * len(q0), "blocked": bad}
++        print("  pose %-18s %d perturbations, %d blocked %s" % (name, 2 * len(q0), len(bad), bad[:2] if bad else ""), flush=True)
++    res["poses"] = pres
++    nbad = sum(len(v["blocked"]) for v in pres.values())
++    res["summary"] = {"H2_free_span": [a, b], "H2_margin_low": round(lo - a, 2), "H2_margin_high": round(b - hi, 2),
++                      "head_grid_blocked": len(grid_bad), "head_grid_samples": n, "N1_blocked": len(nb["N1"]), "N2_blocked": len(nb["N2"]),
++                      "pose_perturbations_blocked": nbad, "pose_perturbations": sum(v["perturbed"] for v in pres.values()),
++                      "seconds": round(time.time() - t0)}
++    ok = (lo - a >= MARGIN and b - hi >= MARGIN and not grid_bad and not nb["N1"] and not nb["N2"] and nbad == 0)
++    res["pass"] = bool(ok)
++    json.dump(res, open(os.path.join(C.OUT, "margin-check.json"), "w"), indent=1)
++    t1 = time.time() - t0
++    print("seconds", round(t1))
++    print("margin check (%.0f deg): %s  %s" % (MARGIN, "PASS" if ok else "FAIL", json.dumps(res["summary"])))
++    return 0 if ok else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff -ruN -x __pycache__ -x _tmp -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md a/cad/params.json b/cad/params.json
+--- a/cad/params.json	2026-12-03 21:47:01.000000000 +0000
++++ b/cad/params.json	2026-12-16 00:20:33.788212649 +0000
+@@ -241,7 +241,7 @@
+       -15,
+       15
+     ],
+-    "neck_opening_radius": 25.0,
++    "neck_opening_radius": 26.5,
+     "grille_holes_d": 3.0,
+     "grille_pitch": 5.2,
+     "mic_port_d": 2.0,
+@@ -251,7 +251,10 @@
+     "section_exponent": 2.4,
+     "_egg_note": "Cross-sections of the egg are superellipses with this exponent (2 = true ellipse). 2.4 keeps the 120 x 98 x 84 extents and gives the crown slightly more room for the microphone board.",
+     "turret_trim_clearance": 0.5,
+-    "_turret_trim_note": "Review fix M2/M3: the inward ends of the eye turrets are trimmed around the H3 servo box and the microphone board disc (spec boxes) with this clearance. Only the turrets are trimmed; the crown wall and crest pocket wall are not."
++    "_turret_trim_note": "Review fix M2/M3: the inward ends of the eye turrets are trimmed around the H3 servo box and the microphone board disc (spec boxes) with this clearance. Only the turrets are trimmed; the crown wall and crest pocket wall are not.",
++    "neck_opening_margin_deg": 2.0,
++    "_revc_opening_note": "Revision C (mech lane): the neck opening in the lower shell and the speaker chamber's neck keep-out are cut for the H2 and H3 ranges plus this margin, with five roll samples, so the neck top clears them 2 degrees beyond every head-joint limit.",
++    "neck_opening_on_h1_axis": true
+   },
+   "crest": {
+     "_about": "Blade 44 long measured pivot to tip, 5 thick, 20 tall at the root tapering to the tip. The blade's upper edge is straight; the fin hangs below it and sinks into a pocket in the head when flat. The mounting angle is solved so the highest point is at spec z = 300 at the 65 degree detent (see SPEC_ISSUES.md).",
+@@ -285,7 +288,12 @@
+     "sleeve_radius_y": 26.0,
+     "lower_top_radius": 15.5,
+     "wrist_plate_front_x": 41.5,
+-    "_wrist_note": "Review fix M2: the wrist bracket's horn plate ends at this x (the H2 servo runs to x 46.5) and the front cheek is gone, so the bracket clears the H3 output boss over the H2 range."
++    "_wrist_note": "Review fix M2: the wrist bracket's horn plate ends at this x (the H2 servo runs to x 46.5) and the front cheek is gone, so the bracket clears the H3 output boss over the H2 range.",
++    "upper_rear_wall": 1.2,
++    "upper_top_front_chamfer": 3.0,
++    "_revc_note": "Revision C (mech lane): upper_rear_wall makes the upper link's rear wall an upright 1.2 mm plate behind the H1 servo pocket, stopping upper_rear_wall_top_below_servo_top mm below the servo top (the old wedge above it, under 0.8 mm thick, is removed), and removes the 0.3 mm wedge under the pocket floor (walls under 0.8 mm); upper_top_front_chamfer is a 45 degree chamfer on the link's top front edge so it clears the H3 servo 2 degrees beyond the H2 and H3 limits.",
++    "upper_rear_wall_top_below_servo_top": 6.0,
++    "upper_ear_overlap": 1.0
+   },
+   "glide": {
+     "arm_recess_y": 49.8,
+@@ -338,7 +346,34 @@
+     "keel_access_hole_d": 9.0,
+     "fender_min_wall": 1.8,
+     "sensor_pocket_clearance": 0.2,
+-    "_fender_note": "Review fix M7: the fender arch keeps fender_min_wall of material over the wheel sweep (measured walls then 1.6 mm or more over 95% of the area); the old arch left 0.9 to 1.5 mm."
++    "_fender_note": "Review fix M7: the fender arch keeps fender_min_wall of material over the wheel sweep (measured walls then 1.6 mm or more over 95% of the area); the old arch left 0.9 to 1.5 mm.",
++    "hatch_edge_fix": true,
++    "_revc_hatch_note": "Revision C (mech lane): the battery hatch's lower edge is trimmed square to the sloping bilge and the coin hole is cut right through the wall (both left walls under 0.8 mm).",
++    "cliff_trial_pair": null,
++    "_cliff_trial_note": "Revision C (mech lane) trial fit, from cad/cliff.py: a sensor face at (102.5, +/-80, 12) in a pod on each fender nose sees the floor sitting, standing and tall and stays clear of the wheel over the hip range. Set to null to build without it. Not in the spec.",
++    "cliff_sight_window": {
++      "half_angle_deg": 12.5,
++      "extra_radius_mm": 1.0,
++      "prefixes": [
++        "cliff_bow",
++        "cliff_stern"
++      ]
++    },
++    "_cliff_window_note": "Revision C (reconcile lane, F-2 and F-5): a conical sight window is cut under each bow sensor (through the fender) and each stern sensor (through the skeg): the sensor's 25 deg cone (half-angle 12.5 deg, as cad/cliff.py) from 0.5 mm below the face to below the floor, its radius grown by extra_radius_mm (0.3 mm at the apex + 1.0).",
++    "cliff_side_bracket": {
++      "beam_x_max": 100.0,
++      "inner_y": 88.6,
++      "outer_wall": 2.0,
++      "side_wall": 2.0,
++      "roof": 3.8,
++      "tab_x": [
++        86.0,
++        100.0
++      ],
++      "tab_y_min": 83.0,
++      "tab_z_max": 32.0
++    },
++    "_cliff_side_bracket_note": "Revision C (reconcile lane, F-1): the side cliff sensor's outrigger is printed with the fender: a beam outboard of the tyre (inner face y 88.6, 1.6 mm clear of the tyre's outer face at 87.0, as fender_tyre_clearance) from the sensor pocket forward to the fender nose, joined to the nose by a tab trimmed to the outside of the wheel sweep. The sensor sits in a pocket open underneath (face at the spec position z, flush with the beam underside); outer_wall and side_wall are the walls round the pocket, roof the material above it."
+   },
+   "keel": {
+     "m4_tap_drill": 3.3,
+@@ -704,7 +739,9 @@
+       300,
+       0
+     ],
+-    "_poses_note": "The standing and tall poses are written to one STEP file as two sub-assemblies that share the part geometry (two separate files would add about 4.7 MB). The tall pose is shifted by tall_pose_shift_mm so the two do not overlap."
++    "_poses_note": "The standing and tall poses are written to one STEP file as two sub-assemblies that share the part geometry (two separate files would add about 4.7 MB). The tall pose is shifted by tall_pose_shift_mm so the two do not overlap.",
++    "merge_identical_points": true,
++    "_merge_note": "Revision C (reconcile lane, F-3): identical CARTESIAN_POINT, DIRECTION and VECTOR instances are merged after rounding (core.merge_identical_entities). Lossless: the geometry written is unchanged; it took the stand-and-tall assembly from 5.04 to 4.31 MB."
+   },
+   "mass_notes": {
+     "_about": "Known reasons for a gap between the mass estimated from the model and the spec part mass.",
+@@ -758,7 +795,15 @@
+       "leg_harness",
+       "wade_fasteners",
+       "joint_boots_x4"
+-    ]
++    ],
++    "keel_access": {
++      "deck_and_shroud_hole_d": 9.0,
++      "gait_board_hole_d": 10.0,
++      "foot_notch_abs_y": 13.0,
++      "foot_notch_half_length_x": 5.0,
++      "foot_notch_corner_radius": 2.0
++    },
++    "_keel_access_note": "Revision C (reconcile lane, F-4; spec keel_interface.mechanical.wade_side_access): 9 mm holes in the pelvis deck and shroud at the four keel screws, two 10 mm holes in the gait controller board at the front pair, and a notch in each foot's inner edge to |y| 13 for 10 mm round the front screw column's x (the hip roll servo position comes from the spec)."
+   },
+   "print_notes": {
+     "_about": "Print guidance per printed part, used by print_guide.py. Suggestions from the geometry; none of these parts has been printed.",
+@@ -903,91 +948,7 @@
+   },
+   "known_spec_conflicts": {
+     "_about": "Overlaps that come from spec positions or sizes and cannot be fixed inside the CAD package. check.py reports each as a WARN with its proposal id; the proposals are in review/body/SPEC_CHANGES_PROPOSED.md. 'outside:<shell>' means the part reaches through that shell's outer surface; 'keel_screw' means the part blocks a keel-screw driver column.",
+-    "items": [
+-      {
+-        "a": "servo_HL_hip_left",
+-        "b": "keel_screw",
+-        "proposal": "M1",
+-        "note": "the front keel screws at (+40, +/-25) are directly above the hip servo bodies (spec positions); no driver or screw head fits"
+-      },
+-      {
+-        "a": "servo_HR_hip_right",
+-        "b": "keel_screw",
+-        "proposal": "M1",
+-        "note": "as above, right side"
+-      },
+-      {
+-        "a": "head_shell_upper",
+-        "b": "mic_array",
+-        "proposal": "M3",
+-        "note": "the 65 mm board at (36, 0, 271) runs into the front crown wall and the crest pocket wall (the eye turrets are trimmed for it)"
+-      },
+-      {
+-        "a": "head_frame_speaker_chamber",
+-        "b": "mic_array",
+-        "proposal": "M3",
+-        "note": "the board's rear edge (x 3.5) runs 0.5 mm into the chamber's front wall (spec boxes)"
+-      },
+-      {
+-        "a": "servo_H3_head_roll",
+-        "b": "head_shell_lower",
+-        "proposal": "M2",
+-        "note": "the front lower corners of the H3 box (x 78, z 229) touch the inside of the chin"
+-      },
+-      {
+-        "a": "torso_shell",
+-        "b": "fan_and_duct",
+-        "proposal": "M4-fan",
+-        "note": "the fan box reaches x -87; the stern wall's inside face is at x -86.2"
+-      },
+-      {
+-        "a": "torso_shell",
+-        "b": "servo_T1_tail",
+-        "proposal": "M4-T1",
+-        "note": "the top corners of the T1 box (z 125) run into the roof of the back near the stern"
+-      },
+-      {
+-        "a": "servo_T1_tail",
+-        "b": "outside:torso",
+-        "proposal": "M4-T1",
+-        "note": "the T1 box's top rear corners reach through the outer surface of the back"
+-      },
+-      {
+-        "a": "glide_tub",
+-        "b": "glide_board",
+-        "proposal": "M4-glide-board",
+-        "note": "the board's front end runs into the swing-arm recess wall and its lower outer edge into the bilge"
+-      },
+-      {
+-        "a": "glide_board",
+-        "b": "outside:hull",
+-        "proposal": "M4-glide-board",
+-        "note": "the board's front end reaches through the hull at the swing-arm recess"
+-      },
+-      {
+-        "a": "torso_shell",
+-        "b": "depth_sensor",
+-        "proposal": "M4-depth",
+-        "note": "the tilted board's top edge runs into the chest wall above the window"
+-      },
+-      {
+-        "a": "depth_sensor",
+-        "b": "outside:torso",
+-        "proposal": "M4-depth",
+-        "note": "the tilted board's top edge reaches through the chest"
+-      },
+-      {
+-        "a": "servo_HL_hip_left",
+-        "b": "outside:hull",
+-        "proposal": "M4-hip",
+-        "note": "the hip servo's lower outer edge pokes 0.7 mm through the bilge round below the swing-arm recess (SPEC_ISSUES 19)"
+-      },
+-      {
+-        "a": "servo_HR_hip_right",
+-        "b": "outside:hull",
+-        "proposal": "M4-hip",
+-        "note": "as above, right side"
+-      }
+-    ]
++    "items": [],
++    "_pruned_rev_c": "Revision C (mech lane): all 14 entries removed because the revision C spec patch moves or resizes the parts: servo_HL_hip_left / keel_screw (M1); servo_HR_hip_right / keel_screw (M1); head_shell_upper / mic_array (M3); head_frame_speaker_chamber / mic_array (M3); servo_H3_head_roll / head_shell_lower (M2); torso_shell / fan_and_duct (M4-fan); torso_shell / servo_T1_tail (M4-T1); servo_T1_tail / outside:torso (M4-T1); glide_tub / glide_board (M4-glide-board); glide_board / outside:hull (M4-glide-board); torso_shell / depth_sensor (M4-depth); depth_sensor / outside:torso (M4-depth); servo_HL_hip_left / outside:hull (M4-hip); servo_HR_hip_right / outside:hull (M4-hip)"
+   }
+ }
+diff -ruN -x __pycache__ -x _tmp -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md a/cad/render.py b/cad/render.py
+--- a/cad/render.py	2026-12-03 17:52:54.000000000 +0000
++++ b/cad/render.py	2026-12-16 00:25:57.902019272 +0000
+@@ -3,12 +3,19 @@
+ 
+     python render.py [view ...]        (no arguments: every view)
+ 
+-Builds one GLB per scene (sit, stand, exploded, cutaway) from the mesh cache
++Builds one GLB per scene (sit, stand, exploded, cutaway, underside) from the mesh cache
+ that build.py leaves in out/_tmp, then renders them with three.js in headless
+ Chromium (render/render.js).  Scene files go to the directory given by
+ RISHA_SCRATCH (default: <cache>/scenes).  three.js is looked for in
+ RISHA_THREE_ROOT (a directory containing node_modules/three; default
+ <cache>/three).  <cache> is out/_tmp unless RISHA_TMP is set.
++
++The underside view (revision C, keel access) shows the sitting robot from
++straight below with the parts the battery swap removes first left out
++(params keel_access.removed_for_swap) and the four keel screws drawn as pale
++M4 heads (7 x 3 mm) at the spec bolt pattern under the Glide plate.  The
++screws are not CAD parts; they are drawn here from
++keel_interface.mechanical.bolt_pattern_mm.positions.
+ """
+ from __future__ import annotations
+ 
+@@ -21,7 +28,7 @@
+ import numpy as np
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+-from risha_cad.core import PARAMS, CAD_DIR, TMP_DIR  # noqa: E402
++from risha_cad.core import PARAMS, SPEC, CAD_DIR, TMP_DIR  # noqa: E402
+ from risha_cad import export  # noqa: E402
+ 
+ OUT = os.path.join(CAD_DIR, "out")
+@@ -69,6 +76,23 @@
+     return items, np.vstack(pts)
+ 
+ 
++def underside_items(table, poses, meshes):
++    """Sitting, every part except those the battery swap removes first, plus the keel screw heads at the spec positions."""
++    import trimesh
++    removed = set(PARAMS.get("keel_access", {}).get("removed_for_swap", []))
++    items, pts = scene_items(table, poses, meshes)
++    items = [x for x in items if x[0].split("/")[0] not in removed]
++    rows = {r["name"]: r for r in table["parts"]}
++    z0 = rows["keel_plate_glide"]["bbox_mm"]["min"][2]
++    T = poses.get("sit", {}).get("link_transforms", {})
++    Tch = np.array(T["chassis"]) if "chassis" in T else np.eye(4)
++    for i, (x, y) in enumerate(SPEC["keel_interface"]["mechanical"]["bolt_pattern_mm"]["positions"]):
++        hd = trimesh.creation.cylinder(radius=3.5, height=3.0, sections=40)
++        hd.apply_translation([x, y, z0 - 1.5])
++        items.append(("keel_screw_%d/0" % i, hd, "frosted", "light", Tch))
++    return items, pts
++
++
+ def camera(pts, az_deg, el_deg, fov=24.0, aspect=4 / 3, margin=1.1):
+     """Perspective camera that frames the given points (n x 3) from a direction."""
+     lo, hi = pts.min(axis=0), pts.max(axis=0)
+@@ -122,6 +146,7 @@
+         ("exploded", "exploded", {"explode": True}, 40, 12, {"width": 1600, "height": 2160, "ground": False}),
+         ("cutaway_left", "cutaway", {"cutaway": True}, 78, 8, {}),
+         ("cutaway_three_quarter", "cutaway", {"cutaway": True}, 52, 16, {}),
++        ("underside", "underside", {}, 0, -89.9, {"width": 1600, "height": 1200, "ground": False}),
+     ]
+     if table.get("wade_parts"):
+         views.append(("wade_ready_three_quarter_front", "wade", {"rows_key": "wade_parts"}, 38, 10, {"width": 1600, "height": 1980}))
+@@ -132,6 +157,13 @@
+         if sc == "wade":
+             from risha_cad import wade
+             path, pts = wade.render_scene(table, poses, meshes, SCENES)
++        elif sc == "underside":
++            if sc not in scenes:
++                items, upts = underside_items(table, poses, meshes)
++                upath = os.path.join(SCENES, "underside.glb")
++                export.write_glb(upath, items)
++                scenes[sc] = (upath, upts)
++            path, pts = scenes[sc]
+         else:
+             path, pts = scene(sc, **kw)
+         w, h = extra.get("width", W), extra.get("height", H)
+diff -ruN -x __pycache__ -x _tmp -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md a/cad/risha_cad/body.py b/cad/risha_cad/body.py
+--- a/cad/risha_cad/body.py	2026-12-03 21:47:01.000000000 +0000
++++ b/cad/risha_cad/body.py	2026-12-16 00:20:33.789118872 +0000
+@@ -304,8 +304,38 @@
+     plate = common("battery_hatch", plate_tool, wall)
+     wy = float(W(hx))
+     coin = cyl((hx, wy - t - 0.5, hz), (0, 1, 0), 6.0, t + 1.3)
+-    if plate is not None:
++    _hf = GP.get("hatch_edge_fix", False)
++    if plate is not None and _hf:
++        # Revision C (mech lane, local walls under 0.8 mm): (1) the coin hole is cut right through the curved wall (the
++        # short cutter left a thin skin on the outside); (2) the hatch's lower edge, a horizontal cut through the
++        # sloping bilge, left a knife edge along the inside. It is trimmed square to a 45 degree line through the outer
++        # bottom corner at every station along the hatch.
++        import trimesh as _tm
++        from .export import tessellate as _tess
++        zb = hz - sz / 2 + g
++        hm = _tess(ctx["hull_outer"], 0.1, 0.3)
++        sec = hm.section(plane_origin=[0, 0, zb], plane_normal=[0, 0, 1])
++        segs = [q for q in sec.discrete]
++        xs = np.linspace(hx - sx / 2 - 1.0, hx + sx / 2 + 1.0, 21)
++        wires = []
++        for x in xs:
++            ys = []
++            for q in segs:
++                for a_, b_ in zip(q[:-1], q[1:]):
++                    if (a_[0] - x) * (b_[0] - x) <= 0 and abs(b_[0] - a_[0]) > 1e-9:
++                        ys.append(a_[1] + (b_[1] - a_[1]) * (x - a_[0]) / (b_[0] - a_[0]))
++            ys = [v for v in ys if v > 0]
++            if not ys:
++                raise RuntimeError("hatch trim: no hull section at x %.1f, z %.1f" % (x, zb))
++            yo = float(max(ys))
++            wires.append(polyline_wire([(x, yo + 1.0, zb - 1.0), (x, yo - 30.0, zb - 1.0), (x, yo - 30.0, zb + 30.0)]))
++        trim = loft(wires, ruled=True)
++        plate = cut("battery_hatch", plate, trim, op="square lower edge")
++        coin_hole = cyl((hx, wy - 12.0, hz), (0, 1, 0), 6.0, 16.0)
++        plate = cut("battery_hatch", biggest_solid(plate), coin_hole, op="coin hole")
++    elif plate is not None:
+         plate = cut("battery_hatch", biggest_solid(plate), coin, op="coin hole")
++    if plate is not None:
+         parts.append(Part("battery_hatch", [Body(plate, "Basalt", "hatch", "satin"), Body(coin, "Saffron", "coin-turn fastener", "satin")],
+                           "printed", "chassis", "glide", spec_part="battery_bay_and_hatch", material="PETG", exterior=True, printable=True,
+                           wall_mm=t, notes=["hatch plate 78 x 30 cut from the hull wall; latch and hatch switch not detailed"]))
+@@ -344,6 +374,45 @@
+     s = cut(name, solid, arm_tool, ctx["body"], op="trim to flank and arm sweep")
+     s = biggest_solid(s)
+     s = cut(name, s, *sensor_pockets("cliff_bow"), op="cliff sensor pocket")
++    _ct = GP.get("cliff_trial_pair")
++    if _ct:
++        # Revision C (mech lane) trial fit: a pod on the fender nose carries a downward-looking cliff sensor ahead of and
++        # outboard of the wheel (cad/cliff.py: clear view of the floor sitting, standing and tall); the pod is cut back
++        # for the wheel and arm sweep and the board pocket is open underneath (the sensor face is the pod's underside)
++        cxp, cyp, czp = _ct["position_mm"]
++        (px0, px1), (py0, py1), ztop = _ct["pod_x"], _ct["pod_y"], _ct["pod_top_z"]
++        pod = box(px0, px1, py0, py1, czp, ztop)
++        pod = cut(name, pod, prism_poly_xz(sweep.buffer(0.5, 24), 30.0, 120.0), op="trial pod: wheel sweep")
++        s = fuse(name, s, pod, op="trial cliff pod")
++        c = GP.get("sensor_pocket_clearance", 0.2)
++        sz = spec_part("cliff_sensors_x4")["bbox_mm"]
++        s = cut(name, s, box(cxp - sz[0] / 2 - c, cxp + sz[0] / 2 + c, cyp - sz[1] / 2 - c, cyp + sz[1] / 2 + c, czp - 1.0, czp + sz[2] + c), op="trial cliff pocket")
++        s = biggest_solid(s)
++    _sb = GP.get("cliff_side_bracket")
++    if _sb:
++        # Revision C (reconcile lane, F-1): outrigger for the side cliff sensor, printed with the fender (params
++        # glide.cliff_side_bracket).  A beam outboard of the tyre carries the sensor in a pocket open underneath; a tab
++        # trimmed to the outside of the wheel sweep joins it to the fender nose.
++        c = GP.get("sensor_pocket_clearance", 0.2)
++        ssz = spec_part("cliff_sensors_x4")["bbox_mm"]
++        for q in SPEC["sensors"]:
++            if not (q["name"].startswith("cliff_side") and q["position_mm"][1] > 0):
++                continue
++            sx, sy, sz_ = (float(v) for v in q["position_mm"])
++            px0, px1 = sx - ssz[0] / 2 - c, sx + ssz[0] / 2 + c
++            py1 = sy + ssz[1] / 2 + c
++            ztop = sz_ + ssz[2] / 2 + c
++            beam = box(px0 - _sb["side_wall"], _sb["beam_x_max"], _sb["inner_y"], py1 + _sb["outer_wall"], sz_, ztop + _sb["roof"])
++            tx0, tx1 = _sb["tab_x"]
++            tab = box(tx0, tx1, _sb["tab_y_min"], _sb["inner_y"] + 0.5, sz_, _sb["tab_z_max"])
++            tab = cut(name, tab, prism_poly_xz(sweep, -BIG, BIG), arm_tool, ctx["body"], op="side bracket tab: wheel sweep, arm sweep, flank")
++            s = fuse(name, s, beam, tab, op="side cliff bracket")
++            pocket = box(px0, px1, sy - ssz[1] / 2 - c, py1, sz_ - ssz[2] / 2 - 2.0, ztop)
++            s = cut(name, s, pocket, *sensor_pockets("cliff_bow"), op="side cliff sensor pocket (open underneath); bow sensor pocket again (the tab reaches it)")
++            if len(solids_of(s)) != 1:
++                raise RuntimeError("side cliff bracket did not join the fender (%d solids)" % len(solids_of(s)))
++    s = cut(name, s, *sensor_windows("cliff_bow"), op="bow cliff sensor sight window")
++    s = biggest_solid(s)
+     ctx["fender_left"] = s
+     out = []
+     for nm, sh in (("fender_left", s), ("fender_right", mirror_y(s))):
+@@ -367,7 +436,8 @@
+     tw = joint("TW")["origin_mm"]
+     wr, wh = GP["skeg_well_radius"], GP["skeg_well_half_width"]
+     well = [cyl_c((tw[0], 0, tw[2]), (0, 1, 0), wr, 2 * wh), box(tw[0] - wr, tw[0] + wr, -wh, wh, -50, tw[2])]
+-    for tl, lab in ((rake, "rake"), (well[0], "wheel well"), (well[1], "wheel slot"), (ctx["body"], "trim to stern")) + tuple((q, "cliff sensor pocket") for q in sensor_pockets("cliff_stern")):
++    for tl, lab in ((rake, "rake"), (well[0], "wheel well"), (well[1], "wheel slot"), (ctx["body"], "trim to stern")) + tuple((q, "cliff sensor pocket") for q in sensor_pockets("cliff_stern")) \
++            + tuple((q, "stern cliff sensor sight window") for q in sensor_windows("cliff_stern")):
+         s = cut(name, s, tl, op=lab)
+     sol = sorted(solids_of(s), key=lambda q: -q.Volume())
+     keep = [q for q in sol if q.Volume() > 0.05 * sol[0].Volume()]
+@@ -389,6 +459,28 @@
+                                         "two pockets for the bumper switch bodies at the sensor-table positions; the lip presses the plungers"])]
+ 
+ 
++def sensor_windows(prefix):
++    """Revision C (reconcile lane, F-2 and F-5): conical sight windows under the cliff sensors whose names start with
++    prefix, when params glide.cliff_sight_window lists the prefix.  Each is the sensor's view cone as cad/cliff.py
++    tests it (half-angle 12.5 deg, axis straight down in the chassis frame, from 0.5 mm below the face at radius 0.3 mm)
++    grown by extra_radius_mm, run from the face to 20 mm below the floor."""
++    w = GP.get("cliff_sight_window")
++    if not w or not any(prefix.startswith(p) for p in w["prefixes"]):
++        return []
++    t = math.tan(math.radians(w["half_angle_deg"]))
++    out = []
++    for q in SPEC["sensors"]:
++        if not q["name"].startswith(prefix):
++            continue
++        x, y, z = (float(v) for v in q["position_mm"])
++        ztop, zbot = z - 0.5, -20.0
++        r_top = 0.3 + w["extra_radius_mm"]
++        r_bot = r_top + (ztop - zbot) * t
++        out.append(cq.Solid.makeCone(r_bot, r_top, ztop - zbot, cq.Vector(x, y, zbot), cq.Vector(0, 0, 1)))
++        out.append(cyl((x, y, ztop - 0.01), (0, 0, 1), r_top, 0.52))   # up to the face
++    return out
++
++
+ def sensor_pockets(prefix):
+     """Pockets for the small sensor and switch boards that the spec places inside a printed part: each board's box
+     at its sensor-table position, grown by GP["sensor_pocket_clearance"]."""
+diff -ruN -x __pycache__ -x _tmp -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md a/cad/risha_cad/core.py b/cad/risha_cad/core.py
+--- a/cad/risha_cad/core.py	2026-12-03 21:50:46.000000000 +0000
++++ b/cad/risha_cad/core.py	2026-12-16 00:20:33.789813942 +0000
+@@ -516,7 +516,7 @@
+     return [(x, y) for x, y in list(p.exterior.coords)[:-1]]
+ 
+ 
+-def swept_rect_polygon(pivot, angles_deg, half_width, s0, s1, zero_dir_deg=90.0, hub_radius=None):
++def swept_rect_polygon(pivot, angles_deg, half_width, s0, s1, zero_dir_deg=90.0, hub_radius=None, offset=0.0):
+     """2D region swept by a rectangle (from s0 to s1 along a direction, half_width
+     either side) turning about pivot.  The direction at angle a is zero_dir_deg - a
+     measured from +x toward +z, so a positive angle leans a vertical bar toward +x
+@@ -529,8 +529,8 @@
+         u = np.array([math.cos(th), math.sin(th)])
+         v = np.array([-u[1], u[0]])
+         p = np.array(pivot, float)
+-        polys.append(Polygon([p + u * s0 - v * half_width, p + u * s1 - v * half_width,
+-                              p + u * s1 + v * half_width, p + u * s0 + v * half_width]))
++        polys.append(Polygon([p + u * s0 + v * (offset - half_width), p + u * s1 + v * (offset - half_width),
++                              p + u * s1 + v * (offset + half_width), p + u * s0 + v * (offset + half_width)]))
+     if hub_radius:
+         polys.append(Point(*pivot).buffer(hub_radius, 32))
+     return unary_union(polys)
+@@ -625,11 +625,54 @@
+             out.append(_REAL.sub(rnd_pt, line))
+         else:
+             out.append(_REAL.sub(rnd_other, line))
++    txt = head + "DATA;" + "\n".join(out)
++    if PARAMS["step"].get("merge_identical_points", False):
++        txt = merge_identical_entities(txt)
+     with open(path, "w") as f:
+-        f.write(head + "DATA;" + "\n".join(out))
++        f.write(txt)
+     return os.path.getsize(path)
+ 
+ 
++_MERGE_ENT = re.compile(r"^(#\d+)=((?:CARTESIAN_POINT|DIRECTION|VECTOR)\(.*\));$")
++_REF = re.compile(r"#\d+")
++_ID_EQ = re.compile(r"^#\d+=")
++
++
++def merge_identical_entities(txt: str) -> str:
++    """Revision C (reconcile lane, finding F-3): after rounding, many CARTESIAN_POINT, DIRECTION and VECTOR instances in
++    the DATA section have identical text (a vertex and the line through it, coincident B-spline poles, the same axis
++    directions).  Each repeat is dropped and every reference to it points at the first instance.  This is lossless:
++    STEP lets several entities share one instance, and the re-imported solids are unchanged (checked on the revision C
++    stand-and-tall assembly: 260 of 260 solids, volumes and centroids identical to 0.001).  Repeated until nothing merges
++    (a VECTOR can only merge once its DIRECTION has)."""
++    head, data = txt.split("DATA;", 1)
++    body, tail = data.rsplit("ENDSEC;", 1)
++    lines = body.split("\n")
++    while True:
++        canon, remap = {}, {}
++        for ln in lines:
++            m = _MERGE_ENT.match(ln)
++            if m:
++                if m.group(2) in canon:
++                    remap[m.group(1)] = canon[m.group(2)]
++                else:
++                    canon[m.group(2)] = m.group(1)
++        if not remap:
++            break
++        out = []
++        for ln in lines:
++            m = _MERGE_ENT.match(ln)
++            if m and m.group(1) in remap:
++                continue
++            if "#" in ln:
++                e = _ID_EQ.match(ln)
++                k = e.end() if e else 0
++                ln = ln[:k] + _REF.sub(lambda r: remap.get(r.group(0), r.group(0)), ln[k:])
++            out.append(ln)
++        lines = out
++    return head + "DATA;" + "\n".join(lines) + "ENDSEC;" + tail
++
++
+ def step_reimports(path: str, n_solids: int) -> bool:
+     """True when the STEP file re-imports with n_solids solids and the result is valid (as check.py tests it)."""
+     try:
+diff -ruN -x __pycache__ -x _tmp -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md a/cad/risha_cad/duck.py b/cad/risha_cad/duck.py
+--- a/cad/risha_cad/duck.py	2026-12-03 21:47:01.000000000 +0000
++++ b/cad/risha_cad/duck.py	2026-12-16 00:20:33.790305567 +0000
+@@ -184,23 +184,32 @@
+     h2, h3, h1 = joint("H2"), joint("H3"), joint("H1")
+     ax = np.array(h1["axis"], float)
+     zero_dir = math.degrees(math.atan2(-ax[2], -ax[0]))
+-    _m2 = max(abs(v) for v in h2["range_deg"])
++    _mg = HP.get("neck_opening_margin_deg", 0.0)      # revision C (mech lane): cut for the joint ranges plus this margin
++    # revision C (mech lane): centre the swept neck top on the H1 axis, not on the H2 pivot (they are 4 mm apart once
++    # the H2 axis moves aft), so the neck top turned on H1 stays inside the opening and the chamber keep-out
++    _off = 0.0
++    if HP.get("neck_opening_on_h1_axis", False):
++        _u0 = np.array([math.cos(math.radians(zero_dir)), math.sin(math.radians(zero_dir))])
++        _v0 = np.array([-_u0[1], _u0[0]])
++        _off = float(np.dot(np.array([h1["origin_mm"][0] - h2["origin_mm"][0], h1["origin_mm"][2] - h2["origin_mm"][2]]), _v0))
++    _m2 = max(abs(v) for v in h2["range_deg"]) + _mg
+     q0, q1 = -_m2, _m2
+-    poly = swept_rect_polygon((h2["origin_mm"][0], h2["origin_mm"][2]), list(np.arange(q0, q1 + 0.01, 2.5)), HP["neck_opening_radius"], 4.0, 80.0, zero_dir_deg=zero_dir)
++    poly = swept_rect_polygon((h2["origin_mm"][0], h2["origin_mm"][2]), list(np.arange(q0, q1 + 0.01, 2.5)), HP["neck_opening_radius"], 4.0, 80.0, zero_dir_deg=zero_dir, offset=_off)
+     base_tool = prism_poly_xz(poly, -HP["neck_opening_radius"], HP["neck_opening_radius"], tol=0.1)
+-    _m3 = max(abs(v) for v in h3["range_deg"])
++    _m3 = max(abs(v) for v in h3["range_deg"]) + _mg
+     r0, r1 = -_m3, _m3
++    _rolls = (r0, 0.0, r1) if not _mg else (r0, r0 / 2.0, 0.0, r1 / 2.0, r1)
+     clamp = half_space_below(HP["neck_opening_max_z"])
+     tools = []
+-    for r in (r0, 0.0, r1):
++    for r in _rolls:
+         tl = common(name, rot_shape(base_tool, h3["axis"], h3["origin_mm"], r), clamp, op="neck opening tool")
+         if tl is not None:
+             tools.append(tl)
+     # revision B: the same sweep, unclamped and 1.5 mm larger, is the neck keep-out that the speaker chamber is cut to
+     _kr = HP["neck_opening_radius"] + HP.get("chamber_neck_clearance", 1.5)
+-    _kpoly = swept_rect_polygon((h2["origin_mm"][0], h2["origin_mm"][2]), list(np.arange(q0, q1 + 0.01, 2.5)), _kr, 4.0, 80.0, zero_dir_deg=zero_dir)
++    _kpoly = swept_rect_polygon((h2["origin_mm"][0], h2["origin_mm"][2]), list(np.arange(q0, q1 + 0.01, 2.5)), _kr, 4.0, 80.0, zero_dir_deg=zero_dir, offset=_off)
+     _kbase = prism_poly_xz(_kpoly, -_kr, _kr, tol=0.1)
+-    ctx["neck_keepout"] = [rot_shape(_kbase, h3["axis"], h3["origin_mm"], r) for r in (r0, 0.0, r1)]
++    ctx["neck_keepout"] = [rot_shape(_kbase, h3["axis"], h3["origin_mm"], r) for r in _rolls]
+     closed = shell
+     for i, tl in enumerate(tools):
+         shell = cut(name, shell, tl, op="neck opening %d" % i)
+@@ -407,8 +416,28 @@
+     _h1lo, _h1hi = part_extent(spec_part("servo_H1_head_yaw"))
+     top = (_h1hi[2] - 0.5 - P2[2]) / u2[1]   # link clamps the H1 servo up to 0.5 mm below its top face
+     prof = Polygon([pt(P2, u2, v2, s0, -hd), pt(P2, u2, v2, s0, hd), pt(P2, u2, v2, top, hd), pt(P2, u2, v2, top, -hd)])
+-    s = fuse(name, prism_poly_xz(prof, -hw, hw), *ears(P2, u2, v2, s0 + 6.0), op="ears")
++    # Revision C (mech lane, P2): the ears that carry the N2 pivot overlap the link body by upper_ear_overlap mm (was
++    # 6 mm); their upper ends stood 4 mm proud of the body at the sides and met the speaker driver with the head
++    # turned and pitched up
++    s = fuse(name, prism_poly_xz(prof, -hw, hw), *ears(P2, u2, v2, s0 + NK.get("upper_ear_overlap", 6.0)), op="ears")
++    # Revision C (mech lane, local walls under 0.8 mm): the link leans 12 degrees but the H1 servo pocket is upright, so
++    # the rear wall tapered to nothing at the top and a wedge under the pocket floor was 0.3 mm thick. The rear wall is
++    # now an upright plate of upper_rear_wall mm behind the pocket and the wedge under the pocket floor is removed.
++    _rw = NK.get("upper_rear_wall", 0.0)
++    if _rw:
++        _l, _h = part_extent(spec_part("servo_H1_head_yaw"))
++        _ztop = _h[2] - NK.get("upper_rear_wall_top_below_servo_top", 0.5)
++        s = cut(name, s, box(_l[0] - pc - 8.0, _l[0] - pc + 0.5, -hw - 1, hw + 1, _ztop, _h[2] + 10.0), op="rear wedge above the wall top")
++        s = fuse(name, s, box(_l[0] - pc - _rw, _l[0] - pc + 0.5, -hw, hw, _l[2] - pc - 1.0, _ztop), op="upright rear wall")
+     s = cut(name, s, through_pocket("servo_H1_head_yaw"), cyl_c(P2, (0, 1, 0), 4.6, 60), op="servo pocket and pivot bore")
++    if _rw:
++        s = cut(name, s, box(_l[0] - pc, _h[0] + pc, -(ey0 - 0.01), ey0 - 0.01, _l[2] - pc - 12.0, _l[2] - pc), op="wedge under the pocket floor")
++    # Revision C (mech lane, P2 margin): 45 degree chamfer on the top front edge, so the link clears the H3 servo with
++    # the head pitched down and rolled 2 degrees beyond the joint limits
++    _ch = NK.get("upper_top_front_chamfer", 0.0)
++    if _ch:
++        _tri = Polygon([pt(P2, u2, v2, top - _ch, hd + 2.0), pt(P2, u2, v2, top + 2.0, hd + 2.0), pt(P2, u2, v2, top + 2.0, hd - _ch)])
++        s = cut(name, s, prism_poly_xz(_tri, -40, 40), op="top front chamfer")
+     sol = sorted(solids_of(s), key=lambda q: -q.Volume())
+     # The servo pocket cuts through the top of the link profile and leaves a loose 2 mm wafer above the H1 servo
+     # (it touches nothing). It is not part of the design: only the link body is kept.
+diff -ruN -x __pycache__ -x _tmp -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md a/cad/risha_cad/glide.py b/cad/risha_cad/glide.py
+--- a/cad/risha_cad/glide.py	2026-12-03 21:47:01.000000000 +0000
++++ b/cad/risha_cad/glide.py	2026-12-16 00:20:33.790756235 +0000
+@@ -102,6 +102,12 @@
+     bodies = [Body(box_c(q["position_mm"], sz), "pcb_dark", q["name"]) for q in SPEC["sensors"] if q["name"].startswith("cliff_")]
+     parts.append(Part("cliff_sensors_x4", bodies, "purchased", "chassis", "glide", spec_part="cliff_sensors_x4", material="PCB breakouts", fidelity="envelope",
+                       notes=["four boards at the positions in the sensor table"]))
++    _ct = GP.get("cliff_trial_pair")
++    if _ct:
++        cxp, cyp, czp = _ct["position_mm"]
++        tb = [Body(box_c((cxp, sgn * cyp, czp + sz[2] / 2), sz), "pcb_dark", "cliff_trial_" + lab) for lab, sgn in (("left", 1), ("right", -1))]
++        parts.append(Part("cliff_trial_pair", tb, "purchased", "chassis", "glide", spec_part=None, material="PCB breakouts", fidelity="envelope",
++                          notes=["revision C trial fit (params glide.cliff_trial_pair): two more cliff sensors in pods on the fender noses, not in the spec"]))
+     sz = spec_part("bumper_switches_x2")["bbox_mm"]
+     bodies = [Body(box_c(q["position_mm"], sz), "servo", q["name"]) for q in SPEC["sensors"] if q["name"].startswith("bumper_")]
+     parts.append(Part("bumper_switches_x2", bodies, "purchased", "chassis", "glide", spec_part="bumper_switches_x2", material="Microswitches", fidelity="envelope",
+diff -ruN -x __pycache__ -x _tmp -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md a/cad/risha_cad/model.py b/cad/risha_cad/model.py
+--- a/cad/risha_cad/model.py	2026-12-01 15:24:38.000000000 +0000
++++ b/cad/risha_cad/model.py	2026-12-16 00:20:33.791146642 +0000
+@@ -24,5 +24,12 @@
+     by = {p.name: p for p in parts}
+     tub = by["glide_tub"]
+     tools = [duck.spec_box("servo_HL_hip_left", 0.3), duck.spec_box("servo_HR_hip_right", 0.3), duck.spec_box("belly_contact_board", 0.3)]
++    # Revision C (mech lane, P7): the hip servos sit 0.8 mm further inboard, so the servo window would leave a 0.8 mm
++    # sliver of the swing-arm recess wall; the window is carried out through that wall, as it was in revision B
++    for nm, sg in (("servo_HL_hip_left", 1.0), ("servo_HR_hip_right", -1.0)):
++        lo, hi = part_extent(spec_part(nm))
++        ry = PARAMS["glide"]["arm_recess_y"]
++        y0, y1 = (hi[1], ry + 1.0) if sg > 0 else (-ry - 1.0, lo[1])
++        tools.append(box(lo[0] - 0.3, hi[0] + 0.3, y0, y1, lo[2] - 0.3, hi[2] + 0.3))
+     tub.bodies[0].shape = cut("glide_tub", tub.bodies[0].shape, *tools, op="servo and contact windows")
+     return parts, ctx
+diff -ruN -x __pycache__ -x _tmp -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md a/cad/risha_cad/wade.py b/cad/risha_cad/wade.py
+--- a/cad/risha_cad/wade.py	2026-12-01 16:05:20.000000000 +0000
++++ b/cad/risha_cad/wade.py	2026-12-16 00:20:33.791665153 +0000
+@@ -36,6 +36,11 @@
+     pf = spec_part("pelvis_frame")
+     lo, hi = part_extent(pf)
+     deck = box(lo[0], hi[0], lo[1], hi[1], hi[2] - 4.0, hi[2] - 2.0)
++    # Revision C (reconcile lane, F-4; spec keel_interface.mechanical.wade_side_access): driver access to the keel screws
++    KA = WP.get("keel_access")
++    screws = SPEC["keel_interface"]["mechanical"]["bolt_pattern_mm"]["positions"]
++    if KA:
++        deck = cut("pelvis_frame", deck, *[cyl((x, y, hi[2] - 10.0), (0, 0, 1), KA["deck_and_shroud_hole_d"] / 2, 20.0) for x, y in screws], op="keel screw access holes")
+     parts.append(_box_part("pelvis_frame", "frame", kind="printed", shape=deck, notes=["drawn as the deck plate only; the frame around the hip servos and battery is not detailed"]))
+     sh = spec_part("pelvis_shroud")
+     lo, hi = part_extent(sh)
+@@ -43,6 +48,8 @@
+     outer = prism_xy(round_rect_pts(lo[0], hi[0], lo[1], hi[1], r, n_arc=6), lo[2], hi[2])
+     inner = prism_xy(round_rect_pts(lo[0] + t, hi[0] - t, lo[1] + t, hi[1] - t, r - t, n_arc=6), lo[2] - 5, hi[2] - t)
+     shroud = cut("pelvis_shroud", outer, inner, op="hollow")
++    if KA:
++        shroud = cut("pelvis_shroud", shroud, *[cyl((x, y, lo[2] - 5.0), (0, 0, 1), KA["deck_and_shroud_hole_d"] / 2, hi[2] - lo[2] + 10.0) for x, y in screws], op="keel screw access holes")
+     parts.append(_box_part("pelvis_shroud", "Basalt", exterior=True, finish="satin", kind="printed", shape=shroud,
+                            notes=["rounded open-bottom shell of the spec box, %.1f mm wall" % t]))
+     for side, sgn in (("left", 1), ("right", -1)):
+@@ -73,10 +80,25 @@
+         st = WP["sole_thickness"]
+         sole = prism_xy(round_rect_pts(flo[0], fhi[0], flo[1], fhi[1], 14.0, n_arc=6), flo[2], flo[2] + st)
+         plate = prism_xy(round_rect_pts(flo[0], fhi[0], flo[1], fhi[1], 14.0, n_arc=6), flo[2] + st, fhi[2])
++        if KA:
++            # notch in the inner edge round each front keel screw column (driver from the floor, kit standing)
++            ny, nh, nr = KA["foot_notch_abs_y"], KA["foot_notch_half_length_x"], KA["foot_notch_corner_radius"]
++            for x, y in screws:
++                if x > 0 and y * sgn > 0:
++                    tool = prism_xy(round_rect_pts(x - nh, x + nh, -ny, ny, nr, n_arc=6), flo[2] - 1.0, fhi[2] + 1.0)
++                    sole = cut("foot_" + side, sole, tool, op="keel screw notch")
++                    plate = cut("foot_" + side, plate, tool, op="keel screw notch")
+         parts.append(Part("foot_" + side, [Body(plate, "Basalt", "plate", "satin"), Body(sole, "Soot", "sole", "soft")], "printed", "wade", "wade",
+                           spec_part="foot_" + side, material=ft["material"], exterior=True, fidelity="envelope", notes=["plate and soft sole; switches and toe sensor not drawn"]))
+     parts.append(_box_part("battery_S", "battery"))
+-    parts.append(_box_part("gait_controller", "pcb"))
++    if KA:
++        gc = spec_part("gait_controller")
++        glo, ghi = part_extent(gc)
++        gshape = cut("gait_controller", spec_box("gait_controller"),
++                     *[cyl((x, y, glo[2] - 1.0), (0, 0, 1), KA["gait_board_hole_d"] / 2, ghi[2] - glo[2] + 2.0) for x, y in screws if x > 0], op="keel screw access holes")
++        parts.append(_box_part("gait_controller", "pcb", shape=gshape, notes=["envelope box with two 10 mm holes under the front keel screws (spec wade_side_access)"]))
++    else:
++        parts.append(_box_part("gait_controller", "pcb"))
+     parts.append(_box_part("rump_rest_with_contacts", "Basalt", exterior=True, finish="satin", kind="printed"))
+     wT = {"core_offset": core_offset()}
+     return parts, wT
+diff -ruN -x __pycache__ -x _tmp -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md a/cad/tip.py b/cad/tip.py
+--- a/cad/tip.py	1970-01-01 00:00:00.000000000 +0000
++++ b/cad/tip.py	2026-12-16 00:20:33.792030484 +0000
+@@ -0,0 +1,159 @@
++"""Revision C (mech lane, P8): centre of mass and static tip-over angles in the sitting, standing and tall poses, from
++the posed model.
++
++    python tip.py            (after build.py; writes out/tip.json)
++
++Centre of mass: every spec row's mass spread over its modelled parts by volume, at their CAD centroids (as check.py's
++side_tip_sitting), each part moved with its link's transform for the pose (out/poses.json; the neck keeps its sitting
++pose, as in the spec). Spec rows with no solid are placed at their spec position on the chassis / torso.
++Support: the lowest points of the posed contact parts, found from the meshes:
++- sitting: the two front pads (centres) and the tail wheel (the spec's seated hip angle leaves the drive wheels just
++  touching, carrying no load by the spec's definition, so they are not counted);
++- standing and tall: the two tyre contact patches (patch centres) and the tail wheel.
++The tail wheel is a double-row omni wheel that stands on one roller row at a time, so for each side the tail contact is
++taken on the row AWAY from the tip side (the worst case). The figure on the centreline (the spec's old basis) is also given.
++Angle about an edge = atan(horizontal distance from the centre of mass to the edge / height of the centre of mass).
++"""
++from __future__ import annotations
++
++import json
++import math
++import os
++import sys
++
++import numpy as np
++
++sys.argv = sys.argv[:1]
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import check as C  # noqa: E402
++from risha_cad import export  # noqa: E402
++from risha_cad.core import SPEC  # noqa: E402
++
++
++def hull2(pts):
++    pts = sorted(set(map(tuple, pts)))
++    def cross(o, a, b):
++        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
++    lo, up = [], []
++    for p in pts:
++        while len(lo) >= 2 and cross(lo[-2], lo[-1], p) <= 0:
++            lo.pop()
++        lo.append(p)
++    for p in reversed(pts):
++        while len(up) >= 2 and cross(up[-2], up[-1], p) <= 0:
++            up.pop()
++        up.append(p)
++    return lo[:-1] + up[:-1]
++
++
++def edge_angles(support, com):
++    hp = hull2([tuple(np.round(p, 4)) for p in support])
++    out = []
++    for i in range(len(hp)):
++        a, b = np.array(hp[i]), np.array(hp[(i + 1) % len(hp)])
++        e = b - a
++        d = (e[0] * (com[1] - a[1]) - e[1] * (com[0] - a[0])) / np.linalg.norm(e)
++        out.append({"edge": [a.round(1).tolist(), b.round(1).tolist()], "inside_mm": round(float(d), 1), "deg": round(math.degrees(math.atan2(d, com[2])), 2)})
++    return out
++
++
++def main():
++    table = json.load(open(os.path.join(C.OUT, "parts.json")))
++    rows = table["parts"]
++    poses = json.load(open(os.path.join(C.OUT, "poses.json")))
++    meshes = export.load_mesh_cache(os.path.join(C.TMP, "meshes.npz"))
++    spec_rows = {p["name"]: p for p in SPEC["parts"]}
++    groups = {}
++    for r in rows:
++        if r["spec_part"]:
++            groups.setdefault(r["spec_part"], []).append(r)
++    out = {"generated_by": "cad/tip.py", "basis": __doc__.strip().splitlines()[0], "poses": {}}
++    for pname in ("sit", "stand", "tall"):
++        LT = {k: np.array(v, float) for k, v in poses[pname]["link_transforms"].items()}
++
++        def posed_pts(r, sel=None):
++            T = LT.get(r["link"], np.eye(4))
++            V = np.vstack([meshes[b["mesh_key"]].vertices for b in r["bodies"]])
++            return V @ T[:3, :3].T + T[:3, 3]
++        M, mom = 0.0, np.zeros(3)
++        for g, rs in groups.items():
++            if g not in spec_rows:
++                continue
++            mg = spec_rows[g]["mass_g"]
++            vols, cents = [], []
++            for r in rs:
++                tm = [meshes[b["mesh_key"]] for b in r["bodies"]]
++                v = sum(abs(t.volume) for t in tm)
++                c = sum(t.center_mass * abs(t.volume) for t in tm) / max(v, 1e-9) if all(t.is_volume for t in tm) else np.vstack([t.vertices for t in tm]).mean(axis=0)
++                T = LT.get(r["link"], np.eye(4))
++                vols.append(v)
++                cents.append(T[:3, :3] @ np.asarray(c) + T[:3, 3])
++            vols = np.array(vols)
++            for v, c in zip(vols, cents):
++                mm = mg * v / max(vols.sum(), 1e-9)
++                M += mm
++                mom += mm * c
++        for g, p in spec_rows.items():
++            if g not in groups and p.get("assembly") in ("core", "glide") and p.get("position_mm"):
++                link = "torso" if p.get("assembly") == "core" else "chassis"
++                T = LT.get(link, np.eye(4))
++                M += p["mass_g"]
++                mom += p["mass_g"] * (T[:3, :3] @ np.array(p["position_mm"], float) + T[:3, 3])
++        com = mom / M
++        by = {r["name"]: r for r in rows}
++
++        def patch(name, band=0.3):
++            P = posed_pts(by[name])
++            zl = P[:, 2].min()
++            return P[P[:, 2] < zl + band], float(zl)
++        tw, ztw = patch("tail_wheel")
++        # the lowest roller may be on either row depending on the wheel's turn; the rows are symmetric, so the row
++        # offset is the largest |y| centre found and both rows are taken at +/- that offset
++        cs = [float(tw[sel][:, 1].mean()) for sel in (tw[:, 1] > 0, tw[:, 1] < 0) if sel.any()]
++        yr = max(abs(v) for v in cs)
++        rows_y = [yr, -yr]
++        xt = float(tw[:, 0].mean())
++        if pname == "sit":
++            front = []
++            for nm in ("front_pad_left", "front_pad_right"):
++                P, z = patch(nm, 0.2)
++                front.append([float(P[:, 0].mean()), float(P[:, 1].mean()), z])
++        else:
++            front = []
++            for nm in ("hub_motor_left", "hub_motor_right"):
++                P, z = patch(nm, 0.3)
++                front.append([float(P[:, 0].mean()), float(P[:, 1].mean()), z])
++        res = {"centre_of_mass_mm": com.round(1).tolist(), "mass_g": round(M, 1), "tail_contact": {"x": round(xt, 1), "rows_y": [round(v, 1) for v in rows_y], "z": round(ztw, 2)},
++               "front_contacts": [[round(v, 1) for v in f] for f in front]}
++        # worst row: left tip uses the right row and vice versa
++        side = {}
++        for lab, sgn in (("left", 1), ("right", -1)):
++            ty = rows_y[1] if sgn > 0 else rows_y[0]
++            sup = [f[:2] for f in front] + [[xt, ty]]
++            ea = edge_angles(sup, com)
++            # the side edge on this side: the edge from the front contact on this side to the tail
++            fs = front[0] if sgn > 0 else front[1]
++            e = [q for q in ea if any(abs(v[0] - round(fs[0], 1)) < 0.06 and abs(v[1] - round(fs[1], 1)) < 0.06 for v in q["edge"]) and any(abs(v[0] - round(xt, 1)) < 0.06 for v in q["edge"])]
++            side[lab] = e[0]["deg"] if e else None
++        cl = edge_angles([f[:2] for f in front] + [[xt, 0.0]], com)
++        allw = edge_angles([f[:2] for f in front] + [[xt, rows_y[1]]], com) + edge_angles([f[:2] for f in front] + [[xt, rows_y[0]]], com)
++        front_edge = [q for q in cl if abs(q["edge"][0][0] - q["edge"][1][0]) < 0.5]
++        res.update({"side_tip_worst_row_deg": side, "side_tip_worst_deg": min(v for v in side.values() if v is not None),
++                    "side_tip_centreline_deg": min(q["deg"] for q in cl if abs(q["edge"][0][0] - q["edge"][1][0]) > 0.5),
++                    "forward_tip_deg": front_edge[0]["deg"] if front_edge else None,
++                    "min_over_all_edges_deg": min(q["deg"] for q in allw),
++                    "com_height_mm": round(float(com[2]), 1)})
++        out["poses"][pname] = res
++        print("%-5s CoM %s (mass %.0f g); side tip worst row %.2f deg (L %.2f / R %.2f), centreline %.2f; forward %.2f deg; tail rows y %s"
++              % (pname, res["centre_of_mass_mm"], M, res["side_tip_worst_deg"], side["left"], side["right"], res["side_tip_centreline_deg"],
++                 res["forward_tip_deg"] or float("nan"), res["tail_contact"]["rows_y"]), flush=True)
++    rule = 20.0
++    out["rule_deg"] = rule
++    out["pass"] = all(p["side_tip_worst_deg"] >= rule for p in out["poses"].values())
++    json.dump(out, open(os.path.join(C.OUT, "tip.json"), "w"), indent=1)
++    print("tip rule (>= %.0f deg on the worst roller row, every pose): %s" % (rule, "PASS" if out["pass"] else "FAIL"))
++    return 0 if out["pass"] else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff -ruN -x __pycache__ -x _tmp -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md a/cad/wade_keel.py b/cad/wade_keel.py
+--- a/cad/wade_keel.py	1970-01-01 00:00:00.000000000 +0000
++++ b/cad/wade_keel.py	2026-12-16 00:20:33.792115679 +0000
+@@ -0,0 +1,70 @@
++"""Revision C (mech lane, P1, Wade side): can each keel screw be driven straight up from below with the Wade leg kit
++fitted, battery removed? Same column test as check.py keel_screw_access (8 mm driver column, contact rule), applied to
++the Wade envelope model (wade parts in parts.json) from below the feet up to the underside of the Wade keel plate.
++
++    python wade_keel.py        (after build.py with Wade; writes out/wade-keel.json)
++
++The Wade model is envelope level: the pelvis frame is drawn as its deck plate only, which has no screw holes, so any
++column through it is reported separately as 'needs a clearance hole in the deck' (a drawing change, not a clash).
++"""
++from __future__ import annotations
++
++import json
++import os
++import sys
++
++sys.argv = sys.argv[:1]
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import check as C  # noqa: E402
++from risha_cad import export  # noqa: E402
++from risha_cad.core import SPEC, PARAMS  # noqa: E402
++
++REMOVED = ("battery_S",)
++
++
++def main():
++    table = json.load(open(os.path.join(C.OUT, "parts.json")))
++    rows = table.get("wade_parts", [])
++    if not rows:
++        print("no Wade parts in parts.json (build without --no-wade)")
++        return 1
++    meshes = export.load_mesh_cache(os.path.join(C.TMP, "meshes.npz"))
++    pm = {r["name"]: C.union([C.to_manifold(meshes[b["mesh_key"]]) for b in r["bodies"]]) for r in rows}
++    by = {r["name"]: r for r in rows}
++    dd = PARAMS.get("keel_access", {}).get("driver_column_d", 8.0)
++    glo = by["keel_plate_wade"]["bbox_mm"]["min"][2]
++    zmin = min(r["bbox_mm"]["min"][2] for r in rows) - 5.0
++    out = {"generated_by": "cad/wade_keel.py", "driver_column_d_mm": dd, "removed": list(REMOVED), "keel_plate_underside_z": glo, "screws": []}
++    bad = 0
++    for x, y in SPEC["keel_interface"]["mechanical"]["bolt_pattern_mm"]["positions"]:
++        col = C._cyl(x, y, zmin, glo - 0.05, dd / 2)
++        hits, deck = {}, None
++        for r in rows:
++            if r["name"] in REMOVED or r["name"].startswith("keel_plate") or r["kind"] in ("soft", "visual"):
++                continue
++            v = C.touching(col, pm[r["name"]])
++            if v:
++                if r["name"] == "pelvis_frame":
++                    deck = round(v, 1)
++                else:
++                    hits[r["name"]] = round(v, 1)
++        # side clearance: the gap from the column to the nearest hip yaw servo
++        gaps = {}
++        for r in rows:
++            if r["name"].startswith("servo_hip_yaw"):
++                lo, hi = r["bbox_mm"]["min"], r["bbox_mm"]["max"]
++                dx = max(lo[0] - x, 0, x - hi[0])
++                dy = max(lo[1] - y, 0, y - hi[1])
++                gaps[r["name"]] = round(max((dx ** 2 + dy ** 2) ** 0.5 - dd / 2, -1.0), 1)
++        bad += bool(hits)
++        out["screws"].append({"xy": [x, y], "blocked_by": hits, "through_pelvis_deck_mm3": deck, "plan_gap_to_hip_yaw_servo_box_mm": gaps})
++        print("screw (%+g, %+g): blocked by %s; through the pelvis deck: %s; plan gap from the 8 mm column to the hip yaw servo boxes: %s"
++              % (x, y, hits or "nothing", deck, gaps))
++    out["pass"] = bad == 0
++    json.dump(out, open(os.path.join(C.OUT, "wade-keel.json"), "w"), indent=1)
++    print("Wade keel screw access (battery removed): %s" % ("PASS" if bad == 0 else "FAIL (%d screws blocked)" % bad))
++    return 0 if bad == 0 else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
