@@ -1,0 +1,10 @@
+1 recall Elm: []
+1 forget_me: (0, 'I have no notes about Zoë.')
+1 after forget_me and a later note, people.md still holds her address: True
+2 forget 'Ana likes tea' cut: ('Memory error: power cut', True)
+2 files after the cut: ['.forgotten', '.people.md.tmp1', 'journal', 'messages', 'people.md', 'places.md', 'preferences.md']
+2 forget_me: (1, 'Done: I forgot 1 note about Zoë. The owner gets a notice and can restore them for 7 days.')
+2 files that still hold her note after her forget me: ['.people.md.tmp1']
+3 delivery cut: power cut
+3 tidy 30 days later: {'journal': 0, 'forgotten': 0, 'messages': 1}
+3 files in messages/ after the tidy: ['.2026-12-16.md.tmp12620']

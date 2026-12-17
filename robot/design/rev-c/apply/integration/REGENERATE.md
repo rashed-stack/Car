@@ -71,8 +71,9 @@ RISHA_WORK=/some/private/folder nice -n 19 integration/run_all.sh
 
 About 35 minutes. Expected: last line `ALL PASSED`, exit 0, each step "passed" (`logs/run_all_run1.log`,
 `logs/run_all_run2.log`; after the CHECK-MIND fix round 1, `logs/fix1_run_all.log`, VERIFICATION C.0; after round 4,
-`logs/close4_run_all.log` and `logs/close4_fresh_run_all.log`, REPORT section "CHECK-MIND round 4"). Figures to expect
-(the newest, CHECK-MIND round 4, 2026-12-17; the counts were ctest 186 and brain 1344 after round 3, ctest 185 and brain
+`logs/close4_run_all.log` and `logs/close4_fresh_run_all.log`, REPORT section "CHECK-MIND round 4"; after round 4.1,
+`logs/close41_fresh_run_all.log`, REPORT section "CHECK-MIND round 4.1"). Figures to expect
+(the newest, CHECK-MIND round 4, 2026-12-17, with the brain count of round 4.1; the counts were ctest 186 and brain 1344 after round 3, ctest 185 and brain
 1332 after the fix round, ctest 183, brain 1324 and differential 81 before it):
 
 | Step | Expected |
@@ -80,7 +81,7 @@ About 35 minutes. Expected: last line `ALL PASSED`, exit 0, each step "passed" (
 | build, ctest | `100% tests passed, 0 tests failed out of 187` |
 | host smoke, brain quickstart on the C++ host | "host smoke test passed"; "quickstart: all three calls accepted, pose as expected" |
 | protocol scenarios on the C++ host | `31 of 31 scenario runs passed` |
-| protocol, persona, brain tests | `334 passed`, `99 passed`, `1359 passed` |
+| protocol, persona, brain tests | `334 passed`, `99 passed`, `1368 passed` (1359 before CHECK-MIND round 4.1) |
 | brain test count | passed |
 | integration tests, C++ host and virtual controller | `72 passed` each |
 | collision_free.json | "matches the gap map" |

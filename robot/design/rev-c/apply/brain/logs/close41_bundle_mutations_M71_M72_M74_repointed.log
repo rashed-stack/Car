@@ -1,0 +1,7 @@
+| id | rule | file | test | result with the mutation |
+|---|---|---|---|---|
+| M71 | M301 forget and forget_me find notes line by line | `risha_brain/app/memory.py` | `tests/test_revc_privacy.py::test_m301_every_memory_read_drops_a_torn_line_and_keeps_the_rest` | caught: tests/test_revc_privacy.py::test_m301_every_memory_read_drops_a_torn_line_and_keeps_the_rest (1 failed in 0.95s) |
+| M72 | M301 take_messages reads the message days line by line | `risha_brain/app/memory.py` | `tests/test_revc_privacy.py::test_m301_every_memory_read_drops_a_torn_line_and_keeps_the_rest` | caught: tests/test_revc_privacy.py::test_m301_every_memory_read_drops_a_torn_line_and_keeps_the_rest (1 failed in 0.91s) |
+| M74 | M301 forget's rewrite reads the file line by line | `risha_brain/app/memory.py` | `tests/test_revc_privacy.py::test_m301_forget_rewrites_a_file_with_a_torn_line_without_a_tidy_first` | caught: tests/test_revc_privacy.py::test_m301_forget_rewrites_a_file_with_a_torn_line_without_a_tidy_first (1 failed in 0.90s) |
+
+3 mutations, 3 caught, 0 not caught or not applied

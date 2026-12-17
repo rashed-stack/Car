@@ -8,7 +8,13 @@ Checked on a fresh copy of the base on 2026-12-16 with the design, protocol and 
 first (`logs/fresh_*.log`): the result is byte for byte the tested private copy. Checked again on a second
 fresh copy after the Q19/Q23 work (continuation 2; `logs/fresh2_*.log`): byte for byte the private copy.
 
-**Newest figures (CHECK-MIND round 4, closing stage 2, 2026-12-17).** `brain.diff` was re-made by the integration lane,
+**Newest figures (CHECK-MIND round 4.1, closing stage 2, 2026-12-17).** `brain.diff` re-made once more for the
+re-check of round 4 (M401 to M406): still **51 files**; pytest **1368 passed**, 0 failed, 0 skipped (535 s,
+`logs/close41_pytest_tail.log`); mutations **104 of 104** (`logs/close41_bundle_mutations.log`; M90 to M104 new, M71,
+M72 and M74 now name the unit tests that catch them, see REPORT "CHECK-MIND round 4.1"). The persona's r7b record line
+of `app/memory.py` follows the file again (persona REPORT). The paragraph below is the round 4 record.
+
+**Figures of CHECK-MIND round 4 (closing stage 2, 2026-12-17).** `brain.diff` was re-made by the integration lane,
 by the fix round of the independent check, by rounds 2 and 3, and by round 4. Where a figure below differs, these are
 the current ones: `brain.diff` patches **51 files** (round 2 added `tests/test_round4_fixes6.py`; round 4 added
 `risha_brain/app/persona.py`, `app/skills.py` and `link/hb_helper.py`); pytest **1359 passed**, 0 failed, 0 skipped;
@@ -121,7 +127,7 @@ python3 design/rev-c/apply/brain/mutations.py /some/scratch/brain > /some/scratc
 python3 design/rev-c/apply/brain/test_inventory.py <revision B brain/tests> brain/tests
 ```
 
-Expected: "68 mutations, 68 caught" (round 3 ran M48 to M68 alone, `ONLY=M48,...,M68`: `logs/fix3_bundle_mutations.log`, "21 mutations, 21 caught"; round 2 ran M48 to M58 alone: `logs/fix2_bundle_mutations.log`; 47 of 47 in `logs/fix1_mutations.log`; 37 before the CHECK-MIND fix round,
+Expected: "104 mutations, 104 caught" (round 4.1, `logs/close41_bundle_mutations.log`; before it "68 mutations, 68 caught" (round 3 ran M48 to M68 alone, `ONLY=M48,...,M68`: `logs/fix3_bundle_mutations.log`, "21 mutations, 21 caught"; round 2 ran M48 to M58 alone: `logs/fix2_bundle_mutations.log`; 47 of 47 in `logs/fix1_mutations.log`; 37 before the CHECK-MIND fix round,
 `logs/mutations.log`; each mutation is undone after its test; `ONLY=M33,M34` runs a subset; only a failing test
 counts as a catch, a collection error is reported). The inventory: 413 test functions before, 477 after; 351
 unchanged, 53 rewritten, 9 renamed, 64 new (`logs/fix2_test_inventory.txt`; 471 and 58 new before round 2,

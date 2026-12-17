@@ -281,3 +281,26 @@ the brain bundle (brain REPORT, "CHECK-MIND round 4"). This bundle gained the lo
 - `REGENERATE.md`: commands in order with the expected result of each.
 - `mutate_integration.py`: the rule-removal table (16 entries since the fix round). `test_inventory.py`: the test inventory.
 - `logs/`: every log quoted here, each under 1 MB; `$WORK` stands for the private work folder, `$FRESH` for the fresh copy of the base.
+
+## CHECK-MIND round 4.1 (2026-12-17, closing stage 2): no change to `integration.diff`
+
+Round 4.1 (findings M401 to M407 of "Re-check, round 4"; `apply/CHECK-MIND.md`, "Response to the re-check, round
+4.1") changed the firmware, brain and persona bundles; no file under `integration/` changed, and `integration.diff`
+is still `19277d19...` (20 files). The new figure the whole-stack run sees: brain 1,368 (ctest stays 187). REGENERATE
+now prints that figure. Progress: `design/rev-c/PROGRESS-close-fix-mind-1.md`. This bundle gained the logs of the
+fresh landing:
+
+- `logs/close41_fresh_landing.log`, `logs/close41_fresh_run_all.log`, `logs/close41_fresh_compare.log`:
+  `LANDING-MIND.md` followed on a fresh copy of the base (the guide's section "Proof"). Every guide step gave its
+  expected result (step 4: 1,368 passed). Its `run_all.sh` passed every step (build, ctest 187, host smoke,
+  quickstart, protocol scenarios, protocol 334, persona 99, integration 72 on the C++ host and 72 on the virtual
+  controller, collision_free, cross-package 18 pass 0 warnings 0 failed, differential 82 of 82 agree, brain lost max
+  990.3 ms standing, 975.8 ms in arcs and spins, 1,284.3 ms tall, budget 1,400 ms) but the brain step, 2 failed and
+  1,366 passed (552.7 s), both 5 ms timing tests: `test_round4_fixes2.py::test_n1_...` (5.32 ms) and
+  `test_round4_fixes4.py::test_r1_r2_...` (8.05 ms), and the count step that fails with them. The fresh copy equals
+  the private copy but for the step 0 backups and `design/budgets.py` with its report (as in round 4).
+- `logs/close41_fresh_timing_alone.log`, `logs/close41_r1r2_compare.log`: alone, on a quiet machine (load 0.03):
+  test_n1 3 of 3; test_r1_r2 1 of 3, then 5 of 5 in the fresh copy, 3 of 5 in the private copy and 4 of 5 in the
+  re-check's landed round 4 tree (misses 5.03 to 5.48 ms). The code it times is unchanged by round 4.1; the test sits
+  at its limit on this machine (CHECK-MIND M407). Reported, not widened; `LANDING-MIND.md` step 6 now names test_n1
+  too and gives its run-alone command.

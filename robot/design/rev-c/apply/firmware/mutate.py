@@ -13,7 +13,8 @@ Expected: every line names at least one failing test. (Before the CHECK-MIND fix
 because another layer of the same limit still held; each layer now has its own test,
 revc_no_backoff_in_tall_each_layer. Round 2 added M38 to M42, one layer each of the two edge rules; round 3
 added M43, the forward back-off's stop on the side row, and M44, the sit given another decision than
-edge_backoff_dir's; round 4 added M45 and M46, the observer's two details (CHECK-MIND M304).)
+edge_backoff_dir's; round 4 added M45 and M46, the observer's two details (CHECK-MIND M304); round 4.1 added M47, the observer's
+reverse decision (CHECK-MIND M405).)
 """
 import os, re, shutil, subprocess, sys, time
 
@@ -154,6 +155,9 @@ M = [
  ("M304 the observer is recorded before the early return while held", "core/src/motion.cpp",
   "  if (held_) { if (!lower_only) sit_.pending = true; return; }",
   "  if (held_) { if (!lower_only) sit_.pending = true; edge_dir_last_ = 0; return; }"),
+ # round 4.1 (CHECK-MIND M405, the re-check's F01): the observer records the reverse decision too
+ ("M405 the observer records only forward decisions", "core/src/motion.cpp",
+  "  if (backoff_allowed) edge_dir_last_ = (int8_t)dir;", "  if (backoff_allowed && dir > 0) edge_dir_last_ = (int8_t)dir;"),
 ]
 
 log = open(os.path.join(W, "mutation.log"), "a")

@@ -480,3 +480,64 @@ the robot writes while running. The owner's API key file is written by the owner
   (`apply/integration/logs/close4_fresh_landing.log`).
 - Behaviour: the robot moves exactly as before. The brain now answers, delivers and forgets with a torn memory or
   message file, starts with a torn skill file, and its heartbeat is no longer stopped by a half-read check-in time.
+
+## CHECK-MIND round 4.1, closing stage 2 (2026-12-17): `brain.diff` re-made
+
+The re-check of round 4 (`apply/CHECK-MIND.md`, "Re-check, round 4 (closing stage 2)") found M401 (minor, privacy)
+and M402 to M406 (nits; M405 is the firmware's, M407 is a timing note). All brain items are closed here.
+Progress: `design/rev-c/PROGRESS-close-fix-mind-1.md`. Nothing changes a limit, a speed, a time budget or the way the
+robot moves; the brain-lost sit, the edge reflex, the emergency stop and round 4's stop design keep every test.
+
+**For the founder.** After a power cut at the wrong moment, a guest's words could stay on the robot's storage
+after she said "forget me", and an old message could stay past its 7 days: a half-written line nobody could
+read, and the spare copy a rewrite leaves behind when the power goes before it is finished. The robot never said
+them, but it kept them. Now the robot clears both every time it starts and once a day. Four test gaps the
+checker found are closed with tests, and a skill whose install was cut by a power cut no longer blocks
+installing it again. Cost USD 0; no paid model call; nothing run on hardware.
+
+| Finding | Cause and fix | File | Test (fails without it; bundle mutation) |
+|---|---|---|---|
+| M401 (1): a guest's note torn while it was appended could not be read, so `forget_me` did not find it ("I have no notes about Zoë") and it stayed in `people.md` | the memory tidy (run at start and once a day) rewrites each file of the book that holds a line that does not decode without that line (`policy.scrub_unreadable_lines`, called by `MemoryBook.clean_power_cut_leftovers` from `tidy()`): `people.md`, `places.md`, `preferences.md`, each journal day, message day and undo copy. A file that decodes is not touched. (Chosen over letting `forget_me` match bytes: a torn line cannot be shown to the owner as an undo copy, and it is not a note the robot can say; it is damage) | `risha_brain/policy.py`, `app/memory.py` | `test_m401_a_guests_torn_note_is_gone_after_the_tidy_at_start` (M94 no clean-up in tidy, M96 the scrub, M100 the scrub only in the three main files), `test_m401_the_app_cleans_the_leftovers_when_it_starts` (through the app) |
+| M401 (2), (3): a rewrite cut before its rename leaves `.<name>.tmp<pid>` (notes after a forget, messages after a delivery, the audit log after a tidy, `spend.json`); nothing read or deleted it | `policy.remove_leftover_temps(folder)` deletes those files; the memory tidy runs it on the memory, journal, message and undo folders, the audit tidy (at start and once a day, app and owner-mode server) on the state folder. A temp file is a leftover when its writer is gone, it was written before this computer started (`/proc/stat` btime: a power cut), or it is older than 60 s (a rewrite takes milliseconds). A fresh temp file of another live process (a rewrite under way, for example the owner-mode server's audit tidy in the same state folder) is left alone | `policy.py`, `app/memory.py` | `test_m401_temp_files_a_power_cut_left_are_deleted_by_the_tidy` (M94, M98 the live-process guard, M99 the 60 s rule, M101 every folder), `test_m401_a_temp_file_from_before_the_restart_goes_even_if_its_process_id_is_reused` (M104), `test_m401_the_audit_tidy_deletes_temp_files_left_in_the_state_folder` (M95, M97), `test_m401_the_app_cleans_the_leftovers_when_it_starts` |
+| M402 (nit): M302 and M303 half tested | the two lines the check recommended: after the failing memory tidy, `retention_tidy_if_due()` again gives False; the stdio server's log clock two hours further gives no second tidy | `tests/test_revc_privacy.py`, `tests/test_app_mcp_stdio.py` | `test_m201_a_tidy_error_never_stops_the_app_or_its_daily_tidy` (M92 = the re-check's T01), `test_stdio_server_tidies_its_audit_log_once_a_day_while_running` (M93 = T03) |
+| M403 (nit): the helper's age taken after its wait for the lock was untested | test as recommended: the loop checks in and holds the lock 1.2 s; the helper stops as soon as the lock is free, sends no heartbeat after it, and records an age over 1.0 s | `tests/test_fix_leftovers.py` | `test_m403_the_helper_measures_the_silence_after_its_wait_for_the_lock` (M91 = H04) |
+| M404 (nit): the owner notice's `open_append` was tested only by calling `open_append` | test as recommended: a torn notice on disk, the app's own `_notice_file` writes one, the new line is whole and parses | `tests/test_revc_privacy.py` | `test_m404_the_apps_owner_notice_ends_a_torn_line_first` (M90 = A02) |
+| M406 (nit): a power cut inside `install_skill` after its folder was made blocked that name ("already exists") although no skill was listed | a folder without `SKILL.md` is no skill, so its name is free: the cut install's clips and temp files are removed and the install goes on; a folder with `SKILL.md` is still refused | `app/skills.py` | `test_m406_a_skill_folder_a_power_cut_left_without_skill_md_does_not_block_the_name` (M102, M103) |
+
+Probes (`logs/close41_forget_leftovers_after.log`): the re-check's three cases, each followed by what the robot
+does next. (1) torn note, then the tidy at start: `people.md` no longer holds "12 Elm Street"; (2) a forget cut
+before its rename, the leftover written before the restart and its process id alive again (pid 1): the tidy at
+start deletes it, and after her "forget me" no file outside the undo copies holds her note; (3) a delivery cut,
+the tidy 30 days later: `messages/` is empty. The re-check's own probe unchanged
+(`logs/close41_forget_leftovers_recheck_probe.log`) still shows the leftovers, because it never runs the tidy at
+start and its case 3 leftover belongs to the probe's own running process and is seconds old; a live, fresh temp file is
+by design left alone (it could be a rewrite under way).
+
+- Mutations: `mutations.py` gained M90 to M104 (15 entries, one per rule above). A first run of all entries in a
+  copy of the private tree gave 101 of 104 (`logs/close41_bundle_mutations_first_run.log`): M71, M72 and M74 (round
+  4's read rules of `forget`, `take_messages` and `forget`'s re-read) were no longer caught by the full-app tests they
+  named, because the app's tidy at start now removes the torn lines before those reads run. The rules themselves
+  still hold. M71 and M72 are caught by the unit test `test_m301_every_memory_read_drops_a_torn_line_and_keeps_the_rest`
+  (`logs/close41_which_catch_m71_m72_m74.log`); M74 had no other test, so one was added,
+  `test_m301_forget_rewrites_a_file_with_a_torn_line_without_a_tidy_first` (a book used before any tidy). The three
+  entries now name those tests. Second run of all entries: **104 of 104 caught**
+  (`logs/close41_bundle_mutations.log`). The fix round's own tool (`r41_mut.py`: the re-check's runner with its five
+  surviving mutations and 11 removals of a part of this round's fix, 235 or 236 tests each): **18 of 18 caught**
+  (`logs/close41_mutations.jsonl`). The copy's code equals the private copy afterwards (`diff -rq`).
+- Tests before and after: 1,359 passed, then **1,368 passed** in 535 s on the private copy
+  (`logs/close41_pytest_tail.log`; README and VERIFICATION written by `scripts/doc_counts.py`, `--check` exit 0).
+  New: 9 test functions (8 in `test_revc_privacy.py`, 1 in `test_fix_leftovers.py`); one assertion added to
+  `test_m201_a_tidy_error_never_stops_the_app_or_its_daily_tidy` and one step and assertion to
+  `test_stdio_server_tidies_its_audit_log_once_a_day_while_running`. None removed, skipped or marked xfail; no limit
+  or check loosened. On the round 4 code (`r41_mut.py` N01 to N10 remove each part of the fix): every new test fails
+  where its part is missing.
+- Files in the diff that changed: `risha_brain/policy.py`, `app/memory.py`, `app/skills.py`,
+  `tests/test_revc_privacy.py`, `tests/test_fix_leftovers.py`, `tests/test_app_mcp_stdio.py`, `README.md` and
+  `VERIFICATION.md` (counts). Still **51 files**.
+- New diff: `brain.diff` sha256 `03c9fa3a05706581ed284aeddc673e6f407f5c9c1a7af5a90d9be2d1d38d9d7c`, 423,780 bytes (previous `a41d9cb8...`). Applied to the base after APPLY
+  step 8's two patches it gives the private tree byte for byte (`logs/close41_brain_diff_check.log`); applied on a
+  fresh copy of the base by following `apply/LANDING-MIND.md` (`apply/integration/logs/close41_fresh_landing.log`).
+- The persona's r7b measurement record lists `app/memory.py`: its line follows the file again (persona REPORT,
+  "Closing stage 2, round 4.1").
+- Behaviour: the robot moves exactly as before. At start and once a day it now also deletes what a power cut left
+  half done in its memory and state folders.

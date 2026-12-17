@@ -286,8 +286,8 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/SPEC_ISSUES.md b/firmware/S
 +  (`fwlogs/knock_off_build.log` in the bundle). Nothing was run on hardware.
 diff -ruN -x __pycache__ -x .pytest_cache a/firmware/VERIFICATION.md b/firmware/VERIFICATION.md
 --- a/firmware/VERIFICATION.md	2026-12-04 04:00:50.000000000 +0000
-+++ b/firmware/VERIFICATION.md	2026-12-17 06:31:19.587612375 +0000
-@@ -1,16 +1,163 @@
++++ b/firmware/VERIFICATION.md	2026-12-17 12:15:31.447422182 +0000
+@@ -1,16 +1,164 @@
 -# Verification: Risha spine firmware, revision B (protocol 2.0), with the review fixes
 +# Verification: Risha spine firmware, revision C (protocol 2.1)
  
@@ -310,7 +310,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/VERIFICATION.md b/firmware/
 +
 +| Check | Result |
 +|---|---|
-+| Full suite (`ctest`) | 187 of 187 pass (CHECK-MIND round 4, 2026-12-17: Release with ASan + UBSan; one test added, `revc_edge_observer_after_a_second_trip`, M304: the observer `last_edge_backoff_dir()` is cleared at each new trip and recorded before `start_reflex_sit`'s early return while held). Round 3: 186 of 186 (CHECK-MIND round 3, 2026-12-16: Release with ASan + UBSan, `ctest -j2`, 23.5 s; `revc_no_backoff_toward_a_row_with_no_floor_each_layer` now trips each side sensor too, M202; the observer `last_edge_backoff_dir()` moved into `start_reflex_sit`, M204; no test added or removed). Round 2: 186 of 186 (CHECK-MIND round 2, 2026-12-16, after SPEC_ISSUES C-14; Release, `ctest -j2`, 23.7 s; figures block below). Added by that round: `revc_no_backoff_toward_a_row_with_no_floor_each_layer` (M103); `revc_no_backoff_in_tall_each_layer` gained its whole-chain cases (M102). Before it: 185 of 185 (CHECK-MIND fix round, 2026-12-16, after SPEC_ISSUES C-13; Release, `ctest -j2`, 22.2 s; figures block below). The two added by that round: `revc_wheel_move_waits_the_start_settle_after_tall_to_stand` (M1, M5) and `revc_no_backoff_in_tall_each_layer` (M3). Before it: 183 of 183 (integration lane, after SPEC_ISSUES C-10, C-11, C-12; Release; 37.2 s). Before those fixes (Release with ASan + UBSan, `ctest -j1`, 38.4 s) the suite had 3 tests fewer, all passing: 106 tests unchanged, 42 rewritten, 1 rewritten under a new name, 27 new, 4 new header checks. The three added by the integration lane: `revc_state_speed_is_the_body_not_the_hold_hub`, `revc_timed_lights_end_in_the_tick_their_time_runs_out`, `revc_arc_to_spin_keeps_the_arc_cap_and_the_acceleration_rule` |
++| Full suite (`ctest`) | 187 of 187 pass (CHECK-MIND round 4.1, 2026-12-17: no test added or removed; `revc_edge_reflex_by_pose` also reads the reverse decision, `last_edge_backoff_dir() == -1`, of a moving bow trip, M405). Round 4: 187 of 187 (CHECK-MIND round 4, 2026-12-17: Release with ASan + UBSan; one test added, `revc_edge_observer_after_a_second_trip`, M304: the observer `last_edge_backoff_dir()` is cleared at each new trip and recorded before `start_reflex_sit`'s early return while held). Round 3: 186 of 186 (CHECK-MIND round 3, 2026-12-16: Release with ASan + UBSan, `ctest -j2`, 23.5 s; `revc_no_backoff_toward_a_row_with_no_floor_each_layer` now trips each side sensor too, M202; the observer `last_edge_backoff_dir()` moved into `start_reflex_sit`, M204; no test added or removed). Round 2: 186 of 186 (CHECK-MIND round 2, 2026-12-16, after SPEC_ISSUES C-14; Release, `ctest -j2`, 23.7 s; figures block below). Added by that round: `revc_no_backoff_toward_a_row_with_no_floor_each_layer` (M103); `revc_no_backoff_in_tall_each_layer` gained its whole-chain cases (M102). Before it: 185 of 185 (CHECK-MIND fix round, 2026-12-16, after SPEC_ISSUES C-13; Release, `ctest -j2`, 22.2 s; figures block below). The two added by that round: `revc_wheel_move_waits_the_start_settle_after_tall_to_stand` (M1, M5) and `revc_no_backoff_in_tall_each_layer` (M3). Before it: 183 of 183 (integration lane, after SPEC_ISSUES C-10, C-11, C-12; Release; 37.2 s). Before those fixes (Release with ASan + UBSan, `ctest -j1`, 38.4 s) the suite had 3 tests fewer, all passing: 106 tests unchanged, 42 rewritten, 1 rewritten under a new name, 27 new, 4 new header checks. The three added by the integration lane: `revc_state_speed_is_the_body_not_the_hold_hub`, `revc_timed_lights_end_in_the_tick_their_time_runs_out`, `revc_arc_to_spin_keeps_the_arc_cap_and_the_acceleration_rule` |
 +| Before this work (APPLY step 7 as written: the 3 diffs, the new protocol) | 27 of 149 failed |
 +| Compiler warnings, clean full build (every target has `-Werror`) | 0 (build exit 0) |
 +| `gen_headers.py` negative tests | limits.json with H2 3300, edge-to-brake 70 or single gap 15: each stops the build naming the figure; the unchanged copy generates |
@@ -434,6 +434,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/VERIFICATION.md b/firmware/
 +| M44 | the sit is given `edge_backoff_dir`'s decision (an inline one without the posture check, observer set from the decision; C-14, CHECK-MIND M204) | 1 of 186 (round 3): revc.revc_no_backoff_in_tall_each_layer (survived before, 186 of 186) |
 +| M45 | the reflex clears the observer at each new trip (CHECK-MIND M304, the check's S11; a test aid, it moves nothing) | 1 of 187 (round 4): revc.revc_edge_observer_after_a_second_trip (survived before, 186 of 186) |
 +| M46 | the observer is recorded before `start_reflex_sit`'s early return while held (CHECK-MIND M304; a test aid, it moves nothing) | 1 of 187 (round 4): revc.revc_edge_observer_after_a_second_trip |
++| M47 | the observer records the reverse decision too (CHECK-MIND M405, the re-check's F01; a test aid, it moves nothing) | 1 of 187 (round 4.1): revc.revc_edge_reflex_by_pose (survived before: 187 of 187, the re-check's F01) |
 +
 +The table was run before two late fixes (SPEC_ISSUES C-8 and C-9: the ERR_POSTURE detail value and the REFLEX `b` of a stale sensor), which change no rule's condition; M28 and M33 were run again with the bundled `mutate.py` on the fresh copy made from the bundle (REGENERATE.md section 5).
 +
@@ -460,7 +461,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/VERIFICATION.md b/firmware/
  
  ## 0. Summary
  
-@@ -47,28 +194,28 @@
+@@ -47,28 +195,28 @@
  
  <!-- BEGIN GENERATED FIGURES (tools/make_figures.py) -->
  ```
@@ -499,7 +500,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/VERIFICATION.md b/firmware/
  test_state_machine  2 test(s), 0 failed
    320000 checks of the table; transition coverage 43/49
    not exercised: BOOT->READY BOOT->MOVING BOOT->DOCKED FAULT->SAFE_SIT ESTOP->SAFE_SIT ESTOP->MOVING
-@@ -83,72 +230,165 @@
+@@ -83,72 +231,165 @@
    ESTOP          0      0    315      0    330     26     39      0
    reachable transitions covered: 43/43
  test_revb           28 test(s), 0 failed
@@ -3384,8 +3385,8 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/tests/test_revb.cpp b/firmw
  }
 diff -ruN -x __pycache__ -x .pytest_cache a/firmware/tests/test_revc.cpp b/firmware/tests/test_revc.cpp
 --- a/firmware/tests/test_revc.cpp	1970-01-01 00:00:00.000000000 +0000
-+++ b/firmware/tests/test_revc.cpp	2026-12-17 02:58:48.673452039 +0000
-@@ -0,0 +1,1580 @@
++++ b/firmware/tests/test_revc.cpp	2026-12-17 11:20:31.715644288 +0000
+@@ -0,0 +1,1583 @@
 +// Revision C (design/rev-c, protocol 2.1): one or more tests per item of the firmware work list of
 +// design/rev-c/APPLY.md step 7. Every figure is read from the generated limits (risha_gen/limits.h, from
 +// protocol/limits.json and design/spec.json); none is typed here. The Q1, Q12 and Q21 tests follow the
@@ -4374,6 +4375,9 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/tests/test_revc.cpp b/firmw
 +  CHECK(a.back <= lim::rules::backoff_stand_mm + 0.5f);
 +  CHECK(a.sat);
 +  CHECK_EQ(a.why, reason::CLIFF);
++  // CHECK-MIND M405: the observer reads the reverse decision (-1), as the virtual twin's
++  // test_backoff_stops_when_the_row_it_drives_toward_trips_layer_2 does; the parked stern trips below read +1
++  CHECK_EQ(a.dir, -1);
 +  // standing, a short drive first (allowance 8 mm): the back-off stays inside it
 +  Trip s = trip(pose::STAND, 0, 0, 8);
 +  fprintf(stderr, "  standing parked after 8 mm forward, bow trip: backed off %.1f mm (no bench-gated back-off)\n", s.back);

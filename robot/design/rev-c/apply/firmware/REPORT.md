@@ -383,3 +383,36 @@ The restored copy passes 187 of 187 after each run.
   (previous `18d1726c...`). Applied to a copy of the base it gives the private tree byte for byte; applied on a fresh
   copy of the base by following `apply/LANDING-MIND.md` (`apply/integration/logs/close4_fresh_landing.log`).
 - Behaviour: no limit, figure or decision changed.
+
+## CHECK-MIND round 4.1, closing stage 2 (2026-12-17): `firmware.diff` re-made
+
+The re-check of round 4 (`apply/CHECK-MIND.md`, "Re-check, round 4 (closing stage 2)") left one nit in the firmware,
+M405: no C++ test read a reverse (-1) decision from the observer `last_edge_backoff_dir()` (a test aid; it moves
+nothing); its mutation F01 (record only forward decisions) survived 187 of 187. No code changed; one check was
+added to an existing test. Progress: `design/rev-c/PROGRESS-close-fix-mind-1.md`.
+
+**For the founder.** One more check in an existing controller test. Nothing about how the robot moves changed. Cost
+USD 0; nothing run on hardware.
+
+| Finding | Fix | File | Test (fails without it) |
+|---|---|---|---|
+| M405 (nit) | `revc_edge_reflex_by_pose`: standing, driving forward at 150 mm/s, a bow trip reverses; the test now also requires `CHECK_EQ(a.dir, -1)` (the decision the reflex took, read through the observer). The parked stern trips of the next tests read +1, so both directions are read in C++, as in the virtual twin `test_backoff_stops_when_the_row_it_drives_toward_trips_layer_2` | `tests/test_revc.cpp` | `revc_edge_reflex_by_pose` |
+
+Mutations (`mutate.py`, full ctest each; `logs/close41_fw_bundle_mutation.log`):
+
+| Entry | Rule removed | Result |
+|---|---|---|
+| M47 (new) | the observer records only forward decisions (the re-check's F01) | caught: `revc_edge_reflex_by_pose` (1 of 187); restored copy 187 of 187 |
+
+The fix round's own run of F01 on a Release copy (`../brain/logs/close41_mutations.jsonl`): caught by the same test.
+
+- Tests: **187 of 187** before and after (`logs/close41_ctest_tail.log`, Release build of the private copy, 40.9 s;
+  build exit 0). `tools/make_figures.py --check`: "figures match; ctest passed" (`logs/close41_make_figures_check.log`;
+  the new check prints nothing, so the figures block is unchanged). None removed, skipped or weakened.
+- Files in the diff that changed: `tests/test_revc.cpp`, `VERIFICATION.md` (summary line, C.3 row M47). The file list
+  (36 files) is unchanged.
+- New diff: `firmware.diff` sha256 `48755390158f6186f36d720850357d8930cd9c54f486917597c50dd80eaa8fb6`, 321,412 bytes
+  (previous `4015cca9...`). Applied to a copy of the base it gives the private tree byte for byte
+  (`logs/close41_firmware_diff_check.log`); applied on a fresh copy of the base by following `apply/LANDING-MIND.md`
+  (`apply/integration/logs/close41_fresh_landing.log`).
+- Behaviour: no limit, figure or decision changed.

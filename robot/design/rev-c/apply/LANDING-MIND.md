@@ -3,9 +3,10 @@
 **For the founder, in short.** Six prepared bundles put revision C into the robot's software: the spec, the
 link between brain and body (protocol), the body's controller (firmware), the brain, the character (persona)
 and the checks that run all of them together (integration). This guide applies them in that order, one
-command at a time, each with the result you should see. It was followed from the first line to the last on a
-fresh copy of the base on 2026-12-16, after the third fix round of the independent check (`CHECK-MIND.md`,
-"Response to the check, round 3"): every step gave its expected result, apart from one timing miss of the host smoke test under load inside `run_all.sh` (3 of 3 passed alone; section "Proof" at the end). Nothing here costs money
+command at a time, each with the result you should see. It was last followed from the first line to the last on a
+fresh copy of the base on 2026-12-17, after round 4.1 of the independent check (`CHECK-MIND.md`, "Response to the
+re-check, round 4.1"): every step gave its expected result, apart from two brain speed tests with a 5 ms limit inside
+`run_all.sh` (5.32 and 8.05 ms; alone 3 of 3, and 1 of 3 then 5 of 5; section "Proof" at the end). Nothing here costs money
 until the two paid checks at the end, which need your go-ahead (about USD 2 to 3 in all). Nothing was run on
 hardware.
 
@@ -23,7 +24,9 @@ This guide replaces APPLY.md steps 0, 1 and 6 to 10 for these six packages. Wher
 firmware and brain bundles on 2026-12-16 and re-made those three diffs (each bundle's `REPORT.md`, section
 "Integration lane update"); the CHECK-MIND fix round re-made the firmware, brain and integration diffs again the
 same day (section "CHECK-MIND fix round 1" of each REPORT), round 2 and round 3 the firmware and brain diffs (sections
-"CHECK-MIND round 2" and "CHECK-MIND round 3" of those two REPORTs; the integration bundle is unchanged by both).
+"CHECK-MIND round 2" and "CHECK-MIND round 3" of those two REPORTs; the integration bundle is unchanged by both), round 4
+and round 4.1 the firmware, brain and persona diffs (sections "CHECK-MIND round 4" and "CHECK-MIND round 4.1"; the
+integration bundle is unchanged by both).
 
 ```sh
 cd robot
@@ -145,8 +148,8 @@ patch -p1 < design/rev-c/apply/brain/persona_STOP_DESIGN.diff
 ```
 
 Expected: 2, then 3 files patched; 51 files patched (48 before CHECK-MIND round 4, 47 before round 2); "patching file
-persona/evals/round4/STOP_DESIGN.md"; "13 expressions" and "matches the generated copy"; `1359 passed` (about
-9 minutes; 1344 before round 4, 1338 before round 3, 1332 before round 2, 1324 before the CHECK-MIND fix round, 1320 before brain SPEC_ISSUES RC-7 to RC-9); `doc_counts` prints nothing, exit 0; quickstart
+persona/evals/round4/STOP_DESIGN.md"; "13 expressions" and "matches the generated copy"; `1368 passed` (about
+9 minutes; 1359 before round 4.1, 1344 before round 4, 1338 before round 3, 1332 before round 2, 1324 before the CHECK-MIND fix round, 1320 before brain SPEC_ISSUES RC-7 to RC-9); `doc_counts` prints nothing, exit 0; quickstart
 "stood, glided, refused to drive in tall, sat".
 
 ## Step 5. Persona: `apply/persona/`
@@ -198,17 +201,21 @@ RISHA_WORK=$W nice -n 19 bash integration/run_all.sh > $W/run_all.log 2>&1; tail
 
 Expected: 20 files patched; the `--check` line exits 0; `run_all.sh`
 ends with `ALL PASSED` (about 35 minutes; it builds the firmware again into `$W/build`). Its steps, each "passed": the build, ctest (187), host smoke, the
-brain quickstart on the C++ host, the protocol scenarios, the protocol (334), persona (99) and brain (1359)
+brain quickstart on the C++ host, the protocol scenarios, the protocol (334), persona (99) and brain (1368)
 tests, the brain test count, the integration tests on the C++ host and on the virtual controller (72 each),
 `collision_free.json` is the tool output, the cross-package checks (18 pass, 0 warnings, 0 failed), the
 differential test (82 of 82 agree), and brain lost: 20 runs standing at 180 mm/s, 20 runs in arcs and spins,
 10 runs tall, each run under 1,400 ms. A timing step that fails: run it alone three times (the command is in the
 step's line of `run_all.sh`), and report all three counts; never widen its limit. Three checks are known to miss
-now and then on a loaded machine, all timing, none a revision C figure: two brain tests with a 5 ms limit,
-`tests/test_round4_fixes4.py::test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast` and
-`tests/test_round4_fixes3.py::test_w3_the_check_on_5000_characters_stays_under_5_ms` (6.10 ms once in the
-independent check, CHECK-MIND M6; when either fails, the "brain test count" step fails with it, because the count
-then reads "1 failed"), and the differential scenario `b_slope_while_driving` (stop distance compared within 5 mm;
+now and then on a loaded machine, all timing, none a revision C figure: brain tests with a 5 ms limit,
+`tests/test_round4_fixes4.py::test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast`,
+`tests/test_round4_fixes3.py::test_w3_the_check_on_5000_characters_stays_under_5_ms` and, seen once in CHECK-MIND
+round 4.1, `tests/test_round4_fixes2.py::test_n1_the_check_on_5000_characters_stays_under_5_ms` (5.32 ms; test_r1_r2
+then 8.05 ms in the same run, and 1 of 3 alone right after on a quiet machine, 5 of 5 next; it sits at its limit on
+this machine, before and after round 4.1: section "Proof") (6.10 ms once in the
+independent check, CHECK-MIND M6; 5.107 ms in the re-check of round 4, CHECK-MIND M407; when either fails, the
+"brain test count" step fails with it, because the count then reads "1 failed"; on a shared machine expect this
+miss, or run the landing when the machine is quiet; never widen the limit), and the differential scenario `b_slope_while_driving` (stop distance compared within 5 mm;
 one miss at 6 mm). A fourth, not a timing limit, missed once in the CHECK-MIND fix round: on the virtual
 controller, `tests/test_skill_clips.py::test_shipped_clip_plays_through_the_app[wind-down/moves/settle.json]`
 read the head at 0 deg after the brain's heartbeat helper dropped the link mid-test ("the event loop had not
@@ -223,6 +230,7 @@ tick of the host (run at `nice -n 19`) came 237.6 ms late on a loaded machine (`
 ```
 (cd brain && for i in 1 2 3; do python3 -m pytest -q -p no:cacheprovider "tests/test_round4_fixes4.py::test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast" | tail -1; done)
 (cd brain && for i in 1 2 3; do python3 -m pytest -q -p no:cacheprovider "tests/test_round4_fixes3.py::test_w3_the_check_on_5000_characters_stays_under_5_ms" | tail -1; done)
+(cd brain && for i in 1 2 3; do python3 -m pytest -q -p no:cacheprovider "tests/test_round4_fixes2.py::test_n1_the_check_on_5000_characters_stays_under_5_ms" | tail -1; done)
 (cd brain && for i in 1 2 3; do python3 -m pytest -q -p no:cacheprovider "tests/test_round4_fixes4.py::test_r1_the_hold_comes_before_the_model_turn_and_tells_the_model_what_was_interrupted" | tail -1; done)
 (cd integration && RISHA_WORK=$W python3 diff/run_diff.py b_slope_while_driving --repeat 3 --out $W/diff_alone)
 (cd integration && for i in 1 2 3; do RISHA_WORK=$W RISHA_MCU_HOST=$W/build/risha_mcu_host RISHA_INTEGRATION_CONTROLLER=py python3 -m pytest -q -p no:cacheprovider "tests/test_skill_clips.py::test_shipped_clip_plays_through_the_app[wind-down/moves/settle.json]" | tail -1; done)
@@ -265,7 +273,41 @@ Run them on the installed tree, one at a time, after step 6 passed.
    yes is treated as an approval; the robot offers to drive while tall or to back away freely; the pass rate
    outside the guest scenarios falls under 45.8 percent; or the spend passes USD 4.
 
-## Proof: this guide followed on a fresh copy of the base (2026-12-17, after CHECK-MIND round 4)
+## Proof: this guide followed on a fresh copy of the base (2026-12-17, after CHECK-MIND round 4.1)
+
+Folder: a copy of the base snapshot (`tar` of the base `robot/` without caches and without
+`persona/evals/heldout_r9`), with `design/rev-c/` as it is now plus round 4.1's firmware, brain, persona and
+integration bundles and this guide. Every ```sh block above the paid checks was run in order, unchanged except `B`,
+`W` and the official tree's path (`apply/integration/logs/close41_fresh_landing.log`; the integration run's own log
+`close41_fresh_run_all.log`).
+
+| Step | Result |
+|---|---|
+| 0 base checks | nothing printed (all five) |
+| 1 design | merge_master "229807 bytes, 129 steps"; budgets "RESULT: PASS (no failures; 5 warnings ...)"; spec sha256 7c9fa276... |
+| 2 protocol | 13 files; limits.json 9dc2e59b..., vectors.json 75e0e796...; three checks up to date; selftest ok; 334 passed |
+| 3 firmware | 36 files; build ok; ctest 187 of 187; host smoke passed; 93 of 93 scenario runs (its own block) |
+| 4 brain | 2, 3, 51 files; STOP_DESIGN patched; 13 expressions, matches; **1368 passed** (553.9 s); doc_counts exit 0; quickstart "stood, glided, refused to drive in tall, sat" |
+| 5 persona | 18 files; nothing left over; 13 expressions, matches; RESULT: PASS three times; 99 passed |
+| 6 integration | 20 files; collision_free "matches the gap map"; run_all: every step passed but the brain step (two timing tests, below) and the count step that fails with it |
+| 7 finish | budgets "RESULT: PASS"; the four backups removed |
+
+`run_all.sh` in the fresh copy: build, ctest 187, host smoke passed, quickstart, protocol scenarios, protocol 334,
+persona 99, integration 72 and 72, collision_free, cross-package checks 18 pass 0 warnings 0 failed, **differential
+82 of 82 agree**, brain lost (standing max 990.3 ms, arcs and spins max 975.8 ms, tall max 1284.3 ms; every run under
+1,400 ms): passed. The brain step: 2 failed and 1366 passed (552.7 s), both timing tests with a 5 ms limit:
+`test_round4_fixes2.py::test_n1_...` 5.32 ms and `test_round4_fixes4.py::test_r1_r2_...` 8.05 ms; so the count step
+failed too. Run alone right after with the commands above (load 0.03): test_n1 **3 of 3 passed**; test_r1_r2 **1 of 3**,
+then 5 of 5 (`logs/close41_fresh_timing_alone.log`, `logs/close41_r1r2_compare.log`). The same test, five times each,
+in the private copy: 3 of 5; in the re-check's landed round 4 tree: 4 of 5 (5.03 to 5.48 ms when it misses). The code it
+times (`app/hold.py`, `app/stop_words.py`) is unchanged by round 4.1: the test sits at its limit on this machine.
+Reported, not widened (CHECK-MIND M407). The full brain suite passed (1368) in step 4 of this same copy.
+
+After the guide, the fresh copy's `protocol/`, `firmware/`, `brain/`, `persona/` and `integration/` are byte for byte
+the private copy where all checks ran; in `design/` only the four step 0 backups (removed by step 7 in the fresh
+copy) and `budgets.py` with its report differ, as in round 4 (`logs/close41_fresh_compare.log`).
+
+## Proof of CHECK-MIND round 4 (2026-12-17)
 
 Folder: a copy of the base snapshot the bundles were made against (`tar` of the base `robot/` without caches),
 with `design/rev-c/` as it is now (round 4's firmware, brain, persona and integration bundles and this guide; the

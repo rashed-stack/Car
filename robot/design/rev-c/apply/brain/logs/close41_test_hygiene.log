@@ -1,0 +1,16 @@
+test functions (def test_ ...) in brain/tests: round 4 498, round 4.1 507
+removed:
+added:
+def test_m301_forget_rewrites_a_file_with_a_torn_line_without_a_tidy_first
+def test_m401_a_guests_torn_note_is_gone_after_the_tidy_at_start
+def test_m401_a_temp_file_from_before_the_restart_goes_even_if_its_process_id_is_reused
+def test_m401_temp_files_a_power_cut_left_are_deleted_by_the_tidy
+def test_m401_the_app_cleans_the_leftovers_when_it_starts
+def test_m401_the_audit_tidy_deletes_temp_files_left_in_the_state_folder
+def test_m403_the_helper_measures_the_silence_after_its_wait_for_the_lock
+def test_m404_the_apps_owner_notice_ends_a_torn_line_first
+def test_m406_a_skill_folder_a_power_cut_left_without_skill_md_does_not_block_the_name
+lines removed from any brain test file (diff, '<' lines):
+test_app_mcp_stdio.py: <             return kept, "age_x" in path.read_text(), n_before, len(tidies)
+test_app_mcp_stdio.py: <     kept, still, n_before, n_after = asyncio.run(asyncio.wait_for(run(), 60))
+firmware tests/test_revc.cpp: lines removed 0, lines added 3
