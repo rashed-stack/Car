@@ -14,6 +14,10 @@ Heavy steps (the firmware build, the brain and integration suites) run one at a 
 fresh scratch folders for the build and the integration work (`B` and `W` below); `W` must be yours and not
 writable by others (`run_all.sh` refuses it otherwise).
 
+**The order for all ten packages** (these six and the body bundles cad, drawings, sim and docs) is `LANDING.md` in
+this folder: it runs this guide's steps 0 to 6, then the body bundles, the documents check last and this guide's
+step 7. Use this guide alone only to land the mind side.
+
 This guide replaces APPLY.md steps 0, 1 and 6 to 10 for these six packages. Where a bundle's own
 `REGENERATE.md` gives a different count, this guide is newer: the integration lane fixed causes in the protocol,
 firmware and brain bundles on 2026-12-16 and re-made those three diffs (each bundle's `REPORT.md`, section
@@ -43,9 +47,15 @@ sha256sum -c --quiet design/rev-c/apply/integration/base.sha256
 
 Expected: nothing printed, every line exit 0. On today's official tree the persona line names exactly two files,
 round 4's own later changes (`persona/evals/round4/PROGRESS-audit.md`, `persona/tests/test_round4_fixes.py`);
-anything else printed means that file changed after the bundles were made: look at it before going on.
+anything else printed means that file changed after the bundles were made: look at it before going on. The body
+bundles' base checks (design, cad, drawings, sim, docs) are in their own `REGENERATE.md`; `LANDING.md` step 0 runs
+all ten.
 
 ## Step 1. Design files (spec revision C): `apply/design/`
+
+The same commands as `apply/design/REGENERATE.md` steps 0 and 1, which also lists every file's sha256 after the step
+and the five warnings (`apply/design-mind/` is an older record of this step and still quotes 457 PASS and the
+earlier `budgets.py`).
 
 ```sh
 cp design/spec.json      design/spec.revB.json
@@ -70,7 +80,8 @@ sha256sum design/spec.json
 ```
 
 Expected: every command exits 0; `merge_master.py` "wrote MASTER_SPEC.md, 229807 bytes, 129 steps logged";
-`budgets.py` "RESULT: PASS (no failures; 5 warnings listed above)"; `design/spec.json` sha256
+`budgets.py` "RESULT: PASS (no failures; 5 warnings listed above)" (505 PASS, 5 WARN, 0 FAIL since the body
+lane's privacy guard of 2026-12-17; 457 PASS before it); `design/spec.json` sha256
 `7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059`.
 
 ## Step 2. Protocol 2.1: `apply/protocol/`

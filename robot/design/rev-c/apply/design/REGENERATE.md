@@ -2,7 +2,7 @@
 
 The design files are **not** installed from `design.diff`. They are installed from `design/rev-c/` by the commands of `design/rev-c/APPLY.md` steps 0 and 1 below, and checked again at step 12. `design.diff` is for review only: it shows what these commands change against the untouched base (8 files: the 6 the commands write, plus `design/rev-c/budgets.py` and `design/rev-c/budgets-report.txt`, which the close-body lane changed in the repository on 2026-12-17, B1 and B2 of the body check) and it reproduces the result byte for byte on a copy of the base (`logs/design_diff_test.log`). On today's official tree those two `rev-c` files are already in their new state, so `patch` would refuse their hunks: use the commands, also because `merge_master.py` must build MASTER_SPEC.md from the spec.
 
-All paths are relative to `robot/`. Plain `python3` (no CAD or simulation environment needed). Nothing here is heavy: every command takes under 1 second.
+The order of all ten bundles, this one first, is `../LANDING.md`. All paths are relative to `robot/`. Plain `python3` (no CAD or simulation environment needed). Nothing here is heavy: every command takes under 1 second.
 
 ## Before you start
 
@@ -10,10 +10,11 @@ All paths are relative to `robot/`. Plain `python3` (no CAD or simulation enviro
    ```sh
    sha256sum -c design/rev-c/apply/design/base.sha256 | grep -v ': OK$'     # prints nothing
    ```
-   `base.sha256` lists all 964 files under `design/` of the base copy (made 2026-12-16 00:1x UTC, after the install lead's re-check closure in `design/rev-c/`; not re-taken since). Five lines are expected to print (checked on the official tree on 2026-12-17), all `FAILED`, none an install input that the commands below must not see changed:
+   `base.sha256` lists all 964 files under `design/` of the base copy (made 2026-12-16 00:1x UTC, after the install lead's re-check closure in `design/rev-c/`; not re-taken since). Six lines are expected to print (checked on the official tree on 2026-12-17, after the landing-guide lane), all `FAILED`, none an install input that the commands below must not see changed:
    - `design/rev-c/PROGRESS-install-lead.md`, `design/rev-c/PROGRESS-install-protocol.md`: progress files appended to after the copy;
    - `design/rev-c/evidence/recheck/tools/mut_lead.sh`: its private path was made a parameter (`L=${L:?...}`) after the copy (body check B6);
-   - `design/rev-c/budgets.py` and `design/rev-c/budgets-report.txt`: the close-body lane's B1 and B2 (2026-12-17); they must now be `6e61894c84e10d914fce01fa839c71ca79d4a1aa49f136f9a9051ea75e405b46` and `47c32a5a91f370f576db96af89c71c4dc118be6e23e842fd8aa9e624141ed939`.
+   - `design/rev-c/budgets.py` and `design/rev-c/budgets-report.txt`: the close-body lane's B1 and B2 (2026-12-17); they must now be `6e61894c84e10d914fce01fa839c71ca79d4a1aa49f136f9a9051ea75e405b46` and `47c32a5a91f370f576db96af89c71c4dc118be6e23e842fd8aa9e624141ed939`;
+   - `design/rev-c/APPLY.md`: the landing-guide lane added its first section, "Install from the prepared bundles", which points to `../LANDING.md` (2026-12-17).
    Files added since the base (progress files, the `apply/` bundles) do not print. If any other line prints, that file changed in the official tree after this bundle: look at the change before going on. In particular `design/spec.json` must be `3310815ddbdc7a787d3e2440093ed799e5405cbf230ae2d767597dc59dc1fc50` (official revision B) and `design/rev-c/spec.json` must be `9c21c9ebe5e6c8a4322801056c489dc643cd59da57803cd057a90feeb160c8ce` (candidate label).
 2. Nobody else reads `design/spec.json` while you run steps 0 and 1 (APPLY "Before you start").
 
@@ -93,3 +94,11 @@ its log, the spec (`7c9fa276...`), MASTER_SPEC (`7dde1882...`), the five warning
 
 A field added later under a covered privacy part, or any changed word or figure there, makes `budgets.py` FAIL until the new
 value is written into `APPROVED_PRIVACY_VALUES` (or `APPROVED_PRIVACY_TEXT`) in the same patch as the spec: see REPORT.md.
+
+## Changes of 2026-12-17 (landing-guide lane)
+
+Text only; no command, file or figure of the design step changed. The base check prints six lines, not five:
+`design/rev-c/APPLY.md` gained its first section, "Install from the prepared bundles", which points to `../LANDING.md`
+(the one order for all ten bundles). On a clean copy without cache folders the check also prints 24 "FAILED open or read"
+lines for `__pycache__` and `.pytest_cache` files that `base.sha256` lists; they are not install inputs (`../LANDING.md`
+step 0). Run on a fresh copy of the official tree: `../LANDING.md`, section "Proof".
