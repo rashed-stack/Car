@@ -1720,7 +1720,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/SPEC_ISSUES.md b/docs/SPEC_ISSU
 +
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/STATUS.md b/docs/STATUS.md
 --- a/docs/STATUS.md	2026-12-04 03:31:16.000000000 +0000
-+++ b/docs/STATUS.md	2026-12-17 19:16:22.613760131 +0000
++++ b/docs/STATUS.md	2026-12-17 21:49:32.830245738 +0000
 @@ -1,51 +1,53 @@
  # Status: where Risha stands
  
@@ -1765,7 +1765,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/STATUS.md b/docs/STATUS.md
 +| [docs/](./) | These founder documents | `check_docs.py`: PASS. 1,026 figures checked against the spec and sources, 232 labelled figures against named spec fields, 74 figures against the 3D model, simulation and package records, 0 mismatches; 38 founder decisions checked against the spec. `test_check_docs.py`: 64 planted wrong figures, all caught, and two firmware records whose newest count was not run with the memory-error detectors refused |
 +| [protocol/](../protocol/) | The message format between brain and safety controller | As of this writing: protocol 2.1 for revision C; 334 tests passed (VERIFICATION, 2026-12-16): six edge readings, wheels only standing, reverse only as a retrace |
 +| [firmware/](../firmware/) | The safety controller's code (runs on a computer here, not on the chip) | As of this writing: revision C, 187 of 187 tests with memory-error detectors (VERIFICATION, 2026-12-17); 93 of 93 behaviour-scenario runs passed (31 scenarios, 3 repeats). Brain lost to seated 1,270 ms in simulation from the tall pose, parked (limit 1,500 ms). The earlier finding that a slow control step left a crashed-brain robot standing is answered by the stricter loop rule: a slow loop now latches a fault and the robot still sits. No chip image yet (the chip's build kit is not installed) |
-+| [brain/](../brain/) | The robot computer's software: voice loop, body tools, safety policy | As of this writing: revision C, 1370 tests passed (VERIFICATION, 2026-12-17) |
++| [brain/](../brain/) | The robot computer's software: voice loop, body tools, safety policy | As of this writing: revision C, 1377 tests passed (VERIFICATION, 2026-12-17) |
 +| [persona/](../persona/) | Risha's character, skills and memory rules | As of this writing: offline checks pass (99 tests passed in the revision C landing run of 2026-12-17; the package's VERIFICATION of 2026-12-02 still records the 13 tests of that day). Unseen test set r7: **145 of 216 scenario-trials passed, 67 percent** (58 percent on r6, a different set). A review found the score was measured without the skills list and without the skill tool. 12 skills written; the spec says 6 ship (decision 15). Open |
 +| [integration/](../integration/) | Brain and firmware run together | As of this writing: revision C (VERIFICATION section C, 2026-12-16): 82 of 82 scenarios agree between the two controllers; brain lost to seated 994.1 / 973.8 / 1,285.2 ms (slowest run driving standing / arcs and spins / tall and parked; budget 1,400 ms, limit 1,500 ms). The whole free run (`run_all.sh`: build, firmware tests, smoke test, quickstart, protocol scenarios, protocol, persona and brain tests, integration tests on both controllers, cross-package checks, differential test, brain-lost timing) gave ALL PASSED in the revision C landing run of 2026-12-17, with the slowest sit after a lost brain at 990.4 / 972.7 / 1,330.1 ms in that run. The steps that call the real model were not run |
  
@@ -2540,7 +2540,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/gen_risks.py b/docs/gen_risks.p
          ""]
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/test_check_docs.py b/docs/test_check_docs.py
 --- a/docs/test_check_docs.py	2026-12-04 03:29:07.000000000 +0000
-+++ b/docs/test_check_docs.py	2026-12-17 19:16:22.614124049 +0000
++++ b/docs/test_check_docs.py	2026-12-17 21:49:32.832918942 +0000
 @@ -12,9 +12,14 @@
    the regenerated SIM_REPORT.md), including putting back the old figures the documents used to quote (0 collisions,
    all 15 poses free, head pitch -30 to +35, side tip 22.7, reversing 10.1 mm). These are checked against the result
@@ -2652,7 +2652,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/test_check_docs.py b/docs/test_
 +    # closing stage 2 (2026-12-17): the package counts STATUS.md quotes, each planted back to the stale figure it had
 +    ("D5 protocol test count", "STATUS.md", "protocol 2.1 for revision C; 334 tests passed", "protocol 2.1 for revision C; 333 tests passed"),
 +    ("D6 firmware test count", "STATUS.md", "187 of 187 tests with memory-error detectors", "180 of 180 tests with memory-error detectors"),
-+    ("D7 brain test count", "STATUS.md", "revision C, 1370 tests passed", "revision C, 1359 tests passed"),
++    ("D7 brain test count", "STATUS.md", "revision C, 1377 tests passed", "revision C, 1370 tests passed"),
 +    ("D8 integration differential scenarios", "STATUS.md", "82 of 82 scenarios agree", "71 of 71 scenarios agree"),
 +    # closing stage 2, last round (2026-12-17): the sim test count and the design check counts, planted back
 +    ("D9 sim test counts", "STATUS.md", "Simulation tests: 54 (52 pass, 2 expected failures)", "Simulation tests: 53 (51 pass, 2 expected failures)"),

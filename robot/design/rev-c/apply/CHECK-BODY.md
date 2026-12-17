@@ -761,3 +761,54 @@ of the guides; `tools/land.sh`, `logs/land.log`, 19:33 to 19:35 UTC:
 
 Nothing was deleted, skipped, loosened or marked as expected to fail. The spec is `9c21c9eb...` throughout. Nothing ran on
 hardware; no paid model was called.
+
+## Seal of the last round
+
+2026-12-17, 21:48 to 22:50 UTC (close5-seal lane). After the body re-check above ("ready", one nit B301) the mind side's last fix
+round re-made the brain and persona bundles (CHECK-MIND M602: brain 1377 tests, was 1370), and its re-check found the landing
+guide and the documents bundle still quoting the old brain figures (CHECK-MIND M701, minor). This lane brought them along and
+proved the whole landing guide once more. I changed no code, no limit and no figure of the robot. Private copy, scripts and logs:
+`scratchpad/revc/close5-seal`; progress file `design/rev-c/PROGRESS-close5-seal.md`. Spec `9c21c9eb...` before and after.
+
+### For the founder
+
+- **Done: the guide and the documents tell the truth again.** The documents' status page now says 1,377 brain tests, and its
+  automatic check compares that with the brain's own record. Before this, the last check of a landing failed on that one line.
+- **Proof:** the whole landing ran once more from the first step to the last on a fresh copy of today's official files, with all
+  ten bundles as they are now (48 minutes of computer time). Every check gave the result the guide promises. The design check: 583
+  passed, 5 known warnings, 0 failures. The two controllers agreed in 82 of 82 comparisons. When the brain went silent, the robot sat
+  down within 1,285 ms at most (limit 1,400 ms). The documents check passed, with all 68 of its tests.
+- **The only failures were the known ones:** two of the three brain speed tests with a 5 ms limit missed once each (5.04 ms and
+  5.27 ms). This machine is known to miss them, on revision B too. Each then passed 5 times out of 5 when run alone. No limit was
+  widened and no test was skipped.
+- **Cost:** no money; about 50 minutes of one shared computer core. Nothing ran on hardware and no paid model was called.
+
+### What changed
+
+| Item | Change | Test that fails without it |
+|---|---|---|
+| M701 (documents) | `docs.diff` `31e37215...` to `3cff3594...` (23 files, 339,188 bytes, same size): STATUS.md "revision C, 1377 tests passed"; `test_check_docs.py` D7 looks for 1377 and plants 1370 | STATUS.md put back to 1370 on the landed tree: `check_docs.py` RESULT: FAIL on that line; `test_check_docs.py` 2 failed, 66 passed (`test_clean_copy_passes`, `test_planted_error_fails[D7 brain test count]`) |
+| M701 (guide) | `LANDING.md`: step 4 "1377 passed"; the documents hash in "Before you start" and step 11; the bundle table (brain `3b852c28`, 450,043 bytes; persona `230713a8`, 70,231 bytes; docs `3cff3594`); founder paragraph; new "seal addendum" in "Proof" | the fresh landing gave each figure (below) |
+| B301 | `docs/REGENERATE.md` section 3: the bundle list now names design `2f0bc504...`, brain `3b852c28...`, persona `230713a8...`; the body-only lines re-run with the new bundle (the brain line now quotes 1377); new section 8 | the earlier bundles on the landed tree: `31e37215...` fails on 1 line, `64161fb8...` on 2 |
+
+`LANDING-MIND.md` steps 0 and 1 printed what they promise (step 0: only the two named persona files; step 1: "229807 bytes, 129
+steps logged", 583 PASS, spec `7c9fa276...`) and their cross-references hold; they were not changed.
+
+### The bundles the guide is now proven with
+
+| Bundle | sha256 | Files | Bytes | In the seal run |
+|---|---|---|---|---|
+| design | `2f0bc504` | 8 | 773,108 | step 1: 583 PASS, 5 WARN, 0 FAIL |
+| protocol | `8ba071ea` | 13 | 339,546 | 334 passed |
+| firmware | `48755390` | 36 | 321,412 | ctest 187 of 187; 93 of 93 scenario runs |
+| brain | `3b852c28` | 51 | 450,043 | 1 failed (named 5 ms test, 5.04 ms), 1376 passed; alone 5 of 5 |
+| persona | `230713a8` | 18 | 70,231 | 99 passed; PASS three times |
+| integration | `19277d19` | 20 | 301,872 | `run_all.sh`: every step passed but the brain tests and count (named 5 ms test, 5.27 ms; alone 5 of 5); differential 82 of 82 |
+| cad | `6d6cf242` | 17 | 134,653 | 155 of 155 outputs OK |
+| drawings | `b3e7bc70` | 8 | 33,171 | 155 passed, 0 failed |
+| sim | `29b6bdd0` | 18 | 284,317 | 97 of 97 outputs OK; stamp 0 of 52; 52 passed, 2 xfailed |
+| docs | `3cff3594` | 23 | 339,188 | `check_docs.py` PASS (1,026 / 232 / 74 / 38); 68 passed |
+
+Nothing was deleted, skipped, loosened or marked as expected to fail. The spec is `9c21c9eb...` throughout. No file in an official
+package folder was written. Open as before: M601 (one temporary file left beside the people list when the disk is full; deferred
+by the mind side) and B202, B203, B206 (deferred by the body side).

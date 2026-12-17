@@ -32,7 +32,7 @@ If another package's record changes after this bundle (for example the brain tes
 STATUS.md line that quotes it; update that line to the new record, then the counts line in STATUS.md to the counts
 `check_docs.py` prints.
 
-## 3. Order: what must be in place before `check_docs.py` (body check B3; close-body lane, 2026-12-17; updated by the close-docs lane, section 5, and the close5-guide lane, section 6, both 2026-12-17)
+## 3. Order: what must be in place before `check_docs.py` (body check B3; close-body lane, 2026-12-17; updated by the close-docs lane, section 5, the close5-guide lane, section 6, and the seal of the last round, section 8, all 2026-12-17)
 
 `check_docs.py` compares figures in the documents with the other packages' own records, so it passes only on a tree where
 **all** of the following are already done, in this order (the landing order: design first, docs last):
@@ -53,15 +53,15 @@ STATUS.md line that quotes it; update that line to the new record, then the coun
 6. Then this bundle (section 1), `bom.py`, `gen_risks.py`, and last `check_docs.py`.
 
 **Without steps 2 to 4b** (design, cad, drawings, sim and docs only) `check_docs.py` prints `RESULT: FAIL` (exit 1) with exactly
-these 10 lines (run 2026-12-17 18:02 UTC on a fresh copy of the official tree with this bundle: `logs/close5_docs_check_bodyonly.log`;
-regex texts shortened here):
+these 10 lines (run 2026-12-17 22:41 UTC on a fresh copy of the official tree with this bundle, `3cff3594...`:
+`logs/close5_seal_docs_check_bodyonly.log`; regex texts shortened here):
 
 ```
 FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'brain lost to seated 1,270 ms in simulation': cannot read firmware brain-lost time (firmware/VERIFICATION.md) (...)
 FAIL measured figure: STATUS.md: 'protocol 2.1 for revision C; 334 tests passed': protocol test count (protocol/VERIFICATION.md) is 258 in the result files
 FAIL measured figure: STATUS.md: '187 of 187 tests with memory-error detectors': cannot read firmware test count (firmware/VERIFICATION.md) ('firmware/VERIFICATION.md: no full-suite (`ctest`) row')
 FAIL measured figure: STATUS.md: 'Brain lost to seated 1,270 ms in simulation': cannot read firmware brain-lost time (firmware/VERIFICATION.md) (...)
-FAIL measured figure: STATUS.md: 'revision C, 1370 tests passed': brain test count (brain/VERIFICATION.md) is 1223 in the result files
+FAIL measured figure: STATUS.md: 'revision C, 1377 tests passed': brain test count (brain/VERIFICATION.md) is 1223 in the result files
 FAIL measured figure: STATUS.md: '82 of 82 scenarios agree': cannot read integration differential scenarios (integration/VERIFICATION.md, section C) (...)
 FAIL measured figure: STATUS.md: 'brain lost to seated 994.1 / 973.8 / 1,285.2 ms': cannot read integration brain-lost times (integration/VERIFICATION.md, section C) (...)
 FAIL figure: SAFETY_AND_COMPLIANCE.md: time 1270 ms in '1,270 ms'
@@ -71,13 +71,13 @@ FAIL figure: STATUS.md: time 1285.2 ms in '1,285.2 ms'
 
 (counts: figures 1,026 with FAIL 3; labelled 232, 0 mismatches; measured 74, 7 mismatches; decisions 38, 0 mismatches). With every
 bundle except integration (step 4b's integration.diff reversed on the landed tree of the proof) it prints the two integration lines and
-the `1285.2 ms` figure line (`logs/close5_docs_check_without_integration.log`). They are not document errors: the records they quote are not there yet. Run
+the `1285.2 ms` figure line (`logs/close5_seal_docs_check_without_integration.log`). They are not document errors: the records they quote are not there yet. Run
 `check_docs.py` again after step 4b.
 
-**With every bundle as it is in the repository on 2026-12-17 after the last closing round** (design.diff `42d53677...`, protocol.diff
-`8ba071ea...`, firmware.diff `48755390...`, brain.diff `649aa199...`, persona.diff `ec7122af...`, integration.diff `19277d19...`,
-cad.diff `6d6cf242...`, drawings.diff `b3e7bc70...`, sim.diff `29b6bdd0...`) `check_docs.py` prints `RESULT: PASS` and
-`test_check_docs.py` 68 passed (section 6). The four lines that failed with the earlier `docs.diff` (`9b0231d2...`: simulation tests
+**With every bundle as it is in the repository on 2026-12-17 at the seal of the last closing round** (design.diff `2f0bc504...`,
+protocol.diff `8ba071ea...`, firmware.diff `48755390...`, brain.diff `3b852c28...`, persona.diff `230713a8...`, integration.diff
+`19277d19...`, cad.diff `6d6cf242...`, drawings.diff `b3e7bc70...`, sim.diff `29b6bdd0...`) `check_docs.py` prints `RESULT: PASS` and
+`test_check_docs.py` 68 passed (section 8). The four lines that failed with the earlier `docs.diff` (`9b0231d2...`: simulation tests
 "53 (51 pass" twice, the firmware count not readable, brain 1359) are closed, as are the three of `cb2d2e84...` before it (protocol
 333, firmware "180 of 180", brain 1320). If one of those bundles changes again, its record moves and
 `check_docs.py` fails on the STATUS.md line that quotes it: set that line to the record, then the counts line of STATUS.md to the
@@ -143,3 +143,27 @@ were not re-run: this change touches only the design line, which reads the file 
 the official tree, every bundle in the order of `../LANDING.md` (heavy mind steps not repeated):
 `../design/logs/close5_fix_body_fresh_proof.log`, `logs/close5_fix_body_check_docs_fresh.log`,
 `logs/close5_fix_body_test_check_docs_fresh.log`, `logs/close5_fix_body_check_docs_with_64161fb8.log`.
+
+## 8. Changes of 2026-12-17 (seal of the last closing round: the brain count followed)
+
+The brain bundle was re-made after section 7 (CHECK-MIND M602: `brain.diff` `3b852c28...`, 1377 tests, was 1370), so
+STATUS.md's brain line, which `check_docs.py` reads against `brain/VERIFICATION.md`, now says "revision C, 1377 tests passed",
+and the D7 test of `test_check_docs.py` looks for 1377 and plants the stale 1370 (was 1370 and 1359). Nothing else changed
+(CHECK-MIND M701; body re-check B301 is the corrected bundle list of section 3). `docs.diff` re-made against the untouched base
+(`diff -ruN -x __pycache__ -x .pytest_cache a/docs b/docs`, the other 21 files with their earlier dates so that their headers stay
+the same): **23 files (the same list), 339,188 bytes (the same size), sha256
+`3cff3594e4c7e23063d7918ee1898553d39b219d0a2620fd1af9dff38b3432ac`** (was `31e37215...`, which this lane first reproduced byte for
+byte from the base); the changed lines are in `logs/close5_seal_docs_change_vs_31e37215.diff`. `base.sha256` unchanged.
+
+Sections 1 and 2 print what they printed before: 23 "checking file" lines; "wrote RISKS.md with 19 risks"; `bom.py --check` exit 0;
+`check_docs.py` 1,026 / 232 / 74 / 38, 0 mismatches, `RESULT: PASS`; `test_check_docs.py` 68 passed (44.0 s). With `31e37215...`
+on the same landed tree `check_docs.py` fails on exactly one line, "STATUS.md: 'revision C, 1370 tests passed': brain test count
+(brain/VERIFICATION.md) is 1377 in the result files"; with `64161fb8...` on two (that line and the design count 572 against 583).
+The fix removed once (STATUS.md's brain line put back to 1370 on the landed tree): `check_docs.py` RESULT: FAIL on that line, and
+`test_check_docs.py` 2 failed, 66 passed (`test_clean_copy_passes` and `test_planted_error_fails[D7 brain test count]`); restored:
+PASS. Section 3 re-run with this bundle: the same 10 lines without the mind bundles (the brain line now quotes 1377), the same 3
+without integration. Proof on a fresh copy of the official tree, every bundle in the order of `../LANDING.md`, the heavy steps
+included (`../LANDING.md`, "Proof", seal addendum): `logs/close5_seal_landing_proof.sh` and `.log`,
+`logs/close5_seal_check_docs_fresh.log`, `logs/close5_seal_test_check_docs_fresh.log`, `logs/close5_seal_check_docs_with_31e37215.log`,
+`logs/close5_seal_check_docs_with_64161fb8.log`, `logs/close5_seal_mutation_check_docs.log`,
+`logs/close5_seal_mutation_test_check_docs.log`, `logs/close5_seal_docs_bodyonly.sh` and `.log`.

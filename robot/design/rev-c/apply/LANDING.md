@@ -36,7 +36,12 @@ these three tests missed once (5.05 ms) and then passed 4 times out of 5 alone. 
 comparisons, and losing the brain sat the robot within 1,285 ms at most (limit 1,400 ms). The documents check passed. No
 figure of the robot changed, and no limit was widened. After that run the design check's privacy guard was widened once
 more (583 checks pass instead of 572; nothing about the robot changed) and the documents bundle followed it; both were
-proved again on a fresh copy (section "Proof", addendum of the close5-fix-body lane).
+proved again on a fresh copy (section "Proof", addendum of the close5-fix-body lane). Then the brain gained a fix that keeps
+an owner's memory note saved in an older text format instead of deleting it (1,377 brain tests instead of 1,370), and the
+documents bundle followed that count. To seal the round, the whole order ran once more from step 0 to step 13 on a fresh
+copy of the official files with all ten bundles as they are now (section "Proof", seal addendum, 48 minutes): every result
+came out as promised; the only failures were again one named 5 ms speed test in step 4 (5.04 ms) and one inside the
+whole-robot check (5.27 ms), each of which then passed 5 times out of 5 alone.
 
 **What it costs.** USD 0 for landing. Two optional paid checks with the real language model come after it and wait
 for your go-ahead (about USD 2 to 3 in all, step 14).
@@ -56,8 +61,9 @@ is left.
   private: `mkdir -p -m 700`).
 - Write every command to a script and every output to a log; each step below names what must come out.
 - Every bundle is final. In particular the documents bundle was made after the last design, protocol, firmware,
-  brain, persona, integration and sim bundles: `docs/REGENERATE.md` section 3 (re-made in the last closing round of
-  2026-12-17, `docs.diff` `31e37215...`, after the design check's count became 583). The bundles this guide was proven with are listed at the end (section "Proof").
+  brain, persona, integration and sim bundles: `docs/REGENERATE.md` section 3 (re-made at the seal of the last closing
+  round of 2026-12-17, `docs.diff` `3cff3594...`, after the design check's count became 583 and the brain's 1377). The
+  bundles this guide was proven with are listed at the end (section "Proof").
 - `apply/design-mind/` is an older record of the design step (it still quotes 457 PASS and budgets `4ca9bd64...`).
   The design step is `apply/design/REGENERATE.md`, the same commands as `LANDING-MIND.md` step 1.
 
@@ -69,7 +75,7 @@ is left.
 | 1 | design | `LANDING-MIND.md` step 1 (= `design/REGENERATE.md` steps 0 and 1) | under 1 min | spec `7c9fa276...`; budgets PASS (583 PASS, 5 WARN, 0 FAIL) |
 | 2 | protocol | `LANDING-MIND.md` step 2 | under 1 min | 334 passed |
 | 3 | firmware | `LANDING-MIND.md` step 3 (both blocks) | 6 min (scenarios 4) | ctest 187 of 187; 93 of 93 scenario runs |
-| 4 | brain | `LANDING-MIND.md` step 4 | 9.5 min | 1370 passed, or failed only at the named 5 ms speed tests ("Known timing misses") |
+| 4 | brain | `LANDING-MIND.md` step 4 | 9.5 min | 1377 passed, or failed only at the named 5 ms speed tests ("Known timing misses") |
 | 5 | persona | `LANDING-MIND.md` step 5 | 2 min | 99 passed; PASS three times |
 | 6 | integration | `LANDING-MIND.md` step 6 | 30 min | `run_all.sh` ALL PASSED, or every step passed but the brain tests and the brain test count, failed only at the named 5 ms speed tests ("Known timing misses") |
 | 7 | cad | `cad/REGENERATE.md` sections 0 to 2 (or its section 4) | under 1 min with section 4; about 32 min rebuilt | 32 PASS, 1 WARN, 0 FAIL |
@@ -191,12 +197,13 @@ and re-run the sweep (2 h 45 min).
 `docs/REGENERATE.md` section 1 (apply), section 2 (`bom.py`, `gen_risks.py`, `check_docs.py`, `test_check_docs.py`)
 and section 3 (what must be in place first; what to do if another package's record moved after the docs bundle).
 
-**Expected (bundle re-made in the last closing round, 2026-12-17, `docs.diff` `31e37215...`):** 23 "checking file" lines,
-apply exit 0; `bom.py --check` exit 0; "wrote RISKS.md with 19 risks"; `check_docs.py` "TOTAL figures: 1026 ... FAIL 0",
-labelled 232 mismatches 0, measured 74 mismatches 0, decisions 38 mismatches 0, `RESULT: PASS`; `test_check_docs.py`
-68 passed (about 50 s). With `64161fb8...` (the bundle of the proof run below, which quotes 572 design checks) this step
-now fails on one line, the design check count. With the earlier `docs.diff` (`9b0231d2...`) this step failed on four lines (STATUS.md simulation
-tests "53 (51 pass" twice, the firmware count not readable, brain 1359), and before it with `cb2d2e84...` on three; all three
+**Expected (bundle re-made at the seal of the last closing round, 2026-12-17, `docs.diff` `3cff3594...`):** 23 "checking
+file" lines, apply exit 0; `bom.py --check` exit 0; "wrote RISKS.md with 19 risks"; `check_docs.py` "TOTAL figures: 1026 ...
+FAIL 0", labelled 232 mismatches 0, measured 74 mismatches 0, decisions 38 mismatches 0, `RESULT: PASS`; `test_check_docs.py`
+68 passed (about 50 s). With `31e37215...` (the bundle before the seal, which quotes 1370 brain tests) this step now fails on
+one line, the brain test count; with `64161fb8...` (the bundle of the proof run below, which also quotes 572 design checks) on
+two. With the earlier `docs.diff` (`9b0231d2...`) this step failed on four lines (STATUS.md simulation
+tests "53 (51 pass" twice, the firmware count not readable, brain 1359), and before it with `cb2d2e84...` on three; all four
 earlier bundles are replaced. The documents check reads the integration record too, so step 6's patch must be in
 place (it is, in this order). If any check here fails, do not edit the documents by hand during landing; stop and report.
 
@@ -320,26 +327,28 @@ copy still holds; `persona/` only by round 4's own later files `persona/evals/ro
 equals the private copy the documents bundle was made from. (A pipe of the script's own, `python3 bom.py | head -1`, printed a
 "Broken pipe" message; `bom.py` and `bom.py --check` themselves exit 0.)
 
-**The bundles this guide was proven with** (sha256 first 8; files changed; bytes; design and docs as re-made after the run
-above and proved in the addendum below; the run above used design `42d53677` (8 files, 755,398 bytes) and docs `64161fb8`
-(23 files, 339,188 bytes)):
+**The bundles this guide was proven with** (sha256 first 8; files changed; bytes; as they are at the seal of the last round
+and proved in the seal addendum below; the run above used design `42d53677` (8 files, 755,398 bytes), brain `649aa199`
+(51 files, 434,247 bytes), persona `ec7122af` (18 files, 69,445 bytes) and docs `64161fb8` (23 files, 339,188 bytes); the
+close5-fix-body addendum used design `2f0bc504` and docs `31e37215` with that brain and persona):
 
 | Bundle | Diff | sha256 | Files | Bytes |
 |---|---|---|---|---|
 | design | `design/design.diff` (for review; the design step installs from `design/rev-c/`, `budgets.py` `161860a3...`) | `2f0bc504` | 8 | 773,108 |
 | protocol | `protocol/protocol.diff` | `8ba071ea` | 13 | 339,546 |
 | firmware | `firmware/firmware.diff` | `48755390` | 36 | 321,412 |
-| brain | `brain/brain.diff` (with `brain/persona_STOP_DESIGN.diff` `83682a9a`, 1 file, 1,675 bytes, and `../proposals-mind/poses_brain.diff` `1c6a0dbc`, 2 files, and `expressions.diff` `c10f744c`, 3 files) | `649aa199` | 51 | 434,247 |
-| persona | `persona/persona.diff` | `ec7122af` | 18 | 69,445 |
+| brain | `brain/brain.diff` (with `brain/persona_STOP_DESIGN.diff` `83682a9a`, 1 file, 1,675 bytes, and `../proposals-mind/poses_brain.diff` `1c6a0dbc`, 2 files, and `expressions.diff` `c10f744c`, 3 files) | `3b852c28` | 51 | 450,043 |
+| persona | `persona/persona.diff` | `230713a8` | 18 | 70,231 |
 | integration | `integration/integration.diff` | `19277d19` | 20 | 301,872 |
 | cad | `cad/cad.diff` (outputs: `cad/logs/cad_generated.sha256`, 155 files) | `6d6cf242` | 17 | 134,653 |
 | drawings | `drawings/drawings.diff` | `b3e7bc70` | 8 | 33,171 |
 | sim | `sim/sim.diff` (outputs: archive `28071542...`, `sim/logs/sim_generated.sha256`, 97 files) | `29b6bdd0` | 18 | 284,317 |
-| docs | `docs/docs.diff` | `31e37215` | 23 | 339,188 |
+| docs | `docs/docs.diff` | `3cff3594` | 23 | 339,188 |
 
 The candidate spec `design/rev-c/spec.json` was `9c21c9eb...` before and after (`7c9fa276...` once labelled in step 1).
 
-**What this proof changed in the guides** (all text; no command of a bundle guide changed): the brain count (1370) and the
+**What this proof changed in the guides** (all text; no command of a bundle guide changed): the brain count (1370 then; 1377
+since the seal addendum below) and the
 rule for the three 5 ms speed tests in the step table, steps 1 to 6, step 12 and "Known timing misses" (CHECK-MIND M503, M504);
 the 572 PASS count; step 0 names the six files of `design/REGENERATE.md` (B107); step 10 gives the comparison with
 `-x MUJOCO_LOG.TXT` (B108); step 12.2 names the `--check` command alone (B106); step 11 the new documents figures; a new item
@@ -366,6 +375,50 @@ no `.rej` or `.orig`. Not repeated, because nothing they read changed (only the 
 `docs/` changed): the firmware build, ctest and scenarios, the brain and persona suites and `run_all.sh`; their results above
 stand. Log: `design/logs/close5_fix_body_fresh_proof.log` (script `design/logs/scripts/close5_fix_body_fresh_proof.sh`).
 This addendum also gave steps 7, 8 and 10 their command blocks (body re-check B204); this addendum ran them as written. No paid model was called; nothing ran on hardware.
+
+**Addendum: the seal of the last round (close5-seal lane, 2026-12-17, 21:50 to 22:39 UTC).** After the addendum above the
+mind side's last fix round re-made the brain bundle (`brain.diff` `3b852c28...`, 450,043 bytes, 51 files; CHECK-MIND M602: 1377
+tests, was 1370) and the persona bundle (`persona.diff` `230713a8...`, 70,231 bytes, 18 files: the r7b record line of
+`app/memory.py` and one README paragraph), and the integration bundle's guide texts (its diff unchanged). The documents bundle
+followed the brain count (`docs.diff` `3cff3594...`: STATUS.md 1377 and its test D7; `docs/REGENERATE.md` section 8; CHECK-MIND
+M701, body re-check B301). A new fresh copy of the official tree (`tar` at 21:50 UTC, no caches, no `persona/evals/heldout_r9`),
+with this page as published except its founder paragraph "Ready", the bundle table with its heading, the brain count note in
+"What this proof changed" and this addendum (written after the run; no step, command or expected result differs) and the new `docs.diff` put in; `LANDING-MIND.md` and every other bundle as they are in the repository (table above).
+Every step from 0 to 13 was followed with every bundle, the commands copied from the guide each step names, unchanged except the
+scratch paths, the heavy steps included. Machine load 0.0 to 0.9 (4 shared cores).
+
+| Step | Result |
+|---|---|
+| 0 base checks | design: the six named `FAILED` lines plus 24 cache lines; sim: 4 cache lines; cad, drawings: nothing; docs: exit 0; protocol, firmware, brain, integration: nothing; persona: the two round 4 files |
+| 1 design | merge_master "229807 bytes, 129 steps logged"; grep nothing; budgets "RESULT: PASS (no failures; 5 warnings listed above)", **583 PASS, 5 WARN, 0 FAIL**; spec `7c9fa276...`; MASTER_SPEC `7dde1882...`; budgets.py `161860a3...` |
+| 2 protocol | 13 files; 379 vectors; limits.json `9dc2e59b...`, vectors.json `75e0e796...`; three checks up to date; selftest ok; **334 passed** |
+| 3 firmware | 36 files; build ok (`RISHA_SANITIZE:BOOL=ON`); **ctest 187 of 187**; host smoke passed; **93 of 93 scenario runs** |
+| 4 brain | 2, 3, 51 files; STOP_DESIGN patched; 13 expressions, matches; pytest **1 failed, 1376 passed** (529.4 s): the one failure is the named 5 ms speed test `test_round4_fixes4.py::test_r1_r2_...` (5.04 ms against 5 ms), so `doc_counts` printed STALE (3 lines) and exited 1, as step 4 of `LANDING-MIND.md` says; run alone 5 times: **5 of 5 passed**; quickstart "stood, glided, refused to drive in tall, sat" |
+| 5 persona | 18 files (the `cp` line skipped: official tree); nothing left over; 13 expressions, matches; RESULT: PASS three times; **99 passed** |
+| 6 integration | 20 files; collision_free "matches the gap map"; `run_all.sh` (30 min): every step passed but the brain unit tests and the brain test count, which failed only at the named 5 ms speed test `test_round4_fixes2.py::test_n1_...` (5.27 ms; 1 failed, 1376 passed, 531.4 s); run alone 5 times: **5 of 5 passed**. Passed: build, ctest 187, host smoke, quickstart, 31 of 31 protocol scenario runs, protocol 334, persona 99, integration 72 and 72, collision_free, cross-package 18 pass 0 warnings 0 failed, **differential 82 of 82 agree**, brain lost max **990.3 ms** standing, **972.6 ms** arcs and spins, **1,285.3 ms** tall (every run under 1,400 ms); paid step skipped |
+| 7 cad | 17 files; params.json `a04a64df...`, check.py `39986533...`, render.py `def862e1...`; the comparison block of step 7: `diff -rq` exit 0 against `install-body` and `install-body-check`, `cmp` exit 0 each; 155 paths, both `tar` exit 0, hash list **155 of 155 OK**; "32 pass, 1 findings (WARN), 0 fail". Not rebuilt |
+| 8 drawings | 8 files; revision "C"; layout.json `484d095f...`, s06_keel.py `44d63d26...`; make_all exit 0, "gen_views: 67 parts", 15 pages, 15 sheets; **155 passed, 0 failed, 0 warnings**, width "spec 204, CAD 204.4" |
+| 9 sim apply | revision B sweep kept (`0027e16f...`); 18 files |
+| 10 sim results | the blocks of step 10: comparison with `-x MUJOCO_LOG.TXT` exit 0, `cmp` exit 0 (without it exit 1 on `MUJOCO_LOG.TXT` alone); archive `28071542...`, **97 of 97 OK**; make_report 214 / 32 / 25 / 1, "1 listed with a proposal, 0 unlisted", "spec stamp: 0 of 52 ..."; **52 passed, 2 xfailed**; 0 "No explanation written yet"; SIM_REPORT.md rewritten byte for byte. The sweep was not re-run |
+| 11 docs | 23 "checking file" lines, apply exit 0; "wrote RISKS.md with 19 risks", `bom.py --check` exit 0; **`check_docs.py` RESULT: PASS** (1,026 / 232 / 74 / 38, 0 mismatches); **`test_check_docs.py` 68 passed** (44.0 s) |
+| 12 final | budgets PASS; founder page `--check` exit 0 ("0 figures not found in spec.json", "page equals a rebuild from spec.json byte for byte"); drawings 155 passed; check_docs PASS; `run_all.sh` as step 6 |
+| 13 finish | budgets PASS; the four backups removed; no `.rej` or `.orig` |
+
+After the run, on the same landed tree: with the documents bundle before the seal (`31e37215...`) `check_docs.py` fails on exactly
+one line, the brain count ("'revision C, 1370 tests passed': brain test count (brain/VERIFICATION.md) is 1377"); with `64161fb8...`
+on two (that line and the design count 572 against 583). The fix removed once (STATUS.md's brain line back to 1370):
+`check_docs.py` fails on that line and `test_check_docs.py` gives 2 failed, 66 passed (`test_clean_copy_passes`, D7); restored,
+PASS. So the order runs from the first line to the last with the bundles of the table above, and every promised result comes out:
+the only failures were two of the three named 5 ms brain speed tests (with the count steps that fail with them), the expected
+result on this machine under the rule of "Known timing misses"; each then passed 5 of 5 alone. Not repeated, and verified instead
+by the bundles' hash lists: the 3D model rebuild (155 of 155 files) and the 2 h 45 min simulation sweep (97 of 97 files, stamp 0
+of 52). Script and logs, kept in the documents bundle: `docs/logs/close5_seal_landing_proof.sh` and `.log` (the whole run),
+`close5_seal_brain_pytest.log` (step 4), `close5_seal_run_all.log` (step 6), `close5_seal_check_docs_fresh.log`,
+`close5_seal_test_check_docs_fresh.log`, `close5_seal_check_docs_with_31e37215.log`, `close5_seal_check_docs_with_64161fb8.log`,
+`close5_seal_mutation_check_docs.log`, `close5_seal_mutation_test_check_docs.log`. What this addendum changed in this page (all
+text): the brain count of step 4 (1377), the documents bundle's hash in "Before you start" and step 11, step 11's sentences on the
+earlier documents bundles, the founder paragraph "Ready", the bundle table and its heading. `LANDING-MIND.md` steps 0 and 1
+printed what they promise and were not changed. No paid model was called; nothing ran on hardware.
 
 ## Earlier proof (record): this page followed on a fresh copy of the official tree (2026-12-17, 08:09 to 08:59 UTC)
 

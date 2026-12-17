@@ -22,7 +22,7 @@
 | `base.sha256` | sha256 of the 25 files of the untouched base `docs/` |
 | `REGENERATE.md` | apply and regenerate commands, expected results, run times |
 | `docs_bundle_test.sh` | the fresh-copy test that was run (private paths) |
-| `logs/` | before and after logs, and the proof logs of each closing round (488 KB in all after the last round) |
+| `logs/` | before and after logs, and the proof logs of each closing round (660 KB in all, as `du` counts it, after the seal of the last round) |
 
 ## 2. Commands and results
 
@@ -277,3 +277,21 @@ with the design check's own report, so the page and its test were updated and th
 
 No check was loosened, no test removed or skipped. Not re-run: section 3's variants without the mind bundles (unchanged by this
 line). Nothing ran on hardware; no paid model was called.
+
+## 2026-12-17: closing stage 2, seal of the last round (close5-seal lane)
+
+**For the founder.** The brain's test count is now 1,377 instead of 1,370 (the last mind fix added 7 tests for the memory notes;
+nothing about the robot's movement changed). The documents' status page quotes that count and the documents check compares it
+with the brain's own record, so the page and its test were updated and the bundle re-made. Without this, the documents check at
+the very end of a landing failed on that one line (CHECK-MIND M701). Cost: no money, about 50 minutes of one shared computer
+core for the whole landing proof.
+
+| Change | Proof |
+|---|---|
+| `STATUS.md` brain line: "revision C, 1377 tests passed" (was 1370) | fresh landing of all ten bundles: `check_docs.py` RESULT: PASS (1,026 / 232 / 74 / 38, 0 mismatches) |
+| `test_check_docs.py` D7: needle 1377, planted stale value 1370 (was 1370 and 1359) | 68 passed (44.0 s); with STATUS.md's line put back to 1370 (the fix removed) `check_docs.py` fails on that line and `test_check_docs.py` gives 2 failed, 66 passed: `test_clean_copy_passes` and `test_planted_error_fails[D7 brain test count]` (`logs/close5_seal_mutation_*.log`); the earlier bundle `31e37215...` on the same tree fails on exactly that line (`logs/close5_seal_check_docs_with_31e37215.log`) |
+| `docs.diff` | 23 files, 339,188 bytes, `3cff3594...` (was `31e37215...`, reproduced byte for byte before the change) |
+| `REGENERATE.md` | section 3: the bundle list (design `2f0bc504`, brain `3b852c28`, persona `230713a8`; body re-check B301), the body-only lines re-run with this bundle (brain line 1377); new section 8 |
+
+No check was loosened, no test removed or skipped. The spec is `9c21c9eb...` before and after. Nothing ran on hardware; no paid
+model was called.
