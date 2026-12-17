@@ -13,3 +13,4 @@ Private copy: /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/
 - 2026-12-17T00:01Z T8 run_all (private copy) ALL PASSED EXIT 0: ctest 186, protocol 334, persona 99, brain 1344 (495 s), integration 72+72, differential 82/82, brain lost max 989.3/974.5/1284.8 ms.
 - 2026-12-17T00:02Z T9 fw mutate.py M24 (anchor re-made) CAUGHT revc_edge_reflex_by_pose, restored 186/186.
 - 2026-12-17T00:19Z T10 fresh landing blocks 1-8 as expected (13/36 files, ctest 186, smoke, 93/93, brain 2/3/48, 1344 passed 486 s, doc_counts ok, quickstart ok, persona 18 files, PASS x3, 99); block 9 run_all running.
+- 2026-12-17T00:46Z T10b machine restarted at 00:43 (uptime 2 min); fresh block 9 run_all was cut off at the differential test (20 scenarios agreed so far). Re-running block 9 run_all and block 10 in the fresh copy.
