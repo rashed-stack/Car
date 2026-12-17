@@ -732,3 +732,139 @@ skipped (no model call); nothing run on hardware.
 **Left open:** T1b (a bad byte inside a text whose JSON still parses is dropped, not kept with a replacement
 character; neither is tested as a rule). The heartbeat helper's link drop (open since fix round 1) was not seen in
 this round's runs; its cause is still not found. The host smoke test's one timing miss under load (above).
+
+## Re-check, round 3 (2026-12-17, install-mind-recheck-3)
+
+Independent re-check of the fixes for M201 to M204 ("Response to the check, round 3"). I wrote none of the fixes.
+Private copy: `scratchpad/revc/install-mind-recheck-3/` (`robot/` = a fresh copy of the official tree by `tar`,
+without caches and without `persona/evals/heldout_r9`; `mut/robot/` = a copy of it after landing, for mutations).
+Progress: `design/rev-c/PROGRESS-install-mind-recheck-3.md`. Every number below comes from a command run in this
+round. Nothing in the official package folders was changed; no paid model call; nothing run on hardware.
+Candidate first (ground rule 11): `spec.json` sha256 `9c21c9eb...`, labelled "C" in memory `7c9fa276...` = the
+private install copy's `design/spec.json`: unchanged, nothing to re-run. Bundle hashes as the response states:
+`firmware.diff` `18d1726c...`, `brain.diff` `289c27ff...`, `integration.diff` `19277d19...`.
+
+### For the founder
+
+The four findings are fixed. I followed the landing guide on a fresh copy of today's official code: every step
+gave the result the guide says, and the whole-robot check ended "ALL PASSED" (186 controller tests, 1,344 brain
+tests, 82 of 82 comparisons between the two controllers; losing the brain sat the robot within 1,284 ms at most,
+under the 1,400 ms limit). No timing miss this time. The robot moves as before; no limit changed.
+
+I broke the code on purpose 19 times. The 4 breakages that went unnoticed last round are all caught now. Of my 14
+new ones, 8 were caught and 6 were not. 4 of the 6 change only a test helper (the controller's note of "which way
+it decided to back away"), not what the robot does. The other 2 are small test gaps in the daily log clean-up
+(nothing wrong in the code itself).
+
+One new fault, of the same kind as M201, in revision C's new "leave a message" feature. If the power is cut while
+the brain writes a message that has a letter like "ë", the half-written line makes the brain fail on every sentence
+with "it's ...", "I'm ..." or "this is ..." in it ("it's cold in here" included). Those sentences then get no
+answer, and the waiting messages are not given, for up to about a week (until the message file ages out). "Stop"
+still works. The robot stays safe. A torn line in the notes file has a similar effect: "forget me" answers with an
+error, so the guest's notes are not deleted. The fix is small: read those files the way the audit log is now read.
+
+Verdict: **ready after fixes**. Left: one small bug fix with a test (M301). Two test additions are optional (M302,
+M303). No limit changes, and no change to how the robot moves. Cost USD 0, about 1 hour 20 minutes of computer time.
+
+### What I ran
+
+| Check | Command | Result |
+|---|---|---|
+| `LANDING-MIND.md` steps 0 to 7 on the fresh official copy (step 5's `cp` skipped: official tree) | `tools/landing.sh` (every ```sh block in order, only `B`, `W` set) | step 0: only `persona/evals/round4/PROGRESS-audit.md` and `persona/tests/test_round4_fixes.py` differ (the two the guide names); merge 229807 bytes, 129 steps; budgets PASS; spec `7c9fa276...`; protocol 13 files, 379 vectors, limits `9dc2e59b...`, vectors `75e0e796...`, three checks up to date, selftest ok, 334 passed; firmware 36 files, build ok, ctest 186 of 186, smoke passed, 93 of 93 scenario runs; brain 2, 3, 48 files, STOP_DESIGN patched, 13 expressions, matches, **1344 passed** (568.8 s), doc_counts exit 0, quickstart "stood, glided, refused to drive in tall, sat"; persona 18 files, nothing left over, RESULT: PASS three times, 99 passed; integration 20 files, collision_free matches; step 7 budgets PASS, backups removed |
+| `integration/run_all.sh` (free steps) in the landed copy | `RISHA_WORK=$W nice -n 19 bash integration/run_all.sh` | **ALL PASSED**: build, ctest 186, host smoke passed, quickstart, scenarios, protocol 334, persona 99, brain 1344 (494.9 s) and its count, integration 72 and 72, collision_free, cross-package 18 pass 0 warnings 0 failed, differential **82 of 82 agree**, brain lost max 990.2 / 970.6 / 1284.2 ms (standing / arcs and spins / tall; 50 runs, each under 1,400 ms). No timing miss this run, the host smoke test included |
+| landed tree against the fixer's private copy | `diff -rq` per package | protocol, firmware, brain, integration identical; design differs only by the private copy's three step 0 backups, protocol by its `limits.revB.json` (step 7 removes them); persona only by round 4's own newer `evals/round4/AUDIT.md` and `PROGRESS-audit.md` |
+| the round 2 probe | `tools/torn_line.py` on the landed brain | "AuditLog.tidy: 1", "RishaApp start: ok", "lag watch ended by itself: False" (round 2: UnicodeDecodeError three times) |
+| the fix tests by name | pytest, 8 tests (6 for M201, M203's, M202's virtual one) | 8 passed |
+| the C++ edge tests, verbose | `ctest -V -R "revc_no_backoff_toward...|revc_no_backoff_in_tall..."` | forward back-off with sensor 0 or 4 tripping as it starts: moved 0.38 mm of 20 mm; tall: 0 of 128 trip cases give a direction, observer +0 for sensors 0, 2, 4 |
+
+Logs: `scratchpad/revc/install-mind-recheck-3/logs/` (`landing.log`, `run_all.log`, `compare_private.log`,
+`mutations.jsonl`, `restore_cmp.log`, `probe_torn_line.log`, `probe_torn_memory.log`, `probe_torn_message.log`,
+`named_tests.log`, `fw_edge_tests.log`).
+
+### The four findings
+
+| Finding | Fixed? | Shown by (my command: result) |
+|---|---|---|
+| M201 | **Yes** for the audit log and every tidy caller | `torn_line.py`: tidy drops the one torn line, the app starts, the lag watch keeps running. Mutations S01 (unreadable line kept), S02 (lines decoded as latin-1), S03 (split on `\n`), S04 (back to text splitting), S05 (lag watch returns after a tidy error), S06 (a memory tidy error skips the audit tidy), S09 (no audit tidy at start): all CAUGHT by the new M201 tests and older Q13 tests. Same fault class still open in the memory and message files: M301 |
+| M202 | **Yes** | My R04 (C++ forward stop on the bow row only) CAUGHT: `revc_no_backoff_toward_a_row_with_no_floor_each_layer` (it survived 186 of 186 in round 2); S14 (side row only) CAUGHT by the same test; R08 (virtual) CAUGHT: `test_backoff_stops_when_the_row_it_drives_toward_trips_layer_2` (it survived 605 in round 2) |
+| M203 | **Yes** for the app | My R09 CAUGHT: `test_m104_the_app_applies_the_retention_figures_once_a_day_while_running` (it survived 412 in round 2). The stdio server's "once a day" is still untested (S08, M303) |
+| M204 | **Yes** | My R01 as written in round 2 is refused by the compiler (`-Werror`, unused `dir`), because the observer line is gone from the reflex; R01v (the same with `(void)dir;`) CAUGHT: `revc_no_backoff_in_tall_each_layer`. Observer details untested (S10, S11; M304) |
+
+### Mutations (`tools/recheck3_mut.py`; firmware: Release build, full ctest of 186; Python: the named files whole, 605 tests for the motion set, 418 for the privacy set)
+
+| Id | Rule removed | Result |
+|---|---|---|
+| R01 | C++: the sit given an inline decision without the posture check (round 2 survivor, round 2 text) | compiler refuses it (unused `dir`) |
+| R01v | R01 with `(void)dir;` | CAUGHT: `revc_no_backoff_in_tall_each_layer` |
+| R04 | C++ layer 2 forward: stop on the bow row only (survivor) | CAUGHT: `revc_no_backoff_toward_a_row_with_no_floor_each_layer` |
+| R08 | virtual: R04's twin (survivor) | CAUGHT: `test_backoff_stops_when_the_row_it_drives_toward_trips_layer_2` |
+| R09 | app daily tidy never records when it ran (survivor) | CAUGHT: `test_m104_the_app_applies_the_retention_figures_once_a_day_while_running` |
+| S01 | `AuditLog.tidy` keeps an unreadable line | CAUGHT: 3 tests (`test_m201_audit_tidy_drops...`, `test_m201_the_app_starts...`, `test_stdio_server_starts_and_keeps...`) |
+| S02 | tidy decodes each line as latin-1 | CAUGHT: 2 M201 tests |
+| S03 | tidy splits the bytes on `\n` | CAUGHT: 4 tests (Q13, M104, M201) |
+| S04 | tidy back to text line splitting (U+2028 splits a line) | CAUGHT: `test_m201_audit_tidy_drops...` |
+| S05 | lag watch returns after a tidy error | CAUGHT: `test_m201_a_tidy_error_never_stops...` |
+| S06 | a memory tidy error skips the audit tidy | CAUGHT: the same |
+| S07 | a failed audit tidy is retried on the next 10 ms loop period | **SURVIVED** (418 passed; M302) |
+| S08 | stdio server tidies every hour (`tidy` for `tidy_if_due`) | **SURVIVED** (418 passed; M303) |
+| S09 | app start no longer tidies the audit log | CAUGHT: `test_q13_the_app_applies_its_audit_figure...`, `test_m201_the_app_starts...` |
+| S10 | C++ observer recorded only after `start_reflex_sit`'s early return | **SURVIVED** (186 of 186; observer only; M304) |
+| S11 | C++ reflex no longer clears the observer at a new trip | **SURVIVED** (186 of 186; observer only; M304) |
+| S12 | virtual: S11's twin | **SURVIVED** (605 passed; observer only; M304) |
+| S13 | virtual: S10's twin | **SURVIVED** (605 passed; observer only; M304) |
+| S14 | C++ layer 2 forward: stop on the side row only | CAUGHT: `revc_no_backoff_toward_a_row_with_no_floor_each_layer` |
+
+Totals: repeats 4 of 4 caught (R01 through R01v); new 8 of 14 caught. S10 to S13 change no wheel or joint: the
+observer is a test aid. S07 and S08 change only how often a tidy runs; the code as shipped is right. The mutation
+copy was restored and compared (`cmp`: the six touched files equal the landed tree; rebuild exit 0; ctest 186 of
+186).
+
+### New faults looked for in the fix code
+
+Read: `policy.AuditLog.tidy` and `tidy_if_due`, `app/session.py` (`_attach_state`, `_lag_watch`,
+`retention_tidy_if_due`, `start`), `mcp_stdio.py` (start, retention loop, close), `memory.py`, `safety.cpp` (the
+reflex), `motion.cpp` (`start_reflex_sit`, the back-off phase), `virtual_mcu/core.py` (the same), the new tests.
+No fault in the audit fix: the byte split keeps a line with U+2028 whole (`bytes.splitlines` splits only at
+`\n` and `\r`, checked), `_tidied_at` is set before any tidy can raise, so an error cannot make it retry every
+loop period, and the lag watch catches `Exception` (not `CancelledError`, so `close()` still ends it). A full
+audit log (4 files of about 1 MB) takes 56.9 / 68.4 / 68.6 ms to tidy here, as before. No fault in the observers.
+
+The same fault as M201 is still in the memory files (`tools/torn_memory.py`, `tools/test_zz_recheck3_torn_message.py`
+on the landed brain). `MemoryBook` reads `people.md`, the journal days and the message days with
+`read_text(encoding="utf-8")`. With a torn last line: `recall` and `forget` raise `UnicodeDecodeError` (through the
+memory tool: "Memory error", so `forget_me` fails), and `take_messages` raises. `deliver_messages_on_name`
+(revision C, Q31) catches only `OSError` and runs on every heard sentence that matches its name pattern ("it's",
+"I'm", "this is", ...). On the full app stack with a torn message file: `hear("it's cold in here")` and
+`hear("I'm Ana")` raise `UnicodeDecodeError`; with the same file not torn, both are answered and Ana's message is
+given. `hear("stop")` still returns "stop"; the stop decision comes before the delivery in `hear`. The memory tidy
+at start does not touch the file until it is older than the message retention (7 days). One smaller effect, not a
+finding: a line appended after a torn audit tail joins it and goes at the next tidy (`dropped 1`, the new record
+lost). The app and the stdio server tidy at start before they write, so only another writer of `audit.jsonl`
+would meet it.
+
+### Findings (re-check, round 3)
+
+| Id | Severity | Statement | Evidence | Recommended fix |
+|---|---|---|---|---|
+| M301 | minor | A torn UTF-8 letter at the end of a memory file (a power cut while `remember` or `leave_message` appends) makes `MemoryBook` reads raise `UnicodeDecodeError`. With a torn message file (revision C, Q31), every heard sentence that matches the name pattern ("it's ...", "I'm ...", "this is ...") raises out of `RishaApp.hear`, because `deliver_messages_on_name` catches only `OSError`: no answer, and no message given, for up to about 7 days (until the file ages out). With a torn `people.md` or journal day, `recall`, `forget` and the guest's `forget_me` answer "Memory error" until someone repairs the file. Stop and the spine's limits are not affected | Full stack, torn message file: `hear("it's cold in here")` and `hear("I'm Ana")` raised `UnicodeDecodeError` (not torn: both answered, the message given); `hear("stop")` returned "stop". `torn_memory.py`: `recall`, `forget` raise on a torn `people.md` and journal day; `take_messages` raises on a torn message file | Read the memory files as `AuditLog.tidy` now reads the audit log (bytes, decode line by line, drop a line that does not decode, or decode with `errors="replace"`). Catch `(OSError, ValueError)` in `deliver_messages_on_name`. Add tests: a torn message file, then `hear("I'm Ana")` answers and the good message is given; a torn `people.md`, then `forget_me` removes the guest's notes |
+| M302 | nit | No test that a failed daily tidy waits a day before trying again. If a later change set `_tidied_at` only when the tidy succeeds, a lasting error (a full disk, a read-only state folder) would run the tidy and log an error on every 10 ms loop period. The code is right today | S07 survives (418 passed) | In `test_m201_a_tidy_error_never_stops_the_app_or_its_daily_tidy`, after the failing tidy, call `retention_tidy_if_due()` again at once and require False |
+| M303 | nit | The stdio server's "once a day" is not tested: `tidy_if_due` replaced by `tidy` (an hourly tidy of the whole audit log) passes every test | S08 survives (418 passed) | In `test_stdio_server_tidies_its_audit_log_once_a_day_while_running`, count the tidies over several checks shorter than a day (require 1) |
+| M304 | nit | Two details of the reflex observer (`last_edge_backoff_dir()`, `edge_dir_last`) are untested in both controllers: it is cleared at each new trip, and it is recorded before `start_reflex_sit`'s early return. Neither changes what the robot does | S10 to S13 survive (186 of 186; 605 passed) | Accept, or add one two-trip test that reads the observer after the second trip |
+
+Not done: I added no differential scenario. I did not look for the cause of the heartbeat helper's link drop (open
+since fix round 1); it did not happen in my runs (brain 1344 passed twice, run_all ALL PASSED). I did not try T1b
+(the `errors="replace"` variant), which the fixer reports as equivalent for a torn line. For M301 I did not check what happens to the
+speech hold that `hear` raises before the delivery when the delivery then raises (at worst the body stays held: the
+safe side).
+
+### Verdict (re-check, round 3)
+
+**Ready after fixes.** M201 to M204 are fixed, and my own commands show it. The landing guide and `run_all.sh`
+pass on a fresh copy of the official tree, 82 of 82 comparisons included. Left before landing:
+
+- M301: read the memory and message files the way the audit log is now read, catch `ValueError` in the message
+  delivery, and add the two tests.
+- M302, M303 (optional): two lines of test each.
+- M304 (optional): accept, or add one test.
+
+None of these changes a limit or the way the robot moves.
