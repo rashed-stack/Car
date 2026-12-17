@@ -1,0 +1,7 @@
+M1 firmware reader put back to the old row label: check_docs rc 1 ['RESULT: FAIL']; pytest: 1 failed, 6 passed, 58 deselected in 4.66s; failing: ['test_clean_copy_passes']
+M2 firmware reader loosened (ASan + UBSan no longer required): check_docs rc 0 ['RESULT: PASS']; pytest: 1 failed, 6 passed, 58 deselected in 4.76s; failing: ['test_firmware_count_needs_the_memory_error_detectors']
+M3 integration readers put back to the revision B REPORT.md: check_docs rc 1 ['RESULT: FAIL']; pytest: 1 failed, 6 passed, 58 deselected in 4.59s; failing: ['test_clean_copy_passes']
+M4 STATUS.md protocol line back to 333: check_docs rc 1 ['RESULT: FAIL']; pytest: 2 failed, 5 passed, 58 deselected in 3.86s; failing: ['test_clean_copy_passes', 'test_planted_error_fails[D5 protocol test count]']
+M5 STATUS.md firmware line back to 180 of 180: check_docs rc 1 ['RESULT: FAIL']; pytest: 2 failed, 5 passed, 58 deselected in 4.38s; failing: ['test_clean_copy_passes', 'test_planted_error_fails[D6 firmware test count]']
+M6 STATUS.md brain line back to 1320: check_docs rc 1 ['RESULT: FAIL']; pytest: 2 failed, 5 passed, 58 deselected in 4.30s; failing: ['test_clean_copy_passes', 'test_planted_error_fails[D7 brain test count]']
+M7 STATUS.md checker counts back to 1,024 and 58: check_docs rc 1 ['RESULT: FAIL']; pytest: 1 failed, 6 passed, 58 deselected in 5.41s; failing: ['test_clean_copy_passes']

@@ -1,0 +1,177 @@
+diff -u -r old/docs/README.md b/docs/README.md
+--- old/docs/README.md	2026-12-17 09:14:09.541525506 +0000
++++ b/docs/README.md	2026-12-17 09:13:11.682423324 +0000
+@@ -46,7 +46,7 @@
+ | `bom.py` | Reads `spec.json` and writes `BOM.csv` and `BOM.md`. Asserts each line equals quantity times unit price, the lines add to the spec's group totals and prototype total, the Wade lines add to the Wade total, the production lines add to the materials figure, and the contribution figures follow. `--check` asserts without writing |
+ | `gen_risks.py` | Reads `spec.json` `risks` and writes `RISKS.md`. It fails if the number of risks in the spec changes. One spec risk text still quotes a revision B figure (the design mass); it adds the revision C figure in brackets and fails if that spec text changes. The notes from the simulation are read from `sim/results/*.json`, so they follow the latest simulation run |
+ | `check_docs.py` | Self-check, in seven parts. (1) A broad scan extracts every figure with a unit (g, kg, mm, USD, h, min, N-m, C, V, ms, J, m/s) and looks it up in `spec.json`, then the sources (MASTER_SPEC, the simulation report, the CAD check report and print guide, the drawings verification, the research briefs), then its own derived-value table. This scan alone proves little: a wrong figure that happens to appear anywhere in the spec passes it. (2) Labelled rules tie each key figure to one named spec field: design mass, hard cap, runtime, battery, prices, contribution, brake margin, speeds, turn and hip rates, knock forces, slope rule, Wade mass, and every safety limit in SAFETY_AND_COMPLIANCE.md A2 and BUILD_GUIDE.md section 6 (servo temperatures, neck clutch, stall limp, heartbeat, spine frame, battery voltages, fall energy, the three edge-gap rules, tilt, torque caps). (3) The BUSINESS.md cost tables are checked cell by cell. (4) Superseded figures (revision B values that the review, the latest runs or revision C replaced: for example 0.25 m/s, 65 deg/s, USD 1,360.84, 2,505 g, 45 ms edge to brake) fail unless the line says so. (5) Every relative link, model identifiers, and "confirm with counsel" on legal dates. (6) Figures quoted from the 3D model and the simulation (check counts, head pitch span, safe-range and named-pose counts, side tip, printed parts, claim counts, every edge, knock, slope and brake figure the documents quote) are read from the result files themselves (`cad/out/*.json`, `drawings/check-report.json`, `sim/results/*.json`) and must match to the precision written; the figures STATUS.md quotes from protocol, firmware, brain, persona and integration must match those packages' own README, VERIFICATION or REPORT; superseded figures are flagged only while the results contradict them; STATUS.md's quote of this checker's own counts must match the run; and a rule that no longer matches any document fails, so a reworded sentence cannot switch a check off silently. (7) FOUNDER_DECISIONS.md must list every open decision in the spec once, with the spec's decide-by date and the same safe answer as [design/rev-c/FOUNDER_DECISIONS.md](../design/rev-c/FOUNDER_DECISIONS.md). **PASS means: every figure it can read matches its source. It does not mean the design is safe** (see SAFETY_AND_COMPLIANCE.md A6b). `-v` lists every figure |
+-| `test_check_docs.py` | Planted-error test of `check_docs.py`: 45 single-figure errors, each in its own private copy; each must make `check_docs.py` fail with a FAIL line naming the changed file, and the clean copy must pass. The list holds the review's 13 planted errors verbatim, 4 from the verifier (stall limp, edge gaps, servo cut), and 28 for figures read from the 3D model, the simulation and the other packages (including putting back the superseded figures the documents used to quote; the list is in the test file). `python3 -m pytest -q test_check_docs.py` |
++| `test_check_docs.py` | Planted-error test of `check_docs.py`: 62 single-figure errors, each in its own private copy; each must make `check_docs.py` fail with a FAIL line naming the changed file, and the clean copy must pass. The list holds the review's 13 planted errors verbatim, 4 from the verifier (stall limp, edge gaps, servo cut), and 45 for figures read from the 3D model, the simulation and the other packages (including putting back the superseded figures the documents used to quote; the list is in the test file). One more test takes the memory-error-detector phrase out of the firmware record's full-suite row and expects the firmware count to fail (65 tests in all). `python3 -m pytest -q test_check_docs.py` |
+ 
+ ```
+ cd robot/docs
+diff -u -r old/docs/STATUS.md b/docs/STATUS.md
+--- old/docs/STATUS.md	2026-12-17 09:14:09.542413404 +0000
++++ b/docs/STATUS.md	2026-12-17 09:12:54.282964492 +0000
+@@ -10,22 +10,22 @@
+ - The character passes 67 percent of an unseen test (145 of 216 scenario-trials on set r7), but a review found that score was measured without the skills list, so it is not yet a fair measure.
+ - The next step is still to buy the parts nobody has measured and put them on a bench in weeks 1-2.
+ 
+-Written for the revision C install. Figures for design, cad, drawings, sim and docs come from those packages' revision C runs, and `check_docs.py` checks the cad, drawings and sim figures below against those packages' result files. Protocol, firmware, brain, persona and integration lines quote each package's own README, VERIFICATION or REPORT ("as of this writing").
++Written for the revision C install. Figures for design, cad, drawings, sim and docs come from those packages' revision C runs, and `check_docs.py` checks the cad, drawings and sim figures below against those packages' result files. Protocol, firmware, brain, persona and integration lines quote each package's own README, VERIFICATION or REPORT ("as of this writing"). Where a line also gives the revision C landing run of 2026-12-17 (the whole install done on a fresh copy, every free check run), that figure comes from the run's log; no package record holds it yet, so `check_docs.py` does not read it.
+ 
+ ## 1. What exists today, by package
+ 
+ | Package | What it is | Latest measured result |
+ |---|---|---|
+-| [design/](../design/) | The specification, revision C, and its change records ([rev-c/CHANGES.md](../design/rev-c/CHANGES.md)) | `budgets.py`: PASS, 457 checks passed, 5 known warnings, 0 failures. Design mass 2,522 g (cap 2,750 g); with the Wade legs 2,640 g (cap 2,800 g). The warnings: the three revision B ones, the keel change waiting for the lead's approval (decision 19), and the knock's held force leaving only 0.26 N to its 8 N limit |
++| [design/](../design/) | The specification, revision C, and its change records ([rev-c/CHANGES.md](../design/rev-c/CHANGES.md)) | `budgets.py`: PASS, 505 checks passed, 5 known warnings, 0 failures. Design mass 2,522 g (cap 2,750 g); with the Wade legs 2,640 g (cap 2,800 g). The warnings: the three revision B ones, the keel change waiting for the lead's approval (decision 19), and the knock's held force leaving only 0.26 N to its 8 N limit |
+ | [cad/](../cad/) | 3D model of the duck on wheels, and of the duck on legs | 67 robot parts and 24 leg parts, 0 broken solids. Checks (tightened after the review): 32 pass, 1 warning, 0 fail, 1 note. Heights, crest up: sitting 308.8 mm, standing 315.6 mm, tall 318.1 mm (spec 309.0 / 316.0 / 318.2); 204.4 mm wide over the side brackets. The neck and head range is free: head pitch is free over its whole joint range, -30 to 35 degrees (the brain commands only -28 to +29, decision 26); head sweep 350 of 350 positions free; 15 of 15 named poses free; safe-range check 0 of 8,631 positions blocked. All four keel screws can be reached from below. Print guide: 21 printed parts, about 536 g, about 19 h of printing (estimate) |
+ | [drawings/](../drawings/) | 15 drawing sheets and a PDF | drawings check: 155 passed, 0 failed, 0 warnings; revision C in every title block |
+ | [sim/](../sim/) | Physics model of the robot | Model masses 2,522 / 2,379 / 2,640 g. Simulation tests: 53 (51 pass, 2 expected failures). 272 claims compared: 214 agree, 32 disagree (information-only rows: moves the rules refuse, and pose changes without the wheel hold), 25 cannot be compared, 1 beyond a rating. **1 of the 159 safety rows disagree**: the shelf back-off with no room to retrace, 8.6 mm against 10 mm, which stays off until the week-7 bench (C-22). Desk edge: forward at the cliff-only cap, every approach angle, closest 15.5 mm (rule 15 mm); reversing as a retrace, closest 17.5 mm (rule 10 mm); turning on the spot at 50 deg/s, closest 15.2 mm (rule 10 mm) |
+-| [docs/](./) | These founder documents | `check_docs.py`: PASS. 1,024 figures checked against the spec and sources, 232 labelled figures against named spec fields, 73 figures against the 3D model, simulation and package records, 0 mismatches; 38 founder decisions checked against the spec. `test_check_docs.py`: 58 planted wrong figures, all caught |
+-| [protocol/](../protocol/) | The message format between brain and safety controller | As of this writing: protocol 2.1 for revision C; 333 tests passed (VERIFICATION, 2026-12-16): six edge readings, wheels only standing, reverse only as a retrace |
+-| [firmware/](../firmware/) | The safety controller's code (runs on a computer here, not on the chip) | As of this writing: revision C, 180 of 180 tests with memory-error detectors (VERIFICATION, 2026-12-16). Brain lost to seated 1,270 ms in simulation from the tall pose, parked (limit 1,500 ms). The earlier finding that a slow control step left a crashed-brain robot standing is answered by the stricter loop rule: a slow loop now latches a fault and the robot still sits. No chip image yet (the chip's build kit is not installed) |
+-| [brain/](../brain/) | The robot computer's software: voice loop, body tools, safety policy | As of this writing: revision C, 1320 tests passed (VERIFICATION, 2026-12-16) |
+-| [persona/](../persona/) | Risha's character, skills and memory rules | As of this writing: offline checks pass (13 tests, VERIFICATION 2026-12-02). Unseen test set r7: **145 of 216 scenario-trials passed, 67 percent** (58 percent on r6, a different set). A review found the score was measured without the skills list and without the skill tool. 12 skills written; the spec says 6 ship (decision 15). Open |
+-| [integration/](../integration/) | Brain and firmware run together | As of this writing, the revision B run (not yet repeated for revision C): ALL PASSED (10 steps); 71 of 71 scenarios agree between the two controllers; brain lost to seated 1,403.8 / 1,408.7 / 1,412.1 ms (min / median / max, limit 1,500 ms) (REPORT, 2026-12-03). Open: re-run on revision C |
++| [docs/](./) | These founder documents | `check_docs.py`: PASS. 1,026 figures checked against the spec and sources, 232 labelled figures against named spec fields, 73 figures against the 3D model, simulation and package records, 0 mismatches; 38 founder decisions checked against the spec. `test_check_docs.py`: 62 planted wrong figures, all caught, and a firmware record without the memory-error detectors refused |
++| [protocol/](../protocol/) | The message format between brain and safety controller | As of this writing: protocol 2.1 for revision C; 334 tests passed (VERIFICATION, 2026-12-16): six edge readings, wheels only standing, reverse only as a retrace |
++| [firmware/](../firmware/) | The safety controller's code (runs on a computer here, not on the chip) | As of this writing: revision C, 187 of 187 tests with memory-error detectors (VERIFICATION, 2026-12-17); 93 of 93 behaviour-scenario runs passed (31 scenarios, 3 repeats). Brain lost to seated 1,270 ms in simulation from the tall pose, parked (limit 1,500 ms). The earlier finding that a slow control step left a crashed-brain robot standing is answered by the stricter loop rule: a slow loop now latches a fault and the robot still sits. No chip image yet (the chip's build kit is not installed) |
++| [brain/](../brain/) | The robot computer's software: voice loop, body tools, safety policy | As of this writing: revision C, 1359 tests passed (VERIFICATION, 2026-12-17) |
++| [persona/](../persona/) | Risha's character, skills and memory rules | As of this writing: offline checks pass (99 tests passed in the revision C landing run of 2026-12-17; the package's VERIFICATION of 2026-12-02 still records the 13 tests of that day). Unseen test set r7: **145 of 216 scenario-trials passed, 67 percent** (58 percent on r6, a different set). A review found the score was measured without the skills list and without the skill tool. 12 skills written; the spec says 6 ship (decision 15). Open |
++| [integration/](../integration/) | Brain and firmware run together | As of this writing: revision C (VERIFICATION section C, 2026-12-16): 82 of 82 scenarios agree between the two controllers; brain lost to seated 994.1 / 973.8 / 1,285.2 ms (slowest run driving standing / arcs and spins / tall and parked; budget 1,400 ms, limit 1,500 ms). The whole free run (`run_all.sh`: build, firmware tests, smoke test, quickstart, protocol scenarios, protocol, persona and brain tests, integration tests on both controllers, cross-package checks, differential test, brain-lost timing) gave ALL PASSED in the revision C landing run of 2026-12-17, with the slowest sit after a lost brain at 990.4 / 972.7 / 1,330.1 ms in that run. The steps that call the real model were not run |
+ 
+ ## 2. What is proven only in simulation (or only on paper)
+ 
+diff -u -r old/docs/VERIFICATION.md b/docs/VERIFICATION.md
+--- old/docs/VERIFICATION.md	2026-12-17 09:14:09.542545926 +0000
++++ b/docs/VERIFICATION.md	2026-12-17 09:12:54.283434375 +0000
+@@ -1,6 +1,33 @@
+ # Verification
+ 
+-Section C is the record of 2026-12-16, the revision C install of the docs (prepared in a private copy, not installed). Section 0 is the record of 2026-12-04, after the independent review of the body packages (findings F1 to F11 in `review/body/F-findings.md`) and after the simulation and 3D-model fixes landed. Sections 1 to 5 are the record of 2026-12-03 and are kept as they were, except section 4, which now describes where STATUS.md's figures come from.
++Section C.1 is the record of 2026-12-17 (closing stage 2: the status lines brought up to the last protocol, firmware, brain and integration bundles). Section C is the record of 2026-12-16, the revision C install of the docs (prepared in a private copy, not installed). Section 0 is the record of 2026-12-04, after the independent review of the body packages (findings F1 to F11 in `review/body/F-findings.md`) and after the simulation and 3D-model fixes landed. Sections 1 to 5 are the record of 2026-12-03 and are kept as they were, except section 4, which now describes where STATUS.md's figures come from.
++
++## C.1 Closing stage 2 (2026-12-17)
++
++Run from `robot/docs/` in a private tree with every revision C bundle applied in the order of `design/rev-c/apply/LANDING.md` (protocol.diff 8ba071ea, firmware.diff 4015cca9, brain.diff a41d9cb8, persona.diff e4d09c67, integration.diff 19277d19), spec sha256 prefix 7c9fa276 (labelled C). Nothing was run on hardware; no paid model was called.
++
++Before: `check_docs.py` RESULT: FAIL on three STATUS.md lines (protocol 333 tests against the record's 334; the firmware line "180 of 180" could not be read; brain 1320 against 1359), and `test_check_docs.py` 59 passed, 1 failed (the clean copy). The cause: the protocol, firmware and brain bundles were re-made after this bundle.
++
++What changed:
++- STATUS.md: protocol 334 tests, firmware 187 of 187 (and 93 of 93 behaviour-scenario runs), brain 1359 tests, design `budgets.py` 505 checks, persona 99 tests, and the integration line now quotes the revision C record (integration/VERIFICATION.md section C: 82 of 82 scenarios agree; brain lost to seated 994.1 / 973.8 / 1,285.2 ms) and the landing run of 2026-12-17 (`run_all.sh` ALL PASSED; slowest sit 990.4 / 972.7 / 1,330.1 ms). Each count was taken from the landing run's logs of 2026-12-17 or from a command run now; none from a report text.
++- `check_docs.py`, firmware count: the firmware record renamed its row from "Full suite, Release with ASan + UBSan ... | N of N pass" to "| Full suite (`ctest`) | N of N pass (<round>, <date>: Release with ASan + UBSan; ...". The reader now reads the new row. It still requires the newest round in that cell to say "Release with ASan + UBSan" before the next bracket, so the check is not looser (new test `test_firmware_count_needs_the_memory_error_detectors`).
++- `check_docs.py`, integration figures: the two rules read `integration/VERIFICATION.md` section C (the revision C record; its newest table comes first) instead of `integration/REPORT.md`, which is still the revision B report.
++- `test_check_docs.py`: D4 moved to the revision C integration times; D5 to D8 plant the stale protocol, firmware, brain and integration counts back; the firmware test above. 62 planted errors, 65 tests.
++
++```
++$ python3 check_docs.py
++TOTAL figures: 1026  spec 968  source 55  derived 3  spec/source 0  FAIL 0
++labelled key figures checked against named spec fields: 232, mismatches 0
++measured figures checked against the CAD, drawings, simulation and package records: 73, mismatches 0
++founder decisions checked against the spec and the revision C decisions page: 38, mismatches 0
++RESULT: PASS
++$ python3 -m pytest -q -p no:cacheprovider test_check_docs.py
++65 passed                                                 (about 43 s: 62 planted errors, the clean copy, the count, the firmware row)
++```
++
++Each fix removed once (`design/rev-c/apply/docs/logs/close_docs_mutations.log`): the old firmware reader, the firmware reader without the ASan + UBSan condition, the integration readers back on REPORT.md, each of the three STATUS.md counts put back, the old checker counts: every one makes at least one test fail (the clean copy, the firmware-row test or D5 to D7).
++
++The integration line's broad-scan entry for "1,330.1 ms" is matched by chance to a derived value in this checker's table (a known limit of the broad scan, part 1 in README.md); the figure itself is from the landing run's log and is not read by a rule.
+ 
+ ## C. Revision C (2026-12-16)
+ 
+@@ -60,7 +87,7 @@
+ 
+ ### Not checked by a script
+ 
+-The plain-language "What this means for you" openings were read by hand against the spec. VERIFICATION.md itself is not scanned for figures. The integration figures in STATUS.md are revision B's, marked as such.
++The plain-language "What this means for you" openings were read by hand against the spec. VERIFICATION.md itself is not scanned for figures. The integration figures in STATUS.md are revision B's, marked as such. (Superseded 2026-12-17: see section C.1.)
+ 
+ ## 0. After the body review (2026-12-04)
+ 
+diff -u -r old/docs/check_docs.py b/docs/check_docs.py
+--- old/docs/check_docs.py	2026-12-17 09:14:09.543135148 +0000
++++ b/docs/check_docs.py	2026-12-17 09:09:52.042926879 +0000
+@@ -556,15 +556,21 @@
+ MEASURED += [
+     (r"[Pp]rotocol 2\.1 for revision C; (\d+) tests passed", lambda: _src("protocol/VERIFICATION.md", r"\n(\d+) passed in"),
+      "protocol test count (protocol/VERIFICATION.md)"),
+-    (r"(\d+) of (\d+) tests with memory-error detectors", lambda: _src("firmware/VERIFICATION.md", r"Full suite, Release with ASan \+ UBSan[^|\n]*\| (\d+) of (\d+) pass"),
++    # The firmware record's row is "| Full suite (`ctest`) | N of N pass (<round>, <date>: Release with ASan + UBSan; ...":
++    # the count of the newest round, which must itself say it ran with the memory-error detectors (closing stage 2,
++    # 2026-12-17: the record's row was renamed from "Full suite, Release with ASan + UBSan ... | N of N pass").
++    (r"(\d+) of (\d+) tests with memory-error detectors", lambda: _src("firmware/VERIFICATION.md", r"\n\| Full suite \(`ctest`\) \| (\d+) of (\d+) pass \([^()|\n]*?Release with ASan \+ UBSan"),
+      "firmware test count (firmware/VERIFICATION.md)"),
+     (r"[Bb]rain lost to seated (%s) ms in simulation" % NUM, lambda: _src("firmware/VERIFICATION.md", r"tall, parked: last heartbeat to seated, motors off: min ([\d,]+) ms"),
+      "firmware brain-lost time (firmware/VERIFICATION.md)"),
+     (r"revision C, (\d+) tests passed", lambda: _src("brain/VERIFICATION.md", r"<!-- suite-count -->(\d+) passed in"), "brain test count (brain/VERIFICATION.md)"),
+-    (r"(\d+) of (\d+) scenarios agree", lambda: _src("integration/REPORT.md", r"(\d+) scenarios on both controllers\. \*\*(\d+) agree")[::-1],
+-     "integration differential scenarios (integration/REPORT.md)"),
++    # Integration: the revision C record is integration/VERIFICATION.md section C (its newest table comes first);
++    # integration/REPORT.md is still the revision B report (closing stage 2, 2026-12-17: these two rules read it before).
++    (r"(\d+) of (\d+) scenarios agree", lambda: _src("integration/VERIFICATION.md", r"\n\| differential test \| (\d+) of (\d+) agree \|"),
++     "integration differential scenarios (integration/VERIFICATION.md, section C)"),
+     (r"brain lost to seated (%s) / (%s) / (%s) ms" % (NUM, NUM, NUM),
+-     lambda: _src("integration/REPORT.md", r"took ([\d.]+) / ([\d.]+) / ([\d.]+) ms"), "integration brain-lost times (integration/REPORT.md)"),
++     lambda: _src("integration/VERIFICATION.md", r"\n\| brain lost \(max standing / arcs and spins / tall\) \| passed: ([\d.]+) / ([\d.]+) / ([\d.]+) ms"),
++     "integration brain-lost times (integration/VERIFICATION.md, section C)"),
+     (r"(\d+) of (\d+) scenario-trials passed", lambda: _src("persona/README.md", r"(\d+) of (\d+) scenario-trials passed"),
+      "persona r7 score (persona/README.md)"),
+ ]
+diff -u -r old/docs/test_check_docs.py b/docs/test_check_docs.py
+--- old/docs/test_check_docs.py	2026-12-17 09:14:09.543674534 +0000
++++ b/docs/test_check_docs.py	2026-12-17 09:10:41.831067942 +0000
+@@ -19,6 +19,7 @@
+ 
+ Run:  python3 -m pytest -q test_check_docs.py     (or: python3 test_check_docs.py)
+ """
++import re
+ import shutil
+ import subprocess
+ import sys
+@@ -95,7 +96,12 @@
+     ("D1 firmware brain-lost time", "STATUS.md", "Brain lost to seated 1,270 ms in simulation", "Brain lost to seated 1,170 ms in simulation"),
+     ("D2 check_docs counts in STATUS (finding F8)", "STATUS.md", "`check_docs.py`: PASS. ", "`check_docs.py`: PASS. 1"),
+     ("D3 persona score", "STATUS.md", "145 of 216 scenario-trials passed", "154 of 216 scenario-trials passed"),
+-    ("D4 integration brain-lost times", "STATUS.md", "1,403.8 / 1,408.7 / 1,412.1 ms", "1,303.8 / 1,308.7 / 1,312.1 ms"),
++    ("D4 integration brain-lost times", "STATUS.md", "994.1 / 973.8 / 1,285.2 ms", "894.1 / 873.8 / 1,185.2 ms"),
++    # closing stage 2 (2026-12-17): the package counts STATUS.md quotes, each planted back to the stale figure it had
++    ("D5 protocol test count", "STATUS.md", "protocol 2.1 for revision C; 334 tests passed", "protocol 2.1 for revision C; 333 tests passed"),
++    ("D6 firmware test count", "STATUS.md", "187 of 187 tests with memory-error detectors", "180 of 180 tests with memory-error detectors"),
++    ("D7 brain test count", "STATUS.md", "revision C, 1359 tests passed", "revision C, 1320 tests passed"),
++    ("D8 integration differential scenarios", "STATUS.md", "82 of 82 scenarios agree", "71 of 71 scenarios agree"),
+     # revision C rules (new)
+     ("N1 edge-to-brake time", "SAFETY_AND_COMPLIANCE.md", "edge to brake in at most 55 ms", "edge to brake in at most 35 ms"),
+     ("N2 brain lost to seated budget", "STATUS.md", "brain lost to seated at most 1,400 ms", "brain lost to seated at most 1,300 ms"),
+@@ -148,6 +154,29 @@
+     finally:
+         shutil.rmtree(tmp)
+ 
++
++def test_firmware_count_needs_the_memory_error_detectors():
++    """The firmware count is read only from a full-suite row whose newest round says it ran with ASan + UBSan: the
++    same row with that phrase taken out must fail on STATUS.md's "tests with memory-error detectors" (closing stage 2)."""
++    tmp, docs = _copy()
++    try:
++        fw = docs.parent / "firmware"
++        src = fw.resolve()
++        fw.unlink()
++        fw.mkdir()
++        for p in src.iterdir():
++            if p.name != "VERIFICATION.md":
++                (fw / p.name).symlink_to(p)
++        text = (src / "VERIFICATION.md").read_text()
++        row = re.search(r"\n\| Full suite \(`ctest`\) \|[^\n]*", text)
++        assert row and "Release with ASan + UBSan" in row.group(0), "firmware/VERIFICATION.md full-suite row changed: update this test"
++        (fw / "VERIFICATION.md").write_text(text.replace(row.group(0), row.group(0).replace("Release with ASan + UBSan", "Release", 1), 1))
++        r = _run(docs)
++        assert r.returncode != 0, "check_docs.py read a firmware count that does not say it ran with the memory-error detectors"
++        assert [ln for ln in r.stdout.splitlines() if ln.startswith("FAIL") and "STATUS.md" in ln and "firmware test count" in ln], r.stdout[-1500:]
++    finally:
++        shutil.rmtree(tmp)
++
+ 
+ @pytest.mark.parametrize("name,fname,old,new", MUTATIONS, ids=[m[0] for m in MUTATIONS])
+ def test_planted_error_fails(name, fname, old, new):

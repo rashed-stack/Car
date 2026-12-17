@@ -2,6 +2,8 @@
 
 ## For the founder
 
+**Update 2026-12-17 (closing stage 2):** the status page now quotes the last protocol, firmware, brain, persona and integration results, and the bundle passes its checks on a fresh landed copy. See the last section, "2026-12-17: closing stage 2 (close-docs lane)". The paragraphs below are the record of 2026-12-16.
+
 - **What was done.** Every founder document in `docs/` now describes revision C. This bundle is prepared and tested; it is **not installed**. Applying it is one command (REGENERATE.md).
 - **What the pages now say, in plain words.** The robot glides at 0.15 m/s on its edge sensors alone, and 0.18 m/s only while the depth camera confirms the floor ahead. It never drives in the tall pose. It reverses only by retracing the path it just drove (at most 200 mm). It has six edge sensors, which makes it 204 mm wide. It is rated only for desks with a square edge and a top it grips. The knock stays switched off until a week-7 bench test measures the bill tip. Edge to brake in at most 55 ms; brain lost to seated in at most 1,400 ms (deadline 1,500 ms). The stop button cuts power and a moving robot coasts (decision 38). Parts USD 1,376.84, first-robot budget USD 1,580. 38 founder decisions, each with its decide-by week, and the safe answer to each is already built in.
 - **How we know the pages are right.** The page checker compares 1,024 figures with the spec and sources, 232 labelled figures with named spec fields, 73 figures with the 3D model, simulation and the other packages' records, and the 38 decisions with the spec and the revision C decisions page: **PASS, 0 mismatches**. Its self-test plants 58 wrong figures and catches all of them (60 tests passed).
@@ -105,3 +107,79 @@ Compliance line (Q29): docs-owned; done here (SAFETY_AND_COMPLIANCE B5 and WIRIN
 - Commands: `scratchpad/revc/close-body/scripts/fresh_proof.sh`, log `scratchpad/revc/close-body/logs/fresh_proof.log`; small
   logs here: `logs/close_body_check_bodyonly.log`, `logs/close_body_check_with_mind_bundles.log`,
   `logs/close_body_pytest_with_mind_bundles.log`. Nothing was tested on hardware.
+
+## 2026-12-17: closing stage 2 (close-docs lane)
+
+- **For the founder.** The status page (`docs/STATUS.md`) now says what the current packages really produce: the link between
+  brain and body 334 tests, the safety controller 187 of 187 tests, the brain 1,359 tests, the character 99 tests, and the
+  whole-robot check run on revision C (82 of 82 scenarios agree between the two controllers; the robot sat down safely within
+  1,330.1 ms at the slowest when the brain went silent, limit 1,400 ms). Before, three of these lines quoted older counts and
+  the page checker failed. Now the checker passes on a fresh copy of the official files with every bundle installed. No figure
+  about the robot itself changed, no limit changed. Cost: about 7 minutes of computer time, USD 0.
+- **Why it failed.** `docs.diff` `cb2d2e84...` (06:22 UTC) was older than the last protocol, firmware and brain bundles
+  (`check_docs.py` RESULT: FAIL on 3 STATUS.md lines; `test_check_docs.py` 59 passed, 1 failed; close-guide proof, 08:59 UTC).
+- **Every count, and where it was taken** (the guide engineer's landing run of 2026-12-17, `scratchpad/revc/close-guide/logs/`,
+  and my runs; none from a report text):
+
+| STATUS.md line | Old | New | Source (log line) |
+|---|---|---|---|
+| design, `budgets.py` | 457 checks | 505 checks, 5 warnings, 0 failures | close-guide `landA.log` l.119 and l.125; my fresh run, `logs/close_docs_landing_proof.log` (step 1 and 12: RESULT: PASS; 505 PASS, 0 FAIL counted) |
+| protocol | 333 tests | 334 tests | `landA.log` l.163 "334 passed in 3.00s"; `run_all.log` l.46; my fresh run "334 passed in 4.77s" |
+| firmware | 180 of 180 | 187 of 187 (memory-error detectors), and 93 of 93 behaviour-scenario runs | `landA.log` l.175 "out of 187", l.186 "93 of 93 scenario runs passed"; record row `firmware/VERIFICATION.md` "Full suite (`ctest`) 187 of 187 pass (... Release with ASan + UBSan ...)" |
+| brain | 1320 tests | 1359 tests | `landA.log` l.203 "1359 passed in 553.28s"; `run_all.log` l.54 |
+| persona | 13 tests (record of 2026-12-02) | 99 tests (the record of 2026-12-02 still says 13; noted on the line) | `landA.log` l.226 "99 passed"; `run_all.log` l.50 |
+| integration | revision B run (71 of 71; 1,403.8 / 1,408.7 / 1,412.1 ms) | revision C record: 82 of 82 agree, 994.1 / 973.8 / 1,285.2 ms; landing run ALL PASSED, slowest 990.4 / 972.7 / 1,330.1 ms | record: `integration/VERIFICATION.md` section C.0 table; run: `run_all.log` l.178 "82 of 82 agree", l.188, l.199, l.209 (max per kind), l.214 "ALL PASSED" |
+| sim tests | 53 (51 pass, 2 expected failures) | unchanged | my fresh run "51 passed, 2 xfailed" |
+| drawings | 155 passed | unchanged | my fresh run "check.py: 155 passed, 0 failed, 0 warnings" |
+| docs (this checker) | 1,024 figures; 58 planted | 1,026 figures; 62 planted and the firmware-row test | my runs: `logs/close_docs_check_docs_fresh.log`, `logs/close_docs_test_check_docs_fresh.log` |
+
+- **The firmware row: which side changed.** The firmware record changed, not the checker: the firmware bundle renamed its row from
+  "Full suite, Release with ASan + UBSan ... | N of N pass" (the form `check_docs.py` was written for on 2026-12-16) to
+  "| Full suite (`ctest`) | 187 of 187 pass (CHECK-MIND round 4, 2026-12-17: Release with ASan + UBSan; ...". The document
+  text (STATUS.md, "180 of 180") was also stale and is corrected. The firmware record is another owner's file, so the reader
+  `check_docs.py` now reads the new row. It is not looser: it reads only the full-suite row and still requires the newest round
+  in that cell to say "Release with ASan + UBSan" before the next bracket. New test `test_firmware_count_needs_the_memory_error_detectors`
+  takes that phrase out of a copy of the record and expects the firmware count to fail.
+- **The integration readers.** STATUS.md's integration line now quotes the revision C record, which is `integration/VERIFICATION.md`
+  section C (its newest table comes first). `integration/REPORT.md`, which the two rules read before, is still the revision B report
+  (heading "revision B (2026-12-03)"), so the rules now read VERIFICATION.md. Same comparison, same precision. The landing run's
+  figures on that line come from its log; no package record holds them, so no rule reads them (STATUS.md says so in its note).
+- **Tests.** `test_check_docs.py`: D4 moved to the revision C integration times; D5 to D8 new (they plant the stale protocol 333,
+  firmware 180 of 180, brain 1320 and integration 71 of 71 back); the firmware-row test new. Nothing deleted, skipped or marked
+  as expected to fail. 60 tests before, 65 now (62 planted).
+- **Mutations (each fix removed once; `logs/close_docs_mutations.log`, script `logs/close_docs_mutations.py`):**
+
+| Fix removed | Test that fails |
+|---|---|
+| M1 firmware reader back to the old row label | `test_clean_copy_passes` |
+| M2 firmware reader without the ASan + UBSan condition (loosened) | `test_firmware_count_needs_the_memory_error_detectors` |
+| M3 integration readers back to `integration/REPORT.md` | `test_clean_copy_passes` |
+| M4 STATUS.md protocol back to 333 | `test_clean_copy_passes`, `D5 protocol test count` |
+| M5 STATUS.md firmware back to 180 of 180 | `test_clean_copy_passes`, `D6 firmware test count` |
+| M6 STATUS.md brain back to 1320 | `test_clean_copy_passes`, `D7 brain test count` |
+| M7 STATUS.md checker counts back to 1,024 | `test_clean_copy_passes` |
+
+- **docs.diff** re-made: 23 files (same list), 331,407 bytes, sha256 `9b0231d2...` (was `cb2d2e84...`). Base not re-taken
+  (`base.sha256` unchanged, exit 0 on the official tree). Changed against `cb2d2e84`: STATUS.md, README.md (test count row: 45 ->
+  62 planted, 65 tests; the row had not followed the earlier rounds), VERIFICATION.md (new section C.1), check_docs.py,
+  test_check_docs.py (`logs/close_docs_change_vs_cb2d2e84.diff`).
+- **Proof on a fresh copy of the official tree** (09:15 to 09:17 UTC; tar without caches and without `persona/evals/heldout_r9`;
+  every bundle applied in the order of `../LANDING.md`; script `logs/close_docs_landD.sh`, log `logs/close_docs_landing_proof.log`):
+  step 0 as LANDING.md says; design merge 229807 bytes / 129 steps, spec `7c9fa276...`, budgets PASS; protocol 13 files, 334
+  passed; firmware 36 files; brain 2, 3, 51 files, 13 expressions; persona 18 files, PASS three times; integration 20 files,
+  collision_free matches; cad 17 files, inputs equal both body trees, hash list 155 of 155; drawings 8 files, 155 passed;
+  sim 18 files, 97 of 97 outputs, stamp 0 of 52, 51 passed 2 xfailed; **docs 23 files, `check_docs.py` RESULT: PASS (1,026 /
+  232 / 73 / 38, 0 mismatches), `test_check_docs.py` 65 passed**; final checks: budgets PASS, founder page `--check` exit 0,
+  drawings 155 passed, check_docs PASS; backups removed.
+  Not re-run there (heavy, and they read nothing this bundle changes): firmware build, ctest and scenarios, the brain and persona
+  suites, `run_all.sh`. Their results are the guide engineer's run of the same bundles: `diff -rq` of my fresh landed tree
+  against that tree with this bundle's documents (`logs/close_docs_compare_fresh_vs_land.log`) shows only the guide texts in
+  `design/rev-c` (published after that copy), `docs.diff` itself, the drawings PDF (its creation date) and
+  `drawings/views/partviews.json.gz` (gzip header; unpacked content equal).
+- **Lines that fail without the other bundles** (REGENERATE.md section 3): 10 with design, cad, drawings, sim and docs only
+  (`logs/close_docs_check_bodyonly.log`); 3 with everything but integration (`logs/close_docs_check_without_integration.log`).
+  Integration must therefore be applied before this bundle, as `../LANDING.md` already orders it.
+- **Not done / for other owners:** `integration/REPORT.md` still describes revision B, and `integration/VERIFICATION.md`
+  section C.0 records the fix-round-1 run (ctest 185, brain 1332), not the round 4 run; `persona/VERIFICATION.md` still records
+  13 tests (2026-12-02). `apply/design/REPORT.md` line 263 quotes "`test_check_docs.py` 60 passed" (now 65). No paid model was
+  called; nothing was run on hardware; nothing official changed.

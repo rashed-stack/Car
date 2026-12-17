@@ -27,11 +27,11 @@ section "Proof"), most of it the whole-robot check of step 6 (30 minutes) and th
 About 32 minutes more if the 3D model is rebuilt, and 2 h 45 min more if the simulation is ever re-run (not needed:
 its results are stamped with the spec and accepted, step 10).
 
-**Not ready yet: one bundle must be re-made first.** On 2026-12-17 the whole order ran to the end and every check
-passed except the documents check (step 11): three lines of the status page still quote the test counts of the
-protocol, firmware and brain from before their last fixes. The documents owner must re-make the documents bundle
-after the last mind bundle (`docs/REGENERATE.md` section 3) before landing. It is a text change of three lines; no
-figure of the robot is wrong.
+**Ready.** On 2026-12-17 the whole order ran to the end and every check passed except the documents check (step 11),
+because three lines of the status page quoted the test counts from before the last protocol, firmware and brain
+fixes. The documents bundle was re-made the same day (`docs.diff` `9b0231d2...`, `docs/REPORT.md` last section), and
+the documents steps 11 and 12 then passed on a fresh copy of the official tree (section "Proof", addendum). No figure
+of the robot changed.
 
 **What it costs.** USD 0 for landing. Two optional paid checks with the real language model come after it and wait
 for your go-ahead (about USD 2 to 3 in all, step 14).
@@ -50,8 +50,8 @@ is left.
 - Two scratch folders, as `LANDING-MIND.md` sets them at its top: `B` (firmware build) and `W` (integration work,
   private: `mkdir -p -m 700`).
 - Write every command to a script and every output to a log; each step below names what must come out.
-- Every bundle is final. In particular the documents bundle was made after the last protocol, firmware and brain
-  bundles: `docs/REGENERATE.md` section 3. **On 2026-12-17 it was not** (step 11 and "Proof").
+- Every bundle is final. In particular the documents bundle was made after the last protocol, firmware, brain,
+  persona and integration bundles: `docs/REGENERATE.md` section 3 (re-made 2026-12-17, `docs.diff` `9b0231d2...`).
 - `apply/design-mind/` is an older record of the design step (it still quotes 457 PASS and budgets `4ca9bd64...`).
   The design step is `apply/design/REGENERATE.md`, the same commands as `LANDING-MIND.md` step 1.
 
@@ -70,7 +70,7 @@ is left.
 | 8 | drawings | `drawings/REGENERATE.md` sections 0 to 2 | under 1 min | 155 passed, 0 failed |
 | 9 | sim (apply) | `sim/REGENERATE.md` sections 0 and 1 | under 1 min | 18 files patched |
 | 10 | sim (results) | `sim/REGENERATE.md` section 4 (stamped results accepted) | under 1 min | stamp 0 of 52; 51 passed, 2 xfailed |
-| 11 | docs (last) | `docs/REGENERATE.md` sections 1 to 3 | about 1 min | `check_docs.py` RESULT: PASS |
+| 11 | docs (last) | `docs/REGENERATE.md` sections 1 to 3 | about 1 min | `check_docs.py` RESULT: PASS; `test_check_docs.py` 65 passed |
 | 12 | final checks | below | under 1 min | every check as below |
 | 13 | finish | `LANDING-MIND.md` step 7 (= `design/REGENERATE.md` step 12) | under 1 s | budgets PASS; backups gone |
 | 14 | paid checks | `LANDING-MIND.md` "The paid checks after landing" | founder's go-ahead | |
@@ -78,7 +78,8 @@ is left.
 Why this order: the design step comes first because every package reads `design/spec.json`. The mind packages go
 next in the order `LANDING-MIND.md` gives (each patches files the one before makes). The documents check goes last,
 because it compares the documents with the records of the protocol, firmware, brain, 3D model, drawings and
-simulation; without the mind bundles it fails on 7 lines (`docs/REGENERATE.md` section 3, body check B3).
+simulation, and the integration record; without the mind bundles it fails on 10 lines (`docs/REGENERATE.md` section 3, body check B3;
+7 with the earlier `docs.diff`).
 
 ### Step 0. Check the base of every bundle, before any change
 
@@ -139,14 +140,12 @@ and re-run the sweep (2 h 45 min).
 `docs/REGENERATE.md` section 1 (apply), section 2 (`bom.py`, `gen_risks.py`, `check_docs.py`, `test_check_docs.py`)
 and section 3 (what must be in place first; what to do if another package's record moved after the docs bundle).
 
-**Known today (2026-12-17): this step fails until the documents bundle is re-made.** `check_docs.py` ends
-`RESULT: FAIL` on exactly three STATUS.md lines, because `docs.diff` (`cb2d2e84...`) was made before the last protocol,
-firmware and brain bundles: protocol "333 tests passed" (the record now says 334), firmware "180 of 180 tests ..." (the
-firmware record's row changed form, so the reader no longer finds it), brain "1320 tests passed" (the record now says
-1359). Every other figure passes (1,024 figures FAIL 0; labelled 232, mismatches 0; measured 73, mismatches 3; decisions
-38, mismatches 0), and `test_check_docs.py` gives 1 failed, 59 passed (`test_clean_copy_passes`, the same three lines).
-The fix belongs to the documents bundle, not to landing: `docs/REGENERATE.md` section 3 says what the docs owner
-changes and how to re-make `docs.diff`. Do not edit the documents by hand during landing; stop here and report.
+**Expected (re-made bundle, 2026-12-17):** 23 "checking file" lines, apply exit 0; `bom.py --check` exit 0; "wrote RISKS.md
+with 19 risks"; `check_docs.py` "TOTAL figures: 1026 ... FAIL 0", labelled 232 mismatches 0, measured 73 mismatches 0,
+decisions 38 mismatches 0, `RESULT: PASS`; `test_check_docs.py` 65 passed (about 45 s). With the earlier `docs.diff`
+(`cb2d2e84...`) this step failed on three STATUS.md lines (protocol 333, firmware "180 of 180", brain 1320; 59 passed,
+1 failed); that bundle is replaced. The documents check reads the integration record too, so step 6's patch must be in
+place (it is, in this order). If any check here fails, do not edit the documents by hand during landing; stop and report.
 
 ### Step 12. The final checks
 
@@ -259,3 +258,15 @@ step 12 names the drawings line to read; the times are measured; step 11 and "Be
 bundle must be re-made first. `LANDING-MIND.md` steps 0 and 1 printed what they promise; they gained cross-references
 to this page and `design/REGENERATE.md` and the 505 PASS count. `design/REGENERATE.md`'s base check now prints six
 lines (`design/rev-c/APPLY.md` gained its pointer section to this page).
+
+**Addendum: the documents steps with the re-made bundle (2026-12-17, 09:15 to 09:17 UTC).** A new fresh copy of the
+official tree (`tar`, no caches, no `persona/evals/heldout_r9`), every bundle applied in this page's order with
+`docs.diff` `9b0231d2...`: step 0 as above; steps 1, 2 (334 passed), 5 (PASS three times), 7 (155 of 155), 8 (155
+passed), 9 and 10 (97 of 97, stamp 0 of 52, 51 passed 2 xfailed) as in the table; **step 11: 23 files, `check_docs.py`
+RESULT: PASS (1,026 / 232 / 73 / 38, 0 mismatches), `test_check_docs.py` 65 passed**; step 12: budgets PASS, founder page
+`--check` exit 0, drawings 155 passed, check_docs PASS; step 13 backups removed. The firmware build, ctest and
+scenarios, the brain and persona suites and `run_all.sh` were not repeated: `diff -rq` of that landed tree against the
+tree of the proof above with the new documents shows only guide texts in `design/rev-c`, `docs.diff`, the drawings PDF
+(its creation date) and `drawings/views/partviews.json.gz` (gzip header, content equal), so the results above stand.
+Logs: `docs/logs/close_docs_landing_proof.log`, `close_docs_check_docs_fresh.log`, `close_docs_test_check_docs_fresh.log`,
+`close_docs_compare_fresh_vs_land.log`. No paid model was called; nothing ran on hardware.
