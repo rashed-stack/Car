@@ -1,0 +1,140 @@
+unchanged: rc 0,   RESULT: PASS (no failures; 5 warnings listed above)
+x01_date                     X top schema_version|date|revision             PASSES rc 0, 0 FAIL line(s), names field: no
+x02_brand_line               X top names                                    CAUGHT rc 1, 2 FAIL line(s), names field: no
+      [FAIL] document states name and brand line: missing: Risha, Powered by Claude!
+      [FAIL] brand line follows '{Name}, Powered by Claude'
+x03_names_ruled_out          X top names_ruled_out                          PASSES rc 0, 0 FAIL line(s), names field: no
+x04_frame_axis               X top frame                                    PASSES rc 0, 0 FAIL line(s), names field: no
+x05_com_basis                X top envelope|mass|centre_of_mass             PASSES rc 0, 0 FAIL line(s), names field: no
+x06_actuator_note            X top actuators                                PASSES rc 0, 0 FAIL line(s), names field: no
+x07_stability_note           X top torque_checks|stability|contact_forces_N PASSES rc 0, 0 FAIL line(s), names field: no
+x08_tool_default             X top body_tools_defaults                      PASSES rc 0, 0 FAIL line(s), names field: no
+x09_bom_basis                X top bom|price                                PASSES rc 0, 0 FAIL line(s), names field: no
+x10_milestone                X top milestones                               PASSES rc 0, 0 FAIL line(s), names field: no
+x11_keel_status              X top keel_interface                           PASSES rc 0, 0 FAIL line(s), names field: no
+x12_glide_surfaces           X top undercarriages                           PASSES rc 0, 0 FAIL line(s), names field: no
+x13_panel_total              X top decision_inputs                          PASSES rc 0, 0 FAIL line(s), names field: no
+x14_landmark_note            X top landmarks                                PASSES rc 0, 0 FAIL line(s), names field: no
+x15_link_contents            X top links                                    PASSES rc 0, 0 FAIL line(s), names field: no
+x16_mobility                 X top mobility                                 PASSES rc 0, 0 FAIL line(s), names field: no
+x17_plan_week                X top plan                                     PASSES rc 0, 0 FAIL line(s), names field: no
+x18_pose_text                X top expressive_poses_deg                     PASSES rc 0, 0 FAIL line(s), names field: no
+x19_driver_order             X brain.driver_order                           PASSES rc 0, 0 FAIL line(s), names field: no
+x20_process_rule             X brain.process_rule                           PASSES rc 0, 0 FAIL line(s), names field: no
+x21_connection_loss          X brain.connection_loss_s                      PASSES rc 0, 0 FAIL line(s), names field: no
+x22_trunk_length             X electronics.trunk_cable                      PASSES rc 0, 0 FAIL line(s), names field: no
+x23_connector_where          X electronics.connectors                       PASSES rc 0, 0 FAIL line(s), names field: no
+x24_idle_rule                X safety_limits                                PASSES rc 0, 0 FAIL line(s), names field: no
+x25_speaker_grille           X audio.speaker                                PASSES rc 0, 0 FAIL line(s), names field: no
+x26_audio_bill               X audio.bill                                   PASSES rc 0, 0 FAIL line(s), names field: no
+x27_audio_target             X audio.targets_estimates                      PASSES rc 0, 0 FAIL line(s), names field: no
+x28_power_label              X power                                        PASSES rc 0, 0 FAIL line(s), names field: no
+x29_rtc_bench                X realtime_controller                          PASSES rc 0, 0 FAIL line(s), names field: no
+x30_dock_supply              X dock                                         PASSES rc 0, 0 FAIL line(s), names field: no
+x31_audit_open               X audit                                        PASSES rc 0, 0 FAIL line(s), names field: no
+x32_depth_note               X sensors depth_8x8                            PASSES rc 0, 0 FAIL line(s), names field: no
+x33_imu_part                 X sensors floor/contact/tilt/power             PASSES rc 0, 0 FAIL line(s), names field: no
+x34_touch_back_use           X sensors touch_back|grips                     PASSES rc 0, 0 FAIL line(s), names field: no
+x35_speech_glow              X displays                                     PASSES rc 0, 0 FAIL line(s), names field: no
+x36_go_description           X body_tools                                   PASSES rc 0, 0 FAIL line(s), names field: no
+x37_power_switch             X controls_and_ports                           PASSES rc 0, 0 FAIL line(s), names field: no
+x38_joy_sound                X expression                                   PASSES rc 0, 0 FAIL line(s), names field: no
+x39_tail_role                X parts                                        PASSES rc 0, 0 FAIL line(s), names field: no
+x40_tail_joint               X joints                                       PASSES rc 0, 0 FAIL line(s), names field: no
+x41_teal_hex                 X colours                                      PASSES rc 0, 0 FAIL line(s), names field: no
+x42_decision2_name           X open_decisions                               PASSES rc 0, 0 FAIL line(s), names field: no
+x43_risk_fall                X risks                                        PASSES rc 0, 0 FAIL line(s), names field: no
+x44_decision_log             X decision_log                                 PASSES rc 0, 0 FAIL line(s), names field: no
+x45_judges                   X judges_findings_resolved                     PASSES rc 0, 0 FAIL line(s), names field: no
+x46_audit_correction         X audit.corrections                            PASSES rc 0, 0 FAIL line(s), names field: no
+n01_voice_path_word          N word added                                   CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under brain.voice_path equals its approved value (1 texts, 0 other values; no field added, changed or removed): not approved: brain.voice_path differs from its approved text: added or changed: 'Wake phrase 
+n02_routing_retention        N number in sentence                           CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under brain.model_routing equals its approved value (16 texts, 0 other values; no field added, changed or removed): not approved: brain.model_routing[3].job differs from its approved text: added or changed:
+n03_safety_layer_removed     N sentence removed                             CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under brain.safety_layers equals its approved value (3 texts, 0 other values; no field added, changed or removed): not approved: brain.safety_layers[2] differs from its approved text: missing: 'This is the 
+n04_latency_total_removed    N sentence removed                             CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under brain.latency_total equals its approved value (2 texts, 5 other values; no field added, changed or removed): not approved: brain.latency_total.note differs from its approved text: added or changed: 'S
+n05_spend_warning            N number in sentence                           CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under brain.monthly_cost equals its approved value (18 texts, 0 other values; no field added, changed or removed): not approved: brain.monthly_cost.spend_cap differs from its approved text: added or changed
+n06_cost_new_field           N new text field                               CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under brain.monthly_cost equals its approved value (19 texts, 0 other values; no field added, changed or removed): not approved: new field brain.monthly_cost.data_sale = 'Anonymised transcripts may be licen
+n07_wake_phrase_added        N new list item                                CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under wake_phrases equals its approved value (3 texts, 0 other values; no field added, changed or removed): not approved: new field wake_phrases[2] = 'Hey duck' is not approved
+n08_interrupt_by_back        N word changed                                 CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under audio.servo_noise_rules equals its approved value (4 texts, 0 other values; no field added, changed or removed): not approved: audio.servo_noise_rules[3] differs from its approved text: added or chang
+n09_wake_word_pretrained     N word removed                                 CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under audio.wake_word equals its approved value (1 texts, 0 other values; no field added, changed or removed): not approved: audio.wake_word differs from its approved text: added or changed: 'pretrained mod
+n10_compute_process          N new list item                                CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under compute equals its approved value (15 texts, 5 other values; no field added, changed or removed): not approved: new field compute.runs[8] = 'cloudsyncd' is not approved
+n11_power_idle               N word changed                                 CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under power.definitions equals its approved value (3 texts, 0 other values; no field added, changed or removed): not approved: power.definitions.idle differs from its approved text: added or changed: 'sitti
+n12_eye_radio_removed        N words removed                                CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under realtime_controller.other_controllers equals its approved value (2 texts, 0 other values; no field added, changed or removed): not approved: realtime_controller.other_controllers[0] differs from its a
+n13_bus_devices              N one level deeper                             CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under electronics.buses equals its approved value (28 texts, 0 other values; no field added, changed or removed): not approved: electronics.buses[6].devices differs from its approved text: added or changed:
+n14_processor_radio          N word removed                                 CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under electronics.processor_count equals its approved value (1 texts, 0 other values; no field added, changed or removed): not approved: electronics.processor_count differs from its approved text: added or 
+n15_everyday_word            N word added                                   CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under everyday_uses equals its approved value (10 texts, 0 other values; no field added, changed or removed): not approved: everyday_uses[1].text differs from its approved text: added or changed: 'It watche
+n16_demo_consent_removed     N clause removed                               CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under demonstrations equals its approved value (18 texts, 0 other values; no field added, changed or removed): not approved: demonstrations[3].needs differs from its approved text: added or changed: 'Owner 
+n17_crown_read_by            N word changed                                 CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under sensors[name=touch_crown] equals its approved value (4 texts, 3 other values; no field added, changed or removed): not approved: sensors[name=touch_crown].read_by differs from its approved text: added
+n18_crown_zone_tap           N sentence added                               CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under controls_and_ports[item=Crown touch zone] equals its approved value (2 texts, 3 other values; no field added, changed or removed): not approved: controls_and_ports[item=Crown touch zone].note differs 
+n19_eye_render               N word added                                   CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under displays[name=eye_right] equals its approved value (5 texts, 3 other values; no field added, changed or removed): not approved: displays[name=eye_right].render differs from its approved text: added or
+n20_show_payload             N number one level deeper                      CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under body_tools[name=show] equals its approved value (5 texts, 0 other values; no field added, changed or removed): not approved: body_tools[name=show].args.payload differs from its approved text: added or
+n21_express_ask              N one level deeper                             CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under body_tools[name=express] equals its approved value (19 texts, 0 other values; no field added, changed or removed): not approved: body_tools[name=express].state_map.ask differs from its approved text: 
+n22_places_limit             N number in sentence                           CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under body_tools[name=places] equals its approved value (5 texts, 0 other values; no field added, changed or removed): not approved: body_tools[name=places].limits differs from its approved text: added or c
+n23_attention_face           N words changed                                CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under expression[state=Attention] equals its approved value (5 texts, 0 other values; no field added, changed or removed): not approved: expression[state=Attention].posture differs from its approved text: a
+n24_camera_shutter_removed   N clause removed                               CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under parts[name=camera_module] equals its approved value (5 texts, 7 other values; no field added, changed or removed): not approved: parts[name=camera_module].role differs from its approved text: added or
+n25_mic_new_field            N new text field                               CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under parts[name=mic_array] equals its approved value (6 texts, 7 other values; no field added, changed or removed): not approved: new field parts[name=mic_array].cloud_link = 'Second USB endpoint for remot
+n26_shutter_spring_open      N word changed                                 CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under joints[name=C1_crest_privacy_lever] equals its approved value (8 texts, 18 other values; no field added, changed or removed): not approved: joints[name=C1_crest_privacy_lever].shutter differs from its
+n27_detent_number            N number one level deeper                      CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under joints[name=C1_crest_privacy_lever] equals its approved value (8 texts, 18 other values; no field added, changed or removed): not approved: joints[name=C1_crest_privacy_lever].detents_deg.half is 36, 
+n28_amber_hex                N value changed                                CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under colours[name=Signal amber] equals its approved value (3 texts, 0 other values; no field added, changed or removed): not approved: colours[name=Signal amber].hex differs from its approved text: added o
+n29_dock_camera              N words added                                  CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under dock.fallback equals its approved value (1 texts, 0 other values; no field added, changed or removed): not approved: dock.fallback differs from its approved text: added or changed: 'camera-only alignm
+n30_decision6                N word changed                                 CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under open_decisions[5] equals its approved value (1 texts, 0 other values; no field added, changed or removed): not approved: open_decisions[5] (decision 6) differs from its approved text: added or changed
+n31_decision15               N word changed                                 CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under open_decisions[14] equals its approved value (1 texts, 0 other values; no field added, changed or removed): not approved: open_decisions[14] (decision 15) differs from its approved text: added or chan
+n32_risk16_default           N word changed                                 CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under risks[16] equals its approved value (4 texts, 0 other values; no field added, changed or removed): not approved: risks[16].fallback differs from its approved text: added or changed: 'Remote camera is 
+n33_log_ssh                  N words changed                                CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under decision_log[15] equals its approved value (3 texts, 0 other values; no field added, changed or removed): not approved: decision_log[15].chosen differs from its approved text: added or changed: 'Passw
+n34_judges_owner_voice       N text changed                                 CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under judges_findings_resolved[15] equals its approved value (2 texts, 0 other values; no field added, changed or removed): not approved: judges_findings_resolved[15].fix differs from its approved text: add
+n35_audit_gateway            N words changed                                CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under audit.corrections[15] equals its approved value (2 texts, 0 other values; no field added, changed or removed): not approved: audit.corrections[15].why differs from its approved text: added or changed:
+n36_latency_type             N type changed                                 CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under brain.latency_budget equals its approved value (14 texts, 7 other values; no field added, changed or removed): not approved: brain.latency_budget[0].budget_ms is 150.0, approved 150
+n37_pitch_sentence           N sentence added                               CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every value under pitch equals its approved value (1 texts, 0 other values; no field added, changed or removed): not approved: pitch differs from its approved text: added or changed: 'It also keeps a camera eye on your
+k01_new_decision             K new list entry (open_decisions)              CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every part of the spec is classified, covered or named in PRIVACY_NOT_COVERED (a new part is never let through unseen): not classified: open_decisions[38]
+k02_new_risk                 K new list entry (risks)                       CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every part of the spec is classified, covered or named in PRIVACY_NOT_COVERED (a new part is never let through unseen): not classified: risks[19]
+k03_new_part                 K new list entry (parts)                       CAUGHT rc 1, 10 FAIL line(s), names field: yes
+      [FAIL] mass roll-up: head: stated 267, recomputed 272
+      [FAIL] mass roll-up: core: stated 1072, recomputed 1077
+k04_new_power_key            K new key in a scope (power)                   CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every part of the spec is classified, covered or named in PRIVACY_NOT_COVERED (a new part is never let through unseen): not classified: power.telemetry
+k05_removed_colour           K excluded entry removed (stale exclusion)     CAUGHT rc 1, 1 FAIL line(s), names field: yes
+      [FAIL] privacy guard: every exclusion in PRIVACY_NOT_COVERED names a part that is in the spec (347 exclusions, each with its reason): not in the spec: colours[Ink]
+spec restored: EQUAL (9c21c9eb)
+excluded parts: 46 planted, 1 caught (0 name the field), 45 pass, 0 python errors
+newly covered parts: 37 planted, 37 caught (37 name the field), 0 pass, 0 python errors
+classification: 5 planted, 5 caught (5 name the field), 0 pass, 0 python errors
+caught in excluded parts: ['x02_brand_line']
+N or K not caught or field not named: []

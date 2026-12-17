@@ -380,6 +380,37 @@ MUT += [
     ("M103", "M406 the cut install's old clips are removed", "risha_brain/app/skills.py",
      "                old.unlink()\n        for old in folder.glob", "                pass\n        for old in folder.glob",
      PR + "test_m406_a_skill_folder_a_power_cut_left_without_skill_md_does_not_block_the_name"),
+    # closing stage 2, round 5 (CHECK-MIND M501, M502)
+    ("M105", "M501 a note is written whole or not at all (no readable piece before a guest's name)", MEM,
+     "        append_whole(p, head + f\"- {note} ({self.clock():%Y-%m-%d %H:%M})\\n\")    # all or nothing (M501)\n",
+     "        from ..policy import open_append\n        with os.fdopen(open_append(p), \"a\", encoding=\"utf-8\") as f:\n"
+     "            f.write(head + f\"- {note} ({self.clock():%Y-%m-%d %H:%M})\\n\")\n",
+     PR + "test_m501_a_note_cut_before_the_guests_name_leaves_nothing_after_a_restart_and_her_forget_me"),
+    ("M106", "M501 a message is written whole or not at all", MEM,
+     "        append_whole(p, f\"- for {to}: {text} ({self.clock():%Y-%m-%d %H:%M})\\n\")      # all or nothing (M501)\n",
+     "        from ..policy import open_append\n        with os.fdopen(open_append(p), \"a\", encoding=\"utf-8\") as f:\n"
+     "            f.write(f\"- for {to}: {text} ({self.clock():%Y-%m-%d %H:%M})\\n\")\n",
+     PR + "test_m501_the_books_appends_are_all_or_nothing_and_keep_an_owners_line_without_a_line_end"),
+    ("M107", "M501 an undo copy is written whole or not at all", MEM,
+     "        append_whole(undo, \"\".join(f\"{p.relative_to(self.root)}\\t{ln}\\n\"\n"
+     "                                   for p, lines in by_file.items() for ln in lines))\n",
+     "        from ..policy import open_append\n        with os.fdopen(open_append(undo), \"a\", encoding=\"utf-8\") as f:\n"
+     "            f.write(\"\".join(f\"{p.relative_to(self.root)}\\t{ln}\\n\" for p, lines in by_file.items() for ln in lines))\n",
+     PR + "test_m501_the_books_appends_are_all_or_nothing_and_keep_an_owners_line_without_a_line_end"),
+    ("M108", "M501 an append ends a last line without a line end first (the owner's line stays its own)", POL,
+     "    if old and not old.endswith(b\"\\n\"):\n        old += b\"\\n\"\n", "",
+     PR + "test_m501_the_books_appends_are_all_or_nothing_and_keep_an_owners_line_without_a_line_end"),
+    ("M109", "M501 a last line without a line end is kept, not deleted (the owner may edit by hand)", POL,
+     "        old += b\"\\n\"\n", "        old = old[: old.rfind(b\"\\n\") + 1]\n",
+     PR + "test_m501_the_books_appends_are_all_or_nothing_and_keep_an_owners_line_without_a_line_end"),
+    ("M110", "M502 the scrub keeps the whole notes after a torn line (re-check Z07)", POL,
+     "    good = [r.decode(\"utf-8\") for r in raws if _decodes(r)]",
+     "    good = []\n    for r in raws:\n        if not _decodes(r):\n            break\n        good.append(r.decode(\"utf-8\"))",
+     PR + "test_m401_a_guests_torn_note_is_gone_after_the_tidy_at_start"),
+    ("M111", "M502 a cut install's temp file of another process id is removed (re-check Z09)", "risha_brain/app/skills.py",
+     "        for old in folder.glob(\".SKILL.md.tmp*\"):\n            old.unlink()",
+     "        for old in folder.glob(\".SKILL.md.tmp*\"):\n            pass",
+     PR + "test_m406_a_skill_folder_a_power_cut_left_without_skill_md_does_not_block_the_name"),
 ]
 if os.environ.get("ONLY"):
     MUT = [m for m in MUT if m[0] in os.environ["ONLY"].split(",")]

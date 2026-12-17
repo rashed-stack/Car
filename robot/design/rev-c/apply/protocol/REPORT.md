@@ -159,3 +159,13 @@ fixed them at their cause, in `gen_vectors.py`, and re-made `protocol.diff` (all
 - Firmware protocol scenarios on the C++ host with the new vectors: 31 of 31 in each full integration run.
 - New diff: `protocol.diff` sha256 `8ba071ea17a2829a87e3819af7ed8d74be6548385517fda869f3d07adcaec7c0`, 339546 bytes. Applied on a fresh copy of the base by following `apply/LANDING-MIND.md`
   (`apply/integration/logs/fresh_landing.log`).
+
+## Closing stage 2, round 5 (2026-12-17): `REGENERATE.md` corrected, diff unchanged
+
+The independent check (`CHECK-BODY.md`, B107) found that `REGENERATE.md` still printed `vectors.json` `e272e8b8...`
+and `333 passed`, the figures from before the integration lane's update above. Its commands were run again in order
+on a fresh copy of the base `design/` and `protocol/` after the spec step (`logs/close5_regenerate_run.log`): base
+check exit 0, 13 files patched, the three generator lines as printed, `limits.json` `9dc2e59b...`, `messages.json`
+`796c2112...`, `MESSAGES.md` `272d10c0...`, `vectors.json` `75e0e796...` (the same bytes on a second run), the three
+checks "up to date", selftest ok, **334 passed**. `REGENERATE.md` now prints these. `protocol.diff` is unchanged
+(`8ba071ea...`, 339,546 bytes, 13 files); no code or test changed, so the mutation run was not repeated.

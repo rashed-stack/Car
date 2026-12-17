@@ -503,6 +503,7 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] no solid parts overlap by 15% or more in the Wade kit
 
 --- Sensors: on a surface, with a clear view
+  [PASS] sensor table names every sensor the checks below read by name (camera, microphones_x4, depth_8x8, cliff_bow_left, imu, battery_monitor): all present
   [PASS] camera looks forward over the bill
   [WARN] camera's downward view is clear of the bill to at least 30 degrees below the axis: the bill tip sits 12 degrees below the camera axis, so the central view below that is hidden (pad markers in the last half metre)
   [PASS] camera on the head surface
@@ -673,8 +674,74 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] privacy guard: every value under expression[state=Asking permission] equals its approved value (5 texts, 0 other values; no field added, changed or removed): as approved
   [PASS] privacy guard: every value under expression[state=Camera off (crest half)] equals its approved value (5 texts, 0 other values; no field added, changed or removed): as approved
   [PASS] privacy guard: every value under expression[state=Full privacy (crest flat)] equals its approved value (5 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.voice_path equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.model_routing equals its approved value (16 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.safety_layers equals its approved value (3 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.latency_budget equals its approved value (14 texts, 7 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.latency_total equals its approved value (2 texts, 5 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.monthly_cost equals its approved value (18 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under wake_phrases equals its approved value (2 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under pitch equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under audio.microphones equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under audio.rule equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under audio.chime_path equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under audio.servo_noise_rules equals its approved value (4 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under audio.fallback equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under audio.wake_word equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under compute equals its approved value (14 texts, 5 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under power.definitions equals its approved value (3 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under realtime_controller.other_controllers equals its approved value (2 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under electronics.buses equals its approved value (28 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under electronics.processor_count equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under everyday_uses equals its approved value (10 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under demonstrations equals its approved value (18 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under sensors[name=touch_crown] equals its approved value (4 texts, 3 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under controls_and_ports[item=Crown touch zone] equals its approved value (2 texts, 3 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under displays[name=eye_left] equals its approved value (5 texts, 3 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under displays[name=eye_right] equals its approved value (5 texts, 3 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under body_tools[name=show] equals its approved value (5 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under body_tools[name=express] equals its approved value (19 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under body_tools[name=places] equals its approved value (5 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under expression[state=Listening] equals its approved value (5 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under expression[state=Attention] equals its approved value (5 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under parts[name=eye_module_left] equals its approved value (5 texts, 7 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under parts[name=eye_module_right] equals its approved value (5 texts, 7 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under parts[name=mic_array] equals its approved value (5 texts, 7 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under parts[name=amplifier] equals its approved value (5 texts, 7 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under parts[name=camera_module] equals its approved value (5 texts, 7 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under parts[name=camera_bridge_board] equals its approved value (5 texts, 7 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under parts[name=usb_hub_head] equals its approved value (5 texts, 7 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under parts[name=crest_lever_assembly] equals its approved value (5 texts, 7 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under parts[name=head_lights_touch] equals its approved value (5 texts, 7 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under joints[name=C1_crest_privacy_lever] equals its approved value (8 texts, 18 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under colours[name=Violet] equals its approved value (3 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under colours[name=Signal amber] equals its approved value (3 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under dock.finding equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under dock.fallback equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under open_decisions[5] equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under open_decisions[6] equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under open_decisions[14] equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under open_decisions[23] equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under open_decisions[26] equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under open_decisions[27] equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under open_decisions[28] equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under open_decisions[29] equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under open_decisions[30] equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under open_decisions[31] equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under open_decisions[32] equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under risks[8] equals its approved value (4 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under risks[10] equals its approved value (4 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under risks[16] equals its approved value (4 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under risks[17] equals its approved value (4 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under decision_log[6] equals its approved value (3 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under decision_log[15] equals its approved value (3 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under decision_log[16] equals its approved value (3 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under judges_findings_resolved[4] equals its approved value (2 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under judges_findings_resolved[15] equals its approved value (2 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under audit.corrections[15] equals its approved value (2 texts, 0 other values; no field added, changed or removed): as approved
   [PASS] privacy guard: every approved value lies under a covered part: all
-  [PASS] privacy guard: every part of the spec is classified, covered or named in PRIVACY_NOT_COVERED (a new part is never let through unseen): 45 parts covered, 315 text values and 37 other values
+  [PASS] privacy guard: every part of the spec is classified, covered or named in PRIVACY_NOT_COVERED (a new part is never let through unseen): 110 parts covered, 615 text values and 147 other values
+  [PASS] privacy guard: every exclusion in PRIVACY_NOT_COVERED names a part that is in the spec (347 exclusions, each with its reason): all present
   [PASS] confirmation: the answer window is at most the security lane's 20 s and shorter than the validity: 20 s window, 30 s validity
   [PASS] stop button: no rule promises a braked stop from it (it opens MOTOR_ENABLE; the wheels coast) and stop_button says what the wheels do: stop_kinds emergency list, brake_rule causes, stop_button text
   [PASS] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: none
@@ -682,7 +749,7 @@ Every figure below is recomputed from the parts list, joint table and component 
 ================================================================================================
 SUMMARY
 ================================================================================================
-  checks passed 505, warnings 5, failures 0
+  checks passed 572, warnings 5, failures 0
 
   Key numbers (recomputed)
     default robot: roll-up 2379 g, design 2522 g, cap 2750 g

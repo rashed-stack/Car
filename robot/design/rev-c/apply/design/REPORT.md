@@ -230,6 +230,11 @@ candidate spec must keep `9c21c9eb...`). Where the name is (grep of the candidat
 - Spec: `design/rev-c/spec.json` `parts[55].name` and `undercarriages.glide.parts[17]` (2); after landing also
   `design/spec.json`. Backups and history keep it (`spec.revA.json`, `spec.revB.json`, `design/rev-b/`).
 - Generated from the spec: `design/rev-c/MASTER_SPEC.md` line 413 (after landing `design/MASTER_SPEC.md`).
+- Spec history and change lists (added 2026-12-17, close5-body lane, B105): `design/rev-c/merge/revc.patch.json` (3: the
+  paths `parts[name=cliff_sensors_x4].role`, `.mass_g`, `.mass_not_modelled_g`, lines 1108, 1116, 1124) and
+  `design/rev-c/changed_paths.json` (3: the same paths, lines 1623, 1639, 1658), written by `tools/changed_paths.py`
+  (APPLY.md line 344). The patch file is history; `changed_paths.json` is re-made by step 2 below.
+- The privacy guard (close5-body lane): `design/rev-c/budgets.py` names the part in `PRIVACY_NOT_COVERED["parts"]` (1).
 - CAD code: `cad/risha_cad/body.py` (3: `spec_part("cliff_sensors_x4")` at lines 388, 397, 488), `cad/risha_cad/glide.py` (2:
   line 101 and the `Part("cliff_sensors_x4", ...)` at 103), `cad/cliff.py` (2: docstring line 20, obstacle filter line 48).
 - CAD outputs: `cad/out/parts.json` (9), `cad/out/risha_glide.glb` (1), `cad/out/risha_glide_sit.step` (19),
@@ -250,8 +255,12 @@ candidate spec must keep `9c21c9eb...`). Where the name is (grep of the candidat
 Steps and re-proofs after landing, if the lead decides to rename (for example to `cliff_sensors_x6`):
 1. A new spec patch (patch 8, `tools/apply_patch.py` on the adopted spec): `parts[name=cliff_sensors_x4].name` and the Glide
    parts-list entry. The spec gets a new sha256: every result stamped with `7c9fa276...` must be re-made or re-confirmed.
-2. `merge_master.py` (MASTER_SPEC.md), `budgets.py --save` (no budgets check names the part; expect the same 505 PASS),
-   `make_founder_page.py` and `--check`, `changed_paths.py`.
+2. `merge_master.py` (MASTER_SPEC.md), `budgets.py --save`: change the name in `PRIVACY_NOT_COVERED["parts"]` of
+   `budgets.py` in the same patch, then expect the same 572 PASS (without it: 2 FAIL, "not classified:
+   parts[name=cliff_sensors_x6]" and the stale exclusion "parts[cliff_sensors_x4]"; probe of 2026-12-17 in a private
+   copy, `logs/b105_rename_budgets_probe.txt`: with MASTER_SPEC.md not yet rebuilt a third FAIL, "every part row ...
+   identical in both files: cliff_sensors_x6", which `merge_master.py` clears; 569 PASS, 3 FAIL), `make_founder_page.py`
+   and `--check`, `changed_paths.py` (re-makes `changed_paths.json`).
 3. CAD: rename in `body.py`, `glide.py`, `cliff.py`; full rebuild (about 32 minutes; `cad/REGENERATE.md`): every figure the
    same, parts.json and the per-part STEP/BREP files carry the new name; `check.py` 32 PASS, 1 WARN, 0 FAIL.
 4. Drawings: comment in `s02_exploded.py`; `make_all.py` and `check.py -v` (155 passed); sheets 02, 02b, 04, 05 show the new
@@ -260,7 +269,123 @@ Steps and re-proofs after landing, if the lead decides to rename (for example to
    `c6f54c9f...` -> `ea15ecf2...`, `logs/b5_rename_stamp_probe.txt`) and `make_report.py` would refuse all 52 results: re-run
    the 2 h 45 min sweep (figures expected unchanged) or first exempt part names from the stamp with a tested change to
    `simlib.py` (a name is not a physical input).
-6. Documents: `BUILD_GUIDE.md` line 103; `check_docs.py` PASS; `test_check_docs.py` 60 passed.
+6. Documents: `BUILD_GUIDE.md` line 103; `check_docs.py` PASS; `test_check_docs.py` all passed (the count is the one
+   `docs/REGENERATE.md` gives at the time; the docs bundle is re-made after this round).
 7. Re-make the design, cad, drawings, sim and docs bundles (diffs, hashes, guides) and every guide line that quotes
    `7c9fa276...`; protocol, firmware and brain do not read the part name (their `limits.json` and headers do not change unless
    they embed the spec hash: check `gen_limits.py` output and the firmware header check before landing).
+
+## 2026-12-17: closing stage 2, last round (close5-body lane): B101 to B105
+
+### For the founder
+
+- **The privacy check now reads much more of the design.** Before, it guarded 45 parts of the spec (pairing, consent,
+  journal and so on). The re-check found 12 ways to slip a privacy change through the parts it did not read: sending the
+  wake word to the cloud, streaming the camera to a remote person, making the mute chime optional, a remote-camera
+  decision, and more. It now guards **110 parts**: everything that says what the robot may see, hear, record, keep, send,
+  show or unlock, or what a guest or a remote person may do. All 12 of the checker's tricks are now caught, and 37 more of
+  my own, each with a message naming the exact field.
+- **Every part it does not guard is named, with a reason** (347 parts, 46 reasons: for example cable lengths, frame axes,
+  bills of parts). If someone adds a new part, removes one, or renames one, the check fails until a person decides
+  whether it touches privacy. That is deliberate.
+- **Seven privacy decisions (27 to 33) are pinned word for word**, so a quiet change to, say, "remote camera off by
+  default" fails the check.
+- **Two typing mistakes no longer crash the check**: an answer window written as text ("20" instead of 20) or a renamed
+  camera now gives a plain FAIL line naming the field.
+- **Simulation report:** three sentences now say exactly what the results show (see `../sim/REPORT.md`). No simulation was
+  re-run and no figure changed.
+- **Result:** automatic checks **572 pass, 5 warnings, 0 fail** (was 505; the 67 new are all privacy lines). The design
+  itself did not change by a single byte (spec fingerprint `9c21c9eb...`). Cost: about 25 minutes of one shared computer
+  core. No money, no parts, nothing tested on hardware, no paid model called.
+
+### B101: the privacy guard widened (`design/rev-c/budgets.py`)
+
+I read every part the guard left out (dump of all their texts under the close-body guard: 4,821 lines, `logs/scripts/dump_excluded.py`) and covered each
+one whose sentences state what the robot may see, hear, record, keep, send, show, unlock or accept as consent, or what a
+guest or a remote person may do. 65 parts were added to `PRIVACY_PARTS` (full list: `logs/close5_body_covered_parts.txt`):
+
+| Area | Newly covered |
+|---|---|
+| Brain | `voice_path`, `model_routing`, `safety_layers`, `latency_budget`, `latency_total`, `monthly_cost` |
+| Voice and sound | `wake_phrases`, `pitch`, `audio.microphones`, `audio.rule`, `audio.chime_path`, `audio.servo_noise_rules`, `audio.fallback`, `audio.wake_word` |
+| Compute, power, buses | `compute`, `power.definitions`, `realtime_controller.other_controllers`, `electronics.buses`, `electronics.processor_count` |
+| What the robot is for | `everyday_uses`, `demonstrations`, body tools `show`, `express`, `places` |
+| Touch, eyes, lights | `sensors[name=touch_crown]`, `controls_and_ports[item=Crown touch zone]`, displays `eye_left`, `eye_right`, expression `Listening` and `Attention`, colours `Violet` and `Signal amber` |
+| Parts and the privacy lever | parts `eye_module_left`, `eye_module_right`, `mic_array`, `amplifier`, `camera_module`, `camera_bridge_board`, `usb_hub_head`, `crest_lever_assembly`, `head_lights_touch`; joint `C1_crest_privacy_lever` |
+| Dock | `dock.finding`, `dock.fallback` |
+| Records | open decisions 6, 7, 15, 24 and 27 to 33; risks 9, 11, 17, 18; decision log 7, 16, 17; judges' findings 5, 16; audit correction 16 |
+
+Every value under a covered part must equal its approved value: 410 approved values added (300 texts, 110 others; the
+classified line now reads "110 parts covered, 615 text values and 147 other values"). The guard now also:
+- classifies list entries by name (`parts`, `joints`, `colours`) and by position (`open_decisions`, `risks`, `decision_log`,
+  `judges_findings_resolved`, `audit.corrections`; selector `key[N]`), so a new decision, risk or part is never let through
+  unseen;
+- finds its scopes itself: every dict that holds a covered part must have each key classified (before: a fixed list of
+  scopes, so a new key beside `audio.wake_word` was not seen);
+- fails when an exclusion names a part that is no longer in the spec ("every exclusion in PRIVACY_NOT_COVERED names a part
+  that is in the spec (347 exclusions, each with its reason)");
+- adds "(decision N)" to a FAIL line under `open_decisions[k]`.
+
+Every part that stays out is in `PRIVACY_NOT_COVERED` with one reason line per group (46 lines, 347 parts, 23 scopes;
+`logs/close5_body_exclusions.txt`).
+
+### B102: decisions 27 to 33 pinned
+
+`open_decisions[26]` to `[32]` are covered parts with approved wording; a changed word fails and names the decision.
+
+### B103: a FAIL line, not a Python error
+
+- `brain.policy_defaults.confirmation.answer_window_s` given as `"20"`: FAIL naming that field ("... is not a number"); the
+  PASS line text is unchanged.
+- A sensor the checks read by name (camera, microphones_x4, depth_8x8, cliff_bow_left, imu, battery_monitor) renamed or
+  removed: new line "sensor table names every sensor the checks below read by name", FAIL "missing: camera"; the run goes on.
+
+### Plants and mutations (all on a private copy of the candidate; the spec equal, `9c21c9eb...`, after each)
+
+| Run | Result | Log |
+|---|---|---|
+| the checker's 70 plants (`logs/scripts/plant_checker70.py`) on the new `budgets.py` | **70 of 70 caught** (was 56: g1 to g12, d5, e11). g10's FAIL names `open_decisions[31] (decision 32)`; the checker's script looks for "Remote camera" in the line, so it prints "names field: no" for that one | `logs/close5_body_plants_checker70.log` |
+| my 88 plants (`logs/scripts/plant5.py`) | 46 in excluded parts, one per reason line: 45 pass, each a harmless change (a date, a milestone week, a trunk cable length, a teal colour hex, a risk about falls ...), 1 caught by the existing brand check. 37 in newly covered parts: **37 caught, field named**. 5 classification plants (new decision, new risk, new part, new power key, a colour removed): **5 caught, named** | `logs/close5_body_plants_own88.log` |
+| mutant M1 (the close-body lane's `budgets.py`) | 14 of the checker's plants pass (g1 to g12; d5 and e11 exit 1 with a Python error and no FAIL line); 41 of my N and K plants pass | `logs/close5_body_mutations.txt` |
+| M2 (decisions not pinned) | g10, n30, n31 pass | same |
+| M3 (B103 removed) | d5 and e11: Python error, no FAIL line | same |
+| M4 (no stale-exclusion check) | k05 (colour removed) passes | same |
+| M5 (no classification by position) | k01 (new decision), k02 (new risk) pass | same |
+| M6 (fixed scopes) | the checker's g4 (new audio field) and k04 (new power key) pass | same |
+
+Every mutant gives `RESULT: PASS` on the unchanged candidate, so each change is needed and none can be removed without a plant
+getting through. Scripts: `logs/scripts/mut5.py`, `mut5_run.sh`, `make_rows5.py` (writes the approved values from the
+spec).
+
+### Budgets on the candidate
+
+`budgets.py` `1936715e...` (255,661 bytes): exit 0, **572 PASS, 5 WARN, 0 FAIL**, `RESULT: PASS (no failures; 5 warnings
+listed above)`. Of the 510 earlier check lines, 509 are byte for byte the same; the classified line changed its counts. The
+67 new lines: 65 covered parts, the sensor line, the stale-exclusion line. `budgets-report.txt` `48bfedc6...` (76,892
+bytes), equal in `design/` and `design/rev-c/` after step 1.
+
+### B105: the rename list
+
+"Deferred" above gains the two missing files (`design/rev-c/merge/revc.patch.json`, `design/rev-c/changed_paths.json`) and
+the privacy guard's own exclusion line; step 2 now says the guard needs the new name in the same patch (probe:
+`logs/b105_rename_budgets_probe.txt`); step 6 no longer quotes a test count.
+
+### Files and expected results changed in this bundle
+
+`design.diff` re-made against the same base: 8 files, 755,398 bytes, sha256 `42d53677...` (was `5d6fd70a...`, 622,518
+bytes); `logs/design_diff_test.log`: dry run and apply exit 0, reproduces the tree. Steps 0 and 1 re-run in a private copy
+(`logs/step0.log`, `logs/step1.log`, `logs/step1_budgets.log`, script `logs/scripts/steps01_close5.sh`): merge "229807 bytes,
+129 steps logged", log unchanged; spec `7c9fa276...`; MASTER_SPEC `7dde1882...`. Fresh copy of the base:
+`logs/close5_body_fresh_proof.log`. `base.sha256` not re-taken. Every guide line this changes, old and new:
+`logs/close5_body_guide_changes.md` (LANDING.md, LANDING-MIND.md step 1 and the docs STATUS lines are not mine to edit).
+
+### Checks loosened
+
+None. No check, limit, message or test was removed or weakened; 67 check lines were added.
+
+### Deferred
+
+- The `cliff_sensors_x4` rename (B5 above): a spec change; the list above is complete as of today.
+- The docs bundle: its STATUS.md quotes 505 checks and 53 sim tests (51 pass); both are now stale (572; 54, 52 pass). Its
+  `check_docs.py` fails on the sim line (2 FAIL lines in the fresh proof; it does not check the 505) until the docs bundle is
+  re-made (`logs/close5_body_guide_changes.md`).

@@ -1,0 +1,14 @@
+baseline privacy set 15:18:38
+239 passed in 122.39s (0:02:02)
+mutations 15:20:41
+{"id": "Z07", "what": "M401 scrub drops every line after the first torn one", "verdict": "CAUGHT", "failing": ["tests/test_revc_privacy.py::test_m401_a_guests_torn_note_is_gone_after_the_tidy_at_start"], "summary": ["1 failed, 238 passed in 121.22s (0:02:01)"], "s": 122}
+{"id": "Z09", "what": "M406 the cut install's .SKILL.md.tmp is kept", "verdict": "CAUGHT", "failing": ["tests/test_revc_privacy.py::test_m406_a_skill_folder_a_power_cut_left_without_skill_md_does_not_block_the_name"], "summary": ["1 failed, 238 passed in 122.25s (0:02:02)"], "s": 123}
+{"id": "R01", "what": "M501 a note (people, places, preferences, journal) is appended in place again (round 4.1 writer)", "verdict": "CAUGHT", "failing": ["tests/test_revc_privacy.py::test_m501_a_note_cut_before_the_guests_name_leaves_nothing_after_a_restart_and_her_forget_me", "tests/test_revc_privacy.py::test_m501_the_books_appends_are_all_or_nothing_and_keep_an_owners_line_without_a_line_end"], "summary": ["2 failed, 237 passed in 121.29s (0:02:01)"], "s": 122}
+{"id": "R02", "what": "M501 a message is appended in place again", "verdict": "CAUGHT", "failing": ["tests/test_revc_privacy.py::test_m501_the_books_appends_are_all_or_nothing_and_keep_an_owners_line_without_a_line_end"], "summary": ["1 failed, 238 passed in 121.61s (0:02:01)"], "s": 122}
+{"id": "R03", "what": "M501 an undo copy is appended in place again", "verdict": "CAUGHT", "failing": ["tests/test_revc_privacy.py::test_m501_the_books_appends_are_all_or_nothing_and_keep_an_owners_line_without_a_line_end"], "summary": ["1 failed, 238 passed in 121.47s (0:02:01)"], "s": 122}
+{"id": "R04", "what": "M501 append_whole no longer ends a last line without a line end (the new note joins the owner's line)", "verdict": "CAUGHT", "failing": ["tests/test_revc_privacy.py::test_m301_a_note_written_after_a_torn_line_is_not_lost_with_it", "tests/test_revc_privacy.py::test_m501_the_books_appends_are_all_or_nothing_and_keep_an_owners_line_without_a_line_end"], "summary": ["2 failed, 237 passed in 121.94s (0:02:01)"], "s": 122}
+{"id": "R05", "what": "M501 the rejected rule: a last line without a line end is deleted (an owner's hand-written note lost)", "verdict": "CAUGHT", "failing": ["tests/test_revc_privacy.py::test_m301_a_note_written_after_a_torn_line_is_not_lost_with_it", "tests/test_revc_privacy.py::test_m501_the_books_appends_are_all_or_nothing_and_keep_an_owners_line_without_a_line_end"], "summary": ["2 failed, 237 passed in 122.32s (0:02:02)"], "s": 123}
+7 run, 7 caught
+restore check 15:34:55
+Only in <install-mind>/robot/brain: .pytest_cache
+MUT_DONE 15:34:55

@@ -87,7 +87,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/API.md b/b
 +- Devices: `SimEyes.flash(colour, duration_ms)`.
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/README.md b/brain/README.md
 --- a/brain/README.md	2026-12-15 20:49:08.000000000 +0000
-+++ b/brain/README.md	2026-12-17 12:37:42.397390061 +0000
++++ b/brain/README.md	2026-12-17 16:00:56.253819197 +0000
 @@ -20,9 +20,25 @@
  the spec owners as proposals Q13-Q18 and are logged by name at start (`SPEC_ISSUES.md`, "Review fixes").
  Install from `requirements-robot.lock` (pinned, with hashes). Figures of that day: `VERIFICATION.md` section 0.
@@ -111,7 +111,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/README.md 
  ## Use
  
 -Last full run: <!-- suite-count -->1223 passed in 438 s (2026-12-15)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
-+Last full run: <!-- suite-count -->1368 passed in 535 s (2026-12-17)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
++Last full run: <!-- suite-count -->1370 passed in 559 s (2026-12-17)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
  
  ```
  cd robot/brain
@@ -289,7 +289,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/SPEC_ISSUE
 +   `test_fix_leftovers.py::test_round4_*` (3 new); bundle mutations M69 to M89.
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/VERIFICATION.md b/brain/VERIFICATION.md
 --- a/brain/VERIFICATION.md	2026-12-15 20:49:08.000000000 +0000
-+++ b/brain/VERIFICATION.md	2026-12-17 12:37:42.398231602 +0000
++++ b/brain/VERIFICATION.md	2026-12-17 16:00:56.254296982 +0000
 @@ -1,4 +1,4 @@
 -# Verification record: brain, design revision B, protocol 2.0
 +# Verification record: brain, design revision C, protocol 2.1 (revision B sections kept below)
@@ -308,7 +308,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/VERIFICATI
 +
 +| Check | Command | Result |
 +|---|---|---|
-+| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1368 passed in 535 s (2026-12-17)<!-- /suite-count -->, 0 failed, 0 skipped |
++| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1370 passed in 559 s (2026-12-17)<!-- /suite-count -->, 0 failed, 0 skipped |
 +| Before the brain work (after the step 8 patches) | same | 408 failed, 858 passed (1266) |
 +| Revision B base | same | 1223 passed |
 +| Quickstart on the virtual controller | `examples/quickstart.py` | exit 0: stands, turns 90 deg and glides 40 cm, rises to tall, `go` refused in tall (no motion), sits |
@@ -351,7 +351,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/VERIFICATI
  ## 1. The test suite
  
 -Latest run: <!-- suite-count -->1223 passed in 438 s (2026-12-15)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
-+Latest run: <!-- suite-count -->1368 passed in 535 s (2026-12-17)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
++Latest run: <!-- suite-count -->1370 passed in 559 s (2026-12-17)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
  
  ```
  $ cd robot/brain && python3 -m pytest tests -q
@@ -487,8 +487,8 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/owner_mode
    read the battery (exit 0, 4 turns, about 6.7 s). Exact command and output in `VERIFICATION.md`.
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/app/memory.py b/brain/risha_brain/app/memory.py
 --- a/brain/risha_brain/app/memory.py	2026-12-04 04:14:48.000000000 +0000
-+++ b/brain/risha_brain/app/memory.py	2026-12-17 11:20:28.223333667 +0000
-@@ -4,6 +4,22 @@
++++ b/brain/risha_brain/app/memory.py	2026-12-17 15:14:41.720140209 +0000
+@@ -4,6 +4,27 @@
  CLAUDE.md (the persona copy the owner can read). People are known by what they say, never by
  biometrics. The model reaches the book through three tools on an in-process server named "memory"
  (so the policy's mcp__memory__* rules apply): remember, recall, forget.
@@ -501,21 +501,26 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
 +
 +CHECK-MIND round 4 (M301): every file of the book is read the way the audit log is read (policy.read_lines: bytes,
 +line by line; a line that does not decode, such as a torn last letter after a power cut, is dropped and the other
-+lines stay). An append first ends a torn last line (policy.open_append), so a note written after a power cut is
-+not lost with the torn one. A file the book rewrites (forget, take_messages) is written whole to a new file and
++lines stay). An append first ends a torn last line (policy.open_append; since round 5 policy.append_whole), so a
++note written after a power cut is not lost with the torn one. A file the book rewrites (forget, take_messages) is written whole to a new file and
 +renamed over the old one, so a power cut leaves the old or the new notes, never half of them.
 +
 +Round 4.1 (M401): what a power cut can leave behind is cleaned by tidy() (at start and once a day): the temp file
 +of a rewrite stopped before its rename is deleted, and a file holding a torn line is rewritten without it, so a
 +guest's "forget me" and the retention days reach everything the book keeps.
++
++Round 5 (M501): the book's appends (a note, a message, an undo copy) are all or nothing too (policy.append_whole: the
++file and the new line written whole, then renamed), so a power cut can no longer leave a readable piece of a note
++that holds a guest's details without her name. A last line without a line end is not deleted: the owner may edit
++these files by hand and leave one; it is ended and kept.
  """
  from __future__ import annotations
  
-@@ -12,7 +28,13 @@
+@@ -12,7 +33,13 @@
  import re
  from pathlib import Path
  
-+from ..policy import _atomic_write, open_append, read_lines, remove_leftover_temps, scrub_unreadable_lines
++from ..policy import _atomic_write, append_whole, read_lines, remove_leftover_temps, scrub_unreadable_lines
 +
  FILES = ("people", "places", "preferences", "journal")
 +UNDO_DAYS_MIN = 7          # Q13: a forget and a guest's "forget me" stay undoable at least this long
@@ -525,20 +530,20 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
  
  _NOTE_RE = re.compile(r"^- (.*?)(?: \((\d{4}-\d{2}-\d{2} \d{2}:\d{2})\))?$")
-@@ -23,8 +45,10 @@
+@@ -22,9 +49,9 @@
+ 
  
  def _private_open(path: Path, mode: str):
-     """Open for writing, creating the file 0600 (review B19: memory is not world-readable)."""
+-    """Open for writing, creating the file 0600 (review B19: memory is not world-readable)."""
 -    flags = os.O_WRONLY | os.O_CREAT | (os.O_APPEND if "a" in mode else os.O_TRUNC)
 -    fd = os.open(path, flags, 0o600)
-+    if "a" in mode:
-+        fd = open_append(path)                  # round 4 (M301): a torn last line is ended first
-+    else:
-+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
++    """Open for writing, creating the file 0600 (review B19: memory is not world-readable). The book appends with
++    policy.append_whole (round 5, M501), never through this."""
++    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
      try:
          os.fchmod(fd, 0o600)
      except OSError:
-@@ -33,11 +57,13 @@
+@@ -33,11 +60,13 @@
  
  
  class MemoryBook:
@@ -554,6 +559,20 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              d.mkdir(parents=True, exist_ok=True)
              try:
                  os.chmod(d, 0o700)
+@@ -69,11 +98,8 @@
+         if _SECRET_RE.search(note):
+             return "I don't keep codes or passwords, so I did not write that down."
+         p = self._path(kind)
+-        new = not p.exists()
+-        with _private_open(p, "a") as f:
+-            if new:
+-                f.write(f"# Journal {self.clock():%Y-%m-%d}\n\n")
+-            f.write(f"- {note} ({self.clock():%Y-%m-%d %H:%M})\n")
++        head = "" if p.exists() else f"# Journal {self.clock():%Y-%m-%d}\n\n"
++        append_whole(p, head + f"- {note} ({self.clock():%Y-%m-%d %H:%M})\n")    # all or nothing (M501)
+         return f"Noted in {p.relative_to(self.root)}."
+ 
+     def _all_files(self):
 @@ -86,7 +112,7 @@
          for p in self._all_files():
              if not p.exists():
@@ -572,8 +591,16 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
                  if ln.startswith("- ") and pat.search(self.note_text(ln).lower()):
                      out.append((p, ln))
          return out
-@@ -131,20 +157,24 @@
-                     u.write(f"{p.relative_to(self.root)}\t{ln}\n")
+@@ -125,26 +151,28 @@
+         for p, ln in found:
+             by_file.setdefault(p, set()).add(ln)
+         undo = self.root / ".forgotten" / f"{self.clock():%Y-%m-%d}.md"
+-        with _private_open(undo, "a") as u:
+-            for p, lines in by_file.items():
+-                for ln in lines:
+-                    u.write(f"{p.relative_to(self.root)}\t{ln}\n")
++        append_whole(undo, "".join(f"{p.relative_to(self.root)}\t{ln}\n"
++                                   for p, lines in by_file.items() for ln in lines))
          removed = 0
          for p, lines in by_file.items():
 -            old = p.read_text(encoding="utf-8").splitlines(keepends=True)
@@ -606,7 +633,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              for f in folder.glob("*.md"):
                  try:
                      d = _dt.date.fromisoformat(f.stem)
-@@ -155,6 +185,72 @@
+@@ -155,6 +183,71 @@
                      out[key] += 1
          return out
  
@@ -638,8 +665,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
 +        if _SECRET_RE.search(text):
 +            return "I don't keep codes or passwords, so I did not keep that message."
 +        p = self.root / "messages" / f"{self.clock():%Y-%m-%d}.md"
-+        with _private_open(p, "a") as f:
-+            f.write(f"- for {to}: {text} ({self.clock():%Y-%m-%d %H:%M})\n")
++        append_whole(p, f"- for {to}: {text} ({self.clock():%Y-%m-%d %H:%M})\n")      # all or nothing (M501)
 +        return (f"I'll give it to {to} when someone tells me that is their name. I don't check names, so anyone "
 +                "who says it will hear the message.")
 +
@@ -679,7 +705,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
      def excerpt(self, max_chars: int = 1200, files=None) -> str:
          """The newest notes of each file named in `files` (default: all), for the system prompt."""
          parts = []
-@@ -162,7 +258,7 @@
+@@ -162,7 +255,7 @@
              if name not in self.files:
                  continue
              p = self.root / name
@@ -688,7 +714,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              if notes:
                  parts.append(f"{name[:-3]}: " + "; ".join(notes[-6:]))
          text = "\n".join(parts)
-@@ -185,6 +281,15 @@
+@@ -185,6 +278,15 @@
                 "match, nothing is deleted and they are listed; ask which, or set all to true. The owner is asked first.",
                 {"type": "object", "properties": {"text": {"type": "string"}, "all": {"type": "boolean"}},
                  "required": ["text"]}),
@@ -704,7 +730,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  }
  
  
-@@ -204,6 +309,10 @@
+@@ -204,6 +306,10 @@
                          "of them."), False
              n = book.forget(text, all_matches=bool(args.get("all")))
              return f"Forgot {n} note{'s' if n != 1 else ''}.", False
@@ -2065,7 +2091,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/policy.py b/brain/risha_brain/policy.py
 --- a/brain/risha_brain/policy.py	2026-12-05 04:43:21.000000000 +0000
-+++ b/brain/risha_brain/policy.py	2026-12-17 11:37:45.024133838 +0000
++++ b/brain/risha_brain/policy.py	2026-12-17 15:14:27.555110602 +0000
 @@ -35,6 +35,40 @@
  MONEY_REFUSAL = ("Risha never moves money. I can prepare the draft or the cart and hand it to the "
                   "owner's phone.")
@@ -2235,10 +2261,12 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
      @staticmethod
      def _trim(v):
          if isinstance(v, str) and len(v) > 300:
-@@ -182,6 +252,120 @@
+@@ -182,14 +252,145 @@
          return [e for e in self.entries if e["kind"] == kind]
  
  
+-def _atomic_write(path: Path, text: str, mode: int = 0o600):
+-    """Write a whole file so that a crash leaves either the old or the new content, never half."""
 +def open_append(path, mode: int = 0o600) -> int:
 +    """Open a line file for appending (created `mode`) and return the descriptor. CHECK-MIND round 4 (M301, same
 +    fault class): a power cut while a line is appended can leave the file without its last line end; the next
@@ -2255,6 +2283,23 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
 +        raise
 +    return fd
 +
++
++
++def append_whole(path, text: str, mode: int = 0o600):
++    """Append whole lines to a file of the memory book, all or nothing (CHECK-MIND M501). The file's bytes and the new
++    lines are written to a temp file and renamed over the file (_atomic_write), so a power cut leaves the old file or
++    the new one, never a note cut off between two plain letters: such a piece can be read and can hold a guest's
++    details without her name, so her "forget me" could not find it. A temp file the cut leaves is deleted by the tidy
++    at start (remove_leftover_temps). A last line without a line end is ended first, as open_append does: the book
++    never leaves one, but the owner may edit the files by hand (persona memory README), so it is kept as a line."""
++    path = Path(path)
++    try:
++        old = path.read_bytes()
++    except FileNotFoundError:
++        old = b""
++    if old and not old.endswith(b"\n"):
++        old += b"\n"
++    _atomic_write(path, old + text.encode("utf-8"), mode)
 +
 +def read_lines(path) -> list[str]:
 +    """The lines of a text file the brain appends to or rewrites, read the way AuditLog.tidy reads the audit log
@@ -2353,10 +2398,20 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
 +        return False
 +
 +
- def _atomic_write(path: Path, text: str, mode: int = 0o600):
-     """Write a whole file so that a crash leaves either the old or the new content, never half."""
++def _atomic_write(path: Path, text, mode: int = 0o600):
++    """Write a whole file (text, or bytes) so that a crash leaves either the old or the new content, never half."""
      path = Path(path)
-@@ -304,7 +488,7 @@
+     path.parent.mkdir(parents=True, exist_ok=True)
+     tmp = path.with_name(f".{path.name}.tmp{os.getpid()}")
+     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
+-    with os.fdopen(fd, "w", encoding="utf-8") as f:
+-        f.write(text)
++    with os.fdopen(fd, "wb") as f:
++        f.write(text.encode("utf-8") if isinstance(text, str) else text)
+         f.flush()
+         os.fsync(f.fileno())
+     os.replace(tmp, path)
+@@ -304,7 +505,7 @@
  class Policy:
      def __init__(self, *, devices=None, config: dict | None = None, audit: AuditLog | None = None,
                   confirm=None, clock=time.time, spend: SpendMeter | None = None, mode: str = "product",
@@ -2365,7 +2420,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          base = load_policy_defaults()
          if config:
              for k, v in config.items():
-@@ -318,7 +502,12 @@
+@@ -318,7 +519,12 @@
          self.spend = spend or SpendMeter(base["spend"]["monthly_cap_usd"], base["spend"]["warn_fraction"], clock,
                                           path=spend_path)
          self.mode = mode                             # "product" | "owner"
@@ -2379,7 +2434,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          self._unlock_until = 0.0
          self._unlock_source = None
          self.remote_active = False
-@@ -379,15 +568,26 @@
+@@ -379,15 +585,26 @@
  
      def mark_disclosed(self):
          self.remote_disclosed = True
@@ -2410,7 +2465,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          if self.body is not None:
              self.body.remote_session = False
          self.audit.record("remote_end", owner=self.remote_owner)
-@@ -402,7 +602,8 @@
+@@ -402,7 +619,8 @@
          if self._crest() != "up":
              return False, "shutter closed"
          if self.remote_active and not self.remote_camera_enabled:
@@ -2420,7 +2475,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          return True, ""
  
      def microphones_available(self) -> tuple[bool, str]:
-@@ -521,6 +722,45 @@
+@@ -521,6 +739,45 @@
                  return True
          return any(p in joined or p in short for p in phrase_list)
  
@@ -2466,7 +2521,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
      def connector_decision(self, tool_name: str) -> str | None:
          """'allow', 'confirm' or 'never' from the per-connector table (spec brain.policy_defaults
          sensitive_tools), or None when the tool has no entry."""
-@@ -559,40 +799,147 @@
+@@ -559,40 +816,147 @@
              for x in v:
                  Policy._input_strings(x, out, depth + 1)
  
@@ -2475,13 +2530,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
 +    # Q25: the owner's table. A row: {"class": "comfort"|"security", "device_class": ..., "name": ...,
 +    # "area": ..., "devices": [entity ids of a scene]}. setupd fills it; the owner may make a row stricter,
 +    # and may class a device of another domain (a plug that feeds a lamp) as comfort.
- 
--        security: a security word in the tool name or in any argument (lock, alarm, garage, door, camera,
--        call_service...), or a Home Assistant domain or entity outside the guest domains that is a
--        security domain (lock.front_door, alarm_control_panel, cover...).
--        comfort: a comfort word in the name (light, scene, media, climate...) or every named domain or
--        entity in a guest domain, and nothing else named. Everything else is unclassed, which takes the
--        stricter class (owner-only, asked)."""
++
 +    def _locked_security(self, entity: str, row: dict | None) -> bool:
 +        """A device of a security domain or class is security whatever its row says (never loosened)."""
 +        hc = self.config.get("house_controls") or {}
@@ -2529,7 +2578,13 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
 +            else:
 +                unresolved = True
 +        return ents, unresolved
-+
+ 
+-        security: a security word in the tool name or in any argument (lock, alarm, garage, door, camera,
+-        call_service...), or a Home Assistant domain or entity outside the guest domains that is a
+-        security domain (lock.front_door, alarm_control_panel, cover...).
+-        comfort: a comfort word in the name (light, scene, media, climate...) or every named domain or
+-        entity in a guest domain, and nothing else named. Everything else is unclassed, which takes the
+-        stricter class (owner-only, asked)."""
 +    def house_class(self, tool_name: str, tool_input: dict | None = None) -> tuple[str, str]:
 +        """Revision C (Q25): ('comfort' | 'security' | 'unclassed', why) for a house-control call, classed by
 +        the devices it names and the owner's table, one row per entity. Security words in the tool name or the
@@ -2638,7 +2693,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
      def _decide_outside(self, tool_name: str, tool_input: dict) -> Decision:
          cfg = self.config["outside_tools"]
-@@ -602,23 +949,16 @@
+@@ -602,23 +966,16 @@
          short_low = short.lower()
          if self._word_hit(words, joined, short_low, cfg["money_words"], cfg.get("money_phrases", ())):
              return Decision("deny", MONEY_REFUSAL, rule="never_moves_money")
@@ -2668,7 +2723,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          if not tool_name.startswith("mcp__") and table is None:
              unknown = conn.get("unknown_builtin", "never")
              if unknown != "allow":
-@@ -634,19 +974,24 @@
+@@ -634,19 +991,24 @@
                  return Decision("allow", rule="guest_skill_open")
              return Decision("deny", "that skill is for the owner; the owner has to unlock first",
                              rule="guest_skill_closed")
@@ -2705,7 +2760,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          guest_ok = any(fnmatch.fnmatchcase(tool_name, p) for p in cfg["guest_patterns"])
          # round 4, step 7: what a guest may do, the owner may do without being asked (before, an owner's
          # light command not yet in the connector table was asked aloud while a guest's went through)
-@@ -661,11 +1006,12 @@
+@@ -661,11 +1023,12 @@
              key = self._grant_key(tool_name, tool_input)
              if self._grants.get(key, 0.0) > self.clock():
                  return Decision("allow", "confirmed by the owner", rule="confirmed")
@@ -2722,7 +2777,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          return Decision("allow", rule="owner")
  
      async def authorize(self, tool_name: str, tool_input: dict | None = None, *, layer: str = "hook") -> Decision:
-@@ -677,7 +1023,7 @@
+@@ -677,7 +1040,7 @@
          answer, why = False, "nobody is set up to confirm"
          if self.confirm is not None:
              try:
@@ -4360,7 +4415,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +    alive, r = run(main())
 +    assert alive and r.spoken == ["Still here."]
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_body.py b/brain/tests/test_body.py
---- a/brain/tests/test_body.py	2026-12-17 12:01:14.712732599 +0000
+--- a/brain/tests/test_body.py	2026-12-16 05:05:29.000000000 +0000
 +++ b/brain/tests/test_body.py	2026-12-16 05:45:45.638003082 +0000
 @@ -11,6 +11,7 @@
  
@@ -5948,8 +6003,8 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +    assert h.m.backoff_limit_mm(-1) == 0
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_revc_privacy.py b/brain/tests/test_revc_privacy.py
 --- a/brain/tests/test_revc_privacy.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/brain/tests/test_revc_privacy.py	2026-12-17 12:23:40.083869480 +0000
-@@ -0,0 +1,958 @@
++++ b/brain/tests/test_revc_privacy.py	2026-12-17 15:50:43.990641513 +0000
+@@ -0,0 +1,1080 @@
 +"""Revision C privacy and security rules (design/rev-c/proposals-mind/SEC.md): Q25 house classes per device,
 +Q26 who may answer a confirmation, Q17 money fields and the read-only owner table, Q13 retention and the
 +audit log, Q15 no developer switch, Q18 owner mode and the camera, Q31 guest memory."""
@@ -6530,7 +6585,12 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +    people = (tmp_path / "people.md").read_bytes()
 +    msgs = (tmp_path / "messages" / f"{dt.date.today().isoformat()}.md").read_bytes()
 +
-+    def cut(*a, **k):
++    real = P.os.replace
++
++    def cut(src, dst):
++        # round 5: the undo copy is written whole first (M501); the cut comes at the rewrite of the notes
++        if ".forgotten" in str(dst):
++            return real(src, dst)
 +        raise OSError("power cut")
 +    monkeypatch.setattr(P.os, "replace", cut)
 +    text, err = memory_call(book, "forget", {"text": "Ana likes tea"})
@@ -6731,14 +6791,17 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +    today = dt.date.today().isoformat()
 +    _torn_memory(tmp_path)
 +    line = "- Zo\u00eb lives at 12 Elm Street and likes caf\u00e9 (2026-12-17 01:00)\n"
-+    (tmp_path / "people.md").write_bytes(b"# People\n\n- Ana likes tea (2026-12-01 10:00)\n" + _torn(line, "\u00e9"))
++    # round 5 (M502, re-check Z07): a whole note after the cut-off line (the next append ended it) must stay
++    (tmp_path / "people.md").write_bytes(b"# People\n\n- Ana likes tea (2026-12-01 10:00)\n" + _torn(line, "\u00e9")
++                                         + b"\n- Omar likes jazz (2026-12-17 02:00)\n")
 +    (tmp_path / ".forgotten").mkdir(exist_ok=True)
 +    (tmp_path / ".forgotten" / f"{today}.md").write_bytes(b"people.md\t- Omar likes jazz (2026-12-01 10:00)\n"
 +                                                          + _torn("people.md\t- Zo\u00eb hums (x)\n"))
 +    book = MemoryBook(tmp_path)
 +    assert book.clean_power_cut_leftovers() == {"temps": 0, "lines": 4}
 +    assert b"12 Elm Street" not in (tmp_path / "people.md").read_bytes()
-+    assert (tmp_path / "people.md").read_text(encoding="utf-8") == "# People\n\n- Ana likes tea (2026-12-01 10:00)\n"
++    assert (tmp_path / "people.md").read_text(encoding="utf-8") == ("# People\n\n- Ana likes tea (2026-12-01 10:00)\n"
++                                                                     "- Omar likes jazz (2026-12-17 02:00)\n")
 +    for f in ("journal", "messages", ".forgotten"):
 +        raw = (tmp_path / f / f"{today}.md").read_bytes()
 +        raw.decode("utf-8")                                              # every line whole
@@ -6861,10 +6924,15 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +        skills.install(shared, state, G(), args)
 +    monkeypatch.undo()
 +    assert (shared / "wave").is_dir() and not (shared / "wave" / "SKILL.md").exists()
++    # round 5 (M502, re-check Z09): the cut install was another process (the robot restarted since), so its temp file
++    # has another process id than this install's own and is not simply overwritten by it: it must still go
++    other = shared / "wave" / f".SKILL.md.tmp{_dead_pid()}"
++    other.write_text("---\nname: wave\n", encoding="utf-8")
 +    new = dict(args, clips={"new": {"version": 1, "frames": [{"t_ms": 0, "joints": {"H2": 0.2}}]}})
 +    text, err = skills.install(shared, state, G(), new)
 +    assert not err, text
 +    assert sorted(f.name for f in (shared / "wave").rglob("*") if f.is_file()) == ["SKILL.md", "new.json"]
++    assert not other.exists()
 +    assert [s.name for s in load_persona(tmp_path / "nop", [shared], trusted=[shared], approved={}).skills] == ["wave"]
 +    text, err = skills.install(shared, state, G(), new)
 +    assert err and "already exists" in text
@@ -6908,6 +6976,115 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +        raw = f.read_bytes()
 +        raw.decode("utf-8")
 +        assert b"Zo\xc3\xab" not in raw
++
++
++# ---------------------------------------------------------------- round 5 (CHECK-MIND M501)
++
++def _power_cut_in_the_write_of(monkeypatch, marker: str, cut_after: str):
++    """A power cut during the file write that holds `marker`: only the bytes up to and including `cut_after` reach
++    the disk, then the writer stops (OSError). It acts on every file the brain opens for writing through os.fdopen,
++    so it cuts an append in place (round 4.1) and the temp file of a whole-file write (round 5) alike."""
++    real = os.fdopen
++
++    class Cut:
++        def __init__(self, f):
++            self.f = f
++
++        def write(self, data):
++            m, c = (marker, cut_after) if isinstance(data, str) else (marker.encode(), cut_after.encode())
++            if m in data:
++                self.f.write(data[: data.index(c) + len(c)])
++                self.f.flush()
++                raise OSError("power cut")
++            return self.f.write(data)
++
++        def __getattr__(self, name):
++            return getattr(self.f, name)
++
++        def __enter__(self):
++            return self
++
++        def __exit__(self, *exc):
++            return self.f.__exit__(*exc)
++
++    def fdopen(fd, mode="r", *a, **k):
++        f = real(fd, mode, *a, **k)
++        return Cut(f) if ("w" in mode or "a" in mode) else f
++    monkeypatch.setattr(os, "fdopen", fdopen)
++    return real
++
++
++def test_m501_a_note_cut_before_the_guests_name_leaves_nothing_after_a_restart_and_her_forget_me(tmp_path, monkeypatch):
++    """CHECK-MIND M501 (re-check probe P2) on the full app stack: a power cut while the app writes "12 Elm Street is
++    where Zo\u00eb lives" stops it just before her name. Round 4.1 appended in place, so people.md kept the readable
++    piece "- 12 Elm Street is where ": it names nobody, so her "forget me" could not find it and recall said it. Round 5
++    writes each append whole and renames it (policy.append_whole): after the cut and a restart (the tidy at start
++    deletes the cut write's temp file) and her "forget me", no file of the book holds the piece and recall finds
++    nothing; every earlier note stays."""
++    import time as _t
++    from test_app_session import run, stack
++    mem = tmp_path / "mem"
++    mem.mkdir()
++    (mem / "people.md").write_bytes(b"# People\n\n- Ana likes tea (2026-12-01 10:00)\n")
++    note = "12 Elm Street is where Zo\u00eb lives"
++    real = _power_cut_in_the_write_of(monkeypatch, "Elm Street", "where ")
++
++    async def before_the_cut():
++        s = await stack(tmp_path, [[("tool", "memory.remember", {"kind": "people", "note": note}), ("text", "Noted.")]])
++        s.app.policy.unlock_owner()                                       # the owner asked
++        r = await s.app.hear("remember that " + note)
++        await s.close()
++        return r
++    r = run(before_the_cut())
++    monkeypatch.setattr(os, "fdopen", real)                               # the power is back
++    assert [t.name for t in r.tools] == ["memory.remember"] and r.tools[0].is_error, r.tools
++    assert "power cut" in r.tools[0].text                                 # the cut did hit the note's write
++    now = _t.time()
++    monkeypatch.setattr(P, "_boot_time", lambda: now + 1.0)              # the computer started after the cut
++
++    async def after_the_restart():
++        s = await stack(tmp_path, [[("tool", "memory.forget_me", {"name": "Zo\u00eb"}), ("text", "Done.")]])
++        r = await s.app.hear("please forget me, I'm Zo\u00eb")
++        recall = memory_call(s.app.memory, "recall", {"query": "Elm Street"})
++        await s.close()
++        return r, recall
++    r, recall = run(after_the_restart())
++    assert [t.name for t in r.tools] == ["memory.forget_me"] and not r.tools[0].is_error, r.tools
++    assert recall == ("Nothing found.", False)
++    assert not [str(f.relative_to(mem)) for f in mem.rglob("*") if f.is_file() and b"Elm" in f.read_bytes()]
++    assert b"- Ana likes tea (2026-12-01 10:00)\n" in (mem / "people.md").read_bytes()
++
++
++def test_m501_the_books_appends_are_all_or_nothing_and_keep_an_owners_line_without_a_line_end(tmp_path, monkeypatch):
++    """CHECK-MIND M501, the rule chosen: a note, a message and an undo copy are each written whole or not at all (a cut
++    write leaves the file as it was). The re-check's other idea, deleting a last line that has no line end, would
++    delete a good note: the owner may edit these files by hand (persona memory README: any text editor over SSH),
++    and an editor can save the last line without a line end. Such a line is kept, ended, and found by recall and
++    forget."""
++    today = dt.date.today().isoformat()
++    (tmp_path / "people.md").write_bytes(b"# People\n\n- Sam likes tea")      # the owner's edit, no line end
++    book = MemoryBook(tmp_path)
++    book.tidy()
++    assert (tmp_path / "people.md").read_bytes() == b"# People\n\n- Sam likes tea"
++    assert book.remember("people", "Omar likes green tea").startswith("Noted")
++    raw = (tmp_path / "people.md").read_bytes()
++    assert raw.startswith(b"# People\n\n- Sam likes tea\n- Omar likes green tea (") and raw.endswith(b")\n")
++    assert book.recall("tea")[0] == "people.md: Sam likes tea"
++    people, before = tmp_path / "people.md", (tmp_path / "people.md").read_bytes()
++    real = _power_cut_in_the_write_of(monkeypatch, "Elm", "where ")
++    assert memory_call(book, "remember", {"kind": "people", "note": "12 Elm Street is where Zo\u00eb lives"})[1]
++    assert memory_call(book, "remember", {"kind": "journal", "note": "Elm Street is where Zo\u00eb waits"})[1]
++    assert memory_call(book, "leave_message", {"to": "Ana", "text": "Elm Street is where Zo\u00eb is"})[1]
++    monkeypatch.setattr(os, "fdopen", real)
++    assert people.read_bytes() == before
++    assert not (tmp_path / "journal" / f"{today}.md").exists() and not (tmp_path / "messages" / f"{today}.md").exists()
++    assert book.forget("Sam likes tea") == 1
++    undo = tmp_path / ".forgotten" / f"{today}.md"
++    assert undo.read_bytes() == b"people.md\t- Sam likes tea\n"
++    real = _power_cut_in_the_write_of(monkeypatch, "Omar", "people.md")
++    assert memory_call(book, "forget", {"text": "Omar likes green tea"})[1]
++    monkeypatch.setattr(os, "fdopen", real)
++    assert undo.read_bytes() == b"people.md\t- Sam likes tea\n"           # the cut undo copy left no piece
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_round4_fixes.py b/brain/tests/test_round4_fixes.py
 --- a/brain/tests/test_round4_fixes.py	2026-12-05 04:43:22.000000000 +0000
 +++ b/brain/tests/test_round4_fixes.py	2026-12-16 06:06:35.098962003 +0000
@@ -7053,7 +7230,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 -    assert security == ["ask", "ask"]                  # locks still need the owner's spoken yes
 +    assert security == ["ask", "ask"]                  # locks still need the owner (revision C: the phone)
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_tools.py b/brain/tests/test_tools.py
---- a/brain/tests/test_tools.py	2026-12-17 12:01:14.712936491 +0000
+--- a/brain/tests/test_tools.py	2026-12-16 05:05:29.000000000 +0000
 +++ b/brain/tests/test_tools.py	2026-12-16 05:48:50.067199652 +0000
 @@ -164,7 +164,10 @@
      r = await call("go", {"distance_cm": 30, "turn_deg": 90})

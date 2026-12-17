@@ -1,0 +1,73 @@
+Mutants of design/rev-c/budgets.py (close5-body lane, 2026-12-17), each run against the body checker's 70 plants (plant_checker70.py) and the lane's 88 plants (plant5.py) on a private copy of the candidate spec; spec restored and equal (9c21c9eb) after every plant.
+Every mutant gives RESULT: PASS (rc 0) on the unchanged candidate.
+M1_old: the close-body lane's budgets.py 6e61894c; M2_noB102: decisions 27-33 not pinned (back in PRIVACY_NOT_COVERED); M3_noB103: the two B103 changes removed; M4_nostale: no stale-exclusion check; M5_noindexclass: lists classified by index (open_decisions, risks, ...) not classified; M6_fixedscopes: the old fixed list of scopes instead of every dict that holds a covered part
+
+== M1_old (checker's 70)
+summary: 70 planted, 56 caught, 14 pass; caught but field not named: []
+pass: ['d5_answer_window_string', 'e11_rename_covered_sensor', 'g1_voice_path_cloud_wake', 'g2_model_routing_camera_stream', 'g3_audio_chime_path_mute', 'g4_new_audio_field', 'g5_listening_light_none', 'g6_everyday_memory_shared', 'g7_show_tool_photo', 'g8_touch_crown_tap_confirms', 'g9_safety_layers_fail_open', 'g10_decision32_remote_camera', 'g11_latency_cloud_stt', 'g12_monthly_cost_gateway']
+== M1_old (lane's 88)
+excluded parts: 46 planted, 1 caught (0 name the field), 45 pass, 0 python errors
+newly covered parts: 37 planted, 0 caught (0 name the field), 37 pass, 0 python errors
+classification: 5 planted, 1 caught (0 name the field), 4 pass, 0 python errors
+caught in excluded parts: ['x02_brand_line']
+N or K not caught or field not named: ['n01_voice_path_word', 'n02_routing_retention', 'n03_safety_layer_removed', 'n04_latency_total_removed', 'n05_spend_warning', 'n06_cost_new_field', 'n07_wake_phrase_added', 'n08_interrupt_by_back', 'n09_wake_word_pretrained', 'n10_compute_process', 'n11_power_idle', 'n12_eye_radio_removed', 'n13_bus_devices', 'n14_processor_radio', 'n15_everyday_word', 'n16_demo_consent_removed', 'n17_crown_read_by', 'n18_crown_zone_tap', 'n19_eye_render', 'n20_show_payload', 'n21_express_ask', 'n22_places_limit', 'n23_attention_face', 'n24_camera_shutter_removed', 'n25_mic_new_field', 'n26_shutter_spring_open', 'n27_detent_number', 'n28_amber_hex', 'n29_dock_camera', 'n30_decision6', 'n31_decision15', 'n32_risk16_default', 'n33_log_ssh', 'n34_judges_owner_voice', 'n35_audit_gateway', 'n36_latency_type', 'n37_pitch_sentence', 'k01_new_decision', 'k02_new_risk', 'k03_new_part', 'k04_new_power_key', 'k05_removed_colour']
+
+== M2_noB102 (checker's 70)
+summary: 70 planted, 69 caught, 1 pass; caught but field not named: []
+pass: ['g10_decision32_remote_camera']
+== M2_noB102 (lane's 88)
+excluded parts: 46 planted, 1 caught (0 name the field), 45 pass, 0 python errors
+newly covered parts: 37 planted, 35 caught (35 name the field), 2 pass, 0 python errors
+classification: 5 planted, 5 caught (5 name the field), 0 pass, 0 python errors
+caught in excluded parts: ['x02_brand_line']
+N or K not caught or field not named: ['n30_decision6', 'n31_decision15']
+
+== M3_noB103 (checker's 70)
+summary: 70 planted, 68 caught, 2 pass; caught but field not named: ['g10_decision32_remote_camera']
+pass: ['d5_answer_window_string', 'e11_rename_covered_sensor']
+== M3_noB103 (lane's 88)
+excluded parts: 46 planted, 1 caught (0 name the field), 45 pass, 0 python errors
+newly covered parts: 37 planted, 37 caught (37 name the field), 0 pass, 0 python errors
+classification: 5 planted, 5 caught (5 name the field), 0 pass, 0 python errors
+caught in excluded parts: ['x02_brand_line']
+N or K not caught or field not named: []
+
+== M4_nostale (checker's 70)
+summary: 70 planted, 70 caught, 0 pass; caught but field not named: ['g10_decision32_remote_camera']
+pass: []
+== M4_nostale (lane's 88)
+excluded parts: 46 planted, 1 caught (0 name the field), 45 pass, 0 python errors
+newly covered parts: 37 planted, 37 caught (37 name the field), 0 pass, 0 python errors
+classification: 5 planted, 4 caught (4 name the field), 1 pass, 0 python errors
+caught in excluded parts: ['x02_brand_line']
+N or K not caught or field not named: ['k05_removed_colour']
+
+== M5_noindexclass (checker's 70)
+summary: 70 planted, 70 caught, 0 pass; caught but field not named: ['g10_decision32_remote_camera']
+pass: []
+== M5_noindexclass (lane's 88)
+excluded parts: 46 planted, 1 caught (0 name the field), 45 pass, 0 python errors
+newly covered parts: 37 planted, 37 caught (37 name the field), 0 pass, 0 python errors
+classification: 5 planted, 3 caught (3 name the field), 2 pass, 0 python errors
+caught in excluded parts: ['x02_brand_line']
+N or K not caught or field not named: ['k01_new_decision', 'k02_new_risk']
+
+== M6_fixedscopes (checker's 70)
+summary: 70 planted, 69 caught, 1 pass; caught but field not named: ['g10_decision32_remote_camera']
+pass: ['g4_new_audio_field']
+== M6_fixedscopes (lane's 88)
+excluded parts: 46 planted, 1 caught (0 name the field), 45 pass, 0 python errors
+newly covered parts: 37 planted, 37 caught (37 name the field), 0 pass, 0 python errors
+classification: 5 planted, 4 caught (4 name the field), 1 pass, 0 python errors
+caught in excluded parts: ['x02_brand_line']
+N or K not caught or field not named: ['k04_new_power_key']
+
+== final budgets.py 1936715e (checker's 70)
+summary: 70 planted, 70 caught, 0 pass; caught but field not named: ['g10_decision32_remote_camera']
+pass: []
+== final (lane's 88)
+excluded parts: 46 planted, 1 caught (0 name the field), 45 pass, 0 python errors
+newly covered parts: 37 planted, 37 caught (37 name the field), 0 pass, 0 python errors
+classification: 5 planted, 5 caught (5 name the field), 0 pass, 0 python errors
+caught in excluded parts: ['x02_brand_line']
+N or K not caught or field not named: []

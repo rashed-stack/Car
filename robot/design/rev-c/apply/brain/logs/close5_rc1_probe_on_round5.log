@@ -1,0 +1,12 @@
+Thu Dec 17 15:47:35 UTC 2026
+P1 tidy at start: {'journal': 0, 'forgotten': 0, 'messages': 0}
+P1 forget_me: (1, 'Done: I forgot 1 note about Zoë. The owner gets a notice and can restore them for 7 days.')
+P1 files still holding 'Elm' (outside undo): []
+P2 tidy at start: {'journal': 0, 'forgotten': 0, 'messages': 0}
+P2 forget_me: (0, 'I have no notes about Zoë.')
+P2 files still holding 'Elm': ['people.md']
+P2 recall('Elm'): ['people.md: 12 Elm Street is where ']
+P2 people.md: ['# People', '', '- Ana likes tea (2026-12-01 10:00)', '- 12 Elm Street is where ', '- Omar likes green tea (2026-12-17 15:47)']
+P3 tidy at start: {'journal': 0, 'forgotten': 0, 'messages': 0}
+P3 message file whole: ['- for Ana: the keys are under the mat (x)']
+P4 tidy at start: {'journal': 0, 'forgotten': 0, 'messages': 0} | before-boot temp gone: True | fresh temp of a live process kept: True

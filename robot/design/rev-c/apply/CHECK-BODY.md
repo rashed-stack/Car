@@ -361,3 +361,61 @@ names; only the scratch paths changed; heavy steps at `nice -n 19`, one at a tim
 20 printed hashes, byte counts and test counts with my run: the ten bundle diffs (`5d6fd70a` 622,518 B; `6d6cf242`; `b3e7bc70`;
 `fc5b2cf8` 280,296 B; `9b0231d2` 331,407 B; `8ba071ea`; `4015cca9`; `a41d9cb8`; `e4d09c67`; `19277d19`) and every figure in
 the table above: all as printed. The only numbers no longer true are in B105 and B107 (texts that a newer guide supersedes).
+
+## Response to the re-check (closing stage 2, last round)
+
+Close5-body lane, 2026-12-17. Work in `scratchpad/revc/close5-body` (private copies; `heldout_r9` not opened, left out of
+every copy). In the repository I wrote only `design/rev-c/budgets.py`, its `--save` output `design/rev-c/budgets-report.txt`,
+the bundles `apply/design` and `apply/sim`, the section 4 text of `apply/cad/REGENERATE.md`, this section and
+`design/rev-c/PROGRESS-close5-body.md`. No official package file changed. The candidate spec is byte-identical
+(`9c21c9eb...`; `7c9fa276...` labelled C). No limit, speed, time budget or movement changed. Nothing was tested on hardware;
+no paid model was called; no git command was run; the 2 h 45 min sweep was not re-run.
+
+### For the founder
+
+- **B101 closed: the privacy check now guards 110 parts of the spec, not 45.** All 12 of your checker's slipped changes
+  are now caught, and 37 more of mine, each with a line naming the field. Every part it leaves out (347) is named with a
+  reason, and a new, removed or renamed part fails the check until someone decides.
+- **B102 closed:** decisions 27 to 33 are checked word for word. **B103 closed:** the two typing mistakes give a FAIL line
+  naming the field instead of a crash.
+- **B104 closed:** three report sentences now say exactly what the results show; no figure changed; sim tests 52 pass, 2
+  expected failures (was 51).
+- **B105 and B106 (cad part) closed:** the rename list names the two missing files; the cad guide gives the exact copy
+  command, which I ran once (155 of 155 files correct).
+- **Result:** 572 checks pass, 5 known warnings, 0 fail (was 505). Cost: no money; about 25 minutes of one shared computer
+  core.
+- **Left for others (not mine to edit):** `LANDING.md`, `LANDING-MIND.md` step 1 and the documents bundle still quote 505
+  checks and 51 sim tests; every such line, old and new, is in `apply/design/logs/close5_body_guide_changes.md`. Until the
+  documents bundle is re-made, its check fails on the sim test line.
+
+### Item by item
+
+| # | Done | Proof |
+|---|---|---|
+| B101 | `budgets.py`: 65 parts added to `PRIVACY_PARTS` (110 in all; list `apply/design/logs/close5_body_covered_parts.txt`), among them every part your plants used (`brain.voice_path`, `model_routing`, `safety_layers`, `latency_budget`, `latency_total`, `monthly_cost`, `audio.microphones`, `audio.chime_path` and the other `audio` keys, `everyday_uses`, `body_tools[show]`, `sensors[touch_crown]`, `controls_and_ports[Crown touch zone]`, `expression[Listening]`) and the head parts, lever joint, dock, privacy colours, risks, log entries and audit correction whose sentences say what is seen, heard, kept, sent, shown or unlocked; 410 approved values added (747 in all). `PRIVACY_NOT_COVERED` rewritten as one reason line per group: 46 lines, 347 named parts, 23 scopes (`close5_body_exclusions.txt`). Lists classified by name or position; scopes found automatically; a new check fails on an exclusion that names no spec part | candidate: exit 0, **572 PASS, 5 WARN, 0 FAIL**; 509 of the 510 earlier lines byte-identical (the classified line changed its counts). Your 70 plants (your `plant.py`): **70 of 70 caught** (g1 to g12 all FAIL; g10's line names `open_decisions[31] (decision 32)`, so your script's "Remote camera" needle prints "names field: no"). My 88: 46 in excluded parts (one per reason line), 45 pass and each is harmless (a date, a milestone week, a cable length, a teal hex, a fall risk ...), 1 caught by the brand check; 37 in newly covered parts, 37 caught, field named; 5 classification plants (new decision, new risk, new part, new power key, a colour removed), 5 caught. Spec EQUAL after each. Mutations (6; `apply/design/logs/close5_body_mutations.txt`): the earlier `budgets.py` lets 14 of your 70 and 41 of my N/K plants through; without classification by position k01 and k02 pass; with fixed scopes your g4 and my k04 pass; without the stale check k05 passes |
+| B102 | `open_decisions[26]` to `[32]` (decisions 27 to 33) covered with approved wording; a FAIL line adds "(decision N)" | n30, n31 and your g10 caught; mutant M2 (decisions back in the exclusions) lets those three through |
+| B103 | type check on `brain.policy_defaults.confirmation.answer_window_s` (FAIL "... is not a number", PASS text unchanged); new line "sensor table names every sensor the checks below read by name" (FAIL "missing: camera"; the run goes on) | your d5 and e11 now FAIL naming the field; mutant M3 (both removed) gives exit 1 with a Python error and no FAIL line again |
+| B104 | `sim/report_text.py`: rows 4 and 5 "(the spec states an 18 mm stern lead ...)"; rows 16 to 18 "standing first slides at 9.25 / 12.00 / 14.00 degrees ... and sitting later, at 10.25 / 13.00 / 15.00 degrees" (read from `lowmu_tilt.json`); rows 28 and 30 "placed 14.99 mm from the edge behind" (from the results); new test `test_b104_explanations_say_what_the_results_say` | report regenerated, no sweep: 214 / 32 / 25 / 1, stamp 0 of 52, only those 7 rows differ, all 69 results files byte-identical; pytest **52 passed, 2 xfailed**; 3 mutants of the wording each fail the new test (`apply/sim/logs/mut_b104_close5.log`) |
+| B105 | `apply/design/REPORT.md` "Deferred": `design/rev-c/merge/revc.patch.json` and `design/rev-c/changed_paths.json` added (3 paths each), and the guard's own exclusion line; step 2 says the name must change in `PRIVACY_NOT_COVERED` in the same patch; step 6 says `test_check_docs.py` all passed without quoting a count | rename probe in a private copy: `budgets.py` FAIL "not classified: parts[name=cliff_sensors_x6]" and "not in the spec: parts[cliff_sensors_x4]" (plus the MASTER_SPEC row line until `merge_master.py` runs; `apply/design/logs/b105_rename_budgets_probe.txt`); spec restored, `9c21c9eb...` |
+| B106-CAD | `apply/cad/REGENERATE.md` section 4: the `sed` + `tar -C "$IB" -cf - -T` copy of the 155 listed files, with the check | run once on a fresh copy of the base after `cad.diff`: 155 paths, both `tar` exit 0, `sha256sum -c` 155 of 155 OK |
+
+The rest of B106 (`LANDING.md` step 12.2) and B107, B108 are in guides this lane may not edit.
+
+### Bundles re-made and re-proved
+
+- `apply/design`: `design.diff` 8 files, 755,398 bytes, sha256 `42d53677...` (was `5d6fd70a...`); `design_diff_test.log`
+  reproduces the tree; steps 0 and 1 logs re-run; REGENERATE (hashes, 572 PASS, a dated section) and REPORT (dated section,
+  B105) updated.
+- `apply/sim`: `sim.diff` 18 files, 284,317 bytes, sha256 `29b6bdd0...` (was `fc5b2cf8...`); new outputs archive
+  `scratchpad/revc/close5-body/sim-outputs-revC-close5.tar.gz` (sha256 `28071542...`, 97 files; only `SIM_REPORT.md` new,
+  `214767d5...`); REGENERATE and REPORT updated.
+- Fresh copy of the base (`apply/design/logs/close5_body_fresh_proof.log`, 15:40 UTC): design base check prints only the two
+  `rev-c` budgets files; steps 0 and 1: merge "229807 bytes, 129 steps logged", log unchanged, spec `7c9fa276...`, budgets
+  exit 0, 572 / 5 / 0, `1936715e...` and `48bfedc6...` in both places; founder page `--check` exit 0 ("0 figures not found",
+  "page equals a rebuild ... byte for byte"); `cad.diff` and the new copy command 155 of 155 OK; drawings applied, outputs equal
+  to the body lane's (not rebuilt); `sim.diff` dry run and apply exit 0, 18 files, text tree equal to my private copy; archive
+  97 of 97 OK; `make_report.py` rewrites `SIM_REPORT.md` byte-identical, "spec stamp: 0 of 52"; pytest 52 passed, 2 xfailed;
+  step 12 `RESULT: PASS`. With today's docs and mind bundles `check_docs.py` fails: 2 lines on the STATUS sim count (this
+  lane) and 5 on firmware, brain and integration records (the mind bundles as they are today; not this lane).
+
+Nothing was deleted, skipped, loosened or marked as expected to fail.

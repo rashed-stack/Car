@@ -304,3 +304,23 @@ fresh landing:
   re-check's landed round 4 tree (misses 5.03 to 5.48 ms). The code it times is unchanged by round 4.1; the test sits
   at its limit on this machine (CHECK-MIND M407). Reported, not widened; `LANDING-MIND.md` step 6 now names test_n1
   too and gives its run-alone command.
+
+## Closing stage 2, round 5 (2026-12-17): no change to `integration.diff`
+
+Round 5 (M501 to M503 of "Re-check of the closing fixes, round 1"; `apply/CHECK-MIND.md`, "Response to the re-check of
+the closing fixes (round 5)") changed the brain and persona bundles; no file under `integration/` changed, and
+`integration.diff` is still `19277d19...` (20 files). The new figure the whole-stack run sees: brain 1,370. REGENERATE
+now prints it, and its step 4 now says what to expect from the three brain speed tests with a 5 ms limit on this test
+machine (CHECK-MIND M503): they miss here even when the machine is quiet, and on the revision B brain too; a run that
+fails only there (and at the count step with them) is the expected result here; each failed one is run alone 5 times
+and the counts recorded; any other failure is a real failure. Progress: `design/rev-c/PROGRESS-close5-mind.md`. This
+bundle gained the logs of the fresh landing:
+
+- `logs/close5_fresh_landing.log`, `logs/close5_fresh_run_all.log`, `logs/close5_fresh_compare.log`: `LANDING-MIND.md`
+  followed on a fresh copy of the base (the guide's section "Proof"). Every guide step gave its expected result (step 4:
+  1,370 passed in 541.1 s) and `run_all.sh` ended **ALL PASSED**: build, ctest 187, host smoke, quickstart, 31 of 31
+  protocol scenario runs, protocol 334, persona 99, brain 1,370 (544.0 s) and its count step, integration 72 on the C++
+  host and 72 on the virtual controller, collision_free, cross-package 18 pass 0 warnings 0 failed, differential 82 of
+  82 agree, brain lost max 988.5 ms standing, 975.0 ms in arcs and spins, 1,285.3 ms tall (budget 1,400 ms). No speed
+  test missed in this run. The fresh copy equals the private copy in protocol, firmware, brain, persona and
+  integration; in `design/` only the step 0 backups and `budgets.py` with its report differ (as in rounds 4 and 4.1).

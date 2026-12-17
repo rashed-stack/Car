@@ -1,0 +1,11 @@
+2026-12-17T16:57:49Z round 5 test hygiene (brain/tests/test_revc_privacy.py, the only brain test file changed)
+test functions in the file: before 45, after 47
+added:
+> def test_m501_a_note_cut_before_the_guests_name_leaves_nothing_after_a_restart_and_her_forget_me
+> def test_m501_the_books_appends_are_all_or_nothing_and_keep_an_owners_line_without_a_line_end
+every line removed from the file ('<'), each replaced by a stronger one shown in the full diff:
+<     def cut(*a, **k):
+<     (tmp_path / "people.md").write_bytes(b"# People\n\n- Ana likes tea (2026-12-01 10:00)\n" + _torn(line, "\u00e9"))
+<     assert (tmp_path / "people.md").read_text(encoding="utf-8") == "# People\n\n- Ana likes tea (2026-12-01 10:00)\n"
+(the first: the M301 rewrite test now cuts only the rename of the notes, the undo copy passes, because forget writes the undo copy whole first; the other two: the M401 test now has a whole note after the cut-off line and requires it to stay)
+skip or xfail lines added: 0

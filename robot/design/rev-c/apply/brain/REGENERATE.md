@@ -8,7 +8,16 @@ Checked on a fresh copy of the base on 2026-12-16 with the design, protocol and 
 first (`logs/fresh_*.log`): the result is byte for byte the tested private copy. Checked again on a second
 fresh copy after the Q19/Q23 work (continuation 2; `logs/fresh2_*.log`): byte for byte the private copy.
 
-**Newest figures (CHECK-MIND round 4.1, closing stage 2, 2026-12-17).** `brain.diff` re-made once more for the
+**Newest figures (CHECK-MIND round 5, closing stage 2, 2026-12-17).** `brain.diff` re-made for the re-check of the
+closing fixes (M501, M502): still **51 files**; pytest **1370 passed**, 0 failed, 0 skipped (559 s,
+`logs/close5_pytest_tail.log`); mutations **111 of 111** (`logs/close5_bundle_mutations.log`; M105 to M111 new). The
+persona's r7b record line of `app/memory.py` follows the file again (persona REPORT, "Closing stage 2, round 5"). On this
+test machine three brain speed tests with a 5 ms limit (`../LANDING-MIND.md` step 6 names them) miss even when it is
+quiet, and on the revision B brain too: a run that fails only at those named tests is the expected result here (their
+limit is never widened and they are never skipped); run each failed one alone 5 times and record the counts. Any other
+failure is a real failure. The paragraph below is the round 4.1 record.
+
+**Figures of CHECK-MIND round 4.1 (closing stage 2, 2026-12-17).** `brain.diff` re-made once more for the
 re-check of round 4 (M401 to M406): still **51 files**; pytest **1368 passed**, 0 failed, 0 skipped (535 s,
 `logs/close41_pytest_tail.log`); mutations **104 of 104** (`logs/close41_bundle_mutations.log`; M90 to M104 new, M71,
 M72 and M74 now name the unit tests that catch them, see REPORT "CHECK-MIND round 4.1"). The persona's r7b record line

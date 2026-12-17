@@ -142,3 +142,30 @@ above less the threshold clip).
 Not done: the 2 h 45 min sweep was not re-run (rule: its results are stamped with the spec, which did not change);
 `media.py` and `plot_revc.py` were not run (no input changed). `logs/make_sim_bundle.log` and `logs/sim_bundle_test.log`
 are the 2026-12-16 records; the 2026-12-17 proof is in `scratchpad/revc/close-body/logs/fresh_proof.log`.
+
+## 2026-12-17: closing stage 2, last round (close5-body lane): B104
+
+### For the founder
+
+- **Three report sentences said a little more than the results show; they now say exactly what the results show.** Rows 4
+  and 5 quoted an "18 mm stern lead" as if measured: they now say the spec states it. Rows 16 to 18 said sitting and
+  standing both first slide at the same angle: the results show standing slides first (9.25, 12.00, 14.00 degrees) and
+  sitting later (10.25, 13.00, 15.00 degrees), and the text now says so. Rows 28 and 30 said the wheel started "15 mm" from
+  the edge: the results place it 14.99 mm away, and the text now quotes that figure.
+- **No simulation was re-run and no figure changed.** The report was rebuilt from the same stamped results; all 69 results
+  files are byte-identical. Cost: a few minutes of computer time. Nothing tested on hardware.
+
+### What changed and how it was checked
+
+| Item | Change | Proof |
+|---|---|---|
+| B104 | `report_text.py`: rows 4 and 5 "(the spec states an 18 mm stern lead ...)"; rows 16 to 18 compute the sitting pose's first-slide angle from `results` (`lowmu_tilt`, held) and say "standing first slides at X degrees, equal to the spec (the row before this one), and sitting later, at Y degrees"; rows 28 and 30 quote the start distance from the results ("placed 14.99 mm from the edge behind, moves ... towards it and ends ... from it") instead of a fixed 15 mm | `make_report.py` rc 0: 214 / 32 / 25 / 1, stamp 0 of 52; only rows 4, 5, 16, 17, 18, 28, 30 of `SIM_REPORT.md` differ (`1f189933...` to `214767d5...`); all 69 files of `results/` the same sha256 before and after |
+| B104 test | new `test_b104_explanations_say_what_the_results_say` in `tests/test_report_explanations.py` (4 tests now) | sim pytest **52 passed, 2 xfailed** (was 51 + 2; `logs/sim_close5_body.log`). Mutations (`logs/mut_b104_close5.log`, script `logs/scripts/mut_b104_close5.py`): stern lead as measured, sitting and standing sliding together, fixed 15 mm start: each makes that test fail (1 failed, 3 passed); restored, 4 passed |
+| Records | `README.md` (four report tests, 52 passed); `VERIFICATION.md` new section 0 "Report text only, second round" (first count 52 passed, 2 xfailed, which `docs/check_docs.py` reads; the close-body section is now 0a) | the docs bundle's STATUS.md line "Simulation tests: 53 (51 pass ...)" is now stale: 54 (52 pass); listed in `../design/logs/close5_body_guide_changes.md` |
+| Bundle | `sim.diff` re-made against the same base: 18 files, 284,317 bytes, sha256 `29b6bdd0...` (was `fc5b2cf8...`, 280,296 bytes); new archive `scratchpad/revc/close5-body/sim-outputs-revC-close5.tar.gz` (3,253,730 bytes, sha256 `28071542...`, 97 files): 96 the same bytes as the close-body archive, `SIM_REPORT.md` new; `logs/sim_generated.sha256` and `logs/SIM_REPORT.revC.md` updated; diff of the report: `logs/sim_report_close5.diff` | fresh copy of the base: `logs/close5_body_fresh_proof.log` (sim.diff dry run and apply rc 0, 18 files, text tree equal to the private copy, archive 97 of 97 OK, `make_report.py` byte-identical, stamp 0 of 52, pytest 52 passed, 2 xfailed) |
+
+Known and left: row 30 reads "placed 14.99 mm ... moves 6.04 mm ... ends 8.94 mm", a 0.01 mm rounding gap between three
+figures each rounded from the results; the figures are the results' own.
+
+Not done: the 2 h 45 min sweep was not re-run (the spec did not change, so the stamped results stand); `media.py` and
+`plot_revc.py` were not run (no input changed).

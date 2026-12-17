@@ -69,7 +69,12 @@ head changes, run both commands above; the `--check` then fails until `collision
 RISHA_WORK=/some/private/folder nice -n 19 integration/run_all.sh
 ```
 
-About 35 minutes. Expected: last line `ALL PASSED`, exit 0, each step "passed" (`logs/run_all_run1.log`,
+About 35 minutes. Expected: last line `ALL PASSED`, exit 0, each step "passed", with one exception on this test
+machine: the three brain speed tests with a 5 ms limit (`../../LANDING-MIND.md` step 6 names them) miss here even when
+the machine is quiet, and on the revision B brain too. Their limit is never widened and they are never skipped. A run
+that fails only at these named tests, and at the brain test count step that fails with them, is the expected result
+on this machine: run each failed one alone 5 times (the commands are in `../../LANDING-MIND.md` step 6) and record the
+counts. Any other failure is a real failure (`logs/run_all_run1.log`,
 `logs/run_all_run2.log`; after the CHECK-MIND fix round 1, `logs/fix1_run_all.log`, VERIFICATION C.0; after round 4,
 `logs/close4_run_all.log` and `logs/close4_fresh_run_all.log`, REPORT section "CHECK-MIND round 4"; after round 4.1,
 `logs/close41_fresh_run_all.log`, REPORT section "CHECK-MIND round 4.1"). Figures to expect
@@ -81,7 +86,7 @@ About 35 minutes. Expected: last line `ALL PASSED`, exit 0, each step "passed" (
 | build, ctest | `100% tests passed, 0 tests failed out of 187` |
 | host smoke, brain quickstart on the C++ host | "host smoke test passed"; "quickstart: all three calls accepted, pose as expected" |
 | protocol scenarios on the C++ host | `31 of 31 scenario runs passed` |
-| protocol, persona, brain tests | `334 passed`, `99 passed`, `1368 passed` (1359 before CHECK-MIND round 4.1) |
+| protocol, persona, brain tests | `334 passed`, `99 passed`, `1370 passed` (1368 before round 5, 1359 before CHECK-MIND round 4.1) |
 | brain test count | passed |
 | integration tests, C++ host and virtual controller | `72 passed` each |
 | collision_free.json | "matches the gap map" |

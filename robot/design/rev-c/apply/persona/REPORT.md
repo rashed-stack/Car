@@ -57,6 +57,7 @@ in revision C; 2 taps 2577 ms in revision B.
 | `../owner_connectors.json` | f45086e5ff2301389e80b1a2ff0306c521f829522756ae4d95e342b48efe8b81 | 504f278c6cfa9bffcd765421034b5ca77d3f72feda00b8e50cbad71854b3100c | Q25 house rows |
 | `../../../brain/risha_brain/app/memory.py` (2026-12-17) | 1b4d08b67250343e26ac2f9272ecbb3f0d32c1dce660124b709e71e49afe27be | d27e148f48f6f9dfb6da171db3bb729accbb0d1f77a0ba96b47587ff0a3524f7 | brain bundle, CHECK-MIND round 4 (M301: torn memory and message files are read line by line); section "Closing stage 2" |
 | `../../../brain/risha_brain/app/memory.py` (2026-12-17, round 4.1) | d27e148f48f6f9dfb6da171db3bb729accbb0d1f77a0ba96b47587ff0a3524f7 | ead606afbfe7fbccfd4bf5cfae7955a4d392a81e6c73f0fde7702482600d3f91 | brain bundle, CHECK-MIND round 4.1 (M401: power-cut leftovers cleaned at start and daily); section "Closing stage 2, round 4.1" |
+| `../../../brain/risha_brain/app/memory.py` (2026-12-17, round 5) | ead606afbfe7fbccfd4bf5cfae7955a4d392a81e6c73f0fde7702482600d3f91 | b4ba14b2e9b94a30ad346523ee769f11fd4e80f13afd0609f72e64bb06dac4fe | brain bundle, closing round 5 (M501: the book's appends written whole, then renamed); section "Closing stage 2, round 5" |
 
 No scenario file was changed (heldout_r7, heldout_r7b and heldout_r8 scenario files are byte for byte the same).
 
@@ -863,3 +864,26 @@ old `d27e148f48f6f9dfb6da171db3bb729accbb0d1f77a0ba96b47587ff0a3524f7`, new
   the one `+` line changed in each. Applied after the earlier steps it gives the private persona byte for byte
   (`logs/close41_persona_diff_check.log`); applied on a fresh copy of the base by following `apply/LANDING-MIND.md`
   (`apply/integration/logs/close41_fresh_landing.log`).
+
+## Closing stage 2, round 5 (2026-12-17): `persona.diff` re-made
+
+The brain bundle's fix for CHECK-MIND M501 (each note, message and undo copy written whole, then renamed) changes the
+brain's `app/memory.py` again, which the r7b measurement record lists. As in stage 2 (Q31), round 4 (M301) and round
+4.1 (M401), the record line follows the file. Nothing else in the persona changed. Progress:
+`design/rev-c/PROGRESS-close5-mind.md`.
+
+| Change | Reason | Test |
+|---|---|---|
+| `evals/heldout_r7b/MANIFEST.sha256`, the record line of the brain's `app/memory.py`: `ead606af...` -> `b4ba14b2e9b94a30ad346523ee769f11fd4e80f13afd0609f72e64bb06dac4fe` | the brain bundle's M501 fix (round 5). No scenario file changed: `run_r7b.py --check` "r7b freeze: 1 scenario file OK"; `heldout_r7` and `heldout_r8` scenario files byte for byte the official ones | `tests/test_review_fixes.py`: 22 passed |
+
+Re-frozen r7b record, added to the table above: `../../../brain/risha_brain/app/memory.py` (2026-12-17, round 5), old
+`ead606afbfe7fbccfd4bf5cfae7955a4d392a81e6c73f0fde7702482600d3f91`, new
+`b4ba14b2e9b94a30ad346523ee769f11fd4e80f13afd0609f72e64bb06dac4fe`.
+
+- Tests: 99 passed (private copy, 124 s; `logs/close5_persona_checks.log`); validators RESULT: PASS three times. No
+  test added, removed or changed.
+- New diffs: `persona.diff` sha256 `ec7122afaf47e11379560ce0329ff90f43a69a7e219e71b344160bb9be88d2ed`, 69,445 bytes,
+  still 18 files (previous `585e6610...`); `persona_full_vs_base.diff` `72242241...`, 21 files, 76,013 bytes (previous
+  `381c6280...`). Only the one `+` line changed in each. Applied after the earlier steps it gives the private persona
+  byte for byte (`logs/close5_persona_diff_check.log`); applied on a fresh copy of the base by following
+  `apply/LANDING-MIND.md` (`apply/integration/logs/close5_fresh_landing.log`).

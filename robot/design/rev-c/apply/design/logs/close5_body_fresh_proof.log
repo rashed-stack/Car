@@ -1,0 +1,94 @@
+Thu Dec 17 15:40:11 UTC 2026
+1936715ebca86ed23597ecf400e3efa8209d90240cc3d388327e3775a1c188d5  design/rev-c/budgets.py
+48bfedc65a3d1cb75a1e2780851484c3635e8e9115e6e378d9df13ae9d3d582a  design/rev-c/budgets-report.txt
+== design base check (lines not OK; staged base.sha256)
+design/rev-c/budgets-report.txt: FAILED
+design/rev-c/budgets.py: FAILED
+== steps 0 and 1 (design/REGENERATE.md)
+== step 0
+design/spec.revA.json
+ls rc=0
+== step 1
+wrote MASTER_SPEC.md, 229807 bytes, 129 steps logged
+merge rc=0
+grep rc=1
+budgets rc=0
+  RESULT: PASS (no failures; 5 warnings listed above)
+PASS 572
+WARN 5
+FAIL 0
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/rev-c/spec.json
+7dde1882aa4a9ddc7d9f28195800c7db6f0fd785b37dd09a9904833b526215fb  design/MASTER_SPEC.md
+7dde1882aa4a9ddc7d9f28195800c7db6f0fd785b37dd09a9904833b526215fb  design/rev-c/MASTER_SPEC.md
+1936715ebca86ed23597ecf400e3efa8209d90240cc3d388327e3775a1c188d5  design/budgets.py
+1936715ebca86ed23597ecf400e3efa8209d90240cc3d388327e3775a1c188d5  design/rev-c/budgets.py
+48bfedc65a3d1cb75a1e2780851484c3635e8e9115e6e378d9df13ae9d3d582a  design/budgets-report.txt
+48bfedc65a3d1cb75a1e2780851484c3635e8e9115e6e378d9df13ae9d3d582a  design/rev-c/budgets-report.txt
+255661 design/budgets.py
+ 76892 design/budgets-report.txt
+332553 total
+design/ and rev-c/ budgets reports equal
+merge log unchanged
+== founder page check on a copy of the candidate (unlabelled)
+9c21c9ebe5e6c8a4322801056c489dc643cd59da57803cd057a90feeb160c8ce  spec.json
+0 figures not found in spec.json
+page equals a rebuild from spec.json byte for byte
+founder --check rc=0
+== cad.diff (official) and the copy command of cad/REGENERATE.md section 4
+dry rc=0
+apply rc=0
+cad inputs equal to install-body's installed tree: diff rc=0
+155
+tar rc=0 0
+(lines above are the not-OK ones; grep rc=1 means none when 1)
+OK lines: 155
+== drawings.diff (official); outputs copied from install-body (no rebuild)
+dry rc=0
+apply rc=0
+drawings equal to install-body's: rc=0
+== sim.diff (staged)
+dry rc=0
+18
+apply rc=0
+sim text tree vs private copy rc=0
+spec equal to the private copy's (results stamped with it)
+outputs: 97 of 97 OK
+agrees       Revision C: no fall in any exp_revc.py run at the revision C limits                                                      spec no fall  sim no fall
+revc_claims: 143 rows, 1 safety rows disagree
+wrote SIM_REPORT.md: {'agrees (exceeds rating)': 1, 'agrees': 214, 'disagrees': 32, 'not comparable': 25}; safety rows disagreeing: 1 listed with a proposal, 0 unlisted; stale list entries: 0; missing results: none
+spec stamp: 0 of 52 results run with other spec values or unstamped
+SIM_REPORT rewritten byte-identical
+214767d5378381050d6fa57d382f2eed9a7e5c15f3c9e8463c064ef41866cf37  SIM_REPORT.md
+0
+52 passed, 2 xfailed in 17.04s
+== docs.diff (official) and mind bundles, then check_docs (to show which STATUS lines this lane makes stale)
+docs apply rc=0
+protocol.diff apply rc=0
+firmware.diff apply rc=0
+poses_brain.diff apply rc=0
+expressions.diff apply rc=0
+brain.diff apply rc=0
+persona_STOP_DESIGN.diff apply rc=0
+rej/orig: 0
+gen_limits.py rc=0
+gen_messages.py rc=0
+gen_vectors.py rc=0
+check_docs rc=1
+TOTAL figures: 1026  spec 968  source 54  derived 3  spec/source 0  FAIL 1
+labelled key figures checked against named spec fields: 232, mismatches 0
+measured figures checked against the CAD, drawings, simulation and package records: 73, mismatches 6
+founder decisions checked against the spec and the revision C decisions page: 38, mismatches 0
+RESULT: FAIL
+FAIL measured figure: STATUS.md: 'Simulation tests: 53 (51 pass, 2 expected failures': sim pytest counts is 54 in the result files
+FAIL measured figure: STATUS.md: 'Simulation tests: 53 (51 pass, 2 expected failures': sim pytest counts is 52 in the result files
+FAIL measured figure: STATUS.md: '187 of 187 tests with memory-error detectors': cannot read firmware test count (firmware/VERIFICATION.md) ("firmware/VERIFICATION.md: no match for '\\\\n\\\\| Full suite \\\\(`ctest`\\\\) \\\\| (\\\\d+) of (\\\\d+) pass \\\\([^()|\\\\n]*?Release with ASan \\\\+ UBSan'")
+FAIL measured figure: STATUS.md: 'revision C, 1359 tests passed': brain test count (brain/VERIFICATION.md) is 1368 in the result files
+FAIL measured figure: STATUS.md: '82 of 82 scenarios agree': cannot read integration differential scenarios (integration/VERIFICATION.md, section C) ("integration/VERIFICATION.md: no match for '\\\\n\\\\| differential test \\\\| (\\\\d+) of (\\\\d+) agree \\\\|'")
+FAIL measured figure: STATUS.md: 'brain lost to seated 994.1 / 973.8 / 1,285.2 ms': cannot read integration brain-lost times (integration/VERIFICATION.md, section C) ("integration/VERIFICATION.md: no match for '\\\\n\\\\| brain lost \\\\(max standing / arcs and spins / tall\\\\) \\\\| passed: ([\\\\d.]+) / ([\\\\d.]+) / ([\\\\d.]+) ms'")
+FAIL figure: STATUS.md: time 1285.2 ms in '1,285.2 ms'
+== step 12
+  RESULT: PASS (no failures; 5 warnings listed above)
+rc=0
+Thu Dec 17 15:40:37 UTC 2026
+FRESH5_PROOF_DONE

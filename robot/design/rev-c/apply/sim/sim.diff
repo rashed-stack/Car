@@ -1,6 +1,6 @@
 diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models -x media -x SIM_REPORT.md -x smoke_test_result.json a/sim/README.md b/sim/README.md
 --- a/sim/README.md	2026-12-04 03:04:55.000000000 +0000
-+++ b/sim/README.md	2026-12-17 06:22:23.541072705 +0000
++++ b/sim/README.md	2026-12-17 15:27:54.222837417 +0000
 @@ -1,42 +1,57 @@
 -# Risha physics simulation (revision B)
 +# Risha physics simulation (revision C)
@@ -53,8 +53,8 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
 +- Knock (pose H2 28 deg, revision C profile): 7.74 N held, 8.39 N impact with a 3x stiffer tip and the surface 10 mm
 +  higher (limits 8 and 12 N).
 +- Brake margin (step brake, standing): 2.48 level, at least 2.14 up to 7 degrees (rule at least 2.0).
-+- `run_all.sh` exit 0; tests 48 passed, 2 expected failures (strict xfail, each a listed conflict); with the three report
-+  tests added on 2026-12-17 (`tests/test_report_explanations.py`, same results, report text only) 51 passed, 2 expected failures. Full run 9,665 s
++- `run_all.sh` exit 0; tests 48 passed, 2 expected failures (strict xfail, each a listed conflict); with the four report
++  tests added on 2026-12-17 (`tests/test_report_explanations.py`, same results, report text only) 52 passed, 2 expected failures. Full run 9,665 s
 +  (2 h 41 min) at `nice -n 19` on a shared 4-core machine; `derive_dyn.py` and `plot_revc.py` exit 0 after it.
 +- The figures of the revision B run (2,505 g model, 21 safety rows disagreeing) are kept in VERIFICATION.md section
 +  "Revision B record".
@@ -317,8 +317,8 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
    (9.49 mm) is compared with the spec's own revision A figure 9.5 mm (agrees). The knock fault case (17.9 N with the final
 diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models -x media -x SIM_REPORT.md -x smoke_test_result.json a/sim/VERIFICATION.md b/sim/VERIFICATION.md
 --- a/sim/VERIFICATION.md	2026-12-04 03:04:55.000000000 +0000
-+++ b/sim/VERIFICATION.md	2026-12-17 06:22:23.541270240 +0000
-@@ -1,11 +1,143 @@
++++ b/sim/VERIFICATION.md	2026-12-17 15:27:54.223339818 +0000
+@@ -1,11 +1,165 @@
 -# Verification log (sim, revision B, after the body review)
 +# Verification log (sim, revision C)
 +
@@ -328,7 +328,29 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
 +time. **Nothing was tested on hardware.** Every figure in README.md and SIM_REPORT.md is from this run. The revision B log
 +follows below as the record ("Revision B record").
 +
-+## 0. Report text only (close-body lane, 2026-12-17; the current record)
++## 0. Report text only, second round (close5-body lane, 2026-12-17; the current record)
++
++The body re-check (B104) found four wording slips in the new explanations, every figure right: rows 4 and 5 printed "(18 mm
++stern lead for every pose)" as a fact (the result says "the spec states"); rows 16 to 18 said "sitting and standing first
++slide at" the standing figure, but sitting slides later (`results/lowmu_tilt.json`, `held`: 10.25 / 13.00 / 15.00 degrees at
++friction 0.3 / 0.4 / 0.5); rows 28 and 30 said "4.93 mm less than the starting 15 mm" (the robot is placed 14.99 mm from
++the edge, `results/revc_pose_change.json`). `report_text.py` now says "the spec states an 18 mm stern lead", "standing first
++slides at ... and sitting later, at ...", and "placed 14.99 mm from the edge behind, moves ... towards it". The simulation
++was **not** re-run: `make_report.py` rewrote the report from the same stamped results (sha256 of all 69 files in `results/`
++the same before and after). Only those 7 rows of SIM_REPORT.md changed. New test:
++`test_b104_explanations_say_what_the_results_say` (4 tests in `tests/test_report_explanations.py`).
++
++```
++$ nice -n 19 python make_report.py
++revc_claims: 143 rows, 1 safety rows disagree
++wrote SIM_REPORT.md: {'agrees (exceeds rating)': 1, 'agrees': 214, 'disagrees': 32, 'not comparable': 25}; safety rows
++  disagreeing: 1 listed with a proposal, 0 unlisted; stale list entries: 0; missing results: none
++spec stamp: 0 of 52 results run with other spec values or unstamped
++$ nice -n 19 python -m pytest -q -p no:cacheprovider tests
++52 passed, 2 xfailed in 14.34s
++```
++
++## 0a. Report text only (close-body lane, 2026-12-17)
 +
 +The body check (B4) found 24 of the 32 disagreeing rows of SIM_REPORT.md marked "No explanation written yet", and "In
 +short" quoting the older sweeps' refused cases (tall reversing 5.3 mm, a reversing arc 4.8 mm) and the older brake margins
@@ -464,7 +486,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
  
  ```
  $ nohup nice -n 19 sh -c 'echo START $(date +%s); sh run_all.sh; echo EXIT $?; echo END $(date +%s)' > run3.log
-@@ -50,7 +182,7 @@
+@@ -50,7 +204,7 @@
  Wall times for the sweeps are over 40 minutes, so `RISHA_SIM_QUICK=1` gives a quick mode and the tests use a cut-down
  case set; `run_all.sh` runs the full sweeps.
  
@@ -473,7 +495,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
  
  MuJoCo logged one "Nan, Inf or huge value in QACC at DOF 18" warning (sim time 13.421 s) in every run, inside `lowmu_tilt`.
  `python checks/instab.py .` re-runs the held-slope bisections with a counter: the only unstable run is in friction 0.3,
-@@ -58,7 +190,7 @@
+@@ -58,7 +212,7 @@
  (holds), 10 (fails), 9 (holds), 9.5 (fails), 9.25 (holds). The unstable trial fails by any measure and is far above the
  threshold; no reported figure depends on it.
  
@@ -482,7 +504,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
  
  ```
  $ python checks/lead.py .        # stern sensor spot behind the tail-wheel centre, settled model
-@@ -71,7 +203,7 @@
+@@ -71,7 +225,7 @@
  (A first version of `slowrev.py` used the spec's fixed 0.40 m edge; at 0.03 m/s and below the robot did not reach it in
  the 8 s run, so those figures were meaningless and were discarded. The placed edge fixes that.)
  
@@ -491,7 +513,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
  
  ```
  $ cd scratchpad/revc/simfix/robot/sim && tar cf - --exclude=__pycache__ --exclude=.pytest_cache --exclude=MUJOCO_LOG.TXT . \
-@@ -89,7 +221,7 @@
+@@ -89,7 +243,7 @@
  reversing at low friction against 10 mm (P12/P18). If one of them starts passing, the test fails, so the list has to be
  updated.
  
@@ -500,7 +522,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
  
  - A safety row with a direction has no tolerance band (before, 9.3 mm against the 10 mm rule read "agrees" under the
    general 15 percent band). Stricter.
-@@ -101,7 +233,7 @@
+@@ -101,7 +255,7 @@
    against the spec figures; the old "every claim in three experiments agrees" test is replaced by the known-conflict check
    over every safety row in every experiment.
  
@@ -509,7 +531,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
  
  ```
  $ MUJOCO_GL=egl nice -n 19 python media.py reverse_glancing      (24 s)
-@@ -115,7 +247,7 @@
+@@ -115,7 +269,7 @@
  tyre friction 0.5, sampling phase 6.7 ms); the sweep's worst at 77.5 deg is 0.8 mm. The first render (fixed camera) cut
  the robot off at the top of the frame and was replaced. I looked at the poster and a frame at 1 s.
  
@@ -518,7 +540,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
  
  ```
  $ MUJOCO_GL=egl python media.py           (then media.py spin_edge after changing its camera and geometry)
-@@ -142,7 +274,7 @@
+@@ -142,7 +296,7 @@
  edge; stopping before the desk edge; the tail swinging towards the edge and stopping; the Wade squat), and
  nothing comes apart. Stills: six PNGs, re-rendered at revision B. `media/` is 1.8 MB, `results/` 1.0 MB.
  
@@ -2577,7 +2599,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
 +    print("wrote", sys.argv[2])
 diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models -x media -x SIM_REPORT.md -x smoke_test_result.json a/sim/report_text.py b/sim/report_text.py
 --- a/sim/report_text.py	2026-12-04 00:13:17.000000000 +0000
-+++ b/sim/report_text.py	2026-12-17 06:13:39.449960895 +0000
++++ b/sim/report_text.py	2026-12-17 15:27:10.127659147 +0000
 @@ -46,7 +46,7 @@
  
  EXPLAIN = {   # why a non-safety row disagrees (method notes only; the figures come from the row)
@@ -2587,7 +2609,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
      "Drive torque per wheel for a 6 mm": "The spec figure is quasi-static at the revision B mass; the model adds the impact at speed. The model still climbs 6 mm with the 0.25 N-m motor figure.",
      "Drive torque per wheel for a 8 mm": "As above; 8 mm square is not a rated threshold.",
      "Side tip angle, sit, static": "The spec takes the tipping line through the front pads; in the model the servo-held arms keep the tyres loaded when sitting, so it tips about the wider tyre-tail line. The spec figure is the cautious one.",
-@@ -55,12 +55,201 @@
+@@ -55,12 +55,203 @@
      "Side tilt, tall, contact centres": "As above: a slide before a tip.",
      "Single-leg rig: knee static": "The spec assumes the knee carries the whole one-leg load; on the rig the hip and ankle share it. The spec figure is the cautious one.",
      "Single-leg rig: knee peak command": "Back-EMF drag of the STS3250 at the squat speed, from an unverified no-load speed. The bench gate measures it.",
@@ -2660,7 +2682,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
 +                % (W["reverse_m_s"], "standing" if pose == "stand" else "in the tall pose", src, _n(ang, "%g"), trig or "", _n(sim), _n(short), spec,
 +                   ("; it rolls back to %s mm at rest" % _n(rest)) if rest is not None else "",
 +                   ("; under the rule at %s of the %s approach angles tried" % m.groups()) if m else "",
-+                   (" (%s)" % lead.group(1)) if lead else "", ("; %s" % tall_why) if pose == "tall" else "", REV,
++                   (" (the spec states an %s)" % lead.group(1)) if lead else "", ("; %s" % tall_why) if pose == "tall" else "", REV,
 +                   (", and %s" % TALL) if pose == "tall" else "", retr_t, info))
 +    # reversing arcs
 +    if "Arc at the speed cap" in claim and "reversing" in claim:
@@ -2718,14 +2740,15 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
 +        ok = _c(claims, "Slope: first failure on a held slope at floor friction %s, poses the robot may hold" % mu)
 +        tl = _c(claims, "Slope: a refused pose (tall), held only while")
 +        rule = SP["safety_limits"]["slope"]["stop_and_sit_deg"]
++        sit = [h["fails_deg"] for h in R.get("lowmu_tilt", {}).get("held", []) if h.get("pose") == "sit" and "%g" % h.get("floor_friction", -1) == mu]
 +        return ("What was asked: the steepest slope the robot holds with its wheels braked, at floor friction %s, over every pose and slope "
 +                "direction tried. The first to fail is %s: it holds at %s and slides at %s degrees, against the spec's %s. The spec's figure is "
-+                "for the poses the robot may hold on a slope: sitting and standing first slide at %s degrees, equal to the spec (the row before "
-+                "this one). Revision C refuses the tall pose from the %g degree slope-mode threshold (safety_limits.wheels.slope_mode."
++                "for the poses the robot may hold on a slope: standing first slides at %s degrees, equal to the spec (the row before "
++                "this one), and sitting later, at %s degrees. Revision C refuses the tall pose from the %g degree slope-mode threshold (safety_limits.wheels.slope_mode."
 +                "poses_allowed) and lowers the robot to stand; while it lowers, the tall pose holds at least %s degrees at every friction tried "
 +                "(worst at friction 0.3), above the %g degree stop-and-sit rule. %s"
 +                % (mu, why.split(";")[0].replace("yaw slip", "turning about the free tail wheel as it slips"), _n(held, "%.2f"), _n(sim, "%.2f"),
-+                   _v(spec), _n(ok["sim"], "%.2f") if ok else "-", sm["threshold_deg"], _n(tl["sim"], "%.2f") if tl else "-", rule, info))
++                   _v(spec), _n(ok["sim"], "%.2f") if ok else "-", _n(min(sit), "%.2f") if sit else "-", sm["threshold_deg"], _n(tl["sim"], "%.2f") if tl else "-", rule, info))
 +    # revision C motion runs kept for comparison (exp_revc.py, 60 ms and the cone beam)
 +    st = R.get("revc_straight", {}).get("cases", {})
 +    if claim.startswith("Revision C (information only, refused by the rules): reverse unrestricted"):
@@ -2780,17 +2803,18 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
 +                    % (start, _n(tw, "%.2f"), _n(sim, "%.2f"), (" (the wheel centre is past the edge line; %s)" % (
 +                        "the robot fell" if fell else "the robot did not fall in this run")) if sim < 0 else "", with_hold, rules))
 +        return ("%s With the wheel hold the drive wheels do not roll, but the tail contact still moves with the body (stability.pose_change_edge_mm): "
-+                "the nearest wheel centre moves %s mm towards %s and ends %s mm from it, on the desk, %s mm less than the starting 15 mm; no rule sets a margin "
++                "the nearest wheel centre, placed %s mm from %s, moves %s mm towards it and ends %s mm from it, on the desk; no rule sets a margin "
 +                "for a parked robot. If its stern row then reads the edge, the parked-edge trip applies (safety_limits.cliff.stationary_trip); "
 +                "that is not simulated. %s Information only."
-+                % (start, _n(tw, "%.2f"), side.replace("an edge", "the edge"), _n(sim, "%.2f"), _n(short, "%.2f"), rules))
++                % (start, _n(g_["worst"]["start_mm"], "%.2f") if g_ and "start_mm" in g_.get("worst", {}) else "-", side.replace("an edge", "the edge"),
++                   _n(tw, "%.2f"), _n(sim, "%.2f"), rules))
 +    return None
 +
 +
  def render(R, claims, counts, table, matched, unlisted, stale):
      M = R.get("models", {})
      gl = M.get("risha_glide", {}).get("total_mass_g")
-@@ -91,16 +280,24 @@
+@@ -91,16 +282,24 @@
      v_rev = sw["reverse_stand"]["speed_m_s"]
      delays = ES["edge_to_brake_ms"]
      d0 = delays[0]
@@ -2817,7 +2841,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
      if not matched and not unlisted:
          w("Every safety row agrees with its rule.\n")
      else:
-@@ -122,40 +319,98 @@
+@@ -122,40 +321,98 @@
      sp_w = {p: ET["spin"][p]["worst"] for p in ET["spin"]}
      arc_w = min(ET["arcs"].values(), key=lambda s: s["worst"]["worst_mm"] - s["rule_mm"])
      w("## In short\n")
@@ -2940,7 +2964,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
      w("")
      # ---------------------------------------------------------------- method
      w("## What was simulated\n")
-@@ -170,9 +425,10 @@
+@@ -170,9 +427,10 @@
        "cap; the servo's torque-speed line is joint damping, so a reported servo torque is the command the cap limits.")
      w("- Hub motors: velocity actuator with an integral correction. All hub-motor figures are unverified until the bench gate.")
      w("- Cliff sensors: each a single downward ray, sampled every %g ms with %g ms latency, %d confirming readings and %g ms reaction "
@@ -2953,7 +2977,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
      w("- Desk-edge figures are the closest any wheel centre came to the edge at any time in the run (the wheel overshoots and rolls back, "
        "so this is up to a few mm less than where it comes to rest; the resting figure is given alongside where it differs). Below zero the "
        "wheel centre went past the edge; 'fell' means the robot left the desk.")
-@@ -184,7 +440,7 @@
+@@ -184,7 +442,7 @@
      w(table + "\n")
      # ---------------------------------------------------------------- 1 desk edge
      w("## 1. Desk edge\n")
@@ -2962,7 +2986,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
        "the %g m/s2 step brake.\n" % (" / ".join("%g" % m for m in R["cliff"]["worst"][0]["cases_tried"]["floor_friction"]), P["brake"]))
      w("### 1a. The cases the spec names (`cliff`)\n")
      w("| Case (cliff sensors only unless stated) | Closest during the stop | At rest | Rule |")
-@@ -279,7 +535,7 @@
+@@ -279,7 +537,7 @@
      # ---------------------------------------------------------------- 2 knock
      w("## 2. Knock\n")
      w("Revision A's tap (N1 at full speed, torque capped) peaks at %s N with the model's contact and about %s N with a TPU 95A tip "
@@ -2971,7 +2995,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
        "contact with N1 capped at %g N-m, a soft cap on the bill tip. The neck moves to the knock pose at the normal caps (as the spec says)."
        % (_n(kn["revA_n1_tap_full_speed_model_contact"]["peak_N"]), _n(kn["revA_n1_tap_full_speed_TPU_stiffness"]["peak_N"], "%.0f"),
           KR["held_force_max_N"], KR["impact_force_max_N"], KR["final_approach_mm"], KR["final_approach_n1_deg_s"], KR["press_past_contact_deg"], KR["n1_cap_Nm"]))
-@@ -308,7 +564,7 @@
+@@ -308,7 +566,7 @@
      # ---------------------------------------------------------------- 3 brake, slope, hips
      bs = br["revb_summary"]
      ds = br["step_lift_down_slope_m_s2"]
@@ -2980,7 +3004,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
      w("## 3. Braking, slopes and hips\n")
      s5 = sorted(k for k in ds if k.endswith("_5"))
      s7 = sorted(k for k in ds if k.endswith("_%g" % slope_rule))
-@@ -354,7 +610,7 @@
+@@ -354,7 +612,7 @@
          if c.get("safety"):
              continue
          k += 1
@@ -2989,7 +3013,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
          w("%d. *%s* (spec %s, simulated %s). %s" % (k, c["claim"], _n(c["spec"], "%.3g") if isinstance(c["spec"], (int, float)) else c["spec"],
                                                     _n(c["sim"], "%.3g") if isinstance(c["sim"], (int, float)) else c["sim"], why))
      w("")
-@@ -367,14 +623,16 @@
+@@ -367,14 +625,16 @@
  
  Each clip has a poster image of the same name (`.jpg`). Made by `media.py` from the same model; they illustrate, they are not evidence.
  
@@ -3569,8 +3593,8 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
 +    assert min(h["held_deg"] for h in held) >= SLOPE["stop_and_sit_deg"]
 diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models -x media -x SIM_REPORT.md -x smoke_test_result.json a/sim/tests/test_report_explanations.py b/sim/tests/test_report_explanations.py
 --- a/sim/tests/test_report_explanations.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/sim/tests/test_report_explanations.py	2026-12-17 06:14:18.907893348 +0000
-@@ -0,0 +1,72 @@
++++ b/sim/tests/test_report_explanations.py	2026-12-17 15:26:54.684523031 +0000
+@@ -0,0 +1,103 @@
 +"""Close-body lane (body check B4): the generated report explains every disagreeing row and its "In short" quotes the
 +sweep that counts for the spec's revision.
 +
@@ -3643,6 +3667,37 @@ diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models
 +    assert "%s tall" % report_text._mm(sw["reverse_tall"]["worst"]["worst_mm"]) not in sec
 +    old = next(x for x in c if x["claim"].startswith("Brake margin (step), worst of"))
 +    assert "pitch-over margin is %s on the level" % report_text._n(old["sim"], "%.2f") not in sec or old["sim"] == R["revc_brake"]["worst_margin"]
++
++
++@pytest.mark.skipif(not E.RETRACE_ONLY, reason="revision B has no revision C information rows")
++def test_b104_explanations_say_what_the_results_say(rep):
++    """Close5-body lane (body re-check B104): the stern lead is quoted as what the spec states; on held slopes standing slides
++    first and sitting later (results/lowmu_tilt.json, held); a parked pose change starts where the robot was placed."""
++    R, c, text = rep
++    dis = [x for x in c if x["verdict"] == "disagrees" and not x.get("safety")]
++    own = {x["claim"]: report_text.explain_row(x, c, R) for x in dis}
++    rev = [w for k, w in own.items() if "worst case reversing at the reverse cap" in k and w]
++    assert rev and all("stern lead" not in w or "(the spec states an " in w for w in rev), rev
++    held = R["lowmu_tilt"]["held"]
++    slopes = [(k, w) for k, w in own.items() if "first failure on a held slope" in k and "any pose" in k]
++    assert len(slopes) == 3
++    for k, w in slopes:
++        mu = float(k.split("floor friction ")[1].split(",")[0])
++        sit = min(h["fails_deg"] for h in held if h["pose"] == "sit" and h["floor_friction"] == mu)
++        stand = min(h["fails_deg"] for h in held if h["pose"] == "stand" and h["floor_friction"] == mu)
++        assert sit > stand
++        assert "standing first slides at %s degrees" % report_text._n(stand, "%.2f") in w, w
++        assert "sitting later, at %s degrees" % report_text._n(sit, "%.2f") in w, w
++        assert "sitting and standing first slide" not in w
++    grid = R["revc_pose_change"]["grid"]
++    hold = [(k, w) for k, w in own.items() if "wheel hold on, nearest wheel 15 mm" in k]
++    assert hold
++    for k, w in hold:
++        chg, rate = re.search(r"\): (\S+) at ([\d.]+) deg/s", k).groups()
++        g = next(g for g in grid if g["change"] == chg and "%g" % g["rate_deg_s"] == rate and g["wheel_hold"])["worst"]
++        assert "placed %s mm from" % report_text._n(g["start_mm"], "%.2f") in w, w
++        assert "moves %s mm towards it" % report_text._n(g["toward_mm"], "%.2f") in w, w
++        assert "less than the starting 15 mm" not in w
 diff -ruN -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models -x media -x SIM_REPORT.md -x smoke_test_result.json a/sim/tests/test_stamp.py b/sim/tests/test_stamp.py
 --- a/sim/tests/test_stamp.py	1970-01-01 00:00:00.000000000 +0000
 +++ b/sim/tests/test_stamp.py	2026-12-16 03:40:05.000000000 +0000

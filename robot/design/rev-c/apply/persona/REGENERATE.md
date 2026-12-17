@@ -31,8 +31,9 @@ Every patch: rc 0.
     patch -p1 < design/rev-c/apply/persona/persona.diff               # 18 files patched, rc 0
     find . -name '*.rej' -o -name '*.orig'                            # nothing
 
-`persona.diff` sha256 585e6610... (69,445 bytes; re-made again 2026-12-17 in round 4.1 for the r7b record line of the
-brain's `app/memory.py`, REPORT section "Closing stage 2, round 4.1"; before: e4d09c67..., re-made for one wording line in
+`persona.diff` sha256 ec7122af... (69,445 bytes; re-made again 2026-12-17 in round 5 for the r7b record line of the
+brain's `app/memory.py`, REPORT section "Closing stage 2, round 5"; before: 585e6610..., the same line in round 4.1;
+before that: e4d09c67..., re-made for one wording line in
 `skills/home-control/SKILL.md` and the same record line, REPORT section "Closing stage 2"; before that: e4f68994...); it is made against the state
 after step 2 (the "landing base"). Still 18 files.
 `persona_full_vs_base.diff` (21 files) is the same work against the untouched base, for reading only; do not apply both.

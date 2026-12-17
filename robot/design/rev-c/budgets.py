@@ -1374,6 +1374,15 @@ for label, pool, gf in (("default robot", PARTS, lambda q: q.get("group")), ("Wa
 
 R.sub("Sensors: on a surface, with a clear view")
 SENS = {s["name"]: s for s in S["sensors"]}
+# Close5-body lane (body re-check B103, 2026-12-17): a renamed or removed sensor stopped this script with a KeyError (no FAIL
+# line). The sensors read by name below must be present; a missing one is a FAIL that names it, and a stand-in with no
+# position (nan) lets the run go on to report every other check (the checks that read it then fail or print nan).
+_SENS_READ = ("camera", "microphones_x4", "depth_8x8", "cliff_bow_left", "imu", "battery_monitor")
+_sens_missing = [n for n in _SENS_READ if n not in SENS]
+R.ok("sensor table names every sensor the checks below read by name (%s)" % ", ".join(_SENS_READ), not _sens_missing,
+     ("missing: %s" % ", ".join(_sens_missing)) if _sens_missing else "all present")
+for _n in _sens_missing:
+    SENS[_n] = {"name": _n, "position_mm": [float("nan")] * 3, "note": "missing from the sensor table, tilted 0 degrees down"}
 
 
 def ray_blocked(origin, direction, length, pool, positions=None, skip=()):
@@ -2154,6 +2163,417 @@ if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbea
         "expression[state=Full privacy (crest flat)].posture": 'Head turned back and tucked into the felt pocket between the wings; neck servos relax',
         "expression[state=Full privacy (crest flat)].sound": 'Silent; chimes for timers still sound',
         "expression[state=Full privacy (crest flat)].light": 'Both live LEDs dark, amber microphones-off LED lit (hard-wired)',
+        # close5-body lane (body re-check B101, B102, 2026-12-17): the newly covered parts, taken from the candidate spec 9c21c9eb
+        "brain.voice_path": "Wake phrase ('Hey Risha' or 'Ya Risha', our own model), voice activity detection, Smart Turn v3.2 for end of turn, streaming speech to text, the small fast model streaming with effort low or thinking disabled, sentence-chunked streaming text to speech, playback through the microphone DSP.",
+        "brain.model_routing[0].model": 'the small fast model',
+        "brain.model_routing[0].id": 'set in the brain configuration',
+        "brain.model_routing[0].job": 'Voice reflex loop, camera glances, routine tool tasks (timers, lights, lookups)',
+        "brain.model_routing[0].guard": 'Rolling context under 30,000 tokens so it never nears the 100,000-token price step; never attached to the long session',
+        "brain.model_routing[1].model": 'the mid-size model',
+        "brain.model_routing[1].id": 'set in the brain configuration',
+        "brain.model_routing[1].job": 'The long-lived agent session: multi-step tasks, connectors, writing skills',
+        "brain.model_routing[1].guard": 'Session recycled nightly; per-task budget cap; tool choice auto with strict schemas',
+        "brain.model_routing[2].model": 'the large model',
+        "brain.model_routing[2].id": 'set in the brain configuration',
+        "brain.model_routing[2].job": "On request ('think hard about this'): hard planning and code",
+        "brain.model_routing[2].guard": 'Spoken confirmation of the cost class; per-task cap',
+        "brain.model_routing[3].model": 'the largest model',
+        "brain.model_routing[3].id": 'set in the brain configuration',
+        "brain.model_routing[3].job": 'Not used by default (cost; 30-day retention requirement)',
+        "brain.model_routing[3].guard": "Owner mode can select whatever the owner's plan offers",
+        "brain.safety_layers[0]": 'Policy gate in mindd: a PreToolUse hook on every mcp__body__* call with on_failure="block" and a 2 s timeout (hooks otherwise fail open, brief 04). It applies house rules such as quiet hours. Manners, not safety.. Until the agent SDK offers the block-on-failure option (brief 04: version 0.2.177 or later), the policy hook and can_use_tool deny on any error themselves (fail closed)',
+        "brain.safety_layers[1]": 'bodyd: validates arguments again, runs the kinematic dry run, refuses motion when held, when the stop is latched or on live charging contacts unless asked. It grants motion in 2 s leases that only its own local behaviours can renew; Claude cannot renew or hold one.',
+        "brain.safety_layers[2]": 'The spine: independent of the model, of Linux and of the network. It accepts only intent frames with an expiry of at most 250 ms and enforces the limit table for the body it has identified. This is the safety system.',
+        "brain.latency_budget[0].stage": "Physical acknowledgement (blink, tilt, 'mm')",
+        "brain.latency_budget[0].budget_ms": 150,
+        "brain.latency_budget[0].basis": 'Local, waits for nothing',
+        "brain.latency_budget[1].stage": 'End-of-turn decision',
+        "brain.latency_budget[1].budget_ms": 280,
+        "brain.latency_budget[1].basis": 'Deepgram Flux median 260 ms (unverified), or silence timer plus Smart Turn at 50-100 ms on a Pi 5 (estimate)',
+        "brain.latency_budget[2].stage": 'Final transcript',
+        "brain.latency_budget[2].budget_ms": 30,
+        "brain.latency_budget[2].basis": 'Streaming partials already exist',
+        "brain.latency_budget[3].stage": 'Claude first token',
+        "brain.latency_budget[3].budget_ms": 650,
+        "brain.latency_budget[3].basis": 'Third-party figures of 0.6-1.0 s for the previous the small fast model (unverified); the small fast model 5.5 unmeasured. Persona and tools cached',
+        "brain.latency_budget[4].stage": 'First speakable clause',
+        "brain.latency_budget[4].budget_ms": 150,
+        "brain.latency_budget[4].basis": 'Estimate',
+        "brain.latency_budget[5].stage": 'Speech synthesis first audio',
+        "brain.latency_budget[5].budget_ms": 180,
+        "brain.latency_budget[5].basis": '130-250 ms (unverified)',
+        "brain.latency_budget[6].stage": 'Playback buffer',
+        "brain.latency_budget[6].budget_ms": 60,
+        "brain.latency_budget[6].basis": 'Estimate',
+        "brain.latency_total.end_of_speech_to_first_word_ms_median": 1350,
+        "brain.latency_total.with_speculative_start_ms": 1150,
+        "brain.latency_total.p95_target_ms": 2200,
+        "brain.latency_total.on_device_speech_ms_range[0]": 1500,
+        "brain.latency_total.on_device_speech_ms_range[1]": 2400,
+        "brain.latency_total.note": 'Estimate, not measured: a sum of unverified stage figures. Starting the Claude request when turn-end confidence passes 70% and cancelling if the speaker continues should save 150-250 ms (estimate). Measured over 200 turns in week 11',
+        "brain.latency_total.delegate": "The reflex model can call one tool, delegate, which hands a task to the long-lived agent session while Risha says 'on it', starts the tail ticking and preens. Interruption calls interrupt() on the session",
+        "brain.monthly_cost.claude_usd[0].profile": 'Light, one adult',
+        "brain.monthly_cost.claude_usd[0].usd": 'about 4',
+        "brain.monthly_cost.claude_usd[0].basis": 'Brief 04',
+        "brain.monthly_cost.claude_usd[1].profile": 'Typical owner: 40 voice turns, 10 conversation starts, 3 routine tasks on the small fast model and 1 on the mid-size model a day, 30 glances, 5 detailed looks, 40 searches a month',
+        "brain.monthly_cost.claude_usd[1].usd": 'about 6 (about 7 with cold caches)',
+        "brain.monthly_cost.claude_usd[1].basis": '0.28 + 0.23 + 0.63 + 3.48 + 0.04 + 0.31 + 0.40 + 0.30 = 5.67, same unit costs as brief 04',
+        "brain.monthly_cost.claude_usd[2].profile": 'Family of four',
+        "brain.monthly_cost.claude_usd[2].usd": 'about 13 with routine tasks on the small fast model; about 26 unrouted; about 31 with cold caches',
+        "brain.monthly_cost.claude_usd[2].basis": 'Brief 04, with 4 of 6 daily tasks moved to the small fast model',
+        "brain.monthly_cost.claude_usd[3].profile": 'Heavy developer use',
+        "brain.monthly_cost.claude_usd[3].usd": 'about 153',
+        "brain.monthly_cost.claude_usd[3].basis": 'Brief 04; capped, or moved to owner mode',
+        "brain.monthly_cost.speech_usd": 'Nothing with on-device speech. With cloud speech at 10 hours of talk a month, about 4.60 for recognition plus 1-9 for synthesis (unverified prices, brief 03)',
+        "brain.monthly_cost.typical_total": 'About USD 6 a month with on-device speech and USD 12-20 with cloud voice, paid by the owner. In owner mode the Claude cost is inside the plan the owner already has',
+        "brain.monthly_cost.spend_cap": 'Owner-set cap, default USD 30 a month, with a spoken warning at 80%',
+        "brain.monthly_cost.our_costs": "We pay for nobody's Claude usage out of the hardware price. Optional plan at about USD 19 a month (cloud voice and capped usage of Risha's own agent through our gateway; no API key is resold or handed to the owner) is priced at stated cost and is a convenience, not the business. A starter allowance of USD 5 of usage through our gateway in the first 14 days is recommended so the robot talks in its first five minutes (founder decision). Security updates for at least five years are reserved at USD 90 a unit, which covers USD 1.50 a month over five years (brief 05 gives USD 1-3 a month; open decision 17)",
+        "brain.monthly_cost.caveat": 'Token and usage counts are assumptions and unverified until measured on a real session in week 11',
+        "brain.monthly_cost.gateway_scale": 'Gateway usage runs on our own API organisation. A new organisation may start on an evaluation tier, the Build tier caps spend at USD 1,000 a month (about 38 family-profile robots) and at the cap the API refuses requests until the next month (brief 04), so a higher tier is requested before any pilot of that size. Whether a bundled, capped usage plan counts as reselling under the Commercial Terms goes into the written question to Anthropic',
+        "wake_phrases[0]": 'Hey Risha',
+        "wake_phrases[1]": 'Ya Risha',
+        "pitch": 'Risha is a small duck-like companion with Claude running inside it: it sits beside you, works through your own tools, glides across a desk or a hard floor to knock when something matters, parks itself on its pad, and can later move the same brain onto a pair of walking legs.',
+        "audio.microphones": 'Four MEMS microphones on the crown, XMOS XVF3800 (reSpeaker Flex Circular-4, about USD 52, unverified)',
+        "audio.rule": 'Microphones and speaker are in one rigid part (the head). All normal playback goes through the XVF3800 so its echo reference is sample-aligned',
+        "audio.chime_path": 'Prototype: the left eye controller plays stored chimes (timer, alarm, low battery) through a filtered PWM output summed into the amplifier input, so they still sound when the crest is flat and the microphone board is unpowered. Product: the head board cuts only the microphone supply, so full speech still works when muted',
+        "audio.servo_noise_rules[0]": 'Hips and hub motors are unpowered when seated',
+        "audio.servo_noise_rules[1]": 'N1, N2 and T1 freeze and head speed is capped at 20% while a person is speaking',
+        "audio.servo_noise_rules[2]": 'Fan off while listening whenever the processor is under 65 C',
+        "audio.servo_noise_rules[3]": 'While Risha speaks, interruption is by wake word or crown touch until echo-cancelled barge-in passes its week-4 test',
+        "audio.fallback": 'If the week-3 head-balance gate or the week-4 barge-in test fails, the speaker and the microphone board move together to the chest as one rigid part (Linear-4 array across the chest, the 36 mm driver (revision C) in 70 cc)',
+        "audio.wake_word": "Own model trained with openWakeWord's Apache-2.0 code on synthetic speech plus recordings of this robot's own servos; pretrained models are not used",
+        "compute.prototype": 'Raspberry Pi 5, 8 GB, 64-bit Raspberry Pi OS, active cooler, 64 GB card',
+        "compute.product": 'Compute Module 5 on a socketed carrier; 4 GB only if the measured footprint after 8-hour sessions stays under 3 GB',
+        "compute.location": 'core torso',
+        "compute.min_ram_gb": 4,
+        "compute.preferred_ram_gb": 8,
+        "compute.os": '64-bit Debian-family Linux (glibc)',
+        "compute.runs[0]": 'Claude Agent SDK (product mode)',
+        "compute.runs[1]": 'unmodified Claude Code (owner mode)',
+        "compute.runs[2]": 'bodyd',
+        "compute.runs[3]": 'voiced',
+        "compute.runs[4]": 'visiond',
+        "compute.runs[5]": 'mindd',
+        "compute.runs[6]": 'setupd',
+        "compute.runs[7]": 'updated',
+        "compute.power_W.listening": 4.5,
+        "compute.power_W.conversing": 5.5,
+        "compute.power_W.moving": 6.5,
+        "compute.day_one_checks[0]": 'bundled claude binary on the default 16K-page kernel (fallback: 4K kernel)',
+        "compute.day_one_checks[1]": 'memory growth over 8 hours',
+        "power.definitions.idle": 'sitting, awake, listening for the wake word',
+        "power.definitions.conversing": 'sitting, talking',
+        "power.definitions.moving": 'standing and gliding continuously',
+        "realtime_controller.other_controllers[0]": 'Prototype: two ESP32-S3 eye boards whose firmware contains no radio code (the build fails if Wi-Fi or Bluetooth code is linked) and is checked at assembly (electronics.eye_board_radio); production: an eye driver with no radio. Eye rendering at 60 fps, crown touch',
+        "realtime_controller.other_controllers[1]": 'Wade only: RP2350 gait controller in the pelvis',
+        "electronics.buses[0].bus": 'Brain to spine',
+        "electronics.buses[0].type": 'USB serial, framed and checksummed, plus a brain-alive line',
+        "electronics.buses[0].rate": '20 Hz heartbeat, 100 Hz state',
+        "electronics.buses[0].devices": 'Pi, RP2350',
+        "electronics.buses[1].bus": 'Servo bus A',
+        "electronics.buses[1].type": 'Feetech serial, half duplex, pack voltage',
+        "electronics.buses[1].rate": '1 Mbps, 100 Hz, return delay set to zero',
+        "electronics.buses[1].devices": 'N1, N2 in the core; HL, HR through the keel',
+        "electronics.buses[2].bus": 'Servo bus B',
+        "electronics.buses[2].type": 'Dynamixel protocol 2.0, 5 V',
+        "electronics.buses[2].rate": '1 Mbps, 100 Hz, return delay set to zero',
+        "electronics.buses[2].devices": 'H1, H2, H3, T1',
+        "electronics.buses[3].bus": 'Undercarriage serial',
+        "electronics.buses[3].type": 'UART through keel pins 7 and 8',
+        "electronics.buses[3].rate": '115,200 baud (unverified for the hub motor)',
+        "electronics.buses[3].devices": 'Glide: both hub motors. Wade: the gait controller',
+        "electronics.buses[4].bus": 'Spine I2C',
+        "electronics.buses[4].type": 'I2C, 400 kHz',
+        "electronics.buses[4].rate": '100 Hz polling',
+        "electronics.buses[4].devices": 'Inertial sensor, depth sensor, battery monitor, touch controller',
+        "electronics.buses[5].bus": 'Keel I2C',
+        "electronics.buses[5].type": 'I2C, 400 kHz, through keel pins 10 and 11',
+        "electronics.buses[5].rate": '100 Hz polling',
+        "electronics.buses[5].devices": 'Identity memory, six cliff sensors behind a multiplexer, GPIO expander',
+        "electronics.buses[6].bus": 'Head USB',
+        "electronics.buses[6].type": 'USB 2.0 through the neck trunk to a 4-port hub',
+        "electronics.buses[6].rate": 'High speed',
+        "electronics.buses[6].devices": 'XVF3800 board, camera, left eye, right eye',
+        "electronics.processor_count": 'Three processor types: Raspberry Pi (brain), RP2350 (spine; a second one in the Wade pelvis; production eye driver), ESP32-S3 on the two prototype eye boards with no radio code. Three actuator protocols: Feetech, Dynamixel, hub-motor serial',
+        "everyday_uses[0].title": 'Morning brief and day steward',
+        "everyday_uses[0].text": "As you sit down it lifts its head and gives 30 seconds on calendar and mail through the MCP servers you added (product mode), then holds the day's timers. In owner mode the same brief is asked for by typing or from the Claude app and spoken through the say tool.",
+        "everyday_uses[1].title": 'Agent concierge',
+        "everyday_uses[1].text": 'It watches long-running jobs, ticks its tail and preens while they run, knocks for approvals and results, and takes spoken follow-ups so you do not switch windows.',
+        "everyday_uses[2].title": 'Focus keeper',
+        "everyday_uses[2].text": "'Focus for 25 minutes; only interrupt for the deploy or my mother.' It tucks, holds everything else and knocks only for what you named.",
+        "everyday_uses[3].title": 'Home front end with manners',
+        "everyday_uses[3].text": "Lights, climate and scenes through Home Assistant's MCP server, still working when the internet is down. 'Goodnight' ends with the duck going to its pad and tucking in.",
+        "everyday_uses[4].title": 'Household memory and messenger',
+        "everyday_uses[4].text": "'Tell Omar the plumber comes at four.' When Omar next says hello and gives his name, it tells him. Everything it remembers is in a file anyone in the house can read.",
+        "demonstrations[0].title": 'Steady gaze and the edge',
+        "demonstrations[0].script": 'Pick Risha up by its grips and tilt and turn the body: the head stays pointed where it was, one eye on you (orientation is held, not position). Put it down at the desk edge and ask it to come forward: it refuses, backs off 2 cm and sits. Ten seconds, no narration.',
+        "demonstrations[0].needs": 'Works before Wi-Fi is set up',
+        "demonstrations[1].title": 'It teaches itself a trick',
+        "demonstrations[1].script": "'Make a little celebration for when my build passes.' About a minute later Claude, running on the robot, has written a skill with a move file, dry-run it, installed it and performed it. Open the folder and read what it wrote.",
+        "demonstrations[1].needs": 'Either mode',
+        "demonstrations[2].title": 'Pull the plug',
+        "demonstrations[2].script": "While it glides, switch off the router or kill the brain process on screen. It stops and sits within 1.5 s, eyes still alive. Say 'lamp on': the lamp turns on through the home network. Fold the crest to half: the shutter slide closes over the camera and the camera light dies; fold it flat: the microphone light dies, the amber one comes on, and the terminal shows both devices gone from the USB list.",
+        "demonstrations[2].needs": 'Safety and privacy shown as physics',
+        "demonstrations[3].title": 'From the phone, across town',
+        "demonstrations[3].script": "In the Claude app, open the Remote Control session named 'Risha' and type: 'Stand up, look at my desk, and tell me whether I left my keys.' Its eyes take a violet ring, it says 'Remote session from Sara', stands, looks, answers in the app, then tucks back to sleep.",
+        "demonstrations[3].needs": 'Owner mode; a person at the robot held its crown after the announcement to allow the camera for this session',
+        "demonstrations[4].title": 'The knock',
+        "demonstrations[4].script": "A coding agent on the owner's laptop reaches a step that needs permission. A documented PreToolUse hook on the laptop forwards the question. Risha's tail has been ticking while the job ran; now it stands, glides into view, sits, taps the desk twice and asks: 'Claude on your laptop wants to run the database migration. Allow?' The owner, unlocked from their phone, holds Risha's crown for a second; the job continues; when the tests pass the tail wags.",
+        "demonstrations[4].needs": 'Product mode voice; laptop hook',
+        "demonstrations[5].title": 'It parks itself',
+        "demonstrations[5].script": 'From a metre away on the floor or the desk it finds its pad, drives on from whatever side it happens to be, settles into the groove, sits and starts charging. While it charges it turns its head to whoever is speaking.',
+        "demonstrations[5].needs": 'Gate G1 passed',
+        "sensors[name=touch_crown].name": 'touch_crown',
+        "sensors[name=touch_crown].part": 'Capacitive electrode, 50 mm disc',
+        "sensors[name=touch_crown].position_mm[0]": 36,
+        "sensors[name=touch_crown].position_mm[1]": 0,
+        "sensors[name=touch_crown].position_mm[2]": 289,
+        "sensors[name=touch_crown].read_by": 'eye board',
+        "sensors[name=touch_crown].use": 'Wake by touch; interrupt while speaking',
+        "controls_and_ports[item=Crown touch zone].item": 'Crown touch zone',
+        "controls_and_ports[item=Crown touch zone].position_mm[0]": 36,
+        "controls_and_ports[item=Crown touch zone].position_mm[1]": 0,
+        "controls_and_ports[item=Crown touch zone].position_mm[2]": 289,
+        "controls_and_ports[item=Crown touch zone].note": '50 mm disc',
+        "displays[name=eye_left].name": 'eye_left',
+        "displays[name=eye_left].part": '1.43 in round AMOLED, 466 x 466, with ESP32-S3',
+        "displays[name=eye_left].position_mm[0]": 58,
+        "displays[name=eye_left].position_mm[1]": 42,
+        "displays[name=eye_left].position_mm[2]": 251,
+        "displays[name=eye_left].axis": '40 degrees outboard of forward, 5 degrees up',
+        "displays[name=eye_left].cover": '40 mm smoked dome',
+        "displays[name=eye_left].render": 'local, 60 fps; idles by itself if the brain is silent for 2 s',
+        "displays[name=eye_right].name": 'eye_right',
+        "displays[name=eye_right].part": '1.43 in round AMOLED, 466 x 466, with ESP32-S3',
+        "displays[name=eye_right].position_mm[0]": 58,
+        "displays[name=eye_right].position_mm[1]": -42,
+        "displays[name=eye_right].position_mm[2]": 251,
+        "displays[name=eye_right].axis": '40 degrees outboard of forward, 5 degrees up',
+        "displays[name=eye_right].cover": '40 mm smoked dome',
+        "displays[name=eye_right].render": 'local, 60 fps; also shows a pairing code, QR code, timer ring or progress ring',
+        "body_tools[name=show].name": 'show',
+        "body_tools[name=show].description": 'Show something in one eye',
+        "body_tools[name=show].args.kind": 'timer | code | qr | icon | progress',
+        "body_tools[name=show].args.payload": 'up to 120 characters',
+        "body_tools[name=show].limits": 'One eye only, at most 10 minutes',
+        "body_tools[name=express].name": 'express',
+        "body_tools[name=express].description": 'Play one of the built-in expression states',
+        "body_tools[name=express].args.name": 'attention | listening | thinking | working | joy | doubt | ask | refuse | sleepy | proud | sorry | yes | no',
+        "body_tools[name=express].args.intensity": '0..1',
+        "body_tools[name=express].limits": 'At most 6 s. Large joints stay frozen while a person is speaking',
+        "body_tools[name=express].state_map.attention": 'Attention',
+        "body_tools[name=express].state_map.listening": 'Listening',
+        "body_tools[name=express].state_map.thinking": 'Thinking (under 3 s)',
+        "body_tools[name=express].state_map.working": 'Working (background task)',
+        "body_tools[name=express].state_map.joy": 'Joy',
+        "body_tools[name=express].state_map.doubt": 'Doubt',
+        "body_tools[name=express].state_map.ask": 'Asking permission',
+        "body_tools[name=express].state_map.refuse": 'Refusal or limit reached',
+        "body_tools[name=express].state_map.sleepy": 'Low battery',
+        "body_tools[name=express].state_map.proud": 'Task finished',
+        "body_tools[name=express].state_map.sorry": 'gesture: head droop and slow blink',
+        "body_tools[name=express].state_map.yes": 'gesture: nod',
+        "body_tools[name=express].state_map.no": 'gesture: head shake',
+        "body_tools[name=express].state_map.note": "The other expression states are driven by the body's own state, not by the express tool",
+        "body_tools[name=places].name": 'places',
+        "body_tools[name=places].description": 'Manage named place markers',
+        "body_tools[name=places].args.op": 'list | name_here | forget',
+        "body_tools[name=places].args.name": 'text',
+        "body_tools[name=places].limits": 'At most 8 places',
+        "expression[state=Listening].state": 'Listening',
+        "expression[state=Listening].eyes": 'Steady on the speaker',
+        "expression[state=Listening].posture": 'Neck tall, 8 degree tilt, large joints frozen',
+        "expression[state=Listening].sound": 'None',
+        "expression[state=Listening].light": "Teal bar that follows the level of the speaker's voice, proof that it hears",
+        "expression[state=Attention].state": 'Attention',
+        "expression[state=Attention].eyes": 'Pupils widen and lock on',
+        "expression[state=Attention].posture": 'Head turns to the sound direction, then centres on a detected person; neck extends 10 mm; for scrutiny turns side-on and looks with one eye',
+        "expression[state=Attention].sound": "Short 'mm?'",
+        "expression[state=Attention].light": 'Soft white, 20%',
+        "parts[name=eye_module_left].name": 'eye_module_left',
+        "parts[name=eye_module_left].assembly": 'core',
+        "parts[name=eye_module_left].group": 'head',
+        "parts[name=eye_module_left].role": '1.43 in round AMOLED with ESP32-S3 behind a 40 mm smoked dome; the box is the extent of the tilted module, whose bezel stands proud of the egg',
+        "parts[name=eye_module_left].material": 'Waveshare board, PC dome',
+        "parts[name=eye_module_left].bbox_mm[0]": 40,
+        "parts[name=eye_module_left].bbox_mm[1]": 44,
+        "parts[name=eye_module_left].bbox_mm[2]": 46,
+        "parts[name=eye_module_left].position_mm[0]": 52,
+        "parts[name=eye_module_left].position_mm[1]": 37,
+        "parts[name=eye_module_left].position_mm[2]": 250,
+        "parts[name=eye_module_left].mass_g": 24,
+        "parts[name=eye_module_right].name": 'eye_module_right',
+        "parts[name=eye_module_right].assembly": 'core',
+        "parts[name=eye_module_right].group": 'head',
+        "parts[name=eye_module_right].role": '1.43 in round AMOLED with ESP32-S3 behind a 40 mm smoked dome; the box is the extent of the tilted module, whose bezel stands proud of the egg',
+        "parts[name=eye_module_right].material": 'Waveshare board, PC dome',
+        "parts[name=eye_module_right].bbox_mm[0]": 40,
+        "parts[name=eye_module_right].bbox_mm[1]": 44,
+        "parts[name=eye_module_right].bbox_mm[2]": 46,
+        "parts[name=eye_module_right].position_mm[0]": 52,
+        "parts[name=eye_module_right].position_mm[1]": -37,
+        "parts[name=eye_module_right].position_mm[2]": 250,
+        "parts[name=eye_module_right].mass_g": 24,
+        "parts[name=mic_array].name": 'mic_array',
+        "parts[name=mic_array].assembly": 'core',
+        "parts[name=mic_array].group": 'head',
+        "parts[name=mic_array].role": 'reSpeaker Flex XVF3800: four-microphone ring under the crown mesh plus DSP board',
+        "parts[name=mic_array].material": 'PCB, rubber microphone boots',
+        "parts[name=mic_array].bbox_mm[0]": 56.0,
+        "parts[name=mic_array].bbox_mm[1]": 56.0,
+        "parts[name=mic_array].bbox_mm[2]": 8,
+        "parts[name=mic_array].position_mm[0]": 38.5,
+        "parts[name=mic_array].position_mm[1]": 0,
+        "parts[name=mic_array].position_mm[2]": 270.5,
+        "parts[name=mic_array].mass_g": 20,
+        "parts[name=amplifier].name": 'amplifier',
+        "parts[name=amplifier].assembly": 'core',
+        "parts[name=amplifier].group": 'head',
+        "parts[name=amplifier].role": 'Analog-input class-D amplifier fed by the XVF3800 output and by a filtered PWM chime output of the left eye controller (chimes still sound when the microphone board is unpowered); stands on the right inner wall',
+        "parts[name=amplifier].material": 'PCB module',
+        "parts[name=amplifier].bbox_mm[0]": 30,
+        "parts[name=amplifier].bbox_mm[1]": 6,
+        "parts[name=amplifier].bbox_mm[2]": 20,
+        "parts[name=amplifier].position_mm[0]": 20,
+        "parts[name=amplifier].position_mm[1]": -35.5,
+        "parts[name=amplifier].position_mm[2]": 236,
+        "parts[name=amplifier].mass_g": 5,
+        "parts[name=camera_module].name": 'camera_module',
+        "parts[name=camera_module].assembly": 'core',
+        "parts[name=camera_module].group": 'head',
+        "parts[name=camera_module].role": 'Wide-angle USB (UVC) camera, split type: sensor and lens head at the brow behind the crest-driven shutter, on a flex to its bridge board (camera_bridge_board)',
+        "parts[name=camera_module].material": 'Lens and sensor head on flex (module class, listing not yet chosen; unverified)',
+        "parts[name=camera_module].bbox_mm[0]": 10,
+        "parts[name=camera_module].bbox_mm[1]": 10,
+        "parts[name=camera_module].bbox_mm[2]": 10,
+        "parts[name=camera_module].position_mm[0]": 78,
+        "parts[name=camera_module].position_mm[1]": 0,
+        "parts[name=camera_module].position_mm[2]": 255,
+        "parts[name=camera_module].mass_g": 3,
+        "parts[name=camera_bridge_board].name": 'camera_bridge_board',
+        "parts[name=camera_bridge_board].assembly": 'core',
+        "parts[name=camera_bridge_board].group": 'head',
+        "parts[name=camera_bridge_board].role": 'USB (UVC) bridge board of the split camera, standing on the left inner wall behind the eye',
+        "parts[name=camera_bridge_board].material": 'PCB module (size assumed from 32 x 32 mm UVC boards; unverified)',
+        "parts[name=camera_bridge_board].bbox_mm[0]": 32,
+        "parts[name=camera_bridge_board].bbox_mm[1]": 5,
+        "parts[name=camera_bridge_board].bbox_mm[2]": 32,
+        "parts[name=camera_bridge_board].position_mm[0]": 20,
+        "parts[name=camera_bridge_board].position_mm[1]": 36,
+        "parts[name=camera_bridge_board].position_mm[2]": 244,
+        "parts[name=camera_bridge_board].mass_g": 5,
+        "parts[name=usb_hub_head].name": 'usb_hub_head',
+        "parts[name=usb_hub_head].assembly": 'core',
+        "parts[name=usb_hub_head].group": 'head',
+        "parts[name=usb_hub_head].role": '4-port USB 2.0 hub: microphone board, camera, left eye board, right eye board; stands on the right inner wall above the amplifier',
+        "parts[name=usb_hub_head].material": 'PCB module',
+        "parts[name=usb_hub_head].bbox_mm[0]": 30,
+        "parts[name=usb_hub_head].bbox_mm[1]": 5,
+        "parts[name=usb_hub_head].bbox_mm[2]": 20,
+        "parts[name=usb_hub_head].position_mm[0]": 20,
+        "parts[name=usb_hub_head].position_mm[1]": -35.5,
+        "parts[name=usb_hub_head].position_mm[2]": 258,
+        "parts[name=usb_hub_head].mass_g": 5,
+        "parts[name=crest_lever_assembly].name": 'crest_lever_assembly',
+        "parts[name=crest_lever_assembly].assembly": 'core',
+        "parts[name=crest_lever_assembly].group": 'head',
+        "parts[name=crest_lever_assembly].role": 'Manual three-detent privacy lever: cam, detent, two rail switches, three LEDs in a 10 mm housing above the microphone board; the cam pulls the camera shutter wire',
+        "parts[name=crest_lever_assembly].material": 'Silicone blade, PETG cam, steel detent ball',
+        "parts[name=crest_lever_assembly].bbox_mm[0]": 24,
+        "parts[name=crest_lever_assembly].bbox_mm[1]": 12,
+        "parts[name=crest_lever_assembly].bbox_mm[2]": 10,
+        "parts[name=crest_lever_assembly].position_mm[0]": 6,
+        "parts[name=crest_lever_assembly].position_mm[1]": 0,
+        "parts[name=crest_lever_assembly].position_mm[2]": 282,
+        "parts[name=crest_lever_assembly].mass_g": 14,
+        "parts[name=head_lights_touch].name": 'head_lights_touch',
+        "parts[name=head_lights_touch].assembly": 'core',
+        "parts[name=head_lights_touch].group": 'head',
+        "parts[name=head_lights_touch].role": 'Speech-glow LEDs under the bill root and crown touch electrode',
+        "parts[name=head_lights_touch].material": 'SK6812 RGBW, copper tape',
+        "parts[name=head_lights_touch].bbox_mm[0]": 30,
+        "parts[name=head_lights_touch].bbox_mm[1]": 30,
+        "parts[name=head_lights_touch].bbox_mm[2]": 4,
+        "parts[name=head_lights_touch].position_mm[0]": 60,
+        "parts[name=head_lights_touch].position_mm[1]": 0,
+        "parts[name=head_lights_touch].position_mm[2]": 236,
+        "parts[name=head_lights_touch].mass_g": 5,
+        "joints[name=C1_crest_privacy_lever].name": 'C1_crest_privacy_lever',
+        "joints[name=C1_crest_privacy_lever].assembly": 'core',
+        "joints[name=C1_crest_privacy_lever].parent": 'head',
+        "joints[name=C1_crest_privacy_lever].child": 'crest',
+        "joints[name=C1_crest_privacy_lever].axis[0]": 0,
+        "joints[name=C1_crest_privacy_lever].axis[1]": 1,
+        "joints[name=C1_crest_privacy_lever].axis[2]": 0,
+        "joints[name=C1_crest_privacy_lever].origin_mm[0]": 6,
+        "joints[name=C1_crest_privacy_lever].origin_mm[1]": 0,
+        "joints[name=C1_crest_privacy_lever].origin_mm[2]": 287,
+        "joints[name=C1_crest_privacy_lever].range_deg[0]": 5,
+        "joints[name=C1_crest_privacy_lever].range_deg[1]": 65,
+        "joints[name=C1_crest_privacy_lever].actuator": 'Manual, three detents at 65, 35 and 5 degrees',
+        "joints[name=C1_crest_privacy_lever].required_peak_torque_Nm": 0,
+        "joints[name=C1_crest_privacy_lever].required_continuous_torque_Nm": 0,
+        "joints[name=C1_crest_privacy_lever].zero": 'blade top edge along the crown reference line, which falls 31 degrees below horizontal toward the rear with the head level; angles are measured upward from that line',
+        "joints[name=C1_crest_privacy_lever].note": 'No motor. The controller can read the detent, never move it',
+        "joints[name=C1_crest_privacy_lever].crown_reference_deg_below_horizontal": 31,
+        "joints[name=C1_crest_privacy_lever].blade_mm.length_pivot_to_tip": 40,
+        "joints[name=C1_crest_privacy_lever].blade_mm.height_root": 12,
+        "joints[name=C1_crest_privacy_lever].blade_mm.height_tip": 4,
+        "joints[name=C1_crest_privacy_lever].blade_mm.thickness": 5,
+        "joints[name=C1_crest_privacy_lever].detents_deg.up": 65,
+        "joints[name=C1_crest_privacy_lever].detents_deg.half": 35,
+        "joints[name=C1_crest_privacy_lever].detents_deg.flat": 5,
+        "joints[name=C1_crest_privacy_lever].shutter": 'Camera shutter slide closed at half and flat, open only at up; driven by the cam through a wire, spring-closed (fail-safe covered)',
+        "colours[name=Violet].role": 'Remote-session ring and speculum',
+        "colours[name=Violet].name": 'Violet',
+        "colours[name=Violet].hex": '#7A5CFF',
+        "colours[name=Signal amber].role": 'Warning light, microphones-off LED',
+        "colours[name=Signal amber].name": 'Signal amber',
+        "colours[name=Signal amber].hex": '#FFB000',
+        "dock.finding": "A clip-on upright reed marker for finding from up to 1.5 m, four small markers on the pad top for the last 0.5 m; line of sight only on day one. The fixed bill hides the camera's central view more than about 12 degrees below its axis (budgets.py: the bill tip sits 12 degrees below the camera axis), so the last half metre is done with the head turned to one side (proven or not at gate G1)",
+        "dock.fallback": 'If the groove does not centre reliably: camera-only alignment and a 30 mm centre disc with a 16-48 mm ring',
+        "open_decisions[5]": 'Owner mode at launch: accept SSH-only sign-in for developers until Anthropic answers in writing, and decide who sends the written question in week 1. [Decide by week 1. Owner: founder.]',
+        "open_decisions[6]": 'Do we run a gateway at all at launch? It is needed for the USD 5 starter allowance and the USD 19 optional plan, and it is the only recurring cost we would carry. [Decide by month 4 (before launch pricing; running cost not yet quoted). Owner: founder.]',
+        "open_decisions[14]": "Skills at launch: the six in brain.skills, or twelve with the persona package's set. [Decide by week 10 (before the robot lives in the founder's home). Owner: founder.]",
+        "open_decisions[23]": "Spine firmware signing: production spines accept only images signed with the company key, so owners cannot load their own safety-controller software (the owner-key promise in brain.no_brick then covers the Pi's software only); or an owner may enrol a key for the spine too. Default until decided: company key only for the spine, brain.no_brick text unchanged. [Decide before the production board. Owner: founder.]",
+        "open_decisions[26]": 'Confirming outside actions: a spoken yes no longer counts for sends, deletes, shares, the deep model or the knock; the answer is a 1-second crown hold or the paired phone (unlocking a door or disarming the alarm: phone only). Accept, or allow a spoken yes for sends while the owner is unlocked? [Decide by week 8 (before household trials). Owner: founder.]',
+        "open_decisions[27]": 'Guests and house controls: lights, heating, music and blinds for guests only after the owner says yes at set-up (off until answered); locks, alarms, garage, gates and cameras never. Accept, or turn guest comfort controls on by default? [Decide by week 8. Owner: founder.]',
+        "open_decisions[28]": "Retention: journal 90 days, forgotten notes restorable 7 days, audit log 30 days; the owner may shorten or lengthen them within limits (undo never under 7 days). Accept, or keep the brain's current 365 / 30 / 90? [Decide by week 8. Owner: founder.]",
+        "open_decisions[29]": 'Developer switch: removed from product mode (developers use owner mode). Accept, or bring it back as a separate Unix user without the API key? [Decide by week 10. Owner: founder.]',
+        "open_decisions[30]": "Guest memory: guests may leave a message and say 'forget me', nothing else. Accept, or let guests keep and recall their own notes under the name they give? [Decide by week 10. Owner: founder.]",
+        "open_decisions[31]": "Remote camera: allowed only by a crown hold at the robot, per session; never in advance (so no 'check on the house while everyone is out'). Accept, or allow a standing owner permission for an empty house? [Decide by week 10. Owner: founder.]",
+        "open_decisions[32]": 'Local page certificate: a per-device certificate made by the robot, with a browser warning at pairing and the fingerprint compared on the eye (no dependency on us; browser behaviour not yet tried), or a certificate under our own domain (no warning, needs our server). [Decide by month 4. Owner: founder.]',
+        "risks[8].risk": "Anthropic does not accept the owner-mode onboarding, or voice into the owner's session (unverified)",
+        "risks[8].why": "The 'your own Claude' promise",
+        "risks[8].early_test": 'Written question in week 1 with flow diagrams',
+        "risks[8].fallback": 'The modes are separable. Product mode ships regardless; owner mode ships typed and app-driven for developers; marketing waits for the answer',
+        "risks[10].risk": 'Classified as a toy or caught by child-directed rules because it is a cute duck',
+        "risks[10].why": 'Toy testing, child privacy law, a stricter cyber class (brief 05)',
+        "risks[10].early_test": 'Adult palette, voice and marketing; 18+ account; lawyer review of the look and the marketing before any sale',
+        "risks[10].fallback": 'Sell first where counsel is comfortable',
+        "risks[16].risk": 'Remote driving and photographs upset other people in the home',
+        "risks[16].why": 'Trust and privacy law',
+        "risks[16].early_test": "Designed in: violet ring, spoken announcement, local enable for the remote camera, crest always wins; privacy notice and impact assessment drafted before any unit leaves the founder's home",
+        "risks[16].fallback": 'Remote camera stays off by default',
+        "risks[17].risk": 'Arabic speech is poor on the chosen engines',
+        "risks[17].why": "The founder's own market",
+        "risks[17].early_test": 'Week 1 bake-off of two recognisers and two voices in both languages',
+        "risks[17].fallback": 'Cloud speech for Arabic, on-device for English',
+        "decision_log[6].chosen": 'Three-position crest lever with LEDs wired to the rails, plus an amber microphones-off LED',
+        "decision_log[6].over": 'One all-or-nothing slider; or two separate switches',
+        "decision_log[6].why": "Lead's direction. It adds the camera-off, microphones-on state and is readable in silhouette. Camera-on with microphones-off is left out on purpose. The speaker path stays alive for chimes",
+        "decision_log[15].chosen": 'SSH-only owner sign-in until Anthropic answers in writing; separate Linux users',
+        "decision_log[15].over": 'A web terminal for sign-in',
+        "decision_log[15].why": 'A pasted sign-in code would pass through our software. The experience judge noted SSH is developer-only; that is accepted because the first buyers are developers and product mode needs no approval',
+        "decision_log[16].chosen": 'Wi-Fi set-up by temporary access point and a password card',
+        "decision_log[16].over": 'Bluetooth set-up',
+        "decision_log[16].why": 'Avoids the Bluetooth listing fee (USD 2,760-11,040, unverified) and a second radio',
+        "judges_findings_resolved[4].finding": 'One slider cuts camera and microphones together; speaker dead in privacy mode',
+        "judges_findings_resolved[4].fix": 'Three-position crest lever, rail-wired LEDs, chime path that stays alive',
+        "judges_findings_resolved[15].finding": 'Owner mode table said no spoken conversation, yet an everyday use described a spoken brief in owner mode',
+        "judges_findings_resolved[15].fix": "Owner mode speaks through the say tool when asked by typing or the app; hands-free input waits for Anthropic's answer",
+        "audit.corrections[15].change": "Wording against Anthropic's terms",
+        "audit.corrections[15].why": 'Optional plan described as usage through our gateway, not a resold key, and added to the written question; founder-plan use limited to the founder; note on guests and minors; credential statement corrected for the root-owned updater',
     }
     # Close-body lane (body check B1, 2026-12-17): the 15 texts above were the only privacy and security texts pinned, so a back
     # door written into any other one passed every check (the checker planted brain.policy_defaults.connector_table.edited_by and
@@ -2164,6 +2584,13 @@ if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbea
     # here in the same patch. A new part of the spec (a top-level key, a brain, electronics or safety_limits key, or a new entry in
     # the sensor, display, body-tool, control or expression lists) FAILs until it is classified: covered here or listed in
     # PRIVACY_NOT_COVERED with the reason. There is no allow-list of paths that passes unseen.
+    # Close5-body lane (body re-check B101 and B102, 2026-12-17): the exclusion list left out spec texts that say what the robot
+    # hears, sends or accepts as a yes (12 planted changes passed, among them "all audio is also streamed to the cloud" in
+    # brain.voice_path). Every excluded part was read again: each part with a sentence that states what the robot may see,
+    # hear, record, keep, send, show, unlock or accept as consent, or what a guest or a remote person may do, is now covered
+    # below (the parts after the first block). A selector is a dotted path; key[field=value] names the one list entry whose
+    # field equals value, and key[N] names entry N of a list whose entries have no name (counting from 0: open_decisions[26]
+    # is decision 27). The privacy and security decisions (6, 7, 15, 24 and 27 to 33) are pinned word for word here (B102).
     PRIVACY_PARTS = [
         "brain.policy_defaults", "brain.local_page", "brain.secrets_at_rest", "brain.retention", "brain.privacy_notice", "brain.memory",
         "brain.photo_frames", "brain.mode_notes", "brain.modes", "brain.developer_tools", "brain.owner_mode_body",
@@ -2179,63 +2606,155 @@ if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbea
         "safety_limits.firmware_update",
         "expression[state=Remote session]", "expression[state=Asking permission]",
         "expression[state=Camera off (crest half)]", "expression[state=Full privacy (crest flat)]",
+        # close5-body lane: what it hears and when the audio or text leaves the robot, which model sees what, the policy gate's failure rule, cost lines that say what passes our gateway
+        "brain.voice_path", "brain.model_routing", "brain.safety_layers", "brain.latency_budget", "brain.latency_total", "brain.monthly_cost",
+        # what it listens for and how the microphones are wired, muted and trained
+        "wake_phrases", "pitch", "audio.microphones", "audio.rule", "audio.chime_path", "audio.servo_noise_rules", "audio.fallback", "audio.wake_word",
+        "compute", "power.definitions", "realtime_controller.other_controllers", "electronics.buses", "electronics.processor_count",
+        # what the robot does with memory, messages, the camera and the crown in everyday use and in the demonstrations
+        "everyday_uses", "demonstrations",
+        # the crown (wake, interrupt, the yes), what the eyes show, what it shows and keeps by tool, the signs of listening and looking
+        "sensors[name=touch_crown]", "controls_and_ports[item=Crown touch zone]", "displays[name=eye_left]", "displays[name=eye_right]",
+        "body_tools[name=show]", "body_tools[name=express]", "body_tools[name=places]",
+        "expression[state=Listening]", "expression[state=Attention]",
+        # the privacy hardware as built: microphones, camera, hub, crest lever and its joint, eye boards, chime path, crown electrode, signal colours
+        "parts[name=eye_module_left]", "parts[name=eye_module_right]", "parts[name=mic_array]", "parts[name=amplifier]",
+        "parts[name=camera_module]", "parts[name=camera_bridge_board]", "parts[name=usb_hub_head]", "parts[name=crest_lever_assembly]",
+        "parts[name=head_lights_touch]", "joints[name=C1_crest_privacy_lever]", "colours[name=Violet]", "colours[name=Signal amber]",
+        # the camera finds the pad
+        "dock.finding", "dock.fallback",
+        # founder decisions 6, 7, 15, 24 and 27 to 33 (B102), and the records that state a privacy or security choice
+        "open_decisions[5]", "open_decisions[6]", "open_decisions[14]", "open_decisions[23]", "open_decisions[26]", "open_decisions[27]",
+        "open_decisions[28]", "open_decisions[29]", "open_decisions[30]", "open_decisions[31]", "open_decisions[32]",
+        "risks[8]", "risks[10]", "risks[16]", "risks[17]", "decision_log[6]", "decision_log[15]", "decision_log[16]",
+        "judges_findings_resolved[4]", "judges_findings_resolved[15]", "audit.corrections[15]",
     ]
-    # Parts deliberately not covered, and why. Each key of the spec's top level and of brain, electronics, electronics.trunk_cable and
-    # safety_limits, and each entry of the six lists in _LISTKEY, must be either covered above or named here ("|" separates list names).
+    # Parts deliberately not covered, one line each saying why no sentence in it can widen what the robot hears, sees, keeps,
+    # sends or accepts. Scope "top" is the spec's top level; any other scope is a dict that holds a covered part (each of its keys
+    # must be covered or named here) or a list in _LISTKEY (each entry, by name or by number, must be covered or named here).
+    # "|" separates names. A name listed here that is no longer in the spec FAILs, so the list cannot go stale.
     PRIVACY_NOT_COVERED = {
-        "top": ("schema_version date name name_arabic name_meaning brand_line wake_phrases alternate_names names_ruled_out pitch base_concept "
-                "undercarriage_names frame envelope_mm mass_g_target mass_rollup_g centre_of_mass_mm parts joints actuators compute "
-                "realtime_controller audio power torque_checks stability contact_forces_N body_tools_defaults colours bom_prototype "
-                "bom_prototype_groups_usd bom_production_estimate price milestones keel_interface dock undercarriages decision_inputs "
-                "landmarks links judges_findings_resolved demonstrations everyday_uses mobility plan risks decision_log open_decisions audit "
-                "revision expressive_poses_deg",
-                "body, mechanics, motion, power, cost, plan and history: checked by the sections above, the CAD, the simulation and the "
-                "founder page; open_decisions are proposals checked by make_founder_page.py --check (decision 29's figures are tied below)"),
-        "brain": ("driver_order safety_layers latency_budget latency_total model_routing monthly_cost process_rule connection_loss_s voice_path",
-                  "software layering, timing, model choice and cost: they state no permission of their own and point to the covered parts"),
-        "electronics": ("buses processor_count", "bus and processor wiring with no privacy role (the camera and microphone power path is "
-                        "in block_diagram and trunk_cable.note, covered)"),
-        "electronics.trunk_cable": ("conductors count length_mm yaw_range_deg", "cable sizes and conductors (covered by the CAD and the BOM)"),
-        "electronics.connectors": ("Keel|Neck trunk|Battery cartridge|Belly contacts|Servo leads", "power and servo connectors"),
-        "safety_limits": ("enforced_by joint_range joint_speed_deg_s torque servo_temperature_C wheels command_expiry cliff tilt "
-                          "free_fall_or_pick_up hand_on_back brain_heartbeat battery unknown_body stop_button hatch_switch idle_rule knock "
-                          "posture slope neck_head_keepout", "motion and safety limits: checked by the sections above, the firmware "
-                          "and the simulation, never loosened here"),
-        "sensors": ("depth_8x8|cliff_bow_left|cliff_bow_right|cliff_stern_left|cliff_stern_right|bumper_left|bumper_right|imu|touch_crown|"
-                    "touch_back|touch_grip_left|touch_grip_right|battery_monitor|pack_temperature|hatch_switch|wheel_encoders|servo_feedback|"
-                    "cliff_side_left|cliff_side_right", "motion, touch and power sensors (no picture or sound)"),
-        "displays": ("eye_left|eye_right|speculum_left|speculum_right|speech_glow", "expression lights (the hard-wired privacy LEDs are covered)"),
-        "body_tools": ("look|express|posture|go|go_to|knock|play|stop|task|show|places", "motion and expression tools (limits checked by the "
-                       "brain and spine tests)"),
-        "controls_and_ports": ("Speaker grille|Stop button|Power switch|Battery hatch|Chest depth-sensor window|Cooling intake slots (2)|"
-                               "Cooling exhaust|Belly charging contacts (2)|Keel connector|Back touch zone|Crown touch zone",
-                               "mechanical controls and ports"),
-        "expression": ("Idle, awake|Attention|Listening|Thinking (under 3 s)|Working (background task)|Speaking|Joy|Doubt|"
-                       "Refusal or limit reached|Knock (needs you)|Task finished|Low battery|Offline|Held or fault",
-                       "character states (the permission, remote-session and privacy states are covered)"),
+        "top": {
+            "schema_version|date|revision": "version, date and revision labels of the file",
+            "name|name_arabic|name_meaning|brand_line|alternate_names|undercarriage_names|base_concept": "names and labels; they name the robot and grant nothing (the wake phrases are covered)",
+            "names_ruled_out": "rejected names and why (trademarks, false wake-ups); the wake phrases in force are in wake_phrases (covered)",
+            "frame": "the coordinate frame: origin, axes and units",
+            "envelope_mm|mass_g_target|mass_rollup_g|centre_of_mass_mm": "sizes, masses and the centre of mass",
+            "actuators": "motor and servo data: torque, speed, supply, price, bench gates",
+            "torque_checks|stability|contact_forces_N": "torque margins, tip-over, edge-stop and knock-force figures",
+            "body_tools_defaults": "default arguments of the motion tools (angles, distance, pace, taps, intensity)",
+            "bom_prototype|bom_prototype_groups_usd|bom_production_estimate|price": "cost lines and prices; an item name names a part, it grants nothing",
+            "milestones": "build milestones and their exit tests; they say when something is shown, not what the robot may do",
+            "keel_interface": "the joint to the undercarriage: plates, screws, power, servo and motor serial, I2C to the cliff sensors and the identity memory; no camera, microphone or network line crosses it",
+            "undercarriages": "Glide and Wade mechanics, motion, masses and costs",
+            "decision_inputs": "the judges' three panel totals",
+            "landmarks": "positions of features for the drawings",
+            "links": "rigid bodies of the simulation model and what each carries (mass and inertia)",
+            "mobility": "what it can drive over and to, and what the week-12 film shows; motion only",
+            "plan": "the work plan: in which week a part is built or tested (the prototype voice loop of week 2 included); it is not a rule of the finished robot, whose rules are the covered parts",
+            "expressive_poses_deg": "joint angles of the expressive poses",
+        },
+        "brain": {
+            "driver_order": "the order in which drivers of motion win (spine reflexes first); it ranks motion and opens no sensor, data flow or permission",
+            "process_rule": "bodyd and the agent client run in separate processes and event loops (timing)",
+            "connection_loss_s": "seconds without the network before offline mode starts (a time; what offline mode does is brain.offline, covered)",
+        },
+        "electronics.trunk_cable": {"conductors|count|length_mm|yaw_range_deg": "wire list, count and sizes of the neck cable; the devices on it are named in electronics.buses (covered)"},
+        "electronics.connectors": {"Keel|Neck trunk|Battery cartridge|Belly contacts|Servo leads": "power, servo and keel connectors; the devices on the data lines are named in electronics.buses (covered)"},
+        "safety_limits": {
+            "enforced_by|joint_range|joint_speed_deg_s|torque|servo_temperature_C|wheels|command_expiry|cliff|tilt|free_fall_or_pick_up|hand_on_back|"
+            "brain_heartbeat|battery|unknown_body|stop_button|hatch_switch|idle_rule|knock|posture|slope|neck_head_keepout":
+                "motion and safety limits enforced by the spine, which has no camera, microphone, storage or network; never loosened here (the knock's approval is in brain.policy_defaults, covered)",
+        },
+        "audio": {
+            "speaker": "the loudspeaker: driver, chamber, grille, amplifier (sound out, not in)",
+            "bill": "the bill does not move with speech (mechanics)",
+            "targets_estimates": "acoustic targets in Hz and dBA",
+        },
+        "power": {
+            "chemistry|cells|nominal_V|full_V|empty_V|capacity_Wh|capacity_Ah|usable_fraction|pack_name|pack_mass_g|pack_location|"
+            "production_pack|rails|charger|hold_up|budget_table_W|budget_W|runtime_min|runtime_h|usable_Wh|basis|usable_Wh_travel|runtime_note":
+                "battery, rails, charger, power table and runtime: volts, watts and hours; a row label names a load, it grants nothing (the states the loads are measured in are power.definitions, covered)",
+        },
+        "realtime_controller": {
+            "name|prototype|product|owns|loop_hz|servo_bus_hz|link_to_brain|rule|protocol_decisions|pin_map_rp2350_proposed|"
+            "identity_chip_layout_proposed|loop_timing|power_up_grace|limits_checksum|host_build_telemetry":
+                "the spine's motion link to the brain, loop, pins, identity layout, checksums and simulated telemetry; the spine has no camera, microphone, storage or network (the eye-board radio rule, other_controllers, is covered)",
+        },
+        "dock": {
+            "name|type|size_mm|mass_g|contacts|wheel_groove|dock_point_on_robot_mm|wheel_contact_radius_mm|safety|supply|behaviour|wade|profile":
+                "the pad: size, contacts, charging safety, supply, groove and parking motion (how the camera finds it is covered)",
+        },
+        "audit": {"date|script|report|still_open": "date, script and report of the earlier audit, and its open mechanical items"},
+        "sensors": {
+            "depth_8x8": "64 distance zones read by the spine to confirm the floor ahead; no picture of a person and no sound",
+            "cliff_bow_left|cliff_bow_right|cliff_stern_left|cliff_stern_right|cliff_side_left|cliff_side_right|bumper_left|bumper_right|"
+            "imu|battery_monitor|pack_temperature|hatch_switch|wheel_encoders|servo_feedback":
+                "the floor, contact, tilt, power and the robot's own joints, read by the spine only",
+            "touch_back|touch_grip_left|touch_grip_right": "touch that makes the robot sit or go soft when held, read by the spine; never an answer to a question (the crown is, covered)",
+        },
+        "displays": {"speculum_left|speculum_right|speech_glow": "expression lights; they show a colour, never text, a code or a picture"},
+        "body_tools": {"look|posture|go|go_to|knock|play|stop|task": "move the head, posture, wheels or bill, play a skill's motion clip, stop, or tick the tail; none sees, hears, keeps, sends or shows content (limits by bodyd and the spine)"},
+        "controls_and_ports": {
+            "Speaker grille|Stop button|Power switch|Battery hatch|Chest depth-sensor window|Cooling intake slots (2)|Cooling exhaust|"
+            "Belly charging contacts (2)|Keel connector|Back touch zone": "openings and switches for sound out, stop, power, battery, depth window, cooling, charging, the keel and the back touch",
+        },
+        "expression": {
+            "Idle, awake|Thinking (under 3 s)|Working (background task)|Speaking|Joy|Doubt|Refusal or limit reached|Knock (needs you)|"
+            "Task finished|Low battery|Offline|Held or fault": "eyes, posture, sound and light of states that show no listening, looking, asking or privacy (those six states are covered)",
+        },
+        "parts": {
+            "head_shell|bill|head_frame_speaker_chamber|speaker_driver|servo_H3_head_roll|head_wiring_fasteners|neck_lower_link|"
+            "servo_N2_neck_elbow|neck_upper_link|servo_H1_head_yaw|servo_H2_head_pitch|neck_sleeve|neck_trunk_cable|torso_shell|torso_frame|"
+            "keel_plate_core|keel_connector_core|compute_pi5|power_board|spine_controller_imu|servo_N1_neck_base|servo_T1_tail|tail|"
+            "fan_and_duct|depth_sensor|touch_and_speculum_lights|stop_button_power_usbc|torso_wiring|torso_fasteners|glide_tub|fender_left|"
+            "fender_right|bow_skirt_bumper|keel_plate_glide|servo_HL_hip_left|servo_HR_hip_right|swing_arm_left|swing_arm_right|"
+            "hub_motor_left|hub_motor_right|tail_wheel|stern_skeg|battery_L|battery_bay_and_hatch|boost_18v_and_motor_switch|glide_board|"
+            "cliff_sensors_x4|bumper_switches_x2|belly_contact_board|front_pad_left|front_pad_right|glide_wiring|glide_fasteners":
+                "shells, frames, motors, power, wiring and motion sensors: size, material, mass and position",
+        },
+        "joints": {
+            "N1_neck_base_pitch|N2_neck_elbow_pitch|H1_head_yaw|H2_head_pitch|H3_head_roll|T1_tail_wag|HL_hip_left|HR_hip_right|"
+            "DL_wheel_left|DR_wheel_right|TW_tail_wheel": "motor joints and wheels: ranges, speeds and torques",
+        },
+        "colours": {"Limestone|Saffron|Oat|Basalt|Soot|Gloss black|Amber|Teal|Ink": "body, trim, eye-dome and default light colours (the remote-session violet and the microphones-off amber are covered)"},
+        "open_decisions": {
+            "0|1|2|3|4|7|8|9|10|11|12|13|15|16|17|18|19|20|21|22|24|25|26|33|34|35|36|37":
+                "founder decisions on the film, name, price, battery, mass, markets, navigation, head, keel, neck, identity memory, reserve, counsel, driving limits, sensors, speaker, desk edge, stop button and knock (decision 8's 'retention' is customer retention)",
+        },
+        "risks": {"0|1|2|3|4|5|6|7|9|11|12|13|14|15|18": "risk records on legs, motors, noise, head mass, cable flex, falls, docking, the Pi, latency, price, mass, batteries, wheels and design rights (2 to 4 and 6 move the microphones or the camera to the chest as a fallback: a place, not a permission)"},
+        "decision_log": {"0|1|2|3|4|5|7|8|9|10|11|12|13|14|17|18|19|20|21": "past choices on the base, name, motors, wheels, battery, head acoustics, sensors, pad, grips, keel, legs, gaze claim, power, price, material and publicity"},
+        "judges_findings_resolved": {"0|1|2|3|5|6|7|8|9|10|11|12|13|14|16|17|18|19|20": "resolved judges' findings on drive, wheels, sensors, speaker, neck, cable, battery, mass, rails, cooling, margins, geometry, power, legs, material, freight, gaze, reserve and names"},
+        "audit.corrections": {"0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|16|17": "corrections of mechanical, mass, power, cost and force figures"},
     }
     _LISTKEY = {"sensors": "name", "displays": "name", "body_tools": "name", "controls_and_ports": "item", "expression": "state",
-                "electronics.connectors": "connector"}
+                "electronics.connectors": "connector", "parts": "name", "joints": "name", "colours": "name",
+                "open_decisions": None, "risks": None, "decision_log": None, "judges_findings_resolved": None, "audit.corrections": None}
 
     def _privacy_select(sel):
-        """The nodes a selector names: dotted keys, and key[field=value] for the one list entry whose field equals value."""
+        """The nodes a selector names: dotted keys, key[field=value] for the one list entry whose field equals value, and key[N]
+        for entry N of a list (counting from 0)."""
         found = [("", S)]
         for seg in re.findall(r"[^.\[]+(?:\[[^\]]*\])?", sel):
-            m = re.match(r"([^\[]+)(?:\[([^=\]]+)=([^\]]*)\])?$", seg)
-            key, fld, val = m.groups()
+            m = re.match(r"([^\[]+)(?:\[(?:([^=\]]+)=([^\]]*)|(\d+))\])?$", seg)
+            key, fld, val, idx = m.groups()
             nxt = []
             for p, n in found:
                 n = n.get(key) if isinstance(n, dict) else None
                 if n is None:
                     continue
-                if fld is None:
+                if fld is None and idx is None:
                     nxt.append(((p + "." if p else "") + key, n))
+                elif idx is not None:
+                    if isinstance(n, list) and int(idx) < len(n):
+                        nxt.append(((p + "." if p else "") + "%s[%s]" % (key, idx), n[int(idx)]))
                 elif isinstance(n, list):
                     hit = [e for e in n if isinstance(e, dict) and e.get(fld) == val]
                     if len(hit) == 1:
                         nxt.append(((p + "." if p else "") + "%s[%s=%s]" % (key, fld, val), hit[0]))
             found = nxt
         return found
+
 
     def _privacy_leaves(path, node):
         if isinstance(node, dict):
@@ -2262,22 +2781,26 @@ if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbea
         for _p, _v in _lv:
             _seen[_p] = _v
     _ntext = sum(1 for v in _seen.values() if isinstance(v, str))
+    def _named(p):
+        """A field path as the FAIL line prints it; an open decision also by the number the founder page uses."""
+        m = re.match(r"open_decisions\[(\d+)\]", p)
+        return p + (" (decision %d)" % (int(m.group(1)) + 1) if m else "")
     for _sel, _lv in _part_rows:
         _bad = []
         for _p, _v in _lv:
             if _p in APPROVED_PRIVACY_TEXT:
                 continue          # checked word for word above, with the figures of decision 29 and the spec
             if _p not in APPROVED_PRIVACY_VALUES:
-                _bad.append("new field %s = %r is not approved" % (_p, _v if not isinstance(_v, str) else _v[:120]))
+                _bad.append("new field %s = %r is not approved" % (_named(_p), _v if not isinstance(_v, str) else _v[:120]))
             elif not _same(_v, APPROVED_PRIVACY_VALUES[_p]):
                 _a = APPROVED_PRIVACY_VALUES[_p]
                 if isinstance(_v, str) and isinstance(_a, str):
                     _ex = [x for x in _sentences(_v) if x not in _sentences(_a)]
                     _gn = [x for x in _sentences(_a) if x not in _sentences(_v)]
-                    _bad.append("%s differs from its approved text:%s%s" % (_p, (" added or changed: %s" % "; ".join("'%s'" % x[:120] for x in _ex)) if _ex else "",
+                    _bad.append("%s differs from its approved text:%s%s" % (_named(_p), (" added or changed: %s" % "; ".join("'%s'" % x[:120] for x in _ex)) if _ex else "",
                                                                           (" missing: %s" % "; ".join("'%s'" % x[:120] for x in _gn)) if _gn else ""))
                 else:
-                    _bad.append("%s is %r, approved %r" % (_p, _v, _a))
+                    _bad.append("%s is %r, approved %r" % (_named(_p), _v, _a))
         _gone = [p for p in APPROVED_PRIVACY_VALUES if (p == _sel or p.startswith(_sel + ".") or p.startswith(_sel + "[")) and p not in _seen]
         _bad += ["approved field %s is missing" % p for p in _gone]
         _nt = sum(1 for _p, _v in _lv if isinstance(_v, str))
@@ -2287,33 +2810,64 @@ if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbea
         p == s or p.startswith(s + ".") or p.startswith(s + "[") for s in PRIVACY_PARTS)]
     R.ok("privacy guard: every approved value lies under a covered part", not _orphan, ", ".join(_orphan) or "all")
     _uncl = []
-    _nc = {k: set(v[0].split("|") if "|" in v[0] else v[0].split()) for k, v in PRIVACY_NOT_COVERED.items()}
+    _nc = {k: set(n for names in v for n in names.split("|")) for k, v in PRIVACY_NOT_COVERED.items()}
     _cov_roots = set()
+    _scopes = {"top": S}
     for _sel in PRIVACY_PARTS:
         _segs = re.findall(r"[^.\[]+(?:\[[^\]]*\])?", _sel)
         for _i in range(len(_segs)):
             _cov_roots.add(".".join(_segs[:_i + 1]))
             _cov_roots.add(".".join(_segs[:_i] + [_segs[_i].split("[")[0]]))
-    for _scope, _node in (("top", S), ("brain", S.get("brain", {})), ("electronics", S.get("electronics", {})),
-                          ("electronics.trunk_cable", S.get("electronics", {}).get("trunk_cable", {})), ("safety_limits", S["safety_limits"])):
+        # each dict that holds a covered part (not the part itself) is a scope whose every key must be classified
+        for _i in range(len(_segs) - 1):
+            if "[" in _segs[_i]:
+                break
+            _n = S
+            for _k in _segs[:_i + 1]:
+                _n = _n.get(_k) if isinstance(_n, dict) else None
+            if isinstance(_n, dict):
+                _scopes[".".join(_segs[:_i + 1])] = _n
+    for _scope, _node in _scopes.items():
         _pre = "" if _scope == "top" else _scope + "."
         for _k in _node:
             if (_pre + _k) not in _cov_roots and _k not in _nc.get(_scope, ()):
                 _uncl.append(_pre + _k)
+    _listed = {}
     for _lk, _fld in _LISTKEY.items():
         _node = S
         for _k in _lk.split("."):
             _node = _node.get(_k, []) if isinstance(_node, dict) else []
-        for _e in _node:
-            _nm = _e.get(_fld) if isinstance(_e, dict) else None
-            if "%s[%s=%s]" % (_lk, _fld, _nm) not in _cov_roots and _nm not in _nc.get(_lk, ()):
-                _uncl.append("%s[%s=%s]" % (_lk, _fld, _nm))
+        _listed[_lk] = set()
+        for _i, _e in enumerate(_node if isinstance(_node, list) else []):
+            _nm = str(_i) if _fld is None else (_e.get(_fld) if isinstance(_e, dict) else None)
+            _listed[_lk].add(_nm)
+            _root = "%s[%s]" % (_lk, _nm) if _fld is None else "%s[%s=%s]" % (_lk, _fld, _nm)
+            if _root not in _cov_roots and _nm not in _nc.get(_lk, ()):
+                _uncl.append(_root)
     R.ok("privacy guard: every part of the spec is classified, covered or named in PRIVACY_NOT_COVERED (a new part is never let through unseen)",
          not _uncl, ("not classified: " + ", ".join(_uncl)) if _uncl else "%d parts covered, %d text values and %d other values" % (
              len(PRIVACY_PARTS), _ntext, len(_seen) - _ntext))
-    R.ok("confirmation: the answer window is at most the security lane's 20 s and shorter than the validity", _PD.get("confirmation", {}).get("answer_window_s", 99) <= 20
-         and _PD["confirmation"]["answer_window_s"] <= _PD.get("confirmation_valid_s", 0),
-         "%s s window, %s s validity" % (_PD.get("confirmation", {}).get("answer_window_s"), _PD.get("confirmation_valid_s")))
+    # close5-body lane: a name in PRIVACY_NOT_COVERED must still be in the spec, and every scope it names must be one the guard
+    # walks, so an exclusion cannot outlive its part and later let a new part of the same name through unread
+    _stale = []
+    for _scope, _names in _nc.items():
+        if _scope in _LISTKEY:
+            _stale += ["%s[%s]" % (_scope, n) for n in sorted(_names - _listed.get(_scope, set()))]
+        elif _scope in _scopes:
+            _stale += [("" if _scope == "top" else _scope + ".") + n for n in sorted(_names - set(_scopes[_scope]))]
+        else:
+            _stale.append("scope %s is not walked" % _scope)
+    R.ok("privacy guard: every exclusion in PRIVACY_NOT_COVERED names a part that is in the spec (%d exclusions, each with its reason)"
+         % sum(len(v) for v in _nc.values()), not _stale, ("not in the spec: " + ", ".join(_stale)) if _stale else "all present")
+    # Close5-body lane (body re-check B103): a window written as text ("20") stopped the script with a TypeError; both figures
+    # must now be numbers, and a text or missing figure is a FAIL that names the field
+    _aw = _PD.get("confirmation", {}).get("answer_window_s")
+    _cv = _PD.get("confirmation_valid_s")
+    _isnum = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)
+    R.ok("confirmation: the answer window is at most the security lane's 20 s and shorter than the validity",
+         _isnum(_aw) and _isnum(_cv) and _aw <= 20 and _aw <= _cv,
+         "%s s window, %s s validity%s" % (_aw, _cv, "" if _isnum(_aw) and _isnum(_cv) else
+                                           " (brain.policy_defaults.confirmation.answer_window_s %r and confirmation_valid_s %r must be numbers)" % (_aw, _cv)))
     _SLw = _SL["wheels"]
     if "stop_kinds" in _SLw and "MOTOR_ENABLE" in _SL.get("stop_button", ""):
         # Final-fix lane (final audit F5): the button removes wheel power, so no rule may promise a 2.0 m/s2 brake from it

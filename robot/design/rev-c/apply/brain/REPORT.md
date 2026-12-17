@@ -541,3 +541,57 @@ by design left alone (it could be a rewrite under way).
   "Closing stage 2, round 4.1").
 - Behaviour: the robot moves exactly as before. At start and once a day it now also deletes what a power cut left
   half done in its memory and state folders.
+
+## CHECK-MIND round 5, closing stage 2 (2026-12-17): `brain.diff` re-made
+
+The re-check of the closing fixes (`apply/CHECK-MIND.md`, "Re-check of the closing fixes, round 1") found M501 (privacy,
+same family as M401) and M502 (two parts of round 4.1's fix without a test that fails without them); M503 is the guide's
+text (`LANDING-MIND.md`), M504 the lead's. Progress: `design/rev-c/PROGRESS-close5-mind.md`. Nothing changes a limit, a
+speed, a time budget or the way the robot moves; the brain-lost sit, the edge reflex, the emergency stop and round 4's
+stop design keep every test.
+
+**For the founder.** If the power went off at the exact moment the robot was writing down a note about a guest, the
+half-written piece could stay on its storage. If the cut came before her name, the piece held her address but not her
+name, so her "forget me" could not find it and the robot could still read it out. Now each note, message and undo copy
+is written to a spare file first and swapped in only when complete, so a power cut leaves the old file or the new one,
+never a piece; the spare file is deleted when the robot starts again. Two tests the checker asked for were added. Cost
+USD 0; no paid model call; nothing run on hardware.
+
+| Finding | Cause and fix | File | Test (fails without it; bundle mutation) |
+|---|---|---|---|
+| M501: a note cut by a power cut between two plain letters can be read, so the tidy keeps it; cut before the guest's name, her `forget_me` cannot find it and `recall` says it | **The cause is the writer**: the book appended in place, so a cut could leave a piece of a note. Now a note (`remember`: people, places, preferences, journal), a message (`leave_message`) and an undo copy (`forget`) are written all or nothing: `policy.append_whole` writes the file's bytes and the new line to `.<name>.tmp<pid>`, syncs it and renames it over the file (`_atomic_write`, which now also takes bytes). A cut leaves the old file and a temp file, which the tidy at start already deletes (round 4.1). **The re-check's rule was checked first and not taken**: "a last line without a line end is always cut off, so delete it" is true of the brain's own writers (every one writes whole lines: the header at creation, each note, message and undo line, every rewrite), but the owner may edit these files by hand ("over SSH with any text editor", `persona/memory/README.md`; the local page is not built), and an editor can save the last line without a line end: that rule would delete a good note. So a last line without a line end is still ended and kept (as `open_append` did) | `risha_brain/policy.py`, `app/memory.py` | `test_m501_a_note_cut_before_the_guests_name_leaves_nothing_after_a_restart_and_her_forget_me` (the re-check's probe P2 on the full app stack: the app's `remember` cut just before "Zoë", then a restart and her "forget me": no file under the memory folder holds "Elm", `recall` finds nothing; M105), `test_m501_the_books_appends_are_all_or_nothing_and_keep_an_owners_line_without_a_line_end` (a cut note, journal note, message and undo copy each leave the file as it was; the owner's last line without a line end is kept, ended and found; M106 to M109) |
+| M502 (a): the scrub's "keep the whole notes after a torn line" had no test (re-check Z07 survived) | test as recommended: in the M401 test a whole note follows the cut-off line and must stay | `tests/test_revc_privacy.py` | `test_m401_a_guests_torn_note_is_gone_after_the_tidy_at_start` (M110 = Z07) |
+| M502 (b): removing a cut install's `.SKILL.md.tmp` had no test (Z09 survived: the new install's own temp file has the same process id and is renamed over it) | test as recommended: a `.SKILL.md.tmp<id of an ended process>` is planted after the cut and must be gone after the next install | `tests/test_revc_privacy.py` | `test_m406_a_skill_folder_a_power_cut_left_without_skill_md_does_not_block_the_name` (M111 = Z09) |
+| owner notices (the fixer's own open note) | **Left as it is, on purpose.** `owner_notices.jsonl` is never read by the brain; its three kinds (spend warning, spend cap, a guest's "forget me" with her name and a count) never hold a note's words, so a torn notice holds at most the start of a notice the owner keeps whole anyway; the next notice is whole (M404). Deleting a torn notice could delete the only record the owner gets that a guest asked to be forgotten. Keeping it is the safe side | none changed | `test_m404_the_apps_owner_notice_ends_a_torn_line_first` (unchanged) |
+
+Also changed: `test_m301_a_rewrite_cut_by_a_power_cut_leaves_the_old_notes` cut every rename; since `forget` now writes
+the undo copy whole first, that cut stopped `forget` before the rewrite it is there to test, and bundle mutation M77 (the
+rewrite in place) was no longer caught (first full run, 110 of 111, `logs/close5_bundle_mutations_first_run.log`). The
+test now cuts only the rename of the notes; M77 is caught again.
+
+Probe (`logs/close5_rc1_probe_on_round5.log`): the re-check's `rc1_probe.py`, unchanged, on the round 5 brain. P1, P3
+and P4 as before (P1: her "forget me" removes the cut note that holds her name). P2 still shows "- 12 Elm Street is
+where " in `people.md`: the probe writes that piece into the file directly. The round 5 brain can no longer leave such
+a piece (the new P2 test cuts the brain's own write), but a piece left by an earlier brain version, or a line the owner
+typed, looks the same and is kept: see "Not closed" below.
+
+- Mutations: `mutations.py` gained M105 to M111 (one per rule above). All entries in a copy of the private tree:
+  **111 of 111 caught** (`logs/close5_bundle_mutations.log`). This round's own tool (`close5_r5_mut.py`, the re-check's runner, 239
+  tests each): Z07, Z09 and R01 to R05 (each part of the M501 fix removed once): **7 of 7 caught**
+  (`logs/close5_r5_mutations.log`).
+- Tests before and after: 1,368 passed, then **1,370 passed** in 559 s on the private copy
+  (`logs/close5_pytest_tail.log`; README and VERIFICATION written by `scripts/doc_counts.py`, `--check` exit 0). New: 2
+  test functions; two lines of the M401 test and the cut of the M301 rewrite test made stronger (`logs/close5_test_hygiene.log`).
+  None removed, skipped or marked xfail; no limit or check loosened.
+- Files in the diff that changed: `risha_brain/policy.py`, `app/memory.py`, `tests/test_revc_privacy.py`, `README.md` and
+  `VERIFICATION.md` (counts). Still **51 files**.
+- New diff: `brain.diff` sha256 `649aa1994f47250b92e574c2d05bf2197eade4857f07a2aa4672f39f70491e1b`, 434,247 bytes (previous `03c9fa3a...`, 423,780). Applied to the base after
+  APPLY step 8's two patches it gives the private tree byte for byte (`logs/close5_brain_diff_check.log`); applied on a
+  fresh copy of the base by following `apply/LANDING-MIND.md` (`apply/integration/logs/close5_fresh_landing.log`).
+- The persona's r7b measurement record lists `app/memory.py`: its line follows the file again (persona REPORT,
+  "Closing stage 2, round 5"; `ead606af...` -> `b4ba14b2...`).
+- Not closed: a cut-off piece already on the storage from before this version (a revision B brain, or a revision C
+  brain of round 4.1, cut by a power cut while appending) looks exactly like an owner's own line without a line end, so
+  it is kept. It needs a power cut inside one short write before this version is installed. Stated, not changed.
+- Behaviour: the robot moves exactly as before. A note now costs one small file rewrite instead of an append
+  (the book's files are a few kilobytes).

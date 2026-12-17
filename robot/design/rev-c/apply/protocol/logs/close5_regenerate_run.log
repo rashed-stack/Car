@@ -1,0 +1,25 @@
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
+== step 1
+rc 0
+dry rc 0
+13
+== step 2
+wrote <robot>/protocol/limits.json: 8 joints, 27 motion fields, 43 safety fields, 46 rule fields, 146 LIMITS_EXT figures in 6 pages, 17 decisions, 0 spec inconsistencies
+wrote <robot>/protocol/messages.json: 32 messages (20 brain to spine, 12 spine to brain)
+wrote <robot>/protocol/vectors.json: 379 vectors checksum 2, cliff 41, envelope 35, error 22, frame 171, identity 11, range 21, scenario 31, stream 12, version 12, wheel_check 21
+9dc2e59be23aac36ebc850c6a0a868ef521a249f0a4d6f6401bdf9e4fffc2204  limits.json
+796c21120fbfd5d09689815db352e2fc89298aa2ea085d45bbf03127273955bd  messages.json
+272d10c0d283b5f6b05b555f31da4cc95a99404beb7f4e54dfb5d815b6de2f36  MESSAGES.md
+75e0e7969431812095f043153893992938a2934b8ce2f63ce040bb7432eb7abf  vectors.json
+wrote <robot>/protocol/limits.json: 8 joints, 27 motion fields, 43 safety fields, 46 rule fields, 146 LIMITS_EXT figures in 6 pages, 17 decisions, 0 spec inconsistencies
+wrote <robot>/protocol/messages.json: 32 messages (20 brain to spine, 12 spine to brain)
+9dc2e59be23aac36
+796c21120fbfd5d0
+272d10c0d283b5f6
+75e0e79694318120
+== step 3
+limits.json is up to date
+messages.json and MESSAGES.md are up to date
+vectors.json is up to date
+ref_codec selftest ok: protocol 2.1, 32 messages, HELLO frame 070101020107b300
+334 passed in 2.48s

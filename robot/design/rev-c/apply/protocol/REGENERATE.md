@@ -6,6 +6,12 @@ Run from the repository's `robot/` folder, after `../design-mind/REGENERATE.md` 
 step 0). Do not run any other step of APPLY.md 6: `protocol.diff` already contains
 `mind_protocol.diff` and `finalfix_protocol.diff` (both change only `protocol/gen_limits.py`).
 
+Checked again on 2026-12-17 (closing stage 2, round 5): every command below run in order on a fresh copy of the
+base `design/` and `protocol/` after the spec step (`design/spec.json` `7c9fa276...`) gave exactly the results printed
+here (`logs/close5_regenerate_run.log`). `vectors.json` and the test count are those of the integration lane's
+re-made diff of 2026-12-16 (protocol `SPEC_ISSUES.md` C-8; REPORT "Integration lane update"); before it they were
+`e272e8b8...` and 333 passed.
+
 ## 1. Check the base, then apply the diff
 
 ```sh
@@ -48,7 +54,7 @@ and these sha256 (a second run gives the same bytes):
 | `limits.json` | `9dc2e59be23aac36ebc850c6a0a868ef521a249f0a4d6f6401bdf9e4fffc2204` |
 | `messages.json` | `796c21120fbfd5d09689815db352e2fc89298aa2ea085d45bbf03127273955bd` |
 | `MESSAGES.md` | `272d10c0d283b5f6b05b555f31da4cc95a99404beb7f4e54dfb5d815b6de2f36` |
-| `vectors.json` | `e272e8b87c8afc556eebf9008da25698ffeec9c14e4e338b43222a3c9256d75c` |
+| `vectors.json` | `75e0e7969431812095f043153893992938a2934b8ce2f63ce040bb7432eb7abf` |
 
 ## 3. Check and test
 
@@ -61,7 +67,8 @@ cd ..
 
 Expected: "limits.json is up to date", "messages.json and MESSAGES.md are up to date", "vectors.json is
 up to date"; "ref_codec selftest ok: protocol 2.1, 32 messages, HELLO frame 070101020107b300";
-`333 passed` (0 failed, 0 skipped; `logs/proto_after_pytest.log`).
+`334 passed` (0 failed, 0 skipped; `logs/close5_regenerate_run.log`; 333 in `logs/proto_after_pytest.log`, before
+the integration lane added `tests/test_revc.py::test_c9_scenarios_fit_the_revision_c_rules`).
 
 ## 4. Optional: the mutation run and the test inventory
 

@@ -1,27 +1,22 @@
-++ cd design/rev-c
-++ python3 -
-++ python3 tools/merge_master.py spec.json MASTER_SPEC.md --report merge/merge_master.log
+# close5-body lane, 2026-12-17: APPLY step 1 on the same copy, with this lane's design/rev-c/budgets.py
+== step 1
 wrote MASTER_SPEC.md, 229807 bytes, 129 steps logged
-++ echo 'merge rc=0'
 merge rc=0
-++ cd ../..
-++ grep -n 'not yet adopted\|candidate, not adopted\|revision C candidate' design/rev-c/MASTER_SPEC.md
-++ echo 'grep rc=1 (1 = printed nothing)'
-grep rc=1 (1 = printed nothing)
-++ cp design/rev-c/spec.json design/spec.json
-++ cp design/rev-c/MASTER_SPEC.md design/MASTER_SPEC.md
-++ cp design/rev-c/budgets.py design/budgets.py
-++ cd design
-++ python3 budgets.py --save
-++ echo 'budgets rc=0'
+grep rc=1
 budgets rc=0
-++ cd ..
-++ set +x
+  RESULT: PASS (no failures; 5 warnings listed above)
+PASS 572
+WARN 5
+FAIL 0
 7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
 7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/rev-c/spec.json
 7dde1882aa4a9ddc7d9f28195800c7db6f0fd785b37dd09a9904833b526215fb  design/MASTER_SPEC.md
 7dde1882aa4a9ddc7d9f28195800c7db6f0fd785b37dd09a9904833b526215fb  design/rev-c/MASTER_SPEC.md
-6e61894c84e10d914fce01fa839c71ca79d4a1aa49f136f9a9051ea75e405b46  design/budgets.py
-47c32a5a91f370f576db96af89c71c4dc118be6e23e842fd8aa9e624141ed939  design/budgets-report.txt
-6e61894c84e10d914fce01fa839c71ca79d4a1aa49f136f9a9051ea75e405b46  design/rev-c/budgets.py
-47c32a5a91f370f576db96af89c71c4dc118be6e23e842fd8aa9e624141ed939  design/rev-c/budgets-report.txt
+1936715ebca86ed23597ecf400e3efa8209d90240cc3d388327e3775a1c188d5  design/budgets.py
+1936715ebca86ed23597ecf400e3efa8209d90240cc3d388327e3775a1c188d5  design/rev-c/budgets.py
+48bfedc65a3d1cb75a1e2780851484c3635e8e9115e6e378d9df13ae9d3d582a  design/budgets-report.txt
+48bfedc65a3d1cb75a1e2780851484c3635e8e9115e6e378d9df13ae9d3d582a  design/rev-c/budgets-report.txt
+255661 design/budgets.py
+ 76892 design/budgets-report.txt
+332553 total
+design/ and rev-c/ budgets reports equal

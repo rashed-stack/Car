@@ -1324,3 +1324,84 @@ Seen, not a finding: if a plain file (not a folder) has the skill's name, `insta
 The four new findings are nits (M501 and M502 are cheap tests and a small cut-off; M503 and M504 are text for other
 owners). Nothing changed a limit, a speed, a time budget or the way the robot moves. The whole-stack run did not end
 `ALL PASSED`, only because of the 5 ms speed tests, which miss on the official revision B brain as well.
+
+## Response to the re-check of the closing fixes (round 5) (2026-12-17, install-mind, closing round 5)
+
+Fixes for "Re-check of the closing fixes, round 1" (M501 to M503; M504 is the lead's) and the mind part of `CHECK-BODY.md`
+B107. Private copy `scratchpad/revc/install-mind/robot` (base `install-mind/base/robot`), work files
+`install-mind/close5/`. Progress: `design/rev-c/PROGRESS-close5-mind.md` (this file was `358eb3485a223d97...`, 1326 lines, before this section). Candidate first: `design/rev-c/spec.json`
+sha256 `9c21c9eb...` (labelled "C": `7c9fa276...`), unchanged, so nothing stamped with it is re-run. Nothing in the
+official package folders was changed; no paid model call (the two paid checks of the guide were not run); nothing run on
+hardware. No limit, speed, time budget or way of moving changed; the brain-lost sit, the edge reflex, the emergency stop
+and round 4's stop design keep every test they had (no test removed, skipped or weakened; no file under `protocol/`,
+`firmware/` or `design/` changed in this round).
+
+### For the founder
+
+The last privacy gap is closed at its cause. If the power went off at the very moment the robot wrote down a note
+about a guest, a readable piece of that note could stay behind; cut before her name, her "forget me" could not find it.
+Now every note, message and undo copy is first written to a spare file and swapped in only when complete, so a power
+cut leaves the old file or the new one, never a piece. The checker's own idea (delete any last line that has no line
+end) was checked first and not used: the owner may edit these files by hand, and that rule would delete a good note
+of theirs. The two missing tests were added, and each now fails when the code it guards is broken on purpose. The
+landing guide now says plainly what to expect from three brain speed tests on this test machine (they miss here, on
+revision B too) and asks the brain's owners where that 5 ms should be measured. The protocol guide prints what really
+comes out. The landing guide was followed again on a fresh copy, and this time the whole-robot run ended ALL PASSED: 1,370 brain tests, 82 of 82 controller comparisons agree, and losing the brain still sat the robot within 1,285 ms at most (limit 1,400 ms). Cost USD 0, about 2 hours of computer time.
+
+### The findings, one by one
+
+| Id | Done | Command and result that show it |
+|---|---|---|
+| M501 (nit, privacy) | **Fixed at the cause, with another rule than recommended.** Checked first, as asked: every writer of the book's files writes whole lines with their line end (the header at first creation, `remember`, `leave_message`, the undo copy of `forget`, every rewrite through a temp file; the persona copy in the memory folder is written whole and never appended); there is no import and the local page is not built; but `persona/memory/README.md` tells the owner to edit these files "over SSH with any text editor", and an editor can save the last line without a line end. So "delete a last line without a line end" would delete a good note: not taken. Instead the writer was fixed: `policy.append_whole` writes the file's bytes and the new line(s) to `.<name>.tmp<pid>`, syncs and renames it (`_atomic_write`, now also for bytes); `remember`, `leave_message` and the undo copy use it. A cut leaves the old file plus a temp file that the tidy at start already deletes (round 4.1). A last line without a line end is still ended and kept | Probe P2 as a full-app test, `test_m501_a_note_cut_before_the_guests_name_leaves_nothing_after_a_restart_and_her_forget_me`: the app's `remember` is cut just before "Zoë" (only "...is where " reaches the disk), a new app starts on the same folders, the model calls `forget_me`; no file under the memory folder holds "Elm" and `recall("Elm Street")` is "Nothing found."; earlier notes stay. `test_m501_the_books_appends_are_all_or_nothing_and_keep_an_owners_line_without_a_line_end`: a cut note, journal note, message and undo copy leave each file as it was; the owner's last line without a line end survives the tidy and the next note and is found. Each part removed once: `r5_mut.py` R01 to R05, 5 of 5 caught; bundle M105 to M109, 5 of 5 caught. P1 still passes (re-check's `rc1_probe.py` unchanged on the round 5 brain, `apply/brain/logs/close5_rc1_probe_on_round5.log`) |
+| OWNER-NOTICES (the fixer's own open note) | **Left as it is, on purpose, the safe side.** `owner_notices.jsonl` is never read by the brain; its three kinds are a spend warning, the spend cap and a guest's "forget me" (her name and a count), never a note's words. A torn notice holds at most the start of such a notice, which the owner keeps whole anyway, and the next notice is whole (M404). Deleting a torn notice could delete the only record the owner gets that a guest asked to be forgotten | code read: `session.py` `_notice_file` and its three callers; `test_m404_the_apps_owner_notice_ends_a_torn_line_first` unchanged and passing |
+| M502 (nit) | **Tests added** as recommended: the M401 test has a whole note after the cut-off line and requires it to stay; the M406 test plants `.SKILL.md.tmp<id of an ended process>` after the cut and requires it gone | Z07: CAUGHT by `test_m401_a_guests_torn_note_is_gone_after_the_tidy_at_start`; Z09: CAUGHT by `test_m406_a_skill_folder_a_power_cut_left_without_skill_md_does_not_block_the_name` (the re-check's exact texts, `r5_mut.py`, 239 tests each; bundle M110, M111) |
+| M503 (nit) | **Guide corrected.** `LANDING-MIND.md` steps 4 and 6 and `apply/integration/REGENERATE.md` step 4 (the mind guides that promised `ALL PASSED` or a plain count) now say rule 6 exactly: the three named 5 ms tests miss on this machine even when it is quiet, and on revision B too; their limit is never widened and they are never skipped; a run that fails only there (and at the count step with them) is the expected result here; run each failed one alone 5 times and record the counts (the run-alone loops are now 5 times); any other failure is a real failure. The brain REGENERATE's newest figures say the same. New section "Open items for the owners": the brain's owners decide where the 5 ms is meant to be measured (the Raspberry Pi 5) | `apply/brain/logs/close5_mind_guide_changes.md` lists each changed line |
+| B107 (mind part, nit) | **Text fixed.** The founder paragraph of `LANDING-MIND.md` now describes the present state (this round's proof); `apply/protocol/REGENERATE.md` now prints `vectors.json` `75e0e796...` and `334 passed`, which is what its commands give (run in order on a fresh copy of the base `design/` and `protocol/`: `apply/protocol/logs/close5_regenerate_run.log`); the "precedence" note of `LANDING-MIND.md` step 2 is gone (the two now agree). `protocol.diff` unchanged | protocol REPORT section "Closing stage 2, round 5" |
+
+### What I ran
+
+| Check | Command | Result |
+|---|---|---|
+| brain suite, private copy | `nice -n 19 python3 -m pytest -q -p no:cacheprovider tests` | **1370 passed** in 558.8 s (1368 before; +2 new tests), twice (before and after the M77 test change below); no speed test missed in either run |
+| brain counts in README, VERIFICATION | `scripts/doc_counts.py --log ... --check` | exit 0 |
+| brain bundle mutations, all | `python3 design/rev-c/apply/brain/mutations.py <copy>/brain` | **111 of 111 caught** (first run 110 of 111, below) |
+| this round's mutation tool | `close5/tools/r5_mut.py` (the re-check's runner; the privacy set, baseline 239 passed) | **7 of 7 caught**: Z07, Z09, R01 to R05 |
+| persona | `validate_expressions.py`, `check_skills.py`, `run_r7b.py --check`, pytest | RESULT: PASS three times; "r7b freeze: 1 scenario file OK"; `test_review_fixes.py` 22 passed; 99 passed. heldout_r7 and heldout_r8 scenario files byte for byte the official ones |
+| protocol guide | every command of `apply/protocol/REGENERATE.md`, fresh base `design/` and `protocol/` | 13 files; `limits.json` `9dc2e59b...`, `messages.json` `796c2112...`, `MESSAGES.md` `272d10c0...`, `vectors.json` `75e0e796...` (same on a second run); checks up to date; selftest ok; **334 passed** |
+| bundles reproduce the private copy | apply each new diff to the base (after the earlier steps), `diff -r` | brain, persona: no difference |
+| the guide on a fresh copy | every ```sh block of `LANDING-MIND.md` above the paid checks, in order | blocks 0 to 7 every expected result: nothing printed at step 0; 229807 bytes, 129 steps, budgets PASS, spec `7c9fa276...`; protocol 13 files, `75e0e796...`, 334 passed; firmware 36 files, ctest 187 of 187, host smoke passed, 93 of 93 scenario runs; brain 2, 3, 51 files, **1370 passed** (541.1 s), doc_counts exit 0, quickstart; persona 18 files, PASS x3, 99 passed; integration 20 files, collision_free matches, `run_all.sh` **ALL PASSED** (ctest 187, smoke, quickstart, 31 of 31 scenarios, protocol 334, persona 99, brain 1370 and its count step, integration 72 and 72, cross-package 18/0/0, **differential 82 of 82**, brain lost max 988.5 / 975.0 / 1,285.3 ms, budget 1,400); step 7 budgets PASS, backups removed. Fresh copy = private copy in protocol, firmware, brain, persona, integration; in `design/` only the step 0 backups and `budgets.py` with its report (`apply/integration/logs/close5_fresh_*.log`) |
+
+### One thing this round found in its own work
+
+The first run of all bundle mutations gave 110 of 111: round 4's M77 (forget's rewrite written in place) was no longer
+caught by `test_m301_a_rewrite_cut_by_a_power_cut_leaves_the_old_notes`. That test cut every rename; `forget` now writes
+the undo copy whole first, so the cut stopped `forget` before the rewrite the test is there for. The test now cuts only
+the rename of the notes (the undo copy passes); M77 is caught again, and the second run of all entries gave **111 of 111**.
+
+### Bundles re-made
+
+| Bundle | New diff (sha256, bytes, files) | Previous | Also changed |
+|---|---|---|---|
+| brain | `649aa199...`, 434,247, 51 | `03c9fa3a...`, 423,780, 51 | REGENERATE (newest figures: 1370, 111 of 111, the speed-test rule), REPORT section "CHECK-MIND round 5", `mutations.py` (M105 to M111), logs |
+| persona | `ec7122af...`, 69,445, 18 (`persona_full_vs_base.diff` `72242241...`, 76,013, 21) | `585e6610...` (`381c6280...`) | REGENERATE, REPORT section "Closing stage 2, round 5" and the re-frozen record row (`app/memory.py` `ead606af...` -> `b4ba14b2...`), logs |
+| integration | unchanged `19277d19...`, 20 files | | REGENERATE (brain count 1370, the speed-test rule in step 4), REPORT section "Closing stage 2, round 5", fresh landing logs |
+| protocol | unchanged `8ba071ea...`, 339,546, 13 | | REGENERATE (vectors `75e0e796...`, 334 passed), REPORT section "Closing stage 2, round 5", log |
+| firmware | unchanged `48755390...`, 36 files | | nothing (no firmware item in this round) |
+| `LANDING-MIND.md` | founder paragraph, list of re-made bundles, step 2 note, step 4 (1370 and the rule), step 6 (the rule, 5 runs alone), open items, proof section for round 5 | | |
+
+### Not done
+
+- No paid model step; nothing on hardware.
+- A cut-off piece already on the storage from before this version (written by a revision B brain or by round 4.1's,
+  cut while appending) looks exactly like an owner's own last line without a line end, so it is kept, as the
+  re-check's planted P2 file shows (`close5_rc1_probe_on_round5.log`). The round 5 brain cannot leave one. Stated, not changed.
+- Texts outside this lane still quote the old figures (not mine to edit in this task): the lead's `apply/LANDING.md`
+  (1359 for the brain in step 4 and its proof; `ALL PASSED` in step 6 without the speed-test rule; its timing table
+  says 3 runs alone) and the docs bundle's `STATUS.md` line (1359). The numbers to use are in
+  `apply/brain/logs/close5_mind_guide_changes.md`.
+- No 5 ms speed test missed in this round's four full brain runs (two in the private copy, step 4 of the fresh
+  landing and the brain step of its `run_all.sh`), so none had to be run alone; the rule stays in the guide.
+### Verdict asked for
+
+M501 is fixed at its cause (the writer), with a test of the re-check's case on the full app stack; M502's two tests
+exist and catch Z07 and Z09; M503 and the mind part of B107 are text, corrected. Ready for the next re-check.

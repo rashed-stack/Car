@@ -1,0 +1,9 @@
+B105 rename probe (close5-body lane, Thu Dec 17 15:39:51 UTC 2026): cliff_sensors_x4 -> cliff_sensors_x6 in a private copy of the candidate spec (2 places), budgets.py 1936715e...
+occurrences renamed: 2
+budgets rc=1
+  RESULT: FAIL (3 failures)
+PASS 569 FAIL 3
+  [FAIL] every part row (box, centre, mass) is identical in both files: cliff_sensors_x6
+  [FAIL] privacy guard: every part of the spec is classified, covered or named in PRIVACY_NOT_COVERED (a new part is never let through unseen): not classified: parts[name=cliff_sensors_x6]
+  [FAIL] privacy guard: every exclusion in PRIVACY_NOT_COVERED names a part that is in the spec (347 exclusions, each with its reason): not in the spec: parts[cliff_sensors_x4]
+9c21c9ebe5e6c8a4322801056c489dc643cd59da57803cd057a90feeb160c8ce  spec.json

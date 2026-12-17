@@ -85,7 +85,22 @@ STEP, GLB and PNG files are not expected to be byte-identical between runs (not 
 
 ## 4. The finished outputs of this run
 
-In the private copy: `scratchpad/revc/install-body/robot/cad/out/` (with `CHECK_REPORT.md` and `PRINT_GUIDE.md` in `scratchpad/revc/install-body/robot/cad/`), where `scratchpad` is `/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad`. `logs/cad_generated.sha256` lists the sha256 of each of those 155 files. If that copy still exists, copying those files in is a shortcut for step 2; after copying, `sha256sum -c design/rev-c/apply/cad/logs/cad_generated.sha256 | grep -v ': OK$'` run from `robot/` prints nothing. The scratchpad may have been cleared, so the commands above are the install path.
+In the private copy: `scratchpad/revc/install-body/robot/cad/out/` (with `CHECK_REPORT.md` and `PRINT_GUIDE.md` in `scratchpad/revc/install-body/robot/cad/`), where `scratchpad` is `/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad`. `logs/cad_generated.sha256` lists the sha256 of each of those 155 files. If that copy still exists, copying those files in is a shortcut for step 2 (after section 1; instead of section 2). Run from `robot/`:
+
+```sh
+IB=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/install-body/robot
+sed 's/^[0-9a-f]\{64\}  //' design/rev-c/apply/cad/logs/cad_generated.sha256 > /tmp/cad_files.txt     # the 155 paths
+wc -l < /tmp/cad_files.txt                                                                           # 155
+tar -C "$IB" -cf - -T /tmp/cad_files.txt | tar -xf -                                                 # exit 0
+sha256sum -c design/rev-c/apply/cad/logs/cad_generated.sha256 | grep -v ': OK$'                      # prints nothing
+rm /tmp/cad_files.txt
+```
+
+The paths in the list are relative to `robot/` (`cad/CHECK_REPORT.md`, `cad/PRINT_GUIDE.md` and 153 files under `cad/out/`), so
+the second `tar` writes them in place; files under `cad/out/` that the list does not name are left as they are. Run once by
+the close5-body lane on 2026-12-17 on a fresh copy of the base with `cad.diff` applied: 155 paths, both `tar` exit 0, 155 of
+155 OK (`../design/logs/close5_body_fresh_proof.log`). The scratchpad may have been cleared, so the commands above are the
+install path.
 
 ## 5. Then
 
