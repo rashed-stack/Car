@@ -956,3 +956,166 @@ What is left and why:
   output was filtered and nothing from those files was printed or used. Every later search and copy left it out.
   No file in it was opened or changed.
 - Not installed (stage 2 stays a bundle); the paid checks need the founder's go-ahead; nothing ran on hardware.
+
+
+## Re-check, round 4 (closing stage 2) (2026-12-17, close-recheck-mind)
+
+Independent re-check of "Response to the check, round 4 (closing stage 2)". I wrote none of it. Private copy:
+`scratchpad/revc/close-recheck-mind/` (`robot/` = a fresh `tar` copy of the official tree without caches and without
+`persona/evals/heldout_r9`, then landed with the guide; `mut/robot/` = a copy of the landed tree for mutations;
+`tools/` my probes; `logs/` every log named below). Progress: `design/rev-c/PROGRESS-close-recheck-mind.md`. Every
+number below comes from a command run in this round. Nothing in the official package folders changed; the
+candidate `spec.json` is still `9c21c9eb...` (`7c9fa276...` labelled "C", as the landed `design/spec.json`), so
+nothing stamped with it is re-run. No paid model call; nothing ran on hardware. Bundles checked as published:
+`firmware.diff` `4015cca9...` (36 files), `brain.diff` `a41d9cb8...` (51), `persona.diff` `e4d09c67...` (18),
+`integration.diff` `19277d19...` (20, unchanged).
+
+### For the founder
+
+The fixes work. The fault from last round is gone: with a half-written note or message on the robot's storage,
+the brain starts, answers "I'm Ana", gives Ana her message, stops on "stop" and forgets a guest who asks. I cut the
+"power" in 60 different ways across every file the brain writes while it runs; in every way the brain started,
+stopped on "stop" and came back after a restart. The link drop is explained (I reproduced the cause myself) and
+fixed, and the safety watch still drops the link 1.01 s after the brain really stops, the same as before the fix.
+
+I followed the landing guide on a fresh copy of today's official code. Every step gave its expected result except
+one, which the guide already names: a brain speed test with a 5 ms limit took 5.1 ms while other teams' jobs were
+running (it passes alone on a quiet machine, 3 of 3). The whole-robot run otherwise passed everything: 187
+controller tests, 82 of 82 comparisons between the two controllers, losing the brain sat the robot in 1,285 ms at
+most (limit 1,400 ms). No limit, speed, time budget or way of moving changed.
+
+One new small fault, about privacy, not safety (M401). After a power cut at the wrong moment, a guest's "forget
+me" can leave some of her words on the robot's storage, and an old message can stay past the 7 days. The brain no
+longer reads those leftovers, so nobody hears them, but they are not deleted. The fix is small (delete the
+leftovers at start). Five other notes are test gaps (nits): the code is right today.
+
+Verdict: **ready after fixes**: M401 only. Cost USD 0, about 2 hours of computer time.
+
+### What I ran
+
+| Check | Command | Result |
+|---|---|---|
+| `LANDING-MIND.md` every ```sh block in order on the fresh official copy (`B`, `W` set; step 5's `cp` skipped: official tree) | `tools/landing.sh` | step 0: only the two persona files the guide names; merge 229807 bytes, 129 steps; budgets PASS; spec `7c9fa276...`; protocol 13 files, 379 vectors, limits `9dc2e59b...`, vectors `75e0e796...`, three checks up to date, selftest ok, 334 passed; firmware 36 files, build ok, ctest 187 of 187, smoke passed, 93 of 93 scenario runs; brain 2, 3, 51 files, STOP_DESIGN patched, 13 expressions, matches, **1 failed 1358 passed** (527.2 s; the failure is the named 5 ms test `test_round4_fixes3.py::test_w3_...`), so `doc_counts` printed STALE, as step 6 says it does; quickstart "stood, glided, refused to drive in tall, sat"; persona 18 files, nothing left over, RESULT: PASS three times, 99 passed; integration 20 files, collision_free matches; step 7 budgets PASS, backups removed |
+| `integration/run_all.sh` (free steps) in the landed copy | `RISHA_WORK=$W nice -n 19 bash integration/run_all.sh` | every step passed but the brain step (1 failed, 1358 passed, 534.7 s: the same `test_w3`, 5.107 ms against 5 ms) and the count step that fails with it: build, ctest 187, host smoke passed, quickstart, 31 of 31 scenarios, protocol 334, persona 99, integration 72 and 72, collision_free, cross-package checks passed, differential **82 of 82 agree**, brain lost max 989.9 / 968.5 / 1284.7 ms (standing / arcs and spins / tall; 50 runs, each under 1,400 ms). Not `ALL PASSED` |
+| the timing test alone (guide step 6 command) | `pytest ...test_w3...` three times, then six more | while other teams' jobs ran (load about 2.7): 1 of 3, then 3 of 6 passed (5.50 to 6.12 ms); later, quieter (load 1.8): **3 of 3 passed**. The other named 5 ms test: 3 of 3. Not widened (`logs/w3_alone.log`) |
+| the round 3 probes on the landed brain | `install-mind-recheck-3/tools/torn_memory.py`, `test_zz_recheck3_torn_message.py`, `..._torn_stop.py` | every call ok on a torn `people.md`, journal day and message day (round 3: raised); a record after a torn audit tail kept; "it's cold in here" and "I'm Ana" answered, Ana's message given, "stop" gives `stop`: 4 passed |
+| limits and generated files against round 3's landed tree | `sha256sum` | `limits.json`, `vectors.json`, `messages.json`, `app_defaults.json`, `policy_defaults.json`, `tool_motion.json`, `design/spec.json`, the generated `limits.h` and `msgs.h`: all identical; firmware differs only in `README.md`, `VERIFICATION.md`, `tests/test_revc.cpp` |
+
+### The items, one by one
+
+| Item | Closed? | Shown by (my command: result) |
+|---|---|---|
+| M301 | **Yes** | probes above; my mutations K01 to K05 (each read path back to `read_text`: recall, matches, forget's re-read, take_messages, the prompt excerpt), K06 (`errors="replace"`), K07 (stop at the first bad line), K08 (`open_append` no longer ends a torn line), K09 (delivery catches only `OSError`), K10 and K11 (the two rewrites in place): **11 of 11 caught** by the new M301 and T1b tests |
+| T1b | **Yes** | K06 caught (`test_t1b_...`, `test_m301_every_memory_read...`); the rule is in `policy.read_lines` and the audit tidy |
+| M302 | **Half** | T02 (the check's S07: marked done only after a good audit tidy) caught. My T01 (marked done only after a good **memory** tidy) **survives**: 228 passed. Code right today (M402) |
+| M303 | **Mostly** | T04 (the check's S08: a tidy at every check) caught. My T03 (`tidy_if_due(3600.0)`: hourly instead of daily) **survives** (M402) |
+| M304 | **Yes, one twin gap** | virtual V01 (not cleared at a new trip), V03 (recorded after the held early return), C++ F02 (the same) and F03 (not cleared): caught by the two new observer tests; V02 (virtual records only forward decisions) caught. Its C++ twin F01 **survives** 187 of 187 (M405). S10/S13's branch: four more inputs tried (hips blocked or stalled, then link lost or a side trip): each time the motors went off with the robot seated, so the reflex does not run; I agree it is not reached (`tools/s10_reach.py`) |
+| Same fault class | **Yes for start, answer, stop and forget**; one privacy leftover (M401) | my own list and power-cut matrix below |
+| HB helper | **Yes** | cause reproduced; watch time unchanged; 20 of 20 twice under load (below). My H01 (helper reads before the lock), H02 (check-in without the lock), H03 (limit +0.2 s): caught. H04 (the age taken with the time from before the lock wait) **survives** (M403) |
+| home-control text | **Yes** | landed line 3: "guests too once the owner allowed it"; `check_skills` RESULT: PASS; persona 99 passed; cross-package `guest_house_controls` PASS |
+| cross_check text | **Yes** | run_all's cross-package step prints the guest memory line with "leave_message and forget_me" and passes |
+
+### The same fault class: my own list and power cuts
+
+Files the brain appends to while it runs: `people.md`, `places.md`, `preferences.md`, `journal/<day>.md`,
+`messages/<day>.md`, `.forgotten/<day>.md`, `state/audit.jsonl` (and the owner server's `audit-owner.jsonl`),
+`state/owner_notices.jsonl`. Files it rewrites: the memory files on forget and delivery, the audit log on tidy,
+`spend.json`, `skills_approved.json`, an installed skill's `SKILL.md` and `moves/*.json`, the memory copy
+`CLAUDE.md` (at every start), the place markers (no running build gives them a file). The owner table is written
+by the set-up daemon, not the brain. This matches the brain REPORT's table.
+
+`tools/test_zz_r4_matrix.py` (full app stack, virtual controller, scripted model): for each appended file a torn
+letter at the end, half a line, an empty file; for each rewritten file half the file, a torn letter, a leftover temp
+file, an empty file (60 cases). Then start, "I'm Ana", "stop", a guest "please forget me, I'm Zoë", and a restart.
+
+| Result | Count |
+|---|---|
+| the brain starts | 60 of 60 |
+| "stop" gives the stop | 60 of 60 |
+| a second start (restart) works | 60 of 60 |
+| "I'm Ana" answered and Zoë forgotten | 57 of 60 |
+
+The 3 others are `spend.json` half, torn or empty: the month's cap counts as reached (the designed safe side), so
+the model is not used: "I'm Ana" gets the cap line and "forget me", which goes through the model, is not done.
+`spend.json` is written whole with fsync and renamed, so a power cut leaves the old or the new file (its temp-file
+case passed); only damage to the storage itself makes it unreadable. Not a finding. Damaged skill or approval
+files leave the skill out (the safe side).
+
+What the matrix does not show (`tools/forget_leftovers.py`, `logs/forget_leftovers.log`), M401: (1) a guest's note
+that was the line being written when the power went ("Zoë lives at 12 Elm Street and likes café", cut in "é") is
+unreadable, so `forget_me("Zoë")` answers "I have no notes about Zoë" and the line stays in `people.md` (the next
+note ends it with a line end, and it stays until some later forget rewrites that file); (2) a forget cut before its
+rename leaves `.people.md.tmp<pid>`; after a restart her "forget me" says "Done" but the temp file still holds her
+note; (3) a message delivery cut before its rename leaves `messages/.<day>.md.tmp<pid>`; the tidy 30 days later
+deletes the day file and leaves the temp file. No temp file is ever read or deleted.
+
+Also: a power cut during `install_skill` after its folder was made leaves a folder without `SKILL.md`; it is not
+listed, and installing the same name again is refused "a skill called wave already exists" (M406).
+
+### The heartbeat helper
+
+| Check | Result |
+|---|---|
+| the cause, my own probe (`tools/zero_read.py`: one process writes `time.monotonic()` with `struct.pack_into` into shared memory, the other reads without a lock, 3 s each) | `pack_into`: 35,019 reads of 0.0 in 12,012,945; one 8-byte copy: 0 in 10,054,580. CPython's `pack_into` clears the bytes first: the cause is real |
+| a loop that truly stops (`tools/hb_drop_probe.py`, helper process on a pipe, check-ins every 20 ms then silence, 20 trials each) | round 3 way: stop 1010.3 / 1011.9 / 1015.7 ms after the last check-in (min / median / max); round 4 way: **1008.0 / 1011.6 / 1014.4 ms**; last heartbeat at most 964.5 ms; 0 stops while check-ins went on |
+| a check-in exactly as the series starts, then silence | round 3 max 1050.0 ms, round 4 max 1050.0 ms (one period later, both) |
+| the helper replaced in the middle, then silence | round 4: max 1014.1 ms, 0 early stops |
+| the two tests that once failed, 20 times each, under a `nice -n 19` firmware compile loop (load about 2) | `test_round4_fixes4.py::test_r1_the_hold_comes_before_the_model_turn...`: **20 of 20**; integration `test_skill_clips.py::...settle.json` on the virtual controller: **20 of 20** (`logs/hb_load20.log`) |
+
+### Mutations (`tools/r4_mut.py`; Python: 228 tests of the privacy, session, review, stdio and leftovers files, or the 25 motion tests; C++: Release build, full ctest 187)
+
+| Id | Rule removed | Result |
+|---|---|---|
+| K01-K05 | each memory read path back to `read_text` | 5 of 5 CAUGHT (`test_m301_*`, `test_t1b_*`) |
+| K06, K07 | `read_lines`: keep a bad line with replacement characters; stop at the first bad line | CAUGHT, CAUGHT |
+| K08 | `open_append` no longer ends a torn last line | CAUGHT (`test_m301_a_note_written_after...`) |
+| K09 | message delivery catches only `OSError` | CAUGHT (`test_m301_a_message_delivery_error...`) |
+| K10, K11 | delivery and forget rewrite in place | CAUGHT, CAUGHT (`test_m301_a_rewrite_cut...`) |
+| A01 | audit record appended without `open_append` | CAUGHT |
+| A02 | owner notice appended without `open_append` | **SURVIVED** (228 passed; M404) |
+| H01-H03 | helper reads before the lock; check-in without the lock; watch limit +0.2 s | 3 of 3 CAUGHT |
+| H04 | helper takes the age with the time from before the lock wait | **SURVIVED** (M403) |
+| T01 | daily tidy marked done only after a good memory tidy | **SURVIVED** (M402) |
+| T02 | the same after a good audit tidy (S07) | CAUGHT (`test_m201_a_tidy_error...`) |
+| T03 | stdio server tidy period one hour | **SURVIVED** (M402) |
+| T04 | stdio server tidies at every check (S08) | CAUGHT |
+| P01-P04 | `find_skills`, `read_skill`, `Places` catch only `OSError`; `SKILL.md` written in place | 4 of 4 CAUGHT |
+| V01-V03 | virtual observer: not cleared, forward only, after the held return | 3 of 3 CAUGHT |
+| F01 | C++ observer records only forward decisions | **SURVIVED** (187 of 187; M405) |
+| F02, F03 | C++ observer after the held return; not cleared at a new trip | CAUGHT, CAUGHT (`revc_edge_observer_after_a_second_trip`) |
+
+Totals: 31 mutations, 26 caught, 5 survived (one more run of A02 was my own edit error, a syntax error, re-run
+correctly). The mutation copy was restored and compared (`diff -rq` equal to the landed tree; rebuild exit 0).
+
+### Test hygiene against round 3's bundles
+
+Against the round 3 landed tree (`install-mind-recheck-3/robot`): protocol and integration identical; firmware
+only `README.md`, `VERIFICATION.md` and one new TEST; brain test functions +15 (privacy 26 to 37, leftovers 21 to
+24, motion 24 to 25), no test removed, no assertion removed (the only removed lines are the stdio test's, rewritten
+with a stronger count), two new `skipif` for non-Linux only (they run here); persona: the r7b record's one
+`memory.py` line (`1b4d08b6...` to `d27e148f...`, which is the landed file's sha256; the scenario files unchanged)
+and the home-control line. No limit, speed, time budget or movement rule changed (limits and generated headers
+identical, above).
+
+### Findings (re-check, round 4)
+
+| Id | Severity | Statement | Evidence | Recommended fix |
+|---|---|---|---|---|
+| M401 | minor | After a power cut at the wrong moment, a guest's "forget me" and the retention days can miss data. A guest's note torn while it was written is unreadable, so `forget_me` does not find it and says "I have no notes about Zoë", and the line stays in `people.md`. A temp file left by a cut rewrite (`.people.md.tmp<pid>`, `messages/.<day>.md.tmp<pid>`, the journal and the audit log alike) is never read or deleted: it keeps notes after the guest's "forget me" and messages past the 7 days. Nothing reads them, so the robot never says them; start, answers, stop and forget work | `tools/forget_leftovers.py`: (1) `forget_me` = (0, "I have no notes about Zoë."), "12 Elm Street" still in `people.md`; (2) after "Done: I forgot 1 note", `.people.md.tmp1` still holds "Zoë likes jazz"; (3) tidy 30 days later: `messages/.2026-12-16.md.tmp...` left | At start (the memory tidy and the audit tidy), delete leftover `.<name>.tmp*` files in the memory, message, journal and state folders; and rewrite a file that has an unreadable line without it (or let `forget_me` drop unreadable lines that contain the name's bytes). One test per case: a test fails when the clean-up is removed |
+| M402 | nit | M302 and M303 are each half pinned: a daily tidy marked done only after a good memory tidy (a lasting memory error would run both tidies every 10 ms loop period; a full audit log takes about 60 ms) passes; a stdio server tidy every hour instead of every day passes. Code right today | T01, T03 survive (228 passed) | In the M302 test, after the failing memory tidy, call `retention_tidy_if_due()` again and require False; in the M303 test, also advance the clock 2 hours and require no tidy |
+| M403 | nit | The helper's "age taken after any wait for the lock" is not tested: with the time from before the wait, the watch can be late by the wait | H04 survives | a test that holds the lock for 1.2 s with an old check-in and requires the stop as soon as the lock is free |
+| M404 | nit | The owner notice's use of `open_append` is not tested (the test calls `open_append` itself, not the app's notice) | A02 survives | write a torn notice, let the app send one, require the new line whole |
+| M405 | nit | No C++ test reads a reverse (-1) decision from the observer; the virtual twin does | F01 survives 187 of 187 | read `last_edge_backoff_dir()` == -1 in the C++ twin of `test_backoff_stops_when_the_row_it_drives_toward_trips_layer_2` |
+| M406 | nit | A power cut inside `install_skill` after the folder is made blocks installing that name again ("already exists") although no skill is listed | `logs/install_cut.log` | treat a folder without `SKILL.md` as free (or build the skill in a temp folder and rename it) |
+| M407 | nit (not new) | The landing's whole-stack run has not ended `ALL PASSED` in the last four runs (the fixer's two, my two): each time one of the two named 5 ms brain tests missed while other jobs ran; alone it passed 3 of 3 only on a quieter machine (1 of 3, then 3 of 6, at load 2.7) | `logs/run_all.log`, `logs/w3_alone.log` | none in this lane; the founder should expect this timing miss on a shared machine, or run the landing when it is quiet. Do not widen the limit |
+
+Not done: no differential scenario added. No paid model step. I did not re-run the round 4 bundle's own
+`mutations.py` (89 entries); my 31 are my own.
+
+### Verdict (re-check, round 4)
+
+**Ready after fixes.** M301, T1b, M304, the heartbeat helper and the two texts are closed, and my commands show
+it; the landing guide and `run_all.sh` give every expected result on a fresh copy of the official tree except the
+named 5 ms timing test under load (M407). Left before landing: **M401** (delete power-cut leftovers so "forget me"
+and the retention days reach them; with tests). Optional: the five test gaps M402 to M406. None of this changes a
+limit, a speed, a time budget or the way the robot moves.
