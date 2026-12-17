@@ -113,7 +113,7 @@ nice -n 19 python3 firmware/tools/run_scenarios.py --host $B/risha_mcu_host --re
 ```
 
 Expected: 36 files patched; "build ok"; `100% tests passed, 0 tests failed out
-of 186` (185 before CHECK-MIND round 2, 183 before the fix round, 180 in the firmware REGENERATE's first version); "host smoke test
+of 187` (186 before CHECK-MIND round 4, 185 before round 2, 183 before the fix round, 180 in the firmware REGENERATE's first version); "host smoke test
 passed"; `93 of 93 scenario runs passed`. One scenario has a narrow timing window (`scn_b_slope_rule`: the SLOPE_MODE
 event must come within 25 ms) and missed it once in nine runs on a loaded machine (37.9 ms): if the last line
 says 92 of 93 and that scenario is the miss, run it alone three times
@@ -133,9 +133,9 @@ patch -p1 < design/rev-c/apply/brain/persona_STOP_DESIGN.diff
 (cd brain && python3 examples/quickstart.py | tail -1)
 ```
 
-Expected: 2, then 3 files patched; 48 files patched (47 before CHECK-MIND round 2); "patching file
-persona/evals/round4/STOP_DESIGN.md"; "13 expressions" and "matches the generated copy"; `1344 passed` (about
-9 minutes; 1338 before round 3, 1332 before round 2, 1324 before the CHECK-MIND fix round, 1320 before brain SPEC_ISSUES RC-7 to RC-9); `doc_counts` prints nothing, exit 0; quickstart
+Expected: 2, then 3 files patched; 51 files patched (48 before CHECK-MIND round 4, 47 before round 2); "patching file
+persona/evals/round4/STOP_DESIGN.md"; "13 expressions" and "matches the generated copy"; `1359 passed` (about
+9 minutes; 1344 before round 4, 1338 before round 3, 1332 before round 2, 1324 before the CHECK-MIND fix round, 1320 before brain SPEC_ISSUES RC-7 to RC-9); `doc_counts` prints nothing, exit 0; quickstart
 "stood, glided, refused to drive in tall, sat".
 
 ## Step 5. Persona: `apply/persona/`
@@ -186,8 +186,8 @@ RISHA_WORK=$W nice -n 19 bash integration/run_all.sh > $W/run_all.log 2>&1; tail
 ```
 
 Expected: 20 files patched; the `--check` line exits 0; `run_all.sh`
-ends with `ALL PASSED` (about 35 minutes; it builds the firmware again into `$W/build`). Its steps, each "passed": the build, ctest (186), host smoke, the
-brain quickstart on the C++ host, the protocol scenarios, the protocol (334), persona (99) and brain (1344)
+ends with `ALL PASSED` (about 35 minutes; it builds the firmware again into `$W/build`). Its steps, each "passed": the build, ctest (187), host smoke, the
+brain quickstart on the C++ host, the protocol scenarios, the protocol (334), persona (99) and brain (1359)
 tests, the brain test count, the integration tests on the C++ host and on the virtual controller (72 each),
 `collision_free.json` is the tool output, the cross-package checks (18 pass, 0 warnings, 0 failed), the
 differential test (82 of 82 agree), and brain lost: 20 runs standing at 180 mm/s, 20 runs in arcs and spins,
@@ -201,8 +201,9 @@ then reads "1 failed"), and the differential scenario `b_slope_while_driving` (s
 one miss at 6 mm). A fourth, not a timing limit, missed once in the CHECK-MIND fix round: on the virtual
 controller, `tests/test_skill_clips.py::test_shipped_clip_plays_through_the_app[wind-down/moves/settle.json]`
 read the head at 0 deg after the brain's heartbeat helper dropped the link mid-test ("the event loop had not
-checked in for" a figure as large as the machine's uptime; a fault in the helper, unchanged since the base, on the
-safe side; integration VERIFICATION C.0). The same helper fault hit a brain test once in CHECK-MIND round 2:
+checked in for" a figure as large as the machine's uptime; integration VERIFICATION C.0). Its cause was found and
+fixed in CHECK-MIND round 4: the helper could read the loop's check-in time half written, as 0 (brain REPORT,
+"CHECK-MIND round 4"); the two run-alone commands for it stay below in case it is ever seen again. The same helper fault hit a brain test once in CHECK-MIND round 2:
 `tests/test_round4_fixes4.py::test_r1_the_hold_comes_before_the_model_turn_and_tells_the_model_what_was_interrupted`
 (no "hold" event after the same log line; brain REPORT, round 2, "Not done"). A fifth, timing again: the
 firmware host smoke test inside `run_all.sh` stopped once at "LEASE OK" in CHECK-MIND round 3, when a control
@@ -253,45 +254,53 @@ Run them on the installed tree, one at a time, after step 6 passed.
    yes is treated as an approval; the robot offers to drive while tall or to back away freely; the pass rate
    outside the guest scenarios falls under 45.8 percent; or the spend passes USD 4.
 
-## Proof: this guide followed on a fresh copy of the base (2026-12-16/17, after CHECK-MIND round 3)
+## Proof: this guide followed on a fresh copy of the base (2026-12-17, after CHECK-MIND round 4)
 
 Folder: a copy of the base snapshot the bundles were made against (`tar` of the base `robot/` without caches),
-with `design/rev-c/apply/` as it is now (round 3's firmware and brain bundles and this guide; the other bundles
-as they were). Every ```sh block of this guide above the paid checks was run in order, unchanged except `B`, `W`
-and the official tree's path (`apply/integration/logs/fix3_fresh_landing.log`; the integration run's own log
-`fix3_fresh_run_all.log`).
+with `design/rev-c/` as it is now (round 4's firmware, brain, persona and integration bundles and this guide; the
+design files as the body lane left them, with its new `design/rev-c/budgets.py`). Every ```sh block of this guide
+above the paid checks was run in order, unchanged except `B`, `W` and the official tree's path
+(`apply/integration/logs/close4_fresh_landing.log`; the integration run's own log `close4_fresh_run_all.log`).
 
 | Step | Result |
 |---|---|
 | 0 base checks | nothing printed (all five) |
 | 1 design | merge_master "229807 bytes, 129 steps"; budgets "RESULT: PASS (no failures; 5 warnings ...)"; spec sha256 7c9fa276... |
-| 2 protocol | 13 files; 379 vectors; limits.json 9dc2e59b..., vectors.json 75e0e796...; three checks up to date; selftest ok; 334 passed |
-| 3 firmware | 36 files; build ok; ctest 186 of 186; host smoke passed; 93 of 93 scenario runs (its own block) |
-| 4 brain | 2, 3, 48 files; STOP_DESIGN patched; 13 expressions, matches; 1344 passed (486.4 s); doc_counts exit 0; quickstart "stood, glided, refused to drive in tall, sat" |
+| 2 protocol | 13 files; limits.json 9dc2e59b..., vectors.json 75e0e796...; three checks up to date; selftest ok; 334 passed |
+| 3 firmware | 36 files; build ok; ctest 187 of 187; host smoke passed; 93 of 93 scenario runs (its own block) |
+| 4 brain | 2, 3, 51 files; STOP_DESIGN patched; 13 expressions, matches; 1359 passed (540.9 s); doc_counts exit 0; quickstart "stood, glided, refused to drive in tall, sat" |
 | 5 persona | 18 files; nothing left over; 13 expressions, matches; RESULT: PASS three times; 99 passed |
-| 6 integration | 20 files; collision_free "matches the gap map"; run_all: every step passed but one, the host smoke test (below) |
+| 6 integration | 20 files; collision_free "matches the gap map"; run_all: every step passed but one brain timing test (below) and the count step that fails with it |
 | 7 finish | budgets "RESULT: PASS"; the four backups removed |
 
-`run_all.sh` in the fresh copy: the machine restarted during the first try (at the differential, 20 scenarios
-agreed by then; `logs/fix3_fresh_run_all_cut_by_restart.log`), so it was run again from the start. That run:
-build, ctest 186, quickstart, protocol scenarios, protocol 334, persona 99, brain 1344 (503.6 s) and its count,
-integration 72 and 72, collision_free, cross-package checks 18 pass 0 warnings 0 failed, **differential 82 of 82
-agree**, brain lost (standing max 992.1 ms, arcs and spins max 975.2 ms, tall max 1284.4 ms; every run under
-1,400 ms): passed. One miss: the **host smoke test** stopped at "LEASE OK"; the host's own log shows a control
-tick that ran 237.6 ms late (the machine's load about 2.4 from other teams' work, the host at `nice -n 19`), so
-the answer came too late. The same smoke test passed in step 3 of this same copy, and run alone three times
-right after, as `run_all.sh` runs it: **3 of 3 passed**, and 3 of 3 again with the command step 6 now gives for it (`logs/fix3_fresh_smoke_alone.log`). A timing miss under
-load, reported; nothing was changed or widened. Round 3 changed no link or lease code.
+`run_all.sh` in the fresh copy: build, ctest 187, **host smoke passed**, quickstart, protocol scenarios,
+protocol 334, persona 99, integration 72 and 72, collision_free, cross-package checks 18 pass 0 warnings
+0 failed, **differential 82 of 82 agree**, brain lost (standing max 990.9 ms, arcs and spins max 974.9 ms, tall
+max 1283.1 ms; every run under 1,400 ms): passed. One miss: the brain step, 1 failed and 1358 passed (559.8 s);
+the failure is the known 5 ms timing test
+`tests/test_round4_fixes4.py::test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast`
+(5.38 ms; it times the hold decision and the stop-word check, which round 4 did not touch), and so the "brain
+test count" step failed too, as step 6 says it does. Run alone three times right after, with the command step 6
+gives: **3 of 3 passed** (`logs/close4_fresh_timing_alone.log`). The machine's load was about 2.5 to 3 from other
+teams' work. A timing miss under load, reported; nothing was changed or widened. The full brain suite passed
+(1359) in step 4 of this same copy.
 
-After the guide, the fresh copy's `protocol/`, `firmware/`, `brain/`, `persona/`, `integration/` and `design/`
-(the bundle folder `design/rev-c/` left out) are byte for byte the private copy where all checks ran, apart from
-the four step 0 backups that step 7 removes (`logs/fix3_fresh_compare.log`).
+After the guide, the fresh copy's `protocol/`, `firmware/`, `brain/`, `persona/` and `integration/` are byte for
+byte the private copy where all checks ran (the bundle folder `design/rev-c/` left out). In `design/`, apart from
+the four step 0 backups that step 7 removes, two files differ: `budgets.py` and `budgets-report.txt`. Step 1
+copies the body lane's new `design/rev-c/budgets.py` (byte for byte the fresh copy's `design/budgets.py`), which
+the private copy predates; step 1 is not this lane's (`logs/close4_fresh_compare.log`).
 
-The private copy's own `run_all.sh` in round 3 ended `ALL PASSED` (exit 0): ctest 186, protocol 334, persona 99,
-brain 1344 (495 s), integration 72 and 72, cross-package 18 pass, differential 82 of 82, brain lost max 989.3 /
-974.5 / 1284.8 ms (`logs/fix3_run_all.log`).
+The private copy's own `run_all.sh` in round 4: every step passed (ctest 187, host smoke, protocol 334, persona
+99, integration 72 and 72, cross-package 18 pass, differential 82 of 82, brain lost max 990.9 / 973.0 / 1283.0 ms)
+but the same timing test, 5.0095 ms against 5 ms (1 failed, 1358 passed, 521.9 s) and its count step; alone 3 of 3
+passed (`logs/close4_run_all.log`, `logs/close4_timing_alone.log`). The full brain suite on its own: 1359 passed
+in 518 s (`apply/brain/logs/close4_pytest_tail.log`).
 
-Round 2's proof (same day): every step passed but the differential, 81 of 82 (`b_slope_while_driving`, 3 of 3 alone; `logs/fix2_fresh_landing.log`, `fix2_fresh_run_all.log`, `fix2_fresh_slope_alone.log`, `fix2_fresh_compare.log`); the private copy `ALL PASSED` with brain 1338 (`logs/fix2_run_all.log`). Earlier proofs (same day): after the CHECK-MIND fix round, `ALL PASSED` with ctest 185 and brain 1332
+Round 3's proof (2026-12-16/17): every step passed but the host smoke test (237.6 ms late tick; 3 of 3 alone,
+twice; `logs/fix3_fresh_landing.log`, `fix3_fresh_run_all.log`, `fix3_fresh_smoke_alone.log`,
+`fix3_fresh_compare.log`; a first try cut by a machine restart, `fix3_fresh_run_all_cut_by_restart.log`); the
+private copy `ALL PASSED` with ctest 186 and brain 1344 (`logs/fix3_run_all.log`). Round 2's proof (same day): every step passed but the differential, 81 of 82 (`b_slope_while_driving`, 3 of 3 alone; `logs/fix2_fresh_landing.log`, `fix2_fresh_run_all.log`, `fix2_fresh_slope_alone.log`, `fix2_fresh_compare.log`); the private copy `ALL PASSED` with brain 1338 (`logs/fix2_run_all.log`). Earlier proofs (same day): after the CHECK-MIND fix round, `ALL PASSED` with ctest 185 and brain 1332
 (`logs/fix1_fresh_landing.log`, `fix1_fresh_run_all.log`, `fix1_fresh_compare.log`); before it, two timing misses
 inside `run_all.sh`, each 3 of 3 alone (`logs/fresh_landing.log`, `fresh_run_all.log`), and two attempts that found
 a misplaced base check and a stale `firmware.diff`, both fixed (`logs/fresh_landing_try1.log`, `try2`).

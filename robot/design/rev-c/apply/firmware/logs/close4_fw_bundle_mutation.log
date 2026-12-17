@@ -1,0 +1,6 @@
+M44 the sit is given edge_backoff_dir's decision (an inline one without the posture check, observer set from the decision; check R01) | core/src/safety.cpp | 1 tests failed out of 187 failed: test_revc.revc_no_backoff_in_tall_each_layer (87 s)
+M45 M304 the reflex clears the observer at each new trip (checker's S11) | core/src/safety.cpp | 1 tests failed out of 187 failed: test_revc.revc_edge_observer_after_a_second_trip (43 s)
+M46 M304 the observer is recorded before the early return while held | core/src/motion.cpp | 1 tests failed out of 187 failed: test_revc.revc_edge_observer_after_a_second_trip (45 s)
+RESTORED: build 0, 100% tests passed, 0 tests failed out of 187
+M47 checker S10 (probe, not in the bundle list): observer recorded only after the motors-off early return | core/src/motion.cpp | 0 tests failed out of 187 failed: NONE (44 s)
+RESTORED: build 0, 100% tests passed, 0 tests failed out of 187

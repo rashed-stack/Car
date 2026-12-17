@@ -403,3 +403,80 @@ tree; the named test files run whole: 605 tests for the motion set, 418 for the 
 - Not done: the T1b variant above (a line with a bad byte inside a text whose JSON parses) is not tested. The
   heartbeat helper's link drop, open since fix round 1, was not seen in this round's runs and its cause is still
   not found.
+
+## CHECK-MIND round 4, closing stage 2 (2026-12-17): `brain.diff` re-made
+
+The re-check of round 3 (`apply/CHECK-MIND.md`, "Re-check, round 3") found M301 (minor) and M302 to M304 (nits), and
+two questions stayed open from earlier rounds: T1b and the heartbeat helper's unexplained link drop. All are closed
+here. Brain SPEC_ISSUES RC-14 (new). Progress: `design/rev-c/PROGRESS-close-mind.md`. Nothing changes a limit, a
+speed, a time budget or the way the robot moves.
+
+**For the founder.** If the power goes while the robot writes a note or a message, the last line can be left half
+written. Before this round such a line made the brain fail on every sentence like "I'm Ana" or "it's cold in here"
+(no answer, no message given) and made "forget me" fail. Now a half-written line is skipped and everything else
+still works; a new note written after it is kept. The same kind of fault was looked for in every file the robot
+writes while it runs (table below): three more were closed. The link drop seen twice in tests had a real cause,
+found and fixed: the brain's "I'm alive" time could be read half-written, as zero, by the helper that sends the
+heartbeat. Cost USD 0; no paid model call; nothing run on hardware.
+
+| Finding | Cause and fix | File | Test (fails without it; bundle mutation) |
+|---|---|---|---|
+| M301 (minor): a torn last letter in `people.md`, a journal day or a message day made `recall`, `forget`, `forget_me`, the prompt excerpt and `take_messages` raise; through `deliver_messages_on_name` (it caught only `OSError`) every heard "I'm ...", "it's ...", "this is ..." sentence raised out of `hear` | at the cause: every `MemoryBook` read path uses `policy.read_lines` (bytes, split at line ends, each line decoded alone; a line that does not decode is dropped); `deliver_messages_on_name` catches `(OSError, ValueError)` | `risha_brain/policy.py`, `app/memory.py`, `app/session.py` | `test_m301_every_memory_read_drops_a_torn_line_and_keeps_the_rest` (M70, M73), `test_m301_the_app_answers_and_gives_the_message_with_a_torn_message_file` (full app stack: both sentences answered, Ana's message given; M72), `test_m301_a_message_delivery_error_never_takes_the_answer_away` (M75), `test_m301_with_torn_notes_the_app_recalls_and_a_guest_is_forgotten` (full app stack: recall works, `forget_me` removes Zoë's notes from `people.md` and the journal day, the owner gets the notice; M71, M74) |
+| M301, a line written after a torn tail | chosen: an append first ends a torn last line (`policy.open_append`: when the file does not end in a line end, one is written first), so the torn line stays a line of its own and is dropped, the new line is whole. Used by the memory book, the audit log and the owner notices. (The other choice, joining, would lose the new line with the torn one.) | `policy.py`, `app/memory.py`, `app/session.py` | `test_m301_a_note_written_after_a_torn_line_is_not_lost_with_it` (a note, a message, an audit record and an owner notice after a torn tail each survive; M76) |
+| M301, a rewrite cut by a power cut | `forget` and `take_messages` wrote the file in place (emptied first); now each writes a new file and renames it over the old one (`_atomic_write`) | `app/memory.py` | `test_m301_a_rewrite_cut_by_a_power_cut_leaves_the_old_notes` (M77, M78) |
+| M301, the checker's question: when the delivery raises, is the speech hold that `hear` set released? | answered by a test: `hear` raises the hold count by one before the delivery; if the delivery raised (now only an error that is neither `OSError` nor `ValueError` can), `hear` ends with that error, no turn runs and the count stays one higher. Nothing stays held: the count is raised again by each new utterance and the next words' turn moves the body (the look is not dropped); nothing moved in between | none (behaviour pinned) | `test_m301_when_the_delivery_raises_the_speech_hold_does_not_stay_on` |
+| T1b (rule) | a line with a byte that is not UTF-8 inside its text is **dropped**, never kept with a replacement character, even when its JSON would still parse; the brain writes only whole UTF-8, so such a line is damaged and is not what was recorded. Same rule in the audit log and the memory book (`read_lines`) | `policy.py` (comment in `AuditLog.tidy`, `read_lines`) | `test_t1b_a_bad_byte_inside_a_line_drops_the_line_even_when_its_json_would_parse` (M69: `errors="replace"` fails it) |
+| Same class: a torn `SKILL.md` (install_skill or owner mode writing it when the power went) raised `UnicodeDecodeError` in `find_skills`: the brain did not start | `find_skills` leaves that skill out (as an unapproved one); `read_skill` answers a plain error | `app/persona.py` | `test_round4_a_torn_skill_file_never_stops_the_brain` (M79, M80) |
+| Same class: `install_skill` wrote `SKILL.md` and the clips in place | clips first, then `SKILL.md`, each written whole and renamed into place: a cut leaves no half skill (a folder without `SKILL.md` is no skill) | `app/skills.py` | `test_round4_install_skill_leaves_no_half_written_skill` (M83) |
+| Same class (latent): the place markers file was written in place and read without a guard; no running build gives `Places` a file today | written whole and renamed; a file that does not read as a JSON object leaves no places, the body starts | `body/devices.py` | `test_round4_a_cut_places_file_never_stops_the_body` (M81, M82) |
+| M302 (nit) | test added as recommended: right after a failed daily tidy, `retention_tidy_if_due()` returns False | `tests/test_revc_privacy.py` | `test_m201_a_tidy_error_never_stops_the_app_or_its_daily_tidy` (M84 = the checker's S07) |
+| M303 (nit) | test added as recommended: the stdio server's tidies are counted over about 10 checks inside a day (0) and 10 after it (1) | `tests/test_app_mcp_stdio.py` | `test_stdio_server_tidies_its_audit_log_once_a_day_while_running` (M85 = S08) |
+| M304 (nit), virtual side | the two-trip observer test (the firmware twin is `revc_edge_observer_after_a_second_trip`) | `tests/test_revc_motion.py` | `test_m304_the_edge_observer_after_a_second_trip` (M86 = S12; M87: the observer lost at the early return while held) |
+| Heartbeat helper link drop ("the event loop had not checked in for N ms", N = the machine's uptime; seen twice, never explained) | **cause found**: `struct.pack_into` fills the 8 bytes with zeros before it writes the number, and the helper read the check-in time without the lock while the loop wrote it, so it could read 0.0 (a check-in time of 0 = an age equal to the uptime). Probe `hb_zero_probe.py` (5 s per mode): writer with `pack_into`, 8,014 reads of 0.0 in 20,662,366; writer with one 8-byte copy, 0 in 17,107,001. Fixed at the cause: the loop writes the time under the device lock (`Link._check_in`) and the helper reads it under the same lock, after any wait for it. The watch is not weakened: the same comparison, the same limit (`LOOP_STALL_LIMIT_S` 1.0 s), the age taken after the lock | `link/link.py`, `link/hb_helper.py` | `test_round4_the_loop_checks_in_under_the_device_lock` (M88), `test_round4_the_helper_never_stops_on_a_check_in_time_caught_mid_write` (the test holds the lock with 0.0 in place for 0.3 s: the helper waits and keeps sending; round 3 code: fails 3 of 3; M89), `test_round4_the_helper_still_stops_a_silent_loop_within_the_stated_bound` (new: the time was pinned by no test before: the heartbeat stops within 1.0 s + one 50 ms period of the last check-in, and the recorded silence is about 1 s, not the uptime) |
+
+### Files the robot writes while running: what a power cut in the middle of a write does
+
+| Path | How it is written | How it is read | A torn file (cut last line, empty file, half JSON) | Test |
+|---|---|---|---|---|
+| memory `people.md`, `places.md`, `preferences.md`, `journal/<day>.md` | append (`open_append`); `forget` and `forget_me` rewrite: new file, then rename | `read_lines` in recall, forget, forget_me, the prompt excerpt | before: recall, forget, forget_me and the prompt raised; now the torn line is dropped, the rest read, a later note kept | M301 tests above |
+| memory `messages/<day>.md` | append; delivery rewrites: new file, then rename | `read_lines` in `take_messages`, on every heard "I'm/it's/this is" sentence | before: every such sentence raised out of `hear` for up to 7 days; now dropped line, answer and message given | M301 tests above |
+| memory `.forgotten/<day>.md` (undo copies) | append (`open_append`) | not read by the brain (the owner restores by hand); the tidy goes by file name | none for the brain | none needed |
+| memory `CLAUDE.md` (copy of the persona prompt for the model) | rewritten in place at every start | not read by the brain | a cut copy lasts until the next start, which writes it whole; reported, not changed (the copy is not the robot's rules; the brain sends the prompt itself) | none |
+| state `audit.jsonl` (and `.1` to `.3`), owner mode `audit-owner.jsonl` | append (`open_append` since this round); the tidy rewrites: new file, then rename | `AuditLog.tidy`: bytes, line by line (round 3) | torn line dropped (round 3); now a record written after it is kept too | `test_m201_*` (round 3), `test_m301_a_note_written_after_a_torn_line_is_not_lost_with_it` |
+| state `owner_notices.jsonl` | append (`open_append` since this round) | not read by the brain (for the local page) | a new notice after a torn one is kept whole | the same test |
+| state `spend.json` | new file, fsync, rename (`_atomic_write`) | `json.loads` guarded | cannot be torn; if unreadable anyway: the month's cap counts as reached (no paid calls; the safe side) | `test_b04_unreadable_spend_file_counts_as_capped` |
+| state `skills_approved.json` | new file, fsync, rename | guarded; unreadable = no approvals | cannot be torn; unreadable: unapproved skills are not listed (the safe side) | `test_b18_unapproved_or_changed_skills_are_not_listed_and_install_is_checked` |
+| skills folder `<skill>/SKILL.md`, `moves/*.json` (install_skill) | since this round: each file new, then rename; clips first, `SKILL.md` last | `find_skills`, `read_skill`, the clip check | before: a torn `SKILL.md` stopped the brain's start; now that skill is left out, a torn clip is refused as "not valid JSON" | `test_round4_a_torn_skill_file_never_stops_the_brain`, `test_round4_install_skill_leaves_no_half_written_skill` |
+| policy folder `connectors.json` (the owner table) | written by the set-up daemon, not by the brain | guarded (`OSError`, `ValueError`, ...) | refused, the defaults stay: guests get no house control (the safe side) | `test_q17_owner_table_writable_by_the_brain_is_refused` and the Q17 tests |
+| place markers (`Places`) | since this round: new file, then rename (no running build gives it a file yet) | guarded | no places; the body starts | `test_round4_a_cut_places_file_never_stops_the_body` |
+| heartbeat shared memory (not a file; the same kind of fault: a value read while another process writes it) | under the device lock since this round | under the same lock | a half-written check-in time can no longer be read | the three `test_round4_*` helper tests |
+| retention marks (`_tidied_at`, `tidied_at`) | kept in memory only | — | after a restart the tidy runs at start | — |
+| pairing | no pairing file in the brain (the phone side is not built) | — | — | — |
+
+The persona harness and the integration tools run on the development computer, not on the robot, and read no file
+the robot writes while running. The owner's API key file is written by the owner, not by the robot.
+
+- Mutations: the bundle's `mutations.py` gained M69 to M89 (one per new rule; M89 needs two edits in one file, so
+  the runner now takes an optional second edit). Run on all 89 entries in a copy of the private tree: **89 of 89 caught** (`logs/close4_bundle_mutations.log`); M69 to M89 each by the test named in the table above; M84, M85 and M86 are the check's S07, S08 and S12, which survived round 3. The copy's code equals the private copy afterwards (`diff -rq`). The probe for the check's S13 (the virtual observer recorded only after the early return for motors that are off) is not caught; see the firmware REPORT, round 4: no test input reaches that state, and the observer moves nothing.
+- Tests before and after: 1,344 passed, then **1,359 passed** in 518 s on the private copy
+  (`logs/close4_pytest_tail.log`; README and VERIFICATION written by `scripts/doc_counts.py`, `--check` exit 0).
+  New: 15 (11 in `test_revc_privacy.py`, 3 in `test_fix_leftovers.py`, 1 in `test_revc_motion.py`); one line added
+  to `test_m201_a_tidy_error_never_stops_the_app_or_its_daily_tidy` (M302) and a count to
+  `test_stdio_server_tidies_its_audit_log_once_a_day_while_running` (M303). Test functions 498 (413 in revision B):
+  351 unchanged, 53 rewritten against the base, 9 renamed, 94 new or renamed (`logs/close4_test_inventory.txt`).
+  None removed, skipped or marked xfail; no limit or check loosened. On the round 3 code, 8 of the 9 first new
+  privacy tests fail (the speech hold test passes either way, by design), and the helper mid-write test fails
+  3 of 3 (`logs/close4_new_tests_on_round3_code.log`, `logs/close4_helper_tests_on_round3_code.log`). The probe of the
+  check (`torn_memory.py`, re-run as `logs/close4_torn_memory_probe.log`): before, recall and forget raise on a torn
+  `people.md` and journal day and `take_messages` on a torn message day, and a record written after a torn audit
+  tail is lost with it; after, every call is ok and the record is kept. The heartbeat probe: `logs/hb_zero_probe.py`,
+  `logs/close4_hb_zero_probe.log`.
+- Files in the diff that changed: `risha_brain/policy.py`, `app/memory.py`, `app/session.py`, `app/persona.py` (new
+  in the diff), `app/skills.py` (new in the diff), `body/devices.py`, `link/link.py`, `link/hb_helper.py` (new in the
+  diff), `tests/test_revc_privacy.py`, `tests/test_fix_leftovers.py`, `tests/test_app_mcp_stdio.py`,
+  `tests/test_revc_motion.py`, `README.md` and `VERIFICATION.md` (counts), `SPEC_ISSUES.md` (RC-14). Now **51 files**.
+- New diff: `brain.diff` sha256 `a41d9cb8165e61b0ffea3c2514d95f8968914ae171c3bb97bafae4259c929bca`, 403552 bytes (previous `289c27ff...`). Applied to the base after APPLY step 8's two patches it gives the private
+  tree byte for byte; applied on a fresh copy of the base by following `apply/LANDING-MIND.md`
+  (`apply/integration/logs/close4_fresh_landing.log`).
+- Behaviour: the robot moves exactly as before. The brain now answers, delivers and forgets with a torn memory or
+  message file, starts with a torn skill file, and its heartbeat is no longer stopped by a half-read check-in time.

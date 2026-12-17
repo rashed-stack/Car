@@ -8,10 +8,13 @@ Checked on a fresh copy of the base on 2026-12-16 with the design, protocol and 
 first (`logs/fresh_*.log`): the result is byte for byte the tested private copy. Checked again on a second
 fresh copy after the Q19/Q23 work (continuation 2; `logs/fresh2_*.log`): byte for byte the private copy.
 
-**Newest figures (CHECK-MIND round 3, 2026-12-16).** `brain.diff` was re-made by the integration lane, by the fix
-round of the independent check, by round 2 and by round 3. Where a figure below differs, these are the current ones:
-`brain.diff` patches **48 files** (round 2 added `tests/test_round4_fixes6.py`); pytest **1344 passed**, 0 failed,
-0 skipped; mutations 68 of 68. `../LANDING-MIND.md` step 4 has the commands as they
+**Newest figures (CHECK-MIND round 4, closing stage 2, 2026-12-17).** `brain.diff` was re-made by the integration lane,
+by the fix round of the independent check, by rounds 2 and 3, and by round 4. Where a figure below differs, these are
+the current ones: `brain.diff` patches **51 files** (round 2 added `tests/test_round4_fixes6.py`; round 4 added
+`risha_brain/app/persona.py`, `app/skills.py` and `link/hb_helper.py`); pytest **1359 passed**, 0 failed, 0 skipped;
+mutations 89 of 89 (`logs/close4_bundle_mutations.log`). Round 4 also changes the brain's `app/memory.py`, which the
+persona's r7b measurement record lists: the persona bundle carries that record line (persona REPORT, "Re-frozen r7b
+records"). `../LANDING-MIND.md` step 4 has the commands as they
 are run today.
 
 ## 1. Check the base
@@ -35,12 +38,12 @@ patch -p1           < design/rev-c/apply/brain/brain.diff
 ```
 
 Expected: every command exits 0, no `.rej` or `.orig`. The two step 8 patches print 2 and 3 "patching
-file" lines (`logs/step8_patch.log`). `brain.diff` patches 48 files (47 before CHECK-MIND round 2), text only (no binary file changed;
+file" lines (`logs/step8_patch.log`). `brain.diff` patches 51 files (48 before CHECK-MIND round 4, 47 before round 2), text only (no binary file changed;
 the generated `risha_brain/data/expressions.json` is left out and rebuilt in step 4):
 
 - code: `risha_brain/link/codec.py`, `link/link.py`, `virtual_mcu/core.py`, `body/body.py`,
   `body/devices.py`, `tools/toolbox.py`, `policy.py`, `reflex.py`, `mcp_stdio.py`, `open_proposals.py`,
-  `app/session.py`, `app/memory.py`
+  `app/session.py`, `app/memory.py`; since round 4 also `app/persona.py`, `app/skills.py`, `link/hb_helper.py`
 - data: `risha_brain/data/app_defaults.json`, `policy_defaults.json`, `tool_motion.json`, new
   `expression_map.json` (Q19/Q23)
 - examples and scripts: `examples/quickstart.py`, new `scripts/stop_design_figures.py`, new

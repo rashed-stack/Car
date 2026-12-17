@@ -349,3 +349,37 @@ All other 43 anchors are found exactly once; brain `mutations.py`: all 68 found 
   following `apply/LANDING-MIND.md` (`apply/integration/logs/fix3_fresh_landing.log`).
 - Behaviour: no limit, figure or decision changed.
 - Not done: nothing left from M202 or M204.
+
+## CHECK-MIND round 4, closing stage 2 (2026-12-17): `firmware.diff` re-made
+
+The re-check of round 3 (`apply/CHECK-MIND.md`, "Re-check, round 3") left one nit in the firmware, M304: two details
+of the observer `last_edge_backoff_dir()` (the direction the reflex sit was given; a test aid, it moves nothing)
+were untested. No code changed; one test was added. Progress: `design/rev-c/PROGRESS-close-mind.md`.
+
+**For the founder.** One more test for the controller, for a note it keeps for testing. Nothing about how the robot
+moves changed. Cost USD 0; nothing run on hardware.
+
+| Finding | Fix | File | Test (fails without it) |
+|---|---|---|---|
+| M304 (nit) | the two-trip test the check recommended. (a) A parked stern trip decides +1; the bow row trips as the forward back-off starts: that trip decides no back-off, so the observer reads 0, not the first trip's +1; the robot sits. (b) Standing with a hand on the left grip (held): a parked stern trip decides +1 and the sit is only remembered (the early return while held): the observer reads +1, nothing moves (0.00 mm in 200 ms), and the robot sits 1745 ms after the hand lets go. The virtual controller's twin is `test_m304_the_edge_observer_after_a_second_trip` (brain bundle) | `tests/test_revc.cpp` | `revc_edge_observer_after_a_second_trip` |
+
+Mutations (`mutate.py`, Release with ASan + UBSan, full ctest each; `logs/close4_fw_bundle_mutation.log`):
+
+| Entry | Rule removed | Result |
+|---|---|---|
+| M44 | (round 3, re-run: its test file changed) the sit given an inline decision | caught: `revc_no_backoff_in_tall_each_layer` (1 of 187) |
+| M45 (new) | the reflex no longer clears the observer at a new trip (the check's S11, which survived 186 of 186) | caught: `revc_edge_observer_after_a_second_trip` (1 of 187) |
+| M46 (new) | the observer lost at `start_reflex_sit`'s early return while held | caught: the same (1 of 187) |
+| (probe) | the check's S10: the observer recorded only after the early return for a body that is not a Glide or whose motors are off | **not caught** (187 of 187). That early return happens only when the motors are already off while the robot is not seated, a state no test input reaches (in the virtual controller I tried six fault inputs together with a stern trip: each either seats the robot at once, so the reflex does not run, or keeps the motors on). The observer moves nothing; reported, not added to the list |
+
+The restored copy passes 187 of 187 after each run.
+
+- Tests before and after: 186, then **187 of 187** (`logs/close4_ctest_tail.log`, Release with ASan + UBSan,
+  `ctest -j2`, 21.1 s; build exit 0). None removed, skipped or weakened.
+- Files in the diff that changed: `tests/test_revc.cpp`, `README.md` (187 tests), `VERIFICATION.md` (summary, C.1,
+  C.3 rows M45 and M46, figures block re-made by `tools/make_figures.py`, `logs/close4_make_figures.log`). The file
+  list (36 files) is unchanged.
+- New diff: `firmware.diff` sha256 `4015cca9347a3be0132482622674cc834b5e14fa012076de9e81977fa9e417c9`, 320753 bytes
+  (previous `18d1726c...`). Applied to a copy of the base it gives the private tree byte for byte; applied on a fresh
+  copy of the base by following `apply/LANDING-MIND.md` (`apply/integration/logs/close4_fresh_landing.log`).
+- Behaviour: no limit, figure or decision changed.

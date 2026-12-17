@@ -55,6 +55,7 @@ in revision C; 2 taps 2577 ms in revision B.
 | `../../expressions.json` | 909ba30ee9001d978e9abaed69449ff021050f5ea6414d4cbf12b0febf91c348 | fa1d394a6f8beabaf37881bc4430479f80f420392cc7ecb70bb6182c8804a800 | knock timing and note; TALL not in slope mode (APPLY step 8 had already changed it, from 909ba30e to ff4fd5ae) |
 | `../../../brain/risha_brain/app/memory.py` | 37f190bbc609c5c69aefd921f27f1aa29d8d64e7d74858f8cfac939aa455e451 | 1b4d08b67250343e26ac2f9272ecbb3f0d32c1dce660124b709e71e49afe27be | brain bundle (Q31 messages, Q13 retention) |
 | `../owner_connectors.json` | f45086e5ff2301389e80b1a2ff0306c521f829522756ae4d95e342b48efe8b81 | 504f278c6cfa9bffcd765421034b5ca77d3f72feda00b8e50cbad71854b3100c | Q25 house rows |
+| `../../../brain/risha_brain/app/memory.py` (2026-12-17) | 1b4d08b67250343e26ac2f9272ecbb3f0d32c1dce660124b709e71e49afe27be | d27e148f48f6f9dfb6da171db3bb729accbb0d1f77a0ba96b47587ff0a3524f7 | brain bundle, CHECK-MIND round 4 (M301: torn memory and message files are read line by line); section "Closing stage 2" |
 
 No scenario file was changed (heldout_r7, heldout_r7b and heldout_r8 scenario files are byte for byte the same).
 
@@ -141,17 +142,18 @@ Other runs:
   with a yes word; it now hears the crown question. Simulating a crown hold is left to round 4's harness owner.
 - **house-messenger is not `guest: open`.** A test pins the guest-open skill set to home-control only; the brain's
   policy lets a guest call `leave_message` anyway. Left as is.
-- **home-control description (line 3)** not changed: it still reads "For lights, climate and scenes, guests too".
-  The body now gives the guest switch. Round 4 may tune this line; suggested: "guests too when the owner allowed it".
-- **Integration lane.** `cross_check` warns "guests lost even the lights" (expected under Q25) and still says
-  "guests have no memory calls at all" (stale after Q31); 3 integration tests fail before and after this work
-  (head-pitch revision B data, firmware test count). These belong to the integration team.
+- **home-control description (line 3)**: corrected on 2026-12-17 (section "Closing stage 2" at the end): it now reads
+  "For lights, climate and scenes, guests too once the owner allowed it".
+- **Integration lane.** At the time of this bundle, `cross_check` warned "guests lost even the lights" (expected under
+  Q25) and said "guests have no memory calls at all" (stale after Q31); 3 integration tests failed before and after
+  this work (head-pitch revision B data, firmware test count). The integration bundle has fixed all of these since
+  (2026-12-16; checked again on 2026-12-17, section "Closing stage 2").
 - **Film script.** Nothing in persona carries it; `docs/WEEK_12_FILM.md` is in the docs bundle.
 
 ## Files in this bundle
 
-- `persona.diff`: 18 files, 68,788 bytes, sha256 e4f6899493cb11fb66d2926b8454605305ca8b15df892a758631768754766bbb, against the landing base.
-- `persona_full_vs_base.diff`: 21 files against the untouched base (reading only).
+- `persona.diff`: 18 files, 69,445 bytes, sha256 e4d09c675124a193e7f0a0c3494161f57a889553450923668a241c5ba32d6273, against the landing base (re-made 2026-12-17; before: 68,788 bytes, e4f68994...).
+- `persona_full_vs_base.diff`: 21 files against the untouched base (reading only; re-made 2026-12-17, 76,013 bytes).
 - `base.sha256`: 3994 files of the base persona folder.
 - `REGENERATE.md`: exact commands and expected results.
 - `tools/`: `mutations.py`, `test_inventory.py`, `fresh_check.sh`, `landing_table.py` (makes the table below from the diff).
@@ -387,8 +389,9 @@ Old text:
 
 New text:
 ```
-1b4d08b67250343e26ac2f9272ecbb3f0d32c1dce660124b709e71e49afe27be  ../../../brain/risha_brain/app/memory.py
+d27e148f48f6f9dfb6da171db3bb729accbb0d1f77a0ba96b47587ff0a3524f7  ../../../brain/risha_brain/app/memory.py
 ```
+(2026-12-17: the brain's `app/memory.py` changed again in CHECK-MIND round 4, M301; before: 1b4d08b6...)
 
 Reason: Re-freeze: brain app/memory.py changed (brain bundle, Q31/Q13) and owner_connectors.json changed (Q25 house rows).
 
@@ -659,6 +662,20 @@ New text:
 
 Reason: Q26 (line 30 in the base): the question ends "Hold my crown to allow it, or say no."; only a crown hold or the phone is passed back.
 
+#### persona/skills/home-control/SKILL.md, line 3 -> new line 3
+
+Old text:
+```
+description: For lights, climate and scenes, guests too; do it, then a nod or two words only. Locks, alarms, doors and cameras are not house controls.
+```
+
+New text:
+```
+description: For lights, climate and scenes, guests too once the owner allowed it; do it, then a nod or two words only. Locks, alarms, doors and cameras are not house controls.
+```
+
+Reason: Q25 (added 2026-12-17, closing stage 2): the description no longer promises guests the house controls; they get them once the owner allowed it.
+
 #### persona/skills/home-control/SKILL.md, line 17 -> new line 17
 
 Old text:
@@ -799,3 +816,27 @@ New text:
 
 Reason: Q31: messages are saved with leave_message (guests too) and read out by the robot itself word for word when the named person says their name; kept at most 7 days; not a private channel.
 
+
+## Closing stage 2 (2026-12-17, CHECK-MIND round 4): `persona.diff` re-made
+
+Two changes, both small. Progress: `design/rev-c/PROGRESS-close-mind.md`. Nothing about the character's rules or
+the robot's movement changed. Cost USD 0; no paid model call.
+
+| Change | Why | Shown by |
+|---|---|---|
+| `skills/home-control/SKILL.md` line 3 (the description the model sees in the skill list): "For lights, climate and scenes, guests too once the owner allowed it; do it, then a nod or two words only. ..." | revision C (Q25) gives guests the house controls only when the owner has switched it on; the old line promised them to guests outright ("Not done" above). No test pins the old wording: the r7b measurement record lets the six character files drift (`test_i13_r7b_manifest_verifies_and_catches_a_planted_change`) | `check_skills.py`: RESULT: PASS (description 163 characters); `mutations.py --only M11` (the rule in the same file): CAUGHT (`logs/close4_persona_mutation_m11.log`) |
+| `evals/heldout_r7b/MANIFEST.sha256`, the record line of the brain's `app/memory.py`: `1b4d08b6...` -> `d27e148f...` | the brain bundle's fix for CHECK-MIND M301 (torn memory and message files) changes `app/memory.py`, which the r7b measurement record lists; as in stage 2 for Q31, the record line follows it ("Re-frozen r7b records" above). Without it `test_i13_r7b_manifest_verifies_and_catches_a_planted_change` fails (seen once in this round, which is how it was found). No scenario file changed: `run_r7b.py --check` "r7b freeze: 1 scenario file OK" | `tests/test_review_fixes.py`: 22 passed |
+
+The other stale text the "Not done" list named, `cross_check`'s "guests have no memory calls at all", was already
+corrected in the integration bundle: `python3 integration/tools/cross_check.py --only guest_memory` prints "PASS
+guest_memory: guests make exactly leave_message and forget_me (remember, recall and forget stay owner only); the
+persona memory README says the same". The old phrase stays only in `integration/VERIFICATION.md` section 0.1, the
+dated record of a revision B run of 2026-12-04.
+
+- Tests: 99 passed (`run_all.sh`'s persona step in the private copy, 124.5 s; and on the fresh copy, `LANDING-MIND.md`
+  step 5); validators RESULT: PASS three times. No test added, removed or changed.
+- New diffs: `persona.diff` sha256 `e4d09c675124a193e7f0a0c3494161f57a889553450923668a241c5ba32d6273`, 69,445
+  bytes, still 18 files (previous `e4f68994...`); `persona_full_vs_base.diff` 21 files, 76,013 bytes. Applied on a
+  fresh copy of the base by following `apply/LANDING-MIND.md` (`apply/integration/logs/close4_fresh_landing.log`).
+- The landing table above has the new block for line 3 and the new record line; `tools/landing_table.py` knows the
+  reason for the new block (the hunks of `home-control/SKILL.md` are numbered one higher).

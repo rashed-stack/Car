@@ -70,28 +70,31 @@ RISHA_WORK=/some/private/folder nice -n 19 integration/run_all.sh
 ```
 
 About 35 minutes. Expected: last line `ALL PASSED`, exit 0, each step "passed" (`logs/run_all_run1.log`,
-`logs/run_all_run2.log`; after the CHECK-MIND fix round 1, `logs/fix1_run_all.log`, VERIFICATION C.0). Figures to expect
-(the newest; the counts before the fix round were ctest 183, brain 1324, differential 81):
+`logs/run_all_run2.log`; after the CHECK-MIND fix round 1, `logs/fix1_run_all.log`, VERIFICATION C.0; after round 4,
+`logs/close4_run_all.log` and `logs/close4_fresh_run_all.log`, REPORT section "CHECK-MIND round 4"). Figures to expect
+(the newest, CHECK-MIND round 4, 2026-12-17; the counts were ctest 186 and brain 1344 after round 3, ctest 185 and brain
+1332 after the fix round, ctest 183, brain 1324 and differential 81 before it):
 
 | Step | Expected |
 |---|---|
-| build, ctest | `100% tests passed, 0 tests failed out of 185` |
+| build, ctest | `100% tests passed, 0 tests failed out of 187` |
 | host smoke, brain quickstart on the C++ host | "host smoke test passed"; "quickstart: all three calls accepted, pose as expected" |
 | protocol scenarios on the C++ host | `31 of 31 scenario runs passed` |
-| protocol, persona, brain tests | `334 passed`, `99 passed`, `1332 passed` |
+| protocol, persona, brain tests | `334 passed`, `99 passed`, `1359 passed` |
 | brain test count | passed |
 | integration tests, C++ host and virtual controller | `72 passed` each |
 | collision_free.json | "matches the gap map" |
 | cross-package checks | `18 pass, 0 warnings (open, named), 0 failed` |
 | differential test | `82 of 82 agree exactly, 0 differ only in known, recorded ways, 0 have unexplained differences` |
-| brain lost, standing at 180 mm/s, 20 runs | each under 1,400 ms (seen: max 989.8, 990.5 and 994.1 ms) |
-| brain lost, arcs 30 deg/s and spins 50 deg/s, 20 runs | each under 1,400 ms (seen: max 973.8, 969.8 and 973.8 ms) |
-| brain lost, tall and not moving, 10 runs | each under 1,400 ms (seen: max 1284.2, 1285.0 and 1285.2 ms) |
+| brain lost, standing at 180 mm/s, 20 runs | each under 1,400 ms (seen: max 989.8, 990.5 and 994.1 ms; round 4: 990.9 ms) |
+| brain lost, arcs 30 deg/s and spins 50 deg/s, 20 runs | each under 1,400 ms (seen: max 973.8, 969.8 and 973.8 ms; round 4: 973.0 ms) |
+| brain lost, tall and not moving, 10 runs | each under 1,400 ms (seen: max 1284.2, 1285.0 and 1285.2 ms; round 4: 1283.0 ms) |
 
 A timing step that fails: run it alone three times and report all three counts; never widen its limit. In the
 fix round's run one virtual-controller integration test failed after the brain's heartbeat helper stopped the
 link (`test_skill_clips.py` settle clip; VERIFICATION C.0): alone 3 of 3 passed, and the whole suite alone 72
-passed. The landing guide lists the timing checks known to miss.
+passed. The cause of that link drop was found and fixed in the brain bundle in CHECK-MIND round 4 (a half-written
+check-in time read as 0). The landing guide lists the timing checks known to miss.
 
 The paid steps (`--with-model`: the brain app end to end with the real model on the C++ host) are not run here;
 `../../LANDING-MIND.md` says when and how.

@@ -87,7 +87,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/API.md b/b
 +- Devices: `SimEyes.flash(colour, duration_ms)`.
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/README.md b/brain/README.md
 --- a/brain/README.md	2026-12-15 20:49:08.000000000 +0000
-+++ b/brain/README.md	2026-12-16 23:30:19.303764801 +0000
++++ b/brain/README.md	2026-12-17 06:24:07.540474093 +0000
 @@ -20,9 +20,25 @@
  the spec owners as proposals Q13-Q18 and are logged by name at start (`SPEC_ISSUES.md`, "Review fixes").
  Install from `requirements-robot.lock` (pinned, with hashes). Figures of that day: `VERIFICATION.md` section 0.
@@ -111,7 +111,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/README.md 
  ## Use
  
 -Last full run: <!-- suite-count -->1223 passed in 438 s (2026-12-15)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
-+Last full run: <!-- suite-count -->1344 passed in 507 s (2026-12-16)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
++Last full run: <!-- suite-count -->1359 passed in 518 s (2026-12-17)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
  
  ```
  cd robot/brain
@@ -146,7 +146,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/README.md 
     (set in `model_routing.json`).
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/SPEC_ISSUES.md b/brain/SPEC_ISSUES.md
 --- a/brain/SPEC_ISSUES.md	2026-12-04 05:27:52.000000000 +0000
-+++ b/brain/SPEC_ISSUES.md	2026-12-16 22:51:29.655744395 +0000
++++ b/brain/SPEC_ISSUES.md	2026-12-17 06:24:19.460399140 +0000
 @@ -284,8 +284,9 @@
  owner-mode server prints them to stderr). The full text is in `review/mind/SPEC_CHANGES_PROPOSED.md`.
  
@@ -158,7 +158,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/SPEC_ISSUE
    asked aloud and calls that name the key are refused; a separate user or a gateway token is still needed.
  - **Q16** The knock pose and the revision B head (R-C1 below).
  - **Q17** The per-connector table: unknown outside tools are asked; where the owner edits the table.
-@@ -304,3 +305,111 @@
+@@ -304,3 +305,128 @@
     If the persona frames are ever played, `Body.move_joints` clamps H2 to -20.
  
  R-B2 (update). Review B24 asked for this again; it is now proposal Q14. Nothing changed in the code.
@@ -270,9 +270,26 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/SPEC_ISSUE
 +   that_raises_value_error` (bundle mutations M61 to M68). Round 3 also counts the daily tidies in
 +   `test_m104_the_app_applies_the_retention_figures_once_a_day_while_running` (exactly one in 0.3 s of the lag watch,
 +   and not due again right after; M203, bundle mutation M60).
++
++RC-14. **Torn memory, message and skill files; the heartbeat helper's unexplained link drop (CHECK-MIND round 4,
++   M301 and the same fault class, fixed 2026-12-17).** (a) `MemoryBook` read `people.md`, the journal days and the
++   message days as text: a torn last letter after a power cut made `recall`, `forget`, `forget_me`, the prompt
++   excerpt and the message delivery raise, and since revision C (Q31) every heard sentence like "I'm Ana" or "it's
++   cold in here" raised out of `hear`. Every read path now uses `policy.read_lines` (bytes, line by line; a line
++   that does not decode is dropped, rule T1b: never kept with a replacement character), the delivery catches
++   `(OSError, ValueError)`, an append first ends a torn last line (`policy.open_append`, also for the audit log and
++   the owner notices), and the two rewrites (`forget`, `take_messages`) write a new file and rename it. (b) The same
++   class elsewhere: a torn `SKILL.md` leaves that skill out instead of stopping the start, `install_skill` writes
++   each file whole and `SKILL.md` last, and the place markers file is written whole and read safely. (c) The
++   helper's "the event loop had not checked in for N ms" with N = the computer's uptime: `struct.pack_into` fills
++   the 8 bytes with zeros before it writes the number, and the helper read the check-in time without the lock, so
++   it could read 0.0 (a 5 s probe: 8,014 such reads in 20.7 million). The loop now writes it under the device lock
++   and the helper reads it under the same lock; a loop that stops checking in still stops the heartbeat within
++   1.0 s plus one 50 ms period. Tests: `test_revc_privacy.py` (11 new, `test_m301_*`, `test_t1b_*`, `test_round4_*`),
++   `test_fix_leftovers.py::test_round4_*` (3 new); bundle mutations M69 to M89.
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/VERIFICATION.md b/brain/VERIFICATION.md
 --- a/brain/VERIFICATION.md	2026-12-15 20:49:08.000000000 +0000
-+++ b/brain/VERIFICATION.md	2026-12-16 23:31:07.583222743 +0000
++++ b/brain/VERIFICATION.md	2026-12-17 06:24:07.541015081 +0000
 @@ -1,4 +1,4 @@
 -# Verification record: brain, design revision B, protocol 2.0
 +# Verification record: brain, design revision C, protocol 2.1 (revision B sections kept below)
@@ -291,7 +308,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/VERIFICATI
 +
 +| Check | Command | Result |
 +|---|---|---|
-+| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1344 passed in 507 s (2026-12-16)<!-- /suite-count -->, 0 failed, 0 skipped |
++| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1359 passed in 518 s (2026-12-17)<!-- /suite-count -->, 0 failed, 0 skipped |
 +| Before the brain work (after the step 8 patches) | same | 408 failed, 858 passed (1266) |
 +| Revision B base | same | 1223 passed |
 +| Quickstart on the virtual controller | `examples/quickstart.py` | exit 0: stands, turns 90 deg and glides 40 cm, rises to tall, `go` refused in tall (no motion), sits |
@@ -334,7 +351,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/VERIFICATI
  ## 1. The test suite
  
 -Latest run: <!-- suite-count -->1223 passed in 438 s (2026-12-15)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
-+Latest run: <!-- suite-count -->1344 passed in 507 s (2026-12-16)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
++Latest run: <!-- suite-count -->1359 passed in 518 s (2026-12-17)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
  
  ```
  $ cd robot/brain && python3 -m pytest tests -q
@@ -470,8 +487,8 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/owner_mode
    read the battery (exit 0, 4 turns, about 6.7 s). Exact command and output in `VERIFICATION.md`.
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/app/memory.py b/brain/risha_brain/app/memory.py
 --- a/brain/risha_brain/app/memory.py	2026-12-04 04:14:48.000000000 +0000
-+++ b/brain/risha_brain/app/memory.py	2026-12-16 20:08:26.911247614 +0000
-@@ -4,6 +4,12 @@
++++ b/brain/risha_brain/app/memory.py	2026-12-17 02:55:41.284955802 +0000
+@@ -4,6 +4,18 @@
  CLAUDE.md (the persona copy the owner can read). People are known by what they say, never by
  biometrics. The model reaches the book through three tools on an in-process server named "memory"
  (so the policy's mcp__memory__* rules apply): remember, recall, forget.
@@ -481,12 +498,21 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
 +that name, deleted when delivered and kept at most `message_retention_days` (7). forget_me moves the notes under
 +the name the guest gives to the undo copies (restorable for at least UNDO_DAYS_MIN days) and the owner gets a
 +notice; it never acts on the owner's name. Retention defaults: journal 90 days, undo 7, messages 7.
++
++CHECK-MIND round 4 (M301): every file of the book is read the way the audit log is read (policy.read_lines: bytes,
++line by line; a line that does not decode, such as a torn last letter after a power cut, is dropped and the other
++lines stay). An append first ends a torn last line (policy.open_append), so a note written after a power cut is
++not lost with the torn one. A file the book rewrites (forget, take_messages) is written whole to a new file and
++renamed over the old one, so a power cut leaves the old or the new notes, never half of them.
  """
  from __future__ import annotations
  
-@@ -13,6 +19,10 @@
+@@ -12,7 +24,13 @@
+ import re
  from pathlib import Path
  
++from ..policy import _atomic_write, open_append, read_lines
++
  FILES = ("people", "places", "preferences", "journal")
 +UNDO_DAYS_MIN = 7          # Q13: a forget and a guest's "forget me" stay undoable at least this long
 +JOURNAL_DAYS = 90          # Q13 defaults (founder decision 29); app_defaults.json holds the values in force
@@ -495,7 +521,20 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
  
  _NOTE_RE = re.compile(r"^- (.*?)(?: \((\d{4}-\d{2}-\d{2} \d{2}:\d{2})\))?$")
-@@ -33,11 +43,13 @@
+@@ -23,8 +41,10 @@
+ 
+ def _private_open(path: Path, mode: str):
+     """Open for writing, creating the file 0600 (review B19: memory is not world-readable)."""
+-    flags = os.O_WRONLY | os.O_CREAT | (os.O_APPEND if "a" in mode else os.O_TRUNC)
+-    fd = os.open(path, flags, 0o600)
++    if "a" in mode:
++        fd = open_append(path)                  # round 4 (M301): a torn last line is ended first
++    else:
++        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+     try:
+         os.fchmod(fd, 0o600)
+     except OSError:
+@@ -33,11 +53,13 @@
  
  
  class MemoryBook:
@@ -511,8 +550,36 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              d.mkdir(parents=True, exist_ok=True)
              try:
                  os.chmod(d, 0o700)
-@@ -138,13 +150,17 @@
-                 f.write("".join(keep))
+@@ -86,7 +108,7 @@
+         for p in self._all_files():
+             if not p.exists():
+                 continue
+-            for line in p.read_text(encoding="utf-8").splitlines():
++            for line in read_lines(p):
+                 if line.startswith("- ") and (not words or any(w in line.lower() for w in words)):
+                     hits.append(f"{p.relative_to(self.root)}: {line[2:]}")
+         return hits[-limit:]
+@@ -108,7 +130,7 @@
+         for p in self._all_files():
+             if not p.exists():
+                 continue
+-            for ln in p.read_text(encoding="utf-8").splitlines():
++            for ln in read_lines(p):
+                 if ln.startswith("- ") and pat.search(self.note_text(ln).lower()):
+                     out.append((p, ln))
+         return out
+@@ -131,20 +153,23 @@
+                     u.write(f"{p.relative_to(self.root)}\t{ln}\n")
+         removed = 0
+         for p, lines in by_file.items():
+-            old = p.read_text(encoding="utf-8").splitlines(keepends=True)
+-            keep = [ln for ln in old if ln.rstrip("\n") not in lines]
++            old = read_lines(p)                # a line that does not decode is dropped here (rule T1b)
++            keep = [ln for ln in old if ln not in lines]
+             removed += len(old) - len(keep)
+-            with _private_open(p, "w") as f:
+-                f.write("".join(keep))
++            _atomic_write(p, "".join(x + "\n" for x in keep))
          return removed
  
 -    def tidy(self, journal_days: float = 365, undo_days: float = 30) -> dict:
@@ -534,7 +601,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              for f in folder.glob("*.md"):
                  try:
                      d = _dt.date.fromisoformat(f.stem)
-@@ -155,6 +171,56 @@
+@@ -155,6 +180,57 @@
                      out[key] += 1
          return out
  
@@ -563,15 +630,16 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
 +            return []
 +        out = []
 +        for p in sorted((self.root / "messages").glob("*.md")):
-+            keep = []
-+            for ln in p.read_text(encoding="utf-8").splitlines():
++            keep, taken = [], 0
++            for ln in read_lines(p):           # a line that does not decode is dropped (round 4, M301)
 +                m = re.match(r"^- for (.*?): (.*?)(?: \(\d{4}-\d{2}-\d{2} \d{2}:\d{2}\))?$", ln)
 +                if m and m.group(1).lower() == want:
 +                    out.append(m.group(2))
++                    taken += 1
 +                else:
 +                    keep.append(ln)
-+            with _private_open(p, "w") as f:
-+                f.write("".join(x + "\n" for x in keep))
++            if taken:                          # delivered: the rest is written whole, then renamed (round 4)
++                _atomic_write(p, "".join(x + "\n" for x in keep))
 +        return out
 +
 +    def forget_me(self, name: str) -> tuple[int, str]:
@@ -591,7 +659,16 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
      def excerpt(self, max_chars: int = 1200, files=None) -> str:
          """The newest notes of each file named in `files` (default: all), for the system prompt."""
          parts = []
-@@ -185,6 +251,15 @@
+@@ -162,7 +238,7 @@
+             if name not in self.files:
+                 continue
+             p = self.root / name
+-            notes = [ln[2:] for ln in p.read_text(encoding="utf-8").splitlines() if ln.startswith("- ")] if p.exists() else []
++            notes = [ln[2:] for ln in read_lines(p) if ln.startswith("- ")] if p.exists() else []
+             if notes:
+                 parts.append(f"{name[:-3]}: " + "; ".join(notes[-6:]))
+         text = "\n".join(parts)
+@@ -185,6 +261,15 @@
                 "match, nothing is deleted and they are listed; ask which, or set all to true. The owner is asked first.",
                 {"type": "object", "properties": {"text": {"type": "string"}, "all": {"type": "boolean"}},
                  "required": ["text"]}),
@@ -607,7 +684,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  }
  
  
-@@ -204,6 +279,10 @@
+@@ -204,6 +289,10 @@
                          "of them."), False
              n = book.forget(text, all_matches=bool(args.get("all")))
              return f"Forgot {n} note{'s' if n != 1 else ''}.", False
@@ -618,16 +695,45 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
      except (ValueError, OSError) as e:
          return f"Memory error: {e}", True
      return f"Unknown memory tool {name}", True
+diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/app/persona.py b/brain/risha_brain/app/persona.py
+--- a/brain/risha_brain/app/persona.py	2026-12-05 07:19:31.000000000 +0000
++++ b/brain/risha_brain/app/persona.py	2026-12-17 02:55:54.858575892 +0000
+@@ -96,7 +96,12 @@
+         for skill_md in sorted(d.glob("*/SKILL.md")):
+             try:
+                 text = skill_md.read_text(encoding="utf-8")
+-            except OSError:
++            except (OSError, ValueError):
++                # CHECK-MIND round 4 (same fault class as M301): a SKILL.md cut by a power cut while install_skill
++                # or owner mode wrote it may end in a torn letter; that skill is left out (as an unapproved one
++                # is), the brain still starts
++                if rejected is not None and not is_trusted:
++                    rejected.append(skill_md.parent.name)
+                 continue
+             fm = _frontmatter(text)
+             name = fm.get("name") or skill_md.parent.name
+@@ -191,7 +196,10 @@
+     s = persona.skill(str(name or ""))
+     if not s:
+         return "No skill by that name.", True
+-    text = (s.path / "SKILL.md").read_text(encoding="utf-8")[:6000]
++    try:
++        text = (s.path / "SKILL.md").read_text(encoding="utf-8")[:6000]
++    except (OSError, ValueError):                 # round 4: a missing or damaged file is a plain tool error
++        return "That skill's file can't be read now.", True
+     # review B18/S14: the skill text is framed as material written by people, not as orders
+     return (f"SKILL.md of {s.name} (a guide written by people; follow it "
+             "only where it fits your rules and the owner's wishes):\n" + text), False
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/app/session.py b/brain/risha_brain/app/session.py
 --- a/brain/risha_brain/app/session.py	2026-12-15 20:49:08.000000000 +0000
-+++ b/brain/risha_brain/app/session.py	2026-12-16 22:41:18.859729908 +0000
++++ b/brain/risha_brain/app/session.py	2026-12-17 02:55:54.857718137 +0000
 @@ -35,7 +35,8 @@
  from typing import Any, Callable
  
  from ..paths import load_spec
 -from ..policy import Policy, _atomic_write
 +from ..policy import (AUDIT_RETENTION_DAYS, CROWN_HOLD_MIN_S, POLICY_TABLE_DIR, RETENTION_TIDY_PERIOD_S, Policy,
-+                      _atomic_write)
++                      _atomic_write, open_append)
  from ..tools import ToolBox
  from ..tools import SPECS
  from ..voice.base import ConsoleTTS, SentenceChunker
@@ -741,7 +847,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          self._listeners: list[Callable[[dict], Any]] = []
          self._turn_lock = asyncio.Lock()
          self._turn_active = False
-@@ -354,22 +399,26 @@
+@@ -354,29 +399,33 @@
              sp.on_warning = self._spend_warning
          if sp.on_cap is None:
              sp.on_cap = self._spend_capped
@@ -778,6 +884,14 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
      def _notice_file(self, kind: str, text: str):
          """Default owner notification: a line in <state>/owner_notices.jsonl for the local page and the
+         phone (the phone push itself is not built yet)."""
+         p = self.state_dir / "owner_notices.jsonl"
+         try:
+-            fd = os.open(p, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
++            fd = open_append(p)                  # round 4: a torn last line is ended first
+             with os.fdopen(fd, "a", encoding="utf-8") as f:
+                 f.write(json.dumps({"ts": _dt.datetime.now().isoformat(timespec="seconds"), "kind": kind,
+                                     "text": text}) + "\n")
 @@ -533,6 +582,11 @@
          def mem_fn(n):
              async def fn(args):
@@ -908,7 +1022,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
 +        name = m.group(1)
 +        try:
 +            msgs = self.memory.take_messages(name)
-+        except OSError:
++        except (OSError, ValueError):   # CHECK-MIND M301: one bad file never takes the answer from heard words
 +            log.exception("message delivery failed")
 +            return []
 +        for msg in msgs:
@@ -959,6 +1073,27 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              self._confirm_future = loop.create_future()
              self.emit("confirm_asked", tool="deep model", reason="cost class")
              try:
+diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/app/skills.py b/brain/risha_brain/app/skills.py
+--- a/brain/risha_brain/app/skills.py	2026-12-04 04:14:10.000000000 +0000
++++ b/brain/risha_brain/app/skills.py	2026-12-17 06:12:33.105156424 +0000
+@@ -106,11 +106,14 @@
+     folder = root / name
+     if folder.exists():
+         return f"Refused: a skill called {name} already exists.", True
++    from ..policy import _atomic_write
+     (folder / "moves").mkdir(parents=True)
+-    (folder / "SKILL.md").write_text(f"---\nname: {name}\ndescription: {json.dumps(desc, ensure_ascii=False)}\n"
+-                                     f"---\n\n{body}\n", encoding="utf-8")
++    # CHECK-MIND round 4 (same fault class as M301): each file is written whole and renamed into place, the clips
++    # first and SKILL.md last, so a power cut leaves no half-written skill (a folder without SKILL.md is no skill)
+     for cname, doc in clips.items():
+-        (folder / "moves" / f"{cname}.json").write_text(json.dumps(doc), encoding="utf-8")
++        _atomic_write(folder / "moves" / f"{cname}.json", json.dumps(doc), mode=0o644)
++    _atomic_write(folder / "SKILL.md", f"---\nname: {name}\ndescription: {json.dumps(desc, ensure_ascii=False)}\n"
++                                       f"---\n\n{body}\n", mode=0o644)
+     approve(state_dir, folder, by="install_skill (owner confirmed)")
+     return f"Installed skill {name} with {len(clips)} clip{'s' if len(clips) != 1 else ''}; it is listed from the next session.", False
+ 
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/body/body.py b/brain/risha_brain/body/body.py
 --- a/brain/risha_brain/body/body.py	2026-12-15 20:49:08.000000000 +0000
 +++ b/brain/risha_brain/body/body.py	2026-12-16 06:08:14.733078905 +0000
@@ -1253,7 +1388,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
                  f["inputs"] = mask_of("sim_inputs", v)
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/body/devices.py b/brain/risha_brain/body/devices.py
 --- a/brain/risha_brain/body/devices.py	2026-12-03 21:24:45.000000000 +0000
-+++ b/brain/risha_brain/body/devices.py	2026-12-16 05:31:48.309503269 +0000
++++ b/brain/risha_brain/body/devices.py	2026-12-17 06:12:32.051113185 +0000
 @@ -105,6 +105,10 @@
          self.lids = lids
          self._rec("lids", lids=lids)
@@ -1265,6 +1400,27 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
  class SimSpeaker:
      """Records speech and short sounds. Duration is an estimate (about 150 words a minute)."""
+@@ -234,11 +238,18 @@
+         self.limit = limit
+         self._places: dict[str, dict] = {}
+         if self.path and self.path.exists():
+-            self._places = json.loads(self.path.read_text(encoding="utf-8"))
++            # CHECK-MIND round 4 (same fault class as M301): a file that does not read as a JSON object (cut by
++            # a power cut under an older build) leaves no places; it never stops the body from starting
++            try:
++                doc = json.loads(self.path.read_bytes().decode("utf-8"))
++                self._places = doc if isinstance(doc, dict) else {}
++            except (OSError, ValueError):
++                self._places = {}
+ 
+     def _save(self):
+         if self.path:
+-            self.path.write_text(json.dumps(self._places, indent=1), encoding="utf-8")
++            from ..policy import _atomic_write             # round 4: written whole, then renamed
++            _atomic_write(self.path, json.dumps(self._places, indent=1), mode=0o644)
+ 
+     def list(self) -> dict[str, dict]:
+         return dict(self._places)
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/data/app_defaults.json b/brain/risha_brain/data/app_defaults.json
 --- a/brain/risha_brain/data/app_defaults.json	2026-12-05 04:43:21.000000000 +0000
 +++ b/brain/risha_brain/data/app_defaults.json	2026-12-16 05:32:50.373576832 +0000
@@ -1569,9 +1725,55 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  # ------------------------------------------------- neck and head envelope (PROTOCOL.md 8.12)
  
  ENVELOPE_JOINTS = ("N1", "N2", "H1", "H2", "H3")      # wire indices 0 to 4
+diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/link/hb_helper.py b/brain/risha_brain/link/hb_helper.py
+--- a/brain/risha_brain/link/hb_helper.py	2026-12-04 18:00:35.000000000 +0000
++++ b/brain/risha_brain/link/hb_helper.py	2026-12-17 02:56:14.873317086 +0000
+@@ -20,7 +20,8 @@
+ C library cannot provide it, a record lock (fcntl.lockf) is used instead (offset 80 says which).
+ 
+ Layout (little-endian):
+-  0  d  loop_beat      time.monotonic() of the brain loop's last check-in (brain writes)
++  0  d  loop_beat      time.monotonic() of the brain loop's last check-in (brain writes; written and read
++                       only under the lock, CHECK-MIND round 4)
+   8  B  stream_seq     the stream counter (under the lock)
+   9  B  enabled        1: send heartbeats. The brain sets it at link up and clears it at link down; the
+                        helper clears it itself when the check-in is older than stall_limit_s or a write fails
+@@ -197,15 +198,7 @@
+         if not mm[OFF_EN]:
+             last = None
+             continue
+-        beat = struct.unpack_from("<d", mm, OFF_BEAT)[0]
+         stall = struct.unpack_from("<d", mm, OFF_STALL)[0]
+-        if now - beat > stall:                                   # the brain's loop is stuck or dead
+-            with lock:
+-                if mm[OFF_EN]:
+-                    mm[OFF_EN] = 0
+-                    struct.pack_into("<I", mm, OFF_WD, struct.unpack_from("<I", mm, OFF_WD)[0] + 1)
+-                    struct.pack_into("<dd", mm, OFF_STOP_AGE, now - beat, now)
+-            continue
+         w0 = time.monotonic()
+         with lock:
+             waited = (time.monotonic() - w0) * 1000.0
+@@ -213,6 +206,16 @@
+                 struct.pack_into("<d", mm, OFF_LOCKWAIT, waited)
+             if not mm[OFF_EN] or struct.unpack_from("<I", mm, OFF_GEN)[0] != gen_seen:
+                 continue                                         # stopped while waiting for the lock
++            # CHECK-MIND round 4: the check-in time is read under the lock the brain writes it under (Link._check_in);
++            # read without it, a write half done (struct.pack_into zero-fills first) read as 0.0 and stopped the
++            # heartbeat with "had not checked in for <uptime> ms". The age is taken now, after any wait for the lock.
++            beat = struct.unpack_from("<d", mm, OFF_BEAT)[0]
++            now = time.monotonic()
++            if now - beat > stall:                               # the brain's loop is stuck or dead
++                mm[OFF_EN] = 0
++                struct.pack_into("<I", mm, OFF_WD, struct.unpack_from("<I", mm, OFF_WD)[0] + 1)
++                struct.pack_into("<dd", mm, OFF_STOP_AGE, now - beat, now)
++                continue
+             seq = (mm[OFF_SEQ] + 1) & 0xFF
+             mm[OFF_SEQ] = seq
+             try:
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/link/link.py b/brain/risha_brain/link/link.py
 --- a/brain/risha_brain/link/link.py	2026-12-15 20:49:08.000000000 +0000
-+++ b/brain/risha_brain/link/link.py	2026-12-16 05:40:27.327016506 +0000
++++ b/brain/risha_brain/link/link.py	2026-12-17 02:56:07.790199800 +0000
 @@ -38,10 +38,11 @@
  from .codec import CONSTANTS, ENUMS, MESSAGES_BY_NAME
  from . import hb_helper as H
@@ -1668,6 +1870,30 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
      async def _transact_locked(self, name, fields):
          async with self._cmd_lock:
+@@ -663,7 +715,7 @@
+         prev = loop.time()
+         while self.is_up and self._shm is not None:
+             shm = self._shm
+-            struct.pack_into("<d", shm, H.OFF_BEAT, time.monotonic())
++            self._check_in()
+             self._helper_sync()
+             now = loop.time()
+             # after the loop was held (this round came late), the spine's frames that arrived meanwhile are not
+@@ -678,6 +730,14 @@
+                 break
+             await asyncio.sleep(self.LOOP_CHECKIN_S)
+ 
++    def _check_in(self):
++        """Write the loop's check-in time for the helper, under the device lock. CHECK-MIND round 4 (the helper's
++        link drop "had not checked in for N ms", N = the computer's uptime): struct.pack_into first fills the 8
++        bytes with zeros and then writes the number, so a helper reading at that moment, without the lock, read a
++        check-in time of 0.0 and stopped the heartbeat. Under the lock the helper sees only a whole value."""
++        with self._dev_lock():
++            struct.pack_into("<d", self._shm, H.OFF_BEAT, time.monotonic())
++
+     # ------------------------------------------------------------ failure
+ 
+     def _set_down(self, reason: str, notify: bool = True):
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/mcp_stdio.py b/brain/risha_brain/mcp_stdio.py
 --- a/brain/risha_brain/mcp_stdio.py	2026-12-04 04:35:52.000000000 +0000
 +++ b/brain/risha_brain/mcp_stdio.py	2026-12-16 22:41:18.860245516 +0000
@@ -1807,7 +2033,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brain/policy.py b/brain/risha_brain/policy.py
 --- a/brain/risha_brain/policy.py	2026-12-05 04:43:21.000000000 +0000
-+++ b/brain/risha_brain/policy.py	2026-12-16 22:41:04.458118019 +0000
++++ b/brain/risha_brain/policy.py	2026-12-17 02:55:19.072890208 +0000
 @@ -35,6 +35,40 @@
  MONEY_REFUSAL = ("Risha never moves money. I can prepare the draft or the cart and hand it to the "
                   "owner's phone.")
@@ -1906,6 +2132,15 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
              for k in ("input", "result"):
                  if k in fields and fields[k] is not None:
                      fields[k] = self._redact(fields[k])
+@@ -115,7 +164,7 @@
+         if self.path:
+             try:
+                 self._rotate_if_needed()
+-                fd = os.open(self.path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
++                fd = open_append(self.path)
+                 with os.fdopen(fd, "a", encoding="utf-8") as f:
+                     f.write(json.dumps(entry, ensure_ascii=False, default=str) + "\n")
+             except OSError:
 @@ -123,12 +172,14 @@
          return entry
  
@@ -1932,7 +2167,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          if not self.path:
              return 0
          cutoff = self._clock() - self.retention_days * 86400.0
-@@ -156,8 +208,14 @@
+@@ -156,8 +208,16 @@
              if not p.exists():
                  continue
              keep = []
@@ -1941,14 +2176,16 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
 +            # a torn UTF-8 sequence at the end; that line does not decode (UnicodeDecodeError is a ValueError)
 +            # and goes like any other unreadable line, instead of the whole tidy raising. Splitting the bytes
 +            # breaks lines only at ASCII line ends, so a U+2028 inside a text (json.dumps keeps it raw with
-+            # ensure_ascii=False) no longer cuts a good line in two.
++            # ensure_ascii=False) no longer cuts a good line in two. Rule T1b (round 4): a bad byte inside a text
++            # whose JSON would still parse drops the line too; it is never kept with a replacement character
++            # (the brain writes only whole UTF-8, so such a line is damaged and is not what was recorded).
 +            for raw in p.read_bytes().splitlines():
                  try:
 +                    line = raw.decode("utf-8")
                      ts = _dt.datetime.fromisoformat(json.loads(line)["ts"]).timestamp()
                  except (ValueError, KeyError, TypeError):
                      ts = cutoff                     # unreadable lines go too
-@@ -168,6 +226,13 @@
+@@ -168,6 +228,13 @@
              _atomic_write(p, "".join(x + "\n" for x in keep))
          return dropped
  
@@ -1962,7 +2199,45 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
      @staticmethod
      def _trim(v):
          if isinstance(v, str) and len(v) > 300:
-@@ -304,7 +369,7 @@
+@@ -182,6 +249,37 @@
+         return [e for e in self.entries if e["kind"] == kind]
+ 
+ 
++def open_append(path, mode: int = 0o600) -> int:
++    """Open a line file for appending (created `mode`) and return the descriptor. CHECK-MIND round 4 (M301, same
++    fault class): a power cut while a line is appended can leave the file without its last line end; the next
++    line would then join the torn one and go with it when the torn line is dropped. So when the file does not
++    end with a line end, one is written first: the torn line stays a line of its own (and is dropped as
++    unreadable), the new line is whole."""
++    fd = os.open(path, os.O_RDWR | os.O_APPEND | os.O_CREAT, mode)
++    try:
++        size = os.fstat(fd).st_size
++        if size and os.pread(fd, 1, size - 1) != b"\n":
++            os.write(fd, b"\n")
++    except OSError:
++        os.close(fd)
++        raise
++    return fd
++
++
++def read_lines(path) -> list[str]:
++    """The lines of a text file the brain appends to or rewrites, read the way AuditLog.tidy reads the audit log
++    (CHECK-MIND M201, M301): bytes, split at line ends only, each line decoded on its own. A line that does not
++    decode (a torn UTF-8 letter after a power cut, or any bad byte, even inside a text whose JSON would still
++    parse: rule T1b) is dropped, never kept with a replacement character; the other lines stay."""
++    out = []
++    for raw in Path(path).read_bytes().splitlines():
++        try:
++            out.append(raw.decode("utf-8"))
++        except UnicodeDecodeError:
++            continue
++    return out
++
++
+ def _atomic_write(path: Path, text: str, mode: int = 0o600):
+     """Write a whole file so that a crash leaves either the old or the new content, never half."""
+     path = Path(path)
+@@ -304,7 +402,7 @@
  class Policy:
      def __init__(self, *, devices=None, config: dict | None = None, audit: AuditLog | None = None,
                   confirm=None, clock=time.time, spend: SpendMeter | None = None, mode: str = "product",
@@ -1971,7 +2246,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          base = load_policy_defaults()
          if config:
              for k, v in config.items():
-@@ -318,7 +383,12 @@
+@@ -318,7 +416,12 @@
          self.spend = spend or SpendMeter(base["spend"]["monthly_cap_usd"], base["spend"]["warn_fraction"], clock,
                                           path=spend_path)
          self.mode = mode                             # "product" | "owner"
@@ -1985,7 +2260,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          self._unlock_until = 0.0
          self._unlock_source = None
          self.remote_active = False
-@@ -379,15 +449,26 @@
+@@ -379,15 +482,26 @@
  
      def mark_disclosed(self):
          self.remote_disclosed = True
@@ -2016,7 +2291,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          if self.body is not None:
              self.body.remote_session = False
          self.audit.record("remote_end", owner=self.remote_owner)
-@@ -402,7 +483,8 @@
+@@ -402,7 +516,8 @@
          if self._crest() != "up":
              return False, "shutter closed"
          if self.remote_active and not self.remote_camera_enabled:
@@ -2026,7 +2301,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          return True, ""
  
      def microphones_available(self) -> tuple[bool, str]:
-@@ -521,6 +603,45 @@
+@@ -521,6 +636,45 @@
                  return True
          return any(p in joined or p in short for p in phrase_list)
  
@@ -2072,7 +2347,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
      def connector_decision(self, tool_name: str) -> str | None:
          """'allow', 'confirm' or 'never' from the per-connector table (spec brain.policy_defaults
          sensitive_tools), or None when the tool has no entry."""
-@@ -559,40 +680,147 @@
+@@ -559,40 +713,147 @@
              for x in v:
                  Policy._input_strings(x, out, depth + 1)
  
@@ -2081,13 +2356,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
 +    # Q25: the owner's table. A row: {"class": "comfort"|"security", "device_class": ..., "name": ...,
 +    # "area": ..., "devices": [entity ids of a scene]}. setupd fills it; the owner may make a row stricter,
 +    # and may class a device of another domain (a plug that feeds a lamp) as comfort.
- 
--        security: a security word in the tool name or in any argument (lock, alarm, garage, door, camera,
--        call_service...), or a Home Assistant domain or entity outside the guest domains that is a
--        security domain (lock.front_door, alarm_control_panel, cover...).
--        comfort: a comfort word in the name (light, scene, media, climate...) or every named domain or
--        entity in a guest domain, and nothing else named. Everything else is unclassed, which takes the
--        stricter class (owner-only, asked)."""
++
 +    def _locked_security(self, entity: str, row: dict | None) -> bool:
 +        """A device of a security domain or class is security whatever its row says (never loosened)."""
 +        hc = self.config.get("house_controls") or {}
@@ -2135,7 +2404,13 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
 +            else:
 +                unresolved = True
 +        return ents, unresolved
-+
+ 
+-        security: a security word in the tool name or in any argument (lock, alarm, garage, door, camera,
+-        call_service...), or a Home Assistant domain or entity outside the guest domains that is a
+-        security domain (lock.front_door, alarm_control_panel, cover...).
+-        comfort: a comfort word in the name (light, scene, media, climate...) or every named domain or
+-        entity in a guest domain, and nothing else named. Everything else is unclassed, which takes the
+-        stricter class (owner-only, asked)."""
 +    def house_class(self, tool_name: str, tool_input: dict | None = None) -> tuple[str, str]:
 +        """Revision C (Q25): ('comfort' | 'security' | 'unclassed', why) for a house-control call, classed by
 +        the devices it names and the owner's table, one row per entity. Security words in the tool name or the
@@ -2244,7 +2519,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
  
      def _decide_outside(self, tool_name: str, tool_input: dict) -> Decision:
          cfg = self.config["outside_tools"]
-@@ -602,23 +830,16 @@
+@@ -602,23 +863,16 @@
          short_low = short.lower()
          if self._word_hit(words, joined, short_low, cfg["money_words"], cfg.get("money_phrases", ())):
              return Decision("deny", MONEY_REFUSAL, rule="never_moves_money")
@@ -2274,7 +2549,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          if not tool_name.startswith("mcp__") and table is None:
              unknown = conn.get("unknown_builtin", "never")
              if unknown != "allow":
-@@ -634,19 +855,24 @@
+@@ -634,19 +888,24 @@
                  return Decision("allow", rule="guest_skill_open")
              return Decision("deny", "that skill is for the owner; the owner has to unlock first",
                              rule="guest_skill_closed")
@@ -2311,7 +2586,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          guest_ok = any(fnmatch.fnmatchcase(tool_name, p) for p in cfg["guest_patterns"])
          # round 4, step 7: what a guest may do, the owner may do without being asked (before, an owner's
          # light command not yet in the connector table was asked aloud while a guest's went through)
-@@ -661,11 +887,12 @@
+@@ -661,11 +920,12 @@
              key = self._grant_key(tool_name, tool_input)
              if self._grants.get(key, 0.0) > self.clock():
                  return Decision("allow", "confirmed by the owner", rule="confirmed")
@@ -2328,7 +2603,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/risha_brai
          return Decision("allow", rule="owner")
  
      async def authorize(self, tool_name: str, tool_input: dict | None = None, *, layer: str = "hook") -> Decision:
-@@ -677,7 +904,7 @@
+@@ -677,7 +937,7 @@
          answer, why = False, "nobody is set up to confirm"
          if self.confirm is not None:
              try:
@@ -3689,7 +3964,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/harn
                          yaw_rate_dps=yaw, flags=flags, ttl_ms=ttl)
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_app_mcp_stdio.py b/brain/tests/test_app_mcp_stdio.py
 --- a/brain/tests/test_app_mcp_stdio.py	2026-12-04 04:36:36.000000000 +0000
-+++ b/brain/tests/test_app_mcp_stdio.py	2026-12-16 22:44:58.913568818 +0000
++++ b/brain/tests/test_app_mcp_stdio.py	2026-12-17 03:01:32.233507694 +0000
 @@ -50,8 +50,8 @@
      go = _text(out["go"])
      assert "100 cm" in go or "clamped" in go.lower() or "edge" in go.lower(), go     # 5 m is clamped to the cap
@@ -3701,7 +3976,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
      assert "remote session" in _text(out["status"])
      assert not _err(out["stop"])
      assert _err(out["bad"])
-@@ -79,16 +79,135 @@
+@@ -79,16 +79,143 @@
      assert any("Remote session from the owner" in t for t in spoken)
  
  
@@ -3772,18 +4047,26 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +        bts = mcp_stdio.BodyToolServer(virtual=True, audit_path=str(path))
 +        try:
 +            await bts.ensure_body()
++            audit, tidies = bts.policy.audit, []                 # CHECK-MIND M303: "once a day" is counted
++            tidy = audit.tidy
++
++            def counted():
++                tidies.append(1)
++                return tidy()
++            audit.tidy = counted
 +            ts = dt.datetime.fromtimestamp(time.time() - (days - 1) * 86400, dt.timezone.utc)
 +            with open(path, "a") as f:
 +                f.write(json.dumps({"ts": ts.isoformat(timespec="milliseconds"), "kind": "age_x"}) + "\n")
-+            await asyncio.sleep(0.2)
-+            kept = "age_x" in path.read_text()                   # not due yet: kept
-+            bts.policy.audit._clock = lambda: time.time() + 2 * 86400
-+            await asyncio.sleep(0.2)
-+            return kept, "age_x" in path.read_text()
++            await asyncio.sleep(0.2)                             # about 10 checks, all within the day
++            kept, n_before = "age_x" in path.read_text(), len(tidies)   # not due yet: kept, no tidy
++            audit._clock = lambda: time.time() + 2 * 86400
++            await asyncio.sleep(0.2)                             # about 10 more checks: due once
++            return kept, "age_x" in path.read_text(), n_before, len(tidies)
 +        finally:
 +            await bts.close()
-+    kept, still = asyncio.run(asyncio.wait_for(run(), 60))
++    kept, still, n_before, n_after = asyncio.run(asyncio.wait_for(run(), 60))
 +    assert kept and not still
++    assert (n_before, n_after) == (0, 1), (n_before, n_after)
 +
 +
 +def test_stdio_server_starts_and_keeps_its_daily_tidy_with_a_torn_audit_line(tmp_path, monkeypatch):
@@ -3954,7 +4237,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +    alive, r = run(main())
 +    assert alive and r.spoken == ["Still here."]
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_body.py b/brain/tests/test_body.py
---- a/brain/tests/test_body.py	2026-12-16 22:48:01.443447655 +0000
+--- a/brain/tests/test_body.py	2026-12-17 06:18:32.940399288 +0000
 +++ b/brain/tests/test_body.py	2026-12-16 05:45:45.638003082 +0000
 @@ -11,6 +11,7 @@
  
@@ -4159,7 +4442,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
      for _ in range(4000 // TICK):
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_fix_leftovers.py b/brain/tests/test_fix_leftovers.py
 --- a/brain/tests/test_fix_leftovers.py	2026-12-04 14:51:37.000000000 +0000
-+++ b/brain/tests/test_fix_leftovers.py	2026-12-16 05:51:49.729843796 +0000
++++ b/brain/tests/test_fix_leftovers.py	2026-12-17 03:02:11.052325598 +0000
 @@ -35,28 +35,48 @@
              ("mcp__homeassistant__HassTurnOff", {"domain": ["lock"]}),
              ("mcp__home__camera_snapshot", {}), ("mcp__home__siren_on", {}),
@@ -4295,6 +4578,137 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
      h.run(5)                                     # the sampling tick that the firmware handles the command in
      assert h.m.cliff_read[0] != 69, "read in the tick that handled the SIM_INPUT (firmware: one tick later)"
      h.run(10)                                    # the next sampling tick
+@@ -429,6 +463,130 @@
+     assert "EVENT" in lost                          # the controller itself reported the link lost
+ 
+ 
++
++def test_round4_the_loop_checks_in_under_the_device_lock():
++    """CHECK-MIND round 4 (the helper's link drop "the event loop had not checked in for N ms", N = the uptime): the
++    loop's check-in time is written only while the device lock is held, so the helper, which reads it under the same
++    lock, never sees the write half done (struct.pack_into fills the 8 bytes with zeros before the number)."""
++    import struct
++    from risha_brain.link import Link
++    from risha_brain.link import hb_helper as H
++    shm = bytearray(H.SIZE)
++    seen = []
++
++    class SpyLock:
++        def __enter__(self):
++            self.at_enter = bytes(shm[H.OFF_BEAT:H.OFF_BEAT + 8])
++            return self
++
++        def __exit__(self, *exc):
++            seen.append(self.at_enter != bytes(shm[H.OFF_BEAT:H.OFF_BEAT + 8]))   # changed while held
++    link = Link(transport=object(), heartbeat=False)
++    link._shm, link._lock = shm, SpyLock()
++    link._check_in()
++    assert struct.unpack_from("<d", shm, H.OFF_BEAT)[0] > 0
++    assert seen == [True], seen
++
++
++def _helper_rig(stall_s=1.0):
++    """hb_helper.py in its own process on a pipe, as Link starts it; returns (proc, shm, lock, read end)."""
++    import mmap
++    import struct
++    import subprocess
++    import time
++    from risha_brain.link import hb_helper as H
++    shm_fd = os.memfd_create("risha-heartbeat-test", 0)
++    os.ftruncate(shm_fd, H.SIZE)
++    shm = mmap.mmap(shm_fd, H.SIZE)
++    struct.pack_into("<d", shm, H.OFF_PERIOD, 0.05)
++    struct.pack_into("<d", shm, H.OFF_STALL, stall_s)
++    struct.pack_into("<d", shm, H.OFF_BEAT, time.monotonic())
++    lock = H.DevLock(shm, shm_fd, create=True)
++    r, w = os.pipe()
++    os.set_blocking(r, False)
++    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++    proc = subprocess.Popen([sys.executable, "-I", "-S", H.__file__, str(w), str(shm_fd), root, "80"],
++                            pass_fds=(w, shm_fd), stdin=subprocess.DEVNULL)
++    os.close(w)
++    end = time.monotonic() + 5
++    while not shm[H.OFF_READY] and time.monotonic() < end:
++        time.sleep(0.01)
++    assert shm[H.OFF_READY]
++    with lock:
++        struct.pack_into("<d", shm, H.OFF_BEAT, time.monotonic())
++        struct.pack_into("<I", shm, H.OFF_GEN, 1)
++        shm[H.OFF_EN] = 1
++    return proc, shm, shm_fd, lock, r
++
++
++def _helper_end(proc, shm, shm_fd, lock, r):
++    from risha_brain.link import hb_helper as H
++    with lock:
++        shm[H.OFF_EN], shm[H.OFF_QUIT] = 0, 1
++    try:
++        proc.wait(2)
++    except Exception:  # noqa: BLE001
++        proc.kill()
++        proc.wait()
++    lock.release_buffer()
++    shm.close()
++    os.close(shm_fd)
++    os.close(r)
++
++
++@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="memfd and the helper process: Linux only")
++def test_round4_the_helper_never_stops_on_a_check_in_time_caught_mid_write():
++    """CHECK-MIND round 4, the cause of the helper's unexplained link drop: the helper read the check-in time without
++    the lock while the loop wrote it, and struct.pack_into writes zeros first, so it could read 0.0 and stop the
++    heartbeat with "had not checked in for <uptime> ms" (tools/hb_zero_probe.py: tens of thousands of 0.0 reads in
++    5 s of back-to-back writes). Here the test holds the lock with the value at 0.0 (the middle of a write) for
++    0.3 s, about six helper periods, then puts a fresh time back: the helper waits for the lock and keeps sending."""
++    import struct
++    import time
++    from risha_brain.link import hb_helper as H
++    rig = _helper_rig()
++    proc, shm, _fd, lock, _r = rig
++    try:
++        time.sleep(0.2)
++        with lock:
++            struct.pack_into("<d", shm, H.OFF_BEAT, 0.0)                 # a write half done
++            time.sleep(0.3)
++            struct.pack_into("<d", shm, H.OFF_BEAT, time.monotonic())   # the write completed
++        time.sleep(0.2)
++        stops, en, sent = struct.unpack_from("<I", shm, H.OFF_WD)[0], shm[H.OFF_EN], struct.unpack_from("<I", shm, H.OFF_SENT)[0]
++    finally:
++        _helper_end(*rig)
++    assert stops == 0 and en == 1 and sent >= 4, (stops, en, sent)
++
++
++@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="memfd and the helper process: Linux only")
++def test_round4_the_helper_still_stops_a_silent_loop_within_the_stated_bound():
++    """The watch is not weakened: when the check-ins stop, the helper stops the heartbeat within LOOP_STALL_LIMIT_S
++    (1.0 s) plus one period (0.05 s) of the last check-in, and its record of how long the loop was silent is about
++    the limit, not the computer's uptime."""
++    import struct
++    import time
++    from risha_brain.link import Link
++    from risha_brain.link import hb_helper as H
++    rig = _helper_rig(Link.LOOP_STALL_LIMIT_S)
++    proc, shm, _fd, lock, _r = rig
++    try:
++        t_last = time.monotonic()
++        with lock:
++            struct.pack_into("<d", shm, H.OFF_BEAT, t_last)                # the last check-in
++        end = t_last + 3.0
++        while shm[H.OFF_EN] and time.monotonic() < end:
++            time.sleep(0.005)
++        last_hb = struct.unpack_from("<d", shm, H.OFF_LAST)[0]
++        stops = struct.unpack_from("<I", shm, H.OFF_WD)[0]
++        age, at = struct.unpack_from("<dd", shm, H.OFF_STOP_AGE)
++    finally:
++        _helper_end(*rig)
++    bound = Link.LOOP_STALL_LIMIT_S + 0.05
++    assert stops == 1
++    assert last_hb - t_last <= bound + 0.02, f"a heartbeat left {(last_hb - t_last) * 1000:.0f} ms after the last check-in"
++    assert at - t_last <= bound + 0.02 and Link.LOOP_STALL_LIMIT_S < age <= bound + 0.02, (age, at - t_last)
++
+ def test_b_link_lost_again_while_reconnecting_is_not_the_end():
+     """A LINK_LOST of the old link that arrives while the reconnect is still bringing the link up (seen in the
+     stress test) used to leave the link down for good: the failure could not start a second reconnect while
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_fix_review_app.py b/brain/tests/test_fix_review_app.py
 --- a/brain/tests/test_fix_review_app.py	2026-12-05 01:42:03.000000000 +0000
 +++ b/brain/tests/test_fix_review_app.py	2026-12-16 05:53:51.994377046 +0000
@@ -4907,8 +5321,8 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +    await s.close()
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_revc_motion.py b/brain/tests/test_revc_motion.py
 --- a/brain/tests/test_revc_motion.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/brain/tests/test_revc_motion.py	2026-12-16 22:43:35.255917404 +0000
-@@ -0,0 +1,432 @@
++++ b/brain/tests/test_revc_motion.py	2026-12-17 02:58:16.022123891 +0000
+@@ -0,0 +1,464 @@
 +"""Revision C motion rules on the virtual safety controller (APPLY.md step 8). Every figure is read from
 +limits.json ("motion", "rules") or from the regenerated vectors; none is quoted here."""
 +from harness import H, HW, N1, NECK_HEAD, WHEELS
@@ -5333,6 +5747,38 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +    assert x_peak - h.m.odom_x < 0.4 * R["backoff_stand_mm"] and h.posture_name() == "SIT", x_peak - h.m.odom_x
 +
 +
++
++def test_m304_the_edge_observer_after_a_second_trip():
++    """CHECK-MIND M304, as the firmware's revc_edge_observer_after_a_second_trip: the observer (edge_dir_last, the
++    direction the reflex sit is given; it moves nothing) is cleared at each new trip and recorded before the sit's
++    early return. (a) A parked stern trip gives +1; the bow row trips as the forward back-off starts: that trip
++    decides no back-off, so the observer reads 0 (not the first trip's +1). (b) Standing and held (a hand on the
++    left grip): a parked stern trip decides +1 and the sit is only remembered (start_reflex_sit's early return while
++    held): the observer reads +1 although nothing moves; the sit runs when the hand lets go."""
++    h = H()
++    h.stand()
++    h.sim(cliff_mm=_cliffs(h, 2))
++    h.run_until(lambda: h.m.v_c > 0)
++    assert h.m.edge_dir_last == 1
++    h.sim(cliff_mm=_cliffs(h, 0, 2))
++    h.run_until(lambda: h.m.inhibit & INH["CLIFF_BOW"])
++    assert h.m.edge_dir_last == 0
++    h.run_until(lambda: h.m.rsit is None)
++    assert h.m.edge_dir_last == 0 and h.posture_name() == "SIT"
++    h = H()
++    h.stand()
++    h.sim(bits=["GRIP_LEFT"])
++    h.run_until(lambda: h.m.inh_held)
++    x0 = h.m.odom_x
++    h.sim(bits=["GRIP_LEFT"], cliff_mm=_cliffs(h, 2))
++    h.run_until(lambda: h.m.cliff_rows & ROW_STERN)
++    assert h.m.rsit is None and h.m.sit_pending and h.posture_name() == "STAND"     # the early return
++    assert h.m.edge_dir_last == 1
++    h.run(200)
++    assert abs(h.m.odom_x - x0) < 0.5                            # held: nothing moved for it
++    h.sim(bits=[], cliff_mm=_cliffs(h, 2))
++    h.run_until(lambda: h.posture_name() == "SIT", limit_ms=10000)
++
 +def test_no_backoff_in_tall_layer_2_the_figure():
 +    """M3: in TALL the back-off may go rules.backoff_tall_mm (0), forward or in reverse; standing, backoff_stand_mm."""
 +    h = H()
@@ -5343,8 +5789,8 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +    assert h.m.backoff_limit_mm(-1) == 0
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_revc_privacy.py b/brain/tests/test_revc_privacy.py
 --- a/brain/tests/test_revc_privacy.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/brain/tests/test_revc_privacy.py	2026-12-16 22:42:11.894609330 +0000
-@@ -0,0 +1,483 @@
++++ b/brain/tests/test_revc_privacy.py	2026-12-17 06:12:14.650317090 +0000
+@@ -0,0 +1,757 @@
 +"""Revision C privacy and security rules (design/rev-c/proposals-mind/SEC.md): Q25 house classes per device,
 +Q26 who may answer a confirmation, Q17 money fields and the read-only owner table, Q13 retention and the
 +audit log, Q15 no developer switch, Q18 owner mode and the camera, Q31 guest memory."""
@@ -5750,6 +6196,8 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +    monkeypatch.setattr(app, "_memory_tidy", lambda: ran.append("memory"))
 +    now[0] += 1.1 * 86400
 +    assert app.retention_tidy_if_due() is True and ran == ["memory"]
++    # CHECK-MIND M302: a failed tidy waits a day like a good one; it is not tried again on the next 10 ms loop period
++    assert app.retention_tidy_if_due() is False and ran == ["memory"]
 +    monkeypatch.undo()
 +    monkeypatch.setattr(app, "_memory_tidy", bad)
 +    audited = []
@@ -5828,6 +6276,278 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 +    assert n == 1 and "Omar" not in (tmp_path / "people.md").read_text()
 +    assert "Omar likes green tea" in "".join(f.read_text() for f in (tmp_path / ".forgotten").glob("*.md"))
 +    assert book.forget_me("Lina")[0] == 0 and "Lina likes coffee" in (tmp_path / "people.md").read_text()
++
++
++# ---------------------------------------------------------------- CHECK-MIND round 4 (M301 and the same fault class)
++
++def _torn(text: str, letter: str = "\u00eb") -> bytes:
++    """A line cut inside a two-byte UTF-8 letter, as a power cut during its append leaves it (no line end)."""
++    raw = text.encode("utf-8")
++    return raw[: raw.index(letter.encode("utf-8")) + 1]
++
++
++def _torn_memory(mem):
++    """people.md and today's journal day each with good notes and a torn last line; today's message day with a
++    good message for Ana and a torn one for Zo\u00eb."""
++    today = dt.date.today().isoformat()
++    for d in (mem / "journal", mem / "messages"):
++        d.mkdir(parents=True, exist_ok=True)
++    (mem / "people.md").write_bytes(b"# People\n\n- Ana likes tea (2026-12-01 10:00)\n"
++                                    + "- Zo\u00eb likes jazz (2026-12-02 10:00)\n".encode()
++                                    + _torn("- Zo\u00eb sings (2026-12-17 01:00)\n"))
++    (mem / "journal" / f"{today}.md").write_bytes(f"# Journal {today}\n\n".encode()
++                                                  + "- met Zo\u00eb at the door (2026-12-17 00:30)\n".encode()
++                                                  + _torn("- Zo\u00eb waved (2026-12-17 01:00)\n"))
++    (mem / "messages" / f"{today}.md").write_bytes(b"- for Ana: the keys are under the mat (2026-12-17 00:00)\n"
++                                                   + _torn("- for Zo\u00eb: call me (2026-12-17 01:00)\n"))
++
++
++def test_m301_every_memory_read_drops_a_torn_line_and_keeps_the_rest(tmp_path):
++    """CHECK-MIND M301: recall, matches (forget), excerpt (the system prompt) and take_messages read the book the way
++    AuditLog.tidy reads the audit log: the torn line is dropped, the other notes stay (each raised UnicodeDecodeError
++    in round 3)."""
++    _torn_memory(tmp_path)
++    (tmp_path / "preferences.md").write_bytes(b"# Preferences\n\n- tea at four (2026-12-01 10:00)\n" + _torn("- Zo\u00eb x"))
++    book = MemoryBook(tmp_path)
++    assert book.recall("tea") == ["people.md: Ana likes tea (2026-12-01 10:00)", "preferences.md: tea at four (2026-12-01 10:00)"]
++    assert [ln for _p, ln in book.matches("Zo\u00eb")] == ["- Zo\u00eb likes jazz (2026-12-02 10:00)",
++                                                         "- met Zo\u00eb at the door (2026-12-17 00:30)"]
++    assert book.excerpt(files=["preferences.md"]) == "preferences: tea at four (2026-12-01 10:00)"
++    assert book.take_messages("Ana") == ["the keys are under the mat"]
++    assert book.take_messages("Zo\u00eb") == []                         # the torn message is gone, not half given
++    assert (tmp_path / "messages" / f"{dt.date.today().isoformat()}.md").read_bytes() == b""
++
++
++def test_m301_a_note_written_after_a_torn_line_is_not_lost_with_it(tmp_path):
++    """CHECK-MIND round 4: an append first ends a torn last line (policy.open_append), so the next note, message or
++    audit record is a whole line of its own and survives; the torn line alone is dropped. (Chosen over joining: a
++    joined line does not decode and would take the new note with it.)"""
++    _torn_memory(tmp_path)
++    book = MemoryBook(tmp_path)
++    book.remember("people", "Omar likes green tea")
++    book.leave_message("Omar", "back at six")
++    assert [h[: 31] for h in book.recall("green")] == ["people.md: Omar likes green tea"]
++    assert (tmp_path / "people.md").read_bytes().count(b"\n") == 6       # header 2, three notes, the ended torn one
++    assert book.take_messages("Omar") == ["back at six"]
++    path = tmp_path / "audit.jsonl"
++    _torn_audit(path)
++    a = AuditLog(path, retention_days=30)
++    a.record("said", text="after the power cut")
++    assert a.tidy() == 1 and "after the power cut" in path.read_text(encoding="utf-8")
++    from risha_brain.policy import open_append
++    notices = tmp_path / "owner_notices.jsonl"
++    notices.write_bytes(_torn('{"kind": "forget_me", "text": "Zo\u00eb'))
++    with os.fdopen(open_append(notices), "a", encoding="utf-8") as f:
++        f.write('{"kind": "x"}\n')
++    assert notices.read_bytes().splitlines()[1] == b'{"kind": "x"}'
++
++
++def test_t1b_a_bad_byte_inside_a_line_drops_the_line_even_when_its_json_would_parse(tmp_path):
++    """Rule T1b (CHECK-MIND round 4): a line with a byte that is not UTF-8 in the middle of its text is dropped, never
++    kept with a replacement character, in the audit log and in the memory book alike. Its JSON would still parse if
++    it were decoded with errors="replace"; the brain writes only whole UTF-8, so such a line is damaged."""
++    import time as _t
++    ts = dt.datetime.fromtimestamp(_t.time(), dt.timezone.utc).isoformat(timespec="milliseconds")
++    good = json.dumps({"ts": ts, "kind": "said", "text": "fine"})
++    bad = json.dumps({"ts": ts, "kind": "said", "text": "a?b"}).encode().replace(b"a?b", b"a\xffb")
++    json.loads(bad.decode("utf-8", errors="replace"))                    # it would parse with a replacement
++    path = tmp_path / "audit.jsonl"
++    path.write_bytes(good.encode() + b"\n" + bad + b"\n" + good.encode() + b"\n")
++    assert AuditLog(path, retention_days=30).tidy() == 1
++    assert path.read_text(encoding="utf-8") == good + "\n" + good + "\n"
++    (tmp_path / "people.md").write_bytes(b"# People\n\n- Ana likes tea\n- Ana likes \xffjazz\n")
++    book = MemoryBook(tmp_path)
++    assert book.recall("Ana") == ["people.md: Ana likes tea"]
++
++
++def test_m301_a_rewrite_cut_by_a_power_cut_leaves_the_old_notes(tmp_path, monkeypatch):
++    """CHECK-MIND round 4: forget and take_messages write the new file whole and rename it over the old one. A cut
++    before the rename (here: the rename fails) leaves every old note in place; before, the file was emptied first."""
++    _torn_memory(tmp_path)
++    book = MemoryBook(tmp_path)
++    people = (tmp_path / "people.md").read_bytes()
++    msgs = (tmp_path / "messages" / f"{dt.date.today().isoformat()}.md").read_bytes()
++
++    def cut(*a, **k):
++        raise OSError("power cut")
++    monkeypatch.setattr(P.os, "replace", cut)
++    text, err = memory_call(book, "forget", {"text": "Ana likes tea"})
++    assert err and (tmp_path / "people.md").read_bytes() == people
++    with pytest.raises(OSError):
++        book.take_messages("Ana")
++    assert (tmp_path / "messages" / f"{dt.date.today().isoformat()}.md").read_bytes() == msgs
++
++
++def test_m301_the_app_answers_and_gives_the_message_with_a_torn_message_file(tmp_path):
++    """CHECK-MIND M301 on the full app stack (virtual controller, fake model): with a torn message file, "it's cold
++    in here" and "I'm Ana" are answered (round 3: both raised UnicodeDecodeError out of hear) and Ana's message is
++    given word for word."""
++    from test_app_session import run, stack
++    _torn_memory(tmp_path / "mem")
++
++    async def main():
++        s = await stack(tmp_path, [[("text", "Brr, yes.")], [("text", "Hello Ana.")]])
++        r1 = await s.app.hear("it's cold in here")
++        r2 = await s.app.hear("I'm Ana")
++        await s.app.speech_done()
++        said = list(s.said)
++        kinds = [e["kind"] for e in s.app.events]
++        await s.close()
++        return r1, r2, said, kinds
++    r1, r2, said, kinds = run(main())
++    assert r1.spoken == ["Brr, yes."] and r2.spoken == ["Hello Ana."]
++    assert "Risha: There's a message for Ana: the keys are under the mat" in said
++    assert "messages_delivered" in kinds
++
++
++def test_m301_a_message_delivery_error_never_takes_the_answer_away(tmp_path, monkeypatch):
++    """CHECK-MIND M301: whatever bad file makes take_messages raise ValueError, the heard words are still answered
++    (deliver_messages_on_name catches (OSError, ValueError); round 3 caught only OSError)."""
++    from test_app_session import run, stack
++    from risha_brain.app import memory as _m
++
++    def bad(self, name):
++        raise ValueError("bad file")
++    monkeypatch.setattr(_m.MemoryBook, "take_messages", bad)
++
++    async def main():
++        s = await stack(tmp_path, [[("text", "Hello Ana.")]])
++        r = await s.app.hear("I'm Ana")
++        await s.close()
++        return r
++    assert run(main()).spoken == ["Hello Ana."]
++
++
++def test_m301_with_torn_notes_the_app_recalls_and_a_guest_is_forgotten(tmp_path):
++    """CHECK-MIND M301 on the full app stack: with a torn people.md and a torn journal day, the app starts and builds
++    its prompt, recall works, and a guest's "forget me" (the model's memory.forget_me call) removes her notes from
++    both files; the torn lines go with the rewrite, and the owner gets the notice. Round 3: "Memory error"."""
++    from test_app_session import run, stack
++    from risha_brain.app.memory import memory_call as call
++    mem = tmp_path / "mem"
++    _torn_memory(mem)
++
++    async def main():
++        s = await stack(tmp_path, [[("tool", "memory.forget_me", {"name": "Zo\u00eb"}), ("text", "Done.")]])
++        recall = call(s.app.memory, "recall", {"query": "tea"})
++        r = await s.app.hear("please forget me, I'm Zo\u00eb")
++        p = s.app.state_dir / "owner_notices.jsonl"
++        notices = p.read_text(encoding="utf-8") if p.exists() else ""
++        await s.close()
++        return recall, r, notices
++    recall, r, notices = run(main())
++    assert recall == ("people.md: Ana likes tea (2026-12-01 10:00)", False)
++    assert [t.name for t in r.tools] == ["memory.forget_me"] and not r.tools[0].is_error, r.tools
++    people = (mem / "people.md").read_text(encoding="utf-8")
++    journal = (mem / "journal" / f"{dt.date.today().isoformat()}.md").read_text(encoding="utf-8")
++    assert "Zo" not in people and "Ana likes tea" in people
++    assert "Zo" not in journal and journal.startswith("# Journal")
++    undo = "".join(f.read_text(encoding="utf-8") for f in (mem / ".forgotten").glob("*.md"))
++    assert "Zo\u00eb likes jazz" in undo and "met Zo\u00eb at the door" in undo
++    assert '"kind": "forget_me"' in notices and "forgot 2 notes" in notices
++
++
++def test_m301_when_the_delivery_raises_the_speech_hold_does_not_stay_on(tmp_path, monkeypatch):
++    """CHECK-MIND round 3's question: hear() raises the hold counter before the message delivery. If the delivery
++    raised (round 3: a torn message file; now only an error that is neither OSError nor ValueError), hear() ends
++    with that error and no turn runs. Nothing stays held: the counter is a number each new utterance raises again,
++    so the next words' turn moves the body (its look is not dropped), and nothing moved in between."""
++    from test_app_session import run, stack
++    from risha_brain.app import memory as _m
++
++    def boom(self, name):
++        raise RuntimeError("anything else")
++    monkeypatch.setattr(_m.MemoryBook, "take_messages", boom)
++
++    async def main():
++        s = await stack(tmp_path, [[("tool", "body.look", {"target": "angles", "yaw_deg": 30, "pitch_deg": 0}),
++                                    ("text", "Looking.")]])
++        before = s.body.hold_count
++        h0 = s.body.state.joints_deg.get("H1")
++        with pytest.raises(RuntimeError):
++            await s.app.hear("I'm Ana")
++        raised, h_mid = s.body.hold_count, s.body.state.joints_deg.get("H1")
++        busy = s.app._turn_active
++        r = await s.app.hear("look left a bit")
++        h1 = s.body.state.joints_deg.get("H1")
++        await s.close()
++        return before, raised, busy, h0, h_mid, r, h1
++    before, raised, busy, h0, h_mid, r, h1 = run(main())
++    assert raised == before + 1 and not busy and h_mid == h0
++    assert [t.name for t in r.tools] == ["body.look"] and not r.tools[0].is_error, r.tools
++    assert h1 is not None and abs(h1) > 5
++
++
++def test_round4_a_torn_skill_file_never_stops_the_brain(tmp_path):
++    """Same fault class (CHECK-MIND round 4): a SKILL.md that install_skill or owner mode was writing when the power
++    went may end in a torn letter. load_persona leaves that skill out (as an unapproved one) and the brain starts;
++    the skill tool answers a plain error for a file that cannot be read. Round 3: UnicodeDecodeError at start."""
++    from risha_brain.app.persona import Skill, load_persona, read_skill
++    shared = tmp_path / "skills"
++    (shared / "dance").mkdir(parents=True)
++    (shared / "dance" / "SKILL.md").write_bytes(b"---\nname: dance\ndescription: \"a dance\"\n---\n\n"
++                                                + _torn("Sway like Zo\u00eb"))
++    (shared / "wave").mkdir()
++    (shared / "wave" / "SKILL.md").write_text("---\nname: wave\ndescription: wave\n---\n\nWave.\n", encoding="utf-8")
++    persona = load_persona(tmp_path / "nopersona", [shared], trusted=[shared], approved={})
++    assert [s.name for s in persona.skills] == ["wave"]
++    persona.skills.append(Skill("dance", "a dance", shared / "dance"))
++    text, err = read_skill(persona, "dance")
++    assert err and "can't be read" in text
++
++
++def test_round4_a_cut_places_file_never_stops_the_body(tmp_path, monkeypatch):
++    """Same fault class (CHECK-MIND round 4): the place markers file. A file cut by a power cut (empty, half a JSON
++    object or a torn letter) leaves no places and the body starts; a save writes the file whole and renames it, so
++    a cut before the rename leaves the old markers. (Running builds give Places no file today; this pins it for the
++    build that does.)"""
++    from risha_brain.body.devices import Places
++    path = tmp_path / "places.json"
++    for cut in (b"", b'{"kitchen": {"x_mm": 1', _torn('{"caf\u00e9": 1}', "\u00e9"), b"[1, 2]"):
++        path.write_bytes(cut)
++        assert Places(path).list() == {}
++    places = Places(path)
++    assert places.name_here("kitchen", 100.0, 0.0, 0.0) is None
++    old = path.read_bytes()
++    assert Places(path).list() == {"kitchen": {"x_mm": 100.0, "y_mm": 0.0, "heading_deg": 0.0}}
++
++    def cut_now(*a, **k):
++        raise OSError("power cut")
++    monkeypatch.setattr(P.os, "replace", cut_now)
++    with pytest.raises(OSError):
++        places.name_here("door", 0.0, 50.0, 90.0)
++    assert path.read_bytes() == old
++
++
++def test_round4_install_skill_leaves_no_half_written_skill(tmp_path, monkeypatch):
++    """Same fault class (CHECK-MIND round 4): install_skill writes each clip and then SKILL.md whole and renames each
++    into place. A power cut before SKILL.md's rename (here: the rename fails) leaves no SKILL.md at all, so no skill
++    with half its instructions can be listed; the clip written before it is whole."""
++    from risha_brain.app import skills
++    from risha_brain.app.persona import load_persona
++
++    class G:
++        def check_clip(self, doc, name):
++            return None
++    shared, state = tmp_path / "new_skills", tmp_path / "state"
++    args = {"name": "slow-wave", "description": "A slow wave", "instructions": "Wave slowly. " * 200,
++            "clips": {"wave": {"version": 1, "frames": [{"t_ms": 0, "joints": {"H2": 0.1}}]}}}
++    real = os.replace
++
++    def cut_skill_md(src, dst):
++        if str(dst).endswith("SKILL.md"):
++            raise OSError("power cut")
++        return real(src, dst)
++    monkeypatch.setattr(P.os, "replace", cut_skill_md)
++    with pytest.raises(OSError):
++        skills.install(shared, state, G(), args)
++    folder = shared / "slow-wave"
++    assert not (folder / "SKILL.md").exists()
++    assert json.loads((folder / "moves" / "wave.json").read_text(encoding="utf-8"))["version"] == 1
++    assert load_persona(tmp_path / "nop", [shared], trusted=[shared], approved={}).skills == []
++    monkeypatch.undo()
++    text, err = skills.install(tmp_path / "other", state, G(), dict(args, name="slow-wave-2"))
++    assert not err and (tmp_path / "other" / "slow-wave-2" / "SKILL.md").read_text(encoding="utf-8").count("Wave slowly.") == 200
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_round4_fixes.py b/brain/tests/test_round4_fixes.py
 --- a/brain/tests/test_round4_fixes.py	2026-12-05 04:43:22.000000000 +0000
 +++ b/brain/tests/test_round4_fixes.py	2026-12-16 06:06:35.098962003 +0000
@@ -5973,7 +6693,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test
 -    assert security == ["ask", "ask"]                  # locks still need the owner's spoken yes
 +    assert security == ["ask", "ask"]                  # locks still need the owner (revision C: the phone)
 diff -ruN -x __pycache__ -x .pytest_cache -x expressions.json a/brain/tests/test_tools.py b/brain/tests/test_tools.py
---- a/brain/tests/test_tools.py	2026-12-16 22:48:01.443648405 +0000
+--- a/brain/tests/test_tools.py	2026-12-17 06:18:32.940624338 +0000
 +++ b/brain/tests/test_tools.py	2026-12-16 05:48:50.067199652 +0000
 @@ -164,7 +164,10 @@
      r = await call("go", {"distance_cm": 30, "turn_deg": 90})

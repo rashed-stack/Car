@@ -1,0 +1,36 @@
+== before (round 3 brain: the private copy with the six round 3 files)
+people.md start: ok
+  people.md system_prompt ok
+  people.md recall raised UnicodeDecodeError
+  people.md forget raised UnicodeDecodeError
+  people.md take_messages ok
+journal start: ok
+  journal system_prompt ok
+  journal recall raised UnicodeDecodeError
+  journal forget raised UnicodeDecodeError
+  journal take_messages ok
+messages start: ok
+  messages system_prompt ok
+  messages recall ok
+  messages forget ok
+  messages take_messages raised UnicodeDecodeError
+record after a torn tail, then tidy: dropped 1 ; the new record kept: False
+full-log tidy ms: 47.4
+== after (round 4 private copy)
+people.md start: ok
+  people.md system_prompt ok
+  people.md recall ok
+  people.md forget ok
+  people.md take_messages ok
+journal start: ok
+  journal system_prompt ok
+  journal recall ok
+  journal forget ok
+  journal take_messages ok
+messages start: ok
+  messages system_prompt ok
+  messages recall ok
+  messages forget ok
+  messages take_messages ok
+record after a torn tail, then tidy: dropped 1 ; the new record kept: True
+full-log tidy ms: 54.2

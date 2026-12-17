@@ -236,6 +236,30 @@ ctest 186, brain 1,344. This bundle gained the logs of that round:
   passed, twice (`logs/fix3_fresh_smoke_alone.log`). Reported, not changed. `LANDING-MIND.md` step 6 now lists
   it with the other known timing misses and gives the command to run it alone.
 
+## CHECK-MIND round 4 (2026-12-17, closing stage 2): no change to `integration.diff`
+
+Round 4 (findings M301 to M304, T1b, the heartbeat helper's link drop and two stale texts; `apply/CHECK-MIND.md`)
+changed the firmware, brain and persona bundles; no file under `integration/` changed, and `integration.diff` is
+still `19277d19...`. The new figures the whole-stack run sees: ctest 187, brain 1,359. The cross-package check's
+guest memory line already read "guests make exactly leave_message and forget_me (remember, recall and forget stay
+owner only)"; the old phrase is left only in `integration/VERIFICATION.md` section 0.1, a dated record of a
+revision B run, not changed. The heartbeat helper's link drop (VERIFICATION C.0) has its cause found and fixed in
+the brain bundle (brain REPORT, "CHECK-MIND round 4"). This bundle gained the logs of that round:
+
+- `logs/close4_run_all.log`: `run_all.sh` (free steps) in the private copy, exit 1: every step passed (build,
+  ctest 187, host smoke, quickstart, protocol scenarios, protocol 334, persona 99, integration 72 on the C++ host
+  and 72 on the virtual controller, collision_free, cross-package 18 pass 0 warnings 0 failed, differential 82 of
+  82 agree, brain lost max 990.9 ms standing, 973.0 ms in arcs and spins, 1,283.0 ms tall, budget 1,400 ms) but the
+  brain step, 1 failed and 1,358 passed (521.9 s): the known 5 ms timing test
+  `test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast` at 5.0095 ms, and with it the
+  brain count step. Alone 3 of 3 passed (`logs/close4_timing_alone.log`). The full brain suite alone passed, 1,359
+  (brain bundle). Reported, not widened.
+- `logs/close4_fresh_landing.log`, `logs/close4_fresh_run_all.log`, `logs/close4_fresh_compare.log`,
+  `logs/close4_fresh_timing_alone.log`: `LANDING-MIND.md` followed on a fresh copy of the base (the guide's section
+  "Proof"). Every guide step gave its expected result; its `run_all.sh` passed every step but the same timing test
+  (5.38 ms; 3 of 3 alone) and its count step. The host smoke test passed in both runs this round. The fresh copy
+  equals the private copy but for the four step 0 backups and the body lane's new `design/rev-c/budgets.py` (with its report).
+
 ## Not done
 
 - **Not installed.** Stage 2: the bundle is ready; the official `integration/` folder is untouched.
@@ -247,8 +271,8 @@ ctest 186, brain 1,344. This bundle gained the logs of that round:
 - **`turn_edge`** geometry not re-checked at revision C (paid; SI-C6).
 - Hardware: nothing was run on the robot.
 - **The heartbeat helper's one link drop** in the fix round's run (a check-in time read as near zero;
-  `test_skill_clips` settle clip on the virtual controller): cause not found, not fixed; safe side; passed alone
-  3 of 3. Brain `link/hb_helper.py` is unchanged since the base; worth a look by the brain team.
+  `test_skill_clips` settle clip on the virtual controller): cause found and fixed in the brain bundle on
+  2026-12-17 (CHECK-MIND round 4; section "CHECK-MIND round 4" below).
 
 ## Files in this bundle
 

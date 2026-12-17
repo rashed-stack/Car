@@ -31,7 +31,10 @@ Every patch: rc 0.
     patch -p1 < design/rev-c/apply/persona/persona.diff               # 18 files patched, rc 0
     find . -name '*.rej' -o -name '*.orig'                            # nothing
 
-`persona.diff` sha256 e4f68994...; it is made against the state after step 2 (the "landing base").
+`persona.diff` sha256 e4d09c67... (69,445 bytes; re-made 2026-12-17 for one wording line in
+`skills/home-control/SKILL.md` and the r7b record line of the brain's `app/memory.py`, REPORT section "Closing stage 2";
+before: e4f68994...); it is made against the state
+after step 2 (the "landing base"). Still 18 files.
 `persona_full_vs_base.diff` (21 files) is the same work against the untouched base, for reading only; do not apply both.
 
 ## 4. Regenerate the brain's copy of the expressions

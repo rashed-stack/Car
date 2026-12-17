@@ -868,3 +868,91 @@ pass on a fresh copy of the official tree, 82 of 82 comparisons included. Left b
 - M304 (optional): accept, or add one test.
 
 None of these changes a limit or the way the robot moves.
+
+
+## Response to the check, round 4 (closing stage 2) (2026-12-17, install-mind)
+
+Fixes for "Re-check, round 3" (M301 to M304) and the questions left open by the three earlier responses (T1b, the
+heartbeat helper's link drop, two stale texts). Private copy `scratchpad/revc/install-mind/robot` (base
+`install-mind/base/robot`), work files `install-mind/close4/`. Progress: `design/rev-c/PROGRESS-close-mind.md`.
+Candidate first: `design/rev-c/spec.json` sha256 `9c21c9eb...` (labelled "C": `7c9fa276...` = the private copy's
+`design/spec.json`): unchanged, so nothing stamped with it is re-run. Nothing in the official package folders was
+changed; no paid model call (none of the free steps calls a model); nothing run on hardware. No limit, speed, time
+budget or way of moving changed; the brain-lost sit, the edge reflex, the emergency stop and round 4's stop design
+keep every test they had.
+
+### For the founder
+
+All seven items are closed. The main one: if the power was cut while the robot wrote a note or a message with a
+letter like "ë", the brain could stop answering ordinary sentences such as "I'm Ana" for up to a week. Now a
+half-written line is skipped and everything else works; a note written after it is kept. I looked for the same
+fault in every file the robot writes while it runs and closed three more (a half-written skill file stopped the
+brain from starting; a skill and the place markers were written in a way a power cut could leave half done). The
+link drop seen twice in tests is explained and fixed: the brain's "I'm alive" time could be read half-written, as
+zero, by the helper that sends the heartbeat. The watch still drops the link within 1.05 s when the brain really
+stops. One text was corrected (home control no longer promises guests the house controls); the other was already
+right in the bundle. Every bundle I touched was re-made and the landing guide was followed again on a fresh copy.
+Cost USD 0, about 5.5 hours of computer time.
+
+### What was done, item by item
+
+| Item | What was done | Shown by (command: result) |
+|---|---|---|
+| a) M301 | Every `MemoryBook` read path (recall, forget, forget_me, the prompt excerpt, `take_messages`) reads the way `AuditLog.tidy` reads the audit log: `policy.read_lines` (bytes, line by line, a line that does not decode is dropped). `deliver_messages_on_name` catches `(OSError, ValueError)`. A line appended after a torn tail is kept: chosen fix, an append first ends a torn last line (`policy.open_append`, also for the audit log and the owner notices), so the torn line is dropped alone. The two rewrites (`forget`, `take_messages`) write a new file and rename it. The speech hold question: when the delivery raises, `hear` has raised the hold count by one and ends with the error, no turn runs and the count stays one higher; nothing stays held, because each new utterance raises the count again and the next words' turn moves the body | `pytest tests/test_revc_privacy.py -k "m301 or t1b or round4"`: 11 passed. On the full app stack: `test_m301_the_app_answers_and_gives_the_message_with_a_torn_message_file` ("it's cold in here" and "I'm Ana" answered, Ana's message given word for word), `test_m301_with_torn_notes_the_app_recalls_and_a_guest_is_forgotten` (recall works; `forget_me` removes Zoë's notes from `people.md` and the journal day; owner notice "forgot 2 notes"), `test_m301_a_message_delivery_error_never_takes_the_answer_away`, `test_m301_a_note_written_after_a_torn_line_is_not_lost_with_it`, `test_m301_when_the_delivery_raises_the_speech_hold_does_not_stay_on`. On the round 3 code 8 of the first 9 new tests fail (the speech hold test passes either way, by design). The check's probe re-run (`torn_memory.py`): before, recall/forget raise on `people.md` and the journal, `take_messages` on the message day, the record after a torn audit tail lost; after, all ok and the record kept. Bundle mutations M70 to M78: each caught |
+| b) Same fault class | Every file the robot appends to or rewrites while running is listed in the brain REPORT ("Files the robot writes while running"): memory notes, journal, messages, undo copies, the persona copy, audit logs, owner notices, spend, skill approvals, installed skills, the owner table, place markers, the heartbeat shared memory, retention marks (memory only), pairing (none). Fixed: a torn `SKILL.md` stopped the brain's start (now that skill is left out; the skill tool answers a plain error); `install_skill` wrote in place (now each file whole and renamed, clips first, `SKILL.md` last); the place markers file (latent: no running build gives it a file) is written whole and read safely. Reported, not changed: the persona copy `CLAUDE.md` (not read by the brain, rewritten at every start), spend and approvals (written whole already; unreadable means the safe side), the owner table (written by the set-up daemon; unreadable means the defaults: guests get no house control). The persona and integration tools do not run on the robot | `test_round4_a_torn_skill_file_never_stops_the_brain`, `test_round4_install_skill_leaves_no_half_written_skill`, `test_round4_a_cut_places_file_never_stops_the_body`: pass; mutations M79 to M83 each caught |
+| c) T1b | Rule: a line with a bad byte inside its text is **dropped**, never kept with a replacement character, even when its JSON would parse; the brain writes only whole UTF-8, so such a line is damaged. Same in the audit log and the memory book. Written in the brain REPORT and in `policy.py` | `test_t1b_a_bad_byte_inside_a_line_drops_the_line_even_when_its_json_would_parse`: passes; mutation M69 (`errors="replace"`, the variant that survived round 3) caught |
+| d) M302 | The recommended line: right after a failed daily tidy, `retention_tidy_if_due()` returns False | M84 (= the check's S07) caught by `test_m201_a_tidy_error_never_stops_the_app_or_its_daily_tidy` |
+| d) M303 | The recommended count: the stdio server's tidies over about 10 checks inside a day (0) and 10 after it (1) | M85 (= S08) caught by `test_stdio_server_tidies_its_audit_log_once_a_day_while_running` |
+| d) M304 | The two-trip observer test in both controllers: C++ `revc_edge_observer_after_a_second_trip`, virtual `test_m304_the_edge_observer_after_a_second_trip`: (a) parked stern trip +1, then the bow row trips as the forward back-off starts: observer 0, the robot sits; (b) held (left grip), a parked stern trip: observer +1, nothing moves (0.00 mm), the sit runs 1745 ms after the hand lets go | firmware `mutate.py` M45 (= S11) and M46 (observer lost at the early return while held): caught, 1 of 187 each; brain M86 (= S12) and M87: caught. The check's S10 and S13 (the observer recorded only after the early return for motors already off) are **not caught**: that return is reached only when the motors are off while the robot is not seated, which no test input reaches (six fault inputs tried with a stern trip in the virtual controller: each seats the robot at once, so the reflex does not run, or keeps the motors on). The observer moves nothing; reported |
+| e) Heartbeat helper | **Cause found.** `struct.pack_into` fills the 8 bytes with zeros before it writes the number; the loop wrote its check-in time that way and the helper read it without the lock, so it could read 0.0, an age equal to the computer's uptime. Ruled in by a probe (`hb_zero_probe.py`, 5 s per mode): writer with `pack_into`, 8,014 reads of 0.0 in 20,662,366; writer with one 8-byte copy, 0 in 17,107,001. Fixed at the cause: the loop writes under the device lock (`Link._check_in`), the helper reads under the same lock, after any wait for it. The watch is the same: the same comparison and limit (1.0 s) | `test_round4_the_loop_checks_in_under_the_device_lock` (M88 caught); `test_round4_the_helper_never_stops_on_a_check_in_time_caught_mid_write` (the lock held with 0.0 in place for 0.3 s: the helper waits and keeps sending; on the round 3 code it fails 3 of 3; M89 caught); `test_round4_the_helper_still_stops_a_silent_loop_within_the_stated_bound` (new; no test pinned the time before): the heartbeat stops within 1.0 s plus one 50 ms period of the last check-in and the recorded silence is about 1 s. The existing link tests pass in the full suite (1,359 passed) |
+| f) home-control text | `persona/skills/home-control/SKILL.md` line 3 (a file the persona bundle already carries): "For lights, climate and scenes, guests too once the owner allowed it; ...". No test pins the old wording (the r7b record lets the character files drift) | `check_skills.py`: RESULT: PASS (163 characters); persona tests 99 passed in `run_all.sh` |
+| f) cross_check text | Already right: the integration bundle's `cross_check.py` prints "guests make exactly leave_message and forget_me (remember, recall and forget stay owner only)". The old phrase is left only in `integration/VERIFICATION.md` section 0.1, the dated record of a revision B run of 2026-12-04; a record, not changed. The persona REPORT's note is corrected | `python3 integration/tools/cross_check.py --only guest_memory`: "PASS guest_memory: guests make exactly leave_message and forget_me ..." |
+| g) Host smoke timing miss | Unchanged; step 6 of `LANDING-MIND.md` still names it ("A fifth, timing again: the firmware host smoke test ... 237.6 ms late") with the command to run it alone three times. Nothing widened | Step 6 text kept, with its run-alone command. This round the host smoke test passed in all three runs that include it: step 3 and `run_all.sh` of the fresh copy, and `run_all.sh` of the private copy |
+
+One consequence to know: the M301 fix changes the brain's `app/memory.py`, a file the persona's r7b measurement
+record lists. As for Q31 in stage 2, the persona bundle carries that one record line (old `1b4d08b6...`, new
+`d27e148f...`; persona REPORT, "Re-frozen r7b records"); the frozen scenario files are unchanged
+(`run_r7b.py --check`: "r7b freeze: 1 scenario file OK"). Without it `test_i13_r7b_manifest_verifies_and_catches_a_planted_change`
+fails, which is how it was found.
+
+### Bundles re-made
+
+| Bundle | New diff | Tests | Mutations |
+|---|---|---|---|
+| firmware | `firmware.diff` `4015cca9...`, 36 files, 320,753 bytes | ctest 187 of 187 | `mutate.py` 46 entries; M44, M45, M46 run: 3 of 3 caught |
+| brain | `brain.diff` `a41d9cb8...`, 51 files, 403,552 bytes | 1,359 passed (518 s) | `mutations.py` 89 entries, all run: 89 of 89 caught |
+| persona | `persona.diff` `e4d09c67...`, 18 files, 69,445 bytes | 99 passed; validators PASS | unchanged list (no rule added) |
+| integration | `integration.diff` unchanged (`19277d19...`); REGENERATE figures and REPORT section updated | 72 on the C++ host and 72 on the virtual controller, twice (private and fresh copy); cross-package 18 pass, 0 warnings, 0 failed; differential 82 of 82 | unchanged |
+
+### Whole stack and landing proof
+
+`integration/run_all.sh` (free steps) in the private copy (`apply/integration/logs/close4_run_all.log`): every step
+passed (build, ctest 187, host smoke, quickstart, protocol scenarios, protocol 334, persona 99, integration 72 and
+72, collision_free, cross-package 18 pass 0 warnings 0 failed, differential 82 of 82, brain lost max 990.9 / 973.0
+/ 1283.0 ms against 1,400 ms) **except one brain timing test**,
+`tests/test_round4_fixes4.py::test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast`,
+5.0095 ms against its 5 ms limit (1 failed, 1358 passed, 521.9 s), and so the brain count step. It is one of the
+two 5 ms tests step 6 of the guide already names; it times the hold decision and the stop-word check, code round 4
+did not touch. Alone three times: **3 of 3 passed** (`logs/close4_timing_alone.log`). Not widened. The full brain
+suite run on its own: 1359 passed in 518 s.
+
+`LANDING-MIND.md` followed on a fresh copy of the base with the round 4 bundles (`logs/close4_fresh_landing.log`,
+the guide's section "Proof"): steps 0 to 7 each gave the expected result (brain 1359 passed in step 4, ctest 187,
+93 of 93 scenario runs, persona 99, budgets PASS). Its `run_all.sh` (`logs/close4_fresh_run_all.log`): the same
+picture, every step passed (differential 82 of 82, cross-package 18/0/0, brain lost max 990.9 / 974.9 / 1283.1 ms,
+host smoke passed) except the same timing test at 5.38 ms and the count step; alone 3 of 3 passed
+(`logs/close4_fresh_timing_alone.log`). The machine's load was 2.5 to 3 from other teams' work. After the guide the
+fresh copy is byte for byte the private copy in `protocol/`, `firmware/`, `brain/`, `persona/` and `integration/`;
+in `design/` only the four step 0 backups and `budgets.py` with `budgets-report.txt` differ, because step 1 now
+copies the body lane's new `design/rev-c/budgets.py` (`logs/close4_fresh_compare.log`).
+
+So neither whole-stack run ended `ALL PASSED`: each stopped on the one known 5 ms timing test, which passes alone
+every time. This is reported as it is; I did not re-run until a pass and did not change the limit.
+
+What is left and why:
+- The check's S10 and S13 (the edge observer recorded only after the early return for motors already off) stay
+  uncaught: no input reaches that return (item d). The observer moves nothing.
+- `heldout_r9`: in this round one early text search over the persona folder went through `heldout_r9` too; its
+  output was filtered and nothing from those files was printed or used. Every later search and copy left it out.
+  No file in it was opened or changed.
+- Not installed (stage 2 stays a bundle); the paid checks need the founder's go-ahead; nothing ran on hardware.

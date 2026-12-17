@@ -13,7 +13,7 @@ Expected: every line names at least one failing test. (Before the CHECK-MIND fix
 because another layer of the same limit still held; each layer now has its own test,
 revc_no_backoff_in_tall_each_layer. Round 2 added M38 to M42, one layer each of the two edge rules; round 3
 added M43, the forward back-off's stop on the side row, and M44, the sit given another decision than
-edge_backoff_dir's.)
+edge_backoff_dir's; round 4 added M45 and M46, the observer's two details (CHECK-MIND M304).)
 """
 import os, re, shutil, subprocess, sys, time
 
@@ -148,6 +148,12 @@ M = [
   "        edge_dir_last_ = (int8_t)dir;\n        stopped = abort(kSitRes, first, true);\n"
   "        { const int d2 = (v_c_ != 0 || w_c_ != 0) ? ((v_c_ > 0 && (rising & (kRowBow | kRowSide)) && "
   "!(now_rows & kRowStern)) ? -1 : 0) : (now_rows == kRowStern ? +1 : 0); start_reflex_sit(d2 != 0, d2); }"),
+ # CHECK-MIND round 4 (M304): the observer last_edge_backoff_dir() (a test aid; it moves nothing)
+ ("M304 the reflex clears the observer at each new trip (checker's S11)", "core/src/safety.cpp",
+  "        edge_dir_last_ = 0;  // a new trip: start_reflex_sit records the direction it is given (CHECK-MIND M204)\n", ""),
+ ("M304 the observer is recorded before the early return while held", "core/src/motion.cpp",
+  "  if (held_) { if (!lower_only) sit_.pending = true; return; }",
+  "  if (held_) { if (!lower_only) sit_.pending = true; edge_dir_last_ = 0; return; }"),
 ]
 
 log = open(os.path.join(W, "mutation.log"), "a")

@@ -252,6 +252,86 @@ MUT += [
     ("M68", "M201 the stdio retention loop survives a tidy that raises ValueError", "risha_brain/mcp_stdio.py",
      "            except (OSError, ValueError):       # CHECK-MIND M201: nor ends its daily tidy", "            except OSError:",
      "tests/test_app_mcp_stdio.py::test_stdio_server_survives_a_tidy_that_raises_value_error"),
+    # CHECK-MIND round 4 (M301 and the same fault class, T1b, M302, M303, M304, the heartbeat helper)
+    ("M69", "T1b a line with a bad byte is dropped, never kept with a replacement character", POL,
+     "            out.append(raw.decode(\"utf-8\"))\n", "            out.append(raw.decode(\"utf-8\", errors=\"replace\"))\n",
+     PR + "test_t1b_a_bad_byte_inside_a_line_drops_the_line_even_when_its_json_would_parse"),
+    ("M70", "M301 recall reads the book line by line (a torn line goes)", MEM,
+     "            for line in read_lines(p):\n", "            for line in p.read_text(encoding=\"utf-8\").splitlines():\n",
+     PR + "test_m301_every_memory_read_drops_a_torn_line_and_keeps_the_rest"),
+    ("M71", "M301 forget and forget_me find notes line by line", MEM,
+     "            for ln in read_lines(p):\n                if ln.startswith(\"- \") and pat.search",
+     "            for ln in p.read_text(encoding=\"utf-8\").splitlines():\n                if ln.startswith(\"- \") and pat.search",
+     PR + "test_m301_with_torn_notes_the_app_recalls_and_a_guest_is_forgotten"),
+    ("M72", "M301 take_messages reads the message days line by line", MEM,
+     "            for ln in read_lines(p):           # a line that does not decode is dropped (round 4, M301)",
+     "            for ln in p.read_text(encoding=\"utf-8\").splitlines():",
+     PR + "test_m301_the_app_answers_and_gives_the_message_with_a_torn_message_file"),
+    ("M73", "M301 the prompt excerpt reads the book line by line", MEM,
+     "notes = [ln[2:] for ln in read_lines(p) if", "notes = [ln[2:] for ln in p.read_text(encoding=\"utf-8\").splitlines() if",
+     PR + "test_m301_every_memory_read_drops_a_torn_line_and_keeps_the_rest"),
+    ("M74", "M301 forget's rewrite reads the file line by line", MEM,
+     "            old = read_lines(p)                # a line that does not decode is dropped here (rule T1b)",
+     "            old = p.read_text(encoding=\"utf-8\").splitlines()",
+     PR + "test_m301_with_torn_notes_the_app_recalls_and_a_guest_is_forgotten"),
+    ("M75", "M301 a message delivery error never takes the answer from heard words", SES,
+     "        except (OSError, ValueError):   # CHECK-MIND M301", "        except OSError:   # CHECK-MIND M301",
+     PR + "test_m301_a_message_delivery_error_never_takes_the_answer_away"),
+    ("M76", "round 4: an append first ends a torn last line", POL,
+     "        if size and os.pread(fd, 1, size - 1) != b\"\\n\":", "        if False:",
+     PR + "test_m301_a_note_written_after_a_torn_line_is_not_lost_with_it"),
+    ("M77", "round 4: forget writes the file whole, then renames it", MEM,
+     "            _atomic_write(p, \"\".join(x + \"\\n\" for x in keep))\n        return removed",
+     "            with _private_open(p, \"w\") as f:\n                f.write(\"\".join(x + \"\\n\" for x in keep))\n        return removed",
+     PR + "test_m301_a_rewrite_cut_by_a_power_cut_leaves_the_old_notes"),
+    ("M78", "round 4: take_messages writes the message day whole, then renames it", MEM,
+     "                _atomic_write(p, \"\".join(x + \"\\n\" for x in keep))\n        return out",
+     "                with _private_open(p, \"w\") as f:\n                    f.write(\"\".join(x + \"\\n\" for x in keep))\n        return out",
+     PR + "test_m301_a_rewrite_cut_by_a_power_cut_leaves_the_old_notes"),
+    ("M79", "same class: a torn SKILL.md leaves that skill out, the brain starts", "risha_brain/app/persona.py",
+     "            except (OSError, ValueError):\n                # CHECK-MIND round 4", "            except OSError:\n                # CHECK-MIND round 4",
+     PR + "test_round4_a_torn_skill_file_never_stops_the_brain"),
+    ("M80", "same class: the skill tool answers a plain error for a damaged SKILL.md", "risha_brain/app/persona.py",
+     "    except (OSError, ValueError):                 # round 4", "    except OSError:                 # round 4",
+     PR + "test_round4_a_torn_skill_file_never_stops_the_brain"),
+    ("M81", "same class: a cut places file leaves no places, the body starts", "risha_brain/body/devices.py",
+     "            except (OSError, ValueError):\n                self._places = {}", "            except OSError:\n                self._places = {}",
+     PR + "test_round4_a_cut_places_file_never_stops_the_body"),
+    ("M82", "same class: the places file is written whole, then renamed", "risha_brain/body/devices.py",
+     "            _atomic_write(self.path, json.dumps(self._places, indent=1), mode=0o644)",
+     "            self.path.write_text(json.dumps(self._places, indent=1), encoding=\"utf-8\")",
+     PR + "test_round4_a_cut_places_file_never_stops_the_body"),
+    ("M83", "same class: install_skill writes SKILL.md whole and last", "risha_brain/app/skills.py",
+     "    _atomic_write(folder / \"SKILL.md\", f\"---\\nname: {name}\\ndescription: {json.dumps(desc, ensure_ascii=False)}\\n\"\n"
+     "                                       f\"---\\n\\n{body}\\n\", mode=0o644)",
+     "    (folder / \"SKILL.md\").write_text(f\"---\\nname: {name}\\ndescription: {json.dumps(desc, ensure_ascii=False)}\\n\"\n"
+     "                                       f\"---\\n\\n{body}\\n\", encoding=\"utf-8\")",
+     PR + "test_round4_install_skill_leaves_no_half_written_skill"),
+    ("M84", "M302 a failed daily tidy waits a day like a good one (checker's S07)", SES,
+     "                log.exception(\"audit tidy failed\")\n        return True",
+     "                log.exception(\"audit tidy failed\")\n                self._tidied_at = float(\"-inf\")\n        return True",
+     PR + "test_m201_a_tidy_error_never_stops_the_app_or_its_daily_tidy"),
+    ("M85", "M303 the stdio server tidies once a day, not every hour (checker's S08)", "risha_brain/mcp_stdio.py",
+     "                audit.tidy_if_due()\n", "                audit.tidy()\n",
+     "tests/test_app_mcp_stdio.py::test_stdio_server_tidies_its_audit_log_once_a_day_while_running"),
+    ("M86", "M304 the virtual reflex clears the observer at each new trip (checker's S12)", VM,
+     "                    self.edge_dir_last = 0       # a new trip; start_reflex_sit records what it is given (M204)\n", "",
+     M + "test_m304_the_edge_observer_after_a_second_trip"),
+    ("M87", "M304 the virtual observer is recorded before the early return while held", VM,
+     "        if self.inh_held:\n            if not lower_only:\n                self.sit_pending = True\n            return\n",
+     "        if self.inh_held:\n            if not lower_only:\n                self.sit_pending = True\n            self.edge_dir_last = 0\n            return\n",
+     M + "test_m304_the_edge_observer_after_a_second_trip"),
+    ("M88", "heartbeat helper: the loop's check-in is written under the device lock", "risha_brain/link/link.py",
+     "        with self._dev_lock():\n            struct.pack_into(\"<d\", self._shm, H.OFF_BEAT, time.monotonic())\n\n",
+     "        struct.pack_into(\"<d\", self._shm, H.OFF_BEAT, time.monotonic())\n\n",
+     "tests/test_fix_leftovers.py::test_round4_the_loop_checks_in_under_the_device_lock"),
+    ("M89", "heartbeat helper: the check-in time is read under the lock (round 3 code: read before it)",
+     "risha_brain/link/hb_helper.py",
+     "        w0 = time.monotonic()\n        with lock:\n",
+     "        beat_seen = struct.unpack_from(\"<d\", mm, OFF_BEAT)[0]\n        w0 = time.monotonic()\n        with lock:\n",
+     "tests/test_fix_leftovers.py::test_round4_the_helper_never_stops_on_a_check_in_time_caught_mid_write",
+     ("            beat = struct.unpack_from(\"<d\", mm, OFF_BEAT)[0]\n            now = time.monotonic()\n",
+      "            beat = beat_seen\n            now = time.monotonic()\n")),
 ]
 if os.environ.get("ONLY"):
     MUT = [m for m in MUT if m[0] in os.environ["ONLY"].split(",")]
@@ -260,15 +340,19 @@ env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
 print("| id | rule | file | test | result with the mutation |")
 print("|---|---|---|---|---|")
 bad = 0
-for mid, rule, f, old, new, test in MUT:
+for mid, rule, f, old, new, test, *more in MUT:
     p = B / f
     orig = p.read_text(encoding="utf-8")
     n = orig.count(old)
+    mutated = orig.replace(old, new)
+    for o2, n2 in more:                # a second edit in the same file (round 4, M89)
+        n = min(n, 1 if mutated.count(o2) == 1 else 0)
+        mutated = mutated.replace(o2, n2)
     if n != 1:
         print(f"| {mid} | {rule} | {f} | {test} | ANCHOR FOUND {n} TIMES |")
         bad += 1
         continue
-    p.write_text(orig.replace(old, new), encoding="utf-8")
+    p.write_text(mutated, encoding="utf-8")
     try:
         r = subprocess.run(["nice", "-n", "19", sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", test],
                            cwd=B, env=env, capture_output=True, text=True, timeout=900)
