@@ -10,3 +10,6 @@ Private copy: /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/
 - 2026-12-16T23:30Z T5 brain full suite: 1344 passed in 507.2 s (was 1338; +6 new); doc_counts written, --check rc 0. inventory 483 fn (70 new).
 - 2026-12-16T23:31Z T6 brain bundle mutations M48-M68: 21 of 21 caught (M53, M57 anchors updated for round 3 code). Diffs: firmware.diff 18d1726c (36 files, 317146 B), brain.diff 289c27ff (48 files), both reproduce private tree on base.
 - 2026-12-16T23:33Z T7 found on the way: firmware mutate.py M24 anchor stale since edge_backoff_dir (PATTERN COUNT 0; pre-existing, rounds 1-2 ran only subsets); anchor updated in stage, to run after run_all. All other 43 fw and 68 brain anchors found once.
+- 2026-12-17T00:01Z T8 run_all (private copy) ALL PASSED EXIT 0: ctest 186, protocol 334, persona 99, brain 1344 (495 s), integration 72+72, differential 82/82, brain lost max 989.3/974.5/1284.8 ms.
+- 2026-12-17T00:02Z T9 fw mutate.py M24 (anchor re-made) CAUGHT revc_edge_reflex_by_pose, restored 186/186.
+- 2026-12-17T00:19Z T10 fresh landing blocks 1-8 as expected (13/36 files, ctest 186, smoke, 93/93, brain 2/3/48, 1344 passed 486 s, doc_counts ok, quickstart ok, persona 18 files, PASS x3, 99); block 9 run_all running.
