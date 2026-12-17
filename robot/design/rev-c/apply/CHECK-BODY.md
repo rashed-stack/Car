@@ -161,3 +161,55 @@ spin clips drive in the standing pose; none drives tall. The reverse clip backs 
 - I did not run `media.py` or `plot_revc.py`. I looked at the lane's clips instead.
 - No timing test failed, so none needed three runs alone. No background job is left running.
 - Nothing was tested on hardware.
+
+## Response to the check (closing stage 2)
+
+Close-body lane, 2026-12-17. Work in `scratchpad/revc/close-body` (private copy; `heldout_r9` not opened). In the repository
+I wrote only `design/rev-c/budgets.py`, its `--save` output `design/rev-c/budgets-report.txt`, the bundles `apply/design`,
+`apply/sim`, `apply/docs`, this section and `design/rev-c/PROGRESS-close-body.md`. No official package file changed. The
+candidate spec is byte-identical (`9c21c9eb...`; `7c9fa276...` labelled C). No limit, speed, time budget or movement changed.
+Nothing was tested on hardware; no paid model was called; no git command was run.
+
+### For the founder
+
+- **Privacy guard (B1) closed.** Every value in the 45 privacy and security parts of the spec is now checked against its
+  approved value (352 values, 315 of them sentences), not 15. Any changed word or number, removed sentence, new field or new
+  spec part fails the checks until it is approved. 36 planted back doors and wrong values: 36 caught (27 slipped through before).
+- **Decision 29 (B2) closed.** The owner's longest periods are tied to fixed figures (365 / 30 / 90 days).
+- **Simulation report (B4) closed.** All 24 unexplained rows now have their own explanation, and "In short" quotes revision
+  C's own runs (15.5 mm forward, 17.5 mm retrace, brake margin 2.48 / 2.14). No result changed; nothing was re-run.
+- **Small texts (B6, B7) corrected.** **B5 deferred**: renaming the six-sensor part needs a spec change; what it would take is
+  written down (it also forces the 2 h 45 min simulation to be re-run, because the part list is a simulation input).
+- **Landing order (B3).** The documents check needs the protocol, firmware and brain bundles first; the exact order and the
+  7 lines that fail without them are now in the docs guide. With today's mind bundles, 3 status lines quote test counts
+  that the mind lane has since moved (and is still moving); those must be updated after the last mind bundle.
+- **Cost:** no money; about 15 minutes of computer time.
+
+### Item by item
+
+| # | Done | Proof |
+|---|---|---|
+| B1 | `budgets.py`: `PRIVACY_PARTS` (45 parts), `APPROVED_PRIVACY_VALUES` (337 values) beside the 15 of `APPROVED_PRIVACY_TEXT`, a classification check for new parts (`PRIVACY_NOT_COVERED` with reasons). Covered: `brain.policy_defaults`, `local_page`, `secrets_at_rest`, `retention`, `privacy_notice`, `memory`, `photo_frames`, `mode_notes`, `modes`, `developer_tools`, `owner_mode_body`, `voice_session_hidden_tools`, `unix_users`, `skills`, `offline`, `no_brick`, `processes`; `privacy_crest`; `expression_rules`; `audience`; the camera, microphone and crest sensors; the three privacy LEDs; the `see`, `hear_direction`, `say`, `light`, `status` tools; the crest lever, camera shutter and USB-C port; `electronics.radio`, `eye_board_radio`, `service_access`, `block_diagram`, `trunk_cable.note`, the USB-C connector; `safety_limits.firmware_update`; the four privacy and remote expression states. Not covered, with reasons: body, motion, power, cost and plan parts, the motion and safety limits, the other sensors, lights, tools, ports and expression states (`apply/design/REPORT.md`, section of 2026-12-17) | candidate: 505 PASS, 5 WARN, 0 FAIL (was 457); all 457 earlier check lines byte-identical in the new output. 36 planted, one at a time, spec restored and compared EQUAL: the 7 earlier and the 5 of this check (p3 `connector_table.edited_by`, p4 `local_page.unpaired_view` now FAIL), 20 new (n01 to n20) and 4 structural (c1 to c4): 0 pass. Mutation: the earlier `budgets.py` lets 27 of 36 through (`apply/design/logs/close_body_guard_*.log`) |
+| B2 | `APPROVED_OWNER_LONGEST_DAYS = (365, 30, 90)` (5 lines) | p1 (365 to 3650 in all three fields) fails `budgets.py`; with B1 removed it still fails on this line alone |
+| B3-NOTE | `apply/docs/REGENERATE.md` section 3: the order (design; protocol + its three generators; firmware; poses_brain, expressions, brain, persona_STOP_DESIGN; cad, drawings, sim with their outputs; docs last) and the 7 lines without steps 2 to 4 | fresh copy of the base, body bundles only: `RESULT: FAIL`, the same 7 lines as this check. With every mind bundle as in the repository at 06:2x UTC: 3 FAIL lines, all STATUS.md quotes of moved records (protocol 333 vs 334, brain 1320 vs 1344, firmware row format changed so the reader no longer matches); `test_check_docs.py` 59 passed, 1 failed (the clean copy, same cause). Left to the guide engineer after the last mind bundle (REGENERATE section 3 says how) |
+| B4 | `sim/report_text.py` `explain_row()` and "In short" from the Revision C rows; new `sim/tests/test_report_explanations.py` (3); README and VERIFICATION (section 0) | report regenerated from the stamped results: 214 / 32 / 25 / 1, stamp 0 of 52, 0 rows "No explanation written yet" (was 24), the same 32 rows with the same figures, claims table byte-identical, `results/` sha256 unchanged; 26 "In short" figures traced to result files, 0 missing; pytest 51 passed, 2 xfailed; mutations 3 of 3 caught by the new tests. Docs STATUS.md moved with it (simulation tests 53, 51 pass) |
+| B5 | Deferred (spec change). Every file carrying `cliff_sensors_x4` and the steps and re-proofs of a rename: `apply/design/REPORT.md`, "Deferred" | grep of candidate, bundles and private copies; probe: the rename changes the simulation stamp (`c6f54c9f...` to `ea15ecf2...`) |
+| B6 | `apply/design/REGENERATE.md`: five base-check lines listed (this check's three plus `rev-c/budgets.py` and `rev-c/budgets-report.txt` from B1/B2) | official tree, 2026-12-17: exactly those five lines print |
+| B7 | `apply/sim/REPORT.md`: seven clips (six founder-page scenes and the threshold); `apply/sim/REGENERATE.md`: `sim_generated.sha256` runs from `sim/` | text |
+
+### Bundles re-made and re-proved
+
+- **design:** `design.diff` 8 files (the 6, plus `rev-c/budgets.py` and `rev-c/budgets-report.txt`), 622,518 bytes,
+  `5d6fd70a...`, reproduces the tree; `budgets.py` `6e61894c...`, `budgets-report.txt` `47c32a5a...`; base not re-taken.
+  Every guide line this changes, old and new: `apply/design/logs/close_body_guide_changes.md`. LANDING-MIND steps 0 and 1:
+  no expected output changes (the printed lines are the same; the PASS count behind "RESULT: PASS" is 505, was 457).
+- **sim:** `sim.diff` 18 files, `fc5b2cf8...`; outputs archive `scratchpad/revc/close-body/sim-outputs-revC-close.tar.gz`
+  (`fe24c61b...`, only `SIM_REPORT.md` differs from the earlier one).
+- **docs:** `docs.diff` `cb2d2e84...` (one STATUS.md line).
+- **cad, drawings:** not changed.
+- **Fresh copy of the base** (`scratchpad/revc/close-body/scripts/fresh_proof.sh`, log in each bundle as
+  `logs/close_body_fresh_proof.log`): design steps 0 and 1 (merge 229,807 bytes, 129 steps; 505 PASS, 0 FAIL); founder page
+  `--check` rc 0; cad and drawings dry run and apply rc 0, cad outputs 0 lines not OK (copied, no cad input changed, so no
+  32-minute rebuild); drawings `make_all.py` rc 0 and `check.py` 155 passed, 0 failed, the 15 sheets and check report
+  byte-identical; sim as above; docs dry run and apply rc 0, BOM and risks byte-identical; `check_docs.py` as in B3-NOTE;
+  step 12 `budgets.py` PASS.

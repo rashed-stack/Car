@@ -1,0 +1,12 @@
+$ nice -n 19 python make_report.py
+agrees       Revision C: no fall in any exp_revc.py run at the revision C limits                                                      spec no fall  sim no fall
+revc_claims: 143 rows, 1 safety rows disagree
+wrote SIM_REPORT.md: {'agrees (exceeds rating)': 1, 'agrees': 214, 'disagrees': 32, 'not comparable': 25}; safety rows disagreeing: 1 listed with a proposal, 0 unlisted; stale list entries: 0; missing results: none
+spec stamp: 0 of 52 results run with other spec values or unstamped
+rc=0
+$ nice -n 19 python -m pytest -q -p no:cacheprovider tests
+51 passed, 2 xfailed in 10.46s
+$ grep -c "No explanation written yet" SIM_REPORT.md
+0
+$ grep -c "^[0-9]*\. \*" SIM_REPORT.md   (numbered disagreement rows)
+31

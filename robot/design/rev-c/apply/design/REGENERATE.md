@@ -1,6 +1,6 @@
 # Design files: how to install and regenerate (APPLY steps 0, 1 and 12)
 
-The design files are **not** installed from `design.diff`. They are installed from `design/rev-c/` by the commands of `design/rev-c/APPLY.md` steps 0 and 1 below, and checked again at step 12. `design.diff` is for review only: it shows what these commands change (6 files) and it reproduces the result byte for byte (`logs/design_diff_test.log`), but use the commands, because `merge_master.py` must build MASTER_SPEC.md from the spec.
+The design files are **not** installed from `design.diff`. They are installed from `design/rev-c/` by the commands of `design/rev-c/APPLY.md` steps 0 and 1 below, and checked again at step 12. `design.diff` is for review only: it shows what these commands change against the untouched base (8 files: the 6 the commands write, plus `design/rev-c/budgets.py` and `design/rev-c/budgets-report.txt`, which the close-body lane changed in the repository on 2026-12-17, B1 and B2 of the body check) and it reproduces the result byte for byte on a copy of the base (`logs/design_diff_test.log`). On today's official tree those two `rev-c` files are already in their new state, so `patch` would refuse their hunks: use the commands, also because `merge_master.py` must build MASTER_SPEC.md from the spec.
 
 All paths are relative to `robot/`. Plain `python3` (no CAD or simulation environment needed). Nothing here is heavy: every command takes under 1 second.
 
@@ -10,7 +10,11 @@ All paths are relative to `robot/`. Plain `python3` (no CAD or simulation enviro
    ```sh
    sha256sum -c design/rev-c/apply/design/base.sha256 | grep -v ': OK$'     # prints nothing
    ```
-   `base.sha256` lists all 964 files under `design/` of the base copy (made 2026-12-16 00:1x UTC, after the install lead's re-check closure in `design/rev-c/`). One line is expected to print: `design/rev-c/PROGRESS-install-lead.md: FAILED` (the install lead's progress file, appended to after the copy; not an input). If any other line prints, that file changed in the official tree after this bundle: look at the change before going on. In particular `design/spec.json` must be `3310815ddbdc7a787d3e2440093ed799e5405cbf230ae2d767597dc59dc1fc50` (official revision B) and `design/rev-c/spec.json` must be `9c21c9ebe5e6c8a4322801056c489dc643cd59da57803cd057a90feeb160c8ce` (candidate label).
+   `base.sha256` lists all 964 files under `design/` of the base copy (made 2026-12-16 00:1x UTC, after the install lead's re-check closure in `design/rev-c/`; not re-taken since). Five lines are expected to print (checked on the official tree on 2026-12-17), all `FAILED`, none an install input that the commands below must not see changed:
+   - `design/rev-c/PROGRESS-install-lead.md`, `design/rev-c/PROGRESS-install-protocol.md`: progress files appended to after the copy;
+   - `design/rev-c/evidence/recheck/tools/mut_lead.sh`: its private path was made a parameter (`L=${L:?...}`) after the copy (body check B6);
+   - `design/rev-c/budgets.py` and `design/rev-c/budgets-report.txt`: the close-body lane's B1 and B2 (2026-12-17); they must now be `6e61894c84e10d914fce01fa839c71ca79d4a1aa49f136f9a9051ea75e405b46` and `47c32a5a91f370f576db96af89c71c4dc118be6e23e842fd8aa9e624141ed939`.
+   Files added since the base (progress files, the `apply/` bundles) do not print. If any other line prints, that file changed in the official tree after this bundle: look at the change before going on. In particular `design/spec.json` must be `3310815ddbdc7a787d3e2440093ed799e5405cbf230ae2d767597dc59dc1fc50` (official revision B) and `design/rev-c/spec.json` must be `9c21c9ebe5e6c8a4322801056c489dc643cd59da57803cd057a90feeb160c8ce` (candidate label).
 2. Nobody else reads `design/spec.json` while you run steps 0 and 1 (APPLY "Before you start").
 
 ## Step 0. Freeze and back up (under 1 s)
@@ -52,18 +56,18 @@ cd design && python3 budgets.py --save && cd ..
 - sha256 after the step:
   - `design/spec.json` = `design/rev-c/spec.json` = `7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059`
   - `design/MASTER_SPEC.md` = `design/rev-c/MASTER_SPEC.md` = `7dde1882aa4a9ddc7d9f28195800c7db6f0fd785b37dd09a9904833b526215fb` (the same file the final-fix lane made)
-  - `design/budgets.py` = `4ca9bd64e6625e3cdbc33503e44454cac16a89962bf773a6f611e09053b38742`
-  - `design/budgets-report.txt` = `43fe1e9e0a42c6f8a352a612923350f4ec79c440fcfd431dd32d3779c65681f2`
-- `budgets.py`: exit 0, `RESULT: PASS (no failures; 5 warnings listed above)`: **457 PASS, 5 WARN, 0 FAIL**. The warnings: Wade 2640 g (140 g over 2.5 kg); STS3250 at 12.6 V unconfirmed; the keel P1 change awaiting the lead's approval; the bill hides the camera's view below 12 degrees; knock held-force margin 0.26 N. Mass: roll-up 2379 g, design 2522 g; "keel interface: 0 of revision A's values changed outside the listed revision C change".
+  - `design/budgets.py` = `design/rev-c/budgets.py` = `6e61894c84e10d914fce01fa839c71ca79d4a1aa49f136f9a9051ea75e405b46` (201,747 bytes)
+  - `design/budgets-report.txt` = `design/rev-c/budgets-report.txt` = `47c32a5a91f370f576db96af89c71c4dc118be6e23e842fd8aa9e624141ed939` (65,927 bytes)
+- `budgets.py`: exit 0, `RESULT: PASS (no failures; 5 warnings listed above)`: **505 PASS, 5 WARN, 0 FAIL** (457 before the close-body lane; the 48 new are the privacy guard of B1: one line per covered part, 45, plus "every approved value lies under a covered part" and "every part of the spec is classified ... 45 parts covered, 315 text values and 37 other values", and the fixed figures of B2: "the owner's longest journal, undo and audit are the approved 365 / 30 / 90 days"). The warnings: Wade 2640 g (140 g over 2.5 kg); STS3250 at 12.6 V unconfirmed; the keel P1 change awaiting the lead's approval; the bill hides the camera's view below 12 degrees; knock held-force margin 0.26 N. Mass: roll-up 2379 g, design 2522 g; "keel interface: 0 of revision A's values changed outside the listed revision C change".
 
 ## Step 12. Finish (after every other package's step; under 1 s)
 
 ```sh
-cd design && python3 budgets.py && cd ..          # still PASS (457 PASS); 5 warnings, or 4 once decision 19 is recorded
+cd design && python3 budgets.py && cd ..          # still PASS (505 PASS); 5 warnings, or 4 once decision 19 is recorded
 rm design/spec.revB.json design/MASTER_SPEC.revB.md design/budgets.revB.py protocol/limits.revB.json
 ```
 
-**Expected:** `RESULT: PASS`, 457 PASS, 5 WARN, 0 FAIL (4 WARN and one INFO line if the lead has approved decision 19 as APPLY step 1 says); the four backups are gone. I ran the `budgets.py` line on the installed copy (exit 0, 0.6 s); I did not run the `rm` line, because the other packages' steps 2 to 11 have not run in this copy.
+**Expected:** `RESULT: PASS`, 505 PASS, 5 WARN, 0 FAIL (4 WARN and one INFO line if the lead has approved decision 19 as APPLY step 1 says); the four backups are gone. I ran the `budgets.py` line on the installed copy (exit 0, 0.6 s); I did not run the `rm` line, because the other packages' steps 2 to 11 have not run in this copy.
 
 ## Generated outputs (not in the diff as an install path)
 
@@ -72,7 +76,20 @@ rm design/spec.revB.json design/MASTER_SPEC.revB.md design/budgets.revB.py proto
 | `design/rev-c/spec.json` (label "C") | step 1, label script | sha `7c9fa276...` |
 | `design/rev-c/MASTER_SPEC.md`, `design/rev-c/merge/merge_master.log` | step 1, `merge_master.py` | sha `7dde1882...`; log unchanged byte for byte |
 | `design/spec.json`, `design/MASTER_SPEC.md`, `design/budgets.py` | step 1, `cp` | as above |
-| `design/budgets-report.txt` | step 1, `budgets.py --save` | sha `43fe1e9e...` |
+| `design/budgets-report.txt` | step 1, `budgets.py --save` | sha `47c32a5a...` (equal to `design/rev-c/budgets-report.txt`) |
 | the four `*.revB.*` backups | step 0; removed at step 12 | copies of the official files |
 
 No binary file in `design/` changes.
+
+## Changes of 2026-12-17 (close-body lane)
+
+`design/rev-c/budgets.py` gained the privacy guard (B1) and the fixed owner maximum (B2); `design/rev-c/budgets-report.txt`
+was rewritten by its `--save`. Every expected result above that this changed: the base-check lines (one to five), the
+sha256 of `budgets.py` (`4ca9bd64...` to `6e61894c...`) and of `budgets-report.txt` (`43fe1e9e...` to `47c32a5a...`),
+457 to 505 PASS (steps 1 and 12), `design.diff` 6 to 8 files. Unchanged: `merge_master.py` "229807 bytes, 129 steps",
+its log, the spec (`7c9fa276...`), MASTER_SPEC (`7dde1882...`), the five warnings, the last line
+`RESULT: PASS (no failures; 5 warnings listed above)`. The full list of guide lines to correct, in this folder and in
+`../LANDING-MIND.md`, is `logs/close_body_guide_changes.md`.
+
+A field added later under a covered privacy part, or any changed word or figure there, makes `budgets.py` FAIL until the new
+value is written into `APPROVED_PRIVACY_VALUES` (or `APPROVED_PRIVACY_TEXT`) in the same patch as the spec: see REPORT.md.

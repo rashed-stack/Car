@@ -612,6 +612,7 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] confirmation: a yes is valid for at most 30 s (security lane Q26, unchanged figure), and the grant text says the same: 30 s; grant text 30 s
   [PASS] confirmation: a spoken yes does not approve sends, shares, deletes, the deep model or the knock (decision 27's safe default): spoken_yes rule stated; crown-or-phone list missing none; decision 27 states it
   [PASS] retention: the owner's longest journal, undo and audit equal decision 29's other option (the brain's current figures) and implemented_before: decision 29 365/30/90; implemented_before 365/30/90
+  [PASS] retention: the owner's longest journal, undo and audit are the approved 365 / 30 / 90 days (decision 29's other option): decision 29 365/30/90
   [PASS] approved wording: brain.local_page.pairing says exactly the approved text (figures from decision 29 and the spec; no sentence added, changed or removed): as approved
   [PASS] approved wording: brain.local_page.unlock says exactly the approved text (figures from decision 29 and the spec; no sentence added, changed or removed): as approved
   [PASS] approved wording: brain.local_page.lost_phone says exactly the approved text (figures from decision 29 and the spec; no sentence added, changed or removed): as approved
@@ -627,6 +628,53 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] approved wording: brain.retention.audit_content says exactly the approved text (figures from decision 29 and the spec; no sentence added, changed or removed): as approved
   [PASS] approved wording: brain.retention.never_kept says exactly the approved text (figures from decision 29 and the spec; no sentence added, changed or removed): as approved
   [PASS] approved wording: brain.retention.owner_may_change says exactly the approved text (figures from decision 29 and the spec; no sentence added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.policy_defaults equals its approved value (45 texts, 4 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.local_page equals its approved value (9 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.secrets_at_rest equals its approved value (12 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.retention equals its approved value (5 texts, 4 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.privacy_notice equals its approved value (3 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.memory equals its approved value (5 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.photo_frames equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.mode_notes equals its approved value (7 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.modes equals its approved value (39 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.developer_tools equals its approved value (3 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.owner_mode_body equals its approved value (3 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.voice_session_hidden_tools equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.unix_users equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.skills equals its approved value (4 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.offline equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.no_brick equals its approved value (4 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.processes equals its approved value (50 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under privacy_crest equals its approved value (12 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under expression_rules equals its approved value (8 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under audience equals its approved value (4 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under sensors[name=camera] equals its approved value (6 texts, 5 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under sensors[name=microphones_x4] equals its approved value (5 texts, 3 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under sensors[name=crest_position] equals its approved value (4 texts, 3 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under displays[name=camera_live_led] equals its approved value (3 texts, 3 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under displays[name=microphones_live_led] equals its approved value (3 texts, 3 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under displays[name=microphones_off_led] equals its approved value (3 texts, 3 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under body_tools[name=see] equals its approved value (4 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under body_tools[name=hear_direction] equals its approved value (3 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under body_tools[name=say] equals its approved value (5 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under body_tools[name=light] equals its approved value (5 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under body_tools[name=status] equals its approved value (3 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under controls_and_ports[item=Crest privacy lever] equals its approved value (2 texts, 3 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under controls_and_ports[item=Camera window and shutter slide] equals its approved value (2 texts, 3 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under controls_and_ports[item=USB-C port (charge and service)] equals its approved value (2 texts, 3 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under electronics.radio equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under electronics.eye_board_radio equals its approved value (5 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under electronics.service_access equals its approved value (4 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under electronics.block_diagram equals its approved value (13 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under electronics.trunk_cable.note equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under electronics.connectors[connector=USB-C] equals its approved value (3 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under safety_limits.firmware_update equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under expression[state=Remote session] equals its approved value (5 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under expression[state=Asking permission] equals its approved value (5 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under expression[state=Camera off (crest half)] equals its approved value (5 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under expression[state=Full privacy (crest flat)] equals its approved value (5 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every approved value lies under a covered part: all
+  [PASS] privacy guard: every part of the spec is classified, covered or named in PRIVACY_NOT_COVERED (a new part is never let through unseen): 45 parts covered, 315 text values and 37 other values
   [PASS] confirmation: the answer window is at most the security lane's 20 s and shorter than the validity: 20 s window, 30 s validity
   [PASS] stop button: no rule promises a braked stop from it (it opens MOTOR_ENABLE; the wheels coast) and stop_button says what the wheels do: stop_kinds emergency list, brake_rule causes, stop_button text
   [PASS] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: none
@@ -634,7 +682,7 @@ Every figure below is recomputed from the parts list, joint table and component 
 ================================================================================================
 SUMMARY
 ================================================================================================
-  checks passed 457, warnings 5, failures 0
+  checks passed 505, warnings 5, failures 0
 
   Key numbers (recomputed)
     default robot: roll-up 2379 g, design 2522 g, cap 2750 g

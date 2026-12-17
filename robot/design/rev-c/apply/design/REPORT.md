@@ -78,3 +78,189 @@ None. K-22 and K-23 are new, stricter checks. Adding a check cannot turn an earl
 - G4 firmware work is not written (firmware team).
 - The founder page `--check` does not catch an added privacy sentence; budgets does.
 - The audit's other wrong-value tests were not re-run.
+
+## 2026-12-17: closing stage 2 (close-body lane): B1, B2, B5, B6
+
+### For the founder
+
+- **The privacy guard now covers every privacy and security sentence of the spec, not 15.** Before, someone could add a back
+  door to any of the other privacy texts (for example "a spoken request may also change a connector row", or "unpaired
+  visitors see the live camera view") and every check passed. Now every value in the 45 parts of the spec that say what the
+  robot may see, hear, keep, send, show or unlock, and what a guest or a remote person may do, must equal its approved value:
+  352 values, of which 315 are sentences. Any changed word or number, a removed sentence, a new field, or a whole new part of
+  the spec makes the automatic checks fail until the change is approved in the same patch.
+- **Proof.** 36 wrong values planted one at a time (the 7 earlier ones, the checker's 5, 20 new ones spread over the
+  covered parts, and 4 structural ones): **36 of 36 caught**. With the old checks, 27 of the 36 passed unnoticed.
+- **Decision 29's "other option"** (the owner's longest journal, undo and audit: 365 / 30 / 90 days) is now tied to fixed
+  figures, so rewriting it consistently to 3650 days in all three places fails too.
+- **Nothing about the robot changed.** No limit, speed, time budget or movement. The spec is byte-identical (`9c21c9eb...`).
+- **Cost.** No money. A few minutes of computer time. One consequence: changing a privacy text later needs a one-line
+  change in `budgets.py` in the same patch. That is on purpose.
+- **One small thing deferred (B5).** The part named `cliff_sensors_x4` holds six sensors. Renaming it changes the spec, which
+  this stage must not do. What a rename needs is written below under "Deferred".
+
+### B1: the privacy guard (`design/rev-c/budgets.py`)
+
+How it works. `PRIVACY_PARTS` names 45 parts of the spec. Every leaf value under them (text, number or switch) must equal its
+approved value: the 15 texts of `APPROVED_PRIVACY_TEXT` keep their own word-for-word checks and messages (unchanged); the
+other 337 are in the new table `APPROVED_PRIVACY_VALUES`, written once from the candidate spec (`9c21c9eb...`) by
+`logs/scripts/make_budgets.py` and from then on changed only by hand in the same patch as the spec. One check line per
+covered part names each value that was added, changed (with the sentences added or missing) or removed. There is no list
+of paths that may change unseen: a field added under a covered part fails ("new field ... is not approved"); a new key at
+the spec's top level, in `brain`, `electronics`, `electronics.trunk_cable` or `safety_limits`, or a new entry in the sensor,
+display, body-tool, control, expression or connector lists fails until it is classified, either covered or named in
+`PRIVACY_NOT_COVERED` with its reason ("every part of the spec is classified ... a new part is never let through unseen").
+
+Covered parts (45; 315 text values and 37 other values, 352 in all):
+
+| Part | Texts | Other values |
+|---|---|---|
+| `brain.policy_defaults` | 45 | 4 |
+| `brain.local_page` | 9 | 0 |
+| `brain.secrets_at_rest` | 12 | 0 |
+| `brain.retention` | 5 | 4 |
+| `brain.privacy_notice` | 3 | 0 |
+| `brain.memory` | 5 | 0 |
+| `brain.photo_frames` | 1 | 0 |
+| `brain.mode_notes` | 7 | 0 |
+| `brain.modes` | 39 | 0 |
+| `brain.developer_tools` | 3 | 0 |
+| `brain.owner_mode_body` | 3 | 0 |
+| `brain.voice_session_hidden_tools` | 1 | 0 |
+| `brain.unix_users` | 1 | 0 |
+| `brain.skills` | 4 | 0 |
+| `brain.offline` | 1 | 0 |
+| `brain.no_brick` | 4 | 0 |
+| `brain.processes` | 50 | 0 |
+| `privacy_crest` | 12 | 0 |
+| `expression_rules` | 8 | 0 |
+| `audience` | 4 | 0 |
+| `sensors[name=camera]` | 6 | 5 |
+| `sensors[name=microphones_x4]` | 5 | 3 |
+| `sensors[name=crest_position]` | 4 | 3 |
+| `displays[name=camera_live_led]` | 3 | 3 |
+| `displays[name=microphones_live_led]` | 3 | 3 |
+| `displays[name=microphones_off_led]` | 3 | 3 |
+| `body_tools[name=see]` | 4 | 0 |
+| `body_tools[name=hear_direction]` | 3 | 0 |
+| `body_tools[name=say]` | 5 | 0 |
+| `body_tools[name=light]` | 5 | 0 |
+| `body_tools[name=status]` | 3 | 0 |
+| `controls_and_ports[item=Crest privacy lever]` | 2 | 3 |
+| `controls_and_ports[item=Camera window and shutter slide]` | 2 | 3 |
+| `controls_and_ports[item=USB-C port (charge and service)]` | 2 | 3 |
+| `electronics.radio` | 1 | 0 |
+| `electronics.eye_board_radio` | 5 | 0 |
+| `electronics.service_access` | 4 | 0 |
+| `electronics.block_diagram` | 13 | 0 |
+| `electronics.trunk_cable.note` | 1 | 0 |
+| `electronics.connectors[connector=USB-C]` | 3 | 0 |
+| `safety_limits.firmware_update` | 1 | 0 |
+| `expression[state=Remote session]` | 5 | 0 |
+| `expression[state=Asking permission]` | 5 | 0 |
+| `expression[state=Camera off (crest half)]` | 5 | 0 |
+| `expression[state=Full privacy (crest flat)]` | 5 | 0 |
+
+Deliberately not covered (named in `PRIVACY_NOT_COVERED`, with the reason; a new key there still fails until classified):
+
+| Scope | Keys | Why |
+|---|---|---|
+| `top` | 51 | body, mechanics, motion, power, cost, plan and history: checked by the sections above, the CAD, the simulation and the founder page; open_decisions are proposals checked by make_founder_page.py --check (decision 29's figures are tied below) |
+| `brain` | 9 | software layering, timing, model choice and cost: they state no permission of their own and point to the covered parts |
+| `electronics` | 2 | bus and processor wiring with no privacy role (the camera and microphone power path is in block_diagram and trunk_cable.note, covered) |
+| `electronics.trunk_cable` | 4 | cable sizes and conductors (covered by the CAD and the BOM) |
+| `electronics.connectors` | 5 | power and servo connectors |
+| `safety_limits` | 21 | motion and safety limits: checked by the sections above, the firmware and the simulation, never loosened here |
+| `sensors` | 19 | motion, touch and power sensors (no picture or sound) |
+| `displays` | 5 | expression lights (the hard-wired privacy LEDs are covered) |
+| `body_tools` | 11 | motion and expression tools (limits checked by the brain and spine tests) |
+| `controls_and_ports` | 11 | mechanical controls and ports |
+| `expression` | 14 | character states (the permission, remote-session and privacy states are covered) |
+
+Proof (`logs/scripts/privacy_guard_test.py`, one planted change at a time on a private copy of `design/rev-c`, spec
+restored and compared byte for byte at the end):
+
+| Budgets under test | Planted changes that pass budgets | Unchanged candidate | Spec afterwards | Log |
+|---|---|---|---|---|
+| this lane's `budgets.py` | **0 of 36** | PASS (505 PASS, 5 WARN, 0 FAIL) | EQUAL (`9c21c9eb...`) | `logs/close_body_guard_budgets.new.log` |
+| the fix removed (the bundle's earlier `budgets.py`, `4ca9bd64...`) | 27 of 36: p1, p3, p4, n01 to n20, c1 to c4 | PASS | EQUAL | `logs/close_body_guard_budgets.base.log` |
+| B1 removed (earlier `budgets.py` plus B2 only) | 26 of 36 (p1 now caught by B2 alone) | PASS | EQUAL | `logs/close_body_guard_mut_noB1.log` |
+| B2 removed (this `budgets.py` less the B2 block) | 0 of 36 (p1 is also caught by B1, through `brain.retention`) | PASS | EQUAL | `logs/close_body_guard_mut_noB2.log` |
+
+The 36: the 7 earlier wrong values (n6, n7, n10, n15, g2a, g2b, g2c) and the checker's 5 (p1 to p5), all caught; 20 new
+ones (n01 to n20: a word added or changed, a number changed inside a sentence, a sentence or phrase removed, a new field),
+spread over `brain.policy_defaults`, `brain.local_page`, `brain.secrets_at_rest`, `brain.privacy_notice`, `brain.memory`,
+`brain.mode_notes`, `brain.modes`, `privacy_crest`, the camera sensor, the camera LED, the `see` tool,
+`electronics.block_diagram`, `safety_limits.firmware_update` and the "Remote session" expression; and 4 structural ones (c1 a
+new `brain` part, c2 a new sensor, c3 an approved field deleted, c4 a phrase removed from `audience`). The 15 earlier checks:
+all 457 check lines of the earlier `budgets.py` appear byte for byte in the new output; 48 lines are new (45 parts, "every
+approved value lies under a covered part", "every part of the spec is classified", B2).
+
+### B2: decision 29's other option tied to fixed figures
+
+`APPROVED_OWNER_LONGEST_DAYS = (365, 30, 90)`: "retention: the owner's longest journal, undo and audit are the approved
+365 / 30 / 90 days (decision 29's other option)". A small change (5 lines). The checker's p1 (all three fields rewritten
+365 to 3650 consistently) now fails `budgets.py` (rc 1: "decision 29 3650/30/90"); with B1 removed it is still caught by
+this line alone (`logs/close_body_guard_mut_noB1.log`).
+
+### B6: the base check prints five lines
+
+REGENERATE.md "Before you start" now lists the five lines that print on today's official tree (three from the body check,
+two from this lane's own change), and why none is an install input to worry about.
+
+### Files and expected results changed in this bundle
+
+`design.diff` re-made against the same base (8 files, 622,518 bytes, sha256 `5d6fd70a...`; test: `logs/design_diff_test.log`,
+reproduces the tree); steps 0 and 1 re-run in a private copy (`logs/step0.log`, `logs/step1.log`,
+`logs/step1_budgets.log`): merge "229807 bytes, 129 steps logged" and its log unchanged; spec `7c9fa276...`; MASTER_SPEC
+`7dde1882...`; `budgets.py` `6e61894c...` (201,747 bytes); `budgets-report.txt` `47c32a5a...` (65,927 bytes, equal in
+`design/` and `design/rev-c/`); **505 PASS, 5 WARN, 0 FAIL**. `base.sha256` not re-taken. Every guide line this changes,
+old and new: `logs/close_body_guide_changes.md`. Fresh-copy proof of all body bundles: `logs/close_body_fresh_proof.log`.
+
+### Checks loosened
+
+None. No check, limit, message or test was removed or weakened; the guard only adds checks.
+
+### Deferred
+
+**B5: the spec part `cliff_sensors_x4` holds six sensors.** Renaming it is a spec change, so it is not done here (the
+candidate spec must keep `9c21c9eb...`). Where the name is (grep of the candidate, the bundles and the private copies,
+2026-12-17; `heldout_r9` not opened):
+
+- Spec: `design/rev-c/spec.json` `parts[55].name` and `undercarriages.glide.parts[17]` (2); after landing also
+  `design/spec.json`. Backups and history keep it (`spec.revA.json`, `spec.revB.json`, `design/rev-b/`).
+- Generated from the spec: `design/rev-c/MASTER_SPEC.md` line 413 (after landing `design/MASTER_SPEC.md`).
+- CAD code: `cad/risha_cad/body.py` (3: `spec_part("cliff_sensors_x4")` at lines 388, 397, 488), `cad/risha_cad/glide.py` (2:
+  line 101 and the `Part("cliff_sensors_x4", ...)` at 103), `cad/cliff.py` (2: docstring line 20, obstacle filter line 48).
+- CAD outputs: `cad/out/parts.json` (9), `cad/out/risha_glide.glb` (1), `cad/out/risha_glide_sit.step` (19),
+  `cad/out/risha_glide_stand_tall.step` (22), the per-part files `cad/out/step/cliff_sensors_x4.step` and
+  `cad/out/_tmp/brep/cliff_sensors_x4.brep` (file names), `cad/out/_tmp/meshes.npz` (24), `cad/out/_tmp/scenes/{cutaway,
+  exploded,underside}.glb` (1 each).
+- Drawings: `drawings/risha_draw/s02_exploded.py` (comment line 8; `qty()` counts the sensor table for any name starting
+  `cliff_sensors`), outputs `drawings/sheets.json` (2) and the SVG sheets 02 (1), 02b (2), 04 (2), 05 (2), and the PDF and PNG
+  renders made from them.
+- Documents: `docs/BUILD_GUIDE.md` line 103 (1).
+- Not in: sim (code and outputs), protocol, firmware, brain, persona, integration (grep of the mind-side private copy: 0).
+- History, not to be edited: `design/rev-c/CHANGES.md` R-18, `design/rev-c/tools/build_reconcile_patch.py` (selectors
+  `parts[name=cliff_sensors_x4]`), three patch files in `design/rev-c/proposals/`, `design/rev-c/evidence/`, the bundles'
+  diffs and logs (`apply/cad`, `apply/drawings`, `apply/design`, `apply/docs`, `apply/sim/logs`, `apply/protocol/base.sha256`
+  names revision B files), and the private copies `scratchpad/revc/install-body/robot`, `close-body/robot`,
+  `install-body-check/robot` (the same set as the installed tree above).
+
+Steps and re-proofs after landing, if the lead decides to rename (for example to `cliff_sensors_x6`):
+1. A new spec patch (patch 8, `tools/apply_patch.py` on the adopted spec): `parts[name=cliff_sensors_x4].name` and the Glide
+   parts-list entry. The spec gets a new sha256: every result stamped with `7c9fa276...` must be re-made or re-confirmed.
+2. `merge_master.py` (MASTER_SPEC.md), `budgets.py --save` (no budgets check names the part; expect the same 505 PASS),
+   `make_founder_page.py` and `--check`, `changed_paths.py`.
+3. CAD: rename in `body.py`, `glide.py`, `cliff.py`; full rebuild (about 32 minutes; `cad/REGENERATE.md`): every figure the
+   same, parts.json and the per-part STEP/BREP files carry the new name; `check.py` 32 PASS, 1 WARN, 0 FAIL.
+4. Drawings: comment in `s02_exploded.py`; `make_all.py` and `check.py -v` (155 passed); sheets 02, 02b, 04, 05 show the new
+   name, quantity 6.
+5. Simulation: `parts` is a stamp input (`sim/simlib.STAMP_PATHS`), so the rename changes the stamp (probe in memory:
+   `c6f54c9f...` -> `ea15ecf2...`, `logs/b5_rename_stamp_probe.txt`) and `make_report.py` would refuse all 52 results: re-run
+   the 2 h 45 min sweep (figures expected unchanged) or first exempt part names from the stamp with a tested change to
+   `simlib.py` (a name is not a physical input).
+6. Documents: `BUILD_GUIDE.md` line 103; `check_docs.py` PASS; `test_check_docs.py` 60 passed.
+7. Re-make the design, cad, drawings, sim and docs bundles (diffs, hashes, guides) and every guide line that quotes
+   `7c9fa276...`; protocol, firmware and brain do not read the part name (their `limits.json` and headers do not change unless
+   they embed the spec hash: check `gen_limits.py` output and the firmware header check before landing).

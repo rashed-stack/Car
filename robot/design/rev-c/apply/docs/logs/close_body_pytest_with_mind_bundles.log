@@ -1,0 +1,5 @@
+E             FAIL measured figure: STATUS.md: 'protocol 2.1 for revision C; 333 tests passed': protocol test count (protocol/VERIFICATION.md) is 334 in the result files
+E             FAIL measured figure: STATUS.md: 'revision C, 1320 tests passed': brain test count (brain/VERIFICATION.md) is 1344 in the result files
+E            +  where 1 = CompletedProcess(args=['/usr/local/bin/python3', 'check_docs.py'], returncode=1, stdout='spec numbers indexed: 789; so... 1320 tests passed\': brain test count (brain/VERIFIC
+FAILED test_check_docs.py::test_clean_copy_passes - AssertionError: figures  ...
+1 failed, 59 passed in 41.79s

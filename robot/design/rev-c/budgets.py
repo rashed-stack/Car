@@ -1773,6 +1773,12 @@ if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbea
     R.ok("retention: the owner's longest journal, undo and audit equal decision 29's other option (the brain's current figures) and implemented_before",
          bool(_d29alt) and bool(_impl) and _d29alt.groups() == _impl.groups(),
          "decision 29 %s; implemented_before %s" % ("/".join(_d29alt.groups()) if _d29alt else "not stated", "/".join(_impl.groups()) if _impl else "not stated"))
+    # Close-body lane (body check B2, 2026-12-17): the three fields above agreed with each other, so a consistent rewrite of all three
+    # (365 to 3650 days) passed. The owner's longest journal, undo and audit are now also tied to fixed approved figures.
+    APPROVED_OWNER_LONGEST_DAYS = (365, 30, 90)
+    R.ok("retention: the owner's longest journal, undo and audit are the approved %d / %d / %d days (decision 29's other option)" % APPROVED_OWNER_LONGEST_DAYS,
+         bool(_d29alt) and tuple(int(x) for x in _d29alt.groups()) == APPROVED_OWNER_LONGEST_DAYS,
+         "decision 29 %s" % ("/".join(_d29alt.groups()) if _d29alt else "not stated"))
     _fig = dict(undo_floor=_d29floor.group(1) if _d29floor else "?", j_max=_d29alt.group(1) if _d29alt else "?", u_max=_d29alt.group(2) if _d29alt else "?",
                 a_max=_d29alt.group(3) if _d29alt else "?", valid_s=_PD.get("confirmation_valid_s", "?"))
     APPROVED_PRIVACY_TEXT = {
@@ -1808,6 +1814,503 @@ if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbea
              _node == _want, "as approved" if _node == _want else "not approved: %s%s" % (
                  ("added or changed: %s" % "; ".join("'%s'" % x[:90] for x in _extra)) if _extra else "",
                  (" missing: %s" % "; ".join("'%s'" % x[:90] for x in _gone)) if _gone else ""))
+    # Approved values of every covered field except the 15 above (taken from the candidate spec 9c21c9eb, close-body lane,
+    # 2026-12-17). Changing one is a founder or security-lane decision: change it here in the same patch as the spec.
+    APPROVED_PRIVACY_VALUES = {
+        "brain.policy_defaults.monthly_spend_cap_usd": 30,
+        "brain.policy_defaults.spend_warning_fraction": 0.8,
+        "brain.policy_defaults.quiet_hours": '22:00-07:00 local (say forced soft at 30% volume; knock refused)',
+        "brain.policy_defaults.confirmation_valid_s": 30,
+        "brain.policy_defaults.guests": "conversation, timers, web search, the comfort house controls (lights, scenes, climate, media players, blinds and shades) when the owner has allowed guests to use them (brain.policy_defaults.house_controls), and every body tool except changing the named places; leaving the pad needs the owner. Never security devices, never the owner's accounts, never memory except leaving a message and 'forget me' (brain.policy_defaults.guest_memory)",
+        "brain.policy_defaults.confirmation_prompt": "Says, in one or two sentences, what will happen and through which account, to whom (the first recipient and how many more), the first words or the item, what it costs when it costs anything (the deep model: its cost class), and whether it can be undone; then how to answer ('Hold my crown to send it, or say no'). The paired phone shows the same question with the full text",
+        "brain.policy_defaults.sensitive_tools": "Send, delete, share and payment rules come from the owner's per-connector table (brain.policy_defaults.connector_table) before any real account is attached; a tool with no row is asked for the owner and refused for a guest; word matching on tool names is only an extra refusal in front of the table, never a reason to allow",
+        "brain.policy_defaults.house_controls.classes.comfort": 'Lights, climate (heating, cooling, fans), media players, covers whose device class is blind, shade, curtain or awning, and scenes whose every device is comfort. A guest may use them when the owner allows guests; the unlocked owner uses them without being asked',
+        "brain.policy_defaults.house_controls.classes.security": 'Anything that opens the home or switches off protection: locks, alarm panels, garage doors, gates, doors and windows (covers of those classes), cameras and their power, sirens, safes, keypads and codes, intercoms and doorbells, water and gas valves, and generic calls that can reach any of them (Home Assistant call_service, automations, scripts, notify). Owner only, never a guest; reading their state (is the door locked, is the alarm set) is owner only too',
+        "brain.policy_defaults.house_controls.classed_by": "The owner's connector table (brain.policy_defaults.connector_table), one row per device (Home Assistant entity), filled on the local page when the house server is added. setupd proposes the class from the device's domain and device class (lock, alarm_control_panel, camera, siren, valve and cover with class garage, gate, door or window are security; light, scene, climate, fan, media_player and cover with class blind, shade, curtain or awning are comfort; any other domain, such as a switch or smart plug, is proposed as security); the owner may move any row to security, and may move a row of another domain (a plug that feeds a lamp) to comfort, but never a device of the security domains and classes listed here. A tool's name alone never makes it comfort: security words in the tool name or its arguments (unlock, disarm, garage, door, gate, camera, alarm and the like) stay an extra refusal in front of the table",
+        "brain.policy_defaults.house_controls.unclassed": "A device or tool with no row, or a call that names no single device (a generic service call, a 'turn on' without an entity), takes the security class",
+        "brain.policy_defaults.house_controls.guest_switch": "One owner setting, 'Guests may use lights, heating, music and blinds'. The set-up page asks it; until the owner answers, it is off",
+        "brain.policy_defaults.house_controls.owner_rule": 'Unlocked owner: comfort runs without a question. Security: locking, arming and closing need the physical confirmation (crown hold) or the paired phone; unlocking, disarming, opening, and viewing or switching off a camera need the paired phone (brain.policy_defaults.confirmation)',
+        "brain.policy_defaults.house_controls.offline": 'The offline intent grammar follows the same classes: offline a guest gets comfort devices only and security devices are refused to guests; the owner uses the paired phone on the home network (setupd needs no internet)',
+        "brain.policy_defaults.house_controls.refusal_lines.security_to_guest": "That's a security device. Locks, alarms, the garage and cameras are only for the owner, from their phone. I can do the lights, heating, music or blinds.",
+        "brain.policy_defaults.house_controls.refusal_lines.unclassed_to_guest": "I don't know what kind of device that is yet, so I treat it like a lock: only the owner can use it. They can sort it out on my set-up page.",
+        "brain.policy_defaults.house_controls.refusal_lines.guests_not_allowed": "Guests can't use the house controls here. The owner can turn that on in my set-up page.",
+        "brain.policy_defaults.house_controls.refusal_lines.rule": "The robot names no device state and does not say whether the device exists; it uses the owner's name from the memory book in place of 'the owner' when it has one",
+        "brain.policy_defaults.house_controls.scenes": 'A scene, script or automation is comfort only if every device it sets is a comfort row. setupd reads the devices a scene sets from the house server; a scene that sets a lock, alarm panel, garage or gate cover, camera or any security row, or whose devices it cannot read, is security',
+        "brain.policy_defaults.house_controls.named_calls": "A call that names a device by name or area instead of by entity (Home Assistant's assistant tools, for example HassTurnOn {name: 'Porch'}) is resolved against the house server's device list to the owner's table rows: exactly one comfort row makes it comfort; no match, several matches or any security row makes it security",
+        "brain.policy_defaults.house_controls.tests": "The brain test runs the lane's 16 calls against a fixture owner table (guest switch off and on), plus a scene containing lock.front (refused to a guest), a name call that matches one comfort light (allowed with the switch on) and a name call that matches two devices (refused)",
+        "brain.policy_defaults.confirmation.answer_window_s": 20,
+        "brain.policy_defaults.connector_table.stored": '/var/lib/risha/policy/connectors.json on the encrypted data partition (brain.secrets_at_rest), owned by the setup user and readable, not writable, by risha (mindd and the MCP servers it starts). Every change keeps the previous version and is listed on the local page with its time',
+        "brain.policy_defaults.connector_table.edited_by": 'Only the owner, on the local page, from a paired phone, while unlocked (brain.local_page). Never by voice, never by the model, never by a tool call',
+        "brain.policy_defaults.connector_table.rows": 'One row per tool of each MCP server, and per device for the house server (brain.policy_defaults.house_controls): allow, confirm or never',
+        "brain.policy_defaults.connector_table.defaults_when_added.read": 'allow for the unlocked owner (list, get, search, read); never for a guest',
+        "brain.policy_defaults.connector_table.defaults_when_added.write_own": "confirm (create or change the owner's own items: a calendar entry, a note, a draft)",
+        "brain.policy_defaults.connector_table.defaults_when_added.send": 'confirm (send, reply, forward, post, share, invite, change who can see something)',
+        "brain.policy_defaults.connector_table.defaults_when_added.delete": 'confirm (delete, trash, cancel, unsubscribe, revoke)',
+        "brain.policy_defaults.connector_table.defaults_when_added.pay": 'never, locked',
+        "brain.policy_defaults.connector_table.defaults_when_added.unknown": 'confirm; a tool that appears later on a server already added has no row and is asked until the owner classes it',
+        "brain.policy_defaults.connector_table.how_proposed": "setupd reads the server's tool list (name, description, input fields, and the MCP annotations read-only and destructive, which are hints and may only make a row stricter) and proposes each row; the owner confirms the table before the server is switched on",
+        "brain.policy_defaults.connector_table.money_lock": "A tool is locked to never, and the page offers no other choice for it, when its name or description has a payment word in any supported language (pay, buy, order, checkout, transfer, charge, invoice, subscribe, top up, donate, bet and the like), when its input has a money field, or when the owner marks the server as a shop, bank or payment service (then every tool of it; setupd asks this for every server). At every call mindd refuses again any call whose name has a payment word, whose input has a money field, or whose input holds a value that looks like money (an IBAN pattern, or a number with a currency code or sign such as '500 EUR' or '$20'), whatever the table says",
+        "brain.policy_defaults.connector_table.guest": 'A guest uses no outside tool except web search and the comfort house controls the owner allowed',
+        "brain.policy_defaults.connector_table.local_servers": 'MCP servers the owner adds that run on the robot run as their own user (mcp), with no access to the API key file, the state folder or the memory book. mindd starts each one through a systemd template unit (one instance per server, User=mcp) that a polkit rule lets the risha user start and stop, and nothing else; not yet built or tested. Servers reached over the network are preferred',
+        "brain.policy_defaults.connector_table.money_fields": 'Matched on the whole field name, normalised to lower-case snake_case (paymentMethod becomes payment_method): amount, price, total, total_price, total_amount, currency, currency_code, payment_method, card_number, iban, bic, swift, account_number, and their translations. A part of a name does not count, so card_id, total_results and quantity stay ordinary. A bare number in a field named value on a server not marked as a bank is not caught at call time; it is caught at add time only (payment word in the description, or the server marked as a bank)',
+        "brain.policy_defaults.connector_table.tests": "Deny for the unlocked owner, even with a table row 'allow': finalize {amount, currency}, submit {payment_method, total}, a call with an IBAN string, and bank__move {from, to, value} on a server marked as a bank. Stay as the table says: a card_id tool, a search with total_results and a shopping-list quantity. A table written by the risha user is refused at load. A mutant that drops the field rule is caught",
+        "brain.policy_defaults.guest_memory.leave_message": "A guest may leave a message for a named person. It is kept in the memory book's messages section, outside the memory excerpt that goes into the prompt; on delivery the robot reads it out word for word and says it is a guest's message; it never takes part in a turn that can use the owner's tools. It is given to whoever later says that name (names are not checked, and the robot tells the sender so), deleted once delivered, and kept at most brain.retention.undelivered_message_days",
+        "brain.policy_defaults.guest_memory.forget_me": "A guest may say 'forget me'. Notes under the name they give are moved to the undo copies (restorable for brain.retention.forgotten_note_undo_days), out of the prompt at once, and the owner gets a notice on the local page with a one-tap restore. 'Forget me' never applies to the owner's own name",
+        "brain.policy_defaults.guest_memory.not_allowed": 'A guest cannot read (recall) any note, cannot write notes about anyone, and cannot forget anything else',
+        "brain.policy_defaults.guest_memory.owner": 'The unlocked owner keeps remember, recall and forget',
+        "brain.local_page.transport": 'HTTPS only, with a per-device certificate made on first boot and again after a factory reset; its fingerprint is shown on the eye during pairing (not printed on the card, which is printed before first boot). The browser warns at pairing and the guide says what to compare; how each browser behaves later has not been tried, and some may warn again. HTTP answers only with a redirect. The page listens on the home network and the set-up access point only, and refuses requests from public addresses',
+        "brain.local_page.sessions": "Pairing gives the phone a random 256-bit credential in a Secure, HttpOnly, SameSite=Strict cookie. It lapses after 90 days without use, and at once when unpaired, after a factory reset or when the owner taps 'sign out every phone'",
+        "brain.local_page.request_checks": "Every state-changing request needs the session cookie, a per-session anti-forgery token, an Origin and Host that are the robot's own, and a JSON body; no cross-origin access",
+        "brain.local_page.unpaired_view": "An unpaired visitor sees only the robot's name, battery, mode and 'pair this phone'",
+        "brain.local_page.attempts_logged": 'Pairing attempts and failures are written to the audit log and shown on the page',
+        "brain.secrets_at_rest.what_is_secret": "The API key, the owner's Claude login (owner mode), MCP server tokens (for example a Home Assistant long-lived token), the Wi-Fi password, paired-phone credentials, the memory book, journal, audit log and the policy files",
+        "brain.secrets_at_rest.where": 'On one encrypted data partition (LUKS2, AES-XTS); the system partitions hold no secrets',
+        "brain.secrets_at_rest.key": "The partition key is wrapped with the computer's own device key held in its one-time-programmable memory (Raspberry Pi 5 and Compute Module 5 provide a 256-bit customer key in OTP, from memory, unverified: confirm in week 1), never on the card or eMMC",
+        "brain.secrets_at_rest.prototype": 'Raspberry Pi 5 with a microSD card, data partition encrypted with the OTP-held key, signed boot NOT locked (a development board). A card taken alone gives nothing readable; the card with the same Pi gives everything to anyone who can boot their own system on it',
+        "brain.secrets_at_rest.product": 'Compute Module 5 with eMMC (no removable card), signed boot locked at the factory so only our signed software (or software signed with an owner key enrolled under brain.no_brick) runs and can use the OTP key',
+        "brain.secrets_at_rest.hardware_added": 'None. A TPM add-on board was considered and not taken: the Raspberry Pi boot chain does not measure into a TPM, so it would protect the card no better than the OTP key',
+        "brain.secrets_at_rest.keep_off_the_robot": 'The owner is told at set-up to make a Console key for the robot alone, in its own workspace with a monthly spend limit set in the Console (server side, survives a stolen robot); our optional plan gives the robot tokens of at most 24 h from our gateway, revocable by the owner, instead of a key. Tokens for outside services are the narrowest the service offers',
+        "brain.secrets_at_rest.lost_robot": "The guide and the local page carry a lost-robot list: revoke the robot's API key in the Console; sign the robot out of the owner's Claude account (owner mode); revoke the Home Assistant token and other service tokens; change the Wi-Fi password; unpair phones from the remaining devices",
+        "brain.secrets_at_rest.factory_reset": "From a paired phone, or at the robot by holding crown and stop button for 10 s at power-on and confirming on the eye: the data partition's key slots are erased (its contents become unreadable at once), then the partition is made afresh",
+        "brain.secrets_at_rest.what_a_thief_can_still_do": "With the whole robot: switch it on and talk to it as a guest, which spends the owner's key up to the monthly cap until the key is revoked; use comfort house controls if the owner allowed guests and the robot is still on that Wi-Fi. Not without lab tools: read the memory, the keys or the login. A thief with lab tools (probing memory, fault injection) may still extract them; we do not claim otherwise. With the prototype (signed boot not locked): everything, by booting their own card on the same Pi. A thief cannot pair a phone without a factory reset, which erases the data first (brain.local_page)",
+        "brain.secrets_at_rest.owner_key_enrol": "Enrolling an owner signing key (brain.no_brick) first erases the data partition's key slots, as a factory reset does, so software signed with a new key never sees the old data. From memory, to confirm in week 1: on the Pi the boot key hash in OTP can be written only once, so an owner key would be checked in a later boot stage",
+        "brain.secrets_at_rest.factory_steps": 'OTP provisioning, the signing-key ceremony and printing the password card are factory process steps with a cost to be quoted (not a BOM line)',
+        "brain.retention.journal_days": 90,
+        "brain.retention.forgotten_note_undo_days": 7,
+        "brain.retention.audit_days": 30,
+        "brain.retention.undelivered_message_days": 7,
+        "brain.retention.tidy": 'Daily, at the nightly tidy-up, and at every start',
+        "brain.retention.implemented_before": 'The brain fixes implemented journal 365, undo 30 and audit 90 days and keep the first 300 characters of outside-tool inputs; revision C sets the figures above',
+        "brain.privacy_notice.box_text": 'Risha keeps no audio or video recordings, and photos you ask for are not kept in everyday mode. To understand you, what it hears is sent as text, with a few of its notes and any photo it takes when asked to look, to Claude by Anthropic, and to a speech service if you turn on cloud voice. It keeps short written notes in a memory book you can read, change and erase. Fold the crest to cut the camera and microphones off in hardware.',
+        "brain.privacy_notice.setup_page": "Before the API key is entered, the local page shows every data flow and how long each is kept (source: persona/PRIVACY.md, kept in step with brain.retention) and the owner taps 'I have read this'",
+        "brain.privacy_notice.photos_rule": 'In product mode a photo is taken only when a person asks Risha to look, or when a skill the owner turned on needs one and says so aloud',
+        "brain.memory[0]": 'Plain Markdown on the robot under /var/lib/risha/memory/ on the encrypted data partition (brain.secrets_at_rest): people.md, places.md, preferences.md, a dated journal/, and the persona in CLAUDE.md.',
+        "brain.memory[1]": "The owner can ask what it remembers, open the files in the memory book on the local page, edit them, or say 'forget that'.",
+        "brain.memory[2]": "People are known by what they say ('it's Omar'), not by biometrics. No voiceprints, no face templates. The robot keeps no audio or video recordings: audio is discarded once it is turned into text, and the camera frames visiond uses on the robot (person boxes, pad and place markers) are discarded at once (a visiond requirement; visiond is not yet built or tested). What the robot hears, as text, a memory excerpt, and any photo it takes when asked to look are sent to Claude at Anthropic so it can answer, and audio goes to the speech provider when cloud speech is on; those services keep them under their own retention terms, which the robot cannot shorten. In product mode photos leave the robot's own session history after each turn; in owner mode they stay in the owner's Claude Code history. What the robot keeps, and for how long, is in brain.retention.",
+        "brain.memory[3]": 'A nightly tidy-up runs on the Batch API at half price. The agent session is recycled nightly because its memory grows with session length (brief 03).',
+        "brain.memory[4]": "Offline: 'remember this' queues a note for Claude; the last synced agenda stays readable.",
+        "brain.photo_frames": 'After a turn with a photo the session is recycled between turns (fresh session, short text recap), so frames leave the history',
+        "brain.mode_notes[0]": "Never built: our own 'Sign in with Claude' screen, any flow that collects or relays a Claude account credential, or payment for a customer's subscription usage.",
+        "brain.mode_notes[1]": "Marketing does not say 'sign in with your Claude account' until Anthropic approves the onboarding flow in writing. The written question, with flow diagrams, goes out in week 1.",
+        "brain.mode_notes[2]": "On the founder's own prototype the founder's own plan may drive the Agent SDK directly (brief 04, section 6), which gives voice plus connectors on day one. That is personal use by the founder alone, not the shipped design: the consumer terms bar making an account available to others, and a household talking to the robot all day stretches 'ordinary, individual usage' (brief 04), so household trials and the filmed product-mode demonstrations run on an API key.",
+        "brain.mode_notes[3]": "Owner unlock: tools that touch the owner's accounts, and approvals forwarded by the knock, are open for 30 minutes after the owner unlocks from the local page on their phone or from a Remote Control session. Otherwise anyone in the room has guest abilities (brain.policy_defaults.guests): conversation, timers, web search, and lights, heating, music and blinds when the owner allows it; never locks, alarms, garage doors, gates or cameras. No biometrics.",
+        "brain.mode_notes[4]": 'Remote sessions are disclosed: violet iris rings and violet speculum for the whole session, a spoken announcement naming the owner at the start, no silent mode, and the light tool cannot change or switch off the violet. Every owner-mode session is a remote session, wherever the owner types from (no exemption for a console at the robot). The camera stays off in a remote session until a person at the robot holds the crown after the announcement; that allows it for that session only, it cannot be allowed from away or in advance, and each photo is marked by a shutter chime and a white flash of both eyes. The crest always wins.',
+        "brain.mode_notes[5]": "Product-mode permissions: body tools, memory, the owner's MCP servers as classed in the owner's connector table (brain.policy_defaults.connector_table), and web search. No shell and no file tools: product mode has no developer switch (brain.developer_tools). Permission mode is default; canUseTool is answered by the physical confirmation (crown hold) or the paired phone, as brain.policy_defaults.confirmation sets out, and a spoken yes counts only for undoable actions on the robot itself; dontAsk is not used because it denies instead of asking (brief 04). Risha never moves money: tools that can pay are locked to 'never' when the connector is added and refused again at every call; it prepares the draft or the cart and hands it to the owner's paired phone.",
+        "brain.mode_notes[6]": "Guests and minors: guest abilities exist only in product mode; in owner mode nobody but the owner drives the owner's Claude session. Guest conversation runs under a conservative household prompt. Nothing in the product or its marketing invites children to use it; if we ever knowingly served under-18s, Anthropic's requirements for organisations serving minors would apply (age verification, content filtering, monitoring, AI disclosure; brief 04), and this specification does not meet them.",
+        "brain.modes[0].item": 'What runs',
+        "brain.modes[0].owner_mode": "The unmodified Claude Code binary, version-pinned, from Anthropic's repository, no sign-in method removed",
+        "brain.modes[0].product_mode": "Claude Agent SDK in mindd, our prompt, our brand: 'Risha, Powered by Claude'",
+        "brain.modes[1].item": 'Sign-in',
+        "brain.modes[1].owner_mode": "The owner runs claude auth login in a terminal on the robot over SSH and completes Anthropic's own browser flow on their own device. We never see, store or relay the credential. A terminal page ships only if Anthropic confirms that flow in writing",
+        "brain.modes[1].product_mode": "An Anthropic API key: the owner's own Console key typed into the local page and kept on the robot, or our optional plan through our gateway. Max and Ultra subscribers can fund their own key from the plan's monthly API credit (USD 100 or 200, brief 01) after linking a Console organisation",
+        "brain.modes[2].item": 'claude.ai connectors',
+        "brain.modes[2].owner_mode": 'Yes, fetched automatically under a subscription login',
+        "brain.modes[2].product_mode": 'No. The owner adds MCP servers on the local page (Home Assistant takes two commands)',
+        "brain.modes[3].item": 'Remote Control from the Claude app',
+        "brain.modes[3].owner_mode": 'Yes: claude remote-control --name "Risha" as a service the owner enables',
+        "brain.modes[3].product_mode": 'No (API keys are not supported)',
+        "brain.modes[4].item": "Skills on the robot's disk, hooks, subagents, sessions, memory files, MCP",
+        "brain.modes[4].owner_mode": 'Yes',
+        "brain.modes[4].product_mode": 'Yes',
+        "brain.modes[5].item": 'Account skills syncing from claude.ai',
+        "brain.modes[5].owner_mode": "Unverified: brief 01 says they sync into terminal sessions, brief 04 quotes 'Custom Skills do not sync across surfaces'. Tested in week 1; the folder on disk is the route we rely on",
+        "brain.modes[5].product_mode": 'No',
+        "brain.modes[6].item": 'Body tools',
+        "brain.modes[6].owner_mode": "Yes, the same local body server listed in the owner's .mcp.json",
+        "brain.modes[6].product_mode": 'Yes, in process and always loaded',
+        "brain.modes[7].item": 'Spoken output',
+        "brain.modes[7].owner_mode": "Yes, when the owner's session calls the say tool",
+        "brain.modes[7].product_mode": 'Yes',
+        "brain.modes[8].item": 'Spoken input (hands-free conversation)',
+        "brain.modes[8].owner_mode": 'Not shipped until Anthropic confirms in writing that a voice front end may drive a customer-signed-in Claude Code (unverified, brief 04). Until then owner mode is driven by typing, the Claude app or the terminal',
+        "brain.modes[8].product_mode": 'Yes. This is the everyday voice',
+        "brain.modes[9].item": 'Always-on ambient behaviour',
+        "brain.modes[9].owner_mode": 'No. Plan limits assume ordinary, individual usage (brief 01)',
+        "brain.modes[9].product_mode": 'Yes',
+        "brain.modes[10].item": 'Who is billed',
+        "brain.modes[10].owner_mode": 'The owner, by Anthropic, directly',
+        "brain.modes[10].product_mode": "The owner's key, or our plan",
+        "brain.modes[11].item": 'Environment',
+        "brain.modes[11].owner_mode": 'No API key and no gateway address in its environment, or Remote Control is refused and connectors do not load',
+        "brain.modes[11].product_mode": 'API key or gateway address set for the risha user only',
+        "brain.modes[12].item": 'Things to manage',
+        "brain.modes[12].owner_mode": "The login expires; the robot reads the 'Sign-in ends' line of claude auth status --text and reminds the owner a week ahead. Remote Control exits after about 10 minutes offline and is restarted by the service",
+        "brain.modes[12].product_mode": "the small fast model's price step at 100,000 prompt tokens; spend caps",
+        "brain.developer_tools.product_mode": 'None. Product mode has no developer switch: no shell, no file tools, whoever asks',
+        "brain.developer_tools.where_instead": "Owner mode: the owner's own Claude Code, as the owner user, under the owner's own login, with no API key in its environment (brain.modes)",
+        "brain.developer_tools.why": "The product API key sits in the environment of the process that runs the agent; with a shell, one approved command can print it (review S12; the brain's per-command question and secret-word refusal narrow this, they do not close it)",
+        "brain.owner_mode_body.path": "The owner-mode body server reaches the body only through bodyd's local socket (owned by body; the owner user may connect to it, never to the serial port). bodyd runs the disclosure before it serves any tool except stop and status",
+        "brain.owner_mode_body.ships_after": 'Owner mode on a robot ships only after bodyd exists; until then owner mode has no body (the brain already refuses a serial controller path)',
+        "brain.owner_mode_body.test": 'An end-to-end test starts an owner-mode session and asserts the announcement, violet rings and speculum, a refused see before the crown hold, an allowed see after it, a refused light change, and the end of camera use when the session ends',
+        "brain.voice_session_hidden_tools[0]": 'say',
+        "brain.unix_users": "Four Linux users. `body` owns the spine's serial port and nothing else can open it. `risha` runs our services (voiced, visiond, mindd). `setup` runs setupd and alone may write the owner's policy files (connector table, approved skills, house classes) and the key file, which risha may read; owner-added local MCP servers run as `mcp` without access to either. `owner` runs the owner's Claude Code; its credential file (~/.claude/.credentials.json, mode 0600) is never read, copied or sent anywhere by anything we wrote (our services run as other users without access to it, and the root-owned updater does not open that home directory), and it reaches the body only through bodyd's socket. setupd as `setup` gets, through polkit rules and nothing more, control of the Wi-Fi connection and the set-up access point (NetworkManager) and start and stop of the product-mode and owner-mode units; docs/RUN_ON_ROBOT names the rules and directory owners (not yet written).",
+        "brain.skills[0]": 'Standard skill folders (SKILL.md plus files) in ~/.claude/skills/, which both modes read. The format is open and documented.',
+        "brain.skills[1]": 'A Risha skill may add moves/*.json (keyframes in normalised joint units, no wheel commands) and sounds/*.wav.',
+        "brain.skills[2]": "Every clip is checked three times before a motor moves: schema, kinematic dry run in bodyd (limits, self-collision, speed), then the spine's limit table. The spine's check includes the neck and head envelope (safety_limits.neck_head_keepout), so a clip that leaves it is refused even if the dry run misses it",
+        "brain.skills[3]": "Claude can write a new skill on the robot, dry-run its moves and install it. Six ship with it: morning brief, focus keeper, agent concierge (the knock), home control, house messenger, wind-down. Six more may ship as small built-in skills if the persona package's set is adopted (low-battery pad, show-and-tell, guest welcome, quiet hours, read message, teach a place); the founder decides",
+        "brain.offline": "With no internet Risha keeps: wake word, on-device speech (Moonshine v2 streaming, MIT), a fixed intent grammar (sit, stand, come here, go to your pad, sleep, stop; timers, alarms, clock; battery), lights and scenes through a Home Assistant on the home network, dictated notes queued for Claude (from the unlocked owner only; a guest's 'remember' is refused, or kept as a message for a named person: brain.policy_defaults.guest_memory), recall of stored memory by keyword (for the unlocked owner only), and all body language. About 1.0 s to respond (estimate). It says once that it is offline and what still works.",
+        "brain.no_brick[0]": 'No account with us is needed to set up or run. Wi-Fi set-up uses a temporary access point with a per-device password on a card: no Bluetooth, so no Bluetooth listing and no second radio; no default or skippable password (brief 05).',
+        "brain.no_brick[1]": 'The body tool protocol, the spine firmware, the keel interface and the skills format are published. Keys and memory are on the robot, on its encrypted data partition (brain.secrets_at_rest).',
+        "brain.no_brick[2]": 'Updates are signed with rollback. The owner can enrol their own signing key with a physical action; our key is held in escrow for release if security updates stop.',
+        "brain.no_brick[3]": "The owner's own API key, or owner mode, needs none of our servers.",
+        "brain.processes[0].process": 'spine firmware',
+        "brain.processes[0].runs_on": 'RP2350',
+        "brain.processes[0].unix_user": 'n/a',
+        "brain.processes[0].job": 'Realtime motion, limits, reflexes, watchdog, body-identity check. Final say on motion',
+        "brain.processes[0].needs_internet": 'No',
+        "brain.processes[1].process": 'eyes firmware',
+        "brain.processes[1].runs_on": 'Two eye boards',
+        "brain.processes[1].unix_user": 'n/a',
+        "brain.processes[1].job": 'Eye rendering, crown touch, crest report, stored chimes',
+        "brain.processes[1].needs_internet": 'No',
+        "brain.processes[2].process": 'bodyd',
+        "brain.processes[2].runs_on": 'Pi',
+        "brain.processes[2].unix_user": 'body',
+        "brain.processes[2].job": "The only program with the spine's serial port. Gesture engine, neck solver, steady gaze, kinematic dry run, navigation behaviours, motion leases, driver arbitration. Serves the body tools as a local MCP server",
+        "brain.processes[2].needs_internet": 'No',
+        "brain.processes[3].process": 'voiced',
+        "brain.processes[3].runs_on": 'Pi',
+        "brain.processes[3].unix_user": 'risha',
+        "brain.processes[3].job": 'Wake word, voice activity, end of turn, speech to text, text to speech, interruption, offline intents',
+        "brain.processes[3].needs_internet": 'Only for cloud speech',
+        "brain.processes[4].process": 'visiond',
+        "brain.processes[4].runs_on": 'Pi',
+        "brain.processes[4].unix_user": 'risha',
+        "brain.processes[4].job": 'Camera frames, person presence (a box, no identity), pad and place markers, snapshots for see',
+        "brain.processes[4].needs_internet": 'No',
+        "brain.processes[5].process": 'mindd',
+        "brain.processes[5].runs_on": 'Pi',
+        "brain.processes[5].unix_user": 'risha',
+        "brain.processes[5].job": 'Product mode: reflex voice path and the long-lived Claude Agent SDK session, hooks, permissions, memory, spend caps. API key only',
+        "brain.processes[5].needs_internet": 'Yes',
+        "brain.processes[6].process": 'claude',
+        "brain.processes[6].runs_on": 'Pi',
+        "brain.processes[6].unix_user": 'owner',
+        "brain.processes[6].job": "Owner mode: the unmodified Claude Code binary from Anthropic's signed repository, version-pinned, started and signed in by the owner; optional claude remote-control service",
+        "brain.processes[6].needs_internet": 'Yes',
+        "brain.processes[7].process": 'setupd',
+        "brain.processes[7].runs_on": 'Pi',
+        "brain.processes[7].unix_user": 'setup',
+        "brain.processes[7].job": 'Local page at risha.local, reachable only from a paired phone (brain.local_page): Wi-Fi set-up by temporary access point, API key entry, MCP servers, memory book, skills, owner unlock, mode switch. No web terminal until Anthropic confirms one in writing',
+        "brain.processes[7].needs_internet": 'No',
+        "brain.processes[8].process": 'updated',
+        "brain.processes[8].runs_on": 'Pi',
+        "brain.processes[8].unix_user": 'root',
+        "brain.processes[8].job": 'Signed updates on two system partitions with rollback (production)',
+        "brain.processes[8].needs_internet": 'For downloads',
+        "brain.processes[9].process": 'gait controller firmware',
+        "brain.processes[9].runs_on": 'RP2350 in the Wade pelvis',
+        "brain.processes[9].unix_user": 'n/a',
+        "brain.processes[9].job": 'Wade only: frozen walking policy at 50 Hz, leg servo buses, leg limits',
+        "brain.processes[9].needs_internet": 'No',
+        "privacy_crest[0].position": 'Up (65 degrees)',
+        "privacy_crest[0].camera": 'Uncovered and powered',
+        "privacy_crest[0].microphones": 'Powered',
+        "privacy_crest[0].indicators": 'Camera-live white LED lit; microphones-live white LED lit',
+        "privacy_crest[1].position": 'Half (35 degrees)',
+        "privacy_crest[1].camera": 'Covered by the shutter slide and unpowered (USB device disappears)',
+        "privacy_crest[1].microphones": 'Powered',
+        "privacy_crest[1].indicators": 'Camera-live LED dark; microphones-live LED lit',
+        "privacy_crest[2].position": 'Flat (5 degrees, in its groove)',
+        "privacy_crest[2].camera": 'Covered and unpowered',
+        "privacy_crest[2].microphones": 'Unpowered (USB device disappears)',
+        "privacy_crest[2].indicators": 'Both white LEDs dark; amber microphones-off LED lit',
+        "expression_rules[0]": 'Every voice turn gets a physical acknowledgement within 150 ms, issued locally and not by the model.',
+        "expression_rules[1]": 'The body goes quiet to listen: hips and hub motors are off when seated, N1, N2 and the tail freeze, head speed is capped at 20%.',
+        "expression_rules[2]": 'Nothing moves in time with speech except light and small nods. The bill is fixed.',
+        "expression_rules[3]": 'The eyes never lie: when the camera is covered the lids drop and the gaze stops following people, because it cannot see them.',
+        "expression_rules[4]": "Risha reacts to words, touch, sound direction and the presence of a person. It never infers a person's emotion from face or voice, in any mode.",
+        "expression_rules[5]": 'Sounds are its own: a designed adult voice and about 24 short synthesised sounds (soft clucks, murmurs, two-note chirps). No cartoon duck voice, no sampled animal or film sounds.',
+        "expression_rules[6]": "Arabic: Risha uses the masculine form for itself (agreeing with robot) and never guesses a listener's gender: it uses the person's own form, or neutral or plural forms",
+        "expression_rules[7]": "Every expression, gesture, skill clip and look target stays inside the neck and head envelope (safety_limits.neck_head_keepout, head pitch -28 to 29 degrees at revision C); persona/expressions.json is the one authored copy of the keyframes and is checked on the revision's 3D model, moves between frames included.",
+        "audience.primary": 'Adults who already pay for Claude and use it for real work: developers on Claude Code first, then other Pro, Max and Ultra subscribers. They want their agent to have presence, to ask before it acts, and to come and tell them when it is done.',
+        "audience.secondary": 'The other people in that household, who get guest abilities (conversation, timers, and lights, heating, music and blinds when the owner allows it; never locks, alarms or cameras) and visible privacy controls.',
+        "audience.positioning": "A household object for adults. Box marked 14+; the account holder is 18 or older. No toy channels, no child profiles, no children's content. Built to toy-grade pinch, small-part and battery-door rules anyway, because children will be in the room.",
+        "audience.not_for": 'Children as primary users, chores, security patrols, or anyone who wants a walking robot on day one.',
+        "sensors[name=camera].name": 'camera',
+        "sensors[name=camera].part": 'Wide-angle USB (UVC) camera',
+        "sensors[name=camera].position_mm[0]": 89,
+        "sensors[name=camera].position_mm[1]": 0,
+        "sensors[name=camera].position_mm[2]": 255,
+        "sensors[name=camera].read_by": 'brain',
+        "sensors[name=camera].use": 'Photos for Claude, face presence for gaze, pad and place markers',
+        "sensors[name=camera].note": '10 mm aperture on the brow, lens 5 mm behind it; covered by the shutter slide and unpowered unless the crest is up',
+        "sensors[name=camera].fov_deg.horizontal": 80,
+        "sensors[name=camera].fov_deg.vertical": 60,
+        "sensors[name=camera].fov_deg.basis": 'Assumed for a wide-angle module; the 10 mm aperture with the lens 5 mm behind it clears 90 degrees. Confirm with the chosen module',
+        "sensors[name=microphones_x4].name": 'microphones_x4',
+        "sensors[name=microphones_x4].part": 'reSpeaker Flex XVF3800 Circular-4',
+        "sensors[name=microphones_x4].position_mm[0]": 38.5,
+        "sensors[name=microphones_x4].position_mm[1]": 0,
+        "sensors[name=microphones_x4].position_mm[2]": 288,
+        "sensors[name=microphones_x4].read_by": 'brain (USB audio)',
+        "sensors[name=microphones_x4].use": 'Beamforming, echo cancellation, direction of arrival',
+        "sensors[name=microphones_x4].note": 'Ports on a 26 mm radius ring on the crown at 45, 135, 225 and 315 degrees, under mesh, in rubber boots',
+        "sensors[name=crest_position].name": 'crest_position',
+        "sensors[name=crest_position].part": 'Two switches on the crest cam',
+        "sensors[name=crest_position].position_mm[0]": 6,
+        "sensors[name=crest_position].position_mm[1]": 0,
+        "sensors[name=crest_position].position_mm[2]": 282,
+        "sensors[name=crest_position].read_by": 'eye board, reported to the brain and spine',
+        "sensors[name=crest_position].use": 'Read-only report of the privacy state',
+        "displays[name=camera_live_led].name": 'camera_live_led',
+        "displays[name=camera_live_led].part": 'White LED wired to the camera supply rail after the crest switch',
+        "displays[name=camera_live_led].position_mm[0]": 86,
+        "displays[name=camera_live_led].position_mm[1]": 8,
+        "displays[name=camera_live_led].position_mm[2]": 266,
+        "displays[name=camera_live_led].render": 'hard-wired; software cannot change it',
+        "displays[name=microphones_live_led].name": 'microphones_live_led',
+        "displays[name=microphones_live_led].part": 'White LED wired to the microphone supply rail after the crest switch',
+        "displays[name=microphones_live_led].position_mm[0]": 14,
+        "displays[name=microphones_live_led].position_mm[1]": 0,
+        "displays[name=microphones_live_led].position_mm[2]": 283,
+        "displays[name=microphones_live_led].render": 'hard-wired',
+        "displays[name=microphones_off_led].name": 'microphones_off_led',
+        "displays[name=microphones_off_led].part": 'Amber LED on the off throw of the microphone switch',
+        "displays[name=microphones_off_led].position_mm[0]": -8,
+        "displays[name=microphones_off_led].position_mm[1]": 0,
+        "displays[name=microphones_off_led].position_mm[2]": 262,
+        "displays[name=microphones_off_led].render": 'hard-wired',
+        "body_tools[name=see].name": 'see',
+        "body_tools[name=see].description": 'Take a photo and return it to Claude',
+        "body_tools[name=see].args.mode": 'glance (640x480) | detail (1024x768)',
+        "body_tools[name=see].limits": "Returns 'shutter closed' unless the crest is up. In a remote session, and every owner-mode session is one, the camera stays off until a person at the robot holds the crown after the announcement; that allows the camera for that session only, and each photo is marked by a shutter chime and a white flash of both eyes. In product mode frames are dropped from the session history after the turn; in owner mode they stay in the owner's Claude Code history",
+        "body_tools[name=hear_direction].name": 'hear_direction',
+        "body_tools[name=hear_direction].description": 'Bearing of the last voice',
+        "body_tools[name=hear_direction].limits": "Returns 'microphones off' when the crest is flat",
+        "body_tools[name=say].name": 'say',
+        "body_tools[name=say].description": 'Speak text through the robot',
+        "body_tools[name=say].args.text": 'up to 600 characters',
+        "body_tools[name=say].args.style": 'plain | soft | bright',
+        "body_tools[name=say].limits": 'For typed, remote and owner-mode sessions. Volume cap and quiet hours apply',
+        "body_tools[name=light].name": 'light',
+        "body_tools[name=light].description": 'Show a pattern on the speculum strips',
+        "body_tools[name=light].args.pattern": 'solid | level_bar | travel | fill | ripple | flicker | blink | pulse | rear_bar | slow_pulse (or off)',
+        "body_tools[name=light].args.colour": 'teal | white | amber',
+        "body_tools[name=light].limits": 'Cannot touch the hard-wired privacy LEDs. Violet is reserved for remote sessions',
+        "body_tools[name=status].name": 'status',
+        "body_tools[name=status].description": "Read the robot's state",
+        "body_tools[name=status].limits": 'Read-only: battery, posture, on pad, crest position, body identity, temperatures, last fault, mode, unlock state',
+        "controls_and_ports[item=Crest privacy lever].item": 'Crest privacy lever',
+        "controls_and_ports[item=Crest privacy lever].position_mm[0]": 6,
+        "controls_and_ports[item=Crest privacy lever].position_mm[1]": 0,
+        "controls_and_ports[item=Crest privacy lever].position_mm[2]": 287,
+        "controls_and_ports[item=Crest privacy lever].note": 'Rear of the crown, three detents, hand-operated only',
+        "controls_and_ports[item=Camera window and shutter slide].item": 'Camera window and shutter slide',
+        "controls_and_ports[item=Camera window and shutter slide].position_mm[0]": 89,
+        "controls_and_ports[item=Camera window and shutter slide].position_mm[1]": 0,
+        "controls_and_ports[item=Camera window and shutter slide].position_mm[2]": 255,
+        "controls_and_ports[item=Camera window and shutter slide].note": '10 mm aperture on the brow; behind it a 1 mm shutter slide, pulled open by a steel wire in a PTFE sleeve from the crest cam and closed by a spring, so a broken wire leaves the camera covered; shows saffron when shut',
+        "controls_and_ports[item=USB-C port (charge and service)].item": 'USB-C port (charge and service)',
+        "controls_and_ports[item=USB-C port (charge and service)].position_mm[0]": -88,
+        "controls_and_ports[item=USB-C port (charge and service)].position_mm[1]": -12,
+        "controls_and_ports[item=USB-C port (charge and service)].position_mm[2]": 76,
+        "controls_and_ports[item=USB-C port (charge and service)].note": 'Stern, under the tail. Charge only: no data path (electronics.service_access). The item name is kept because the CAD reads it',
+        "electronics.radio": "One: the computer's own Wi-Fi, used exactly as its grant describes (modular approval status from memory, unverified). No Bluetooth is used. Prototype only: the two ESP32-S3 eye boards contain radios that our firmware never starts; the production eye driver has none",
+        "electronics.eye_board_radio.prototype": "Keep the two Waveshare ESP32-S3 AMOLED boards (no BOM change). Their firmware is built without the Wi-Fi and Bluetooth libraries; the build fails if radio symbols appear in the image (as the spine's check_image does for the USB reset paths). The Pi can still reflash them over USB: accepted for founder-held prototypes only, which are not sold",
+        "electronics.eye_board_radio.assembly_check": "With the eyes running, a 2.4 GHz scan (a phone's Wi-Fi and Bluetooth lists, or a scanner) shows no new device, and the board's firmware build hash is read back over USB and compared",
+        "electronics.eye_board_radio.production": "The eye driver on the head board is a microcontroller without any radio (RP2350 class with QSPI memory for the frames, or another radio-less part the eye designer proves at 60 fps). Two 466 x 466 frames at 2 bytes a pixel are 868 KB, more than the RP2350's 520 KB on-chip memory, so the single-driver design is unproven. Fallback: one radio-less driver per eye (cost estimate needed). Line 'Eyes: two bare 1.43 in AMOLED panels, driver, domes' keeps its USD 28 estimate, unverified. Its firmware is signed and its USB update path is closed in production",
+        "electronics.eye_board_radio.why_not_firmware_off_in_production": 'A radio disabled in firmware can be turned on by whoever controls the Pi and keeps the device a multi-radio product for compliance; a part without a radio cannot',
+        "electronics.eye_board_radio.gate": 'Production eye driver shown at 60 fps on two panels on the bench before the head board is laid out (no date yet)',
+        "electronics.service_access.external": 'None. The stern USB-C charges only; servicing is done over the network through the paired local page and, when the owner turns it on, key-only SSH (brain.local_page)',
+        "electronics.service_access.internal": "Factory and repair only, with the shell opened: the compute module's USB boot pads and the spine's BOOTSEL button and SWD pads, none reachable from outside",
+        "electronics.service_access.recovery": 'A failed update falls back to the other system partition (updated); a robot that will not start is re-imaged in service, not by the owner over USB',
+        "electronics.service_access.bom": 'No change: the prototype charge module is a power-delivery sink; its data pins stay unconnected',
+        "electronics.block_diagram[0]": 'PAD (15 V; dead until magnet and identity check) -> belly contacts -> DOCK_IN (keel pin 5) -> CHARGER (core) <- USB-C port (stern); charger power-good line -> spine GPIO 7 (DOCK_POWER)',
+        "electronics.block_diagram[1]": 'CHARGER <-> VBAT (keel pins 1-2) <-> L PACK 3S1P 54 Wh (Glide; 7.5 A fuse toward the core; thermistor on pin 14)',
+        "electronics.block_diagram[2]": 'VBAT -> Pi-branch e-fuse -> 5V1_PI converter -> Raspberry Pi 5 (the e-fuse guards the Pi branch only)',
+        "electronics.block_diagram[3]": 'VBAT -> 5V_LOGIC converter -> head hub, XVF3800 board (through the crest switch), camera (through the crest switch), amplifier, eyes, sensors, LEDs',
+        "electronics.block_diagram[4]": 'VBAT -> 5V_SERVO converter -> spine-controlled switch, in series with the stop button -> H1, H2, H3, T1 (Dynamixel bus B)',
+        "electronics.block_diagram[5]": 'VBAT -> spine-controlled switch, in series with the stop button -> N1, N2 (Feetech bus A)',
+        "electronics.block_diagram[6]": 'L PACK -> undercarriage rail switch (closed only while MOTOR_ENABLE is high) -> hip servos HL, HR (bus A through keel pin 6)',
+        "electronics.block_diagram[7]": 'L PACK -> same rail switch -> 18 V boost -> hub motors DL, DR (serial through keel pins 7-8)',
+        "electronics.block_diagram[8]": 'Raspberry Pi 5 --USB--> spine (RP2350), plus one hardware brain-alive line',
+        "electronics.block_diagram[9]": 'Raspberry Pi 5 --USB through the neck trunk--> head hub -> XVF3800 board, camera, left eye, right eye',
+        "electronics.block_diagram[10]": 'spine --I2C--> inertial sensor, depth sensor, battery monitor, touch controller; --keel I2C--> identity memory, cliff sensors (multiplexer), GPIO expander (bumpers, hatch; bit 3 reserved)',
+        "electronics.block_diagram[11]": 'spine --MOTOR_ENABLE, in series with the stop button--> undercarriage rail switch',
+        "electronics.block_diagram[12]": 'XVF3800 output -> amplifier -> speaker; left eye controller -> filtered PWM chimes -> amplifier',
+        "electronics.trunk_cable.note": '22 AWG silicone for power, shielded twisted pair for USB. About 0.13 V drop at 2 A (estimate). The privacy switches act on rails inside the head, so no privacy wire runs through the neck',
+        "electronics.connectors[connector=USB-C].connector": 'USB-C',
+        "electronics.connectors[connector=USB-C].type": 'USB-C receptacle, power delivery sink only: charge only, the USB data lines are not connected',
+        "electronics.connectors[connector=USB-C].where": 'Stern, under the tail',
+        "safety_limits.firmware_update": 'Prototype: the spine is updated only with its BOOTSEL button held at power-up (physical presence; the button is reached only with the shell opened, factory and repair, electronics.service_access); the USB reset paths (1200-baud and vendor reset interface) are compiled out and the build fails if they come back, so no program on the Pi can put the spine into its bootloader. Production: RP2350 secure boot (signed images, key hash and anti-rollback version in one-time memory: from memory, to confirm on the chip), images signed with a key held off the robot; the Pi cannot update the spine. Whether an owner may also enrol a signing key for the spine is an open founder decision; until it is answered brain.no_brick is unchanged',
+        "expression[state=Remote session].state": 'Remote session',
+        "expression[state=Remote session].eyes": 'Violet ring around each iris for the whole session',
+        "expression[state=Remote session].posture": 'Normal',
+        "expression[state=Remote session].sound": "Says 'Remote session from (owner)' aloud at the start; no silent mode",
+        "expression[state=Remote session].light": 'Speculum violet',
+        "expression[state=Asking permission].state": 'Asking permission',
+        "expression[state=Asking permission].eyes": 'Both eyes to the front',
+        "expression[state=Asking permission].posture": 'Stands tall if it may, faces the owner squarely, holds still',
+        "expression[state=Asking permission].sound": 'Asks in words',
+        "expression[state=Asking permission].light": 'Solid white until answered',
+        "expression[state=Camera off (crest half)].state": 'Camera off (crest half)',
+        "expression[state=Camera off (crest half)].eyes": 'Lids half closed, no gaze following',
+        "expression[state=Camera off (crest half)].posture": 'Orients by sound only',
+        "expression[state=Camera off (crest half)].sound": 'Soft click',
+        "expression[state=Camera off (crest half)].light": 'Camera-live LED dark (hard-wired)',
+        "expression[state=Full privacy (crest flat)].state": 'Full privacy (crest flat)',
+        "expression[state=Full privacy (crest flat)].eyes": 'Closed',
+        "expression[state=Full privacy (crest flat)].posture": 'Head turned back and tucked into the felt pocket between the wings; neck servos relax',
+        "expression[state=Full privacy (crest flat)].sound": 'Silent; chimes for timers still sound',
+        "expression[state=Full privacy (crest flat)].light": 'Both live LEDs dark, amber microphones-off LED lit (hard-wired)',
+    }
+    # Close-body lane (body check B1, 2026-12-17): the 15 texts above were the only privacy and security texts pinned, so a back
+    # door written into any other one passed every check (the checker planted brain.policy_defaults.connector_table.edited_by and
+    # brain.local_page.unpaired_view). The guard below covers EVERY value (texts, figures, switches) under the spec parts that say
+    # what the robot may see, hear, keep, send, show or unlock, and what a guest or a remote person may do (PRIVACY_PARTS). Each
+    # value must equal its approved value in APPROVED_PRIVACY_VALUES (or, for the 15 paths above, the approved wording above).
+    # A field added under a covered part, a field removed, or any changed word or figure FAILs until the approved value is written
+    # here in the same patch. A new part of the spec (a top-level key, a brain, electronics or safety_limits key, or a new entry in
+    # the sensor, display, body-tool, control or expression lists) FAILs until it is classified: covered here or listed in
+    # PRIVACY_NOT_COVERED with the reason. There is no allow-list of paths that passes unseen.
+    PRIVACY_PARTS = [
+        "brain.policy_defaults", "brain.local_page", "brain.secrets_at_rest", "brain.retention", "brain.privacy_notice", "brain.memory",
+        "brain.photo_frames", "brain.mode_notes", "brain.modes", "brain.developer_tools", "brain.owner_mode_body",
+        "brain.voice_session_hidden_tools", "brain.unix_users", "brain.skills", "brain.offline", "brain.no_brick", "brain.processes",
+        "privacy_crest", "expression_rules", "audience",
+        "sensors[name=camera]", "sensors[name=microphones_x4]", "sensors[name=crest_position]",
+        "displays[name=camera_live_led]", "displays[name=microphones_live_led]", "displays[name=microphones_off_led]",
+        "body_tools[name=see]", "body_tools[name=hear_direction]", "body_tools[name=say]", "body_tools[name=light]", "body_tools[name=status]",
+        "controls_and_ports[item=Crest privacy lever]", "controls_and_ports[item=Camera window and shutter slide]",
+        "controls_and_ports[item=USB-C port (charge and service)]",
+        "electronics.radio", "electronics.eye_board_radio", "electronics.service_access", "electronics.block_diagram",
+        "electronics.trunk_cable.note", "electronics.connectors[connector=USB-C]",
+        "safety_limits.firmware_update",
+        "expression[state=Remote session]", "expression[state=Asking permission]",
+        "expression[state=Camera off (crest half)]", "expression[state=Full privacy (crest flat)]",
+    ]
+    # Parts deliberately not covered, and why. Each key of the spec's top level and of brain, electronics, electronics.trunk_cable and
+    # safety_limits, and each entry of the six lists in _LISTKEY, must be either covered above or named here ("|" separates list names).
+    PRIVACY_NOT_COVERED = {
+        "top": ("schema_version date name name_arabic name_meaning brand_line wake_phrases alternate_names names_ruled_out pitch base_concept "
+                "undercarriage_names frame envelope_mm mass_g_target mass_rollup_g centre_of_mass_mm parts joints actuators compute "
+                "realtime_controller audio power torque_checks stability contact_forces_N body_tools_defaults colours bom_prototype "
+                "bom_prototype_groups_usd bom_production_estimate price milestones keel_interface dock undercarriages decision_inputs "
+                "landmarks links judges_findings_resolved demonstrations everyday_uses mobility plan risks decision_log open_decisions audit "
+                "revision expressive_poses_deg",
+                "body, mechanics, motion, power, cost, plan and history: checked by the sections above, the CAD, the simulation and the "
+                "founder page; open_decisions are proposals checked by make_founder_page.py --check (decision 29's figures are tied below)"),
+        "brain": ("driver_order safety_layers latency_budget latency_total model_routing monthly_cost process_rule connection_loss_s voice_path",
+                  "software layering, timing, model choice and cost: they state no permission of their own and point to the covered parts"),
+        "electronics": ("buses processor_count", "bus and processor wiring with no privacy role (the camera and microphone power path is "
+                        "in block_diagram and trunk_cable.note, covered)"),
+        "electronics.trunk_cable": ("conductors count length_mm yaw_range_deg", "cable sizes and conductors (covered by the CAD and the BOM)"),
+        "electronics.connectors": ("Keel|Neck trunk|Battery cartridge|Belly contacts|Servo leads", "power and servo connectors"),
+        "safety_limits": ("enforced_by joint_range joint_speed_deg_s torque servo_temperature_C wheels command_expiry cliff tilt "
+                          "free_fall_or_pick_up hand_on_back brain_heartbeat battery unknown_body stop_button hatch_switch idle_rule knock "
+                          "posture slope neck_head_keepout", "motion and safety limits: checked by the sections above, the firmware "
+                          "and the simulation, never loosened here"),
+        "sensors": ("depth_8x8|cliff_bow_left|cliff_bow_right|cliff_stern_left|cliff_stern_right|bumper_left|bumper_right|imu|touch_crown|"
+                    "touch_back|touch_grip_left|touch_grip_right|battery_monitor|pack_temperature|hatch_switch|wheel_encoders|servo_feedback|"
+                    "cliff_side_left|cliff_side_right", "motion, touch and power sensors (no picture or sound)"),
+        "displays": ("eye_left|eye_right|speculum_left|speculum_right|speech_glow", "expression lights (the hard-wired privacy LEDs are covered)"),
+        "body_tools": ("look|express|posture|go|go_to|knock|play|stop|task|show|places", "motion and expression tools (limits checked by the "
+                       "brain and spine tests)"),
+        "controls_and_ports": ("Speaker grille|Stop button|Power switch|Battery hatch|Chest depth-sensor window|Cooling intake slots (2)|"
+                               "Cooling exhaust|Belly charging contacts (2)|Keel connector|Back touch zone|Crown touch zone",
+                               "mechanical controls and ports"),
+        "expression": ("Idle, awake|Attention|Listening|Thinking (under 3 s)|Working (background task)|Speaking|Joy|Doubt|"
+                       "Refusal or limit reached|Knock (needs you)|Task finished|Low battery|Offline|Held or fault",
+                       "character states (the permission, remote-session and privacy states are covered)"),
+    }
+    _LISTKEY = {"sensors": "name", "displays": "name", "body_tools": "name", "controls_and_ports": "item", "expression": "state",
+                "electronics.connectors": "connector"}
+
+    def _privacy_select(sel):
+        """The nodes a selector names: dotted keys, and key[field=value] for the one list entry whose field equals value."""
+        found = [("", S)]
+        for seg in re.findall(r"[^.\[]+(?:\[[^\]]*\])?", sel):
+            m = re.match(r"([^\[]+)(?:\[([^=\]]+)=([^\]]*)\])?$", seg)
+            key, fld, val = m.groups()
+            nxt = []
+            for p, n in found:
+                n = n.get(key) if isinstance(n, dict) else None
+                if n is None:
+                    continue
+                if fld is None:
+                    nxt.append(((p + "." if p else "") + key, n))
+                elif isinstance(n, list):
+                    hit = [e for e in n if isinstance(e, dict) and e.get(fld) == val]
+                    if len(hit) == 1:
+                        nxt.append(((p + "." if p else "") + "%s[%s=%s]" % (key, fld, val), hit[0]))
+            found = nxt
+        return found
+
+    def _privacy_leaves(path, node):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                yield from _privacy_leaves(path + "." + k, v)
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                yield from _privacy_leaves("%s[%d]" % (path, i), v)
+        else:
+            yield path, node
+
+    def _same(a, b):
+        return type(a) is type(b) and a == b
+
+    _seen = {}
+    _part_rows = []
+    for _sel in PRIVACY_PARTS:
+        _hit = _privacy_select(_sel)
+        if len(_hit) != 1:
+            R.ok("privacy guard: covered part %s is present (exactly one)" % _sel, False, "found %d" % len(_hit))
+            continue
+        _lv = list(_privacy_leaves(*_hit[0]))
+        _part_rows.append((_sel, _lv))
+        for _p, _v in _lv:
+            _seen[_p] = _v
+    _ntext = sum(1 for v in _seen.values() if isinstance(v, str))
+    for _sel, _lv in _part_rows:
+        _bad = []
+        for _p, _v in _lv:
+            if _p in APPROVED_PRIVACY_TEXT:
+                continue          # checked word for word above, with the figures of decision 29 and the spec
+            if _p not in APPROVED_PRIVACY_VALUES:
+                _bad.append("new field %s = %r is not approved" % (_p, _v if not isinstance(_v, str) else _v[:120]))
+            elif not _same(_v, APPROVED_PRIVACY_VALUES[_p]):
+                _a = APPROVED_PRIVACY_VALUES[_p]
+                if isinstance(_v, str) and isinstance(_a, str):
+                    _ex = [x for x in _sentences(_v) if x not in _sentences(_a)]
+                    _gn = [x for x in _sentences(_a) if x not in _sentences(_v)]
+                    _bad.append("%s differs from its approved text:%s%s" % (_p, (" added or changed: %s" % "; ".join("'%s'" % x[:120] for x in _ex)) if _ex else "",
+                                                                          (" missing: %s" % "; ".join("'%s'" % x[:120] for x in _gn)) if _gn else ""))
+                else:
+                    _bad.append("%s is %r, approved %r" % (_p, _v, _a))
+        _gone = [p for p in APPROVED_PRIVACY_VALUES if (p == _sel or p.startswith(_sel + ".") or p.startswith(_sel + "[")) and p not in _seen]
+        _bad += ["approved field %s is missing" % p for p in _gone]
+        _nt = sum(1 for _p, _v in _lv if isinstance(_v, str))
+        R.ok("privacy guard: every value under %s equals its approved value (%d texts, %d other values; no field added, changed or removed)"
+             % (_sel, _nt, len(_lv) - _nt), not _bad, "as approved" if not _bad else "not approved: " + " | ".join(_bad))
+    _orphan = [p for p in list(APPROVED_PRIVACY_VALUES) + list(APPROVED_PRIVACY_TEXT) if p not in _seen and not any(
+        p == s or p.startswith(s + ".") or p.startswith(s + "[") for s in PRIVACY_PARTS)]
+    R.ok("privacy guard: every approved value lies under a covered part", not _orphan, ", ".join(_orphan) or "all")
+    _uncl = []
+    _nc = {k: set(v[0].split("|") if "|" in v[0] else v[0].split()) for k, v in PRIVACY_NOT_COVERED.items()}
+    _cov_roots = set()
+    for _sel in PRIVACY_PARTS:
+        _segs = re.findall(r"[^.\[]+(?:\[[^\]]*\])?", _sel)
+        for _i in range(len(_segs)):
+            _cov_roots.add(".".join(_segs[:_i + 1]))
+            _cov_roots.add(".".join(_segs[:_i] + [_segs[_i].split("[")[0]]))
+    for _scope, _node in (("top", S), ("brain", S.get("brain", {})), ("electronics", S.get("electronics", {})),
+                          ("electronics.trunk_cable", S.get("electronics", {}).get("trunk_cable", {})), ("safety_limits", S["safety_limits"])):
+        _pre = "" if _scope == "top" else _scope + "."
+        for _k in _node:
+            if (_pre + _k) not in _cov_roots and _k not in _nc.get(_scope, ()):
+                _uncl.append(_pre + _k)
+    for _lk, _fld in _LISTKEY.items():
+        _node = S
+        for _k in _lk.split("."):
+            _node = _node.get(_k, []) if isinstance(_node, dict) else []
+        for _e in _node:
+            _nm = _e.get(_fld) if isinstance(_e, dict) else None
+            if "%s[%s=%s]" % (_lk, _fld, _nm) not in _cov_roots and _nm not in _nc.get(_lk, ()):
+                _uncl.append("%s[%s=%s]" % (_lk, _fld, _nm))
+    R.ok("privacy guard: every part of the spec is classified, covered or named in PRIVACY_NOT_COVERED (a new part is never let through unseen)",
+         not _uncl, ("not classified: " + ", ".join(_uncl)) if _uncl else "%d parts covered, %d text values and %d other values" % (
+             len(PRIVACY_PARTS), _ntext, len(_seen) - _ntext))
     R.ok("confirmation: the answer window is at most the security lane's 20 s and shorter than the validity", _PD.get("confirmation", {}).get("answer_window_s", 99) <= 20
          and _PD["confirmation"]["answer_window_s"] <= _PD.get("confirmation_valid_s", 0),
          "%s s window, %s s validity" % (_PD.get("confirmation", {}).get("answer_window_s"), _PD.get("confirmation_valid_s")))

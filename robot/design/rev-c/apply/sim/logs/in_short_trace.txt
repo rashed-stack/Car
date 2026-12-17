@@ -1,0 +1,27 @@
+slope mode from (deg)                                          2            FOUND  spec safety_limits.wheels.slope_mode.threshold_deg
+Glide mass g                                                   2522         FOUND  results/models.json risha_glide.total_mass_g
+roll-up mass g                                                 2379         FOUND  results/models.json risha_glide_rollup.total_mass_g
+Wade mass g                                                    2640         FOUND  results/models.json risha_wade.total_mass_g
+claims compared                                                272          FOUND  all results/*.json claims (make_report counts)
+cone full angle deg                                            25           FOUND  results/revc_straight.json cone_half_deg x2
+edge-to-brake ms                                               45           FOUND  results/revc_straight.json edge_to_brake_ms[0]
+worst-case ms                                                  55           FOUND  spec safety_limits.cliff.worst_case_edge_to_brake_ms
+forward mm                                                     15.53        FOUND  results/revc_claims.json 'Revision C: forward at the ...' (revc_straight + revc_forward_fine)
+depth fault mm                                                 12.16        FOUND  results/revc_claims.json 'Revision C: depth sensor wrongly confirming ...'
+retrace mm                                                     17.5         FOUND  results/revc_claims.json 'Revision C: reverse by retracing ...' (revc_retrace)
+spin mm                                                        15.2         FOUND  results/revc_claims.json 'Revision C: turn on the spot at ...' (revc_spin)
+arc mm                                                         17.9         FOUND  results/revc_claims.json 'Revision C: arc at ...' (revc_arcs)
+Revision C: turn on the spot on a 1.99 deg slope at the cap    14.4         FOUND  results/revc_claims.json (revc_slope_turns)
+Revision C: turn on the spot on a 7 deg slope at the cap in    13           FOUND  results/revc_claims.json (revc_slope_turns)
+Revision C: arcs on a 1.99 deg slope, three directions (mm)    17.5         FOUND  results/revc_claims.json (revc_slope_turns)
+Revision C: arcs on a 7 deg slope, three directions (mm)       18           FOUND  results/revc_claims.json (revc_slope_turns)
+held slope mu 0.5 deg                                          14           FOUND  results/revc_claims.json (revc_hold)
+held slope mu 0.4 deg                                          12           FOUND  results/revc_claims.json (revc_hold)
+held slope mu 0.3 deg                                          9.25         FOUND  results/revc_claims.json (revc_hold)
+knock held N                                                   7.74109      FOUND  results/revc_claims.json 'knock held force' (revc_knock)
+knock impact N                                                 8.38896      FOUND  results/revc_claims.json 'knock impact' (revc_knock)
+brake level margin                                             2.475        FOUND  results/revc_brake.json rows (slope 0)
+brake worst margin                                             2.139        FOUND  results/revc_brake.json worst_margin
+brake level m/s2                                               2            FOUND  spec safety_limits.wheels.brake_m_s2
+brake slope m/s2                                               1.8          FOUND  spec safety_limits.wheels.slope_mode.brake_m_s2
+figures traced: 26, missing from In short: 0

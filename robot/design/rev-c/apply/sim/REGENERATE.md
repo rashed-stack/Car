@@ -30,16 +30,19 @@ All paths are relative to `robot/`. "Py-sim" is the Python environment with MuJo
 proposal diffs: the patches would be applied twice and fail.
 
 ```sh
-patch -p1 --dry-run < design/rev-c/apply/sim/sim.diff     # 17 "checking file sim/..." lines, exit 0
-patch -p1           < design/rev-c/apply/sim/sim.diff     # 17 "patching file" lines, exit 0
+patch -p1 --dry-run < design/rev-c/apply/sim/sim.diff     # 18 "checking file sim/..." lines, exit 0
+patch -p1           < design/rev-c/apply/sim/sim.diff     # 18 "patching file" lines, exit 0
 ```
 
 Expected: exit 0 both times, no `.rej` or `.orig` files. Files: `README.md`, `SPEC_ISSUES.md`, `VERIFICATION.md`,
 `exp_glide.py`, `known_conflicts.py`, `make_report.py`, `media.py`, `report_text.py`, `run_all.sh`, `simlib.py`,
 `tests/test_claims.py`, `tests/test_lowmu.py`, and new `derive_dyn.py`, `exp_revc.py`, `plot_revc.py`, `revc_claims.py`,
-`tests/test_stamp.py`. `sim.diff` sha256 `249eda4b0fe698554dbcfc7eb6f9894a45a0336a1b71542d9e83a927a8cffbec`.
+`tests/test_stamp.py`, `tests/test_report_explanations.py` (close-body lane, 2026-12-17). `sim.diff` sha256
+`fc5b2cf8d98aca7a554020aeac46d7fc6e1d2dd6fa42254d509c7bdda8841b69` (280,296 bytes; was `249eda4b...`, 17 files, before the close-body lane).
 Tested on a fresh copy of the base with the design step applied (`../design/design.diff`): dry run and apply exit 0, the 29
-text files equal the working tree (`logs/sim_bundle_test.log`). The APPLY route (the five proposal diffs) gives the same tree
+text files equal the working tree (`logs/sim_bundle_test.log`). Tested again on 2026-12-17 (close-body lane) on a fresh copy of
+the base after APPLY steps 0 and 1, `cad.diff` and `drawings.diff`: dry run and apply exit 0, 18 files, the `sim/` text tree
+equals the close-body private copy (`logs/close_body_fresh_proof.log`). The APPLY route (the five proposal diffs) gives the same tree
 except the six files of this install named above (same log).
 
 ## 2. What changed beyond APPLY step 4 (all text; no simulation input)
@@ -52,6 +55,11 @@ except the six files of this install named above (same log).
   founder page's clip name); the revision B free-reversing clip is the extra job `reverse_glancing_revb`.
 - `report_text.py`: the title and "Read this first" heading name the spec revision (were a typed "revision B"); one "In short"
   line on the revision C motion rules; the media list; two knock sentences.
+- Close-body lane (2026-12-17, body check B4): `report_text.py` writes an explanation for each information-only disagreeing
+  row from the row itself, its source and the spec rule that refuses or changes the move (`explain_row`; before, 24 of the 32
+  rows read "No explanation written yet"), and on revision C builds "In short" from the Revision C rows (`results/revc_*.json`)
+  instead of the older sweeps. New `tests/test_report_explanations.py` (3 tests). `README.md` and `VERIFICATION.md` (new
+  section 0) record it. No simulation input, result or figure changed.
 
 ## 3. Rebuild the generated outputs (in this order)
 
@@ -69,7 +77,7 @@ rm -f sim/run_all.log sim/MUJOCO_LOG.TXT                                        
 
 | # | Command | Run time here | Expected result (this run; log in `logs/`) |
 |---|---|---|---|
-| 1 | `run_all.sh` | 9,665 s (2 h 41 min) at `nice -n 19` | exit 0. Models 2522.0 g (Glide), 2379.0 g (roll-up), 2639.9999 g (Wade). `revc_claims: 143 rows, 1 safety rows disagree`. `wrote SIM_REPORT.md: {'agrees (exceeds rating)': 1, 'agrees': 214, 'disagrees': 32, 'not comparable': 25}; safety rows disagreeing: 1 listed with a proposal, 0 unlisted; stale list entries: 0; missing results: none`. `spec stamp: 0 of 52 results run with other spec values or unstamped`. `48 passed, 2 xfailed` (`run_all.txt`, `report_summary.txt`) |
+| 1 | `run_all.sh` | 9,665 s (2 h 41 min) at `nice -n 19` | exit 0. Models 2522.0 g (Glide), 2379.0 g (roll-up), 2639.9999 g (Wade). `revc_claims: 143 rows, 1 safety rows disagree`. `wrote SIM_REPORT.md: {'agrees (exceeds rating)': 1, 'agrees': 214, 'disagrees': 32, 'not comparable': 25}; safety rows disagreeing: 1 listed with a proposal, 0 unlisted; stale list entries: 0; missing results: none`. `spec stamp: 0 of 52 results run with other spec values or unstamped`. `48 passed, 2 xfailed` in this run (`run_all.txt`, `report_summary.txt`); with this bundle's three report tests it prints **`51 passed, 2 xfailed`** (pytest alone on the same results, 2026-12-17: `logs/sim_close_body.log`; the run itself was not repeated) |
 | 2 | `derive_dyn.py` | under 2 s | exit 0; 156 numeric values (`derived_dyn.json`): forward 15.5, depth rule 16.2, depth fault 12.2, reversing (retrace) 17.5, arcs 17.9 (17.5 on slopes), spin 15.2 level / 13.0 slopes; brake 2.48 level, 2.139 at 7 deg; held slope 14.0 / 12.0 / 9.25 deg; knock held 7.74 N, impact 8.39 N (`named_figures.txt`) |
 | 3 | `plot_revc.py` | under 2 s | exit 0, "wrote results/edge_margins.png", "wrote results/spin.png". By eye: every revision C (blue) point above the dashed 15 mm line (forward) and 10 mm line (reversing); the orange revision B curve falls to 12.5 mm at 88.75 deg (`edge_margins.revC.png`). Without 3a the script stops with exit 1 (`plot_fix.log`) |
 | 4 | `media.py ...` | 193 s | exit 0; 7 clips 70 to 260 KB with poster JPEGs, 6 stills (`media_sim.txt`, `media_stills.txt`; sha256 of the clips: `media_sim.sha256`) |
@@ -91,9 +99,13 @@ stills; `wade_squat_sim.*` unchanged), `sim/wade_rl/smoke_test_result.json`. Not
 
 The finished outputs of this run (instead of running step 3 again, only if `sim/` and `design/spec.json` are byte-identical
 to this bundle's result, and then `python make_report.py` must print "spec stamp: 0 of 52 ..."):
-- `scratchpad/revc/install-body/sim-outputs-revC.tar.gz` (3.25 MB; sha256 `858fff21477cb6f97503fcf69057a33ae0b94e9a987fbd77d8991322626e2b22`;
-  holds `results/`, `models/`, `media/`, `SIM_REPORT.md`, `wade_rl/smoke_test_result.json`; unpack inside `sim/`);
-  per-file sha256 in `logs/sim_generated.sha256` (97 files);
-- the working tree itself: `scratchpad/revc/install-body/robot/sim/`;
+- `scratchpad/revc/close-body/sim-outputs-revC-close.tar.gz` (3,256,336 bytes; sha256 `fe24c61b1031f22cb80bd12c025d305118ef742bea66388b851febe1173c2f58`;
+  holds `results/`, `models/`, `media/`, `SIM_REPORT.md`, `wade_rl/smoke_test_result.json`; unpack inside `sim/`). It is the
+  earlier `scratchpad/revc/install-body/sim-outputs-revC.tar.gz` (sha256 `858fff21...`) with the report regenerated by the
+  close-body lane: 96 of the 97 files are the same bytes, `SIM_REPORT.md` is new (`1f189933...`). With that earlier archive,
+  run `python make_report.py` after unpacking: it rewrites `SIM_REPORT.md` to the same bytes;
+  per-file sha256 in `logs/sim_generated.sha256` (97 files; the paths are relative to `sim/`, so run
+  `cd sim && sha256sum -c ../design/rev-c/apply/sim/logs/sim_generated.sha256`, unlike the cad and drawings lists, which run from `robot/`);
+- the working tree itself: `scratchpad/revc/close-body/robot/sim/` (the earlier `scratchpad/revc/install-body/robot/sim/` has the old report);
 - the seven clips and posters for the founder page: `scratchpad/revc/install-body/media/sim/`.
-The generated `SIM_REPORT.md` of this run is also in `logs/SIM_REPORT.revC.md` (for reading).
+The generated `SIM_REPORT.md` (close-body regeneration) is also in `logs/SIM_REPORT.revC.md` (for reading).

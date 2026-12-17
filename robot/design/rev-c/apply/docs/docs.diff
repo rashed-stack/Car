@@ -1,6 +1,6 @@
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/ANTHROPIC_QUESTIONS.md b/docs/ANTHROPIC_QUESTIONS.md
 --- a/docs/ANTHROPIC_QUESTIONS.md	2026-12-03 22:24:00.000000000 +0000
-+++ b/docs/ANTHROPIC_QUESTIONS.md	2026-12-16 06:53:30.142067645 +0000
++++ b/docs/ANTHROPIC_QUESTIONS.md	2026-12-16 06:53:30.000000000 +0000
 @@ -2,9 +2,10 @@
  
  **What this means for you.**
@@ -15,7 +15,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/ANTHROPIC_QUESTIONS.md b/docs/A
  
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/BOM.csv b/docs/BOM.csv
 --- a/docs/BOM.csv	2026-12-04 03:30:00.000000000 +0000
-+++ b/docs/BOM.csv	2026-12-16 06:58:21.826337794 +0000
++++ b/docs/BOM.csv	2026-12-16 06:58:21.000000000 +0000
 @@ -4,15 +4,15 @@
  "Raspberry Pi Pico 2 (spine, one spare)",Brain and electronics,2,5,10.00,no,Brief 03 (memory),Week 0,no,Spine firmware v0 in week 2
  "Spine carrier: protoboard, bus buffers, connectors",Brain and electronics,1,16,16.00,no,Estimate,Week 1,no,Spine firmware v0 in week 2
@@ -43,7 +43,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/BOM.csv b/docs/BOM.csv
 +TOTAL,,,,1376.84,,spec price.prototype_bom_usd,,,
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/BOM.md b/docs/BOM.md
 --- a/docs/BOM.md	2026-12-04 03:30:00.000000000 +0000
-+++ b/docs/BOM.md	2026-12-16 06:58:21.827259421 +0000
++++ b/docs/BOM.md	2026-12-16 06:58:21.000000000 +0000
 @@ -4,7 +4,8 @@
  
  **What this means for you.**
@@ -142,7 +142,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/BOM.md b/docs/BOM.md
  | USB-C power-delivery charge module set for 3S (IP2368 class) | 1 | Week 1 | Power board in week 4 |
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/BUILD_GUIDE.md b/docs/BUILD_GUIDE.md
 --- a/docs/BUILD_GUIDE.md	2026-12-04 03:30:07.000000000 +0000
-+++ b/docs/BUILD_GUIDE.md	2026-12-16 06:53:04.256903211 +0000
++++ b/docs/BUILD_GUIDE.md	2026-12-16 06:53:04.000000000 +0000
 @@ -4,9 +4,11 @@
  - You need three people (mechanical, electronics and firmware, software) for twelve weeks. With three, the spec puts the chance of reaching gliding-and-docking (M3) and demo day (M5) at about 75%, and passing the leg-rig gate by week 10 at about 60% (the spec author's estimates).
  - One person can reach a seated talking duck that glides. Paint, self-docking and the leg rig are dropped, and the legs stay in simulation.
@@ -326,7 +326,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/BUILD_GUIDE.md b/docs/BUILD_GUI
  
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/BUSINESS.md b/docs/BUSINESS.md
 --- a/docs/BUSINESS.md	2026-12-03 22:41:36.000000000 +0000
-+++ b/docs/BUSINESS.md	2026-12-16 06:42:38.662071552 +0000
++++ b/docs/BUSINESS.md	2026-12-16 06:42:38.000000000 +0000
 @@ -5,6 +5,7 @@
  - Before the first sale you need roughly **USD 270,000-620,000 of outside spend** (tooling, certification, builds, design help, fixtures; brief 05 estimate), plus the team. At USD 464 a robot, that is about 580-1,340 robots to earn it back (our arithmetic on those estimates).
  - We never pay for an owner's Claude use out of the hardware price. Owners pay for their own brain. That is what keeps the numbers from breaking (brief 05 section 7).
@@ -365,7 +365,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/BUSINESS.md b/docs/BUSINESS.md
  
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/COMPETITIVE.md b/docs/COMPETITIVE.md
 --- a/docs/COMPETITIVE.md	2026-12-03 22:24:00.000000000 +0000
-+++ b/docs/COMPETITIVE.md	2026-12-16 06:58:09.892438584 +0000
++++ b/docs/COMPETITIVE.md	2026-12-16 06:58:09.000000000 +0000
 @@ -4,6 +4,7 @@
  - Risha costs more than every companion robot in its size class, and it does not walk on day one. A USD 399 walking duck (Microduck) exists. Those are the two honest losses.
  - Risha wins on what it does for an adult who already uses Claude: it works through the owner's own tools, asks before acting, comes to tell you when a job is done, parks itself, has privacy you can see, needs no subscription, and cannot be bricked if we disappear. No shipping product does all of that (brief 01).
@@ -394,7 +394,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/COMPETITIVE.md b/docs/COMPETITI
  | Disney BDX | Not for sale | Park and film character | Walks | Not stated | Closed | Kept in-house |
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/FOUNDER_DECISIONS.md b/docs/FOUNDER_DECISIONS.md
 --- a/docs/FOUNDER_DECISIONS.md	2026-12-04 03:25:08.000000000 +0000
-+++ b/docs/FOUNDER_DECISIONS.md	2026-12-16 06:44:16.343402544 +0000
++++ b/docs/FOUNDER_DECISIONS.md	2026-12-16 06:44:16.000000000 +0000
 @@ -1,162 +1,381 @@
  # Founder decisions
  
@@ -1167,7 +1167,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/FOUNDER_DECISIONS.md b/docs/FOU
 +- **Pairing a phone:** after the first phone, a new phone must be approved on a phone already paired; clearing all pairings at the robot is a factory reset that erases all data first.
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/GLOSSARY.md b/docs/GLOSSARY.md
 --- a/docs/GLOSSARY.md	2026-12-04 03:25:58.000000000 +0000
-+++ b/docs/GLOSSARY.md	2026-12-16 06:42:22.626828923 +0000
++++ b/docs/GLOSSARY.md	2026-12-16 06:42:22.000000000 +0000
 @@ -17,7 +17,8 @@
  | CE mark | The mark that says a product meets EU rules |
  | Centre of mass | The point where the robot's weight acts; it decides how easily it tips |
@@ -1229,7 +1229,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/GLOSSARY.md b/docs/GLOSSARY.md
  | UN 38.3 | The transport test every lithium battery needs before it can be shipped |
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/NAME.md b/docs/NAME.md
 --- a/docs/NAME.md	2026-12-03 22:24:00.000000000 +0000
-+++ b/docs/NAME.md	2026-12-16 06:53:30.141733648 +0000
++++ b/docs/NAME.md	2026-12-16 06:53:30.000000000 +0000
 @@ -2,9 +2,10 @@
  
  **What this means for you.**
@@ -1244,7 +1244,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/NAME.md b/docs/NAME.md
  
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/PRD.md b/docs/PRD.md
 --- a/docs/PRD.md	2026-12-04 03:25:58.000000000 +0000
-+++ b/docs/PRD.md	2026-12-16 06:45:26.499565610 +0000
++++ b/docs/PRD.md	2026-12-16 06:45:26.000000000 +0000
 @@ -6,13 +6,15 @@
  - It connects to Claude in two ways. In **product mode** our own agent talks out loud, using an API key the owner provides or our optional plan; this works for everyone. In **owner mode** the owner's own Claude account runs on the robot; this is for developers, typed rather than spoken, until Anthropic confirms the details in writing.
  - With on-device speech, running costs the owner about USD 6 a month in Claude usage. With cloud voice it is about USD 12-20 (estimates, unverified until measured in week 11).
@@ -1313,7 +1313,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/PRD.md b/docs/PRD.md
  7. Six demonstrations filmed on the wheeled robot ([WEEK_12_FILM.md](WEEK_12_FILM.md)); a one-page sheet of measured figures, saying what is proven and what is deferred.
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/PROGRESS.md b/docs/PROGRESS.md
 --- a/docs/PROGRESS.md	2026-12-03 22:24:00.000000000 +0000
-+++ b/docs/PROGRESS.md	2026-12-16 06:53:30.142408188 +0000
++++ b/docs/PROGRESS.md	2026-12-16 06:53:30.000000000 +0000
 @@ -1,4 +1,8 @@
  # PROGRESS (docs builder)
 -Done: all 13 documents, SPEC_ISSUES, bom.py (BOM.csv/BOM.md), gen_risks.py (RISKS.md), check_docs.py (PASS), README, VERIFICATION, .gitignore.
@@ -1326,7 +1326,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/PROGRESS.md b/docs/PROGRESS.md
  Next (if resumed): re-run the three scripts after any spec.json change and fix flagged documents.
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/README.md b/docs/README.md
 --- a/docs/README.md	2026-12-04 03:31:15.000000000 +0000
-+++ b/docs/README.md	2026-12-16 06:41:42.988512295 +0000
++++ b/docs/README.md	2026-12-16 06:41:42.000000000 +0000
 @@ -2,22 +2,30 @@
  
  This folder holds the founder's documents for Risha, a small duck-like home robot with Claude as its brain ("Risha, Powered by Claude"). They are written for a non-engineer who is deciding where to put money and time and is briefing new hires. Each document starts with "What this means for you".
@@ -1386,7 +1386,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/README.md b/docs/README.md
  ```
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/RISKS.md b/docs/RISKS.md
 --- a/docs/RISKS.md	2026-12-04 03:32:35.000000000 +0000
-+++ b/docs/RISKS.md	2026-12-16 06:58:21.952306630 +0000
++++ b/docs/RISKS.md	2026-12-16 06:58:21.000000000 +0000
 @@ -6,7 +6,8 @@
  - The design carries 19 named risks. Each has a cheap early test and a fallback, so no single failure stops the project.
  - The four to watch first: the unmeasured wheel motor (week 1-2), conversation spoiled by servo noise (weeks 3-4), Anthropic's answer on owner mode (letter in week 1), and the price (real basket in week 1).
@@ -1437,7 +1437,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/RISKS.md b/docs/RISKS.md
  - **Risk 14, leg servos.** Brief 06 listings agree with the spec's STS3250 torque and mass. The supply range is still listed as 6-12 V against a full pack at 12.6 V.
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/SAFETY_AND_COMPLIANCE.md b/docs/SAFETY_AND_COMPLIANCE.md
 --- a/docs/SAFETY_AND_COMPLIANCE.md	2026-12-04 03:28:57.000000000 +0000
-+++ b/docs/SAFETY_AND_COMPLIANCE.md	2026-12-16 06:59:48.386942873 +0000
++++ b/docs/SAFETY_AND_COMPLIANCE.md	2026-12-16 06:59:48.000000000 +0000
 @@ -3,14 +3,18 @@
  **What this means for you.**
  - Safety does not depend on Claude, Linux or the network. A separate small safety controller (the "spine") holds every motion limit. No software command can change them, and a hardware stop button cuts motor power with no software in the path.
@@ -1659,7 +1659,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/SAFETY_AND_COMPLIANCE.md b/docs
  
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/SPEC_ISSUES.md b/docs/SPEC_ISSUES.md
 --- a/docs/SPEC_ISSUES.md	2026-12-04 03:30:48.000000000 +0000
-+++ b/docs/SPEC_ISSUES.md	2026-12-16 06:53:04.259140941 +0000
++++ b/docs/SPEC_ISSUES.md	2026-12-16 06:53:04.000000000 +0000
 @@ -2,6 +2,8 @@
  
  Each item: what the sources say, the evidence, and what these documents did instead. Nothing in `design/` was edited.
@@ -1718,7 +1718,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/SPEC_ISSUES.md b/docs/SPEC_ISSU
 +
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/STATUS.md b/docs/STATUS.md
 --- a/docs/STATUS.md	2026-12-04 03:31:16.000000000 +0000
-+++ b/docs/STATUS.md	2026-12-16 07:04:01.117334977 +0000
++++ b/docs/STATUS.md	2026-12-17 06:22:29.592893690 +0000
 @@ -1,51 +1,53 @@
  # Status: where Risha stands
  
@@ -1759,7 +1759,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/STATUS.md b/docs/STATUS.md
 +| [design/](../design/) | The specification, revision C, and its change records ([rev-c/CHANGES.md](../design/rev-c/CHANGES.md)) | `budgets.py`: PASS, 457 checks passed, 5 known warnings, 0 failures. Design mass 2,522 g (cap 2,750 g); with the Wade legs 2,640 g (cap 2,800 g). The warnings: the three revision B ones, the keel change waiting for the lead's approval (decision 19), and the knock's held force leaving only 0.26 N to its 8 N limit |
 +| [cad/](../cad/) | 3D model of the duck on wheels, and of the duck on legs | 67 robot parts and 24 leg parts, 0 broken solids. Checks (tightened after the review): 32 pass, 1 warning, 0 fail, 1 note. Heights, crest up: sitting 308.8 mm, standing 315.6 mm, tall 318.1 mm (spec 309.0 / 316.0 / 318.2); 204.4 mm wide over the side brackets. The neck and head range is free: head pitch is free over its whole joint range, -30 to 35 degrees (the brain commands only -28 to +29, decision 26); head sweep 350 of 350 positions free; 15 of 15 named poses free; safe-range check 0 of 8,631 positions blocked. All four keel screws can be reached from below. Print guide: 21 printed parts, about 536 g, about 19 h of printing (estimate) |
 +| [drawings/](../drawings/) | 15 drawing sheets and a PDF | drawings check: 155 passed, 0 failed, 0 warnings; revision C in every title block |
-+| [sim/](../sim/) | Physics model of the robot | Model masses 2,522 / 2,379 / 2,640 g. Simulation tests: 50 (48 pass, 2 expected failures). 272 claims compared: 214 agree, 32 disagree (information-only rows: moves the rules refuse, and pose changes without the wheel hold), 25 cannot be compared, 1 beyond a rating. **1 of the 159 safety rows disagree**: the shelf back-off with no room to retrace, 8.6 mm against 10 mm, which stays off until the week-7 bench (C-22). Desk edge: forward at the cliff-only cap, every approach angle, closest 15.5 mm (rule 15 mm); reversing as a retrace, closest 17.5 mm (rule 10 mm); turning on the spot at 50 deg/s, closest 15.2 mm (rule 10 mm) |
++| [sim/](../sim/) | Physics model of the robot | Model masses 2,522 / 2,379 / 2,640 g. Simulation tests: 53 (51 pass, 2 expected failures). 272 claims compared: 214 agree, 32 disagree (information-only rows: moves the rules refuse, and pose changes without the wheel hold), 25 cannot be compared, 1 beyond a rating. **1 of the 159 safety rows disagree**: the shelf back-off with no room to retrace, 8.6 mm against 10 mm, which stays off until the week-7 bench (C-22). Desk edge: forward at the cliff-only cap, every approach angle, closest 15.5 mm (rule 15 mm); reversing as a retrace, closest 17.5 mm (rule 10 mm); turning on the spot at 50 deg/s, closest 15.2 mm (rule 10 mm) |
 +| [docs/](./) | These founder documents | `check_docs.py`: PASS. 1,024 figures checked against the spec and sources, 232 labelled figures against named spec fields, 73 figures against the 3D model, simulation and package records, 0 mismatches; 38 founder decisions checked against the spec. `test_check_docs.py`: 58 planted wrong figures, all caught |
 +| [protocol/](../protocol/) | The message format between brain and safety controller | As of this writing: protocol 2.1 for revision C; 333 tests passed (VERIFICATION, 2026-12-16): six edge readings, wheels only standing, reverse only as a retrace |
 +| [firmware/](../firmware/) | The safety controller's code (runs on a computer here, not on the chip) | As of this writing: revision C, 180 of 180 tests with memory-error detectors (VERIFICATION, 2026-12-16). Brain lost to seated 1,270 ms in simulation from the tall pose, parked (limit 1,500 ms). The earlier finding that a slow control step left a crashed-brain robot standing is answered by the stricter loop rule: a slow loop now latches a fault and the robot still sits. No chip image yet (the chip's build kit is not installed) |
@@ -1806,7 +1806,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/STATUS.md b/docs/STATUS.md
  Hire before week 1: three people (mechanical, electronics and firmware, software). With three, the spec puts the chance of reaching demo day at about 75% (an estimate).
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/VERIFICATION.md b/docs/VERIFICATION.md
 --- a/docs/VERIFICATION.md	2026-12-04 03:32:24.000000000 +0000
-+++ b/docs/VERIFICATION.md	2026-12-16 06:59:17.599372820 +0000
++++ b/docs/VERIFICATION.md	2026-12-16 06:59:17.000000000 +0000
 @@ -1,6 +1,66 @@
 -# Verification (revision B, after the body review)
 +# Verification
@@ -1878,7 +1878,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/VERIFICATION.md b/docs/VERIFICA
  
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/WEEK_12_FILM.md b/docs/WEEK_12_FILM.md
 --- a/docs/WEEK_12_FILM.md	2026-12-04 03:23:56.000000000 +0000
-+++ b/docs/WEEK_12_FILM.md	2026-12-16 06:42:07.365402342 +0000
++++ b/docs/WEEK_12_FILM.md	2026-12-16 06:42:07.000000000 +0000
 @@ -3,8 +3,10 @@
  **What this means for you.**
  - The film shows the wheeled duck doing six things a reviewer could check, all inside day-one scope. It is shot in week 11 and cut for demo day (M5) in week 12.
@@ -1923,7 +1923,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/WEEK_12_FILM.md b/docs/WEEK_12_
  *Camera:* overhead or high three-quarter, so the approach and the groove are clear.
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/WIRING.md b/docs/WIRING.md
 --- a/docs/WIRING.md	2026-12-03 22:24:00.000000000 +0000
-+++ b/docs/WIRING.md	2026-12-16 06:59:48.387783966 +0000
++++ b/docs/WIRING.md	2026-12-16 06:59:48.000000000 +0000
 @@ -6,6 +6,8 @@
  - The duck and its undercarriage meet at one 14-pin connector in the keel. Any undercarriage that speaks this connector can carry the duck.
  - Eight wires run up the neck to the head. The privacy switches act inside the head, so no privacy wire runs through the neck.
@@ -1966,7 +1966,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/WIRING.md b/docs/WIRING.md
  
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/bom.py b/docs/bom.py
 --- a/docs/bom.py	2026-12-03 22:41:27.000000000 +0000
-+++ b/docs/bom.py	2026-12-16 06:53:12.793218031 +0000
++++ b/docs/bom.py	2026-12-16 06:53:12.000000000 +0000
 @@ -105,8 +105,10 @@
      assert psum == pe["materials_usd"], (psum, pe["materials_usd"])
      assert pe["materials_usd"] + pe["assembly_and_test_usd"] == pe["subtotal_usd"]
@@ -2012,7 +2012,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/bom.py b/docs/bom.py
      a("|---|---:|---|---|")
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/check_docs.py b/docs/check_docs.py
 --- a/docs/check_docs.py	2026-12-04 03:29:51.000000000 +0000
-+++ b/docs/check_docs.py	2026-12-16 06:56:55.204043930 +0000
++++ b/docs/check_docs.py	2026-12-16 06:56:55.000000000 +0000
 @@ -27,6 +27,11 @@
     may appear only on a line that says so ("spec states", "was", "revision A",
     or a proposal id).
@@ -2305,7 +2305,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/check_docs.py b/docs/check_docs
  
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/gen_risks.py b/docs/gen_risks.py
 --- a/docs/gen_risks.py	2026-12-04 03:28:57.000000000 +0000
-+++ b/docs/gen_risks.py	2026-12-16 06:41:18.661721887 +0000
++++ b/docs/gen_risks.py	2026-12-16 06:41:18.000000000 +0000
 @@ -27,19 +27,20 @@
         f"- The design carries {len(risks)} named risks. Each has a cheap early test and a fallback, so no single failure stops the project.",
         "- The four to watch first: the unmeasured wheel motor (week 1-2), conversation spoiled by servo noise (weeks 3-4), Anthropic's answer on owner mode (letter in week 1), and the price (real basket in week 1).",
@@ -2441,7 +2441,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/docs/gen_risks.py b/docs/gen_risks.p
          ""]
 diff -ruN -x __pycache__ -x .pytest_cache a/docs/test_check_docs.py b/docs/test_check_docs.py
 --- a/docs/test_check_docs.py	2026-12-04 03:29:07.000000000 +0000
-+++ b/docs/test_check_docs.py	2026-12-16 06:56:55.204684391 +0000
++++ b/docs/test_check_docs.py	2026-12-16 06:56:55.000000000 +0000
 @@ -12,6 +12,10 @@
    the regenerated SIM_REPORT.md), including putting back the old figures the documents used to quote (0 collisions,
    all 15 poses free, head pitch -30 to +35, side tip 22.7, reversing 10.1 mm). These are checked against the result

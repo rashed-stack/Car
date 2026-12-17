@@ -88,3 +88,20 @@ Compliance line (Q29): docs-owned; done here (SAFETY_AND_COMPLIANCE B5 and WIRIN
 - The brain-side lines and the pairing guide above (other packages).
 - If the brain bundle changes again, STATUS.md's brain test count must follow it (the checker will fail until it does).
 - Nothing was tested on hardware.
+
+## 2026-12-17: closing stage 2 (close-body lane)
+
+- **For the founder.** One status line changed: the simulation now has 53 tests (51 pass, 2 expected failures), because three
+  tests were added that check the simulation report explains every disagreeing row. The page checker's rules are unchanged.
+- **docs.diff** re-made (23 files, 322,448 bytes, sha256 `cb2d2e84...`, was `ac6c325c...`): only STATUS.md line "Simulation
+  tests: 53 (51 pass, 2 expected failures)" differs. Base not re-taken.
+- **Order (body check B3).** REGENERATE.md section 3 now lists what must be in place before `check_docs.py` and the 7 lines
+  it prints without the protocol, firmware and brain bundles (same 7 as the body check). On a fresh copy of the base, with every
+  bundle as it is in the repository at 2026-12-17 06:2x UTC, `check_docs.py` fails on 3 STATUS.md lines (protocol 333 vs record
+  334, brain 1320 vs 1344, firmware row no longer read): those records moved after this bundle and were still moving
+  (mind lane). Closing them is left to the engineer who orders the landing, after the last mind bundles (REGENERATE section 3).
+- **Figures elsewhere in this report that are no longer current:** section 2's `design/budgets.py` line (457 checks) is now 505
+  PASS, 5 WARN, 0 FAIL (the privacy guard, body check B1 and B2). It is a run record of 2026-12-16 and is left as it was.
+- Commands: `scratchpad/revc/close-body/scripts/fresh_proof.sh`, log `scratchpad/revc/close-body/logs/fresh_proof.log`; small
+  logs here: `logs/close_body_check_bodyonly.log`, `logs/close_body_check_with_mind_bundles.log`,
+  `logs/close_body_pytest_with_mind_bundles.log`. Nothing was tested on hardware.

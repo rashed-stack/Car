@@ -17,8 +17,9 @@
 - **One fault found and fixed.** The chart that compares revision B with revision C would have drawn the wrong
   revision B line after the install (it would have looked twice as safe as it really was). The chart now uses the real
   revision B data and refuses the wrong file.
-- **Videos.** Six short clips for the founder page were made again with revision C behaviour: the robot drives only
-  standing, at the new speeds, and reverses only back along its own path. Each is under 300 KB.
+- **Videos.** Seven short clips were made again with revision C behaviour (the six founder-page scenes and the 6 mm
+  threshold climb, each with a poster image): the robot drives only standing, at the new speeds, and reverses only back along
+  its own path. Each is under 300 KB.
 - **Cost.** No money, no parts. The run takes about 2 h 45 min of computer time. Nothing was tested on hardware.
 
 ## Detail
@@ -27,7 +28,7 @@
 
 | File | What |
 |---|---|
-| `sim.diff` | One unified diff of `sim/` (17 files, 244,594 bytes, sha256 `249eda4b...`): the five proposal diffs of APPLY step 4 plus this install's changes. Text only. |
+| `sim.diff` | One unified diff of `sim/` (18 files, 280,296 bytes, sha256 `fc5b2cf8...`; before the close-body lane 17 files, 244,594 bytes, `249eda4b...`): the five proposal diffs of APPLY step 4 plus this install's changes and the close-body report fix. Text only. |
 | `base.sha256` | sha256 of the 92 files of `sim/` in the base copy (`__pycache__` left out). |
 | `REGENERATE.md` | How to apply and rebuild, with expected results and run times. |
 | `data/edge_sweep_revB.json` | The revision B desk-edge sweep (official `sim/results/edge_sweep.json`, sha256 `0027e16f...`), needed by the comparison plot. |
@@ -101,7 +102,8 @@ non-revision-B file as its revision B input).
 | Knock at half speed | `knock_half_speed.mp4` | 93,921 | spec knock pose (H2 28) and profile, 7.73 N held |
 | (also) 6 mm threshold | `threshold_6mm_square.mp4` | 102,886 | at 0.18 m/s (was 0.20) |
 
-Each clip has a poster JPEG (20 to 46 KB). I looked at three frames of each of the six.
+Each clip has a poster JPEG (20 to 46 KB). I looked at three frames of each of the six founder-page clips (the seven listed
+above less the threshold clip).
 
 ### Not done
 
@@ -110,3 +112,33 @@ Each clip has a poster JPEG (20 to 46 KB). I looked at three frames of each of t
   Removing them was not in scope.
 - The desk-edge clip does not show the back-off and sit after the stop. `wade_squat_sim.mp4` was not re-rendered (Wade unchanged).
 - Other packages' texts that quote simulation figures (docs, founder page) were not touched.
+
+## 2026-12-17: closing stage 2 (close-body lane)
+
+### For the founder
+
+- **The simulation report now explains every disagreement.** 24 of its 32 disagreeing rows said "No explanation written yet".
+  Each now says in its own words what was asked, why the two figures differ, which revision C rule refuses or changes the move,
+  and what the allowed move achieves. All 24 are information only: moves revision C refuses (driving tall, reversing freely)
+  or pose changes without the wheel hold that the spec now requires. None is a safety row.
+- **"In short" now quotes revision C's own runs.** It used to quote older sweeps: 5.3 mm reversing tall and 4.8 mm for a
+  reversing arc (both refused moves) and a brake margin of 2.50 / 2.22. It now says: forward 15.5 mm (rule 15), retrace
+  17.5 mm (rule 10), turning 15.2 mm (rule 10), brake margin 2.48 level and 2.14 at 7 degrees (rule 2), knock 7.74 N held
+  (limit 8 N). The 14 refused-move rows are named as such (up to 6.2 mm inside their rules).
+- **No simulation was re-run and no figure changed.** Only the report text was rebuilt from the stamped results. Cost: a few
+  minutes of computer time. Nothing tested on hardware.
+
+### What changed and how it was checked
+
+| Item | Change | Proof |
+|---|---|---|
+| B4 | `report_text.py`: `explain_row()` (one explanation per information-only row, from the row, its source data and the spec rule); "In short" built from the Revision C rows on revision C | `make_report.py` rc 0: 214 / 32 / 25 / 1, safety 1 listed 0 unlisted, stamp 0 of 52; "No explanation written yet" 0 times (was 24); the same 31 numbered rows with the same figures (`diff` of the row lines: equal); claims table and every other section byte-identical; every file in `results/` the same sha256 before and after |
+| B4 test | new `tests/test_report_explanations.py`: every disagreement explained; the information-only explanations all different and each quoting its row's own figure; "In short" quotes the Revision C rows | sim pytest **51 passed, 2 xfailed** (was 48 + 2). Mutations (`logs/mut_b4.log`, `logs/scripts/mut_b4.sh`): explanations removed -> `test_every_disagreement_is_explained` fails (24 rows unexplained); one generic sentence for every row -> `test_information_rows_have_their_own_explanation` fails; old "In short" -> `test_in_short_quotes_the_revision_c_rows` fails |
+| B4 trace | every figure of "In short" traced to a results file or the stamped spec | `logs/in_short_trace.txt`: 26 figures, 0 missing (script `logs/scripts/trace_in_short.py`) |
+| B7 | this report: seven clips, not six; REGENERATE: `sim_generated.sha256` runs from `sim/` | text |
+| Records | `README.md` (test list, 53 tests), `VERIFICATION.md` new section 0 (the current record, first count 51 passed, 2 xfailed, which `docs/check_docs.py` reads) | the docs bundle's STATUS.md line moved with it (53, 51 pass) |
+| Outputs | new archive `scratchpad/revc/close-body/sim-outputs-revC-close.tar.gz` (sha256 `fe24c61b...`): 96 of 97 files the same bytes as `sim-outputs-revC.tar.gz`, `SIM_REPORT.md` new (`1f189933...`); `logs/sim_generated.sha256`, `logs/SIM_REPORT.revC.md` updated | fresh copy of the base, design steps 0 and 1, cad, drawings, then `sim.diff`: dry run and apply rc 0, 18 files, text tree equal to the private copy; archive unpacked: 97 of 97 OK; `make_report.py` rewrites `SIM_REPORT.md` byte-identical; pytest 51 passed, 2 xfailed |
+
+Not done: the 2 h 45 min sweep was not re-run (rule: its results are stamped with the spec, which did not change);
+`media.py` and `plot_revc.py` were not run (no input changed). `logs/make_sim_bundle.log` and `logs/sim_bundle_test.log`
+are the 2026-12-16 records; the 2026-12-17 proof is in `scratchpad/revc/close-body/logs/fresh_proof.log`.
