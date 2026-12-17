@@ -219,6 +219,23 @@ The heartbeat helper's link drop (below, "Not done") was seen once more in round
 (`test_round4_fixes4.py::test_r1_the_hold_comes_before_the_model_turn_and_tells_the_model_what_was_interrupted`,
 first full brain run; brain REPORT round 2): the same signature, a check-in time read as 0.
 
+## CHECK-MIND round 3 (2026-12-16/17): no change to `integration.diff`
+
+Round 3 (findings M201 to M204, `apply/CHECK-MIND.md`) changed the firmware and brain bundles only; no file under
+`integration/` changed, and `integration.diff` is still `19277d19...`. The new figures the whole-stack run sees:
+ctest 186, brain 1,344. This bundle gained the logs of that round:
+
+- `logs/fix3_run_all.log`: `run_all.sh` (free steps) in the private copy: `ALL PASSED`, exit 0. ctest 186,
+  protocol 334, persona 99, brain 1,344 (495 s) and its count, integration 72 on the C++ host and 72 on the
+  virtual controller, collision_free, cross-package 18 pass 0 warnings 0 failed, differential 82 of 82 agree,
+  brain lost max 989.3 ms standing, 974.5 ms in arcs and spins, 1,284.8 ms tall (budget 1,400 ms).
+- `logs/fix3_fresh_landing.log`, `logs/fix3_fresh_run_all.log`, `logs/fix3_fresh_compare.log`: `LANDING-MIND.md`
+  followed on a fresh copy of the base (the guide's section "Proof"). The first `run_all.sh` try there was cut by
+  a machine restart (`logs/fix3_fresh_run_all_cut_by_restart.log`); the second passed every step but the host
+  smoke test, which stopped at "LEASE OK" when a host control tick came 237.6 ms late under load; alone 3 of 3
+  passed, twice (`logs/fix3_fresh_smoke_alone.log`). Reported, not changed. `LANDING-MIND.md` step 6 now lists
+  it with the other known timing misses and gives the command to run it alone.
+
 ## Not done
 
 - **Not installed.** Stage 2: the bundle is ready; the official `integration/` folder is untouched.

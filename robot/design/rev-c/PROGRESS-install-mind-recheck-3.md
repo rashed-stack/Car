@@ -1,0 +1,9 @@
+# Progress: install-mind re-check, round 3
+
+Private copy: scratchpad/revc/install-mind-recheck-3/. Writes in the repository: this file and the section
+"Re-check, round 3" of design/rev-c/apply/CHECK-MIND.md only.
+
+- 2026-12-17 01:27 UTC start. Candidate: rev-c/spec.json sha256 9c21c9eb...; labelled "C" in memory 7c9fa276... = install-mind/robot/design/spec.json 7c9fa276...: unchanged, nothing to re-run (rule 11).
+- 2026-12-17 01:45 fresh copy of official tree (tar, no caches, no heldout_r9); bundle hashes = response (fw 18d1726c, brain 289c27ff, integ 19277d19). Landing steps 0-3 as the guide: step0 only the 2 named persona files; 229807/129; spec 7c9fa276; protocol 13 files 379 vectors limits 9dc2e59b vectors 75e0e796 334 passed; firmware 36 files ctest 186/186 smoke passed 93/93. Step 4 running. Mutation tool tools/recheck3_mut.py ready (4 repeats R01 R04 R08 R09, 14 new S01-S14), anchors checked once each.
+- 2026-12-17 02:13 landing steps 4-6: brain 2/3/48 files, STOP_DESIGN patched, 13 expr matches, 1344 passed (568.8 s), doc_counts rc 0, quickstart ok; persona 18 files, no rej/orig, PASS x3, 99 passed; integration 20 files, collision_free matches. Mutation copy mut/robot made. run_all started.
+- 2026-12-17 02:25 probes (light): tools/torn_memory.py -> torn last line in people.md or a journal day: recall and forget (so forget_me) raise UnicodeDecodeError (memory_call returns 'Memory error'); torn messages file: take_messages raises; record after a torn audit tail then tidy: the new record is lost (dropped 1, kept False; app/stdio tidy at start first, so only other writers); full-log tidy 56.9/68.4/68.6 ms. tools/test_zz_recheck3_torn_message.py (real stack): torn messages file -> hear('it's cold in here') and hear('I'm Ana') raise UnicodeDecodeError (control: both answered, message delivered). New finding candidate M301.

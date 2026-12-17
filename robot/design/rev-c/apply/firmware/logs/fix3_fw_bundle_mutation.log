@@ -1,0 +1,6 @@
+M38 edge reflex asks edge_backoff_dir (the decision inline, no posture check; check N01) | core/src/safety.cpp | 1 tests failed out of 186 failed: test_revc.revc_no_backoff_in_tall_each_layer (85 s)
+M43 forward back-off stops when a side sensor trips, layer 2 (check R04) | core/src/motion.cpp | 1 tests failed out of 186 failed: test_revc.revc_no_backoff_toward_a_row_with_no_floor_each_layer (44 s)
+M44 the sit is given edge_backoff_dir's decision (an inline one without the posture check, observer set from the decision; check R01) | core/src/safety.cpp | 1 tests failed out of 186 failed: test_revc.revc_no_backoff_in_tall_each_layer (44 s)
+RESTORED: build 0, 100% tests passed, 0 tests failed out of 186
+M24 parked bow trip: no back-off (bench gate shut) | core/src/safety.cpp | 1 tests failed out of 186 failed: test_revc.revc_edge_reflex_by_pose (41 s)
+RESTORED: build 0, 100% tests passed, 0 tests failed out of 186

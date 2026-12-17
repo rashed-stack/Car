@@ -169,8 +169,8 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/README.md b/firmware/README
  - each wheel changes speed by at most the brake rate per tick;
 diff -ruN -x __pycache__ -x .pytest_cache a/firmware/SPEC_ISSUES.md b/firmware/SPEC_ISSUES.md
 --- a/firmware/SPEC_ISSUES.md	2026-12-04 03:58:21.000000000 +0000
-+++ b/firmware/SPEC_ISSUES.md	2026-12-16 19:13:51.282162809 +0000
-@@ -156,3 +156,106 @@
++++ b/firmware/SPEC_ISSUES.md	2026-12-16 22:51:29.655045002 +0000
+@@ -156,3 +156,113 @@
  - **B-19. The robot's own figures.** Wheel plausibility (Q3), cliff staleness (Q4), back-off by pose
    (Q5), hips wait for the wheels (Q6), a full transmit queue as link loss (Q11): each is a firmware
    choice the spec does not make yet.
@@ -274,13 +274,20 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/SPEC_ISSUES.md b/firmware/S
 +  back-off starts: it stops after 0.4 mm of the 20). Layer 2 in reverse stays
 +  `fix_p07_backoff_stops_when_the_other_row_triggers`. The virtual controller has the same observer
 +  (`edge_dir_last`) and the same tests (brain `test_revc_motion.py`).
++  CHECK-MIND round 3 (M202, M204, 2026-12-16; tests and the observer only, no behaviour changed): the forward
++  back-off stops on the bow **or side** row (`other = kRowBow | kRowSide`), but only the bow row was tested; the
++  layer 2 forward case now runs for sensor 0 (bow), 4 and 5 (side): each stops after 0.38 mm of the 20. The
++  observer is now set inside `start_reflex_sit` (the direction the sit is given when a back-off is allowed, before
++  the posture's figure and before any early return; the reflex clears it at each trip), so a reflex that keeps
++  asking `edge_backoff_dir` but hands the sit some other decision shows in the tests too. `sizeof(Controller)`
++  unchanged.
 +- **C-7. Not checked here.** The chip image was not linked: the pico-sdk is not in this container. The
 +  portable core cross-compiles for Cortex-M33 with the knock compiled out and 0 warnings
 +  (`fwlogs/knock_off_build.log` in the bundle). Nothing was run on hardware.
 diff -ruN -x __pycache__ -x .pytest_cache a/firmware/VERIFICATION.md b/firmware/VERIFICATION.md
 --- a/firmware/VERIFICATION.md	2026-12-04 04:00:50.000000000 +0000
-+++ b/firmware/VERIFICATION.md	2026-12-16 19:39:53.403081446 +0000
-@@ -1,16 +1,157 @@
++++ b/firmware/VERIFICATION.md	2026-12-16 23:21:40.088013992 +0000
+@@ -1,16 +1,160 @@
 -# Verification: Risha spine firmware, revision B (protocol 2.0), with the review fixes
 +# Verification: Risha spine firmware, revision C (protocol 2.1)
  
@@ -303,7 +310,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/VERIFICATION.md b/firmware/
 +
 +| Check | Result |
 +|---|---|
-+| Full suite (`ctest`) | 186 of 186 pass (CHECK-MIND round 2, 2026-12-16, after SPEC_ISSUES C-14; Release, `ctest -j2`, 23.7 s; figures block below). Added by that round: `revc_no_backoff_toward_a_row_with_no_floor_each_layer` (M103); `revc_no_backoff_in_tall_each_layer` gained its whole-chain cases (M102). Before it: 185 of 185 (CHECK-MIND fix round, 2026-12-16, after SPEC_ISSUES C-13; Release, `ctest -j2`, 22.2 s; figures block below). The two added by that round: `revc_wheel_move_waits_the_start_settle_after_tall_to_stand` (M1, M5) and `revc_no_backoff_in_tall_each_layer` (M3). Before it: 183 of 183 (integration lane, after SPEC_ISSUES C-10, C-11, C-12; Release; 37.2 s). Before those fixes (Release with ASan + UBSan, `ctest -j1`, 38.4 s) the suite had 3 tests fewer, all passing: 106 tests unchanged, 42 rewritten, 1 rewritten under a new name, 27 new, 4 new header checks. The three added by the integration lane: `revc_state_speed_is_the_body_not_the_hold_hub`, `revc_timed_lights_end_in_the_tick_their_time_runs_out`, `revc_arc_to_spin_keeps_the_arc_cap_and_the_acceleration_rule` |
++| Full suite (`ctest`) | 186 of 186 pass (CHECK-MIND round 3, 2026-12-16: Release with ASan + UBSan, `ctest -j2`, 23.5 s; `revc_no_backoff_toward_a_row_with_no_floor_each_layer` now trips each side sensor too, M202; the observer `last_edge_backoff_dir()` moved into `start_reflex_sit`, M204; no test added or removed). Round 2: 186 of 186 (CHECK-MIND round 2, 2026-12-16, after SPEC_ISSUES C-14; Release, `ctest -j2`, 23.7 s; figures block below). Added by that round: `revc_no_backoff_toward_a_row_with_no_floor_each_layer` (M103); `revc_no_backoff_in_tall_each_layer` gained its whole-chain cases (M102). Before it: 185 of 185 (CHECK-MIND fix round, 2026-12-16, after SPEC_ISSUES C-13; Release, `ctest -j2`, 22.2 s; figures block below). The two added by that round: `revc_wheel_move_waits_the_start_settle_after_tall_to_stand` (M1, M5) and `revc_no_backoff_in_tall_each_layer` (M3). Before it: 183 of 183 (integration lane, after SPEC_ISSUES C-10, C-11, C-12; Release; 37.2 s). Before those fixes (Release with ASan + UBSan, `ctest -j1`, 38.4 s) the suite had 3 tests fewer, all passing: 106 tests unchanged, 42 rewritten, 1 rewritten under a new name, 27 new, 4 new header checks. The three added by the integration lane: `revc_state_speed_is_the_body_not_the_hold_hub`, `revc_timed_lights_end_in_the_tick_their_time_runs_out`, `revc_arc_to_spin_keeps_the_arc_cap_and_the_acceleration_rule` |
 +| Before this work (APPLY step 7 as written: the 3 diffs, the new protocol) | 27 of 149 failed |
 +| Compiler warnings, clean full build (every target has `-Werror`) | 0 (build exit 0) |
 +| `gen_headers.py` negative tests | limits.json with H2 3300, edge-to-brake 70 or single gap 15: each stops the build naming the figure; the unchanged copy generates |
@@ -314,7 +321,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/VERIFICATION.md b/firmware/
 +| Brain lost, every allowed driving case, 5, 6 and 7 ms ticks (180 runs) | worst 1,288 ms (tall, parked, 7 ms ticks); budget 1,400 ms |
 +| Brain lost, uneven ticks the loop rule allows (12 patterns, tall and standing at 180 mm/s) | worst 1,303 ms; spec 1,500 ms |
 +| Loop rule (Q1) | 5, 6, 7 ms and 6/7 alternating (6.5 ms): never INTERNAL; 8 ms: after 19 ticks (152 ms); 10 ms: 190 ms; one 11 ms gap: at once, one 10 ms gap: never |
-+| Rule removals (one per safety rule, in a copy, full suite each) | 42 rules: 42 caught (round 2 added M38 to M42, one layer each of the two edge rules, CHECK-MIND M102 and M103). Before round 2: 37 rules: 37 caught. (34 before the CHECK-MIND fix round, 2 of them surviving because another layer held the same limit; each layer now has its own test, and M35 to M37 are new) |
++| Rule removals (one per safety rule, in a copy, full suite each) | 44 rules: 44 caught (round 3 added M43, the forward back-off's stop on the side row, and M44, the sit given another decision than `edge_backoff_dir`'s; CHECK-MIND M202, M204). Before round 3: 42 rules: 42 caught (round 2 added M38 to M42, one layer each of the two edge rules, CHECK-MIND M102 and M103). Before round 2: 37 rules: 37 caught. (34 before the CHECK-MIND fix round, 2 of them surviving because another layer held the same limit; each layer now has its own test, and M35 to M37 are new) |
 +| Knock compiled out (robot build) | core builds with `RISHA_WITH_KNOCK=0` on the host and for Cortex-M33, 0 warnings, no knock code in it |
 +
 +### C.1 Commands
@@ -322,8 +329,9 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/VERIFICATION.md b/firmware/
 +```
 +$ cmake -S robot/firmware -B $S/build -DCMAKE_BUILD_TYPE=Release -DRISHA_SANITIZE=ON
 +$ cmake --build $S/build -j1 && (cd $S/build && ctest -j1)
-+# CHECK-MIND round 2, 2026-12-16, after SPEC_ISSUES C-14 (Release build, ctest -j2):
++# CHECK-MIND round 3, 2026-12-16 (Release, ASan + UBSan, ctest -j2):
 +100% tests passed, 0 tests failed out of 186
++# CHECK-MIND round 2, 2026-12-16, after SPEC_ISSUES C-14 (Release build, ctest -j2): 186 of 186
 +# CHECK-MIND fix round, 2026-12-16, after SPEC_ISSUES C-13: 185 of 185
 +# integration lane, 2026-12-16, after SPEC_ISSUES C-10 to C-12: 183 of 183
 +# before C-10 to C-12 (ASan + UBSan): every test passed, 3 fewer tests
@@ -421,6 +429,8 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/VERIFICATION.md b/firmware/
 +| M40 | no forward back-off with the bow or side row off, layer 1 (C-14, M103) | 1 of 186 (round 2): revc.revc_no_backoff_toward_a_row_with_no_floor_each_layer (survived before) |
 +| M41 | a reverse back-off stops when the stern row trips, layer 2 | 1 of 186 (round 2): fixes.fix_p07_backoff_stops_when_the_other_row_triggers |
 +| M42 | a forward back-off stops when the bow or side row trips, layer 2 (C-14, M103) | 1 of 186 (round 2): revc.revc_no_backoff_toward_a_row_with_no_floor_each_layer |
++| M43 | a forward back-off stops when a side sensor trips, layer 2 (C-14, CHECK-MIND M202) | 1 of 186 (round 3): revc.revc_no_backoff_toward_a_row_with_no_floor_each_layer (survived before, 186 of 186) |
++| M44 | the sit is given `edge_backoff_dir`'s decision (an inline one without the posture check, observer set from the decision; C-14, CHECK-MIND M204) | 1 of 186 (round 3): revc.revc_no_backoff_in_tall_each_layer (survived before, 186 of 186) |
 +
 +The table was run before two late fixes (SPEC_ISSUES C-8 and C-9: the ERR_POSTURE detail value and the REFLEX `b` of a stale sensor), which change no rule's condition; M28 and M33 were run again with the bundled `mutate.py` on the fresh copy made from the bundle (REGENERATE.md section 5).
 +
@@ -447,13 +457,13 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/VERIFICATION.md b/firmware/
  
  ## 0. Summary
  
-@@ -47,28 +188,28 @@
+@@ -47,28 +191,28 @@
  
  <!-- BEGIN GENERATED FIGURES (tools/make_figures.py) -->
  ```
 -Generated 2026-12-04 from rel (03:57:28 up  2:16,  0 user,  load average: 1.33, 1.34, 1.59)
 -ctest: 149 of 149 pass
-+Generated 2026-12-16 from build (19:34:22 up 16:01,  0 user,  load average: 2.47, 2.14, 1.92)
++Generated 2026-12-16 from build (23:17:39 up 19:44,  0 user,  load average: 3.80, 2.82, 2.25)
 +ctest: 186 of 186 pass
  test_vectors        12 test(s), 0 failed
 -  143 frame vectors
@@ -486,7 +496,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/VERIFICATION.md b/firmware/
  test_state_machine  2 test(s), 0 failed
    320000 checks of the table; transition coverage 43/49
    not exercised: BOOT->READY BOOT->MOVING BOOT->DOCKED FAULT->SAFE_SIT ESTOP->SAFE_SIT ESTOP->MOVING
-@@ -83,72 +224,161 @@
+@@ -83,72 +227,163 @@
    ESTOP          0      0    315      0    330     26     39      0
    reachable transitions covered: 43/43
  test_revb           28 test(s), 0 failed
@@ -618,7 +628,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/VERIFICATION.md b/firmware/
    output-limit violations 0
 -  Controller::tick() wall time over 723597 ticks: mean 1.47 us, p99 3.80 us, p99.99 32.26 us, worst 606.90 us
 -  sizeof(Controller) 8760 bytes, sizeof(SimHal) 440 bytes
-+  Controller::tick() wall time over 723835 ticks: mean 5.43 us, p99 18.74 us, p99.99 195.51 us, worst 12359.42 us
++  Controller::tick() wall time over 723835 ticks: mean 4.49 us, p99 11.76 us, p99.99 64.19 us, worst 966.34 us
 +  sizeof(Controller) 8992 bytes, sizeof(SimHal) 496 bytes
 +test_revc           33 test(s), 0 failed
 +  146 LIMITS_EXT values in 6 pages; limits_ext_crc32 0x6B891F21 (generated 0x6B891F21)
@@ -678,7 +688,9 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/VERIFICATION.md b/firmware/
 +  whole chain: tall parked, sensor 4 trip decided +0, moved +0.06 mm, sat 1
 +  stern row off, bow trip at 150 mm/s: decided +0, reversed 0.00 mm, sat 1
 +  bow row off, parked stern trip: decided +0, moved +0.00 mm, sat 1
-+  parked stern trip, bow row trips as the forward back-off starts: decided +1, moved +0.38 mm (full back-off 20 mm)
++  parked stern trip, sensor 0 trips as the forward back-off starts: decided +1, moved +0.38 mm (full back-off 20 mm)
++  parked stern trip, sensor 4 trips as the forward back-off starts: decided +1, moved +0.38 mm (full back-off 20 mm)
++  parked stern trip, sensor 5 trips as the forward back-off starts: decided +1, moved +0.38 mm (full back-off 20 mm)
 +  side sensor stale: braking 15 ms, CLIFF_SENSOR 65 ms after its last reading
 +  knock: N1 capped from 61.0 deg (approach starts 61.0 deg), largest step 0.05 deg per tick
 +  jammed hip: motors off 1265 ms after the sit began (planned 957 + margin 300 + no progress 500)
@@ -757,7 +769,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/include/risha/cliff_sc
 +}  // namespace risha
 diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/include/risha/controller.h b/firmware/core/include/risha/controller.h
 --- a/firmware/core/include/risha/controller.h	2026-12-04 03:55:03.000000000 +0000
-+++ b/firmware/core/include/risha/controller.h	2026-12-16 19:01:28.122567231 +0000
++++ b/firmware/core/include/risha/controller.h	2026-12-16 22:43:35.253770724 +0000
 @@ -21,23 +21,45 @@
  
  // Firmware-chosen figures that the spec and protocol do not give (review/mind SPEC_CHANGES_PROPOSED.md,
@@ -853,7 +865,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/include/risha/controll
    // Spine-owned posture or knock: which pose (0 none)
    uint8_t owned_pose = 0;
  };
-@@ -150,8 +176,26 @@
+@@ -150,8 +176,27 @@
    uint8_t battery_step() const;
    uint8_t body_type() const { return id_.body_type; }
    uint32_t limits_crc() const { return limits_crc_; }
@@ -873,14 +885,15 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/include/risha/controll
 +  // posture and the motion now, and how far a back-off may go in the posture now.
 +  int edge_backoff_dir(bool moving, uint8_t rising, uint8_t now_rows) const;
 +  uint16_t backoff_limit_mm(int dir) const;  // dir -1 reverse (inside the allowance), +1 forward
-+  // The direction the edge reflex decided at its last cliff trip (layer 1 as the reflex used it, before the
-+  // posture's figure): the whole-chain tests read it, because with layer 2 in place a wrong decision moves no
-+  // wheel (CHECK-MIND M102, M103). Observer only; nothing in the core reads it.
++  // The back-off direction the edge reflex gave start_reflex_sit at its last cliff trip (0: none; layer 1 as the
++  // sit received it, before the posture's figure): the whole-chain tests read it, because with layer 2 in place a
++  // wrong decision moves no wheel (CHECK-MIND M102, M103; recorded inside start_reflex_sit since M204, so a reflex
++  // that passes its own decision shows here). Observer only; nothing in the core reads it.
 +  int last_edge_backoff_dir() const { return edge_dir_last_; }
    uint16_t rx_errors() const { return rx_errors_; }
    uint32_t tx_dropped() const { return tx_dropped_; }
    float wheel_cmd(int i) const { return wheel_v_[i]; }
-@@ -204,6 +248,9 @@
+@@ -204,6 +249,9 @@
    int32_t pitch_reference() const;
    float hip_mean() const;
    bool standing() const;
@@ -890,7 +903,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/include/risha/controll
  
    // ---- motion layer (motion.cpp)
    int alloc_motion();
-@@ -227,7 +274,7 @@
+@@ -227,7 +275,7 @@
    void ramp_wheels(float tv, float td, float accel);
    void reflex(uint8_t why, uint8_t mask, int32_t a, int32_t b);
    void stop_resource(uint8_t mask, uint8_t why);
@@ -899,7 +912,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/include/risha/controll
    void start_neck_rest();
    float plan_joints(uint8_t jmask, const int32_t* target, uint32_t duration_ms, bool rate_override, float rate_cdps);
    float joint_cap_cdps(int j) const;
-@@ -246,7 +293,7 @@
+@@ -246,7 +294,7 @@
    bool hips_powered_ok() const;
    bool hips_measured_at(int32_t target) const;
    int hip_lagging() const;  // the hip furthest from its command (6 HL, 7 HR) or -1 if both
@@ -908,7 +921,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/include/risha/controll
  
    Hal* hal_ = nullptr;
    SimSink* sim_ = nullptr;
-@@ -262,7 +309,12 @@
+@@ -262,7 +310,12 @@
    float dt_ = (float)kTickMs / 1000.0f;   // the same in s, clamped to kMaxStepDtMs (rate limits, ramps)
    float dti_ = (float)kTickMs / 1000.0f;  // the same in s, clamped to 100 ms (odometry and travel)
    uint16_t late_ticks_ = 0;
@@ -921,7 +934,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/include/risha/controll
  
    // link
    FrameReader reader_{true, msg::Dir::BrainToSpine};
-@@ -274,7 +326,7 @@
+@@ -274,7 +327,7 @@
    uint32_t alive_low_since_ = 0;
    bool alive_low_ = false;
    uint16_t rx_errors_ = 0;
@@ -930,7 +943,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/include/risha/controll
    uint32_t last_state_tx_ = 0, last_sensors_tx_ = 0;
    struct Dup {
      bool valid = false;
-@@ -310,22 +362,37 @@
+@@ -310,22 +363,37 @@
    bool held_clearing_ = false;
    uint32_t lowacc_since_ = 0;
    bool lowacc_ = false;
@@ -944,7 +957,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/include/risha/controll
 -  uint32_t cliff_age_t_[4] = {};
 -  bool cliff_age_valid_[4] = {};
 +  uint8_t cliff_row_bits_ = 0;  // kRowBow, kRowStern, kRowSide
-+  int8_t edge_dir_last_ = 0;    // last_edge_backoff_dir(): observer only
++  int8_t edge_dir_last_ = 0;    // last_edge_backoff_dir(): observer only, set in start_reflex_sit
 +  uint16_t cliff_seq_seen_[kCliffSensors] = {};
 +  bool cliff_seq_valid_[kCliffSensors] = {};
 +  uint8_t cliff_cls_[kCliffSensors][2] = {};  // last two readings: 0 under, 1 beyond, 2 no reading ([0] newest)
@@ -978,7 +991,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/include/risha/controll
    uint32_t depth_seq_seen_ = 0;
    struct DepthRec { bool valid = false; bool ok = false; uint32_t captured = 0; uint16_t flat = 0; } depth_rec_[2];
    bool floor_ok_ = false;
-@@ -353,8 +420,9 @@
+@@ -353,8 +421,9 @@
    uint8_t owned_posture_ = 0;   // TUCK, PREEN_LEFT or PREEN_RIGHT once that POSTURE has finished
    uint8_t owned_path_ = 0;      // the neck is on a spine-owned path (pose value; KNOCK uses 0xFE)
    uint32_t last_hw_motion_ = 0;
@@ -990,7 +1003,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/include/risha/controll
    uint32_t stall_since_[kJoints] = {};
    int16_t stall_ref_[kJoints] = {};
    bool stall_track_[kJoints] = {};
-@@ -380,7 +448,10 @@
+@@ -380,7 +449,10 @@
    float seg_from_[kJoints] = {}, seg_to_[kJoints] = {};
    uint32_t seg_t0_[kJoints] = {}, seg_dur_[kJoints] = {};
    float seg_rate_[kJoints] = {};  // 0 = cap in force; otherwise this rate (reflex sit)
@@ -1002,7 +1015,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/include/risha/controll
    // reflex sequences
    struct Sit {
      bool running = false, pending = false;
-@@ -391,7 +462,13 @@
+@@ -391,7 +463,13 @@
      uint16_t backoff_max = 0;  // mm, by the posture when the sit started (Q5)
      uint8_t row = 0;
      uint32_t deadline = 0;     // hips planned at the sit angle + kSitArriveMarginMs (Q2)
@@ -1016,7 +1029,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/include/risha/controll
    } sit_;
    bool neck_rest_ = false, neck_rest_pending_ = false;
    uint8_t neck_rest_mask_ = 0;   // joints the return to rest moves (busy for commands)
-@@ -408,6 +485,7 @@
+@@ -408,6 +486,7 @@
    float v_c_ = 0, w_c_ = 0;     // commanded centre speed and rim difference (mm/s)
    float odom_x_ = 0, odom_y_ = 0, odom_h_ = 0;  // mm, mm, rad
    bool comp_out_ = false;        // the last wheel output was posture compensation (not odometry, I-3)
@@ -1399,7 +1412,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/src/controller.cpp b/f
  }
 diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/src/motion.cpp b/firmware/core/src/motion.cpp
 --- a/firmware/core/src/motion.cpp	2026-12-04 03:23:34.000000000 +0000
-+++ b/firmware/core/src/motion.cpp	2026-12-16 15:29:01.420013939 +0000
++++ b/firmware/core/src/motion.cpp	2026-12-16 22:43:35.252959791 +0000
 @@ -17,6 +17,7 @@
  constexpr int HL = 6, HR = 7;
  constexpr uint8_t kJHips = 0xC0;  // joint mask of HL and HR (not the HIPS resource bit)
@@ -1599,12 +1612,15 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/src/motion.cpp b/firmw
  #if defined(RISHA_WITH_DEV_HIP) && RISHA_WITH_DEV_HIP  // P-15: development images only
  uint16_t Controller::start_dev_hip(const DevHipMove& c, uint8_t seq) {
    uint16_t det = 0;
-@@ -665,16 +719,25 @@
+@@ -665,16 +719,28 @@
  
  // ------------------------------------------------------------------ reflex sequences
  
 -void Controller::start_reflex_sit(bool backoff_allowed, int dir) {
 +void Controller::start_reflex_sit(bool backoff_allowed, int dir, bool lower_only) {
++  // observer (last_edge_backoff_dir): the direction this sit is given, before the posture's figure and before any
++  // early return, so a reflex that decided some other way than edge_backoff_dir shows here (CHECK-MIND M204)
++  if (backoff_allowed) edge_dir_last_ = (int8_t)dir;
    // already seated; !me_cmd_: MOTOR_ENABLE goes low this tick (a fault turned the outputs off)
    if (id_.body_type != body_type::GLIDE || !out_.motor_enable || !me_cmd_) return;
 -  if (held_) { sit_.pending = true; return; }
@@ -1629,7 +1645,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/src/motion.cpp b/firmw
    sit_.backoff_dir = backoff_allowed && sit_.backoff_max > 0 ? dir : 0;
    sit_.row = dir > 0 ? 1 : 0;  // a forward back-off means the stern row triggered
    if (wmode_ == WheelMode::Backoff) wmode_ = WheelMode::Brake;
-@@ -722,45 +785,87 @@
+@@ -722,45 +788,87 @@
      case 1: {  // back off, at most backoff_max (Q5), stop early on floor again or the other row
        wmode_ = WheelMode::Backoff;
        float rem = (float)sit_.backoff_max - sit_.backoff_done;
@@ -1730,7 +1746,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/src/motion.cpp b/firmw
      case 4:
        if (now_ - sit_.t >= (uint32_t)lim::k_motor_enable_off_after_sit_ms) {
          me_cmd_ = false;
-@@ -775,7 +880,7 @@
+@@ -775,7 +883,7 @@
  void Controller::step_motion(int mi) {
    Motion& m = mot_[mi];
    const float accel = (float)lim::k_wheel_accel_mm_s2;
@@ -1739,7 +1755,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/src/motion.cpp b/firmw
    switch (m.type) {
      case MotionType::Joint: {
        if (m.phase == 0 && expired(now_, m.t_end) && joints_at_targets(m.mask)) {
-@@ -866,6 +971,7 @@
+@@ -866,6 +974,7 @@
            if (thermal_step_ >= thermal_step::SLOW) rate *= (float)lim::k_thermal_slow_pct / 100.0f;
            float T = plan_joints(kJHips, t, 0, true, rate);
            m.t_end = now_ + (uint32_t)T + kSitArriveMarginMs;
@@ -1747,7 +1763,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/src/motion.cpp b/firmw
          }
        } else if (m.phase == kPhSitHips) {
          // P-02, as in the reflex sit: the measured hips decide. Past the deadline SERVO_STALL ends this
-@@ -876,6 +982,7 @@
+@@ -876,6 +985,7 @@
            if (hips_measured_at(lim::k_hip_sit_cdeg) || (past && !measurable)) {
              m.phase = kPhSitMe;
              m.phase_t = now_;
@@ -1755,7 +1771,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/src/motion.cpp b/firmw
            } else if (past) {
              raise_fault(faults::SERVO_STALL, hip_lagging());
              break;  // the fault ended this motion
-@@ -906,6 +1013,14 @@
+@@ -906,6 +1016,14 @@
      }
      case MotionType::WheelMove: {
        if (m.ending) break;  // planned stop: step_wheels brakes, motion_step reports it at rest
@@ -1770,7 +1786,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/src/motion.cpp b/firmw
        if (m.phase == 0) {  // turn in place
          // Taking over from a wheel motion still running (8.1, 8.5; brain FIRMWARE_FINDINGS F-1):
          // brake what does not belong to the turn first, never faster than the brake rate, and
-@@ -942,17 +1057,26 @@
+@@ -942,17 +1060,26 @@
      }
      case MotionType::WheelVel: {
        if (m.ending) break;
@@ -1799,7 +1815,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/src/motion.cpp b/firmw
            wmode_ = WheelMode::Idle;
          }
          break;
-@@ -960,10 +1084,23 @@
+@@ -960,10 +1087,23 @@
        float vmax = wheel_v_cap_fwd(), vmin = -wheel_v_cap_rev();
        float dmax = yaw_rim_cap(wheel_yaw_cap_dps());
        float tv = clampf(m.v_set, vmin, vmax), td = clampf(m.w_set, -dmax, dmax);
@@ -1823,7 +1839,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/src/motion.cpp b/firmw
      case MotionType::Knock: {
        const int32_t n1_max = lim::k_env_n1_max_cdeg;
        const int32_t approach_n1 = lim::k_pose_knock_cdeg[0] - lim::k_knock_approach_cdeg;
-@@ -1023,6 +1160,7 @@
+@@ -1023,6 +1163,7 @@
        }
        break;
      }
@@ -1831,7 +1847,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/src/motion.cpp b/firmw
      default:
        break;
    }
-@@ -1076,7 +1214,10 @@
+@@ -1076,7 +1217,10 @@
    out_.neck_rail = out_.small_servo_rail = boot_done_ && rails_cmd_ && !rails_blocked;
    if (me_blocked) me_cmd_ = false;
    out_.motor_enable = me_cmd_ && !me_blocked;
@@ -1843,7 +1859,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/src/motion.cpp b/firmw
    me_was_on_ = out_.motor_enable;
    if (out_.neck_rail && !rails_were_on_) rail_on_since_ = now_;
    rails_were_on_ = out_.neck_rail;
-@@ -1100,14 +1241,23 @@
+@@ -1100,14 +1244,23 @@
    float l = wheel_v_[0], r = wheel_v_[1];
    if (!won) { l = r = 0; v_c_ = w_c_ = 0; }
    float v = 0.5f * (l + r), d = 0.5f * (r - l);
@@ -1874,7 +1890,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/src/motion.cpp b/firmw
    }
 diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/src/safety.cpp b/firmware/core/src/safety.cpp
 --- a/firmware/core/src/safety.cpp	2026-12-04 03:55:06.000000000 +0000
-+++ b/firmware/core/src/safety.cpp	2026-12-16 19:01:28.123554443 +0000
++++ b/firmware/core/src/safety.cpp	2026-12-16 22:43:35.252231466 +0000
 @@ -1,5 +1,7 @@
  // Safety monitor: boot, reflex rows R4 to R23, faults and their clearing, inhibit bits, posture
  // and the state table of PROTOCOL.md section 12.
@@ -2088,7 +2104,7 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/core/src/safety.cpp b/firmw
 +        // a stern trip with the bow and side rows on floor drives forward away from it; a bow trip backs
 +        // off only with the bench-gated no-allowance back-off; a side trip is held.
 +        const int dir = edge_backoff_dir(v_c_ != 0 || w_c_ != 0, rising, now_rows);
-+        edge_dir_last_ = (int8_t)dir;
++        edge_dir_last_ = 0;  // a new trip: start_reflex_sit records the direction it is given (CHECK-MIND M204)
          stopped = abort(kSitRes, first, true);
          start_reflex_sit(dir != 0, dir);
 -        if (sit_.running) stopped |= kSitRes;
@@ -3363,8 +3379,8 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/tests/test_revb.cpp b/firmw
  }
 diff -ruN -x __pycache__ -x .pytest_cache a/firmware/tests/test_revc.cpp b/firmware/tests/test_revc.cpp
 --- a/firmware/tests/test_revc.cpp	1970-01-01 00:00:00.000000000 +0000
-+++ b/firmware/tests/test_revc.cpp	2026-12-16 19:03:01.729434894 +0000
-@@ -0,0 +1,1526 @@
++++ b/firmware/tests/test_revc.cpp	2026-12-16 22:43:49.323747406 +0000
+@@ -0,0 +1,1527 @@
 +// Revision C (design/rev-c, protocol 2.1): one or more tests per item of the firmware work list of
 +// design/rev-c/APPLY.md step 7. Every figure is read from the generated limits (risha_gen/limits.h, from
 +// protocol/limits.json and design/spec.json); none is typed here. The Q1, Q12 and Q21 tests follow the
@@ -4512,10 +4528,11 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/tests/test_revc.cpp b/firmw
 +    CHECK(seated(r));
 +    CHECK_EQ(r.inv.violations, 0);
 +  }
-+  // layer 2 whole chain, forward: a parked stern trip drives forward; the bow row trips as the wheels start; the
-+  // back-off stops short (the reverse case is fix_p07_backoff_stops_when_the_other_row_triggers). Without the bow
-+  // trip the same back-off goes backoff_stand_mm (revc_edge_reflex_by_pose).
-+  {
++  // layer 2 whole chain, forward: a parked stern trip drives forward; the bow row (sensor 0), or a side sensor (4 or
++  // 5, CHECK-MIND M202: the forward back-off stops on kRowBow | kRowSide), trips as the wheels start; the back-off
++  // stops short (the reverse case is fix_p07_backoff_stops_when_the_other_row_triggers). Without the second trip
++  // the same back-off goes backoff_stand_mm (revc_edge_reflex_by_pose).
++  for (int second : {0, 4, 5}) {
 +    t::Rig r;
 +    Brain b(r);
 +    up(r);
@@ -4523,19 +4540,19 @@ diff -ruN -x __pycache__ -x .pytest_cache a/firmware/tests/test_revc.cpp b/firmw
 +    const float x0 = r.hal.forward_mm;
 +    r.hal.cliff_mm[2] = 200;
 +    bool fwd = false;
-+    int d1 = -9;  // the stern trip's decision (the bow trip, a second trip while moving, decides again: 0)
++    int d1 = -9;  // the stern trip's decision (the second trip, while moving, decides again: 0)
 +    for (int i = 0; i < 1000 && !seated(r); ++i) {
 +      b.tick();
 +      if (!fwd && 0.5f * (r.hal.wheel_mm_s[0] + r.hal.wheel_mm_s[1]) > 0) {
 +        fwd = true;
 +        d1 = r.c.last_edge_backoff_dir();
-+        r.hal.cliff_mm[0] = 200;
++        r.hal.cliff_mm[second] = 200;
 +      }
 +    }
 +    b.ms(300);
 +    const float moved = r.hal.forward_mm - x0;
-+    fprintf(stderr, "  parked stern trip, bow row trips as the forward back-off starts: decided %+d, moved %+.2f mm "
-+            "(full back-off %d mm)\n", d1, moved, lim::rules::backoff_stand_mm);
++    fprintf(stderr, "  parked stern trip, sensor %d trips as the forward back-off starts: decided %+d, moved %+.2f mm "
++            "(full back-off %d mm)\n", second, d1, moved, lim::rules::backoff_stand_mm);
 +    CHECK(fwd);
 +    CHECK_EQ(d1, +1);
 +    CHECK(moved < 0.4f * (float)lim::rules::backoff_stand_mm);

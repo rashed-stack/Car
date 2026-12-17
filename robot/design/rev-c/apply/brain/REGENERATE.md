@@ -8,10 +8,10 @@ Checked on a fresh copy of the base on 2026-12-16 with the design, protocol and 
 first (`logs/fresh_*.log`): the result is byte for byte the tested private copy. Checked again on a second
 fresh copy after the Q19/Q23 work (continuation 2; `logs/fresh2_*.log`): byte for byte the private copy.
 
-**Newest figures (CHECK-MIND round 2, 2026-12-16).** `brain.diff` was re-made by the integration lane, by the fix
-round of the independent check and by round 2. Where a figure below differs, these are the current ones:
-`brain.diff` patches **48 files** (round 2 added `tests/test_round4_fixes6.py`); pytest **1338 passed**, 0 failed,
-0 skipped; mutations 58 of 58. `../LANDING-MIND.md` step 4 has the commands as they
+**Newest figures (CHECK-MIND round 3, 2026-12-16).** `brain.diff` was re-made by the integration lane, by the fix
+round of the independent check, by round 2 and by round 3. Where a figure below differs, these are the current ones:
+`brain.diff` patches **48 files** (round 2 added `tests/test_round4_fixes6.py`); pytest **1344 passed**, 0 failed,
+0 skipped; mutations 68 of 68. `../LANDING-MIND.md` step 4 has the commands as they
 are run today.
 
 ## 1. Check the base
@@ -118,7 +118,7 @@ python3 design/rev-c/apply/brain/mutations.py /some/scratch/brain > /some/scratc
 python3 design/rev-c/apply/brain/test_inventory.py <revision B brain/tests> brain/tests
 ```
 
-Expected: "58 mutations, 58 caught" (round 2 ran M48 to M58 alone, `ONLY=M48,...,M58`: `logs/fix2_bundle_mutations.log`; 47 of 47 in `logs/fix1_mutations.log`; 37 before the CHECK-MIND fix round,
+Expected: "68 mutations, 68 caught" (round 3 ran M48 to M68 alone, `ONLY=M48,...,M68`: `logs/fix3_bundle_mutations.log`, "21 mutations, 21 caught"; round 2 ran M48 to M58 alone: `logs/fix2_bundle_mutations.log`; 47 of 47 in `logs/fix1_mutations.log`; 37 before the CHECK-MIND fix round,
 `logs/mutations.log`; each mutation is undone after its test; `ONLY=M33,M34` runs a subset; only a failing test
 counts as a catch, a collection error is reported). The inventory: 413 test functions before, 477 after; 351
 unchanged, 53 rewritten, 9 renamed, 64 new (`logs/fix2_test_inventory.txt`; 471 and 58 new before round 2,

@@ -650,3 +650,85 @@ pass on a fresh copy of the official tree, 82 of 82 comparisons included. Left b
 - M204 (optional): move the C++ observer into `start_reflex_sit`.
 
 None of these changes a limit or the way the robot moves.
+
+## Response to the check, round 3 (2026-12-16/17, install-mind fix 3)
+
+The four findings of the second re-check (M201 to M204) were acted on in the private copy of the install
+(`scratchpad/revc/install-mind/robot`), then the firmware and brain bundles, the integration bundle's logs and
+REPORT, and the landing guide were re-made in `apply/`. Nothing is installed; the official package folders are
+untouched. No limit, tolerance or check was loosened; no test was removed, skipped or marked to fail. Every number
+below comes from a command run in this round. Progress: `design/rev-c/PROGRESS-install-mind-fix-3.md`. Candidate
+first (ground rule 11): `spec.json` sha256 `9c21c9eb...`, labelled "C" `7c9fa276...` = the private copy's
+`design/spec.json`: unchanged, nothing to re-run.
+
+**For the founder.** The robot moves exactly as before; no limit changed. What changed: if the power is cut while
+the brain writes a log line with a letter such as "ü", the half-written line no longer stops the brain from
+starting (that fault dates from revision B); the brain drops the one broken line and carries on, and a clear-up
+error can no longer stop its timing watch. The once-a-day clear-up now has a test that it runs once a day, not
+every 10 ms. The edge rule "stop backing forward if the floor goes at the side" now has a test in both controllers
+for each side sensor (it already worked: 0.38 mm of travel out of 20 mm). Tests: safety controller 186 (same
+number, one test covers three sensors now), brain 1,344 (was 1,338). Rule removals: 21 of 22 of this round
+caught (the one left is equivalent for a torn line, below); bundle lists: controller 44 of 44, brain 68 of 68.
+Cost USD 0, about 3 hours of computer time.
+
+| Finding | What was done | Shown by (command: result) |
+|---|---|---|
+| M201 (minor) | Fixed at the cause: `policy.AuditLog.tidy` reads bytes and decodes line by line; a line that does not decode is dropped like any other unreadable line, the good lines stay. Then every caller of a retention tidy catches `(OSError, ValueError)`: app start, `start()`'s memory tidy, the daily tidy's audit and memory parts (`app/session.py`), the stdio server's start and its retention loop (`mcp_stdio.py`); the lag watch logs any error of the daily tidy and keeps running. Brain SPEC_ISSUES RC-13 | Your `tools/torn_line.py` on the private copy: "AuditLog.tidy: 1" (one line dropped), "RishaApp start: ok", "lag watch ended by itself: False" (`apply/brain/logs/fix3_torn_line_probe.log`). New tests: `test_revc_privacy.py::test_m201_audit_tidy_drops_a_torn_last_line_and_keeps_the_rest`, `::test_m201_the_app_starts_and_its_lag_watch_keeps_running_with_a_torn_audit_line`, `::test_m201_a_tidy_error_never_stops_the_app_or_its_daily_tidy`, `test_app_session.py::test_m201_app_start_survives_a_tidy_that_raises_value_error`, `test_app_mcp_stdio.py::test_stdio_server_starts_and_keeps_its_daily_tidy_with_a_torn_audit_line`, `::test_stdio_server_survives_a_tidy_that_raises_value_error`. Mutations T1 (text read again) and T2 to T8 (each caller back to `except OSError`, the lag-watch guard removed): 8 of 8 CAUGHT. T1b (`errors="replace"`, your first suggestion): SURVIVED, equivalent for a torn tail (the line is not valid JSON either way); it would differ only for a bad byte inside a text whose JSON still parses (kept with a replacement character instead of dropped); no test for that, stated in the brain REPORT |
+| M202 (minor) | Test gap closed in both controllers. C++ `revc_no_backoff_toward_a_row_with_no_floor_each_layer`: layer 2 forward is a loop over sensor 0 (bow), 4 and 5 (side): each stops after 0.38 mm of the 20 mm, limit `0.4 x backoff_stand_mm` read from the generated header. Virtual `test_backoff_stops_when_the_row_it_drives_toward_trips_layer_2`: the forward case for sensors 0, 4 and 5, limit read from limits.json | Your R04 (C++ stops on the bow row only; Release, full ctest): CAUGHT, `revc_no_backoff_toward_a_row_with_no_floor_each_layer` (it survived 186 of 186); R04b (side only): CAUGHT. Your R08 (virtual, bow only) and R08b: CAUGHT by the virtual test. Bundle `mutate.py` M43 and `mutations.py` M59: caught |
+| M203 (minor) | `test_m104_the_app_applies_the_retention_figures_once_a_day_while_running` counts the audit and memory tidies during 0.3 s of the app's lag watch (about 30 loop periods) and requires exactly 1 each, then calls `retention_tidy_if_due()` again and requires False and still 1 | Your R09 (never records when it ran): CAUGHT by that test (it survived 412). Bundle `mutations.py` M60: caught |
+| M204 (nit) | Done as recommended: the C++ observer is now set inside `start_reflex_sit` (the `dir` it receives when `backoff_allowed`, before the posture's figure); the reflex clears it at each trip. The virtual controller mirrors it (`VirtualMCU.start_reflex_sit`). `sizeof(Controller)` unchanged (8,992 bytes). Firmware SPEC_ISSUES C-14 (round 3 paragraph) | Your R01 (observer kept, sit given an inline decision without the posture check): CAUGHT, `revc_no_backoff_in_tall_each_layer` (it survived 186 of 186). R01b (the same with the observer line as is): the compiler refuses it (`-Werror`, unused `dir`); with `(void)dir;` CAUGHT. O1 (observer dead): CAUGHT by both edge tests; N01 (round 1's survivor) still CAUGHT. Virtual R06 and O2: CAUGHT. Bundle `mutate.py` M44: caught |
+
+**Mutation runs.** `apply/firmware/logs/fix3_mutations.jsonl` and `apply/brain/logs/fix3_mutations.jsonl` (tool
+`fix3_mut.py`, each alone in a copy of the private tree; firmware: Release, full ctest of 186; Python: the named
+test files whole, 605 for the motion set and 418 for the privacy set): 21 of 22 caught (T1b above), the copy
+restored, compared with `cmp` and rebuilt (exit 0). In T1's run `test_fix_review_app.py::test_b14_...` (a
+20 s real-time test that reads no audit file) failed too; alone 3 of 3 passed (`apply/brain/logs/fix3_b14_alone.log`).
+Bundle tools: `apply/firmware/logs/fix3_fw_bundle_mutation.log` (`mutate.py ... 38 43 44` and `24`: 4 of 4
+caught, restored 186 of 186), `apply/brain/logs/fix3_bundle_mutations.log` (`ONLY=M48,...,M68`: "21 mutations,
+21 caught").
+
+**Found on the way.** The firmware bundle's `mutate.py` entry M24 ("parked bow trip: no back-off while the bench
+gate is shut") no longer applied: its anchor was the reflex's line from before fix round 1 moved the decision
+into `edge_backoff_dir`, so a full run would have printed "PATTERN COUNT 0". Rounds 1 and 2 ran subsets only. The
+anchor now follows the code; run: CAUGHT by `revc_edge_reflex_by_pose`. An anchor check of every entry: firmware
+44 of 44 and brain 68 of 68 found exactly once.
+
+**Full suites in the private copy.** Firmware (Release with ASan and UBSan, 0 warnings) `ctest -j2`: `100% tests
+passed, 0 tests failed out of 186` (23.5 s; `apply/firmware/logs/fix3_ctest.log`; `make_figures.py` re-made the
+figures block). Brain: `1344 passed in 507.17s` (`apply/brain/logs/fix3_pytest_tail.log`); `doc_counts.py --check`
+exit 0.
+
+**`integration/run_all.sh` in the private copy** (free steps): `ALL PASSED` (exit 0): build, ctest 186, host smoke,
+quickstart, protocol scenarios, protocol 334, persona 99, brain 1344 (495 s) and its count, integration 72 and
+72, collision_free, cross-package checks 18 pass 0 warnings 0 failed, differential 82 of 82, brain lost max 989.3 /
+974.5 / 1284.8 ms (standing / arcs and spins / tall; every run under 1,400 ms). Command:
+`cd <private copy>/robot && RISHA_WORK=<work> nice -n 19 bash integration/run_all.sh`; log
+`apply/integration/logs/fix3_run_all.log`.
+
+**`LANDING-MIND.md` followed on a fresh copy of the base** (base `robot/` by `tar`, `design/rev-c/apply/` as it is
+now, every ```sh block above the paid checks run in order): every block gave what the guide says (merge 229807
+bytes 129 steps; spec 7c9fa276; protocol 334; firmware 36 files, ctest 186, smoke passed, 93 of 93 scenario runs;
+brain 2/3/48 files, 1344 passed in 486.4 s, doc_counts exit 0, quickstart; persona 18 files, PASS x3, 99;
+integration 20 files; budgets PASS; backups removed). Its `run_all.sh`: the first try was cut by a machine restart
+at the differential step (20 scenarios agreed by then); run again: every step passed, differential **82 of 82**,
+brain 1344 (503.6 s), brain lost max 992.1 / 975.2 / 1284.4 ms, except the **host smoke test**, which stopped at
+"LEASE OK": the host's log shows a control tick 237.6 ms late (machine load about 2.4, host at `nice -n 19`). Run
+alone three times as `run_all.sh` runs it: 3 of 3 passed; and 3 of 3 with the command the guide's step 6 now gives
+for it. A timing miss under load, reported; nothing widened; round 3 changed no link or lease code. The fresh tree
+equals the private copy byte for byte apart from the four step 0 backups. Logs
+`apply/integration/logs/fix3_fresh_landing.log`, `fix3_fresh_run_all.log`, `fix3_fresh_run_all_cut_by_restart.log`,
+`fix3_fresh_smoke_alone.log`, `fix3_fresh_compare.log`; `LANDING-MIND.md` section "Proof" re-written, step 6
+lists the smoke test among the known timing misses.
+
+**Re-made in `apply/`:** `firmware/` (`firmware.diff` sha256 `18d1726c4d9c2d3415ab437df863304da1b54a380623db226c469f1884257718`,
+317,146 bytes, 36 files; REGENERATE, REPORT section "CHECK-MIND round 3", `mutate.py` 44 entries, logs `fix3_*`),
+`brain/` (`brain.diff` sha256 `289c27ffd8e08592dab3bbd87194a1442a4663223d7acb5445be0eaf9faaab73`, 362,819 bytes,
+48 files; REGENERATE, REPORT section "CHECK-MIND round 3", `mutations.py` 68 entries, logs `fix3_*`),
+`integration/` (logs and a REPORT section only; `integration.diff` unchanged, `19277d19...`), `LANDING-MIND.md`
+(steps 3, 4, 6 and the proof). `base.sha256` files unchanged (the official tree still matches the firmware, brain
+and integration lists: `sha256sum -c` silent; persona shows the two round 4 files step 0 already names). Paid steps
+skipped (no model call); nothing run on hardware.
+
+**Left open:** T1b (a bad byte inside a text whose JSON still parses is dropped, not kept with a replacement
+character; neither is tested as a rule). The heartbeat helper's link drop (open since fix round 1) was not seen in
+this round's runs; its cause is still not found. The host smoke test's one timing miss under load (above).

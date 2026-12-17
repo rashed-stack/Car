@@ -7,11 +7,12 @@ diffs: it already contains `proposals-mind/poses_firmware.diff`, `proposals-mind
 and `proposals/finalfix_firmware.diff`, plus all of the revision C firmware work. Do not apply those three
 as well. Checked on a fresh copy of the base on 2026-12-16 (`logs/fresh_check.log`).
 
-**Newest figures (CHECK-MIND round 2, 2026-12-16).** `firmware.diff` was re-made three times after this guide
+**Newest figures (CHECK-MIND round 3, 2026-12-16).** `firmware.diff` was re-made four times after this guide
 was first written: by the integration lane (SPEC_ISSUES C-10 to C-12), by the fix round of the independent check
-(C-13 and two new tests) and by round 2 (C-14, one new test, one extended). Where a figure below differs, these
+(C-13 and two new tests), by round 2 (C-14, one new test, one extended) and by round 3 (C-14 round 3 paragraph:
+the observer moved into `start_reflex_sit`, one test extended to the side sensors). Where a figure below differs, these
 are the current ones: ctest **186 of 186**; `run_scenarios.py --repeat 3` **93 of 93** (with the protocol bundle's
-re-made vectors); `mutate.py` **42 entries, every one caught**. `../LANDING-MIND.md` step 3 has the commands as they are run today.
+re-made vectors); `mutate.py` **44 entries, every one caught**. `../LANDING-MIND.md` step 3 has the commands as they are run today.
 
 ## 1. Check the base
 
@@ -96,8 +97,9 @@ Expected (`logs/gen_headers_negative.log`): four `PASS`; the three changed copie
 ## 5. Optional: the rule-removal table
 
 ```sh
-python3 design/rev-c/apply/firmware/mutate.py . /some/empty/scratch/folder        # all 42, about 55 min
+python3 design/rev-c/apply/firmware/mutate.py . /some/empty/scratch/folder        # all 44, about 60 min
 python3 design/rev-c/apply/firmware/mutate.py . /some/empty/scratch/folder 38 39 40 41 42  # round 2's, about 10 min
+python3 design/rev-c/apply/firmware/mutate.py . /some/empty/scratch/folder 24 38 43 44     # round 3's, about 5 min
 ```
 
 It copies `firmware/`, `protocol/` and `design/spec.json` into the scratch folder and only ever edits
@@ -105,7 +107,8 @@ the copy. Expected: every line names at least one failing test (before the CHECK
 survived because another layer of the same limit held; each layer now has its own test,
 `revc_no_backoff_in_tall_each_layer`). The fix round's run of M19, M20, M25, M32, M33, M35 to M37:
 `logs/fix1_mutation.log` (8 of 8 caught, restored copy 185 of 185). Round 2's run of M38 to M42:
-`logs/fix2_mutation.log` (5 of 5 caught, restored copy 186 of 186). Run on the fresh copy for M28 and M33:
+`logs/fix2_mutation.log` (5 of 5 caught, restored copy 186 of 186). Round 3's run of M38, M43, M44 and of M24 (its anchor re-made): `logs/fix3_fw_bundle_mutation.log`
+(4 of 4 caught, restored copy 186 of 186). Run on the fresh copy for M28 and M33:
 `logs/mutate_bundle_check.log`. The full table from the private copy: `logs/mutation_table.md`.
 
 ## 6. Not covered here

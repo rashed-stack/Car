@@ -11,7 +11,9 @@ usage: python3 mutate.py ROBOT_DIR WORK_DIR [N ...]
 About 40 to 80 s per entry after a first full build of a few minutes (Release, ASan + UBSan).
 Expected: every line names at least one failing test. (Before the CHECK-MIND fix round, M25 and M32 survived
 because another layer of the same limit still held; each layer now has its own test,
-revc_no_backoff_in_tall_each_layer. Round 2 added M38 to M42, one layer each of the two edge rules.)
+revc_no_backoff_in_tall_each_layer. Round 2 added M38 to M42, one layer each of the two edge rules; round 3
+added M43, the forward back-off's stop on the side row, and M44, the sit given another decision than
+edge_backoff_dir's.)
 """
 import os, re, shutil, subprocess, sys, time
 
@@ -81,7 +83,9 @@ M = [
   "uint8_t trig_row = sit_.backoff_dir < 0 ? (uint8_t)(kRowBow | kRowSide) : kRowStern;",
   "uint8_t trig_row = sit_.backoff_dir < 0 ? kRowBow : kRowStern;"),
  ("parked bow trip: no back-off (bench gate shut)", "core/src/safety.cpp",
-  "} else if (now_rows == kRowBow && lim::rules::backoff_no_allowance_enabled) {", "} else if (now_rows == kRowBow) {"),
+  # anchor follows the code since edge_backoff_dir (it was "} else if (...) {"; CHECK-MIND round 3 found it stale)
+  "  if (now_rows == kRowBow && lim::rules::backoff_no_allowance_enabled) return -1;",
+  "  if (now_rows == kRowBow) return -1;"),
  ("wheels move by themselves only standing (tall: held)", "core/src/safety.cpp",
   "  if (posture_ != posture::STAND) return 0;\n", "  if (posture_ != posture::STAND && posture_ != posture::TALL) return 0;\n"),
  ("knock behind the bench gate", "core/src/controller.cpp",
@@ -133,6 +137,17 @@ M = [
  ("forward back-off stops when the bow or side row trips, layer 2", "core/src/motion.cpp",
   "uint8_t other = sit_.backoff_dir < 0 ? kRowStern : (uint8_t)(kRowBow | kRowSide);",
   "uint8_t other = sit_.backoff_dir < 0 ? kRowStern : (uint8_t)0;"),
+ # CHECK-MIND round 3 (M202, M204)
+ ("forward back-off stops when a side sensor trips, layer 2 (check R04)", "core/src/motion.cpp",
+  "uint8_t other = sit_.backoff_dir < 0 ? kRowStern : (uint8_t)(kRowBow | kRowSide);",
+  "uint8_t other = sit_.backoff_dir < 0 ? kRowStern : (uint8_t)(kRowBow);"),
+ ("the sit is given edge_backoff_dir's decision (an inline one without the posture check, observer set from the "
+  "decision; check R01)", "core/src/safety.cpp",
+  "        edge_dir_last_ = 0;  // a new trip: start_reflex_sit records the direction it is given (CHECK-MIND M204)\n"
+  "        stopped = abort(kSitRes, first, true);\n        start_reflex_sit(dir != 0, dir);",
+  "        edge_dir_last_ = (int8_t)dir;\n        stopped = abort(kSitRes, first, true);\n"
+  "        { const int d2 = (v_c_ != 0 || w_c_ != 0) ? ((v_c_ > 0 && (rising & (kRowBow | kRowSide)) && "
+  "!(now_rows & kRowStern)) ? -1 : 0) : (now_rows == kRowStern ? +1 : 0); start_reflex_sit(d2 != 0, d2); }"),
 ]
 
 log = open(os.path.join(W, "mutation.log"), "a")

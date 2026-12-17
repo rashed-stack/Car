@@ -2,6 +2,19 @@
 
 ## For the founder
 
+**Update after the re-check (2026-12-16, round 3).**
+- If the power is cut while the brain writes a log line with a letter such as "ü", half a letter can be left at
+  the end of the file. Until now that half letter stopped the brain from starting, at every start, until someone
+  repaired the file (this dates from revision B). Now the brain drops that one broken line and starts. The
+  owner-mode helper and the daily clear-up do the same, and a clear-up error can no longer stop the brain's
+  watch on its own timing. The robot was safe either way: with no brain, the controller sits it down.
+- The once-a-day clear-up now has a test that it runs once a day and not every 10 ms (which would keep one
+  processor core busy).
+- In the stand-in controller, backing forward away from an edge now has a test for each side sensor too, not only
+  the front one (the robot stops after a fraction of a millimetre in each case).
+- Tests: 1,344 pass (was 1,338). All 68 rule removals in the bundle's list are caught (was 58).
+- Cost: no money; no change to how the robot moves or what it remembers.
+
 **Update after the re-check (2026-12-16, round 2).**
 - The 30-day audit log (decision 29), the 90-day journal and the 7-day messages and undo copies were cleared
   only when the brain started. A brain left running for 40 days kept 40 days. Now the brain also clears them
@@ -338,3 +351,55 @@ copy of the private tree, the named test files run whole):
   helper code in `link/link.py` (unchanged since the base, untouched by revision C) and did not find how the
   check-in field can read 0; the cause is still not found. The fault errs on the safe side (the link drops and the
   spine sits the robot), but it is a real fault and belongs to the brain team before landing.
+
+## CHECK-MIND round 3 (2026-12-16): `brain.diff` re-made
+
+The re-check of round 2 (`apply/CHECK-MIND.md`, "Re-check, round 2") found M201, M202, M203 and M204. M201 and M203
+are the brain's; M202 and M204 have a virtual-controller side here and a firmware side in `../firmware/REPORT.md`.
+Brain SPEC_ISSUES RC-13 (new) and RC-12 (round 3 paragraph). Progress: `design/rev-c/PROGRESS-install-mind-fix-3.md`.
+
+| Finding | Cause and fix | File | Test (fails without it; bundle mutation) |
+|---|---|---|---|
+| M201 (minor): a torn UTF-8 sequence at the end of `audit.jsonl` made `AuditLog.tidy` raise `UnicodeDecodeError`; callers caught only `OSError`: the app did not start (since revision B), the stdio server's start failed, the daily tidy ended the lag watch | fixed at the cause: `tidy` reads bytes and decodes line by line; a line that does not decode goes like any other unreadable line, the good lines stay (splitting bytes also stops a raw U+2028 inside a text from cutting its line in two). Then, at every caller of a retention tidy, `except (OSError, ValueError)`: app start (`_attach_state`), `start()`'s memory tidy, the daily tidy's memory and audit parts, the stdio server's start and its retention loop. The lag watch logs any error of the daily tidy and keeps running (`except Exception`, so the loop-stall report can never be ended by a tidy) | `risha_brain/policy.py`, `risha_brain/app/session.py`, `risha_brain/mcp_stdio.py` | `test_revc_privacy.py::test_m201_audit_tidy_drops_a_torn_last_line_and_keeps_the_rest` (M61), `::test_m201_the_app_starts_and_its_lag_watch_keeps_running_with_a_torn_audit_line`, `::test_m201_a_tidy_error_never_stops_the_app_or_its_daily_tidy` (a tidy that raises `ValueError`: the app starts, the daily tidy runs the other half and returns True, the lag watch outlives any error; M62 to M65), `test_app_session.py::test_m201_app_start_survives_a_tidy_that_raises_value_error` (M66), `test_app_mcp_stdio.py::test_stdio_server_starts_and_keeps_its_daily_tidy_with_a_torn_audit_line`, `::test_stdio_server_survives_a_tidy_that_raises_value_error` (M67, M68). The check's probe `logs/torn_line.py` now prints "AuditLog.tidy: 1", "RishaApp start: ok", "lag watch ended by itself: False" (`logs/fix3_torn_line_probe.log`) |
+| M203 (minor): "once a day" of the app's daily tidy was not tested (R09: never recording the time passed) | test gap | `tests/test_revc_privacy.py` | `test_m104_the_app_applies_the_retention_figures_once_a_day_while_running` rewritten: it counts the audit and memory tidies during 0.3 s of the app's lag watch (about 30 loop periods) and requires exactly 1 each, then calls `retention_tidy_if_due()` again and requires False and still 1 (M60) |
+| M202 (minor), virtual side: the forward back-off's stop on the side row untested (R08 passed 605) | test gap | `tests/test_revc_motion.py` | `test_backoff_stops_when_the_row_it_drives_toward_trips_layer_2`: the forward case now runs with the second trip on sensor 0 (bow), 4 and 5 (side), each under `0.4 x backoff_stand_mm` (read from limits.json) (M59) |
+| M204 (nit), virtual side | none needed (the virtual test already caught R06), but the observer is mirrored so the two controllers keep the same meaning: `VirtualMCU.start_reflex_sit` records the direction it is given; the reflex clears `edge_dir_last` at each trip | `risha_brain/virtual_mcu/core.py` | `test_no_backoff_in_tall_layer_1_the_decision` (R06), `test_backoff_stops_when_the_row_it_drives_toward_trips_layer_2` (O2: the observer dead) |
+
+Mutations of this round (`logs/fix3_mutations.jsonl`, tool `logs/fix3_mut.py`, each alone in a copy of the private
+tree; the named test files run whole: 605 tests for the motion set, 418 for the privacy set):
+
+| Mutation | Rule removed | Result |
+|---|---|---|
+| R08 | the check's survivor: the virtual forward back-off stops on the bow row only | CAUGHT: `test_backoff_stops_when_the_row_it_drives_toward_trips_layer_2` |
+| R08b | stops on the side row only | CAUGHT: the same |
+| R06 | the sit given an inline decision without the posture check | CAUGHT: `test_no_backoff_in_tall_layer_1_the_decision` |
+| O2 | `start_reflex_sit` no longer records the direction | CAUGHT: `test_backoff_stops_when_the_row_it_drives_toward_trips_layer_2` |
+| R09 | the check's survivor: the app's daily tidy never records when it ran | CAUGHT: `test_m104_the_app_applies_the_retention_figures_once_a_day_while_running` |
+| R09b | R09 with a second edit that changes nothing (an equivalent copy of R09; listed because it ran) | CAUGHT: the same |
+| T1 | `AuditLog.tidy` reads the file as text again | CAUGHT: 3 torn-line tests. In the same run `test_fix_review_app.py::test_b14_every_expression_keyframe_and_look_stay_in_the_head_pitch_range` failed too; it reads no audit file, is a real-time test (20 s alone), and passed 3 of 3 alone afterwards (`logs/fix3_b14_alone.log`): a timing miss under load, reported, not changed |
+| T1b | decode with `errors="replace"` instead of dropping the line | **SURVIVED** (418 passed). Not a gap in the safety of the fix: a torn tail is not valid JSON with or without the replacement character, so it goes either way (the check itself offered `errors="replace"` as a fix). It would differ only for a line with a bad byte inside a text whose JSON still parses: kept with a replacement character instead of dropped. No test was added for that; stated here |
+| T2 to T8 | each caller back to `except OSError` (app start, daily audit, daily memory, `start()`), the lag watch's guard removed, the stdio server's start and loop back to `except OSError` | CAUGHT, each by the test named in the table above |
+
+- The bundle's `mutations.py`: M59 to M68 added; the anchors of M53 and M57 follow the round 3 code (the lag watch's
+  `try`, the new `except`). Run on M48 to M68 in a copy of the robot tree: **21 of 21 caught**
+  (`logs/fix3_bundle_mutations.log`).
+- Tests before and after: 1,338 passed, then **1,344 passed** in 507 s (`logs/fix3_pytest_tail.log`; README and
+  VERIFICATION written by `scripts/doc_counts.py`, `--check` exit 0). New: 6 (3 in `test_revc_privacy.py`, 1 in
+  `test_app_session.py`, 2 in `test_app_mcp_stdio.py`). Rewritten (the rule unchanged, the test stricter):
+  `test_m104_the_app_applies_the_retention_figures_once_a_day_while_running` (counts the tidies),
+  `test_backoff_stops_when_the_row_it_drives_toward_trips_layer_2` (side sensors). Test functions 483 (413 in
+  revision B): 351 unchanged, 53 rewritten against the base, 9 renamed, 70 new (`logs/fix3_test_inventory.txt`).
+  None removed, skipped or marked xfail; no limit or check loosened.
+- Files in the diff that changed: `risha_brain/policy.py`, `risha_brain/app/session.py`, `risha_brain/mcp_stdio.py`,
+  `risha_brain/virtual_mcu/core.py`, `tests/test_revc_privacy.py`, `tests/test_app_session.py`,
+  `tests/test_app_mcp_stdio.py`, `tests/test_revc_motion.py`, `README.md` and `VERIFICATION.md` (counts and the
+  round 3 note), `SPEC_ISSUES.md` (RC-12 paragraph, RC-13). Still **48 files**. `app/memory.py` (in the r7b
+  measurement record) is not touched: its tidy reads file names only, so it had no decode fault.
+- New diff: `brain.diff` sha256 `289c27ffd8e08592dab3bbd87194a1442a4663223d7acb5445be0eaf9faaab73`, 362819 bytes (previous `337b93ac...`).
+  Applied to the base after APPLY step 8's two patches it gives the private tree byte for byte; applied on a fresh
+  copy of the base by following `apply/LANDING-MIND.md` (`apply/integration/logs/fix3_fresh_landing.log`).
+- Behaviour: the robot moves exactly as before. The brain now starts with a torn last log line (it dropped out
+  before) and keeps its stall watch running whatever the tidy meets.
+- Not done: the T1b variant above (a line with a bad byte inside a text whose JSON parses) is not tested. The
+  heartbeat helper's link drop, open since fix round 1, was not seen in this round's runs and its cause is still
+  not found.

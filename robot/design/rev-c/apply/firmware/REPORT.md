@@ -2,6 +2,17 @@
 
 ## For the founder (read this first)
 
+- **Update after the re-check (2026-12-16, round 3).** The re-check found two more small gaps in the tests of
+  the edge rules. Both are closed. The robot moves exactly as before; no limit changed.
+  - When the robot drives forward away from an edge behind it and a **side** sensor loses the floor, it stops
+    after 0.38 mm (of the 20 mm it would go). It always did, but only the front sensor had a test. Now each side
+    sensor has one too.
+  - The controller's note of "which way it decided to back away" is now taken where the sit-down receives the
+    direction, so a mistake in how the reflex hands over its decision is caught as well.
+  - Tests: 186 of 186 pass (same number; one test now checks three sensors). All 44 rule removals are caught
+    (was 42); the 2 new ones are exactly the two gaps.
+  - Cost: no money, no extra memory (the note already existed); about 5 minutes of computer time to re-check.
+
 - **Update after the re-check (2026-12-16, round 2).** The re-check found two more gaps in the tests of the
   safety controller's edge rules. Both are closed. The robot moves exactly as before.
   - "No backing away while tall" and "no backing away toward a second edge" are each held in two places.
@@ -289,3 +300,52 @@ M38 to M42 (Release with ASan and UBSan, full ctest each): **5 of 5 caught**; th
 - New diff: `firmware.diff` sha256 `a91cba36abf38e1e210a172b64fe10367e6f3e843cd09f71f5a917966b16fc63`, 314535 bytes (previous `5bf9f984...`). Applied on a fresh copy
   of the base by following `apply/LANDING-MIND.md` (`apply/integration/logs/fix2_fresh_landing.log`).
 - Behaviour: no limit, figure or decision changed. Memory: `sizeof(Controller)` 8984 to 8992 bytes (host build).
+
+## CHECK-MIND round 3 (2026-12-16): `firmware.diff` re-made
+
+The re-check of round 2 (`apply/CHECK-MIND.md`, "Re-check, round 2") found M202 and M204 in the firmware (M201 and
+M203 are the brain's). Both are test gaps: no behaviour was wrong, no limit changed. Firmware SPEC_ISSUES C-14
+(round 3 paragraph). Progress: `design/rev-c/PROGRESS-install-mind-fix-3.md`.
+
+| Finding | Cause and fix | File | Test (fails without it) |
+|---|---|---|---|
+| M202 (minor): the forward back-off's stop on the **side** row (`other = kRowBow \| kRowSide`) had no test; the check's R04 (stop on the bow row only) passed 186 of 186 | the layer 2 forward case tripped only sensor 0 (bow) | `tests/test_revc.cpp` | `revc_no_backoff_toward_a_row_with_no_floor_each_layer`, layer 2 forward now a loop over sensor 0 (bow), 4 and 5 (side): a parked stern trip decides +1, the second sensor trips as the wheels start, each stops after **0.38 mm** of the 20 mm (limit `0.4 x backoff_stand_mm` = 8 mm, read from the generated header) |
+| M204 (nit): the observer `last_edge_backoff_dir()` recorded what `edge_backoff_dir` returned, not what the sit was given; the check's R01 (observer kept, sit given an inline decision without the posture check) passed 186 of 186 | observer set in the reflex, one line before the sit | `core/src/motion.cpp` (`start_reflex_sit` records `dir` when `backoff_allowed`, before any early return and before the posture's figure), `core/src/safety.cpp` (the reflex clears the observer at each trip), `core/include/risha/controller.h` (comments) | `revc_no_backoff_in_tall_each_layer` (unchanged; it now reads what the sit received): in TALL each parked trip decided 0, moved 0.06 mm; standing, a parked stern trip decided +1, moved 20.1 mm |
+
+Mutations (each alone, Release, full ctest of 186; `logs/fix3_mutations.jsonl`, the round's own tool
+`logs/fix3_mut.py`, run in a copy of the private tree, restored and compared with `cmp` afterwards, rebuild exit 0):
+
+| Mutation | Rule removed | Result |
+|---|---|---|
+| R01 | the check's survivor: observer set from `edge_backoff_dir`, the sit given an inline decision without the posture check | CAUGHT: `revc_no_backoff_in_tall_each_layer` (survived in the re-check) |
+| R01b | the sit given the inline decision, the reflex's observer line as it is | first try did not build (`-Werror`, unused `dir`), so the compiler refuses it; with `(void)dir;` added: CAUGHT, `revc_no_backoff_in_tall_each_layer` |
+| O1 | `start_reflex_sit` no longer records the direction (observer dead) | CAUGHT: both edge tests |
+| N01 | round 1's survivor, repeated (inline decision in place of `edge_backoff_dir`) | CAUGHT: `revc_no_backoff_in_tall_each_layer` |
+| R04 | the check's survivor: the forward back-off stops on the bow row only | CAUGHT: `revc_no_backoff_toward_a_row_with_no_floor_each_layer` (survived in the re-check) |
+| R04b | the forward back-off stops on the side row only | CAUGHT: the same |
+
+The bundle's `mutate.py` now has 44 entries: M43 (R04), M44 (R01). Run on M38, M43 and M44 (Release with ASan
+and UBSan, full ctest each): **3 of 3 caught**; the restored copy passes 186 of 186 (`logs/fix3_fw_bundle_mutation.log`).
+M39 to M42 touch lines this round did not change and were not re-run; M38's anchor line is unchanged.
+
+**Found on the way: a stale entry in `mutate.py`.** An anchor check of all 44 entries against the private copy
+(each entry's text must be found in its file) showed that M24 ("parked bow trip: no back-off while the bench gate
+is shut") no longer applied: its text was the `} else if (...) {` line the reflex had before the decision moved
+into `edge_backoff_dir` (fix round 1), so a full run would have printed "PATTERN COUNT 0" for it. Rounds 1 and 2
+ran only subsets and did not see it. The anchor now follows the code (`if (now_rows == kRowBow &&
+lim::rules::backoff_no_allowance_enabled) return -1;` becomes `if (now_rows == kRowBow) return -1;`). Run:
+CAUGHT, `revc_edge_reflex_by_pose` (1 of 186 failed; restored copy 186 of 186; `logs/fix3_fw_bundle_mutation.log`).
+All other 43 anchors are found exactly once; brain `mutations.py`: all 68 found exactly once.
+
+- Tests before and after: 186 and **186** (`logs/fix3_ctest.log`, Release with ASan + UBSan, `ctest -j2`, 23.5 s;
+  build 0 warnings). Extended: `revc_no_backoff_toward_a_row_with_no_floor_each_layer` (the forward layer 2 case
+  for sensors 4 and 5; the sensor 0 case unchanged). None removed, skipped or weakened.
+- Files in the diff that changed: `core/include/risha/controller.h`, `core/src/motion.cpp`, `core/src/safety.cpp`,
+  `tests/test_revc.cpp`, `SPEC_ISSUES.md` (C-14, round 3 paragraph), `VERIFICATION.md` (summary, C.1, C.3 rows M43
+  and M44, figures block re-made by `tools/make_figures.py`, `logs/fix3_make_figures.log`). The file list (36
+  files) is unchanged. `sizeof(Controller)` unchanged (8992 bytes, host build).
+- New diff: `firmware.diff` sha256 `18d1726c4d9c2d3415ab437df863304da1b54a380623db226c469f1884257718`, 317146 bytes (previous `a91cba36...`).
+  Applied to a copy of the base it gives the private tree byte for byte; applied on a fresh copy of the base by
+  following `apply/LANDING-MIND.md` (`apply/integration/logs/fix3_fresh_landing.log`).
+- Behaviour: no limit, figure or decision changed.
+- Not done: nothing left from M202 or M204.

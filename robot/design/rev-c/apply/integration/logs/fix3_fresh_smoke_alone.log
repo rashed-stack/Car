@@ -1,0 +1,76 @@
+# host smoke test of the fresh copy, run alone three times after run_all (nice -n 19, as run_all runs it); host log of the failing run_all try first
+## smoke-host.log of the run_all run that failed (LEASE OK)
+risha_mcu_host: body glide, listening on 127.0.0.1:27199, speed x1
+late: tick 60 ran 84438 us after its time
+client connected
+late: tick 343 ran 237567 us after its time
+client disconnected
+risha_mcu_host: 407 ticks, worst tick 242478 us
+### run 1 01:20:30 load 2.30 2.46 2.56
+ok   HELLO 2.1 answered OK
+     limits_crc32 0x229E3EF4, body_type 1
+ok   GET_SAFETY_LIMITS answered
+ok   LEASE OK
+ok   POSTURE STAND accepted
+ok   MOTION_END after stand (0.81 s)
+ok   WHEEL_MOVE 200 mm at 150 mm/s accepted
+ok   WHEEL_MOVE ended DONE, a = 200 mm (('EVENT', {'t_ms': 3150, 'event': 1, 'reason': 1, 'mask': 128, 'cmd_id': 20, 'cmd_seq': 30, 'a': 200, 'b': 0, 'seq': 5}))
+ok   STATE telemetry streaming (261 frames)
+ok   EVENT LINK_LOST after heartbeats stopped
+ok   reconnect and HELLO
+ok   spine sat the robot by itself (posture 0)
+host smoke test passed
+rc=0
+risha_mcu_host: body glide, listening on 127.0.0.1:27199, speed x1
+client connected
+client disconnected
+client connected
+client disconnected
+risha_mcu_host: 990 ticks, worst tick 1202 us
+### run 2 01:20:35 load 2.76 2.56 2.59
+ok   HELLO 2.1 answered OK
+     limits_crc32 0x229E3EF4, body_type 1
+ok   GET_SAFETY_LIMITS answered
+ok   LEASE OK
+ok   POSTURE STAND accepted
+ok   MOTION_END after stand (0.81 s)
+ok   WHEEL_MOVE 200 mm at 150 mm/s accepted
+ok   WHEEL_MOVE ended DONE, a = 200 mm (('EVENT', {'t_ms': 3150, 'event': 1, 'reason': 1, 'mask': 128, 'cmd_id': 20, 'cmd_seq': 30, 'a': 200, 'b': 0, 'seq': 5}))
+ok   STATE telemetry streaming (261 frames)
+ok   EVENT LINK_LOST after heartbeats stopped
+ok   reconnect and HELLO
+ok   spine sat the robot by itself (posture 0)
+host smoke test passed
+rc=0
+risha_mcu_host: body glide, listening on 127.0.0.1:27199, speed x1
+client connected
+client disconnected
+client connected
+client disconnected
+risha_mcu_host: 989 ticks, worst tick 559 us
+### run 3 01:20:40 load 3.02 2.61 2.61
+ok   HELLO 2.1 answered OK
+     limits_crc32 0x229E3EF4, body_type 1
+ok   GET_SAFETY_LIMITS answered
+ok   LEASE OK
+ok   POSTURE STAND accepted
+ok   MOTION_END after stand (0.81 s)
+ok   WHEEL_MOVE 200 mm at 150 mm/s accepted
+ok   WHEEL_MOVE ended DONE, a = 200 mm (('EVENT', {'t_ms': 3150, 'event': 1, 'reason': 1, 'mask': 128, 'cmd_id': 20, 'cmd_seq': 30, 'a': 200, 'b': 0, 'seq': 5}))
+ok   STATE telemetry streaming (261 frames)
+ok   EVENT LINK_LOST after heartbeats stopped
+ok   reconnect and HELLO
+ok   spine sat the robot by itself (posture 0)
+host smoke test passed
+rc=0
+risha_mcu_host: body glide, listening on 127.0.0.1:27199, speed x1
+client connected
+client disconnected
+client connected
+client disconnected
+risha_mcu_host: 988 ticks, worst tick 1357 us
+
+## the guide's step 6 command for the smoke test, run three times (each prints its last line)
+host smoke test passed
+host smoke test passed
+host smoke test passed
