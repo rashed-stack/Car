@@ -1705,3 +1705,13 @@ probes and 10 of 10 planted changes; its residual cases are what the fixer wrote
 right. The changed bundles land on a fresh copy of the base with every expected result (brain 1377, persona 99). What is
 left is M701 only: bring `LANDING.md` and the docs bundle's `STATUS.md` to the brain count 1377 and the new brain and
 persona hashes, so that the documents check passes again at the end of a full install.
+
+## M701 after the seal
+
+2026-12-17, 23:50 UTC (seal-recheck lane, independent; I wrote none of the seal). **M701 is closed: yes.** On a fresh copy of the
+official tree with all ten bundles, following `LANDING.md` from step 0 to step 13, the brain step gave 1 failed, 1376 passed (the
+named 5 ms test `test_r1_r2_...`, 5.10 ms; 4 of 5 alone), `run_all.sh` ended ALL PASSED with brain 1377 passed, and the documents
+check at steps 11 and 12 printed `RESULT: PASS` with `test_check_docs.py` 68 passed. `LANDING.md` step 4 says 1377, its bundle table
+names brain `3b852c28` (450,043 bytes), persona `230713a8` (70,231 bytes) and docs `3cff3594`, all true now. With STATUS.md's brain
+line put back to 1370, or with the earlier bundle `31e37215` (rebuilt from the seal's change log), `check_docs.py` fails on exactly
+that one line. Evidence and the full run: `CHECK-BODY.md`, section "Re-check of the seal"; logs in `scratchpad/revc/seal-recheck/logs`.

@@ -812,3 +812,119 @@ steps logged", 583 PASS, spec `7c9fa276...`) and their cross-references hold; th
 Nothing was deleted, skipped, loosened or marked as expected to fail. The spec is `9c21c9eb...` throughout. No file in an official
 package folder was written. Open as before: M601 (one temporary file left beside the people list when the disk is full; deferred
 by the mind side) and B202, B203, B206 (deferred by the body side).
+
+## Re-check of the seal
+
+Independent re-check of "Seal of the last round", 2026-12-17, 22:48 to 23:50 UTC (seal-recheck lane). I wrote none of it.
+Private copy, scripts and logs: `scratchpad/revc/seal-recheck` (`tools/stageA.sh` to `stageE.sh`, `logs/`); progress file
+`design/rev-c/PROGRESS-seal-recheck.md`. Spec `9c21c9eb...` before and after. No bundle, guide or official package file was
+written. No paid model was called; nothing ran on hardware.
+
+### For the founder
+
+- **Verdict: ready.** I followed the landing guide from its first line to its last on a fresh copy of today's official files,
+  with all ten bundles as they are now, using my own scripts. Every result the guide promises came out.
+- **The robot's numbers:** design check 583 passed, 5 known warnings, 0 failures. The two controllers agreed in 82 of 82
+  comparisons. When the brain went silent, the robot sat down within 990.4 ms (standing), 975.1 ms (arcs and spins) and
+  1,284.8 ms (tall) at most; the limit is 1,400 ms. The documents check passed, with all 68 of its tests.
+- **The known speed tests:** one of the three brain speed tests with a 5 ms limit missed once in the brain step (5.10 ms) and
+  then passed 4 times out of 5 alone. This machine is known to miss them, on revision B too. In the whole-robot run none
+  missed: it ended "ALL PASSED". No limit was widened and no test was skipped.
+- **M701 is closed:** the status page now says 1,377 brain tests, and putting the old 1,370 back makes the documents check
+  fail on exactly that line.
+- **The seal changed only texts:** the nine other bundles are byte for byte the ones checked before it; the documents bundle
+  changed in two lines (the brain count and its test) plus two date stamps.
+- **One small new finding (B401, a nit):** the top of the documents bundle's report still names the earlier documents
+  bundle. It does not affect a landing.
+- **Cost:** no money; about 55 minutes of one shared computer core (load 0.0 to 0.9).
+
+### 1. The bundles against the texts
+
+Measured now (sha256 first 8 / files / bytes): design `2f0bc504` / 8 / 773,108; protocol `8ba071ea` / 13 / 339,546; firmware
+`48755390` / 36 / 321,412; brain `3b852c28` / 51 / 450,043; persona `230713a8` / 18 / 70,231; integration `19277d19` / 20 /
+301,872; cad `6d6cf242` / 17 / 134,653; drawings `b3e7bc70` / 8 / 33,171; sim `29b6bdd0` / 18 / 284,317; docs `3cff3594` / 23 /
+339,188. Each equals the bundle table of `LANDING.md` (lines 335 to 346), the seal addendum, "Before you start" and step 11
+(`3cff3594`), `docs/REGENERATE.md` section 3 (all nine named hashes) and the table of the seal section above. `LANDING-MIND.md`
+names no bundle hash. Other hashes a guide gives as current, all true: `budgets.py` `161860a3...` (262,596 bytes),
+`budgets-report.txt` `04c2e479...` (78,722 bytes), `persona_STOP_DESIGN.diff` `83682a9a` (1,675 bytes), `poses_brain.diff`
+`1c6a0dbc`, `expressions.diff` `c10f744c`, sim archive `28071542...` (3,253,730 bytes), cad list 155 lines, sim list 97 lines,
+official `design/spec.json` `3310815d...`; after step 1, labelled spec `7c9fa276...` and MASTER_SPEC `7dde1882...`. The old
+values left in the guides (`649aa199`, `ec7122af`, `31e37215`, `64161fb8`, `42d53677`, 1370) are each marked as history ("the
+run above used", "was", "before", "with the earlier"). One exception, outside the guides: B401.
+
+### 2. The landing guide followed on a fresh copy
+
+`tar` of the official `robot/` at 22:49:56 UTC without `__pycache__`, `.pytest_cache` and `persona/evals/heldout_r9`; every step of
+`LANDING.md` with the commands of the guide each step names, unchanged except the scratch paths (`B`, `W`, and the `/tmp` files of
+`cad/REGENERATE.md` section 4 and `sim/REGENERATE.md` section 0 item 3, put in the private folder). Nothing taken from an earlier
+engineer's logs. Logs: `logs/stageA.log` (steps 0 to 3), `stageB.log` (4, 5), `stageC.log` and `step6_run_all.log` (6),
+`stageD.log` (7 to 13).
+
+| Step | Result (time UTC) |
+|---|---|
+| 0 base checks (22:50) | design: the six named `FAILED` lines plus 24 cache lines; sim: 4 cache lines; cad, drawings: nothing; docs: exit 0; protocol, firmware, brain, integration: nothing; persona: the two named round 4 files |
+| 1 design (22:50) | "229807 bytes, 129 steps logged"; grep nothing; "RESULT: PASS (no failures; 5 warnings listed above)", **583 PASS, 5 WARN, 0 FAIL** (counted in the report); spec `7c9fa276...`; MASTER_SPEC `7dde1882...`; `budgets.py` `161860a3...`, report `04c2e479...` |
+| 2 protocol | 13 files; 379 vectors; `9dc2e59b...`, `75e0e796...`; three checks up to date; selftest ok; **334 passed** |
+| 3 firmware (22:50 to 22:56) | 36 files; build ok (`RISHA_SANITIZE:BOOL=ON`); **ctest 187 of 187** (41.9 s); host smoke passed; **93 of 93 scenario runs** |
+| 4 brain (22:56 to 23:05) | 2, 3, 51 files; STOP_DESIGN patched; 13 expressions, matches; pytest **1 failed, 1376 passed** (529.98 s): the only failure is the named `test_round4_fixes4.py::test_r1_r2_...` (5.104 ms against 5 ms); `doc_counts` STALE (3 lines), exit 1, as the guide says; run alone 5 times: **4 of 5 passed**; quickstart "stood, glided, refused to drive in tall, sat" |
+| 5 persona | 18 files (`cp` line skipped: official tree); nothing left over; 13 expressions, matches; RESULT: PASS three times; **99 passed** |
+| 6 integration (23:07 to 23:37) | 20 files; collision_free "matches the gap map"; `run_all.sh` **ALL PASSED**: build, ctest 187, host smoke, quickstart, 31 of 31 protocol scenario runs, protocol 334, persona 99, brain **1377 passed** (525.40 s) and its count step, integration 72 and 72, collision_free, cross-package 18 pass 0 warnings 0 failed, **differential 82 of 82 agree**, brain lost max **990.4 ms** standing, **975.1 ms** arcs and spins, **1,284.8 ms** tall; paid step skipped |
+| 7 cad (23:40) | base nothing; 17 files; `a04a64df`, `39986533`, `def862e1`; comparison block: `diff -rq` exit 0 against `install-body` and `install-body-check`, `cmp` exit 0 each; 155 paths, both `tar` exit 0, **155 of 155 OK**; "32 pass, 1 findings (WARN), 0 fail". Not rebuilt |
+| 8 drawings | 8 files; revision "C"; `484d095f`, `44d63d26`; `NODE_PATH` line; make_all exit 0, "gen_views: 67 parts", 15 pages, 15 sheets; **155 passed, 0 failed, 0 warnings**, width "spec 204, CAD 204.4" |
+| 9 sim apply | revision B sweep `0027e16f...` (equal to the bundle's copy); 18 files |
+| 10 sim results | comparison with `-x MUJOCO_LOG.TXT` exit 0 (without it exit 1 on that file alone), `cmp` exit 0; archive `28071542...`; **97 of 97 OK**; "spec stamp: 0 of 52 ..."; 214 / 32 / 25 / 1, "1 listed with a proposal, 0 unlisted"; **52 passed, 2 xfailed**; `SIM_REPORT.md` `214767d5...` before and after make_report; 0 "No explanation written yet". The sweep was not re-run |
+| 11 docs (23:41) | base exit 0; 23 "checking file" lines; apply exit 0; no `.rej` or `.orig`; "USD 1376.84 == spec 1376.84: OK"; `bom.py --check` exit 0; 19 risks; **`check_docs.py` RESULT: PASS** (1,026 FAIL 0 / 232 / 74 / 38, 0 mismatches); **`test_check_docs.py` 68 passed** (47.58 s) |
+| 12 final | budgets PASS; founder page `--check` exit 0 ("0 figures not found in spec.json", "page equals a rebuild from spec.json byte for byte"); drawings 155 passed; check_docs PASS; `run_all.sh` as step 6 |
+| 13 finish (23:41:53) | budgets PASS; the four backups removed; no `.rej` or `.orig` |
+
+Step 14 (paid) skipped. Nowhere did the guide leave me guessing, and nothing came out different from what it says.
+
+### 3. M701 and B301 on my landed tree (`logs/stageE.log`)
+
+- With `docs.diff` `3cff3594...`: `check_docs.py` RESULT: PASS.
+- STATUS.md's brain line put back to 1370 once: `check_docs.py` exit 1, measured 74 with 1 mismatch, the one FAIL line "STATUS.md:
+  'revision C, 1370 tests passed': brain test count (brain/VERIFICATION.md) is 1377 in the result files"; `test_check_docs.py` 2
+  failed, 66 passed (`test_clean_copy_passes`, `test_planted_error_fails[D7 brain test count]`). Restored: PASS.
+- The previous bundle `31e37215...`, rebuilt by reversing `docs/logs/close5_seal_docs_change_vs_31e37215.diff` on today's
+  `docs.diff` (sha256 exactly `31e37215df38...`, 339,188 bytes), applied instead of the current one on the same landed tree:
+  `check_docs.py` FAIL on exactly the line `LANDING.md` step 11 names (the brain count, 1370 against 1377). Then back to
+  `3cff3594`: `docs/` equal to a copy taken before (`diff -r` exit 0), PASS. (I did not rebuild `64161fb8`.)
+- B301: `docs/REGENERATE.md` section 3 now names design `2f0bc504...` and the eight other current hashes; all true. Closed.
+
+### 4. The seal changed texts only
+
+- The nine other diff files are byte for byte the ones proved before the seal: their sha256 equal the hashes above, the table of
+  the close5-recheck2-body section (design `2f0bc504`) and the close5-recheck2-mind progress file (brain `3b852c28`, persona
+  `230713a8`, integration `19277d19`, checked there at 21:31 UTC); every one was last written before the seal began (brain and
+  persona 21:29, design 19:21, the rest earlier; the seal began 21:48).
+- The documents bundle: today's `docs.diff` and the rebuilt `31e37215` differ in 4 lines only (`logs/item4_docs_bundle_vs_31e37215.diff`):
+  the date stamps of the `STATUS.md` and `test_check_docs.py` headers, STATUS.md's brain line (1370 to 1377) and the D7 tuple of
+  the test (1370 / 1359 to 1377 / 1370). The change log equals `diff` of the two files byte for byte.
+
+### 5. Nothing official changed
+
+The ten base lists checked against the official tree now (`logs/item5_official_base_checks.log`): design prints the six lines
+`design/REGENERATE.md` names; persona the two named round 4 files; cad, drawings, sim, docs, firmware, brain, integration
+nothing; the protocol list unfiltered also lists `design/rev-c` files and cache files, which `LANDING-MIND.md` step 0 filters
+out (filtered: nothing). No file in an official package folder is newer than the start of my copy (`find -newer`).
+
+### 6. Test hygiene of the documents checker
+
+Across the seal `check_docs.py` is byte for byte unchanged, and `test_check_docs.py` changed only in its D7 tuple (section 4): no
+test removed, skipped or weakened (5 test functions, 0 skip or xfail marks, 68 passed). My own planted errors on STATUS.md, one
+at a time, each caught with the line named and exit 1: firmware "188 of 188" (FAIL, "is 187"), design "582 checks passed" (FAIL,
+"is 583"), protocol "335 tests passed" (FAIL, "is 334"), differential "81 of 82" (FAIL, "is 82"). Restored: STATUS.md equal to
+the saved copy, PASS.
+
+### Deferred items
+
+M601, B202, B203, B206 stay deferred as written; nothing in this re-check touches them.
+
+### New findings
+
+| # | Severity | Finding | Fix |
+|---|---|---|---|
+| B401 | nit | `apply/docs/REPORT.md`, "For the founder", line 5: the newest "Update" line still says the status page follows the design count with "`docs.diff` `31e37215...`" and points to "the last section ... (close5-fix-body lane)"; the seal's section (line 281) is now the last and the bundle is `3cff3594...`. The seal section itself is right, and no guide step reads this line. | Add an "Update (seal)" line on top naming `3cff3594...` and 1,377 brain tests, the next time that report is edited. |
+
+Nothing was deleted, skipped, loosened or marked as expected to fail. The spec is `9c21c9eb...` throughout. My fresh copy and
+build folders are deleted (532 KB of scripts and logs kept); no process is left running.
