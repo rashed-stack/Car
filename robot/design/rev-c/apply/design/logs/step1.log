@@ -1,22 +1,22 @@
-# close5-body lane, 2026-12-17: APPLY step 1 on the same copy, with this lane's design/rev-c/budgets.py
+# close5-fix-body lane, 2026-12-17: APPLY step 1 on the same copy, with this lane's design/rev-c/budgets.py and budgets-report.txt
 == step 1
 wrote MASTER_SPEC.md, 229807 bytes, 129 steps logged
 merge rc=0
 grep rc=1
 budgets rc=0
   RESULT: PASS (no failures; 5 warnings listed above)
-PASS 572
+PASS 583
 WARN 5
 FAIL 0
 7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
 7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/rev-c/spec.json
 7dde1882aa4a9ddc7d9f28195800c7db6f0fd785b37dd09a9904833b526215fb  design/MASTER_SPEC.md
 7dde1882aa4a9ddc7d9f28195800c7db6f0fd785b37dd09a9904833b526215fb  design/rev-c/MASTER_SPEC.md
-1936715ebca86ed23597ecf400e3efa8209d90240cc3d388327e3775a1c188d5  design/budgets.py
-1936715ebca86ed23597ecf400e3efa8209d90240cc3d388327e3775a1c188d5  design/rev-c/budgets.py
-48bfedc65a3d1cb75a1e2780851484c3635e8e9115e6e378d9df13ae9d3d582a  design/budgets-report.txt
-48bfedc65a3d1cb75a1e2780851484c3635e8e9115e6e378d9df13ae9d3d582a  design/rev-c/budgets-report.txt
-255661 design/budgets.py
- 76892 design/budgets-report.txt
-332553 total
+161860a31fc648fe146f9eba5d917de5fb42e3e13309e4ea4328b6d9f96b0586  design/budgets.py
+161860a31fc648fe146f9eba5d917de5fb42e3e13309e4ea4328b6d9f96b0586  design/rev-c/budgets.py
+04c2e479245faa18446c6e8d42ce1543adc66ccf5bbbdfa36d27762c1909dfad  design/budgets-report.txt
+04c2e479245faa18446c6e8d42ce1543adc66ccf5bbbdfa36d27762c1909dfad  design/rev-c/budgets-report.txt
+262596 design/budgets.py
+ 78722 design/budgets-report.txt
+341318 total
 design/ and rev-c/ budgets reports equal

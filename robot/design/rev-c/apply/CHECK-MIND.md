@@ -1405,3 +1405,303 @@ the rename of the notes (the undo copy passes); M77 is caught again, and the sec
 
 M501 is fixed at its cause (the writer), with a test of the re-check's case on the full app stack; M502's two tests
 exist and catch Z07 and Z09; M503 and the mind part of B107 are text, corrected. Ready for the next re-check.
+
+## Re-check, last round (2026-12-17, close5-recheck-mind)
+
+Independent re-check of "Response to the re-check of the closing fixes (round 5)". I wrote none of the fixes. Private
+copy `scratchpad/revc/close5-recheck-mind` (`tools/`: probes, mutation runner, the guide's blocks; `logs/`); progress
+file `design/rev-c/PROGRESS-close5-recheck-mind.md`. `design/rev-c/spec.json` sha256 `9c21c9eb...` before and after
+(`7c9fa276...` labelled "C" in the landed copy). No file in an official package folder was written; this section and
+the progress file are my only writes in the repository (this file was `bb0a172a...`, 1,407 lines, before it). No paid
+model call (the two paid checks of the guide were not run); nothing run on hardware. Cost USD 0, about 1 hour of
+computer time.
+
+### For the founder
+
+The privacy gap is closed. I cut the power, in simulation, at every single byte of a note about a guest, 1,412 cuts
+in all (notes, messages and undo copies; her name at the start, middle or end; with and without a letter like "ë").
+After each cut the robot restarted, she asked to be forgotten, and I asked it what it knew. Nothing of a cut-off note
+stayed on storage or was said, and the notes before and after the cut were kept. The same test on the previous brain
+fails 724 times, so the test does see the old fault. I also broke the new code on purpose 16 ways; a test failed every
+time.
+
+The fixer was right not to delete a last line without a line end: an owner's hand edit can end that way, and I could
+not make the new code lose such a note. I did find one old way to lose an owner's note (M602, not from this round):
+a note saved by a text editor in an old Western text format, with a letter like "é", is deleted when the robot starts.
+
+I followed the landing guide on a fresh copy of today's official tree. Every step gave its expected result. The one
+miss is the brain speed test the guide names (a 5 ms limit; 6.2 ms and 5.6 ms here). The guide now says exactly what
+to do in that case. Losing the brain sat the robot within 1,283 ms at most (limit 1,400 ms), and the two controllers
+agreed in 82 of 82 comparisons. Nothing that moves the robot changed. Verdict: **ready**. The three new findings are
+small (one minor, two nits) and none blocks.
+
+### The fixer's items, one by one
+
+| Item | Verdict | What I ran and saw |
+|---|---|---|
+| M501 (cut-off note before the guest's name) | **Fixed** | Code read: `policy.append_whole` (whole file plus the new line to `.<name>.tmp<pid>`, fsync, rename), `_atomic_write` (now takes bytes), `MemoryBook.remember`, `leave_message`, `forget` (undo copy), `clean_power_cut_leftovers`. `tools/cut_probe.py`: 4 writers x 4 notes x every byte of every write, plus a cut at the rename; then a restart (boot time after the cut), the tidy at start, a whole note written after, her `forget_me`, `recall`. **1,412 cases, 0 failed** on the round 5 brain (`logs/cut_probe_round5.log`); **724 of 1,232 failed** on the round 4.1 brain (`logs/cut_probe_round41.log`, e.g. "people.md holds 12 Elm", recall "12 Elm S"). A whole note before (Ana) and after (Omar) the cut survived in every case. Without a restart see M601 |
+| M501, can the new rule lose a GOOD note? | **No** (for line ends) | `tools/good_note_probe.py`: owner edit without a line end (plain and with "ë"), CRLF without an end, old-Mac CR line ends, an imported file with a UTF-8 BOM, a line without "- ", an emptied file: after the tidy at start and a new note, nothing lost, and recall finds every note it found before. The persona templates all end with a line end; the brain's own first write, rewrite and undo copy write whole lines. There is no local page that edits memory files in the brain (`demo` uses a throw-away folder). Not a line-end case, older rule: M602 |
+| OWNER-NOTICES (`owner_notices.jsonl` left as it is) | **Decision right** | Code read: `session._notice_file` and its 3 callers (spend warning, spend cap, `forget_me`: "A guest asked me to forget them." plus the reply, which names her and a count). No note words; the brain never reads the file (only tests do). Deleting a torn notice could delete the owner's record of a "forget me". The audit log redacts every memory call (`AuditLog.REDACT_PREFIXES`), so it holds no note words either |
+| Residual (a piece left by an older brain) | **Decision right** | Such a piece is a readable line without a name, the same bytes as an owner's own line; no rule can tell them apart without deleting owner notes |
+| M502 (tests for Z07, Z09) | **Fixed** | Z07 CAUGHT by `test_m401_a_guests_torn_note_is_gone_after_the_tidy_at_start`; Z09 CAUGHT by `test_m406_a_skill_folder_a_power_cut_left_without_skill_md_does_not_block_the_name` (exact texts of `close-recheck-mind-1/tools/rc1_mut.py`) |
+| M503 (5 ms speed tests rule) | **Fixed** | `LANDING-MIND.md` steps 4 and 6, brain `REGENERATE.md` and integration `REGENERATE.md` step 4 state the rule; the run-alone loops are 5 times; "Open items for the owners" names the Raspberry Pi 5 question. What happened here matched it word for word: step 4 "1 failed, 1369 passed", `doc_counts` printed STALE three times, run_all failed only at the brain step and the count step |
+| B107 mind part (texts) | **Fixed** | Every command of `apply/protocol/REGENERATE.md` on a fresh copy of the official `design/` and `protocol/` after the spec step: 23 base files OK, 13 patched, `limits.json` `9dc2e59b...`, `messages.json` `796c2112...`, `MESSAGES.md` `272d10c0...`, `vectors.json` `75e0e796...` (same bytes on a second run), three checks up to date, selftest ok, **334 passed** (`logs/proto_regenerate_run.log`): what the guide prints. The founder paragraph of `LANDING-MIND.md` says what the fixer's run gave and that the 5 ms tests can still miss here; true |
+
+### Planted changes (mutations)
+
+`tools/r6_mut.py` on the landed brain, one at a time, each restored (after the run the brain equals a tar taken
+before it). Each runs the privacy set (`test_revc_privacy.py`, `test_app_session.py`, `test_fix_review_app.py`,
+`test_app_mcp_stdio.py`, `test_fix_leftovers.py`; baseline **239 passed**, 121 s) and stops at the first failure
+(`logs/mutations.log`).
+
+| Id | Change | Caught by |
+|---|---|---|
+| Z07 | scrub drops every line after the first torn one | `test_m401_a_guests_torn_note_is_gone_after_the_tidy_at_start` |
+| Z09 | a cut install's `.SKILL.md.tmp` is kept | `test_m406_a_skill_folder_a_power_cut_left_without_skill_md_does_not_block_the_name` |
+| N01 | `append_whole` appends in place (no temp, no rename) | `test_m501_a_note_cut_before_the_guests_name_leaves_nothing_after_a_restart_and_her_forget_me` |
+| N02 | `append_whole` writes only the new line (old notes dropped) | `test_q31_messages_and_forget_me` |
+| N03 | the new note glued onto an unended last line | `test_m301_a_note_written_after_a_torn_line_is_not_lost_with_it` |
+| N04 | `append_whole` makes the file world-readable (0644) | `test_b19_memory_files_are_private_and_old_journal_days_are_tidied` |
+| N05 | `remember` appends in place with the built-in `open` | `test_m301_a_note_written_after_a_torn_line_is_not_lost_with_it` |
+| N06 | `leave_message` appends in place with the built-in `open` | `test_m301_a_note_written_after_a_torn_line_is_not_lost_with_it` |
+| N07 | the undo copy appended in place with the built-in `open` | `test_m501_the_books_appends_are_all_or_nothing_and_keep_an_owners_line_without_a_line_end` |
+| N08 | the journal header written on every note | `test_m301_a_note_written_after_a_torn_line_is_not_lost_with_it` |
+| N09 | the temp name no longer starts with a dot (the tidy misses it) | `test_m501_a_note_cut_before_the_guests_name_...` |
+| N10 | a temp from before this computer started is no longer a leftover | `test_m401_a_temp_file_from_before_the_restart_goes_even_if_its_process_id_is_reused` |
+| N11 | `tidy()` no longer cleans the power-cut leftovers | `test_m401_a_guests_torn_note_is_gone_after_the_tidy_at_start` |
+| N12 | `_atomic_write` copies the temp over the file in place | `test_m301_a_rewrite_cut_by_a_power_cut_leaves_the_old_notes` |
+| N13 | `_atomic_write` drops non-ASCII letters | `test_m201_audit_tidy_drops_a_torn_last_line_and_keeps_the_rest` |
+| N14 | the first note of a new file fails | `test_q31_messages_and_forget_me` |
+
+**16 of 16 caught.**
+
+### The landing guide on a fresh copy of the official tree
+
+Copy: `tar` of today's official `robot/` without caches and without `persona/evals/heldout_r9`. Every ```sh block of
+`LANDING-MIND.md` above the paid checks, taken from the file by a script (`tools/make_landing.py`) and run in order,
+unchanged except `B`, `W` and the official tree's path (the blocks are the same as round 4.1's apart from the step 5
+`cp`, which copies the official file onto itself here). Log `logs/landing.log`, `logs/run_all.log`. Load 0.3 to 1.5.
+
+| Step | Result |
+|---|---|
+| 0 base checks | only the two named persona files (`PROGRESS-audit.md`, `test_round4_fixes.py`), as the guide says |
+| 1 design | "229807 bytes, 129 steps"; budgets "RESULT: PASS (no failures; 5 warnings ...)", 572 passed, 5 warnings, 0 failures in `budgets-report.txt`, as step 1 now says; spec `7c9fa276...` |
+| 2 protocol | 13 files; 379 vectors; `9dc2e59b...`, `75e0e796...`; three checks up to date; selftest ok; 334 passed |
+| 3 firmware | 36 files; build ok; ctest **187 of 187**; host smoke passed; 93 of 93 scenario runs |
+| 4 brain | 2, 3, 51 files; STOP_DESIGN patched; 13 expressions, matches; **1 failed, 1369 passed** (547.0 s): only `test_r1_r2_...` (6.20 ms against 5 ms), a named 5 ms test; `doc_counts` STALE (as step 4 says); quickstart "stood, glided, refused to drive in tall, sat" |
+| 5 persona | 18 files; nothing left over; matches; RESULT: PASS three times; 99 passed |
+| 6 integration | 20 files; collision_free matches. `run_all.sh`: every step passed but the brain step (1 failed, 1369 passed, 524.8 s: `test_r1_r2_...` 5.56 ms) and the count step with it, the expected result under the rule. ctest 187, smoke, quickstart on the C++ host, 31 of 31 scenario runs, protocol 334, persona 99, integration 72 and 72, cross-package 18 pass 0 warnings 0 failed, **differential 82 of 82 agree**, brain lost max **990.0 ms** standing, **969.5 ms** arcs and spins, **1,283.3 ms** tall (each under 1,400 ms) |
+| 7 finish | budgets "RESULT: PASS"; the four backups removed |
+
+The failed test alone 5 times with the guide's command right after (load 0.3): **1 of 5 passed** (6.66 to 7.70 ms when
+missing; `logs/timing_alone.log`). The same test on a copy of the official revision B brain, whose timed code
+(`app/hold.py`, `app/stop_words.py`) is byte for byte the same: 3 of 5 (`logs/timing_alone_revb.log`); then 5 runs
+each, B and C taking turns: B 3 of 5, C 1 of 5 (`logs/timing_interleaved.log`). So B also misses (6.9 to 7.4 ms), as
+the guide says. In this session C passed less often (2 of 10 against 6 of 10); that belongs to the owners' open item
+(where the 5 ms is measured), not to a limit change. No limit widened.
+
+Other checks: after the guide the landed `protocol/`, `firmware/` and `brain/` equal the fixer's private copy, and
+`persona/` differs only in the official round 4 audit notes (`logs/landed_vs_private.log`). Against the round 4.1
+re-check's landed tree: `protocol/limits.json`, `vectors.json`, `messages.json`, `design/spec.json`,
+`brain/risha_brain/data/`, `firmware/` and `integration/` identical; the generated `limits.h`, `msgs.h`, `msgs.cpp`
+and `vectors.inc` equal the fixer's builds. Test hygiene against the bundles before this round
+(`install-mind/close5/apply_before`): `brain.diff` `03c9fa3a...` to `649aa199...` changes only `README.md`,
+`VERIFICATION.md`, `app/memory.py`, `policy.py` and `tests/test_revc_privacy.py` (2 tests added, none removed; the
+M301 rewrite test now lets the undo copy's rename through and keeps every assertion; skip and xfail counts the same);
+`persona.diff` changes one record line (r7b MANIFEST, `memory.py` `ead606af...` to `b4ba14b2...`, the landed file);
+`mutations.py` only adds M105 to M111; firmware, protocol and integration diffs unchanged. No limit, speed, time
+budget or movement rule changed.
+
+### New findings
+
+| Id | Severity | Finding | Evidence | Recommended fix |
+|---|---|---|---|---|
+| M601 | nit | A write error without a restart (disk full) in the middle of a guest's note leaves the temp file `.people.md.tmp<pid>` with the old notes and the start of hers ("- 12 Elm Street is where "). Her `forget_me` neither finds nor deletes it. It goes at the next write of that file, at a daily tidy once it is 60 s old, or at the next start. It is never said. Before round 5 the same error left the piece in `people.md` itself, readable. | `tools/nospace_probe.py`, `logs/nospace_probe_round5.log` | `_atomic_write` deletes its temp file when the write fails (try, unlink, raise). Test: an OSError in the temp write leaves no temp |
+| M602 | minor, not from this round (rule T1b, rounds 4 and 4.1) | An owner's note saved by an editor in Latin-1 (for example "café" as one byte) does not decode, so the tidy at start deletes it for good, with no undo copy. The memory README invites edits "with any text editor". A UTF-16 file loses its first line and its notes can no longer be found. The round 4.1 brain does the same. It needs a non-UTF-8 editor setting, so it is not normal use on the robot's own system. | `tools/latin1_probe.py`: `- Sam likes caf\xe9 au lait` gone from every file of the folder, `{'lines': 1}`; same on round 4.1 (`logs/latin1_probe_round*.log`); UTF-16 case in `logs/good_note_probe_round5.log` | Say "save as UTF-8" in `persona/memory/README.md`, and keep a whole undecodable line in the undo copies with an owner notice instead of deleting it |
+| M603 | nit | Integration `REGENERATE.md` step 4 points twice to `../../LANDING-MIND.md` (two older mentions do the same). From `apply/integration/` that is `design/rev-c/LANDING-MIND.md`, which does not exist; the guide is `apply/LANDING-MIND.md`. Its figures heading still says "the newest, CHECK-MIND round 4 ... with the brain count of round 4.1" above a table that now shows round 5's 1370. | `grep -n "LANDING-MIND" apply/integration/REGENERATE.md`: lines 4, 73, 76, 106 | `../LANDING-MIND.md`; heading "with the brain count of round 5" |
+
+### Verdict
+
+**Ready.** The mind bundles can be applied as they are. M501 is fixed at its cause: no byte-level cut leaves a piece
+of a guest's note after a restart, and no line-end case loses a good note. The owner-notices and residual decisions are
+right. M502 holds (Z07, Z09 caught; 16 of 16 of my mutations caught). M503 and the protocol guide say what really
+happens. The guide ran on a fresh copy of the official tree with every expected result, the named 5 ms test being the
+only miss, as its rule says. The new findings are one minor that predates this round (M602) and two nits (M601, M603).
+
+## Response to the re-check, last round (2026-12-17, install-mind, closing stage 2, last round)
+
+Fixes for "Re-check, last round" (M601, M602, M603). Private copy `scratchpad/revc/install-mind/robot` (base
+`install-mind/base/robot`), work files `install-mind/close6/`. Progress: `design/rev-c/PROGRESS-close5-fix-mind.md`
+(this file was `6bd5277c4f113e22...`, 1,529 lines, before this section). Candidate first: `design/rev-c/spec.json` sha256
+`9c21c9eb...` (labelled "C": `7c9fa276...`), unchanged, so nothing stamped with it is re-run. Nothing in the official
+package folders was changed; no paid model call (the two paid checks of the guide were not run); nothing run on
+hardware. No limit, speed, time budget or way of moving changed; the brain-lost sit, the edge reflex, the emergency stop
+and round 4's stop design keep every test they had (no test removed, skipped or weakened; no file under `protocol/`,
+`firmware/`, `integration/` or `design/` changed in this round).
+
+### For the founder
+
+The owner may edit the robot's notes with any text editor. If that editor saved a note in an old Western text format
+(so "café" keeps its accent as one byte), the robot could not read that line and deleted it for good when it started.
+Now the robot moves such a line to the undo copy of the day, where it stays readable for at least 7 days, and leaves the
+owner a notice that names the file but never the note's words. The memory guide now says to save the notes as UTF-8. A
+piece of a note cut off by a power cut is still deleted, so a guest's "forget me" still leaves nothing of her behind.
+One very narrow case stays as before: an owner's note in that old format whose only accented letter is the very last
+letter of the file, with no line end after it, looks exactly like a power-cut piece and is still deleted. The small
+disk-full leftover (M601) was not changed: this round fixes small findings only when they are text or a missing test,
+and that one needs a code change; the fix is written down for the next round. A wrong path and a heading in the
+integration guide are corrected. The landing guide was followed again on a fresh copy: every step gave its expected result and the whole-robot run ended ALL PASSED: 1,377 brain tests, 82 of 82 controller comparisons agree, and losing the brain still sat the robot within 1,284 ms at most (limit 1,400 ms). Nothing that moves the robot changed. Cost USD 0,
+about 2 hours of computer time.
+
+### The findings, one by one
+
+| Id | Done | Command and result that show it |
+|---|---|---|
+| M602 (minor) | **Fixed at the cause.** Rule T1b treated every line that does not decode as power-cut debris. A power cut only shortens whole UTF-8, so a tear ends inside its last letter. `policy.foreign_lines` now tells the two apart: a line that ends inside a letter is a tear when a UTF-8 letter comes before the cut (a Latin-1 line never holds one) or when it is the file's last line without a line end (where a cut stops an append; counted as foreign when the file holds another foreign line); every other line that does not decode is foreign. Before the tidy's rewrite (`scrub_unreadable_lines(path, set_aside=...)`), and before `forget`'s and a delivery's own rewrite (`MemoryBook._set_aside`), foreign lines are appended to today's undo copy, escaped (`caf\xe9`: the copy decodes and the bytes can be read back), and the app writes an owner notice (`memory_not_utf8`: file and count, never the words). In the undo copies a bad line is only removed, as before. Torn lines still simply go (M401). `persona/memory/README.md` now says "Save them as UTF-8" and what happens otherwise (persona bundle) | 7 new tests in `tests/test_revc_privacy.py` (`test_m602_*`; the re-check's Latin-1 lines, a Latin-1 line ending on its accent, UTF-16, forget and delivery, a failed undo write, a bad line in an undo copy, the app's notice, both kinds of tear). This round's mutations: 14 of 14 caught (`apply/brain/logs/closelast_r6fix_mutations.log`); bundle M112 to M125. The re-check's `latin1_probe.py` on the new brain: "'Sam' anywhere under the memory folder: ['.forgotten/2026-12-17.md']" (before: `[]`). `kept_probe.py` (10 cases): every owner case kept, every tear gone (`apply/brain/logs/closelast_kept_probe.log`). The re-check's `cut_probe.py` (every byte of every write of a guest's note): "cases 1412, cut 1412, failed 0", as on round 5 (`apply/brain/logs/closelast_cut_probe.log`) |
+| M601 (nit) | **Not changed (deferred).** The round's rule fixes a nit only when it is a text correction or a missing test that needs no other change; this one needs a code change. The recommended fix stands for the next round: `policy._atomic_write` deletes its temp file when the write fails (try, unlink, raise), with a test that an `OSError` in the temp write leaves no temp file. What it would re-make: `brain.diff` (`risha_brain/policy.py`, `tests/test_revc_privacy.py`, README and VERIFICATION counts), `apply/brain/mutations.py`, brain `REGENERATE.md` figures, the brain count in `LANDING-MIND.md` steps 4 and 6, integration `REGENERATE.md`, `LANDING.md` and the docs bundle's count. `policy.py` is not in the persona's r7b record; the spec is not touched | brain REPORT, "Closing stage 2, last round" |
+| M603 (nit) | **Text fixed.** `apply/integration/REGENERATE.md`: the four `../../LANDING-MIND.md` became `../LANDING-MIND.md` (lines 4, 73, 76, 106; `ls apply/LANDING-MIND.md` exists); the figures heading now reads "with the brain count of the last round of stage 2" above a table that shows 1377 (1370 before) | `grep -n LANDING-MIND apply/integration/REGENERATE.md`: 4 lines, all `../LANDING-MIND.md` |
+
+### One thing this round found in its own work
+
+The first run of every bundle mutation gave 122 of 125: round 4's M74, M77 and M78 (the `forget` and delivery
+rewrites) were no longer caught, because the first version of the fix let `forget` and `take_messages` rewrite the file
+through the scrub before their own rewrite, so the round 4 tests met the scrub's rename and read an already clean file.
+Fixed at the cause: before their own rewrite they now only copy the foreign lines aside (no second rewrite). Then 17 of
+17 (M74, M77, M78, M112 to M125) and every entry: **125 of 125**. The checker's `good_note_probe.py` also showed that the
+first rule (only "unexpected end of data" counts as a tear) still deleted the re-check's own case `- Sam likes caf\xe9`
+followed by another line; the rule was refined (a UTF-8 letter before the cut, or the last line without a line end).
+
+### What I ran
+
+| Check | Command | Result |
+|---|---|---|
+| brain suite, private copy | `nice -n 19 python3 -m pytest -q -p no:cacheprovider tests` | final code: **1377 passed** in 527.5 s, exit 0 (1370 before; +7 tests). Five earlier full runs (the fix before the `_set_aside` change): 1 failed (r1_r2 7.90 ms), 2 failed (w3 6.00, r1_r2 5.44 ms), 1 failed (w3 5.92 ms), 2 failed (n1 5.31, w3 5.0005 ms), then 1377 passed: every failure one of the named 5 ms tests. Each failed one alone 5 times: r1_r2 5 of 5, then 4 of 5; w3 5 of 5, 2 of 5, 4 of 5; n1 4 of 5 (`apply/brain/logs/closelast_timing_alone.log`). The timed code (`app/stop_words.py`, `app/hold.py`) is not touched by this round |
+| brain counts in README, VERIFICATION | `scripts/doc_counts.py --log <final run> --check` | exit 0 |
+| brain bundle mutations, all | `python3 design/rev-c/apply/brain/mutations.py <copy>/brain` | **125 of 125 caught** (first run 122 of 125, above) |
+| this round's mutation tool | `close6/tools/r6fix_mut.py` (privacy file, 55 tests each) | **14 of 14 caught** (S01 to S14 = M112 to M125) |
+| test hygiene | `apply/brain/test_inventory.py` on `test_revc_privacy.py` before and after | 47 unchanged, 0 rewritten, 7 new, 0 gone; skip and xfail counts the same |
+| persona | `validate_expressions.py`, `check_skills.py`, `run_r7b.py --check`, pytest | RESULT: PASS three times; "r7b freeze: 1 scenario file OK"; `test_review_fixes.py` 22 passed; **99 passed**. heldout_r7 and heldout_r8 byte for byte the official ones |
+| bundles reproduce the private copy | apply each new diff to the base (after the earlier steps), `diff -r` | brain, persona: no difference |
+| the guide on a fresh copy | every ```sh block of `LANDING-MIND.md` above the paid checks, in order (blocks unchanged since round 4.1) | blocks 0 to 7 every expected result: nothing printed at step 0; 229807 bytes, 129 steps, budgets PASS, spec `7c9fa276...`; protocol 13 files, `9dc2e59b...`, `75e0e796...`, 334 passed; firmware 36 files, build ok, ctest 187 of 187, host smoke passed, 93 of 93 scenario runs; brain 2, 3, 51 files, **1377 passed** (516.5 s), doc_counts exit 0, quickstart; persona 18 files, nothing left over, PASS x3, 99 passed; integration 20 files, collision_free matches, `run_all.sh` **ALL PASSED** (ctest 187, smoke, quickstart, 31 of 31 scenarios, protocol 334, persona 99, brain 1377 (512.6 s) and its count step, integration 72 and 72, cross-package 18/0/0, **differential 82 of 82**, brain lost max 990.1 / 973.8 / 1,283.4 ms, budget 1,400); step 7 budgets PASS, backups removed. Fresh copy = private copy in protocol, firmware, brain, persona, integration; in `design/` only the step 0 backups and `budgets.py` with its report (`apply/integration/logs/closelast_fresh_*.log`) |
+
+### Bundles re-made
+
+| Bundle | New diff (sha256, bytes, files) | Previous | Also changed |
+|---|---|---|---|
+| brain | `3b852c28...`, 450,043, 51 | `649aa199...`, 434,247, 51 | REGENERATE (newest figures: 1377, 125 of 125), REPORT section "Closing stage 2, last round", `mutations.py` (M112 to M125), logs `closelast_*` |
+| persona | `230713a8...`, 70,231, 18 (`persona_full_vs_base.diff` `d4ee8ccf...`, 76,799, 21) | `ec7122af...`, 69,445 (`72242241...`, 76,013) | `memory/README.md` (UTF-8), r7b record line `app/memory.py` `b4ba14b2...` -> `9feb22fd...`; REGENERATE, REPORT (record row, landing table entry, "Files in this bundle", section "Closing stage 2, last round"), logs |
+| integration | unchanged `19277d19...`, 20 files | | REGENERATE (M603 paths and heading; brain 1377), REPORT section "Closing stage 2, last round", fresh landing logs `closelast_*` |
+| protocol, firmware | unchanged `8ba071ea...`, `48755390...` | | nothing |
+| `LANDING-MIND.md` | founder paragraph, list of re-made bundles, step 4 (1377), step 6 (1377), proof section for the last round | | |
+
+### Not done
+
+- M601 deferred, as above. No paid model step; nothing on hardware.
+- Two narrow cases stay (stated in the brain REPORT): an owner's non-UTF-8 file whose only non-UTF-8 letter is the very
+  last letter of its last line, saved without a line end, looks exactly like a revision B power-cut tear and is deleted
+  as before; a revision B tear glued to the next note (revision B did not end a torn line) is now kept in the undo copy
+  with that next note for the undo days (before: both deleted for good). The round 5 brain and later cannot tear a line.
+- Texts outside this lane quote the old figures and must now follow (not mine to edit in this task): `apply/LANDING.md`
+  (brain 1370 -> 1377, `brain.diff` `649aa199...` -> `3b852c28...`, `persona.diff` `ec7122af...` -> `230713a8...`) and the
+  docs bundle's `STATUS.md` brain count.
+
+### Verdict asked for
+
+M602 is fixed at its cause with 7 tests and 14 mutations caught; M603 is text, corrected; M601 is deferred under the
+round's rule with its fix written down. Ready for the founder's decision.
+
+## Re-check of the last fix round (2026-12-17, close5-recheck2-mind)
+
+Second independent re-check of "Response to the re-check, last round", limited to what that round touched (M602, M603,
+and M601's deferral). I wrote none of it. Private copy `scratchpad/revc/close5-recheck2-mind` (`tools/`: the landing
+script made from the guide, my probe and planted changes; `logs/`); progress file
+`design/rev-c/PROGRESS-close5-recheck2-mind.md`. This file was `35937456...`, 1,611 lines, before this section.
+`design/rev-c/spec.json` `9c21c9eb...` before and after (`7c9fa276...` labelled "C" in the landed copy). No file in an
+official package folder was written. No paid model call; nothing run on hardware. Cost USD 0, about 25 minutes of
+computer time.
+
+### For the founder
+
+The memory fix works. I saved owner notes the way an old text editor would (Latin-1, Windows quotes, UTF-16) and
+started the robot's tidy-up. Before the fix every such note was deleted for good. Now each one is moved to the undo
+folder for the day, can be read back byte for byte, and the owner gets a notice that names the file but never the
+words. A guest's note cut by a power cut is still deleted completely (1,412 cut points, 0 failures). I broke the fix on
+purpose 10 different ways; a test failed every time. The fresh install of the changed bundles passed every step it
+touches: 1,377 brain tests passed (none failed, not even the known speed tests this time) and 99 persona tests.
+Nothing that moves the robot changed.
+
+One thing is left, and it is paperwork, not the robot: the main landing guide (`LANDING.md`) and the documents
+bundle still carry the brain numbers from before this round. Because of that, the documents check at the very end of
+a full install would now report one failure (it reads 1,370 brain tests in the status page, while the brain's own
+record says 1,377). It needs a text update by the guide and documents engineers, about 15 minutes of work. Verdict:
+**ready after that fix** (M701).
+
+### The fixer's items, one by one
+
+| Item | Verdict | What I ran and saw |
+|---|---|---|
+| M602 (owner line in another text format deleted) | **Fixed** | Code read (`logs/code_change.diff`: `policy.foreign_lines`, `is_torn_line`, `scrub_unreadable_lines(set_aside=)`, `MemoryBook._scrub`, `_set_aside`, `_keep`; `session` wires `memory.notify` to the owner notice). My own probe `tools/m602_probe.py` goes through the app's tidy (`RishaApp._memory_tidy`, the one run at start and daily): Latin-1 line in the middle, Latin-1 line ending on its accent (not last), Windows-1252 quotes: each kept in `.forgotten/2026-12-17.md`, one `memory_not_utf8` notice without the note's words, the escaped line decodes back to the exact bytes (`logs/m602_probe_new.log`). Same probe on the round 5 brain: every one of these lines gone, no notice (`logs/m602_probe_round5.log`). The first checker's `latin1_probe.py`: "'Sam' anywhere under the memory folder: ['.forgotten/2026-12-17.md']". `cut_probe.py` on the new brain: **cases 1412, cut 1412, failed 0**. `persona/memory/README.md` line 51 (landed) says "Save them as UTF-8" and states 7 days, the same as `forget_undo_days` 7 |
+| M602, the residual cases | **As stated** | A single Latin-1 last line without a line end that ends on its accent ("- tea with Jos\xe9") is still deleted on both brains (my probe, last case); a UTF-16 file: its first line (byte order mark) goes to the undo copy with a notice, the other lines stay in the file (they decode, with zero bytes between letters) and recall cannot find them, so nothing is lost and the notice asks for UTF-8. Both match the fixer's text. A revision B tear glued to the next note is now kept in the undo copy for 7 days; a guest's `forget_me` also keeps her notes there for 7 days by design (Q13), so this does not weaken her forget |
+| M603 (integration guide paths) | **Fixed** | `grep -n LANDING-MIND apply/integration/REGENERATE.md`: lines 4, 73, 76, 108, all `../LANDING-MIND.md`, which from `apply/integration/` is `apply/LANDING-MIND.md` (exists); `design/rev-c/LANDING-MIND.md` does not exist and is no longer named. The heading says "with the brain count of the last round of stage 2" above `1377 passed`, which is what my run gave. `integration.diff` still `19277d19...` |
+| M601 (disk-full temp file) | **Deferral accepted** | Not a loss of data and the fix needs code; the planned fix and the list of what it re-makes are written down in the response section. Not re-tested |
+
+### Planted changes (removing the fix)
+
+`tools/mut.py` on the landed brain, one at a time, each run against `tests/test_revc_privacy.py` (baseline 55 passed),
+then restored; after the run the brain equals a tar taken before it (`logs/mutations.log`).
+
+| Id | Change | Caught by |
+|---|---|---|
+| X1 | the tidy no longer sets foreign lines aside | `test_m602_a_note_saved_in_another_text_format_is_kept_in_the_undo_copy_and_the_owner_is_told` |
+| X2 | `forget` no longer sets them aside | `test_m602_forget_and_a_delivery_keep_a_line_in_another_text_format_too` |
+| X3 | a delivery no longer sets them aside | `test_m602_forget_and_a_delivery_keep_a_line_in_another_text_format_too` |
+| X4 | the app no longer wires the owner notice | `test_m602_the_app_tells_the_owner_when_it_keeps_a_line_in_another_text_format` |
+| X5 | `foreign_lines` returns nothing (the old rule T1b) | `test_m602_a_note_saved_in_another_text_format_...` |
+| X6 | the file rewritten before the undo copy is written | `test_m602_a_line_is_never_lost_when_its_undo_copy_cannot_be_written` |
+| X7 | the undo copy written raw (Latin-1), not escaped | `test_m602_a_note_saved_in_another_text_format_...` |
+| X8 | every bad line counted as foreign (power-cut tears kept too) | `test_m602_a_guests_note_torn_by_a_power_cut_is_not_kept_in_the_undo_copy` |
+| X9 | lines in the undo copies set aside again, with a notice | `test_m602_a_bad_line_in_an_undo_copy_goes_without_a_notice` |
+| X10 | the notice carries the note's words | `test_m602_a_note_saved_in_another_text_format_...` |
+
+**10 of 10 caught.** The whole fix removed at once (round 5 `policy.py`, `memory.py`, `session.py` in the new brain):
+5 of the 7 new tests fail; the other two are guards that the old code also passes (a torn note is not kept; an undo
+copy's bad line goes quietly), as intended (`logs/whole_fix_removed.log`).
+
+Test hygiene: against the round 5 brain only `README.md`, `VERIFICATION.md`, `policy.py`, `app/memory.py`,
+`app/session.py` and `tests/test_revc_privacy.py` differ (besides the generated `expressions.json`); in the test file no
+line is removed (47 tests unchanged, 7 added); no other test file changed; skip and xfail mentions the same in every
+test file. `persona.diff` changes only the r7b record line of `app/memory.py` (`b4ba14b2...` to `9feb22fd...`, which is
+the landed file's sha256) and the README paragraph. No limit, speed, time budget or movement rule changed.
+
+### The changed bundles on a fresh copy of the base
+
+Copy: `tar` of today's official `robot/` without caches and without `persona/evals/heldout_r9`. Every ```sh block of
+`LANDING-MIND.md` above the paid checks, taken from the file by a script (`tools/make_landing.py`, `tools/landing.sh`),
+run in order, unchanged except `W` and the official tree's path; the firmware build and scenario runs (block 4's build,
+block 5) and `run_all.sh` were left out, because the firmware and integration diffs did not change this round (their
+patches were applied). Log `logs/landing.log`; load 0.0 to 1.0.
+
+| Step | Result |
+|---|---|
+| 0 base checks | only the two named persona files |
+| 1 design | "229807 bytes, 129 steps"; budgets "RESULT: PASS (no failures; 5 warnings ...)"; spec `7c9fa276...` |
+| 2 protocol | 13 files; `9dc2e59b...`, `75e0e796...`; three checks up to date; selftest ok; 334 passed |
+| 3 firmware | 36 files patched (not built: unchanged bundle) |
+| 4 brain | 2, 3, 51 files; STOP_DESIGN patched; 13 expressions, matches; **1377 passed in 514.96 s**, 0 failed (no speed test missed in this run); `doc_counts` printed nothing, exit 0; quickstart "stood, glided, refused to drive in tall, sat" |
+| 5 persona | 18 files; nothing left over; RESULT: PASS three times; **99 passed** |
+| 6 integration | 20 files; collision_free matches (`run_all.sh` not run) |
+| 7 finish | budgets "RESULT: PASS"; the four backups removed |
+
+### New findings
+
+| Id | Severity | Finding | Evidence | Recommended fix |
+|---|---|---|---|---|
+| M701 | minor (texts only; nothing on the robot) | The brain and persona bundles were re-made after the body side's last texts, and those texts were not brought along. `apply/LANDING.md` step 4 still expects "1370 passed", its bundle table still gives `brain.diff` `649aa199`, 434,247 bytes and `persona.diff` `ec7122af`, 69,445 bytes (now `3b852c28`, 450,043 and `230713a8`, 70,231), and "What this proof changed" names 1370. The docs bundle's `STATUS.md` says "revision C, 1370 tests passed" while the landed `brain/VERIFICATION.md` says 1377, so `check_docs.py` at LANDING step 11 (and step 12) now fails on that line instead of the "RESULT: PASS" the guide promises (`test_check_docs.py`'s clean-copy test reads the same line; I did not run it). The fixer named this in "Not done". | `grep -n "1370\|649aa199\|ec7122af" apply/LANDING.md`: lines 72, 332, 333, 342. `docs.diff` (`31e37215...`) applied to my landed copy: `check_docs.py` prints "FAIL measured figure: STATUS.md: 'revision C, 1370 tests passed': brain test count (brain/VERIFICATION.md) is 1377" (`logs/check_docs_on_mind_landing.log`; the other FAIL lines there come from the cad and sim bundles I did not apply) | Docs bundle: STATUS.md 1377, `test_check_docs.py` D7's planted value, REGENERATE/REPORT; then `LANDING.md` step 4 count, bundle table (brain and persona hashes and bytes), the docs bundle's new hash; a dated note. No code and no spec change |
+
+### Verdict
+
+**Ready after fixes.** M602 is fixed at its cause and holds against my own probe through the app, the first checker's
+probes and 10 of 10 planted changes; its residual cases are what the fixer wrote. M603 is fixed. M601's deferral is
+right. The changed bundles land on a fresh copy of the base with every expected result (brain 1377, persona 99). What is
+left is M701 only: bring `LANDING.md` and the docs bundle's `STATUS.md` to the brain count 1377 and the new brain and
+persona hashes, so that the documents check passes again at the end of a full install.

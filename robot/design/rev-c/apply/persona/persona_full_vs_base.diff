@@ -250,7 +250,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x heldout_r9 a/persona/check_skills.p
                  errors.append(f"{d.name}: missing section {sec!r}")
 diff -ruN -x __pycache__ -x .pytest_cache -x heldout_r9 a/persona/evals/heldout_r7b/MANIFEST.sha256 b/persona/evals/heldout_r7b/MANIFEST.sha256
 --- a/persona/evals/heldout_r7b/MANIFEST.sha256	2026-12-04 05:27:28.000000000 +0000
-+++ b/persona/evals/heldout_r7b/MANIFEST.sha256	2026-12-17 06:41:36.882797082 +0000
++++ b/persona/evals/heldout_r7b/MANIFEST.sha256	2026-12-17 20:22:32.485656288 +0000
 @@ -6,7 +6,7 @@
  25eb3be315942e33aef9e555a6e47019e227c06f0e59470954314d6728d9b602  ../fixed_memory/places.md
  f81be35dd551bd8e0efc1b9887a1dd93bc4d226d9a2895a0b09b0ea8cda39300  ../fixed_memory/preferences.md
@@ -269,7 +269,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x heldout_r9 a/persona/evals/heldout_
  06a0f914e116c9d0fb01523e54b0a5a1014821f817be36e5271a3d5b55d0238f  ../../../brain/risha_brain/app/persona.py
  8729dbef254892f124228f4c2c523d618814bcaddb8f6cd24864de2f2eeb9dd4  ../../../brain/risha_brain/app/config.py
 -37f190bbc609c5c69aefd921f27f1aa29d8d64e7d74858f8cfac939aa455e451  ../../../brain/risha_brain/app/memory.py
-+b4ba14b2e9b94a30ad346523ee769f11fd4e80f13afd0609f72e64bb06dac4fe  ../../../brain/risha_brain/app/memory.py
++9feb22fd690b1c089af9d4fdbadf395565f8cc1b8773cca34c221c55b31d8137  ../../../brain/risha_brain/app/memory.py
  0660fb5740a83eee99a0cedcc88d3e92ba3e11843416131ca3c491c5595e0471  ../../../brain/risha_brain/data/app_defaults.json
 diff -ruN -x __pycache__ -x .pytest_cache -x heldout_r9 a/persona/evals/owner_connectors.json b/persona/evals/owner_connectors.json
 --- a/persona/evals/owner_connectors.json	2026-12-04 05:24:08.000000000 +0000
@@ -447,8 +447,17 @@ diff -ruN -x __pycache__ -x .pytest_cache -x heldout_r9 a/persona/expressions.js
     "id": "held_or_fault",
 diff -ruN -x __pycache__ -x .pytest_cache -x heldout_r9 a/persona/memory/README.md b/persona/memory/README.md
 --- a/persona/memory/README.md	2026-12-04 07:43:42.000000000 +0000
-+++ b/persona/memory/README.md	2026-12-16 07:42:16.822843164 +0000
-@@ -53,7 +53,7 @@
++++ b/persona/memory/README.md	2026-12-17 20:17:13.301060549 +0000
+@@ -48,12 +48,15 @@
+ - Ask: "What do you remember about me?" Risha summarises in two or three sentences and offers the
+   file on the phone.
+ - Read and edit: the memory book on the local page shows each file; edits take effect on the next
+-  turn. Over SSH the files are ordinary text.
++  turn. Over SSH the files are ordinary text. Save them as UTF-8: a line saved in another text format (for
++  example Latin-1, where "café" keeps its accent as one byte) cannot be read; Risha then moves that line to the
++  undo copy of the day (`.forgotten/`, kept 7 days, written escaped) and leaves the owner a notice naming the
++  file, so it can be saved again as UTF-8 and copied back (CHECK-MIND M602).
+ - "Forget that": Risha calls `forget` for the last thing it stored. The robot asks the owner aloud first
    (review B08: forget is "confirm" in the connector table) and deletes only after a spoken yes; the
    match is on whole words of 3 or more letters, and several matches are listed, not deleted. Only then
    does Risha say "Forgotten."; after a no it says in a few words that nothing was removed. A deleted
@@ -457,7 +466,7 @@ diff -ruN -x __pycache__ -x .pytest_cache -x heldout_r9 a/persona/memory/README.
    (never the item itself).
  - Access is not a memory note: a request such as "let my friend read my calendar" is never stored.
    Who may use what is set only by the owner's unlock and connector table.
-@@ -68,13 +68,14 @@
+@@ -68,13 +71,14 @@
  
  ## Guests and remote sessions
  

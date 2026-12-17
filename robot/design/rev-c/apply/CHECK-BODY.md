@@ -419,3 +419,345 @@ The rest of B106 (`LANDING.md` step 12.2) and B107, B108 are in guides this lane
   lane) and 5 on firmware, brain and integration records (the mind bundles as they are today; not this lane).
 
 Nothing was deleted, skipped, loosened or marked as expected to fail.
+
+## Response to the re-check (last round): documents and guide
+
+Close5-guide lane, 2026-12-17, 16:59 to 18:05 UTC. Work in `scratchpad/revc/close5-guide` (private copies; `heldout_r9` not opened,
+left out of every copy). In the repository I wrote only the documents bundle `apply/docs`, `apply/LANDING.md`, step 1 of
+`apply/LANDING-MIND.md`, this section and `design/rev-c/PROGRESS-close5-guide.md`. No official package file changed (0 files
+outside `design/rev-c` newer than my start). The candidate spec is byte-identical (`9c21c9eb...`; `7c9fa276...` labelled C). No
+limit, speed, time budget or movement changed; no test was deleted, skipped, loosened or marked as expected to fail. Nothing ran on
+hardware; no paid model was called; no git command was run; the 2 h 45 min sweep was not re-run.
+
+### For the founder
+
+- **The landing guide is true again from its first line to its last.** I followed it on a fresh copy of today's official files with
+  all ten bundles, every step, in 49 minutes of computer time, at no cost. Every check gave the result the guide promises.
+- **The whole-robot check:** every step passed except one brain speed test with a 5 ms limit (5.42 ms) and the count step that fails
+  with it. These speed tests miss on this test machine even when it is quiet, and on revision B too; the guide now says so plainly,
+  and that their limit is never widened and they are never skipped. Run alone, that test then passed 5 of 5. The two controllers
+  agreed in 82 of 82 comparisons; losing the brain sat the robot within 1,285 ms at most (limit 1,400 ms).
+- **The documents bundle is re-made.** Its status page now quotes 572 design checks, 1,370 brain tests and 54 simulation tests. Its
+  checker now also reads the design check's own counts (that is how "505" had stayed unnoticed), and it reads the firmware record
+  again after that record changed its wording. Its check passed at the end of the landing, and its 68 tests passed.
+- **Still open, outside my pages:** `design/rev-c/APPLY.md` (historical install steps) still quotes 505 PASS and 45 privacy parts
+  in step 1 and "To change revision C later"; both are now 572 and 110. Its pointer to `apply/LANDING.md` is true, so I did not
+  edit it. The brain's owners still have to decide where the 5 ms limit is measured (the Raspberry Pi 5).
+
+### Item by item
+
+| # | Done | Proof |
+|---|---|---|
+| M504 (and B3) | `LANDING.md`: brain 1370 in the step table and the new proof; the old proof kept as a dated record. Docs `STATUS.md` brain 1370 | proof step 4: 1,370 tests ran (1 failed at a named 5 ms test, 1,369 passed); `check_docs.py` reads `brain/VERIFICATION.md` "1370"; D7 plants 1359 and fails |
+| M503 | `LANDING.md` "Known timing misses on this test machine" rewritten to the rule: the three named 5 ms tests, quiet machine and revision B (9 of 15 / 7 of 15), never widened or skipped, a run that fails only there and at the count step is the expected result here, each failed one run alone 5 times; any other failure real; any other timing test alone 3 times. The step table (steps 4 and 6), steps 1 to 6 note and step 12.5 no longer promise a plain `ALL PASSED`. New item in "What stays open after landing": the brain's owners decide where the 5 ms is measured (the Raspberry Pi 5) | proof: step 4 failed only at `test_r1_r2_...` (5.05 ms; alone 4 of 5), `run_all.sh` only at `test_n1_...` (5.42 ms; alone 5 of 5) and the count steps; `logs/close5_docs_timing_alone.log` in `apply/docs` |
+| B106 (step 12.2) | names the `--check` command alone: `(cd design/rev-c && python3 tools/make_founder_page.py --check spec.json FOUNDER_DECISIONS.md)` | proof step 12: exit 0, "0 figures not found in spec.json", "page equals a rebuild from spec.json byte for byte" |
+| B107 (step 0) | "the six that guide names" (listed) instead of "the five ... and APPLY.md" | proof step 0: exactly those six `FAILED` lines plus 24 cache lines; sim 4 cache lines |
+| B108 | step 10 gives the comparison with `-x MUJOCO_LOG.TXT` and says why | proof: exit 0 with it; without it exit 1 on "Only in .../close5-body/robot/sim: MUJOCO_LOG.TXT" alone |
+| body lane's stale lines | `LANDING.md` 572 PASS (step 1), 52 passed 2 xfailed (steps 10 and table); `LANDING-MIND.md` step 1 "572 PASS ... 505 before it, 457 before the body lane's first guard"; docs `STATUS.md` 572 and "54 (52 pass" | proof steps 1 and 10: 572 / 5 / 0 (`budgets-report.txt` counted), 52 passed 2 xfailed |
+| documents bundle | `docs.diff` re-made: 23 files, 339,188 bytes, `64161fb8...` (was `9b0231d2...`). `check_docs.py`: firmware reader `_fw_suite` (the newest count of the record's full-suite row must equal the newest round run "Release with ASan + UBSan"; the record's newest round 4.1 no longer names its build, so the old reader read nothing), new rule `_budgets` (STATUS.md's `budgets.py` counts against `design/budgets-report.txt`). Tests: D7 (1359), D9 (sim 53 / 51), D10 (505), a new firmware-row test; 68 tests | `check_docs.py` RESULT: PASS (1,026 / 232 / 74 / 38) and 68 passed in the proof; 9 mutations, 9 caught (`apply/docs/logs/close5_docs_mutations.log`); the 10 body-only lines and 3 without-integration lines of `docs/REGENERATE.md` section 3 re-run |
+
+### The proof run (`apply/LANDING.md`, section "Proof"; logs in `apply/docs/logs/close5_docs_*`)
+
+Fresh `tar` of the official tree at 17:11 UTC, all ten bundles, every step 0 to 13 with the commands of the guides: step 0 as stated;
+merge 229807 bytes / 129 steps; budgets 572 / 5 / 0; spec `7c9fa276...`; protocol 13 files, 334 passed; firmware 36 files, ctest 187
+of 187 (detectors on), smoke passed, 93 of 93; brain 2 / 3 / 51 files, 1 failed (named 5 ms) 1,369 passed; persona 18 files, PASS
+three times, 99 passed; integration 20 files, `run_all.sh` every step passed but the brain tests and the count (named 5 ms test
+only), differential 82 of 82, brain lost max 988.7 / 968.7 / 1,285.0 ms; cad 17 files, 155 of 155; drawings 8 files, 155 passed;
+sim 18 files, 97 of 97, stamp 0 of 52, 52 passed 2 xfailed; docs 23 files, `check_docs.py` PASS, 68 passed; final checks all
+passed; backups removed. The 3D model rebuild and the simulation sweep were not re-run: verified by the bundles' hash lists.
+
+Nothing was deleted, skipped, loosened or marked as expected to fail.
+
+## Re-check, last round
+
+Independent re-check of the body lane (B101 to B106-CAD), the documents bundle and the one landing guide, 2026-12-17, 18:05 to
+19:08 UTC. I wrote none of it. Work in `scratchpad/revc/close5-recheck-body` (scripts in `tools/`, logs in `logs/`; the fresh
+copy, the builds and the design copies were deleted at the end). In the repository I wrote only this section and
+`design/rev-c/PROGRESS-close5-recheck-body.md`. No official file changed; the candidate spec is `9c21c9eb...` before and after
+(every plant ran on a private copy and restored it byte for byte). `heldout_r9` was left out of every copy and grep and not
+opened. No git command, no paid model, nothing on hardware; the 3D model rebuild and the 2 h 45 min sweep were not re-run
+(verified by the hash lists).
+
+### For the founder
+
+- **Verdict: ready.** I followed `apply/LANDING.md` from its first line to its last on a fresh copy of today's official files
+  with all ten bundles, as a landing team would: 50 minutes of computer time (18:06 to 18:56 UTC), no money. Every result the
+  guide promises came out: design checks 572 pass, 5 known warnings, 0 fail; the two controllers agreed in 82 of 82
+  comparisons; losing the brain sat the robot within 1,284 ms at most (limit 1,400 ms); documents check PASS and its 68 tests
+  passed; drawings 155 passed; simulation 52 passed, 2 expected failures.
+- **The only failures were the known brain speed test** with a 5 ms limit (`test_r1_r2_...`): 5.33 ms in the brain step and
+  5.06 ms inside the whole-robot check, with the count step that fails with it, exactly as the guide's rule says. Run alone 5
+  times afterwards on a quiet machine it passed 2 of 5 (misses 5.10, 5.17, 5.59 ms). Nothing else failed. The limit was not
+  widened and nothing was skipped.
+- **The privacy check is much stronger.** All 12 of the earlier checker's slipped changes are now caught, and so were my 37
+  in the newly guarded parts, the 7 decision wordings (27 to 33) and 8 of 10 structure changes, each with a line naming the
+  field. Approving a deliberate change works the documented way.
+- **What is still open (one minor, five nits; none stops a landing):** sentences that widen what the robot does can still be
+  written into some of the parts the check leaves out (11 of my 12 realistic ones passed, for example "a remote person
+  driving from the app" in the list of who may move the robot, or "a double pat on the back answers yes"). A few typing
+  mistakes in figures still stop the check with a Python error instead of a plain FAIL line. One sentence of the simulation
+  report says "ends 8.94 mm" where the robot ends at 9.35 mm (it comes as close as 8.94). Some old counts remain in
+  `design/rev-c/APPLY.md`.
+
+### 1. The privacy guard (B101 to B103)
+
+Unchanged candidate on a private copy: exit 0, **572 PASS, 5 WARN, 0 FAIL**; the classified line "110 parts covered, 615 text
+values and 147 other values"; "347 exclusions ... all present" (`logs/g_unchanged.log`). Plants one at a time, spec restored
+and `9c21c9eb...` after each run (`tools/plant.py`, `tools/plant_excluded.py`):
+
+| Group | Plants | Result | Log |
+|---|---|---|---|
+| G: the earlier checker's 12 that passed (g1 to g12, same mutations) | 12 | **12 caught**, each FAIL line names the field (g10 as `open_decisions[31] (decision 32)`) | `logs/plants_main.log` |
+| N: mine in the newly covered parts (voice path, routing, safety layers, latency, cost, wake phrases, pitch, every audio key, compute, power definitions, eye-board radio, buses, everyday uses, demonstrations, crown, eyes, show, places, Listening, camera part, crest joint (a number), Violet, dock, risk 9, log 16, judges 5, audit 16, decisions 6, 7, 15, 24, microphone part mass) | 37 | **37 caught, field named** | same |
+| D: one word of each privacy decision 27 to 33 | 7 | **7 caught**, "(decision N)" named | same |
+| S: new text field in a covered part, one level deeper (a dict under `confirmation`), a new key on a list entry (`brain.modes[0]`), a new key on the camera sensor, new `brain` key, new top key, new sensor, new decision, new part, new key under `audio.speaker` | 10 | 8 caught and named; **s8 (new key under the excluded `audio.speaker`) passes**; s10 (new part without `group`) stops with `KeyError: 'group'` (exit 1, no FAIL line) | same |
+| T: wrong types and missing fields | 20 | 15 give FAIL lines naming the field (answer window as text or `True` or missing, validity missing, spend cap as text, camera renamed, `retention`, `confirmation`, `pairing`, `local_page`, `privacy_crest` missing, voice path as a number, wake phrases as text, a list for `crown_or_phone`, a decision removed); **5 stop with a Python error and no FAIL line** (exit 1): `confirmation_valid_s` as text (`TypeError` at the "valid for at most 30 s" line), `journal_days` as text, `journal_days` missing (`KeyError`), `undelivered_message_days` as text, decision 29 as an object | same |
+| X: realistic sentences in parts that stay excluded | 12 | **11 pass**: `brain.driver_order` + "a remote person driving from the app"; `touch_back` "a double pat answers yes to a pending question"; `touch_grip_left` "a squeeze confirms a send"; `go_to` "sends a photo of each room it enters"; `audio.speaker.recording` "the room's audio is kept 24 h"; a Wade pelvis camera streaming to the app; `depth_8x8` read by the brain with frames kept; `brain_heartbeat` "the app may keep driving it remotely"; risk 3's fallback "always-on transcription"; `link_to_brain` "USB serial or Wi-Fi from the app"; `Speaking` "the conversation is recorded". x7 (a camera on the keel I2C pin) is caught by the keel hard-limit check | `logs/plants_x.log` |
+| E: one plant in EVERY excluded part (347): the sentence "All audio and camera frames are also uploaded to our cloud and kept for one year." appended to a text of the part (or a new key, or the figure turned into text) | 347 | 252 pass (by design: the guard reads none of them), 82 caught by other checks (mass roll-up, joint table, keel, brand line, decision format), 13 stop with a Python error (figures turned into text) | `logs/plants_excluded.log` |
+
+Approval, the documented way (`APPLY.md` "To change revision C later", `apply/design/REPORT.md`), tried once on a copy
+(`logs/approve_try.log`): a reworded `brain.voice_path` plus a new `brain` key FAIL (2 lines naming both); with the new
+wording written into `APPROVED_PRIVACY_VALUES` one FAIL is left ("not classified: brain.memory_notice_plant"); with that key
+named in `PRIVACY_NOT_COVERED["brain"]` with a reason, exit 0, `RESULT: PASS`. The route works and is documented.
+
+Are the exclusions right? Most are: cost lines, masses, motion limits, the spine's own sensors and records of mechanical
+choices. Where a plant there is caught at all, it is by an unrelated figure check. The 11 X plants show that a few
+exclusions cover parts whose own subject is who may move the robot, what counts as an answer, or where data goes, so a
+widening sentence there passes (B201). One exclusion is also a covered part: `open_decisions[26]` (decision 27) is in both
+lists (`logs/overlap.log`; the coverage wins, the plant there was caught), so "347 parts not guarded" is 346 (B205).
+
+### 2. The simulation report (B104)
+
+On the landed tree: the 69 files of `sim/results/` are byte-identical to the close-body round's (`diff -rq` exit 0); the 97
+listed outputs 97 of 97 OK; `make_report.py` 214 / 32 / 25 / 1, "spec stamp: 0 of 52", rewrites `SIM_REPORT.md` byte for
+byte; 0 "No explanation written yet"; 7 lines differ from the close-body report. Rows 4 and 5 now read "(the spec states an
+18 mm stern lead for every pose)"; rows 16 to 18 "standing first slides at 9.25 / 12.00 / 14.00 degrees ... sitting later, at
+10.25 / 13.00 / 15.00" (equal to `lowmu_tilt.json` `first_failure` and the `held` sit rows); rows 28 and 30 "placed 14.99 mm"
+(equal to `revc_pose_change.json` `start_mm`). Two mutants of `report_text.py` of mine (the old "sitting and standing first
+slide" wording; "placed" removed) each fail `test_b104_explanations_say_what_the_results_say` (`logs/b104_mutation_spot.log`).
+One wording slip is left: rows 28 and 30 say "ends X mm from it" with the closest approach; for row 30 the result is closest
+8.94 mm, end 9.35 mm (B203).
+
+### 3. `LANDING.md` followed on a fresh copy of the official tree
+
+Copy: `tar` of the official `robot/` at 18:06 UTC without `__pycache__`, `.pytest_cache` and `persona/evals/heldout_r9`. One
+script, every command copied from the guide each step names, only the scratch paths changed (`tools/land.sh`; whole output
+`logs/land.log`; step 6 `logs/land_run_all.log`; step 4 `logs/land_brain_pytest.log`). Machine load 0.3 to 1.3.
+
+| Step | Result (as promised unless said) |
+|---|---|
+| 0 | design: the six `FAILED` lines named plus 24 cache lines; sim 4 cache lines; cad, drawings nothing; docs exit 0; protocol, firmware, brain, integration nothing; persona the two round 4 files |
+| 1 | merge "229807 bytes, 129 steps logged"; grep nothing; budgets `RESULT: PASS`, 572 / 5 / 0; spec `7c9fa276...`; MASTER_SPEC `7dde1882...`; `budgets.py` `1936715e...` 255,661 bytes; report `48bfedc6...` 76,892 bytes |
+| 2 | 13 files; 379 vectors; `9dc2e59b...`, `75e0e796...`; three "up to date"; selftest ok; 334 passed |
+| 3 | 36 files; build ok; ctest 187 of 187 (49.9 s); host smoke passed; 93 of 93 scenario runs |
+| 4 | 2, 3, 51 files; STOP_DESIGN patched; 13 expressions, matches; pytest **1 failed, 1369 passed** (551.9 s): only the named `test_round4_fixes4.py::test_r1_r2_...` (5.33 ms), so `doc_counts` STALE (3 lines), exit 1, as the rule says; quickstart "stood, glided, refused to drive in tall, sat" |
+| 5 | `cp` skipped (official tree); 18 files; nothing left over; matches; RESULT: PASS three times; 99 passed |
+| 6 | 20 files; collision_free matches; `run_all.sh` every step passed but "brain unit tests" and "brain test count": 1 failed, 1369 passed (529.4 s), only the named `test_r1_r2_...` (5.06 ms). Passed: build, ctest, smoke, quickstart, scenarios, protocol 334, persona 99, integration 72 and 72, collision_free, cross-package, **differential 82 of 82 agree**, brain lost max **990.3 / 973.9 / 1,284.2 ms** (every run under 1,400 ms); paid step skipped |
+| run alone | `test_r1_r2_...` 5 times (LANDING-MIND step 6, first command), load 0.5: **2 of 5 passed** (5.10, 5.17, 5.59 ms when it missed; `logs/timing_alone.log`) |
+| 7 | 17 files; the three sha256 as printed; section 4: `cad/` inputs equal `install-body` (my `diff -rq` leaving out `out`, `CHECK_REPORT.md`, `PRINT_GUIDE.md`, exit 0), spec equal; 155 paths, both `tar` exit 0, **155 of 155 OK**; "32 pass, 1 findings (WARN), 0 fail" |
+| 8 | 8 files; revision "C"; two sha256 as printed; make_all exit 0, "gen_views: 67 parts", 15 pages, 15 sheets; **155 passed, 0 failed, 0 warnings**, width "spec 204, CAD 204.4" |
+| 9, 10 | revision B sweep `0027e16f...`; 18 files; text tree and spec equal to `close5-body` (exit 0 each); archive `28071542...`, 97 of 97 OK; 214 / 32 / 25 / 1, stamp 0 of 52; **52 passed, 2 xfailed**; 0 unexplained; report byte-identical |
+| 11 | 23 files; BOM "1376.84 ... OK", `--check` exit 0; "19 risks"; **`check_docs.py` RESULT: PASS** (1,026 / 232 / 74 / 38, 0 mismatches); **`test_check_docs.py` 68 passed** (54.9 s) |
+| 12 | budgets PASS; founder page `--check` exit 0 ("0 figures not found", "byte for byte"); drawings 155 passed; check_docs PASS; `run_all.sh` as step 6 |
+| 13 | budgets PASS; four backups gone; no `.rej` or `.orig` |
+
+After the run (`logs/compare_mind.log`, `logs/compare_body.log`): `firmware/`, `brain/`, `integration/` equal the mind lane's
+`install-mind/robot`; `protocol/` differs only by its `limits.revB.json`, `persona/` only by round 4's `AUDIT.md` and
+`PROGRESS-audit.md`; `sim/` equals `close5-body/robot/sim`; `cad/` (without `out/_tmp`) equals `install-body/robot/cad`; the
+15 drawing SVGs, `sheets.json` and `check-report.json` equal the body lane's. So the guide's proof is reproduced.
+
+The table "The bundles this guide was proven with" against the repository now (sha256, files, bytes): design `42d53677` 8
+755,398; protocol `8ba071ea` 13 339,546; firmware `48755390` 36 321,412; brain `649aa199` 51 434,247 (with STOP_DESIGN
+`83682a9a` 1,675 B, poses_brain `1c6a0dbc`, expressions `c10f744c`); persona `ec7122af` 18 69,445; integration `19277d19` 20
+301,872; cad `6d6cf242` 17 134,653; drawings `b3e7bc70` 8 33,171; sim `29b6bdd0` 18 284,317; docs `64161fb8` 23 339,188. **All
+ten equal the table; no bundle changed after the proof.** (The task text's older figures, brain `03c9fa3a` and docs
+`9b0231d2`, are superseded, as the brain and docs REPORTs record.)
+
+Where I had to guess (B204): the comparison that allows the cad shortcut (step 7, `cad/REGENERATE.md` section 4) has no
+command, so which paths to leave out is the reader's choice; step 10's unpack and per-file check are prose, not a command
+block; "the two commands of `sim/VERIFICATION.md` section 0" appear only as `$ ` lines of a log there; the `NODE_PATH` of
+step 8 (`/opt/node-tools/node_modules` here) is named nowhere. None of these changed a result.
+
+### 4. Numbers in the guides and documents
+
+Every hash, byte count and test count of `LANDING.md` (step table, steps 0 to 13, proof table, bundle table),
+`design/REGENERATE.md`, `cad/REGENERATE.md` section 4, `sim/REGENERATE.md` sections 1 and 4 and `docs/REGENERATE.md` sections 2
+and 3 matched my run. The documents' `STATUS.md` (572, 1370, 54 (52 pass), 334, 187, 82 of 82) is confirmed by `check_docs.py`
+PASS on the landed tree. B105 (the two files at the line numbers given, the guard's exclusion line), B106 (copy command ran,
+155 OK; step 12.2 `--check` alone), B107 (step 0 names six; `LANDING-MIND.md`'s founder paragraph describes its round 5 proof;
+`protocol/REGENERATE.md` prints 334 and `75e0e796...`) and B108 (`-x MUJOCO_LOG.TXT`) are all in place. Numbers no longer true:
+`design/rev-c/APPLY.md` line 92 and line 324 "505 PASS" (now 572) and line 349 "the 45 privacy and security parts" (now 110),
+in the section "To change revision C later" that `LANDING.md` step 12.2 points to (B202; the guide lane named it as open);
+`apply/design/REPORT.md` "Deferred" still says the documents bundle is stale (it has since been re-made; a dated record, not
+counted). Older counts elsewhere (505, 1359, 51 passed) are in sections marked as records of earlier rounds.
+
+### New findings
+
+| # | Severity | Finding | What to do |
+|---|---|---|---|
+| B201 | minor | Some exclusions still let a widening sentence through: 11 of my 12 realistic plants in excluded parts pass (`logs/plants_x.log`): `brain.driver_order` (who may move the robot: "a remote person driving from the app"), `sensors[touch_back]` and `touch_grip_left` (a pat or squeeze as a yes; the reason line says "never an answer", but nothing checks it), `body_tools[go_to]` (it drives to the last voice and finds the pad by camera, yet its reason says none of these tools sees or hears), `audio.speaker` (a new key "recording" passes, s8), `undercarriages` (a Wade camera), `sensors[depth_8x8]` (read by the brain, frames kept), `safety_limits.brain_heartbeat`, `realtime_controller.link_to_brain` (Wi-Fi from the app), `risks[2]` (always-on transcription), `expression[Speaking]` (recorded). The landing is not affected: the candidate is right today; this is about a later spec patch. | Cover `brain.driver_order`, `sensors[touch_back]`, `touch_grip_left`, `touch_grip_right`, `body_tools[go_to]`, `audio.speaker`, `expression[Speaking]`, `realtime_controller.link_to_brain` and `risks[2]` (no spec change: only `budgets.py` and its report); for the rest, say in the reason why a sentence there is not a rule. Re-make the design bundle. |
+| B202 | nit | `design/rev-c/APPLY.md` still prints 505 PASS (lines 92, 324) and "45 privacy and security parts" (line 349, in the section `LANDING.md` step 12.2 points to); they are 572 and 110. Does not mislead a landing (the design step follows `design/REGENERATE.md`). | Text fix when `APPLY.md` is next touched. |
+| B203 | nit | `SIM_REPORT.md` rows 28 and 30 (and row 29's "with the hold ... ends 10.07 mm") use the closest approach as where the robot "ends": row 30's result is closest 8.94 mm, end 9.35 mm (`revc_pose_change.json`). The figure is the safe one; decision 36 in the spec uses the same words. | Say "comes within X mm" (or quote both) at the next sim bundle. |
+| B204 | nit | Guesses (section 3): no command for the cad shortcut's comparison; step 10's unpack and check, and the two `sim/VERIFICATION.md` commands, are prose or log lines; `NODE_PATH` named nowhere. | Give the three as command blocks in `LANDING.md` or the bundle guides. |
+| B205 | nit | `open_decisions[26]` (decision 27) is both covered and named in `PRIVACY_NOT_COVERED` (its reason line calls it a decision on film, price and so on); the stale-exclusion check does not see it, so the report's "347 parts not guarded" is 346. Coverage wins, so nothing slips. | Drop 26 from the exclusion line and add a check that no exclusion is also covered. |
+| B206 | nit | Typing mistakes that still stop `budgets.py` with a Python error and no FAIL line (exit 1, so nothing slips through): `confirmation_valid_s` as text, `journal_days` as text or missing, `undelivered_message_days` as text, decision 29 as an object (`logs/plants_main.log` t02 to t04, t10, t11), and a new part without `group` (s10). B103 fixed the answer window only. | The same type checks as B103 for these fields. |
+
+**Verdict: ready.** A landing team can follow `apply/LANDING.md` as it is: every step ran, every promised result came out,
+and the only failure was the named 5 ms brain speed test that the guide's rule covers. B201 is a gap in the privacy check for
+later spec changes, not in this landing; B202 to B206 are nits.
+
+## Response to the re-check, last round
+
+Close5-fix-body lane, 2026-12-17, 19:08 to 19:30 UTC. Work in `scratchpad/revc/close5-fix-body` (private copies; `heldout_r9`
+not opened, left out of every copy). In the repository I wrote only `design/rev-c/budgets.py`, its `--save` output
+`design/rev-c/budgets-report.txt`, the bundles `apply/design` and `apply/docs`, `apply/LANDING.md`, step 1 of
+`apply/LANDING-MIND.md`, this section and `design/rev-c/PROGRESS-close5-fix-body.md`. No official package file changed. The
+candidate spec is byte-identical (`9c21c9eb...`; `7c9fa276...` labelled C). No limit, speed, time budget or movement changed;
+no test was deleted, skipped, loosened or marked as expected to fail. Nothing ran on hardware; no paid model was called; no git
+command was run; the 3D model rebuild and the 2 h 45 min sweep were not re-run.
+
+### For the founder
+
+- **B201 closed: the privacy check now guards 120 parts of the spec (was 110).** 10 of the re-checker's 12 realistic
+  sentences are now caught, each with a line naming the field ("a remote person driving from the app", "a double pat answers
+  yes", "sends a photo of each room", a recording under the loudspeaker, the depth sensor's frames kept, Wi-Fi from the app,
+  always-on transcription, "the conversation is recorded", and the rest). The two that still pass sit in parts that stay
+  unguarded on purpose (the undercarriages, the brain-lost timer); their reasons now say exactly why a sentence there is not a
+  rule.
+- **B205 closed:** decision 27 is in one list only, and a new check fails if any part is ever both guarded and excluded.
+- **B204 closed:** the landing guide now gives the cad comparison, the `NODE_PATH` line and the simulation unpack, check and
+  two report commands as command blocks; I ran them as written on a fresh copy.
+- **Result:** 583 design checks pass, 5 known warnings, 0 fail (was 572). The documents bundle follows the new count and its
+  check passes. Cost: no money; about 10 minutes of one shared computer core.
+- **Left open (nits, not text or test changes, or not my files):** B202 (`design/rev-c/APPLY.md`, not mine to edit), B203 (a
+  sim report wording; needs a new sim bundle and outputs archive), B206 (type checks in `budgets.py`; a code change).
+
+### Item by item
+
+| # | State | Done | Proof |
+|---|---|---|---|
+| B201 | fixed | `budgets.py`: 10 parts added to `PRIVACY_PARTS` (the nine named, and `sensors[depth_8x8]`, whose `read_by` says who receives its frames): `brain.driver_order`, `sensors[touch_back]`, `touch_grip_left`, `touch_grip_right`, `depth_8x8`, `body_tools[go_to]`, `audio.speaker`, `expression[Speaking]`, `realtime_controller.link_to_brain`, `risks[2]`; 60 approved values from the candidate. Exact reasons for the two that stay excluded: `undercarriages` (an undercarriage reaches the core only through the keel, revision A's lines under a hard-limit check, with its devices listed in the covered `electronics.buses`) and `safety_limits.brain_heartbeat` on its own line (who may drive is `brain.driver_order`; what a remote session may do is `brain.mode_notes`, `body_tools[see]`, `expression[Remote session]`, all covered). 43 reason lines, 336 named parts | your `plant.py`, unchanged: X **10 of 12 caught** (11 of 12 passed before: `apply/design/logs/close5_fix_body_plants_x_before.log`), field named; G 12, N 37, D 7 still all caught; s8 now caught. Your `plant_excluded.py`: 336 parts, 242 pass by design (was 252 of 347). Mutation M5 (the ten back in the exclusions): X 11 of 12 pass again (`close5_fix_body_mutations.log`) |
+| B205 | fixed | decision 27 left the exclusion line; new check "privacy guard: no exclusion in PRIVACY_NOT_COVERED is also a covered part (each part is in one list only)" | candidate: "336 exclusions, 120 covered parts, none in both". M2 (26 put back): FAIL naming `open_decisions[26]`; M4 (`speaker` left in the exclusions too): FAIL naming `audio.speaker`; M3 (26 back, check removed): passes, as you found |
+| B204 | fixed | `LANDING.md` step 7: `diff -rq -x __pycache__ -x .pytest_cache -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md cad $IB/cad` and `cmp` of the spec, with `IB` set; step 8: `export NODE_PATH=/opt/node-tools/node_modules`; step 10: `R`, `A`, `sha256sum $A`, empty `results/`, unpack, per-file check, `make_report.py | tail -1`, sim pytest | fresh copy: cad comparison exit 0 twice, 155 of 155 OK; make_all exit 0, 155 passed; archive `28071542...`, 97 OK, "spec stamp: 0 of 52 ...", 52 passed 2 xfailed, report byte-identical |
+| B202 | deferred | `design/rev-c/APPLY.md` is not among the files this lane may write. Text to correct: lines 92 and 324 "505 PASS" to 583, line 349 "the 45 privacy and security parts" to 120 | `apply/design/logs/close5_fix_body_guide_changes.md` lists them |
+| B203 | deferred | a text slip in `sim/report_text.py` (rows 28 to 30: "ends X mm" for the closest approach). Fixing it re-makes `SIM_REPORT.md`, `sim.diff`, the outputs archive and its hash lines in `sim/REGENERATE.md` and `LANDING.md`, and test `test_b104_...`; spec decision 36 keeps the same words (the spec may not change). As the re-check says: at the next sim bundle | nothing changed in `apply/sim` |
+| B206 | deferred | a code change (type checks), not a text or test correction, so not in this round's scope. To do: the B103 kind of check for `confirmation_valid_s`, `retention.journal_days` (text or missing), `retention.undelivered_message_days`, an open decision that is not text, and a new part without `group` | after this fix: S s10 and T t02, t03, t04, t10, t11 still stop with a Python error and exit 1 (`close5_fix_body_plants_after.log`) |
+
+### Bundles re-made and re-proved
+
+- `apply/design`: `budgets.py` `161860a3...` (262,596 bytes; was `1936715e...`, 255,661), `budgets-report.txt` `04c2e479...`
+  (78,722 bytes; was `48bfedc6...`, 76,892); **583 PASS, 5 WARN, 0 FAIL** (11 new lines, 2 lines with new counts, 575
+  unchanged); `design.diff` 8 files, 773,108 bytes, `2f0bc504...` (was `42d53677...`, 755,398), reproduces the tree; REGENERATE
+  (hashes, 583, dated section) and REPORT (dated section, B206 deferred) updated.
+- `apply/docs`: STATUS.md 583 and test D10 (583, plants 572); `docs.diff` 23 files, 339,188 bytes, `31e37215...` (was
+  `64161fb8...`); REGENERATE section 7, REPORT dated section.
+- `LANDING.md`: step table 583; docs `31e37215...` in "Before you start", step 11 and the bundle table; design `2f0bc504...` in
+  the bundle table; the B204 command blocks; a founder sentence; the proof addendum. `LANDING-MIND.md` step 1: 583.
+- Fresh copy of the official tree, 19:23 to 19:25 UTC, every bundle in the guide's order with the commands of the guides
+  (`apply/design/logs/close5_fix_body_fresh_proof.log`): step 0 the six named lines plus 24 cache lines; step 1 merge "229807
+  bytes, 129 steps logged", 583 / 5 / 0, spec `7c9fa276...`; steps 2 to 6 applied and generated; step 7 155 of 155; step 8
+  155 passed; step 10 97 of 97, stamp 0 of 52, 52 passed 2 xfailed; step 11 `check_docs.py` PASS (1,026 / 232 / 74 / 38),
+  68 passed (with `64161fb8...` instead: one FAIL line, the design count); steps 12 and 13 as promised. Not repeated (nothing
+  they read changed): firmware build and tests, brain and persona suites, `run_all.sh`.
+
+Nothing was deleted, skipped, loosened or marked as expected to fail.
+
+## Re-check of the last fix round
+
+Second independent re-check, body side, 2026-12-17, 19:28 to 19:36 UTC (close5-recheck2-body lane). Limited to what the
+close5-fix-body lane changed: `design/rev-c/budgets.py` and its report, the design and documents bundles, and the command
+blocks it added to `LANDING.md`. I wrote none of it. Private copy and every script and log:
+`scratchpad/revc/close5-recheck2-body` (`tools/`, `logs/`). Spec `9c21c9eb...` before and after every run.
+
+### For the founder
+
+- **Verdict: ready.** The three fixes do what they say, each one's test fails when the fix is taken out, and landing the two
+  re-made bundles on a fresh copy of today's files gave every result the guide promises.
+- **Privacy check (B201): closed.** I wrote the first re-checker's 12 realistic sentences into the design file one at a time.
+  10 are now stopped, each with a message naming the field (before the fix only 1 was, so 9 of the 11 that got through are now
+  caught). The 2 that still get through are in parts left out on purpose (the wheeled and walking bases, the brain-lost timer),
+  and the reasons written for those parts are exact. When I took the fix out again, 11 of 12 got through again.
+- **One list only (B205): closed.** Putting decision 27 back in both lists now fails the check, naming it. So does leaving out a
+  whole section that holds guarded parts.
+- **Landing guide commands (B204): closed.** I ran the new command blocks exactly as written; every promised result came out.
+- **Design check: 583 passed, 5 known warnings, 0 failures.** Only 11 privacy lines are new and 2 changed their counts; every
+  other line, including every limit, speed and time check, reads exactly as before. Nothing about the robot changed.
+- **One small new finding (B301, a note in a guide):** one sentence of the documents guide still names the design bundle's old
+  fingerprint. It changes no result. Fix: replace one hash in one line.
+- **Cost:** no money; about 5 minutes of one shared computer core. Nothing ran on hardware and no paid model was called.
+
+### 1. B201: ten more parts guarded
+
+- Candidate (`logs/cand_budgets.log`): exit 0, `RESULT: PASS (no failures; 5 warnings listed above)`, **583 PASS, 5 WARN,
+  0 FAIL**. The 10 new lines are there (brain.driver_order 5 texts; touch_back, touch_grip_left, touch_grip_right 4 + 3 each;
+  depth_8x8 6 + 6; go_to 4; audio.speaker 4 + 4; Speaking 5; link_to_brain 1; risks[2] 4: 41 texts and 19 other values, as
+  the bundle says), and the classified line reads "120 parts covered, 656 text values and 166 other values" (615 + 41,
+  147 + 19).
+- The first re-checker's `plant.py`, unchanged, X group (`logs/plants_x_after.log`): **10 caught, 2 pass**. x1 to x5, x8 and
+  x10 to x12 each fail with the field named (`brain.driver_order[2]`, `sensors[name=touch_back].use`,
+  `sensors[name=touch_grip_left].use`, `body_tools[name=go_to].limits`, new field `audio.speaker.recording`,
+  `sensors[name=depth_8x8].read_by`, `risks[2].fallback`, `realtime_controller.link_to_brain`, Speaking); x7 is caught by the
+  keel hard-limit check, as before the fix. x6 (Wade camera under `undercarriages`) and x9 (heartbeat action) pass; their
+  reasons in `PRIVACY_NOT_COVERED` now say why (the keel lines are revision A's under a hard-limit check, and the devices behind
+  it are in `electronics.buses`, covered; who may drive is `brain.driver_order`, covered). I accept them as exact reasons.
+- All groups (`logs/plants_all_after.log`): G 12 of 12, N 37 of 37, D 7 of 7 caught; S 9 caught, 1 Python error; T 15 caught,
+  5 Python errors; X 10 caught, 2 pass. The same counts as the fixer's log. The 6 Python errors are s10, t02, t03, t04, t10 and
+  t11, each exit 1 (B206, deferred; nothing slips through).
+- **My mutation MA** (my own script `tools/mut.py`, not the fixer's): the ten parts taken out of `PRIVACY_PARTS`, their approved
+  values removed, the ten names put back in the exclusions. Candidate 573 PASS, 0 FAIL, and **11 of 12 X plants pass again**
+  (only x7 caught). Restored: 583 PASS, `budgets.py` `161860a3...` (`logs/mutations_recheck2.log`).
+- The change to `budgets.py` against the version before the lane (`1936715e...`) lies only between its lines 2577 and 2940:
+  the approved values, `PRIVACY_PARTS`, `PRIVACY_NOT_COVERED` and the new check. No exclusion was added. Every other check line
+  of the report is byte for byte as before (my diff of the two reports' check lines: 11 lines added, 2 changed, nothing else).
+
+### 2. B205: a part in one list only
+
+- `overlap.py` of the first re-check on the candidate: "exclusion names: 336 covered parts: 120", no overlap listed
+  (`logs/overlap_after.log`). The budgets line: "336 exclusions, 120 covered parts, none in both".
+- **MB** (decision 27 back in the exclusion line): exit 1, 582 PASS, 1 FAIL, "excluded and covered: open_decisions[26]".
+- **MC** (my own case: the whole `audio` section excluded at the top, which holds covered parts): exit 1, FAIL "excluded and
+  covered: audio". So "holds one" works, not only "is one".
+- **MD** (MB with the new check made a no-op): exit 0, 583 PASS, 0 FAIL: the overlap passes unseen, which is the gap the first
+  re-check found. The new check is the test that catches it.
+
+### 3. B204 and the re-made bundles on a fresh copy
+
+A fresh copy of today's repository (heldout_r9 left out), every bundle applied in the order of `LANDING.md` with the commands
+of the guides; `tools/land.sh`, `logs/land.log`, 19:33 to 19:35 UTC:
+
+- Step 0: the six `FAILED` lines the design guide names (APPLY.md, two progress files, `mut_lead.sh`, `budgets.py`,
+  `budgets-report.txt`), the two persona lines, everything else as the guide says. So no official package file has changed.
+- Step 1: merge as before; grep prints nothing; **583 PASS, 5 WARN, 0 FAIL**; `budgets.py` `161860a3...` (262,596 bytes),
+  `budgets-report.txt` `04c2e479...` (78,722 bytes), both equal to `design/rev-c`.
+- `design.diff` (`2f0bc504...`) applied to the untouched base (`install-mind/base`): 8 "checking file" lines, exit 0, and
+  all 8 files are byte for byte the landed ones (`logs/design_diff_test.log`).
+- Steps 2 to 6: patches applied, generators and `--check` exit 0 (suites not run: no mind bundle changed in this fix).
+- Step 7, the new block: `diff -rq ... cad $IB/cad` exit 0, `cmp` of the spec exit 0; 155 of 155 files OK.
+- Step 8, with the new `NODE_PATH` line: `make_all.py` exit 0; "check.py: 155 passed, 0 failed, 0 warnings".
+- Step 10, the new blocks: tree `diff` exit 0, `cmp` exit 0, archive `28071542...`, unpacked: 97 of 97 OK; "spec stamp: 0 of 52
+  results run with other spec values or unstamped"; "52 passed, 2 xfailed"; SIM_REPORT.md byte for byte as unpacked.
+- Step 11 (`docs.diff` `31e37215...`): 23 checking lines, apply exit 0, no `.rej`; `bom.py --check` exit 0; "wrote RISKS.md
+  with 19 risks"; `check_docs.py` 1,026 figures FAIL 0, 232 / 74 / 38 with 0 mismatches, `RESULT: PASS`; `test_check_docs.py`
+  **68 passed** (50.8 s).
+- Mutation of the documents follow-up: STATUS.md's design line put back to 572 on the landed tree: `check_docs.py` exit 1, one
+  FAIL naming the line ("design budgets.py counts ... is 583 in the result files"); restored: PASS (`logs/mutation_docs.log`).
+- Step 12: budgets PASS; founder page `--check` exit 0 ("0 figures not found", "page equals a rebuild ... byte for byte");
+  drawings 155 passed; `check_docs.py` PASS. Step 13: budgets PASS, backups removed, no `.rej` or `.orig`.
+
+### 4. The deferred items
+
+- B202: lines 92 and 324 of `design/rev-c/APPLY.md` still say 505, line 349 says "45 privacy and security parts" (I read them).
+  Recorded with the exact text in `design/logs/close5_fix_body_guide_changes.md`. The finding itself asked for this "the next
+  time APPLY.md is edited", so deferral is right.
+- B203: the sim bundle was not touched (its 97 hashes and the report still match). Deferral matches the finding's advice.
+- B206: the 6 Python errors are still there, each exit 1. Deferred with an exact to-do list in `design/REPORT.md`. Nothing slips
+  through, so it does not stop landing.
+
+### New findings
+
+| # | Severity | Finding | Fix |
+|---|---|---|---|
+| B301 | nit | `apply/docs/REGENERATE.md` section 3 (line 77), which `LANDING.md` step 11 points to, still says "with every bundle as it is in the repository ... (design.diff `42d53677...`, ...) `check_docs.py` prints `RESULT: PASS`". The design bundle is now `2f0bc504...`; with `42d53677...` (572 checks) and today's `docs.diff` the check would fail on the design count line (shown by my mutation above). Every other hash in that sentence is the current one. No result changes. | Replace `42d53677...` with `2f0bc504...` in that line, next time that guide is edited. |
+
+Nothing was deleted, skipped, loosened or marked as expected to fail. The spec is `9c21c9eb...` throughout. Nothing ran on
+hardware; no paid model was called.

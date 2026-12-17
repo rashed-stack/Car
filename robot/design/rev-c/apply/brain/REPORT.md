@@ -595,3 +595,59 @@ typed, looks the same and is kept: see "Not closed" below.
   it is kept. It needs a power cut inside one short write before this version is installed. Stated, not changed.
 - Behaviour: the robot moves exactly as before. A note now costs one small file rewrite instead of an append
   (the book's files are a few kilobytes).
+
+## Closing stage 2, last round (2026-12-17, CHECK-MIND "Re-check, last round"): `brain.diff` re-made
+
+The last re-check (`apply/CHECK-MIND.md`, "Re-check, last round") found M602 (minor, older than round 5: rule T1b of
+rounds 4 and 4.1), M601 and M603 (nits). Progress: `design/rev-c/PROGRESS-close5-fix-mind.md`. Nothing changes a limit,
+a speed, a time budget or the way the robot moves; the brain-lost sit, the edge reflex, the emergency stop and round 4's
+stop design keep every test.
+
+**For the founder.** The owner may edit the robot's notes with any text editor. If that editor saved a note in an old
+Western text format (so "café" keeps its accent as one byte), the robot could not read the line and deleted it for good
+when it started. Now such a line is moved to the undo copy of the day, where the owner can still read it for at least
+7 days, and the owner gets a notice naming the file (never the note's words). A piece of a note cut off by a power cut
+is still deleted, as before, so a guest's "forget me" still leaves nothing behind. Cost USD 0; no paid model call;
+nothing run on hardware.
+
+| Finding | Cause and fix | File | Test (fails without it; bundle mutation) |
+|---|---|---|---|
+| M602: a line in another text format (Latin-1, cp1252, UTF-16's first line) does not decode, so the tidy at start (and `forget`, a message delivery) deleted it for good | **The cause**: rule T1b treated every line that does not decode as power-cut debris. A power cut only shortens whole UTF-8, so a tear ends inside its last letter (the strict decoder's "unexpected end of data"). Now `policy.foreign_lines` tells the two apart: a line that ends inside a letter is a tear when a UTF-8 letter comes before the cut (a Latin-1 line never holds one) or when it is the file's last line without a line end (where a cut stops an append; it counts as foreign when the file holds another foreign line, a file being saved in one format); every other line that does not decode is foreign. `scrub_unreadable_lines(path, set_aside=...)` hands the foreign lines over before the rewrite; the memory book (`_scrub` for the tidy, `_set_aside` before `forget`'s and a delivery's own rewrite) appends them to today's undo copy, escaped (`caf\xe9`, so the copy decodes and the bytes can be read back), and calls `notify` (the app sets it to its owner notice, kind `memory_not_utf8`: file and count, never the words). In the undo copies a bad line is only removed, as before. Torn lines still simply go (M401). The persona memory README now says "Save them as UTF-8" (persona bundle) | `risha_brain/policy.py`, `app/memory.py`, `app/session.py` | `test_m602_a_note_saved_in_another_text_format_is_kept_in_the_undo_copy_and_the_owner_is_told` (the re-check's Latin-1 lines, a Latin-1 line ending on its accent, UTF-16; M112, M113, M119, M122, M123), `test_m602_an_owners_last_line_without_a_line_end_with_an_accent_inside_is_kept` (M114), `test_m602_forget_and_a_delivery_keep_a_line_in_another_text_format_too` (M116, M117), `test_m602_a_line_is_never_lost_when_its_undo_copy_cannot_be_written` (M121), `test_m602_a_bad_line_in_an_undo_copy_goes_without_a_notice` (M120), `test_m602_the_app_tells_the_owner_when_it_keeps_a_line_in_another_text_format` (M118), `test_m602_a_guests_note_torn_by_a_power_cut_is_not_kept_in_the_undo_copy` (both kinds of tear; M115, M124, M125) |
+| M601 (nit): a write error without a restart (a full disk) leaves `.people.md.tmp<pid>` with the start of a guest's note until the next write, a daily tidy after 60 s or the next start | **Not changed in this round**: the round's rule fixes a nit only when it is a text or a missing test; this one needs a code change. The re-check's recommended fix stands for the next round: `policy._atomic_write` deletes its temp file when the write fails (try, unlink, raise), with a test that an `OSError` in the temp write leaves no temp file. It would re-make `brain.diff` (`policy.py`, `tests/test_revc_privacy.py`, README and VERIFICATION counts), `mutations.py`, this REGENERATE's figures and the guide's brain count; `policy.py` is not in the persona's r7b record | none | none |
+
+Found in this round's own work: the first run of every bundle mutation gave 122 of 125. M74, M77 and M78 (round 4's
+`forget` and delivery rewrites) were no longer caught, because `forget` and `take_messages` first rewrote the file
+through the scrub, so the round 4 tests met the scrub's rename and read a clean file. Fixed at the cause: before their
+own rewrite they now only copy the foreign lines aside (`_set_aside`, no second rewrite); the tidy keeps the scrub. Then
+M74, M77, M78 and M112 to M125: 17 of 17 caught, and every entry once more: **125 of 125 caught** (`logs/closelast_bundle_mutations.log`).
+
+- Probes (`logs/closelast_kept_probe.log`, this round's `closelast_kept_probe.py`): every owner case keeps its words (Latin-1 with
+  the accent inside or at the end of a line, two Latin-1 lines, cp1252 quotes, UTF-16), every tear leaves nothing (a
+  revision B cut at the end of the file, a round 4.1 cut with a UTF-8 letter, then ended). The re-check's
+  `latin1_probe.py`: "'Sam' anywhere under the memory folder: ['.forgotten/2026-12-17.md']" (before: none;
+  `logs/closelast_latin1_probe.log`). The re-check's `cut_probe.py` (a power cut at every byte of every write of a
+  guest's note, then a restart, her "forget me" and a recall): "cases 1412, cut 1412, failed 0", as on round 5
+  (`logs/closelast_cut_probe.log`).
+- Not closed (stated): (1) an owner's Latin-1 file whose only non-UTF-8 letter is the very last letter of its last line,
+  saved without a line end, looks exactly like a revision B power-cut tear and is deleted as before; (2) a revision B
+  tear glued to the next note (revision B appended without ending the torn line) is now kept in the undo copy with that
+  next note (before: both deleted); its readable part stays there for the undo days. The round 5 and later brains
+  cannot tear a line.
+- Mutations: `mutations.py` gained M112 to M125 (one per part of the fix). This round's own tool (`closelast_r6fix_mut.py`,
+  the privacy file, 55 tests each): 14 of 14 caught (`logs/closelast_r6fix_mutations.log`).
+- Tests: 1,370 passed before; now **1,377 passed** in 528 s on the final code (run 6; exit 0) (`logs/closelast_pytest_tail.log`; README and VERIFICATION written by
+  `scripts/doc_counts.py`, `--check` exit 0). New: 7 test functions, all in `tests/test_revc_privacy.py`; none
+  rewritten, removed, skipped or marked xfail (`logs/closelast_test_hygiene.log`). Of the five earlier full runs (the fix
+  before the `_set_aside` change; the timed code is not touched by this round), four failed only at one or two of the
+  three named 5 ms speed tests (r1_r2 7.90 ms; w3 6.00 and r1_r2 5.44 ms; w3 5.92 ms; n1 5.31 and w3 5.0005 ms) and one
+  passed whole (`logs/closelast_pytest_tail.log`; that run's own log was overwritten, its line is in the progress
+  file); each failed one alone 5 times: r1_r2 5 of 5 and 4 of 5, w3 5 of 5, 2 of 5 and 4 of 5, n1 4 of 5
+  (`logs/closelast_timing_alone.log`). No limit or check loosened.
+- Files in the diff that changed: `risha_brain/policy.py`, `app/memory.py`, `app/session.py`,
+  `tests/test_revc_privacy.py`, `README.md` and `VERIFICATION.md` (counts). Still **51 files**.
+- New diff: `brain.diff` sha256 `3b852c28249eaaa3d7d1e9caa13279a00c7f1e26a330c111f9154ec097892361`, 450,043 bytes (previous `649aa199...`, 434,247). Applied to the base after
+  APPLY step 8's two patches it gives the private tree byte for byte (`logs/closelast_brain_diff_check.log`); applied on
+  a fresh copy of the base by following `apply/LANDING-MIND.md` (`apply/integration/logs/closelast_fresh_landing.log`).
+- The persona's r7b record lists `app/memory.py`: its line follows the file again (persona REPORT, "Closing stage 2,
+  last round"; `b4ba14b2...` -> `9feb22fd690b1c089af9d4fdbadf395565f8cc1b8773cca34c221c55b31d8137`).
+- Behaviour: the robot moves exactly as before.

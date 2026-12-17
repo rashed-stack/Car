@@ -324,3 +324,22 @@ bundle gained the logs of the fresh landing:
   82 agree, brain lost max 988.5 ms standing, 975.0 ms in arcs and spins, 1,285.3 ms tall (budget 1,400 ms). No speed
   test missed in this run. The fresh copy equals the private copy in protocol, firmware, brain, persona and
   integration; in `design/` only the step 0 backups and `budgets.py` with its report differ (as in rounds 4 and 4.1).
+
+## Closing stage 2, last round (2026-12-17): no change to `integration.diff`
+
+The last re-check (`apply/CHECK-MIND.md`, "Re-check, last round") found M603 in this bundle's `REGENERATE.md`: four
+mentions of `../../LANDING-MIND.md` (from `apply/integration/` that is `design/rev-c/LANDING-MIND.md`, which does not
+exist) and a figures heading that still named round 4.1's brain count. Both corrected: `../LANDING-MIND.md` (lines 4,
+73, 76, 106) and "with the brain count of the last round of stage 2"; the table's brain figure is now 1377 (the brain
+bundle's M602 fix added 7 tests). No file under `integration/` changed, and `integration.diff` is still `19277d19...`
+(20 files). Progress: `design/rev-c/PROGRESS-close5-fix-mind.md`. This bundle gained the logs of the fresh landing:
+
+- `logs/closelast_fresh_landing.log`, `logs/closelast_fresh_run_all.log`, `logs/closelast_fresh_compare.log`:
+  `LANDING-MIND.md` followed on a fresh copy of the base (the guide's section "Proof"). Every guide step gave its
+  expected result (step 4: 1,377 passed in 516.5 s) and `run_all.sh` ended **ALL PASSED**: build, ctest 187, host
+  smoke, quickstart, 31 of 31 protocol scenario runs, protocol 334, persona 99, brain 1,377 (512.6 s) and its count
+  step, integration 72 on the C++ host and 72 on the virtual controller, collision_free, cross-package 18 pass 0
+  warnings 0 failed (its `guest_memory` check reads the changed memory README), differential 82 of 82 agree, brain lost
+  max 990.1 ms standing, 973.8 ms in arcs and spins, 1,283.4 ms tall (budget 1,400 ms). No speed test missed in this
+  run. The fresh copy equals the private copy in protocol, firmware, brain, persona and integration; in `design/` only
+  the step 0 backups and `budgets.py` with its report differ (as in rounds 4, 4.1 and 5).

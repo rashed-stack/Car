@@ -8,7 +8,16 @@ Checked on a fresh copy of the base on 2026-12-16 with the design, protocol and 
 first (`logs/fresh_*.log`): the result is byte for byte the tested private copy. Checked again on a second
 fresh copy after the Q19/Q23 work (continuation 2; `logs/fresh2_*.log`): byte for byte the private copy.
 
-**Newest figures (CHECK-MIND round 5, closing stage 2, 2026-12-17).** `brain.diff` re-made for the re-check of the
+**Newest figures (CHECK-MIND last round of stage 2, 2026-12-17).** `brain.diff` re-made for the last re-check (M602:
+an owner's memory line saved in another text format is kept in the undo copy, with an owner notice, instead of being
+deleted): still **51 files**; sha256 `3b852c28...`, 450,043 bytes; pytest **1377 passed**, 0 failed, 0 skipped (528 s,
+`logs/closelast_pytest_tail.log`; four of the five earlier full runs of this round failed only at one or two of the three
+named 5 ms speed tests, as the rule below expects, `logs/closelast_timing_alone.log`); mutations **125 of 125**
+(`logs/closelast_bundle_mutations.log`; M112 to M125 new). The persona's r7b record line of `app/memory.py` follows the
+file again (persona REPORT, "Closing stage 2, last round"). The speed-test rule of round 5 below still holds. The
+paragraph below is the round 5 record.
+
+**Figures of CHECK-MIND round 5 (closing stage 2, 2026-12-17).** `brain.diff` re-made for the re-check of the
 closing fixes (M501, M502): still **51 files**; pytest **1370 passed**, 0 failed, 0 skipped (559 s,
 `logs/close5_pytest_tail.log`); mutations **111 of 111** (`logs/close5_bundle_mutations.log`; M105 to M111 new). The
 persona's r7b record line of `app/memory.py` follows the file again (persona REPORT, "Closing stage 2, round 5"). On this

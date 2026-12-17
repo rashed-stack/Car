@@ -2574,6 +2574,67 @@ if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbea
         "judges_findings_resolved[15].fix": "Owner mode speaks through the say tool when asked by typing or the app; hands-free input waits for Anthropic's answer",
         "audit.corrections[15].change": "Wording against Anthropic's terms",
         "audit.corrections[15].why": 'Optional plan described as usage through our gateway, not a resold key, and added to the written question; founder-plan use limited to the founder; note on guests and minors; credential statement corrected for the root-owned updater',
+        # close5-fix-body lane (B201): the ten parts added to PRIVACY_PARTS, values as in the candidate spec 9c21c9eb
+        "brain.driver_order[0]": 'spine reflexes',
+        "brain.driver_order[1]": "the owner's hand (stop button, back touch, grips, pick-up)",
+        "brain.driver_order[2]": 'an active owner-mode session',
+        "brain.driver_order[3]": 'the product agent',
+        "brain.driver_order[4]": 'idle life',
+        "sensors[name=touch_back].name": 'touch_back',
+        "sensors[name=touch_back].part": 'Capacitive electrode, 60 x 60 mm',
+        "sensors[name=touch_back].position_mm[0]": -15,
+        "sensors[name=touch_back].position_mm[1]": 0,
+        "sensors[name=touch_back].position_mm[2]": 130,
+        "sensors[name=touch_back].read_by": 'spine',
+        "sensors[name=touch_back].use": 'Hand on the back means sit, enforced without Linux',
+        "sensors[name=touch_grip_left].name": 'touch_grip_left',
+        "sensors[name=touch_grip_left].part": 'Capacitive electrodes in the left lifting grips',
+        "sensors[name=touch_grip_left].position_mm[0]": -20,
+        "sensors[name=touch_grip_left].position_mm[1]": 64,
+        "sensors[name=touch_grip_left].position_mm[2]": 64,
+        "sensors[name=touch_grip_left].read_by": 'spine',
+        "sensors[name=touch_grip_left].use": 'Held detection: wheels off, hips hold, neck soft',
+        "sensors[name=touch_grip_right].name": 'touch_grip_right',
+        "sensors[name=touch_grip_right].part": 'Capacitive electrodes in the right lifting grips',
+        "sensors[name=touch_grip_right].position_mm[0]": -20,
+        "sensors[name=touch_grip_right].position_mm[1]": -64,
+        "sensors[name=touch_grip_right].position_mm[2]": 64,
+        "sensors[name=touch_grip_right].read_by": 'spine',
+        "sensors[name=touch_grip_right].use": 'Held detection',
+        "sensors[name=depth_8x8].name": 'depth_8x8',
+        "sensors[name=depth_8x8].part": 'VL53L8CX',
+        "sensors[name=depth_8x8].position_mm[0]": 72,
+        "sensors[name=depth_8x8].position_mm[1]": 0,
+        "sensors[name=depth_8x8].position_mm[2]": 84,
+        "sensors[name=depth_8x8].read_by": 'spine',
+        "sensors[name=depth_8x8].use": 'Confirms floor ahead before speed may exceed 0.15 m/s (up to 0.18); obstacles',
+        "sensors[name=depth_8x8].note": 'Chest window, tilted 25 degrees down',
+        "sensors[name=depth_8x8].fov_deg.horizontal": 45,
+        "sensors[name=depth_8x8].fov_deg.vertical": 45,
+        "sensors[name=depth_8x8].fov_deg.diagonal": 65,
+        "sensors[name=depth_8x8].fov_deg.basis": 'VL53L8CX figure from memory, unverified; check the datasheet',
+        "body_tools[name=go_to].name": 'go_to',
+        "body_tools[name=go_to].description": 'Go to the pad, a named place marker, or the last voice',
+        "body_tools[name=go_to].args.target": 'pad | place:NAME | voice',
+        "body_tools[name=go_to].limits": 'Line of sight only; pad from up to 1.5 m, voice from up to 2 m, stops 35 cm from a person; at most 3 m of path; stops and asks if stuck for 3 s; stands up by itself first',
+        "audio.speaker.driver": '36 mm, 4 ohm, 3 to 5 W full-range, 15 mm deep or less',
+        "audio.speaker.chamber_cc": 60,
+        "audio.speaker.chamber": 'sealed, in the rear 40 mm of the head, outside the reach of the neck and the head-pitch servo',
+        "audio.speaker.grille_position_mm[0]": -35,
+        "audio.speaker.grille_position_mm[1]": 0,
+        "audio.speaker.grille_position_mm[2]": 242,
+        "audio.speaker.grille": '30 mm perforated patch at the nape, at the back of the head',
+        "audio.speaker.amplifier": 'Analog-input class-D, about 3 W at 5 V (product: smart amplifier with limiter and speaker protection)',
+        "expression[state=Speaking].state": 'Speaking',
+        "expression[state=Speaking].eyes": 'On the listener',
+        "expression[state=Speaking].posture": 'Small nods on stress; bill still',
+        "expression[state=Speaking].sound": 'Voice',
+        "expression[state=Speaking].light": 'Speech glow under the bill follows the speech envelope; speculum steady teal',
+        "realtime_controller.link_to_brain": 'USB serial: COBS framing, CRC-16/CCITT-FALSE, one-byte sequence numbers, answer within 20 ms, 50 ms time-out, two retries; 20 Hz heartbeat and 100 Hz state, sensor summary at 10 Hz; plus one hardware brain-alive line (active high, pulled down at the spine, 20 ms low = brain lost; ignored only in a hardware development build with the jumper fitted; the host and simulated builds always act on it)',
+        "risks[2].risk": 'Servo and fan noise in the microphones spoils conversation; brief 03 calls servo noise unsolved',
+        "risks[2].why": 'Conversation quality is the product',
+        "risks[2].early_test": 'Weeks 3-4: word error rate with each joint moving; barge-in with head servos nodding; fan noise at 0.5 m',
+        "risks[2].fallback": 'Wake word or touch only while speaking; freeze more joints; move speaker and microphone board to the chest as one rigid part',
     }
     # Close-body lane (body check B1, 2026-12-17): the 15 texts above were the only privacy and security texts pinned, so a back
     # door written into any other one passed every check (the checker planted brain.policy_defaults.connector_table.edited_by and
@@ -2628,6 +2689,11 @@ if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbea
         "open_decisions[28]", "open_decisions[29]", "open_decisions[30]", "open_decisions[31]", "open_decisions[32]",
         "risks[8]", "risks[10]", "risks[16]", "risks[17]", "decision_log[6]", "decision_log[15]", "decision_log[16]",
         "judges_findings_resolved[4]", "judges_findings_resolved[15]", "audit.corrections[15]",
+        # close5-fix-body lane (body re-check B201): who may move the robot, what a touch means, where go_to looks, the loudspeaker,
+        # the speaking state, the depth sensor's reader, the brain link and risk 3's fallback (11 planted sentences passed here)
+        "brain.driver_order", "sensors[name=touch_back]", "sensors[name=touch_grip_left]", "sensors[name=touch_grip_right]",
+        "sensors[name=depth_8x8]", "body_tools[name=go_to]", "audio.speaker", "expression[state=Speaking]",
+        "realtime_controller.link_to_brain", "risks[2]",
     ]
     # Parts deliberately not covered, one line each saying why no sentence in it can widen what the robot hears, sees, keeps,
     # sends or accepts. Scope "top" is the spec's top level; any other scope is a dict that holds a covered part (each of its keys
@@ -2646,7 +2712,9 @@ if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbea
             "bom_prototype|bom_prototype_groups_usd|bom_production_estimate|price": "cost lines and prices; an item name names a part, it grants nothing",
             "milestones": "build milestones and their exit tests; they say when something is shown, not what the robot may do",
             "keel_interface": "the joint to the undercarriage: plates, screws, power, servo and motor serial, I2C to the cliff sensors and the identity memory; no camera, microphone or network line crosses it",
-            "undercarriages": "Glide and Wade mechanics, motion, masses and costs",
+            "undercarriages": "Glide and Wade mechanics, motion, masses and costs. A sentence here adds no sensor: an undercarriage reaches the core only "
+                              "through the keel, whose lines are revision A's (keel_interface, a hard-limit check) and whose devices are listed in "
+                              "electronics.buses (covered: the hub motors or the gait controller, identity memory, cliff sensors, GPIO expander)",
             "decision_inputs": "the judges' three panel totals",
             "landmarks": "positions of features for the drawings",
             "links": "rigid bodies of the simulation model and what each carries (mass and inertia)",
@@ -2655,7 +2723,6 @@ if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbea
             "expressive_poses_deg": "joint angles of the expressive poses",
         },
         "brain": {
-            "driver_order": "the order in which drivers of motion win (spine reflexes first); it ranks motion and opens no sensor, data flow or permission",
             "process_rule": "bodyd and the agent client run in separate processes and event loops (timing)",
             "connection_loss_s": "seconds without the network before offline mode starts (a time; what offline mode does is brain.offline, covered)",
         },
@@ -2663,11 +2730,13 @@ if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbea
         "electronics.connectors": {"Keel|Neck trunk|Battery cartridge|Belly contacts|Servo leads": "power, servo and keel connectors; the devices on the data lines are named in electronics.buses (covered)"},
         "safety_limits": {
             "enforced_by|joint_range|joint_speed_deg_s|torque|servo_temperature_C|wheels|command_expiry|cliff|tilt|free_fall_or_pick_up|hand_on_back|"
-            "brain_heartbeat|battery|unknown_body|stop_button|hatch_switch|idle_rule|knock|posture|slope|neck_head_keepout":
+            "battery|unknown_body|stop_button|hatch_switch|idle_rule|knock|posture|slope|neck_head_keepout":
                 "motion and safety limits enforced by the spine, which has no camera, microphone, storage or network; never loosened here (the knock's approval is in brain.policy_defaults, covered)",
+            "brain_heartbeat": "the spine's brain-lost timer and safe sit (its figures are checked by the brain-loss lines above). It is not a rule on who may "
+                               "drive: that order is brain.driver_order, and what a remote session may do is brain.mode_notes, body_tools[see] and "
+                               "expression[Remote session], all covered",
         },
         "audio": {
-            "speaker": "the loudspeaker: driver, chamber, grille, amplifier (sound out, not in)",
             "bill": "the bill does not move with speech (mechanics)",
             "targets_estimates": "acoustic targets in Hz and dBA",
         },
@@ -2677,9 +2746,9 @@ if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbea
                 "battery, rails, charger, power table and runtime: volts, watts and hours; a row label names a load, it grants nothing (the states the loads are measured in are power.definitions, covered)",
         },
         "realtime_controller": {
-            "name|prototype|product|owns|loop_hz|servo_bus_hz|link_to_brain|rule|protocol_decisions|pin_map_rp2350_proposed|"
+            "name|prototype|product|owns|loop_hz|servo_bus_hz|rule|protocol_decisions|pin_map_rp2350_proposed|"
             "identity_chip_layout_proposed|loop_timing|power_up_grace|limits_checksum|host_build_telemetry":
-                "the spine's motion link to the brain, loop, pins, identity layout, checksums and simulated telemetry; the spine has no camera, microphone, storage or network (the eye-board radio rule, other_controllers, is covered)",
+                "the spine's loop, pins, identity layout, checksums and simulated telemetry; the spine has no camera, microphone, storage or network (its link to the brain, link_to_brain, and the eye-board radio rule, other_controllers, are covered)",
         },
         "dock": {
             "name|type|size_mm|mass_g|contacts|wheel_groove|dock_point_on_robot_mm|wheel_contact_radius_mm|safety|supply|behaviour|wade|profile":
@@ -2687,21 +2756,19 @@ if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbea
         },
         "audit": {"date|script|report|still_open": "date, script and report of the earlier audit, and its open mechanical items"},
         "sensors": {
-            "depth_8x8": "64 distance zones read by the spine to confirm the floor ahead; no picture of a person and no sound",
             "cliff_bow_left|cliff_bow_right|cliff_stern_left|cliff_stern_right|cliff_side_left|cliff_side_right|bumper_left|bumper_right|"
             "imu|battery_monitor|pack_temperature|hatch_switch|wheel_encoders|servo_feedback":
                 "the floor, contact, tilt, power and the robot's own joints, read by the spine only",
-            "touch_back|touch_grip_left|touch_grip_right": "touch that makes the robot sit or go soft when held, read by the spine; never an answer to a question (the crown is, covered)",
         },
         "displays": {"speculum_left|speculum_right|speech_glow": "expression lights; they show a colour, never text, a code or a picture"},
-        "body_tools": {"look|posture|go|go_to|knock|play|stop|task": "move the head, posture, wheels or bill, play a skill's motion clip, stop, or tick the tail; none sees, hears, keeps, sends or shows content (limits by bodyd and the spine)"},
+        "body_tools": {"look|posture|go|knock|play|stop|task": "move the head, posture, wheels or bill, play a skill's motion clip, stop, or tick the tail; none sees, hears, keeps, sends or shows content (limits by bodyd and the spine; go_to, which finds the pad by camera and the last voice, is covered)"},
         "controls_and_ports": {
             "Speaker grille|Stop button|Power switch|Battery hatch|Chest depth-sensor window|Cooling intake slots (2)|Cooling exhaust|"
             "Belly charging contacts (2)|Keel connector|Back touch zone": "openings and switches for sound out, stop, power, battery, depth window, cooling, charging, the keel and the back touch",
         },
         "expression": {
-            "Idle, awake|Thinking (under 3 s)|Working (background task)|Speaking|Joy|Doubt|Refusal or limit reached|Knock (needs you)|"
-            "Task finished|Low battery|Offline|Held or fault": "eyes, posture, sound and light of states that show no listening, looking, asking or privacy (those six states are covered)",
+            "Idle, awake|Thinking (under 3 s)|Working (background task)|Joy|Doubt|Refusal or limit reached|Knock (needs you)|"
+            "Task finished|Low battery|Offline|Held or fault": "eyes, posture, sound and light of states that show no listening, looking, speaking, asking or privacy (those seven states are covered)",
         },
         "parts": {
             "head_shell|bill|head_frame_speaker_chamber|speaker_driver|servo_H3_head_roll|head_wiring_fasteners|neck_lower_link|"
@@ -2719,10 +2786,10 @@ if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbea
         },
         "colours": {"Limestone|Saffron|Oat|Basalt|Soot|Gloss black|Amber|Teal|Ink": "body, trim, eye-dome and default light colours (the remote-session violet and the microphones-off amber are covered)"},
         "open_decisions": {
-            "0|1|2|3|4|7|8|9|10|11|12|13|15|16|17|18|19|20|21|22|24|25|26|33|34|35|36|37":
+            "0|1|2|3|4|7|8|9|10|11|12|13|15|16|17|18|19|20|21|22|24|25|33|34|35|36|37":
                 "founder decisions on the film, name, price, battery, mass, markets, navigation, head, keel, neck, identity memory, reserve, counsel, driving limits, sensors, speaker, desk edge, stop button and knock (decision 8's 'retention' is customer retention)",
         },
-        "risks": {"0|1|2|3|4|5|6|7|9|11|12|13|14|15|18": "risk records on legs, motors, noise, head mass, cable flex, falls, docking, the Pi, latency, price, mass, batteries, wheels and design rights (2 to 4 and 6 move the microphones or the camera to the chest as a fallback: a place, not a permission)"},
+        "risks": {"0|1|3|4|5|6|7|9|11|12|13|14|15|18": "risk records on legs, motors, head mass, cable flex, falls, docking, the Pi, latency, price, mass, batteries, wheels and design rights (3, 4 and 6 move the microphones or the camera to the chest as a fallback: a place, not a permission; risk 3, whose fallback says when it listens, is covered)"},
         "decision_log": {"0|1|2|3|4|5|7|8|9|10|11|12|13|14|17|18|19|20|21": "past choices on the base, name, motors, wheels, battery, head acoustics, sensors, pad, grips, keel, legs, gaze claim, power, price, material and publicity"},
         "judges_findings_resolved": {"0|1|2|3|5|6|7|8|9|10|11|12|13|14|16|17|18|19|20": "resolved judges' findings on drive, wheels, sensors, speaker, neck, cable, battery, mass, rails, cooling, margins, geometry, power, legs, material, freight, gaze, reserve and names"},
         "audit.corrections": {"0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|16|17": "corrections of mechanical, mass, power, cost and force figures"},
@@ -2859,6 +2926,18 @@ if "loop_timing" in _RC or "lost_after_heartbeat_periods" in _SL["brain_heartbea
             _stale.append("scope %s is not walked" % _scope)
     R.ok("privacy guard: every exclusion in PRIVACY_NOT_COVERED names a part that is in the spec (%d exclusions, each with its reason)"
          % sum(len(v) for v in _nc.values()), not _stale, ("not in the spec: " + ", ".join(_stale)) if _stale else "all present")
+    # close5-fix-body lane (body re-check B205): open_decisions[26] was both covered and excluded, so the exclusion count was one
+    # too high and an exclusion could hide that a covered part was meant to leave the guard. A name may now be in one list only.
+    _both = []
+    for _scope, _names in _nc.items():
+        for _nm in sorted(_names):
+            _x = _nm if _scope == "top" else ("%s[%s]" % (_scope, _nm) if _LISTKEY.get(_scope, "") is None else
+                                              "%s[%s=%s]" % (_scope, _LISTKEY[_scope], _nm) if _scope in _LISTKEY else _scope + "." + _nm)
+            if _x in _cov_roots or any(_x.startswith(p + ".") or _x.startswith(p + "[") for p in PRIVACY_PARTS):
+                _both.append(_x)
+    R.ok("privacy guard: no exclusion in PRIVACY_NOT_COVERED is also a covered part (each part is in one list only)",
+         not _both, ("excluded and covered: " + ", ".join(_both)) if _both else "%d exclusions, %d covered parts, none in both" % (
+             sum(len(v) for v in _nc.values()), len(PRIVACY_PARTS)))
     # Close5-body lane (body re-check B103): a window written as text ("20") stopped the script with a TypeError; both figures
     # must now be numbers, and a text or missing figure is a FAIL that names the field
     _aw = _PD.get("confirmation", {}).get("answer_window_s")

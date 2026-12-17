@@ -1,0 +1,50 @@
+Each named 5 ms test that failed in a full run, run alone 5 times right after (python3 -m pytest -q -p no:cacheprovider <test>)
+## after run 1
+ 19:33:44 up 13:29,  0 user,  load average: 0.92, 0.97, 0.90
+1 passed in 0.92s
+1 passed in 0.93s
+1 passed in 0.89s
+1 passed in 0.92s
+1 passed in 0.93s
+## after run 2
+ 19:44:48 up 13:40,  0 user,  load average: 0.18, 0.57, 0.74
+tests/test_round4_fixes4.py::test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast
+1 passed in 0.98s
+1 passed in 0.91s
+E           AssertionError: 6.404455999999836
+1 failed in 1.03s
+1 passed in 0.99s
+1 passed in 0.88s
+tests/test_round4_fixes3.py::test_w3_the_check_on_5000_characters_stays_under_5_ms
+1 passed in 0.92s
+1 passed in 1.00s
+1 passed in 1.01s
+1 passed in 0.97s
+1 passed in 0.96s
+## after run 3
+ 19:54:57 up 13:50,  0 user,  load average: 0.52, 0.57, 0.63
+tests/test_round4_fixes3.py::test_w3_the_check_on_5000_characters_stays_under_5_ms
+E           AssertionError: ('كيف حالك اليوم يا صد', 5.116915999999971)
+1 failed in 1.10s
+E           AssertionError: ('كيف حالك اليوم يا صد', 5.1740739999999175)
+1 failed in 1.11s
+1 passed in 1.12s
+1 passed in 0.99s
+E           AssertionError: ('tthhheeeere هههنناا ', 6.5755209999998065)
+1 failed in 1.18s
+## after run 4
+ 20:04:56 up 14:00,  0 user,  load average: 0.48, 0.56, 0.57
+tests/test_round4_fixes2.py::test_n1_the_check_on_5000_characters_stays_under_5_ms
+E           AssertionError: ('كيف حالك اليوم يا صد', 5.031122999999971)
+1 failed in 1.08s
+1 passed in 1.09s
+1 passed in 0.96s
+1 passed in 0.94s
+1 passed in 1.02s
+tests/test_round4_fixes3.py::test_w3_the_check_on_5000_characters_stays_under_5_ms
+1 passed in 1.06s
+1 passed in 1.23s
+1 passed in 1.11s
+E           AssertionError: ('tthhheeeere هههنناا ', 6.215207999999972)
+1 failed in 1.10s
+1 passed in 1.15s

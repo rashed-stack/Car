@@ -1,0 +1,26 @@
+Brain suite runs of the last round (private copy). Runs 1-5: the fix before forget/take_messages were changed to _set_aside (code of the timed tests unchanged); run 6: the final code.
+## run 1
+E           AssertionError: 7.904994000000443
+FAILED tests/test_round4_fixes4.py::test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast
+1 failed, 1376 passed in 547.39s (0:09:07)
+## run 2
+E           AssertionError: ('tthhheeeere هههنناا ', 6.0044239999967886)
+E           AssertionError: 5.44339199999655
+FAILED tests/test_round4_fixes3.py::test_w3_the_check_on_5000_characters_stays_under_5_ms
+FAILED tests/test_round4_fixes4.py::test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast
+2 failed, 1375 passed in 551.99s (0:09:11)
+## run 3
+E           AssertionError: ('tthhheeeere هههنناا ', 5.919253000001845)
+FAILED tests/test_round4_fixes3.py::test_w3_the_check_on_5000_characters_stays_under_5_ms
+1 failed, 1376 passed in 564.74s (0:09:24)
+## run 4
+E           AssertionError: ('كيف حالك اليوم يا صد', 5.312435999996978)
+E           AssertionError: ('tthhheeeere هههنناا ', 5.000492999997164)
+FAILED tests/test_round4_fixes2.py::test_n1_the_check_on_5000_characters_stays_under_5_ms
+FAILED tests/test_round4_fixes3.py::test_w3_the_check_on_5000_characters_stays_under_5_ms
+2 failed, 1375 passed in 554.52s (0:09:14)
+## run 5
+1377 passed in 543.32s (0:09:03)   [EXIT 0; its log was overwritten by run 6 by mistake; the line is the one recorded in PROGRESS-close5-fix-mind.md S9]
+## run 6 (final code; README/VERIFICATION written from it)
+1377 passed in 527.52s (0:08:47)
+EXIT 0

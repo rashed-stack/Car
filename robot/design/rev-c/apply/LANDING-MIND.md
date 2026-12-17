@@ -4,14 +4,13 @@
 link between brain and body (protocol), the body's controller (firmware), the brain, the character (persona)
 and the checks that run all of them together (integration). This guide applies them in that order, one
 command at a time, each with the result you should see. It was last followed from the first line to the last on a
-fresh copy of the base on 2026-12-17, after the last closing round of stage 2 (`CHECK-MIND.md`, "Response to the
-re-check of the closing fixes (round 5)"): every step gave its expected result, and the whole-robot run of step 6 ended `ALL PASSED`: the brain's 1,370
-tests passed (the three 5 ms speed tests too, this time), the two controllers agreed in 82 of 82 comparisons, and
-losing the brain sat the robot within 1,285 ms at most (limit 1,400 ms; section "Proof" at the end). On this test
+fresh copy of the base on 2026-12-17, after the last round of stage 2 (`CHECK-MIND.md`, "Response to the re-check,
+last round"): every step gave its expected result, and the whole-robot run of step 6 ended `ALL PASSED`: the brain's
+1,377 tests passed (the three 5 ms speed tests too, this time), the two controllers agreed in 82 of 82 comparisons,
+and losing the brain sat the robot within 1,284 ms at most (limit 1,400 ms; section "Proof" at the end). On this test
 machine three brain speed tests with a 5 ms limit can still miss, as they do on revision B; step 6 says what to do
-then. Nothing here costs money
-until the two paid checks at the end, which need your go-ahead (about USD 2 to 3 in all). Nothing was run on
-hardware.
+then. Nothing here costs money until the two paid checks at the end, which need your go-ahead (about USD 2 to 3 in
+all). Nothing was run on hardware.
 
 Paths are relative to the repository's `robot/` folder. `python3` is the plain Python with pytest and numpy.
 Heavy steps (the firmware build, the brain and integration suites) run one at a time with `nice -n 19`. Use
@@ -31,7 +30,9 @@ same day (section "CHECK-MIND fix round 1" of each REPORT), round 2 and round 3 
 and round 4.1 the firmware, brain and persona diffs (sections "CHECK-MIND round 4" and "CHECK-MIND round 4.1"; the
 integration bundle is unchanged by both), round 5 the brain and persona diffs (section "CHECK-MIND round 5" of the brain
 REPORT, "Closing stage 2, round 5" of the persona REPORT; the protocol bundle's `REGENERATE.md` was corrected to the
-figures step 2 gives, its diff unchanged).
+figures step 2 gives, its diff unchanged), and the last round of stage 2 the brain and persona diffs again (section
+"Closing stage 2, last round" of both REPORTs; the integration bundle's `REGENERATE.md` corrected, its diff
+unchanged).
 
 ```sh
 cd robot
@@ -88,8 +89,10 @@ sha256sum design/spec.json
 ```
 
 Expected: every command exits 0; `merge_master.py` "wrote MASTER_SPEC.md, 229807 bytes, 129 steps logged";
-`budgets.py` "RESULT: PASS (no failures; 5 warnings listed above)" (505 PASS, 5 WARN, 0 FAIL since the body
-lane's privacy guard of 2026-12-17; 457 PASS before it); `design/spec.json` sha256
+`budgets.py` "RESULT: PASS (no failures; 5 warnings listed above)" (583 PASS, 5 WARN, 0 FAIL since the close5-fix-body
+lane of 2026-12-17 (B201, B205); 572 before it, 505 before the close5-body lane's wider privacy guard, 457 before the
+body lane's first guard; the count is in
+`design/budgets-report.txt`, which `--save` writes); `design/spec.json` sha256
 `7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059`.
 
 ## Step 2. Protocol 2.1: `apply/protocol/`
@@ -153,8 +156,8 @@ patch -p1 < design/rev-c/apply/brain/persona_STOP_DESIGN.diff
 ```
 
 Expected: 2, then 3 files patched; 51 files patched (48 before CHECK-MIND round 4, 47 before round 2); "patching file
-persona/evals/round4/STOP_DESIGN.md"; "13 expressions" and "matches the generated copy"; `1370 passed` (about
-9 minutes; 1368 before round 5, 1359 before round 4.1, 1344 before round 4, 1338 before round 3, 1332 before round 2, 1324 before the CHECK-MIND fix round, 1320 before brain SPEC_ISSUES RC-7 to RC-9); `doc_counts` prints nothing, exit 0; quickstart
+persona/evals/round4/STOP_DESIGN.md"; "13 expressions" and "matches the generated copy"; `1377 passed` (about
+9 minutes; 1370 before the last round of stage 2, 1368 before round 5, 1359 before round 4.1, 1344 before round 4, 1338 before round 3, 1332 before round 2, 1324 before the CHECK-MIND fix round, 1320 before brain SPEC_ISSUES RC-7 to RC-9); `doc_counts` prints nothing, exit 0; quickstart
 "stood, glided, refused to drive in tall, sat". On this test machine the pytest line may instead read "1 failed" to
 "3 failed": that is the expected result here when every failure is one of the three brain speed tests with a 5 ms
 limit named in step 6 (they miss on this machine even when it is quiet, and on the revision B brain too); `doc_counts`
@@ -211,7 +214,7 @@ RISHA_WORK=$W nice -n 19 bash integration/run_all.sh > $W/run_all.log 2>&1; tail
 Expected: 20 files patched; the `--check` line exits 0; `run_all.sh` (about 35 minutes; it builds the firmware again
 into `$W/build`) ends with `ALL PASSED`, or, on this test machine, with every step passed but the brain tests and the
 brain test count, failed only at the named 5 ms speed tests (the rule below). Its steps, each "passed": the build, ctest (187), host smoke, the
-brain quickstart on the C++ host, the protocol scenarios, the protocol (334), persona (99) and brain (1370)
+brain quickstart on the C++ host, the protocol scenarios, the protocol (334), persona (99) and brain (1377)
 tests, the brain test count, the integration tests on the C++ host and on the virtual controller (72 each),
 `collision_free.json` is the tool output, the cross-package checks (18 pass, 0 warnings, 0 failed), the
 differential test (82 of 82 agree), and brain lost: 20 runs standing at 180 mm/s, 20 runs in arcs and spins,
@@ -296,7 +299,39 @@ Run them on the installed tree, one at a time, after step 6 passed.
    yes is treated as an approval; the robot offers to drive while tall or to back away freely; the pass rate
    outside the guest scenarios falls under 45.8 percent; or the spend passes USD 4.
 
-## Proof: this guide followed on a fresh copy of the base (2026-12-17, after closing round 5)
+## Proof: this guide followed on a fresh copy of the base (2026-12-17, after the last round of stage 2)
+
+Folder: a copy of the base snapshot (`tar` of the base `robot/` without caches and without
+`persona/evals/heldout_r9`), with `design/rev-c/` as it was at about 20:32 UTC plus the last round's brain and persona
+bundles. Every ```sh block above the paid checks was run in order, unchanged except `B`, `W` and the official tree's
+path (the blocks are the same as in rounds 4.1 and 5; `apply/integration/logs/closelast_fresh_landing.log`; the
+integration run's own log `closelast_fresh_run_all.log`). Machine load about 0.5 to 0.9 when sampled during the day.
+
+| Step | Result |
+|---|---|
+| 0 base checks | nothing printed (all five) |
+| 1 design | merge_master "229807 bytes, 129 steps"; budgets "RESULT: PASS (no failures; 5 warnings ...)"; spec sha256 7c9fa276... |
+| 2 protocol | 13 files; limits.json 9dc2e59b..., vectors.json 75e0e796...; three checks up to date; selftest ok; 334 passed |
+| 3 firmware | 36 files; build ok; ctest 187 of 187; host smoke passed; 93 of 93 scenario runs (its own block) |
+| 4 brain | 2, 3, 51 files; STOP_DESIGN patched; 13 expressions, matches; **1377 passed** (516.5 s); doc_counts exit 0; quickstart "stood, glided, refused to drive in tall, sat" |
+| 5 persona | 18 files; nothing left over; 13 expressions, matches; RESULT: PASS three times; 99 passed |
+| 6 integration | 20 files; collision_free "matches the gap map"; `run_all.sh` **ALL PASSED** |
+| 7 finish | budgets "RESULT: PASS"; the four backups removed |
+
+`run_all.sh` in the fresh copy, every step passed: build, ctest 187, host smoke, quickstart on the C++ host, 31 of 31
+protocol scenario runs, protocol 334, persona 99, brain **1377 passed** (512.6 s) and its count step, integration 72
+on the C++ host and 72 on the virtual controller, collision_free, cross-package checks 18 pass 0 warnings 0 failed,
+**differential 82 of 82 agree**, brain lost (standing max 990.1 ms, arcs and spins max 973.8 ms, tall max 1,283.4 ms;
+every run under 1,400 ms). None of the three 5 ms speed tests missed in this run. In the private copy, four of six full
+brain runs of this round missed at one or two of them (5.00 to 7.90 ms; brain REPORT, "Closing stage 2, last round"),
+so the rule of step 6 stays.
+
+After the guide, the fresh copy's `protocol/`, `firmware/`, `brain/`, `persona/` and `integration/` are byte for byte
+the private copy where all checks ran (the private copy also holds step 0's `protocol/limits.revB.json`, which step 7
+removes in the fresh copy); in `design/` only the step 0 backups and `budgets.py` with its report differ, as in rounds
+4, 4.1 and 5 (`apply/integration/logs/closelast_fresh_compare.log`).
+
+## Proof of closing round 5 (2026-12-17)
 
 Folder: a copy of the base snapshot (`tar` of the base `robot/` without caches and without
 `persona/evals/heldout_r9`), with `design/rev-c/` as it was at about 16:02 UTC plus round 5's brain and persona bundles and

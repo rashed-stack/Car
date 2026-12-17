@@ -1,0 +1,29 @@
+spec numbers indexed: 789; source numbers: 1902; derived: 30
+ANTHROPIC_QUESTIONS.md       figures   14  spec   14  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+BOM.md                       figures   79  spec   79  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+BUILD_GUIDE.md               figures  136  spec  135  source   1  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+BUSINESS.md                  figures   93  spec   78  source  13  derived   2  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+COMPETITIVE.md               figures   24  spec   20  source   4  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+FOUNDER_DECISIONS.md         figures  158  spec  145  source  13  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+GLOSSARY.md                  figures   14  spec   14  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+NAME.md                      figures    4  spec    4  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+PRD.md                       figures   80  spec   80  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+PROGRESS.md                  figures    0  spec    0  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+PROGRESS_REVB.md             figures    6  spec    6  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+README.md                    figures   13  spec   13  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+RISKS.md                     figures   53  spec   52  source   1  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+SAFETY_AND_COMPLIANCE.md     figures  182  spec  164  source  18  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+SPEC_ISSUES.md               figures   42  spec   41  source   1  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+STATUS.md                    figures   52  spec   47  source   4  derived   1  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+VERIFICATION.md              figures    0  spec    0  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+WEEK_12_FILM.md              figures   11  spec   11  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+WIRING.md                    figures   65  spec   65  source   0  derived   0  FAIL  0  links-to-sibling-not-present 0  bad-links 0
+TOTAL figures: 1026  spec 968  source 55  derived 3  spec/source 0  FAIL 0
+labelled key figures checked against named spec fields: 232, mismatches 0
+measured figures checked against the CAD, drawings, simulation and package records: 73, mismatches 4
+founder decisions checked against the spec and the revision C decisions page: 38, mismatches 0
+FAIL measured figure: STATUS.md: 'Simulation tests: 53 (51 pass, 2 expected failures': sim pytest counts is 54 in the result files
+FAIL measured figure: STATUS.md: 'Simulation tests: 53 (51 pass, 2 expected failures': sim pytest counts is 52 in the result files
+FAIL measured figure: STATUS.md: '187 of 187 tests with memory-error detectors': cannot read firmware test count (firmware/VERIFICATION.md) ("firmware/VERIFICATION.md: no match for '\\\\n\\\\| Full suite \\\\(`ctest`\\\\) \\\\| (\\\\d+) of (\\\\d+) pass \\\\([^()|\\\\n]*?Release with ASan \\\\+ UBSan'")
+FAIL measured figure: STATUS.md: 'revision C, 1359 tests passed': brain test count (brain/VERIFICATION.md) is 1370 in the result files
+RESULT: FAIL

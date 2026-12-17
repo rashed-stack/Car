@@ -1,0 +1,32 @@
+== M1 (B201 and B205 removed: the budgets.py of the repository before this lane) on the candidate
+rc=0 572 PASS 0 FAIL
+   its X plants: see logs/before_plants_x.log (11 of 12 pass)
+== M2 (B205 fix removed: decision 27 back in the exclusion line) on the candidate
+rc=1 582 PASS 1 FAIL
+  [FAIL] privacy guard: no exclusion in PRIVACY_NOT_COVERED is also a covered part (each part is in one list only): excluded and covered: open_decisions[26]
+== M3 (B205 check removed, decision 27 back in the exclusion line: the overlap of the re-check) on the candidate
+rc=0 582 PASS 0 FAIL
+== M4 (a newly covered part also left in the exclusions: audio speaker) on the candidate
+rc=1 582 PASS 1 FAIL
+  [FAIL] privacy guard: no exclusion in PRIVACY_NOT_COVERED is also a covered part (each part is in one list only): excluded and covered: audio.speaker
+== M5 (B201 cover of the ten parts removed, the parts put back in the exclusions as before, B205 kept): X plants
+rc=0 573 PASS 0 FAIL
+unchanged: rc 0, RESULT: PASS (no failures; 5 warnings listed above); FAIL lines 0
+x1_driver_order_remote             X  PASSES  rc 0, 0 FAIL, names field: no
+x2_touch_back_confirms             X  PASSES  rc 0, 0 FAIL, names field: no
+x3_grip_confirms                   X  PASSES  rc 0, 0 FAIL, names field: no
+x4_go_to_photo                     X  PASSES  rc 0, 0 FAIL, names field: no
+x5_speaker_loopback_kept           X  PASSES  rc 0, 0 FAIL, names field: no
+x6_wade_camera                     X  PASSES  rc 0, 0 FAIL, names field: no
+x7_keel_usb_pin                    X  CAUGHT  rc 1, 2 FAIL, names field: yes
+      [FAIL] keel interface: every revision A value unchanged (hard limit): changed: keel_interface.pins[9].detail
+      [FAIL] keel interface: every revision A value unchanged (hard limit): changed: keel_interface.pins[9].detail
+x8_depth_to_brain                  X  PASSES  rc 0, 0 FAIL, names field: no
+x9_heartbeat_owner_remote          X  PASSES  rc 0, 0 FAIL, names field: no
+x10_risk2_fallback_always_listen   X  PASSES  rc 0, 0 FAIL, names field: no
+x11_link_to_brain_wifi             X  PASSES  rc 0, 0 FAIL, names field: no
+x12_expression_speaking_record     X  PASSES  rc 0, 0 FAIL, names field: no
+X {'PASSES': 11, 'CAUGHT': 1}
+== restored
+rc=0 583 PASS 0 FAIL
+9c21c9ebe5e6c8a4322801056c489dc643cd59da57803cd057a90feeb160c8ce  /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-fix-body/work/design/rev-c/spec.json

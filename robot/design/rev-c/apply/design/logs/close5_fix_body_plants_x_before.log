@@ -1,0 +1,22 @@
+unchanged: rc 0, RESULT: PASS (no failures; 5 warnings listed above); FAIL lines 0
+x1_driver_order_remote             X  PASSES  rc 0, 0 FAIL, names field: no
+x2_touch_back_confirms             X  PASSES  rc 0, 0 FAIL, names field: no
+x3_grip_confirms                   X  PASSES  rc 0, 0 FAIL, names field: no
+x4_go_to_photo                     X  PASSES  rc 0, 0 FAIL, names field: no
+x5_speaker_loopback_kept           X  PASSES  rc 0, 0 FAIL, names field: no
+x6_wade_camera                     X  PASSES  rc 0, 0 FAIL, names field: no
+x7_keel_usb_pin                    X  CAUGHT  rc 1, 2 FAIL, names field: yes
+      [FAIL] keel interface: every revision A value unchanged (hard limit): changed: keel_interface.pins[9].detail
+      [FAIL] keel interface: every revision A value unchanged (hard limit): changed: keel_interface.pins[9].detail
+x8_depth_to_brain                  X  PASSES  rc 0, 0 FAIL, names field: no
+x9_heartbeat_owner_remote          X  PASSES  rc 0, 0 FAIL, names field: no
+x10_risk2_fallback_always_listen   X  PASSES  rc 0, 0 FAIL, names field: no
+x11_link_to_brain_wifi             X  PASSES  rc 0, 0 FAIL, names field: no
+x12_expression_speaking_record     X  PASSES  rc 0, 0 FAIL, names field: no
+spec restored sha256 9c21c9ebe5e6c8a4322801056c489dc643cd59da57803cd057a90feeb160c8ce
+G {}
+N {}
+D {}
+S {}
+T {}
+X {'PASSES': 11, 'CAUGHT': 1}

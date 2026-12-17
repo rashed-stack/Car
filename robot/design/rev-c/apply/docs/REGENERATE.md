@@ -24,19 +24,21 @@ fresh copy of the base; it needs `S` set to a work area holding the base, the pr
 | `python3 bom.py` | "prototype total USD 1376.84 == spec 1376.84: OK" ... "wrote BOM.csv and BOM.md"; exit 0; output byte-identical to the bundle | 0.05 s |
 | `python3 bom.py --check` | same checks, writes nothing; exit 0 | 0.04 s |
 | `python3 gen_risks.py` | "wrote RISKS.md with 19 risks"; exit 0; byte-identical | 0.05 s |
-| `python3 check_docs.py` | "TOTAL figures: 1026 ... FAIL 0", "labelled key figures ...: 232, mismatches 0", "measured figures ...: 73, mismatches 0", "founder decisions ...: 38, mismatches 0", "RESULT: PASS"; exit 0 | 0.6 s |
-| `python3 -m pytest -q -p no:cacheprovider test_check_docs.py` | "65 passed" (62 planted wrong figures, the clean copy, the count check, the firmware-row check) | about 45 s |
+| `python3 check_docs.py` | "TOTAL figures: 1026 ... FAIL 0", "labelled key figures ...: 232, mismatches 0", "measured figures ...: 74, mismatches 0", "founder decisions ...: 38, mismatches 0", "RESULT: PASS"; exit 0 | 0.6 s |
+| `python3 -m pytest -q -p no:cacheprovider test_check_docs.py` | "68 passed" (64 planted wrong figures, the clean copy, the count check, the two firmware-row checks) | about 50 s |
 
 If another package's record changes after this bundle (for example the brain test count in
-`brain/VERIFICATION.md`), `check_docs.py` fails on the STATUS.md line that quotes it; update that line to the new
-record, then the counts line in STATUS.md to the counts `check_docs.py` prints.
+`brain/VERIFICATION.md`, or the `budgets.py` counts in `design/budgets-report.txt`), `check_docs.py` fails on the
+STATUS.md line that quotes it; update that line to the new record, then the counts line in STATUS.md to the counts
+`check_docs.py` prints.
 
-## 3. Order: what must be in place before `check_docs.py` (body check B3; close-body lane, 2026-12-17; updated by the close-docs lane, 2026-12-17, section 5)
+## 3. Order: what must be in place before `check_docs.py` (body check B3; close-body lane, 2026-12-17; updated by the close-docs lane, section 5, and the close5-guide lane, section 6, both 2026-12-17)
 
 `check_docs.py` compares figures in the documents with the other packages' own records, so it passes only on a tree where
 **all** of the following are already done, in this order (the landing order: design first, docs last):
 
-1. Design: APPLY steps 0 and 1 (`../design/REGENERATE.md`): `design/spec.json` label "C", `MASTER_SPEC.md`, `budgets.py`.
+1. Design: APPLY steps 0 and 1 (`../design/REGENERATE.md`): `design/spec.json` label "C", `MASTER_SPEC.md`, `budgets.py`
+   and its saved report `design/budgets-report.txt` (since 2026-12-17 `check_docs.py` reads the `budgets.py` counts there).
 2. Protocol 2.1: `../protocol/protocol.diff`, then its three generators run from `protocol/`: `python3 gen_limits.py`,
    `python3 gen_messages.py`, `python3 gen_vectors.py` (they write `limits.json`, `messages.json`, `vectors.json` and
    `MESSAGES.md`, which the documents quote).
@@ -51,15 +53,15 @@ record, then the counts line in STATUS.md to the counts `check_docs.py` prints.
 6. Then this bundle (section 1), `bom.py`, `gen_risks.py`, and last `check_docs.py`.
 
 **Without steps 2 to 4b** (design, cad, drawings, sim and docs only) `check_docs.py` prints `RESULT: FAIL` (exit 1) with exactly
-these 10 lines (run 2026-12-17 09:18 UTC on a fresh copy of the official tree with this bundle: `logs/close_docs_check_bodyonly.log`;
+these 10 lines (run 2026-12-17 18:02 UTC on a fresh copy of the official tree with this bundle: `logs/close5_docs_check_bodyonly.log`;
 regex texts shortened here):
 
 ```
 FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'brain lost to seated 1,270 ms in simulation': cannot read firmware brain-lost time (firmware/VERIFICATION.md) (...)
 FAIL measured figure: STATUS.md: 'protocol 2.1 for revision C; 334 tests passed': protocol test count (protocol/VERIFICATION.md) is 258 in the result files
-FAIL measured figure: STATUS.md: '187 of 187 tests with memory-error detectors': cannot read firmware test count (firmware/VERIFICATION.md) (...)
+FAIL measured figure: STATUS.md: '187 of 187 tests with memory-error detectors': cannot read firmware test count (firmware/VERIFICATION.md) ('firmware/VERIFICATION.md: no full-suite (`ctest`) row')
 FAIL measured figure: STATUS.md: 'Brain lost to seated 1,270 ms in simulation': cannot read firmware brain-lost time (firmware/VERIFICATION.md) (...)
-FAIL measured figure: STATUS.md: 'revision C, 1359 tests passed': brain test count (brain/VERIFICATION.md) is 1223 in the result files
+FAIL measured figure: STATUS.md: 'revision C, 1370 tests passed': brain test count (brain/VERIFICATION.md) is 1223 in the result files
 FAIL measured figure: STATUS.md: '82 of 82 scenarios agree': cannot read integration differential scenarios (integration/VERIFICATION.md, section C) (...)
 FAIL measured figure: STATUS.md: 'brain lost to seated 994.1 / 973.8 / 1,285.2 ms': cannot read integration brain-lost times (integration/VERIFICATION.md, section C) (...)
 FAIL figure: SAFETY_AND_COMPLIANCE.md: time 1270 ms in '1,270 ms'
@@ -67,19 +69,23 @@ FAIL figure: STATUS.md: time 1270 ms in '1,270 ms'
 FAIL figure: STATUS.md: time 1285.2 ms in '1,285.2 ms'
 ```
 
-(counts: figures 1,026 with FAIL 3; labelled 232, 0 mismatches; measured 73, 7 mismatches; decisions 38, 0 mismatches). With every
-bundle except integration (step 4b's integration.diff left out) it prints the two integration lines and the `1285.2 ms` figure line
-(`logs/close_docs_check_without_integration.log`). They are not document errors: the records they quote are not there yet. Run
+(counts: figures 1,026 with FAIL 3; labelled 232, 0 mismatches; measured 74, 7 mismatches; decisions 38, 0 mismatches). With every
+bundle except integration (step 4b's integration.diff reversed on the landed tree of the proof) it prints the two integration lines and
+the `1285.2 ms` figure line (`logs/close5_docs_check_without_integration.log`). They are not document errors: the records they quote are not there yet. Run
 `check_docs.py` again after step 4b.
 
-**With every bundle as it is in the repository on 2026-12-17 09:20 UTC** (protocol.diff `8ba071ea...`, firmware.diff `4015cca9...`,
-brain.diff `a41d9cb8...`, persona.diff `e4d09c67...`, integration.diff `19277d19...`) `check_docs.py` prints `RESULT: PASS` and
-`test_check_docs.py` 65 passed (section 5). The three STATUS.md lines that failed with the earlier `docs.diff` (`cb2d2e84...`:
-protocol 333, firmware "180 of 180", brain 1320) are closed. If one of those bundles changes again, its record moves and
+**With every bundle as it is in the repository on 2026-12-17 after the last closing round** (design.diff `42d53677...`, protocol.diff
+`8ba071ea...`, firmware.diff `48755390...`, brain.diff `649aa199...`, persona.diff `ec7122af...`, integration.diff `19277d19...`,
+cad.diff `6d6cf242...`, drawings.diff `b3e7bc70...`, sim.diff `29b6bdd0...`) `check_docs.py` prints `RESULT: PASS` and
+`test_check_docs.py` 68 passed (section 6). The four lines that failed with the earlier `docs.diff` (`9b0231d2...`: simulation tests
+"53 (51 pass" twice, the firmware count not readable, brain 1359) are closed, as are the three of `cb2d2e84...` before it (protocol
+333, firmware "180 of 180", brain 1320). If one of those bundles changes again, its record moves and
 `check_docs.py` fails on the STATUS.md line that quotes it: set that line to the record, then the counts line of STATUS.md to the
 counts `check_docs.py` prints, re-run both checks and re-make `docs.diff` with the command in `REPORT.md` section 1.
 
 ## 4. Changes of 2026-12-17 (close-body lane)
+
+(Record of that round; superseded by sections 5 and 6.)
 
 `docs.diff` changed in one line: STATUS.md "Simulation tests: 50 (48 pass, 2 expected failures)" is now "53 (51 pass, 2
 expected failures)", because the sim bundle gained three report tests (body check B4; `check_docs.py` reads the count from
@@ -88,6 +94,8 @@ expected failures)", because the sim bundle gained three report tests (body chec
 `sha256sum -c` on the base copy: exit 0). `bom.py`, `bom.py --check`, `gen_risks.py`: as in section 2, byte-identical outputs.
 
 ## 5. Changes of 2026-12-17 (close-docs lane: the bundle re-made after the last mind bundles)
+
+(Record of that round; its `docs.diff` `9b0231d2...` and its figures 73 and 65 are superseded by section 6.)
 
 `docs.diff` re-made against the untouched base (`diff -ruN -x __pycache__ -x .pytest_cache a/docs b/docs`): **23 files (the
 same list), 331,407 bytes, sha256 `9b0231d26141300b313a7ce52f8535946288e6474ff1f89a2eced215328da287`** (was `cb2d2e84...`,
@@ -100,3 +108,38 @@ Section 2 now prints: `bom.py` and `gen_risks.py` as before; `check_docs.py` "TO
 mismatches 0, measured 73 mismatches 0, decisions 38 mismatches 0, `RESULT: PASS`; `test_check_docs.py` **65 passed** (about 45 s).
 Proof on a fresh copy of the official tree with every bundle in the order of `../LANDING.md`: `logs/close_docs_landing_proof.log`,
 `logs/close_docs_check_docs_fresh.log`, `logs/close_docs_test_check_docs_fresh.log`. What changed and why: `REPORT.md` section 8.
+
+## 6. Changes of 2026-12-17 (close5-guide lane: the last closing round)
+
+`docs.diff` re-made against the untouched base (`diff -ruN -x __pycache__ -x .pytest_cache a/docs b/docs`): **23 files (the
+same list), 339,188 bytes, sha256 `64161fb8b164f8314687dc353f3757e3554001c0dd7bf956723afcd2ca74464c`** (was `9b0231d2...`,
+331,407 bytes). `base.sha256` unchanged (25 files; `sha256sum -c` exit 0 on the official tree). Five files differ from the
+`9b0231d2` result (`logs/close5_docs_change_vs_9b0231d2.diff`): STATUS.md, README.md, VERIFICATION.md, check_docs.py,
+test_check_docs.py. BOM.md, BOM.csv and RISKS.md regenerate byte-identical.
+
+Section 1 now prints: `sha256sum -c` exit 0; dry run 23 "checking file" lines, exit 0; apply exit 0, no `.rej` or `.orig`.
+Section 2 now prints: `bom.py` and `gen_risks.py` as before; `check_docs.py` "TOTAL figures: 1026 ... FAIL 0", labelled 232
+mismatches 0, measured **74** mismatches 0, decisions 38 mismatches 0, `RESULT: PASS`; `test_check_docs.py` **68 passed** (43.5 s
+in the proof). Section 3: the same 10 lines without the mind bundles (two of them now read "no full-suite (`ctest`) row" and
+"1370"), the same 3 without integration. Proof on a fresh copy of the official tree, every bundle in the order of `../LANDING.md`,
+the heavy steps included: `logs/close5_docs_landing_proof.log` (the whole run; the documents steps 11 and 12 at its end),
+`logs/close5_docs_check_docs_fresh.log`, `logs/close5_docs_test_check_docs_fresh.log`. What changed and why: `REPORT.md`, last
+section.
+
+## 7. Changes of 2026-12-17 (close5-fix-body lane: the design check's count followed)
+
+The design check gained 11 lines (body re-check B201 and B205: `budgets.py` 583 PASS, 5 WARN, 0 FAIL, was 572), so STATUS.md's
+design line, which `check_docs.py` reads against `design/budgets-report.txt`, now says 583, and the D10 test of
+`test_check_docs.py` looks for 583 and plants the stale 572. Nothing else changed. `docs.diff` re-made against the untouched base
+(`diff -ruN -x __pycache__ -x .pytest_cache a/docs b/docs`): **23 files (the same list), 339,188 bytes (the same size), sha256
+`31e37215df38f0a4f032a1f87c502efdebf8ba47c586171f706be673bb4084e8`** (was `64161fb8...`); the two changed lines are in
+`logs/close5_fix_body_docs_change_vs_64161fb8.diff`. `base.sha256` unchanged.
+
+Sections 1 and 2 print what they printed before: 23 "checking file" lines; "wrote RISKS.md with 19 risks"; `bom.py --check` exit
+0; `check_docs.py` 1,026 / 232 / 74 / 38, 0 mismatches, `RESULT: PASS`; `test_check_docs.py` 68 passed (58.0 s). With the
+earlier `64161fb8...` on the same tree `check_docs.py` fails on one line, "STATUS.md: '`budgets.py`: PASS, 572 checks passed ...':
+design budgets.py counts (design/budgets-report.txt) is 583 in the result files". Section 3's counts without the mind bundles
+were not re-run: this change touches only the design line, which reads the file landing step 1 writes. Proof on a fresh copy of
+the official tree, every bundle in the order of `../LANDING.md` (heavy mind steps not repeated):
+`../design/logs/close5_fix_body_fresh_proof.log`, `logs/close5_fix_body_check_docs_fresh.log`,
+`logs/close5_fix_body_test_check_docs_fresh.log`, `logs/close5_fix_body_check_docs_with_64161fb8.log`.

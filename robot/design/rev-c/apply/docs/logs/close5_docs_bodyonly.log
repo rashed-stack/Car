@@ -1,0 +1,74 @@
+date -u
+Thu Dec 17 18:01:14 UTC 2026
+rm -rf $C/bo && mkdir -p $C/bo
+tar -C /home/user/Car --exclude='__pycache__' --exclude='.pytest_cache' --exclude='robot/persona/evals/heldout_r9' -cf - robot | tar -C $C/bo -xf -
+cd $C/bo/robot
+cp $C/stage/docs.diff design/rev-c/apply/docs/docs.diff
+cd design/rev-c
+python3 - <<'PY'
+import json
+s = json.load(open("spec.json"))
+s["revision"] = "C"
+json.dump(s, open("spec.json", "w"), indent=2, ensure_ascii=False); open("spec.json", "a").write("\n")
+PY
+python3 tools/merge_master.py spec.json MASTER_SPEC.md --report merge/merge_master.log
+wrote MASTER_SPEC.md, 229807 bytes, 129 steps logged
+cd ../..
+cp design/rev-c/spec.json design/spec.json; cp design/rev-c/MASTER_SPEC.md design/MASTER_SPEC.md; cp design/rev-c/budgets.py design/budgets.py
+(cd design && python3 budgets.py --save | tail -1)
+  RESULT: PASS (no failures; 5 warnings listed above)
+patch -p1 -s < design/rev-c/apply/cad/cad.diff; echo "cad rc=$?"
+cad rc=0
+sed 's/^[0-9a-f]\{64\}  //' design/rev-c/apply/cad/logs/cad_generated.sha256 > $C/cad_files.txt
+tar -C "$S/revc/install-body/robot" -cf - -T $C/cad_files.txt | tar -xf -; rm $C/cad_files.txt
+echo "cad hash list: $(sha256sum -c design/rev-c/apply/cad/logs/cad_generated.sha256 2>/dev/null | grep -c ': OK$') OK"
+cad hash list: 155 OK
+patch -p1 -s < design/rev-c/apply/drawings/drawings.diff; echo "drawings rc=$?"
+drawings rc=0
+(export PATH=$PYENV:$PATH NODE_PATH=/opt/node-tools/node_modules; cd drawings && nice -n 19 python make_all.py 2>&1 | grep "check.py:")
+check.py: 155 passed, 0 failed, 0 warnings
+patch -p1 -s < design/rev-c/apply/sim/sim.diff; echo "sim rc=$?"
+sim rc=0
+rm -rf sim/results && mkdir sim/results && (cd sim && tar xzf $S/revc/close5-body/sim-outputs-revC-close5.tar.gz)
+(export PATH=$PYENV:$PATH MUJOCO_GL=egl; cd sim && nice -n 19 python make_report.py | grep "spec stamp")
+spec stamp: 0 of 52 results run with other spec values or unstamped
+patch -p1 -s < design/rev-c/apply/docs/docs.diff; echo "docs rc=$?"
+docs rc=0
+(cd docs && python3 bom.py > /dev/null && python3 gen_risks.py && python3 check_docs.py > $C/logs/close5_docs_check_bodyonly.log 2>&1; echo "check_docs rc=$?")
+wrote RISKS.md with 19 risks
+check_docs rc=1
+grep -E "^RESULT|^TOTAL|mismatches|^FAIL" $C/logs/close5_docs_check_bodyonly.log
+TOTAL figures: 1026  spec 968  source 52  derived 3  spec/source 0  FAIL 3
+labelled key figures checked against named spec fields: 232, mismatches 0
+measured figures checked against the CAD, drawings, simulation and package records: 74, mismatches 7
+founder decisions checked against the spec and the revision C decisions page: 38, mismatches 0
+FAIL measured figure: SAFETY_AND_COMPLIANCE.md: 'brain lost to seated 1,270 ms in simulation': cannot read firmware brain-lost time (firmware/VERIFICATION.md) ("firmware/VERIFICATION.md: no match for 'tall, parked: last heartbeat to seated, motors off: min ([\\\\d,]+) ms'")
+FAIL measured figure: STATUS.md: 'protocol 2.1 for revision C; 334 tests passed': protocol test count (protocol/VERIFICATION.md) is 258 in the result files
+FAIL measured figure: STATUS.md: '187 of 187 tests with memory-error detectors': cannot read firmware test count (firmware/VERIFICATION.md) ('firmware/VERIFICATION.md: no full-suite (`ctest`) row')
+FAIL measured figure: STATUS.md: 'Brain lost to seated 1,270 ms in simulation': cannot read firmware brain-lost time (firmware/VERIFICATION.md) ("firmware/VERIFICATION.md: no match for 'tall, parked: last heartbeat to seated, motors off: min ([\\\\d,]+) ms'")
+FAIL measured figure: STATUS.md: 'revision C, 1370 tests passed': brain test count (brain/VERIFICATION.md) is 1223 in the result files
+FAIL measured figure: STATUS.md: '82 of 82 scenarios agree': cannot read integration differential scenarios (integration/VERIFICATION.md, section C) ("integration/VERIFICATION.md: no match for '\\\\n\\\\| differential test \\\\| (\\\\d+) of (\\\\d+) agree \\\\|'")
+FAIL measured figure: STATUS.md: 'brain lost to seated 994.1 / 973.8 / 1,285.2 ms': cannot read integration brain-lost times (integration/VERIFICATION.md, section C) ("integration/VERIFICATION.md: no match for '\\\\n\\\\| brain lost \\\\(max standing / arcs and spins / tall\\\\) \\\\| passed: ([\\\\d.]+) / ([\\\\d.]+) / ([\\\\d.]+) ms'")
+FAIL figure: SAFETY_AND_COMPLIANCE.md: time 1270 ms in '1,270 ms'
+FAIL figure: STATUS.md: time 1270 ms in '1,270 ms'
+FAIL figure: STATUS.md: time 1285.2 ms in '1,285.2 ms'
+RESULT: FAIL
+#### everything except integration: the proof's landed tree (fresh) with integration.diff reversed
+rm -rf $C/noint && mkdir -p $C/noint && cp -a $C/fresh/robot $C/noint/robot
+cd $C/noint/robot
+patch -p1 -R -s < design/rev-c/apply/integration/integration.diff; echo "integration reversed rc=$?"
+integration reversed rc=0
+(cd docs && python3 check_docs.py > $C/logs/close5_docs_check_without_integration.log 2>&1; echo "check_docs rc=$?")
+check_docs rc=1
+grep -E "^RESULT|^TOTAL|mismatches|^FAIL" $C/logs/close5_docs_check_without_integration.log
+TOTAL figures: 1026  spec 968  source 54  derived 3  spec/source 0  FAIL 1
+labelled key figures checked against named spec fields: 232, mismatches 0
+measured figures checked against the CAD, drawings, simulation and package records: 74, mismatches 2
+founder decisions checked against the spec and the revision C decisions page: 38, mismatches 0
+FAIL measured figure: STATUS.md: '82 of 82 scenarios agree': cannot read integration differential scenarios (integration/VERIFICATION.md, section C) ("integration/VERIFICATION.md: no match for '\\\\n\\\\| differential test \\\\| (\\\\d+) of (\\\\d+) agree \\\\|'")
+FAIL measured figure: STATUS.md: 'brain lost to seated 994.1 / 973.8 / 1,285.2 ms': cannot read integration brain-lost times (integration/VERIFICATION.md, section C) ("integration/VERIFICATION.md: no match for '\\\\n\\\\| brain lost \\\\(max standing / arcs and spins / tall\\\\) \\\\| passed: ([\\\\d.]+) / ([\\\\d.]+) / ([\\\\d.]+) ms'")
+FAIL figure: STATUS.md: time 1285.2 ms in '1,285.2 ms'
+RESULT: FAIL
+cd $C && rm -rf bo noint
+date -u
+Thu Dec 17 18:01:47 UTC 2026

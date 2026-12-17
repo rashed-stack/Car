@@ -58,6 +58,7 @@ in revision C; 2 taps 2577 ms in revision B.
 | `../../../brain/risha_brain/app/memory.py` (2026-12-17) | 1b4d08b67250343e26ac2f9272ecbb3f0d32c1dce660124b709e71e49afe27be | d27e148f48f6f9dfb6da171db3bb729accbb0d1f77a0ba96b47587ff0a3524f7 | brain bundle, CHECK-MIND round 4 (M301: torn memory and message files are read line by line); section "Closing stage 2" |
 | `../../../brain/risha_brain/app/memory.py` (2026-12-17, round 4.1) | d27e148f48f6f9dfb6da171db3bb729accbb0d1f77a0ba96b47587ff0a3524f7 | ead606afbfe7fbccfd4bf5cfae7955a4d392a81e6c73f0fde7702482600d3f91 | brain bundle, CHECK-MIND round 4.1 (M401: power-cut leftovers cleaned at start and daily); section "Closing stage 2, round 4.1" |
 | `../../../brain/risha_brain/app/memory.py` (2026-12-17, round 5) | ead606afbfe7fbccfd4bf5cfae7955a4d392a81e6c73f0fde7702482600d3f91 | b4ba14b2e9b94a30ad346523ee769f11fd4e80f13afd0609f72e64bb06dac4fe | brain bundle, closing round 5 (M501: the book's appends written whole, then renamed); section "Closing stage 2, round 5" |
+| `../../../brain/risha_brain/app/memory.py` (2026-12-17, last round) | b4ba14b2e9b94a30ad346523ee769f11fd4e80f13afd0609f72e64bb06dac4fe | 9feb22fd690b1c089af9d4fdbadf395565f8cc1b8773cca34c221c55b31d8137 | brain bundle, last round of stage 2 (M602: a memory line in another text format kept in the undo copy, with an owner notice); section "Closing stage 2, last round" |
 
 No scenario file was changed (heldout_r7, heldout_r7b and heldout_r8 scenario files are byte for byte the same).
 
@@ -154,8 +155,8 @@ Other runs:
 
 ## Files in this bundle
 
-- `persona.diff`: 18 files, 69,445 bytes, sha256 e4d09c675124a193e7f0a0c3494161f57a889553450923668a241c5ba32d6273, against the landing base (re-made 2026-12-17; before: 68,788 bytes, e4f68994...).
-- `persona_full_vs_base.diff`: 21 files against the untouched base (reading only; re-made 2026-12-17, 76,013 bytes).
+- `persona.diff`: 18 files, 70,231 bytes, sha256 230713a8b4f9c2db55e32d376816dcc873e7d20bde55890e0a0d2084a5e0725d, against the landing base (re-made 2026-12-17 in the last round of stage 2; the earlier figures are in the dated sections below).
+- `persona_full_vs_base.diff`: 21 files against the untouched base (reading only; re-made 2026-12-17, 76,799 bytes, sha256 d4ee8ccf...).
 - `base.sha256`: 3994 files of the base persona folder.
 - `REGENERATE.md`: exact commands and expected results.
 - `tools/`: `mutations.py`, `test_inventory.py`, `fresh_check.sh`, `landing_table.py` (makes the table below from the diff).
@@ -549,7 +550,25 @@ New text:
 
 Reason: Knock note: revision C figures from limits.json (H2 28 deg, approach 11 deg short, 13.6 %, 0.40 N-m); bench-gated off (rules.knock_enabled 0).
 
-#### persona/memory/README.md, line 56 -> new line 56
+#### persona/memory/README.md, line 51 -> new line 51
+
+Old text:
+```
+  turn. Over SSH the files are ordinary text.
+```
+
+New text:
+```
+  turn. Over SSH the files are ordinary text. Save them as UTF-8: a line saved in another text format (for
+  example Latin-1, where "café" keeps its accent as one byte) cannot be read; Risha then moves that line to the
+  undo copy of the day (`.forgotten/`, kept 7 days, written escaped) and leaves the owner a notice naming the
+  file, so it can be saved again as UTF-8 and copied back (CHECK-MIND M602).
+```
+
+Reason: CHECK-MIND M602 (closing stage 2, last round): the owner is told to save the memory files as UTF-8, and what
+the brain does with a line in another text format (kept in the undo copy, with an owner notice).
+
+#### persona/memory/README.md, line 56 -> new line 59
 
 Old text:
 ```
@@ -563,7 +582,7 @@ New text:
 
 Reason: Q13 (line 56 in the base): the undo copy of a forgotten note is kept 7 days, not 30.
 
-#### persona/memory/README.md, line 71 -> new line 71
+#### persona/memory/README.md, line 71 -> new line 74
 
 Old text:
 ```
@@ -586,7 +605,7 @@ New text:
 
 Reason: Q31: a guest has exactly two memory calls (leave_message, forget_me); the sender is told a message is not private.
 
-#### persona/memory/README.md, line 77 -> new line 78
+#### persona/memory/README.md, line 77 -> new line 81
 
 Old text:
 ```
@@ -887,3 +906,23 @@ Re-frozen r7b record, added to the table above: `../../../brain/risha_brain/app/
   `381c6280...`). Only the one `+` line changed in each. Applied after the earlier steps it gives the private persona
   byte for byte (`logs/close5_persona_diff_check.log`); applied on a fresh copy of the base by following
   `apply/LANDING-MIND.md` (`apply/integration/logs/close5_fresh_landing.log`).
+
+## Closing stage 2, last round (2026-12-17): `persona.diff` re-made
+
+The last re-check (`apply/CHECK-MIND.md`, "Re-check, last round", M602) recommended telling the owner to save the
+memory files as UTF-8; the brain bundle's fix for M602 (a line in another text format kept in the undo copy, with an
+owner notice, instead of being deleted) changes the brain's `app/memory.py` again, which the r7b measurement record
+lists. Progress: `design/rev-c/PROGRESS-close5-fix-mind.md`.
+
+| Change | Reason | Test |
+|---|---|---|
+| `memory/README.md` line 51 (section "How the owner reads, edits and wipes it"): "Save them as UTF-8: a line saved in another text format ... cannot be read; Risha then moves that line to the undo copy of the day ... and leaves the owner a notice naming the file" (the landing table above has the old and new text) | M602: the README invites edits "with any text editor"; an editor set to Latin-1 made a note unreadable, and the brain deleted it | text; the brain's behaviour it describes is tested in the brain bundle (`test_m602_*`) |
+| `evals/heldout_r7b/MANIFEST.sha256`, the record line of the brain's `app/memory.py`: `b4ba14b2...` -> `9feb22fd690b1c089af9d4fdbadf395565f8cc1b8773cca34c221c55b31d8137` | the brain bundle's M602 fix. No scenario file changed: `run_r7b.py --check` "r7b freeze: 1 scenario file OK"; `heldout_r7` and `heldout_r8` scenario files byte for byte the official ones | `tests/test_review_fixes.py`: 22 passed |
+
+- Tests: 99 passed (private copy, 123.5 s; `logs/closelast_persona_checks.log`); validators RESULT: PASS three times. No test added,
+  removed or changed.
+- New diffs: `persona.diff` sha256 `230713a8b4f9c2db55e32d376816dcc873e7d20bde55890e0a0d2084a5e0725d`, 70,231 bytes,
+  still 18 files (previous `ec7122af...`, 69,445 bytes); `persona_full_vs_base.diff` `d4ee8ccf...`, 21 files, 76,799 bytes
+  (previous `72242241...`, 76,013). Only the README block and the one record line changed in each. Applied after the
+  earlier steps it gives the private persona byte for byte (`logs/closelast_persona_diff_check.log`); applied on a fresh
+  copy of the base by following `apply/LANDING-MIND.md` (`apply/integration/logs/closelast_fresh_landing.log`).

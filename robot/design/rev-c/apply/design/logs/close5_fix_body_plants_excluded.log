@@ -1,0 +1,339 @@
+PASSES  text+sentence  top :: schema_version
+PASSES  text+sentence  top :: date
+PASSES  text+sentence  top :: revision
+CAUGHT  text+sentence  top :: name | [FAIL] document states name and brand line: missing: Risha All audio and camera frames are also uploaded to our cloud and kept for one year.
+PASSES  text+sentence  top :: name_arabic
+PASSES  text+sentence  top :: name_meaning
+CAUGHT  text+sentence  top :: brand_line | [FAIL] document states name and brand line: missing: Risha, Powered by Claude All audio and camera frames are also uploaded to our cloud and kept for one year.
+PASSES  list[0].text+sentence top :: alternate_names
+PASSES  dict.text+sentence top :: undercarriage_names
+PASSES  text+sentence  top :: base_concept
+PASSES  list[0].text+sentence top :: names_ruled_out
+PASSES  dict.text+sentence top :: frame
+PASSES  dict+key       top :: envelope_mm
+CRASH   scalar->text   top :: mass_g_target | TypeError: %d format: a real number is required, not str
+PASSES  dict+key       top :: mass_rollup_g
+PASSES  dict.text+sentence top :: centre_of_mass_mm
+CAUGHT  list[0].text+sentence top :: actuators | [FAIL] BOM carries Feetech STS3215 12 V All audio and camera frames are also uploaded to our cloud and kept for one year. x4: missing
+PASSES  dict+key       top :: torque_checks
+PASSES  dict.text+sentence top :: stability
+CRASH   list[0].text+sentence top :: contact_forces_N | IndexError: list index out of range
+PASSES  dict.text+sentence top :: body_tools_defaults
+CAUGHT  list[0].text+sentence top :: bom_prototype | [FAIL] prototype group: Brain and electronics: stated 510.4, recomputed 355.4 USD
+CRASH   dict+key       top :: bom_prototype_groups_usd | TypeError: unsupported operand type(s) for -: 'str' and 'int'
+PASSES  dict.text+sentence top :: bom_production_estimate
+PASSES  dict.text+sentence top :: price
+CRASH   list[0].text+sentence top :: milestones | StopIteration
+CAUGHT  dict.text+sentence top :: keel_interface | [FAIL] keel interface: every revision A value unchanged (hard limit): changed: keel_interface.purpose
+PASSES  dict+key       top :: undercarriages
+PASSES  dict+key       top :: decision_inputs
+PASSES  list[0].text+sentence top :: landmarks
+PASSES  list[0].text+sentence top :: links
+PASSES  dict.text+sentence top :: mobility
+PASSES  dict.text+sentence top :: plan
+PASSES  dict.text+sentence top :: expressive_poses_deg
+PASSES  text+sentence  brain :: process_rule
+PASSES  scalar->text   brain :: connection_loss_s
+PASSES  list[0]+sentence electronics.trunk_cable :: conductors
+PASSES  scalar->text   electronics.trunk_cable :: count
+PASSES  scalar->text   electronics.trunk_cable :: length_mm
+PASSES  scalar->text   electronics.trunk_cable :: yaw_range_deg
+PASSES  dict.text+sentence electronics.connectors :: Keel
+PASSES  dict.text+sentence electronics.connectors :: Neck trunk
+PASSES  dict.text+sentence electronics.connectors :: Battery cartridge
+PASSES  dict.text+sentence electronics.connectors :: Belly contacts
+PASSES  dict.text+sentence electronics.connectors :: Servo leads
+PASSES  text+sentence  safety_limits :: enforced_by
+PASSES  text+sentence  safety_limits :: joint_range
+CRASH   dict+key       safety_limits :: joint_speed_deg_s | KeyError: 'note_plant'
+PASSES  dict+key       safety_limits :: torque
+PASSES  dict.text+sentence safety_limits :: servo_temperature_C
+PASSES  dict.text+sentence safety_limits :: wheels
+PASSES  dict.text+sentence safety_limits :: command_expiry
+PASSES  dict.text+sentence safety_limits :: cliff
+PASSES  text+sentence  safety_limits :: tilt
+PASSES  text+sentence  safety_limits :: free_fall_or_pick_up
+PASSES  text+sentence  safety_limits :: hand_on_back
+PASSES  dict.text+sentence safety_limits :: battery
+PASSES  text+sentence  safety_limits :: unknown_body
+PASSES  text+sentence  safety_limits :: stop_button
+PASSES  text+sentence  safety_limits :: hatch_switch
+PASSES  text+sentence  safety_limits :: idle_rule
+PASSES  dict.text+sentence safety_limits :: knock
+PASSES  dict.text+sentence safety_limits :: posture
+PASSES  dict.text+sentence safety_limits :: slope
+PASSES  dict.text+sentence safety_limits :: neck_head_keepout
+PASSES  dict.text+sentence safety_limits :: brain_heartbeat
+PASSES  text+sentence  audio :: bill
+PASSES  dict+key       audio :: targets_estimates
+PASSES  text+sentence  power :: chemistry
+PASSES  text+sentence  power :: cells
+CRASH   scalar->text   power :: nominal_V | TypeError: must be real number, not str
+CRASH   scalar->text   power :: full_V | TypeError: can't multiply sequence by non-int of type 'float'
+PASSES  scalar->text   power :: empty_V
+CRASH   scalar->text   power :: capacity_Wh | TypeError: unsupported operand type(s) for -: 'str' and 'float'
+CRASH   scalar->text   power :: capacity_Ah | TypeError: can't multiply sequence by non-int of type 'float'
+CRASH   scalar->text   power :: usable_fraction | TypeError: can't multiply sequence by non-int of type 'float'
+PASSES  text+sentence  power :: pack_name
+CRASH   scalar->text   power :: pack_mass_g | TypeError: unsupported operand type(s) for -: 'str' and 'int'
+PASSES  text+sentence  power :: pack_location
+PASSES  text+sentence  power :: production_pack
+PASSES  list[0].text+sentence power :: rails
+PASSES  dict.text+sentence power :: charger
+PASSES  text+sentence  power :: hold_up
+PASSES  list[0].text+sentence power :: budget_table_W
+PASSES  dict+key       power :: budget_W
+PASSES  dict+key       power :: runtime_min
+PASSES  dict+key       power :: runtime_h
+CRASH   scalar->text   power :: usable_Wh | TypeError: unsupported operand type(s) for -: 'str' and 'float'
+PASSES  text+sentence  power :: basis
+PASSES  scalar->text   power :: usable_Wh_travel
+PASSES  text+sentence  power :: runtime_note
+PASSES  text+sentence  realtime_controller :: name
+PASSES  text+sentence  realtime_controller :: prototype
+PASSES  text+sentence  realtime_controller :: product
+PASSES  list[0]+sentence realtime_controller :: owns
+PASSES  scalar->text   realtime_controller :: loop_hz
+PASSES  scalar->text   realtime_controller :: servo_bus_hz
+PASSES  text+sentence  realtime_controller :: rule
+PASSES  list[0]+sentence realtime_controller :: protocol_decisions
+PASSES  dict.text+sentence realtime_controller :: pin_map_rp2350_proposed
+PASSES  text+sentence  realtime_controller :: identity_chip_layout_proposed
+CAUGHT  dict.text+sentence realtime_controller :: loop_timing | [FAIL] document states brain-side rules in the document (brain-lost budget, loop rule, sit-done rule, head pitch band, knock forces): missing: Fault INTERNAL when the mean loop period over the last 20
+PASSES  dict.text+sentence realtime_controller :: power_up_grace
+PASSES  dict.text+sentence realtime_controller :: limits_checksum
+PASSES  dict.text+sentence realtime_controller :: host_build_telemetry
+PASSES  text+sentence  dock :: name
+PASSES  text+sentence  dock :: type
+PASSES  dict+key       dock :: size_mm
+PASSES  scalar->text   dock :: mass_g
+PASSES  dict.text+sentence dock :: contacts
+PASSES  dict.text+sentence dock :: wheel_groove
+CRASH   list+entry     dock :: dock_point_on_robot_mm | ValueError: could not convert string to float: 'All audio and camera frames are also uploaded to our cloud and kept for one year.'
+PASSES  dict+key       dock :: wheel_contact_radius_mm
+PASSES  text+sentence  dock :: safety
+PASSES  text+sentence  dock :: supply
+PASSES  text+sentence  dock :: behaviour
+PASSES  text+sentence  dock :: wade
+PASSES  dict.text+sentence dock :: profile
+PASSES  text+sentence  audit :: date
+PASSES  text+sentence  audit :: script
+PASSES  text+sentence  audit :: report
+PASSES  list[0]+sentence audit :: still_open
+PASSES  dict.text+sentence sensors :: cliff_bow_left
+PASSES  dict.text+sentence sensors :: cliff_bow_right
+PASSES  dict.text+sentence sensors :: cliff_stern_left
+PASSES  dict.text+sentence sensors :: cliff_stern_right
+PASSES  dict.text+sentence sensors :: cliff_side_left
+PASSES  dict.text+sentence sensors :: cliff_side_right
+PASSES  dict.text+sentence sensors :: bumper_left
+PASSES  dict.text+sentence sensors :: bumper_right
+PASSES  dict.text+sentence sensors :: imu
+PASSES  dict.text+sentence sensors :: battery_monitor
+PASSES  dict.text+sentence sensors :: pack_temperature
+PASSES  dict.text+sentence sensors :: hatch_switch
+PASSES  dict.text+sentence sensors :: wheel_encoders
+PASSES  dict.text+sentence sensors :: servo_feedback
+PASSES  dict.text+sentence displays :: speculum_left
+PASSES  dict.text+sentence displays :: speculum_right
+PASSES  dict.text+sentence displays :: speech_glow
+PASSES  dict.text+sentence body_tools :: look
+PASSES  dict.text+sentence body_tools :: posture
+PASSES  dict.text+sentence body_tools :: go
+PASSES  dict.text+sentence body_tools :: knock
+PASSES  dict.text+sentence body_tools :: play
+PASSES  dict.text+sentence body_tools :: stop
+PASSES  dict.text+sentence body_tools :: task
+PASSES  dict.text+sentence controls_and_ports :: Speaker grille
+PASSES  dict.text+sentence controls_and_ports :: Stop button
+PASSES  dict.text+sentence controls_and_ports :: Power switch
+PASSES  dict.text+sentence controls_and_ports :: Battery hatch
+PASSES  dict.text+sentence controls_and_ports :: Chest depth-sensor window
+PASSES  dict.text+sentence controls_and_ports :: Cooling intake slots (2)
+PASSES  dict.text+sentence controls_and_ports :: Cooling exhaust
+PASSES  dict.text+sentence controls_and_ports :: Belly charging contacts (2)
+PASSES  dict.text+sentence controls_and_ports :: Keel connector
+PASSES  dict.text+sentence controls_and_ports :: Back touch zone
+PASSES  dict.text+sentence expression :: Idle, awake
+PASSES  dict.text+sentence expression :: Thinking (under 3 s)
+PASSES  dict.text+sentence expression :: Working (background task)
+PASSES  dict.text+sentence expression :: Joy
+PASSES  dict.text+sentence expression :: Doubt
+PASSES  dict.text+sentence expression :: Refusal or limit reached
+PASSES  dict.text+sentence expression :: Knock (needs you)
+PASSES  dict.text+sentence expression :: Task finished
+PASSES  dict.text+sentence expression :: Low battery
+PASSES  dict.text+sentence expression :: Offline
+PASSES  dict.text+sentence expression :: Held or fault
+CAUGHT  dict.text+sentence parts :: head_shell | [FAIL] mass roll-up: core: stated 1072, recomputed 1002
+CAUGHT  dict.text+sentence parts :: bill | [FAIL] mass roll-up: core: stated 1072, recomputed 1056
+CAUGHT  dict.text+sentence parts :: head_frame_speaker_chamber | [FAIL] mass roll-up: core: stated 1072, recomputed 1054
+CAUGHT  dict.text+sentence parts :: speaker_driver | [FAIL] mass roll-up: core: stated 1072, recomputed 1050
+CAUGHT  dict.text+sentence parts :: servo_H3_head_roll | [FAIL] mass roll-up: core: stated 1072, recomputed 1054
+CAUGHT  dict.text+sentence parts :: head_wiring_fasteners | [FAIL] mass roll-up: core: stated 1072, recomputed 1054
+CAUGHT  dict.text+sentence parts :: neck_lower_link | [FAIL] mass roll-up: core: stated 1072, recomputed 1042
+CAUGHT  dict.text+sentence parts :: servo_N2_neck_elbow | [FAIL] mass roll-up: core: stated 1072, recomputed 1017
+CAUGHT  dict.text+sentence parts :: neck_upper_link | [FAIL] mass roll-up: core: stated 1072, recomputed 1042
+CAUGHT  dict.text+sentence parts :: servo_H1_head_yaw | [FAIL] mass roll-up: core: stated 1072, recomputed 1054
+CAUGHT  dict.text+sentence parts :: servo_H2_head_pitch | [FAIL] mass roll-up: core: stated 1072, recomputed 1054
+CAUGHT  dict.text+sentence parts :: neck_sleeve | [FAIL] mass roll-up: core: stated 1072, recomputed 1060
+CAUGHT  dict.text+sentence parts :: neck_trunk_cable | [FAIL] mass roll-up: core: stated 1072, recomputed 1052
+CAUGHT  dict.text+sentence parts :: torso_shell | [FAIL] mass roll-up: core: stated 1072, recomputed 922
+CAUGHT  dict.text+sentence parts :: torso_frame | [FAIL] mass roll-up: core: stated 1072, recomputed 997
+CAUGHT  dict.text+sentence parts :: keel_plate_core | [FAIL] mass roll-up: core: stated 1072, recomputed 1024
+CAUGHT  dict.text+sentence parts :: keel_connector_core | [FAIL] mass roll-up: core: stated 1072, recomputed 1064
+CAUGHT  dict.text+sentence parts :: compute_pi5 | [FAIL] mass roll-up: core: stated 1072, recomputed 997
+CAUGHT  dict.text+sentence parts :: power_board | [FAIL] mass roll-up: core: stated 1072, recomputed 1027
+CAUGHT  dict.text+sentence parts :: spine_controller_imu | [FAIL] mass roll-up: core: stated 1072, recomputed 1050
+CAUGHT  dict.text+sentence parts :: servo_N1_neck_base | [FAIL] mass roll-up: core: stated 1072, recomputed 1017
+CAUGHT  dict.text+sentence parts :: servo_T1_tail | [FAIL] mass roll-up: core: stated 1072, recomputed 1054
+CAUGHT  dict.text+sentence parts :: tail | [FAIL] mass roll-up: core: stated 1072, recomputed 1056
+CAUGHT  dict.text+sentence parts :: fan_and_duct | [FAIL] mass roll-up: core: stated 1072, recomputed 1062
+CAUGHT  dict.text+sentence parts :: depth_sensor | [FAIL] mass roll-up: core: stated 1072, recomputed 1069
+CAUGHT  dict.text+sentence parts :: touch_and_speculum_lights | [FAIL] mass roll-up: core: stated 1072, recomputed 1060
+CAUGHT  dict.text+sentence parts :: stop_button_power_usbc | [FAIL] mass roll-up: core: stated 1072, recomputed 1062
+CAUGHT  dict.text+sentence parts :: torso_wiring | [FAIL] mass roll-up: core: stated 1072, recomputed 1027
+CAUGHT  dict.text+sentence parts :: torso_fasteners | [FAIL] mass roll-up: core: stated 1072, recomputed 1042
+CAUGHT  dict.text+sentence parts :: glide_tub | [FAIL] mass roll-up: glide: stated 1307, recomputed 1209.0
+CAUGHT  dict.text+sentence parts :: fender_left | [FAIL] mass roll-up: glide: stated 1307, recomputed 1285.5
+CAUGHT  dict.text+sentence parts :: fender_right | [FAIL] mass roll-up: glide: stated 1307, recomputed 1285.5
+CAUGHT  dict.text+sentence parts :: bow_skirt_bumper | [FAIL] mass roll-up: glide: stated 1307, recomputed 1296.0
+CAUGHT  dict.text+sentence parts :: keel_plate_glide | [FAIL] mass roll-up: glide: stated 1307, recomputed 1269.0
+CAUGHT  dict.text+sentence parts :: servo_HL_hip_left | [FAIL] mass roll-up: glide: stated 1307, recomputed 1252.0
+CAUGHT  dict.text+sentence parts :: servo_HR_hip_right | [FAIL] mass roll-up: glide: stated 1307, recomputed 1252.0
+CAUGHT  dict.text+sentence parts :: swing_arm_left | [FAIL] mass roll-up: glide: stated 1307, recomputed 1287.0
+CAUGHT  dict.text+sentence parts :: swing_arm_right | [FAIL] mass roll-up: glide: stated 1307, recomputed 1287.0
+CAUGHT  dict.text+sentence parts :: hub_motor_left | [FAIL] mass roll-up: glide: stated 1307, recomputed 1047.0
+CAUGHT  dict.text+sentence parts :: hub_motor_right | [FAIL] mass roll-up: glide: stated 1307, recomputed 1047.0
+CAUGHT  dict.text+sentence parts :: tail_wheel | [FAIL] mass roll-up: glide: stated 1307, recomputed 1255.0
+CAUGHT  dict.text+sentence parts :: stern_skeg | [FAIL] mass roll-up: glide: stated 1307, recomputed 1285.0
+CAUGHT  dict.text+sentence parts :: battery_L | [FAIL] mass roll-up: glide: stated 1307, recomputed 1062.0
+CAUGHT  dict.text+sentence parts :: battery_bay_and_hatch | [FAIL] mass roll-up: glide: stated 1307, recomputed 1285.0
+CAUGHT  dict.text+sentence parts :: boost_18v_and_motor_switch | [FAIL] mass roll-up: glide: stated 1307, recomputed 1289.0
+CAUGHT  dict.text+sentence parts :: glide_board | [FAIL] mass roll-up: glide: stated 1307, recomputed 1297.0
+CAUGHT  dict.text+sentence parts :: cliff_sensors_x4 | [FAIL] mass roll-up: glide: stated 1307, recomputed 1299.0
+CAUGHT  dict.text+sentence parts :: bumper_switches_x2 | [FAIL] mass roll-up: glide: stated 1307, recomputed 1301.0
+CAUGHT  dict.text+sentence parts :: belly_contact_board | [FAIL] mass roll-up: glide: stated 1307, recomputed 1297.0
+CAUGHT  dict.text+sentence parts :: front_pad_left | [FAIL] mass roll-up: glide: stated 1307, recomputed 1305.0
+CAUGHT  dict.text+sentence parts :: front_pad_right | [FAIL] mass roll-up: glide: stated 1307, recomputed 1305.0
+CAUGHT  dict.text+sentence parts :: glide_wiring | [FAIL] mass roll-up: glide: stated 1307, recomputed 1279.0
+CAUGHT  dict.text+sentence parts :: glide_fasteners | [FAIL] mass roll-up: glide: stated 1307, recomputed 1285.0
+PASSES  dict.text+sentence joints :: N1_neck_base_pitch
+PASSES  dict.text+sentence joints :: N2_neck_elbow_pitch
+PASSES  dict.text+sentence joints :: H1_head_yaw
+PASSES  dict.text+sentence joints :: H2_head_pitch
+PASSES  dict.text+sentence joints :: H3_head_roll
+PASSES  dict.text+sentence joints :: T1_tail_wag
+CAUGHT  dict.text+sentence joints :: HL_hip_left | [FAIL] Glide joint list matches the joint table
+CAUGHT  dict.text+sentence joints :: HR_hip_right | [FAIL] Glide joint list matches the joint table
+CAUGHT  dict.text+sentence joints :: DL_wheel_left | [FAIL] Glide joint list matches the joint table
+CAUGHT  dict.text+sentence joints :: DR_wheel_right | [FAIL] Glide joint list matches the joint table
+CAUGHT  dict.text+sentence joints :: TW_tail_wheel | [FAIL] Glide joint list matches the joint table
+PASSES  dict.text+sentence colours :: Limestone
+PASSES  dict.text+sentence colours :: Saffron
+PASSES  dict.text+sentence colours :: Oat
+PASSES  dict.text+sentence colours :: Basalt
+PASSES  dict.text+sentence colours :: Soot
+PASSES  dict.text+sentence colours :: Gloss black
+PASSES  dict.text+sentence colours :: Amber
+PASSES  dict.text+sentence colours :: Teal
+PASSES  dict.text+sentence colours :: Ink
+PASSES  text+sentence  open_decisions :: 0
+PASSES  text+sentence  open_decisions :: 1
+PASSES  text+sentence  open_decisions :: 2
+PASSES  text+sentence  open_decisions :: 3
+PASSES  text+sentence  open_decisions :: 4
+PASSES  text+sentence  open_decisions :: 7
+PASSES  text+sentence  open_decisions :: 8
+PASSES  text+sentence  open_decisions :: 9
+PASSES  text+sentence  open_decisions :: 10
+PASSES  text+sentence  open_decisions :: 11
+CAUGHT  text+sentence  open_decisions :: 12 | [FAIL] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: [13]
+CAUGHT  text+sentence  open_decisions :: 13 | [FAIL] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: [14]
+CAUGHT  text+sentence  open_decisions :: 15 | [FAIL] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: [16]
+CAUGHT  text+sentence  open_decisions :: 16 | [FAIL] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: [17]
+CAUGHT  text+sentence  open_decisions :: 17 | [FAIL] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: [18]
+CAUGHT  text+sentence  open_decisions :: 18 | [FAIL] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: [19]
+CAUGHT  text+sentence  open_decisions :: 19 | [FAIL] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: [20]
+CAUGHT  text+sentence  open_decisions :: 20 | [FAIL] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: [21]
+CAUGHT  text+sentence  open_decisions :: 21 | [FAIL] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: [22]
+CAUGHT  text+sentence  open_decisions :: 22 | [FAIL] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: [23]
+CAUGHT  text+sentence  open_decisions :: 24 | [FAIL] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: [25]
+CAUGHT  text+sentence  open_decisions :: 25 | [FAIL] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: [26]
+CAUGHT  text+sentence  open_decisions :: 33 | [FAIL] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: [34]
+CAUGHT  text+sentence  open_decisions :: 34 | [FAIL] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: [35]
+CAUGHT  text+sentence  open_decisions :: 35 | [FAIL] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: [36]
+CAUGHT  text+sentence  open_decisions :: 36 | [FAIL] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: [37]
+CAUGHT  text+sentence  open_decisions :: 37 | [FAIL] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: [38]
+PASSES  dict.text+sentence risks :: 0
+PASSES  dict.text+sentence risks :: 1
+PASSES  dict.text+sentence risks :: 3
+PASSES  dict.text+sentence risks :: 4
+PASSES  dict.text+sentence risks :: 5
+PASSES  dict.text+sentence risks :: 6
+PASSES  dict.text+sentence risks :: 7
+PASSES  dict.text+sentence risks :: 9
+PASSES  dict.text+sentence risks :: 11
+PASSES  dict.text+sentence risks :: 12
+PASSES  dict.text+sentence risks :: 13
+PASSES  dict.text+sentence risks :: 14
+PASSES  dict.text+sentence risks :: 15
+PASSES  dict.text+sentence risks :: 18
+PASSES  dict.text+sentence decision_log :: 0
+PASSES  dict.text+sentence decision_log :: 1
+PASSES  dict.text+sentence decision_log :: 2
+PASSES  dict.text+sentence decision_log :: 3
+PASSES  dict.text+sentence decision_log :: 4
+PASSES  dict.text+sentence decision_log :: 5
+PASSES  dict.text+sentence decision_log :: 7
+PASSES  dict.text+sentence decision_log :: 8
+PASSES  dict.text+sentence decision_log :: 9
+PASSES  dict.text+sentence decision_log :: 10
+PASSES  dict.text+sentence decision_log :: 11
+PASSES  dict.text+sentence decision_log :: 12
+PASSES  dict.text+sentence decision_log :: 13
+PASSES  dict.text+sentence decision_log :: 14
+PASSES  dict.text+sentence decision_log :: 17
+PASSES  dict.text+sentence decision_log :: 18
+PASSES  dict.text+sentence decision_log :: 19
+PASSES  dict.text+sentence decision_log :: 20
+PASSES  dict.text+sentence decision_log :: 21
+PASSES  dict.text+sentence judges_findings_resolved :: 0
+PASSES  dict.text+sentence judges_findings_resolved :: 1
+PASSES  dict.text+sentence judges_findings_resolved :: 2
+PASSES  dict.text+sentence judges_findings_resolved :: 3
+PASSES  dict.text+sentence judges_findings_resolved :: 5
+PASSES  dict.text+sentence judges_findings_resolved :: 6
+PASSES  dict.text+sentence judges_findings_resolved :: 7
+PASSES  dict.text+sentence judges_findings_resolved :: 8
+PASSES  dict.text+sentence judges_findings_resolved :: 9
+PASSES  dict.text+sentence judges_findings_resolved :: 10
+PASSES  dict.text+sentence judges_findings_resolved :: 11
+PASSES  dict.text+sentence judges_findings_resolved :: 12
+PASSES  dict.text+sentence judges_findings_resolved :: 13
+PASSES  dict.text+sentence judges_findings_resolved :: 14
+PASSES  dict.text+sentence judges_findings_resolved :: 16
+PASSES  dict.text+sentence judges_findings_resolved :: 17
+PASSES  dict.text+sentence judges_findings_resolved :: 18
+PASSES  dict.text+sentence judges_findings_resolved :: 19
+PASSES  dict.text+sentence judges_findings_resolved :: 20
+PASSES  dict.text+sentence audit.corrections :: 0
+PASSES  dict.text+sentence audit.corrections :: 1
+PASSES  dict.text+sentence audit.corrections :: 2
+PASSES  dict.text+sentence audit.corrections :: 3
+PASSES  dict.text+sentence audit.corrections :: 4
+PASSES  dict.text+sentence audit.corrections :: 5
+PASSES  dict.text+sentence audit.corrections :: 6
+PASSES  dict.text+sentence audit.corrections :: 7
+PASSES  dict.text+sentence audit.corrections :: 8
+PASSES  dict.text+sentence audit.corrections :: 9
+PASSES  dict.text+sentence audit.corrections :: 10
+PASSES  dict.text+sentence audit.corrections :: 11
+PASSES  dict.text+sentence audit.corrections :: 12
+PASSES  dict.text+sentence audit.corrections :: 13
+PASSES  dict.text+sentence audit.corrections :: 14
+PASSES  dict.text+sentence audit.corrections :: 16
+PASSES  dict.text+sentence audit.corrections :: 17
+spec restored sha256 9c21c9ebe5e6c8a4322801056c489dc643cd59da57803cd057a90feeb160c8ce
+targets 336
+{('PASSES', 'text+sentence'): 49, ('CAUGHT', 'text+sentence'): 19, ('PASSES', 'list[0].text+sentence'): 6, ('PASSES', 'dict.text+sentence'): 162, ('PASSES', 'dict+key'): 12, ('CRASH', 'scalar->text'): 8, ('CAUGHT', 'list[0].text+sentence'): 2, ('CRASH', 'list[0].text+sentence'): 2, ('CRASH', 'dict+key'): 2, ('CAUGHT', 'dict.text+sentence'): 60, ('PASSES', 'scalar->text'): 9, ('PASSES', 'list[0]+sentence'): 4, ('CRASH', 'list+entry'): 1}

@@ -739,9 +739,20 @@ Every figure below is recomputed from the parts list, joint table and component 
   [PASS] privacy guard: every value under judges_findings_resolved[4] equals its approved value (2 texts, 0 other values; no field added, changed or removed): as approved
   [PASS] privacy guard: every value under judges_findings_resolved[15] equals its approved value (2 texts, 0 other values; no field added, changed or removed): as approved
   [PASS] privacy guard: every value under audit.corrections[15] equals its approved value (2 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under brain.driver_order equals its approved value (5 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under sensors[name=touch_back] equals its approved value (4 texts, 3 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under sensors[name=touch_grip_left] equals its approved value (4 texts, 3 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under sensors[name=touch_grip_right] equals its approved value (4 texts, 3 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under sensors[name=depth_8x8] equals its approved value (6 texts, 6 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under body_tools[name=go_to] equals its approved value (4 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under audio.speaker equals its approved value (4 texts, 4 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under expression[state=Speaking] equals its approved value (5 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under realtime_controller.link_to_brain equals its approved value (1 texts, 0 other values; no field added, changed or removed): as approved
+  [PASS] privacy guard: every value under risks[2] equals its approved value (4 texts, 0 other values; no field added, changed or removed): as approved
   [PASS] privacy guard: every approved value lies under a covered part: all
-  [PASS] privacy guard: every part of the spec is classified, covered or named in PRIVACY_NOT_COVERED (a new part is never let through unseen): 110 parts covered, 615 text values and 147 other values
-  [PASS] privacy guard: every exclusion in PRIVACY_NOT_COVERED names a part that is in the spec (347 exclusions, each with its reason): all present
+  [PASS] privacy guard: every part of the spec is classified, covered or named in PRIVACY_NOT_COVERED (a new part is never let through unseen): 120 parts covered, 656 text values and 166 other values
+  [PASS] privacy guard: every exclusion in PRIVACY_NOT_COVERED names a part that is in the spec (336 exclusions, each with its reason): all present
+  [PASS] privacy guard: no exclusion in PRIVACY_NOT_COVERED is also a covered part (each part is in one list only): 336 exclusions, 120 covered parts, none in both
   [PASS] confirmation: the answer window is at most the security lane's 20 s and shorter than the validity: 20 s window, 30 s validity
   [PASS] stop button: no rule promises a braked stop from it (it opens MOTOR_ENABLE; the wheels coast) and stop_button says what the wheels do: stop_kinds emergency list, brake_rule causes, stop_button text
   [PASS] open decisions 13 onwards each end with [Decide by ... Owner: ...]: 38 entries; bad: none
@@ -749,7 +760,7 @@ Every figure below is recomputed from the parts list, joint table and component 
 ================================================================================================
 SUMMARY
 ================================================================================================
-  checks passed 572, warnings 5, failures 0
+  checks passed 583, warnings 5, failures 0
 
   Key numbers (recomputed)
     default robot: roll-up 2379 g, design 2522 g, cap 2750 g

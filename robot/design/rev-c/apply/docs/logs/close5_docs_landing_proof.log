@@ -1,0 +1,609 @@
+date -u; uptime; df -h $S | tail -1
+Thu Dec 17 17:11:36 UTC 2026
+ 17:11:36 up 11:07,  0 user,  load average: 0.06, 0.27, 0.27
+/dev/vda        252G   62G  7.0G  90% /
+rm -rf $C/fresh $C/B $C/W && mkdir -p $C/fresh
+tar -C /home/user/Car --exclude='__pycache__' --exclude='.pytest_cache' --exclude='robot/persona/evals/heldout_r9' -cf - robot | tar -C $C/fresh -xf -
+du -sh $C/fresh/robot
+144M	/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-guide/fresh/robot
+ls $C/fresh/robot/persona/evals | grep -c heldout_r9
+0
+cd $C/fresh/robot
+cp $C/stage/LANDING.md $C/stage/LANDING-MIND.md design/rev-c/apply/
+cp $C/stage/docs.diff design/rev-c/apply/docs/docs.diff
+sha256sum design/rev-c/apply/LANDING.md design/rev-c/apply/LANDING-MIND.md design/rev-c/apply/*/*.diff design/rev-c/proposals-mind/poses_brain.diff design/rev-c/proposals-mind/expressions.diff design/rev-c/spec.json
+5c60751eeb3fac23b394f8b6154647e6301b66beec0a662705e887ce4992460e  design/rev-c/apply/LANDING.md
+f40414bd5362f9857d3d63acedbde527405994e8ded9e8032d609d8592641d83  design/rev-c/apply/LANDING-MIND.md
+649aa1994f47250b92e574c2d05bf2197eade4857f07a2aa4672f39f70491e1b  design/rev-c/apply/brain/brain.diff
+83682a9a823cb06e9bc05494102d3e0b46e0736153a1eaea78b30d07d700dfb3  design/rev-c/apply/brain/persona_STOP_DESIGN.diff
+6d6cf24261a64be2c9e86123f70b7b6478b936777e4fd87ec1abdf65b5343582  design/rev-c/apply/cad/cad.diff
+42d53677be869e6438a40a9c619f3fdce70551d5dc145c8f748c6d445e3ef826  design/rev-c/apply/design/design.diff
+64161fb8b164f8314687dc353f3757e3554001c0dd7bf956723afcd2ca74464c  design/rev-c/apply/docs/docs.diff
+b3e7bc70143410a44164eb39689279aa12f54a823ff688eb663228148b6bb2d9  design/rev-c/apply/drawings/drawings.diff
+48755390158f6186f36d720850357d8930cd9c54f486917597c50dd80eaa8fb6  design/rev-c/apply/firmware/firmware.diff
+19277d19917caa87a5a943b17bd8753c1decc4cc04d00f760a35436f00e5a6db  design/rev-c/apply/integration/integration.diff
+ec7122afaf47e11379560ce0329ff90f43a69a7e219e71b344160bb9be88d2ed  design/rev-c/apply/persona/persona.diff
+722422414c8b17e22edf6cc9e12eec5957e675f931d70751ceb1a27dc9da2844  design/rev-c/apply/persona/persona_full_vs_base.diff
+8ba071ea17a2829a87e3819af7ed8d74be6548385517fda869f3d07adcaec7c0  design/rev-c/apply/protocol/protocol.diff
+29b6bdd0abe0fcab2905f12aec8de3c6b1ab51f753989d29987b78306935f92e  design/rev-c/apply/sim/sim.diff
+1c6a0dbcac779882e91af173efa8424b54f67717b4099b5ad52fde11972a657c  design/rev-c/proposals-mind/poses_brain.diff
+c10f744c2b00ddfc70a4d048108ab6c7b5db0d11e7f13248116cb57b409bcf2f  design/rev-c/proposals-mind/expressions.diff
+9c21c9ebe5e6c8a4322801056c489dc643cd59da57803cd057a90feeb160c8ce  design/rev-c/spec.json
+B=$C/B
+W=$C/W
+mkdir -p -m 700 $W
+#### LANDING step 0
+## design/REGENERATE.md "Before you start" 1
+sha256sum -c design/rev-c/apply/design/base.sha256 | grep -v ': OK$'     # six lines + cache lines (LANDING step 0)
+sha256sum: design/rev-b/cad/__pycache__/check.cpython-313.pyc: No such file or directory
+sha256sum: design/rev-b/cad/__pycache__/keepout.cpython-313.pyc: No such file or directory
+sha256sum: design/rev-b/cad/risha_cad/__pycache__/body.cpython-313.pyc: No such file or directory
+sha256sum: design/rev-b/cad/risha_cad/__pycache__/core.cpython-313.pyc: No such file or directory
+sha256sum: design/rev-b/cad/risha_cad/__pycache__/duck.cpython-313.pyc: No such file or directory
+sha256sum: design/rev-b/cad/risha_cad/__pycache__/export.cpython-313.pyc: No such file or directory
+sha256sum: design/rev-b/cad/risha_cad/__pycache__/glide.cpython-313.pyc: No such file or directory
+sha256sum: design/rev-b/cad/risha_cad/__pycache__/kin.cpython-313.pyc: No such file or directory
+sha256sum: design/rev-b/cad/risha_cad/__pycache__/model.cpython-313.pyc: No such file or directory
+sha256sum: design/rev-b/sim/.pytest_cache/.gitignore: No such file or directory
+sha256sum: design/rev-b/sim/.pytest_cache/CACHEDIR.TAG: No such file or directory
+sha256sum: design/rev-b/sim/.pytest_cache/README.md: No such file or directory
+sha256sum: design/rev-b/sim/.pytest_cache/v/cache/nodeids: No such file or directory
+sha256sum: design/rev-b/sim/__pycache__/exp_glide.cpython-313.pyc: No such file or directory
+sha256sum: design/rev-b/sim/__pycache__/gen_mjcf.cpython-313.pyc: No such file or directory
+sha256sum: design/rev-b/sim/__pycache__/report_text.cpython-313.pyc: No such file or directory
+sha256sum: design/rev-b/sim/__pycache__/simlib.cpython-313.pyc: No such file or directory
+sha256sum: design/rev-b/sim/tests/__pycache__/test_gen.cpython-313-pytest-9.2.0.pyc: No such file or directory
+sha256sum: design/rev-b/sim/wade_rl/__pycache__/env.cpython-313.pyc: No such file or directory
+sha256sum: design/rev-b/tools/__pycache__/apply_audit.cpython-313.pyc: No such file or directory
+sha256sum: design/rev-b/tools/__pycache__/apply_part2.cpython-313.pyc: No such file or directory
+sha256sum: design/rev-c/tools/__pycache__/apply_patch.cpython-313.pyc: No such file or directory
+sha256sum: design/rev-c/tools/__pycache__/make_master_c.cpython-313.pyc: No such file or directory
+sha256sum: design/rev-c/tools/__pycache__/text_issues.cpython-313.pyc: No such file or directory
+sha256sum: WARNING: 24 listed files could not be read
+sha256sum: WARNING: 6 computed checksums did NOT match
+design/rev-b/cad/__pycache__/check.cpython-313.pyc: FAILED open or read
+design/rev-b/cad/__pycache__/keepout.cpython-313.pyc: FAILED open or read
+design/rev-b/cad/risha_cad/__pycache__/body.cpython-313.pyc: FAILED open or read
+design/rev-b/cad/risha_cad/__pycache__/core.cpython-313.pyc: FAILED open or read
+design/rev-b/cad/risha_cad/__pycache__/duck.cpython-313.pyc: FAILED open or read
+design/rev-b/cad/risha_cad/__pycache__/export.cpython-313.pyc: FAILED open or read
+design/rev-b/cad/risha_cad/__pycache__/glide.cpython-313.pyc: FAILED open or read
+design/rev-b/cad/risha_cad/__pycache__/kin.cpython-313.pyc: FAILED open or read
+design/rev-b/cad/risha_cad/__pycache__/model.cpython-313.pyc: FAILED open or read
+design/rev-b/sim/.pytest_cache/.gitignore: FAILED open or read
+design/rev-b/sim/.pytest_cache/CACHEDIR.TAG: FAILED open or read
+design/rev-b/sim/.pytest_cache/README.md: FAILED open or read
+design/rev-b/sim/.pytest_cache/v/cache/nodeids: FAILED open or read
+design/rev-b/sim/__pycache__/exp_glide.cpython-313.pyc: FAILED open or read
+design/rev-b/sim/__pycache__/gen_mjcf.cpython-313.pyc: FAILED open or read
+design/rev-b/sim/__pycache__/report_text.cpython-313.pyc: FAILED open or read
+design/rev-b/sim/__pycache__/simlib.cpython-313.pyc: FAILED open or read
+design/rev-b/sim/tests/__pycache__/test_gen.cpython-313-pytest-9.2.0.pyc: FAILED open or read
+design/rev-b/sim/wade_rl/__pycache__/env.cpython-313.pyc: FAILED open or read
+design/rev-b/tools/__pycache__/apply_audit.cpython-313.pyc: FAILED open or read
+design/rev-b/tools/__pycache__/apply_part2.cpython-313.pyc: FAILED open or read
+design/rev-c/APPLY.md: FAILED
+design/rev-c/PROGRESS-install-lead.md: FAILED
+design/rev-c/PROGRESS-install-protocol.md: FAILED
+design/rev-c/budgets-report.txt: FAILED
+design/rev-c/budgets.py: FAILED
+design/rev-c/evidence/recheck/tools/mut_lead.sh: FAILED
+design/rev-c/tools/__pycache__/apply_patch.cpython-313.pyc: FAILED open or read
+design/rev-c/tools/__pycache__/make_master_c.cpython-313.pyc: FAILED open or read
+design/rev-c/tools/__pycache__/text_issues.cpython-313.pyc: FAILED open or read
+## cad/REGENERATE.md section 0
+sha256sum -c design/rev-c/apply/cad/base.sha256 | grep -v ': OK$'
+## drawings/REGENERATE.md section 0
+sha256sum -c design/rev-c/apply/drawings/base.sha256 | grep -v ': OK$'
+## sim/REGENERATE.md section 0.2
+sha256sum -c design/rev-c/apply/sim/base.sha256 | grep -v ': OK$'
+sha256sum: sim/.pytest_cache/.gitignore: No such file or directory
+sha256sum: sim/.pytest_cache/CACHEDIR.TAG: No such file or directory
+sha256sum: sim/.pytest_cache/README.md: No such file or directory
+sha256sum: sim/.pytest_cache/v/cache/nodeids: No such file or directory
+sha256sum: WARNING: 4 listed files could not be read
+sim/.pytest_cache/.gitignore: FAILED open or read
+sim/.pytest_cache/CACHEDIR.TAG: FAILED open or read
+sim/.pytest_cache/README.md: FAILED open or read
+sim/.pytest_cache/v/cache/nodeids: FAILED open or read
+## docs/REGENERATE.md section 1, first line
+sha256sum -c --quiet design/rev-c/apply/docs/base.sha256
+echo "docs base rc=$?"   # extra:
+docs base rc=0
+## LANDING-MIND step 0
+grep -E "  protocol/" design/rev-c/apply/protocol/base.sha256 | grep -v "__pycache__\|\.pytest_cache" | sha256sum -c --quiet
+sha256sum -c --quiet design/rev-c/apply/firmware/base.sha256
+sha256sum -c --quiet design/rev-c/apply/brain/base.sha256
+sha256sum -c --quiet design/rev-c/apply/persona/base.sha256
+persona/evals/round4/PROGRESS-audit.md: FAILED
+persona/tests/test_round4_fixes.py: FAILED
+sha256sum: WARNING: 2 computed checksums did NOT match
+sha256sum -c --quiet design/rev-c/apply/integration/base.sha256
+date -u
+Thu Dec 17 17:11:41 UTC 2026
+#### LANDING step 1 = LANDING-MIND step 1
+cp design/spec.json      design/spec.revB.json
+cp design/MASTER_SPEC.md design/MASTER_SPEC.revB.md
+cp design/budgets.py     design/budgets.revB.py
+cp protocol/limits.json  protocol/limits.revB.json
+ls design/spec.revA.json
+design/spec.revA.json
+cd design/rev-c
+python3 - <<'PY'
+import json
+s = json.load(open("spec.json"))
+s["revision"] = "C"
+json.dump(s, open("spec.json", "w"), indent=2, ensure_ascii=False); open("spec.json", "a").write("\n")
+PY
+python3 tools/merge_master.py spec.json MASTER_SPEC.md --report merge/merge_master.log
+wrote MASTER_SPEC.md, 229807 bytes, 129 steps logged
+cd ../..
+cp design/rev-c/spec.json       design/spec.json
+cp design/rev-c/MASTER_SPEC.md  design/MASTER_SPEC.md
+cp design/rev-c/budgets.py      design/budgets.py
+(cd design && python3 budgets.py --save | tail -1)
+  RESULT: PASS (no failures; 5 warnings listed above)
+sha256sum design/spec.json
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
+# extra: counts and the other sha256 of design/REGENERATE.md step 1
+for k in PASS WARN FAIL; do echo "$k $(grep -c "^  \[$k\] " design/budgets-report.txt)"; done
+PASS 572
+WARN 5
+FAIL 0
+grep -n "not yet adopted\|candidate, not adopted\|revision C candidate" design/rev-c/MASTER_SPEC.md; echo "grep rc=$?"
+grep rc=1
+sha256sum design/MASTER_SPEC.md design/budgets.py design/rev-c/budgets.py design/budgets-report.txt design/rev-c/budgets-report.txt
+7dde1882aa4a9ddc7d9f28195800c7db6f0fd785b37dd09a9904833b526215fb  design/MASTER_SPEC.md
+1936715ebca86ed23597ecf400e3efa8209d90240cc3d388327e3775a1c188d5  design/budgets.py
+1936715ebca86ed23597ecf400e3efa8209d90240cc3d388327e3775a1c188d5  design/rev-c/budgets.py
+48bfedc65a3d1cb75a1e2780851484c3635e8e9115e6e378d9df13ae9d3d582a  design/budgets-report.txt
+48bfedc65a3d1cb75a1e2780851484c3635e8e9115e6e378d9df13ae9d3d582a  design/rev-c/budgets-report.txt
+wc -c design/budgets.py design/budgets-report.txt
+255661 design/budgets.py
+ 76892 design/budgets-report.txt
+332553 total
+date -u
+Thu Dec 17 17:11:42 UTC 2026
+#### LANDING step 2 = LANDING-MIND step 2
+patch -p1 --dry-run < design/rev-c/apply/protocol/protocol.diff > /dev/null
+patch -p1           < design/rev-c/apply/protocol/protocol.diff | grep -c "^patching file"
+13
+cd protocol
+python3 gen_limits.py | tail -1; python3 gen_messages.py | tail -1; python3 gen_vectors.py | tail -1
+wrote /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-guide/fresh/robot/protocol/limits.json: 8 joints, 27 motion fields, 43 safety fields, 46 rule fields, 146 LIMITS_EXT figures in 6 pages, 17 decisions, 0 spec inconsistencies
+wrote /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-guide/fresh/robot/protocol/messages.json: 32 messages (20 brain to spine, 12 spine to brain)
+wrote /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-guide/fresh/robot/protocol/vectors.json: 379 vectors checksum 2, cliff 41, envelope 35, error 22, frame 171, identity 11, range 21, scenario 31, stream 12, version 12, wheel_check 21
+sha256sum limits.json vectors.json
+9dc2e59be23aac36ebc850c6a0a868ef521a249f0a4d6f6401bdf9e4fffc2204  limits.json
+75e0e7969431812095f043153893992938a2934b8ce2f63ce040bb7432eb7abf  vectors.json
+python3 gen_limits.py --check && python3 gen_messages.py --check && python3 gen_vectors.py --check
+limits.json is up to date
+messages.json and MESSAGES.md are up to date
+vectors.json is up to date
+python3 ref_codec.py --selftest
+ref_codec selftest ok: protocol 2.1, 32 messages, HELLO frame 070101020107b300
+nice -n 19 python3 -m pytest -q -p no:cacheprovider tests | tail -1
+334 passed in 2.93s
+cd ..
+date -u
+Thu Dec 17 17:11:46 UTC 2026
+#### LANDING step 3 = LANDING-MIND step 3
+patch -p1 --dry-run < design/rev-c/apply/firmware/firmware.diff > /dev/null
+patch -p1           < design/rev-c/apply/firmware/firmware.diff | grep -c "^patching file"
+36
+nice -n 19 cmake -S firmware -B $B -DCMAKE_BUILD_TYPE=Release > /dev/null
+nice -n 19 cmake --build $B -j2 > /dev/null && echo build ok
+build ok
+grep "RISHA_SANITIZE" $B/CMakeCache.txt   # extra: the memory-error detectors are on in this build
+RISHA_SANITIZE:BOOL=ON
+(cd $B && nice -n 19 ctest 2>&1 | tail -3)
+100% tests passed, 0 tests failed out of 187
+
+Total Test time (real) =  43.27 sec
+$B/risha_mcu_host --port 27391 --quiet & sleep 1
+python3 firmware/tools/host_smoke.py --port 27391 | tail -1; kill %1
+host smoke test passed
+wait
+date -u
+Thu Dec 17 17:13:02 UTC 2026
+## LANDING-MIND step 3, second block
+nice -n 19 python3 firmware/tools/run_scenarios.py --host $B/risha_mcu_host --repeat 3 | tail -1
+93 of 93 scenario runs passed
+date -u
+Thu Dec 17 17:17:10 UTC 2026
+#### LANDING step 4 = LANDING-MIND step 4
+patch -p1 < design/rev-c/proposals-mind/poses_brain.diff | grep -c "^patching file"
+2
+patch -p1 < design/rev-c/proposals-mind/expressions.diff | grep -c "^patching file"
+3
+patch -p1 --dry-run < design/rev-c/apply/brain/brain.diff > /dev/null
+patch -p1           < design/rev-c/apply/brain/brain.diff | grep -c "^patching file"
+51
+patch -p1 < design/rev-c/apply/brain/persona_STOP_DESIGN.diff
+patching file persona/evals/round4/STOP_DESIGN.md
+(cd brain && python3 scripts/gen_expressions.py && python3 scripts/gen_expressions.py --check)
+gen_expressions: wrote /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-guide/fresh/robot/brain/risha_brain/data/expressions.json (13 expressions, 9169 bytes)
+gen_expressions --check: expressions.json matches the generated copy
+(cd brain && nice -n 19 python3 -m pytest -q -p no:cacheprovider tests > $W/brain_pytest.log 2>&1; tail -1 $W/brain_pytest.log)
+1 failed, 1369 passed in 529.23s (0:08:49)
+(cd brain && python3 scripts/doc_counts.py --log $W/brain_pytest.log --check)
+STALE: README.md: says '1370 passed in 559 s (2026-12-17)', the run says '1 failed, 1369 passed in 529 s (2026-12-17)'
+STALE: VERIFICATION.md: says '1370 passed in 559 s (2026-12-17)', the run says '1 failed, 1369 passed in 529 s (2026-12-17)'
+STALE: VERIFICATION.md: says '1370 passed in 559 s (2026-12-17)', the run says '1 failed, 1369 passed in 529 s (2026-12-17)'
+echo "doc_counts rc=$?"   # extra:
+doc_counts rc=1
+cp $W/brain_pytest.log $C/logs/prove_brain_pytest.log   # extra: keep the log
+grep -E "^FAILED" $W/brain_pytest.log   # extra: which tests failed, if any
+FAILED tests/test_round4_fixes4.py::test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast
+(cd brain && python3 examples/quickstart.py | tail -1)
+quickstart: stood, glided, refused to drive in tall, sat
+date -u
+Thu Dec 17 17:26:07 UTC 2026
+#### LANDING step 5 = LANDING-MIND step 5 (the cp line skipped: official tree)
+patch -p1 --dry-run < design/rev-c/apply/persona/persona.diff > /dev/null
+patch -p1           < design/rev-c/apply/persona/persona.diff | grep -c "^patching file"
+18
+find . -name '*.rej' -o -name '*.orig'
+(cd brain && python3 scripts/gen_expressions.py && python3 scripts/gen_expressions.py --check)
+gen_expressions: wrote /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-guide/fresh/robot/brain/risha_brain/data/expressions.json (13 expressions, 9169 bytes)
+gen_expressions --check: expressions.json matches the generated copy
+cd persona
+python3 validate_expressions.py | tail -1
+RESULT: PASS
+python3 check_skills.py | grep RESULT
+RESULT: PASS
+RESULT: PASS
+nice -n 19 python3 -m pytest -q -p no:cacheprovider tests | tail -1
+99 passed in 123.75s (0:02:03)
+cd ..
+date -u
+Thu Dec 17 17:28:12 UTC 2026
+echo PART_A_DONE
+PART_A_DONE
+#### LANDING step 6 = LANDING-MIND step 6
+uptime
+ 17:28:12 up 11:23,  0 user,  load average: 0.11, 0.37, 0.36
+patch -p1 --dry-run < design/rev-c/apply/integration/integration.diff > /dev/null
+patch -p1           < design/rev-c/apply/integration/integration.diff | grep -c "^patching file"
+20
+python3 integration/tools/make_collision_free.py integration/gapmap.json --check
+/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-guide/fresh/robot/integration/collision_free.json: matches the gap map
+echo "collision_free --check rc=$?"   # extra:
+collision_free --check rc=0
+RISHA_WORK=$W nice -n 19 bash integration/run_all.sh > $W/run_all.log 2>&1; tail -3 $W/run_all.log
+=== paid end-to-end runs with the real model: skipped (pass --with-model)
+
+FAILED: brain unit tests brain test count in README/VERIFICATION matches this run (review I-11)
+cp $W/run_all.log $C/logs/prove_run_all.log   # extra: keep the log
+grep -E "^FAILED|failed" $W/run_all.log | head -20   # extra:
+100% tests passed, 0 tests failed out of 187
+FAILED tests/test_round4_fixes2.py::test_n1_the_check_on_5000_characters_stays_under_5_ms
+1 failed, 1369 passed in 542.98s (0:09:02)
+STALE: README.md: says '1370 passed in 559 s (2026-12-17)', the run says '1 failed, 1369 passed in 543 s (2026-12-17)'
+STALE: VERIFICATION.md: says '1370 passed in 559 s (2026-12-17)', the run says '1 failed, 1369 passed in 543 s (2026-12-17)'
+STALE: VERIFICATION.md: says '1370 passed in 559 s (2026-12-17)', the run says '1 failed, 1369 passed in 543 s (2026-12-17)'
+cross-package checks: 18 pass, 0 warnings (open, named), 0 failed
+FAILED: brain unit tests brain test count in README/VERIFICATION matches this run (review I-11)
+date -u
+Thu Dec 17 17:58:33 UTC 2026
+uptime
+ 17:58:33 up 11:54,  0 user,  load average: 0.22, 0.18, 0.25
+echo PART_B_DONE
+PART_B_DONE
+#### LANDING step 7: cad/REGENERATE.md sections 0, 1 and 4
+sha256sum design/spec.json
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
+patch -p1 --dry-run < design/rev-c/apply/cad/cad.diff | grep -c "^checking file cad/"
+17
+patch -p1           < design/rev-c/apply/cad/cad.diff | grep -c "^patching file"
+17
+find cad -name '*.rej' -o -name '*.orig'
+sha256sum cad/params.json cad/check.py cad/render.py
+a04a64df67a9ef4f94e895414b072b1b916e81ce9bdb91ada81b7051e89b2093  cad/params.json
+399865333eecba2f2555025c3a295b356340fc36e2503c153c0bb3456a3adb47  cad/check.py
+def862e1c6e42e43150483918b0857a8543c889b98b4f4e4b94f215d28d6f0fb  cad/render.py
+## section 4 condition: the patched cad/ and design/spec.json are the trees the outputs were built from
+X="-x __pycache__ -x .pytest_cache -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md"
+diff -rq $X cad $S/revc/install-body/robot/cad; echo "cad inputs vs install-body rc=$?"
+cad inputs vs install-body rc=0
+diff -rq $X cad $S/revc/install-body-check/robot/cad; echo "cad inputs vs install-body-check rc=$?"
+cad inputs vs install-body-check rc=0
+cmp design/spec.json $S/revc/install-body/robot/design/spec.json; echo "spec vs install-body rc=$?"
+spec vs install-body rc=0
+cmp design/spec.json $S/revc/install-body-check/robot/design/spec.json; echo "spec vs install-body-check rc=$?"
+spec vs install-body-check rc=0
+## section 4 commands (the /tmp list put in the private folder)
+IB=$S/revc/install-body/robot
+sed 's/^[0-9a-f]\{64\}  //' design/rev-c/apply/cad/logs/cad_generated.sha256 > $C/cad_files.txt     # the 155 paths
+wc -l < $C/cad_files.txt
+155
+tar -C "$IB" -cf - -T $C/cad_files.txt | tar -xf -
+echo "tar rc=${PIPESTATUS[0]} ${PIPESTATUS[1]}"   # extra:
+tar rc=0 0
+sha256sum -c design/rev-c/apply/cad/logs/cad_generated.sha256 | grep -v ': OK$'
+rm $C/cad_files.txt
+echo "cad hash list: $(sha256sum -c design/rev-c/apply/cad/logs/cad_generated.sha256 2>/dev/null | grep -c ': OK$') of $(wc -l < design/rev-c/apply/cad/logs/cad_generated.sha256) OK"   # extra:
+cad hash list: 155 of 155 OK
+grep -m3 -E "PASS|WARN|FAIL" cad/CHECK_REPORT.md   # extra:
+**Result: 32 pass, 1 findings (WARN), 0 fail, 1 information.** A WARN is a finding about the design or the spec that the model exposes; a FAIL is a defect in the CAD package itself.
+| PASS | Every part STEP re-imports as valid solids with positive volume | 91 STEP files re-imported; 0 problem(s). Largest volume difference between the re-imported STEP and the build solid: 1.20 % (neck_gaiter) |
+| PASS | Every solid valid in the kernel at build time | 67 parts, 113 bodies; invalid: none |
+date -u
+Thu Dec 17 17:58:34 UTC 2026
+#### LANDING step 8: drawings/REGENERATE.md sections 0 to 2
+export PATH=$PYENV:$PATH
+export NODE_PATH=/opt/node-tools/node_modules
+patch -p1 --dry-run < design/rev-c/apply/drawings/drawings.diff | grep -c "^checking file drawings/"
+8
+patch -p1           < design/rev-c/apply/drawings/drawings.diff | grep -c "^patching file"
+8
+grep -n '"revision"' drawings/layout.json
+9: "revision": "C"
+sha256sum drawings/layout.json drawings/risha_draw/s06_keel.py
+484d095f1fb4822b6673a52597d331b213729751f932b3c94b419a6432d2dff8  drawings/layout.json
+44d63d26b4037ed0f49a064f0e80cec31f9e3d87a15c00e10f7f0529d5ce6bbb  drawings/risha_draw/s06_keel.py
+cd drawings
+nice -n 19 python make_all.py > $C/logs/prove_draw_make.log 2>&1; echo "make_all rc=$?"; grep -E "gen_views|pdf|index.html|check.py" $C/logs/prove_draw_make.log
+make_all rc=0
+gen_views: 67 parts, 17 s, /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-guide/fresh/robot/drawings/views/partviews.json.gz 0.17 MB
+pdf /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-guide/fresh/robot/drawings/risha-drawing-set.pdf 15 pages
+index.html: 15 sheets
+check.py: 155 passed, 0 failed, 0 warnings
+nice -n 19 python check.py -v > $C/logs/prove_draw_check.log 2>&1; echo "check rc=$?"; grep -E "overall width|check.py:" $C/logs/prove_draw_check.log | tail -2
+check rc=0
+check.py: 155 passed, 0 failed, 0 warnings
+  PASS geometry overall width: spec 204, CAD 204.4
+cd ..
+date -u
+Thu Dec 17 17:59:03 UTC 2026
+#### LANDING steps 9 and 10: sim/REGENERATE.md sections 0, 1 and 4 (the /tmp file of 0.3 put in the private folder)
+sha256sum design/spec.json
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
+cp sim/results/edge_sweep.json $C/edge_sweep_revB.json
+sha256sum $C/edge_sweep_revB.json
+0027e16f4e483040affa8765dece3392322a97693d386ee19b28bd3ceaf4a998  /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-guide/edge_sweep_revB.json
+patch -p1 --dry-run < design/rev-c/apply/sim/sim.diff | grep -c "^checking file sim/"
+18
+patch -p1           < design/rev-c/apply/sim/sim.diff | grep -c "^patching file"
+18
+find sim -name '*.rej' -o -name '*.orig'
+## LANDING step 10: the comparison (R = the bundle's result named in sim/REGENERATE.md section 4)
+R=$S/revc/close5-body/robot
+diff -rq -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models -x media -x SIM_REPORT.md -x smoke_test_result.json sim $R/sim; echo "sim text tree rc=$?"
+sim text tree rc=0
+cmp design/spec.json $R/design/spec.json; echo "spec rc=$?"
+spec rc=0
+diff -rq -x __pycache__ -x .pytest_cache -x results -x models -x media -x SIM_REPORT.md -x smoke_test_result.json sim $R/sim; echo "extra: the same without -x MUJOCO_LOG.TXT rc=$?"
+Only in /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-body/robot/sim: MUJOCO_LOG.TXT
+extra: the same without -x MUJOCO_LOG.TXT rc=1
+sha256sum $S/revc/close5-body/sim-outputs-revC-close5.tar.gz
+2807154223509a8f87d3d32ef74887e4543742b4c211869ff31a8552b7c9effc  /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-body/sim-outputs-revC-close5.tar.gz
+rm -rf sim/results && mkdir sim/results
+(cd sim && tar xzf $S/revc/close5-body/sim-outputs-revC-close5.tar.gz)
+cd sim && sha256sum -c ../design/rev-c/apply/sim/logs/sim_generated.sha256 | grep -v ': OK$'; cd ..
+echo "sim outputs: $(cd sim && sha256sum -c ../design/rev-c/apply/sim/logs/sim_generated.sha256 2>/dev/null | grep -c ': OK$') of 97 OK"   # extra:
+sim outputs: 97 of 97 OK
+export MUJOCO_GL=egl
+cp sim/SIM_REPORT.md $C/SIM_REPORT.unpacked.md   # extra:
+## the two commands of sim/VERIFICATION.md section 0
+cd sim
+nice -n 19 python make_report.py
+agrees       Revision C: forward at the 0.15 m/s cliff-only cap, every approach angle, closest approach (mm)                          spec 15       sim 15.53
+agrees       Revision C: depth sensor wrongly confirming floor at 0.18 m/s (single fault), every approach angle (mm)                  spec 10       sim 12.16
+agrees       Revision C: floor-confirmed cap with the depth rule working, braking to the cliff-only cap (mm)                          spec 15       sim 16.2
+disagrees    Revision C (information only, refused by the rules): reverse unrestricted, worst (mm)                                    spec 10       sim 6.1
+disagrees    Revision C (information only, refused by the rules): forward tall, worst (mm)                                            spec 15       sim 12.7
+agrees       Revision C: reverse by retracing (allowance 200 mm), headings 0-180 deg, reverse-leg closest approach (mm)               spec 10       sim 17.5
+agrees       Revision C: turn on the spot at 50 deg/s, every approach angle, ray and cone, 45 and 60 ms (mm)                          spec 10       sim 15.2
+agrees       Revision C: arc at 30 deg/s with the faster wheel at the cap (0.112 m/s), left and right, every heading (mm)             spec 15       sim 17.9
+agrees       Revision C: forward on a 1.99 deg slope, every direction tried, 60 ms cone (mm)                                          spec 15       sim 16.1
+agrees       Revision C: forward on a 7 deg slope, every direction tried, 60 ms cone (mm)                                             spec 15       sim 16.6
+agrees       Revision C: depth fault on a 1.99 deg slope, every direction tried, 60 ms cone (mm)                                      spec 10       sim 12.5
+agrees       Revision C: retrace on a 1.99 deg slope, every direction tried, 60 ms cone (mm)                                          spec 10       sim 17.5
+agrees       Revision C: retrace on a 7 deg slope, every direction tried, 60 ms cone (mm)                                             spec 10       sim 17.7
+agrees       Revision C: turn on the spot on a 1.99 deg slope at the cap in force there (50 deg/s), four directions (mm)              spec 10       sim 14.4
+agrees       Revision C: turn on the spot on a 7 deg slope at the cap in force there (30 deg/s), four directions (mm)                 spec 10       sim 13.0
+agrees       Revision C: arcs on a 1.99 deg slope, three directions (mm)                                                              spec 15       sim 17.5
+agrees       Revision C: arcs on a 7 deg slope, three directions (mm)                                                                 spec 15       sim 18.0
+agrees       Revision C: set down with a floor spot up to 10 mm past the edge (at or behind the rule), then forward from rest (mm)    spec 15       sim 15.7
+agrees       Revision C: set down closer than the rule, then forward: how much closer the robot then moved (mm)                       spec 0.0      sim 0.0
+agrees       Revision C: back-off when set down with the bow row over the edge: how much closer any wheel moved (mm)                  spec 0.0      sim -0.0
+disagrees    Revision C: back-off with no retrace allowance on a shelf, cone (mm)                                                     spec 10       sim 8.6
+agrees       Revision C: brake margin (step), standing, facing downhill, every slope to the stop-and-sit slope, at the brake in force spec 2.0      sim 2.139
+agrees       Revision C: held slope, standing, first failure at friction 0.3 (deg)                                                    spec 9.25     sim 9.25
+agrees       Revision C: held slope, standing, first failure at friction 0.4 (deg)                                                    spec 12.0     sim 12.0
+agrees       Revision C: held slope, standing, first failure at friction 0.5 (deg)                                                    spec 14.0     sim 14.0
+agrees       Revision C: knock impact, surface within the 10 mm tolerance, nominal tip and both contact variants (N)                  spec 12.0     sim 8.388955745872805
+agrees       Revision C: knock held force, same cases (N)                                                                             spec 8.0      sim 7.741090956784757
+agrees       Revision C: forward cliff stop, reflex back-off and sit, then stand, tall, stand, wheel hold on: closest after the stop  spec 15       sim 16.71
+agrees       Revision C: retrace (reverse) stop, back-off and sit, then stand, tall, stand, wheel hold on: closest after the stop (mm spec 10       sim 29.09
+not comparable Revision C (information only): pose sequence stand->tall->stand from a standing position, wheel hold on: most any wheel  spec None     sim 0.07
+not comparable Revision C (information only): pose sequence stand->sit->stand from a standing position, wheel hold on: most any wheel m spec None     sim 1.14
+not comparable Revision C (information only): pose sequence stand->tall->sit->stand from a standing position, wheel hold on: most any w spec None     sim 1.16
+agrees       Revision C (information only): stand->sit at 45 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)     spec 15       sim 13.85
+disagrees    Revision C (information only): stand->sit at 45 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm from a spec 15       sim 3.94
+agrees       Revision C (information only): stand->sit at 29.5 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)   spec 15       sim 13.86
+disagrees    Revision C (information only): stand->sit at 29.5 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm from spec 15       sim 3.98
+agrees       Revision C (information only): sit->stand at 29.5 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)   spec 15       sim 14.62
+disagrees    Revision C (information only): sit->stand at 29.5 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm from spec 15       sim 4.73
+agrees       Revision C (information only): stand->tall at 29.5 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)  spec 15       sim 14.95
+disagrees    Revision C (information only): stand->tall at 29.5 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm fro spec 15       sim 6.23
+disagrees    Revision C (information only): tall->stand at 29.5 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)  spec 15       sim 10.07
+disagrees    Revision C (information only): tall->stand at 29.5 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm fro spec 15       sim 1.3
+disagrees    Revision C (information only): tall->sit at 45 deg/s, wheel hold on, nearest wheel 15 mm from an edge, closest (mm)      spec 15       sim 8.94
+disagrees    Revision C (information only): tall->sit at 45 deg/s, wheel hold off (revision C candidate), nearest wheel 15 mm from an spec 15       sim -11.29
+agrees       Revision C: started on a 2 deg slope (slope caps from rest, 0.12 m/s, brake 1.8), downhill to the edge, every angle (mm) spec 15       sim 16.7
+agrees       Revision C: started on a 5 deg slope (slope caps from rest, 0.12 m/s, brake 1.8), downhill to the edge, every angle (mm) spec 15       sim 16.6
+agrees       Revision C: started on a 6.9 deg slope (slope caps from rest, 0.12 m/s, brake 1.8), downhill to the edge, every angle (m spec 15       sim 16.6
+agrees       Revision C: slope rising under a robot at the level cap, slope mode on the first reading (mm)                            spec 15       sim 16.66
+agrees       Revision C: brake margin at the level brake on the steepest slope reachable before the first slope reading               spec 2.0      sim 2.25
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.cliff_only_worst = 15.4; the results give 15.5                 spec 15.4     sim 15.5
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.depth_rule_worst = 16.2; the results give 16.2                 spec 16.2     sim 16.2
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.depth_fault_worst = 11.9; the results give 12.2                spec 11.9     sim 12.2
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.reversing_worst = 17.5; the results give 17.5                  spec 17.5     sim 17.5
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.arc_worst = 17.9; the results give 17.9                        spec 17.9     sim 17.9
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.turn_on_the_spot_worst = 15.2; the results give 15.2           spec 15.2     sim 15.2
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.slopes_forward_worst = 16.1; the results give 16.1             spec 16.1     sim 16.1
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.slopes_reversing_worst = 17.5; the results give 17.5           spec 17.5     sim 17.5
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.turn_on_the_spot_slopes_worst = 13.0; the results give 13.0    spec 13.0     sim 13.0
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.arcs_slopes_worst = 17.5; the results give 17.5                spec 17.5     sim 17.5
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.placed_then_forward_worst = 15.7; the results give 15.7        spec 15.7     sim 15.7
+agrees       Revision C: the spec quotes stability.tail_swing_simulated_mm.worst_at_yaw_cap = 15.2; the results give 15.2             spec 15.2     sim 15.2
+agrees       Revision C: the spec quotes stability.tail_swing_simulated_mm.worst_on_slopes = 13.0; the results give 13.0              spec 13.0     sim 13.0
+agrees       Revision C: the spec quotes stability.brake_margin = 2.48; the results give 2.48                                         spec 2.48     sim 2.48
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.held_N = 7.74; the results give 7.74                         spec 7.74     sim 7.74
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.impact_N = 8.39; the results give 8.39                       spec 8.39     sim 8.39
+agrees       Revision C: the spec quotes stability.pitch_over_step_m_s2 = 4.95; the results give 4.95                                 spec 4.95     sim 4.95
+agrees       Revision C: the spec quotes stability.brake_margin_by_slope.0_deg_design = 2.475; the results give 2.475                 spec 2.475    sim 2.475
+agrees       Revision C: the spec quotes stability.brake_margin_by_slope.1.99_deg_design = 2.325; the results give 2.325              spec 2.325    sim 2.325
+agrees       Revision C: the spec quotes stability.brake_margin_by_slope.2_deg_design = 2.583; the results give 2.583                 spec 2.583    sim 2.583
+agrees       Revision C: the spec quotes stability.brake_margin_by_slope.5_deg_design = 2.333; the results give 2.333                 spec 2.333    sim 2.333
+agrees       Revision C: the spec quotes stability.brake_margin_by_slope.7_deg_design = 2.139; the results give 2.139                 spec 2.139    sim 2.139
+agrees       Revision C: the spec quotes stability.brake_margin_by_slope.0_deg_cap = 2.475; the results give 2.475                    spec 2.475    sim 2.475
+agrees       Revision C: the spec quotes stability.brake_margin_by_slope.1.99_deg_cap = 2.325; the results give 2.325                 spec 2.325    sim 2.325
+agrees       Revision C: the spec quotes stability.brake_margin_by_slope.2_deg_cap = 2.583; the results give 2.583                    spec 2.583    sim 2.583
+agrees       Revision C: the spec quotes stability.brake_margin_by_slope.5_deg_cap = 2.333; the results give 2.333                    spec 2.333    sim 2.333
+agrees       Revision C: the spec quotes stability.brake_margin_by_slope.7_deg_cap = 2.167; the results give 2.167                    spec 2.167    sim 2.167
+agrees       Revision C: the spec quotes stability.tail_swing_simulated_mm.worst_by_case.45ms_cone = 16.6; the results give 16.6      spec 16.6     sim 16.6
+agrees       Revision C: the spec quotes stability.tail_swing_simulated_mm.worst_by_case.45ms_ray = 19.3; the results give 19.3       spec 19.3     sim 19.3
+agrees       Revision C: the spec quotes stability.tail_swing_simulated_mm.worst_by_case.60ms_cone = 15.2; the results give 15.2      spec 15.2     sim 15.2
+agrees       Revision C: the spec quotes stability.tail_swing_simulated_mm.worst_by_case.60ms_ray = 18.2; the results give 18.2       spec 18.2     sim 18.2
+agrees       Revision C: the spec quotes stability.tail_swing_simulated_mm.yaw_cap_deg_s = 50.0; the results give 50.0                spec 50.0     sim 50.0
+agrees       Revision C: the spec quotes stability.tail_swing_simulated_mm.runs_each = 12; the results give 12                        spec 12       sim 12
+agrees       Revision C: the spec quotes stability.tail_swing_simulated_mm.slope_mode_yaw_deg_s = 30.0; the results give 30.0         spec 30.0     sim 30.0
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.placed_then_forward_set_down_under_rule_worst_change = -0.0; t spec -0.0     sim -0.0
+agrees       Revision C: the spec quotes stability.edge_stop_margin_mm.reflex_backoff_placed_worst_change = 0.0; the results give 0.0 spec 0.0      sim 0.0
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.by_surface_error_mm.-10.impact_N = 0.0; the results give 0.0 spec 0.0      sim 0.0
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.by_surface_error_mm.-10.held_N = 0.0; the results give 0.0   spec 0.0      sim 0.0
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.by_surface_error_mm.0.impact_N = 7.74; the results give 7.74 spec 7.74     sim 7.74
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.by_surface_error_mm.0.held_N = 7.73; the results give 7.73   spec 7.73     sim 7.73
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.by_surface_error_mm.2.5.impact_N = 7.74; the results give 7. spec 7.74     sim 7.74
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.by_surface_error_mm.2.5.held_N = 7.73; the results give 7.73 spec 7.73     sim 7.73
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.by_surface_error_mm.5.impact_N = 7.72; the results give 7.72 spec 7.72     sim 7.72
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.by_surface_error_mm.5.held_N = 7.71; the results give 7.71   spec 7.71     sim 7.71
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.by_surface_error_mm.8.impact_N = 7.7; the results give 7.7   spec 7.7      sim 7.7
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.by_surface_error_mm.8.held_N = 7.69; the results give 7.69   spec 7.69     sim 7.69
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.by_surface_error_mm.10.impact_N = 7.67; the results give 7.6 spec 7.67     sim 7.67
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.by_surface_error_mm.10.held_N = 7.67; the results give 7.67  spec 7.67     sim 7.67
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.by_surface_error_mm.12.impact_N = 7.65; the results give 7.6 spec 7.65     sim 7.65
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.by_surface_error_mm.12.held_N = 7.65; the results give 7.65  spec 7.65     sim 7.65
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.by_surface_error_mm.10_tip_3x_stiffer.impact_N = 8.39; the r spec 8.39     sim 8.39
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.by_surface_error_mm.10_tip_3x_stiffer.held_N = 7.74; the res spec 7.74     sim 7.74
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.by_surface_error_mm.10_light_damping.impact_N = 7.75; the re spec 7.75     sim 7.75
+agrees       Revision C: the spec quotes contact_forces_N[0].simulated_N.by_surface_error_mm.10_light_damping.held_N = 7.47; the resu spec 7.47     sim 7.47
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.rule_mm.forward_stop_then_poses_worst = 15; the results give 1 spec 15       sim 15
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.rule_mm.retrace_stop_then_poses_worst = 10; the results give 1 spec 10       sim 10
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.rule_mm = 15; the results give 15                              spec 15       sim 15
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.forward_stop_then_poses_worst = 16.71; the results give 16.71  spec 16.71    sim 16.71
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.retrace_stop_then_poses_worst = 29.09; the results give 29.09  spec 29.09    sim 29.09
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_with_hold_mm.stand->sit at 45 deg/s = 1.14; the re spec 1.14     sim 1.14
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_without_hold_mm.stand->sit at 45 deg/s = 11.05; th spec 11.05    sim 11.05
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_with_hold_mm.stand->sit at 29.5 deg/s = 1.13; the  spec 1.13     sim 1.13
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_without_hold_mm.stand->sit at 29.5 deg/s = 11.01;  spec 11.01    sim 11.01
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_with_hold_mm.sit->stand at 29.5 deg/s = 0.37; the  spec 0.37     sim 0.37
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_without_hold_mm.sit->stand at 29.5 deg/s = 10.27;  spec 10.27    sim 10.27
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_with_hold_mm.stand->tall at 29.5 deg/s = 0.06; the spec 0.06     sim 0.06
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_without_hold_mm.stand->tall at 29.5 deg/s = 8.78;  spec 8.78     sim 8.78
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_with_hold_mm.tall->stand at 29.5 deg/s = 4.92; the spec 4.92     sim 4.92
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_without_hold_mm.tall->stand at 29.5 deg/s = 13.68; spec 13.68    sim 13.68
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_with_hold_mm.tall->sit at 45 deg/s = 6.04; the res spec 6.04     sim 6.04
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.toward_edge_without_hold_mm.tall->sit at 45 deg/s = 26.28; the spec 26.28    sim 26.28
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.level.tall->sit at 45 deg/s = 8.94; the r spec 8.94     sim 8.94
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.started_on_slope_worst = 16.6; the results give 16.6           spec 16.6     sim 16.6
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.rising_slope_worst = 16.66; the results give 16.66             spec 16.66    sim 16.66
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.started_on_slope_by_deg.2 = 16.7; the results give 16.7        spec 16.7     sim 16.7
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.started_on_slope_by_deg.5 = 16.6; the results give 16.6        spec 16.6     sim 16.6
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.started_on_slope_by_deg.6.9 = 16.6; the results give 16.6      spec 16.6     sim 16.6
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.rising_slope_runs = 672; the results give 672                  spec 672      sim 672
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.rising_slope_falls = 0; the results give 0                     spec 0        sim 0
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.brake_margin_before_first_reading = 2.25; the results give 2.2 spec 2.25     sim 2.25
+agrees       Revision C: the spec quotes stability.slope_entry_edge_mm.brake_margin_before_first_reading_slope_deg = 3.04; the result spec 3.04     sim 3.04
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_2deg_toward_edge.stand->sit at 45 d spec 13.7     sim 13.7
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_2deg_toward_edge.tall->stand at 29. spec 9.9      sim 9.9
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_2deg_toward_edge.tall->sit at 45 de spec 8.78     sim 8.78
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_2deg_toward_edge.sit->stand at 29.5 spec 14.24    sim 14.24
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_5deg_toward_edge.stand->sit at 45 d spec 13.13    sim 13.13
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_5deg_toward_edge.tall->stand at 29. spec 9.31     sim 9.31
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_5deg_toward_edge.tall->sit at 45 de spec 8.2      sim 8.2
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_5deg_toward_edge.sit->stand at 29.5 spec 13.67    sim 13.67
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_6.9deg_toward_edge.stand->sit at 45 spec 12.76    sim 12.76
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_6.9deg_toward_edge.tall->stand at 2 spec 8.94     sim 8.94
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_6.9deg_toward_edge.tall->sit at 45  spec 7.84     sim 7.84
+agrees       Revision C: the spec quotes stability.pose_change_edge_mm.closest_with_hold_mm.slope_6.9deg_toward_edge.sit->stand at 29 spec 13.31    sim 13.31
+agrees       Revision C: no fall in any exp_revc.py run at the revision C limits                                                      spec no fall  sim no fall
+revc_claims: 143 rows, 1 safety rows disagree
+wrote SIM_REPORT.md: {'agrees (exceeds rating)': 1, 'agrees': 214, 'disagrees': 32, 'not comparable': 25}; safety rows disagreeing: 1 listed with a proposal, 0 unlisted; stale list entries: 0; missing results: none
+spec stamp: 0 of 52 results run with other spec values or unstamped
+nice -n 19 python -m pytest -q -p no:cacheprovider tests | tail -1
+52 passed, 2 xfailed in 11.14s
+grep -c "No explanation written yet" SIM_REPORT.md
+0
+cd ..
+cmp sim/SIM_REPORT.md $C/SIM_REPORT.unpacked.md; echo "SIM_REPORT rewritten byte-identical rc=$?"   # extra:
+SIM_REPORT rewritten byte-identical rc=0
+rm -f sim/run_all.log sim/MUJOCO_LOG.TXT $C/SIM_REPORT.unpacked.md
+date -u
+Thu Dec 17 17:59:16 UTC 2026
+#### LANDING step 11: docs/REGENERATE.md sections 1 and 2
+patch -p1 --dry-run < design/rev-c/apply/docs/docs.diff | grep -c "checking file"
+23
+patch -p1           < design/rev-c/apply/docs/docs.diff > /dev/null; echo "apply rc=$?"
+apply rc=0
+find . -name '*.rej' -o -name '*.orig'
+cd docs
+python3 bom.py | head -1; python3 bom.py | tail -1
+prototype total USD 1376.84 == spec 1376.84: OK
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-guide/fresh/robot/docs/bom.py", line 243, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-guide/fresh/robot/docs/bom.py", line 239, in main
+    print("wrote BOM.csv and BOM.md")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+wrote BOM.csv and BOM.md
+python3 bom.py --check > /dev/null; echo "bom --check rc=$?"
+bom --check rc=0
+python3 gen_risks.py
+wrote RISKS.md with 19 risks
+python3 check_docs.py > $C/logs/prove_check_docs.log 2>&1; echo "check_docs rc=$?"; grep -E "^RESULT|^TOTAL|mismatches|^FAIL" $C/logs/prove_check_docs.log
+check_docs rc=0
+TOTAL figures: 1026  spec 968  source 55  derived 3  spec/source 0  FAIL 0
+labelled key figures checked against named spec fields: 232, mismatches 0
+measured figures checked against the CAD, drawings, simulation and package records: 74, mismatches 0
+founder decisions checked against the spec and the revision C decisions page: 38, mismatches 0
+RESULT: PASS
+nice -n 19 python3 -m pytest -q -p no:cacheprovider test_check_docs.py > $C/logs/prove_test_check_docs.log 2>&1; echo "pytest rc=$?"; tail -1 $C/logs/prove_test_check_docs.log
+pytest rc=0
+68 passed in 43.51s
+cd ..
+date -u
+Thu Dec 17 18:00:01 UTC 2026
+#### LANDING step 12
+(cd design && python3 budgets.py | tail -1)
+  RESULT: PASS (no failures; 5 warnings listed above)
+(cd design/rev-c && python3 tools/make_founder_page.py --check spec.json FOUNDER_DECISIONS.md | tail -3; echo "founder --check rc=${PIPESTATUS[0]}")
+0 figures not found in spec.json
+page equals a rebuild from spec.json byte for byte
+founder --check rc=0
+(cd drawings && nice -n 19 python check.py -v | grep "check.py:"; echo "drawings check rc=${PIPESTATUS[0]}")
+check.py: 155 passed, 0 failed, 0 warnings
+drawings check rc=0
+(cd docs && python3 check_docs.py | grep "^RESULT")
+RESULT: PASS
+tail -1 $W/run_all.log
+FAILED: brain unit tests brain test count in README/VERIFICATION matches this run (review I-11)
+#### LANDING step 13 = LANDING-MIND step 7
+(cd design && python3 budgets.py | tail -1)
+  RESULT: PASS (no failures; 5 warnings listed above)
+rm design/spec.revB.json design/MASTER_SPEC.revB.md design/budgets.revB.py protocol/limits.revB.json
+ls design/*.revB.* protocol/*.revB.* 2>&1
+ls: cannot access 'design/*.revB.*': No such file or directory
+ls: cannot access 'protocol/*.revB.*': No such file or directory
+find . -name '*.rej' -o -name '*.orig' | wc -l
+0
+date -u; uptime
+Thu Dec 17 18:00:03 UTC 2026
+ 18:00:03 up 11:55,  0 user,  load average: 0.86, 0.41, 0.33
+echo PROVE_DONE
+PROVE_DONE

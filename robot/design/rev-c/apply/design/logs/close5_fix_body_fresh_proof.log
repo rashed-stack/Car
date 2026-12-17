@@ -1,0 +1,226 @@
+date -u
+Thu Dec 17 19:23:08 UTC 2026
+rm -rf $F && mkdir -p $F
+tar -C /home/user/Car --exclude='__pycache__' --exclude='.pytest_cache' --exclude='robot/persona/evals/heldout_r9' -cf - robot | tar -C $F -xf -
+ls $F/robot/persona/evals | grep -c heldout_r9
+0
+cd $F/robot
+sha256sum design/rev-c/spec.json
+9c21c9ebe5e6c8a4322801056c489dc643cd59da57803cd057a90feeb160c8ce  design/rev-c/spec.json
+# this lane's files as they will be in the repository
+cp $C/work/budgets.new.py design/rev-c/budgets.py
+cp $C/work/design/rev-c/budgets-report.txt design/rev-c/budgets-report.txt
+rm -rf design/rev-c/apply/design design/rev-c/apply/docs
+cp -a $C/stage/apply/design $C/stage/apply/docs design/rev-c/apply/
+cp $C/stage/apply/LANDING.md $C/stage/apply/LANDING-MIND.md design/rev-c/apply/
+cp $C/work/docs.diff design/rev-c/apply/docs/docs.diff
+sha256sum design/rev-c/budgets.py design/rev-c/budgets-report.txt design/rev-c/apply/design/design.diff design/rev-c/apply/docs/docs.diff
+161860a31fc648fe146f9eba5d917de5fb42e3e13309e4ea4328b6d9f96b0586  design/rev-c/budgets.py
+04c2e479245faa18446c6e8d42ce1543adc66ccf5bbbdfa36d27762c1909dfad  design/rev-c/budgets-report.txt
+2f0bc504dcf1f691b7ac034eedc9c302c90c5e9cdd456c515a9d14e27c3a77c7  design/rev-c/apply/design/design.diff
+31e37215df38f0a4f032a1f87c502efdebf8ba47c586171f706be673bb4084e8  design/rev-c/apply/docs/docs.diff
+#### step 0
+sha256sum -c design/rev-c/apply/design/base.sha256 2>/dev/null | grep -v ': OK$' | grep -v "__pycache__\|\.pytest_cache"
+design/rev-c/APPLY.md: FAILED
+design/rev-c/PROGRESS-install-lead.md: FAILED
+design/rev-c/PROGRESS-install-protocol.md: FAILED
+design/rev-c/budgets-report.txt: FAILED
+design/rev-c/budgets.py: FAILED
+design/rev-c/evidence/recheck/tools/mut_lead.sh: FAILED
+sha256sum -c design/rev-c/apply/design/base.sha256 2>/dev/null | grep -c "FAILED open or read"
+24
+sha256sum -c design/rev-c/apply/cad/base.sha256 | grep -v ': OK$'
+sha256sum -c design/rev-c/apply/drawings/base.sha256 | grep -v ': OK$'
+sha256sum -c design/rev-c/apply/sim/base.sha256 2>/dev/null | grep -v ': OK$' | grep -v "\.pytest_cache"
+sha256sum -c --quiet design/rev-c/apply/docs/base.sha256; echo "docs base rc=$?"
+docs base rc=0
+grep -E "  protocol/" design/rev-c/apply/protocol/base.sha256 | grep -v "__pycache__\|\.pytest_cache" | sha256sum -c --quiet
+sha256sum -c --quiet design/rev-c/apply/firmware/base.sha256
+sha256sum -c --quiet design/rev-c/apply/brain/base.sha256
+sha256sum -c --quiet design/rev-c/apply/persona/base.sha256
+persona/evals/round4/PROGRESS-audit.md: FAILED
+persona/tests/test_round4_fixes.py: FAILED
+sha256sum: WARNING: 2 computed checksums did NOT match
+sha256sum -c --quiet design/rev-c/apply/integration/base.sha256
+#### step 1 (LANDING-MIND step 1 = design/REGENERATE.md steps 0 and 1)
+bash $C/scripts/steps01_close5.sh $F/robot $C/logs/fresh_budgets.log
+== step 0
+design/spec.revA.json
+ls rc=0
+== step 1
+wrote MASTER_SPEC.md, 229807 bytes, 129 steps logged
+merge rc=0
+grep rc=1
+budgets rc=0
+  RESULT: PASS (no failures; 5 warnings listed above)
+PASS 583
+WARN 5
+FAIL 0
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/rev-c/spec.json
+7dde1882aa4a9ddc7d9f28195800c7db6f0fd785b37dd09a9904833b526215fb  design/MASTER_SPEC.md
+7dde1882aa4a9ddc7d9f28195800c7db6f0fd785b37dd09a9904833b526215fb  design/rev-c/MASTER_SPEC.md
+161860a31fc648fe146f9eba5d917de5fb42e3e13309e4ea4328b6d9f96b0586  design/budgets.py
+161860a31fc648fe146f9eba5d917de5fb42e3e13309e4ea4328b6d9f96b0586  design/rev-c/budgets.py
+04c2e479245faa18446c6e8d42ce1543adc66ccf5bbbdfa36d27762c1909dfad  design/budgets-report.txt
+04c2e479245faa18446c6e8d42ce1543adc66ccf5bbbdfa36d27762c1909dfad  design/rev-c/budgets-report.txt
+262596 design/budgets.py
+ 78722 design/budgets-report.txt
+341318 total
+design/ and rev-c/ budgets reports equal
+#### step 2
+patch -p1           < design/rev-c/apply/protocol/protocol.diff | grep -c "^patching file"
+13
+(cd protocol && python3 gen_limits.py | tail -1; python3 gen_messages.py | tail -1; python3 gen_vectors.py | tail -1)
+wrote /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-fix-body/fresh/robot/protocol/limits.json: 8 joints, 27 motion fields, 43 safety fields, 46 rule fields, 146 LIMITS_EXT figures in 6 pages, 17 decisions, 0 spec inconsistencies
+wrote /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-fix-body/fresh/robot/protocol/messages.json: 32 messages (20 brain to spine, 12 spine to brain)
+wrote /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-fix-body/fresh/robot/protocol/vectors.json: 379 vectors checksum 2, cliff 41, envelope 35, error 22, frame 171, identity 11, range 21, scenario 31, stream 12, version 12, wheel_check 21
+#### step 3 apply only (build, ctest and scenarios not repeated)
+patch -p1           < design/rev-c/apply/firmware/firmware.diff | grep -c "^patching file"
+36
+#### step 4 apply + generators (suite not repeated)
+patch -p1 < design/rev-c/proposals-mind/poses_brain.diff | grep -c "^patching file"
+2
+patch -p1 < design/rev-c/proposals-mind/expressions.diff | grep -c "^patching file"
+3
+patch -p1           < design/rev-c/apply/brain/brain.diff | grep -c "^patching file"
+51
+patch -p1 < design/rev-c/apply/brain/persona_STOP_DESIGN.diff
+patching file persona/evals/round4/STOP_DESIGN.md
+(cd brain && python3 scripts/gen_expressions.py && python3 scripts/gen_expressions.py --check)
+gen_expressions: wrote /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-fix-body/fresh/robot/brain/risha_brain/data/expressions.json (13 expressions, 9169 bytes)
+gen_expressions --check: expressions.json matches the generated copy
+#### step 5 (suite not repeated)
+patch -p1           < design/rev-c/apply/persona/persona.diff | grep -c "^patching file"
+18
+find . -name '*.rej' -o -name '*.orig'
+(cd brain && python3 scripts/gen_expressions.py && python3 scripts/gen_expressions.py --check)
+gen_expressions: wrote /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-fix-body/fresh/robot/brain/risha_brain/data/expressions.json (13 expressions, 9169 bytes)
+gen_expressions --check: expressions.json matches the generated copy
+#### step 6 apply (run_all.sh not repeated)
+patch -p1           < design/rev-c/apply/integration/integration.diff | grep -c "^patching file"
+20
+python3 integration/tools/make_collision_free.py integration/gapmap.json --check; echo "collision rc=$?"
+/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-fix-body/fresh/robot/integration/collision_free.json: matches the gap map
+collision rc=0
+#### step 7 cad: section 1, then the LANDING.md step 7 comparison block, then section 4
+patch -p1 --dry-run < design/rev-c/apply/cad/cad.diff | grep -c "^checking file cad/"
+17
+patch -p1           < design/rev-c/apply/cad/cad.diff | grep -c "^patching file"
+17
+IB=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/install-body/robot
+diff -rq -x __pycache__ -x .pytest_cache -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md cad $IB/cad; echo "cad comparison rc=$?"
+cad comparison rc=0
+cmp design/spec.json $IB/design/spec.json; echo "spec cmp rc=$?"
+spec cmp rc=0
+sed 's/^[0-9a-f]\{64\}  //' design/rev-c/apply/cad/logs/cad_generated.sha256 > $C/cad_files.txt
+wc -l < $C/cad_files.txt
+155
+tar -C "$IB" -cf - -T $C/cad_files.txt | tar -xf -; echo "tar rc=${PIPESTATUS[0]} ${PIPESTATUS[1]}"
+tar rc=0 0
+sha256sum -c design/rev-c/apply/cad/logs/cad_generated.sha256 | grep -v ': OK$'
+echo "cad hash list: $(sha256sum -c design/rev-c/apply/cad/logs/cad_generated.sha256 2>/dev/null | grep -c ': OK$') OK"
+cad hash list: 155 OK
+rm $C/cad_files.txt
+#### step 8 drawings, with the LANDING.md step 8 NODE_PATH line
+export PATH=$PYENV:$PATH
+export NODE_PATH=/opt/node-tools/node_modules
+patch -p1           < design/rev-c/apply/drawings/drawings.diff | grep -c "^patching file"
+8
+cd drawings
+nice -n 19 python make_all.py > $C/logs/fresh_draw_make.log 2>&1; echo "make_all rc=$?"; grep -E "gen_views|pages|sheets" $C/logs/fresh_draw_make.log | head -5
+make_all rc=0
+gen_views: 67 parts, 23 s, /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-fix-body/fresh/robot/drawings/views/partviews.json.gz 0.17 MB
+sheets: 15 written (26.9 s)
+pdf /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-fix-body/fresh/robot/drawings/risha-drawing-set.pdf 15 pages
+index.html: 15 sheets
+nice -n 19 python check.py -v 2>&1 | grep "check.py:"
+check.py: 155 passed, 0 failed, 0 warnings
+cd ..
+#### steps 9 and 10, with the LANDING.md step 10 blocks
+cp sim/results/edge_sweep.json $C/edge_sweep_revB.json; sha256sum $C/edge_sweep_revB.json; rm $C/edge_sweep_revB.json
+0027e16f4e483040affa8765dece3392322a97693d386ee19b28bd3ceaf4a998  /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-fix-body/edge_sweep_revB.json
+patch -p1           < design/rev-c/apply/sim/sim.diff | grep -c "^patching file"
+18
+R=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-body/robot
+A=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-body/sim-outputs-revC-close5.tar.gz
+diff -rq -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models -x media -x SIM_REPORT.md -x smoke_test_result.json sim $R/sim; echo "sim tree rc=$?"
+sim tree rc=0
+cmp design/spec.json $R/design/spec.json; echo "spec cmp rc=$?"
+spec cmp rc=0
+sha256sum $A
+2807154223509a8f87d3d32ef74887e4543742b4c211869ff31a8552b7c9effc  /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-body/sim-outputs-revC-close5.tar.gz
+rm -rf sim/results && mkdir sim/results
+(cd sim && tar xzf $A); echo "untar rc=$?"
+untar rc=0
+(cd sim && sha256sum -c ../design/rev-c/apply/sim/logs/sim_generated.sha256 | grep -v ': OK$'); echo "(grep rc=$?: 1 means every line OK)"
+(grep rc=1: 1 means every line OK)
+echo "sim outputs: $(cd sim && sha256sum -c ../design/rev-c/apply/sim/logs/sim_generated.sha256 2>/dev/null | grep -c ': OK$') OK"
+sim outputs: 97 OK
+export MUJOCO_GL=egl
+cp sim/SIM_REPORT.md $C/SIM_REPORT.unpacked.md
+cd sim
+nice -n 19 python make_report.py | tail -1
+spec stamp: 0 of 52 results run with other spec values or unstamped
+nice -n 19 python -m pytest -q -p no:cacheprovider tests | tail -1
+52 passed, 2 xfailed in 15.78s
+cd ..
+cmp sim/SIM_REPORT.md $C/SIM_REPORT.unpacked.md; echo "SIM_REPORT byte-identical rc=$?"; rm $C/SIM_REPORT.unpacked.md
+SIM_REPORT byte-identical rc=0
+rm -f sim/run_all.log sim/MUJOCO_LOG.TXT
+#### step 11 docs (staged docs.diff)
+sha256sum -c --quiet design/rev-c/apply/docs/base.sha256; echo "docs base rc=$?"
+docs base rc=0
+patch -p1 --dry-run < design/rev-c/apply/docs/docs.diff | grep -c "^checking file"
+23
+# the earlier bundle 64161fb8 on a copy of docs/, to show what it prints with the new design count
+rm -rf $C/docsold && mkdir -p $C/docsold && cp -a docs $C/docsold/docs
+patch -p1           < design/rev-c/apply/docs/docs.diff > /dev/null; echo "apply rc=$?"
+apply rc=0
+find docs -name '*.rej' -o -name '*.orig'
+cd docs
+python3 bom.py --check > /dev/null; echo "bom --check rc=$?"
+bom --check rc=0
+python3 gen_risks.py
+wrote RISKS.md with 19 risks
+python3 check_docs.py > $C/logs/fresh_check_docs.log 2>&1; echo "check_docs rc=$?"; grep -E "^RESULT|^TOTAL|mismatches|^FAIL" $C/logs/fresh_check_docs.log
+check_docs rc=0
+TOTAL figures: 1026  spec 968  source 55  derived 3  spec/source 0  FAIL 0
+labelled key figures checked against named spec fields: 232, mismatches 0
+measured figures checked against the CAD, drawings, simulation and package records: 74, mismatches 0
+founder decisions checked against the spec and the revision C decisions page: 38, mismatches 0
+RESULT: PASS
+nice -n 19 python3 -m pytest -q -p no:cacheprovider test_check_docs.py > $C/logs/fresh_test_check_docs.log 2>&1; echo "pytest rc=$?"; tail -1 $C/logs/fresh_test_check_docs.log
+pytest rc=0
+68 passed in 58.00s
+cd ..
+mv docs docs.new && cp -a $C/docsold/docs docs && patch -p1 -s < /home/user/Car/robot/design/rev-c/apply/docs/docs.diff; echo "old 64161fb8 apply rc=$?"
+old 64161fb8 apply rc=0
+(cd docs && python3 gen_risks.py > /dev/null && python3 check_docs.py > $C/logs/fresh_check_docs_old64161fb8.log 2>&1; echo "check_docs with 64161fb8 rc=$?"; grep -E "^RESULT|^FAIL" $C/logs/fresh_check_docs_old64161fb8.log)
+check_docs with 64161fb8 rc=1
+FAIL measured figure: STATUS.md: '`budgets.py`: PASS, 572 checks passed, 5 known warnings, 0 failures': design budgets.py counts (design/budgets-report.txt) is 583 in the result files
+RESULT: FAIL
+rm -rf docs && mv docs.new docs && rm -rf $C/docsold
+#### step 12
+(cd design && python3 budgets.py | tail -1; echo "rc=${PIPESTATUS[0]}")
+  RESULT: PASS (no failures; 5 warnings listed above)
+rc=0
+(cd design/rev-c && python3 tools/make_founder_page.py --check spec.json FOUNDER_DECISIONS.md | tail -2; echo "founder --check rc=${PIPESTATUS[0]}")
+0 figures not found in spec.json
+page equals a rebuild from spec.json byte for byte
+founder --check rc=0
+(cd drawings && nice -n 19 python check.py -v 2>&1 | grep "check.py:")
+check.py: 155 passed, 0 failed, 0 warnings
+(cd docs && python3 check_docs.py | tail -1)
+RESULT: PASS
+#### step 13
+(cd design && python3 budgets.py | tail -1)
+  RESULT: PASS (no failures; 5 warnings listed above)
+rm design/spec.revB.json design/MASTER_SPEC.revB.md design/budgets.revB.py protocol/limits.revB.json; echo "rm rc=$?"
+rm rc=0
+find . -name '*.rej' -o -name '*.orig' | wc -l
+0
+date -u
+Thu Dec 17 19:25:06 UTC 2026
+echo FRESH_PROOF_DONE
+FRESH_PROOF_DONE

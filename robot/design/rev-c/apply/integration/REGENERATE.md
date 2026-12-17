@@ -1,7 +1,7 @@
 # Integration install (APPLY.md step 10): commands in order, each with its expected result
 
 Run from the repository's `robot/` folder, after the design, protocol, firmware, brain and persona bundles
-(in that order; `../../LANDING-MIND.md` has every step). `integration.diff` is `diff -ruN` of `integration/`
+(in that order; `../LANDING-MIND.md` has every step). `integration.diff` is `diff -ruN` of `integration/`
 against the official tree (the integration folder is unchanged since revision B), text only.
 
 ## 1. Check the base
@@ -70,23 +70,25 @@ RISHA_WORK=/some/private/folder nice -n 19 integration/run_all.sh
 ```
 
 About 35 minutes. Expected: last line `ALL PASSED`, exit 0, each step "passed", with one exception on this test
-machine: the three brain speed tests with a 5 ms limit (`../../LANDING-MIND.md` step 6 names them) miss here even when
+machine: the three brain speed tests with a 5 ms limit (`../LANDING-MIND.md` step 6 names them) miss here even when
 the machine is quiet, and on the revision B brain too. Their limit is never widened and they are never skipped. A run
 that fails only at these named tests, and at the brain test count step that fails with them, is the expected result
-on this machine: run each failed one alone 5 times (the commands are in `../../LANDING-MIND.md` step 6) and record the
+on this machine: run each failed one alone 5 times (the commands are in `../LANDING-MIND.md` step 6) and record the
 counts. Any other failure is a real failure (`logs/run_all_run1.log`,
 `logs/run_all_run2.log`; after the CHECK-MIND fix round 1, `logs/fix1_run_all.log`, VERIFICATION C.0; after round 4,
 `logs/close4_run_all.log` and `logs/close4_fresh_run_all.log`, REPORT section "CHECK-MIND round 4"; after round 4.1,
-`logs/close41_fresh_run_all.log`, REPORT section "CHECK-MIND round 4.1"). Figures to expect
-(the newest, CHECK-MIND round 4, 2026-12-17, with the brain count of round 4.1; the counts were ctest 186 and brain 1344 after round 3, ctest 185 and brain
-1332 after the fix round, ctest 183, brain 1324 and differential 81 before it):
+`logs/close41_fresh_run_all.log`, REPORT section "CHECK-MIND round 4.1"; after round 5,
+`logs/close5_fresh_run_all.log`; after the last round, `logs/closelast_fresh_run_all.log`, REPORT section "Closing
+stage 2, last round"). Figures to expect (the newest, CHECK-MIND round 4, 2026-12-17, with the brain count of the last
+round of stage 2; the counts were ctest 186 and brain 1344 after round 3, ctest 185 and brain 1332 after the fix round,
+ctest 183, brain 1324 and differential 81 before it):
 
 | Step | Expected |
 |---|---|
 | build, ctest | `100% tests passed, 0 tests failed out of 187` |
 | host smoke, brain quickstart on the C++ host | "host smoke test passed"; "quickstart: all three calls accepted, pose as expected" |
 | protocol scenarios on the C++ host | `31 of 31 scenario runs passed` |
-| protocol, persona, brain tests | `334 passed`, `99 passed`, `1370 passed` (1368 before round 5, 1359 before CHECK-MIND round 4.1) |
+| protocol, persona, brain tests | `334 passed`, `99 passed`, `1377 passed` (1370 before the last round, 1368 before round 5, 1359 before CHECK-MIND round 4.1) |
 | brain test count | passed |
 | integration tests, C++ host and virtual controller | `72 passed` each |
 | collision_free.json | "matches the gap map" |
@@ -103,7 +105,7 @@ passed. The cause of that link drop was found and fixed in the brain bundle in C
 check-in time read as 0). The landing guide lists the timing checks known to miss.
 
 The paid steps (`--with-model`: the brain app end to end with the real model on the C++ host) are not run here;
-`../../LANDING-MIND.md` says when and how.
+`../LANDING-MIND.md` says when and how.
 
 ## 5. Optional: the rule-removal table
 

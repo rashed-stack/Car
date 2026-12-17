@@ -389,3 +389,84 @@ None. No check, limit, message or test was removed or weakened; 67 check lines w
 - The docs bundle: its STATUS.md quotes 505 checks and 53 sim tests (51 pass); both are now stale (572; 54, 52 pass). Its
   `check_docs.py` fails on the sim line (2 FAIL lines in the fresh proof; it does not check the 505) until the docs bundle is
   re-made (`logs/close5_body_guide_changes.md`).
+
+## 2026-12-17: closing stage 2, last fix round (close5-fix-body lane): B201 and B205
+
+### For the founder
+
+- **B201 closed: the privacy check now guards 120 parts of the spec, not 110.** The ten new ones are the parts where the
+  re-checker could still write a sentence that widens what the robot does: who may move it, what a pat or a squeeze means,
+  where `go_to` looks, the loudspeaker, the speaking state, who reads the depth sensor, the brain link and risk 3's
+  fallback. 10 of the re-checker's 12 realistic sentences are now caught, each with a line naming the field. The other
+  two sit in parts that stay unguarded (the undercarriages and the brain-lost timer), whose reasons now say exactly why a
+  sentence there is not a rule.
+- **B205 closed:** decision 27 is no longer both guarded and excluded, and a new check fails if any part is ever in both lists.
+- **Result:** 583 checks pass, 5 known warnings, 0 fail (was 572). Nothing about the robot changed; the spec is the same file.
+  Cost: no money; about 10 minutes of one shared computer core.
+
+### B201: ten more parts covered (`design/rev-c/budgets.py`)
+
+Added to `PRIVACY_PARTS`: `brain.driver_order`, `sensors[name=touch_back]`, `sensors[name=touch_grip_left]`,
+`sensors[name=touch_grip_right]`, `sensors[name=depth_8x8]`, `body_tools[name=go_to]`, `audio.speaker`,
+`expression[state=Speaking]`, `realtime_controller.link_to_brain`, `risks[2]` (the nine the re-check named, and the depth
+sensor, whose `read_by` says who receives its frames). 60 approved values (41 texts, 19 other values) read from the candidate
+spec (`9c21c9eb...`) by `logs/scripts/make_budgets_fix.py`. The ten names left `PRIVACY_NOT_COVERED`, and the reasons that
+named them were rewritten (body tools, expression, realtime controller, risks). The two exclusions the re-check's plants still
+pass now give the exact reason: `undercarriages` ("a sentence here adds no sensor: an undercarriage reaches the core only
+through the keel, whose lines are revision A's (keel_interface, a hard-limit check) and whose devices are listed in
+electronics.buses (covered)"), and `safety_limits.brain_heartbeat`, on a line of its own ("not a rule on who may drive: that
+order is brain.driver_order, and what a remote session may do is brain.mode_notes, body_tools[see] and expression[Remote
+session], all covered"). Now 43 reason lines, 336 named parts, 23 scopes (`logs/close5_fix_body_exclusions.txt`); covered
+list `logs/close5_fix_body_covered_parts.txt`.
+
+### B205: a part in one list only
+
+Decision 27 (`open_decisions[26]`) left the exclusion line. New check line "privacy guard: no exclusion in PRIVACY_NOT_COVERED
+is also a covered part (each part is in one list only)": an exclusion fails if it is a covered part, lies under one or holds
+one. On the candidate: "336 exclusions, 120 covered parts, none in both".
+
+### Plants and mutations (private copy of the candidate; spec `9c21c9eb...` after each run)
+
+| Run | Result | Log |
+|---|---|---|
+| The re-checker's own plant script, unchanged, before the fix (X group) | 11 of 12 pass (as the re-check found) | `logs/close5_fix_body_plants_x_before.log` |
+| The same script, all groups, after the fix | G 12 of 12, N 37 of 37, D 7 of 7 caught (as before); S 9 caught (s8, a new key under `audio.speaker`, now caught), s10 stops with a Python error (B206, not changed); T 15 caught, 5 Python errors (B206, not changed); **X 10 of 12 caught**, each FAIL line names the field; x6 (Wade camera) and x9 (heartbeat) pass, as their exact reasons say | `logs/close5_fix_body_plants_after.log` |
+| One plant in every part still excluded (the re-checker's second script) | 336 parts: 242 pass by design (was 252 of 347), 81 caught by other checks, 13 Python errors on a figure turned into text (B206) | `logs/close5_fix_body_plants_excluded.log` |
+| M1: the budgets.py before this lane | candidate 572 PASS, 0 FAIL; X 11 of 12 pass | `logs/close5_fix_body_mutations.log` |
+| M2: decision 27 put back in the exclusion line | FAIL "excluded and covered: open_decisions[26]" | same |
+| M3: M2 without the new check (the state the re-check found) | 0 FAIL: the overlap passes unseen | same |
+| M4: `speaker` left in the `audio` exclusions as well | FAIL "excluded and covered: audio.speaker" | same |
+| M5: the ten parts back in the exclusions, no approved values (B205 kept) | candidate 573 PASS; X 11 of 12 pass again | same |
+
+Scripts: `logs/scripts/make_budgets_fix.py`, `mut_fix.sh`, `close5_fix_body_plant.py` and `close5_fix_body_plant_excluded.py`
+(the re-checker's two tools, one comment line added).
+
+### Budgets on the candidate
+
+`budgets.py` exit 0, **583 PASS, 5 WARN, 0 FAIL** (was 572): 11 new lines (one per new part, and the B205 line); two lines
+changed their counts ("120 parts covered, 656 text values and 166 other values"; "336 exclusions"); the other 575 check lines
+byte for byte as before. `budgets.py` `161860a3...` (262,596 bytes; was `1936715e...`, 255,661), `budgets-report.txt`
+`04c2e479...` (78,722 bytes; was `48bfedc6...`, 76,892).
+
+### Files and expected results changed in this bundle
+
+`design.diff` re-made against the untouched base (`diff -ruN -x '*.revB.*' base/robot/design robot/design`): 8 files (the same
+list), 773,108 bytes, sha256 `2f0bc504...` (was `42d53677...`, 755,398); `logs/design_diff_test.log` reproduces the tree.
+`REGENERATE.md`: the two hashes and byte counts, 583 PASS, a dated section. Fresh copy of the official tree, every bundle in
+the order of `../LANDING.md` with the commands of the guides (heavy mind steps not repeated, nothing they read changed):
+`logs/close5_fix_body_fresh_proof.log`, 19:23 to 19:25 UTC. Guide lines that follow: `logs/close5_fix_body_guide_changes.md`.
+
+### Checks loosened
+
+None. No exclusion was added; 11 names left the exclusions (the ten newly covered parts and decision 27, which was already
+covered) and `brain_heartbeat` was split out onto a line of its own with a narrower reason. No limit, speed, time budget or
+movement changed; the spec is byte-identical.
+
+### Deferred
+
+- B206 (a few typing mistakes still stop `budgets.py` with a Python error instead of a FAIL line; it still exits 1): not a text
+  or test change, so left for the next round that touches `budgets.py`: give `confirmation_valid_s`, `retention.journal_days`,
+  `retention.undelivered_message_days`, an open decision that is not text, and a new part without `group` the same kind of
+  type check as B103.
+- The "Deferred" entry of the close5-body section on the documents bundle is closed: that bundle was re-made twice since
+  (`../docs/REPORT.md`).

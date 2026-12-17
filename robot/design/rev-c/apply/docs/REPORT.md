@@ -2,6 +2,10 @@
 
 ## For the founder
 
+**Update 2026-12-17 (last fix round):** the design check now counts 583 passed checks (was 572); the status page and its test follow it (`docs.diff` `31e37215...`). See the last section, "2026-12-17: closing stage 2, last fix round (close5-fix-body lane)".
+
+**Update 2026-12-17 (closing stage 2, last round):** the status page now also follows the last brain, design and simulation bundles (572 design checks, 1,370 brain tests, 54 simulation tests), the checker now reads the design check's counts too, and the bundle passed its checks at the end of a full landing on a fresh copy. See the section "2026-12-17: closing stage 2, last round (close5-guide lane)".
+
 **Update 2026-12-17 (closing stage 2):** the status page now quotes the last protocol, firmware, brain, persona and integration results, and the bundle passes its checks on a fresh landed copy. See the last section, "2026-12-17: closing stage 2 (close-docs lane)". The paragraphs below are the record of 2026-12-16.
 
 - **What was done.** Every founder document in `docs/` now describes revision C. This bundle is prepared and tested; it is **not installed**. Applying it is one command (REGENERATE.md).
@@ -18,7 +22,7 @@
 | `base.sha256` | sha256 of the 25 files of the untouched base `docs/` |
 | `REGENERATE.md` | apply and regenerate commands, expected results, run times |
 | `docs_bundle_test.sh` | the fresh-copy test that was run (private paths) |
-| `logs/` | before and after logs (152 KB in all) |
+| `logs/` | before and after logs, and the proof logs of each closing round (488 KB in all after the last round) |
 
 ## 2. Commands and results
 
@@ -183,3 +187,93 @@ Compliance line (Q29): docs-owned; done here (SAFETY_AND_COMPLIANCE B5 and WIRIN
   section C.0 records the fix-round-1 run (ctest 185, brain 1332), not the round 4 run; `persona/VERIFICATION.md` still records
   13 tests (2026-12-02). `apply/design/REPORT.md` line 263 quotes "`test_check_docs.py` 60 passed" (now 65). No paid model was
   called; nothing was run on hardware; nothing official changed.
+
+## 2026-12-17: closing stage 2, last round (close5-guide lane)
+
+- **For the founder.** The status page (`docs/STATUS.md`) now says what the packages produce after the last brain, design and
+  simulation fixes: the design check 572 checks passed (was 505), the brain 1,370 tests (was 1,359), the simulation 54 tests,
+  52 passing and 2 expected failures (was 53 and 51). The page checker now also reads the design check's own counts, which it
+  did not before (that is how "505" stayed on the page unnoticed). The checker passes on a fresh copy of the official files with
+  every bundle installed, and its test file passes (68 tests). No figure about the robot changed, no limit changed. Cost: USD 0;
+  about 5 minutes of computer time for this bundle (the whole landing proof is in `../LANDING.md`).
+- **Why it failed.** With `docs.diff` `9b0231d2...` on a tree with today's bundles, `check_docs.py` printed `RESULT: FAIL` with
+  four lines (`logs/close5_docs_check_docs_old.log`): STATUS.md's "Simulation tests: 53 (51 pass" against the sim record's 54 and
+  52 (two lines; sim bundle `29b6bdd0...`, one new test), the firmware count could not be read (firmware bundle `48755390...`:
+  the newest round of its full-suite row, CHECK-MIND round 4.1, no longer names its build), and brain 1359 against the brain
+  record's 1370 (brain bundle `649aa199...`).
+- **Every figure, and where it was taken** (commands run in this round; none from a report text):
+
+| STATUS.md line | Old | New | Source |
+|---|---|---|---|
+| design, `budgets.py` | 505 checks passed, 5 known warnings, 0 failures | 572 checks passed, 5, 0 | landed `design/budgets-report.txt` (`budgets.py --save`, step 1): 572 "  [PASS]", 5 "  [WARN]", 0 "  [FAIL]" lines; the proof's step 1 printed the same (`logs/close5_docs_landing_proof.log`) |
+| sim | Simulation tests: 53 (51 pass, 2 expected failures) | 54 (52 pass, 2 expected failures) | sim pytest "52 passed, 2 xfailed" in the quick landing and in the proof's step 10 |
+| brain | revision C, 1359 tests passed | 1370 tests passed | `brain/VERIFICATION.md` suite-count marker "1370 passed in 559 s (2026-12-17)"; the proof's step 4 ran 1,370 tests |
+| docs (this checker) | 73 measured figures; 62 planted; one firmware-row test | 74 measured; 64 planted; two firmware-row tests | this checker's own runs |
+| firmware, protocol, persona, integration | unchanged | unchanged | read by the checker from their records: 187 of 187, 334, 99 (landing run), 82 of 82, 994.1 / 973.8 / 1,285.2 ms |
+
+- **The firmware reader: which side changed.** The firmware record changed (its row now starts "187 of 187 pass (CHECK-MIND round
+  4.1, 2026-12-17: no test added or removed; ...). Round 4: 187 of 187 (CHECK-MIND round 4, 2026-12-17: Release with ASan + UBSan;
+  ..."). The reader of the previous round required the newest round's own bracket to say "Release with ASan + UBSan", so it found
+  nothing. It now (`_fw_suite`) takes the newest count of the row and requires it to equal the count of the newest round in the
+  row whose bracket says "Release with ASan + UBSan" (today both are 187 of 187). Not looser: a stale count fails, a row with no
+  round run with the detectors fails, and a newer count run without them fails (new test
+  `test_firmware_count_must_be_the_newest_round_with_the_detectors`). The landing proof's own firmware build had the detectors on
+  (`RISHA_SANITIZE:BOOL=ON` in its CMake cache; `firmware/CMakeLists.txt` defaults it to ON), and its ctest gave 187 of 187. For
+  the firmware owner: name the build in each new round of the row.
+- **New reader: the design counts.** STATUS.md's "`budgets.py`: PASS, N checks passed, W known warnings, F failures" is now read
+  against `design/budgets-report.txt` (`_budgets`: the two-space "  [PASS]", "  [WARN]", "  [FAIL]" check lines; the warnings
+  listed again with four spaces at the end are not counted twice). Before, no rule read it, so 505 stayed after the design
+  bundle moved to 572. Test: D10 plants 505 back.
+- **Tests.** `test_check_docs.py`: D7 now plants the stale brain count 1359 (was 1320); new D9 (simulation tests "53 (51 pass")
+  and D10 (`budgets.py` 505); new `test_firmware_count_must_be_the_newest_round_with_the_detectors`; the docstring of
+  `test_firmware_count_needs_the_memory_error_detectors` follows the new rule (its plant is unchanged and still fails). Nothing
+  deleted, skipped or marked as expected to fail. 65 tests before, 68 now (64 planted).
+- **Mutations (each fix removed once; `logs/close5_docs_mutations.log`, script `logs/close5_docs_mutations.py`):**
+
+| Fix removed | Test that fails |
+|---|---|
+| M1 firmware reader put back to the previous rule (newest bracket must say ASan + UBSan) | `test_clean_copy_passes` |
+| M2 firmware reader without "newest count = count of the newest round with the detectors" | `test_firmware_count_must_be_the_newest_round_with_the_detectors` |
+| M3 firmware reader without the ASan + UBSan condition | `test_firmware_count_needs_the_memory_error_detectors` |
+| M4 the `budgets.py` counts rule removed | `test_clean_copy_passes` (the measured count falls to 73) |
+| M5 the `budgets.py` counts also count the four-space warning list | `test_clean_copy_passes` |
+| M6 STATUS.md brain back to 1359 | `test_clean_copy_passes`, `D7 brain test count` |
+| M7 STATUS.md simulation tests back to 53 (51 pass | `test_clean_copy_passes`, `D9 sim test counts` |
+| M8 STATUS.md `budgets.py` back to 505 | `test_clean_copy_passes`, `D10 design budgets.py counts` |
+| M9 STATUS.md checker counts back to 73 measured | `test_clean_copy_passes` |
+
+- **docs.diff** re-made: 23 files (same list), 339,188 bytes, sha256 `64161fb8...` (was `9b0231d2...`, 331,407 bytes). Base not
+  re-taken (`base.sha256` unchanged, exit 0 on the official tree). Changed against `9b0231d2`: STATUS.md, README.md (the
+  `check_docs.py` row names the design counts; the test row 64 planted, 68 tests), VERIFICATION.md (new section C.2),
+  check_docs.py, test_check_docs.py (`logs/close5_docs_change_vs_9b0231d2.diff`). The staged diff applied to the base reproduces
+  the private copy (`diff -rq` exit 0).
+- **Proof on a fresh copy of the official tree, the whole landing order with the heavy steps** (17:11 to 18:00 UTC; tar without
+  caches and without `persona/evals/heldout_r9`; script `logs/close5_docs_landing_proof.sh`, log `logs/close5_docs_landing_proof.log`;
+  the integration run `logs/close5_docs_run_all.log`): **step 11: 23 files, `bom.py --check` exit 0, 19 risks, `check_docs.py`
+  RESULT: PASS (1,026 / 232 / 74 / 38, 0 mismatches), `test_check_docs.py` 68 passed (43.5 s); step 12 `check_docs.py` RESULT:
+  PASS.** The other steps and their results are in `../LANDING.md`, section "Proof".
+- **Lines that fail without the other bundles** (REGENERATE.md section 3, re-run): the same 10 with design, cad, drawings, sim and
+  docs only (`logs/close5_docs_check_bodyonly.log`, script `logs/close5_docs_bodyonly.sh`); the same 3 with everything but
+  integration (`logs/close5_docs_check_without_integration.log`).
+- **Not done / for other owners:** the firmware record's newest full-suite round (CHECK-MIND round 4.1) does not name its build;
+  the next firmware round should (the reader accepts the count only while it equals the newest round that says ASan + UBSan).
+  The integration line of STATUS.md still quotes the landing run of 2026-12-17 morning ("ALL PASSED", slowest sit 990.4 / 972.7 /
+  1,330.1 ms), which is the record of that run; no package record holds landing-run figures, so no rule reads them.
+  `design/rev-c/APPLY.md` step 1 and "To change revision C later" still quote 505 PASS and 45 privacy parts (now 572 and 110;
+  not this bundle's page). No paid model was called; nothing was run on hardware; nothing official changed.
+
+## 2026-12-17: closing stage 2, last fix round (close5-fix-body lane)
+
+**For the founder.** The design check now counts 583 passed checks instead of 572 (its privacy guard covers ten more parts of
+the spec; nothing about the robot changed). The documents' status page quotes that count and the documents check compares it
+with the design check's own report, so the page and its test were updated and the bundle re-made. Cost: no money, about
+2 minutes of computer time for the proof.
+
+| Change | Proof |
+|---|---|
+| `STATUS.md` design line: "`budgets.py`: PASS, 583 checks passed, 5 known warnings, 0 failures" (was 572) | fresh landing: `check_docs.py` RESULT: PASS (1,026 / 232 / 74 / 38, 0 mismatches) |
+| `test_check_docs.py` D10: needle 583, planted stale value 572 (was 572 and 505) | 68 passed (58.0 s); D10 is the test that fails if STATUS.md keeps 572: the earlier bundle on the same tree gives `check_docs.py` RESULT: FAIL on exactly that line (`logs/close5_fix_body_check_docs_with_64161fb8.log`) |
+| `docs.diff` | 23 files, 339,188 bytes, `31e37215...` (was `64161fb8...`) |
+
+No check was loosened, no test removed or skipped. Not re-run: section 3's variants without the mind bundles (unchanged by this
+line). Nothing ran on hardware; no paid model was called.

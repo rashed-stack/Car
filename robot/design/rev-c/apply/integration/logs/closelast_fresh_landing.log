@@ -1,0 +1,143 @@
+
+######## block 1 of 10
+cd robot
+B=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/install-mind/close6/fresh_B          # the firmware build folder
+W=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/install-mind/close6/fresh_W           # the integration work folder
+mkdir -p -m 700 $W
+set +v
+
+######## block 2 of 10
+grep -E "  protocol/" design/rev-c/apply/protocol/base.sha256 | grep -v "__pycache__\|\.pytest_cache" | sha256sum -c --quiet
+sha256sum -c --quiet design/rev-c/apply/firmware/base.sha256
+sha256sum -c --quiet design/rev-c/apply/brain/base.sha256
+sha256sum -c --quiet design/rev-c/apply/persona/base.sha256
+sha256sum -c --quiet design/rev-c/apply/integration/base.sha256
+set +v
+
+######## block 3 of 10
+cp design/spec.json      design/spec.revB.json
+cp design/MASTER_SPEC.md design/MASTER_SPEC.revB.md
+cp design/budgets.py     design/budgets.revB.py
+cp protocol/limits.json  protocol/limits.revB.json
+ls design/spec.revA.json
+design/spec.revA.json
+cd design/rev-c
+python3 - <<'PY'
+import json
+s = json.load(open("spec.json"))
+s["revision"] = "C"
+json.dump(s, open("spec.json", "w"), indent=2, ensure_ascii=False); open("spec.json", "a").write("\n")
+PY
+python3 tools/merge_master.py spec.json MASTER_SPEC.md --report merge/merge_master.log
+wrote MASTER_SPEC.md, 229807 bytes, 129 steps logged
+cd ../..
+cp design/rev-c/spec.json       design/spec.json
+cp design/rev-c/MASTER_SPEC.md  design/MASTER_SPEC.md
+cp design/rev-c/budgets.py      design/budgets.py
+(cd design && python3 budgets.py --save | tail -1)
+  RESULT: PASS (no failures; 5 warnings listed above)
+sha256sum design/spec.json
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
+set +v
+
+######## block 4 of 10
+patch -p1 --dry-run < design/rev-c/apply/protocol/protocol.diff > /dev/null
+patch -p1           < design/rev-c/apply/protocol/protocol.diff | grep -c "^patching file"
+13
+cd protocol
+python3 gen_limits.py | tail -1; python3 gen_messages.py | tail -1; python3 gen_vectors.py | tail -1
+wrote /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/install-mind/close6/fresh/robot/protocol/limits.json: 8 joints, 27 motion fields, 43 safety fields, 46 rule fields, 146 LIMITS_EXT figures in 6 pages, 17 decisions, 0 spec inconsistencies
+wrote /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/install-mind/close6/fresh/robot/protocol/messages.json: 32 messages (20 brain to spine, 12 spine to brain)
+wrote /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/install-mind/close6/fresh/robot/protocol/vectors.json: 379 vectors checksum 2, cliff 41, envelope 35, error 22, frame 171, identity 11, range 21, scenario 31, stream 12, version 12, wheel_check 21
+sha256sum limits.json vectors.json
+9dc2e59be23aac36ebc850c6a0a868ef521a249f0a4d6f6401bdf9e4fffc2204  limits.json
+75e0e7969431812095f043153893992938a2934b8ce2f63ce040bb7432eb7abf  vectors.json
+python3 gen_limits.py --check && python3 gen_messages.py --check && python3 gen_vectors.py --check
+limits.json is up to date
+messages.json and MESSAGES.md are up to date
+vectors.json is up to date
+python3 ref_codec.py --selftest
+ref_codec selftest ok: protocol 2.1, 32 messages, HELLO frame 070101020107b300
+nice -n 19 python3 -m pytest -q -p no:cacheprovider tests | tail -1
+334 passed in 2.22s
+cd ..
+set +v
+
+######## block 5 of 10
+patch -p1 --dry-run < design/rev-c/apply/firmware/firmware.diff > /dev/null
+patch -p1           < design/rev-c/apply/firmware/firmware.diff | grep -c "^patching file"
+36
+nice -n 19 cmake -S firmware -B $B -DCMAKE_BUILD_TYPE=Release > /dev/null
+nice -n 19 cmake --build $B -j2 > /dev/null && echo build ok
+build ok
+(cd $B && nice -n 19 ctest 2>&1 | tail -3)
+100% tests passed, 0 tests failed out of 187
+
+Total Test time (real) =  40.13 sec
+$B/risha_mcu_host --port 27391 --quiet & sleep 1
+python3 firmware/tools/host_smoke.py --port 27391 | tail -1; kill %1
+host smoke test passed
+set +v
+
+######## block 6 of 10
+nice -n 19 python3 firmware/tools/run_scenarios.py --host $B/risha_mcu_host --repeat 3 | tail -1
+93 of 93 scenario runs passed
+set +v
+
+######## block 7 of 10
+patch -p1 < design/rev-c/proposals-mind/poses_brain.diff | grep -c "^patching file"
+2
+patch -p1 < design/rev-c/proposals-mind/expressions.diff | grep -c "^patching file"
+3
+patch -p1 --dry-run < design/rev-c/apply/brain/brain.diff > /dev/null
+patch -p1           < design/rev-c/apply/brain/brain.diff | grep -c "^patching file"
+51
+patch -p1 < design/rev-c/apply/brain/persona_STOP_DESIGN.diff
+patching file persona/evals/round4/STOP_DESIGN.md
+(cd brain && python3 scripts/gen_expressions.py && python3 scripts/gen_expressions.py --check)
+gen_expressions: wrote /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/install-mind/close6/fresh/robot/brain/risha_brain/data/expressions.json (13 expressions, 9169 bytes)
+gen_expressions --check: expressions.json matches the generated copy
+(cd brain && nice -n 19 python3 -m pytest -q -p no:cacheprovider tests > $W/brain_pytest.log 2>&1; tail -1 $W/brain_pytest.log)
+1377 passed in 516.52s (0:08:36)
+(cd brain && python3 scripts/doc_counts.py --log $W/brain_pytest.log --check)
+(cd brain && python3 examples/quickstart.py | tail -1)
+quickstart: stood, glided, refused to drive in tall, sat
+set +v
+
+######## block 8 of 10
+cp /home/user/Car/robot/persona/tests/test_round4_fixes.py persona/tests/test_round4_fixes.py   # only on a copy of the base
+patch -p1 --dry-run < design/rev-c/apply/persona/persona.diff > /dev/null
+patch -p1           < design/rev-c/apply/persona/persona.diff | grep -c "^patching file"
+18
+find . -name '*.rej' -o -name '*.orig'
+(cd brain && python3 scripts/gen_expressions.py && python3 scripts/gen_expressions.py --check)
+gen_expressions: wrote /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/install-mind/close6/fresh/robot/brain/risha_brain/data/expressions.json (13 expressions, 9169 bytes)
+gen_expressions --check: expressions.json matches the generated copy
+cd persona
+python3 validate_expressions.py | tail -1
+RESULT: PASS
+python3 check_skills.py | grep RESULT
+RESULT: PASS
+RESULT: PASS
+nice -n 19 python3 -m pytest -q -p no:cacheprovider tests | tail -1
+99 passed in 123.05s (0:02:03)
+cd ..
+set +v
+
+######## block 9 of 10
+patch -p1 --dry-run < design/rev-c/apply/integration/integration.diff > /dev/null
+patch -p1           < design/rev-c/apply/integration/integration.diff | grep -c "^patching file"
+20
+python3 integration/tools/make_collision_free.py integration/gapmap.json --check
+/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/install-mind/close6/fresh/robot/integration/collision_free.json: matches the gap map
+RISHA_WORK=$W nice -n 19 bash integration/run_all.sh > $W/run_all.log 2>&1; tail -3 $W/run_all.log
+=== paid end-to-end runs with the real model: skipped (pass --with-model)
+
+ALL PASSED
+set +v
+
+######## block 10 of 10
+(cd design && python3 budgets.py | tail -1)
+  RESULT: PASS (no failures; 5 warnings listed above)
+rm design/spec.revB.json design/MASTER_SPEC.revB.md design/budgets.revB.py protocol/limits.revB.json
+set +v
