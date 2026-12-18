@@ -445,3 +445,68 @@ copy (each ending "check.py: 155 passed, 0 failed, 0 warnings", exit 0) and the 
 - The same runs show the guide fix T02a: with `cad/out/parts.json` dated 2026-12-16 (as `tar -xf` leaves it) the
   first `make_all.py` printed no `gen_views` line; with the file dated today (as `tar -xmf` leaves it) it printed
   "gen_views: 67 parts, 16 s".
+
+## Round 6 leftover: spec figures printed in full (2026-12-18)
+
+The finding of the section above (row 29) is corrected now, by the lead's decision in round 6, instead of waiting for the
+next drawings bundle. Nothing in `design/spec.json` (sha256 `7c9fa276...`), `design/rev-c/spec.json` or
+`protocol/limits.json` (`9dc2e59b...`) changed; no limit, speed or movement changed. Only the way three sheets print
+figures changed.
+
+**The search for the same fault on every sheet.** A scratch script made each of the 407 `data-expr` texts again with
+every number formatted to 9 decimals (inside the expression too) and compared it with the text on the sheet. 29 texts
+differ. 22 of them read the CAD model (`CADP`): measured sizes on sheets 01, 13 and 13b shown to 0.1 mm (for example
+118.6 for 118.56); they are measurements of the model, not spec figures, and stay as they are. The other 7 are spec
+figures printed with fewer digits than the spec gives, so the sheet stated a different value:
+
+| Sheet | Spec path | Spec | Sheet before | Sheet now | Where it was rounded |
+|---|---|---|---|---|---|
+| 03 | `safety_limits.neck_head_keepout.envelope_deg.H2_per_abs_H1` | 0.175 | 29 - 0.2 \|H1\| - 0.5 \|H3\| | 29 - 0.175 \|H1\| - 0.5 \|H3\| | `risha_draw/s03_joints.py` line 120 (`fnum` at 1 decimal inside the expression) |
+| 01 | `stability.stand_pitch_deg` | 7.01 | pitch 7 deg | pitch 7.01 deg | `risha_draw/s01_ga.py` line 99 |
+| 01 | `stability.tall_pitch_deg` | 12.76 | pitch 12.8 deg | pitch 12.76 deg | same line |
+| 05 | `stability.stand_pitch_deg` | 7.01 | 7 | 7.01 | `risha_draw/s05_glide.py` line 91 |
+| 05 | `stability.tall_pitch_deg` | 12.76 | 12.8 | 12.76 | line 92 |
+| 05 | `parts.stern_skeg.clearance_mm.standing` | 11.36 | 11.4 | 11.36 | line 91 |
+| 05 | `parts.stern_skeg.clearance_mm.tall` | 13.28 | 13.3 | 13.28 | line 92 |
+
+None of the 7 is unsafe (the sheet 03 rule was stricter than the spec; the others differ by at most 0.05), but each was
+wrong. A second scratch scan of the plain texts (no `data-expr`) looked for a number that equals a spec number only
+after rounding and equals no spec number exactly: 0 found. The fix: those calls now print 2 decimals (3 inside the
+sheet 03 rule), which is every digit the spec gives; `fnum` still drops trailing zeros, so 9.2, 29 and 0.5 print as
+before.
+
+**A new check, so this rounding cannot come back.** `check.py` item 4c: each `data-expr` text that does not read the
+CAD model is made again with every number at 9 decimals and must equal the text shown. It prints "spec figures printed
+with every digit of spec.json: 363 checked, 0 shorter or different (44 CAD measurements shown to 0.1 mm, not
+compared)". The check count rises from 155 to **156**.
+- Planted fault: the new `check.py` on the sheets as they were before this fix: exit 1, 155 passed, 1 failed, the
+  failure listing all 7 texts above.
+- Negative test of the section above, repeated in a scratch copy with the new `check.py` (height 310,
+  `camera_bridge_board` renamed, revision "D", sheets not re-made): exit 1, **136 passed, 22 failed**, 0 warnings: the
+  same 21 failures as before, and the new check also fails ("362 checked, 1 shorter or different: 01 '309' (spec:
+  '310')"). Before and after it, on the real spec: 156 passed, 0 failed, 0 warnings; its `check-report.json` equals the
+  official one byte for byte.
+
+**Regenerated through the package's own step** (`make_all.py`, niced, `PLAYWRIGHT_BROWSERS_PATH` set): exit 0,
+15 sheets, PDF 15 pages, "check.py: 156 passed, 0 failed, 0 warnings"; then `check.py -v`: exit 0, 156 passed,
+0 failed, 0 warnings. Run twice: between the two runs only the PDF differs (its dates), as the repeat test above found.
+Files changed against the tree before (sha256 of all 79 files compared): the four programs `check.py`,
+`risha_draw/s01_ga.py`, `s03_joints.py`, `s05_glide.py`; the outputs `svg/`, `png/` and `png/thumbs/` of sheets 01, 03
+and 05 (9 files), `risha-drawing-set.pdf` (2,574,717 bytes, was 2,574,693), `sheets.json`, `check-report.json`; and the
+texts `README.md` and this file. The other 12 sheets' SVG, PNG and thumbnails, `index.html` and the part views are
+byte for byte as before. The landing's hash lists (`design/rev-c/apply/drawings/base.sha256`,
+`logs/drawings_generated.sha256`) are records of the landing day and were not changed; no check that runs today reads
+a hash of a drawing output.
+
+**Hand spot check again: 67 of 67 agree.** The 67 rows of the section above were confirmed again on the new SVGs with
+the same scripts. Row 29 now agrees ("29 - 0.175 |H1| - 0.5 |H3|"). Rows 7, 31 and 32 had been written by hand with
+the rounded figures ("pitch 12.8 deg", "11.4", "13.3") and agreed with the rounded sheets; they are written again with
+the spec's full figures ("pitch 12.76 deg", "11.36", "13.28") and agree. With the old hand texts the new sheets give 64
+of 67 (exactly those three rows), as expected. The other two changed texts, "pitch 7.01 deg" on sheet 01 and "7.01" on
+sheet 05, are on the sheets.
+
+**Seen by eye** (PNG crops): sheet 03's envelope table reads "29 - 0.175 |H1| - 0.5 |H3|" inside its cell; sheet 05's
+pose table and sheet 01's pose labels show the two-decimal figures inside their columns; 0 overlap warnings.
+
+**For the documents check:** `docs/STATUS.md` line 22 quotes "drawings check: 155 passed", and `docs/check_docs.py`
+compares it with `check-report.json`, so it now reports that line until the records step brings `docs/` up to date.

@@ -218,3 +218,11 @@ round 6 scratch folder `openfix/`.
 
 After these edits: design check "RESULT: PASS (no failures; 5 warnings listed above)", 583 PASS; founder page
 `--check` exit 0; documents check fails only at the brain count line above; spec `7c9fa276...`, limits `9dc2e59b...`.
+
+## Leftovers (after the review)
+
+Leftovers of the open list that the lead decided to do in round 6 after all. One row per item; other rows may follow.
+
+| Item | State | Proof |
+|---|---|---|
+| Drawing sheet 03, head-pitch rule ("New findings" 1; row 29 of the hand check in `drawings/VERIFICATION.md`) | **closed** (2026-12-18) | Sheet 03 now prints "H2 up to 29 - 0.175 \|H1\| - 0.5 \|H3\|", the spec's 0.175 (`risha_draw/s03_joints.py` line 120 rounded it to one decimal). A search of all 407 spec texts on the 15 sheets found 6 more spec figures printed with too few digits, all corrected: stand pitch 7.01 (printed 7) and tall pitch 12.76 (printed 12.8) on sheets 01 and 05, skeg clearance 11.36 and 13.28 (printed 11.4 and 13.3) on sheet 05; 22 CAD measurements shown to 0.1 mm stay as they are (measurements of the model, not spec figures). New check 4c in `drawings/check.py` ("spec figures printed with every digit of spec.json: 363 checked, 0 shorter or different"): the drawings check is now **156** passed, 0 failed, 0 warnings (was 155); on the old sheets it fails with all 7 texts; the negative test still fails as it should (136 passed, 22 failed). Regenerated with `make_all.py`: only sheets 01, 03 and 05 (SVG, PNG, thumbnail), the PDF, `sheets.json` and `check-report.json` changed. Hand check 67 of 67 (row 29 agrees; rows 7, 31, 32 written again to the full figures). Record: last section of `drawings/VERIFICATION.md`. Spec, revision C spec and `protocol/limits.json` unchanged; no landing-day record changed. `docs/STATUS.md` line 22 still says 155, so the documents check now also reports that line until the records step updates `docs/`. |

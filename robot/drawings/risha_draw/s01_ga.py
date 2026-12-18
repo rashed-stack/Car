@@ -96,7 +96,7 @@ def build():
         sh.view_label(ox, oy + 18, pose, "1:5")
         sh.text(ox, oy + 28, None, MIN_FONT, "middle", val=V(rise, "collar +{}"))
         sh.text(ox, oy + 33, None, MIN_FONT, "middle", val=V('J("HL_hip_left")["poses_deg"]["%s"]' % ("stand" if i == 0 else "tall"), "hip {} deg"))
-        sh.text(ox, oy + 38, None, MIN_FONT, "middle", val=V('S["stability"]["%s"]' % ("stand_pitch_deg" if i == 0 else "tall_pitch_deg"), "pitch {} deg"))
+        sh.text(ox, oy + 38, None, MIN_FONT, "middle", val=V('S["stability"]["%s"]' % ("stand_pitch_deg" if i == 0 else "tall_pitch_deg"), "pitch {} deg", 2))
     # stand wheelbase
     ox = 300
     wx_st = S["stability"]["wheel_contact_x_mm"]

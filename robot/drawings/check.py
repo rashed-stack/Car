@@ -11,6 +11,10 @@
    feature on the model (parts.json boxes, keel-plate openings in cad/out/check-report.json). The value shown must
    be within CAD_TOL_MM of the CAD measurement. The dimensions listed in CAD_REQUIRED must carry data-cad, and every
    keel-plate hole and slot the drawings show must be cut in the CAD with its web intact.
+4c. Round 6 leftover: a spec figure is printed with every digit spec.json gives. Each data-expr text that does not read
+   the CAD model is made again with every number formatted to 9 decimals (inside the expression too) and must equal
+   the text shown (sheet 03 once printed the spec's 0.175 as 0.2 and check 1 could not see it, as it rounds the same way).
+   Texts that read the CAD model (CADP, CADF) are measurements shown to 0.1 mm, not spec figures: counted, not compared.
 5. Files: PDF page count equals the sheet count, PNGs about 3000 px wide, no file over 5 MB.
 Warnings (not failures): estimated text boxes that overlap each other or leave the border.
 """
@@ -21,6 +25,7 @@ import xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from risha_draw.draft import ev, fnum, S, CADP, cad_views, NOTE, BL, BT, BR, BB, TB_W, TB_H, REV, LAYOUT  # noqa: E402
+import risha_draw.draft as _draft  # noqa: E402
 
 NS = "{http://www.w3.org/2000/svg}"
 CAD_TOL_MM = 0.5
@@ -39,9 +44,24 @@ def text_of(el):
     return "".join(el.itertext())
 
 
+def full_precision_text(expr, fmt):
+    """The text with every number at 9 decimals: fnum is replaced for the expression and for RG (round 6 leftover)."""
+    orig = _draft.fnum
+    full = lambda v, nd=1: orig(v, 9)  # noqa: E731
+    g = dict(_draft.EV_GLOBALS)
+    g["fnum"] = full
+    _draft.fnum = full
+    try:
+        return fmt.replace("{}", full(eval(expr, g)))
+    finally:
+        _draft.fnum = orig
+
+
 def main():
     man = json.load(open(os.path.join(HERE, "sheets.json")))["sheets"]
     n_expr = n_bad = 0
+    n_spec = n_cad = 0
+    rounded = []
     cad_rows, cad_seen = [], []
     all_text = {}
     for m in man:
@@ -73,6 +93,13 @@ def main():
             if got != want:
                 n_bad += 1
                 fails.append("%s: text %r != %r from %s" % (m["key"], got, want, e))
+            if "CADP(" in e or "CADF(" in e:
+                n_cad += 1
+            else:
+                n_spec += 1
+                full = full_precision_text(e, t.get("data-fmt"))
+                if got != full:
+                    rounded.append("%s %r (spec: %r)" % (m["key"], got, full))
             c = t.get("data-cad")
             for k_, frag in CAD_REQUIRED:
                 if k_ == m["key"] and frag in e:
@@ -101,6 +128,8 @@ def main():
                     warns.append("%s: text boxes overlap: %r / %r" % (m["key"], a[4], b[4]))
     ok(LAYOUT.get("revision") == REV, "layout.json revision %s = spec revision %s" % (LAYOUT.get("revision"), REV))
     ok(n_bad == 0, "spec value texts: %d checked, %d differ" % (n_expr, n_bad))
+    ok(n_spec > 0 and not rounded, "spec figures printed with every digit of spec.json: %d checked, %d shorter or different%s (%d CAD measurements shown to 0.1 mm, not compared)"
+       % (n_spec, len(rounded), (": " + "; ".join(rounded)) if rounded else "", n_cad))
     # parts list
     pl = set()
     for k in ("02", "02b"):

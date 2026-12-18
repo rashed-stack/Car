@@ -87,9 +87,9 @@ def build():
     sh.view_label(ox, oy + 9, "SIT, STAND AND TALL OVERLAID", "1:4. Rigid pitch about the tail-wheel axle")
     # ---- tables
     SK = 'P("stern_skeg")["clearance_mm"]'
-    rows = [["Seated (float)", V('J("HL_hip_left")["poses_deg"]["seated_float"]'), "0", V('S["stability"]["belly_clearance_sitting_mm"]', "belly {}"), V(SK + '["sitting"]')],
-            ["Stand", V('J("HL_hip_left")["poses_deg"]["stand"]'), V('S["stability"]["stand_pitch_deg"]'), V('S["stability"]["ground_clearance_standing_mm"]["stern"]', "stern {}"), V(SK + '["standing"]')],
-            ["Tall", V('J("HL_hip_left")["poses_deg"]["tall"]'), V('S["stability"]["tall_pitch_deg"]'), V('S["stability"]["rise_at_collar_mm"]["tall"]', "collar +{}"), V(SK + '["tall"]')]]
+    rows = [["Seated (float)", V('J("HL_hip_left")["poses_deg"]["seated_float"]'), "0", V('S["stability"]["belly_clearance_sitting_mm"]', "belly {}"), V(SK + '["sitting"]', "{}", 2)],
+            ["Stand", V('J("HL_hip_left")["poses_deg"]["stand"]'), V('S["stability"]["stand_pitch_deg"]', "{}", 2), V('S["stability"]["ground_clearance_standing_mm"]["stern"]', "stern {}"), V(SK + '["standing"]', "{}", 2)],
+            ["Tall", V('J("HL_hip_left")["poses_deg"]["tall"]'), V('S["stability"]["tall_pitch_deg"]', "{}", 2), V('S["stability"]["rise_at_collar_mm"]["tall"]', "collar +{}"), V(SK + '["tall"]', "{}", 2)]]
     y = sh.table(252, 136, [("Pose", 30, "l"), ("Hip deg", 20, "r"), ("Pitch deg", 22, "r"), ("Clearance / rise mm", 38, "l"), ("Skeg mm", 20, "r")], rows,
                  header=["Pose", "Hip deg", "Pitch deg", "Clearance / rise mm", "Skeg mm"])
     r = 'S["undercarriages"]["glide"]["day_one_rating"]'

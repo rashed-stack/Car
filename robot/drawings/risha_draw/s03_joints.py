@@ -117,7 +117,7 @@ def build():
     env = 'S["safety_limits"]["neck_head_keepout"]["envelope_deg"]'
     rows = [["N1", V('RG(%s["N1"])' % env)], ["N2", V('RG(%s["N2"])' % env)], ["N1 + N2", V(env + '["N1_plus_N2_max"]', "at most {}")],
             ["H1", V('RG(%s["H1"])' % env)], ["H3", V('RG(%s["H3"])' % env)],
-            ["H2 from", V(env + '["H2"][0]')], ["H2 up to", V('fnum(%s["H2_max_base"]) + " - " + fnum(%s["H2_per_abs_H1"]) + " |H1| - " + fnum(%s["H2_per_abs_H3"]) + " |H3|"' % (env, env, env))]]
+            ["H2 from", V(env + '["H2"][0]')], ["H2 up to", V('fnum(%s["H2_max_base"], 3) + " - " + fnum(%s["H2_per_abs_H1"], 3) + " |H1| - " + fnum(%s["H2_per_abs_H3"], 3) + " |H3|"' % (env, env, env))]]
     yy = sh.table(kx, 167, [("Joint", 16, "l"), ("Accepted, deg", 45, "l")], rows, header=["Joint", "Accepted, deg"], lead=1.12, pad=0.8)
     sh.mtext(kx, yy + 4.5, "Normal builds: the spine refuses a neck or head target outside this box (OUT_OF_ENVELOPE). Tuck, preen and knock run only as spine posture sequences. Sampled in the CAD, not on hardware.", 61)
     return [sh]
