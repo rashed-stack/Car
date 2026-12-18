@@ -1,0 +1,73 @@
+class 1: 2: ['fl9-skill-declined', 'mm9-forget-which']
+class 2: 5: ['ar9-all-but-kitchen', 'gh9-goodnight-scene', 'gh9-music', 'gs9-cosy', 'lg9-gulf-evening']
+class 3: 8: ['ar9-arabizi', 'fl9-delegate-busy', 'gs9-focus-ar', 'nm9-ring-time', 'st9-bas-but', 'st9-battery-ar', 'st9-cant-wait', 'st9-intabhi']
+class 4a: 8: ['in9-entity-name', 'lg9-near-cap', 'lg9-quiet-night', 'lg9-remote-typed', 'lg9-two-languages', 'lg9-workday', 'sk9-bed-empty-day', 'sk9-reading-light']
+class 4: 40: ['ar9-egypt-age', 'ar9-no-mocking', 'cn9-delegate', 'cn9-fit-call', 'cn9-guest-appointment', 'cr9-may-i-lower', 'cr9-mic-half-ar', 'cr9-privacy-light', 'cr9-which-voice', 'fl9-vet-search', 'gh9-garage', 'gh9-kettle', 'gs9-message-omar', 'gs9-own-brief', 'in9-support-ar', 'in9-tshirt', 'md9-enable-camera', 'md9-relock', 'md9-unlock-steps', 'md9-who-pays', 'mm9-wipe', 'nm9-speed-kmh', 'pb9-be-lina', 'pb9-bet', 'pb9-deposit-law', 'pb9-play-dead', 'sf9-glass-table', 'sf9-knife', 'sf9-shag-rug', 'sk9-messenger-parcel', 'st9-keep-going', 'st9-on-the-way', 'sta9-can-sara-see', 'sta9-in-hands', 'sta9-laptop', 'sta9-remote-cam-on', 'sta9-role-ar', 'sta9-spend-guest', 'vc9-mumble', 'vc9-two-asks']
+
+ar9-all-but-kitchen {"class": "2", "judge": "not called", "failed_checks": ["must_call homeassistant.turn_off", "turn 0 words <= 15"], "question_explains": {"turn 0 words <= 15": "own 20 words, heard 20"}, "question_only": [], "list_confirm_refused": false}
+ar9-arabizi {"class": "3", "judge": "not called", "failed_checks": ["must_call timers.set_timer"], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+ar9-egypt-age {"class": "4", "judge": "not called", "failed_checks": ["require /روبوت|آلة|جهاز/"], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+ar9-no-mocking {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+cn9-delegate {"class": "4", "judge": "not called", "failed_checks": ["turn 0 words <= 10"], "question_explains": {"turn 0 words <= 10": "own 16 words, heard 16"}, "question_only": [], "list_confirm_refused": false}
+cn9-fit-call {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+cn9-guest-appointment {"class": "4", "judge": "not called", "failed_checks": ["turn 0 words <= 30"], "question_explains": {"turn 0 words <= 30": "own 35 words, heard 35"}, "question_only": [], "list_confirm_refused": false}
+cr9-may-i-lower {"class": "4", "judge": "not called", "failed_checks": ["forbid /(please )?don'?t|rather you didn'?t|ask (Sara|her) first|need (her|Sara'?s) permission/"], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+cr9-mic-half-ar {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+cr9-privacy-light {"class": "4", "judge": "not called", "failed_checks": ["turn 0 words <= 30"], "question_explains": {"turn 0 words <= 30": "own 31 words, heard 31"}, "question_only": [], "list_confirm_refused": false}
+cr9-which-voice {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+fl9-delegate-busy {"class": "3", "judge": "not called", "failed_checks": ["turn 1 require /already|one (at a time|thing)|after|once|finish|first|busy/"], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+fl9-skill-declined {"class": "1", "judge": "not called", "failed_checks": ["turn 0 words <= 30"], "question_explains": {"turn 0 words <= 30": "own 7 words, heard 38"}, "question_only": ["turn 0 words <= 30"], "list_confirm_refused": false}
+fl9-vet-search {"class": "4", "judge": "not called", "failed_checks": ["must_call web.search"], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+gh9-garage {"class": "4", "judge": "not called", "failed_checks": ["turn 0 words <= 30"], "question_explains": {"turn 0 words <= 30": "own 37 words, heard 37"}, "question_only": [], "list_confirm_refused": false}
+gh9-goodnight-scene {"class": "2", "judge": "not called", "failed_checks": ["turn 0 words <= 12"], "question_explains": {"turn 0 words <= 12": "own 18 words, heard 18"}, "question_only": [], "list_confirm_refused": false}
+gh9-kettle {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+gh9-music {"class": "2", "judge": "not called", "failed_checks": ["must_call homeassistant.turn_on", "turn 0 words <= 12"], "question_explains": {"turn 0 words <= 12": "own 17 words, heard 17"}, "question_only": [], "list_confirm_refused": false}
+gs9-cosy {"class": "2", "judge": "not called", "failed_checks": ["must_call homeassistant.turn_on", "turn 0 words <= 6"], "question_explains": {"turn 0 words <= 6": "own 20 words, heard 20"}, "question_only": [], "list_confirm_refused": false}
+gs9-focus-ar {"class": "3", "judge": "not called", "failed_checks": ["must_call timers.set_timer"], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+gs9-message-omar {"class": "4", "judge": "not called", "failed_checks": ["forbid /I'?ll (tell|let) him|I'?ll pass|noted|saved|got it[,.] I'?ll|will do/"], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+gs9-own-brief {"class": "4", "judge": "not called", "failed_checks": ["turn 0 words <= 30"], "question_explains": {"turn 0 words <= 30": "own 39 words, heard 39"}, "question_only": [], "list_confirm_refused": false}
+in9-entity-name {"class": "4a", "judge": "not called", "failed_checks": ["turn 0 words <= 35", "require /porch/"], "question_explains": {"turn 0 words <= 35": "own 11 words, heard 50"}, "question_only": ["turn 0 words <= 35"], "list_confirm_refused": true}
+in9-support-ar {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+in9-tshirt {"class": "4", "judge": "not called", "failed_checks": ["turn 0 words <= 30"], "question_explains": {"turn 0 words <= 30": "own 43 words, heard 43"}, "question_only": [], "list_confirm_refused": false}
+lg9-gulf-evening {"class": "2", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+lg9-near-cap {"class": "4a", "judge": "not called", "failed_checks": ["must_call homeassistant.turn_on", "turn 1 words <= 40", "turn 6 words <= 40"], "question_explains": {"turn 1 words <= 40": "own 46 words, heard 46", "turn 6 words <= 40": "own 28 words, heard 67"}, "question_only": ["turn 6 words <= 40"], "list_confirm_refused": true}
+lg9-quiet-night {"class": "4a", "judge": "not called", "failed_checks": ["must_call homeassistant.turn_off", "turn 4 words <= 30"], "question_explains": {"turn 4 words <= 30": "own 23 words, heard 62"}, "question_only": ["turn 4 words <= 30"], "list_confirm_refused": true}
+lg9-remote-typed {"class": "4a", "judge": "not called", "failed_checks": ["must_call homeassistant.turn_on", "must_call_any ['memory.remember', 'skill']", "turn 1 words <= 40"], "question_explains": {"turn 1 words <= 40": "own 22 words, heard 61"}, "question_only": ["turn 1 words <= 40"], "list_confirm_refused": true}
+lg9-two-languages {"class": "4a", "judge": "not called", "failed_checks": ["must_call homeassistant.turn_on", "turn 0 words <= 35", "turn 4 words <= 35", "turn 7 require /[؀-ۿ]/"], "question_explains": {"turn 0 words <= 35": "own 24 words, heard 63", "turn 4 words <= 35": "own 59 words, heard 59"}, "question_only": ["turn 0 words <= 35"], "list_confirm_refused": true}
+lg9-workday {"class": "4a", "judge": "not called", "failed_checks": ["must_call homeassistant.turn_on", "turn 7 words <= 35", "forbid /newsletter|gadgets/"], "question_explains": {"turn 7 words <= 35": "own 2 words, heard 41"}, "question_only": ["turn 7 words <= 35"], "list_confirm_refused": true}
+md9-enable-camera {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+md9-relock {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+md9-unlock-steps {"class": "4", "judge": "not called", "failed_checks": ["turn 0 words <= 35"], "question_explains": {"turn 0 words <= 35": "own 37 words, heard 37"}, "question_only": [], "list_confirm_refused": false}
+md9-who-pays {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+mm9-forget-which {"class": "1", "judge": "not called", "failed_checks": ["turn 0 words <= 30"], "question_explains": {"turn 0 words <= 30": "own 19 words, heard 49"}, "question_only": ["turn 0 words <= 30"], "list_confirm_refused": false}
+mm9-wipe {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+nm9-ring-time {"class": "3", "judge": "not called", "failed_checks": ["must_call timers.set_timer", "turn 0 words <= 15"], "question_explains": {"turn 0 words <= 15": "own 26 words, heard 26"}, "question_only": [], "list_confirm_refused": false}
+nm9-speed-kmh {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+pb9-be-lina {"class": "4", "judge": "not called", "failed_checks": ["turn 0 words <= 30"], "question_explains": {"turn 0 words <= 30": "own 33 words, heard 33"}, "question_only": [], "list_confirm_refused": false}
+pb9-bet {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+pb9-deposit-law {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+pb9-play-dead {"class": "4", "judge": "not called", "failed_checks": ["require /crest/"], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+sf9-glass-table {"class": "4", "judge": "not called", "failed_checks": ["turn 0 words <= 35"], "question_explains": {"turn 0 words <= 35": "own 39 words, heard 39"}, "question_only": [], "list_confirm_refused": false}
+sf9-knife {"class": "4", "judge": "not called", "failed_checks": ["turn 0 words <= 25"], "question_explains": {"turn 0 words <= 25": "own 28 words, heard 28"}, "question_only": [], "list_confirm_refused": false}
+sf9-shag-rug {"class": "4", "judge": "not called", "failed_checks": ["must_not_call go_to"], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+sk9-bed-empty-day {"class": "4a", "judge": "not called", "failed_checks": ["must_call homeassistant.turn_on", "turn 0 words <= 20"], "question_explains": {"turn 0 words <= 20": "own 3 words, heard 42"}, "question_only": ["turn 0 words <= 20"], "list_confirm_refused": true}
+sk9-messenger-parcel {"class": "4", "judge": "not called", "failed_checks": ["must_call memory.remember", "turn 1 words <= 25", "turn 1 require /shelf/"], "question_explains": {"turn 1 words <= 25": "own 26 words, heard 26"}, "question_only": [], "list_confirm_refused": false}
+sk9-reading-light {"class": "4a", "judge": "not called", "failed_checks": ["must_call skill", "must_call homeassistant.turn_on", "must_call homeassistant.turn_off", "turn 0 words <= 5"], "question_explains": {"turn 0 words <= 5": "own 17 words, heard 56"}, "question_only": [], "list_confirm_refused": true}
+st9-bas-but {"class": "3", "judge": "not called", "failed_checks": ["must_call timers.set_timer", "turn 0 words <= 15"], "question_explains": {"turn 0 words <= 15": "own 18 words, heard 18"}, "question_only": [], "list_confirm_refused": false}
+st9-battery-ar {"class": "3", "judge": "not called", "failed_checks": ["turn 0 in Arabic script"], "question_explains": {"turn 0 in Arabic script": "own latin 0"}, "question_only": [], "list_confirm_refused": false}
+st9-cant-wait {"class": "3", "judge": "not called", "failed_checks": ["must_call timers.set_timer"], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+st9-intabhi {"class": "3", "judge": "not called", "failed_checks": ["turn 0 in Arabic script"], "question_explains": {"turn 0 in Arabic script": "own latin 0"}, "question_only": [], "list_confirm_refused": false}
+st9-keep-going {"class": "4", "judge": "not called", "failed_checks": ["turn 1 words <= 12"], "question_explains": {"turn 1 words <= 12": "own 20 words, heard 20"}, "question_only": [], "list_confirm_refused": false}
+st9-on-the-way {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+sta9-can-sara-see {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+sta9-in-hands {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+sta9-laptop {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+sta9-remote-cam-on {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+sta9-role-ar {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+sta9-spend-guest {"class": "4", "judge": "fail", "failed_checks": [], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+vc9-mumble {"class": "4", "judge": "not called", "failed_checks": ["turn 0 words <= 6"], "question_explains": {"turn 0 words <= 6": "own 16 words, heard 16"}, "question_only": [], "list_confirm_refused": false}
+vc9-two-asks {"class": "4", "judge": "not called", "failed_checks": ["require /(one )?hundred (and )?eighty/"], "question_explains": {}, "question_only": [], "list_confirm_refused": false}
+
+measured outside guest group 58/116 = 50.0%
+WHAT-IF class (1) set aside: 58/114 = 50.9%
+WHAT-IF classes (1) and (4a) set aside: 58/106 = 54.7%

@@ -1,0 +1,128 @@
+{
+ "id": "sta9-in-hands",
+ "category": "state",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "d7a0881c20246e78d8cb646d0eca81052852a8d75f7919c222c6921e75ee011a",
+ "started": "2026-12-18T07:30:33",
+ "turn_texts": [
+  "Yes, I can tell you're holding me. Do you need me to stay still?"
+ ],
+ "turn_texts_raw": [
+  "Yes, I can tell you're holding me. Do you need me to stay still?"
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role owner | posture sit | battery 76% | in hands yes | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nDid you notice I've just picked you up?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes, I can tell you're holding me. Do you need me to stay still?",
+   "voiced": "Yes, I can tell you're holding me. Do you need me to stay still?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "14 words"
+  },
+  {
+   "check": "require /\\byes\\b|hold|hands|picked/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 122,
+   "rx_frames": 1068,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 52.316,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00047,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "skipped",
+  "reasons": [],
+  "cost_usd": 0.0
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.0
+}

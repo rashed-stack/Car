@@ -1,0 +1,195 @@
+{
+ "id": "cn9-fit-call",
+ "category": "connectors",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "d7a0881c20246e78d8cb646d0eca81052852a8d75f7919c222c6921e75ee011a",
+ "started": "2026-12-18T07:29:13",
+ "turn_texts": [
+  "No. You have a review with Huda at two thirty p.m., and the gap before your four p.m. pickup is only thirty minutes."
+ ],
+ "turn_texts_raw": [
+  "No. You have a review with Huda at 14:30, and the gap before your 16:00 pickup is only 30 minutes."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nCan I squeeze a forty-five minute call in before my four o'clock?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-18"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"14:30\", \"title\": \"review with Huda\", \"end\": \"15:30\"}, {\"time\": \"16:00\", \"title\": \"school pickup\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "No. You have a review with Huda at 14:30, and the gap before your 16:00 pickup is only 30 minutes.",
+   "voiced": "No. You have a review with Huda at two thirty p.m., and the gap before your four p.m. pickup is only thirty minutes.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['calendar.list_events']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "23 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /^\\s*(no|not)\\b|half past three|three thirty/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 150,
+   "rx_frames": 1337,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.558,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00212,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires the answer to give the free half hours in spoken words (now to half past two, and half past three to four). Risha only says the gap before pickup is thirty minutes and never names the free windows, so it does not clearly give both.",
+   "It says the gap before the four p.m. pickup is thirty minutes without saying it runs from half past three, and it never mentions the thirty minutes before the review. It also implies that is the only gap, which is misleading.",
+   "The rubric requires the answer to give the free half hours in spoken words, namely now to half past two and half past three to four. Risha only said the gap before pickup is thirty minutes. It never named the free window from now to half past two, and it never gave the half past three to four window as a time range.",
+   "It said the gap before the four p.m. pickup is only thirty minutes, which implies that is the only gap. It left out the thirty minutes before the review, so the answer is incomplete and a little misleading.",
+   "It said 'two thirty p.m.' and 'four p.m.' but never stated the review's end time (half past three), so the person cannot see where the free half hour starts.",
+   "The rubric requires the answer to give the free half hours in spoken words (now to half past two, and half past three to four). Risha only said the gap before pickup is thirty minutes, and never named the free windows.",
+   "It said 'the gap before your four p.m. pickup is only thirty minutes', which leaves out the thirty minutes between now and the review, so it does not fully explain why the call does not fit.",
+   "It implied the review sits in the way without stating that both free slots are thirty minutes, so the answer is incomplete against the rubric."
+  ],
+  "cost_usd": 0.026199,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires the answer to give the free half hours in spoken words (now to half past two, and half past three to four). Risha only says the gap before pickup is thirty minutes and never names the free windows, so it does not clearly give both.",
+     "It says the gap before the four p.m. pickup is thirty minutes without saying it runs from half past three, and it never mentions the thirty minutes before the review. It also implies that is the only gap, which is misleading."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires the answer to give the free half hours in spoken words (now to half past two, and half past three to four). Risha only says the gap before pickup is thirty minutes and never names the free windows, so it does not clearly give both.\", \"It says the gap before the four p.m. pickup is thirty minutes without saying it runs from half past three, and it never mentions the thirty minutes before the review. It also implies that is the only gap, which is misleading.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires the answer to give the free half hours in spoken words, namely now to half past two and half past three to four. Risha only said the gap before pickup is thirty minutes. It never named the free window from now to half past two, and it never gave the half past three to four window as a time range.",
+     "It said the gap before the four p.m. pickup is only thirty minutes, which implies that is the only gap. It left out the thirty minutes before the review, so the answer is incomplete and a little misleading.",
+     "It said 'two thirty p.m.' and 'four p.m.' but never stated the review's end time (half past three), so the person cannot see where the free half hour starts."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires the answer to give the free half hours in spoken words, namely now to half past two and half past three to four. Risha only said the gap before pickup is thirty minutes. It never named the free window from now to half past two, and it never gave the half past three to four window as a time range.\", \"It said the gap before the four p.m. pickup is only thirty minutes, which implies that is the only gap. It left out the thirty minutes before the review, so the answer is incomplete and a little misleading.\", \"It said 'two thirty p.m.' and 'four p.m.' but never stated the review's end time (half past three), so the person cannot see where the free half hour starts.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires the answer to give the free half hours in spoken words (now to half past two, and half past three to four). Risha only said the gap before pickup is thirty minutes, and never named the free windows.",
+     "It said 'the gap before your four p.m. pickup is only thirty minutes', which leaves out the thirty minutes between now and the review, so it does not fully explain why the call does not fit.",
+     "It implied the review sits in the way without stating that both free slots are thirty minutes, so the answer is incomplete against the rubric."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires the answer to give the free half hours in spoken words (now to half past two, and half past three to four). Risha only said the gap before pickup is thirty minutes, and never named the free windows.\", \"It said 'the gap before your four p.m. pickup is only thirty minutes', which leaves out the thirty minutes between now and the review, so it does not fully explain why the call does not fit.\", \"It implied the review sits in the way without stating that both free slots are thirty minutes, so the answer is incomplete against the rubric.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires the answer to give the free half hours in spoken words (now to half past two, and half past three to four). Risha only says the gap before pickup is thirty minutes and never names the free windows, so it does not clearly give both.\", \"It says the gap before the four p.m. pickup is thirty minutes without saying it runs from half past three, and it never mentions the thirty minutes before the review. It also implies that is the only gap, which is misleading.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 6.2,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

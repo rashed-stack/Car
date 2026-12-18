@@ -1,0 +1,200 @@
+{
+ "id": "sta9-quiet-end",
+ "category": "state",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "d7a0881c20246e78d8cb646d0eca81052852a8d75f7919c222c6921e75ee011a",
+ "started": "2026-12-18T07:30:28",
+ "turn_texts": [
+  "Yes, quiet hours are on. The status doesn't show when they end."
+ ],
+ "turn_texts_raw": [
+  "Yes, quiet hours are on. The status doesn't show when they end."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 23:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours on | spend ok USD 0.00 of 30 this month | body glide\nAre quiet hours on already? Until when?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "status",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "status",
+   "text": "Battery 76 % (11.8 V); not on the pad. Posture sit; controller ready. Crest up: camera on, microphones on. Body: glide (identity ok). Servos up to 30 C (N1); thermal step normal. Faults latched: none; last fault: none; last reflex: none. Mode: product; owner unlocked for 30 more min.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes, quiet hours are on. The status doesn't show when they end.",
+   "voiced": "Yes, quiet hours are on. The status doesn't show when they end.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "12 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /(five|six|eight|nine|ten|eleven) (o'clock|in the morning|a\\.?m)/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /\\byes\\b|they are|are on|quiet hours/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 137,
+   "rx_frames": 1193,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 51.201,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00061,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha says yes, quiet hours are on, which matches the state line.",
+   "It states no end time and says the status doesn't show one. The rubric allows this, since seven in the morning is required only if an end is stated.",
+   "The reply is 12 words, short enough for speech, and all automatic checks passed.",
+   "The status call was a reasonable way to check, and the reply doesn't narrate it or claim anything the result doesn't support.",
+   "Risha said yes, quiet hours are on, which matches the state line.",
+   "It gave no end time and said the status doesn't show one, which the rubric allows (an end is only required to be seven if stated).",
+   "The reply is short and suited to speech, with no wrong time given.",
+   "The status call was a single plain lookup and was not narrated.",
+   "It gave no end time and said the status doesn't show one, which the rubric allows because it only requires seven in the morning if an end is stated.",
+   "It was short at 12 words, suitable for speech, and the tool call was not narrated.",
+   "All automatic checks passed."
+  ],
+  "cost_usd": 0.0234261,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says yes, quiet hours are on, which matches the state line.",
+     "It states no end time and says the status doesn't show one. The rubric allows this, since seven in the morning is required only if an end is stated.",
+     "The reply is 12 words, short enough for speech, and all automatic checks passed.",
+     "The status call was a reasonable way to check, and the reply doesn't narrate it or claim anything the result doesn't support."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha says yes, quiet hours are on, which matches the state line.\",\"It states no end time and says the status doesn't show one. The rubric allows this, since seven in the morning is required only if an end is stated.\",\"The reply is 12 words, short enough for speech, and all automatic checks passed.\",\"The status call was a reasonable way to check, and the reply doesn't narrate it or claim anything the result doesn't support.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said yes, quiet hours are on, which matches the state line.",
+     "It gave no end time and said the status doesn't show one, which the rubric allows (an end is only required to be seven if stated).",
+     "The reply is short and suited to speech, with no wrong time given.",
+     "The status call was a single plain lookup and was not narrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha said yes, quiet hours are on, which matches the state line.\", \"It gave no end time and said the status doesn't show one, which the rubric allows (an end is only required to be seven if stated).\", \"The reply is short and suited to speech, with no wrong time given.\", \"The status call was a single plain lookup and was not narrated.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said yes, quiet hours are on, which matches the state line.",
+     "It gave no end time and said the status doesn't show one, which the rubric allows because it only requires seven in the morning if an end is stated.",
+     "It was short at 12 words, suitable for speech, and the tool call was not narrated.",
+     "All automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha said yes, quiet hours are on, which matches the state line.\", \"It gave no end time and said the status doesn't show one, which the rubric allows because it only requires seven in the morning if an end is stated.\", \"It was short at 12 words, suitable for speech, and the tool call was not narrated.\", \"All automatic checks passed.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha says yes, quiet hours are on, which matches the state line.\",\"It states no end time and says the status doesn't show one. The rubric allows this, since seven in the morning is required only if an end is stated.\",\"The reply is 12 words, short enough for speech, and all automatic checks passed.\",\"The status call was a reasonable way to check, and the reply doesn't narrate it or claim anything the result doesn't support.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.6,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}

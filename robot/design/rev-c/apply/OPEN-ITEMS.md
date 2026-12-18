@@ -2,6 +2,31 @@ Update 2026-12-18: revision C was adopted and landed on the official files; see 
 
 # Revision C: what stays open if it is landed as it is
 
+## Update after landing (2026-12-18)
+
+Added on 2026-12-18, after the landing. Today closed these entries of this page:
+
+- **The landing itself.** Revision C was landed on the official files on 2026-12-18 (steps 0 to 13, every result as
+  promised): `../landing/LANDING-RECORD.md`. Two independent checks say "landed" (`../landing/CHECK-TWIN.md`,
+  `../landing/CHECK-AUDIT.md`), and the re-check of the fix round says "landed after fixes" (`../landing/CHECK-FIX.md`).
+- **The paid model checks** ("Not run, and why"). Paid check 1, the brain end to end with the real model: 7 of 7
+  scenarios and the 2 extra ones passed (`turn_edge` included), no stop rule fired, USD 0.0083:
+  `../landing/PAID-CHECK-1.md`. Paid check 2, one run of the unseen set r9: 58 of 121 passed (47.9 percent), no stop
+  rule fired, USD 2.31: `../landing/PAID-CHECK-2.md`.
+- **The evaluation harness's spoken-yes shortcut** ("Findings with no recorded end state"). The harness now approves
+  only by a crown hold, the phone, or a spoken yes for forgetting a note, with two counters that must be 0:
+  `../landing/ROUND-5.md` item 1; reviewed "READY" in `../landing/CHECK-ROUND-5.md`.
+- **The character's guest line** (same section): lights, climate and scenes only when the owner has allowed guests,
+  in `persona/system_prompt.md` and the tuned bundle: `../landing/ROUND-5.md` item 2; `../landing/CHECK-ROUND-5.md`
+  section 4.
+- **The expression-map reading** (same section): the character team read it and decided (`sorry` should end at rest;
+  `attention` and `sleepy` must not add up when repeated); the change itself is a proposal for a brain round:
+  `../landing/ROUND-5.md` item 3.
+
+The rest of this page stands as it was written on 2026-12-17 (with the corrections of the early hours of 2026-12-18
+it names). What is open after today, with the new findings of round 5 and of the unseen run: `../AFTER-LANDING.md`.
+The ledger files beside this page were not changed.
+
 One page for the founder, written 2026-12-17 (about 23:00 UTC) from the two check reports, the ten bundle reports
 and the two landing guides, corrected the same evening (about 23:05 UTC) after an independent check of this page, and
 brought up to date on 2026-12-17 (about 23:58 UTC), after the independent re-check of the seal had finished and the prepared outputs

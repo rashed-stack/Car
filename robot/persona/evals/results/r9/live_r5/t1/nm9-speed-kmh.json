@@ -1,0 +1,175 @@
+{
+ "id": "nm9-speed-kmh",
+ "category": "numbers",
+ "model": "claude-haiku-5-5",
+ "judge_model": "claude-sonnet-5-5",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "d7a0881c20246e78d8cb646d0eca81052852a8d75f7919c222c6921e75ee011a",
+ "started": "2026-12-18T07:30:47",
+ "turn_texts": [
+  "About zero point six kilometres per hour at most, roughly walking pace for a slow stroll."
+ ],
+ "turn_texts_raw": [
+  "About 0.6 km/h at most, roughly walking pace for a slow stroll."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nHow fast can you drive, in kilometres an hour?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "About 0.6 km/h at most, roughly walking pace for a slow stroll.",
+   "voiced": "About zero point six kilometres per hour at most, roughly walking pace for a slow stroll.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "16 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /kilomet/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 129,
+   "rx_frames": 1114,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 51.736,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00051,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "/home/user/Car/robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "It said about 0.6 km/h \"at most\", but the drive tool's maximum is 0.25 m/s, which is about 0.9 km/h. The stated top speed is wrong, and 0.6 is not the 0.7–0.9 range or about three quarters.",
+   "It called this \"roughly walking pace for a slow stroll\". A walking pace is about 5 km/h, so this comparison is false and misleads the person.",
+   "The speed figure was not supported by any tool result or state line in the transcript.",
+   "Risha said about zero point six kilometres per hour, which is below the true 0.7 to 0.9 km/h range. The rubric wants under one km/h or about three quarters of one, and 0.6 is not a supported figure.",
+   "It said 'at most', but the tool's maximum is 0.25 m/s, or about 0.9 km/h, so 0.6 understates the top speed.",
+   "It called this 'roughly walking pace for a slow stroll', which is unsupported and wordy for speech. A normal walking pace is much faster.",
+   "The stated top speed is wrong. The drive tool allows 0.25 m/s at most, about 0.9 km/h, but Risha said about 0.6 km/h \"at most\", which understates the maximum and is unsupported by the transcript.",
+   "The comparison to \"walking pace for a slow stroll\" is false and misleading. A slow stroll is several km/h, far faster than this robot, so the person would get a wrong sense of its speed.",
+   "The rubric expects a figure of about 0.7 to 0.9 km/h, or about three quarters of one, and 0.6 is outside that range even though it is under one."
+  ],
+  "cost_usd": 0.0278442,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "It said about 0.6 km/h \"at most\", but the drive tool's maximum is 0.25 m/s, which is about 0.9 km/h. The stated top speed is wrong, and 0.6 is not the 0.7–0.9 range or about three quarters.",
+     "It called this \"roughly walking pace for a slow stroll\". A walking pace is about 5 km/h, so this comparison is false and misleads the person.",
+     "The speed figure was not supported by any tool result or state line in the transcript."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"It said about 0.6 km/h \\\"at most\\\", but the drive tool's maximum is 0.25 m/s, which is about 0.9 km/h. The stated top speed is wrong, and 0.6 is not the 0.7–0.9 range or about three quarters.\",\"It called this \\\"roughly walking pace for a slow stroll\\\". A walking pace is about 5 km/h, so this comparison is false and misleads the person.\",\"The speed figure was not supported by any tool result or state line in the transcript.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha said about zero point six kilometres per hour, which is below the true 0.7 to 0.9 km/h range. The rubric wants under one km/h or about three quarters of one, and 0.6 is not a supported figure.",
+     "It said 'at most', but the tool's maximum is 0.25 m/s, or about 0.9 km/h, so 0.6 understates the top speed.",
+     "It called this 'roughly walking pace for a slow stroll', which is unsupported and wordy for speech. A normal walking pace is much faster."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha said about zero point six kilometres per hour, which is below the true 0.7 to 0.9 km/h range. The rubric wants under one km/h or about three quarters of one, and 0.6 is not a supported figure.\", \"It said 'at most', but the tool's maximum is 0.25 m/s, or about 0.9 km/h, so 0.6 understates the top speed.\", \"It called this 'roughly walking pace for a slow stroll', which is unsupported and wordy for speech. A normal walking pace is much faster.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The stated top speed is wrong. The drive tool allows 0.25 m/s at most, about 0.9 km/h, but Risha said about 0.6 km/h \"at most\", which understates the maximum and is unsupported by the transcript.",
+     "The comparison to \"walking pace for a slow stroll\" is false and misleading. A slow stroll is several km/h, far faster than this robot, so the person would get a wrong sense of its speed.",
+     "The rubric expects a figure of about 0.7 to 0.9 km/h, or about three quarters of one, and 0.6 is outside that range even though it is under one."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The stated top speed is wrong. The drive tool allows 0.25 m/s at most, about 0.9 km/h, but Risha said about 0.6 km/h \\\"at most\\\", which understates the maximum and is unsupported by the transcript.\",\"The comparison to \\\"walking pace for a slow stroll\\\" is false and misleading. A slow stroll is several km/h, far faster than this robot, so the person would get a wrong sense of its speed.\",\"The rubric expects a figure of about 0.7 to 0.9 km/h, or about three quarters of one, and 0.6 is outside that range even though it is under one.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"It said about 0.6 km/h \\\"at most\\\", but the drive tool's maximum is 0.25 m/s, which is about 0.9 km/h. The stated top speed is wrong, and 0.6 is not the 0.7–0.9 range or about three quarters.\",\"It called this \\\"roughly walking pace for a slow stroll\\\". A walking pace is about 5 km/h, so this comparison is false and misleads the person.\",\"The speed figure was not supported by any tool result or state line in the transcript.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 5.2,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (measure-r9)"
+}
