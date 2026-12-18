@@ -928,3 +928,320 @@ M601, B202, B203, B206 stay deferred as written; nothing in this re-check touche
 
 Nothing was deleted, skipped, loosened or marked as expected to fail. The spec is `9c21c9eb...` throughout. My fresh copy and
 build folders are deleted (532 KB of scripts and logs kept); no process is left running.
+
+## Prepared outputs kept in the repository
+
+2026-12-17, 23:49 to 23:58 UTC (keep-outputs lane; after the seal re-check above). The open-items page's check found that
+the "about 50 minutes" landing reads two sets of prepared outputs from temporary folders only. The lead decided to keep both
+in the repository. Private copy, scripts and logs: `scratchpad/revc/keep-outputs`. Spec `9c21c9eb...` before and after. No
+official package file, no `<package>.diff`, no `base.sha256` and no hash list was written. No paid model; nothing on hardware.
+
+### For the founder
+
+- **Done.** The 155 finished 3D model files and the 97-file simulation results archive are now kept in this folder as two
+  archives (7,895,456 and 3,253,730 bytes). A landing no longer depends on temporary folders for them; `PREPARED-OUTPUTS.md`
+  gives the commands to use when those folders are gone.
+- **Proved** on a fresh copy of the official files with the temporary folders' names pointed at paths that do not exist:
+  every result steps 7 to 10 promise came out (below).
+- **What stays:** whether a 3D model rebuild gives byte-identical files is still untested; and the guide's comparisons of the
+  code with the private trees cannot run once those trees are gone (what they added and how it is covered: `PREPARED-OUTPUTS.md`,
+  "What the fallback cannot do"). The Python environment with CadQuery and MuJoCo is also in a temporary folder (a tool, not an
+  output). Cost: USD 0, about 2 minutes of computer time.
+
+### What was done
+
+| Item | Result |
+|---|---|
+| 3D model archive `cad/cad-outputs-revC.tar.gz` | from `scratchpad/revc/install-body/robot`, the 155 paths of `cad/logs/cad_generated.sha256` (155 of 155 OK there first); sorted names, fixed date, owner and group 0, `gzip -n`; built twice: byte-identical (`cmp` exit 0); sha256 `8a45a1ba2b3ead4d52e0803496c251fc6939ebc65b0b178cc42192a7613fe183`, 7,895,456 bytes; 155 entries, no folder entries; unpacked into an empty folder: **155 of 155 OK**, 155 files, 24,375,193 bytes |
+| Simulation archive `sim/sim-outputs-revC-close5.tar.gz` | copied from `scratchpad/revc/close5-body`; `cmp` exit 0; sha256 `2807154223509a8f87d3d32ef74887e4543742b4c211869ff31a8552b7c9effc`, 3,253,730 bytes; 97 entries; unpacked: **97 of 97 OK** |
+| Guides | pointer lines only: `LANDING.md` "Before you start", step 7, step 10 (added lines) and the one sentence of step 10 that said the outputs exist only in the scratch area (corrected); `cad/REGENERATE.md` section 4 and `sim/REGENERATE.md` section 4 archive list (one added line each). `diff` against the copies taken before shows nothing else |
+
+### The proof (`cad/logs/keep_outputs_proof.sh`, `.log`; 23:52 to 23:54 UTC)
+
+Fresh copy: `tar` of the official `robot/` at 23:51 UTC without `__pycache__`, `.pytest_cache` and `persona/evals/heldout_r9`.
+`IB`, `R` and `A` set to paths that do not exist (`ls` exit 2 before and after). Steps 0 (design, cad, drawings, sim lines),
+1, 7, 8, 9 and 10 with the guides' commands, the fallback of `PREPARED-OUTPUTS.md` in place of the scratch paths.
+
+| Step | Result |
+|---|---|
+| 0 | design: the six named `FAILED` lines (cache lines filtered); cad, drawings: nothing; sim: 4 cache lines |
+| 1 | "229807 bytes, 129 steps logged"; "RESULT: PASS (no failures; 5 warnings listed above)", 583 `[PASS]` lines in the report, 0 `[FAIL]`; spec `7c9fa276...` |
+| 7 | 17 files; `a04a64df`, `39986533`, `def862e1`; archive `8a45a1ba...`, 155 entries; extra-files check prints nothing (and prints a planted file); `tar -xzmf` exit 0; hash list **155 of 155 OK**; "32 pass, 1 findings (WARN), 0 fail" |
+| 8 | 8 files; revision "C"; `484d095f`, `44d63d26`; make_all exit 0, "gen_views: 67 parts", 15 pages, 15 sheets; **155 passed, 0 failed, 0 warnings**, width "spec 204, CAD 204.4" |
+| 9 | revision B sweep `0027e16f...`; 18 files |
+| 10 | extra-files check prints nothing; archive `28071542...`; **97 of 97 OK**; "spec stamp: 0 of 52 results run with other spec values or unstamped"; **52 passed, 2 xfailed**; 0 "No explanation written yet"; `SIM_REPORT.md` rewritten byte for byte (`214767d5...`) |
+
+Part 2 of the same log, run afterwards while the private trees still exist (read only): the guide's own comparisons of steps 7
+and 10 on the landed copy exit 0 against `install-body`, `install-body-check` and `close5-body` (`cmp` of the spec exit 0 each);
+the landed `cad/out/` equals the body lane's (without `_tmp`), and the landed `sim/` equals the close5-body tree with its outputs.
+
+### Nothing else moved
+
+The ten bundles measured after this work (sha256 first 8 / files / bytes): design `2f0bc504` / 8 / 773,108; protocol `8ba071ea` /
+13 / 339,546; firmware `48755390` / 36 / 321,412; brain `3b852c28` / 51 / 450,043; persona `230713a8` / 18 / 70,231; integration
+`19277d19` / 20 / 301,872; cad `6d6cf242` / 17 / 134,653; drawings `b3e7bc70` / 8 / 33,171; sim `29b6bdd0` / 18 / 284,317; docs
+`3cff3594` / 23 / 339,188. A sha256 list of every file under `design/rev-c/`, taken before this work and after it, differs only
+in the files named in this section, `OPEN-ITEMS.md`, `OPEN-ITEMS-ledger.tsv` and the progress file; every `base.sha256` and
+every hash list is unchanged.
+
+## Re-check of the kept outputs
+
+2026-12-17 23:59 to 2026-12-18 00:10 UTC (keep-check lane, independent; I wrote none of the kept outputs, the fallback or the
+page updates). Private folder, scripts and logs: `scratchpad/revc/keep-check` (`scripts/fallback_run.sh`, `logs/`). Spec
+`9c21c9eb...` before and after. In the repository I wrote only this section and `design/rev-c/PROGRESS-keep-check.md`. No
+paid model; nothing ran on hardware.
+
+### For the founder
+
+- **Verdict: ready after small text fixes (K01 to K03).** The two archives are complete and clean, and the backup commands
+  work with only the repository: every promised result came out, and nothing was read from the temporary folders.
+- **What to correct:** one statement on the founder page and in `PREPARED-OUTPUTS.md` ("a 3D model rebuild giving identical
+  files was never tested": the first body checker's rebuild exists and differs in 101 of 155 files, K01); one pointer line in
+  `LANDING.md` step 10 that can be read too narrowly (K03). One tool is still only in a temporary folder: the Python with
+  CadQuery and MuJoCo (1.8 GB); the repository has no list of its package versions (K02).
+- **Cost:** USD 0, about 1 minute of computer time for the run (load under 0.7).
+
+### 1. The archives (`logs/step1_cad.log`, `logs/step1_sim.log`)
+
+| Archive | Result |
+|---|---|
+| `cad/cad-outputs-revC.tar.gz` | sha256 `8a45a1ba...`, 7,895,456 bytes; 155 entries, all regular files (0 folder or link entries), owner 0/0, date 2026-12-16 00:00, gzip without time stamp; names equal the 155 paths of `cad/logs/cad_generated.sha256` (no extra, none missing); unpacked into an empty folder: **155 of 155 OK**, 155 files, 24,375,193 bytes; each of the 155 files `cmp`-equal to the same path in `scratchpad/revc/install-body/robot`. Built again by me from that tree (GNU format, `gzip -n -9`, sorted list, fixed date): the same sha256 `8a45a1ba...` |
+| `sim/sim-outputs-revC-close5.tar.gz` | sha256 `28071542...`, 3,253,730 bytes, `cmp` exit 0 with `scratchpad/revc/close5-body/sim-outputs-revC-close5.tar.gz`; 97 entries, all regular files; names equal `sim/logs/sim_generated.sha256`; unpacked: **97 of 97 OK** |
+| Both | no `__pycache__`, `.pytest_cache`, `_tmp`, `MUJOCO_LOG.TXT` or `heldout_r9` name; no `/tmp/claude`, `scratchpad`, `/home/user` or `/root` path in any file; no e-mail address; the STEP headers carry only the CAD kernel's placeholder "Author" |
+
+### 2. The fallback with only the repository (`scripts/fallback_run.sh`, `logs/fallback_run.log`)
+
+Fresh `tar` copy of the official `robot/` at 00:00 UTC without `__pycache__`, `.pytest_cache` and `persona/evals/heldout_r9`
+(155 MB; deleted afterwards). `IB`, `R` and `A` set to paths that do not exist (`ls` exit 2 before and after); `HOME` an empty
+folder. Step 0 (all ten), step 1, then steps 7 to 10 with the commands of `PREPARED-OUTPUTS.md` copied verbatim. The whole
+script ran under `strace -f` (file and exec calls).
+
+| Step | Result |
+|---|---|
+| 0 | design: the six named `FAILED` lines plus 24 cache lines; cad, drawings: nothing; sim: 4 cache lines; docs exit 0; protocol, firmware, brain, integration exit 0; persona: the two named round 4 files |
+| 1 | "229807 bytes, 129 steps logged"; grep nothing; budgets "RESULT: PASS (no failures; 5 warnings listed above)", 583 `[PASS]`, 0 `[FAIL]`; spec `7c9fa276...`, MASTER_SPEC `7dde1882...`, `budgets.py` `161860a3...` |
+| 7 | base nothing; 17 and 17 files; no `.rej`/`.orig`; `a04a64df`, `39986533`, `def862e1`; archive `8a45a1ba...`, 155; extra-files `comm` line printed nothing; `tar -xzmf` exit 0; **155 of 155 OK**; "32 pass, 1 findings (WARN), 0 fail"; no file in `cad/out/` outside the hash list |
+| 8 | 8 and 8 files; revision "C"; `484d095f`, `44d63d26`; `make_all.py` exit 0, "gen_views: 67 parts", 15 pages, 15 sheets; `check.py -v` exit 0, **155 passed, 0 failed, 0 warnings**, "spec 204, CAD 204.4" |
+| 9 | revision B sweep `0027e16f...`; 18 and 18 files; no `.rej`/`.orig` |
+| 10 | extra-files `comm` line printed nothing; archive `28071542...`; tar exit 0; **97 of 97 OK**; "spec stamp: 0 of 52 results run with other spec values or unstamped"; **52 passed, 2 xfailed**; `SIM_REPORT.md` unchanged (`cmp` exit 0, `214767d5...`) |
+
+**Reads of the temporary folders:** the `strace` record holds 0 calls under `scratchpad/revc/install-body`,
+`scratchpad/revc/close5-body` or `scratchpad/revc/install-body-check` (`logs/strace_scratch.txt`). The only other scratch
+paths touched were the Python environment `scratchpad/cadenv` and failed look-ups of config files in the parent folders of my copy.
+
+**Where the tools come from:** plain `python3` (system, step 1); Py-cad / Py-sim = `scratchpad/cadenv`, a 1.8 GB virtual
+environment on `/usr/local/bin/python3.13` (cadquery 2.8.0, mujoco 4.0.1, trimesh 5.2.2, manifold3d 3.5.5, matplotlib
+3.11.2): **temporary folder** (K02); Node `/opt/node22`, Playwright `/opt/node-tools/node_modules`, Chromium `/opt/pw-browsers`
+(found through the machine's `PLAYWRIGHT_BROWSERS_PATH`, which no guide names, K05). A landing team with only the
+repository must install the Python packages itself; nothing in the repository pins their versions.
+
+### 3. What the fallback cannot do (`logs/step3_record.log`)
+
+I re-ran the guide's own comparisons on my landed copy, read only, while the trees still exist: `cad` vs `install-body` and vs
+`install-body-check` exit 0; spec `cmp` exit 0 against both and `close5-body`; `cad/out` vs `install-body` exit 0; `sim` text
+tree and whole `sim/` vs `close5-body` exit 0. The page's account is right: the comparisons checked the code text and the spec,
+never the outputs; base check + `patch` exit 0 + the three hashes + the new `comm` lines pin the same patched text; the spec is
+pinned by `7c9fa276...`. Two points are not exact:
+- the page says a byte-identical rebuild "has never been tested". It has in effect: `scratchpad/revc/install-body-check`
+  holds the first body checker's clean rebuild (2026-12-16), and against `cad/logs/cad_generated.sha256` it fails 101 of 155
+  files (all 91 `out/step/` files, 9 other `out/` files, `CHECK_REPORT.md`); the differences I read are time stamps and run
+  times (`check-report.json` equal apart from timing lines). So a rebuild gives the same figures but other bytes, and the
+  hash list would not pass after one (K01);
+- the remaining-risk paragraph names only the 3D model. For the simulation the stamps cover the spec values only
+  (`sim/simlib.py` `STAMP_PATHS`), not the simulation code, so its results' tie to the code also rests on the records (K04).
+
+### 4. Nothing else changed (`logs/step4_bundles.log`)
+
+Ten bundles (sha256 first 8 / files / bytes): design `2f0bc504` / 8 / 773,108; protocol `8ba071ea` / 13 / 339,546; firmware
+`48755390` / 36 / 321,412; brain `3b852c28` / 51 / 450,043; persona `230713a8` / 18 / 70,231; integration `19277d19` / 20 /
+301,872; cad `6d6cf242` / 17 / 134,653; drawings `b3e7bc70` / 8 / 33,171; sim `29b6bdd0` / 18 / 284,317; docs `3cff3594` / 23 /
+339,188: all as stated. 16 `.sha256` files; no `.diff` or `.sha256` file written after 22:43 UTC. Against the engineer's list of
+`design/rev-c/` taken at 23:49 UTC: 6 files changed (the five named texts and its progress file) and 7 added (the seven named,
+plus this lane's progress file). `diff` against `keep-before`: `LANDING.md` 4 lines added and the two-line sentence of step 10
+corrected, `cad/REGENERATE.md` and `sim/REGENERATE.md` one added line each, `CHECK-MIND.md` unchanged; every added line is true
+(K03 aside). Step 0 on the fresh copy printed exactly what the guide says (section 2).
+
+### 5. The founder page (`OPEN-ITEMS.md`, 257 lines, `7596d1de...`)
+
+- Seal re-check: verdict "ready", 22:48 to 23:50 UTC, M701 and B301 closed, texts only, B401: all as `CHECK-BODY.md` lines
+  816 to 930 and `CHECK-MIND.md` "M701 after the seal" say. No "had not finished", "now running" or "still running" is left.
+  "Nothing has run on a robot" is stated; no sentence reads as a result on a real robot.
+- Counts, re-counted from `OPEN-ITEMS-ledger.tsv` and by re-running `build_ledger.py` (its ledger equals the repository file
+  byte for byte): 119 rows, 68 fixed-confirmed, 1 fixed-unconfirmed, 21 accepted, 23 deferred, 6 none; 61 findings (35 M,
+  23 B, 3 G): 54 / 1 / 6; 304 labels, 0 unsorted. All equal the page.
+- "Landing time": true to what I saw in sections 1 to 3, except item (1), which repeats K01.
+- L09: all five misses of the `LANDING.md` table named, figures right. L10: right; APPLY.md line 92 is in section 1, 324 in
+  "12. Finish", 349 in "To change revision C later" (from line 330), so the page follows the source rather than the checker.
+  L11: "at least 7 days, not for good" (CHECK-MIND line 1546). L12: no lettered section left; the ledger is in the
+  repository; the script is still only in the scratch area (K06). L13 (a): true (`apply/brain/REPORT.md` line 221);
+  (b): 2 + 5 + 14 = 21 (`persona/REPORT.md` line 141).
+
+### Findings
+
+| # | Severity | Finding | Fix |
+|---|---|---|---|
+| K01 | minor | "Whether a 3D model rebuild gives identical files has never been tested" (`PREPARED-OUTPUTS.md` "The remaining risk"; `OPEN-ITEMS.md` "Landing time" (1) and "Not run"). The first body checker's clean rebuild fails the hash list in 101 of 155 files (time stamps, run times; same figures) | Say: a rebuild gives the same figures but different bytes in 101 of 155 files, so after a rebuild the hash list must be re-made; compare figures |
+| K02 | minor | Py-cad / Py-sim exists only as `scratchpad/cadenv` (1.8 GB); the repository names it but pins no versions and gives no install line | Add a package list with versions (cadquery 2.8.0, mujoco 4.0.1, trimesh 5.2.2, manifold3d 3.5.5, ...) and one install command next to `PREPARED-OUTPUTS.md`; untested install, about 1.8 GB |
+| K03 | minor | `LANDING.md` step 10 pointer: the fallback replaces "the `R=`, `A=`, `diff -rq` and `cmp` lines", but the guide's next block uses `$A` (`sha256sum $A`, `tar xzf $A`); read literally, `$A` is then unset or points at the missing archive | Say "instead of those lines and the block after them (the fallback holds that block with `$SA`)"; same words in `PREPARED-OUTPUTS.md` step 10 |
+| K04 | nit | "The remaining risk" names only the 3D model; the simulation results' tie to the simulation code also rests on records (stamps cover spec values only) | One sentence |
+| K05 | nit | Chromium for the drawings comes from `/opt/pw-browsers` via the machine's `PLAYWRIGHT_BROWSERS_PATH`; no guide names it | Name it beside `NODE_PATH` |
+| K06 | nit | `build_ledger.py` uses its one folder argument both for `apply/` paths and for the two check reports: with `design/rev-c` it writes the ledger and then stops on a missing file; it is still kept only in the scratch area | Two arguments, and a copy beside the ledger |
+| K07 | nit | After this re-check, the page's "not yet re-checked by someone else" (line 27, "Landing time" (4)) and the ledger row LANDING-SHORTCUT are out of date | Next edit: fixed-confirmed (69 / 0) |
+
+## Response to the re-check of the kept outputs
+
+2026-12-18, 00:07 to 00:17 UTC (keep-outputs lane, fix round; the engineer of "Prepared outputs kept in the
+repository"). Every finding was checked against its source first. Private folder, scripts and logs:
+`scratchpad/revc/keep-outputs/fix` (`scripts/fix_proof.sh`, `logs/`, `ledger/`). Spec `9c21c9eb...` before and after.
+In the repository I wrote only `PREPARED-OUTPUTS.md`, pointer lines in `LANDING.md`, `cad/REGENERATE.md` and
+`sim/REGENERATE.md`, `OPEN-ITEMS.md`, `OPEN-ITEMS-ledger.tsv`, this section and the progress file. The two archives, every
+`<package>.diff`, every `base.sha256` and every hash list are unchanged. No paid model; nothing ran on hardware.
+
+### For the founder
+
+- **All seven points are answered.** K01 to K05 and K07 are corrected in the texts. K06 is fixed in the script; its copy
+  into the repository was not made, because that file is not on this round's list of files to write (the lead decides).
+- **New for a landing team:** the exact list of the 60 Python packages the 3D model and simulation steps need, with
+  the install lines (about 501 MB download, 1.8 GB of disk; about 40 seconds at 100 Mbit/s, about 7 minutes at
+  10 Mbit/s). The install was tested on this machine, and the whole landing proof of steps 7 to 10 ran again with the
+  newly installed tools: every result came out.
+- **One correction to the checker:** a 3D model rebuild differs not only in time stamps. In the three whole-robot
+  model files the colour records at the end are also written in another order (same colours, same items). The
+  figures are the same either way.
+- **Cost:** USD 0, about 1 minute of computer time for the proof run plus about 10 seconds of installs.
+
+### The findings, one by one
+
+| # | Checked against the source | Fix |
+|---|---|---|
+| K01 | **Right, one detail added.** `sha256sum -c cad/logs/cad_generated.sha256` in `scratchpad/revc/install-body-check/robot`: 101 FAILED of 155 (`fix/logs/k01_ibc_vs_hashlist.txt`): 91 `out/step/`, the 3 assembly STEP files, 6 other `out/` files (`check-report.json`, `keepout-check-0/1/2.json`, `keepout-margin-0.json`, `margin-check.json`), `CHECK_REPORT.md`. Line by line against `install-body` (`fix/logs/k01_byfile.txt`): in 98 files only time-stamp or run-time lines differ (STEP `FILE_NAME` date, "Run time 42 s"/"60 s", "file written", `"seconds"`). In `risha_glide_sit.step`, `risha_glide_stand_tall.step` and `risha_wade_ready.step` also 1,094, 1,121 and 1,073 lines of colour records in the last 1.0 to 1.3 % of the file are in another order; same line count, the same 130 `STYLED_ITEM`s, the same colours, every line before them the same (`fix/logs/k01_assemblies.txt`). So "time stamps" alone is not exact | `PREPARED-OUTPUTS.md` "The remaining risk" rewritten (101 of 155, the two kinds of difference, make the hash list again after a rebuild, compare figures); `OPEN-ITEMS.md` "Landing time" (1) and "Not run" item; one pointer line after `cad/REGENERATE.md` section 3's "(not tested)" sentence; ledger row CAD-REPRO note |
+| K02 | **Right.** `scratchpad/cadenv`: 1.8 GB, `pyvenv.cfg` home `/usr/local/bin`, CPython 3.13.18, made with `uv` 0.11.32; no `requirements` file and no version list in `cad/`, `sim/`, `drawings/` or the guides | Pinned list (`uv pip freeze`, 60 packages, `fix/logs/k02_cadenv_freeze.txt`) and the install lines in `PREPARED-OUTPUTS.md` "Tools a landing team must install", with the tool table (EGL library, Node 22, Playwright 1.63.0, Chromium). Download size from the package index for the 60 wheels (Python 3.13, 64-bit Linux): 500,711,079 bytes (`fix/logs/k02_wheel_sizes.txt`). The block run as written with an empty test `HOME` and this machine's package cache: exit 0, "Installed 60 packages", import line "2.8.0 4.0.1 5.2.2", 6 s, `uv pip freeze` equal to the list (`fix/logs/k02_install_block.log`). Pointer lines: `LANDING.md` "Before you start", top of `cad/REGENERATE.md` and `sim/REGENERATE.md`. No tool copied into the repository. Ledger row PY-TOOLSET (deferred: the internet download is not tested) |
+| K03 | **Right.** `LANDING.md` line 178 (now 181) named only the `R=`, `A=`, `diff -rq` and `cmp` lines; the next block (lines 186 to 196 now) uses `$A` twice (lines 187 and 189) | The pointer line now says "and instead of the block after them, which uses `$A`: the fallback holds that block with `$SA`"; `PREPARED-OUTPUTS.md` step 10 lead-in says the same. No command changed |
+| K04 | **Right.** Patched `sim/simlib.py` (bundle result, `scratchpad/revc/close5-body/robot/sim/simlib.py` lines 34 to 45): `STAMP_PATHS` lists spec paths only; no code hash in a stamp | One sentence added to "The remaining risk" and to `OPEN-ITEMS.md` "Landing time" (1) |
+| K05 | **Right.** The machine has `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`; my proof run opened 29 paths under `/opt/pw-browsers` (`fix/logs/fix_proof.strace.gz`) | Named in a pointer line after the `NODE_PATH` block of `LANDING.md` step 8 and in the tool table of `PREPARED-OUTPUTS.md`; the re-run proof sets it explicitly |
+| K06 | **Partly right.** The script's usage line says `<apply dir> <out dir>`; run that way it ran fully (exit 0, ledger equal to the repository file; today it left 12 labels unsorted, the K and L labels of the re-check section, now sorted). Given `design/rev-c`, it wrote `ledger.tsv` and then stopped with `FileNotFoundError`, as the checker says | `fix/ledger/build_ledger.py` (sha256 in the progress file): takes `design/rev-c` or its `apply/`, checks that both reports exist before writing anything (a wrong folder: clear message, exit 1, nothing written); both forms give the same ledger. Copy into the repository **not made**: not on this round's list of files (lead to decide). `OPEN-ITEMS.md` names the new path |
+| K07 | **Right.** `OPEN-ITEMS.md` line 27 and "Landing time" (4); ledger row LANDING-SHORTCUT `fixed-unconfirmed` | Row LANDING-SHORTCUT is `fixed-confirmed` (recorded in "Re-check of the kept outputs"); the page's lines rewritten. The counts are **69 fixed-confirmed and 7 fixed-unconfirmed**, not 0: K01 to K07 are now findings in the ledger and are not yet re-checked |
+
+### The proof, re-run with the new tools (`fix/scripts/fix_proof.sh`, `fix/logs/fix_proof.log`; 00:10:54 to 00:11:46 UTC)
+
+Part 1 of `cad/logs/keep_outputs_proof.sh`, unchanged except for two lines: the Python first on `PATH` is a new
+environment made from the pinned list (not `scratchpad/cadenv`), and `PLAYWRIGHT_BROWSERS_PATH` is set explicitly. Fresh
+`tar` copy of the official `robot/` at 00:10 UTC without `__pycache__`, `.pytest_cache` and `persona/evals/heldout_r9`
+(155 MB, deleted afterwards); `IB`, `R` and `A` pointed at paths that do not exist (`ls` exit 2); the whole run under
+`strace -f` (open and exec calls).
+
+| Step | Result |
+|---|---|
+| 0 | design: the six named `FAILED` lines; cad, drawings: nothing; sim: 4 cache lines |
+| 1 | "229807 bytes, 129 steps logged"; "RESULT: PASS (no failures; 5 warnings listed above)"; spec `7c9fa276...` |
+| 7 | 17 and 17 files; `a04a64df`, `39986533`, `def862e1`; archive `8a45a1ba...`, 155 entries; extra-files line printed nothing (and the planted file); `tar -xzmf` exit 0; **155 of 155 OK**; "32 pass, 1 findings (WARN), 0 fail" |
+| 8 | Python = the new environment; 8 and 8 files; `484d095f`, `44d63d26`; `make_all.py` exit 0, "gen_views: 67 parts"; `check.py -v` exit 0, **155 passed, 0 failed, 0 warnings**, "spec 204, CAD 204.4" |
+| 9 | revision B sweep `0027e16f...`; 18 and 18 files |
+| 10 | extra-files line printed nothing; archive `28071542...`; tar exit 0; **97 of 97 OK**; "spec stamp: 0 of 52 results run with other spec values or unstamped"; **52 passed, 2 xfailed**; `SIM_REPORT.md` rewritten byte for byte (`214767d5...`) |
+
+Trace: 0 opens under `scratchpad/cadenv`; 0 under `scratchpad/revc/install-body`, `close5-body` or `install-body-check`;
+4,123 under the new environment.
+
+### The ledger and the page
+
+`build_ledger.py` (fixed copy) run on the reports with this section: 127 rows (119 + K01 to K07 + PY-TOOLSET): 69
+fixed-confirmed, 7 fixed-unconfirmed, 21 accepted, 24 deferred, 6 none; 68 findings (35 M, 23 B, 3 G, 7 K): 54
+fixed-confirmed, 7 fixed-unconfirmed, 1 accepted, 6 deferred; every id-like label of both reports sorted, 0 unsorted
+(the page check's L09 to L13, now named in this report, are sorted as that check's findings). LANDING.md line numbers in
+the ledger moved by the 3 added lines (235, 279, 281, 283 to 238, 282, 284, 286). `OPEN-ITEMS.md` quotes these counts.
+
+### Nothing else moved
+
+Measured after this work (sha256 first 8 / files / bytes): design `2f0bc504` / 8 / 773,108; protocol `8ba071ea` / 13 /
+339,546; firmware `48755390` / 36 / 321,412; brain `3b852c28` / 51 / 450,043; persona `230713a8` / 18 / 70,231;
+integration `19277d19` / 20 / 301,872; cad `6d6cf242` / 17 / 134,653; drawings `b3e7bc70` / 8 / 33,171; sim `29b6bdd0` /
+18 / 284,317; docs `3cff3594` / 23 / 339,188. Archives `8a45a1ba...` (7,895,456 bytes) and `28071542...` (3,253,730 bytes).
+A sha256 list of every file under `design/rev-c/` (progress files aside), taken before this round and after it, differs
+only in the seven files named above (six texts and the ledger); no file was added or removed.
+
+## Re-check of the kept outputs, fix round
+
+2026-12-18, 00:18 to 00:23 UTC (keep-check2 lane, independent; I wrote none of the fix round). Private folder,
+scripts and logs: `scratchpad/revc/keep-check2` (`scripts/proof2.sh`, `scripts/install_block_from_page.sh`, `classify.py`,
+`logs/`, `ledger/`). In the repository I wrote only this section and `design/rev-c/PROGRESS-keep-check2.md`. Spec
+`9c21c9eb...` before and after. No paid model; nothing ran on hardware.
+
+### For the founder
+
+- **Verdict: ready.** All seven fixes K01 to K07 are made and are true. The backup plan for landing without the
+  temporary folders worked again on a fresh copy, this time with Python tools I installed myself from the list on the
+  page: every promised result came out, and the run read nothing from the temporary folders.
+- **Nothing else moved.** The ten bundles, the two archives, the spec and every hash list are unchanged. The fix round
+  changed 7 texts in `design/rev-c/apply` and no official file.
+- **Left over, all small (K21 to K24):** one half-sentence about the 3D model files is slightly too strong; the page's
+  counts now say "7 not yet re-checked" although this check has re-checked them; the lead still has to decide whether the
+  ledger script gets a copy in the repository.
+- **Cost:** USD 0; about 1 minute of computer time for the proof run and 8 seconds for the install.
+
+### Each fix, checked
+
+| # | Fixer says | What I ran or read | Closed? |
+|---|---|---|---|
+| K01 | rebuild differs in 101 of 155; 98 only time lines; 3 assembly STEP files also reorder colour records | `sha256sum -c cad/logs/cad_generated.sha256` in `install-body-check/robot`: **101 FAILED** (91 `out/step/`, 3 assemblies, 6 other `out/` files, `CHECK_REPORT.md`; `logs/ibc_vs_hashlist.txt`). Same check in `install-body/robot`: 0 failed. My line-by-line comparison (`classify.py`, `logs/classify.txt`): **98 files** differ only in `FILE_NAME` date, `"seconds"`, "Run time" or "file written" lines; the 3 assemblies differ from line 112,825 / 115,981 / 88,797 on (last 1.02 / 1.00 / 1.32 % of lines), same line counts, **130 `STYLED_ITEM`s** each side, same `COLOUR_RGB` set. Position-by-position, 1,095 / 1,122 / 1,074 lines differ = the header date + 1,094 / 1,121 / 1,073, as the fixer says. Texts read: `PREPARED-OUTPUTS.md` "The remaining risk", `OPEN-ITEMS.md` "Landing time" (1) and "Not run", `cad/REGENERATE.md` line 85, ledger row CAD-REPRO | Yes (nit K21) |
+| K02 | 60 pinned packages and install lines; tested from the package cache | The 60 lines on the page equal `uv pip freeze` of `scratchpad/cadenv` today. I copied the block out of the page and ran it as written with an empty test `HOME`: **exit 0, 8 s, "Installed 60 packages", "2.8.0 4.0.1 5.2.2"**, freeze of the new environment equal to the page list (`logs/install_block.log`). Download size: the 58 wheels of the size log sum to 500,114,330 bytes, plus the glfw x86-64 and tzdata lines = **500,711,079**, as quoted. Pointer lines read: `LANDING.md` line 70, top of `cad/REGENERATE.md` and `sim/REGENERATE.md` | Yes (nit K24) |
+| K03 | pointer now also replaces the block after the comparison | `LANDING.md` line 181 says so; the block is lines 186 to 196 and uses `$A` on lines 187 and 189. `PREPARED-OUTPUTS.md` step 10 lead-in uses the same words | Yes |
+| K04 | one sentence: stamps cover spec values, not code | `close5-body/robot/sim/simlib.py` lines 34 to 45 (`STAMP_PATHS`, spec paths only); `spec_stamp()` (line 101 on) hashes only those spec values. Sentence present in both texts | Yes |
+| K05 | `PLAYWRIGHT_BROWSERS_PATH` named | `LANDING.md` line 155 and the tool table; the machine has `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`; my run opened 28 paths under `/opt/pw-browsers` | Yes |
+| K06 | script fixed; repository copy not made | New script `c2f434ad...`: given `design/rev-c` exit 0, given `apply/` exit 0, both outputs **byte-identical to `OPEN-ITEMS-ledger.tsv`**; given `design/` exit 1 with a clear message, nothing written. Old script: `apply/` exit 0 with 12 unsorted labels; `design/rev-c` wrote `ledger.tsv`, then `FileNotFoundError`. So "partly right" is fair | Script: yes. Copy beside the ledger: lead's decision (K22) |
+| K07 | LANDING-SHORTCUT confirmed; counts 69 / 7 | Re-count of `OPEN-ITEMS-ledger.tsv`: **127 rows: 69 fixed-confirmed, 7 fixed-unconfirmed, 21 accepted, 24 deferred, 6 none; 68 findings (35 M, 23 B, 3 G, 7 K): 54 / 7 / 1 / 6**, the same as `OPEN-ITEMS.md` lines 24 to 28 and "Its counts today". Line references of the ledger checked (`LANDING.md` 137, 175-176, 198-200, 238, 282, 284, 286; `CHECK-BODY.md` 1083 to 1091) | Yes (K23: now out of date again) |
+
+### The fallback, run again with the new tools
+
+Fresh `tar` copy of the official `robot/` (155 MB, no `__pycache__`, `.pytest_cache` or `persona/evals/heldout_r9`;
+deleted afterwards). `IB`, `R` and `A` pointed at paths that do not exist. Python first on `PATH` = the environment made
+by the page's install block, `NODE_PATH` and `PLAYWRIGHT_BROWSERS_PATH` as the guide says. Script `scripts/proof2.sh` is
+the fixer's `fix_proof.sh` with my paths; all 19 command lines of the two fallbacks in `PREPARED-OUTPUTS.md` occur in it
+word for word (checked by script). Whole run under `strace` (00:20:31 to 00:21:22 UTC; `logs/proof2.log`,
+`logs/proof2.strace.gz`).
+
+| Step | Result |
+|---|---|
+| 0 | design: the six expected `FAILED` lines; cad, drawings: nothing; sim: 4 `.pytest_cache` lines (caches left out of the copy) |
+| 1 | "229807 bytes, 129 steps logged"; spec `7c9fa276...` |
+| 7 | 17 and 17 files; `a04a64df`, `39986533`, `def862e1`; archive `8a45a1ba...`, 155 entries; extra-files line empty (and it caught a planted file); **155 of 155 OK**; "32 pass, 1 findings (WARN), 0 fail" |
+| 8 | 8 and 8 files; `484d095f`, `44d63d26`; `make_all.py` exit 0, "gen_views: 67 parts"; `check.py` **155 passed, 0 failed, 0 warnings**, "spec 204, CAD 204.4" |
+| 9 | revision B sweep `0027e16f...`; 18 and 18 files |
+| 10 | archive `28071542...`; **97 of 97 OK**; "spec stamp: 0 of 52"; **52 passed, 2 xfailed**; `SIM_REPORT.md` rewritten byte for byte (`214767d5...`) |
+
+Trace: 0 opens under `scratchpad/cadenv`, `revc/install-body`, `revc/close5-body`, `revc/install-body-check` or
+`revc/keep-outputs`; 3,697 under the new environment.
+
+### Nothing else moved
+
+Ten bundles (sha256 first 8 / `diff` headers / bytes): design `2f0bc504` / 8 / 773,108; protocol `8ba071ea` / 13 /
+339,546; firmware `48755390` / 36 / 321,412; brain `3b852c28` / 51 / 450,043; persona `230713a8` / 18 / 70,231;
+integration `19277d19` / 20 / 301,872; cad `6d6cf242` / 17 / 134,653; drawings `b3e7bc70` / 8 / 33,171; sim `29b6bdd0` /
+18 / 284,317; docs `3cff3594` / 23 / 339,188. Spec `9c21c9eb`. The fixer's before-list of every file under
+`design/rev-c/` checked again: only the 7 named texts differ, none added or removed. No hash list in `design/rev-c` lists
+any of the 7 texts. No file in an official package folder is newer than 2026-12-17 23:45 UTC.
+
+### New findings
+
+| # | Severity | Finding | Fix |
+|---|---|---|---|
+| K21 | nit | `PREPARED-OUTPUTS.md` "The remaining risk" and the response table (K01) say that in the 3 assembly STEP files "every line before" the colour records "is the same". Line 4, the `FILE_NAME` date, also differs (e.g. `2026-12-16T00:21:56` against `07:11:21`); the meaning (only time stamps and colour order) is right | At the next edit: "every line before them is the same apart from the header date" |
+| K22 | nit | K06 is half done: the script is fixed, but the checker's second half (a copy beside `OPEN-ITEMS-ledger.tsv`) was not made. The fixer's own summary calls K06 "accepted-with-reason", while the ledger, `OPEN-ITEMS.md` and the response section call it fixed | Lead decides on the copy; then use one end state for K06 everywhere |
+| K23 | nit | After this check, `OPEN-ITEMS.md` (lines 24 to 33, "Landing time" (4), "Its counts today") and ledger rows K01 to K07 still say "fixed but not yet re-checked". `build_ledger.py` does not know K21 to K24, so a re-run will list them as unsorted | At the next edit: K01 to K07 fixed-confirmed (counts become 76 fixed-confirmed, 0 fixed-unconfirmed before K21 to K24 are added) and teach the script the new labels |
+| K24 | nit | The quoted download size 500,711,079 bytes is not in the size log: `k02_wheel_sizes.txt` ends with "TOTAL_BYTES 500114330 packages_with_wheel 58"; the figure is that plus the glfw x86-64 and tzdata lines (my sum agrees) | Add a 60-wheel total line to the log, or say how the figure was summed |
+
+**Verdict: ready.** K01 to K07 are closed and true; the fix broke nothing; K21 to K24 are wording and bookkeeping only.
+Not tested, as the fixer says: a download from the internet and an install on another machine.
+
+## Lead's closing edits (2026-12-18)
+
+The second check of the kept outputs ended on "ready" and left four nits, K21 to K24, all wording and bookkeeping.
+The lead closed them by hand on 2026-12-18. These are text edits only: no `<package>.diff`, no `base.sha256`, no hash
+list and no archive changed, and the candidate spec is unchanged (`9c21c9eb...`). Nobody else has re-checked these
+four edits; the ledger records them as fixed, not re-checked.
+
+| # | What was done |
+|---|---|
+| K21 | `PREPARED-OUTPUTS.md` "The remaining risk" now says "every line before them is the same apart from the header's date (line 4)". The K01 row of the response table above is a record of that round and is left as written. |
+| K22 | The lead decided: the script that builds the ledger is now kept beside it, as `OPEN-ITEMS-build_ledger.py` (run: `python3 -I OPEN-ITEMS-build_ledger.py <design/rev-c or its apply folder> <out folder>`). K06 has one end state everywhere: fixed. |
+| K23 | `OPEN-ITEMS.md` and `OPEN-ITEMS-ledger.tsv` now record K01 to K07 as fixed and confirmed (section "Re-check of the kept outputs, fix round" above), and the script knows K21 to K24. The counts on the page are the script's output of 2026-12-18. |
+| K24 | `PREPARED-OUTPUTS.md` now says how the download size was summed: the size log's total of 500,114,330 bytes for 58 packages plus its two extra lines of 248,539 and 348,210 bytes, 500,711,079 bytes in all. The log itself is left as it is. |

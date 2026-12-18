@@ -1,0 +1,216 @@
+# keep_outputs_proof.log: part 1 = the proof (scratch trees not used); part 2 = the record against the private trees
+#### PART 1
+date -u; uptime; df -h $S | tail -1
+Thu Dec 17 23:52:44 UTC 2026
+ 23:52:44 up 17:48,  0 user,  load average: 0.03, 0.10, 0.18
+/dev/vda        252G   62G  6.9G  91% /
+cd $K/tree/robot
+## the guide's scratch variables, pointed at paths that do not exist
+IB=$K/does-not-exist/install-body/robot
+R=$K/does-not-exist/close5-body/robot
+A=$K/does-not-exist/close5-body/sim-outputs-revC-close5.tar.gz
+ls -d $IB $R $A; echo "extra: ls rc=$? (2 = none of the three exists)"
+ls: cannot access '/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/keep-outputs/does-not-exist/install-body/robot': No such file or directory
+ls: cannot access '/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/keep-outputs/does-not-exist/close5-body/robot': No such file or directory
+ls: cannot access '/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/keep-outputs/does-not-exist/close5-body/sim-outputs-revC-close5.tar.gz': No such file or directory
+extra: ls rc=2 (2 = none of the three exists)
+sha256sum design/rev-c/spec.json design/rev-c/apply/*/*.diff design/rev-c/apply/cad/cad-outputs-revC.tar.gz design/rev-c/apply/sim/sim-outputs-revC-close5.tar.gz
+9c21c9ebe5e6c8a4322801056c489dc643cd59da57803cd057a90feeb160c8ce  design/rev-c/spec.json
+3b852c28249eaaa3d7d1e9caa13279a00c7f1e26a330c111f9154ec097892361  design/rev-c/apply/brain/brain.diff
+83682a9a823cb06e9bc05494102d3e0b46e0736153a1eaea78b30d07d700dfb3  design/rev-c/apply/brain/persona_STOP_DESIGN.diff
+6d6cf24261a64be2c9e86123f70b7b6478b936777e4fd87ec1abdf65b5343582  design/rev-c/apply/cad/cad.diff
+2f0bc504dcf1f691b7ac034eedc9c302c90c5e9cdd456c515a9d14e27c3a77c7  design/rev-c/apply/design/design.diff
+3cff3594e4c7e23063d7918ee1898553d39b219d0a2620fd1af9dff38b3432ac  design/rev-c/apply/docs/docs.diff
+b3e7bc70143410a44164eb39689279aa12f54a823ff688eb663228148b6bb2d9  design/rev-c/apply/drawings/drawings.diff
+48755390158f6186f36d720850357d8930cd9c54f486917597c50dd80eaa8fb6  design/rev-c/apply/firmware/firmware.diff
+19277d19917caa87a5a943b17bd8753c1decc4cc04d00f760a35436f00e5a6db  design/rev-c/apply/integration/integration.diff
+230713a8b4f9c2db55e32d376816dcc873e7d20bde55890e0a0d2084a5e0725d  design/rev-c/apply/persona/persona.diff
+d4ee8ccf8dedb7ed611e7cd2df5747b1f7c8ae64adc72a5de602ac43f0803638  design/rev-c/apply/persona/persona_full_vs_base.diff
+8ba071ea17a2829a87e3819af7ed8d74be6548385517fda869f3d07adcaec7c0  design/rev-c/apply/protocol/protocol.diff
+29b6bdd0abe0fcab2905f12aec8de3c6b1ab51f753989d29987b78306935f92e  design/rev-c/apply/sim/sim.diff
+8a45a1ba2b3ead4d52e0803496c251fc6939ebc65b0b178cc42192a7613fe183  design/rev-c/apply/cad/cad-outputs-revC.tar.gz
+2807154223509a8f87d3d32ef74887e4543742b4c211869ff31a8552b7c9effc  design/rev-c/apply/sim/sim-outputs-revC-close5.tar.gz
+#### LANDING step 0 (the lines of the bundles these steps use)
+sha256sum -c design/rev-c/apply/design/base.sha256 2>/dev/null | grep -v ': OK$' | grep -v 'FAILED open or read'
+design/rev-c/APPLY.md: FAILED
+design/rev-c/PROGRESS-install-lead.md: FAILED
+design/rev-c/PROGRESS-install-protocol.md: FAILED
+design/rev-c/budgets-report.txt: FAILED
+design/rev-c/budgets.py: FAILED
+design/rev-c/evidence/recheck/tools/mut_lead.sh: FAILED
+sha256sum -c design/rev-c/apply/cad/base.sha256 | grep -v ': OK$'
+sha256sum -c design/rev-c/apply/drawings/base.sha256 | grep -v ': OK$'
+sha256sum -c design/rev-c/apply/sim/base.sha256 2>/dev/null | grep -v ': OK$'
+sim/.pytest_cache/.gitignore: FAILED open or read
+sim/.pytest_cache/CACHEDIR.TAG: FAILED open or read
+sim/.pytest_cache/README.md: FAILED open or read
+sim/.pytest_cache/v/cache/nodeids: FAILED open or read
+date -u
+Thu Dec 17 23:52:44 UTC 2026
+#### LANDING step 1 = LANDING-MIND step 1
+cp design/spec.json      design/spec.revB.json
+cp design/MASTER_SPEC.md design/MASTER_SPEC.revB.md
+cp design/budgets.py     design/budgets.revB.py
+cp protocol/limits.json  protocol/limits.revB.json
+ls design/spec.revA.json
+design/spec.revA.json
+cd design/rev-c
+python3 - <<'PY'
+import json
+s = json.load(open("spec.json"))
+s["revision"] = "C"
+json.dump(s, open("spec.json", "w"), indent=2, ensure_ascii=False); open("spec.json", "a").write("\n")
+PY
+python3 tools/merge_master.py spec.json MASTER_SPEC.md --report merge/merge_master.log
+wrote MASTER_SPEC.md, 229807 bytes, 129 steps logged
+cd ../..
+cp design/rev-c/spec.json       design/spec.json
+cp design/rev-c/MASTER_SPEC.md  design/MASTER_SPEC.md
+cp design/rev-c/budgets.py      design/budgets.py
+(cd design && python3 budgets.py --save | tail -1)
+  RESULT: PASS (no failures; 5 warnings listed above)
+sha256sum design/spec.json
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
+date -u
+Thu Dec 17 23:52:45 UTC 2026
+#### LANDING step 7: cad/REGENERATE.md sections 0 and 1, then the fallback of PREPARED-OUTPUTS.md (in place of the comparison block and section 4)
+sha256sum design/spec.json
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
+patch -p1 --dry-run < design/rev-c/apply/cad/cad.diff | grep -c "^checking file cad/"
+17
+patch -p1           < design/rev-c/apply/cad/cad.diff | grep -c "^patching file"
+17
+find cad -name '*.rej' -o -name '*.orig'
+sha256sum cad/params.json cad/check.py cad/render.py
+a04a64df67a9ef4f94e895414b072b1b916e81ce9bdb91ada81b7051e89b2093  cad/params.json
+399865333eecba2f2555025c3a295b356340fc36e2503c153c0bb3456a3adb47  cad/check.py
+def862e1c6e42e43150483918b0857a8543c889b98b4f4e4b94f215d28d6f0fb  cad/render.py
+## PREPARED-OUTPUTS.md, step 7 fallback
+CA=design/rev-c/apply/cad/cad-outputs-revC.tar.gz
+sha256sum $CA
+8a45a1ba2b3ead4d52e0803496c251fc6939ebc65b0b178cc42192a7613fe183  design/rev-c/apply/cad/cad-outputs-revC.tar.gz
+tar -tzf $CA | wc -l
+155
+comm -23 <(find cad -type f ! -path 'cad/out/*' ! -path '*/__pycache__/*' ! -path '*/.pytest_cache/*' | LC_ALL=C sort) <( (sed 's/^[0-9a-f]\{64\}  //' design/rev-c/apply/cad/base.sha256; sed -n 's/^+++ b\/\([^\t]*\).*/\1/p' design/rev-c/apply/cad/cad.diff) | LC_ALL=C sort -u)
+tar -xzmf $CA
+echo "extra: tar rc=$?"
+extra: tar rc=0
+sha256sum -c design/rev-c/apply/cad/logs/cad_generated.sha256 | grep -v ': OK$'
+sha256sum -c design/rev-c/apply/cad/logs/cad_generated.sha256 | grep -c ': OK$'
+155
+grep -m1 -o '32 pass, 1 findings (WARN), 0 fail' cad/CHECK_REPORT.md
+32 pass, 1 findings (WARN), 0 fail
+grep -m3 -E "PASS|WARN|FAIL" cad/CHECK_REPORT.md   # extra:
+**Result: 32 pass, 1 findings (WARN), 0 fail, 1 information.** A WARN is a finding about the design or the spec that the model exposes; a FAIL is a defect in the CAD package itself.
+| PASS | Every part STEP re-imports as valid solids with positive volume | 91 STEP files re-imported; 0 problem(s). Largest volume difference between the re-imported STEP and the build solid: 1.20 % (neck_gaiter) |
+| PASS | Every solid valid in the kernel at build time | 67 parts, 113 bodies; invalid: none |
+## extra: the extra-files check catches a planted file (then removed)
+echo x > cad/planted_extra.py
+comm -23 <(find cad -type f ! -path 'cad/out/*' ! -path '*/__pycache__/*' ! -path '*/.pytest_cache/*' | LC_ALL=C sort) <( (sed 's/^[0-9a-f]\{64\}  //' design/rev-c/apply/cad/base.sha256; sed -n 's/^+++ b\/\([^\t]*\).*/\1/p' design/rev-c/apply/cad/cad.diff) | LC_ALL=C sort -u)
+cad/planted_extra.py
+rm cad/planted_extra.py
+date -u
+Thu Dec 17 23:52:45 UTC 2026
+#### LANDING step 8: drawings/REGENERATE.md sections 0 to 2
+export PATH=$PYENV:$PATH
+export NODE_PATH=/opt/node-tools/node_modules
+ls -la --time-style=full-iso drawings/views/partviews.json.gz cad/out/parts.json   # extra: parts.json must be newer
+-rw-r--r-- 1 root root 150521 2026-12-17 23:52:45.594327179 +0000 cad/out/parts.json
+-rw-r--r-- 1 root root 171079 2026-12-03 22:21:42.000000000 +0000 drawings/views/partviews.json.gz
+patch -p1 --dry-run < design/rev-c/apply/drawings/drawings.diff | grep -c "^checking file drawings/"
+8
+patch -p1           < design/rev-c/apply/drawings/drawings.diff | grep -c "^patching file"
+8
+grep -n '"revision"' drawings/layout.json
+9: "revision": "C"
+sha256sum drawings/layout.json drawings/risha_draw/s06_keel.py
+484d095f1fb4822b6673a52597d331b213729751f932b3c94b419a6432d2dff8  drawings/layout.json
+44d63d26b4037ed0f49a064f0e80cec31f9e3d87a15c00e10f7f0529d5ce6bbb  drawings/risha_draw/s06_keel.py
+cd drawings
+nice -n 19 python make_all.py > $K/logs/proof_draw_make.log 2>&1; echo "make_all rc=$?"; grep -E "gen_views|pdf|index.html|check.py" $K/logs/proof_draw_make.log
+make_all rc=0
+gen_views: 67 parts, 23 s, /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/keep-outputs/tree/robot/drawings/views/partviews.json.gz 0.17 MB
+pdf /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/keep-outputs/tree/robot/drawings/risha-drawing-set.pdf 15 pages
+index.html: 15 sheets
+check.py: 155 passed, 0 failed, 0 warnings
+nice -n 19 python check.py -v > $K/logs/proof_draw_check.log 2>&1; echo "check rc=$?"; grep -E "overall width|check.py:" $K/logs/proof_draw_check.log | tail -2
+check rc=0
+check.py: 155 passed, 0 failed, 0 warnings
+  PASS geometry overall width: spec 204, CAD 204.4
+cd ..
+date -u
+Thu Dec 17 23:53:21 UTC 2026
+#### LANDING steps 9 and 10: sim/REGENERATE.md sections 0 and 1, then the fallback of PREPARED-OUTPUTS.md (in place of the R and A lines and the comparison)
+sha256sum design/spec.json
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
+cp sim/results/edge_sweep.json $K/edge_sweep_revB.json
+sha256sum $K/edge_sweep_revB.json
+0027e16f4e483040affa8765dece3392322a97693d386ee19b28bd3ceaf4a998  /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/keep-outputs/edge_sweep_revB.json
+patch -p1 --dry-run < design/rev-c/apply/sim/sim.diff | grep -c "^checking file sim/"
+18
+patch -p1           < design/rev-c/apply/sim/sim.diff | grep -c "^patching file"
+18
+find sim -name '*.rej' -o -name '*.orig'
+## PREPARED-OUTPUTS.md, step 10 fallback
+SA=$PWD/design/rev-c/apply/sim/sim-outputs-revC-close5.tar.gz
+comm -23 <(find sim -type f ! -path 'sim/results/*' ! -path 'sim/models/*' ! -path 'sim/media/*' ! -name SIM_REPORT.md ! -name smoke_test_result.json ! -name MUJOCO_LOG.TXT ! -path '*/__pycache__/*' ! -path '*/.pytest_cache/*' | LC_ALL=C sort) <( (sed 's/^[0-9a-f]\{64\}  //' design/rev-c/apply/sim/base.sha256; sed -n 's/^+++ b\/\([^\t]*\).*/\1/p' design/rev-c/apply/sim/sim.diff) | LC_ALL=C sort -u)
+sha256sum $SA
+2807154223509a8f87d3d32ef74887e4543742b4c211869ff31a8552b7c9effc  /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/keep-outputs/tree/robot/design/rev-c/apply/sim/sim-outputs-revC-close5.tar.gz
+rm -rf sim/results && mkdir sim/results
+(cd sim && tar xzf $SA)
+echo "extra: tar rc=$?"
+extra: tar rc=0
+(cd sim && sha256sum -c ../design/rev-c/apply/sim/logs/sim_generated.sha256 | grep -v ': OK$')
+(cd sim && sha256sum -c ../design/rev-c/apply/sim/logs/sim_generated.sha256 | grep -c ': OK$')
+97
+export MUJOCO_GL=egl
+cp sim/SIM_REPORT.md $K/SIM_REPORT.unpacked.md   # extra:
+cd sim
+nice -n 19 python make_report.py | tail -1
+spec stamp: 0 of 52 results run with other spec values or unstamped
+nice -n 19 python -m pytest -q -p no:cacheprovider tests | tail -1
+52 passed, 2 xfailed in 14.37s
+grep -c "No explanation written yet" SIM_REPORT.md
+0
+cd ..
+cmp sim/SIM_REPORT.md $K/SIM_REPORT.unpacked.md; echo "extra: SIM_REPORT rewritten byte-identical rc=$?"
+extra: SIM_REPORT rewritten byte-identical rc=0
+sha256sum sim/SIM_REPORT.md   # extra: 214767d5... in sim_generated.sha256
+214767d5378381050d6fa57d382f2eed9a7e5c15f3c9e8463c064ef41866cf37  sim/SIM_REPORT.md
+rm -f sim/run_all.log sim/MUJOCO_LOG.TXT $K/SIM_REPORT.unpacked.md
+## extra: nothing above read the scratch trees of the shortcuts
+ls -d $IB $R $A 2>&1 | head -3
+ls: cannot access '/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/keep-outputs/does-not-exist/install-body/robot': No such file or directory
+ls: cannot access '/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/keep-outputs/does-not-exist/close5-body/robot': No such file or directory
+ls: cannot access '/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/keep-outputs/does-not-exist/close5-body/sim-outputs-revC-close5.tar.gz': No such file or directory
+date -u; uptime
+Thu Dec 17 23:53:38 UTC 2026
+ 23:53:38 up 17:49,  0 user,  load average: 0.71, 0.29, 0.24
+echo PROOF_DONE
+PROOF_DONE
+#### PART 2
+date -u
+Thu Dec 17 23:54:03 UTC 2026
+cd $K/tree/robot
+IB=$S/revc/install-body/robot
+diff -rq -x __pycache__ -x .pytest_cache -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md cad $IB/cad; echo "cad text tree vs install-body rc=$?"
+cad text tree vs install-body rc=0
+diff -rq -x __pycache__ -x .pytest_cache -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md cad $S/revc/install-body-check/robot/cad; echo "cad text tree vs install-body-check rc=$?"
+cad text tree vs install-body-check rc=0
+cmp design/spec.json $IB/design/spec.json; echo "spec vs install-body rc=$?"
+spec vs install-body rc=0
+diff -rq -x _tmp cad/out $IB/cad/out; echo "cad/out vs install-body (without _tmp) rc=$?"
+cad/out vs install-body (without _tmp) rc=0
+R=$S/revc/close5-body/robot
+diff -rq -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models -x media -x SIM_REPORT.md -x smoke_test_result.json sim $R/sim; echo "sim text tree vs close5-body rc=$?"
+sim text tree vs close5-body rc=0
+cmp design/spec.json $R/design/spec.json; echo "spec vs close5-body rc=$?"
+spec vs close5-body rc=0
+diff -rq -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT sim $R/sim; echo "whole sim/ (outputs included) vs close5-body rc=$?"
+whole sim/ (outputs included) vs close5-body rc=0
+cmp $K/tree/robot/design/rev-c/apply/sim/sim-outputs-revC-close5.tar.gz $S/revc/close5-body/sim-outputs-revC-close5.tar.gz; echo "sim archive vs scratch original rc=$?"
+sim archive vs scratch original rc=0
+date -u
+Thu Dec 17 23:54:03 UTC 2026
+echo RECORD_DONE
+RECORD_DONE

@@ -1,0 +1,7 @@
+# Progress: independent check of the kept outputs
+
+- 2026-12-17 23:59 UTC start: read task, no earlier entries; 7.0G free
+- 2026-12-18 00:00 UTC step 1 done: cad archive 8a45a1ba 7,895,456 B, 155 entries 0 non-file, 155/155 OK, 24,375,193 B, 155/155 cmp equal to install-body; sim archive 28071542 3,253,730 B cmp equal to close5-body, 97 entries, 97/97 OK; no cache/private path (logs in scratchpad/revc/keep-check/logs)
+- 2026-12-18 00:02 UTC step 2 done: fresh tar copy (155 MB), step 0 all ten, step 1, steps 7-10 with PREPARED-OUTPUTS fallback under strace, IB/R/A nonexistent, HOME empty: 155/155; 32 pass 1 WARN 0 fail; drawings 155 passed 0 failed 0 warnings, gen_views 67 parts; 97/97; stamp 0 of 52; 52 passed 2 xfailed; SIM_REPORT cmp 0; strace: 0 reads under install-body, close5-body, install-body-check; cadenv (scratch) used as Py-cad/Py-sim (logs/fallback_run.log, logs/strace_scratch.txt)
+- 2026-12-18 00:04 UTC steps 3-4 done: guide comparisons re-run read-only (all rc 0); install-body-check rebuild differs from hash list in 101 of 155 files (timestamps/run times); ten bundles equal the task's list; spec 9c21c9eb; no .diff/.sha256 newer than 22:43; rev-c diff vs engineer's before list = 6 edited + 7 added files as reported
+- 2026-12-18 00:06 UTC step 5 done, section 'Re-check of the kept outputs' appended to CHECK-BODY.md; fresh copy deleted (4.3 MB of scripts and logs kept); verdict ready-after-fixes (K01-K03 minor, K04-K07 nit); no background job

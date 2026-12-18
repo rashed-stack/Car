@@ -4,6 +4,7 @@ All paths are relative to `robot/`. "Py-sim" is the Python environment with MuJo
 (here: `scratchpad/cadenv/bin/python`, first on `PATH` so that `python` is Py-sim). Set `MUJOCO_GL=egl`. `media.py` also needs
 `ffmpeg`. Run every heavy command at low priority (`nice -n 19`), one at a time. Total run time here: about 2 h 45 min
 (4 shared cores).
+The pinned package list of Py-sim (the same environment as Py-cad) and its install lines: `../PREPARED-OUTPUTS.md`, "Tools a landing team must install".
 
 ## 0. Before you start
 
@@ -116,6 +117,7 @@ to this bundle's result, and then `python make_report.py` must print "spec stamp
   archive). With either earlier archive, run `python make_report.py` after unpacking: it rewrites `SIM_REPORT.md` to the same bytes;
   per-file sha256 in `logs/sim_generated.sha256` (97 files; the paths are relative to `sim/`, so run
   `cd sim && sha256sum -c ../design/rev-c/apply/sim/logs/sim_generated.sha256`, unlike the cad and drawings lists, which run from `robot/`);
+- the same archive, byte for byte, in the repository since 2026-12-17: `design/rev-c/apply/sim/sim-outputs-revC-close5.tar.gz` (sha256 `28071542...`, 3,253,730 bytes; if the scratch copy is gone, use the step 10 fallback in `../PREPARED-OUTPUTS.md`);
 - the working tree itself: `scratchpad/revc/close5-body/robot/sim/` (the earlier `scratchpad/revc/close-body/robot/sim/` and
   `scratchpad/revc/install-body/robot/sim/` have older reports);
 - the seven clips and posters for the founder page: `scratchpad/revc/install-body/media/sim/`.

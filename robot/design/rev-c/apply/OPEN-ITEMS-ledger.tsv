@@ -1,0 +1,132 @@
+id	kind	severity	source	end_state	end_state_recorded_in	note
+M1	finding	minor	apply/CHECK-MIND.md:242	fixed-confirmed	apply/CHECK-MIND.md:381 (Re-check, round 1)	ctest for WHEEL_MOVE settle
+M2	finding	minor	apply/CHECK-MIND.md:247	fixed-confirmed	apply/CHECK-MIND.md:382 (Re-check, round 1)	brain tests for V01/V11/V13 + diff scenario
+M3	finding	minor	apply/CHECK-MIND.md:252	fixed-confirmed	apply/CHECK-MIND.md:383 (Re-check, round 1)	follow-up M102
+M4	finding	minor	apply/CHECK-MIND.md:255	fixed-confirmed	apply/CHECK-MIND.md:384 (Re-check, round 1)	follow-up M104
+M5	finding	minor	apply/CHECK-MIND.md:259	fixed-confirmed	apply/CHECK-MIND.md:385 (Re-check, round 1)	SPEC_ISSUES C-13
+M6	finding	minor	apply/CHECK-MIND.md:262	fixed-confirmed	apply/CHECK-MIND.md:386 (Re-check, round 1)	later M407/M503
+M7	finding	nit	apply/CHECK-MIND.md:266	fixed-confirmed	apply/CHECK-MIND.md:387 (Re-check, round 1)	follow-up M101
+M8	finding	nit	apply/CHECK-MIND.md:269	fixed-confirmed	apply/CHECK-MIND.md:388 (Re-check, round 1)	
+M101	finding	nit	apply/CHECK-MIND.md:431	fixed-confirmed	apply/CHECK-MIND.md:586 (Re-check, round 2)	
+M102	finding	minor	apply/CHECK-MIND.md:435	fixed-confirmed	apply/CHECK-MIND.md:587 (Re-check, round 2)	variant M204; SPEC_ISSUES C-14
+M103	finding	minor	apply/CHECK-MIND.md:440	fixed-confirmed	apply/CHECK-MIND.md:588 (Re-check, round 2)	branch M202; no differential scenario added (see M103-NODIFF)
+M104	finding	minor	apply/CHECK-MIND.md:445	fixed-confirmed	apply/CHECK-MIND.md:589 (Re-check, round 2)	SPEC_ISSUES RC-11
+M201	finding	minor	apply/CHECK-MIND.md:634	fixed-confirmed	apply/CHECK-MIND.md:788 (Re-check, round 3)	same fault in memory files: M301; SPEC_ISSUES RC-13
+M202	finding	minor	apply/CHECK-MIND.md:635	fixed-confirmed	apply/CHECK-MIND.md:789 (Re-check, round 3)	
+M203	finding	minor	apply/CHECK-MIND.md:636	fixed-confirmed	apply/CHECK-MIND.md:790 (Re-check, round 3)	stdio side: M303
+M204	finding	nit	apply/CHECK-MIND.md:637	fixed-confirmed	apply/CHECK-MIND.md:791 (Re-check, round 3)	observer details: M304
+M301	finding	minor	apply/CHECK-MIND.md:849	fixed-confirmed	apply/CHECK-MIND.md:1008 (Re-check, round 4)	
+M302	finding	nit	apply/CHECK-MIND.md:850	fixed-confirmed	apply/CHECK-MIND.md:1245 (Re-check of the closing fixes, round 1, via M402)	half closed at 1010; rest M402
+M303	finding	nit	apply/CHECK-MIND.md:851	fixed-confirmed	apply/CHECK-MIND.md:1245 (Re-check of the closing fixes, round 1, via M402)	mostly closed at 1011; rest M402
+M304	finding	nit	apply/CHECK-MIND.md:852	fixed-confirmed	apply/CHECK-MIND.md:1248 (Re-check of the closing fixes, round 1, via M405)	S10/S13 branch accepted: see S10-S13
+M401	finding	minor	apply/CHECK-MIND.md:1104	fixed-confirmed	apply/CHECK-MIND.md:1244 (Re-check of the closing fixes, round 1)	follow-up M501
+M402	finding	nit	apply/CHECK-MIND.md:1105	fixed-confirmed	apply/CHECK-MIND.md:1245 (Re-check of the closing fixes, round 1)	
+M403	finding	nit	apply/CHECK-MIND.md:1106	fixed-confirmed	apply/CHECK-MIND.md:1246 (Re-check of the closing fixes, round 1)	
+M404	finding	nit	apply/CHECK-MIND.md:1107	fixed-confirmed	apply/CHECK-MIND.md:1247 (Re-check of the closing fixes, round 1)	
+M405	finding	nit	apply/CHECK-MIND.md:1108	fixed-confirmed	apply/CHECK-MIND.md:1248 (Re-check of the closing fixes, round 1)	
+M406	finding	nit	apply/CHECK-MIND.md:1109	fixed-confirmed	apply/CHECK-MIND.md:1249 (Re-check of the closing fixes, round 1)	test gap Z09 -> M502
+M407	finding	nit (not new)	apply/CHECK-MIND.md:1110	accepted	apply/CHECK-MIND.md:1160 (stated, nothing to change); 1250 (re-check: still true, wider -> M503)	owner question 5MS-OWNERS
+M501	finding	nit	apply/CHECK-MIND.md:1313	fixed-confirmed	apply/CHECK-MIND.md:1442 (Re-check, last round)	residual: RESIDUAL-OLD-PIECE
+M502	finding	nit	apply/CHECK-MIND.md:1314	fixed-confirmed	apply/CHECK-MIND.md:1446 (Re-check, last round)	
+M503	finding	nit (not new)	apply/CHECK-MIND.md:1315	fixed-confirmed	apply/CHECK-MIND.md:1447 (Re-check, last round)	guide text fixed; the measuring question stays: 5MS-OWNERS
+M504	finding	nit (outside lane)	apply/CHECK-MIND.md:1316	fixed-confirmed	apply/CHECK-BODY.md:451 (fix); apply/CHECK-BODY.md:586 (Re-check, last round, numbers matched)	count later moved again: M701
+M601	finding	nit	apply/CHECK-MIND.md:1519	deferred	apply/CHECK-MIND.md:1561 (deferred); 1646 (deferral accepted by Re-check of the last fix round)	code fix in policy._atomic_write + test; re-makes brain bundle and every text quoting its count/hash. Verified 2026-12-17: still present
+M602	finding	minor (older than round 5)	apply/CHECK-MIND.md:1520	fixed-confirmed	apply/CHECK-MIND.md:1643 (Re-check of the last fix round)	residual cases: M602-RESIDUAL
+M603	finding	nit	apply/CHECK-MIND.md:1521	fixed-confirmed	apply/CHECK-MIND.md:1645 (Re-check of the last fix round)	
+M701	finding	minor (texts only)	apply/CHECK-MIND.md:1699	fixed-confirmed	apply/CHECK-MIND.md:1711 (M701 after the seal); apply/CHECK-BODY.md:833, 885-892 (Re-check of the seal)	fixed by the seal (CHECK-BODY 790-791); confirmed by the independent seal re-check, verdict ready
+HB-HELPER	open note	not graded	apply/CHECK-MIND.md:310,328	fixed-confirmed	apply/CHECK-MIND.md:907 (fix, round 4); 1014 (Re-check, round 4)	heartbeat helper link drop; cause found; test gap M403
+T1b	open note	not graded	apply/CHECK-MIND.md:676,732	fixed-confirmed	apply/CHECK-MIND.md:903 (rule, round 4); 1009 (Re-check, round 4)	the rule later caused M602 (fixed)
+SMOKE-TIMING	open note	not graded	apply/CHECK-MIND.md:715,734	accepted	apply/CHECK-MIND.md:910 (unchanged, named in guide); apply/LANDING.md 'Known timing misses' table	host smoke test one tick 237.6 ms late under load
+SAME-CLASS	open note	not graded	apply/CHECK-MIND.md:875 (item b), 902	fixed-confirmed	apply/CHECK-MIND.md:1013 (Re-check, round 4)	files written while running; follow-up M401
+SAME-CLASS-REPORTED	open note	not graded	apply/CHECK-MIND.md:902	accepted	apply/CHECK-MIND.md:902; apply/brain/REPORT.md:444	persona prompt copy, spend, approvals, owner table: reported, not changed (safe side)
+HOME-CONTROL-TEXT	open note	not graded	apply/CHECK-MIND.md:908	fixed-confirmed	apply/CHECK-MIND.md:1015 (Re-check, round 4)	
+CROSSCHECK-TEXT	open note	not graded	apply/CHECK-MIND.md:909	fixed-confirmed	apply/CHECK-MIND.md:1016 (Re-check, round 4)	old phrase kept in integration/VERIFICATION.md 0.1 as a dated record
+S10-S13	mutation survivors	nit	apply/CHECK-MIND.md:811-814	accepted	apply/CHECK-MIND.md:953 (unreachable), 1012 (re-check agrees); apply/LANDING.md 'What stays open'	edge observer branch no input reaches; moves nothing
+N02-R1	mutation survivor	not graded	apply/CHECK-MIND.md:403	accepted	apply/CHECK-MIND.md:403 (harmless by construction)	
+M103-NODIFF	open note	not graded	apply/CHECK-MIND.md:533	accepted	apply/CHECK-MIND.md:533; apply/brain/REPORT.md:342	no new differential scenario; unit tests catch each layer
+SPEND-JSON	observation	not a finding	apply/CHECK-MIND.md:1038-1041	accepted	apply/CHECK-MIND.md:1041 ('Not a finding')	damaged spend file = cap reached (safe side)
+HELDOUT-R9-SEARCH	incident	not graded	apply/CHECK-MIND.md:955-957	accepted	apply/CHECK-MIND.md:955-957 (output filtered, nothing opened or used)	one early text search in round 4 passed through the unseen set's folder
+FORGET-PROBE	open note	not graded	apply/CHECK-MIND.md:1196	accepted	apply/CHECK-MIND.md:1244 (re-check: clean after tidy)	old probe prints leftovers by design
+PID-REUSE-60S	open note	not graded	apply/CHECK-MIND.md:1200	accepted	apply/CHECK-MIND.md:1200 ('Stated, not changed'); not re-checked	leftover waits up to a day if its process id is reused within 60 s
+OWNER-NOTICES	open note	not graded	apply/CHECK-MIND.md:1202, 1356	accepted	apply/CHECK-MIND.md:1356 (decision); 1444 (Re-check, last round: decision right)	torn notice line kept on purpose
+NOTADIR	observation	not a finding	apply/CHECK-MIND.md:1318	accepted	apply/CHECK-MIND.md:1318 ('Seen, not a finding')	stray plain file with a skill's name -> NotADirectoryError
+RESIDUAL-OLD-PIECE	open note	not graded	apply/CHECK-MIND.md:1395	accepted	apply/CHECK-MIND.md:1445 (Re-check, last round: decision right); apply/brain/REPORT.md:593	piece cut by an older brain kept, looks like an owner's line
+M602-RESIDUAL	open note	not graded	apply/CHECK-MIND.md:1600	accepted	apply/CHECK-MIND.md:1644 (Re-check of the last fix round: as stated); apply/brain/REPORT.md:631	Latin-1 last letter without line end deleted; UTF-16 lines kept but not findable
+5MS-OWNERS	owner decision	not graded	apply/CHECK-MIND.md:1315; apply/LANDING-MIND.md:269	deferred	apply/LANDING-MIND.md:269-274; apply/LANDING.md 'What stays open'	brain owners decide where the 5 ms is measured (Raspberry Pi 5 or any machine)
+RC-10	spec issue	-	apply/CHECK-MIND.md:292	fixed-confirmed	apply/CHECK-MIND.md:384 (with M4)	brain SPEC_ISSUES
+RC-11	spec issue	-	apply/CHECK-MIND.md:482	fixed-confirmed	apply/CHECK-MIND.md:589 (with M104)	brain SPEC_ISSUES
+RC-12	spec issue	-	apply/CHECK-MIND.md:481	fixed-confirmed	apply/CHECK-MIND.md:588 (with M103)	brain SPEC_ISSUES
+RC-13	spec issue	-	apply/CHECK-MIND.md:676	fixed-confirmed	apply/CHECK-MIND.md:788 (with M201)	brain SPEC_ISSUES
+C-13	spec issue	-	apply/CHECK-MIND.md:293	fixed-confirmed	apply/CHECK-MIND.md:385 (with M5)	firmware SPEC_ISSUES
+C-14	spec issue	-	apply/CHECK-MIND.md:480	fixed-confirmed	apply/CHECK-MIND.md:587, 791 (with M102, M204)	firmware SPEC_ISSUES
+G1	finding	earlier leftover	apply/CHECK-BODY.md:22	fixed-confirmed	apply/CHECK-BODY.md:134 (first body check, section 4)	from design/rev-c/AUDIT-FINAL.md re-check
+G2	finding	earlier leftover	apply/CHECK-BODY.md:22	fixed-confirmed	apply/CHECK-BODY.md:135-136 (first body check, section 4)	gaps found -> B1
+G3	finding	earlier leftover	apply/CHECK-BODY.md:22	fixed-confirmed	apply/CHECK-BODY.md:137 (first body check, section 4)	
+B1	finding	minor	apply/CHECK-BODY.md:37	fixed-confirmed	apply/CHECK-BODY.md:277 (Re-check, closing stage 2)	follow-up B101
+B2	finding	nit	apply/CHECK-BODY.md:38	fixed-confirmed	apply/CHECK-BODY.md:285 (Re-check, closing stage 2)	
+B3	finding	minor	apply/CHECK-BODY.md:39	fixed-confirmed	apply/CHECK-BODY.md:356 (Re-check, closing stage 2, step 11 PASS)	includes B3-NOTE; counts moved again: M504, M701
+B4	finding	minor (carried over)	apply/CHECK-BODY.md:40	fixed-confirmed	apply/CHECK-BODY.md:286 (Re-check, closing stage 2)	wording follow-up B104
+B5	finding	nit	apply/CHECK-BODY.md:41	deferred	apply/CHECK-BODY.md:196 (deferred); apply/design/REPORT.md 'Deferred'; apply/LANDING.md 'What stays open'	spec rename; forces 32 min model rebuild and 2 h 45 min sweep. Verified: name still in spec (2)
+B6	finding	nit	apply/CHECK-BODY.md:42	fixed-confirmed	apply/CHECK-BODY.md:335 (Re-check, closing stage 2)	
+B7	finding	nit	apply/CHECK-BODY.md:43	fixed-confirmed	apply/CHECK-BODY.md:335 (Re-check, closing stage 2)	
+B101	finding	minor	apply/CHECK-BODY.md:295	fixed-confirmed	apply/CHECK-BODY.md:510 (Re-check, last round)	follow-up B201
+B102	finding	nit	apply/CHECK-BODY.md:296	fixed-confirmed	apply/CHECK-BODY.md:512 (Re-check, last round)	
+B103	finding	nit	apply/CHECK-BODY.md:297	fixed-confirmed	apply/CHECK-BODY.md:514 (Re-check, last round; answer window only)	rest -> B206
+B104	finding	nit	apply/CHECK-BODY.md:298	fixed-confirmed	apply/CHECK-BODY.md:533-538 (Re-check, last round)	one slip left -> B203
+B105	finding	nit	apply/CHECK-BODY.md:299	fixed-confirmed	apply/CHECK-BODY.md:586 (Re-check, last round)	
+B106	finding	nit	apply/CHECK-BODY.md:300	fixed-confirmed	apply/CHECK-BODY.md:586-587 (Re-check, last round)	parts B106-CAD and step 12.2
+B107	finding	nit	apply/CHECK-BODY.md:301	fixed-confirmed	apply/CHECK-BODY.md:587 (Re-check, last round); apply/CHECK-MIND.md:1448	mind part fixed in CHECK-MIND round 5
+B108	finding	nit	apply/CHECK-BODY.md:302	fixed-confirmed	apply/CHECK-BODY.md:588 (Re-check, last round)	
+B201	finding	minor	apply/CHECK-BODY.md:598	fixed-confirmed	apply/CHECK-BODY.md:676-702 (Re-check of the last fix round)	2 of 12 sentences pass by design: B201-RESIDUAL
+B202	finding	nit	apply/CHECK-BODY.md:599	deferred	apply/CHECK-BODY.md:642 (deferred); 749 (deferral right)	text fix in design/rev-c/APPLY.md lines 92, 324, 349. Verified: still 505 / 45
+B203	finding	nit	apply/CHECK-BODY.md:600	deferred	apply/CHECK-BODY.md:643 (deferred); 752 (deferral right)	wording in sim/report_text.py; re-makes sim bundle, archive and hash lines. Verified: 'ends' still there
+B204	finding	nit	apply/CHECK-BODY.md:601	fixed-confirmed	apply/CHECK-BODY.md:723-745 (Re-check of the last fix round)	
+B205	finding	nit	apply/CHECK-BODY.md:602	fixed-confirmed	apply/CHECK-BODY.md:713-721 (Re-check of the last fix round)	
+B206	finding	nit	apply/CHECK-BODY.md:603	deferred	apply/CHECK-BODY.md:644 (deferred); 753 (deferral right)	type checks in budgets.py; re-makes design bundle. Verified: no type check at budgets.py:1763
+B301	finding	nit	apply/CHECK-BODY.md:760	fixed-confirmed	apply/CHECK-BODY.md:892 (Re-check of the seal: 'Closed')	fixed by the seal (CHECK-BODY 792); docs/REGENERATE.md section 3 names the nine current hashes
+B401	finding	nit	apply/CHECK-BODY.md:927	deferred	apply/CHECK-BODY.md:927 (fix: 'the next time that report is edited')	top of apply/docs/REPORT.md still names docs.diff 31e37215; no guide step reads it
+K01	finding	minor	apply/CHECK-BODY.md:1083	fixed-confirmed	apply/CHECK-BODY.md:1091- (Response to the re-check of the kept outputs); apply/CHECK-BODY.md:1162- (Re-check of the kept outputs, fix round: closed and true)	rebuild not byte-identical: 101 of 155 (texts corrected; checker right, plus colour-record order in 3 assembly STEP files)
+K02	finding	minor	apply/CHECK-BODY.md:1084	fixed-confirmed	apply/CHECK-BODY.md:1091- (Response to the re-check of the kept outputs); apply/CHECK-BODY.md:1162- (Re-check of the kept outputs, fix round: closed and true)	pinned package list (60) and install lines in PREPARED-OUTPUTS.md; tested from the local cache; see PY-TOOLSET
+K03	finding	minor	apply/CHECK-BODY.md:1085	fixed-confirmed	apply/CHECK-BODY.md:1091- (Response to the re-check of the kept outputs); apply/CHECK-BODY.md:1162- (Re-check of the kept outputs, fix round: closed and true)	LANDING.md step 10 pointer and PREPARED-OUTPUTS.md step 10 lead-in now name the block after the comparison
+K04	finding	nit	apply/CHECK-BODY.md:1086	fixed-confirmed	apply/CHECK-BODY.md:1091- (Response to the re-check of the kept outputs); apply/CHECK-BODY.md:1162- (Re-check of the kept outputs, fix round: closed and true)	one sentence: simulation stamps cover spec values, not code
+K05	finding	nit	apply/CHECK-BODY.md:1087	fixed-confirmed	apply/CHECK-BODY.md:1091- (Response to the re-check of the kept outputs); apply/CHECK-BODY.md:1162- (Re-check of the kept outputs, fix round: closed and true)	PLAYWRIGHT_BROWSERS_PATH named in LANDING.md step 8 and PREPARED-OUTPUTS.md
+K06	finding	nit	apply/CHECK-BODY.md:1088	fixed-confirmed	apply/CHECK-BODY.md:1091- (Response to the re-check of the kept outputs); apply/CHECK-BODY.md:1162- (Re-check of the kept outputs, fix round: closed and true)	script takes design/rev-c or apply and checks before writing; kept in the repository as apply/OPEN-ITEMS-build_ledger.py (lead, 2026-12-18; K22)
+K07	finding	nit	apply/CHECK-BODY.md:1089	fixed-confirmed	apply/CHECK-BODY.md:1091- (Response to the re-check of the kept outputs); apply/CHECK-BODY.md:1162- (Re-check of the kept outputs, fix round: closed and true)	OPEN-ITEMS.md lines and ledger row LANDING-SHORTCUT -> fixed-confirmed
+K21	finding	nit	apply/CHECK-BODY.md:1227	fixed-unconfirmed	apply/CHECK-BODY.md:1235- (Lead's closing edits, 2026-12-18: text only, not re-checked by anyone else)	PREPARED-OUTPUTS.md: 'apart from the header's date (line 4)' added
+K22	finding	nit	apply/CHECK-BODY.md:1228	fixed-unconfirmed	apply/CHECK-BODY.md:1235- (Lead's closing edits, 2026-12-18: text only, not re-checked by anyone else)	the ledger script is kept beside the ledger; K06 has one end state: fixed
+K23	finding	nit	apply/CHECK-BODY.md:1229	fixed-unconfirmed	apply/CHECK-BODY.md:1235- (Lead's closing edits, 2026-12-18: text only, not re-checked by anyone else)	OPEN-ITEMS.md and the ledger record K01-K07 as fixed and confirmed; the script knows K21-K24
+K24	finding	nit	apply/CHECK-BODY.md:1230	fixed-unconfirmed	apply/CHECK-BODY.md:1235- (Lead's closing edits, 2026-12-18: text only, not re-checked by anyone else)	PREPARED-OUTPUTS.md says how the download size was summed (500,114,330 + 248,539 + 348,210 bytes)
+B3-NOTE	finding part	minor	apply/CHECK-BODY.md:194	fixed-confirmed	apply/CHECK-BODY.md:337 (Re-check, closing stage 2)	part of B3
+B106-CAD	finding part	nit	apply/CHECK-BODY.md:400	fixed-confirmed	apply/CHECK-BODY.md:586 (Re-check, last round)	part of B106
+B201-RESIDUAL	open note	not graded	apply/CHECK-BODY.md:624-626	accepted	apply/CHECK-BODY.md:702 (re-check accepts the reasons)	undercarriages and brain-lost timer stay unguarded by design
+DOCS-LOOSENED	open note	not graded	apply/CHECK-BODY.md:45; apply/docs/REPORT.md:49	accepted	apply/CHECK-BODY.md:45 (none hides a revision C failure)	5 checker rules loosened or readable as loosened
+DESIGN-DEFERRED-DOCS	open note	not graded	apply/CHECK-BODY.md:591; apply/design/REPORT.md:388	fixed-confirmed	apply/design/REPORT.md:471 (closed); apply/CHECK-BODY.md:740 (docs PASS)	stale 'Deferred' entry about the docs bundle
+HARDWARE	not run	-	apply/LANDING.md 'What stays open'; every REPORT 'Not done'	deferred	apply/LANDING.md:282	nothing built; every figure from simulation, the 3D model or tests on a computer
+PAID-CHECKS	not run	-	apply/LANDING-MIND.md:276	deferred	apply/LANDING.md:238 step 14; apply/LANDING-MIND.md:276	needs founder go-ahead, about USD 2 to 3
+SI-C6	report note	-	apply/integration/REPORT.md:271	deferred	apply/LANDING-MIND.md:283 (paid check 1 runs turn_edge)	turn_edge geometry not re-checked (paid)
+SI-C1	report note	-	apply/integration/REPORT.md:269	accepted	apply/integration/REPORT.md:269	knock on a 10 mm surface covered by firmware ctest
+SI-C3	report note	-	apply/integration/REPORT.md:270	accepted	apply/integration/REPORT.md:270	scenario asks for reverse after sit, left as is
+CHIP-IMAGE	report note	-	apply/firmware/REPORT.md:60	deferred	apply/firmware/REPORT.md:60	production chip image not built (chip toolkit not installed)
+C1	report note	-	apply/cad/REPORT.md:127	deferred	cad/SPEC_ISSUES.md via cad.diff	H2 end stops, mechanical owner
+C2	report note	-	apply/cad/REPORT.md:127	deferred	cad/SPEC_ISSUES.md via cad.diff	stop button hole for a normally closed switch (decision 25)
+CAD-REPRO	not run	-	apply/cad/REPORT.md:126	deferred	apply/cad/REPORT.md:126 (not tested; no reason given); apply/PREPARED-OUTPUTS.md 'The remaining risk' (measured 2026-12-18, K01)	byte-for-byte repro: measured on the first body checker's rebuild, it is not byte-identical (101 of 155 files differ: time stamps and run times, colour-record order in the 3 assembly STEP files; same figures); after a rebuild the hash list must be made again; a reproducible build not done (correction L06, was accepted; K01)
+CAD-KEEPOUT	not run	-	apply/cad/REPORT.md:125	deferred	apply/cad/REPORT.md:125	keepout.py map (denser map that set the spine safe head range) not re-run (correction L06)
+DRAW-SPOTCHECK	report note	-	apply/drawings/REPORT.md:78	none	-	67-value hand spot check and the negative test still revision B (marked so) (negative test added, correction L06)
+DRAW-REPRO	not run	-	apply/drawings/REPORT.md:79	deferred	apply/drawings/REPORT.md:79	PNG/PDF byte-for-byte repro not tested (added with correction L06)
+PROTO-OPEN	report note	-	apply/protocol/REPORT.md:138	deferred	apply/protocol/REPORT.md:138	open spec points B-5 slope clearing, B-7 identity record, B-8 floor zones
+DOCS-SETUPD	not run	-	apply/docs/REPORT.md:86	deferred	apply/docs/REPORT.md:86	phone-pairing set-up program (setupd, local page) not built (correction L06)
+DOCS-MCP-UNIT	not run	-	apply/docs/REPORT.md:81	deferred	apply/docs/REPORT.md:81 (spec: not yet built or tested)	systemd template unit and polkit rule for owner-added servers not built or tested (correction L06)
+DOCS-SEC6	report note	-	apply/docs/REPORT.md:92 (section 6)	none	-	robot set-up guide lines (users, encrypted folders, key file, unit, lost-robot list) and a pairing guide not written
+RECORDS-STALE	report note	-	apply/docs/REPORT.md:186, 258	none	-	integration/REPORT.md rev B; VERIFICATION C.0 fix-round-1; persona VERIFICATION 13 tests; firmware record round 4.1 no build named
+PERSONA-GUEST-LINE	report note	-	apply/persona/REPORT.md:135	none	-	tuned prompt line 40 guest line left for round 4
+PERSONA-Q25-EVAL	report note	-	apply/persona/REPORT.md:141	accepted	apply/LANDING-MIND.md:293 (paid check 2 expects the drop)	21 guest scenarios now refused
+PERSONA-HARNESS	report note	-	apply/persona/REPORT.md:144	none	-	harness still simulates a spoken yes, not a crown hold
+PERSONA-MESSENGER	report note	-	apply/persona/REPORT.md:147	accepted	apply/persona/REPORT.md:147 ('Left as is')	house-messenger not guest-open
+EXPR-MAP	report note	-	apply/brain/REPORT.md:220-221	none	-	expression mapping is a proposal the persona team should read; 3 expressions end away from rest
+SIM-INFO-ROWS	report note	-	apply/sim/REPORT.md:111-113	accepted	apply/sim/REPORT.md:111	older sweeps still run refused cases (info rows)
+SIM-EDGE-CLIP	not run	-	apply/sim/REPORT.md:113	deferred	apply/sim/REPORT.md:113	desk-edge clip does not show the back-off and sit after the stop (correction L06)
+FOUNDER-38	owner decision	-	design/rev-c/FOUNDER_DECISIONS.md	deferred	apply/LANDING.md:284	38 decisions with safe defaults; 5 budget warnings until decision 19
+SHELF-BACKOFF-GATE	owner decision	-	apply/sim/REPORT.md:8-10, 61 (C-22)	deferred	design/rev-c/FOUNDER_DECISIONS.md:159-165 (decision 23); spec reverse_rule bench gate	no-allowance back-off (set down over an edge) off until week-7 edge bench; only simulated safety rule that fails: ends 8.6 mm from the back edge vs 10 mm rule (correction L04)
+LANDING-SHORTCUT	open note	-	apply/LANDING.md:137, 175-176, 198-200, 441-442 (before 2026-12-17 keep-outputs: 135, 170-171, 190-193, 434-435)	fixed-confirmed	apply/PREPARED-OUTPUTS.md; apply/CHECK-BODY.md:932- (Prepared outputs kept in the repository); apply/CHECK-BODY.md:987- (Re-check of the kept outputs: verdict ready-after-fixes, fallback confirmed); apply/cad/logs/keep_outputs_proof.log	both output sets kept in apply/ (cad-outputs-revC.tar.gz 8a45a1ba 7,895,456 B; sim-outputs-revC-close5.tar.gz 28071542 3,253,730 B); fallback proved with IB/R/A absent and confirmed by the independent re-check (0 reads of the temporary output folders); its text fixes K01-K07 (correction L03; K07)
+PY-TOOLSET	not run	-	apply/PREPARED-OUTPUTS.md 'Tools a landing team must install'; apply/CHECK-BODY.md:1001 (K02)	deferred	apply/PREPARED-OUTPUTS.md 'Tools a landing team must install'	Py-cad/Py-sim exists only as scratchpad/cadenv (1.8 GB); pinned list (60 packages) and install lines now in PREPARED-OUTPUTS.md; tested only from this machine's package cache (rc 0, 60 packages) and in a full re-run of steps 7-10; the ~501 MB download from the internet, pip, another machine and a Playwright Chromium install not tested
+KNOCK-GATE	owner decision	-	apply/LANDING.md 'What stays open'	deferred	apply/LANDING.md:286	knock compiled off until week-7 tip bench (decision 35)

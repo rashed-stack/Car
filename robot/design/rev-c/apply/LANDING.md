@@ -66,6 +66,8 @@ is left.
   bundles this guide was proven with are listed at the end (section "Proof").
 - `apply/design-mind/` is an older record of the design step (it still quotes 457 PASS and budgets `4ca9bd64...`).
   The design step is `apply/design/REGENERATE.md`, the same commands as `LANDING-MIND.md` step 1.
+- Since 2026-12-17 the prepared 3D model and simulation outputs are also kept in the repository (`design/rev-c/apply/cad/cad-outputs-revC.tar.gz`, `design/rev-c/apply/sim/sim-outputs-revC-close5.tar.gz`): see `PREPARED-OUTPUTS.md`.
+- "Py-cad" / "Py-sim" is on the test machine a temporary folder (`scratchpad/cadenv`); its pinned package list (60 packages), the install lines (about 501 MB download, 1.8 GB on disk) and the other tools of steps 8 and 10 are in `PREPARED-OUTPUTS.md`, "Tools a landing team must install".
 
 ## The order
 
@@ -138,6 +140,7 @@ cmp design/spec.json $IB/design/spec.json                                       
 ```
 
 If either command exits 1, do not take the shortcut: rebuild (section 2).
+If the temporary folder `IB` is gone, use the step 7 fallback in `PREPARED-OUTPUTS.md` (the repository copy) instead of the comparison block and section 4.
 
 ### Step 8. Drawings
 
@@ -148,6 +151,8 @@ the test machine of the proof):
 ```sh
 export NODE_PATH=/opt/node-tools/node_modules
 ```
+
+Playwright's Chromium comes on the test machine from `/opt/pw-browsers` through the machine setting `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`; set it the same way if it is not set (`PREPARED-OUTPUTS.md`, "Tools a landing team must install").
 
 ### Steps 9 and 10. Simulation: apply, then accept the stamped results
 
@@ -173,6 +178,8 @@ diff -rq -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models 
 cmp design/spec.json $R/design/spec.json                                                                                                      # exit 0
 ```
 
+If the temporary folders `R` and `A` are gone, use the step 10 fallback in `PREPARED-OUTPUTS.md` (the repository copy) instead of the `R=`, `A=`, `diff -rq` and `cmp` lines and instead of the block after them, which uses `$A`: the fallback holds that block with `$SA`.
+
 Then empty `results/`, unpack the archive, check its per-file list, and run the two commands of `sim/VERIFICATION.md`
 section 0 (`python` is "Py-sim"):
 
@@ -189,8 +196,8 @@ cd ..
 ```
 
 The prepared 3D model and simulation outputs are kept in the scratch area named in `cad/REGENERATE.md` section 4 and
-`sim/REGENERATE.md` section 4. If that area has been cleared, the shortcuts are gone: rebuild the model (32 minutes)
-and re-run the sweep (2 h 45 min).
+`sim/REGENERATE.md` section 4, and since 2026-12-17 also in the repository (`PREPARED-OUTPUTS.md`). If that area has been
+cleared, the shortcuts still work with the fallback of `PREPARED-OUTPUTS.md`; no rebuild and no new sweep is needed.
 
 ### Step 11. Documents, last
 

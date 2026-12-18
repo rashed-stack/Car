@@ -1,6 +1,6 @@
 # CAD (`cad/`): how to apply this bundle and rebuild the generated outputs
 
-All paths are relative to `robot/`. "Py-cad" is the Python environment with CadQuery, trimesh and manifold3d (here: `scratchpad/cadenv/bin/python`). `render.py` also needs Node with Playwright and its Chromium (`NODE_PATH` pointing at the `node_modules` that holds `playwright`) and a three.js directory in `RISHA_THREE_ROOT` (see `cad/README.md`, "Environment"). Run every heavy command at low priority (`nice -n 19`), one at a time. Total run time here: about 32 minutes (4 shared cores).
+All paths are relative to `robot/`. "Py-cad" is the Python environment with CadQuery, trimesh and manifold3d (here: `scratchpad/cadenv/bin/python`). `render.py` also needs Node with Playwright and its Chromium (`NODE_PATH` pointing at the `node_modules` that holds `playwright`) and a three.js directory in `RISHA_THREE_ROOT` (see `cad/README.md`, "Environment"); the pinned package list of Py-cad and its install lines: `../PREPARED-OUTPUTS.md`, "Tools a landing team must install". Run every heavy command at low priority (`nice -n 19`), one at a time. Total run time here: about 32 minutes (4 shared cores).
 
 ## 0. Before you start
 
@@ -82,6 +82,7 @@ Compared with the base (`logs/cad_generated_vs_base.txt`, `diff -rq`, `out/_tmp/
 The largest file is `out/risha_glide_stand_tall.step`, 4.32 MB (under the 5 MB limit). `out/` is 24 MB in all without `_tmp/`.
 
 STEP, GLB and PNG files are not expected to be byte-identical between runs (not tested); compare the figures above, not the bytes.
+Measured since (2026-12-18): the first body checker's clean rebuild differs from `logs/cad_generated.sha256` in 101 of 155 files (time stamps and run times; in the three assembly STEP files also the order of the colour records), with the same figures; after a rebuild make the hash list again (`../PREPARED-OUTPUTS.md`, "The remaining risk").
 
 ## 4. The finished outputs of this run
 
@@ -101,6 +102,7 @@ the second `tar` writes them in place; files under `cad/out/` that the list does
 the close5-body lane on 2026-12-17 on a fresh copy of the base with `cad.diff` applied: 155 paths, both `tar` exit 0, 155 of
 155 OK (`../design/logs/close5_body_fresh_proof.log`). The scratchpad may have been cleared, so the commands above are the
 install path.
+The same 155 files are also kept in the repository since 2026-12-17: `design/rev-c/apply/cad/cad-outputs-revC.tar.gz` (sha256 `8a45a1ba...`, 7,895,456 bytes); if the private copy is gone, use the step 7 fallback in `../PREPARED-OUTPUTS.md` instead of rebuilding.
 
 ## 5. Then
 
