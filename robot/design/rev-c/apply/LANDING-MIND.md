@@ -10,7 +10,7 @@ last round"): every step gave its expected result, and the whole-robot run of st
 and losing the brain sat the robot within 1,284 ms at most (limit 1,400 ms; section "Proof" at the end). On this test
 machine three brain speed tests with a 5 ms limit can still miss, as they do on revision B; step 6 says what to do
 then. Nothing here costs money until the two paid checks at the end, which your yes of 2026-12-18 allows (about USD 2 to 3 in
-all; `../ADOPTION.md`). Nothing was run on hardware. *Update 2026-12-18, after the landing:* both paid checks have run on revision C, and no stop rule fired in either; records `../landing/PAID-CHECK-1.md` and `../landing/PAID-CHECK-2.md`.
+all; `../ADOPTION.md`). Nothing was run on hardware. *Update 2026-12-18, after the landing:* both paid checks have run on revision C (one run each; paid check 1 in simulation), and no stop rule fired in either; records `../landing/PAID-CHECK-1.md` and `../landing/PAID-CHECK-2.md`.
 
 Paths are relative to the repository's `robot/` folder. `python3` is the plain Python with pytest and numpy.
 Heavy steps (the firmware build, the brain and integration suites) run one at a time with `nice -n 19`. Use
@@ -275,7 +275,7 @@ package's `SPEC_ISSUES.md` already marks the entries revision C resolves.
 
 ## The paid checks after landing (allowed by the founder's yes of 2026-12-18, `../ADOPTION.md`)
 
-Run them on the installed tree, one at a time, after step 6 passed. *Update 2026-12-18, after the landing:* both paid checks have run on revision C, and no stop rule fired in either; records `../landing/PAID-CHECK-1.md` and `../landing/PAID-CHECK-2.md`.
+Run them on the installed tree, one at a time, after step 6 passed. *Update 2026-12-18, after the landing:* both paid checks have run on revision C (one run each; paid check 1 in simulation), and no stop rule fired in either; records `../landing/PAID-CHECK-1.md` and `../landing/PAID-CHECK-2.md`.
 
 1. **The brain app end to end with the real model on the C++ host** (7 scenarios: motion, edge, link loss and
    others):

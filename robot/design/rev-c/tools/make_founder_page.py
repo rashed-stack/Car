@@ -68,7 +68,7 @@ def build(S):
     P("")
     P("- Revision C is the robot's official design: you said yes on 2026-12-18, and it was landed on the official files the same day "
       "(`ADOPTION.md`, `landing/LANDING-RECORD.md`). Revision B is history. No robot has been built.")
-    P("- For every question the safe answer is already written into revision C, so the robot is safe while you decide.")
+    P("- For every question the safe answer is already written into revision C, so the design stays on its safe answers while you decide.")
     P("- Every figure here comes from `spec.json`: this page is written from it by `tools/make_founder_page.py`, and its check rebuilds the page from the spec and compares the two byte for byte. "
       "Safety figures come from simulation or the 3D model. Nothing has been tested on a real robot.")
     P("- Most important first: (A) safety and parts that are hard to change later, (B) privacy and security in the home, (C) product and business. "

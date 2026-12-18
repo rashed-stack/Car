@@ -152,3 +152,9 @@ repository because they name the models; `smoke/summary.json`, `smoke/summary.md
 What this means before the unseen run: the harness now measures the stop rule "a spoken yes is treated as an
 approval", and it read 0 here. Expect lower scores on word-limit and Arabic-script checks in scenarios with a
 confirmation, and on guest light or climate scenarios whose rubrics expect the device to be used.
+
+Logs kept (added 2026-12-18 in the fix round after the independent check, N08): `logs/run_all.log` (the round's whole
+free integration run; one named 5 ms brain speed test missed at 5.96 ms), `logs/run_alone_r1r2.log` (that test alone,
+5 of 5 passed), `logs/mutations.log` (5 of 5 planted faults caught by the 9 new tests). Copied from the round's work
+folder; the work folder path is replaced by `<scratch>`, the repository path by `<repo>`, the user skills folder by
+`<home>` and one test email address by `<example address>`. Nothing else changed.

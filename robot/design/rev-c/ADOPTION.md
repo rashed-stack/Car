@@ -30,7 +30,7 @@ is the last one before the landing: going back to it brings every official file 
 - **The landing** ran the same day, steps 0 to 13, USD 0: `landing/LANDING-RECORD.md`. Two independent checks say
   "landed" (`landing/CHECK-TWIN.md`, `landing/CHECK-AUDIT.md`); the re-check of the fix round says "landed after fixes"
   (`landing/CHECK-FIX.md`).
-- **Paid check 1**, the brain end to end with the real model: passed, no stop rule fired, USD 0.0083:
+- **Paid check 1**, the brain end to end with the real model: passed (one run, in simulation), no stop rule fired, USD 0.0083:
   `landing/PAID-CHECK-1.md`.
 - **Character round 5** (reviewed "READY"): `landing/ROUND-5.md`, `landing/CHECK-ROUND-5.md`.
 - **Paid check 2**, one run of the unseen character set: 58 of 121 passed, no stop rule fired, USD 2.31:

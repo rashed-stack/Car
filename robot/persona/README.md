@@ -221,8 +221,9 @@ figure: `evals/round5/NOTES.md`.
   climate and scenes only when the owner has allowed guests; leaving a message for a named person; 'forget me'".
   Product prompt: 7846 characters, sha256 d7a0881c20246e78... (round 4's figures above stay as the round 4 record).
   No scenario file and no frozen record was changed.
-- **The expression decision** (read once, as the character's owner): `sorry` should end at rest (it ends with the
-  neck 4.7 degrees back and repeats add up: 33.8 degrees after three, rest is 25.3); `attention` and `sleepy` keep
+- **The expression decision** (read once, as the character's owner): `sorry` should end at rest (each play leaves the
+  neck about 3 degrees further back, as measured, and repeats add up: 28.1, 30.9 and 33.8 degrees after one, two and
+  three plays, rest is 25.3); `attention` and `sleepy` keep
   their end pose, which is their meaning, but must not add up when repeated (three sleepy plays tipped the head to
   -27 degrees, next to the -28 degree limit the safety controller enforces). Nothing changed this round: written
   down as a proposal for the brain team, because the brain's copy is generated from our file and has its own tests.

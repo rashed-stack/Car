@@ -25,7 +25,7 @@ model and tests on a computer. Paths below are relative to `design/rev-c/`.
   list were re-written by the landing (A02).
 - **The fix round and its re-check** (`landing/CHECK-FIX.md`): only the record was corrected; verdict **"landed after
   fixes"**, no new finding.
-- **The texts that describe today** were brought up to date (10 text files, commit `821fdfd`): revision C official
+- **The texts that describe today** were brought up to date (9 pages and the page program, commit `821fdfd`; update lines added to three of them in `00c86aa`): revision C official
   since 2026-12-18, revision B history, no robot built. No figure, limit or spec changed; the documents check still
   passes with the same counts.
 
@@ -33,11 +33,11 @@ model and tests on a computer. Paths below are relative to `design/rev-c/`.
 
 Record: `landing/PAID-CHECK-1.md`. One run, 05:40 to 06:10 UTC, in simulation on the C++ safety controller.
 
-- 18 of 18 free steps passed, and the paid step passed 7 of 7 scenarios: stop on command, the model dies mid-drive,
-  a table edge ahead, the brain unplugged, drive and knock, turn around beside an edge, asked to look too far. The
+- 17 of 17 free steps passed, and the paid step passed 7 of 7 scenarios: stop on command, the model dies mid-drive,
+  a table edge ahead, the brain unplugged, drive and knock (the knock exists only in the computer build), turn around beside an edge, asked to look too far. The
   two extra scenarios for the new head range passed on the virtual controller.
 - None of the five stop rules fired. Head pitch stayed between 0 and 28 deg over 9,706 recorded frames (allowed
-  -28 to 29). No driving while tall. No reversing more than it drove. The slowest sit-down after losing the brain
+  -28 to 29). The robot was never tall in these runs, so it never drove while tall. No reversing more than it drove. The slowest sit-down after losing the brain
   took 1,285.3 ms (limit 1,400 ms); in the paid run itself 875 ms and 900 ms.
 - Spend **USD 0.0083** (cap USD 1).
 
@@ -114,4 +114,29 @@ two pages it cited, not re-checked by someone else. Details: `apply/OPEN-ITEMS.m
 | **A guest's climate request is given up** after the brain refuses the device list | character team (brain team for the refusal wording) | call the named comfort device directly (C03) |
 | **The expression proposal:** `sorry` should end at rest; `attention` and `sleepy` must not add up when repeated | brain team | a brain round of its own, with its tests |
 | **Smaller character points:** one awkward reply (C04); write-up corrections (C01, C10) | character team | next character round |
-| **Notes for package owners** (from the texts round): `persona/README.md` line 190 heading says revision C is "in force only when the founder adopts" it; `persona/README.md` line 68 and `persona/VERIFICATION.md` line 506 call it an install copy "not installed"; `sim/SIM_REPORT.md` rows at lines 200-210 and 482-489 say "revision C candidate"; `persona/tests/test_persona.py` line 107 walks the unseen set (A01); `docs/STATUS.md` line 4 still says the paid checks and round 5 "are being run today" | persona, sim and documents owners; lead | a one-line update each at the next edit |
+| **Notes for package owners** (from the texts round): `persona/README.md` line 190 heading says revision C is "in force only when the founder adopts" it; `persona/README.md` line 68 and `persona/VERIFICATION.md` line 506 call it an install copy "not installed"; `sim/SIM_REPORT.md` rows at lines 200-210 and 482-489 say "revision C candidate"; `persona/tests/test_persona.py` line 107 walks the unseen set (A01) (the `docs/STATUS.md` line 4 note was done in the fix round, see "Response to the checks") | persona and sim owners; lead | a one-line update each at the next edit |
+
+## Response to the checks
+
+Two independent checks read the records and texts written after the landing: `landing/CHECK-AFTER-MIND.md` (paid
+checks and round 5: "ready after fixes") and `landing/CHECK-AFTER-TEXTS.md` (the texts: "ready after fixes"). A fix
+round then checked each finding again and acted on it. No result, limit, speed, test or frozen set changed; no paid
+call (USD 0).
+
+- **Corrected:** paid check 1 had 17 free steps plus the paid step, not 18 free (N01, here and in
+  `landing/PAID-CHECK-1.md`); only the maxima and medians of the sit-down times are in the raw log (N02); the robot
+  was never tall in paid check 1, so "no driving while tall" was not tested there (N03); the check script's "not
+  available" value is now the protocol's 32767 (N04; no figure changes); the missing freeze-check output is said in
+  `landing/PAID-CHECK-2.md` (N06); `sorry` leaves the neck about 3 degrees further back per play, not 4.7 (N07, in
+  `persona/README.md`); round 5's three small logs are now in `persona/evals/round5/logs/` (N08). The "load 0.4" of
+  N09 is in the raw log after all (`landing/paid1/run_all.log` line 1: 0.41), so the checker was wrong there; the
+  line now cites it.
+- **Texts:** `docs/STATUS.md` now gives the results of both paid checks and round 5, and the 47.9 percent of the
+  newer unseen set next to the older 67 percent (X01, X02); paid check 1 is called "one run, in simulation" wherever
+  it is reported (X03); small wording fixes X04, X05 (through `docs/bom.py`), X06 and X07 (through the page
+  program, which still rebuilds the founder page byte for byte).
+- **Left for the lead:** the model names and an absolute folder path inside the result files of paid check 2 and
+  round 4 (N05: scrub them in one commit, or record the exception).
+- **The two new English films** (checked separately): a 4 ms sound burst at 80.78 s in both films (F01) needs the
+  sound re-encoded and a person to listen; the use of the words "Claude" and "Anthropic" in them (F02) needs the
+  founder and counsel. Neither film was re-made in this round; they stay drafts, not for release.

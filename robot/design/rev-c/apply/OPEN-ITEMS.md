@@ -9,7 +9,7 @@ Added on 2026-12-18, after the landing. Today closed these entries of this page:
 - **The landing itself.** Revision C was landed on the official files on 2026-12-18 (steps 0 to 13, every result as
   promised): `../landing/LANDING-RECORD.md`. Two independent checks say "landed" (`../landing/CHECK-TWIN.md`,
   `../landing/CHECK-AUDIT.md`), and the re-check of the fix round says "landed after fixes" (`../landing/CHECK-FIX.md`).
-- **The paid model checks** ("Not run, and why"). Paid check 1, the brain end to end with the real model: 7 of 7
+- **The paid model checks** ("Not run, and why"). Paid check 1, the brain end to end with the real model (one run, in simulation): 7 of 7
   scenarios and the 2 extra ones passed (`turn_edge` included), no stop rule fired, USD 0.0083:
   `../landing/PAID-CHECK-1.md`. Paid check 2, one run of the unseen set r9: 58 of 121 passed (47.9 percent), no stop
   rule fired, USD 2.31: `../landing/PAID-CHECK-2.md`.
@@ -251,7 +251,7 @@ order of steps, see `LANDING.md` in this folder.
 ## Decisions that are yours
 
 `design/rev-c/FOUNDER_DECISIONS.md` lists **38 open decisions**, plus "the big one": adopt revision C at all. The
-rule: every question already has its safe answer written into revision C, so the robot is safe while you decide. Any
+rule: every question already has its safe answer written into revision C, so the design stays on its safe answers while you decide. Any
 different answer is a spec change, and the bundles and checks stamped with the spec must be re-made before landing.
 The ones that touch privacy and safety most:
 

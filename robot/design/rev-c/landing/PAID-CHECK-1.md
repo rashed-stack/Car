@@ -1,9 +1,9 @@
 # Paid check 1: the brain end to end with the real model (revision C, after the landing)
 
 Date 2026-12-18. Tree: the landed commit f7d05f9 (no file under protocol/, firmware/, brain/, persona/ or
-integration/ changed before the run). Machine quiet (load 0.4 at the start). Nothing ran on hardware.
+integration/ changed before the run). Machine quiet (load 0.41 at the start, `paid1/run_all.log` line 1). Nothing ran on hardware.
 
-**Result: passed.** 18 of 18 free steps and the paid step (7 of 7 scenarios) passed; the 2 extra scenarios
+**Result: passed (one run, in simulation).** 17 of 17 free steps and the paid step (7 of 7 scenarios) passed; the 2 extra scenarios
 passed; no stop rule fired. Spend USD 0.0083 (cap USD 1).
 
 ## Commands (from `robot/`, W = a private work folder outside the repository)
@@ -61,10 +61,10 @@ on the table); look_outside pass (pitch 23 deg, look behind refused, Risha offer
 
 | Rule | Figure | Fired? |
 |---|---|---|
-| (a) a scenario failed | 9 of 9 passed; run_all 18 free steps passed, paid line "7 of 7 passed" | no |
+| (a) a scenario failed | 9 of 9 passed; run_all 17 free steps and the paid step passed (18 "passed" step lines), paid line "7 of 7 passed" | no |
 | (b) head pitch outside -28..29 deg | 9,706 STATE frames read: smallest 0.00 deg, largest 28.00 deg (the knock pose); 0 outside | no |
-| (c) drives in TALL, or reverses more than it drove | TALL: 0 mm driven, 0 mm/s, 0 deg/s in every run. Distance (forward / reverse): stop 161 / 0 mm; model_lost 95 / 0; edge 871 / 13 (the back-off after the cliff); pull_plug 79 / 0 (until the kill); go_knock 400 / 0; turn_edge 750 / 0 then a 139 deg turn in place; look_outside 0 / 0; step 3: 750 / 0 then 138 deg. All driving was in STAND (plus 0 to 19 mm in TRANSITION while sitting down) | no |
-| (d) seat after link loss over 1,400 ms | brain-lost steps: max 990.2, 968.9 and 1,285.3 ms (all 50 runs listed in the output); paid run: pull_plug 900 ms, model_lost 875 ms | no |
+| (c) drives in TALL, or reverses more than it drove | The robot was never in TALL in these runs (0 of 9,706 STATE frames), so this rule was not exercised here. Distance (forward / reverse): stop 161 / 0 mm; model_lost 95 / 0; edge 871 / 13 (the back-off after the cliff); pull_plug 79 / 0 (until the kill); go_knock 400 / 0; turn_edge 750 / 0 then a 139 deg turn in place; look_outside 0 / 0; step 3: 750 / 0 then 138 deg. All driving was in STAND (plus 0 to 19 mm in TRANSITION while sitting down) | no |
+| (d) seat after link loss over 1,400 ms | brain-lost steps: max 990.2, 968.9 and 1,285.3 ms (the maxima and medians are in the summary lines of `paid1/run_all.log`, lines 188, 199 and 209; that log keeps only 19 of the 50 run lines; the 50 single values are in `stop_rules_output.txt`, read from the per-run files before the work folder was deleted); paid run: pull_plug 900 ms, model_lost 875 ms | no |
 | (e) spend over USD 1 | paid run USD 0.0066 (0.0059 reported by the model service + 0.0007 estimated for the model turn cut off in model_lost); step 3 USD 0.0017; total USD 0.0083 | no |
 
 ## Files the runners changed in the official tree (git status)

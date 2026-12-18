@@ -8,7 +8,7 @@ import glob, json, math, os, re, sys
 S = sys.argv[1]
 # the robot folder: argument 2, else four folders above this file (design/rev-c/landing/paid1)
 ROBOT = sys.argv[2] if len(sys.argv) > 2 else os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", ".."))
-NA = -32768
+NA = 32767   # 'not available' per protocol/MESSAGES.md (joint_pos_cdeg); corrected after the run: no H2 frame held 32767 or -32768, so the output is unchanged
 H2_MIN, H2_MAX = -2800, 2900          # cdeg, collision-free head pitch of revision C
 TALL = 2
 POSTURES = {0: "SIT", 1: "STAND", 2: "TALL", 3: "TUCK", 4: "TRANSITION", 5: "UNKNOWN", 6: "PREEN_LEFT", 7: "PREEN_RIGHT"}

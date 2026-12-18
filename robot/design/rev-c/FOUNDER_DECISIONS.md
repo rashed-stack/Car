@@ -3,7 +3,7 @@
 This page replaces `FOUNDER_DECISIONS_REVC.md` and `proposals-mind/FOUNDER_DECISIONS_MIND.md`. It lists every open decision once, with the numbers they have in `spec.json` (`open_decisions`): decisions 1 to 12 from revision B, decisions 13 to 23 from the spec sweep and revision C, decisions 24 to 33 from the brain-side team (their M-1 to M-10), decisions 34 to 37 from the two audits, and decision 38 from the final audit.
 
 - Revision C is the robot's official design: you said yes on 2026-12-18, and it was landed on the official files the same day (`ADOPTION.md`, `landing/LANDING-RECORD.md`). Revision B is history. No robot has been built.
-- For every question the safe answer is already written into revision C, so the robot is safe while you decide.
+- For every question the safe answer is already written into revision C, so the design stays on its safe answers while you decide.
 - Every figure here comes from `spec.json`: this page is written from it by `tools/make_founder_page.py`, and its check rebuilds the page from the spec and compares the two byte for byte. Safety figures come from simulation or the 3D model. Nothing has been tested on a real robot.
 - Most important first: (A) safety and parts that are hard to change later, (B) privacy and security in the home, (C) product and business. Inside each group, the earliest deadline first.
 
