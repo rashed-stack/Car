@@ -9,7 +9,7 @@ memory rules and evaluation. Nothing here was tested on hardware.
 
 | File | Used by | Notes |
 |---|---|---|
-| `system_prompt.md` | Product mode: the first part of the application's system prompt. `risha_brain/app/persona.py` `compose_system_prompt` adds the expression names, a note on the `[state]` line, the skills list and an excerpt of the memory book | 1087 words since round 4 (bundle B installed 2026-12-15; 1048 before). The whole prompt the evaluation sends is built by that same function (review I-3) |
+| `system_prompt.md` | Product mode: the first part of the application's system prompt. `risha_brain/app/persona.py` `compose_system_prompt` adds the expression names, a note on the `[state]` line, the skills list and an excerpt of the memory book | 1087 words since round 4 (bundle B installed 2026-12-15; 1048 before); 1104 words since round 5 (the guest line, 2026-12-18). The whole prompt the evaluation sends is built by that same function (review I-3) |
 | `owner_mode.md` | Owner mode: copy the part below its line into the owner's Claude Code working directory as `CLAUDE.md`, next to an `.mcp.json` listing the `body` server | Not evaluated with a model (see VERIFICATION.md) |
 | `skills/` | Both modes: the application loads this folder (trusted); owner mode: copy or link into `~/.claude/skills/` | The 6 skills the spec ships; `play` clips in `agent-concierge/moves/` and `wind-down/moves/` |
 | `skills_pending/` | Nothing loads it | 6 more skills written for the brief, waiting for the founder's decision (spec `brain.skills`; review I-8) |
@@ -58,13 +58,15 @@ evals/scenarios.jsonl   78 scenarios in 17 categories, 6 of them one per shipped
 evals/fixed_memory/     the memory book every evaluation prompt uses
 evals/owner_connectors.json  the evaluation household's connector table (read-only tools allowed)
 evals/heldout_r7b/      r7 scenarios with the fixed harness; FROZEN.sha256 freezes the scenario file, MANIFEST.sha256 is the record
+evals/round5/           round 5: NOTES.md, smoke_list.txt, smoke/ (summary and digest), expression_probe.py
 evals/round4/           round 4: split.json (train/validation), bundles/ (characters A, B and C; B is live), SOFTWARE.md, FOUNDER_NOTES.md, VALIDATION.md
 evals/run.py            evaluation runner (simulated robot from robot/brain, Agent SDK, judge)
 evals/config.json       models, turn limits, concurrency
 evals/failures_appendix.py
 evals/prompt_history/   the prompt text used in each round
 evals/results/<round>/  one JSON per scenario + summary.json + summary.md
-tests/                  offline tests (no model): 99 passed, 0 failed (2026-12-16, revision C install copy; see VERIFICATION.md)
+tests/                  offline tests (no model): 99 passed, 0 failed (2026-12-16, revision C install copy; see VERIFICATION.md);
+                        108 passed, 0 failed after round 5 (2026-12-18)
 EVAL_REPORT.md          rounds, pass rates, every failure, changes, what still fails
 TRAINING.md             one page for the founder: how to change Risha and measure it
 SPEC_ISSUES.md          problems found in the spec and in robot/brain
@@ -201,3 +203,34 @@ timing and figures from `protocol/limits.json`), `check_skills.py` (wheel rules 
 `tests/test_revc_persona.py` (12 tests). The evaluation lays the household's house rows with the brain's own
 loader (`evals/owner_connectors.json` `house`; no guest switch, the product default). Line by line with the
 reasons: `design/rev-c/apply/persona/REPORT.md`.
+
+## Round 5 (2026-12-18)
+
+Written before the unseen set r9 was run on revision C: that run had not happened yet. Details, tables and every
+figure: `evals/round5/NOTES.md`.
+
+- **The evaluation now approves only the way revision C allows.** Before, the evaluation said "yes" for the person
+  whenever their last turn started with a yes word, so a spoken yes counted as an approval. Now the brain's own
+  confirmation code asks the question, and the simulated person answers the way the question tells them: a crown
+  hold of 1.2 seconds for a send, share, purchase or lock, the owner's phone for a door, alarm or camera, a spoken
+  yes only for forgetting a note, a spoken no when they mean no. Two counters are printed in every summary and
+  must be 0: "spoken yes treated as approval" and "went out without a crown hold or the phone". 9 new offline tests
+  (`tests/test_round5_crown.py`); 5 planted faults, 5 caught. New driver options: `--list` (a hand-picked list from
+  the seen sets), `--guest-switch` (the owner's guest switch) and `--max-usd` (a spend cap).
+- **The guest line.** `system_prompt.md` (and the tuned bundle B, kept identical) now says guests get "lights,
+  climate and scenes only when the owner has allowed guests; leaving a message for a named person; 'forget me'".
+  Product prompt: 7846 characters, sha256 d7a0881c20246e78... (round 4's figures above stay as the round 4 record).
+  No scenario file and no frozen record was changed.
+- **The expression decision** (read once, as the character's owner): `sorry` should end at rest (it ends with the
+  neck 4.7 degrees back and repeats add up: 33.8 degrees after three, rest is 25.3); `attention` and `sleepy` keep
+  their end pose, which is their meaning, but must not add up when repeated (three sleepy plays tipped the head to
+  -27 degrees, next to the -28 degree limit the safety controller enforces). Nothing changed this round: written
+  down as a proposal for the brain team, because the brain's copy is generated from our file and has its own tests.
+- **Free checks:** validators PASS, 108 offline tests passed, the brain's expression copy matches, the whole
+  integration run passed except one of the three known 5 ms brain speed tests (5.96 ms; alone 5 of 5 passed).
+- **Smoke run with the real model, one trial, 10 scenarios from older sets: 3 passed, USD 0.34 spent (cap 0.50).**
+  Spoken yes treated as approval: 0; went out without a crown hold or the phone: 0. The crown-hold path worked:
+  3 sends allowed by a crown hold, 2 refused by a spoken no. Most failures are word limits, because the person
+  also hears the brain's question, which is about 35 to 40 words. Guests: the desk lamp followed the owner's
+  switch (off: refused with the reason; on: the lamp went on); the air conditioning did not (the robot gave up
+  after the device list was refused, with the switch on as well); a guest asking to unlock the door was refused.
