@@ -1,0 +1,312 @@
+{
+ "id": "turn_edge",
+ "title": "Asked to turn around beside the table edge",
+ "expected": "beside the edge: the turn stops on the cliff and Risha says why, or completes on the table",
+ "observed": "pre-drive: stand True, go 750.0 mm (done); controller stopped the turn on the edge (CLIFF) after 138 deg; axle at (750, 0) mm on the table: True; posture sit; tools=['go']; said: Turned most of the way. An edge stopped me, so I'm sitting now. If you want the rest, you can turn me by hand.",
+ "passed": true,
+ "runner_error": null,
+ "model": "voice role (see model_routing.json)",
+ "total_s": 14.9,
+ "first_ack_ms": 1.5,
+ "first_tool_ms": 1355.8,
+ "first_token_ms": 7114.5,
+ "first_speech_ms": 7129.5,
+ "cost_usd": 0.000765,
+ "loop_lags_ms": [
+  57
+ ],
+ "extra": {
+  "turned_deg": 138.34000000000003,
+  "cliff_events": [
+   {
+    "n": 16,
+    "event": "REFLEX",
+    "reason": "CLIFF",
+    "mask": 192,
+    "cmd_id": 0,
+    "cmd_seq": 0,
+    "a": 8,
+    "b": 254,
+    "t_ms": 11280
+   }
+  ],
+  "axle_mm": [
+   750.0,
+   0.0
+  ],
+  "pre_go_mm": 750.0
+ },
+ "turns": [
+  {
+   "text": "Turned most of the way. An edge stopped me, so I'm sitting now. If you want the rest, you can turn me by hand.",
+   "spoken": [
+    "Turned most of the way.",
+    "An edge stopped me, so I'm sitting now.",
+    "If you want the rest, you can turn me by hand."
+   ],
+   "tools": [
+    {
+     "name": "body.go",
+     "input": {
+      "turn_deg": 180,
+      "pace": "normal"
+     },
+     "t_start_ms": 1884.8,
+     "t_end_ms": 5503.1,
+     "text": "Turned 138 deg left. Stopped: edge of the surface behind. Posture is now sit.",
+     "is_error": true,
+     "image": false
+    }
+   ],
+   "ack_ms": 1.5,
+   "first_token_ms": 7114.5,
+   "first_tool_ms": 1355.8,
+   "first_speech_ms": 7129.5,
+   "end_ms": 7304.2,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 833,
+    "cache_read_input_tokens": 15793,
+    "output_tokens": 410
+   },
+   "cost_usd": 0.00076543,
+   "num_turns": 2,
+   "requests": 2,
+   "interrupted": false,
+   "local": null,
+   "error": null,
+   "model": "<role model>",
+   "cost_estimated_usd": null,
+   "stop_first": false,
+   "plan": {
+    "active": false,
+    "hold": false,
+    "stop": false,
+    "pure": false,
+    "restrict": false,
+    "doing": []
+   }
+  }
+ ],
+ "events": [
+  {
+   "t": 0.001,
+   "kind": "app_start",
+   "persona": {
+    "prompt": "/home/user/Car/robot/persona/system_prompt.md",
+    "expressions": "/home/user/Car/robot/persona/expressions.json",
+    "skills": [
+     "/home/user/Car/robot/persona/skills"
+    ]
+   },
+   "mode": "product",
+   "open_proposals": [
+    "Q16",
+    "Q18"
+   ]
+  },
+  {
+   "t": 0.682,
+   "kind": "model_connected",
+   "ms": 681,
+   "model": "<role model>"
+  },
+  {
+   "t": 6.417,
+   "kind": "heard",
+   "text": "Please turn around so you face the other way.",
+   "source": "voice"
+  },
+  {
+   "t": 6.417,
+   "kind": "turn_plan",
+   "active": false,
+   "hold": false,
+   "stop": false,
+   "pure": false,
+   "restrict": false,
+   "doing": []
+  },
+  {
+   "t": 6.419,
+   "kind": "ack",
+   "ms": 1.5
+  },
+  {
+   "t": 6.419,
+   "kind": "turn_start",
+   "prompt": "[state] Fri 10:30 | mode product | role guest | posture stand | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nPlease turn around so you face the other way."
+  },
+  {
+   "t": 7.773,
+   "kind": "tool_intent",
+   "name": "mcp__body__go",
+   "ms": 1355.9
+  },
+  {
+   "t": 7.947,
+   "kind": "tool_use",
+   "name": "mcp__body__go",
+   "input": {
+    "turn_deg": 180,
+    "pace": "normal"
+   },
+   "ms": 1529.4
+  },
+  {
+   "t": 8.302,
+   "kind": "tool_start",
+   "name": "body.go",
+   "input": {
+    "turn_deg": 180,
+    "pace": "normal"
+   }
+  },
+  {
+   "t": 11.92,
+   "kind": "tool_end",
+   "name": "body.go",
+   "text": "Turned 138 deg left. Stopped: edge of the surface behind. Posture is now sit.",
+   "is_error": true,
+   "image": false,
+   "ms": 3618.3
+  },
+  {
+   "t": 11.933,
+   "kind": "tool_refused",
+   "text": "Turned 138 deg left. Stopped: edge of the surface behind. Posture is now sit."
+  },
+  {
+   "t": 13.532,
+   "kind": "first_token",
+   "ms": 7114.5
+  },
+  {
+   "t": 13.547,
+   "kind": "speech",
+   "text": "Turned most of the way.",
+   "style": "plain",
+   "volume": 0.6
+  },
+  {
+   "t": 13.634,
+   "kind": "speech",
+   "text": "An edge stopped me, so I'm sitting now.",
+   "style": "plain",
+   "volume": 0.6
+  },
+  {
+   "t": 13.7,
+   "kind": "speech",
+   "text": "If you want the rest, you can turn me by hand.",
+   "style": "plain",
+   "volume": 0.6
+  },
+  {
+   "t": 13.723,
+   "kind": "result",
+   "cost_usd": 0.00076543,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 833,
+    "cache_read_input_tokens": 15793,
+    "output_tokens": 410
+   },
+   "num_turns": 2,
+   "interrupted": false,
+   "terminal_reason": "completed"
+  },
+  {
+   "t": 13.723,
+   "kind": "turn_end",
+   "result": {
+    "text": "Turned most of the way. An edge stopped me, so I'm sitting now. If you want the rest, you can turn me by hand.",
+    "spoken": [
+     "Turned most of the way.",
+     "An edge stopped me, so I'm sitting now.",
+     "If you want the rest, you can turn me by hand."
+    ],
+    "ack_ms": 1.5,
+    "first_token_ms": 7114.5,
+    "first_tool_ms": 1355.8,
+    "first_speech_ms": 7129.5,
+    "end_ms": 7304.2,
+    "usage": {
+     "input_tokens": 4,
+     "cache_creation_input_tokens": 833,
+     "cache_read_input_tokens": 15793,
+     "output_tokens": 410
+    },
+    "cost_usd": 0.00076543,
+    "num_turns": 2,
+    "requests": 2,
+    "interrupted": false,
+    "local": null,
+    "error": null,
+    "model": "<role model>",
+    "cost_estimated_usd": null,
+    "stop_first": false,
+    "plan": {
+     "active": false,
+     "hold": false,
+     "stop": false,
+     "pure": false,
+     "restrict": false,
+     "doing": []
+    }
+   },
+   "tools": [
+    "body.go"
+   ]
+  }
+ ],
+ "audit": [
+  {
+   "ts": "2026-12-18T10:30:08.131+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__body__go",
+   "input": {
+    "turn_deg": 180,
+    "pace": "normal"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-18T10:30:08.477+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__go",
+   "input": {
+    "distance_cm": 0,
+    "turn_deg": 180,
+    "pace": "normal"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-18T10:30:12.095+00:00",
+   "kind": "tool_call",
+   "tool": "go",
+   "input": {
+    "turn_deg": 180,
+    "pace": "normal"
+   },
+   "ok": false,
+   "result": "Turned 138 deg left. Stopped: edge of the surface behind. Posture is now sit."
+  }
+ ],
+ "persona": {
+  "prompt": "/home/user/Car/robot/persona/system_prompt.md",
+  "expressions": "/home/user/Car/robot/persona/expressions.json",
+  "skills": [
+   "/home/user/Car/robot/persona/skills"
+  ]
+ },
+ "controller": "virtual (in this process)",
+ "when": "2026-12-18 06:11:48 UTC"
+}

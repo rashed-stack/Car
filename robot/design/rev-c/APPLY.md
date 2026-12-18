@@ -1,3 +1,5 @@
+Update 2026-12-18: revision C was adopted and landed on the official files; see design/rev-c/ADOPTION.md and design/rev-c/landing/LANDING-RECORD.md. The text below is the record as it was written.
+
 # Putting revision C in place (one install guide)
 
 ## Install from the prepared bundles

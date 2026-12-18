@@ -7,14 +7,14 @@ date is later than this page's proof (section "Proof" at the end); otherwise rep
 
 ## For the founder
 
-**What landing means.** Revision B is the robot's official design today. Revision C is finished and checked, but it
-is a candidate: it is in force only after you say yes. Landing means putting revision C into all ten parts of the
+**What landing means.** Revision C is the robot's official design since 2026-12-18: you said yes (`../ADOPTION.md`) and it
+was landed that day (`../landing/LANDING-RECORD.md`); revision B is history. Landing means putting revision C into all ten parts of the
 robot's files (the design, the 3D model, the drawings, the simulation, the documents, the link between brain and body,
 the safety controller's software, the brain, the character and the whole-robot checks) from prepared bundles, then
 running every check. Nothing is bought, nothing is built, and nothing runs on a real robot.
 
 **What must be decided first.**
-1. **Yes to revision C** ("The big one" at the top of `../FOUNDER_DECISIONS.md`). Without it, nothing here starts.
+1. **Yes to revision C** ("The big one" at the top of `../FOUNDER_DECISIONS.md`). Without it, nothing here starts. Given on 2026-12-18 (`../ADOPTION.md`).
 2. **The other 38 decisions can wait.** Each has a safe answer that is already written into revision C, so landing
    with the safe answers is safe. Any answer that differs from the safe answer is a change of the spec: the spec's
    fingerprint changes, and the bundles and checks stamped with it must be re-made before landing (`../APPLY.md`, "To
@@ -43,8 +43,8 @@ copy of the official files with all ten bundles as they are now (section "Proof"
 came out as promised; the only failures were again one named 5 ms speed test in step 4 (5.04 ms) and one inside the
 whole-robot check (5.27 ms), each of which then passed 5 times out of 5 alone.
 
-**What it costs.** USD 0 for landing. Two optional paid checks with the real language model come after it and wait
-for your go-ahead (about USD 2 to 3 in all, step 14).
+**What it costs.** USD 0 for landing. Two paid checks with the real language model come after it; your yes of 2026-12-18
+allows them (`../ADOPTION.md`), and they are run after the landing (about USD 2 to 3 in all, step 14).
 
 **What it does not settle.** Revision C has never run on hardware. Section "What stays open after landing" lists what
 is left.
@@ -87,7 +87,7 @@ is left.
 | 11 | docs (last) | `docs/REGENERATE.md` sections 1 to 3 | about 1 min | `check_docs.py` RESULT: PASS; `test_check_docs.py` 68 passed |
 | 12 | final checks | below | under 1 min | every check as below |
 | 13 | finish | `LANDING-MIND.md` step 7 (= `design/REGENERATE.md` step 12) | under 1 s | budgets PASS; backups gone |
-| 14 | paid checks | `LANDING-MIND.md` "The paid checks after landing" | founder's go-ahead | |
+| 14 | paid checks | `LANDING-MIND.md` "The paid checks after landing" | after landing; allowed (`../ADOPTION.md`) | |
 
 Why this order: the design step comes first because every package reads `design/spec.json`. The mind packages go
 next in the order `LANDING-MIND.md` gives (each patches files the one before makes). The documents check goes last,
@@ -235,7 +235,7 @@ All on the landed tree, before step 13 removes the backups:
 `LANDING-MIND.md` step 7 (the same two lines as `design/REGENERATE.md` step 12): budgets PASS, the four revision B
 backups removed. Then commit the branch with every log.
 
-### Step 14. The paid checks (wait for the founder's go-ahead)
+### Step 14. The paid checks (allowed by the founder's yes of 2026-12-18, `../ADOPTION.md`)
 
 `LANDING-MIND.md`, "The paid checks after landing": the brain app end to end with the real model (about USD 0.01, then
 a few cents), then one run of the unseen character set (about USD 2), each with its stop rules. Never run as part of
@@ -280,7 +280,7 @@ counts; never widen its limit, never re-run the whole suite until it passes. See
 ## What stays open after landing
 
 - **Never tested on hardware.** Every figure comes from simulation, the 3D model or tests on the host computer.
-- **The paid checks** (step 14) have not run on revision C.
+- **The paid checks** (step 14) had not run on revision C when it was landed; the founder's yes allows them and they run after the landing, each with its own record.
 - **The founder decisions:** 38 open, each with its safe answer in the spec (`../FOUNDER_DECISIONS.md`); budgets keeps
   its 5 warnings until decision 19 and the bench results come.
 - **The knock is bench-gated:** compiled off until the week-7 tip bench measures the bill tip (decision 35).

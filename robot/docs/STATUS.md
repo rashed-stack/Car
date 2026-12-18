@@ -1,6 +1,7 @@
 # Status: where Risha stands
 
 **What this means for you.**
+- Revision C has been the robot's official design since 2026-12-18: you said yes ([design/rev-c/ADOPTION.md](../design/rev-c/ADOPTION.md)) and it was landed on the official files the same day ([design/rev-c/landing/LANDING-RECORD.md](../design/rev-c/landing/LANDING-RECORD.md)). Revision B is history. The two paid checks with the real language model and the character's round 5 are being run today by other engineers; their results will be written here when they are in.
 - Risha exists today as a complete design on paper and in the computer: the specification (now **revision C**), a 3D model, a drawing set, a physics simulation, a safety-controller firmware, a body protocol, a brain and a character. **No part of it has been built or tested on hardware.**
 - Revision C fixes what an independent review found broken in revision B. The robot is slower and more careful near desk edges: top speed 0.18 m/s only where the depth camera confirms floor ahead (0.15 m/s otherwise), no driving in the tall pose, reversing only back along the path just driven, six edge sensors (two on side brackets, so it is 204 mm wide over the brackets).
 - In the model, every move revision C allows now keeps its edge-gap rule. One move still breaks its rule, and it stays switched off until a bench test: backing off on a shelf with no room to retrace (8.6 mm against 10 mm). The knock also stays switched off until the week-7 bench measures the bill tip.
@@ -10,7 +11,7 @@
 - The character passes 67 percent of an unseen test (145 of 216 scenario-trials on set r7), but a review found that score was measured without the skills list, so it is not yet a fair measure.
 - The next step is still to buy the parts nobody has measured and put them on a bench in weeks 1-2.
 
-Written for the revision C install. Figures for design, cad, drawings, sim and docs come from those packages' revision C runs, and `check_docs.py` checks the cad, drawings and sim figures below against those packages' result files. Protocol, firmware, brain, persona and integration lines quote each package's own README, VERIFICATION or REPORT ("as of this writing"). Where a line also gives the revision C landing run of 2026-12-17 (the whole install done on a fresh copy, every free check run), that figure comes from the run's log; no package record holds it yet, so `check_docs.py` does not read it.
+Written for the revision C install; revision C was landed on the official files on 2026-12-18, and `check_docs.py` passes on the landed tree. Figures for design, cad, drawings, sim and docs come from those packages' revision C runs, and `check_docs.py` checks the cad, drawings and sim figures below against those packages' result files. Protocol, firmware, brain, persona and integration lines quote each package's own README, VERIFICATION or REPORT ("as of this writing"). Where a line also gives the revision C landing run of 2026-12-17 (the whole install done on a fresh copy, every free check run), that figure comes from the run's log; no package record holds it yet, so `check_docs.py` does not read it.
 
 ## 1. What exists today, by package
 

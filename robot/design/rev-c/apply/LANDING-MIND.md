@@ -9,8 +9,8 @@ last round"): every step gave its expected result, and the whole-robot run of st
 1,377 tests passed (the three 5 ms speed tests too, this time), the two controllers agreed in 82 of 82 comparisons,
 and losing the brain sat the robot within 1,284 ms at most (limit 1,400 ms; section "Proof" at the end). On this test
 machine three brain speed tests with a 5 ms limit can still miss, as they do on revision B; step 6 says what to do
-then. Nothing here costs money until the two paid checks at the end, which need your go-ahead (about USD 2 to 3 in
-all). Nothing was run on hardware.
+then. Nothing here costs money until the two paid checks at the end, which your yes of 2026-12-18 allows (about USD 2 to 3 in
+all; `../ADOPTION.md`). Nothing was run on hardware.
 
 Paths are relative to the repository's `robot/` folder. `python3` is the plain Python with pytest and numpy.
 Heavy steps (the firmware build, the brain and integration suites) run one at a time with `nice -n 19`. Use
@@ -273,7 +273,7 @@ package's `SPEC_ISSUES.md` already marks the entries revision C resolves.
    meant to be measured: on the robot's computer (the Raspberry Pi 5), or on any development machine. Until they do,
    the rule in step 6 holds; the limit is not widened (CHECK-MIND M407, M503).
 
-## The paid checks after landing (need the founder's go-ahead)
+## The paid checks after landing (allowed by the founder's yes of 2026-12-18, `../ADOPTION.md`)
 
 Run them on the installed tree, one at a time, after step 6 passed.
 

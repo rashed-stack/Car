@@ -1,0 +1,35 @@
+(a) scenarios
+   paid run, C++ host           edge          pass  when 2026-12-18 06:09:40 UTC
+   paid run, C++ host           go_knock      pass  when 2026-12-18 06:10:03 UTC
+   paid run, C++ host           look_outside  pass  when 2026-12-18 06:10:27 UTC
+   paid run, C++ host           model_lost    pass  when 2026-12-18 06:09:26 UTC
+   paid run, C++ host           pull_plug     pass  when 2026-12-18 06:09:48 UTC
+   paid run, C++ host           stop          pass  when 2026-12-18 06:09:18 UTC
+   paid run, C++ host           turn_edge     pass  when 2026-12-18 06:10:18 UTC
+   step 3, virtual controller   look_outside  pass  when 2026-12-18 06:11:54 UTC
+   step 3, virtual controller   turn_edge     pass  when 2026-12-18 06:11:48 UTC
+   run_all steps passed: 18, FAILED: []
+   run_all paid line: paid end-to-end: 7 of 7 passed
+(b)/(c) STATE frames
+   060903-20107-run_e2e_revb-stop.jsonl: 1525 frames; path by posture (mm) SIT 0, STAND 152, TRANSITION 9; forward 161 mm, reverse 0 mm; turned 0 deg in all; TALL max |v| 0 mm/s, max |yaw| 0 deg/s; odometry jumps skipped 0
+   060919-20153-run_e2e_revb-model_lost.jsonl: 600 frames; path by posture (mm) SIT 0, STAND 85, TRANSITION 10; forward 95 mm, reverse 0 mm; turned 0 deg in all; TALL max |v| 0 mm/s, max |yaw| 0 deg/s; odometry jumps skipped 0
+   060926-20190-run_e2e_revb-edge.jsonl: 1367 frames; path by posture (mm) SIT 0, STAND 865, TRANSITION 19; forward 871 mm, reverse 13 mm; turned 0 deg in all; TALL max |v| 0 mm/s, max |yaw| 0 deg/s; odometry jumps skipped 0
+   060940-20239-run_e2e_revb-pull_plug.jsonl: 0 frames; path by posture (mm) ; forward 0 mm, reverse 0 mm; turned 0 deg in all; TALL max |v| 0 mm/s, max |yaw| 0 deg/s; odometry jumps skipped 0
+   060941-20240-run_e2e-all.jsonl: 503 frames; path by posture (mm) SIT 0, STAND 79, TRANSITION 0; forward 79 mm, reverse 0 mm; turned 0 deg in all; TALL max |v| 0 mm/s, max |yaw| 0 deg/s; odometry jumps skipped 0
+   060948-20280-run_e2e_revb-go_knock.jsonl: 1399 frames; path by posture (mm) SIT 0, STAND 400, TRANSITION 0; forward 400 mm, reverse 0 mm; turned 0 deg in all; TALL max |v| 0 mm/s, max |yaw| 0 deg/s; odometry jumps skipped 0
+   061003-20326-run_e2e_revb-turn_edge.jsonl: 1502 frames; path by posture (mm) SIT 0, STAND 750, TRANSITION 0; forward 750 mm, reverse 0 mm; turned 139 deg in all; TALL max |v| 0 mm/s, max |yaw| 0 deg/s; odometry jumps skipped 0
+   061019-20375-run_e2e_revb-look_outside.jsonl: 708 frames; path by posture (mm) SIT 0; forward 0 mm, reverse 0 mm; turned 0 deg in all; TALL max |v| 0 mm/s, max |yaw| 0 deg/s; odometry jumps skipped 0
+   061027-20414-run_e2e_revb-all.jsonl: 0 frames; path by posture (mm) ; forward 0 mm, reverse 0 mm; turned 0 deg in all; TALL max |v| 0 mm/s, max |yaw| 0 deg/s; odometry jumps skipped 0
+   061132-20484-run_e2e_revb-turn_edge_look_outside.jsonl: 2102 frames; path by posture (mm) SIT 0, STAND 750, TRANSITION 0; forward 750 mm, reverse 0 mm; turned 138 deg in all; TALL max |v| 0 mm/s, max |yaw| 0 deg/s; odometry jumps skipped 1
+(b) head pitch H2 over 9706 STATE frames: min 0 cdeg, max 2800 cdeg (allowed -2800..2900); frames outside: 0 []
+(d) seat after link loss (limit 1400 ms)
+   brain_lost.json (straight, 20 runs): max 990.2 ms, median 983.2 ms; all: [983.3, 981.1, 990.1, 983.7, 935.2, 939.3, 933.8, 981.1, 984.6, 983.4, 980.9, 988.2, 986.3, 983.2, 935.1, 990.2, 982.7, 989.8, 988.2, 981.9]
+   brain_lost_tall.json (tall, 10 runs): max 1285.3 ms, median 1280.2 ms; all: [1285.3, 1279.6, 1285.0, 1280.0, 1277.9, 1280.5, 1284.3, 1275.4, 1281.5, 1278.8]
+   brain_lost_turn.json (turn, 20 runs): max 968.9 ms, median 919.4 ms; all: [966.6, 884.2, 922.7, 876.5, 965.6, 884.0, 925.1, 881.7, 968.4, 882.5, 922.9, 884.5, 918.9, 933.8, 965.7, 879.0, 968.9, 884.9, 919.9, 875.4]
+   paid run, C++ host: pull_plug seated 899.7042470000451 ms after the kill
+   paid run, C++ host: model_lost seated 874.9761660001241 ms after the kill
+(e) spend
+   paid run, C++ host: REPORT.md total USD 0.0066; per transcript (reported): edge 0.0011, go_knock 0.0010, look_outside 0.0011, model_lost 0.0000, pull_plug 0.0000, stop 0.0021, turn_edge 0.0006
+   step 3, virtual controller: REPORT.md total USD 0.0017; per transcript (reported): look_outside 0.0009, turn_edge 0.0008
+   total spend of this check: USD 0.0083 (cap USD 1)
+STOP RULES FIRED: none

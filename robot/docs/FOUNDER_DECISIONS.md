@@ -1,7 +1,7 @@
 # Founder decisions
 
 **What this means for you.**
-- The design is now **revision C**. Adopting it was the big decision, and it is made: these documents describe it.
+- The design is now **revision C**. Adopting it was the big decision, and it is made: you said yes on 2026-12-18, and revision C was landed on the official files the same day. Revision B is history. These documents describe revision C. No robot has been built.
 - **38 decisions are open.** Each has a safe answer, and **every safe answer is already built into the design**. If you decide nothing, the robot is still safe; the safe answer simply stays.
 - The earliest dates: week 1 (the name, the counsel budget, owner mode, leg-track computing), week 2 (how far up the head may look, neck moves in normal use), week 3 (keel screws, speaker, keel connector).
 - The driving limits (decision 20) are already in force: top speed 0.18 m/s only where the floor ahead is confirmed, 0.15 m/s otherwise, no driving in the tall pose, and reversing only back along the path just driven. Turning on the spot at 50 deg/s, arcs at 30 deg/s.
@@ -13,6 +13,8 @@ Sources: the decisions, their safe answers and decide-by dates are those of [des
 
 ## Revision C is adopted
 
+You said yes on 2026-12-18 ([design/rev-c/ADOPTION.md](../design/rev-c/ADOPTION.md)), and revision C was landed on the official files the same day ([design/rev-c/landing/LANDING-RECORD.md](../design/rev-c/landing/LANDING-RECORD.md)). Revision B is now history.
+
 Revision C fixed what revision B broke in the model: reversing near a desk edge, edges met side-on, a knock on a higher surface, braking facing down a slope, the head pitch range, the front keel screws and the microphone board. It added the brain team's safety and privacy rules. Its cost: USD 1,376.84 for the prototype parts (budget USD 1,580 for the first robot), design mass 2,522 g (hard cap 2,750 g), a slower robot (decision 20) and a wider one, 204 mm wide over the side sensor brackets (decision 21). The automatic checks pass with 5 warnings. One rule is still broken in the model, by a move that stays switched off until the week-7 bench: the back-off on a shelf with no room to retrace (C-22, [SAFETY_AND_COMPLIANCE.md](SAFETY_AND_COMPLIANCE.md) A6b).
 
 
@@ -20,7 +22,7 @@ Revision C fixed what revision B broke in the model: reversing near a desk edge,
 
 | # | Question | Safe answer (already built) | Decide by |
 |---|---|---|---|
-| 19 | Keel screw pattern (a hard limit) | Yes, in the candidate | week 3 |
+| 19 | Keel screw pattern (a hard limit) | Yes, in revision C | week 3 |
 | 26 | How far up may the head look? (M-3) | 29 degrees | week 2 |
 | 14 | Neck and head moves in normal use | Allowed inside the envelope, which the spine enforces (head pitch from -28 up to 29). | week 2 |
 | 22 | Smaller speaker | 36 mm, with a listening test on head v1 in week 3. | week 3 |
@@ -66,7 +68,7 @@ Revision C fixed what revision B broke in the model: reversing near a desk edge,
 *Decide by week 3 (before the keel plates are cut in week 4). Owner: founder, with the lead.*
 
 - **Question:** May the two front keel screws move inboard to (+40, +/-8) so that all four screws can be driven from below?
-- **Safe answer (already built):** Yes, in the candidate; the budget check keeps a warning until you and the lead approve.
+- **Safe answer (already built):** Yes, in revision C; the budget check keeps a warning until you and the lead approve.
 - **Cost:** Approve: the Wade base parts are drilled on the new pattern; the joint relies more on the rear screws and two dowels (stiffness not analysed).
 - **Cost:** Refuse: the front screws cannot be reached with a driver; assembly needs a different tool or order.
 - **If nobody decides by then:** the safe answer above stays in force.

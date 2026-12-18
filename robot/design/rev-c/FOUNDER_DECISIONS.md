@@ -2,20 +2,20 @@
 
 This page replaces `FOUNDER_DECISIONS_REVC.md` and `proposals-mind/FOUNDER_DECISIONS_MIND.md`. It lists every open decision once, with the numbers they have in `spec.json` (`open_decisions`): decisions 1 to 12 from revision B, decisions 13 to 23 from the spec sweep and revision C, decisions 24 to 33 from the brain-side team (their M-1 to M-10), decisions 34 to 37 from the two audits, and decision 38 from the final audit.
 
-- Revision C is still a **candidate**. Nothing in it is in force until you say yes.
-- For every question the safe answer is already written into the candidate, so the robot is safe while you decide.
+- Revision C is the robot's official design: you said yes on 2026-12-18, and it was landed on the official files the same day (`ADOPTION.md`, `landing/LANDING-RECORD.md`). Revision B is history. No robot has been built.
+- For every question the safe answer is already written into revision C, so the robot is safe while you decide.
 - Every figure here comes from `spec.json`: this page is written from it by `tools/make_founder_page.py`, and its check rebuilds the page from the spec and compares the two byte for byte. Safety figures come from simulation or the 3D model. Nothing has been tested on a real robot.
 - Most important first: (A) safety and parts that are hard to change later, (B) privacy and security in the home, (C) product and business. Inside each group, the earliest deadline first.
 
-## The big one: adopt revision C at all?
+## The big one: adopt revision C at all? (decided: yes)
 
-**Recommendation: yes, after the decisions marked for week 1 to week 3 below.** Revision C fixes revision B's faults (unreachable keel screws, a head that could not nod its full range, overlapping parts, desk edges met side-on not seen) and adds the brain team's safety and privacy rules. Cost: USD 1,376.84 for the prototype parts (budget USD 1,580 for the first robot), design mass 2522 g (hard cap 2750 g), a slower robot (decision 20) and a wider one (decision 21). The automatic checks pass with 5 warnings.
+**Decided: yes, on 2026-12-18** (`ADOPTION.md`). The decisions below stay open, each at its safe answer. Revision C fixes revision B's faults (unreachable keel screws, a head that could not nod its full range, overlapping parts, desk edges met side-on not seen) and adds the brain team's safety and privacy rules. Cost: USD 1,376.84 for the prototype parts (budget USD 1,580 for the first robot), design mass 2522 g (hard cap 2750 g), a slower robot (decision 20) and a wider one (decision 21). The automatic checks pass with 5 warnings.
 
 ## At a glance
 
 | # | Question | Safe answer for now | Decide by |
 |---|---|---|---|
-| 19 | Keel screw pattern (a hard limit) | Yes, in the candidate | week 3 |
+| 19 | Keel screw pattern (a hard limit) | Yes, in revision C | week 3 |
 | 26 | How far up may the head look? (M-3) | 29 degrees | week 2 |
 | 14 | Neck and head moves in normal use | Allowed inside the envelope, which the spine enforces (head pitch from -28 up to 29). | week 2 |
 | 22 | Smaller speaker | 36 mm, with a listening test on head v1 in week 3. | week 3 |
@@ -61,7 +61,7 @@ This page replaces `FOUNDER_DECISIONS_REVC.md` and `proposals-mind/FOUNDER_DECIS
 *Decide by week 3 (before the keel plates are cut in week 4). Owner: founder, with the lead.*
 
 - **Question:** May the two front keel screws move inboard to (+40, +/-8) so that all four screws can be driven from below?
-- **Safe answer taken for now:** Yes, in the candidate; the budget check keeps a warning until you and the lead approve.
+- **Safe answer taken for now:** Yes, in revision C; the budget check keeps a warning until you and the lead approve.
 - **Cost:** Approve: the Wade base parts are drilled on the new pattern; the joint relies more on the rear screws and two dowels (stiffness not analysed).
 - **Cost:** Refuse: the front screws cannot be reached with a driver; assembly needs a different tool or order.
 

@@ -66,16 +66,17 @@ def build(S):
       "with the numbers they have in `spec.json` (`open_decisions`): decisions 1 to 12 from revision B, decisions 13 to 23 from the spec sweep and revision C, "
       "decisions 24 to 33 from the brain-side team (their M-1 to M-10), decisions 34 to 37 from the two audits, and decision 38 from the final audit.")
     P("")
-    P("- Revision C is still a **candidate**. Nothing in it is in force until you say yes.")
-    P("- For every question the safe answer is already written into the candidate, so the robot is safe while you decide.")
+    P("- Revision C is the robot's official design: you said yes on 2026-12-18, and it was landed on the official files the same day "
+      "(`ADOPTION.md`, `landing/LANDING-RECORD.md`). Revision B is history. No robot has been built.")
+    P("- For every question the safe answer is already written into revision C, so the robot is safe while you decide.")
     P("- Every figure here comes from `spec.json`: this page is written from it by `tools/make_founder_page.py`, and its check rebuilds the page from the spec and compares the two byte for byte. "
       "Safety figures come from simulation or the 3D model. Nothing has been tested on a real robot.")
     P("- Most important first: (A) safety and parts that are hard to change later, (B) privacy and security in the home, (C) product and business. "
       "Inside each group, the earliest deadline first.")
     P("")
-    P("## The big one: adopt revision C at all?")
+    P("## The big one: adopt revision C at all? (decided: yes)")
     P("")
-    P("**Recommendation: yes, after the decisions marked for week 1 to week 3 below.** Revision C fixes revision B's faults (unreachable keel "
+    P("**Decided: yes, on 2026-12-18** (`ADOPTION.md`). The decisions below stay open, each at its safe answer. Revision C fixes revision B's faults (unreachable keel "
       "screws, a head that could not nod its full range, overlapping parts, desk edges met side-on not seen) and adds the brain team's safety and "
       "privacy rules. Cost: USD %s for the prototype parts (budget USD %s for the first robot), design mass %d g (hard cap %d g), a slower robot "
       "(decision 20) and a wider one (decision 21). The automatic checks pass with 5 warnings."
@@ -94,7 +95,7 @@ def build(S):
     A = []
     A.append((19, "Keel screw pattern (a hard limit)", "week 3 (before the keel plates are cut in week 4)", "founder, with the lead",
               "May the two front keel screws move inboard to (+40, +/-8) so that all four screws can be driven from below?",
-              "Yes, in the candidate; the budget check keeps a warning until you and the lead approve.",
+              "Yes, in revision C; the budget check keeps a warning until you and the lead approve.",
               ["Approve: the Wade base parts are drilled on the new pattern; the joint relies more on the rear screws and two dowels (stiffness not analysed).",
                "Refuse: the front screws cannot be reached with a driver; assembly needs a different tool or order."]))
     A.append((26, "How far up may the head look? (M-3)", "week 2 (neck rig)", "founder, with the mechanical owner",

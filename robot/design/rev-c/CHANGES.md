@@ -1,3 +1,5 @@
+Update 2026-12-18: revision C was adopted and landed on the official files; see design/rev-c/ADOPTION.md and design/rev-c/landing/LANDING-RECORD.md. The text below is the record as it was written.
+
 # Revision C candidate: changes
 
 Merge lane, 2026-12-04. This is a **candidate**. The official spec (`design/spec.json`, `MASTER_SPEC.md`, `budgets.py`) is still revision B and was not touched. `APPLY.md` says how to put revision C in place.

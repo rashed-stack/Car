@@ -3,7 +3,7 @@
 This folder holds the founder's documents for Risha, a small duck-like home robot with Claude as its brain ("Risha, Powered by Claude"). They are written for a non-engineer who is deciding where to put money and time and is briefing new hires. Each document starts with "What this means for you".
 
 **What this means for you.**
-- The design is now **revision C**. It is the same duck, made slower and more careful near desk edges. Every document here is updated to it.
+- The design is now **revision C**, the robot's official design since 2026-12-18: you said yes ([design/rev-c/ADOPTION.md](../design/rev-c/ADOPTION.md)) and it was landed on the official files the same day ([design/rev-c/landing/LANDING-RECORD.md](../design/rev-c/landing/LANDING-RECORD.md)). Revision B is history. It is the same duck, made slower and more careful near desk edges. Every document here is updated to it.
 - Top speed 0.18 m/s, and only where the depth camera confirms floor ahead; otherwise 0.15 m/s. The robot does not drive in the tall pose. It reverses only back along the path it has just driven.
 - Six edge sensors (two on small side brackets) make it 204 mm wide over the brackets. It is rated only for desks with a square edge and a top it grips.
 - Prototype parts USD 1,376.84; budget USD 1,580 for the first robot.

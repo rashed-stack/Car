@@ -1,3 +1,5 @@
+Update 2026-12-18: revision C was adopted and landed on the official files; see design/rev-c/ADOPTION.md and design/rev-c/landing/LANDING-RECORD.md. The text below is the record as it was written.
+
 # Revision C: what stays open if it is landed as it is
 
 One page for the founder, written 2026-12-17 (about 23:00 UTC) from the two check reports, the ten bundle reports
