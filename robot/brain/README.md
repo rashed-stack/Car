@@ -38,7 +38,7 @@ crown hold that comes after the announcement, with a shutter chime and an eye fl
 
 ## Use
 
-Last full run: <!-- suite-count -->1540 passed in 554 s (2026-12-18)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
+Last full run: <!-- suite-count -->1594 passed in 519 s (2026-12-18)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
 
 ```
 cd robot/brain
@@ -76,6 +76,7 @@ two tests and come with the Agent SDK). `pip install -e .` works but is not need
 | `risha_brain/tools/schema.py` | Tool definitions and validation rules generated from `spec.json` `body_tools` |
 | `risha_brain/tools/toolbox.py` | `ToolBox.call_tool` and `build_body_server` |
 | `risha_brain/policy.py` | `Policy`, `AuditLog`, `SpendMeter`; PreToolUse hook and `can_use_tool` |
+| `risha_brain/house_rule.py` | What a house call does, read from its name and arguments, and the closed list of security calls a crown hold may approve (everything else needs the paired phone; round 6, fix round 2) |
 | `risha_brain/reflex.py` | `Reflexes`: voice acknowledgement, thinking pose, idle life, tail tick, offline mode, stuck |
 | `risha_brain/simtime.py` | An asyncio loop with a virtual clock, for fast deterministic tests |
 | `risha_brain/data/*.json` | Decisions this package had to make: tool defaults, expression keyframes, policy defaults. Where `design/spec.json` now gives a figure (revision B `body_tools_defaults`, `brain.policy_defaults`) the spec's figure is used |

@@ -80,7 +80,8 @@ def test_r5_the_door_ignores_a_spoken_yes_to_the_crown_question(tmp_path):
     spoken, still, tap, still2, hold, allowed, said = run_async(go())
     assert spoken == "confirm_ignored" and still and tap == "too_short" and still2
     assert hold == "allowed" and allowed is True
-    assert any("spoken yes doesn't send anything" in s for s in said), said
+    # round 6, fix round 2 (Y05): the reminder as the second review worded it (was "doesn't send anything or allow it")
+    assert any("A spoken yes doesn't allow it." in s for s in said), said
 
 
 def test_r5_a_crown_hold_after_the_crown_question_approves(monkeypatch, tmp_path):

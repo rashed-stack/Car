@@ -15,7 +15,7 @@ protocol and firmware installs applied. One heavy job at a time, `nice -n 19`, 4
 
 | Check | Command | Result |
 |---|---|---|
-| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1540 passed in 554 s (2026-12-18)<!-- /suite-count -->, 0 failed, 0 skipped |
+| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1594 passed in 519 s (2026-12-18)<!-- /suite-count -->, 0 failed, 0 skipped |
 | Before the brain work (after the step 8 patches) | same | 408 failed, 858 passed (1266) |
 | Revision B base | same | 1223 passed |
 | Quickstart on the virtual controller | `examples/quickstart.py` | exit 0: stands, turns 90 deg and glides 40 cm, rises to tall, `go` refused in tall (no motion), sits |
@@ -78,6 +78,20 @@ No limit, speed, time budget or safety-controller behaviour changed. The one pol
 `toggle` on a lock or an alarm panel (and a switch-off naming no single device) need the paired phone, as spec leaf
 `house_controls.owner_rule` already says; it only makes the brain stricter.
 
+### Round 6, fix round 2: house commands (2026-12-18), after the second review in `design/rev-c/round6/CHECK-MIND-6.md`
+
+| Check | Result |
+|---|---|
+| Full suite | 1594 passed in 519 s, 0 failed, 0 skipped (1540 before), inside `integration/run_all.sh` |
+| New tests | 45 in `test_round6_housefix2.py` (the closed list of house calls a crown hold may approve, a matrix of 26,182 combinations of every security row of the fixture table against every command shape, 2,400 further combinations from a seeded generator, one test per finding Y01 to Y03, comfort still runs with no question) and 9 in `test_round6_fixround.py` (Y04; two Y01 rows in the M02 list, six Y02 rows in the M03 list). 41 of the 54 fail on the tree the review read; the Y04 test fails when the end-of-turn role check is planted out; the other 12 guard what must keep working (locking, arming, closing and reads keep the crown, comfort runs with no question, the generator repeats) |
+| Changed tests | 3 assertions, all for the reworded reminder (Y05): `test_round6_fixround.py::test_m09_arabic_wording`, `test_app_session.py::test_confirm_question_answered_by_a_crown_hold_not_a_spoken_yes` and `persona/tests/test_round5_crown.py::test_r5_the_door_ignores_a_spoken_yes_to_the_crown_question` now expect "A spoken yes doesn't allow it."; no expectation changed because of the stricter house rule |
+| Planted faults | 15 faults planted in the new house rule, one at a time: 13 caught; the 2 not caught (allow "unlock" on a lock, a camera read on the crown) stay refused by the word lists in front of the rule, so they are harmless alone |
+
+The house rule is stricter only: a security house call of the unlocked owner needs the paired phone unless it is one
+of a short closed list (locking, arming, closing, a read of a device that is not a camera, a plain switch of a row
+that is security only for its domain, a read-only list of devices); `risha_brain/house_rule.py`. No limit, speed, time
+budget or safety-controller behaviour changed.
+
 ## 0a. Review fixes, 2026-12-04
 
 Run in the project container (Linux x86-64, 4 cores shared with background CAD and simulation jobs),
@@ -113,7 +127,7 @@ Nothing was run on hardware.
 
 ## 1. The test suite
 
-Latest run: <!-- suite-count -->1540 passed in 554 s (2026-12-18)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
+Latest run: <!-- suite-count -->1594 passed in 519 s (2026-12-18)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
 
 ```
 $ cd robot/brain && python3 -m pytest tests -q

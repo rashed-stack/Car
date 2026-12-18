@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import re
 
+from .. import house_rule
+
 # key: (English, Arabic). The Arabic speaks to the person in the generic masculine imperative and speaks of the robot
 # in the masculine first person (spec expression_rules[6]).
 TEXT: dict[str, tuple[str, str]] = {
@@ -27,7 +29,8 @@ TEXT: dict[str, tuple[str, str]] = {
     "answer_phone": ("Allow it on your phone, or say no.", "اسمح بذلك من هاتفك، أو قل «لا»."),
     "answer_voice_ok": ("Say yes or no.", "قل نعم أو لا."),
     # fix round (M09): it is also said for a lock or a camera, which send nothing
-    "spoken_yes_reminder": ("A spoken yes doesn't send anything or allow it.", "كلمة «نعم» وحدها لا تسمح بشيء."),
+    # fix round 2 (Y05): worded as the second review asked
+    "spoken_yes_reminder": ("A spoken yes doesn't allow it.", "كلمة «نعم» وحدها لا تسمح بشيء."),
     # the deep model (P05: with its undo clause)
     "deep": ("That needs my bigger model, which costs more, and it can't be undone.",
              "هذا يحتاج إلى نموذجي الأكبر، وتكلفته أعلى، ولا يمكن التراجع عن ذلك."),
@@ -64,6 +67,17 @@ TEXT: dict[str, tuple[str, str]] = {
     "act_read_state": ("I'll read the state of {device}", "سأقرأ حالة {device}"),
     "act_list_devices": ("I'll read the list of house devices", "سأقرأ قائمة أجهزة المنزل"),
     "on_device": (" on {device}", " على {device}"),                 # a house tool with no entry that names a device
+    # fix round 2 (house commands, H3): a position call, a toggle of a cover or an alarm, several devices, and a call
+    # on a lock, alarm panel, camera or door that the brain cannot name
+    "act_move": ("I'll move {device} to {n}%", "سأحرّك {device} إلى {n}٪"),
+    "act_toggle_cover": ("I'll open or close {device}", "سأفتح {device} أو أغلقه"),
+    "act_toggle_alarm": ("I'll arm or disarm {device}", "سأشغّل الإنذار {device} أو أوقفه"),
+    "dev_1": (" and 1 more", " وجهازًا آخر"),
+    "dev_2": (" and 2 more", " وجهازين آخرين"),
+    "dev_few": (" and {n} more", " و{n} أجهزة أخرى"),
+    "dev_many": (" and {n} more", " و{n} جهازًا آخر"),
+    "undo_may_open": ("this may unlock, disarm or open it, and can't be undone from here",
+                      "وقد يفتح ذلك القفل أو الباب أو يوقف الإنذار، ولا يمكن التراجع عنه من هنا"),
     # a tool with no entry: no verb is guessed. English adds the tool's own words (data); Arabic says a tool will run
     # and that its name is on the phone (the via_unknown entries)
     "act_unknown": ("I'll", "سأنفّذ أداة"),
@@ -140,6 +154,7 @@ ITEM_KEYS = CONTENT_KEYS + ("product_id", "name") + PATH_KEYS
 FIRST_WORDS = 8
 SERVICE_KEYS = ("service", "action", "domain")   # a generic house call's service fields (never a device)
 FIRST_CHARS = 80                          # fix round (M12): at most this many characters of the first words
+TOOL_WORDS = 4                            # fix round 2: at most this many of a house tool's own words are spoken
 
 # The verb table, keyed on a tool name's words read from the end (P07, design 2.1 rule 1). kind: how sentence 1 is
 # built; undo: can, cannot, remove_later, days.
@@ -156,10 +171,17 @@ VERBS = {
 }
 DEVICE_KINDS = ("lock", "unlock", "open", "close", "camera", "turn_on", "turn_off", "arm", "disarm",
                 "camera_on", "camera_off", "toggle", "toggle_lock", "script", "scene", "automation", "read_state",
-                "list_devices", "unknown_device")
+                "list_devices", "unknown_device", "move", "toggle_cover", "toggle_alarm", "unsure")
 # fix round (M02, M06): the kinds whose undo class is not the verb table's
 KIND_UNDO = {"script": "cannot", "scene": "cannot", "automation": "cannot", "read_state": "none",
-             "list_devices": "none", "unknown_device": "cannot"}
+             "list_devices": "none", "unknown_device": "cannot", "unsure": "may_open", "move": "can",
+             "toggle_cover": "can", "toggle_alarm": "can"}
+# fix round 2 (H3): when a call names several devices, the question says the strictest one's verb ("and N more")
+KIND_RANK = ("unsure", "unlock", "disarm", "open", "toggle_lock", "toggle_alarm", "toggle_cover", "camera_off",
+             "camera", "camera_on", "move", "unknown_device", "script", "automation", "scene", "toggle", "turn_off",
+             "turn_on", "arm", "lock", "close", "read_state")
+# the domains whose calls the brain names only from house_rule's reading, never from a guessed verb
+NAMED_ONLY_DOMAINS = ("lock", "alarm_control_panel", "camera", "cover", "valve")
 # the English word added to a device of these domains when its name lacks it ("the porch camera", "the house alarm")
 DOMAIN_WORD = {"camera": "camera", "alarm_control_panel": "alarm"}
 # an entry that needs another word of the tool name, so that no verb is promised that the tool does not do
@@ -364,56 +386,162 @@ def _named_entity(args: dict, names: dict | None) -> str | None:
     return None
 
 
-def house_kind(short: str, args: dict, names: dict | None) -> tuple[str, str] | None:
-    """Fix round (M02, M03, M06): (kind, undo) of a house call from the device's domain and the service, so that a
-    "turn off" on a lock is spoken as an unlock, on the alarm as a disarm, a generic service call by its service and
-    device, and a script or scene as what it is. None when nothing is known (the unknown-tool sentence)."""
-    args = args or {}
-    service = args.get("service") or args.get("action") or ""
-    service = service if isinstance(service, str) else ""
-    domain = args.get("domain") if isinstance(args.get("domain"), str) else ""
-    if "." in service:                                    # "lock.unlock"
-        domain, service = (domain or service.split(".", 1)[0]), service.split(".", 1)[1]
-    ents = _entities(args)
-    ent = ents[0] if ents else _named_entity(args, names)
-    if ent and not domain:
-        domain = ent.split(".", 1)[0]
-    ws = _words_of(service) if service else _words_of(short)
+def _guess(short: str, service: str) -> str | None:
+    """The first fix round's guess from the tool's words, for a device outside NAMED_ONLY_DOMAINS (a light, a switch,
+    a scene, a script) or for a call that names no device. It never guesses a read (fix round 2, Y01): only
+    house_rule's provable read is spoken as "it changes nothing"."""
+    ws = set(_words_of(service) if service else _words_of(short))
     v = verb_of(service) if service else verb_of(short)
     kind = v[0] if v else None
-    wset = set(ws)
     if kind is None:
-        if "toggle" in wset:
+        if "toggle" in ws:
             kind = "toggle"
-        elif wset & {"trigger", "run", "activate", "apply"}:
+        elif ws & {"trigger", "run", "activate", "apply"}:
             kind = "turn_on"
-        elif wset & {"state", "status", "states"} or (wset & {"get", "read"} and ent):
-            kind = "read_state"
-        elif wset & {"list", "entities", "devices", "search", "overview"} and not ent:
-            kind = "list_devices"
-        elif ent or any(isinstance(args.get(k), str) and args[k].strip() for k in ("name", "area", "device", "room")):
-            kind = "unknown_device"
-        else:
-            return None
+    return kind if kind in DEVICE_KINDS else None
+
+
+def _all(vals, ok) -> bool:
+    return bool(vals) and all(ok(v) for v in vals)
+
+
+def _number(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _kind_for(r, domain: str, short: str, service: str) -> str:
+    """Fix round 2 (H3): the spoken kind of a house call for one device of this domain ("" when unknown)."""
+    op, vals = r.op, r.values
+    if op == "read":
+        return "camera" if domain == "camera" else "read_state"
+    if domain in NAMED_ONLY_DOMAINS and any(g not in ("homeassistant", domain) for g in r.domains):
+        return "unsure"                  # a domain field that is not this device's: the call cannot be named
+    if op == "other" and domain in NAMED_ONLY_DOMAINS and not r.unreadable:
+        # a tool whose own words say unlock, disarm, open or camera is spoken so (the dangerous direction only:
+        # a safe verb such as lock or close is never taken from a guess)
+        g = _guess(short, service)
+        if g in ("unlock", "disarm", "open") or (g == "camera" and domain == "camera"):
+            return "unlock" if (g == "open" and domain == "lock") else g
     if domain == "lock":
-        kind = {"turn_off": "unlock", "open": "unlock", "turn_on": "lock", "close": "lock",
-                "toggle": "toggle_lock"}.get(kind, kind)
-    elif domain == "alarm_control_panel":
-        kind = {"turn_off": "disarm", "turn_on": "arm", "toggle": "toggle"}.get(kind, kind)
-    elif domain == "camera":
-        kind = {"turn_off": "camera_off", "turn_on": "camera_on"}.get(kind, kind)
-    elif domain in ("script", "scene", "automation") and kind == "turn_on":
-        kind = domain
-    undo = KIND_UNDO.get(kind) or (v[1] if v and v[0] == kind else "can")
-    return kind, undo
+        if op in ("lock", "on") or (op == "state" and _all(vals, lambda v: v == "locked")):
+            return "lock"
+        if op in ("unlock", "open", "off") or (op == "state" and _all(vals, lambda v: v == "unlocked")):
+            return "unlock"
+        return "toggle_lock" if op == "toggle" else "unsure"
+    if domain == "alarm_control_panel":
+        if op == "arm" or (op == "state" and _all(vals, lambda v: v in house_rule.ARMED_STATES)):
+            return "arm"
+        if op in ("disarm", "off") or (op == "state" and _all(vals, lambda v: v == "disarmed")):
+            return "disarm"
+        return "toggle_alarm" if op == "toggle" else "unsure"
+    if domain in ("cover", "valve"):
+        if (op in ("close", "off") or (op == "state" and _all(vals, lambda v: v == "closed"))
+                or (op == "position" and _all(vals, lambda v: _number(v) and v == house_rule.CLOSED_POSITION))):
+            return "close"
+        if (op in ("open", "on") or (op == "state" and _all(vals, lambda v: v == "open"))
+                or (op == "position" and _all(vals, lambda v: _number(v) and v == 100))):
+            return "open"
+        if op == "position" and len(vals) == 1 and _number(vals[0]) and 0 < vals[0] < 100:
+            return "move"
+        return "toggle_cover" if op == "toggle" else "unsure"
+    if domain == "camera":
+        if op in ("on", "off"):
+            return "camera_" + op
+        return "camera" if _guess(short, service) == "camera" else "unsure"
+    # any other domain (or none known)
+    if op == "on":
+        return domain if domain in ("script", "scene", "automation") else "turn_on"
+    if op in ("off", "toggle"):
+        return {"off": "turn_off", "toggle": "toggle"}[op]
+    if op in ("lock", "unlock", "open", "close", "arm", "disarm"):
+        return op
+    if op == "position" and len(vals) == 1 and _number(vals[0]):
+        return "move"
+    if op in ("state", "position"):
+        return "unknown_device"          # a write, never spoken as a read (Y01)
+    if r.unreadable:
+        return "unknown_device"
+    g = _guess(short, service)
+    if g == "turn_on" and domain in ("script", "scene", "automation"):
+        return domain
+    if g in (None, "camera", "camera_on", "camera_off", "read_state", "list_devices"):
+        return "unknown_device"
+    return g
 
 
-def device_phrase(args: dict, kind: str, lang: str, names: dict | None, bare: bool = False) -> str:
+def house_kind(short: str, args: dict, names: dict | None) -> tuple[str, str] | None:
+    """(kind, undo) of a house call; see house_call."""
+    hc = house_call(short, args, names)
+    return None if hc is None else hc[:2]
+
+
+def house_call(short: str, args: dict, names: dict | None):
+    """Fix round 2 (house commands, H3): (kind, undo, entity, others, figure) of a house call, read with
+    house_rule.read_call, the same reading the policy decides on: "it changes nothing" only for a provable read; the
+    plain verb for a call the brain can name (a position call on a cover is open, close or "move to N%"; "on", "off"
+    and "toggle" in an action field are the service; the domain is the device's when the call gives the house
+    system's generic one); for several devices the strictest one's verb, with the number of the others; for a lock,
+    alarm panel, camera or door the brain cannot name, "unsure" (the tool's own words and a plain warning). None when
+    nothing is known (the unknown-tool sentence)."""
+    args = args or {}
+    r = house_rule.read_call(short, args, names)
+    service = args.get("service") or args.get("action") or ""
+    service = service.split(".", 1)[-1] if isinstance(service, str) else ""
+    if r.op == "list":
+        return "list_devices", "none", None, 0, None
+    devices = r.devices
+    if not devices:
+        given = [d for d in r.domains if d != "homeassistant"]
+        domain = given[0] if len(set(given)) == 1 else ""
+        if r.op == "read":
+            kind = "unsure" if domain == "camera" else "read_state"
+        elif r.op == "other" and not domain:
+            kind = _guess(short, service)
+            if kind in ("camera", "camera_on", "camera_off", "read_state", "list_devices"):
+                kind = "unknown_device"
+            if kind is None:
+                named = any(isinstance(args.get(k), str) and args[k].strip() for k in ("name", "area", "device", "room"))
+                if not named:
+                    return None
+                kind = "unknown_device"
+        else:
+            kind = _kind_for(r, domain, short, service)
+            if domain in NAMED_ONLY_DOMAINS and kind in ("lock", "arm", "close", "move", "read_state"):
+                kind = "unsure"          # no single device named: it may reach any of them, so no safe verb
+        return kind, _undo_of(kind), None, 0, _figure(r, kind)
+    kinds = [(_kind_for(r, e.split(".", 1)[0], short, service), e) for e in devices]
+    rank = {k: i for i, k in enumerate(KIND_RANK)}
+    kind, ent = min(kinds, key=lambda ke: rank.get(ke[0], len(rank)))
+    return kind, _undo_of(kind), ent, len(devices) - 1, _figure(r, kind)
+
+
+def _figure(r, kind):
+    return r.values[0] if kind == "move" and r.values else None
+
+
+def _undo_of(kind: str) -> str:
+    if kind in KIND_UNDO:
+        return KIND_UNDO[kind]
+    return "cannot" if kind == "camera" else "can"
+
+
+def _more_devices(n: int, lang: str) -> str:
+    if n <= 0:
+        return ""
+    if n == 1:
+        return t("dev_1", lang)
+    if n == 2:
+        return t("dev_2", lang)
+    return t("dev_few" if n <= 10 else "dev_many", lang, n=AR_NUMBER_WORDS[n] if (lang == "ar" and n <= 10) else n)
+
+
+def device_phrase(args: dict, kind: str, lang: str, names: dict | None, bare: bool = False,
+                  entity: str | None = None) -> str:
     """P07: the owner's name for the row when it is written in Arabic letters (Arabic) or any name (English), else
     the entity's words; in Arabic, Latin words in «» quotes and at most 2 of them (the phone keeps the whole name).
     Fix round (M02): a camera or an alarm keeps its kind's word in English; `bare` gives the English name without
-    "the" (for "the <name> script")."""
-    ents = _entities(args)
+    "the" (for "the <name> script"). Fix round 2: `entity` names the device to speak (the strictest of several)."""
+    ents = [entity] if entity else _entities(args)
     if not ents:
         named = _named_entity(args, names)
         if named:
@@ -462,6 +590,8 @@ def undo_clause(undo: str, lang: str, undo_days: int, has_recipients: bool) -> s
         return t("undo_remove_later", lang)
     if undo == "none":
         return t("undo_none", lang)
+    if undo == "may_open":
+        return t("undo_may_open", lang)
     return t("undo_can" if undo == "can" else "undo_cannot", lang)
 
 
@@ -491,10 +621,11 @@ def first_sentence(req, lang: str = "en", names: dict | None = None, undo_days: 
         kind, undo = "unknown", "cannot"
     if kind in DEVICE_KINDS and server.lower() not in HOUSE_SERVERS:
         kind, undo = "unknown", "cannot"          # a device verb only for a house call
+    entity, others, figure = None, 0, None
     if req.tool_name.startswith("mcp__") and server.lower() in HOUSE_SERVERS:
-        hk = house_kind(short, args, names)       # fix round (M02, M03, M06): the device's domain and the service
+        hk = house_call(short, args, names)       # fix round 2 (H3): house_rule's reading, as the policy decides
         if hk is not None:
-            kind, undo = hk
+            kind, undo, entity, others, figure = hk
     rec = recipients(args)
     item = item_text(args)
     days = _default_undo_days() if undo_days is None else int(undo_days)
@@ -502,15 +633,25 @@ def first_sentence(req, lang: str = "en", names: dict | None = None, undo_days: 
     if kind == "list_devices":
         action = t("act_list_devices", lang)
         item = ""
-    elif kind == "unknown_device":
+    elif kind in ("unknown_device", "unsure"):
         action = t("act_unknown", lang)
+        tool_words = _words_of(short)[:TOOL_WORDS]
         if lang != "ar":
-            action += " " + (" ".join(_words_of(short)) or short)
-        action += t("on_device", lang, device=device_phrase(args, kind, lang, names))
+            action += " " + (" ".join(tool_words) or short)
+        dev = device_phrase(args, kind, lang, names, entity=entity) + _more_devices(others, lang)
+        if lang != "ar" and tool_words and tool_words[-1] in ("on", "off"):
+            action += " " + dev                 # "I'll turn on the house alarm", not "turn on on"
+        else:
+            action += t("on_device", lang, device=dev)
+        item = ""
+    elif kind == "move":
+        action = t("act_move", lang, device=device_phrase(args, kind, lang, names, entity=entity)
+                   + _more_devices(others, lang), n=f"{figure:g}")
         item = ""
     elif kind in DEVICE_KINDS:
         action = t(f"act_{kind}", lang,
-                   device=device_phrase(args, kind, lang, names, bare=kind in ("script", "scene", "automation")))
+                   device=device_phrase(args, kind, lang, names, bare=kind in ("script", "scene", "automation"),
+                                        entity=entity) + _more_devices(others, lang))
         item = ""                       # a house call names its device; its other fields are on the phone
     elif kind in ("send", "share", "delete"):
         action = t(f"act_{kind}" if item else f"act_{kind}_bare", lang)
@@ -529,7 +670,7 @@ def first_sentence(req, lang: str = "en", names: dict | None = None, undo_days: 
         who = t(key, lang, first=spoken_recipient(rec[0], lang), more=more)
     # through which account
     named = bool(server) and server.lower() not in OWN_SERVERS
-    if kind in ("unknown", "unknown_device"):
+    if kind in ("unknown", "unknown_device", "unsure"):
         via = t("via_unknown", lang, account=account_name(server, lang)) if named else ""
         if lang == "ar":                # fix round (M09): "سأنفّذ أداة من zoom لـ a، اسمها على الهاتف"
             via, who = via + who + t("unknown_tail", lang), ""

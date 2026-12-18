@@ -203,7 +203,8 @@ def test_confirm_question_answered_by_a_crown_hold_not_a_spoken_yes(tmp_path):
     local, pending, tap, hold, behavior, said = run(main())
     assert local == "confirm_ignored" and pending and tap == "too_short" and hold == "allowed"
     assert behavior == "allow" and any("Hold my crown to allow it" in x for x in said)
-    assert "spoken yes doesn't send anything" in " ".join(said).replace("\u2019", "'")
+    # round 6, fix round 2 (Y05): the reminder as the second review worded it (was "doesn't send anything or allow it")
+    assert "A spoken yes doesn't allow it." in " ".join(said).replace("\u2019", "'")
 
 
 def test_confirm_by_phone_and_a_spoken_yes_only_for_forget(tmp_path):

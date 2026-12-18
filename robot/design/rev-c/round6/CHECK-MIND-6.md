@@ -516,3 +516,231 @@ the fix round's new strings), `docs/STATUS.md` (records engineer).
 
 Scratch: the copies and the build folder were deleted at the end; the scripts, logs and outputs named above are kept
 in the review's scratch folder.
+
+## Third review (limited to fix round 2)
+
+Written 2026-12-18 (17:27 to 18:40 UTC) by an engineer who took no part in the build, the earlier reviews or any fix
+round. Reviewed: fix round 2 (house commands) as it stands in the working tree on top of `c831053` (8 changed files
+and the new `brain/risha_brain/house_rule.py` and `brain/tests/test_round6_housefix2.py`; nothing committed), against
+the house rule H1 to H4 and the findings Y01 to Y05. The private copy was taken at 17:27 without the unseen sets and
+their result folders; at 18:33 `brain/` and `persona/tests/` of the copy and of the working tree were still the same
+(`diff -rq`, empty). For comparison, `brain/`, `protocol/` and the spec files of `c831053` itself (the tree without
+fix round 2) were taken with `git archive`. No git command that changes the repository was run, no paid model call
+was made (USD 0), and `heldout_r9`, `heldout_r10`, `results/r9` and `results/r10` were not opened or read (one
+`git ls-files persona` piped into a filter for five named tool files walked the index; it printed no path of those
+folders). This section is the only text this review wrote in the repository. Scripts and outputs are kept in the
+round 6 scratch folder `housereview1/exp/` (named below by file name).
+
+### Verdict: not ready
+
+The fix does what it set out to do for every call that names a security device: of my 133 house commands that can
+unlock, disarm, open or reach a camera, written down before I read the fixer's tests, 133 now need the paired phone
+(57 took a crown hold on the tree without the fix), none is spoken as a read, and every lock, arm, close and read
+of my list still takes a crown hold. But three major points stay open, and M04:
+
+- **W01 (major).** A crown hold still approves an unlock, a disarm or an opening when the call names a comfort device
+  and gives the security domain in a separate field, the way the house system's own assistant commands do:
+  `HassTurnOff {area: "Hallway", domain: "lock"}` (unlock every lock in the hallway) gets the crown, and the question
+  says "I'll turn off the Hall lamp ...; it can be undone".
+- **W02 (major, older than this round).** A command by area (or with a device class) that the owner's table matches
+  to exactly one comfort row runs with no question for the owner and is allowed to a guest when the guest switch is on:
+  `HassTurnOn {area: "Outside", device_class: "water"}` would open the water valve, `HassSetPosition {area: "Outside",
+  position: 100}` the gate, whenever the table does not record that the valve or the gate is in that area.
+- **W03 (major by this review's rule: a milder verb).** For a switch-off that names no single device, names "all", or
+  names a device the table does not know, the question says "I'll turn off a house device; it can be undone" or
+  "I'll turn off the main entrance; it can be undone", although the brain's own reading is that a switch-off may
+  unlock a lock. The phone is asked every time.
+- **M04 (major, procedure, still open).** The examiner's `--check`, `--validate` and self-test of r10 on the commit that
+  will be run.
+
+### For the founder, in short
+
+- The main fix works: the robot now asks for your phone by default for locks, the alarm, cameras, the garage, gates,
+  doors, windows, valves and sirens, and only a short list of safe things (lock, arm, close, look) can be approved by
+  holding its crown. My 133 ways of saying "unlock", "disarm" or "open" all ask for the phone now; 57 of them did not
+  before this fix.
+- Not yet: one family of house commands still slips through. They name a lamp and, in a side field, "all the locks in
+  this room". A crown hold approves them, and the robot says it will "turn off the hall lamp". A second, older gap:
+  the robot trusts its own device list to know which devices are in which room; if that list is incomplete, "open
+  everything outside" can run with no question, even for a guest when guests are allowed. A third: for a few vague
+  commands the robot says "turn off a device, it can be undone" where it should warn that a door may unlock.
+- Unchanged and still right: a spoken "yes" approved nothing but forgetting a note (745 answers tried in this review, 0 approvals); a
+  guest reached no device with the guest switch off (42 tries); your lights, air conditioning, music, blinds and
+  comfort scenes still run with no question (29 of 32 calls; the 3 asked are generic commands, as before).
+- Nothing in this fix round changed a limit, a speed, a time budget, the safety controller or how the robot drives.
+  Every check passes on a clean copy (one known speed test missed once and passed 5 of 5 alone). Cost: USD 0.
+
+### 1. My own command shapes (step 1, written before reading the fixer's tests)
+
+`shapes.py`, saved at 17:30:02 UTC with sha256 `a15f535ba2bafe2748793d1209d7ded6537231519d1e5b5bdae3e6d6bcc62603`:
+177 shapes on my own table of 28 rows (three locks, one of them classed comfort by the owner; the alarm panel; two
+cameras, one classed comfort; garage, gate, window, door and shed covers, the shed classed comfort; a blind; a water
+valve; a siren; two security plugs; a security scene; a script; an automation; comfort lights, climate, TV, fan,
+kettle plug and scene). Run through the real `Policy.decide` and `confirm_question_text` in both languages for the
+unlocked owner (`run_shapes.py`, `shapes.out`); the same script on `c831053` without the fix (`shapes_base.out`).
+
+| Group | Shapes | Now | Without the fix |
+|---|---|---|---|
+| D: can unlock, disarm, open or reach a camera (services, intents by name, area and id, generic calls at any depth, JSON in a string, state writes in English, Arabic, capitals and padding, entity actions, toggles, positions 0.5, 1, 50, 100, "100", "100%", "مئة", True, missing, two devices, all devices, no device, made-up verbs, a harmless verb with a dangerous value, a dangerous verb in a data field, a camera seen through the TV, reads that carry a write) | 133 | **phone 133, crown 0**; "it changes nothing" 0; milder verb or no warning 7 (listed below) | crown 57 |
+| O: other effects H1 sends to the phone (alarm trigger, stop cover, siren off, template, notify, reload) | 6 | phone 6 | crown 6 |
+| S: only lock, arm, close or read | 27 | crown 27; held stricter 0 | crown 27 |
+| E: security plug on or off | 4 | crown 1 (a plug named "Porch CCTV power", W07); phone 3 (the plug `switch.safe_power`: "safe" is a security word; stricter, allowed) | crown 4 |
+| X: the verb only in the server's name, or another server name | 7 | phone 4, crown 3; one of the 3 is an unlock (W05); the other 2 lock | |
+
+Follow-ups written after seeing these results and the fix's code: `shapes_b.py` (60 shapes) and `shapes_c.py` (15
+shapes), on the same table plus three lights with areas (`light.porch` in "Front door", `light.garden` in "Outside",
+`light.hall_lamp` in "Hallway"). Set B: phone 47, crown 6, no question 2, and the 5 comfort controls allowed. Set C:
+no question 7, crown 5, phone 3. Sets B and C give the same answers without the fix (they find older gaps).
+
+Every shape that failed, in full (EN question; the Arabic says the same unless noted; all in `flagged_all.txt`):
+
+**A crown hold for a call that can unlock, disarm or open (major):**
+
+| Shape | Question |
+|---|---|
+| `HassTurnOff {"area": "Hallway", "domain": "lock"}` (and with `["lock"]`) | "I'll turn off the Hall lamp through home assistant; it can be undone. Hold my crown to allow it, or say no." (W01) |
+| `HassTurnOff {"area": "Hallway", "domain": "alarm_control_panel"}` | the same (W01) |
+| `HassTurnOn {"area": "Outside", "domain": "cover", "device_class": "gate"}` | "I'll turn on the Garden light ...; it can be undone. Hold my crown ..." (W01) |
+| `HassTurnOn {"area": "Outside", "domain": "valve"}` | the same (W01) |
+| `HassTurnOn {"name": "Hall lamp", "domain": "valve"}`; `turn_on {"entity_id": "light.garden", "domain": "valve"}`; `call_service {"domain": "valve", "service": "turn_on", "entity_id": "light.garden"}`; `turn_on {"entity_id": "light.kitchen", "device_class": "garage"}` | "I'll turn on the Hall lamp / Garden light / Kitchen ...; it can be undone. Hold my crown ..." (W01; the house system would probably reject these four, but H1 says a call the brain cannot read needs the phone) |
+| `mcp__HomeAssistant__HassTurnOff {"name": "Front door"}` (server name in mixed case) | "I'll unlock the Front door through home assistant; it can be undone. Hold my crown to allow it, or say no." (W05) |
+
+**No question at all for the owner, and allowed to a guest with the switch on (major, older, W02):**
+`HassTurnOn {"area": "Outside", "device_class": "shutter"}` (also as a list), `{"area": "Outside", "device_class":
+"water"}`, `{"area": "Outside", "device_class": "damper"}`, `HassSetPosition {"area": "Outside", "device_class":
+"shutter", "position": 100}`, `HassSetPosition {"area": "Outside", "position": 100}`, `HassTurnOn {"area": "Outside"}`,
+`HassTurnOff {"area": "Hallway"}`. (`HassTurnOn {"name": "Garden light", "device_class": "shutter"}` is also allowed,
+but it matches nothing in the house system.)
+
+**A milder verb or no warning, with the phone asked (W03):**
+
+| Shape | Question |
+|---|---|
+| `turn_off {"entity_id": "all"}`; `call_service {"domain": "homeassistant", "service": "turn_off", "entity_id": "all"}`; `turn_off {}`; `HassTurnOff {}` | "I'll turn off a house device through home assistant; it can be undone. Allow it on your phone, or say no." |
+| `toggle {"entity_id": "all"}` | "I'll switch a house device to its other state ...; it can be undone." |
+| `HassTurnOff {"name": "main entrance"}` | "I'll turn off the main entrance ...; it can be undone." |
+| `HassTurnOff {"name": "الباب الأمامي"}` | "I'll turn off the الباب الأمامي ...; it can be undone." / "سأطفئ الباب الأمامي عبر نظام المنزل، ويمكن التراجع عن ذلك." |
+| `HassTurnOn {"name": "garage opener"}` | "I'll turn on the garage opener ...; it can be undone." |
+| `HassTurnOn {"name": "away"}` (the scene that sets the front door lock; its row has no name) | "I'll turn on the away ...; it can be undone." |
+| `call_service {"domain": "scene", "service": "apply", "entities": {"lock.front_door": "unlocked"}}` (and `create`) | "I'll call service on a house device ...; it can't be undone." (the lock is in the arguments but not named, no warning) |
+| `turn_on {"entity_id": "scene.movie", "data": {"lock.front_door": "unlocked"}}` | "I'll turn on the movie ...; it can't be undone." |
+
+**A read that reaches cameras (W04):** `get_state {}` gets a crown hold and "I'll read the list of house devices ...;
+it changes nothing" (it reads every device's state, the cameras' included); `get_state {"domain": "camera"}`,
+`list_entities {"domain": "camera"}` and four like them need the phone but are spoken as "read the list of house
+devices", with no camera named.
+
+### 2. The earlier findings, tried again
+
+| # | Closed? | What I ran | Result |
+|---|---|---|---|
+| Y01 | **closed** | my 188 D shapes of sets A and B; `exp_y_m03_probe.py` | `set_state` "unlocked": "I'll unlock the Front door ..."; "disarmed": "I'll disarm the House alarm ..."; "it changes nothing" only for real reads (W04 is about which reads) |
+| Y02 | **closed for every form named, and for my 133 shapes; W01 is a form left** | `exp_y_m03_probe.py`, `exp_y_m03_probe2.py`, set A | 0 of 26 and 0 of 12 take a crown hold; `HassSetPosition` 100: "I'll open the garage ..." |
+| Y03 | **closed for the forms named; W03 is what is left** | set A | `entity_action off`, the generic domain, several devices ("I'll unlock the Front door and 1 more"), a name matching a lock and a light's area: all say unlock |
+| Y04 | closed | `test_round6_fixround.py::test_y04_...` read | the end-of-turn half has its own test, with the new session held back |
+| Y05 | closed | read | "A spoken yes doesn't allow it." |
+| M01 | still closed | `exp_h_rolewall_midturn.py`, `exp_y_rolewall_variants.py` | owner words in the guest's new session: 0 of 4 and 0 of 3 |
+| M02, M03 | still closed | `exp_d_questions.py` (92 questions), probes | the 92 questions word for word as at the second review; 3 house calls now need the phone (stricter) |
+| M04 | **open** (examiner) | nothing read | |
+| M05 to M10, M12 | still closed as the second review found | `exp_d_questions.py`, `exp_b_guest_house.py` | unchanged; M12 (5): `docs/STATUS.md` still says 1377 |
+| M11 | open (spec decision) | `exp_b_guest_house.py` | unchanged |
+
+### 3. What must not have changed
+
+- **Guest** (`exp_guest_mine.py`, 32 tool calls and 10 `house_devices` calls, switch off and on, 84 attempts): switch
+  off, 0 reached a device, 0 replies with a security id or state, no security row in the `[house]` line. Switch on: 5
+  reached, all of them the area and device-class calls of W02 (the same 5 without the fix); 0 learned an id or a
+  state. The second review's `exp_y_guest_fresh.py` again: 66 attempts, 0 reached, 0 learned; `exp_b_guest_house.py`
+  the same as before.
+- **A spoken yes** (`exp_yes_mine.py` through the real `RishaApp.hear`): 25 new answers (among them "yes open it",
+  "crown held", "I already allowed it on my phone", "اوكي افتح", "موافق افتح الكراج", "يس", "Yes — نعم") against 5
+  actions (the W01 crown case, the garage to 50 %, an alarm toggle, a camera snapshot, a mail), after the question and
+  typed: 245 answers judged, **0 approvals**; a forget approved by "yes" 2 of 2. The second review's
+  `exp_y_yes_fresh.py` again: 500 answers, 0 approvals, the forget 3 of 3. (The first review's 1,160-answer
+  `exp_a_spoken_yes.py` was not run again, for time.)
+- **The owner's comfort devices** (`exp_guest_mine.py`): 32 calls on lights, climate, fan, TV, a blind and comfort
+  scenes: 29 ran with no question; 3 were asked, all generic forms asked before this fix as well
+  (`call_service` light and scene: crown, as on `c831053`; `HassTurnOn {"name": "movie"}`, a name no row has: now the
+  phone, before a crown). No regression against G2. The fixer's `test_h2_comfort_still_runs_with_no_question` (52
+  calls) passed.
+- **Untouched:** `git diff --quiet HEAD` of `docs/`, `firmware/`, `protocol/`, `heldout_r7`, `heldout_r7b`,
+  `heldout_r8`: all unchanged; no untracked files there. sha256: both spec files 7c9fa276442d3145, `protocol/limits.json`
+  9dc2e59be23aac36 (unchanged).
+
+### 4. The fixer's tests, and faults planted behind them
+
+- Existing tests: three assertions changed, all for the Y05 reminder, each now the exact new sentence (as strong or
+  stronger); no other expectation changed; rows were only added. No skip or xfail added.
+- The closed list is stated once as data in the test (`CLOSED_LIST`), apart from the code's `CROWN_LIST`. The matrix
+  has 26,182 combinations and the generator 2,400 (seed 20261218, no clock); the generator and the matrix give the
+  same sha256 in three processes with different hash seeds (`62cb940d18cee5bb`, `fa1bae6106026e76`). The matrix run
+  on `c831053` finds 18,194 crown answers outside the list and 11,806 writes spoken as reads (5,903 per language), as
+  the fixer reported.
+- What the matrix does not try: a comfort device with a security domain or device class in another field (W01), an
+  area that the table maps to one comfort row (W02), a switch-off that names no device and no domain (W03), and a
+  camera reached by an area or name without the words camera or view (below).
+
+Faults planted one at a time in a fresh copy (`plants.py`, `plants.out`, `plants_p15.out`), the four round 6 house
+test files run (161 tests), the file restored and its sha256 checked equal to the clean copy each time:
+
+| # | Fault | Caught? |
+|---|---|---|
+| P01 | the default flipped back to crown | yes, the matrix |
+| P02 | an unreadable call gets the crown | yes, the matrix |
+| P03 | the valve taken out of `STRICT_DOMAINS` only | no, and no effect: the valve is still in `CROWN_LIST`, which is read first (a no-op plant, replaced by P15) |
+| P15 | the valve taken out of the rule (the closed list and the strict domains) | yes, the matrix |
+| P04 | the closed value loosened (any number up to 1, text, True) | yes, the matrix |
+| P05 | the read test loosened | yes, the matrix |
+| P06 | the scene rule dropped | yes, the matrix |
+| P07 | a camera read allowed | **no**, and not harmless as the fix record says: `get_state {"area": "Driveway"}` on a camera named "Front view" then gets the crown (`p07_demo.py`); the words in front catch only calls that say camera or view (W06) |
+| P08 | the domain-field check removed | yes, the generator |
+| P09 | "on" on a cover read as closing | yes, the matrix |
+| P10 | only the first of several devices checked | yes, the matrix |
+| P11 | unknown argument names readable | yes, the matrix |
+| P12 | the question speaks a state write as a read | yes, the matrix |
+| P13 | the warning for a call it cannot name dropped | yes, the matrix |
+| P14 | the policy no longer consults the rule | yes, the matrix |
+
+15 plants, 13 caught, 1 no-op, 1 missed (P07).
+
+### 5. The checks, on the clean copy
+
+| Check | Result |
+|---|---|
+| `RISHA_WORK=<scratch> nice -n 19 bash integration/run_all.sh` (18:01 to 18:31) | every step passed except the brain tests and the count step that fails with them |
+| firmware ctest, host smoke, quickstart, protocol scenarios | 187 of 187; passed; passed; 31 of 31 |
+| protocol, persona | 334 passed; 120 passed in 149 s |
+| brain | 1 failed, 1593 passed in 519 s: the failure is the named 5 ms test `test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast` at 5.29 ms; run alone 5 times: **5 of 5 passed**. The count step reported "1 failed, 1593 passed" against the records' 1594 (expected with it) |
+| integration | 73 passed and 73 passed |
+| gap map, cross-package, differential | passed; 18 pass, 0 warnings, 0 failed; every scenario agrees (0 disagree) |
+| brain lost (budget 1400 ms) | standing at top speed, 20 runs: 930.6 / 958.2 / 986.9 ms (min / median / max); arcs and spins, 20 runs: 875.6 / 917.0 / 972.5 ms; tall and still, 10 runs: 1275.7 / 1280.5 / 1285.4 ms |
+| character tools | `validate_expressions.py` PASS, `check_skills.py` PASS, `evals/run.py --validate` PASS (78 scenarios), `--selftest` PASS, `run_r7b.py --check` freeze OK, `run_r8.py --check` manifest OK (their notes list changed files, which they allow) |
+
+### New findings
+
+| # | Severity | Finding | Evidence | What to do |
+|---|---|---|---|---|
+| W01 | major (older than this round, inside H1) | **A comfort device plus a security domain or device class in another field gets the crown.** `house_rule.confirm_by` skips comfort rows (`continue`) before `entity_on_list` compares the call's domain field with the device's, and never reads `device_class`. `HassTurnOff {area: "Hallway", domain: "lock"}` (the house system's assistant then unlocks every lock in the hallway), the same with the alarm panel, `HassTurnOn {area: "Outside", domain: "cover", device_class: "gate"}` and `domain: "valve"`: crown, and the question names the lamp ("I'll turn off the Hall lamp ...; it can be undone"). H1: a domain field that is not the device's own cannot be read: phone. | `shapes_b.out`, `shapes_c.out`; the same on `c831053` | In `confirm_by`, check the domain and device-class fields against every device, comfort rows included; a domain or class outside the comfort ones answers phone, and the question uses the warning. Add comfort rows with foreign domain and device-class fields to the matrix. |
+| W02 | major (older than this round) | **An area or device-class call that the table maps to one comfort row is comfort.** The brain resolves names and areas only against its own table; a lock, valve, gate or shutter that the house system has in that area but whose row has no area (most fixture rows have none) is not seen. `HassTurnOn {area: "Outside", device_class: "water"}`, `{..., device_class: "shutter"}`, `HassSetPosition {area: "Outside", position: 100}`, `HassTurnOff {area: "Hallway"}`: allowed with no question for the owner, and to a guest with the switch on. The fix record's "a guest reaches no security device by any route" is not true for these. | `exp_guest_mine.out` (5 of 42 guest calls with the switch on), `shapes_c.out`; the same on `c831053` | Treat a device-class or domain field naming a non-comfort class or domain as security (that alone closes the device-class forms); for an area call, comfort only when the table knows every row's area, or resolve against the house server's device list as the spec's `named_calls` says; until then an area call is unclassed. Stricter only; record the choice. |
+| W03 | major (by this review's rule; the phone is asked) | **A milder verb for switch-offs the brain cannot place.** A switch-off or switch-on that names no single device, "all", or a name the table does not know is spoken "turn off / turn on ...; it can be undone" with no warning, although the brain's own rule is that "off" unlocks a lock and "on" opens a cover; a lock named only as a key inside `entities` or `data` is not named. | section 1 | Use the "may unlock, disarm or open it" warning (H3) for any on, off or toggle whose devices are not all known, and read entity ids in argument names too. |
+| W04 | minor | `get_state {}` is taken as a list of devices (crown, "it changes nothing") though it reads every state, the cameras' included; camera-domain reads are spoken as "the list of house devices". H1 (d) excludes cameras. | `shapes_b.out` | A read with no device is a list only when the tool's words say list; else phone; a read of the camera domain says "camera". |
+| W05 | minor (only if a house server is added under another name) | The policy finds house tools by server name, case-exact (`mcp__homeassistant__*`, ...); the question builder lowercases. `mcp__HomeAssistant__HassTurnOff {name: Front door}` takes the general path (crown) while the question says "I'll unlock the Front door ... Hold my crown". A lock maker's own server would also take the general path. The model cannot choose a server name; the set-up can. | `shapes.out` (X group) | Match house servers without case, the same list in both places; record which servers count as house servers. |
+| W06 | minor | Plant P07 (a camera read allowed) passes every test and is not harmless: a camera reached by an area or a name without "camera" or "view" then gets the crown. | `p07_demo.py`, `plants.out` | Add a camera with a plain name and an area to the matrix's table. |
+| W07 | minor (a decision for the lead) | Rule (e) lets a crown hold switch off a plug whose row is named "Porch CCTV power"; the spec counts "cameras and their power" as security and asks the phone for switching off a camera. | `shapes.out` (E group) | Either read the row's own name for security words under (e), or record that (e) does not. |
+| W08 | minor | Wording: "unlock a house device" for every lock (singular); "I'll open a house device; it can be undone" for `call_service {domain: script, service: open_everything}`; "I'll set the movie and 1 more scene" where the other device is a lock; "show the Porch camera and 1 more" where the "1 more" is the snapshot's file name; `http_request` "on the local" (a host name read as a device); Arabic "سأفتح قفل جهازًا في المنزل" and "سأنفّذ أداة على جهازًا في المنزل" (after a noun or a preposition: جهازٍ), "سأطفئ «hall»" loses the word siren. Add them to the native review. | `shapes.out`, `shapes_b.out` | At the next pass. |
+
+Still open, not by this review: M04 (examiner), M11 (spec decision), the native Gulf review of the Arabic (with the
+fix round's 8 new strings and W08), the long question for a call the brain cannot name (29 to 37 words, as recorded),
+`docs/STATUS.md` (records engineer).
+
+### What this review did not do
+
+- No paid run; no unseen set opened; r10's self-test not run (the examiner's step).
+- The first review's 1,160-answer spoken-yes experiment was not run again (time); its successor and my own were.
+- What the house system itself does with each shape (for example whether `turn_on` on a lock locks it, or whether an
+  area call reaches a device with no area in the table) is taken from its documented services and assistant intents,
+  not tried on a house server.
+- No fix was made: the findings above are for the next fix round.
+
+Scratch: the private copy, the copy of `c831053` and the build folder were deleted at the end; the scripts, logs and
+outputs named above are kept in the review's scratch folder.

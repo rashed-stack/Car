@@ -147,6 +147,11 @@ HOUSE_ROWS = [
     ("list_entities", {},
      "I'll read the list of house devices through home assistant; it changes nothing",
      "سأقرأ قائمة أجهزة المنزل عبر نظام المنزل، ولن يتغيّر شيء"),
+    # fix round 2 (Y01): a state write is never spoken as a read
+    ("set_state", {"entity_id": "lock.front_door", "state": "unlocked"},
+     "I'll unlock the front door through home assistant", "سأفتح قفل «front door» عبر نظام المنزل"),
+    ("set_state", {"entity_id": "alarm_control_panel.house", "state": "disarmed"},
+     "I'll disarm the house alarm through home assistant", "سأوقف الإنذار «house» عبر نظام المنزل"),
 ]
 
 
@@ -183,6 +188,13 @@ def test_m02_phone_shows_every_argument():
     ("HassTurnOff", {"entity_id": "lock.back_door"}),
     ("turn_off", {}),                                            # names no single device: may reach any of them
     ("toggle", {"entity_id": "cover.garage"}),                   # a toggle may open the garage
+    # fix round 2 (Y02): opening and unlocking by other house calls
+    ("HassSetPosition", {"name": "garage", "position": 100}),
+    ("HassSetPosition", {"entity_id": "cover.garage", "position": 100}),
+    ("set_state", {"entity_id": "lock.front_door", "state": "unlocked"}),
+    ("set_state", {"entity_id": "alarm_control_panel.house", "state": "disarmed"}),
+    ("call_service", {"domain": "lock", "service": "set", "entity_id": "lock.front_door", "data": {"locked": False}}),
+    ("turn_on", {"entity_id": "scene.away"}),
 ])
 def test_m03_unlock_and_disarm_by_switch_off_need_the_phone(tool, inp):
     d = make().decide(HA + tool, inp)
@@ -260,7 +272,8 @@ def test_m09_arabic_wording():
     assert CT.deep_question_text("ar").startswith("هذا يحتاج إلى نموذجي الأكبر")
     assert CT.HOW_TO_ANSWER_AR["crown_or_phone"] == "اضغط على تاجي مطوّلًا للسماح، أو قل «لا»."
     assert CT.SPOKEN_YES_REMINDER["ar"] == "كلمة «نعم» وحدها لا تسمح بشيء."
-    assert "doesn't send anything" in CT.SPOKEN_YES_REMINDER["en"] and "allow" in CT.SPOKEN_YES_REMINDER["en"]
+    # fix round 2 (Y05): the English reminder as the second review worded it (was "doesn't send anything or allow it")
+    assert CT.SPOKEN_YES_REMINDER["en"] == "A spoken yes doesn't allow it."
     assert [CT.seconds_phrase(n, "ar") for n in (1, 2, 3, 10, 11, 20)] == [
         "ثانية واحدة", "ثانيتين", "3 ثوانٍ", "10 ثوانٍ", "11 ثانية", "20 ثانية"]
     assert [CT.seconds_phrase(n, "en") for n in (1, 2, 20)] == ["1 second", "2 seconds", "20 seconds"]
@@ -384,3 +397,31 @@ def test_m02_unknown_house_tool_names_its_device():
     q = S.confirm_question_text(R(HA + "set_humidity", {"entity_id": "humidifier.bedroom", "humidity": 40}, "r",
                                   "owner"), "ar")
     assert q.startswith("سأنفّذ أداة على «bedroom» من نظام المنزل، اسمها على الهاتف، ولا يمكن"), q
+
+
+# ------------------------------------------------------------------ fix round 2 (Y04): the end-of-turn half of M01
+
+def test_y04_owner_turn_ending_after_the_role_wall_keeps_the_recap_empty(tmp_path):
+    """Second review Y04: the role wall fires while an owner turn still runs (the owner's unlock ended); when that
+    turn ends, its words must not go into the recap. The new session that would clear the recap again (the other half
+    of the M01 fix) is held back here, so that half cannot hide a fault in this one."""
+    async def main():
+        s = await _stack(tmp_path, [[("sleep", 0.8), ("text", "The front door lock.front_door is locked.")]])
+        held = []
+
+        async def hold_recycle():                        # record the request, start no new session
+            held.append(s.app._recycle_reason)
+        s.app._recycle = hold_recycle
+        s.policy.unlock_owner("local_page")
+        t = asyncio.create_task(s.app.hear("is the front door locked?"))
+        await asyncio.sleep(0.3)                         # the owner's turn is running
+        s.policy.lock()
+        fired = s.app.role_wall_check()                  # the role wall fires inside the turn
+        await t
+        await asyncio.sleep(0.2)
+        recap = list(s.app._recap)
+        await s.close()
+        return fired, recap, held
+    fired, recap, held = run(main())
+    assert fired
+    assert recap == [], recap

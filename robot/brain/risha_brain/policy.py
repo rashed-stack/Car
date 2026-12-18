@@ -28,6 +28,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .paths import load_data, load_spec
+from . import house_rule
 
 log = logging.getLogger("risha.policy")
 
@@ -969,7 +970,8 @@ class Policy:
         return "comfort", "lights, scenes, climate, media or blinds"
 
     def house_confirm_by(self, tool_name: str, tool_input: dict | None = None) -> str:
-        """Q26: opening, unlocking, disarming and the cameras need the paired phone; the rest a crown hold."""
+        """Q26: opening, unlocking, disarming and the cameras need the paired phone; locking, arming and closing take
+        a crown hold or the phone. Fix round 2: the phone unless the call is proved to be on house_rule's closed list."""
         texts = [tool_name.split("__")[-1]]
         self._input_strings(tool_input or {}, texts)
         for t in texts:
@@ -993,7 +995,27 @@ class Policy:
                     return "phone"
                 if domain == "cover" and "toggle" in verbs and self.entity_class(e) != "comfort":
                     return "phone"
-        return "crown_or_phone"
+        # fix round 2 (house commands, findings Y01 and Y02 of the second review): the word lists above stay as an
+        # extra refusal in front, but they no longer decide alone. The paired phone is the default; a crown hold is
+        # offered only when the call is PROVED to be on the closed list of house_rule.CROWN_LIST (locking, arming,
+        # closing, a read of a device that is not a camera, a plain switch of a row that is security only for its
+        # domain, a read-only list). Every other verb, value, shape or argument answers "phone".
+        reading = house_rule.read_call(tool_name.split("__")[-1], tool_input or {}, self.house_table)
+        by, _why = house_rule.confirm_by(reading, self.entity_class, self._house_plain_words(texts))
+        return by
+
+    def _house_plain_words(self, texts: list) -> bool:
+        """Rule (e) of house_rule: True when no security word or phrase of the existing lists (policy_defaults
+        house_controls security_words and security_phrases, and PHONE_ONLY_WORDS) is in the tool's name, an
+        argument's name or an argument's value."""
+        hc = self.config.get("house_controls") or {}
+        bad = set(hc.get("security_words", ())) | set(PHONE_ONLY_WORDS)
+        phrases = tuple(hc.get("security_phrases", ()))
+        for t in texts:
+            ws, joined = self.name_words(t)
+            if ws & bad or any(p in joined or p in t.lower() for p in phrases):
+                return False
+        return True
 
     def house_refusal(self, klass: str) -> str:
         owner = self.owner_name or "the owner"

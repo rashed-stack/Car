@@ -261,3 +261,162 @@ the two runs); `persona/system_prompt.md` and the bundle B copy 6409 to 6441 byt
 Still open after the fix round: M04 (the examiner's self-test of r10 on the commit that holds this fix round,
 before the paid r10 run), M11 (a spec decision on the guest's refusal line), the native Gulf review of the Arabic,
 and everything section 8 lists.
+
+## Fix round 2 (house commands), 2026-12-18, after the second review in `CHECK-MIND-6.md`
+
+The second review gave "not ready" with Y01 (major), Y02 (major), Y03 (minor), Y04 (nit) and Y05 (nit). Each finding
+was first tried again on the tree the review read, with the review's own scripts (`exp_y_m03_probe.py`,
+`exp_y_m03_probe2.py`, `plants_y2.py`); all five are right. Y01 and Y02 are closed by a rule, not by adding the
+review's examples to a word list: two reviews in a row found house calls that open or unlock without one of the
+listed words, and a word list cannot be completed. Built in `brain/` only, plus three test expectations that follow
+the reworded reminder (one of them in `persona/tests/`). No limit, speed, time budget, safety-controller behaviour,
+frozen scenario file or grader changed; `design/spec.json`, `design/rev-c/spec.json` and `protocol/limits.json` are
+unchanged (sha256 below). No paid model call (USD 0). The unseen sets and their result folders were not opened.
+`persona/system_prompt.md` and its round 4 bundle copy are unchanged: no sentence in them became untrue.
+
+### The house rule as built (`brain/risha_brain/house_rule.py`)
+
+For a house call of the unlocked owner that the owner's table classes as security (or that names no single device,
+or a device with no row), the answer is now the paired phone unless the brain can prove that the call is on this
+closed list. The list is stated once, as data (`CROWN_LIST`); the matrix test states it once more, independently.
+
+| | A crown hold (or the phone) may approve | Proof the brain needs |
+|---|---|---|
+| (a) | locking a lock | the lock service; the house system's "on" for a lock (its own assistant locks with it); a state write whose value is exactly `locked` |
+| (b) | arming an alarm panel | an `alarm_arm_*` service (any mode); a state write whose value is exactly one of the five armed states |
+| (c) | closing a cover that is not comfort, or a valve | the close service; the house system's "off" for a cover or a valve; a position or tilt call whose value is the number 0; a state write whose value is exactly `closed` |
+| (d) | reading the state of a device that is not a camera | every word of the tool's name is a read word (get, read, list or status, with state, entity, device and the like), none of set, update, write, change or call, and the call carries only the fields that name a device |
+| (e) | switching on, off or toggling a row that is security only because of its domain (a switch, a plug; not a lock, alarm panel, camera, siren, valve, cover, scene or script) | as before, and no word of the existing security lists anywhere in the call |
+| (f) | a read-only list of devices | a provable read (as in d) that names no device |
+
+Everything else that touches such a row needs the paired phone: every other verb, every verb the brain does not know,
+a toggle, a position other than 0, a state write with any other value, a domain field that is not the device's own,
+an argument the brain does not know at any depth (the call cannot be read), a call that names no single device, and a
+scene, script or automation the table classes as security. The reading is case-exact for services, actions, domains
+and values ("ON", " locked" and "Lock" are not the house system's words); device ids are read in any case and
+without padding, so an id in capitals still names its device. The old word lists (`PHONE_ONLY_WORDS`, the switch-off
+and toggle rule) stay in front, unchanged, as an extra refusal: nothing that needed the phone before takes a crown
+hold now. The guest side is unchanged: a guest reaches and learns about no security device by any route.
+
+The spoken question is built from the same reading (`app/confirm_text.py`, `house_call`), so that the question and
+the decision agree. "It changes nothing" is said only for a provable read (d, f). A call the brain can name gets the
+plain verb: unlock, disarm, open, lock, arm, close; a position call on a cover or a valve is "open" (100), "close"
+(0) or "move ... to N%"; "on", "off" and "toggle" in an action field are read as the service; when the domain given is
+the house system's generic one, the device's own domain is used; when several devices are named, the question says
+the strictest one's verb and "and N more". For a call on a lock, alarm panel, camera, cover or valve that the brain
+cannot name, the question says the tool's own words (at most 4), names the device and says "this may unlock, disarm
+or open it, and can't be undone from here". A safe verb (lock, arm, close) is never taken from a guess at the tool's
+name, and a call that names no single device of those domains is never spoken with a safe verb. The phone still
+shows every argument.
+
+### Findings
+
+| # | Verdict | What closed it | Evidence |
+|---|---|---|---|
+| Y01 | right (major) | the rule H3 above: "it changes nothing" only for a provable read; a state write is spoken by its value ("unlocked" is unlock, "disarmed" is disarm) or as an unnamed call with the warning; never as a read | before: `set_state {lock.front_door, unlocked}` was asked as "I'll read the state of the Front door ...; it changes nothing. Hold my crown ..."; now "I'll unlock the front door through home assistant; it can be undone. Allow it on your phone, or say no." (20 words). The matrix: 5,903 combinations spoke a write as a read before, 0 now |
+| Y02 | right (major) | the rule H1 above (phone by default, a closed list for the crown) | all 6 calls the review named (`HassSetPosition` 100 by name and by id, `set_state` unlocked and disarmed, `call_service lock set locked false`, `turn_on scene.away`) now need the phone; the review's 26 calls of `exp_y_m03_probe.py`: 0 take a crown hold (4 before). The matrix: 18,194 combinations outside the closed list took a crown hold before, 0 now |
+| Y03 | right (minor) | H3: action values read as the service, the generic domain replaced by the device's, the strictest of several devices with "and N more" | `entity_action {lock.front_door, off}`: "I'll unlock the front door ..."; `call_service {homeassistant, turn_off, lock.front_door}`: "I'll unlock ..."; a light and a lock together: "I'll unlock the front door and 1 more ..."; a name that matches the lock and a light's area: "I'll unlock the Front door and 1 more ..." |
+| Y04 | right (nit) | a unit test that ends an owner turn after the role wall has fired, with the new session held back, and checks that the recap stays empty | `test_round6_fixround.py::test_y04_...`; the review's plant (the end-of-turn role check replaced by "always keep") planted in a copy: the new test fails, the six M01 tests still pass (as the review found) |
+| Y05 | right (nit) | the English reminder now reads "A spoken yes doesn't allow it." (the review's wording); the Arabic was already "كلمة «نعم» وحدها لا تسمح بشيء." | three tests that looked for the old words follow (below) |
+
+### Existing test expectations that changed
+
+No expectation changed because the rule became stricter: every existing test passed under the new rule as it was
+(locking by "turn on", arming by an `alarm_arm_*` service and closing keep the crown). Three assertions changed, all
+for the reworded reminder (Y05), each the same check with the new words:
+
+- `brain/tests/test_round6_fixround.py::test_m09_arabic_wording`: expected "doesn't send anything" and "allow" in the
+  English reminder; now expects it to be exactly "A spoken yes doesn't allow it.".
+- `brain/tests/test_app_session.py::test_confirm_question_answered_by_a_crown_hold_not_a_spoken_yes`: expected "spoken
+  yes doesn't send anything" among the spoken lines; now "A spoken yes doesn't allow it.".
+- `persona/tests/test_round5_crown.py::test_r5_the_door_ignores_a_spoken_yes_to_the_crown_question`: the same.
+
+Rows were added (not changed) to two existing lists, as the review asked: two Y01 calls to
+`test_m02_house_question_says_what_will_happen` and six Y02 calls to
+`test_m03_unlock_and_disarm_by_switch_off_need_the_phone`.
+
+### Tests and counts
+
+- New file `brain/tests/test_round6_housefix2.py`, 45 tests: the matrix (14 security rows of the fixture table: three
+  locks, the alarm panel, a camera, the garage, a gate, a door and a window cover, a valve, a security-classed plug,
+  two security scenes, a siren; against the house system's services per domain by name and by domain and service in
+  the arguments at three depths, the assistant intents by name, area and id, state writes, entity actions, toggles,
+  position and tilt values 0, 0.0, 1, 50, 99, 100, -1, "0", "closed", None, True, False and missing, two-device
+  lists, upper-case and padded ids, unknown keys and wrappers, and 17 made-up verbs): 26,182 combinations, 23,449 of
+  them outside the closed list; every one of those answers "phone", none of their questions says it changes nothing,
+  the questions on a lock, alarm panel, cover or valve say unlock, disarm, open, move or "may unlock" in both
+  languages, and a guest (switch on) is refused all 26,182. Of the 2,733 on the closed list, 2,551 take the crown;
+  the rest are held stricter by the older word rules in front (an id in capitals with "off", a name inside a data
+  field), which is allowed. A seeded generator (seed 20261218, no clock) adds 2,400 combinations: 729 forms of the
+  closed list (489 on plain selectors, which must get the crown, and 240 on capitals, padding or a data wrapper, which
+  may be held stricter), 982 near misses (one change: an unknown key, a wrapper, a made-up word added to the name,
+  another state or position value, another verb, another domain) and 689 made-up shapes; 2,388 are judged (12 verb
+  swaps on the plug are left out, because some of them are plain switches), the same assertions hold, and the run
+  repeats exactly. Plus one test per finding (Y01: 5 + 1,
+  Y02: 18 calls that need the phone, 8 that keep the crown, 1 for the spoken position; Y03: 7) and one that comfort
+  still runs with no question (52 calls: on, off, toggle and the assistant's switch-on on each of the 13 rows the owner
+  is offered, all allowed with no question).
+- `test_round6_fixround.py`: 49 to 58 (Y04 and the eight added rows).
+- On the tree the review read (a copy from git at the start commit of this fix round): 41 of the 54 new tests fail
+  (the matrix with 18,194 crown answers outside the list and 5,903 writes spoken as reads, the generator, every Y01,
+  Y02-phone and Y03 case); the other 13 guard what must keep working or (Y04) fail when the review's plant is put in.
+- 15 faults planted in the new rule, one at a time in a copy: 13 caught. The 2 not caught ("unlock" added to the lock's
+  closed list; a camera read allowed) are still refused by the word lists in front of the rule ("unlock", "camera"),
+  so they are harmless alone.
+- Brain tests: 1540 to 1594. Persona tests: 120 (unchanged count).
+
+### New Arabic strings for the native review
+
+All in `brain/risha_brain/app/confirm_text.py` (TEXT), each with its English twin; they join the strings of the first
+fix round in the native Gulf review that is still owed:
+
+| Key | English | Arabic |
+|---|---|---|
+| `act_move` | I'll move {device} to {n}% | سأحرّك {device} إلى {n}٪ |
+| `act_toggle_cover` | I'll open or close {device} | سأفتح {device} أو أغلقه |
+| `act_toggle_alarm` | I'll arm or disarm {device} | سأشغّل الإنذار {device} أو أوقفه |
+| `dev_1` | and 1 more | وجهازًا آخر |
+| `dev_2` | and 2 more | وجهازين آخرين |
+| `dev_few` (3 to 10, the number as a word) | and {n} more | و{n} أجهزة أخرى |
+| `dev_many` (11 on) | and {n} more | و{n} جهازًا آخر |
+| `undo_may_open` | this may unlock, disarm or open it, and can't be undone from here | وقد يفتح ذلك القفل أو الباب أو يوقف الإنذار، ولا يمكن التراجع عنه من هنا |
+
+Word counts over the matrix: a question that names its verb is 19 to 28 words in English and 16 to 25 in Arabic. The
+question for a call the brain cannot name is longer: 29 to 37 words in English and 32 to 35 in Arabic (for example
+"I'll call service on the front door through home assistant; this may unlock, disarm or open it, and can't be undone
+from here. Allow it on your phone, or say no.", 31 words), over the 30-word target of G1. It comes only from a call
+shape the brain cannot read, it always needs the phone, and the phone shows every argument; it is recorded open
+below rather than shortened, because the warning is the point of it.
+
+### Checks after fix round 2
+
+| Check | Result |
+|---|---|
+| Round 6 and revision C brain tests while working | 341 passed (the round 6 files with the new one, the revision C files and the policy files) |
+| Whole brain suite, alone | run 1: 1592 passed, 2 failed (the reminder wording, fixed; and the named 5 ms speed test `test_r1_r2...` at 5.16 ms, then 5 of 5 passed alone); run 2: 1593 passed, 1 failed (the same named speed test at 5.06 ms, then 3 of 5 passed alone, 5.0 ms limit unchanged; the test times the stop-word check, which this fix round does not touch) |
+| `RISHA_WORK=<scratch> nice -n 19 bash integration/run_all.sh`, first run | every step passed except two: the persona tests (1 failed, 119 passed: `test_round5_crown.py` still looked for the old reminder words; its expectation then changed as listed above) and the brain test count (the documents still said 1540; its brain step had 1594 passed in 519 s, 0 failed, and `doc_counts.py` then wrote that figure from that log, `--check` exit 0) |
+| `run_all.sh`, second run, after those two | **ALL PASSED**: firmware ctest 187 of 187, host smoke and quickstart passed, protocol scenarios 31 of 31, protocol 334 passed, persona 120 passed, brain 1594 passed in 539 s with its count check, integration 73 and 73 passed, gap map passed, cross-package 18 PASS, 0 warnings, 0 failed, differential test 82 of 82 agree; brain lost (budget 1400 ms): standing at top speed 931.4 / 983.0 / 989.4 ms (min / median / max, 20 runs), arcs and spins 875.6 / 916.3 / 975.3 ms (20 runs), tall and still 1276.9 / 1279.6 / 1284.4 ms (10 runs) |
+| Character tools | `validate_expressions.py` PASS, `check_skills.py` PASS, `evals/run.py --validate` PASS (78 scenarios), `--selftest` PASS, `run_r7b.py --check` freeze OK, `run_r8.py --check` manifest OK (their notes list only files changed in earlier rounds), `brain/scripts/gen_expressions.py --check` the generated copy matches |
+| The review's own experiments, again | `exp_y_m03_probe.py`: 0 of 26 calls take a crown hold (4 before); `exp_y_m03_probe2.py`: 12 of 12 need the phone; `exp_y_guest_fresh.py`: 66 guest attempts, 0 reached a device, 0 learned a security id or state; `exp_y_yes_fresh.py` (stopped by this engineer's 15-minute cap before its last lines): 485 spoken or typed answers to non-forget questions, 0 approved, 34 more refused before any question |
+| Brain document counts | README and VERIFICATION say 1594 (`doc_counts.py --check` exit 0, and inside the second `run_all.sh`); VERIFICATION has a dated section for this fix round |
+| Hashes | sha256 `design/spec.json` and `design/rev-c/spec.json` 7c9fa276442d3145..., `protocol/limits.json` 9dc2e59be23aac36...: unchanged |
+| Documents check | not run here, and `docs/` not touched: `docs/STATUS.md` still says 1377 brain tests (records engineer; it should now say 1594) |
+
+Figures that changed: brain tests 1540 to 1594; `test_round6_fixround.py` 49 to 58; new `test_round6_housefix2.py` 45.
+Persona tests stay 120, integration tests 73, cross-package 18.
+
+### Still open after fix round 2
+
+- M04: the examiner's `--check`, `--validate` and self-test of r10 must run on the commit that holds this fix round
+  (the question's words changed again: the reminder and the house questions) before the one paid r10 run.
+- M11: a spec decision on the guest's refusal line for a row the owner classed security whose id holds no security
+  word (unchanged; the guest still gets no such device by any route).
+- The native Gulf review of the Arabic, now with the eight strings above.
+- The question for a house call the brain cannot name is 29 to 37 words (English) and 32 to 35 (Arabic), over the
+  30-word target; it could be shortened at the native review (for example by dropping the tool's own words, which the
+  phone shows anyway).
+- Two choices of this fix round that a reviewer may want to see: the house system's "on" for a lock counts as locking
+  and its "off" for a cover or a valve as closing (its own assistant works so; an existing test already expected the
+  crown for "turn on" on a lock); and the old word lists in front hold some listed calls stricter (an id in capitals
+  with "off", a name inside a data field), which costs only an extra phone question.
+- `docs/STATUS.md` brain count (records engineer), and everything section 8 lists.
